@@ -109,6 +109,37 @@ describe('refund of pieces', () => {
     });
 });
 
+describe('refund of pieces with fewer deposits left', () => {
+    it('gives back the deposits that are left', () => {
+        const amounts = calculateAmounts(
+            cart([order('beer', 6, { depositCents: 15 })], {
+                depositMode: 'separate',
+            }),
+        );
+        const lines = ordered(amounts).map((line) =>
+            line.part === 'deposit'
+                ? {
+                      ...line,
+                      refundedPieces: 5,
+                      refunded: {
+                          ...line.refunded,
+                          grossCents: 75,
+                          netCents: 75,
+                          baseCents: 75,
+                      },
+                  }
+                : line,
+        );
+        const target = {
+            what: 'lines' as const,
+            lines: [{ lineId: 'beer', pieces: 2 }],
+        };
+        expect(refundAmounts(refundOf(lines, { target })).amountCents).toBe(
+            755,
+        );
+    });
+});
+
 describe('refund of an amount', () => {
     it('divides it over the rates', () => {
         const lines = [order('soup'), order('beer')];

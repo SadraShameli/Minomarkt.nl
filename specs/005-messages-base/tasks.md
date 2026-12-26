@@ -99,7 +99,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: after the call no address, number, name or link is left in either table, and keys and times are
   - Tests: `forget-receiver.test.ts`
 
-- [ ] **P04-T011 [P] Live connection**
+- [x] **P04-T011 [P] Live connection**
   - Files: `apps/medusa/src/workflows/live/announce.ts`, `apps/medusa/src/subscribers/live/announce.ts`, `apps/medusa/src/api/admin/shop/live/route.ts`, `apps/medusa/src/api/rules/live.ts`, `apps/medusa/src/admin/lib/live.ts`
   - Does: passes the kind of change and ids of every event that names the dashboard in the contract (orders, refunds, settings, requests, reviews) from the worker to every open dashboard, checks the person again every 25 seconds, and gives pages one hook with the question every 10 seconds
   - Lines: FR-065

@@ -111,7 +111,6 @@ import {
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
-import { headers } from 'next/headers';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -119,6 +118,7 @@ import { environment } from '~/environment';
 
 import { CacheName } from './cache-names';
 import { readSession } from './session';
+import { readVisitorAddress } from './visitor-address';
 
 const LONGEST_WAIT_MS = 10_000;
 const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
@@ -301,12 +301,14 @@ function askForEverybody<Shape extends z.ZodType>(
 }
 
 async function readKeepingOfVisitor(): Promise<Keeping> {
-    const [incoming, token] = await Promise.all([headers(), readSession()]);
-    const visitor = incoming.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+    const [visitor, token] = await Promise.all([
+        readVisitorAddress(),
+        readSession(),
+    ]);
     return {
         cache: 'no-store',
         headers: {
-            ...(visitor ? { 'x-visitor-ip': visitor } : {}),
+            ...(visitor === null ? {} : { 'x-visitor-ip': visitor }),
             ...(token === null ? {} : { authorization: `Bearer ${token}` }),
         },
     };

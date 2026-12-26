@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { FlattenedField } from 'payload';
 import * as z from 'zod';
 
@@ -8,7 +9,7 @@ import { FieldView, LinkKind } from '~/content/fields/link';
 
 import { addressOf } from './content-address';
 import { type PhotoView, photoFromMedia } from './photo';
-import { isProblem, readMenu } from './shop';
+import { readMenu } from './shop';
 
 export type ContentValues = Readonly<Record<string, unknown>>;
 

@@ -1,0 +1,41 @@
+'use client';
+
+import { Streets } from '~/components/drawings/streets';
+import { Button } from '~/components/ui/button';
+
+import { Pin } from './pin';
+
+type Props = {
+    readonly canShow: boolean;
+    readonly isLoading: boolean;
+    readonly name: string;
+    readonly onShow: () => void;
+};
+
+export function MapWaiting({ canShow, isLoading, name, onShow }: Props) {
+    return (
+        <div className="relative grid h-full content-center justify-items-center overflow-hidden bg-primary-200 px-space-16 pt-space-16 pb-[calc(var(--spacing-size-48)+40px)] text-primary-950">
+            <Streets className="absolute inset-0 size-full" />
+            <Pin className="mb-space-34" name={name} />
+            {canShow && (
+                <div className="relative grid max-w-75 justify-items-center gap-2 rounded-corner-24 bg-white p-space-12 pb-space-14 text-center shadow-float noscript:hidden">
+                    <Button
+                        aria-busy={isLoading}
+                        onClick={() => {
+                            if (!isLoading) {
+                                onShow();
+                            }
+                        }}
+                        size="sm"
+                        variant="dark"
+                    >
+                        Kaart tonen
+                    </Button>
+                    <p className="text-[15px] leading-[1.3] text-balance">
+                        Accepteer cookies om de kaart te zien.
+                    </p>
+                </div>
+            )}
+        </div>
+    );
+}

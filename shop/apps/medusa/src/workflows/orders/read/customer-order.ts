@@ -715,9 +715,8 @@ export async function readCustomerOrder(
         lineAllergens(
             scope,
             items.map(({ choices, item }) => ({
-                choiceIds: choices.flatMap(({ choiceId }) => choiceId ?? []),
+                choices,
                 dishId: item.product_id ?? null,
-                lineId: item.id,
             })),
         ),
         customerId === null
@@ -730,11 +729,11 @@ export async function readCustomerOrder(
         wasMoved(scope, record),
     ]);
 
-    const lines = items.map((ordered) =>
+    const lines = items.map((ordered, place) =>
         lineOf(
             ordered,
             dishes.get(ordered.item.product_id ?? ''),
-            allergens.get(ordered.item.id),
+            allergens[place],
         ),
     );
     const points = customerId === null ? null : pointsOfOrder(entries);

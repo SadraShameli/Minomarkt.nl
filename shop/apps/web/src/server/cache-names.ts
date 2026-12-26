@@ -27,3 +27,12 @@ export function categoryCacheName(id: Id): string {
 export function pageCacheName(id: Id): string {
     return `page:${id}`;
 }
+
+const ONE_RECORD = /^(?:category|dish|package|page):.+$/;
+
+export function isCacheName(text: string): boolean {
+    return (
+        Object.values(CacheName).some((name) => name === text) ||
+        ONE_RECORD.test(text)
+    );
+}
