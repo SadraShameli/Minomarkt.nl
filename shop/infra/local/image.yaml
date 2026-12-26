@@ -64,3 +64,8 @@ services:
       TZ: UTC
     ports:
       - 127.0.0.1:${RENDER_PORT:?}:4000
+
+networks:
+  default:
+    name: ${COMPOSE_PROJECT_NAME:?}_default
+    external: true
