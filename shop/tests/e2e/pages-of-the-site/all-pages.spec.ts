@@ -55,6 +55,72 @@ async function scrollDown(page: Page): Promise<void> {
     });
 }
 
+const PRESSABLE =
+    ':any-link, button, input, label, select, summary, textarea';
+
+for (const { address, name } of PUBLIC_PAGES) {
+    test(`${name} lets nothing that can be pressed slide in at the start`, async ({
+        page,
+    }) => {
+        await page.goto(address, { waitUntil: 'commit' });
+        await page.locator('main').first().waitFor();
+        const sliding = await page.evaluate((pressable) => {
+            const parts = [
+                ...document.querySelectorAll<HTMLElement>(
+                    'main [data-enter][data-entered]',
+                ),
+            ].filter(
+                (part) =>
+                    part.getBoundingClientRect().top < innerHeight &&
+                    (part.matches(pressable) ||
+                        part.querySelector(pressable) !== null),
+            );
+            return parts.flatMap((part) => {
+                part.dataset.entered = 'opening';
+                return part
+                    .getAnimations()
+                    .filter(
+                        ({ effect }) =>
+                            effect instanceof KeyframeEffect &&
+                            effect
+                                .getKeyframes()
+                                .some(
+                                    (frame) =>
+                                        'transform' in frame ||
+                                        'translate' in frame,
+                                ),
+                    )
+                    .map(() => part.outerHTML.slice(0, 200));
+            });
+        }, PRESSABLE);
+        expect(sliding).toEqual([]);
+    });
+}
+
+test.describe('without scripts and without style', () => {
+    test.use({
+        javaScriptEnabled: false,
+        viewport: { height: 844, width: 390 },
+    });
+
+    for (const { address, name } of PUBLIC_PAGES) {
+        test(`${name} has no drawing wider than the screen`, async ({
+            page,
+        }) => {
+            await page.route(/\.css(?:\?|$)/, (route) => route.abort());
+            await page.goto(address);
+            const widths = await page
+                .locator('svg')
+                .evaluateAll((drawings) =>
+                    drawings.map(
+                        (drawing) => drawing.getBoundingClientRect().right,
+                    ),
+                );
+            expect(Math.max(0, ...widths)).toBeLessThanOrEqual(390);
+        });
+    }
+});
+
 for (const { address, name, status } of ALL) {
     test(`${name} opens whole and without faults`, async ({ page }) => {
         const faults = collectFaults(page);
