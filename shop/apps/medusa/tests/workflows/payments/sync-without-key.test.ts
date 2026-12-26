@@ -31,10 +31,9 @@ vi.mock('../../../src/workflows/payments/sync-refunds.ts', () => ({
     planDifferences: async () => [],
     planRefunds: async () => [],
     planReturns: async () => [],
-    wasRefused: () => false,
 }));
-vi.mock('../../../src/workflows/refunds/cancel-order.ts', () => ({
-    continueCancel: vi.fn(),
+vi.mock('../../../src/workflows/payments/stopped-work.ts', () => ({
+    planStoppedWork: async () => [],
 }));
 
 let payments: object[];

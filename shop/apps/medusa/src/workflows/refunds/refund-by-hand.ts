@@ -40,7 +40,7 @@ import { logAction } from '../access/log-action.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund } from './book-refund.ts';
-import { finishCancel } from './finish-cancel.ts';
+import { continueCancel } from './cancel-order.ts';
 import {
     type RefundToSave,
     saveRefundRecords,
@@ -193,7 +193,7 @@ async function finishWaitingCancel(
         leftToRefundCents === 0 &&
         onTheWayCents === 0
     ) {
-        await finishCancel(scope).run({ input: { orderId } });
+        await continueCancel(scope, orderId);
     }
 }
 

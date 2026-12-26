@@ -113,6 +113,7 @@ export const ALERT_VALUES = {
     [AlertKind.Chargeback]: z.object({
         alert: z.literal(AlertKind.Chargeback),
         ...outside,
+        mustGoBack: z.boolean(),
     }),
     [AlertKind.OutsideRefund]: z.object({
         alert: z.literal(AlertKind.OutsideRefund),
