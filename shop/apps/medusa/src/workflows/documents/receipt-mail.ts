@@ -11,10 +11,7 @@ import {
 import { ReceiptValues } from '@minomarkt/emails/lib/receipt-values';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import {
-    DocumentKind,
-    RefundState,
-} from '@minomarkt/shared/values/order';
+import { DocumentKind } from '@minomarkt/shared/values/order';
 
 import type { StoredDocument } from '~/modules/documents/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -22,7 +19,10 @@ import type { SystemService } from '~/modules/system/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readRefundsOfSale } from '../order-messages/queue-refund-message.ts';
-import { receiptAddress } from '../order-messages/refund-message.ts';
+import {
+    receiptAddress,
+    refundMessage,
+} from '../order-messages/refund-message.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
@@ -69,27 +69,19 @@ export async function hasReceiptMail(
     return queued.length > 0;
 }
 
-async function kindOf(
+export async function kindOf(
     scope: MedusaContainer,
-    { orderId, refundId }: ReceiptMailInput,
+    { orderId, refundId }: Pick<ReceiptMailInput, 'orderId' | 'refundId'>,
 ): Promise<ReceiptKind> {
     if (refundId === null) {
         return MessageKind.Receipt;
     }
-    const [refunds, { chargedBackCents, paidCents }] = await Promise.all([
+    const [refunds, money] = await Promise.all([
         readRefundsOfSale(scope, orderId),
         readOrderMoney(scope, orderId),
     ]);
-    const own = refunds.find(({ id }) => id === refundId);
-    const backCents = refunds
-        .filter(
-            ({ requested_at, state }) =>
-                state === RefundState.Done &&
-                own !== undefined &&
-                requested_at <= own.requested_at,
-        )
-        .reduce((sum, { amount_cents }) => sum + amount_cents, 0);
-    return backCents + chargedBackCents >= paidCents
+    return refundMessage(refunds, refundId, money)?.kind ===
+        MessageKind.OrderRefunded
         ? MessageKind.ReceiptRefunded
         : MessageKind.ReceiptPartRefunded;
 }
