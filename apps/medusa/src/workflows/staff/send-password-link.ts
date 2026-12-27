@@ -15,6 +15,7 @@ import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { PASSWORD_PROVIDER } from '~/workflows/account/password-identity';
 import { requireMonthRoom } from '~/workflows/messages/tell-mail-limit';
 
+import { requireStaffMail } from './staff-mail';
 import { requireMember, type StaffAct } from './staff-rules';
 
 const STAFF_ACTOR = 'user';
@@ -31,6 +32,7 @@ export async function sendPasswordLink(
             state: null,
         });
     }
+    await requireStaffMail(scope, email, MessageKind.StaffPasswordReset);
     const limit = LimitName.StaffPasswordMail;
     const { allowed, waitSeconds } = await isReached(limit, staffId);
     if (!allowed) {

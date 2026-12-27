@@ -33,11 +33,22 @@ import { StaffTable } from './staff-table';
 type Answer = z.infer<typeof StaffAnswer>;
 type Opened = { readonly member: StaffMember | null };
 
-function InviteLink({ link }: { readonly link: string }) {
+interface Invitation {
+    readonly isMailed: boolean;
+    readonly link: string;
+}
+
+function InviteLink({ isMailed, link }: Invitation) {
     const { t } = useTranslation('settings');
     return (
         <Alert variant="info">
-            <Text size="small">{t('staff.invitation.link')}</Text>
+            <Text size="small">
+                {t(
+                    isMailed
+                        ? 'staff.invitation.link'
+                        : 'staff.invitation.linkOnly',
+                )}
+            </Text>
             <div className="flex items-center gap-x-2">
                 <Code className="break-all">{link}</Code>
                 <Copy content={link} />
@@ -47,7 +58,7 @@ function InviteLink({ link }: { readonly link: string }) {
 }
 
 export function StaffPage() {
-    const [link, setLink] = useState<string | null>(null);
+    const [invitation, setInvitation] = useState<Invitation | null>(null);
     const [opened, setOpened] = useState<Opened | null>(null);
     const { person } = useStaff();
     const query = useStaffList();
@@ -55,19 +66,33 @@ export function StaffPage() {
     const { run } = useConfirmedAction();
     const client = useQueryClient();
     const { t } = useTranslation('settings');
+    const { t: customerText } = useTranslation('customers');
 
-    async function finish({
-        link: newLink,
-        waitsForEmail,
-    }: Answer): Promise<void> {
-        setLink(newLink);
+    function tell({ noMail, released, waitsForEmail }: Answer): void {
+        if (released !== null) {
+            const text = customerText(`blocked.results.${released}`);
+            (released === 'released' ? toast.success : toast.info)(text);
+        } else if (waitsForEmail && noMail !== null) {
+            toast.warning(t(`staff.notMailed.${noMail}`));
+        } else {
+            toast.success(
+                t(waitsForEmail ? 'staff.waitsForEmail' : 'form.saved'),
+            );
+        }
+    }
+
+    async function finish(answer: Answer): Promise<void> {
+        const { link, noMail } = answer;
+        setInvitation(
+            link === null ? null : { isMailed: noMail === null, link },
+        );
         setOpened(null);
-        toast.success(t(waitsForEmail ? 'staff.waitsForEmail' : 'form.saved'));
+        tell(answer);
         await client.invalidateQueries({ queryKey: STAFF_LIST_KEY });
     }
 
     async function work(kind: StaffWork, member: StaffMember): Promise<void> {
-        setLink(null);
+        setInvitation(null);
         if (kind === StaffWork.Save) {
             setOpened({ member });
             return;
@@ -88,7 +113,7 @@ export function StaffPage() {
                 <Heading>{t('staff.title')}</Heading>
                 <Button
                     onClick={() => {
-                        setLink(null);
+                        setInvitation(null);
                         setOpened({ member: null });
                     }}
                     type="button"
@@ -100,7 +125,7 @@ export function StaffPage() {
             <Text className="text-ui-fg-subtle" size="small">
                 {t('staff.lastOwner')}
             </Text>
-            {link !== null && <InviteLink link={link} />}
+            {invitation !== null && <InviteLink {...invitation} />}
             {staff === undefined ? (
                 <NotRead query={query} />
             ) : (

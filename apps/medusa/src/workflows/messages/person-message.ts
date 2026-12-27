@@ -50,11 +50,11 @@ export function subjectOf(text: string): Subject {
     return { id: id.join(':'), type };
 }
 
-export async function readUsable(
+export async function isBlockedAddress(
     scope: MedusaContainer,
-    contact: Contact,
-): Promise<Usable> {
-    const { emailKey } = personKeys({ email: contact.email });
+    email: string | null | undefined,
+): Promise<boolean> {
+    const { emailKey } = personKeys({ email });
     const blocked = emailKey
         ? await scope
               .resolve<PeopleService>(PEOPLE_MODULE)
@@ -63,7 +63,14 @@ export async function readUsable(
                   { select: ['id'], take: 1 },
               )
         : [];
-    return usableOf(contact, blocked.length > 0);
+    return blocked.length > 0;
+}
+
+export async function readUsable(
+    scope: MedusaContainer,
+    contact: Contact,
+): Promise<Usable> {
+    return usableOf(contact, await isBlockedAddress(scope, contact.email));
 }
 
 function personOf(

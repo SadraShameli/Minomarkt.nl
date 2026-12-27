@@ -1,13 +1,18 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
 import { readEnvironment } from '~/environment';
+import { throwProblem } from '~/lib/problem';
+import { ReleaseResult } from '~/modules/lettermint/service';
 import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
 import { actorOf } from '~/modules/staff/access/log';
 import { resetSecondStep } from '~/workflows/access/reset-second-step';
+import { releaseAddress } from '~/workflows/messages/release-address';
 
 import { inviteStaff } from './invite-staff';
 import { inviteStaffAgain } from './invite-staff-again';
@@ -16,10 +21,16 @@ import { saveStaff } from './save-staff';
 import { sendPasswordLink } from './send-password-link';
 import {
     NewStaff,
+    NoMail,
     type StaffChanges,
     StaffRequest,
     StaffWork,
 } from './staff-input';
+import {
+    readBlockedEmails,
+    readNoMail,
+    requireStaffMail,
+} from './staff-mail';
 import {
     type Member,
     requireMember,
@@ -34,18 +45,104 @@ export const ROLE_NAMES = {
 
 export interface StaffAnswer {
     readonly link: string | null;
+    readonly noMail: NoMail | null;
+    readonly released: ReleaseResult | null;
     readonly waitsForEmail: boolean;
 }
 
-const DONE: StaffAnswer = { link: null, waitsForEmail: false };
+const DONE: StaffAnswer = {
+    link: null,
+    noMail: null,
+    released: null,
+    waitsForEmail: false,
+};
 
-function lineOfEmail({ email, name }: Member, asked: string): string {
-    return asked === email
-        ? `${name} blijft inloggen met ${email}. Een ander adres dat nog wacht, telt niet meer.`
-        : `Het nieuwe e-mailadres telt pas als ${name} het heeft bevestigd.`;
+const HAND_OVER = 'Je ziet hierna de link. Geef die zelf door.';
+
+const SAVE_AGAIN = {
+    [NoMail.Blocked]:
+        'Geef het adres daarna vrij in de lijst en sla het opnieuw op, of vul een ander adres in.',
+    [NoMail.Off]: 'Zet die mail aan en sla het adres daarna opnieuw op.',
+} as const satisfies Readonly<Record<NoMail, string>>;
+
+function noMailLine(noMail: NoMail, email: string): string {
+    return noMail === NoMail.Blocked
+        ? `Er gaat geen mail naar ${email}, want dat adres is geblokkeerd.`
+        : 'Er gaat geen mail uit, want die staat uit bij de instellingen.';
 }
 
-function linesOfSave(member: Member, changes: StaffChanges) {
+async function linesOfInvitation(
+    scope: MedusaContainer,
+    email: string,
+    mailed: string,
+    notMailed: string,
+): Promise<string[]> {
+    const noMail = await readNoMail(scope, email, MessageKind.StaffInvite);
+    return noMail === null
+        ? [mailed]
+        : [notMailed, noMailLine(noMail, email), HAND_OVER];
+}
+
+async function linesOfEmail(
+    scope: MedusaContainer,
+    { email, name }: Member,
+    asked: string,
+): Promise<string[]> {
+    if (asked === email) {
+        return [
+            `${name} blijft inloggen met ${email}. Een ander adres dat nog wacht, telt niet meer.`,
+        ];
+    }
+    const noMail = await readNoMail(
+        scope,
+        asked,
+        MessageKind.StaffEmailConfirm,
+    );
+    return [
+        `Het nieuwe e-mailadres telt pas als ${name} het heeft bevestigd.`,
+        ...(noMail === null
+            ? []
+            : [noMailLine(noMail, asked), SAVE_AGAIN[noMail]]),
+    ];
+}
+
+async function requireBlockedEmails(
+    scope: MedusaContainer,
+    { asked_email: askedEmail, email }: Member,
+): Promise<string[]> {
+    const blocked = await readBlockedEmails(scope, [email, askedEmail]);
+    return blocked.length > 0
+        ? blocked
+        : throwProblem(ProblemCode.AlreadyDone, {
+              at: null,
+              person: null,
+              state: null,
+          });
+}
+
+async function linesOfRelease(
+    scope: MedusaContainer,
+    member: Member,
+): Promise<string[]> {
+    const blocked = await requireBlockedEmails(scope, member);
+    const { asked_email: askedEmail, name, user_id: userId } = member;
+    return [
+        `We mogen weer mailen naar ${blocked.join(' en ')}.`,
+        `Doe dit alleen als ${name} zegt dat het adres weer werkt.`,
+        ...(userId === null ? ['Stuur daarna een nieuwe uitnodiging.'] : []),
+        ...(askedEmail !== null && blocked.includes(askedEmail)
+            ? [
+                  'Sla het nieuwe adres daarna opnieuw op. Dan gaat er een mail naartoe.',
+              ]
+            : []),
+    ];
+}
+
+async function linesOfSave(
+    scope: MedusaContainer,
+    member: Member,
+    changes: StaffChanges,
+): Promise<string[]> {
     const { name, on, role } = member;
     return [
         ...(changes.role !== undefined && changes.role !== role
@@ -57,7 +154,7 @@ function linesOfSave(member: Member, changes: StaffChanges) {
         ...(changes.on === true && !on ? [`${name} kan weer inloggen.`] : []),
         ...(changes.email === undefined
             ? []
-            : [lineOfEmail(member, changes.email)]),
+            : await linesOfEmail(scope, member, changes.email)),
     ];
 }
 
@@ -70,14 +167,25 @@ async function linesOf(
     const { email, name } = member;
     switch (request.work) {
         case StaffWork.InviteAgain: {
-            return [
+            return linesOfInvitation(
+                scope,
+                email,
                 `${name} krijgt een nieuwe link op ${email}. De oude link stopt.`,
-            ];
+                `Er komt een nieuwe link voor ${name}. De oude link stopt.`,
+            );
         }
         case StaffWork.PasswordLink: {
+            await requireStaffMail(
+                scope,
+                email,
+                MessageKind.StaffPasswordReset,
+            );
             return [
                 `${name} krijgt een link voor een nieuw wachtwoord op ${email}.`,
             ];
+        }
+        case StaffWork.ReleaseAddress: {
+            return linesOfRelease(scope, member);
         }
         case StaffWork.Remove: {
             return [
@@ -92,7 +200,7 @@ async function linesOf(
         }
         case StaffWork.Save: {
             requireSeenMember(member, request.seen);
-            const lines = linesOfSave(member, request);
+            const lines = await linesOfSave(scope, member, request);
             return lines.length > 0
                 ? lines
                 : [`De gegevens van ${name} worden aangepast.`];
@@ -102,6 +210,31 @@ async function linesOf(
 
 function linkOf(address: string): string {
     return new URL(`/app${address}`, readEnvironment().DASHBOARD_ADDRESS).href;
+}
+
+async function release(
+    scope: MedusaContainer,
+    { channel, key, person, staffId }: StaffAct & { readonly staffId: string },
+): Promise<ReleaseResult> {
+    const member = await requireMember(scope, staffId);
+    const blocked = await requireBlockedEmails(scope, member);
+    let released: ReleaseResult = ReleaseResult.Released;
+    for (const [place, email] of blocked.entries()) {
+        const { result } = await releaseAddress(scope).run({
+            input: {
+                action: StaffAction.StaffChange,
+                actor: actorOf(person),
+                channel,
+                email,
+                key: `${key}:${place}`,
+                subject: staffId,
+            },
+        });
+        if (result !== ReleaseResult.Released) {
+            released = result;
+        }
+    }
+    return released;
 }
 
 async function carryOut(
@@ -114,18 +247,38 @@ async function carryOut(
             const { result } = await inviteStaffAgain(scope).run({
                 input: act,
             });
-            return { ...DONE, link: linkOf(result.address) };
+            const { email } = await requireMember(scope, act.staffId);
+            return {
+                ...DONE,
+                link: linkOf(result.address),
+                noMail: await readNoMail(scope, email, MessageKind.StaffInvite),
+            };
         }
         case StaffWork.Save: {
             const { seen, work: _work, ...changes } = request;
             const { result } = await saveStaff(scope).run({
                 input: { ...act, changes, seen },
             });
-            return { ...DONE, waitsForEmail: result.waitsForEmail };
+            const { waitsForEmail } = result;
+            return {
+                ...DONE,
+                noMail:
+                    waitsForEmail && changes.email !== undefined
+                        ? await readNoMail(
+                              scope,
+                              changes.email,
+                              MessageKind.StaffEmailConfirm,
+                          )
+                        : null,
+                waitsForEmail,
+            };
         }
         case StaffWork.PasswordLink: {
             await sendPasswordLink(scope, act);
             return DONE;
+        }
+        case StaffWork.ReleaseAddress: {
+            return { ...DONE, released: await release(scope, act) };
         }
         case StaffWork.Remove: {
             await removeStaff(scope).run({ input: act });
@@ -150,16 +303,27 @@ export function startInviting(
         action: StaffAction.StaffChange,
         ask: async (wanted) => ({
             content: { wanted },
-            lines: [
+            lines: await linesOfInvitation(
+                scope,
+                wanted.email,
                 `${wanted.name} krijgt een uitnodiging op ${wanted.email} en wordt ${ROLE_NAMES[wanted.role]}.`,
-            ],
+                `${wanted.name} wordt uitgenodigd als ${ROLE_NAMES[wanted.role]}.`,
+            ),
         }),
         content: z.object({ wanted: NewStaff }),
         run: async ({ wanted }, key) => {
             const { result } = await inviteStaff(scope).run({
                 input: { ...act, key, wanted },
             });
-            return { ...DONE, link: linkOf(result.address) };
+            return {
+                ...DONE,
+                link: linkOf(result.address),
+                noMail: await readNoMail(
+                    scope,
+                    wanted.email,
+                    MessageKind.StaffInvite,
+                ),
+            };
         },
         subject: null,
     });
