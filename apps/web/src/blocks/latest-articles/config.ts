@@ -2,13 +2,14 @@ import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { button } from '~/content/fields/button';
+import { usualText } from '~/content/utilities/usual-text';
 
 export const latestArticles: Block = {
     slug: 'latest-articles',
     fields: [
         {
             admin: { description: 'De kop boven de artikelen.' },
-            defaultValue: 'Uit de kennisbank',
+            defaultValue: usualText(({ usual }) => usual.articles),
             label: 'Titel',
             localized: true,
             name: 'title',

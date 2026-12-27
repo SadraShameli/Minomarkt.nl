@@ -1,5 +1,7 @@
 import type { Block } from 'payload';
 
+import { usualText } from '~/content/utilities/usual-text';
+
 export const checkout: Block = {
     slug: 'checkout',
     fields: [
@@ -8,7 +10,7 @@ export const checkout: Block = {
             admin: {
                 description: 'De kop boven het afrekenen. Leeg: Afrekenen.',
             },
-            defaultValue: 'Afrekenen',
+            defaultValue: usualText(({ usual }) => usual.checkout),
             label: 'Titel',
             localized: true,
             name: 'title',

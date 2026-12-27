@@ -6,6 +6,7 @@ import { part } from '~/content/fields/part';
 import { photo } from '~/content/fields/photo';
 import { quotes } from '~/content/fields/quotes';
 import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
+import { usualText } from '~/content/utilities/usual-text';
 
 const MOST_DISHES = 12;
 
@@ -131,7 +132,7 @@ export const home: Block = {
             },
             [
                 {
-                    defaultValue: 'Uit de kennisbank',
+                    defaultValue: usualText(({ usual }) => usual.articles),
                     label: 'Kop',
                     localized: true,
                     name: 'title',

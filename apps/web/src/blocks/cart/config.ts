@@ -1,6 +1,7 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
+import { usualText } from '~/content/utilities/usual-text';
 
 export const cart: Block = {
     slug: 'cart',
@@ -10,7 +11,7 @@ export const cart: Block = {
                 description:
                     'De kop boven het winkelmandje. Leeg: Winkelmandje.',
             },
-            defaultValue: 'Winkelmandje',
+            defaultValue: usualText(({ usual }) => usual.cart),
             label: 'Titel',
             localized: true,
             name: 'title',
