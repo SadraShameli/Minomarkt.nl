@@ -52,6 +52,8 @@ function show(address: string) {
 }
 
 beforeEach(() => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue();
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:invented');
     vi.stubGlobal('fetch', ask);
     ask.mockImplementation(async (address: string) =>
         Response.json(
@@ -69,14 +71,22 @@ afterEach(() => {
 });
 
 describe('the page of the log', () => {
-    it('reads with the filters of its address, and downloads them', async () => {
+    it('reads with the filters of its address', async () => {
         show('/settings/logboek?result=refused&action=person.view&page=2');
         await screen.findByText('Invented Person');
         expect(asked()).toEqual([
             '/admin/shop/log?result=refused&action=person.view&page=2',
         ]);
-        expect(screen.getByText('log.download').getAttribute('href')).toBe(
-            '/admin/shop/log/file?result=refused&action=person.view',
+    });
+
+    it('downloads with the same filters, from the first line', async () => {
+        show('/settings/logboek?result=refused&action=person.view&page=2');
+        fireEvent.click(screen.getByRole('button', { name: 'log.download' }));
+        await waitFor(() =>
+            expect(ask).toHaveBeenCalledWith(
+                '/admin/shop/log/file?result=refused&action=person.view',
+                expect.anything(),
+            ),
         );
     });
 

@@ -89,6 +89,7 @@ export function useFile() {
 
 export function StoredFile() {
     const { t } = useTranslation('reports');
+    const { isBusy, make } = useFile();
     const [parameters] = useSearchParams();
     const id = parameters.get(FILE) ?? '';
     const { data } = useQuery({
@@ -114,13 +115,15 @@ export function StoredFile() {
         <div className="flex items-center gap-x-4" role="status">
             <Text size="small">{t(`files.states.${state}`)}</Text>
             {state === ReportFileState.Ready && (
-                <Button asChild size="small" variant="secondary">
-                    <a
-                        download
-                        href={`${STORED_FILE}?id=${encodeURIComponent(id)}&download=1`}
-                    >
-                        {t('files.download')}
-                    </a>
+                <Button
+                    isLoading={isBusy}
+                    onClick={() =>
+                        void make(STORED_FILE, { download: '1', id })
+                    }
+                    size="small"
+                    variant="secondary"
+                >
+                    {t('files.download')}
                 </Button>
             )}
         </div>
