@@ -94,7 +94,6 @@ export function MenuCategory({
                     <Link
                         className="tap-target"
                         href={routes.category(address)}
-                        prefetch={false}
                     >
                         <span className="link-line link-line-strong">
                             {unbroken(name)}

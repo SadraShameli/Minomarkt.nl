@@ -1,6 +1,5 @@
 'use client';
 
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { useInView } from 'motion/react';
@@ -8,11 +7,11 @@ import { type Ref, useRef, useState } from 'react';
 
 import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { DishRow } from '~/features/menu';
+import { DishRow, type ShownDish } from '~/features/menu';
 
 interface CartDishesProps {
     readonly depositMode: DepositMode;
-    readonly dishes: readonly DishCard[];
+    readonly dishes: readonly ShownDish[];
     readonly link: PageLink;
 }
 

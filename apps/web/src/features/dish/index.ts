@@ -1,5 +1,9 @@
-export { openWindow, prepareWindow, WindowKind } from './open-window';
-export { OPENER_MARK } from './order-window';
+export {
+    OPENER_MARK,
+    openWindow,
+    prepareWindow,
+    WindowKind,
+} from './open-window';
 export { OrderWindowPlace } from './order-window-place';
 export {
     type DrawnDishes,

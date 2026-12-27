@@ -14,7 +14,10 @@ import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
 
 import type { RefusedDish } from './dish-form';
+import { orderWindow } from './order-window-part';
 import type { RefusedPackage } from './package-window';
+
+export const OPENER_MARK = 'data-order-opener';
 
 export const WindowKind = {
     Dish: 'dish',
@@ -168,15 +171,22 @@ async function loadPackage(
           };
 }
 
-function load(request: WindowRequest, startAt: StartAt): Promise<Loaded> {
-    const loading =
-        request.kind === WindowKind.Dish
-            ? loadDish(request, startAt)
-            : loadPackage(request, startAt);
-    return loading.catch((error: unknown) => {
+async function load(
+    request: WindowRequest,
+    startAt: StartAt,
+): Promise<Loaded> {
+    try {
+        const [loaded] = await Promise.all([
+            request.kind === WindowKind.Dish
+                ? loadDish(request, startAt)
+                : loadPackage(request, startAt),
+            orderWindow.load(),
+        ]);
+        return loaded;
+    } catch (error) {
         reportError(error);
         return { showFault: showMissingPart };
-    });
+    }
 }
 
 function soon(): Promise<null> {
@@ -242,6 +252,7 @@ export async function prepareWindow(
             kind === WindowKind.Dish
                 ? import('./dish-window')
                 : import('./package-window'),
+            orderWindow.load(),
         ]);
         await (kind === WindowKind.Dish ? dishWindows : packageWindows).read(
             address,

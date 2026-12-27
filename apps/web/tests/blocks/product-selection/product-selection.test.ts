@@ -1,10 +1,10 @@
-import { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { describe, expect, it, vi } from 'vitest';
 
 import { productSelection } from '~/blocks/product-selection/config';
 import { shownDishes } from '~/blocks/product-selection/product-selection';
+import { ShownDish } from '~/features/menu/shown-dish';
 
 vi.mock('~/server/shop', () => ({ readMenu: vi.fn(), readSettings: vi.fn() }));
 
@@ -31,7 +31,7 @@ describe('the block with chosen dishes', () => {
 
     it('sends the fields of a card and nothing else', () => {
         const [pizza] = shownDishes(['pizza'], DISHES);
-        expect(pizza).toEqual(DishCard.parse(sampleDish('pizza')));
+        expect(pizza).toEqual(ShownDish.parse(sampleDish('pizza')));
         expect(pizza).not.toHaveProperty('choiceGroups');
     });
 

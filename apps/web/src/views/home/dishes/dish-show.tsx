@@ -1,7 +1,5 @@
 'use client';
 
-import './dish-room.css';
-
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { motion } from 'motion/react';
 import {

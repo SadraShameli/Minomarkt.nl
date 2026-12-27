@@ -1,6 +1,5 @@
 'use client';
 
-import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
 import type { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { Plus } from 'lucide-react';
@@ -30,6 +29,7 @@ import { useOrderActions } from './order-actions';
 import { OrderButton } from './order-button';
 import { PHOTO_SIZES, type PhotoPlace } from './photo-sizes';
 import { SaveDish } from './save-dish';
+import type { ShownDish } from './shown-dish';
 import { useVisitor } from './visitor';
 
 interface DishCardProps {
@@ -37,7 +37,7 @@ interface DishCardProps {
     readonly category?: string;
     readonly className?: string;
     readonly depositMode: DepositMode;
-    readonly dish: DishCardShape;
+    readonly dish: ShownDish;
     readonly heading?: 'h2' | 'h3';
     readonly isEarly?: boolean;
     readonly isFirst?: boolean;

@@ -2,7 +2,6 @@
 
 import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { Check, ExclamationMark } from 'lucide-react';
 import {
@@ -31,6 +30,7 @@ import { type Cart, useCart } from '~/features/cart/cart-provider';
 import { closedText } from '~/features/cart/cart-texts';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
+import type { ShownDish } from '~/features/menu';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -75,7 +75,7 @@ type ScreenState = (typeof ScreenState)[keyof typeof ScreenState];
 
 export interface CartScreenProps extends Omit<OverviewProps, 'cart'> {
     readonly depositMode: DepositMode;
-    readonly favourites: readonly DishCard[];
+    readonly favourites: readonly ShownDish[];
     readonly introduction: string;
     readonly loaded: CartAnswer;
     readonly orderUrl: string;

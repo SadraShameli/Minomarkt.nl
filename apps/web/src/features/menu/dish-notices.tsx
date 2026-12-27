@@ -1,7 +1,6 @@
 'use client';
 
 import { conjunctionText } from '@minomarkt/shared/format';
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 import { Calendar, ExclamationMark, type LucideIcon } from 'lucide-react';
 
@@ -17,9 +16,10 @@ import {
     orderUntilText,
     preorderTitle,
 } from './availability-badge';
+import type { ShownDish } from './shown-dish';
 import { useVisitor } from './visitor';
 
-type DishWithAllergens = Pick<DishCard, 'terms'>;
+type DishWithAllergens = Pick<ShownDish, 'terms'>;
 
 interface NoticeProps {
     readonly icon: LucideIcon;

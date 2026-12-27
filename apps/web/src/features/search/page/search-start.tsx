@@ -1,4 +1,3 @@
-import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 
@@ -9,7 +8,7 @@ import { Enter } from '~/components/motion/enter';
 import { CategoryCards } from '~/components/page/category-cards';
 import { Panel } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
-import { DishRow, RowTitle } from '~/features/menu';
+import { DishRow, RowTitle, type ShownDish } from '~/features/menu';
 import type { SearchCategory } from '~/features/search/search-data';
 import { unbroken } from '~/lib/unbroken';
 
@@ -25,7 +24,7 @@ export interface SearchNotice {
 interface SearchStartProps {
     readonly categories: readonly SearchCategory[];
     readonly depositMode: DepositMode;
-    readonly favourites: readonly DishCard[];
+    readonly favourites: readonly ShownDish[];
     readonly notice: SearchNotice | null;
 }
 

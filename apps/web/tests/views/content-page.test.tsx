@@ -40,7 +40,7 @@ vi.mock('~/server/page-password', () => ({ readOpenedPage }));
 vi.mock('~/server/shop', () => ({ readSettings }));
 vi.mock('~/views/block-boundary', () => ({ BlockBoundary: 'boundary' }));
 vi.mock('~/views/page-records', () => ({ PageRecords: 'page-records' }));
-vi.mock('~/views/password/password-view', () => ({
+vi.mock('~/views/password/on-demand', () => ({
     PasswordView: 'password-view',
 }));
 vi.mock('~/views/index', () => ({
