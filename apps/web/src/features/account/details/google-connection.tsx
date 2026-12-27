@@ -11,7 +11,7 @@ import { MessageType, showMessage } from '~/components/messages';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
-import { submitGoogleStart } from '~/features/account/google/actions';
+import { goToGoogle } from '~/features/account/google/go-to-google';
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitGoogleEnd } from './actions';
@@ -25,20 +25,11 @@ export function GoogleConnection({
     const router = useRouter();
     const [isBusy, startWork] = useTransition();
 
-    async function connect(): Promise<void> {
-        const answer = await answerInTime(() =>
-            submitGoogleStart({
-                purpose: GooglePurpose.Connect,
-                returnTo: AccountPlace.Details,
-            }),
-        );
-        if (typeof answer === 'string') {
-            showFault(answer);
-        } else if (isProblem(answer)) {
-            followRefusal(answer, AccountMoment.Google);
-        } else {
-            window.location.assign(answer.address);
-        }
+    function connect(): Promise<void> {
+        return goToGoogle({
+            purpose: GooglePurpose.Connect,
+            returnTo: AccountPlace.Details,
+        });
     }
 
     async function disconnect(): Promise<void> {
