@@ -1,6 +1,6 @@
 'use client';
 
-import { GROUP_TITLES } from '@minomarkt/shared/shapes/search';
+import { useTranslations } from 'next-intl';
 import { type RefObject, useLayoutEffect, useRef } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
@@ -223,6 +223,7 @@ export function SuggestionList({
     resultsAddress,
     scroller,
 }: SuggestionListProps) {
+    const t = useTranslations('search');
     const ownScroller = useRef<HTMLDivElement>(null);
     const looks = LOOKS[look];
 
@@ -253,7 +254,7 @@ export function SuggestionList({
         >
             {isWaiting && <WaitingRows look={look} />}
             <ComboboxList
-                aria-label="Zoeksuggesties"
+                aria-label={t('suggestions')}
                 className={cn(isWaiting && 'hidden')}
             >
                 {({ group, items }: SuggestionGroup) => (
@@ -265,7 +266,7 @@ export function SuggestionList({
                         <ComboboxLabel
                             className={cn('col-span-full', looks.title)}
                         >
-                            {GROUP_TITLES[group]}
+                            {t(`groups.${group}`)}
                         </ComboboxLabel>
                         <ComboboxCollection>
                             {(suggestion: Suggestion) => (
@@ -288,7 +289,7 @@ export function SuggestionList({
                 <div className={looks.all} data-slot="all-results">
                     <ArrowLink
                         link={{
-                            title: 'Alle resultaten bekijken',
+                            title: t('allResults'),
                             url: resultsAddress,
                         }}
                     />

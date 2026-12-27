@@ -1,8 +1,8 @@
 'use client';
 
 import { localizedPath } from '@minomarkt/shared/locale-path';
-import { useLocale } from 'next-intl';
-import { useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 
 import { DrawingName } from '~/components/drawings/names';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
@@ -22,12 +22,7 @@ import { Magnifier } from './magnifier';
 import { searchAddress } from './search-address';
 import { useTypedWords } from './typed-words';
 
-const EMPTY_TEXT =
-    'Geen resultaten gevonden. Probeer een ander woord, zoals döner of pizza.';
-
-const TRAIL = [{ title: 'Home', url: routes.home }, { title: 'Zoeken' }];
-const CHOICES = ['kapsalon', 'pizza', 'burger', 'catering'];
-const FIELD_TEXT = 'Zoeken';
+const CHOICES = ['kapsalon', 'pizza', 'burger', 'catering'] as const;
 
 const [TRAIL_BEAT, STATUS_BEAT, ...CHOICE_BEATS] = beatsOf([
     EntranceEffect.Rise,
@@ -35,15 +30,14 @@ const [TRAIL_BEAT, STATUS_BEAT, ...CHOICE_BEATS] = beatsOf([
     ...CHOICES.map(() => EntranceEffect.Rise),
 ]);
 
-const EXAMPLES: ReadonlyMap<string, DrawingName> = new Map([
-    ['kapsalon', DrawingName.Kapsalon],
-    ['burger', DrawingName.Burger],
-    ['Turkse pizza', DrawingName.TurkishPizza],
-    ['salade', DrawingName.Salad],
-    ['baklava', DrawingName.DishBaklava],
-    ['broodje', DrawingName.DishWrap],
-]);
-const EXAMPLE_WORDS = [...EXAMPLES.keys()];
+const EXAMPLES = [
+    { drawing: DrawingName.Kapsalon, name: 'kapsalon' },
+    { drawing: DrawingName.Burger, name: 'burger' },
+    { drawing: DrawingName.TurkishPizza, name: 'turkishPizza' },
+    { drawing: DrawingName.Salad, name: 'salad' },
+    { drawing: DrawingName.DishBaklava, name: 'baklava' },
+    { drawing: DrawingName.DishWrap, name: 'sandwich' },
+] as const;
 
 export interface SearchOpeningProps extends Pick<
     SearchData,
@@ -68,13 +62,19 @@ export function SearchOpening({
     word,
 }: SearchOpeningProps) {
     const locale = useLocale();
+    const common = useTranslations('common');
+    const t = useTranslations('search');
+    const examples = useMemo(
+        () => EXAMPLES.map(({ name }) => t(`words.${name}`)),
+        [t],
+    );
     const [suggested, setSuggested] = useState<DrawingName | null>(null);
     const [shakes, setShakes] = useState(0);
     const placeholder = useTypedWords({
         isOn: word === '',
-        onWord: (example) => setSuggested(EXAMPLES.get(example) ?? null),
-        start: FIELD_TEXT,
-        words: EXAMPLE_WORDS,
+        onWord: (place) => setSuggested(EXAMPLES[place]?.drawing ?? null),
+        start: t('action'),
+        words: examples,
     });
     const letters: MotionStyle = {
         '--letters': String(longestWordIn(status)),
@@ -109,7 +109,10 @@ export function SearchOpening({
                 <Trail
                     beat={TRAIL_BEAT}
                     className="col-span-full"
-                    links={TRAIL}
+                    links={[
+                        { title: common('home'), url: routes.home },
+                        { title: t('action') },
+                    ]}
                 />
                 <form
                     action={localizedPath(routes.home, locale)}
@@ -118,8 +121,8 @@ export function SearchOpening({
                     role="search"
                 >
                     <SearchField
-                        emptyText={EMPTY_TEXT}
-                        label="Zoeken op de site"
+                        emptyText={t('noResults')}
+                        label={t('onSite')}
                         list={list}
                         look={FieldLook.Page}
                         onAnswer={follow}
@@ -142,7 +145,7 @@ export function SearchOpening({
                     </Enter>
                     {word === '' && (
                         <ul
-                            aria-label="Probeer een zoekwoord"
+                            aria-label={t('tryWord')}
                             className="mt-4 flex flex-wrap gap-2 desktop:mt-6 desktop:gap-2.5 smallest:mt-[11px]"
                         >
                             {CHOICES.map((choice, index) => (
@@ -154,10 +157,12 @@ export function SearchOpening({
                                 >
                                     <Link
                                         className="inline-flex h-size-44-48 items-center rounded-pill bg-primary-100 px-[15px] text-[16px] font-bold text-primary-950 transition-colors hover:bg-primary-300 max-[379px]:px-[11px] desktop:px-5 desktop:text-[18px]"
-                                        href={searchAddress({ word: choice })}
+                                        href={searchAddress({
+                                            word: t(`words.${choice}`),
+                                        })}
                                         prefetch={false}
                                     >
-                                        {choice}
+                                        {t(`words.${choice}`)}
                                     </Link>
                                 </Enter>
                             ))}

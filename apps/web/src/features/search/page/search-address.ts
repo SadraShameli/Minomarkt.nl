@@ -105,10 +105,3 @@ export function pageOf<Result>(
         shown,
     };
 }
-
-export function countText(count: number, word: string): string {
-    if (count === 0) {
-        return `Geen resultaten voor “${word}”`;
-    }
-    return `${count} ${count === 1 ? 'resultaat' : 'resultaten'} voor “${word}”`;
-}

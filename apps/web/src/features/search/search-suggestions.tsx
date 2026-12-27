@@ -1,6 +1,7 @@
 'use client';
 
 import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { useTranslations } from 'next-intl';
 import {
     type RefObject,
     useEffect,
@@ -54,9 +55,6 @@ const PHONE = '(width < 768px)';
 const NO_FAVOURITES: readonly Suggestion[] = [];
 const SIGN_THAT_COUNTS = /[\p{Letter}\p{Number}]/u;
 
-const FAILED_TEXT =
-    'Zoeken lukt nu even niet. Probeer het zo nog eens, of kies een gerecht uit het menu.';
-
 export interface SuggestedAnswer {
     readonly dishIds: readonly string[];
     readonly found: number;
@@ -83,10 +81,6 @@ interface FieldProps extends Omit<SearchSuggestionsProps, 'list'> {
     readonly clicks: RefObject<SearchClicks | null>;
 }
 
-function countText(count: number): string {
-    return count === 1 ? '1 resultaat' : `${count} resultaten`;
-}
-
 function SuggestionField({
     className,
     clicks,
@@ -102,6 +96,7 @@ function SuggestionField({
     scroller,
     startWord = '',
 }: FieldProps) {
+    const t = useTranslations('search');
     const isPanel = look === FieldLook.Panel;
     const id = useId();
     const input = useRef<HTMLInputElement>(null);
@@ -129,10 +124,10 @@ function SuggestionField({
             : groupSuggestions(suggestions, results?.query ?? '');
     }, [asked, favourites, hasFailed, results?.query, suggestions]);
     const hasNothing = asked !== '' && isAnswered && groups.length === 0;
-    const failedOrEmpty = hasFailed ? FAILED_TEXT : emptyText;
+    const failedOrEmpty = hasFailed ? t('failed') : emptyText;
     const spoken = hasNothing
         ? failedOrEmpty
-        : asked !== '' && isAnswered && countText(suggestions.length);
+        : asked !== '' && isAnswered && t('count', { count: suggestions.length });
 
     const letters: MotionStyle = {
         '--letters': String((word || placeholder).length),

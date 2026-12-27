@@ -8,6 +8,8 @@ import {
     type Photo,
 } from '@minomarkt/shared/shapes/catalogue';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -26,6 +28,7 @@ import {
     type PricedDish,
     priceNow,
 } from '~/features/menu';
+import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 import { readPageLinks } from '~/server/content/page-links';
@@ -38,6 +41,11 @@ import type { Suggestion } from './suggestion-groups';
 import type { SuggestionPrices } from './suggestion-list';
 
 const MOST_FAVOURITES = 6;
+
+interface InLanguage {
+    readonly locale: Locale;
+    readonly t: Translator<'common'>;
+}
 
 const NO_MENU: Menu = {
     categories: [],
@@ -87,22 +95,31 @@ export const readFavourites = cache(async (): Promise<DishCard[]> => {
         .map((dish) => DishCard.parse(dish));
 });
 
-function priceText(dish: PricedDish): string | null {
+function priceText(
+    dish: PricedDish,
+    { locale, t }: InLanguage,
+): string | null {
     const cents = priceNow(dish);
     if (cents === null) {
         return null;
     }
-    return dish.priceFrom ? `vanaf ${amountText(cents)}` : amountText(cents);
+    const amount = amountText(cents, { locale });
+    return dish.priceFrom ? `${t('price.from')} ${amount}` : amount;
 }
 
-function pricesOf({ dishes, packages }: Menu): SuggestionPrices {
+function pricesOf(
+    { dishes, packages }: Menu,
+    language: InLanguage,
+): SuggestionPrices {
     return Object.fromEntries([
         ...dishes.flatMap((dish): [string, string][] => {
-            const price = priceText(dish);
+            const price = priceText(dish, language);
             return price === null ? [] : [[dish.id, price]];
         }),
         ...packages.flatMap(({ id, priceCents }): [string, string][] =>
-            priceCents === null ? [] : [[id, amountText(priceCents)]],
+            priceCents === null
+                ? []
+                : [[id, amountText(priceCents, language)]],
         ),
     ]);
 }
@@ -121,10 +138,12 @@ function suggestionOf(dish: DishCard, index: number): Suggestion {
 }
 
 export const readSearchData = cache(async (): Promise<SearchData> => {
-    const [menu, favourites, list] = await Promise.all([
+    const [menu, favourites, list, locale, t] = await Promise.all([
         readMenuOrNothing(),
         readFavourites(),
         readListAtAlgolia(),
+        getLocale(),
+        getTranslations('common'),
     ]);
     return {
         drawings: Object.fromEntries(
@@ -135,15 +154,16 @@ export const readSearchData = cache(async (): Promise<SearchData> => {
         ),
         favourites: favourites.map(suggestionOf),
         list,
-        prices: pricesOf(menu),
+        prices: pricesOf(menu, { locale, t }),
     };
 });
 
 export const readSearchCategories = cache(
     async (): Promise<SearchCategory[]> => {
-        const [menu, { order }] = await Promise.all([
+        const [menu, { order }, t] = await Promise.all([
             readMenuOrNothing(),
             readPageLinks(),
+            getTranslations('common'),
         ]);
         const orderPage = order?.address ?? USUAL_ADDRESSES.order;
         const [, ...rows] = categoryRows(menu, listedDishes(menu));
@@ -165,8 +185,8 @@ export const readSearchCategories = cache(
         return [
             ...cards,
             {
-                count: `${packages.length} ${packages.length === 1 ? 'pakket' : 'pakketten'}`,
-                name: 'Pakketten',
+                count: t('count.packages', { count: packages.length }),
+                name: t('package.title'),
                 photo: pictured?.squarePhoto ?? pictured?.photo ?? null,
                 url: routes.packages,
             },

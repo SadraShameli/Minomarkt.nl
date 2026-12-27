@@ -11,10 +11,11 @@ import {
 import { fieldsOfBlock, PUBLISHED, readKept } from './read';
 
 export async function readSearchPages(): Promise<SearchPage[]> {
-    const lists = await readKept('search pages', [], (payload) =>
+    const lists = await readKept('search pages', [], (payload, words) =>
         Promise.all(
             SEARCHED_COLLECTIONS.map(async (collection) => {
                 const { docs } = await payload.find({
+                    ...words,
                     collection,
                     depth: 1,
                     draft: false,
