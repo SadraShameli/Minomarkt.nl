@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { faultsOf } from '../../../../../src/admin/components/settings/groups/pickup-days.tsx';
+import {
+    faultsOf,
+    hoursOf,
+} from '../../../../../src/admin/components/settings/groups/pickup-days.tsx';
 
 const TODAY = '2030-01-09';
 const HOURS = {
@@ -10,6 +13,19 @@ const HOURS = {
     opens: '12:00',
     reason: '',
 };
+
+describe('the hours that were seen', () => {
+    it.each([
+        [undefined, null],
+        [{ closes: null, opens: null }, null],
+        [
+            { closes: '18:00', opens: '12:00' },
+            { closes: '18:00', opens: '12:00' },
+        ],
+    ])('of %j are %j', (day, seen) => {
+        expect(hoursOf(day)).toEqual(seen);
+    });
+});
 
 describe('a day with other hours', () => {
     it.each([

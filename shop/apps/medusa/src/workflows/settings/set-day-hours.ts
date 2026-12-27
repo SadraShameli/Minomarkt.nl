@@ -23,6 +23,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '../../lib/problem.ts';
 import { isHeld } from '../../modules/pickup/count.ts';
 import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
@@ -61,16 +62,32 @@ export type OwnHours = z.infer<typeof OwnHours>;
 
 export const DayHoursBody = z.union([
     Confirmed,
-    z.strictObject({ hours: OwnHours }),
+    z.strictObject({ hours: OwnHours, seen: OwnHours }),
 ]);
 
 export type DayHoursBody = z.infer<typeof DayHoursBody>;
 
-const Asked = z.strictObject({ day: Day, hours: OwnHours, key: ActionKey });
+const Asked = z.strictObject({
+    day: Day,
+    hours: OwnHours,
+    key: ActionKey,
+    seen: OwnHours,
+});
 
 export interface SetDayHoursInput extends ActorInput {
     readonly day: Day;
     readonly hours: OwnHours;
+    readonly seen: OwnHours;
+}
+
+function requireSeenHours(
+    stored: Pick<StoredDay, 'closes' | 'opens'> | null,
+    seen: OwnHours,
+): void {
+    requireSameState(
+        [stored?.opens ?? null, stored?.closes ?? null],
+        stateOf([seen?.opens ?? null, seen?.closes ?? null]),
+    );
 }
 
 export function dayWithHours(
@@ -94,10 +111,11 @@ export function dayWithHours(
 
 async function readOutside(
     scope: MedusaContainer,
-    { day, hours }: Pick<SetDayHoursInput, 'day' | 'hours'>,
+    { day, hours, seen }: Pick<SetDayHoursInput, 'day' | 'hours' | 'seen'>,
 ): Promise<string[]> {
     const pickup = scope.resolve<PickupService>(PICKUP_MODULE);
     const [stored] = await pickup.listPickupDays({ day }, { take: 1 });
+    requireSeenHours(stored ?? null, seen);
     if (stored?.closed) {
         return [];
     }
@@ -134,7 +152,7 @@ async function readOutside(
 const saveHoursStep = createStep(
     'save-day-hours',
     async (
-        { actor, channel, day, hours }: SetDayHoursInput,
+        { actor, channel, day, hours, seen }: SetDayHoursInput,
         { container },
     ) =>
         orRefuse(
@@ -147,12 +165,22 @@ const saveHoursStep = createStep(
             },
             async () => {
                 requireDayAhead(day);
-                const outside = await readOutside(container, { day, hours });
+                const outside = await readOutside(container, {
+                    day,
+                    hours,
+                    seen,
+                });
                 const changed = await container
                     .resolve<PickupService>(PICKUP_MODULE)
-                    .saveDay(container, day, (stored) =>
-                        dayWithHours(stored, day, hours, idOfActor(actor)),
-                    );
+                    .saveDay(container, day, (stored) => {
+                        requireSeenHours(stored, seen);
+                        return dayWithHours(
+                            stored,
+                            day,
+                            hours,
+                            idOfActor(actor),
+                        );
+                    });
                 if (!changed.isChanged) {
                     return refuseSameDay(container, changed);
                 }
@@ -209,7 +237,7 @@ export async function startDayHours(
     const asked =
         'confirmation' in body
             ? await readConfirmed(scope, asker, action, body, Asked)
-            : { day, hours: body.hours, key: randomUUID() };
+            : { day, hours: body.hours, key: randomUUID(), seen: body.seen };
     if (asked.day !== day) {
         throwProblem(ProblemCode.NotFound, {});
     }

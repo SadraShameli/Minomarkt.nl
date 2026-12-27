@@ -162,7 +162,12 @@ async function ensurePickupDays(container: Container): Promise<void> {
         const day = dayOf(dateOf({ daysFromNow, time: '12:00' }));
         if (opens !== null && closes !== null) {
             await setDayHours(container).run({
-                input: { ...newAct(), day, hours: { closes, opens } },
+                input: {
+                    ...newAct(),
+                    day,
+                    hours: { closes, opens },
+                    seen: null,
+                },
             });
         }
         if (isClosed) {
