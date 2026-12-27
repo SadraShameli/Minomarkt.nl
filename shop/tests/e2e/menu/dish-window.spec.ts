@@ -203,7 +203,7 @@ test('a card that is still sliding in opens at the first tap', async ({
         .locator('[data-entered=waiting], [data-entered=entering]')
         .getByRole('button', { name: /^Bestellen/ })
         .first();
-    await button.evaluate((element) => {
+    await button.evaluate((element: HTMLElement) => {
         element.scrollIntoView({ behavior: 'instant', block: 'center' });
         element.click();
     });

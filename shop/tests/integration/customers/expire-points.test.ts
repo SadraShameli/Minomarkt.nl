@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
@@ -47,9 +48,8 @@ async function add(
     madeAt: Date,
     changes: Record<string, unknown> = {},
 ): Promise<void> {
-    await points.createPointsEntries({
+    const { id } = await points.createPointsEntries({
         cause: PointsCause.PickedUp,
-        created_at: madeAt,
         customer_id: customerId,
         key: randomUUID(),
         kind: amount > 0 ? PointsKind.Earned : PointsKind.Redeemed,
@@ -57,6 +57,10 @@ async function add(
         state: PointsState.Final,
         ...changes,
     });
+    await shop.scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)('points_entry')
+        .where({ id })
+        .update({ created_at: madeAt });
 }
 
 function expired() {

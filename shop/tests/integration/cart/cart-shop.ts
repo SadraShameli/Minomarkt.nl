@@ -5,7 +5,6 @@ import {
     ContainerRegistrationKeys,
     Modules,
     PriceListStatus,
-    PriceListType,
     ProductStatus,
 } from '@medusajs/framework/utils';
 import { createPriceListsWorkflow } from '@medusajs/medusa/core-flows';
@@ -139,7 +138,6 @@ export async function putOnOffer(
                     ],
                     status: PriceListStatus.ACTIVE,
                     title: 'Verzonnen aanbieding',
-                    type: PriceListType.SALE,
                 },
             ],
         },
@@ -229,14 +227,11 @@ export async function setCampaign(
     promotionId: string,
     period: { ends_at?: Date; starts_at?: Date },
 ): Promise<void> {
-    await scope.resolve(Modules.PROMOTION).updatePromotions({
-        campaign: {
-            campaign_identifier: randomUUID(),
-            name: 'Verzonnen periode',
-            ...period,
-        },
-        id: promotionId,
+    const promotions = scope.resolve(Modules.PROMOTION);
+    const { campaign } = await promotions.retrievePromotion(promotionId, {
+        relations: ['campaign'],
     });
+    await promotions.updateCampaigns({ ...period, id: campaign?.id ?? '' });
 }
 
 export async function saveSetting(

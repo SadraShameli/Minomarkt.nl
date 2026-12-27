@@ -83,7 +83,12 @@ function refundReceiptOf(orderId: string, refundId: string) {
 
 async function changeLine(
     orderId: string,
-    changes: Parameters<OrdersService['updateOrderLineAmounts']>[0],
+    changes: Partial<
+        Record<
+            'amount' | 'gross_cents' | 'net_cents' | 'vat_cents' | 'vat_rate',
+            number
+        >
+    >,
 ): Promise<void> {
     const orders = service<OrdersService>(ORDERS_MODULE);
     const [line] = await orders.listOrderLineAmounts({ order_id: orderId });

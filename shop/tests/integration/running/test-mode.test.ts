@@ -453,7 +453,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     },
     [OutsideService.SearchEngines]: async () => {
         for (const path of ['/', '/producten/', '/robots.txt']) {
-            const answer = proxy(
+            const answer = await proxy(
                 new NextRequest(`https://shop.example.test${path}`),
             );
             expect(answer.headers.get('X-Robots-Tag')).toBe('noindex');

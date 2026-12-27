@@ -78,7 +78,7 @@ async function sentProduct(
 async function expectAtGoogle(
     google: GoogleShop,
     key: DishKey,
-    attributes: object,
+    attributes: Record<string, unknown>,
 ): Promise<void> {
     await expect
         .poll(

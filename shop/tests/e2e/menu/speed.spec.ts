@@ -30,8 +30,8 @@ declare global {
     }
 }
 
-function followSpeed(page: Page): Promise<void> {
-    return page.addInitScript(() => {
+async function followSpeed(page: Page): Promise<void> {
+    await page.addInitScript(() => {
         const measured = { largestPaintMs: 0, movedLayout: 0, pressMs: 0 };
         window.measured = measured;
         const follow = (

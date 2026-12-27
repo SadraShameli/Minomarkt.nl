@@ -76,6 +76,7 @@ async function letTimePass(id: string): Promise<void> {
 async function mailWasSent(requestId: string, state: MessageState) {
     await system.addMessages([
         {
+            about: [],
             channel: MessageChannel.Email,
             dueAt: new Date(),
             key: `account:${MessageKind.PrivacyErased}:${requestId}`,

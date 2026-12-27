@@ -127,7 +127,11 @@ test.describe('what is closed', () => {
     test('is not there on the staff address, whatever key is sent', async ({
         ownerPage,
     }) => {
-        for (const headers of [{}, { 'x-site-key': 'verzonnen-sleutel' }]) {
+        const sent: readonly Record<string, string>[] = [
+            {},
+            { 'x-site-key': 'verzonnen-sleutel' },
+        ];
+        for (const headers of sent) {
             for (const path of NOT_ON_STAFF_ADDRESS) {
                 const answer = await ownerPage.request.get(path, { headers });
                 expect(answer.status(), path).toBe(404);

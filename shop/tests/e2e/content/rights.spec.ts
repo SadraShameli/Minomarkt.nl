@@ -136,11 +136,12 @@ test('one photo by its name is open to everyone', async ({
 
 test("another website cannot use the owner's cookie", async ({ content }) => {
     const title = ownName('Van een andere site');
-    for (const headers of [
+    const sent: readonly Record<string, string>[] = [
         { origin: 'https://other.example.test' },
         { 'sec-fetch-site': 'cross-site' },
         {},
-    ]) {
+    ];
+    for (const headers of sent) {
         const answer = await content.page.request.post(
             siteAddress('/api/pages'),
             { data: { _status: 'published', title }, headers },

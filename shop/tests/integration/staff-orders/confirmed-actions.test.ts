@@ -13,6 +13,7 @@ import {
     startReopeningDay,
 } from '@minomarkt/medusa/src/workflows/staff-orders/confirm-day';
 import {
+    type RefundBody,
     RefundWork,
     startPreview,
     startRefunding,
@@ -114,13 +115,13 @@ describe('giving money back', () => {
         const { key } = await startPreview(shop.scope, askerOf(noor), orderId, {
             target,
         });
-        const wanted = {
+        const wanted: RefundBody = {
             previewKey: key,
             reason: 'Te zout',
             stock: [],
             target,
             work: RefundWork.Refund,
-        } as const;
+        };
         const done = await refund(codeOf(await problemOf(refund(wanted))));
         expect(done.leftToRefundCents).toBe(SOUP_CENTS - 200);
         expect((await problemOf(refund(wanted)))?.code).toBe(

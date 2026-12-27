@@ -1,6 +1,6 @@
 import { GONE_DISH } from '@minomarkt/infra/start-data/data/pages';
 
-import { refusalOf, siteAddress } from '../pages/content.ts';
+import { type ContentRecord, refusalOf, siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 
 const PLANNED_WITHIN_MS = 180_000;
@@ -17,7 +17,7 @@ const TIME = new Intl.DateTimeFormat('nl-NL', {
     timeZone: 'Europe/Amsterdam',
 });
 
-function pathOf({ address }: { readonly address?: unknown }): string {
+function pathOf({ address }: ContentRecord): string {
     return `/${String(address)}/`;
 }
 

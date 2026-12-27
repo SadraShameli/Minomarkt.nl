@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { isActive } from '@minomarkt/medusa/src/modules/printing/job-machine';
@@ -42,10 +43,13 @@ async function loseEvent(orderId: string, madeAt: Date): Promise<void> {
     const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     const [record] = await orders.listOrderRecords({ order_id: orderId });
     await orders.updateOrderRecords({
-        created_at: madeAt,
         id: record?.id ?? '',
         received_at: addMinutes(new Date(), -10),
     });
+    await shop.scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)('order_record')
+        .where({ order_id: orderId })
+        .update({ created_at: madeAt });
     await printingOf(shop).deletePrintJobs(
         (await jobsOf(shop, orderId)).map(({ id }) => id),
     );
