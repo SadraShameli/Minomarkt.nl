@@ -380,10 +380,11 @@ describe('a mail when the mails of its part are used', () => {
         kind:
             | typeof MessageKind.PasswordChanged
             | typeof MessageKind.StockAlertBack,
+        receiver: null | string = 'anna@example.test',
     ): QueueMessageInput => ({
         key: `test:${kind}`,
         kind,
-        receiver: 'anna@example.test',
+        receiver,
         subject: { id: 'cus_1', type: 'customer' },
         values: valuesOf(kind),
     });
@@ -435,10 +436,7 @@ describe('a mail when the mails of its part are used', () => {
     );
 
     it('says that there is no address before it says anything else', async () => {
-        const answer = await run({
-            ...toPerson(MessageKind.StockAlertBack),
-            receiver: null,
-        });
+        const answer = await run(toPerson(MessageKind.StockAlertBack, null));
         expect(answer).toBe('no_address');
     });
 });
