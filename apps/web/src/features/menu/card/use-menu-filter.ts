@@ -2,19 +2,14 @@
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DishLabel } from '@minomarkt/shared/values/catalogue';
-import { useQueryStates } from 'nuqs';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { measureTypedWord } from '~/features/measuring';
 import { cleanWord } from '~/features/menu/catalogue/selection';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import {
-    type CardFilter,
-    MENU_FILTER_KEYS,
-    MENU_FILTER_PARSERS,
-    pressLabel,
-} from './menu-filter-state';
+import type { AddressFilter } from './filter-in-address';
+import { type CardFilter, pressLabel } from './menu-filter-state';
 import { searchCard } from './search-card-action';
 
 interface Found {
@@ -35,12 +30,12 @@ export interface MenuFilterState {
 }
 
 const TYPING_PAUSE_MS = 150;
+const NOTHING_ASKED: AddressFilter['asked'] = { labels: [], word: '' };
 
-export function useMenuFilter(): MenuFilterState {
-    const [asked, setAsked] = useQueryStates(MENU_FILTER_PARSERS, {
-        scroll: false,
-        urlKeys: MENU_FILTER_KEYS,
-    });
+export function useMenuFilter(
+    inAddress: AddressFilter | null,
+): MenuFilterState {
+    const asked = inAddress?.asked ?? NOTHING_ASKED;
     const word = cleanWord(asked.word);
     const [typed, setTyped] = useState(word);
     const [found, setFound] = useState<Found | null>(null);
@@ -55,7 +50,9 @@ export function useMenuFilter(): MenuFilterState {
 
     const write = (next: Partial<typeof asked>): void => {
         const isFirst = asked.word === '' && asked.labels.length === 0;
-        void setAsked(next, { history: isFirst ? 'push' : 'replace' });
+        void inAddress?.setAsked(next, {
+            history: isFirst ? 'push' : 'replace',
+        });
     };
 
     const cancel = (): void => {
@@ -158,7 +155,7 @@ export function useMenuFilter(): MenuFilterState {
             setFound(null);
             setFailed(false);
             setWaiting(false);
-            void setAsked({ labels: [], word: '' }, { history: 'replace' });
+            void inAddress?.setAsked(NOTHING_ASKED, { history: 'replace' });
         },
         filter,
         hasFailed,

@@ -238,7 +238,24 @@ Nobody waits for a renewal (C83). The visit that finds an answer older than 60 s
 
 A dish page and a package page take everything from `Menu`, also the related ones. Only the reviews of the dish are asked apart, and without an answer the page is shown without them.
 
-**The upper limit is 1 hour, as long as Medusa or Payload answers.** It only matters when the message of a change was lost and nobody visited in between. The first visitor after such an hour waits for the renewal, for at most 2 seconds per answer. When Medusa or Payload is silent, the last answer stays, however old, so that the pages stay. The list of addresses follows the same limit, and an unknown address always asks again.
+**The upper limit of an answer is 1 hour, as long as Medusa or Payload answers.** For a kept page see above. It only matters when the message of a change was lost and nobody visited in between. The first visitor after such an hour waits for the renewal, for at most 2 seconds per answer. When Medusa or Payload is silent, the last answer stays, however old, so that the pages stay. The list of addresses follows the same limit, and an unknown address always asks again.
+
+### Pages kept whole
+
+This needs `cacheComponents`. A page is either kept whole or made for one visit; no page is sent as a frame with a hole. A kept page holds nothing of a visitor: the browser asks for the cart, the name, saved dishes and the cookie choice.
+
+| Pages | Made |
+| --- | --- |
+| Home, a dish, a package, an article, and pages of texts whose parts read no query, cookie or header | At the first visit in a language, whole before the first byte, so an unknown address answers 404. Then given from memory |
+| Category, tag, diet, allergen, ingredient, all packages, search, cart, checkout, account, order, links from a mail, previews, the menu designs and the content admin | For every visit |
+| Pages of texts that do read one: the order page, the list of the knowledge base, Menu TV, the welcome page and a page with a password | For every visit. Next.js finds that out itself, and has then already sent 200. That is right, because the list of addresses knows that the page exists |
+| "Deze pagina is op", and every address with a query, also one from an ad | For every visit. Next.js writes the address of the first visitor in the page, so a kept page may only come from an address without a query |
+
+- **Age.** The names of everything it read make a page old, and so do 60 seconds. The next visitor then gets it once more while the new one is made (C83). A page has no upper limit: after a quiet night the first visitor sees the page of the evening before, once. An upper limit would make Next.js forget the last answers too, just when Medusa or Payload may be silent.
+- **Not complete, not kept.** When Medusa or Payload gives no answer and nothing was kept, the doors `shop.ts` and `content/read.ts` wait for `io()`. That stops a page that is being made to be kept, and does nothing during a visit: the page then misses that part for this visitor only.
+- **The build has no data.** It makes every page once for the language `-`, which no address reaches, and stops there. After a start the memory is empty.
+- **The status.** Next.js sends 200 before a page that is made in parts, so a 404 or a redirect would come too late. `proxy.ts` therefore adds `MinoPerVisit` to the name of the browser for every page that is not kept, and `htmlLimitedBots` in `next.config.ts` makes Next.js finish the start of such a page first.
+- **A page that is left** is emptied by the `template.tsx` of its folder. Every folder below which pages follow each other has one. Nothing typed, opened or private stays in the document.
 
 | What may lag                                           | Why that is safe                                                                                               |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |

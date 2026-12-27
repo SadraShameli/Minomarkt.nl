@@ -3,6 +3,7 @@ import * as z from 'zod';
 import { ShopMap } from '~/components/map/shop-map';
 import { ContactDetails, ContactPart } from '~/components/page/contact-details';
 import { OpeningHours } from '~/components/page/opening-hours';
+import { presentMoment } from '~/lib/present-moment';
 import { readSettings } from '~/server/shop';
 import { TextValue, Words } from '~/views/parts/block-values';
 import { answerOrNull } from '~/views/parts/shop-answer';
@@ -70,7 +71,7 @@ export async function GoogleMap({ block }: BlockProps) {
                 )}
                 {known && values.showHours !== false && (
                     <OpeningHours
-                        now={new Date().toISOString()}
+                        now={new Date(presentMoment()).toISOString()}
                         pickupHours={hoursOf(true)}
                         shopHours={hoursOf(false)}
                     />

@@ -162,13 +162,27 @@ Three ways to give the pages their data:
 | **B. Cache Components, with data at the build** | The complete new model | Breaks the rule of a build without a database |
 | **C. Cache Components, build without data** | No new rule | The prepared page is only a waiting look |
 
-**Advice: way A now**, on the pages below, and Cache Components after Payload 4 is stable. Next.js 17 makes it the standard, so it will come.
+**Chosen on 27 December: C, without the waiting look.** The language is a parameter above the root layout. When a build does not know such a parameter, Next.js never sends a half page for it: it waits for the whole page at the first visit and keeps that (`next/build/static-paths/app.js:215`, `next/build/templates/app-page-runtime.js:389,752`). So the build needs no data, and a kept page has its own status and no late part. The rules: [store-api.md](../contracts/store-api.md#pages-kept-whole).
 
-Steps for Cache Components, in order: 1. decide where the build gets its data; 2. decide about 5 minutes; 3. trial build in a separate branch with both settings on; 4. remove the two old settings; 5. repair the admin and test it by hand; 6. `instant = false` on every page; 7. repair the clock; 8. one page at a time, first the dish; 9. turn on `partialPrefetching`; 10. replace `when-made.test.ts`; 11. in the same merge as step 3, change the places under "Styles and searches that reach a left page".
+| Step | State on the branch |
+| --- | --- |
+| 1. Where the build gets its data | Nowhere. It knows only the language `-`, and `lib/i18n/request.ts` stops there |
+| 2. Five minutes in the browser | Not needed: a page is loaded ahead whole. A page loaded ahead still lives 30 seconds |
+| 3. Trial with both settings | Written, never built or run |
+| 4. Two old settings | Removed. The letters of the mails are read with `'use cache'` at the build |
+| 5. The admin | `instant = false` and `connection()` in the three files. To be tried by hand |
+| 6. `instant = false` | On the root layouts, which covers every page below |
+| 7. The clock | `lib/present-moment.ts`, as Next.js itself advises (`next/server/node-environment-extensions/date.js:8`) |
+| 8. One page at a time | Home, dish, package, article and most pages of texts are kept, not the order page and the list of the knowledge base, because they read the query. The menu reads its filter only in the browser, or it would be made at every visit |
+| 9. `partialPrefetching` | On |
+| 10. `when-made.test.ts` | Replaced |
+| 11. Left pages | `template.tsx` empties a left page, so the searches below find nothing. The bar of a page and the footer of the home page take their mark away in the same moment |
 
 ### Styles and searches that reach a left page
 
 **Today a left page is not kept in the document.** Read in Next.js 16.5.3: one page is kept without `cacheComponents` and three with it (`next/client/components/bfcache-state-manager.js:13`), and only then a left page stays in the document, inside a hidden `<Activity>` (`next/client/components/layout-router.js:518-519`). The switch is `config.cacheComponents` (`next/build/define-env.js:55,86`). `next.config.ts` does not set it, and Payload only reads it (`@payloadcms/next/dist/withPayload/withPayload.js:26`). So nothing is wrong now.
+
+Two corrections. The open page always stands before the left ones (`next/client/components/bfcache-state-manager.js`), so a search for one fixed id already found the right part. And the list misses `data-messages-beside` and the colours of `components/page/panels.tsx:39-43`. All of them are solved by emptying a left page.
 
 With Cache Components these places must change in the same merge. `:has()` and `querySelector` also find what is hidden. React does run the clean-up of effects when it hides a page, so a mark that an effect sets on `<html>` and takes away again is right, as `usePageMark` of sadra.nl does.
 

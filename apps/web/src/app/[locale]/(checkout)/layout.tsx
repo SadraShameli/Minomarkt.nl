@@ -11,7 +11,11 @@ import { ArrivedMessages } from '~/components/messages/arrived-messages';
 import { PartMessages } from '~/components/part-messages';
 import { CheckoutHeader } from '~/features/checkout/checkout-header';
 import { CheckoutPartsProvider } from '~/features/checkout/checkout-parts';
+import { buildOnlyLocale } from '~/lib/build-only';
 import { NONCE_HEADER } from '~/lib/checkout-policy';
+
+export const generateStaticParams = buildOnlyLocale;
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('checkout');

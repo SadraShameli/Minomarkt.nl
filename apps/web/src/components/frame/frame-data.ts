@@ -16,6 +16,7 @@ import { routeAddress } from '~/components/map/shop-map';
 import { MenuPlace } from '~/content/collections/menus';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import type { Translator } from '~/lib/i18n/translator';
+import { presentMoment } from '~/lib/present-moment';
 import { routes } from '~/lib/routes';
 import type { LinkView } from '~/server/content-view';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
@@ -213,7 +214,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             routeAddress: settings && routeAddress(settings.keys),
             shopName: SHOP_NAME,
             showsSocials: choices?.settings.showSocials ?? true,
-            year: dayOf(new Date()).slice(0, 4),
+            year: dayOf(new Date(presentMoment())).slice(0, 4),
         },
         header: {
             contactUrl: pages.contact,

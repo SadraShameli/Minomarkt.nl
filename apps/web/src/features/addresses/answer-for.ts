@@ -11,6 +11,7 @@ import { isReading } from '~/lib/requests';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 
 import { keepAddressBook } from './address-book';
+import { headersOfPage } from './kept-pages';
 import { isForOthers, pathInLanguage, resolveAddress } from './resolve';
 import { AddressAnswerKind, type WelcomePage } from './types';
 
@@ -94,7 +95,7 @@ async function findAnswer(
     ) {
         const page = insideLocalePath(MISSING_PAGE, locale);
         return NextResponse.rewrite(new URL(page, request.url), {
-            request: { headers },
+            request: { headers: headersOfPage(headers, MISSING_PAGE, search) },
             status: NOT_FOUND,
         });
     }

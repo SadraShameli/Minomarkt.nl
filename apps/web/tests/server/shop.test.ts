@@ -37,16 +37,25 @@ import {
     signInWithPassword,
 } from '~/server/shop';
 
-const { earlier, incoming, keepAs, KEY, readHeaders, readSession, SITE_KEY } =
-    vi.hoisted(() => ({
-        earlier: [] as unknown[],
-        incoming: new Map<string, string>(),
-        keepAs: vi.fn(),
-        KEY: 'pk_invented',
-        readHeaders: vi.fn(),
-        readSession: vi.fn(),
-        SITE_KEY: 'invented-key-of-this-test-only-1',
-    }));
+const {
+    earlier,
+    incoming,
+    io,
+    keepAs,
+    KEY,
+    readHeaders,
+    readSession,
+    SITE_KEY,
+} = vi.hoisted(() => ({
+    earlier: [] as unknown[],
+    incoming: new Map<string, string>(),
+    io: vi.fn(),
+    keepAs: vi.fn(),
+    KEY: 'pk_invented',
+    readHeaders: vi.fn(),
+    readSession: vi.fn(),
+    SITE_KEY: 'invented-key-of-this-test-only-1',
+}));
 
 vi.mock('@minomarkt/observability/logger', async (load) => ({
     ...(await load<object>()),
@@ -60,8 +69,10 @@ vi.mock('~/environment', () => ({
     },
 }));
 vi.mock('next/headers', () => ({ headers: readHeaders }));
+vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
 vi.mock('~/server/session', () => ({ readSession }));
 vi.mock('next/cache', () => ({
+    io,
     unstable_cache: (
         read: () => Promise<unknown>,
         _name: string[],
@@ -276,20 +287,24 @@ describe('what everybody may see', () => {
         });
 
         it('is gone when the shop says so', async () => {
+            io.mockClear();
             ask.mockResolvedValue(new Response(null, { status: 404 }));
             await expect(readStatus()).resolves.toEqual({
                 code: ProblemCode.NotFound,
                 values: {},
             });
+            expect(io).not.toHaveBeenCalled();
         });
     });
 
     it('is a refusal when nothing was kept and the shop is silent', async () => {
+        io.mockClear();
         ask.mockRejectedValue(new TypeError('fetch failed'));
         await expect(readMenu()).resolves.toEqual({
             code: ProblemCode.Busy,
             values: {},
         });
+        expect(io).toHaveBeenCalledOnce();
     });
 });
 

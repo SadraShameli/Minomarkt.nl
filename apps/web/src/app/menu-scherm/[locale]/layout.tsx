@@ -6,11 +6,16 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 
 import { PartMessages } from '~/components/part-messages';
 import { LETTERS } from '~/fonts/fonts';
 import { OtherLetters } from '~/fonts/other-letters';
+import { buildOnlyLocale } from '~/lib/build-only';
 import { PARTS_OF_EVERY_PAGE, pickParts } from '~/lib/i18n/message-parts';
+
+export const generateStaticParams = buildOnlyLocale;
+export const instant = false;
 
 export const metadata: Metadata = {
     robots: { follow: false, index: false },
@@ -20,6 +25,7 @@ export default async function FileLayout({
     children,
     params,
 }: LayoutProps<'/menu-scherm/[locale]'>) {
+    await connection();
     const { locale } = await params;
     if (!isLocale(locale)) {
         notFound();

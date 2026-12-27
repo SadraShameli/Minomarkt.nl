@@ -5,8 +5,10 @@ import { withPayload } from '@payloadcms/next/withPayload';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots.js';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
+import { MADE_PER_VISIT } from './src/lib/made-per-visit.ts';
 
 const {
     NEXT_DEPLOYMENT_ID: version,
@@ -20,7 +22,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 const RELOADING_HEADER = 'Critical-CH';
 const BYTES_PER_WORKER = 4 * 1024 ** 3;
-const BYTES_OF_KEPT_PAGES = 128 * 1024 ** 2;
+const BYTES_OF_KEPT_PAGES = 256 * 1024 ** 2;
 
 const withNextIntl = createNextIntlPlugin({
     experimental: {
@@ -46,6 +48,7 @@ const config: NextConfig = {
         output: 'standalone' as const,
     }),
     ...(!isProduction && { logging: { browserToTerminal: true } }),
+    cacheComponents: true,
     cacheMaxMemorySize: BYTES_OF_KEPT_PAGES,
     devIndicators: false,
     experimental: {
@@ -62,6 +65,10 @@ const config: NextConfig = {
         turbopackPluginRuntimeStrategy: 'childProcesses',
         turbopackRustReactCompiler: true,
     },
+    htmlLimitedBots: new RegExp(
+        `${HTML_LIMITED_BOT_UA_RE.source}|${MADE_PER_VISIT}`,
+        'i',
+    ),
     images: { ...PHOTO_SETTINGS, customCacheHandler: isAotBuild },
     headers: () =>
         Promise.resolve([
@@ -86,6 +93,7 @@ const config: NextConfig = {
             },
         ]),
     outputFileTracingRoot: workspace,
+    partialPrefetching: true,
     poweredByHeader: false,
     reactCompiler: true,
     skipTrailingSlashRedirect: true,

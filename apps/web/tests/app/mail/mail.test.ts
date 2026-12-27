@@ -29,7 +29,9 @@ vi.mock('~/environment', () => ({
         },
     },
 }));
+vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
 vi.mock('next/cache', () => ({
+    cacheLife: vi.fn(),
     unstable_cache: (
         read: () => Promise<unknown>,
         name: string[],

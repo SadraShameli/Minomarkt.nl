@@ -120,7 +120,7 @@ The proxy decides once, from the address, and shows the page below `app/[locale]
 
 The header from outside is thrown away for every address that has a language. `request.test.ts` guards that no other file reads it.
 
-What still makes every page anew is `await connection()` in the layouts and the parts of one visitor, not the language. That belongs to the work on speed.
+Which pages are kept per language, and which are made for every visit: [store-api.md](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole).
 
 ### Texts
 
