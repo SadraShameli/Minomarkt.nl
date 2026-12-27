@@ -1,15 +1,22 @@
 import type { PayloadRequest } from 'payload';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { nameReplacedFile } from '~/content/hooks/new-file-name';
+import { nameReplacedPhoto } from '~/content/hooks/new-file-name';
 
-type OperationArguments = Parameters<typeof nameReplacedFile>[0];
+type OperationArguments = Parameters<typeof nameReplacedPhoto>[0];
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 
-async function nameAfter(operation: string, name: string) {
-    const req = { file: { name } } as unknown as PayloadRequest;
-    await nameReplacedFile({ operation, req } as unknown as OperationArguments);
+async function nameAfter(
+    operation: string,
+    name: string,
+    mimetype = 'image/jpeg',
+) {
+    const req = { file: { mimetype, name } } as unknown as PayloadRequest;
+    await nameReplacedPhoto({
+        operation,
+        req,
+    } as unknown as OperationArguments);
     return req.file?.name;
 }
 
@@ -21,7 +28,7 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-it('gives a replaced file a name that no file had before', async () => {
+it('gives a replaced photo a name that no file had before', async () => {
     const first = await nameAfter('update', 'pizza.margherita.jpg');
     expect(first).toBe(`pizza.margherita-${NOW.getTime()}.jpg`);
     vi.advanceTimersByTime(1000);
@@ -30,6 +37,12 @@ it('gives a replaced file a name that no file had before', async () => {
     );
 });
 
-it('leaves the name of a new file as it is', async () => {
+it('leaves the name of a new photo as it is', async () => {
     expect(await nameAfter('create', 'pizza.jpg')).toBe('pizza.jpg');
+});
+
+it('leaves the name of another file, which visitors read', async () => {
+    expect(await nameAfter('update', 'menu.pdf', 'application/pdf')).toBe(
+        'menu.pdf',
+    );
 });

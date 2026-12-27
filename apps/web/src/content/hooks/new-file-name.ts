@@ -2,14 +2,20 @@ import path from 'node:path';
 
 import type { CollectionBeforeOperationHook } from 'payload';
 
+import { isShownKind } from '~/content/utilities/photo-kinds';
+
 const MOMENT_OF_EARLIER = /-\d{13}$/;
 
-export const nameReplacedFile: CollectionBeforeOperationHook = ({
+export const nameReplacedPhoto: CollectionBeforeOperationHook = ({
     operation,
     req,
 }) => {
     const { file } = req;
-    if (operation !== 'update' || file === undefined) {
+    if (
+        operation !== 'update' ||
+        file === undefined ||
+        !isShownKind(file.mimetype)
+    ) {
         return;
     }
     const { ext, name } = path.parse(file.name);
