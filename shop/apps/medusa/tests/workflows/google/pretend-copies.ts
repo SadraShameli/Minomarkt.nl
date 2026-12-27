@@ -5,8 +5,8 @@ import {
     Modules,
 } from '@medusajs/framework/utils';
 
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import { pretendClaims } from '../../lib/pretend-claims.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import { pretendClaims } from '@minomarkt/medusa/tests/lib/pretend-claims';
 
 export interface CopyRow {
     attempts: number;

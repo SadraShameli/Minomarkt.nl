@@ -1,5 +1,4 @@
 import { amountText } from '@minomarkt/shared/amounts';
-import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
@@ -14,6 +13,7 @@ import type { ShopDetails } from '../define.ts';
 import { DashboardPage, inDashboard, onSite } from './addresses.ts';
 import { dateText, momentText, pickupText } from './dutch.ts';
 import {
+    CUSTOMER_STATE_NAMES,
     ORDER_STATE_NAMES,
     PAY_METHOD_NAMES,
     SOURCE_NAMES,
@@ -29,6 +29,12 @@ export interface Row {
     value: string;
 }
 
+export interface TotalRow extends Row {
+    details: string;
+    isTotal: boolean;
+    was: string | null;
+}
+
 export interface Changed {
     now: string;
     was: string | null;
@@ -36,7 +42,7 @@ export interface Changed {
 
 export interface DishRow {
     key: string;
-    amount: Changed;
+    amount: string;
     choices: readonly string[];
     inPackage: boolean;
     mailNote: string;
@@ -63,7 +69,7 @@ export interface OrderContent {
     number: string;
     placedOn: string;
     rows: readonly ContentRow[];
-    totals: readonly (Row & { isTotal: boolean })[];
+    totals: readonly TotalRow[];
 }
 
 function isForShop(order: MailOrder): order is ShopOrder {
@@ -82,9 +88,16 @@ function changed(was: string, now: string): Changed {
     return { now, was: was === now ? null : was };
 }
 
+function choiceLines({ choices }: OrderLine): string[] {
+    const groups = Map.groupBy(choices, ({ groupTitle }) => groupTitle);
+    return [...groups].map(
+        ([title, chosen]) =>
+            `${title}: ${chosen.map(({ label }) => label).join(', ')}`,
+    );
+}
+
 function dishRow(line: OrderLine, order: MailOrder): DishRow {
     const gross = sum(goodsOf(line).map(({ grossCents }) => grossCents));
-    const refunded = Math.min(gross, line.refunded.grossCents);
     const number =
         isForShop(order) && line.productNumber
             ? ` (#${line.productNumber})`
@@ -92,8 +105,8 @@ function dishRow(line: OrderLine, order: MailOrder): DishRow {
 
     return {
         key: line.id,
-        amount: changed(amountText(gross), amountText(gross - refunded)),
-        choices: line.choices.map(choiceText),
+        amount: amountText(gross),
+        choices: choiceLines(line),
         inPackage: line.package !== null,
         mailNote: order.payState === PayState.ToPay ? '' : line.mailNote,
         name: `${line.name}${number}`,
@@ -219,7 +232,7 @@ function shopRows(order: MailOrder): Row[] {
             label: 'Bestelbron',
             value: [SOURCE_NAMES[source], detail].filter(Boolean).join(' · '),
         },
-        { label: 'Betalingsnummer', value: payments.join('\n') },
+        { label: 'Transactiereferentie', value: payments.join('\n') },
     ];
 }
 
@@ -235,7 +248,7 @@ function factRows(order: MailOrder): Row[] {
         { label: 'Naam afhaler', value: collector?.name || fullName(contact) },
         { label: 'Contacttelefoon', value: collector?.phone || contact.phone },
         { label: 'Geplaatst op', value: momentText(order.placedAt) },
-        { label: 'Bestelstatus', value: ORDER_STATE_NAMES[state] },
+        { label: 'Bestelstatus', value: (isForShop(order) ? ORDER_STATE_NAMES : CUSTOMER_STATE_NAMES)[state] },
         { label: 'Betaald op', value: paid ? momentText(paid) : '' },
         {
             label: 'Toegepaste kortingen',
@@ -256,45 +269,55 @@ function factRows(order: MailOrder): Row[] {
     ].filter(({ value }) => value !== '');
 }
 
-function totalRows(order: MailOrder): OrderContent['totals'] {
+function vatText({ amounts, lines }: MailOrder): string {
+    const parts = amounts.rates
+        .filter(({ vatCents }) => vatCents > 0)
+        .map(({ vatCents, vatRate }) => {
+            const refunded = sum(
+                lines
+                    .filter((line) =>
+                        goodsOf(line).some((goods) => goods.vatRate === vatRate),
+                    )
+                    .map((line) => line.refunded.vatCents),
+            );
+            return `${amountText(vatCents - refunded)} BTW ${vatRate / HUNDREDTHS}%`;
+        });
+    return parts.length > 0 ? `(inclusief ${parts.join(', ')})` : '';
+}
+
+function totalRows(order: MailOrder): TotalRow[] {
     const { amounts, method, openCents, way } = order;
-    const { grossCents, netCents, packageCents } = amounts.total;
+    const { couponCents, grossCents, netCents, packageCents, pointsCents } =
+        amounts.total;
+    const discount = couponCents + pointsCents;
     const deposit = separateDeposit(order);
     const refunded = refundedOf(order);
-    const vat = amounts.rates.filter(({ vatCents }) => vatCents > 0);
     const wayName = way === WayToPay.Cash ? way : method;
-    const plain = [
-        {
-            label: 'Subtotaal',
-            value: amountText(grossCents - deposit - packageCents),
-        },
-        ...discountRows(order),
-        { label: 'Statiegeld', value: deposit > 0 ? amountText(deposit) : '' },
-        {
-            label: 'Betaalmethode',
-            value: wayName ? PAY_METHOD_NAMES[wayName] : '',
-        },
-        ...vat.map(({ vatCents, vatRate }) => ({
-            label: `Inclusief ${vatRate / HUNDREDTHS}% btw`,
-            value: amountText(vatCents),
-        })),
-    ];
-    const last = [
-        {
-            label: 'Terugbetaald',
-            value: refunded > 0 ? amountText(-refunded) : '',
-        },
-        {
-            label:
-                way === WayToPay.Cash ? 'Te betalen bij afhalen' : 'Nog te betalen',
-            value: openCents > 0 ? amountText(openCents) : '',
-        },
-    ];
+    const plain = (label: string, value: string): TotalRow => ({
+        details: '',
+        isTotal: false,
+        label,
+        value,
+        was: null,
+    });
 
     return [
-        ...plain.map((row) => ({ ...row, isTotal: false })),
-        { isTotal: true, label: 'Totaal', value: amountText(netCents) },
-        ...last.map((row) => ({ ...row, isTotal: false })),
+        plain('Subtotaal', amountText(grossCents - deposit - packageCents)),
+        plain('Korting', discount > 0 ? amountText(-discount) : ''),
+        plain('Statiegeld', deposit > 0 ? amountText(deposit) : ''),
+        plain('Terugbetalen', refunded > 0 ? amountText(-refunded) : ''),
+        {
+            details: vatText(order),
+            isTotal: true,
+            label: 'Totaal',
+            value: amountText(netCents - refunded),
+            was: refunded > 0 ? amountText(netCents) : null,
+        },
+        plain('Betaalmethode', wayName ? PAY_METHOD_NAMES[wayName] : ''),
+        plain(
+            way === WayToPay.Cash ? 'Te betalen bij afhalen' : 'Nog te betalen',
+            openCents > 0 ? amountText(openCents) : '',
+        ),
     ].filter(({ value }) => value !== '');
 }
 

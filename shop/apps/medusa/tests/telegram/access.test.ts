@@ -7,31 +7,31 @@ import { Api, Composer } from 'grammy';
 import type { Update } from 'grammy/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { countAttempt } from '../../src/api/limits/count.ts';
-import { readProblem } from '../../src/lib/problem.ts';
+import { countAttempt } from '~/api/limits/count';
+import { readProblem } from '~/lib/problem';
 import {
     logView,
     writeLog,
     writeRefused,
-} from '../../src/modules/staff/access/log.ts';
-import { readTelegramPerson } from '../../src/modules/staff/access/telegram-person.ts';
-import { TelegramRefusal } from '../../src/modules/staff/access/telegram-refusal.ts';
+} from '~/modules/staff/access/log';
+import { readTelegramPerson } from '~/modules/staff/access/telegram-person';
+import { TelegramRefusal } from '~/modules/staff/access/telegram-refusal';
 import {
     openPersonal,
     requireLowestRole,
-} from '../../src/telegram/access.ts';
-import { makeBot } from '../../src/telegram/bot.ts';
-import { noteArrival } from '../../src/telegram/late.ts';
-import type { ShopContext } from '../../src/telegram/context.ts';
+} from '~/telegram/access';
+import { makeBot } from '~/telegram/bot';
+import { noteArrival } from '~/telegram/late';
+import type { ShopContext } from '~/telegram/context';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../src/api/limits/count.ts', () => ({ countAttempt: vi.fn() }));
-vi.mock('../../src/modules/staff/access/telegram-person.ts', () => ({
+vi.mock('~/api/limits/count', () => ({ countAttempt: vi.fn() }));
+vi.mock('~/modules/staff/access/telegram-person', () => ({
     readTelegramPerson: vi.fn(),
 }));
-vi.mock('../../src/modules/staff/access/log.ts', async (importOriginal) => ({
+vi.mock('~/modules/staff/access/log', async (importOriginal) => ({
     ...(await importOriginal<
-        typeof import('../../src/modules/staff/access/log.ts')
+        typeof import('~/modules/staff/access/log')
     >()),
     logView: vi.fn(),
     writeLog: vi.fn(),

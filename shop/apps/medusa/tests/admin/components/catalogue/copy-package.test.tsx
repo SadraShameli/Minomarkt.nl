@@ -4,9 +4,9 @@ import { expect, it, vi } from 'vitest';
 import {
     copyOf,
     CopyPackage,
-} from '../../../../src/admin/components/catalogue/copy-package.tsx';
-import type { PackageForStaff } from '../../../../src/workflows/catalogue/read/read-packages.ts';
-import { NewPackage } from '../../../../src/workflows/catalogue/save-package.ts';
+} from '~/admin/components/catalogue/copy-package';
+import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
+import { NewPackage } from '~/workflows/catalogue/save-package';
 import { showWithShop } from '../coupons/show.tsx';
 
 vi.mock('@medusajs/dashboard/components', () => ({ Combobox: () => null }));

@@ -5,12 +5,12 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { Paragraph, TextLink } from '../../layout/blocks.tsx';
-import { LinkMail } from '../../layout/link-mail.tsx';
-import { ACCOUNT_PAGE, onSite } from '../../lib/addresses.ts';
-import { untilExpired } from '../../lib/useful.ts';
-import { PersonalLinkValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { Paragraph, TextLink } from '@minomarkt/emails/layout/blocks';
+import { LinkMail } from '@minomarkt/emails/layout/link-mail';
+import { ACCOUNT_PAGE, onSite } from '@minomarkt/emails/lib/addresses';
+import { untilExpired } from '@minomarkt/emails/lib/useful';
+import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
 
 export const accountCreatedSetPassword = defineMessage({
     kind: MessageKind.AccountCreatedSetPassword,
@@ -23,19 +23,20 @@ export const accountCreatedSetPassword = defineMessage({
     body: ({ address, firstName }, shop) => (
         <LinkMail
             button="Stel je wachtwoord in"
+            closing={
+                <Paragraph>
+                    <TextLink href={onSite(ACCOUNT_PAGE, shop)}>
+                        Mijn account bekijken
+                    </TextLink>
+                </Paragraph>
+            }
             firstName={firstName}
             href={onSite(address, shop)}
             shop={shop}
             smallPrint={`Deze link werkt ${validityText(LINK_MINUTES[LinkKind.SetPassword])} en eenmalig.`}
             text={`Bedankt voor het aanmaken van een account op ${shop.name}.`}
             title={`Welkom bij ${shop.name}`}
-        >
-            <Paragraph>
-                <TextLink href={onSite(ACCOUNT_PAGE, shop)}>
-                    Mijn account bekijken
-                </TextLink>
-            </Paragraph>
-        </LinkMail>
+        />
     ),
     isStillUseful: untilExpired,
 });

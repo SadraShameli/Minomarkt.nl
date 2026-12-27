@@ -20,12 +20,12 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import type {
     NewMessage,
     SystemService,
-} from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/system/service';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     chooseChannel,
     type Contact,
@@ -34,6 +34,7 @@ import {
     type KindWithSms,
     SMS_WITHOUT_ADDRESS,
 } from './channels.ts';
+import { isMessageOn } from './message-switches.ts';
 import { readOpenChats } from './open-chats.ts';
 import {
     personMessage,
@@ -160,10 +161,10 @@ async function prepareForPerson(
         subject,
         values,
     }: ForPerson,
-    { kinds, shopMailbox }: MessagesSettings,
+    settings: MessagesSettings,
 ): Promise<Prepared | null> {
     const isOn = (wanted: MailOrSmsKind): boolean =>
-        byHand === true || kinds[wanted];
+        byHand === true || isMessageOn(settings, wanted);
     const message = MESSAGES.find(kind);
     const { smsEnabled } = await readSettings(SettingGroup.Keys);
     const smsKind = hasSmsKind(kind) ? SMS_WITHOUT_ADDRESS[kind] : null;
@@ -183,7 +184,8 @@ async function prepareForPerson(
     const checked = message.values.parse(values);
     const checkedSms = smsMessage?.values.parse(smsValues);
     const contact = await contactFor(scope, {
-        mailbox: message.group === MessageGroup.Shop ? shopMailbox : null,
+        mailbox:
+            message.group === MessageGroup.Shop ? settings.shopMailbox : null,
         receiver,
         subject,
     });

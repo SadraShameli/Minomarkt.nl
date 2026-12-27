@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import { claimSchema } from '../../src/printing/contracts.ts';
+import { claimSchema } from '~/printing/contracts.ts';
 import { inventOrder, inventReceipt, PAPER, SOUP } from '../samples.ts';
 
 const COLUMNS = 48;

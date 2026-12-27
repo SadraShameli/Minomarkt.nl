@@ -1,4 +1,4 @@
-import { articles } from '../../../infra/start-data/data/pages.ts';
+import { articles } from '@minomarkt/infra/start-data/data/pages';
 import { expect, test } from '../fixtures/shop.ts';
 import { ONE_PROJECT, onSite, openOnce } from './look.ts';
 

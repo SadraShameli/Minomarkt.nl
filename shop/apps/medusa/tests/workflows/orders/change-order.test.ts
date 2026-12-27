@@ -21,13 +21,13 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import type { OrderRow } from '../../../src/modules/orders/history.ts';
-import type { Coupon } from '../../../src/workflows/cart/check-coupon.ts';
+import { readProblem } from '~/lib/problem';
+import type { OrderRow } from '~/modules/orders/history';
+import type { Coupon } from '~/workflows/cart/check-coupon';
 import {
     decideSettlement,
     Settlement,
-} from '../../../src/workflows/orders/book-difference.ts';
+} from '~/workflows/orders/book-difference';
 import {
     depositOnOwnLine,
     editDeposit,
@@ -36,8 +36,8 @@ import {
     openChangeOf,
     realIds,
     withRealIds,
-} from '../../../src/workflows/orders/change-order.ts';
-import { OpenChange } from '../../../src/workflows/orders/open-change.ts';
+} from '~/workflows/orders/change-order';
+import { OpenChange } from '~/workflows/orders/open-change';
 import {
     depositModeOf,
     depositPerPiece,
@@ -45,31 +45,31 @@ import {
     orderOfDiscounts,
     type OrderToChange,
     savingPerPackage,
-} from '../../../src/workflows/orders/order-to-change.ts';
+} from '~/workflows/orders/order-to-change';
 import {
     type OrderChange,
     type OrderPlan,
     planChange,
     type SaleForChange,
     withOwnStock,
-} from '../../../src/workflows/orders/plan-change.ts';
-import { dividedRows } from '../../../src/workflows/orders/save-changed-lines.ts';
+} from '~/workflows/orders/plan-change';
+import { dividedRows } from '~/workflows/orders/save-changed-lines';
 import {
     addUpMoney,
     type MoneyFacts,
-} from '../../../src/workflows/place/read-order-money.ts';
-import type { LineRow } from '../../../src/workflows/place/save-line-amounts.ts';
-import { withCodes } from '../../../src/workflows/refunds/coded-lines.ts';
-import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
+} from '~/workflows/place/read-order-money';
+import type { LineRow } from '~/workflows/place/save-line-amounts';
+import { withCodes } from '~/workflows/refunds/coded-lines';
+import type { RefundRow } from '~/workflows/refunds/refund-shares';
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({
+vi.mock('~/workflows/messages/queue-message', () => ({
     MESSAGE_OFF: 'off',
     queueMessage: vi.fn(() => ({ config: vi.fn() })),
 }));

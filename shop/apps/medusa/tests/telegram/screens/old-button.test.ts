@@ -2,9 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { oldButtonScreen } from '../../../src/telegram/screens/old-button.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+import type { ShopContext } from '~/telegram/context';
+import { oldButtonScreen } from '~/telegram/screens/old-button';
+import { toText } from '~/telegram/screen-text';
 
 const listOrders = vi.fn(async (): Promise<{ id: string }[]> => []);
 const listOrderRecords = vi.fn(

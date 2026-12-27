@@ -5,11 +5,11 @@ import { OrderState, PickupTimeState } from '@minomarkt/shared/values/order';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Days } from '../../../../src/admin/routes/afhalen/days/days.tsx';
-import { assembleOrder } from '../../../../src/workflows/staff-orders/read/read-order.ts';
-import { inventShort } from '../../../telegram/invent-short.ts';
-import { inventFacts } from '../../../workflows/staff-orders/invent-facts.ts';
-import { showInDashboard } from '../../components/orders/pretend-dashboard.tsx';
+import { Days } from '~/admin/routes/afhalen/days/days';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 
 const { prompt, staff, toast } = vi.hoisted(() => ({
     prompt: vi.fn(),
@@ -22,7 +22,7 @@ vi.mock('@medusajs/ui', async (importOriginal) => ({
     toast,
 }));
 
-vi.mock('../../../../src/admin/components/access/ask-question.tsx', () => ({
+vi.mock('~/admin/components/access/ask-question', () => ({
     askQuestion: prompt,
 }));
 
@@ -32,11 +32,11 @@ vi.mock('react-i18next', () => {
     return { useTranslation: () => ({ t }) };
 });
 
-vi.mock('../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 
-vi.mock('../../../../src/admin/lib/live.ts', () => ({ useLive: vi.fn() }));
+vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
 const today = dayOf(new Date());
 const closedDay = addDays(today, 1);

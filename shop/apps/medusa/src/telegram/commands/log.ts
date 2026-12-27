@@ -10,21 +10,21 @@ import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { actorOf } from '~/modules/staff/access/log';
 import {
     ACTION_NAMES,
     RESULT_NAMES,
-} from '../../modules/staff/access/log-texts.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
+} from '~/modules/staff/access/log-texts';
+import { STAFF_MODULE } from '~/modules/staff/index';
 import {
     LogFilters,
     type LogLine,
     type LogOverview,
     noteLogRead,
     readLog,
-} from '../../modules/staff/log-overview.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
-import { readShopDetails } from '../../workflows/messages/shop-details.ts';
+} from '~/modules/staff/log-overview';
+import type { StaffService } from '~/modules/staff/service';
+import { readShopDetails } from '~/workflows/messages/shop-details';
 import type { ShopContext } from '../context.ts';
 import { toScreen, wordsOf } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';

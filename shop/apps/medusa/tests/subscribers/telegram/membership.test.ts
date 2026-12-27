@@ -1,7 +1,7 @@
 import type { SubscriberArgs } from '@medusajs/framework';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import listener from '../../../src/subscribers/telegram/membership.ts';
+import listener from '~/subscribers/telegram/membership';
 
 const calls = vi.hoisted(() => ({
     follow: vi.fn(),
@@ -9,7 +9,7 @@ const calls = vi.hoisted(() => ({
     setUp: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/telegram/follow-membership.ts', () => ({
+vi.mock('~/workflows/telegram/follow-membership', () => ({
     followMembership: () => ({ run: calls.follow }),
     Membership: {
         Changed: 'changed',
@@ -18,10 +18,10 @@ vi.mock('../../../src/workflows/telegram/follow-membership.ts', () => ({
         Returned: 'returned',
     },
 }));
-vi.mock('../../../src/workflows/telegram/move-chat.ts', () => ({
+vi.mock('~/workflows/telegram/move-chat', () => ({
     moveChat: () => ({ run: calls.move }),
 }));
-vi.mock('../../../src/workflows/telegram/telegram-setup.ts', () => ({
+vi.mock('~/workflows/telegram/telegram-setup', () => ({
     telegramSetup: () => ({ run: calls.setUp }),
 }));
 

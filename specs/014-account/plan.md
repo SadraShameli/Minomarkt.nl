@@ -243,7 +243,7 @@ The old shop kept no consent. The list moves with an empty time and keeps warnin
 
 ## Privacy and safety
 
-- A code from a link is never in a log, in Sentry, in a measuring event or in the address of the page that is shown. The first request puts it in the cookie `__Host-mino_account_link` (at most 1 hour, `HttpOnly`) and goes on to a clean address, with `Referrer-Policy: no-referrer`.
+- A code from a link is never in a log, in Sentry, in a measuring event or in the address of the page that is shown. The first request puts it in the cookie `__Host-mino_account_link` (at most 1 hour, `HttpOnly`) and goes on to a clean address, with `Referrer-Policy: no-referrer`; the page itself has `strict-origin`, because without scripts its form must carry its origin.
 - Email address, name, phone number and postal address of a customer are in no log, no Sentry report and no measuring event either; a report names only the id.
 - Opening a link changes nothing. A button does. So a mail program that opens links by itself cannot use one up.
 - The page after asking a link or a password is the same for a known and an unknown address, and the mail is sent after the answer, so time tells nothing either.

@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { LimitName } from '@minomarkt/shared/limits';
 
-import { countAttempt } from '../../api/limits/count.ts';
-import { findMember } from '../../modules/staff/access/staff-person.ts';
+import { countAttempt } from '~/api/limits/count';
+import { findMember } from '~/modules/staff/access/staff-person';
 
 export async function maySendPasswordLink(
     scope: MedusaContainer,

@@ -2,7 +2,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { AccountPage } from '../account/account-page.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -73,7 +73,7 @@ test(
         await order.open(packagePage('gezin'));
         await order.submit.click();
         await expect(order.submit).toContainText('Bestellen');
-        await order.submit.click();
+        await order.submitAgain();
         await order.cartHolds(1);
         await steps.openCart();
         await steps.says('Je bespaart');

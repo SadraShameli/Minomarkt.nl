@@ -7,9 +7,9 @@ import { z } from 'zod';
 import {
     MollieResult,
     readRowsSince,
-} from '../../modules/mollie/client.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+} from '~/modules/mollie/client';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 
 const MINUTES_BEFORE = 10;
 

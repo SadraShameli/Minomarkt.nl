@@ -9,6 +9,7 @@ const HUNDREDTHS_IN_CENT = 100;
 const RATE_DECIMALS = 1;
 const TENTHS_PER_CENT_IN_POINT = 1_000;
 const PERCENT_DECIMALS = 2;
+const MILLIONTHS = 1_000_000;
 
 export type PointsLimit =
     | { kind: typeof PointsMaximum.None }
@@ -125,12 +126,10 @@ export function pointsAfterRefund(
     if (totalCents === 0) {
         return { earned, spent };
     }
+    const keptMillionths =
+        MILLIONTHS -
+        shareOf(refundedCents, MILLIONTHS, totalCents, Rounding.HalfUp);
     const kept = (points: number): number =>
-        shareOf(
-            points,
-            totalCents - refundedCents,
-            totalCents,
-            Rounding.HalfUp,
-        );
+        shareOf(points, keptMillionths, MILLIONTHS, Rounding.HalfUp);
     return { earned: kept(earned), spent: kept(spent) };
 }

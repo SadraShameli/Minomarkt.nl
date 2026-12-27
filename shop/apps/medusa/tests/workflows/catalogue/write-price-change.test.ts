@@ -15,20 +15,20 @@ import {
 import { ShopEvent } from '@minomarkt/shared/events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DISH_MODULE } from '../../../src/modules/dish/index.ts';
-import { PACKAGES_MODULE } from '../../../src/modules/packages/index.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
 import {
     findNewRows,
     findUndoRows,
     keepPrices,
     priceAt,
     writePriceChange,
-} from '../../../src/workflows/catalogue/write-price-change.ts';
+} from '~/workflows/catalogue/write-price-change';
 import type {
     MedusaPrice,
     Offer,
     PriceRow,
-} from '../../../src/workflows/catalogue/write-price-change.ts';
+} from '~/workflows/catalogue/write-price-change';
 
 const NOW = new Date('2027-01-05T12:00:00.000Z');
 

@@ -10,8 +10,8 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import {
     staff,
     type StaffKey,
-} from '../../../../infra/start-data/data/customers.ts';
-import { telegramChats } from '../../../../infra/start-data/data/settings.ts';
+} from '@minomarkt/infra/start-data/data/customers';
+import { telegramChats } from '@minomarkt/infra/start-data/data/settings';
 import { readEnvironment } from '../environment';
 import { STAFF_MODULE } from '../modules/staff';
 import type { StaffService } from '../modules/staff/service';

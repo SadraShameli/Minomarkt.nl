@@ -14,7 +14,7 @@ import {
     connectGoogle,
     disconnectGoogle,
     signInWithGoogle,
-} from '../../../apps/medusa/src/workflows/account/google.ts';
+} from '@minomarkt/medusa/src/workflows/account/google';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, problemOf } from './accounts.ts';
 

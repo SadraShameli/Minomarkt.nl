@@ -3,21 +3,21 @@ import { samples } from '@minomarkt/emails/samples/index';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { personKeys } from '../../../src/lib/person-key.ts';
+import { personKeys } from '~/lib/person-key';
 import {
     faultNamed,
     SendFaultName,
     throwSendFault,
-} from '../../../src/lib/sending.ts';
-import type { MessageRow } from '../../../src/workflows/messages/message-row.ts';
+} from '~/lib/sending';
+import type { MessageRow } from '~/workflows/messages/message-row';
 import {
     openContent,
     sealContent,
-} from '../../../src/workflows/messages/saved-content.ts';
+} from '~/workflows/messages/saved-content';
 import {
     sendMessageAgain,
     sendOneMessage,
-} from '../../../src/workflows/messages/send-message.ts';
+} from '~/workflows/messages/send-message';
 import { makeRoad, makeRow, type Road } from './pretend-road.ts';
 import {
     KEY,
@@ -37,14 +37,14 @@ const { raised, state } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: async () => ({ ok: false }),
     readSettings: async (group: string) => state.settings[group],
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({
         run: async ({ input }: { input: Raised }) => {
             raised.push(input);

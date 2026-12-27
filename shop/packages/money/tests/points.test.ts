@@ -121,6 +121,15 @@ describe('pointsAfterRefund', () => {
         ).toEqual({ earned: 0, spent: 0 });
     });
 
+    it('takes the refunded part in six places, as the shop of before', () => {
+        expect(
+            pointsAfterRefund({ earned: 21, spent: 0 }, 2220, 370).earned,
+        ).toBe(17);
+        expect(
+            pointsAfterRefund({ earned: 21, spent: 0 }, 2220, 1110).earned,
+        ).toBe(11);
+    });
+
     it('leaves the points of an order without anything to pay', () => {
         const points = { earned: 0, spent: 110 };
         expect(pointsAfterRefund(points, 0, 0)).toEqual(points);

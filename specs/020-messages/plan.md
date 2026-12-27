@@ -83,13 +83,13 @@ Facts in block O, each only when it is filled: way of receiving, name and phone 
 - **Never red** (C27). Contrast at least 4.5 to 1. Tables for layout have `role="presentation"`; the table of dishes has real headings.
 - **A mail program without our letter type** shows Arial or Helvetica; the sizes and lines are the same, so nothing moves. Without photos the name stands there and the photo's place keeps its colour.
 - **Screen reader**: photos of dishes have an empty text, because the name stands next to them; the logo reads the shop's name; a button reads its own words and never "klik hier"; the page language is Dutch.
-- **Subject**: starts with "[Mino Grill & Toast]" for order and shop mails, as now. The name comes from the setting `company`.
+- **Subject**: today's own, with "[Mino Grill & Toast]" in front where it stands there today. The name comes from the setting `company`.
 - **Sentences without use** ("Thanks for reading" and the like) are not made, as now. The useful half stays as the last line, where WooCommerce has it today (`FillerSentence.php`): "Als je hulp nodig hebt met je bestelling, neem dan contact met ons op via <e-mailadres>." in "Bestelling ontvangen", "Bestelling afgerond", "In de wacht", "Betaling mislukt", "Betaallink", "Bestelgegevens", "Notitie bij bestelling" and both mails about money back. The receipts end with "Als je vragen hebt, reageer dan op deze e-mail en wij helpen je verder."
 - **Contact details of who ordered** (A) stand in every mail about an order, as WooCommerce does today, except in the shop's own "Geannuleerd", "Geannuleerd, niet betaald" and "Afhaalherinnering".
 - **For the shop** the table of dishes also shows the product number behind the name, and the order number is a link to the order in the dashboard.
 - **Text of a dish in the confirmation.** WooCommerce has a field "Aankoopnotitie" per dish; its text stands below the dish in the mails of a paid order. No dish uses it now. It stays (C1): the field is P10's, block O shows it.
 
-**Subject and title.** The title stands in the dark head. These are today's own ones; the mails of WooCommerce keep the Dutch subject and title that they have now, with the shop's name in front and the order number in it. [comparison.md](comparison.md) lays them side by side, with the reason for each difference.
+**Subject and title.** The title stands in the dark head. These are today's own ones; the mails of WooCommerce keep the Dutch subject and title that they have now. [comparison.md](comparison.md) lays them side by side, with the reason for each difference.
 
 | Kind | Subject, after the shop's name | Title |
 | --- | --- | --- |
@@ -264,14 +264,14 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 | Beheer: WordPress bijgewerkt | Ends | Same | | On | |
 | Beheer: technisch probleem | Replaced | The mail for alerts of the shop itself, see "Alerts to staff"; next to it Sentry for a new error and Uptime Kuma (FR-084, P29) | `shop_technical` | On, no switch | On |
 | Kassabon, gedeeltelijk terugbetaald | Replaced | As `receipt_refunded`, with "Je bestelling bij <winkel> is gedeeltelijk terugbetaald." | `receipt_part_refunded` | Off | Off |
-| Annulering aangevraagd | Replaced | Table H | `withdrawal_received` | Off | Off |
-| Beheer: annulering aangevraagd | Replaced | Table H | `shop_withdrawal` | Off | Off |
+| Annulering aangevraagd | Replaced | Table H | `withdrawal_received` | Off | With its button, no switch |
+| Beheer: annulering aangevraagd | Replaced | Table H | `shop_withdrawal` | Off | With its button, no switch |
 | Verzending aangemaakt | Ends | The shop sends no parcels: pickup only (FR-017), and own delivery is not included in the overall spec. "Klaar om op te halen" is the message for this moment | | Off | |
 | Verzending gewijzigd | Ends | Same; a changed time is told by `order_delayed_sms` | | Off | |
 | Verzending verwijderd | Ends | Same | | Off | |
 | Voorraadmelding bevestigen | Replaced | Table H | `stock_alert_confirm` | Off | Off |
-| Voorraadmelding bevestigd | Replaced | Table H | `stock_alert_confirmed` | Off | Off |
-| Weer op voorraad | Replaced | Table H | `stock_alert_back` | Off | Off |
+| Voorraadmelding bevestigd | Replaced | Table H | `stock_alert_confirmed` | Off | With `stock_alert_confirm`, no switch |
+| Weer op voorraad | Replaced | Table H | `stock_alert_back` | Off | With `stock_alert_confirm`, no switch |
 | Beoordeling vragen, van WooCommerce | Replaced | The shop's own request, table A. Two requests for one order would break FR-063 | `review_request` | Off | |
 
 ### H. The mails that table G and the requirements ask for
@@ -365,9 +365,10 @@ These have no line in the inventory. The contract names them, and they are built
 | --- | --- | --- | --- |
 | `password_changed` | Off | On | `shop_password_changed` |
 | `privacy_request` | Off | On | `shop_privacy_request` |
-| `withdrawal` | Off | Off | `shop_withdrawal` |
+| `withdrawal` | With its button, no switch | With its button, no switch | `shop_withdrawal` |
 | `mailbox_confirm`, `mailbox_changed` | Off | On | `shop_mailbox_confirm`, `shop_mailbox_changed` |
 | `payment_way_on` | Off | On | `shop_payment_way_on` |
+| `ordering_still_off` | On | On | `shop_setup_problem` |
 | `choice_stock_wrong`, `search_refresh_refused`, `google_failed`, `figures_differ`, `erase_failed`, `job_failed`, `backup_late`, `restore_check` | On; `figures_differ` and `erase_failed` only owners' chats | On | `shop_technical` |
 
 All of them use one template with title, text, rows and one button, as `admin-alert.twig` does today. Key: `alert:<kind>:<subject>:<id of the event>:<place>`; `raiseAlert` adds the place, for a mail `mailbox`. The keys in tables E and H that start with `alert:` end that way too. Who raises each alert is in the contract, "Alerts to staff".
@@ -382,7 +383,7 @@ A part that makes the change also queues the message, in the same workflow. This
 | P14 | Table B, except what P21 queues; `sign_in_link_staff`, `privacy_confirm_copy`, `privacy_confirm_erase`; the alerts `account_new`, `password_changed`, `email_by_hand`, `privacy_request` |
 | P21 | `email_changed` after a correction, `account_created_set_password`, `privacy_copy_ready`, `privacy_erased`; the alerts `review_new`, `erase_failed` and, with P02, those about points |
 | P22 | Table F, `newsletter_confirm` at Brevo; the alerts `request_new` and `opt_out_failed` |
-| P13 | `withdrawal_received` and the alert `withdrawal` |
+| P13 | `withdrawal_received`; the alerts `withdrawal` and `ordering_still_off` |
 | P18 | `receipt`, `receipt_refunded`, `receipt_part_refunded`, when the document is made |
 | P28 | `staff_invite`; the alert `payment_way_on` |
 | P11 | `stock_alert_confirm` |
@@ -396,7 +397,7 @@ Job `reminders`, every 5 minutes, through `defineJob`, starts `send-reminders`. 
 
 ## Review requests
 
-At `shop.order.picked_up` the workflow `plan-review-request` plans a row in `review_request`: end of the pickup time plus the waiting time of the settings. The job `review-requests` of 11:00 starts `send-review-requests`. It takes rows that are due and not older than 7 days after pickup, and checks again:
+At `shop.order.picked_up` the workflow `plan-review-request` plans a row in `review_request`: end of the pickup time plus the waiting time of the settings. The job `review-requests` of 11:00 starts `send-review-requests`. It takes rows that became due in the past 7 days, and checks again:
 
 | Check, in this order | Result when not met | Final |
 | --- | --- | --- |

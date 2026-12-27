@@ -15,6 +15,7 @@ import {
     fillPassword,
     makePerson,
     type OwnPerson,
+    savedStateAt,
     signInByCall,
 } from '../access/own-staff.ts';
 import { readSetting } from '../fixtures/settings.ts';
@@ -42,6 +43,7 @@ const Chats = z.object({
             chatId: z.string(),
             events: z.array(z.string()),
             forms: z.array(z.string()),
+            id: z.string().nullable(),
             label: z.string(),
             on: z.boolean(),
             silent: z.boolean(),
@@ -199,11 +201,13 @@ test.describe('staff', () => {
                         chatId: String(STRANGER),
                         events: [],
                         forms: [],
+                        id: null,
                         label: 'Verzonnen chat',
                         on: true,
                         silent: false,
                     },
                 ],
+                seen: await savedStateAt(page, CHATS),
             });
             const help = await askBot(page, '/hulp');
             expect(help).toContain('Hulp bij de Mino-bot');
@@ -220,7 +224,10 @@ test.describe('staff', () => {
         } finally {
             await doConfirmed(page, `${STAFF}/${cook.id}`, {}, 'delete');
             const removed = await askBot(page, '/hulp');
-            await sendConfirmed(page, CHATS, { chats });
+            await sendConfirmed(page, CHATS, {
+                chats,
+                seen: await savedStateAt(page, CHATS),
+            });
             expect(removed).toContain('Toegang tot de Mino-bot');
         }
     });
@@ -268,7 +275,10 @@ test.describe('staff', () => {
             data: { confirmation: code },
         });
         expect(await refused.json()).toMatchObject({ code: 'not_allowed' });
-        const lower = await askQuestion(page, own, { role: Role.Staff });
+        const lower = await askQuestion(page, own, {
+            role: Role.Staff,
+            seen: await savedStateAt(page, own),
+        });
         const kept = await page.request.post(dashboard(own), {
             data: { confirmation: lower.code },
         });

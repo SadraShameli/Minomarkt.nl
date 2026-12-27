@@ -1,9 +1,9 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { expect, it, vi } from 'vitest';
 
-import { GET } from '../../../../../src/api/api/media/file/[file]/route.ts';
+import { GET } from '~/api/api/media/file/[file]/route';
 
-vi.mock('../../../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: 'https://shop.example.test' }),
 }));
 

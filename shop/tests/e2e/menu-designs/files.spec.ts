@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import type { Download, Page } from '@playwright/test';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { expect, test } from '../fixtures/shop.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
 import { BoardSteps, DESIGN, fileName, ready } from './board-steps.ts';

@@ -3,17 +3,17 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import type { ChoiceGroupForOwner } from '../../../../workflows/catalogue/read/read-choice-groups.ts';
-import { useCatalogueSave } from '../../../components/catalogue/catalogue-client.ts';
+import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
+import { useCatalogueSave } from '~/admin/components/catalogue/catalogue-client';
 import {
     CHOICE_GROUPS,
     CHOICES_PAGE,
     groupAddress,
     NEW_GROUP,
     useChoiceGroup,
-} from '../../../components/catalogue/choice-group-client.ts';
-import { ChoiceGroupForm } from '../../../components/catalogue/choice-group-form.tsx';
-import { OwnerPage } from '../../../components/settings/owner-page.tsx';
+} from '~/admin/components/catalogue/choice-group-client';
+import { ChoiceGroupForm } from '~/admin/components/catalogue/choice-group-form';
+import { OwnerPage } from '~/admin/components/settings/owner-page';
 
 interface TopProps {
     readonly children?: ReactNode;

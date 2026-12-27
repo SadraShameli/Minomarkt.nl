@@ -4,11 +4,10 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { withShopName } from '../../lib/subject.ts';
-import { whileOrderIs } from '../../lib/useful.ts';
-import { OrderValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { OrderValues } from '@minomarkt/emails/lib/values';
 
 export const orderCancelledShort = defineMessage({
     kind: MessageKind.OrderCancelledShort,
@@ -18,7 +17,7 @@ export const orderCancelledShort = defineMessage({
     startsOn: false,
     values: OrderValues,
     subject: ({ order }, shop) =>
-        withShopName(`Je bestelling #${order.number} is geannuleerd`, shop),
+        `[${shop.name}]: Je bestelling met nr. ${order.number} is geannuleerd`,
     body: ({ order }, shop) => (
         <CustomerOrderMail
             greets={false}

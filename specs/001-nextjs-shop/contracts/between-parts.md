@@ -23,7 +23,7 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `POST /internal/staff/check` | Medusa | Is this person still on, with which role. `ContentHandle`, answers `ContentPerson` | P03 | P06, at every request of Payload |
 | `GET` and `POST /internal/photos` | Medusa | Where a photo is used; starts `replace-photo` | P06 | P06 in Payload |
 | `POST /internal/order-pass` | Medusa | A code of the owner's test order: does it still work, and until when | P28 | P13 |
-| `GET /internal/check` | Medusa | "Good" or "not good" per part of the shop | P29 | `GET /api/shop-check` on the site |
+| `GET /internal/check` | Medusa | "Good" or "not good" per part of the shop, or of the parts in `?parts=` | P29 | `GET /api/shop-check` on the site |
 | `POST /pdf`, `POST /image` | Render | From HTML or a path of the site itself, with paper size or pixels and scale. Waits for `data-ready`; `data-failed` gives an error with its text. HTML at most 10 MB, answer at most 40 MB, 20 seconds with the wait in the queue. `/pdf`: `{ html or path, paper: { widthMm, heightMm? } }`; `/image`: `{ html or path, size: { widthPx, heightPx? }, scale? }`, scale at most 4, at most 12,000 pixels per side after scaling. Without a height the file is as high as its content. Scripts run only in a path. Errors: `{ code, text }`, in `apps/render/src/schemas.ts` | P01 | P18, P19, P24 |
 
 The worker loads no routes. Its state is the note that the job `worker-state` writes in Redis.

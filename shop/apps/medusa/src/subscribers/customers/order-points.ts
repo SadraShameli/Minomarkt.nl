@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { checkOrderPoints } from '../../workflows/customers/check-order-points.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { checkOrderPoints } from '~/workflows/customers/check-order-points';
 
 const listener = listen(
     [

@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 
-import { readMenu } from '../../../../workflows/menu/read-menu.ts';
+import { readMenu } from '~/workflows/menu/read-menu';
 
 export async function GET(
     { scope }: MedusaRequest,

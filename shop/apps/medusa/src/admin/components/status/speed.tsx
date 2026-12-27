@@ -22,8 +22,8 @@ import { z } from 'zod';
 import {
     ALL_MEASUREMENTS,
     MeasureBody,
-} from '../../../workflows/running/measure-input.ts';
-import { momentText } from '../../lib/moment-text.ts';
+} from '~/workflows/running/measure-input';
+import { momentText } from '~/admin/lib/moment-text';
 import { askShop } from '../access/ask-shop.ts';
 import {
     type ConfirmedAction,
@@ -266,29 +266,31 @@ function MeasurementList({
     }
     return (
         <div className="flex flex-col items-start gap-y-3">
-            <Table>
-                <Table.Header>
-                    <Table.Row>
-                        {['name', 'files', 'size', 'download', 'remove'].map(
-                            (column) => (
-                                <Table.HeaderCell key={column}>
-                                    {t(`${TEXTS}.columns.${column}`)}
-                                </Table.HeaderCell>
-                            ),
-                        )}
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    {all.map((measurement) => (
-                        <MeasurementRow
-                            isBusy={isBusy}
-                            key={measurement.name}
-                            measurement={measurement}
-                            onAct={onAct}
-                        />
-                    ))}
-                </Table.Body>
-            </Table>
+            <div className="w-full overflow-x-auto">
+                <Table>
+                    <Table.Header>
+                        <Table.Row>
+                            {['name', 'files', 'size', 'download', 'remove'].map(
+                                (column) => (
+                                    <Table.HeaderCell key={column}>
+                                        {t(`${TEXTS}.columns.${column}`)}
+                                    </Table.HeaderCell>
+                                ),
+                            )}
+                        </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                        {all.map((measurement) => (
+                            <MeasurementRow
+                                isBusy={isBusy}
+                                key={measurement.name}
+                                measurement={measurement}
+                                onAct={onAct}
+                            />
+                        ))}
+                    </Table.Body>
+                </Table>
+            </div>
             <Text className="text-ui-fg-subtle" size="small">
                 {t(`${TEXTS}.limits`)}
             </Text>

@@ -5,29 +5,29 @@ import { PointsExpiry, PointsKind } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { openPersonal } from '../../../src/telegram/access.ts';
+import { openPersonal } from '~/telegram/access';
 import puntenstats, {
     expiryScreen,
     pointsScreen,
-} from '../../../src/telegram/commands/puntenstats.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { rowsOf } from '../../../src/telegram/screen.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+} from '~/telegram/commands/puntenstats';
+import type { ShopContext } from '~/telegram/context';
+import { rowsOf } from '~/telegram/screen';
+import { toText } from '~/telegram/screen-text';
 import {
     type PointsFacts,
     readPointsFacts,
-} from '../../../src/workflows/reports/read/points.ts';
+} from '~/workflows/reports/read/points';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/access.ts', () => ({
+vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },
     openPersonal: vi.fn(),
 }));
 vi.mock(
-    '../../../src/workflows/reports/read/points.ts',
+    '~/workflows/reports/read/points',
     async (load) => ({
         ...(await load<
-            typeof import('../../../src/workflows/reports/read/points.ts')
+            typeof import('~/workflows/reports/read/points')
         >()),
         readPointsFacts: vi.fn(),
     }),

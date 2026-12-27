@@ -1,4 +1,4 @@
-import { Dokploy } from '../../../infra/release/dokploy.ts';
+import { Dokploy } from '@minomarkt/infra/release/dokploy';
 
 type Fields = Record<string, unknown>;
 
@@ -36,6 +36,7 @@ const EMPTY = new Response(null, { status: 200 });
 export class PretendDokploy {
     readonly applications: PretendApplication[] = [];
     readonly calls: PretendCall[] = [];
+    readonly networks: Fields[] = [];
     readonly proxyFiles = new Map<string, string>();
     readonly running = new Map<string, string>();
     readonly schedules: PretendSchedule[] = [];
@@ -148,6 +149,11 @@ export class PretendDokploy {
                     mountId: this.#next(),
                 });
                 return undefined;
+            case 'network.all':
+                return this.networks;
+            case 'network.create':
+                this.networks.push(fields);
+                return fields;
             case 'redirects.create':
                 this.#byId(fields.applicationId).redirects.push(fields);
                 return undefined;

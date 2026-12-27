@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { productSelection } from '~/blocks/product-selection/config';
 import { shownDishes } from '~/blocks/product-selection/product-selection';
 
-import { sampleDish } from '../../sample-dish';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 
 vi.mock('~/server/shop', () => ({ readMenu: vi.fn(), readSettings: vi.fn() }));
 

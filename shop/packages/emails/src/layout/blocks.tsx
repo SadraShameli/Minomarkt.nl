@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import {
     Button,
     Column,
@@ -21,6 +21,7 @@ import { fullName, type MailDish } from '../lib/values.ts';
 
 export const LETTERS = 'break-words font-mail text-primary-950 dark:text-primary-50';
 export const QUIET = 'font-mail text-primary-900 dark:text-primary-300';
+export const ON_CARD = 'font-mail text-primary-900 dark:text-primary-50';
 export const LINE =
     'border-0 border-t border-solid border-primary-200 dark:border-primary-800';
 
@@ -44,6 +45,15 @@ export interface DishLink {
     text: string;
 }
 
+export function Lines({ text }: { text: string }) {
+    return text.split('\n').map((line, position) => (
+        <Fragment key={position}>
+            {position > 0 && <br />}
+            {line}
+        </Fragment>
+    ));
+}
+
 export function Paragraph({ children }: Children) {
     return (
         <Text className={`m-0 mb-[18px] text-[18px] leading-[1.5] ${LETTERS}`}>
@@ -64,14 +74,26 @@ export function SmallPrint({ children }: Children) {
     );
 }
 
-export function Title({ children }: Children) {
+export function Title({
+    children,
+    line,
+}: Children & { line?: ReactNode }) {
     return (
-        <Heading
-            as="h2"
-            className={`m-0 mb-3.5 mt-[34px] text-[28px] font-extrabold leading-[1.15] tracking-[-0.5px] ${LETTERS}`}
-        >
-            {children}
-        </Heading>
+        <>
+            <Heading
+                as="h2"
+                className={`m-0 mt-[34px] text-[28px] font-extrabold leading-[1.15] tracking-[-0.5px] ${line ? '' : 'mb-3.5'} ${LETTERS}`}
+            >
+                {children}
+            </Heading>
+            {line && (
+                <Text
+                    className={`m-0 mb-3.5 pt-2 text-[17px] leading-[1.4] ${QUIET}`}
+                >
+                    {line}
+                </Text>
+            )}
+        </>
     );
 }
 
@@ -99,9 +121,9 @@ export function TextLink({ children, href }: Target) {
 
 export function Action({ children, href }: Target) {
     return (
-        <Section className="pb-[26px] pt-1.5">
+        <Section className="mb-[26px] mt-1.5">
             <Button
-                className="rounded-[99px] bg-primary-950 px-[30px] py-[18px] font-mail text-[19px] font-bold text-white dark:bg-primary-50 dark:text-primary-950"
+                className="rounded-[99px] bg-primary-950 px-[30px] py-[18px] text-center font-mail text-[19px] font-bold text-white dark:bg-primary-50 dark:text-primary-950"
                 href={href}
             >
                 {children}
@@ -118,7 +140,7 @@ export function Quote({
     title?: string;
 }) {
     return (
-        <Section className="mb-[18px] rounded-[24px] bg-primary-100 px-6 py-5 dark:bg-primary-900">
+        <Section className="rounded-[24px] bg-primary-100 px-6 py-5 dark:bg-primary-900">
             {title && (
                 <Text
                     className={`m-0 mb-1 text-[16px] leading-[1.35] ${QUIET}`}
@@ -127,32 +149,53 @@ export function Quote({
                 </Text>
             )}
             <Text
-                className={`m-0 whitespace-pre-line text-[20px] font-bold leading-[1.4] ${LETTERS}`}
+                className={`m-0 text-[20px] font-bold leading-[1.4] ${LETTERS}`}
             >
-                {children}
+                <Lines text={children} />
             </Text>
         </Section>
     );
 }
 
-export function Facts({ rows }: { rows: readonly Fact[] }) {
+export function Facts({
+    hasColons = true,
+    hasGap = true,
+    rows,
+}: {
+    hasColons?: boolean;
+    hasGap?: boolean;
+    rows: readonly Fact[];
+}) {
     return (
-        <Section className="pb-6">
-            {rows.map(({ href, label, value }, position) => (
-                <Row key={position}>
-                    <Column
-                        className={`w-[46%] py-[11px] pr-3 align-top text-[17px] leading-[1.35] phone:w-[40%] ${QUIET} ${LINE}`}
-                    >
-                        {label}:{' '}
-                    </Column>
-                    <Column
-                        className={`whitespace-pre-line py-[11px] align-top text-[17px] font-bold leading-[1.35] ${LETTERS} ${LINE}`}
-                    >
-                        {href ? <TextLink href={href}>{value}</TextLink> : value}
-                    </Column>
-                </Row>
-            ))}
-        </Section>
+        <table
+            border={0}
+            cellPadding={0}
+            cellSpacing={0}
+            className={hasGap ? 'mb-6' : ''}
+            role="presentation"
+            width="100%"
+        >
+            <tbody>
+                {rows.map(({ href, label, value }, position) => (
+                    <tr key={position}>
+                        <td
+                            className={`w-[46%] py-[11px] pr-3 align-top text-[17px] leading-[1.35] phone:w-[36%] ${QUIET} ${LINE}`}
+                        >
+                            {hasColons ? `${label}:` : label}{' '}
+                        </td>
+                        <td
+                            className={`py-[11px] align-top text-[17px] font-bold leading-[1.35] ${LETTERS} ${LINE}`}
+                        >
+                            {href ? (
+                                <TextLink href={href}>{value}</TextLink>
+                            ) : (
+                                <Lines text={value} />
+                            )}
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
     );
 }
 
@@ -193,7 +236,7 @@ export function Dish({ dish, shop }: { dish: MailDish; shop: ShopDetails }) {
                     </Text>
                     {dish.choices.map((choice) => (
                         <Text
-                            className={`m-0 mt-1 text-[16px] leading-[1.35] ${QUIET}`}
+                            className={`m-0 mt-1 text-[16px] leading-[1.35] ${ON_CARD}`}
                             key={choice}
                         >
                             {choice}
@@ -248,11 +291,11 @@ export function ContactDetails({ contact }: { contact: Contact }) {
 
     return (
         <>
-            <Subheading>Contactgegevens</Subheading>
+            <Subheading>Factuuradres</Subheading>
             <Text
-                className={`m-0 mb-[18px] whitespace-pre-line text-[18px] leading-[1.5] ${LETTERS}`}
+                className={`m-0 mb-[18px] text-[18px] leading-[1.5] ${LETTERS}`}
             >
-                {lines}
+                <Lines text={lines} />
             </Text>
         </>
     );
@@ -273,21 +316,29 @@ export function OrderAgain({
     );
 }
 
+export function LastParagraph({ children }: Children) {
+    return (
+        <Section className="pt-2">
+            <Paragraph>{children}</Paragraph>
+        </Section>
+    );
+}
+
 export function OrderHelp({ shop }: { shop: ShopDetails }) {
     return (
-        <Paragraph>
+        <LastParagraph>
             Als je hulp nodig hebt met je bestelling, neem dan contact met ons
             op via <TextLink href={`mailto:${shop.email}`}>{shop.email}</TextLink>.
-        </Paragraph>
+        </LastParagraph>
     );
 }
 
 export function ReplyHelp() {
     return (
-        <Paragraph>
+        <LastParagraph>
             Als je vragen hebt, reageer dan op deze e-mail en wij helpen je
             verder.
-        </Paragraph>
+        </LastParagraph>
     );
 }
 

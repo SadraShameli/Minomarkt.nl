@@ -53,7 +53,7 @@ export function TimeSelect({
                                 key={start}
                                 value={start}
                             >
-                                {`${start} - ${end}${isFull ? ' (vol)' : ''}`}
+                                {`${start}–${end}${isFull ? ' (vol)' : ''}`}
                             </NativeSelectOption>
                         );
                     })}

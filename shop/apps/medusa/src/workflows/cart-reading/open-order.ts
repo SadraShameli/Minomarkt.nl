@@ -3,10 +3,10 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { throwProblem } from '../../lib/problem.ts';
-import type { OrderRow } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { throwProblem } from '~/lib/problem';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
 

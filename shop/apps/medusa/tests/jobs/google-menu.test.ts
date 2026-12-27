@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { updateGoogle } from '../../src/jobs/google-menu.ts';
+import { updateGoogle } from '~/jobs/google-menu';
 
 const calls = vi.hoisted(() => ({
     compareProducts: vi.fn(),
@@ -10,13 +10,13 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock(
-    '../../src/workflows/google/compare-products.ts',
+    '~/workflows/google/compare-products',
     async (original) => ({
         ...(await original<object>()),
         compareProducts: calls.compareProducts,
     }),
 );
-vi.mock('../../src/workflows/google/sync-google-menu.ts', () => ({
+vi.mock('~/workflows/google/sync-google-menu', () => ({
     syncGoogleMenu: () => ({ run: calls.syncMenu }),
 }));
 

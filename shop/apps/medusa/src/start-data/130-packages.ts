@@ -6,12 +6,12 @@ import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     type DishKey,
     PublishState,
-} from '../../../../infra/start-data/data/dishes.ts';
+} from '@minomarkt/infra/start-data/data/dishes';
 import {
     type Package,
     packages,
-} from '../../../../infra/start-data/data/packages.ts';
-import type { PhotoKey } from '../../../../infra/start-data/data/photos.ts';
+} from '@minomarkt/infra/start-data/data/packages';
+import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
 import { readLastVersionId } from '../workflows/catalogue/read-version';
 import { savePackage } from '../workflows/catalogue/save-package';
 import type {

@@ -1,8 +1,8 @@
 import { ActionCode } from '@minomarkt/emails/chat/buttons';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { readProblem } from '../../lib/problem.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
+import { readProblem } from '~/lib/problem';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import type { ShopContext } from '../context.ts';
 import { openForm } from '../forms/base.ts';
 import { noteForm, saveNote } from '../forms/note.ts';

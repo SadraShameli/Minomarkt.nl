@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, PayState, WayToPay } from '@minomarkt/shared/values/order';
 
-import { orderContent, type Row } from '../../src/lib/order-content.ts';
-import { MESSAGES } from '../../src/registry.ts';
+import { orderContent, type Row } from '@minomarkt/emails/lib/order-content';
+import { MESSAGES } from '@minomarkt/emails/registry';
 import {
     amountsOf,
     DISCOUNT_LINES,
@@ -13,7 +13,7 @@ import {
     inventShopOrder,
     PART_REFUNDED_LINES,
     PLAIN_LINES,
-} from '../../src/samples/orders.ts';
+} from '@minomarkt/emails/samples/orders';
 import { shop } from '../shop.ts';
 
 function valueOf(rows: readonly Row[], label: string): string | undefined {
@@ -64,11 +64,11 @@ describe('the order in a mail', () => {
             shop,
         );
         expect(valueOf(totals, 'Subtotaal')).toBe('€33,00');
-        expect(valueOf(totals, 'Kortingscode PROEF10')).toBe('-€1,30');
-        expect(valueOf(totals, 'Mino Punten')).toBe('-€1,20');
+        expect(valueOf(totals, 'Korting')).toBe('-€2,50');
         expect(valueOf(totals, 'Totaal')).toBe('€30,50');
-        expect(valueOf(totals, 'Inclusief 9% btw')).toBeDefined();
-        expect(valueOf(totals, 'Inclusief 21% btw')).toBeDefined();
+        expect(totals.find(({ isTotal }) => isTotal)?.details).toBe(
+            '(inclusief €0,87 BTW 9%, €3,47 BTW 21%)',
+        );
     });
 
     it('shows a separate deposit in the totals', () => {
@@ -88,18 +88,23 @@ describe('the order in a mail', () => {
         expect(valueOf(totals, 'Statiegeld')).toBeUndefined();
     });
 
-    it('shows the old and the new amount of a refunded dish', () => {
+    it('shows what was refunded in the pieces, the totals and the VAT', () => {
         const { facts, rows, totals } = orderContent(
             inventOrder({ lines: PART_REFUNDED_LINES }),
             shop,
         );
         expect(rows[0]).toMatchObject({
-            amount: { now: '€11,50', was: '€23,00' },
+            amount: '€23,00',
             pieces: { now: '1', was: '2' },
         });
-        expect(rows[1]).toMatchObject({ amount: { was: null } });
+        expect(rows[1]).toMatchObject({ pieces: { was: null } });
         expect(valueOf(facts, 'Terugbetaald bedrag')).toBe('€11,50');
-        expect(valueOf(totals, 'Terugbetaald')).toBe('-€11,50');
+        expect(valueOf(totals, 'Terugbetalen')).toBe('-€11,50');
+        expect(totals.find(({ isTotal }) => isTotal)).toMatchObject({
+            details: '(inclusief €1,36 BTW 9%)',
+            value: '€16,80',
+            was: '€28,30',
+        });
     });
 
     it('shows a dish that no longer exists by its name and price', () => {
@@ -112,9 +117,16 @@ describe('the order in a mail', () => {
         });
         const { rows } = orderContent(inventOrder({ lines: [gone] }), shop);
         expect(rows[0]).toMatchObject({
-            amount: { now: '€7,00' },
+            amount: '€7,00',
             name: 'Oud gerecht',
             photo: null,
+        });
+    });
+
+    it('names the group of each choice', () => {
+        const { rows } = orderContent(inventOrder(), shop);
+        expect(rows[0]).toMatchObject({
+            choices: ['Bodem: Dikke bodem', 'Extra: Champignons'],
         });
     });
 
@@ -161,7 +173,7 @@ describe('the order in a mail', () => {
             'https://dashboard.example.test/orders/order_1042',
         );
         expect(valueOf(facts, 'Bestelbron')).toBe('Zoekmachine');
-        expect(valueOf(facts, 'Betalingsnummer')).toBe('tr_voorbeeld');
+        expect(valueOf(facts, 'Transactiereferentie')).toBe('tr_voorbeeld');
         expect(rows[0]).toMatchObject({ name: 'Pizza Voorbeeld (#V-pizza)' });
     });
 

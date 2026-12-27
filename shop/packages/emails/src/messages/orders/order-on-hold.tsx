@@ -4,12 +4,11 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { OrderHelp } from '../../layout/blocks.tsx';
-import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { withShopName } from '../../lib/subject.ts';
-import { whileOrderIs } from '../../lib/useful.ts';
-import { OrderValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { OrderHelp } from '@minomarkt/emails/layout/blocks';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { OrderValues } from '@minomarkt/emails/lib/values';
 
 export const orderOnHold = defineMessage({
     kind: MessageKind.OrderOnHold,
@@ -18,8 +17,7 @@ export const orderOnHold = defineMessage({
     label: 'In de wacht',
     startsOn: true,
     values: OrderValues,
-    subject: ({ order }, shop) =>
-        withShopName(`Je bestelling #${order.number} is ontvangen!`, shop),
+    subject: (_, shop) => `Je bestelling bij ${shop.name} is ontvangen!`,
     body: ({ order }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}

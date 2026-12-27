@@ -25,16 +25,16 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { Availability } from '../../../infra/start-data/data/choices.ts';
-import { dishes, PublishState } from '../../../infra/start-data/data/dishes.ts';
-import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { orderReceived } from '../../../apps/medusa/src/workflows/place/order-received.ts';
-import { saveLineAmounts } from '../../../apps/medusa/src/workflows/place/save-line-amounts.ts';
-import { saveOrderRecord } from '../../../apps/medusa/src/workflows/place/save-order-record.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { Availability } from '@minomarkt/infra/start-data/data/choices';
+import { dishes, PublishState } from '@minomarkt/infra/start-data/data/dishes';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { orderReceived } from '@minomarkt/medusa/src/workflows/place/order-received';
+import { saveLineAmounts } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
+import { saveOrderRecord } from '@minomarkt/medusa/src/workflows/place/save-order-record';
 
 export const SOUP_CENTS = 550;
 const SOUP_VAT_CENTS = 45;

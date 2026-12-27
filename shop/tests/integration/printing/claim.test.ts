@@ -5,9 +5,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
     begin,
     cancel,
-} from '../../../apps/medusa/src/modules/printing/job-machine.ts';
-import { PrintRefusal } from '../../../apps/medusa/src/modules/printing/refusals.ts';
-import type { PrintingService } from '../../../apps/medusa/src/modules/printing/service.ts';
+} from '@minomarkt/medusa/src/modules/printing/job-machine';
+import { PrintRefusal } from '@minomarkt/medusa/src/modules/printing/refusals';
+import type { PrintingService } from '@minomarkt/medusa/src/modules/printing/service';
 import { type StartedShop, startShop } from '../start.ts';
 import { addStation, inventJob, printingOf } from './samples.ts';
 

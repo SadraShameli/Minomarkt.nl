@@ -4,13 +4,12 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { Action, OrderHelp } from '../../layout/blocks.tsx';
-import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { onSite, LinkAddress } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
-import { whileOrderIs } from '../../lib/useful.ts';
-import { OrderValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { Action, OrderHelp } from '@minomarkt/emails/layout/blocks';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { onSite, LinkAddress } from '@minomarkt/emails/lib/addresses';
+import { whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { OrderValues } from '@minomarkt/emails/lib/values';
 
 export const paymentFailed = defineMessage({
     kind: MessageKind.PaymentFailed,
@@ -19,8 +18,7 @@ export const paymentFailed = defineMessage({
     label: 'Betaling mislukt',
     startsOn: true,
     values: OrderValues.extend({ payAddress: LinkAddress }),
-    subject: ({ order }, shop) =>
-        withShopName(`Je bestelling #${order.number} is mislukt`, shop),
+    subject: (_, shop) => `Je bestelling op ${shop.name} is mislukt`,
     body: ({ order, payAddress }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}

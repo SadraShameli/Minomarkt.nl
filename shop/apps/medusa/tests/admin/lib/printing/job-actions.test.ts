@@ -11,7 +11,7 @@ import {
     buttonsOf,
     JobAction,
     WhyNot,
-} from '../../../../src/admin/lib/printing/job-actions.ts';
+} from '~/admin/lib/printing/job-actions';
 
 const { Cancel, PrintAgain, Release, Retry } = JobAction;
 const STATION = { stationId: 'station' };

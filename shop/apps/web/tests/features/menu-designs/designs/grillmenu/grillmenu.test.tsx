@@ -9,7 +9,7 @@ import { openingRows } from '~/features/menu-designs/menu/business';
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 
-import { sampleItem } from '../../menu/sample-item';
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 
 vi.mock('next/image', () => ({
     default: ({ alt }: { alt: string }) => <span aria-label={alt} role="img" />,

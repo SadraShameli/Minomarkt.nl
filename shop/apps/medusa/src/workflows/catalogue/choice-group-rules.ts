@@ -1,7 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { refuseField } from './product-fields.ts';
 import type { ChoiceGroupInput } from './schemas.ts';
 

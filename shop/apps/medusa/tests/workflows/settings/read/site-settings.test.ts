@@ -4,8 +4,8 @@ import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { COUPONS_MODULE } from '../../../../src/modules/coupons/index.ts';
-import { readSiteSettings } from '../../../../src/workflows/settings/read/site-settings.ts';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import { readSiteSettings } from '~/workflows/settings/read/site-settings';
 
 const { readKey, readSearchList, saved } = vi.hoisted(() => ({
     readKey: vi.fn(),
@@ -13,13 +13,13 @@ const { readKey, readSearchList, saved } = vi.hoisted(() => ({
     saved: {} as Record<string, Record<string, unknown>>,
 }));
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings: async (group: SettingGroup) =>
         Settings[group].parse(saved[group] ?? {}),
 }));
 
-vi.mock('../../../../src/workflows/search/read-search-list.ts', () => ({
+vi.mock('~/workflows/search/read-search-list', () => ({
     readSearchList,
 }));
 

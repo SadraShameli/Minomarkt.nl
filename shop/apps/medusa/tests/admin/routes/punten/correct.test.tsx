@@ -3,18 +3,18 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CorrectPoints } from '../../../../src/admin/routes/punten/parts/correct.tsx';
+import { CorrectPoints } from '~/admin/routes/punten/parts/correct';
 
 const { run, staff } = vi.hoisted(() => ({
     run: vi.fn(),
     staff: { isOwner: true, isPending: false },
 }));
 
-vi.mock('../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 vi.mock(
-    '../../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 

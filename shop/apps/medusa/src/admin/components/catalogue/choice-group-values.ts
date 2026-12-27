@@ -1,6 +1,6 @@
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 
-import type { ChoiceGroupForOwner } from '../../../workflows/catalogue/read/read-choice-groups.ts';
+import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 
 export const LONGEST_LINE = 255;
 

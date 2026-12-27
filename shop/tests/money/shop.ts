@@ -28,47 +28,47 @@ import {
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { CHOICES_MODULE } from '../../apps/medusa/src/modules/choices/index.ts';
-import type { ChoicesService } from '../../apps/medusa/src/modules/choices/service.ts';
-import { COUPONS_MODULE } from '../../apps/medusa/src/modules/coupons/index.ts';
-import type { CouponsService } from '../../apps/medusa/src/modules/coupons/service.ts';
-import { DISH_MODULE } from '../../apps/medusa/src/modules/dish/index.ts';
-import type { DishService } from '../../apps/medusa/src/modules/dish/service.ts';
-import { readRecord } from '../../apps/medusa/src/modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../apps/medusa/src/modules/orders/service.ts';
-import { PACKAGES_MODULE } from '../../apps/medusa/src/modules/packages/index.ts';
-import type { PackagesService } from '../../apps/medusa/src/modules/packages/service.ts';
-import { PAYMENTS_MODULE } from '../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../apps/medusa/src/modules/payments/service.ts';
-import { POINTS_MODULE } from '../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../apps/medusa/src/modules/points/service.ts';
-import { SYSTEM_MODULE } from '../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../apps/medusa/src/modules/system/service.ts';
-import { forgetSettings } from '../../apps/medusa/src/modules/system/settings/read.ts';
-import { addCoupon } from '../../apps/medusa/src/workflows/cart/add-coupon.ts';
-import { addDish } from '../../apps/medusa/src/workflows/cart/add-dish.ts';
-import { addPackage } from '../../apps/medusa/src/workflows/cart/add-package.ts';
-import { calculateCart } from '../../apps/medusa/src/workflows/cart/apply-amounts.ts';
-import { SHOP_COUPONS } from '../../apps/medusa/src/workflows/cart/check-coupon.ts';
-import { makeCart } from '../../apps/medusa/src/workflows/cart/make-cart.ts';
-import { readCart } from '../../apps/medusa/src/workflows/cart/read-cart.ts';
-import { setDetails } from '../../apps/medusa/src/workflows/cart/set-details.ts';
-import { setPoints } from '../../apps/medusa/src/workflows/cart/set-points.ts';
-import { PACKAGE_TYPE } from '../../apps/medusa/src/lib/hidden-products.ts';
-import { startPayment } from '../../apps/medusa/src/workflows/payments/start-payment.ts';
-import type { OrderCartInput } from '../../apps/medusa/src/workflows/place/check-before-order.ts';
-import { placeOrder } from '../../apps/medusa/src/workflows/place/place-order.ts';
+import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
+import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { readRecord } from '@minomarkt/medusa/src/modules/orders/history';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { addCoupon } from '@minomarkt/medusa/src/workflows/cart/add-coupon';
+import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
+import { addPackage } from '@minomarkt/medusa/src/workflows/cart/add-package';
+import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
+import { SHOP_COUPONS } from '@minomarkt/medusa/src/workflows/cart/check-coupon';
+import { makeCart } from '@minomarkt/medusa/src/workflows/cart/make-cart';
+import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
+import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
+import { setPoints } from '@minomarkt/medusa/src/workflows/cart/set-points';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
+import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
+import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
+import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
 import {
     type OrderMoney,
     readOrderMoney,
-} from '../../apps/medusa/src/workflows/place/read-order-money.ts';
+} from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import {
     ledgerRowOf,
     readRows,
     standingRows,
-} from '../../apps/medusa/src/workflows/place/write-amount-rows.ts';
-import { PaymentChoice } from '../../infra/local/mollie/store.ts';
+} from '@minomarkt/medusa/src/workflows/place/write-amount-rows';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { inventStaff } from '../integration/money/invented-order.ts';
 import type { StartedShop } from '../integration/start.ts';
 import type { TestMollie } from './mollie.ts';

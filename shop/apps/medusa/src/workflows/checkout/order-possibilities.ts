@@ -11,20 +11,21 @@ import {
     PickupTimeState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem } from '../../lib/problem.ts';
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponRule } from '../../modules/coupons/models/coupon-rule.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { chosenTimeOf, TimeRule } from '../../modules/pickup/times.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
-import type { PointsService } from '../../modules/points/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readProblem } from '~/lib/problem';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponRule } from '~/modules/coupons/models/coupon-rule';
+import type { CouponsService } from '~/modules/coupons/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { chosenTimeOf, TimeRule } from '~/modules/pickup/times';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsService } from '~/modules/points/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { readPosition } from '../orders/order-points.ts';
 import {
     readOrderRecord,
@@ -82,12 +83,6 @@ const UNPAID: readonly OrderState[] = [
     OrderState.PaymentExpired,
 ];
 
-const IN_HAND: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
-
 const CANCELLED: readonly OrderState[] = [
     OrderState.CancelRequested,
     OrderState.Cancelled,
@@ -116,7 +111,7 @@ function payOnline({
     refusal,
     state,
 }: PossibilityFacts): Possibility {
-    const isOpen = UNPAID.includes(state) || IN_HAND.includes(state);
+    const isOpen = UNPAID.includes(state) || TO_BE_PICKED_UP.includes(state);
     if (!isOpen || openCents <= 0) {
         return no(notNow(state));
     }

@@ -10,14 +10,14 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { readPersonOrders } from '../../../apps/medusa/src/workflows/customers/read/person-orders.ts';
-import { startClaiming } from '../../../apps/medusa/src/workflows/customers/start-claiming.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { readPersonOrders } from '@minomarkt/medusa/src/workflows/customers/read/person-orders';
+import { startClaiming } from '@minomarkt/medusa/src/workflows/customers/start-claiming';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf, questionOf } from './invented-owner.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';

@@ -5,17 +5,17 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { publishPlanned } from '../../../apps/medusa/src/workflows/catalogue/publish-planned.ts';
-import { readLastVersionId } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
-import { saveDish } from '../../../apps/medusa/src/workflows/catalogue/save-dish.ts';
-import { savePackage } from '../../../apps/medusa/src/workflows/catalogue/save-package.ts';
-import type { DishChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { publishPlanned } from '@minomarkt/medusa/src/workflows/catalogue/publish-planned';
+import { readLastVersionId } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
+import { saveDish } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
+import { savePackage } from '@minomarkt/medusa/src/workflows/catalogue/save-package';
+import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import {
     readDishContent,
     readPackageContent,
-} from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { type StartedShop, startShop } from '../start.ts';
 import { actOf, makeCategory, makeOwner, signIn } from './catalogue.ts';
 

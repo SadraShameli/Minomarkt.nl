@@ -22,9 +22,9 @@ import {
     vi,
 } from 'vitest';
 
-import listener from '../../../apps/medusa/src/subscribers/addresses/moved.ts';
-import { reportEveryMove } from '../../../apps/medusa/src/workflows/addresses/report-moved.ts';
-import { changeCategoryMetadata } from '../../../apps/medusa/src/workflows/catalogue/category-metadata.ts';
+import listener from '@minomarkt/medusa/src/subscribers/addresses/moved';
+import { reportEveryMove } from '@minomarkt/medusa/src/workflows/addresses/report-moved';
+import { changeCategoryMetadata } from '@minomarkt/medusa/src/workflows/catalogue/category-metadata';
 import {
     dishesOf,
     makeCategory,

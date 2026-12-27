@@ -4,18 +4,18 @@ import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 
-import { PermissionState } from '../../../lib/google/permissions.ts';
+import { PermissionState } from '~/lib/google/permissions';
 import {
     type MessageForStaff,
     type MessageOverview,
     readMessages,
-} from '../../../workflows/messages/message-overview.ts';
-import { AlertPlace } from '../../../workflows/messages/raise-alert.ts';
+} from '~/workflows/messages/message-overview';
+import { AlertPlace } from '~/workflows/messages/raise-alert';
 import {
     BACKUP_CHECK,
     BackupResult,
-} from '../../../workflows/running/read-backup-state.ts';
-import { ServiceAnswer } from '../../../workflows/settings/ask-service.ts';
+} from '~/workflows/running/read-backup-state';
+import { ServiceAnswer } from '~/workflows/settings/ask-service';
 import { readSettings } from '../settings/read.ts';
 import {
     BotConnection,

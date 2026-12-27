@@ -6,15 +6,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     SourceFault,
     throwSourceFault,
-} from '../../../../src/workflows/reports/read/google/source.ts';
+} from '~/workflows/reports/read/google/source';
 import {
     readOwnerFigures,
     readOwnerFiguresWithFaults,
-} from '../../../../src/workflows/reports/read/owner-figures.ts';
+} from '~/workflows/reports/read/owner-figures';
 import {
     ClosedKind,
     type Period,
-} from '../../../../src/workflows/reports/read/period.ts';
+} from '~/workflows/reports/read/period';
 import { blockOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 
 const calls = vi.hoisted(() => {
@@ -34,16 +34,16 @@ const calls = vi.hoisted(() => {
 
 vi.mock('@sentry/bun', () => ({ captureException: calls.captureException }));
 vi.mock(
-    '../../../../src/workflows/reports/read/google/analytics.ts',
+    '~/workflows/reports/read/google/analytics',
     () => ({ analyticsSource: { ...calls.visits, name: 'analytics' } }),
 );
-vi.mock('../../../../src/workflows/reports/read/google/search.ts', () => ({
+vi.mock('~/workflows/reports/read/google/search', () => ({
     searchSource: { ...calls.search, name: 'search' },
 }));
-vi.mock('../../../../src/workflows/reports/read/google/profile.ts', () => ({
+vi.mock('~/workflows/reports/read/google/profile', () => ({
     profileSource: { ...calls.profile, name: 'profile' },
 }));
-vi.mock('../../../../src/workflows/reports/read/staff-figures.ts', () => ({
+vi.mock('~/workflows/reports/read/staff-figures', () => ({
     readFigures: calls.readFigures,
 }));
 

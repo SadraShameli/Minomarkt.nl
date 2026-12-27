@@ -9,11 +9,11 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { readEnvironment } from '../../../../../environment.ts';
-import { CONNECTION_PARAMETER } from '../../../../../lib/google/permissions.ts';
-import { requireSessionId } from '../../../../../lib/google/session-id.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { finishConnection } from '../../../../../workflows/google/finish-google-connection.ts';
+import { readEnvironment } from '~/environment';
+import { CONNECTION_PARAMETER } from '~/lib/google/permissions';
+import { requireSessionId } from '~/lib/google/session-id';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { finishConnection } from '~/workflows/google/finish-google-connection';
 
 const SETTINGS_PAGE = `/app${DashboardPage.Settings}/${SettingGroup.Google}`;
 

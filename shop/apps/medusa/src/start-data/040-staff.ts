@@ -6,7 +6,7 @@ import {
     staff,
     type StaffKey,
     type StaffMember,
-} from '../../../../infra/start-data/data/customers.ts';
+} from '@minomarkt/infra/start-data/data/customers';
 import { STAFF_MODULE } from '../modules/staff';
 import type { StaffService } from '../modules/staff/service';
 import { Account, ensureSignIn, readPassword } from './sign-in';

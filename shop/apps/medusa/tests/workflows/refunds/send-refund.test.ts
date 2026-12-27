@@ -12,27 +12,28 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     ordered,
     PATH_ORDER,
-} from '../../../../../packages/money/tests/orders.ts';
-import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
-import { addUpMoney } from '../../../src/workflows/place/read-order-money.ts';
-import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
+} from '@minomarkt/money/tests/orders';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { addUpMoney } from '~/workflows/place/read-order-money';
+import type { RefundRow } from '~/workflows/refunds/refund-shares';
 import {
     divideRefund,
     recordsOf,
     stillOwedOf,
     targetOf,
-} from '../../../src/workflows/refunds/save-refund-records.ts';
+} from '~/workflows/refunds/save-refund-records';
 import {
     answerOf,
+    canGoThroughMedusa,
     equalRefundWaitsUntil,
     leftAtMedusa,
     RefundAnswer,
-} from '../../../src/workflows/refunds/send-refund.ts';
+} from '~/workflows/refunds/send-refund';
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: vi.fn(),
 }));
 
@@ -260,6 +261,38 @@ describe('leftAtMedusa', () => {
 
     it('leaves out a refund of ours that has no answer yet (21)', () => {
         expect(leftAtMedusa(payment, new Set(['mino-refund:new']))).toBe(1950);
+    });
+});
+
+describe('canGoThroughMedusa', () => {
+    const key = 'mino-refund:new';
+    const atMedusa = (amounts: readonly string[]) => ({
+        data: {},
+        captures: [{ amount: '25' }],
+        refunds: amounts.map((amount) => ({
+            id: `ref_${amount}`,
+            amount,
+            idempotency_key: key,
+        })),
+    });
+    const isPossible = (amounts: readonly string[], amountCents: number) =>
+        canGoThroughMedusa(
+            atMedusa(amounts),
+            { amount_cents: amountCents },
+            2500,
+            new Set([key]),
+        );
+
+    it('sends a new refund through Medusa', () => {
+        expect(isPossible([], 2500)).toBe(true);
+    });
+
+    it('repeats a part that Medusa already has', () => {
+        expect(isPossible(['3'], 300)).toBe(true);
+    });
+
+    it('goes around Medusa when it already gave everything (32)', () => {
+        expect(isPossible(['25'], 2500)).toBe(false);
     });
 });
 

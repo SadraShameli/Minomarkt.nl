@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { CUSTOMERS_KEY } from '../../lib/customers/api.ts';
+import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 import {
     type ConfirmedAction,
     useConfirmedAction,
@@ -59,6 +59,11 @@ function CorrectionForm({
             outcome.problem?.code === ProblemCode.DetailsMissing
         ) {
             setFaults(outcome.problem.values.fields.map(({ field }) => field));
+        } else if (
+            'problem' in outcome &&
+            outcome.problem?.code === ProblemCode.ChangedMeanwhile
+        ) {
+            await client.invalidateQueries({ queryKey: CUSTOMERS_KEY });
         }
     }
 

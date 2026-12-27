@@ -7,8 +7,8 @@ import { Link } from 'react-router-dom';
 import {
     ACTION_NAMES,
     RESULT_NAMES,
-} from '../../../modules/staff/access/log-texts.ts';
-import { momentText } from '../../lib/moment-text.ts';
+} from '~/modules/staff/access/log-texts';
+import { momentText } from '~/admin/lib/moment-text';
 import type { LogLine } from './read-log.ts';
 
 const COLUMNS = [
@@ -62,80 +62,82 @@ export function LogTable({ lines }: { readonly lines: readonly LogLine[] }) {
     const [openId, setOpenId] = useState<string | null>(null);
     const { t } = useTranslation('settings');
     return (
-        <Table>
-            <Table.Header>
-                <Table.Row>
-                    {COLUMNS.map((column) => (
-                        <Table.HeaderCell key={column}>
-                            {t(`log.columns.${column}`)}
-                        </Table.HeaderCell>
-                    ))}
-                    <Table.HeaderCell />
-                </Table.Row>
-            </Table.Header>
-            <Table.Body>
-                {lines.map((line) => {
-                    const isOpen = openId === line.id;
-                    return (
-                        <Fragment key={line.id}>
-                            <Table.Row>
-                                <Table.Cell>{momentText(line.time)}</Table.Cell>
-                                <Table.Cell>
-                                    {line.person?.name ?? t('versions.shop')}
-                                </Table.Cell>
-                                <Table.Cell>{nameOf(line.action)}</Table.Cell>
-                                <Table.Cell>
-                                    {line.order !== null && (
-                                        <Link
-                                            className="underline"
-                                            to={`/orders/${line.order.id}`}
+        <div className="overflow-x-auto">
+            <Table>
+                <Table.Header>
+                    <Table.Row>
+                        {COLUMNS.map((column) => (
+                            <Table.HeaderCell key={column}>
+                                {t(`log.columns.${column}`)}
+                            </Table.HeaderCell>
+                        ))}
+                        <Table.HeaderCell />
+                    </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                    {lines.map((line) => {
+                        const isOpen = openId === line.id;
+                        return (
+                            <Fragment key={line.id}>
+                                <Table.Row>
+                                    <Table.Cell>{momentText(line.time)}</Table.Cell>
+                                    <Table.Cell>
+                                        {line.person?.name ?? t('versions.shop')}
+                                    </Table.Cell>
+                                    <Table.Cell>{nameOf(line.action)}</Table.Cell>
+                                    <Table.Cell>
+                                        {line.order !== null && (
+                                            <Link
+                                                className="underline"
+                                                to={`/orders/${line.order.id}`}
+                                            >
+                                                {`#${line.order.number}`}
+                                            </Link>
+                                        )}
+                                    </Table.Cell>
+                                    <Table.Cell>
+                                        {t(`log.channels.${line.channel}`)}
+                                    </Table.Cell>
+                                    <Table.Cell>
+                                        <StatusBadge
+                                            color={
+                                                line.result === ActionResult.Done
+                                                    ? 'green'
+                                                    : 'orange'
+                                            }
                                         >
-                                            {`#${line.order.number}`}
-                                        </Link>
-                                    )}
-                                </Table.Cell>
-                                <Table.Cell>
-                                    {t(`log.channels.${line.channel}`)}
-                                </Table.Cell>
-                                <Table.Cell>
-                                    <StatusBadge
-                                        color={
-                                            line.result === ActionResult.Done
-                                                ? 'green'
-                                                : 'orange'
-                                        }
-                                    >
-                                        {RESULT_NAMES[line.result]}
-                                    </StatusBadge>
-                                </Table.Cell>
-                                <Table.Cell>
-                                    <Button
-                                        aria-expanded={isOpen}
-                                        onClick={() =>
-                                            setOpenId(isOpen ? null : line.id)
-                                        }
-                                        size="small"
-                                        type="button"
-                                        variant="transparent"
-                                    >
-                                        {t('log.open')}
-                                    </Button>
-                                </Table.Cell>
-                            </Table.Row>
-                            {isOpen && (
-                                <tr>
-                                    <td
-                                        className="px-6"
-                                        colSpan={COLUMNS.length + 1}
-                                    >
-                                        <Details {...line} />
-                                    </td>
-                                </tr>
-                            )}
-                        </Fragment>
-                    );
-                })}
-            </Table.Body>
-        </Table>
+                                            {RESULT_NAMES[line.result]}
+                                        </StatusBadge>
+                                    </Table.Cell>
+                                    <Table.Cell>
+                                        <Button
+                                            aria-expanded={isOpen}
+                                            onClick={() =>
+                                                setOpenId(isOpen ? null : line.id)
+                                            }
+                                            size="small"
+                                            type="button"
+                                            variant="transparent"
+                                        >
+                                            {t('log.open')}
+                                        </Button>
+                                    </Table.Cell>
+                                </Table.Row>
+                                {isOpen && (
+                                    <tr>
+                                        <td
+                                            className="px-6"
+                                            colSpan={COLUMNS.length + 1}
+                                        >
+                                            <Details {...line} />
+                                        </td>
+                                    </tr>
+                                )}
+                            </Fragment>
+                        );
+                    })}
+                </Table.Body>
+            </Table>
+        </div>
     );
 }

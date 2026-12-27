@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { mailReceipt } from '../../workflows/documents/receipt-mail.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { mailReceipt } from '~/workflows/documents/receipt-mail';
 
 const listener = listen(
     ShopEvent.OrderPickedUp,

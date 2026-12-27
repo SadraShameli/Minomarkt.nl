@@ -1,8 +1,8 @@
-import { DarkPanel, SideTitleBox } from '../../kit/boxes';
-import { ChipList, Facts, ItemList, Legend } from '../../kit/items';
-import { KnownGroup, PIZZA_FACT_GROUPS } from '../../menu/fact';
-import { optionValues } from '../../menu/menu-item';
-import { word } from '../../words';
+import { DarkPanel, SideTitleBox } from '~/features/menu-designs/kit/boxes';
+import { ChipList, Facts, ItemList, Legend } from '~/features/menu-designs/kit/items/index';
+import { KnownGroup, PIZZA_FACT_GROUPS } from '~/features/menu-designs/menu/fact';
+import { optionValues } from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 import { MenuColumn } from './menu-column';
 import { type TrifoldSideProps, TrifoldSheet } from './trifold-sheet';
 

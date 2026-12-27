@@ -1,5 +1,6 @@
 import utils = require('@medusajs/framework/utils');
 import mode = require('@minomarkt/shared/mode');
+import database = require('./src/database-pool');
 import settings = require('./src/environment');
 import own = require('./src/modules/index');
 
@@ -10,6 +11,9 @@ const searchPrefix = mode.readMode();
 module.exports = utils.defineConfig({
     projectConfig: {
         databaseUrl: environment.MEDUSA_DATABASE_URL,
+        databaseDriverOptions: {
+            pool: database.databasePool(environment.WORKER_MODE),
+        },
         redisUrl,
         workerMode: environment.WORKER_MODE,
         cookieOptions: { path: '/', sameSite: 'lax', secure: true },
@@ -27,6 +31,7 @@ module.exports = utils.defineConfig({
         disable:
             environment.WORKER_MODE === settings.WorkerMode.Worker ||
             environment.DASHBOARD === settings.Dashboard.Off,
+        vite: () => ({ resolve: { tsconfigPaths: true } }),
     },
     plugins: [
         {

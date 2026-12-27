@@ -1,14 +1,14 @@
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     answersOfCopy,
     equalCopies,
     linesOfCopy,
     type PackageForSale,
-} from '../../../src/workflows/cart/package-lines.ts';
-import type { CartRow } from '../../../src/workflows/cart/read-cart.ts';
+} from '~/workflows/cart/package-lines';
+import type { CartRow } from '~/workflows/cart/read-cart';
 import { rowOf } from './shop-cart.ts';
 
 const PACK: PackageForSale = {

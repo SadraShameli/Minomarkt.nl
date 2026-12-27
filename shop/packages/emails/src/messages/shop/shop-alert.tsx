@@ -6,11 +6,12 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { LatePayment, OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import type { PresentState, ShopDetails } from '../../define.ts';
-import { defineAlertMail } from '../../layout/alert-mail.tsx';
-import { DashboardPage, inDashboard } from '../../lib/addresses.ts';
+import type { PresentState, ShopDetails } from '@minomarkt/emails/define';
+import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
+import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
 import {
     dueText,
     type DueValues,
@@ -19,15 +20,15 @@ import {
     setupText,
     type SetupValues,
     telegramText,
-} from '../../lib/alert-texts.ts';
-import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { dayText, pickupText } from '../../lib/dutch.ts';
+} from '@minomarkt/emails/lib/alert-texts';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { dayText, pickupText } from '@minomarkt/emails/lib/dutch';
 import {
     PAY_METHOD_NAMES,
     POINTS_BOOKING_NAMES,
     SMS_FAULT_TEXTS,
-} from '../../lib/names.ts';
-import { always, IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
+} from '@minomarkt/emails/lib/names';
+import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
 
 function isStillDue(values: DueValues, present: PresentState): boolean {
     return values.alert === AlertKind.OrderDue
@@ -35,7 +36,7 @@ function isStillDue(values: DueValues, present: PresentState): boolean {
               values,
               present,
           )
-        : whileOrderIs(...IN_THE_KITCHEN)(values, present);
+        : whileOrderIs(...TO_BE_PICKED_UP)(values, present);
 }
 
 export const shopOrderDue = defineAlertMail({
@@ -71,7 +72,7 @@ export const shopRefundFailed = defineAlertMail({
         },
         facts: [
             { label: 'Bedrag', value: amountText(amountCents) },
-            { label: 'Reden', value: reason },
+            { label: 'Fout', value: reason },
         ],
         paragraphs: [
             `De terugbetaling van ${amountText(amountCents)} voor bestelling #${number} is niet gelukt. Controleer de bestelling en betaal het bedrag zo nodig zelf terug.`,
@@ -79,7 +80,8 @@ export const shopRefundFailed = defineAlertMail({
                 ? ['De bestelling wacht op annulering tot het geld terug is.']
                 : []),
         ],
-        title: `Terugbetaling van bestelling #${number} mislukt`,
+        subject: `Terugbetaling mislukt: bestelling #${number} (${reason})`,
+        title: 'Terugbetaling mislukt',
     }),
     isStillUseful: always,
 });
@@ -200,7 +202,8 @@ export const shopPointsFailed = defineAlertMail({
                   paragraphs: [
                       `De punten van bestelling #${values.number} konden niet worden geboekt. Controleer de bestelling en het puntensaldo.`,
                   ],
-                  title: `Mino Punten-boeking mislukt: bestelling #${values.number}`,
+                  subject: `Mino Punten-boeking mislukt: bestelling #${values.number}`,
+                  title: 'Mino Punten-boeking mislukt',
               }
             : {
                   button: {
@@ -236,7 +239,8 @@ export const shopPointsSkipped = defineAlertMail({
         paragraphs: [
             `De punten van bestelling #${number} konden niet worden geboekt. Controleer de bestelling en het puntensaldo.`,
         ],
-        title: `Mino Punten-boeking overgeslagen: bestelling #${number}`,
+        subject: `Mino Punten-boeking overgeslagen: bestelling #${number}`,
+        title: 'Mino Punten-boeking overgeslagen',
     }),
     isStillUseful: always,
 });
@@ -260,7 +264,8 @@ export const shopPointsShort = defineAlertMail({
         paragraphs: [
             `De klant van bestelling #${number} heeft te weinig punten.`,
         ],
-        title: `Mino Punten-saldo onvoldoende: bestelling #${number}`,
+        subject: `Mino Punten-saldo onvoldoende: bestelling #${number}`,
+        title: 'Mino Punten-saldo onvoldoende',
     }),
     isStillUseful: always,
 });
@@ -285,6 +290,9 @@ export const shopPointsNegative = defineAlertMail({
         paragraphs: [
             'Een klant heeft een saldo onder nul.',
         ],
+        subject: orderNumber
+            ? `Negatief Mino Punten-saldo: bestelling #${orderNumber}`
+            : 'Negatief Mino Punten-saldo',
         title: 'Negatief Mino Punten-saldo',
     }),
     isStillUseful: always,
@@ -326,6 +334,7 @@ export const shopEmailByHand = defineAlertMail({
         paragraphs: [
             'Een klant klikte op ‘Dit was ik niet’, maar het oude e-mailadres kon niet worden teruggezet. Doe dit zelf bij de klant.',
         ],
+        subject: 'E-mailadres van een klant handmatig terugzetten',
         title: 'E-mailadres handmatig terugzetten',
     }),
     isStillUseful: always,
@@ -348,6 +357,9 @@ export const shopOptOutFailed = defineAlertMail({
                 ? `${email} heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit niet over. De winkel probeert het niet meer. Haal het adres daar zelf van de lijst.`
                 : `${email} heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit na 1 dag nog niet over. De winkel blijft het proberen tot 7 dagen na de afmelding. Kijk of Brevo goed is gekoppeld.`,
         ],
+        ...(isGivenUp && {
+            subject: 'Nieuwsbrief-afmelding handmatig verwerken bij Brevo',
+        }),
         title: isGivenUp
             ? 'Nieuwsbrief-afmelding handmatig verwerken'
             : 'Nieuwsbrief-afmelding wacht op Brevo',
@@ -417,6 +429,13 @@ export const shopTelegram = defineAlertMail({
 });
 
 function setupPage(values: SetupValues, shop: ShopDetails): string {
+    if (values.alert === AlertKind.OrderingStillOff) {
+        return inDashboard(
+            DashboardPage.Settings,
+            shop,
+            SettingGroup.Ordering,
+        );
+    }
     return values.alert === AlertKind.KeysUnreadable
         ? inDashboard(
               DashboardPage.Settings,
@@ -428,13 +447,14 @@ function setupPage(values: SetupValues, shop: ShopDetails): string {
 
 export const shopSetupProblem = defineAlertMail({
     kind: MessageKind.ShopSetupProblem,
-    label: 'Gerecht of koppeling niet goed ingesteld',
+    label: 'Gerecht, koppeling of bestellen niet goed ingesteld',
     startsOn: true,
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.DishNoVat],
         ALERT_VALUES[AlertKind.PreorderNoLimit],
         ALERT_VALUES[AlertKind.PublishRefused],
         ALERT_VALUES[AlertKind.KeysUnreadable],
+        ALERT_VALUES[AlertKind.OrderingStillOff],
     ]),
     content: (values, shop) => ({
         ...setupText(values),

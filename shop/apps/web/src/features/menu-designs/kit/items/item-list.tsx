@@ -1,6 +1,6 @@
 import { cn } from '~/lib/utils';
 
-import { type MenuItem, sizeGroups } from '../../menu/menu-item';
+import { type MenuItem, sizeGroups } from '~/features/menu-designs/menu/menu-item';
 import { ItemRow } from './item-row';
 import { SizeHeader } from './size-header';
 

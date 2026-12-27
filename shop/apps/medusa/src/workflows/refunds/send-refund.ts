@@ -28,14 +28,14 @@ import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { MollieResult, refundPayment } from '../../modules/mollie/client.ts';
-import { SessionData } from '../../modules/mollie/schemas.ts';
-import { type OrderRow, readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { MollieResult, refundPayment } from '~/modules/mollie/client';
+import { SessionData } from '~/modules/mollie/schemas';
+import { type OrderRow, readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
@@ -181,6 +181,18 @@ export function leftAtMedusa(
         .reduce((left, { amount }) => left - roundToCents(amount), captured);
 }
 
+export function canGoThroughMedusa(
+    atMedusa: RefundedPayment,
+    { amount_cents: amountCents }: Pick<RefundRow, 'amount_cents'>,
+    ours: number,
+    keysOnTheWay: ReadonlySet<string>,
+): boolean {
+    return (
+        ours <= leftAtMedusa(atMedusa, keysOnTheWay) &&
+        amountCents <= leftAtMedusa(atMedusa, new Set())
+    );
+}
+
 async function chooseRoute(
     scope: MedusaContainer,
     refund: RefundRow,
@@ -206,7 +218,9 @@ async function chooseRoute(
     const ours =
         payment.paidCents - payment.refundedCents - payment.chargedBackCents;
     const keys = new Set(refunds.map(({ key }) => key));
-    return ours > leftAtMedusa(atMedusa, keys) ? straight : RefundRoute.Medusa;
+    return canGoThroughMedusa(atMedusa, refund, ours, keys)
+        ? RefundRoute.Medusa
+        : straight;
 }
 
 export function equalRefundWaitsUntil(

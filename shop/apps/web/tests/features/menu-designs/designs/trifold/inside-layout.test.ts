@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { insideLayout } from '~/features/menu-designs/designs/trifold/inside-layout';
 import { unplacedCategories } from '~/features/menu-designs/kit/overflow';
 
-import { sampleItem } from '../../menu/sample-item';
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 import { dishes, menuOf, NO_LISTS } from './sample-trifold';
 
 const LONG = { description: 'Voorbeeld' };

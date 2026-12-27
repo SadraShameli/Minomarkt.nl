@@ -11,11 +11,11 @@ import {
 import type { AdminRemoveProductsPriceListType } from '@medusajs/medusa/api/admin/price-lists/validators';
 import { Id } from '@minomarkt/shared/shapes/basics';
 
-import { asOfferWork } from '../../../../../workflows/catalogue/price-list-work.ts';
+import { asOfferWork } from '~/workflows/catalogue/price-list-work';
 import {
     NO_PRICES,
     setOffer,
-} from '../../../../../workflows/catalogue/set-offer.ts';
+} from '~/workflows/catalogue/set-offer';
 
 export async function POST(
     request: AuthenticatedMedusaRequest<AdminRemoveProductsPriceListType>,

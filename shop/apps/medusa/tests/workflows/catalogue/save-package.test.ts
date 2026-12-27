@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest';
 import {
     NewPackage,
     withPackageChange,
-} from '../../../src/workflows/catalogue/save-package.ts';
-import { PackageChange } from '../../../src/workflows/catalogue/schemas.ts';
-import type { PackageVersion } from '../../../src/workflows/catalogue/write-version.ts';
+} from '~/workflows/catalogue/save-package';
+import { PackageChange } from '~/workflows/catalogue/schemas';
+import type { PackageVersion } from '~/workflows/catalogue/write-version';
 
 const pack: PackageVersion = {
     description: null,

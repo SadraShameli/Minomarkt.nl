@@ -7,6 +7,7 @@ import { NO_REFRESH } from '~/content/hooks/refresh';
 import { blocks, globals } from '~/content/lists/made';
 import { MadeBy, RedirectPeriod, RedirectTarget } from '~/content/redirect-values';
 import { STAFF_STRATEGY } from '~/content/sign-in/strategy';
+import { placeLegalTexts } from '~/content/tools/legal-texts';
 
 import {
     type Page,
@@ -16,7 +17,7 @@ import {
     redirects,
     siteTexts,
     unknownAddresses,
-} from '../../../../../infra/start-data/data/pages';
+} from '@minomarkt/infra/start-data/data/pages';
 import {
     namesOfBlock,
     namesOfFooter,
@@ -227,6 +228,7 @@ await load(async (payload) => {
         await fillPage(payload, page, finder);
     }
     await fillGlobal(payload, 'page-links', pageLinks, finder);
+    await placeLegalTexts(payload, { isTest: false });
     for (const [slug, data] of Object.entries(GLOBALS)) {
         await fillGlobal(payload, slug, data, finder);
     }

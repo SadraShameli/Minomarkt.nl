@@ -9,20 +9,20 @@ import {
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import type { OrderRow } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../modules/payments/index.ts';
-import type { PaymentsService } from '../../../modules/payments/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     standingRows,
     type StoredRow,
-} from '../../place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
 import {
     type MoneyRows,
     readMoneyRows,
-} from '../../staff-orders/read/order-money.ts';
+} from '~/workflows/staff-orders/read/order-money';
 import {
     CHARGEBACK_KINDS,
     moneyFactsOf,

@@ -1,19 +1,19 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Stations } from '../../../../src/admin/routes/bonnen/stations.tsx';
-import type { PrintBoard } from '../../../../src/workflows/printing/read/board-shape.ts';
+import { Stations } from '~/admin/routes/bonnen/stations';
+import type { PrintBoard } from '~/workflows/printing/read/board-shape';
 import { inventBoard } from './invent-job.ts';
 
 const { staff } = vi.hoisted(() => ({
     staff: { isOwner: true, isPending: false },
 }));
 
-vi.mock('../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 vi.mock(
-    '../../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({
         useConfirmedAction: () => ({ isRunning: false, run: vi.fn() }),
     }),

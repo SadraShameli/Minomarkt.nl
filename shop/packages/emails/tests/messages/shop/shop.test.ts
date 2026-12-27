@@ -6,14 +6,14 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { MessageGroup } from '../../../src/define.ts';
-import { ALERT_MAILS } from '../../../src/lib/alerts.ts';
-import { messages } from '../../../src/messages/index.ts';
-import { MESSAGES } from '../../../src/registry.ts';
-import { samples } from '../../../src/samples/index.ts';
-import { renderMail } from '../../../src/render.tsx';
-import { shop } from '../../shop.ts';
-import { sampleValues, writtenMail } from '../../written.ts';
+import { MessageGroup } from '@minomarkt/emails/define';
+import { ALERT_MAILS } from '@minomarkt/emails/lib/alerts';
+import { messages } from '@minomarkt/emails/messages/index';
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { samples } from '@minomarkt/emails/samples/index';
+import { renderMail } from '@minomarkt/emails/render';
+import { shop } from '@minomarkt/emails/tests/shop';
+import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
 
 const OFF: ReadonlySet<string> = new Set([
     MessageKind.ShopFormNewsletter,
@@ -49,12 +49,41 @@ describe('mails to the shop', () => {
         '$kind, $name: has a button and a subject',
         async ({ kind, name }) => {
             const { subject, text } = await writtenMail(kind, name);
-            expect(subject).toMatch(/^\[Voorbeeldwinkel\] \S/);
+            expect(subject.trim()).not.toBe('');
             expect(text).toMatch(
                 /https:\/\/(?:dashboard\.example\.test\/|example\.test\/winkelmail\/)/,
             );
         },
     );
+
+    it.each([
+        [
+            MessageKind.ShopOrderNew,
+            '[Voorbeeldwinkel]: Je hebt een nieuwe bestelling: #1042',
+        ],
+        [
+            MessageKind.ShopOrderCancelled,
+            '[Voorbeeldwinkel]: bestelling #1042 is geannuleerd',
+        ],
+        [
+            MessageKind.ShopOrderFailed,
+            '[Voorbeeldwinkel]: bestelling #1042 is mislukt',
+        ],
+        [
+            MessageKind.ShopPointsShort,
+            'Mino Punten-saldo onvoldoende: bestelling #1042',
+        ],
+        [
+            MessageKind.ShopEmailByHand,
+            'E-mailadres van een klant handmatig terugzetten',
+        ],
+        [
+            MessageKind.ShopStockOut,
+            '[Voorbeeldwinkel] Uitverkocht: Pizza Voorbeeld',
+        ],
+    ])('%s has the subject: %s', async (kind, subject) => {
+        expect((await writtenMail(kind)).subject).toBe(subject);
+    });
 
     it.each([
         [MessageKind.ShopRefundFailed, 'betaal het bedrag zo nodig zelf terug'],

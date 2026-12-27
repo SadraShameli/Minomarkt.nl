@@ -4,12 +4,12 @@ import { toEuros } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 
-import { HiddenProduct } from '../../lib/hidden-products.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
+import { HiddenProduct } from '~/lib/hidden-products';
+import { throwProblem } from '~/lib/problem';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 import {
     checkAmounts,
     checkCondition,

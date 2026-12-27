@@ -59,8 +59,8 @@ import {
 } from '~/components/ui/table';
 
 const DAYS = [
-    { delivery: '16:00 - 21:00', name: 'Maandag', shop: '12:00 - 21:00' },
-    { delivery: '16:00 - 21:00', name: 'Dinsdag', shop: '12:00 - 21:00' },
+    { delivery: '16:00–21:00', name: 'Maandag', shop: '12:00–21:00' },
+    { delivery: '16:00–21:00', name: 'Dinsdag', shop: '12:00–21:00' },
     { delivery: 'Gesloten', name: 'Woensdag', shop: 'Gesloten' },
 ];
 const TODAY = 'Dinsdag';

@@ -6,8 +6,8 @@ import type {
 } from '@medusajs/framework/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../src/api/mail-events/route.ts';
-import { mailEvents } from '../../../src/api/rules/mail-events.ts';
+import { POST } from '~/api/mail-events/route';
+import { mailEvents } from '~/api/rules/mail-events';
 
 const SECRET = 'whsec_invented';
 const NOW = new Date('2027-01-09T12:00:00.000Z');
@@ -17,8 +17,8 @@ const { readKey, run } = vi.hoisted(() => ({
     run: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({ readKey }));
-vi.mock('../../../src/workflows/messages/block-address.ts', async () => {
+vi.mock('~/modules/system/settings/read', () => ({ readKey }));
+vi.mock('~/workflows/messages/block-address', async () => {
     const { z } = await import('zod');
     return {
         blockAddress: () => ({ run }),

@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 
 import { Modules } from '@medusajs/framework/utils';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { makeSession } from '../../../apps/medusa/src/workflows/account/customer-token.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
 import type { StartedShop } from '../start.ts';
 
 export const OLD_PASSWORD = 'geheim-woord';

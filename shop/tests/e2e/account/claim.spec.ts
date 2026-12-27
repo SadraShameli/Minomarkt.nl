@@ -5,7 +5,7 @@ import {
 import { WayToPay } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 
-import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import type { MolliePage } from '../fixtures/mollie.ts';
 import { AccountPage, inventEmail, said } from './account-page.ts';
 import {

@@ -4,9 +4,9 @@ import { Container, Heading, Tabs } from '@medusajs/ui';
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useStaff } from '../../components/access/use-staff.ts';
-import { StoredFile } from '../../components/reports/downloads.tsx';
-import { useQuestion } from '../../components/reports/use-question.ts';
+import { useStaff } from '~/admin/components/access/use-staff';
+import { StoredFile } from '~/admin/components/reports/downloads';
+import { useQuestion } from '~/admin/components/reports/use-question';
 import { OrderExport } from './parts/order-export.tsx';
 import { OwnerFigures } from './parts/owner.tsx';
 import { ChosenPeriod } from './parts/period.tsx';

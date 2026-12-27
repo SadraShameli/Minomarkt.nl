@@ -5,7 +5,7 @@ import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { type CancelCause, OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     columnsAfterStep,
     judgeStep,
@@ -14,14 +14,15 @@ import {
     type StateChangeRow,
     StateReason,
     type StepKind,
-} from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
 import type {
     OrdersService,
     StateColumns,
-} from '../../modules/orders/service.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
+} from '~/modules/orders/service';
+import { actorOf } from '~/modules/staff/access/log';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 
 export interface AskedChange {
     readonly orderId: string;
@@ -36,9 +37,11 @@ export interface ChangeStateInput extends AskedChange {
     readonly cause: CancelCause | null;
     readonly reason: StateReason | null;
     readonly holdUntil: Date | Moment | null;
+    readonly note?: string;
 }
 
 interface ChangedState {
+    readonly noteId: string | null;
     readonly orderId: string;
     readonly from: OrderState | null;
     readonly to: OrderState;
@@ -75,15 +78,32 @@ export async function readStateOfNow(
     };
 }
 
+export async function readActorOfChange(
+    scope: MedusaContainer,
+    { person }: Pick<StateChangeRow, 'person'>,
+): Promise<Actor> {
+    const [member] =
+        person === null
+            ? []
+            : await scope
+                  .resolve<StaffService>(STAFF_MODULE)
+                  .listStaffMembers({ id: person }, { take: 1 });
+    return member ? actorOf(member) : { kind: ActorKind.System };
+}
+
 function momentOf(moment: Date | Moment | null): Date | null {
     return moment === null ? null : new Date(moment);
 }
 
 async function undoChange(
     scope: MedusaContainer,
-    { orderId, from, to, before }: ChangedState,
+    { orderId, from, to, before, noteId }: ChangedState,
 ): Promise<void> {
-    await scope.resolve<OrdersService>(ORDERS_MODULE).saveState(
+    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+    if (noteId !== null) {
+        await orders.deleteOrderNotes(noteId);
+    }
+    await orders.saveState(
         {
             id: before.id,
             state: before.state,
@@ -137,20 +157,38 @@ export const changeState = createStep(
             input,
         );
         const at = new Date();
-        await orders.saveState(
+        const { actor } = input;
+        const text = input.note?.trim() ?? '';
+        const noteId = await orders.saveState(
             columnsAfterStep(record, to, at, momentOf(input.holdUntil)),
             {
                 order_id: orderId,
                 from_state: from,
                 to_state: to,
-                person: idOfActor(input.actor),
+                person: idOfActor(actor),
                 channel: input.channel,
                 changed_at: at,
                 cause: input.cause,
                 reason: input.reason,
             },
+            text === ''
+                ? null
+                : {
+                      order_id: orderId,
+                      text,
+                      person: idOfActor(actor),
+                      from_customer:
+                          actor.kind === ActorKind.Customer ||
+                          actor.kind === ActorKind.Guest,
+                  },
         );
-        const changed: ChangedState = { orderId, from, to, before: record };
+        const changed: ChangedState = {
+            orderId,
+            from,
+            to,
+            before: record,
+            noteId,
+        };
         return new StepResponse({ from, to }, changed);
     },
     async (changed, { container }) => {

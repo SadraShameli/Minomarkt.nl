@@ -1,25 +1,24 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { PointsSettings } from '@minomarkt/shared/settings/points';
 import { PartCheck, ShopPart } from '@minomarkt/shared/shapes/shop-check';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-    describeApplications,
-    Place,
-    Program,
-} from '../../../../../infra/release/applications.ts';
-import { LEDGER_MODULE } from '../../../src/modules/ledger/index.ts';
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PRINTING_MODULE } from '../../../src/modules/printing/index.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PRINTING_MODULE } from '~/modules/printing/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import {
     readShopState,
     REDIS_MEMORY_BYTES,
-} from '../../../src/workflows/running/read-shop-state.ts';
+} from '~/workflows/running/read-shop-state';
 
 const mocks = vi.hoisted(() => ({
     askMonitor: vi.fn(),
@@ -27,6 +26,7 @@ const mocks = vi.hoisted(() => ({
     readMemoryShares: vi.fn(),
     readRedisMemory: vi.fn(),
     readBackupState: vi.fn(),
+    readKey: vi.fn(),
     readMenu: vi.fn(),
     readMethods: vi.fn(),
     statfs: vi.fn(),
@@ -37,31 +37,36 @@ vi.mock('@minomarkt/observing/memory', () => ({
     readRedisMemory: mocks.readRedisMemory,
 }));
 vi.mock('node:fs/promises', () => ({ statfs: mocks.statfs }));
-vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     loadJobs: async () => [{ config: { name: 'messages' } }],
 }));
-vi.mock('../../../src/lib/redis.ts', () => ({
+vi.mock('~/lib/redis', () => ({
     withRedis: (work: (redis: unknown) => unknown) =>
         work({ get: mocks.get, ping: async () => 'PONG' }),
 }));
-vi.mock('../../../src/modules/mollie/client.ts', () => ({
+vi.mock('~/modules/mollie/client', () => ({
     MollieResult: { Done: 'done' },
     readMethods: mocks.readMethods,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
+    readKey: mocks.readKey,
     readSettings: async (group: string) =>
         group === SettingGroup.Points
             ? PointsSettings.parse({})
             : { depositMode: DepositMode.Off },
 }));
-vi.mock('../../../src/workflows/menu/read-menu.ts', () => ({
+vi.mock('~/workflows/menu/read-menu', () => ({
     readMenu: mocks.readMenu,
 }));
-vi.mock('../../../src/workflows/running/read-backup-state.ts', () => ({
+vi.mock('~/workflows/running/read-backup-state', () => ({
     askMonitor: mocks.askMonitor,
     readBackupState: mocks.readBackupState,
 }));
 
+const REDIS_SETTINGS = resolve(
+    import.meta.dirname,
+    '../../../../../infra/redis/redis.conf',
+);
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 const good = { good: true, lastGoodAt: null };
 
@@ -124,6 +129,7 @@ beforeEach(() => {
             restoreTest: good,
         },
     });
+    mocks.readKey.mockResolvedValue({ ok: true, value: 'invented' });
     mocks.readMenu.mockResolvedValue({
         dishes: [{ id: 'dish', priceCents: 1295 }],
     });
@@ -143,6 +149,18 @@ describe('the state of the shop', () => {
         expect(Object.keys(parts).sort()).toEqual(
             Object.values(ShopPart).sort(),
         );
+    });
+
+    it('looks at nothing but the parts that are asked', async () => {
+        lists.listPrintJobs.mockResolvedValue([{ id: 'uncertain' }]);
+        expect(await readShopState(scope, [ShopPart.Orders])).toEqual({
+            parts: { orders: PartCheck.Good },
+            shop: PartCheck.Good,
+        });
+        expect(mocks.readMenu).not.toHaveBeenCalled();
+        expect(mocks.readMethods).not.toHaveBeenCalled();
+        const prints = await readShopState(scope, [ShopPart.Prints]);
+        expect(prints.shop).toBe(PartCheck.NotGood);
     });
 
     it('holds only names of parts and good or not good', async () => {
@@ -231,6 +249,20 @@ describe('what keeps failing', () => {
         expect(await readPart(part)).toBe(PartCheck.NotGood);
     });
 
+    it.each([
+        ['missing', { channel: { $ne: MessageChannel.Sms } }],
+        ['unreadable', {}],
+    ])('with a key of Bird that is %s', async (reason, more) => {
+        mocks.readKey.mockResolvedValue({ ok: false, reason });
+        await readPart(ShopPart.Messages);
+        const [asked] = lists.listMessages.mock.calls.at(-1) ?? [];
+        expect(asked).toEqual({
+            $or: expect.any(Array),
+            state: expect.any(Array),
+            ...more,
+        });
+    });
+
     it('sees a worker without a note, a full disk and an old check', async () => {
         mocks.get.mockResolvedValue(null);
         mocks.statfs.mockResolvedValue({ bavail: 20, blocks: 100 });
@@ -268,10 +300,9 @@ describe('the memory', () => {
         expect(await readPart(ShopPart.Memory)).toBe(PartCheck.NotGood);
     });
 
-    it('compares Redis with the limit it has in Dokploy', () => {
-        const redis = describeApplications(Place.Live).find(
-            ({ program }) => program === Program.Redis,
-        );
-        expect(REDIS_MEMORY_BYTES).toBe(redis?.memoryBytes);
+    it('compares Redis with its own limit', () => {
+        const settings = readFileSync(REDIS_SETTINGS, 'utf8');
+        const megabytes = /^maxmemory (\d+)mb$/m.exec(settings)?.[1];
+        expect(REDIS_MEMORY_BYTES).toBe(Number(megabytes) * 1024 ** 2);
     });
 });

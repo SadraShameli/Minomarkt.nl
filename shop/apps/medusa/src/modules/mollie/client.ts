@@ -13,7 +13,7 @@ import {
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 import { readKey } from '../system/settings/read.ts';
 import { KeyFault } from '../system/settings/row.ts';
 import {

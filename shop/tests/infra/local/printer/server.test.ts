@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
-import { Behaviour } from '../../../../infra/local/printer/page.ts';
-import { startPrinter } from '../../../../infra/local/printer/server.ts';
+import { Behaviour } from '@minomarkt/infra/local/printer/page';
+import { startPrinter } from '@minomarkt/infra/local/printer/server';
 
 const PRINT_JOB = 0x02;
 const PRINTER_ATTRIBUTES = 0x0b;

@@ -10,12 +10,12 @@ import { newsletterTemplate } from '@minomarkt/emails/messages/customers/newslet
 import { NewsletterSettings } from '@minomarkt/shared/settings/newsletter';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import type { BrevoAnswer, BrevoReading } from '../../lib/brevo/answers.ts';
+import type { BrevoAnswer, BrevoReading } from '~/lib/brevo/answers';
 import {
     type Brevo,
     type NamedTemplate,
     openBrevo,
-} from '../../lib/brevo/client.ts';
+} from '~/lib/brevo/client';
 import { readShopDetails } from '../messages/shop-details.ts';
 import { readOwnerSettings } from '../settings/read/owner-settings.ts';
 import { saveSettings, type SettingsAct } from '../settings/save-settings.ts';

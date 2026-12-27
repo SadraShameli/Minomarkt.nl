@@ -6,10 +6,10 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import { changeMailbox } from '../../../src/workflows/shop-mailbox/change-mailbox.ts';
-import { confirmMailbox } from '../../../src/workflows/shop-mailbox/confirm-mailbox.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import { changeMailbox } from '~/workflows/shop-mailbox/change-mailbox';
+import { confirmMailbox } from '~/workflows/shop-mailbox/confirm-mailbox';
 
 const calls = vi.hoisted(() => ({
     changeSetting: vi.fn(),
@@ -25,11 +25,11 @@ const calls = vi.hoisted(() => ({
     useLink: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     const raise = sdk.createStep('raise-alert', async (alert: unknown) => {
         calls.raiseAlert(alert);
@@ -44,7 +44,7 @@ vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
         ) => raise({ ...options, kind, subject, values }),
     };
 });
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (line: unknown) => {

@@ -3,12 +3,12 @@ import { asValue } from '@medusajs/framework/awilix';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import {
     finishConnection,
     type GoogleReturn,
-} from '../../../src/workflows/google/finish-google-connection.ts';
-import { startGoogleConnection } from '../../../src/workflows/google/start-google-connection.ts';
+} from '~/workflows/google/finish-google-connection';
+import { startGoogleConnection } from '~/workflows/google/start-google-connection';
 
 const KEY = 'invented-key-with-enough-characters';
 const TEN_MINUTES = 10 * 60_000;
@@ -49,27 +49,27 @@ const { calls, redis, rows } = vi.hoisted(() => {
 vi.mock('@sentry/bun', () => ({
     captureException: calls.captureException,
 }));
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         DASHBOARD_ADDRESS: 'https://dashboard.example.test',
         SETTINGS_KEY: KEY,
     }),
 }));
-vi.mock('../../../src/lib/redis.ts', () => ({
+vi.mock('~/lib/redis', () => ({
     withRedis: (work: (client: typeof redis) => Promise<unknown>) =>
         work(redis),
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', async (original) => ({
+vi.mock('~/modules/staff/access/log', async (original) => ({
     ...(await original<object>()),
     writeLog: calls.writeLog,
     writeRefused: calls.writeRefused,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
     readKey: calls.readKey,
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (line: unknown) => {

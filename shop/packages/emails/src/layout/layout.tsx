@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import {
     Body,
     Container,
@@ -19,6 +19,7 @@ import { MailTailwind } from './tailwind.tsx';
 
 const OUTLOOK_LETTERS =
     '<!--[if mso]><style>*{font-family:Arial,sans-serif !important}</style><![endif]-->';
+const EMAIL_WORD = 'e-mailadres';
 const FOOT =
     'm-0 mb-1 font-mail text-[16px] leading-[1.5] text-primary-900 dark:text-primary-50';
 
@@ -27,6 +28,22 @@ interface MailProps {
     preview: string;
     shop: ShopDetails;
     title: string;
+}
+
+function UnbrokenEmailWord({ text }: { text: string }) {
+    const [first, ...others] = text.split(EMAIL_WORD);
+
+    return (
+        <>
+            {first}
+            {others.map((part, position) => (
+                <Fragment key={position}>
+                    <span className="whitespace-nowrap">{EMAIL_WORD}</span>
+                    {part}
+                </Fragment>
+            ))}
+        </>
+    );
 }
 
 function Brand({ shop }: { shop: ShopDetails }) {
@@ -51,8 +68,7 @@ function Brand({ shop }: { shop: ShopDetails }) {
 
 function Foot({ shop }: { shop: ShopDetails }) {
     const { address, email, kvk, name, phone } = shop;
-    const place = `${address.postcode} ${address.city}`.trim();
-    const where = [address.street, place].filter(Boolean).join(', ');
+    const where = [address.street, address.city].filter(Boolean).join(', ');
 
     return (
         <Section className="px-10 pb-5 pt-7 text-center phone:px-[22px] phone:pb-10 phone:pt-[26px]">
@@ -118,8 +134,8 @@ export function Mail({ children, preview, shop, title }: MailProps) {
                             <Section className="rounded-t-[36px] bg-white phone:rounded-none dark:bg-primary-950">
                                 <Section className="rounded-[36px] bg-primary-950 px-10 pb-10 pt-9 phone:rounded-t-none phone:rounded-b-[32px] phone:px-[22px] phone:pb-8 phone:pt-7 dark:bg-primary-700">
                                     <Brand shop={shop} />
-                                    <Heading className="m-0 mt-[34px] break-words font-mail text-[46px] font-extrabold leading-[1.02] tracking-[-1.2px] text-white phone:text-[38px]">
-                                        {title}
+                                    <Heading className="m-0 mt-[38px] break-words font-mail text-[46px] font-extrabold leading-[1.02] tracking-[-1.2px] text-white phone:text-[38px]">
+                                        <UnbrokenEmailWord text={title} />
                                     </Heading>
                                 </Section>
                             </Section>

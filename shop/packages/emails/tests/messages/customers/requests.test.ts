@@ -8,9 +8,9 @@ import {
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { newsletterTemplate } from '../../../src/messages/customers/newsletter-template.ts';
-import { shop } from '../../shop.ts';
-import { writtenMail } from '../../written.ts';
+import { newsletterTemplate } from '@minomarkt/emails/messages/customers/newsletter-template';
+import { shop } from '@minomarkt/emails/tests/shop';
+import { writtenMail } from '@minomarkt/emails/tests/written';
 
 describe('mails about forms, privacy and stock', () => {
     it.each([
@@ -43,15 +43,24 @@ describe('mails about forms, privacy and stock', () => {
 
     it('tells the shop when a request is doubtful', async () => {
         const doubtful = await writtenMail(MessageKind.ShopFormDoubtful);
-        expect(doubtful.subject).toBe(
-            '[Voorbeeldwinkel] Te controleren: Contact',
-        );
+        expect(doubtful.subject).toBe('Te controleren: Contact');
         expect(doubtful.text).toContain('Kies dan Terug naar inbox');
     });
 
     it('gives the shop a phone number that can be called', async () => {
         const { html } = await writtenMail(MessageKind.ShopFormNew, 'Catering');
         expect(html).toContain('href="tel:+31200001042"');
+    });
+
+    it('opens with the form and the page, and repeats no phone number', async () => {
+        const { subject, text } = await writtenMail(
+            MessageKind.ShopFormNew,
+            'Catering',
+        );
+        expect(subject).toBe('Nieuw formulier: Cateringaanvraag');
+        expect(text).toContain('Formulier: Cateringaanvraag');
+        expect(text).toContain('example.test/catering');
+        expect(text.match(/Telefoon/g)).toHaveLength(1);
     });
 });
 

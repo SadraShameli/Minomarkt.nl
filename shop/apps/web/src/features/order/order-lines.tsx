@@ -73,7 +73,12 @@ export function DishChoices({
                 >
                     {choiceText(choice)}
                     {choice.priceCents > 0 && (
-                        <strong> +{amountText(choice.priceCents)}</strong>
+                        <>
+                            {' '}
+                            <strong className="font-bold whitespace-nowrap">
+                                +{amountText(choice.priceCents)}
+                            </strong>
+                        </>
                     )}
                     {place < choices.length - 1 && ','}
                 </li>

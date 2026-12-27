@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 
 import { PageBase } from '~/components/frame/page-base';
+import { PageFooter } from '~/components/frame/page-footer';
 import { CONTENT_ID, SkipLink } from '~/components/frame/skip-link';
 import { CheckoutHeader } from '~/features/checkout/checkout-header';
 import { CheckoutPartsProvider } from '~/features/checkout/checkout-parts';
@@ -27,6 +28,7 @@ export default async function CheckoutLayout({
             <CheckoutPartsProvider>
                 <CheckoutHeader />
                 <main id={CONTENT_ID}>{children}</main>
+                <PageFooter />
                 <OrderAgainMessages />
             </CheckoutPartsProvider>
         </PageBase>

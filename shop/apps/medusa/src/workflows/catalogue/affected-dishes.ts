@@ -5,8 +5,8 @@ import {
 } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
 
 const WITH_DELETED = { take: null, withDeleted: true } as const;
 

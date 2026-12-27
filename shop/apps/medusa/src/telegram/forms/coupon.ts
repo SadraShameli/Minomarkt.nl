@@ -5,17 +5,14 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
+import { isCodeTaken } from '~/workflows/customers/check-coupon-change';
 import {
     CouponCode,
     CouponDiscount,
     CouponInput,
-} from '../../workflows/customers/coupon-input.ts';
-import {
-    CouponQuestion,
-    readCoupons,
-} from '../../workflows/customers/read/coupons.ts';
-import { startMakingCoupon } from '../../workflows/customers/start-coupon.ts';
-import { readBody } from '../../workflows/settings/input.ts';
+} from '~/workflows/customers/coupon-input';
+import { startMakingCoupon } from '~/workflows/customers/start-coupon';
+import { readBody } from '~/workflows/settings/input';
 import { showQuestion } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
 import type { Screen } from '../screen.ts';
@@ -42,11 +39,7 @@ async function checkCode(
     if (!code.success) {
         return 'Een code heeft 3 tot 32 letters, cijfers, streepjes of lage streepjes, en begint met een letter of cijfer.';
     }
-    const { coupons } = await readCoupons(
-        scope,
-        CouponQuestion.parse({ words: code.data }),
-    );
-    return coupons.some(({ coupon }) => coupon.code === code.data)
+    return (await isCodeTaken(scope, code.data))
         ? 'Deze code bestaat al. Kies een andere.'
         : null;
 }

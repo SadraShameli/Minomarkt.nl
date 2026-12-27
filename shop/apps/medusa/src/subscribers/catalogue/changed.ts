@@ -9,18 +9,18 @@ import {
 } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
+import { FinderJob, listen } from '~/lib/listen';
 import {
     dishesInPriceList,
     dishesLinkedTo,
     dishesWithPriceSets,
     dishesWithStockLevel,
     dishesWithVariants,
-} from '../../workflows/catalogue/affected-dishes.ts';
+} from '~/workflows/catalogue/affected-dishes';
 import {
     readSubjects,
     sendDishChanged,
-} from '../../workflows/catalogue/subjects.ts';
+} from '~/workflows/catalogue/subjects';
 
 const Changed = z.object({
     id: z.string(),

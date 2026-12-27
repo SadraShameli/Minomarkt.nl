@@ -1,20 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { keepMessage } from '../../../src/lib/kept-message.ts';
-import { readSendFault } from '../../../src/lib/sending.ts';
+import { keepMessage } from '~/lib/kept-message';
+import { readSendFault } from '~/lib/sending';
 import {
     LettermintService,
     releaseAtLettermint,
-} from '../../../src/modules/lettermint/service.ts';
+} from '~/modules/lettermint/service';
 
 const { answer, keys } = vi.hoisted(() => ({
     answer: vi.fn<(url: URL, init: RequestInit) => Promise<Response>>(),
     keys: new Map<string, string>(),
 }));
 
-vi.mock('../../../src/lib/kept-message.ts', () => ({ keepMessage: vi.fn() }));
+vi.mock('~/lib/kept-message', () => ({ keepMessage: vi.fn() }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: async (_group: string, name: string) => {
         const value = keys.get(name);
         return value === undefined

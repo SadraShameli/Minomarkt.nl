@@ -4,10 +4,10 @@ import {
     GoogleStartInput,
 } from '@minomarkt/shared/shapes/sign-in';
 
-import { readCustomer } from '../../../../../../modules/people/access/require-customer.ts';
-import { startGoogle } from '../../../../../../workflows/account/google.ts';
-import { readInput } from '../../../../../read-input.ts';
-import type { VisitorRequest } from '../../../visitor.ts';
+import { readCustomer } from '~/modules/people/access/require-customer';
+import { startGoogle } from '~/workflows/account/google';
+import { readInput } from '~/api/read-input';
+import type { VisitorRequest } from '~/api/store/shop/visitor';
 
 export async function POST(
     { auth_context, body, scope }: VisitorRequest,

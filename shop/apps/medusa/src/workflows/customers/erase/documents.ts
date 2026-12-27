@@ -1,9 +1,9 @@
 import { DocumentKind } from '@minomarkt/shared/values/order';
 
-import { DOCUMENTS_MODULE } from '../../../modules/documents/index.ts';
-import type { DocumentsService } from '../../../modules/documents/service.ts';
-import { PRINTING_MODULE } from '../../../modules/printing/index.ts';
-import type { PrintingService } from '../../../modules/printing/service.ts';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import type { DocumentsService } from '~/modules/documents/service';
+import { PRINTING_MODULE } from '~/modules/printing/index';
+import type { PrintingService } from '~/modules/printing/service';
 import {
     done,
     lines,

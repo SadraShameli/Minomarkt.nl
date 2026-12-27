@@ -7,7 +7,7 @@ import {
     type AddressBook,
 } from '~/features/addresses/types';
 
-import addresses from '../../../../../tests/e2e/findability/addresses.json';
+import addresses from '@minomarkt/tests/e2e/findability/addresses.json';
 
 const STANDARD_CATEGORY = '/product-category/uncategorized/';
 

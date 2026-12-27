@@ -39,7 +39,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 6 | Pages, articles, questions, quotes, menus, designs, redirects, old addresses, search titles | Payload |
 | 7 | Customers, addresses, sign-in methods, message choices, allergens, saved dishes, preferred times | Medusa customers, `people` module. Passwords: the old hash with a small sign-in provider that checks it once and saves a new one. Google's account number per customer. Open undo links with their old hash. The billing address becomes the default address when the address book has none. Addresses are made one after the other in their old order, because the account shows them by their number; saved dishes get rising times in their old order, because `saved_dish` has no place. Allergens move with an empty time of consent; they keep warning, and P14 asks at the next account visit |
 | 8 | Coupons with use per person | Promotions, `coupon_rule`, `coupon_use` |
-| 9 | Orders with notes, history, origin, other collector, order key | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again. The old order key becomes the key of the private page. The mark `_mino_account_opt_in` is dropped, so nobody gets an account or a mail they do not expect. States: see "Order states" in the plan of P30 |
+| 9 | Orders with notes, history, origin, other collector, order key | Medusa orders with the old number and dates, `orders` module, line amounts from the old order, not calculated again. The old order key becomes the key of the private page. The mark `_mino_account_opt_in` is dropped, so nobody gets an account or a mail they do not expect. The origin moves as its kind; its detail only for orders of the last 90 days. States: see "Order states" in the plan of P30 |
 | 10 | Payments, refunds, their numbers at Mollie | Medusa payments, `mollie_payment`, `cash_payment`, `refund_record`, `amount_row` |
 | 11 | Points, also pending ones | `points_entry`; the balance per customer must be equal |
 | 12 | Reviews, review requests, refusals, newsletter consent, open signups, stock alerts | `reviews`, `people`. A review may have no stars. For open signups the hash of `newsletter` followed by the whole old `mino_nieuwsbrief` code is stored, as `hashLinkCode` makes it, made inside the old shop, because the code is signed with WordPress' key. Refusals: the old hash, see `email_key` in data-model.md |
@@ -140,6 +140,25 @@ Printed once and spread, so they must work as long as a bag or flyer is around. 
 - No redirect of the old shop is for a printed code. The two tagged links of the Google profile open `/` and `/menu/`; they are links, not printed.
 - `tests/e2e/findability/addresses.json` has the six with the source `printed_codes`.
 
+### Staff who are a customer too
+
+Nothing of them stays behind. A member of staff who also has something as a customer becomes a customer beside the staff account, moved like every other one, with the same old password. "Something" is: an order, a points entry, a saved dish, an address in the address book, the newsletter choice, a Google sign-in, allergens, or a preferred pickup time. Staff without any of that get no customer account. The report names the number of each one, and why.
+
+### Ordinary old cases with an agreed result
+
+| In the old shop | In the new shop |
+| --- | --- |
+| A code that is deleted or in the bin, used in an order | The order keeps its discount. The use does not move, because there is no code to count it for |
+| Points of an erased customer, which have no owner any more | Do not move. The report gives their number and their sum |
+| Paid in the shop, picked up, and refunded later | Paid and refunded. That it was picked up follows from the day of completion, its history, or points that were earned |
+| Never paid, and yet with a refund | No money went back, so the refund does not move, and the report names it. When the order is still open, the move stops for a decision |
+| A payment that Mollie does not know | Counts as expired, but only when the same key did answer for another payment |
+| Paid in a way that does not exist any more | A decision says "cash" or "online"; the payment stands there without the name of a method |
+| A number of Mollie that begins with `ord_` | The number of its payment (`tr_`) when the order has it. Without it a refund goes by hand |
+| An address in another country | Moves with that country |
+| An open order with a dish that was never taken off the stock | The order holds its pieces, so that many fewer are free than the old shop showed |
+| A refund without lines | Its VAT is divided over the rates in proportion to what was left of the order. The report names it |
+
 ### Old dates stay
 
 The sitemap and the menu give Google `updatedAt` of each dish, package and category (P25-T014). It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
@@ -175,9 +194,9 @@ Each mark of the old shop gets the row the new shop itself would have made, with
 
 | Mark in the old shop | Row in the new shop | Key or subject | Made in the new shop by |
 | --- | --- | --- | --- |
-| `_mino_pickup_reminder_sent` | `message`, `order_reminder` | `order:<id>:order_reminder:first` | `order-messages/send-reminders.ts` |
+| `_mino_pickup_reminder_sent` | `message`, `order_reminder` | `order:<id>:order_reminder:first`; for an order that was moved more than 4 hours ahead, the id of that line in the log in place of `first` | `order-messages/send-reminders.ts` |
 | `_mino_ready_dispatched` | `message`, `order_ready` | `order:<id>:order_ready` | `orders/make-ready.ts` |
-| `_mino_staff_prep_alerted` | `message`, `order_due` | `alert:order_due:<id>:dashboard` | `jobs/order-alerts.ts` |
+| `_mino_staff_prep_alerted` | `message`, `order_due` | `alert:order_due:<id>:dashboard`; for one that was moved more than 60 minutes ahead `alert:order_due:<id>:<that line in the log>:dashboard` | `jobs/order-alerts.ts` |
 | `_mino_staff_overdue_alerted` | `message`, `order_overdue` | `alert:order_overdue:<id>:<start of the pickup time in UTC, as 2026-12-26T16:00:00.000Z>:dashboard` | `jobs/order-alerts.ts` |
 | `_mino_review_request_outcome` = `sent` | `message`, `review_request`, and `review_request` of the order | `order:<id>:review_request` | `review-requests/send-review-requests.ts` |
 | `_mino_ga_order_placed_sent` | `outside_copy`, `google_analytics` | `<id>:order_placed` | `measuring/send-order-event.ts` |

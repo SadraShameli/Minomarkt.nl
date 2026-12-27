@@ -6,29 +6,29 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { Channel } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../../../lib/problem.ts';
-import { actorOf } from '../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { throwProblem } from '~/lib/problem';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     actionFor,
     type AskedReport,
     kindOf,
     readAskedReport,
     ReportName,
-} from '../../../../workflows/reports/asked-report.ts';
+} from '~/workflows/reports/asked-report';
 import {
     type FileAnswer,
     makeReport,
-} from '../../../../workflows/reports/make-report.ts';
+} from '~/workflows/reports/make-report';
 import {
     actionToSee,
     FileQuestion,
-} from '../../../../workflows/reports/report-query.ts';
+} from '~/workflows/reports/report-query';
 import {
     contentTypeOf,
     type MadeFile,
-} from '../../../../workflows/reports/stored-file.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+} from '~/workflows/reports/stored-file';
+import { readBody } from '~/workflows/settings/input';
 
 type Request = AuthenticatedMedusaRequest;
 

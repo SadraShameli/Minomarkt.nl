@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import {
     asGoogleFault,
     GoogleFault,
-} from '../../../src/lib/google/errors.ts';
+} from '~/lib/google/errors';
 
 it.each([
     [503, GoogleFault.Busy],

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import type { FoundPerson } from '../../lib/customers/api.ts';
+import type { FoundPerson } from '~/admin/lib/customers/api';
 import { PersonDataTab } from './parts/data.tsx';
 import { GuestPage } from './parts/person.tsx';
 import { PeopleSearch } from './parts/search.tsx';

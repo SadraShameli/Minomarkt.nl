@@ -11,17 +11,17 @@ import {
 import { subDays } from 'date-fns';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
-import type { FormRequestEvent } from '../../modules/requests/models/form-request-event.ts';
+import { throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { FormRequestEvent } from '~/modules/requests/models/form-request-event';
 import type {
     BoxCount,
     RequestsService,
-} from '../../modules/requests/service.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
+} from '~/modules/requests/service';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 import { RequestNote } from './request-notes.ts';
 import {
     countsAsUnread,

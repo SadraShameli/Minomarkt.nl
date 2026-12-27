@@ -1,7 +1,7 @@
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import type { Request } from '@playwright/test';
 
-import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { inDatabase } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore, type Store } from '../fixtures/store.ts';

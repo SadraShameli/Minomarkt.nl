@@ -17,6 +17,7 @@ For everyone who writes code in this folder. Inside `shop/` this file wins over 
 - **No `any`**, no `@ts-ignore`, no `!` to silence a nullable. Data from outside is `unknown` until a zod schema accepts it. Guard every nullable.
 - **Fixed values** are `as const` objects with a type of the same name, never loose strings.
 - **One source.** A value is calculated in one place and reused. What a contract or `packages/shared` has is never written again.
+- **A stored shape only grows.** What stands as JSON in a database, queue, cookie or file (receipts for 7 years, refunds, versions, settings, messages, carts, events) is read back through its zod shape after any later change. A new field gets `.default(...)` with what its absence means, and in `CartNotes` a place in `NEW_NOTES`. Never remove, rename or narrow a field or value, and never raise `SHAPE` of a version. The first examples in the `stored-*.test.ts` files must open for ever: add one, never change one.
 - **Simple code.** No dead code, no option nobody uses, no second way for the same thing. When two patterns conflict, follow the contract and report the other.
 - **Surgical changes.** Only files your task names, in their existing style.
 - **Fail loud.** No swallowed error. Report what is missing or unchecked.
@@ -37,7 +38,11 @@ For everyone who writes code in this folder. Inside `shop/` this file wins over 
 ### Imports
 
 - A package by name: `@minomarkt/money`. `packages/shared` has no `index.ts`: open the file by its path, `@minomarkt/shared/values/order`.
-- In `apps/web`: `~/` is `src/`, as in the owner's other projects. In `apps/medusa` and in packages: relative paths. No `baseUrl` in a `tsconfig.json`.
+- Never `../../` in an import, also not in `vi.mock`; the linter refuses it. A `./` or one `../` beside a file is fine.
+- In `apps/web` and `apps/medusa`: `~/` is `src/`, as in the owner's other projects, also in their tests and without a file ending: `~/lib/locks`.
+- A package calls its own files by its name, as others do: `@minomarkt/emails/lib/dutch`. Never `~/`: Next reads only the paths of the app.
+- `tests/`, `infra/` and what stands outside `src/`: by folder, `@minomarkt/tests/e2e/fixtures/shop`, `@minomarkt/infra/local/ports`, `@minomarkt/medusa/src/lib/locks`.
+- These names stand in `paths` of the nearest `tsconfig.json`, which replaces the list of the root. No `baseUrl`. The build of Medusa gets `tsconfig.server.json` beside it, so Bun follows `~/` there too.
 - Code that is not merged yet: import it by the path and name in [between-parts.md](../specs/001-nextjs-shop/contracts/between-parts.md#calls-to-a-part-that-is-not-merged-yet).
 
 - A version that two packages use stands once, in the `catalog` of the root `package.json`; the packages write `catalog:`.

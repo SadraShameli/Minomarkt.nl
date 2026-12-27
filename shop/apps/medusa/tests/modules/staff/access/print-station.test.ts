@@ -5,11 +5,11 @@ import { MedusaError } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     requireOwnJob,
     requireStation,
-} from '../../../../src/modules/staff/access/print-station.ts';
+} from '~/modules/staff/access/print-station';
 
 const KEY = 'invented-station-key';
 

@@ -1,16 +1,16 @@
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
 
-import { MenuFault } from '../../../apps/medusa/src/workflows/google/menu-fault.ts';
+import { MenuFault } from '@minomarkt/medusa/src/workflows/google/menu-fault';
 import {
     type MenuRun,
     menuRunText,
     MenuRunState,
-} from '../../../apps/medusa/src/workflows/google/menu-run.ts';
+} from '@minomarkt/medusa/src/workflows/google/menu-run';
 import {
     categories,
     type CategoryKey,
-} from '../../../infra/start-data/data/dishes.ts';
+} from '@minomarkt/infra/start-data/data/dishes';
 import { dashboard } from '../access/own-staff.ts';
 import { dishOf } from '../menu/shop-data.ts';
 import { ContentAdmin } from '../pages/content.ts';

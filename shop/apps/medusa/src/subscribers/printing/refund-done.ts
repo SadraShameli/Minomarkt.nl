@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { makeRefundReceipt } from '../../workflows/documents/receipt-mail.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { makeRefundReceipt } from '~/workflows/documents/receipt-mail';
 
 const listener = listen(
     ShopEvent.RefundChanged,

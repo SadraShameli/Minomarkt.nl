@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { captureException } from '@sentry/bun';
 
-import { describeError } from '../../../lib/describe-error.ts';
+import { describeError } from '~/lib/describe-error';
 import { account } from './account.ts';
 import { carts, looseAddresses } from './carts.ts';
 import { coupons } from './coupons.ts';

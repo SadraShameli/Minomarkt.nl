@@ -3,13 +3,12 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { OrderHelp } from '../../layout/blocks.tsx';
-import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { dateText } from '../../lib/dutch.ts';
-import { withShopName } from '../../lib/subject.ts';
-import { always } from '../../lib/useful.ts';
-import { OrderValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { OrderHelp } from '@minomarkt/emails/layout/blocks';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { dateText } from '@minomarkt/emails/lib/dutch';
+import { always } from '@minomarkt/emails/lib/useful';
+import { OrderValues } from '@minomarkt/emails/lib/values';
 
 export const orderDetails = defineMessage({
     kind: MessageKind.OrderDetails,
@@ -19,7 +18,7 @@ export const orderDetails = defineMessage({
     startsOn: true,
     values: OrderValues,
     subject: ({ order }, shop) =>
-        withShopName(`Details voor bestelling #${order.number}`, shop),
+        `Details voor bestelling #${order.number} op ${shop.name}`,
     body: ({ order }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}

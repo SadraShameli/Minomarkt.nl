@@ -5,7 +5,7 @@ import {
     spreadKinds,
 } from '~/features/menu-designs/designs/creme/spread-kinds';
 
-import { sampleItem } from '../../menu/sample-item';
+import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 
 describe('the kinds of pizza', () => {
     it('are spread over the columns, in the order of the owner', () => {

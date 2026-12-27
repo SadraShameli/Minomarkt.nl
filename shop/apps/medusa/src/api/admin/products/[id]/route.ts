@@ -15,18 +15,18 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { writeLog } from '../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { writeLog } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     forgetPlannedMoment,
     requireChangeableProduct,
     requireRemovableProduct,
     withSentence,
-} from '../../../../workflows/catalogue/product-guard.ts';
+} from '~/workflows/catalogue/product-guard';
 import {
     asStaff,
     CatalogueWork,
-} from '../../../../workflows/catalogue/staff-work.ts';
+} from '~/workflows/catalogue/staff-work';
 
 async function carryOut(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

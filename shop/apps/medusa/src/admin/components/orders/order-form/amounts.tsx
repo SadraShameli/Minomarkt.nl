@@ -1,5 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
+import { AmountPart } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
 import { Fact } from '../order-section.tsx';
@@ -11,6 +12,12 @@ const DISCOUNTS = [
     ['couponCents', 'coupon'],
     ['pointsCents', 'points'],
 ] as const;
+
+export function depositLabel({ lines }: Pick<Amounts, 'lines'>) {
+    return lines.some(({ part }) => part === AmountPart.Deposit)
+        ? 'order.deposit'
+        : 'order.depositInside';
+}
 
 export function AmountFacts({ amounts }: { readonly amounts: Amounts }) {
     const { t } = useTranslation('orders');
@@ -25,7 +32,7 @@ export function AmountFacts({ amounts }: { readonly amounts: Amounts }) {
                 ),
             )}
             {depositCents > 0 && (
-                <Fact label={t('order.deposit')}>
+                <Fact label={t(depositLabel(amounts))}>
                     {amountText(depositCents)}
                 </Fact>
             )}

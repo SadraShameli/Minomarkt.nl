@@ -8,24 +8,24 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import preorders from '../../../src/telegram/commands/preorders.ts';
-import statiegeld from '../../../src/telegram/commands/statiegeld.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import type { TelegramPart } from '../../../src/telegram/part.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
-import { toMessage } from '../../../src/telegram/screen.ts';
+import { throwProblem } from '~/lib/problem';
+import preorders from '~/telegram/commands/preorders';
+import statiegeld from '~/telegram/commands/statiegeld';
+import type { ShopContext } from '~/telegram/context';
+import type { TelegramPart } from '~/telegram/part';
+import { toText } from '~/telegram/screen-text';
+import { toMessage } from '~/telegram/screen';
 import {
     readCategories,
     readDeposits,
-} from '../../../src/workflows/reports/read/deposits.ts';
-import { readPreorders } from '../../../src/workflows/reports/read/preorders.ts';
+} from '~/workflows/reports/read/deposits';
+import { readPreorders } from '~/workflows/reports/read/preorders';
 
-vi.mock('../../../src/workflows/reports/read/deposits.ts', () => ({
+vi.mock('~/workflows/reports/read/deposits', () => ({
     readCategories: vi.fn(),
     readDeposits: vi.fn(),
 }));
-vi.mock('../../../src/workflows/reports/read/preorders.ts', () => ({
+vi.mock('~/workflows/reports/read/preorders', () => ({
     readPreorders: vi.fn(),
 }));
 

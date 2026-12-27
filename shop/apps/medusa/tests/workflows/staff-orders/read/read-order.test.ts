@@ -16,9 +16,9 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { PointsCause } from '../../../../src/modules/points/service.ts';
-import type { OrderFacts } from '../../../../src/workflows/staff-orders/read/order-facts.ts';
-import { assembleOrder } from '../../../../src/workflows/staff-orders/read/read-order.ts';
+import { PointsCause } from '~/modules/points/service';
+import type { OrderFacts } from '~/workflows/staff-orders/read/order-facts';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 import {
     at,
     inventBooking,
@@ -108,6 +108,17 @@ describe('the dishes of an order', () => {
             },
         ]);
         expect(order.amounts.total.netCents).toBe(1090);
+    });
+
+    it('shows the deposit that is inside the price', () => {
+        const { amounts } = read({
+            money: { lines: [inventLine({ deposit_in_price_cents: 15 })] },
+        });
+        expect(amounts).toMatchObject({
+            depositCents: 30,
+            goodsCents: 1090,
+            total: { netCents: 1090 },
+        });
     });
 
     it('adds up two rates and keeps the deposit with its dish', () => {

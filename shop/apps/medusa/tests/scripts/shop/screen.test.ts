@@ -4,23 +4,23 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import screen from '../../../src/scripts/shop/screen.ts';
-import { WITHOUT_WORD } from '../../../src/scripts/shop-runner/define-command.ts';
-import { requireLowestRole } from '../../../src/telegram/access.ts';
-import { joinParts, readParts } from '../../../src/telegram/commands/index.ts';
-import { openForm } from '../../../src/telegram/forms/base.ts';
-import { FieldKind } from '../../../src/telegram/forms/values.ts';
-import { wordsOf } from '../../../src/telegram/order-list.ts';
-import type { Screen } from '../../../src/telegram/screen.ts';
+import screen from '~/scripts/shop/screen';
+import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
+import { requireLowestRole } from '~/telegram/access';
+import { joinParts, readParts } from '~/telegram/commands/index';
+import { openForm } from '~/telegram/forms/base';
+import { FieldKind } from '~/telegram/forms/values';
+import { wordsOf } from '~/telegram/order-list';
+import type { Screen } from '~/telegram/screen';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/access.ts', () => ({
+vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command', Tap: 'tap', Text: 'text' },
     requireLowestRole: vi.fn(),
 }));
-vi.mock('../../../src/telegram/commands/index.ts', async (load) => ({
+vi.mock('~/telegram/commands/index', async (load) => ({
     ...(await load<
-        typeof import('../../../src/telegram/commands/index.ts')
+        typeof import('~/telegram/commands/index')
     >()),
     readParts: vi.fn(),
 }));

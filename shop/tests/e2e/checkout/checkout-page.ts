@@ -1,9 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
-import type { dishes } from '../../../infra/start-data/data/dishes.ts';
+import { CartPage, type DishKey } from '../cart/cart-page.ts';
 import { expect } from '../fixtures/shop.ts';
-import { OrderSteps } from '../menu/order-steps.ts';
-import { dishPage } from '../menu/shop-data.ts';
 
 export const Way = {
     Card: 'Kaart',
@@ -12,8 +10,6 @@ export const Way = {
 } as const;
 
 export type Way = (typeof Way)[keyof typeof Way];
-
-type DishKey = (typeof dishes)[number]['key'];
 
 export interface Choices {
     readonly day: string | null;
@@ -57,13 +53,8 @@ export class CheckoutPage {
         });
     }
 
-    public async order(key: DishKey): Promise<void> {
-        const steps = new OrderSteps(this.page);
-        const before = await steps.count();
-        await steps.open(dishPage(key));
-        await steps.submit.click();
-        await steps.isGone();
-        await steps.cartHolds(before + 1);
+    public order(key: DishKey): Promise<void> {
+        return new CartPage(this.page).addDish(key);
     }
 
     public async open(): Promise<void> {

@@ -1,6 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 
-import { makeChallenge } from '../../../../../workflows/requests/judge.ts';
+import { makeChallenge } from '~/workflows/requests/judge';
 
 export async function GET(
     _request: MedusaRequest,

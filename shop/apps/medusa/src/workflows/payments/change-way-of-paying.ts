@@ -17,11 +17,12 @@ import type {
     PlacedOrder,
 } from '@minomarkt/shared/shapes/order';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { requireWayThatIsOn } from '../cart/set-details.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { receiveOrder } from '../place/finish-order.ts';
@@ -52,12 +53,6 @@ type ToCashInput = Pick<
 interface OfOrder {
     readonly orderId: string;
 }
-
-const IN_THE_SHOP: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
 
 const planChange = createStep(
     'plan-change-to-cash',
@@ -184,7 +179,7 @@ export async function changeWayOfPaying(
     }
     const record = await readOrderRecord(scope, orderId);
     if (
-        !IN_THE_SHOP.includes(record.state) ||
+        !TO_BE_PICKED_UP.includes(record.state) ||
         record.way_to_pay !== WayToPay.Cash
     ) {
         return refuseState(scope, record);

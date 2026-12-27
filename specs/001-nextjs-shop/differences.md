@@ -30,6 +30,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | --- | --- |
 | The last button says that ordering means paying, for example with "betalen" in it | The law asks for it |
 | Around the button stand the total, the pickup time, the way to pay, the details of the shop, and per kind of dish whether an order can be undone later | The law asks for it. Fresh food cannot be returned; for sealed drinks and packaged goods other words apply |
+| The checkout has a field for an email address, which may stay empty | You chose email, or else a text message. Today a guest cannot give an address there |
 | Without an email address a customer gets a text message with a link to the order | You asked for it; today texts are switched on but never go out, because the key is missing |
 | The checkout says that a request for a review follows, with a box "Liever niet" | You asked for a way to refuse |
 | A changed price or sold out dish opens a window with old and new, and the customer must agree | Nobody pays an amount they did not see |
@@ -40,9 +41,9 @@ Everything else is meant to stay as it is today. If you notice something that is
 | An order to pay in the shop can still be paid online | Handy, and staff are told not to ask for money again |
 | Links to pay or see an order no longer ask to sign in or to type an email address | The link itself is the proof |
 | Someone who pays twice, or pays for a cancelled order, gets the money back by itself, with a message | You asked for it |
-| Sometimes a customer pays 1 cent less for a package with a discount in percent. Example: a package of a Soup (€5.50) and a Mint tea (€2.95) with 10% off costs €7.61 today and €7.60 in the new shop | The discount is then exactly half a cent: €0.845. The new shop always rounds that up, in favour of the customer. The old shop sometimes rounds it down. **Needs your written yes** |
-| In rare orders the VAT is divided differently over 9% and 21%. Mostly that is a few cents, sometimes more than 30. It happens in a package with dishes of both rates, when the discounts are larger than the price of one of the dishes. See "Orders with other VAT" below | The old shop then puts a part of the VAT at the wrong rate, and even writes a VAT amount below zero. The customer pays the same. **Needs your written yes** |
-| When discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent. See "Orders with other VAT" below | The old shop then ends some cents too high or too low. **Needs your written yes** |
+| Sometimes a customer pays 1 cent less for a package with a discount in percent. Example: a package of a Soup (€5.50) and a Mint tea (€2.95) with 10% off costs €7.61 today and €7.60 in the new shop | The discount is then exactly half a cent: €0.845. The new shop always rounds that up, in favour of the customer. The old shop sometimes rounds it down. Your yes: 26 and 27 December 2026 |
+| In rare orders the VAT is divided differently over 9% and 21%. Mostly that is a few cents, sometimes more than 30. It happens in a package with dishes of both rates, when the discounts are larger than the price of one of the dishes. See "Orders with other VAT" below | The old shop then puts a part of the VAT at the wrong rate, and even writes a VAT amount below zero. The customer pays the same. Your yes: 26 and 27 December 2026 |
+| When discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent. See "Orders with other VAT" below | The old shop then ends some cents too high or too low. Your yes: 26 and 27 December 2026 |
 | With a coupon of, for example, 29%, 35%, 57% or 58%, one cent of the discount can go to another dish in the order | The old shop makes a small mistake in counting there. The customer pays the same; the VAT can differ by 1 cent |
 | Discounts never take anything off the deposit, when you charge deposit as a separate amount. Example: the discounts cover all dishes and there is €0.90 deposit. The new shop asks €0.90, the old shop can ask nothing | You pay the deposit back when the bottle returns, so it is not a price to give a discount on. Deposit is off in the shop today, so nobody notices this now |
 | A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits. A code that does not go with other codes is still refused until then, so nothing goes out of the cart for it | Today every such code is refused until the address is known |
@@ -76,8 +77,16 @@ These sentences are not in the shop today.
 | The cookie cards start empty, and "refuse" and "accept" are equally large on the first card | Today everything is on beforehand, which is not allowed. Fewer people may say yes, so Clarity and Algolia will show fewer visits |
 | Changing only "marketing" no longer counts as a yes for statistics | They are two different questions |
 | The privacy page, the cookie page and the cookie list say "je" instead of "u" | The rest of the shop says "je". **Your choice** |
-| Both pages name every service of the new shop, with what it gets, why and how long | The law asks for it |
+| The privacy page names every service that gets something about a customer, with what it gets, why and how long. The cookie page names the services that work in the visitor's browser, with their cookies and how long those stay | The law asks for it |
+| Customers can switch off the pickup reminder and the request for a review in their account | Today only the newsletter can be switched off there |
+| Which site a customer came from goes from the order after 90 days. The kind stays, such as "search engine", so the figures still count it | It says something about a person, and the figures do not need it. Today it stays with the order |
 | Every mail also has a version in plain text | Some mail programs show nothing else |
+| Mails whose text came from WordPress or WooCommerce have their own, shorter words. These are the mails about a changed password or email address, someone's personal data, the stock alert, the request to undo an order, the finished order and the receipt, and most messages to the shop itself. Colours, letters and layout stay as they are now | The old texts speak of a site administrator, a waiting list or an order that is on its way, which does not fit your shop |
+| In a mail about an order, the order number is a link to the page of that order | The customer sees at once how the order is doing, without signing in |
+| A mail about an order that is not paid yet names the amount that is still open. Paying in the shop is called "Contant bij afhalen" | Today the mail does not say what the customer still has to pay |
+| A mail about money back does not show the reason that staff typed. It has one extra sentence: the receipt of the refund is on the page of the order | Staff write the reason for themselves; the customer does get a receipt |
+| The mail about an order that was not paid says "Niet betaald" as its status, not "Geannuleerd" | It says what happened, and while the pickup time is still free the customer can pay after all |
+| Someone who chose a password when making an account no longer gets a button to set one in the welcome mail | They already have a password |
 | After 10 wrong passwords for a closed page, or 120 menu files in 10 minutes, a visitor has to wait | Today nothing stops guessing or overloading the server |
 
 ### Orders with other VAT
@@ -113,12 +122,14 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | Buttons under orders from before the switch do nothing and point to the order | They belong to the old shop |
 | An order that is already on an account cannot be moved to another account. You can put a guest's order on an account | Otherwise points and private details could go to the wrong person |
 | Telegram also tells about a review to approve, a failed order and low stock | Today that is only a mail |
+| You get a message when the moment "Weer open op" has passed and ordering is still off, and the site no longer names that moment | Ordering never opens by itself, so a forgotten switch would keep the shop closed |
 | A new number of a Telegram group is taken over by itself, with a message | Today someone must change it, and orders do not arrive until then |
 | A dish with a stock number can also be switched off by hand | Today that is refused in Telegram |
 | Several people can press at once: the second reads that it was done already | Nothing happens twice |
 | A printed receipt shows VAT per rate and the shop's VAT number | The law asks for it. We need the number from you |
 | A receipt that was waiting while the order changed is not printed. Staff make a new one | The kitchen would cook the wrong thing |
 | A receipt that may have come out already asks staff to look first. That stays, and now also counts for receipts waiting from the old shop | No double receipts |
+| Staff can make an invoice of an order, with the company, the address and the VAT number of the customer | Today the shop makes no invoice, only a mail with the order |
 | Report files also come as a table | Handy for the bookkeeper |
 
 ## You, the owner
@@ -131,8 +142,10 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | Erasing a customer also removes the account | Today you must do that by hand afterwards |
 | Old data goes by itself: orders after 7 years, form requests 1 year after they are closed. A request that nobody touched for a year closes by itself | You asked for these periods, and the law does not allow keeping it longer without a reason. Today orders and requests stay until somebody removes them |
 | What visitors search for, and what they do not find, stands on the page "Cijfers", for you only | Today it is a page of a plugin in WordPress |
-| Measuring slow pages stands on the page "Status", as the block "Snelheidsmeting" | Today it is a page of its own in WordPress. It can do the same |
+| Measuring slow pages stands on the page "Status", as the block "Snelheidsmeting" | Today it is a page of its own in WordPress. It measures the same pages, but the figures for Prometheus and Pyroscope stop: Sentry takes their place. Today both only work when a setting on the server is on |
 | The export of orders is on the page "Cijfers", for you only. The file can be downloaded for 24 hours | A file with names and addresses must not stay around |
+| While ordering is off, you can make a link that allows one test order. It works for 60 minutes; for everybody else ordering stays off | Today off means off for everybody, so you cannot try whether ordering works before you open it |
+| You can restart the shop from the settings, on the block "Onderhoud" | Needed after a new address of Sentry or new keys for signing in with Google. Today this does not exist |
 | Every message can be switched on or off apart | You asked for it. At the start they stand as today |
 | Google is connected once more | The new shop has another address to return to, and needs one more permission for the products, which a plugin sends today |
 | Google also reads closed days and days with other hours | Today it only sees the normal week |
@@ -151,13 +164,21 @@ These two are among the 112 example orders. In the other 110 every amount must s
 
 ## Needs your answer
 
-These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". You get them once, together.
+These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, Uptime Kuma, and no accounts at Bird and Postcode.eu.
 
-**At the go, in writing:**
+**What we need from you:**
 
-1. The three lines about amounts with **Needs your written yes**: a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders, and the rare orders in which the amount to pay differs by some cents. Yes or no.
-2. Anything above with **Your choice** that you want differently. No answer means: as written.
-3. One yes for the list of young or little used packages in [research.md](research.md#every-young-or-little-used-package-c3).
-4. May the program that watches the shop, Uptime Kuma, run on Node.js in its own container on your second server?
+1. The shop's VAT number. Every receipt shows it.
+2. The bookkeeper's three answers: which day counts for the VAT, the VAT on deposits, and receipt or invoice.
+3. The date of the switch.
+4. Your approval of the privacy page, the cookie page and the lines that came into this list after 26 December.
 
-**Later, each before its moment:** the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and your word for the server, the live data, the date, the one real order on the evening and every deploy.
+**What waits for your word, each at its moment:**
+
+1. GitHub: putting the code of the new shop there.
+2. The test round at the end.
+3. A copy of the live data for the rehearsals.
+4. Connecting Google once more, before the first rehearsal.
+5. Working on the server and with DNS.
+6. Every deploy.
+7. The one real order on the evening of the switch.

@@ -1,6 +1,6 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
@@ -160,7 +160,9 @@ for (const stays of [true, false]) {
         await account.signOut();
         await account.typePassword(email, password);
         if (stays) {
-            await page.getByLabel('Ingelogd blijven').check();
+            await page
+                .getByRole('checkbox', { name: 'Ingelogd blijven' })
+                .check();
         }
         await account.button('Inloggen').click();
         await account.expectSignedIn();

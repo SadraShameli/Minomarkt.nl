@@ -5,13 +5,13 @@
     "": {
       "name": "@minomarkt/shop",
       "dependencies": {
+        "@minomarkt/shared": "workspace:*",
         "zod": "catalog:",
       },
       "devDependencies": {
         "@axe-core/playwright": "4.14.1",
         "@minomarkt/emails": "workspace:*",
         "@minomarkt/money": "workspace:*",
-        "@minomarkt/shared": "workspace:*",
         "@mollie/api-client": "catalog:",
         "@playwright/test": "1.66.1",
         "@testing-library/dom": "10.4.2",

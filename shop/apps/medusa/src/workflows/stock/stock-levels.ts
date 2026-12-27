@@ -1,13 +1,19 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
+import type {
+    Context,
+    DAL,
+    IInventoryService,
+    MedusaContainer,
+} from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
+    MedusaContextType,
     MedusaError,
     Modules,
 } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 
 const WAIT_SECONDS = 30;
 const HOLD_SECONDS = 10;
@@ -86,35 +92,42 @@ export function underStockLock<Result>(
     });
 }
 
-async function adjustStock(
-    scope: MedusaContainer,
-    adjustments: readonly StockAdjustment[],
-    direction: 1 | -1,
-): Promise<void> {
-    const changed = adjustments.filter(({ pieces }) => pieces !== 0);
-    if (changed.length > 0) {
-        await scope.resolve(Modules.INVENTORY).adjustInventory(
-            changed.map(({ itemId, locationId, pieces }) => ({
-                adjustment: direction * pieces,
-                inventoryItemId: itemId,
-                locationId,
-            })),
-        );
-    }
+function hasRepository(
+    service: IInventoryService,
+): service is IInventoryService & {
+    readonly baseRepository_: DAL.RepositoryService;
+} {
+    return 'baseRepository_' in service;
 }
 
-export async function withAdjustedStock<Result>(
+export function withAdjustedStock<Result>(
     scope: MedusaContainer,
     adjustments: readonly StockAdjustment[],
-    work: () => Promise<Result>,
+    work: (inventory: IInventoryService, context: Context) => Promise<Result>,
 ): Promise<Result> {
-    await adjustStock(scope, adjustments, 1);
-    try {
-        return await work();
-    } catch (error) {
-        await adjustStock(scope, adjustments, -1);
-        throw error;
+    const inventory = scope.resolve(Modules.INVENTORY);
+    if (!hasRepository(inventory)) {
+        throw new Error('The stock of Medusa has no database of its own.');
     }
+    return inventory.baseRepository_.transaction(
+        async (transactionManager) => {
+            const context: Context = {
+                __type: MedusaContextType,
+                transactionManager,
+            };
+            for (const { itemId, locationId, pieces } of adjustments) {
+                if (pieces !== 0) {
+                    await inventory.adjustInventory(
+                        itemId,
+                        locationId,
+                        pieces,
+                        context,
+                    );
+                }
+            }
+            return work(inventory, context);
+        },
+    );
 }
 
 export async function readStockItems(

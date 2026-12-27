@@ -8,7 +8,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { findGoneOfDish, withoutGone } from './gone-parts.ts';
 import { photosOfNow } from './photos-of-now.ts';
 import { onlyLater } from './product-fields.ts';

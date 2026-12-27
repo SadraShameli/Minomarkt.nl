@@ -5,13 +5,13 @@ import type {
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type LogOverview,
     noteLogRead,
     readLog,
-} from '../../../../modules/staff/log-overview.ts';
+} from '~/modules/staff/log-overview';
 import { readLogQuestion } from './read-filters.ts';
 
 const LINES_PER_PAGE = 50;

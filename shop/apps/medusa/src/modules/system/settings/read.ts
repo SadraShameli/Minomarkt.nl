@@ -1,3 +1,5 @@
+import { container } from '@medusajs/framework';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import type { SettingKey, Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
@@ -23,11 +25,18 @@ interface Kept {
 }
 
 const kept = new Map<SettingGroup, Kept>();
-let connection: Connection | null = null;
+let ownConnection: Connection | null = null;
+
+function connectionOfNow(): Connection {
+    if (container.hasRegistration(ContainerRegistrationKeys.PG_CONNECTION)) {
+        return container.resolve(ContainerRegistrationKeys.PG_CONNECTION);
+    }
+    ownConnection ??= openConnection();
+    return ownConnection;
+}
 
 async function readNow(group: SettingGroup): Promise<SettingRow | null> {
-    connection ??= openConnection();
-    const row = await readRow(connection, group);
+    const row = await readRow(connectionOfNow(), group);
     kept.set(group, { row, until: Date.now() + KEEP_MS });
     return row;
 }

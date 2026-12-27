@@ -7,8 +7,8 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { writeLog } from '../../modules/staff/access/log.ts';
+import { throwProblem } from '~/lib/problem';
+import { writeLog } from '~/modules/staff/access/log';
 import { type AskedAction, orRefuse } from '../orders/staff-step.ts';
 import { findRecord } from '../staff-orders/read/find-record.ts';
 import { documentFor } from './make-document.ts';

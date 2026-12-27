@@ -5,8 +5,8 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { CartNotes } from '@minomarkt/shared/shapes/cart';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { NEW_NOTES } from './read-cart.ts';
+import { throwProblem } from '~/lib/problem';
+import { NEW_NOTES, StoredNotes } from './read-cart.ts';
 
 export interface NotesChange {
     readonly cartId: string;
@@ -14,7 +14,7 @@ export interface NotesChange {
 }
 
 const CartWithNotes = z.object({
-    metadata: z.object({ shop: CartNotes.optional() }).nullable(),
+    metadata: z.object({ shop: StoredNotes.optional() }).nullable(),
 });
 
 const PartOfNotes = CartNotes.partial();

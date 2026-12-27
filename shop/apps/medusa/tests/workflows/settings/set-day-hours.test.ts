@@ -1,14 +1,16 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { momentOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { HoursSettings } from '@minomarkt/shared/settings/hours';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { readProblem } from '~/lib/problem';
 import {
     dayWithHours,
     startDayHours,
-} from '../../../src/workflows/settings/set-day-hours.ts';
+} from '~/workflows/settings/set-day-hours';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -17,17 +19,17 @@ const calls = vi.hoisted(() => ({
     readShortToCollect: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: vi.fn(),
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => HoursSettings.parse({}),
 }));
-vi.mock('../../../src/workflows/staff-orders/confirm-day.ts', () => ({
+vi.mock('~/workflows/staff-orders/confirm-day', () => ({
     readDayForStaff: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/read/to-tell.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/to-tell', () => ({
     readShortToCollect: calls.readShortToCollect,
 }));
 
@@ -101,7 +103,7 @@ describe('other hours for a day', () => {
             scope,
             { channel: Channel.Dashboard, person: owner },
             DAY,
-            { hours: HOURS },
+            { hours: HOURS, seen: null },
         );
         expect(calls.readShortToCollect).toHaveBeenCalledExactlyOnceWith(
             scope,
@@ -110,5 +112,20 @@ describe('other hours for a day', () => {
         expect(calls.askConfirmation.mock.calls[0]?.[4]).toEqual(
             expect.arrayContaining([expect.stringContaining('#101')]),
         );
+    });
+
+    it('are refused when someone else changed them meanwhile', async () => {
+        calls.listPickupDays.mockResolvedValue([
+            { ...CLOSED, closed: false, closes: '17:00', opens: '13:00' },
+        ]);
+        const work = startDayHours(
+            scope,
+            { channel: Channel.Dashboard, person: owner },
+            DAY,
+            { hours: HOURS, seen: null },
+        );
+        const error = await work.catch((thrown: unknown) => thrown);
+        expect(readProblem(error)?.code).toBe(ProblemCode.ChangedMeanwhile);
+        expect(calls.askConfirmation).not.toHaveBeenCalled();
     });
 });

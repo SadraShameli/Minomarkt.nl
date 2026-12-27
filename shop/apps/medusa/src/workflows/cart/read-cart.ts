@@ -15,11 +15,11 @@ import {
 } from '@minomarkt/shared/shapes/choices';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { type PackagesNow, readPackagesNow } from './package-on-menu.ts';
 
 const HUNDREDTHS = 100;
@@ -44,6 +44,10 @@ export const NEW_NOTES: CartNotes = {
     measuring: null,
     note: '',
 };
+
+export const StoredNotes = CartNotes.partial().transform(
+    (notes): CartNotes => ({ ...NEW_NOTES, ...notes }),
+);
 
 export const LineNotes = z.object({
     choices: LineChoices,
@@ -77,7 +81,7 @@ const StoredCart = z.object({
     email: z.string().nullable(),
     region_id: z.string(),
     currency_code: z.string(),
-    metadata: z.object({ shop: CartNotes.optional() }).nullable(),
+    metadata: z.object({ shop: StoredNotes.optional() }).nullable(),
     customer: z
         .object({
             id: z.string(),

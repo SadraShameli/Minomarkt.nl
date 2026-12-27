@@ -4,13 +4,13 @@ import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { DISH_MODULE } from '../../../src/modules/dish/index.ts';
-import { PACKAGES_MODULE } from '../../../src/modules/packages/index.ts';
-import { countSalesRank } from '../../../src/workflows/search/count-sales-rank.ts';
+import { DISH_MODULE } from '~/modules/dish/index';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import { countSalesRank } from '~/workflows/search/count-sales-rank';
 
 const { readSalesRanks } = vi.hoisted(() => ({ readSalesRanks: vi.fn() }));
 
-vi.mock('../../../src/workflows/search/sales-rank.ts', () => ({
+vi.mock('~/workflows/search/sales-rank', () => ({
     readSalesRanks,
 }));
 

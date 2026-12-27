@@ -1,3 +1,4 @@
+import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
 import type {
     Context,
     DAL,
@@ -8,10 +9,10 @@ import { MedusaService } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 
-import { lockedTransaction } from '../../lib/locked-transaction.ts';
-import { SmallLock } from '../../lib/locks.ts';
-import type { personKeys } from '../../lib/person-key.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { lockedTransaction } from '~/lib/locked-transaction';
+import { SmallLock } from '~/lib/locks';
+import type { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
 import { CouponRule } from './models/coupon-rule.ts';
 import { CouponUse } from './models/coupon-use.ts';
 
@@ -92,6 +93,27 @@ export class CouponsService extends MedusaService({ CouponRule, CouponUse }) {
             ? await this.findActive(promotionId, [{ cart_id: cartId }], {})
             : undefined;
         return this.countOthers(promotionId, person, own, {});
+    }
+
+    async countUses(
+        promotionIds: readonly string[],
+    ): Promise<ReadonlyMap<string, number>> {
+        if (promotionIds.length === 0) {
+            return new Map();
+        }
+        const places = promotionIds.map(() => '?').join(', ');
+        const rows = await this.baseRepository_.transaction<SqlEntityManager>(
+            (manager) =>
+                manager.execute<{ promotion_id: string; uses: number }[]>(
+                    `select "promotion_id", count(*)::int as "uses"
+                    from "coupon_use"
+                    where "promotion_id" in (${places})
+                        and "state" <> ? and "deleted_at" is null
+                    group by "promotion_id"`,
+                    [...promotionIds, CouponUseState.GivenBack],
+                ),
+        );
+        return new Map(rows.map((row) => [row.promotion_id, row.uses]));
     }
 
     take(

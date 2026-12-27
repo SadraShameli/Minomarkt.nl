@@ -1,9 +1,9 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
-import type { ScreenFormat } from '../../format/screen-format';
-import type { MenuCategory } from '../../menu/menu-data';
-import type { MenuIndex } from '../../menu/menu-index';
-import { sizeGroups } from '../../menu/menu-item';
+import type { ScreenFormat } from '~/features/menu-designs/format/screen-format';
+import type { MenuCategory } from '~/features/menu-designs/menu/menu-data';
+import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
+import { sizeGroups } from '~/features/menu-designs/menu/menu-item';
 import { type ExtraColumn, packColumns } from './pack-columns';
 
 const NO_DRINKS: ReadonlySet<Id> = new Set();

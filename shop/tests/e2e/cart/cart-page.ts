@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
-import type { dishes } from '../../../infra/start-data/data/dishes.ts';
-import type { packages } from '../../../infra/start-data/data/packages.ts';
+import type { dishes } from '@minomarkt/infra/start-data/data/dishes';
+import type { packages } from '@minomarkt/infra/start-data/data/packages';
 import { expect } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import {
@@ -111,6 +111,11 @@ export class CartPage {
             'button',
             { name: 'Ongedaan maken' },
         );
+    }
+
+    public async takeBack(name: string): Promise<void> {
+        await this.page.locator('[data-slot=toast]:not([inert])').hover();
+        await this.undo(name).press('Enter');
     }
 
     public checkout(): Locator {

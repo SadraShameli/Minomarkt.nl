@@ -15,8 +15,8 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { withRedis } from '../../lib/redis.ts';
+import { throwProblem } from '~/lib/problem';
+import { withRedis } from '~/lib/redis';
 import { logAction } from '../access/log-action.ts';
 import type { SystemActInput } from './refresh-site.ts';
 

@@ -13,7 +13,7 @@ import {
     linesOfChange,
     withoutPerson,
     withPresent,
-} from '../../src/receipt/build-receipt.ts';
+} from '@minomarkt/print/receipt/build-receipt';
 import {
     addColumns,
     DRINK,

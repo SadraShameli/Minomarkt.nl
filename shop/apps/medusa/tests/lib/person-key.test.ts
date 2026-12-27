@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { personKeys } from '../../src/lib/person-key.ts';
+import { personKeys } from '~/lib/person-key';
 
 const KEY = 'invented-key-with-enough-characters';
 const OTHER_KEY = 'another-key-with-enough-characters';

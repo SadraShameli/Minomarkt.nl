@@ -10,22 +10,22 @@ import {
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readEnvironment } from '../../environment.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
+import { readEnvironment } from '~/environment';
+import { SYSTEM_MODULE } from '~/modules/system/index';
 import type {
     SettingResult,
     SystemService,
-} from '../../modules/system/service.ts';
-import { encryptKeys } from '../../modules/system/settings/change.ts';
+} from '~/modules/system/service';
+import { encryptKeys } from '~/modules/system/settings/change';
 import {
     forgetSettings,
     readKey,
     readSettings,
-} from '../../modules/system/settings/read.ts';
+} from '~/modules/system/settings/read';
 import {
     type KeyAnswer,
     KeyFault as StoredKeyFault,
-} from '../../modules/system/settings/row.ts';
+} from '~/modules/system/settings/row';
 import { describeError } from '../describe-error.ts';
 import { GoogleAction, GoogleFault, throwGoogleFault } from './errors.ts';
 import {
@@ -211,7 +211,7 @@ export async function reportConnection(fault: KeyFault): Promise<void> {
     const service = KeyedService.Google;
     try {
         const { raiseAlertAlone } = await import(
-            '../../workflows/messages/raise-alert.ts'
+            '~/workflows/messages/raise-alert'
         );
         await raiseAlertAlone(await readScope()).run({
             input: {

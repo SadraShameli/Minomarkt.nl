@@ -13,10 +13,10 @@ import {
     actionsFor,
     OrderAction,
     whyNotNow,
-} from '../../lib/orders/actions-per-state.ts';
-import { askOrders, ORDER_ADDRESSES } from '../../lib/orders/api.ts';
-import { useNow } from '../../lib/orders/use-now.ts';
-import { useOrderAnswer } from '../../lib/orders/use-order-answer.ts';
+} from '~/admin/lib/orders/actions-per-state';
+import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { useNow } from '~/admin/lib/orders/use-now';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { useStaff } from '../access/use-staff.ts';
 import { CorrectStep } from './correct-step.tsx';

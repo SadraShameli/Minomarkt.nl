@@ -4,6 +4,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import {
     CORRECT_STEPS,
     ORDER_STEPS,
+    TO_BE_PICKED_UP,
 } from '@minomarkt/shared/values/order-steps';
 import { Role } from '@minomarkt/shared/values/people';
 
@@ -51,10 +52,7 @@ const OWNER_ACTIONS: readonly (readonly [
     OrderAction,
     readonly OrderState[],
 ])[] = [
-    [
-        OrderAction.Move,
-        [OrderState.Received, OrderState.Preparing, OrderState.Ready],
-    ],
+    [OrderAction.Move, TO_BE_PICKED_UP],
     [
         OrderAction.Change,
         [

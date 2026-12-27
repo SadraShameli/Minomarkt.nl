@@ -1,8 +1,8 @@
 import {
     OwnPeriod,
     PeriodChoice,
-} from '../../workflows/reports/read/period.ts';
-import { readBody } from '../../workflows/settings/input.ts';
+} from '~/workflows/reports/read/period';
+import { readBody } from '~/workflows/settings/input';
 import type { ShopContext } from '../context.ts';
 import { showFigures } from '../screens/figures.ts';
 import { type Answers, answerOf, type Form } from './base.ts';

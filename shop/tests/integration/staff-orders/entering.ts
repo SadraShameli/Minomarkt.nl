@@ -6,7 +6,7 @@ import {
     EnterBody,
     startEntering,
     startEntryPreview,
-} from '../../../apps/medusa/src/workflows/staff-orders/confirm-enter.ts';
+} from '@minomarkt/medusa/src/workflows/staff-orders/confirm-enter';
 import { problemOf } from '../money/invented-order.ts';
 import { nextTime } from '../money/ordering.ts';
 import { askerOf, codeOf, type InventedPerson } from './asker.ts';

@@ -17,11 +17,11 @@ import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { shortDayText } from '../../../../workflows/reports/read/view.ts';
-import { askShop } from '../../../components/access/ask-shop.ts';
-import { useConfirmedAction } from '../../../components/access/use-confirmed-action.tsx';
-import { Choice } from '../../../components/reports/fields.tsx';
-import { REPORTS_KEY } from '../../../components/reports/read-report.ts';
+import { shortDayText } from '~/workflows/reports/read/view';
+import { askShop } from '~/admin/components/access/ask-shop';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { Choice } from '~/admin/components/reports/fields';
+import { REPORTS_KEY } from '~/admin/components/reports/read-report';
 
 const ADDRESS = '/admin/shop/tax/rates';
 const RATES_KEY = [...REPORTS_KEY, 'rates'];
@@ -56,36 +56,38 @@ function rateOf(percent: string): number | null {
 function RatesTable({ rates }: { readonly rates: StoredRates }) {
     const { t } = useTranslation('reports');
     return (
-        <Table>
-            <Table.Header>
-                <Table.Row>
-                    <Table.HeaderCell>{t('rates.class')}</Table.HeaderCell>
-                    <Table.HeaderCell>{t('rates.percent')}</Table.HeaderCell>
-                    <Table.HeaderCell>{t('rates.from')}</Table.HeaderCell>
-                    <Table.HeaderCell />
-                </Table.Row>
-            </Table.Header>
-            <Table.Body>
-                {rates.map(({ canChange, rate, validFrom, vatClass }) => (
-                    <Table.Row key={`${vatClass}:${validFrom}`}>
-                        <Table.Cell>
-                            {t(`rates.classes.${vatClass}`)}
-                        </Table.Cell>
-                        <Table.Cell>
-                            {`${String(rate / RATE_PARTS).replace('.', ',')}%`}
-                        </Table.Cell>
-                        <Table.Cell>{shortDayText(validFrom)}</Table.Cell>
-                        <Table.Cell>
-                            {canChange && (
-                                <Badge color="blue" size="2xsmall">
-                                    {t('rates.planned')}
-                                </Badge>
-                            )}
-                        </Table.Cell>
+        <div className="overflow-x-auto">
+            <Table>
+                <Table.Header>
+                    <Table.Row>
+                        <Table.HeaderCell>{t('rates.class')}</Table.HeaderCell>
+                        <Table.HeaderCell>{t('rates.percent')}</Table.HeaderCell>
+                        <Table.HeaderCell>{t('rates.from')}</Table.HeaderCell>
+                        <Table.HeaderCell />
                     </Table.Row>
-                ))}
-            </Table.Body>
-        </Table>
+                </Table.Header>
+                <Table.Body>
+                    {rates.map(({ canChange, rate, validFrom, vatClass }) => (
+                        <Table.Row key={`${vatClass}:${validFrom}`}>
+                            <Table.Cell>
+                                {t(`rates.classes.${vatClass}`)}
+                            </Table.Cell>
+                            <Table.Cell>
+                                {`${String(rate / RATE_PARTS).replace('.', ',')}%`}
+                            </Table.Cell>
+                            <Table.Cell>{shortDayText(validFrom)}</Table.Cell>
+                            <Table.Cell>
+                                {canChange && (
+                                    <Badge color="blue" size="2xsmall">
+                                        {t('rates.planned')}
+                                    </Badge>
+                                )}
+                            </Table.Cell>
+                        </Table.Row>
+                    ))}
+                </Table.Body>
+            </Table>
+        </div>
     );
 }
 

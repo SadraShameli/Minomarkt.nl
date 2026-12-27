@@ -28,25 +28,25 @@ import {
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
-import { readShopDetails } from '../../workflows/messages/shop-details.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
+import { readShopDetails } from '~/workflows/messages/shop-details';
 import {
     askToHandle,
     handleConfirmed,
-} from '../../workflows/requests/handle-request.ts';
+} from '~/workflows/requests/handle-request';
 import {
     readAssignees,
     readRequest,
     readRequests,
     RequestQuestion,
     REQUESTS_PER_PAGE,
-} from '../../workflows/requests/read-requests.ts';
+} from '~/workflows/requests/read-requests';
 import {
     ACTION_LABELS,
     RequestView,
-} from '../../workflows/requests/request-views.ts';
+} from '~/workflows/requests/request-views';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON, textScreen } from '../answer.ts';
 import { resultScreen, showQuestion } from '../confirm.ts';

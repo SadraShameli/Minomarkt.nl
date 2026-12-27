@@ -6,11 +6,12 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { LinkMail, NOT_ASKED } from '../../layout/link-mail.tsx';
-import { onSite } from '../../lib/addresses.ts';
-import { untilExpired } from '../../lib/useful.ts';
-import { PersonalLinkValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { Paragraph } from '@minomarkt/emails/layout/blocks';
+import { LinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
+import { onSite } from '@minomarkt/emails/lib/addresses';
+import { untilExpired } from '@minomarkt/emails/lib/useful';
+import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
 
 export const emailConfirm = defineMessage({
     kind: MessageKind.EmailConfirm,
@@ -25,10 +26,12 @@ export const emailConfirm = defineMessage({
     body: ({ address, email, firstName }, shop) => (
         <LinkMail
             button="E-mailadres bevestigen"
+            closing={
+                <Paragraph>{NOT_ASKED} Je kunt deze e-mail negeren.</Paragraph>
+            }
             firstName={firstName}
             href={onSite(address, shop)}
             shop={shop}
-            smallPrint={`${NOT_ASKED} Je kunt deze e-mail negeren.`}
             text={`Zodra je bevestigt dat ${email} jouw e-mailadres is, koppelen we eerdere bestellingen aan je account.`}
             title="Bevestig je e-mailadres"
         />

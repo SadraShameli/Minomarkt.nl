@@ -5,11 +5,11 @@ import { dirname, join } from 'node:path';
 import { Role } from '@minomarkt/shared/values/people';
 import { describe, expect, it } from 'vitest';
 
-import { findRule, LAYOUTS } from '../../../../src/api/rules/index.ts';
+import { findRule, LAYOUTS } from '~/api/rules/index';
 import {
     hide,
     layoutFor,
-} from '../../../../src/modules/staff/access/layouts.ts';
+} from '~/modules/staff/access/layouts';
 
 const dashboard = join(
     dirname(
@@ -51,6 +51,7 @@ describe('the menu', () => {
         ['sidebar', 'nav-child:/customers:/customer-groups'],
         ['sidebar', 'nav-child:/orders:/draft-orders'],
         ['sidebar', 'nav-child:/products:/collections'],
+        ['sidebar', 'nav-child:/products:/product-options'],
         ['sidebar', 'nav-child:/promotions:/campaigns'],
         ['settings.sidebar', 'core:settings-nav:/settings/users'],
         ['settings.sidebar', 'core:settings-nav:/settings/refund-reasons'],

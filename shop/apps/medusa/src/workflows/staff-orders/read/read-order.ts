@@ -9,10 +9,10 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 
-import { chosenTimeOf } from '../../../modules/pickup/times.ts';
-import { PointsCause } from '../../../modules/points/service.ts';
-import { collectorOf } from '../../orders/read/collector.ts';
-import { depositOf } from '../../place/save-line-amounts.ts';
+import { chosenTimeOf } from '~/modules/pickup/times';
+import { PointsCause } from '~/modules/points/service';
+import { collectorOf } from '~/workflows/orders/read/collector';
+import { depositOf } from '~/workflows/place/save-line-amounts';
 import { attentionOf, lateOf } from './attention.ts';
 import { findRecord } from './find-record.ts';
 import { historyOf } from './history.ts';

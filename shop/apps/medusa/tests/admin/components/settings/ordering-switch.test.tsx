@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { lastSwitchOf } from '../../../../src/admin/components/settings/ordering-switch.tsx';
+import { lastSwitchOf } from '~/admin/components/settings/ordering-switch';
 
 function version(id: string, enabled?: boolean) {
     return {

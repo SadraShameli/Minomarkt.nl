@@ -3,15 +3,15 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { Channel } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { listen } from '../../lib/listen.ts';
-import { TELEGRAM_MODULE } from '../../modules/telegram/index.ts';
-import type { TelegramService } from '../../modules/telegram/service.ts';
+import { listen } from '~/lib/listen';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { TelegramService } from '~/modules/telegram/service';
 import {
     followMembership,
     Membership,
-} from '../../workflows/telegram/follow-membership.ts';
-import { moveChat } from '../../workflows/telegram/move-chat.ts';
-import { telegramSetup } from '../../workflows/telegram/telegram-setup.ts';
+} from '~/workflows/telegram/follow-membership';
+import { moveChat } from '~/workflows/telegram/move-chat';
+import { telegramSetup } from '~/workflows/telegram/telegram-setup';
 
 const OUTSIDE: ReadonlySet<string> = new Set(['kicked', 'left']);
 const ADMINISTRATOR = 'administrator';

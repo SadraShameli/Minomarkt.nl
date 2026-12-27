@@ -2,8 +2,8 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { CHAT_MESSAGES } from '../../src/registry.ts';
-import { chatSamples } from '../../src/samples/index.ts';
+import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
+import { chatSamples } from '@minomarkt/emails/samples/index';
 import { writtenAlert } from './written.ts';
 
 const OUTCOMES = [
