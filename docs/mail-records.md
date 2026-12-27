@@ -1,6 +1,6 @@
-# Sender Records of the Shop's Mail
+# Sender records of the shop's mail
 
-Belongs to step "Days before" of [switch-plan.md](../../../../specs/001-nextjs-shop/switch-plan.md). The records are set on the owner's word. Real values stand only in the dashboards of the services and the DNS of the domain, never here. `<domain>` is the domain of the shop's email address.
+Belongs to step "Days before" of [switch-plan.md](../specs/001-nextjs-shop/switch-plan.md). The records are set on the owner's word. Real values stand only in the dashboards of the services and the DNS of the domain, never here. `<domain>` is the domain of the shop's email address.
 
 ## Who sends and who receives
 

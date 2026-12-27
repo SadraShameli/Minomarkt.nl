@@ -89,6 +89,15 @@ describe('the pretend Mollie', () => {
     });
 });
 
+describe.each(['BREVO_API_ROOT', 'GOOGLE_API_ROOT'])('%s', (name) => {
+    it.each(['test', 'live', undefined])('is refused in %s', (mode) => {
+        vi.stubEnv('SHOP_MODE', mode);
+        expect(() =>
+            readEnvironment({ ...complete, [name]: 'http://127.0.0.1:5002' }),
+        ).toThrow(name);
+    });
+});
+
 describe('the pretend Telegram', () => {
     const withTelegram = {
         ...complete,

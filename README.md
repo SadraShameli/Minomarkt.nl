@@ -17,7 +17,7 @@ bun run dev
 bun run seed
 ```
 
-`bun run fakes` (a pretend Mollie and Telegram) and `bun run dev` each keep a window of their own. `bun run seed` fills an empty shop once, while both run.
+`bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. `bun run seed` fills an empty shop once, while both run.
 
 | Address | Is |
 | --- | --- |
@@ -45,3 +45,4 @@ The passwords stand in `.env`. No message leaves the computer: each one is kept 
 | [plan.md](specs/001-nextjs-shop/plan.md) | How it fits together, and the folders |
 | [deployment.md](docs/deployment.md) | Deploy, go back, restore |
 | [measuring.md](docs/measuring.md) | Google Analytics and Tag Manager |
+| [mail-records.md](docs/mail-records.md) | The DNS records for the shop's mail |

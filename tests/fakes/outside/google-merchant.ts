@@ -1,7 +1,10 @@
 import * as z from 'zod';
 
-import { withRedis } from '../redis.ts';
-import { PRETEND_PRODUCTS, PRETEND_REFUSALS } from './pretend-names.ts';
+import {
+    PRETEND_PRODUCTS,
+    PRETEND_REFUSALS,
+    type UseRedis,
+} from './google-names.ts';
 
 const MERCHANT_HOST = 'merchantapi.googleapis.com';
 const SOURCES = '/dataSources';
@@ -14,7 +17,10 @@ const DISAPPROVED = 'DISAPPROVED';
 
 const Product = z.looseObject({ offerId: z.string() });
 
-async function keepProduct(request: Request): Promise<object> {
+async function keepProduct(
+    request: Request,
+    withRedis: UseRedis,
+): Promise<object> {
     const product = Product.parse(await request.json());
     await withRedis((redis) =>
         redis.hset(PRETEND_PRODUCTS, {
@@ -24,14 +30,17 @@ async function keepProduct(request: Request): Promise<object> {
     return product;
 }
 
-async function dropProduct(path: string): Promise<object> {
+async function dropProduct(
+    path: string,
+    withRedis: UseRedis,
+): Promise<object> {
     const name = decodeURIComponent(path.split(INPUTS).at(-1) ?? '');
     const offerId = name.split(NAME_BORDER).at(-1) ?? '';
     await withRedis((redis) => redis.hdel(PRETEND_PRODUCTS, offerId));
     return {};
 }
 
-async function listProducts(): Promise<object> {
+async function listProducts(withRedis: UseRedis): Promise<object> {
     const [kept, reasons] = await withRedis((redis) =>
         Promise.all([
             redis.hvals(PRETEND_PRODUCTS),
@@ -55,7 +64,10 @@ async function listProducts(): Promise<object> {
     };
 }
 
-export async function answerMerchant(request: Request): Promise<object | null> {
+export async function answerMerchant(
+    request: Request,
+    withRedis: UseRedis,
+): Promise<object | null> {
     const { hostname, pathname } = new URL(request.url);
     if (hostname !== MERCHANT_HOST) {
         return null;
@@ -66,10 +78,10 @@ export async function answerMerchant(request: Request): Promise<object | null> {
             : { dataSources: [] };
     }
     if (pathname.endsWith(INSERT)) {
-        return keepProduct(request);
+        return keepProduct(request, withRedis);
     }
     if (pathname.includes(INPUTS)) {
-        return dropProduct(pathname);
+        return dropProduct(pathname, withRedis);
     }
-    return pathname.endsWith(PRODUCTS) ? listProducts() : null;
+    return pathname.endsWith(PRODUCTS) ? listProducts(withRedis) : null;
 }

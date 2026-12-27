@@ -1,3 +1,4 @@
+import { outsideSettings } from '@minomarkt/tests/fakes/outside/server';
 import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import { ShopMode } from '@minomarkt/shared/mode';
 
@@ -23,6 +24,7 @@ export interface MedusaPlace {
     readonly databaseAddress: string;
     readonly keys: ShopKeys;
     readonly mode?: ShopMode;
+    readonly outsideAddress?: string;
     readonly redisAddress: string;
 }
 
@@ -30,10 +32,14 @@ export function medusaSettings({
     databaseAddress,
     keys,
     mode = ShopMode.Local,
+    outsideAddress,
     redisAddress,
 }: MedusaPlace): Settings {
     return {
         ...keys,
+        ...(mode === ShopMode.Local &&
+            outsideAddress !== undefined &&
+            outsideSettings(outsideAddress)),
         DASHBOARD: 'off',
         DASHBOARD_ADDRESS: NOBODY_ANSWERS,
         MEDUSA_DATABASE_URL: databaseAddress,

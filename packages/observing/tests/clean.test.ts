@@ -89,8 +89,16 @@ describe('an address', () => {
             '/afrekenen/order-received/1234/?key=a',
             '/afrekenen/order-received/*/',
         ],
-        ['https://shop.example.test/product/soep/#top', '/product/*/'],
-        ['/admin/shop/customers/noor-voorbeeld', '/admin/shop/customers/*'],
+        ['https://shop.example.test/product/soep/#top', '/product/soep/'],
+        ['/admin/shop/customers/cus_01INVENTED', '/admin/shop/customers/*'],
+        [
+            '/admin/shop/orders/order_01/hand-over',
+            '/admin/shop/orders/*/hand-over',
+        ],
+        ['/afmelden/noor@example.test', '/afmelden/*'],
+        ['/afmelden/noor%40example.test', '/afmelden/*'],
+        [`/link/${'invented-key'.repeat(3)}`, '/link/*'],
+        ['/wp-json/mino/v1/print', '/wp-json/mino/v1/print'],
         ['/product/[slug]', '/product/[slug]'],
         ['/admin/orders/:id', '/admin/orders/:id'],
         ['https://shop.example.test', '/'],
@@ -122,7 +130,6 @@ it('keeps a file and its source map under the same name', () => {
                 ],
             },
         }),
-        false,
     );
     expect(debug_meta?.images).toEqual([
         { code_file: file, debug_id: 'invented', type: 'sourcemap' },
@@ -201,7 +208,7 @@ describe('a report', () => {
     });
 
     it('holds nothing private', () => {
-        const text = JSON.stringify(cleanReport(report, false));
+        const text = JSON.stringify(cleanReport(report));
         for (const secret of Object.values(PRIVATE)) {
             expect(text).not.toContain(secret);
         }
@@ -210,7 +217,7 @@ describe('a report', () => {
     });
 
     it('keeps the kind of error, its place, commit, program and address', () => {
-        expect(cleanReport(report, false)).toMatchObject({
+        expect(cleanReport(report)).toMatchObject({
             exception: {
                 values: [
                     {
@@ -231,13 +238,6 @@ describe('a report', () => {
             request: { method: 'POST', url: '/account/' },
             tags: { program: 'web' },
             transaction: 'GET /account/*',
-        });
-    });
-
-    it('adds only number and email address when the owner allows it', () => {
-        expect(cleanReport(report, true).user).toEqual({
-            email: PRIVATE.email,
-            id: 'cus_invented',
         });
     });
 });

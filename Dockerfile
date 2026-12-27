@@ -10,6 +10,7 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --production
 
 FROM manifests AS build
+ARG NEXT_PUBLIC_SENTRY_DSN
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
 ENV MEDUSA_DISABLE_TELEMETRY=true \

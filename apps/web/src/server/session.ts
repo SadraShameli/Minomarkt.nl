@@ -28,15 +28,6 @@ export async function readSession(): Promise<string | null> {
     return (store.get(CUSTOMER_COOKIE.name)?.value ?? '') || null;
 }
 
-export function sessionInHeader(header: string): string | null {
-    const start = `${CUSTOMER_COOKIE.name}=`;
-    const cookie = header
-        .split(';')
-        .map((part) => part.trim())
-        .find((part) => part.startsWith(start));
-    return (cookie?.slice(start.length) ?? '') || null;
-}
-
 export async function writeSession({
     keepUntil,
     token,

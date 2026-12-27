@@ -16,7 +16,6 @@ const EMPTY = {
 };
 
 vi.mock('~/app/globals.css', () => ({}));
-vi.mock('~/features/error-reports', () => ({ ReportSettings: () => null }));
 
 async function renderPage(slots: object, nonce?: string): Promise<string> {
     vi.doMock('~/app/(site)/slots', () => ({

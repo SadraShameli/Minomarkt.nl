@@ -682,7 +682,7 @@ files = ["apps/medusa/src/admin/**"]
 
 [[lint.overrides]]
 files = ["apps/medusa/src/jobs/**"]
-excludeFiles = ["apps/medusa/src/jobs/error-settings.ts"]
+excludeFiles = ["apps/medusa/src/jobs/worker-state.ts"]
 
 [lint.overrides.rules]
 "no-restricted-syntax" = [

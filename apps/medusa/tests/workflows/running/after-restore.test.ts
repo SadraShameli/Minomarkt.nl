@@ -43,9 +43,6 @@ vi.mock('~/workflows/running/missing-payments', () => ({
         return calls.missing;
     },
 }));
-vi.mock('~/workflows/running/write-error-settings', () => ({
-    writeErrorSettings: vi.fn(),
-}));
 
 function run() {
     const container = createMedusaContainer();

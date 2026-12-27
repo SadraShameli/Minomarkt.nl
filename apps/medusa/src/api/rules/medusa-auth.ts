@@ -4,33 +4,6 @@ import { Access, Method } from './types.ts';
 import type { PartRules } from './types.ts';
 
 export const medusaAuth: PartRules = {
-    closed: [
-        {
-            address: '/auth/:actor_type/:auth_provider',
-            methods: [Method.Get, Method.Post],
-        },
-        {
-            address: '/auth/:actor_type/:auth_provider/callback',
-            methods: [Method.Get, Method.Post],
-        },
-        {
-            address: '/auth/:actor_type/:auth_provider/register',
-            methods: [Method.Post],
-        },
-        {
-            address: '/auth/:actor_type/:auth_provider/reset-password',
-            methods: [Method.Post],
-        },
-        {
-            address: '/auth/:actor_type/:auth_provider/update',
-            methods: [Method.Post],
-        },
-        { address: '/auth/:actor_type/providers', methods: [Method.Get] },
-        { address: '/auth/:auth_provider/user', methods: [Method.Post] },
-        { address: '/cloud/auth', methods: [Method.Get] },
-        { address: '/cloud/auth/users', methods: [Method.Post] },
-        { address: '/hooks/payment/:provider', methods: [Method.Post] },
-    ],
     rules: [
         {
             address: '/auth/user/providers',

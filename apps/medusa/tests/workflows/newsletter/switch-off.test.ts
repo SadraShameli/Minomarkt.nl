@@ -26,6 +26,7 @@ vi.mock('~/environment', () => ({
     }),
 }));
 vi.mock('~/lib/brevo/client', () => ({
+    mayAskBrevo: () => true,
     openBrevo: async () => ({ removeFromList }),
 }));
 vi.mock('~/lib/locks', () => ({

@@ -332,17 +332,6 @@ describe('messages', () => {
     });
 });
 
-describe('error reports', () => {
-    it('says which sentence of the privacy text must change', async () => {
-        const [warning] = await check(SettingGroup.Errors, {
-            sendPersonalData: true,
-        });
-        expect(warning).toContain('Privacybeleid');
-        expect(warning).toContain('accountnummer en e-mailadres');
-        expect(await check(SettingGroup.Errors, {})).toEqual([]);
-    });
-});
-
 describe('ordering', () => {
     it('refuses a separate deposit, and warns for another VAT day', async () => {
         await expect(

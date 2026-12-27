@@ -8,9 +8,13 @@ import { readInput } from '~/api/read-input';
 import {
     actorOf,
     askedOrderOf,
+    customerIdOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
+import { makeOnce } from '~/lib/make-once';
 import { orderAgain } from '~/workflows/account/order-again';
+
+const DOUBLE_CLICK_SECONDS = 10;
 
 export async function POST(
     request: VisitorRequest,
@@ -18,11 +22,13 @@ export async function POST(
 ): Promise<void> {
     const { body, scope } = request;
     const input = readInput(OrderAgainInput, body);
-    response.set('cache-control', 'no-store').json(
-        await orderAgain(scope, {
-            actor: actorOf(request),
-            asked: askedOrderOf(request),
-            input,
-        }),
+    const asked = askedOrderOf(request);
+    const person = customerIdOf(request) ?? input.cartId ?? input.key;
+    const again = await makeOnce(
+        scope,
+        `order-again:${person}:${asked.number}`,
+        () => orderAgain(scope, { actor: actorOf(request), asked, input }),
+        DOUBLE_CLICK_SECONDS,
     );
+    response.set('cache-control', 'no-store').json(again);
 }

@@ -1,5 +1,4 @@
 import { company } from './company.ts';
-import { errors } from './errors.ts';
 import { google } from './google.ts';
 import { hours } from './hours.ts';
 import { keys } from './keys.ts';
@@ -17,7 +16,6 @@ import { welcome } from './welcome.ts';
 
 const parts = {
     company,
-    errors,
     google,
     hours,
     keys,

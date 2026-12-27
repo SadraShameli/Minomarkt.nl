@@ -48,9 +48,25 @@ const environmentSchema = z.object({
             error: 'The pretend Telegram works only with SHOP_MODE=local',
         })
         .optional(),
+    BREVO_API_ROOT: webAddress
+        .refine(() => readMode() === ShopMode.Local, {
+            error: 'The pretend Brevo works only with SHOP_MODE=local',
+        })
+        .optional(),
+    GOOGLE_API_ROOT: webAddress
+        .refine(() => readMode() === ShopMode.Local, {
+            error: 'The pretend Google works only with SHOP_MODE=local',
+        })
+        .optional(),
+    SENTRY_DSN: z.string().optional(),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;
+
+export function readCommit(): string | null {
+    const { SHOP_COMMIT: commit = '' } = process.env;
+    return commit === '' ? null : commit;
+}
 
 export function readEnvironment(
     source: Readonly<Record<string, string | undefined>> = process.env,

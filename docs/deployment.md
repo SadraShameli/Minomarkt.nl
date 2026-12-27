@@ -15,7 +15,7 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
     | `POSTGRES_PASSWORD`, `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`, `ALTCHA_SECRET` | `openssl rand -hex 32`, each its own |
     | `MEDUSA_PUBLISHABLE_KEY` | `pk_` and `openssl rand -hex 32`. A new database gets this key; after a restore it must be the key of the copy |
     | `PERSON_KEY` | The key of the old shop. Never change it: refusals and blocked addresses hang on it |
-    | `TEST_RECEIVERS`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | May stay empty. The last three send source maps to Sentry during the build |
+    | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | May stay empty. `SENTRY_DSN` is the address for error reports, the last three send source maps during the build |
 
 4. "Deploy". An empty shop starts green. Then the data goes in, see "Restore".
 5. "Backups", service `database`, user `minomarkt`: `medusa` and `payload`, each every hour (`10 * * * *`, keep 48) and every night (`30 1 * * *`, keep 30). "Volume Backups": `<app>_photos`, every night, keep 14.
@@ -52,7 +52,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 ## By hand
 
 - **Commands**: in the terminal of `medusa`, `bun --bun /app/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/shop.js` lists them all.
-- **A new key**: change it in "Environment" and in the owner's store, and press "Deploy". `POSTGRES_PASSWORD` first in the database, with `\password`. A new `SETTINGS_KEY` makes every key in the dashboard unreadable. A new address of Sentry and new keys for signing in with Google count after a restart of the programs.
+- **A new key**: change it in "Environment" and in the owner's store, and press "Deploy". `POSTGRES_PASSWORD` first in the database, with `\password`. A new `SETTINGS_KEY` makes every key in the dashboard unreadable. New keys for signing in with Google count after a restart of the programs.
 - **A new version of PostgreSQL** (19 to 20): a new, empty disk in the same change, and then "Restore".
 - **Dokploy tells it in Telegram** when a deploy or copy fails, once the owner switches that on under "Notifications". It says nothing about a full disk: look once a month.
 - **A full disk**: Dokploy's "Settings", "Web Server" removes old builds. That counts for all projects.

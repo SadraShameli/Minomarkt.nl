@@ -667,14 +667,19 @@ Messages go out while the jobs are stopped, because each one is sent at the mome
 
 Planned 09:15 | at most 30 min | ready by 11:05 | measured: – | decides: lead
 
+One by one, in this order:
+
 ```bash
-shop run-daily-jobs.js
+shop "shop.js jobs run name=expire-points person=$OWNER confirm"
+shop "shop.js jobs run name=best-sellers person=$OWNER confirm"
+shop "shop.js jobs run name=clean-up person=$OWNER confirm"
+shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
+shop "shop.js jobs run name=morning-report person=$OWNER confirm"
+shop "shop.js jobs run name=google-figures person=$OWNER confirm"
 ```
 
-It runs, in this order: `expire-points`, `best-sellers`, `clean-up`, `refresh-search`, `morning-report`, `google-figures`.
-
-- **Good:** each says `ran`. "Ran already today, or is running" is good for `refresh-search`, which ran at step 14. The morning report stands in the chats.
-- **When it fails:** it stops by itself after a fault in `expire-points` or `clean-up`. Read the fault first, repair, and start the command again: what ran stays. Another job that fails stops nothing and runs again at its own time.
+- **Good:** each one ran. That it ran already is good for `refresh-search`, which ran at step 14. The morning report stands in the chats.
+- **When it fails:** after a fault in `expire-points` or `clean-up`, stop: read the fault, repair, and start that line again before the next one. Another job that fails stops nothing and runs again at its own time.
 
 ### 22. Ordering opens
 

@@ -12,9 +12,9 @@ it('has every limit once, with a number and a period', () => {
     }
 });
 
-it('counts 34 limits by address', () => {
+it('counts 33 limits by address', () => {
     const byAddress = Object.values(LIMITS).filter(({ places }) =>
         places.includes(LimitPlace.Address),
     );
-    expect(byAddress).toHaveLength(34);
+    expect(byAddress).toHaveLength(33);
 });

@@ -26,7 +26,6 @@ const config: KnipConfig = {
             entry: [
                 'medusa-config.ts',
                 'instrument.mts',
-                'scripts/*.ts',
                 'src/admin/{routes/**/page,widgets/**/*,i18n/index}.{ts,tsx}',
                 'src/api/**/{route,middlewares}.ts',
                 'src/{jobs,links,migration-scripts,scripts,search,subscribers}/**/*.ts',

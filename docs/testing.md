@@ -11,7 +11,7 @@
 
 The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a filled shop: `bun run db:migrate` and `bun run seed`. The integration and money tests make their own databases beside it and remove them. Once: `bunx --bun --no-install playwright install chromium`.
 
-The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie on port 4100 and Telegram on 4200, with a page to choose what they answer.
+The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie on port 4100, Telegram on 4200, and Google and Brevo on 4300. The first two have a page to choose what they answer.
 
 ## What no test proves
 

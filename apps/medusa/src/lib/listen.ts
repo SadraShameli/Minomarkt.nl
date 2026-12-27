@@ -8,7 +8,6 @@ import {
 } from '@minomarkt/shared/events';
 
 export const FinderJob = {
-    ErrorSettings: 'error-settings',
     ExpirePoints: 'expire-points',
     GoogleMenu: 'google-menu',
     Invitations: 'invitations',

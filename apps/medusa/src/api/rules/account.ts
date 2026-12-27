@@ -81,7 +81,7 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/orders/:id/again',
-            limit: [LimitName.Reorder, LimitName.ReorderClick],
+            limit: [LimitName.Reorder],
             method: Method.Post,
             role: Access.GuestOrCustomer,
         },

@@ -150,6 +150,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | What visitors search for, and what they do not find, stands on the page "Cijfers", for you only | Today it is a page of a plugin in WordPress |
 | "Snelheidsmeting" is gone, with its figures for Prometheus and Pyroscope | You decided so (C62). Sentry shows what is slow |
 | A replaced photo cannot be put back with one button. Upload the old one again | You decided so (C63). The photo library is the only place for photos |
+| The settings page for error reports of Sentry is gone | The address of Sentry stands with the other settings of the server, as in your other projects. How much is measured stays as it is today. Names and email addresses are never sent, as today |
 | The export of orders is on the page "Cijfers", for you only. The file can be downloaded for 24 hours | A file with names and addresses must not stay around |
 | While ordering is off, you can make a link that allows one test order. It works for 60 minutes; for everybody else ordering stays off | Today off means off for everybody, so you cannot try whether ordering works before you open it |
 | Every message can be switched on or off apart | You asked for it. At the start they stand as today |

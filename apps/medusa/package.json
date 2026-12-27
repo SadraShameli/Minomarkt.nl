@@ -7,7 +7,6 @@
         "build": "bun --bun medusa build && cp tsconfig.server.json .medusa/server/tsconfig.json",
         "dev": "bun --bun medusa develop",
         "dev:worker": "WORKER_MODE=worker bun --bun medusa develop --port 9001 --no-types",
-        "make-files": "bun scripts/make-report-style.ts",
         "migrate": "bun --bun medusa db:migrate --execute-safe-links --execute-safe-search",
         "start": "bun --bun medusa start",
         "typecheck": "bun check --no-script --no-pretty"
@@ -33,12 +32,12 @@
         "@minomarkt/observing": "workspace:*",
         "@minomarkt/print": "workspace:*",
         "@minomarkt/shared": "workspace:*",
-        "@minomarkt/theme": "workspace:*",
         "@mollie/api-client": "catalog:",
         "@sentry/bun": "catalog:",
         "@tanstack/react-query": "5.107.1",
         "algoliasearch": "catalog:",
         "altcha-lib": "catalog:",
+        "cron-parser": "5.10.4",
         "date-fns": "catalog:",
         "google-auth-library": "11.4.1",
         "grammy": "1.48.1",
@@ -53,7 +52,6 @@
         "react-router-dom": "7.18.5",
         "recharts": "catalog:",
         "redis": "6.4.0",
-        "tailwindcss": "catalog:",
         "zod": "catalog:"
     },
     "devDependencies": {

@@ -23,6 +23,9 @@ const known = vi.hoisted(() => ({
     writeLog: vi.fn<(scope: unknown, entry: { action: string }) => unknown>(),
 }));
 
+vi.mock('@minomarkt/print/styles/stylesheets', () => ({
+    readReportStylesheet: async () => 'body{margin:0}',
+}));
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('@medusajs/framework/workflows-sdk', async (original) => ({
     ...(await original<object>()),
@@ -35,9 +38,6 @@ vi.mock('~/workflows/access/log-action', () => ({
 }));
 vi.mock('~/workflows/documents/render-document', () => ({
     askRender: known.askRender,
-}));
-vi.mock('~/workflows/reports/file-style', () => ({
-    FILE_STYLE: 'body{margin:0}',
 }));
 vi.mock('~/modules/staff/access/log', () => ({
     writeLog: known.writeLog,

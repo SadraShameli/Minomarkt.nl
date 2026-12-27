@@ -14,6 +14,7 @@ x-service-defaults: &service-defaults
 x-build: &build
     context: .
     args:
+        NEXT_PUBLIC_SENTRY_DSN: ${SENTRY_DSN:-}
         SENTRY_ORG: ${SENTRY_ORG:-}
         SENTRY_PROJECT: ${SENTRY_PROJECT:-}
     secrets:
@@ -37,6 +38,7 @@ x-app-environment: &app-environment
     DASHBOARD_ADDRESS: https://${DASHBOARD_HOST:?set the host name for staff, such as staff.example.org}
     REDIS_URL: redis://redis:6379
     RENDER_URL: http://render:4000
+    SENTRY_DSN: ${SENTRY_DSN:-}
     SHOP_MODE: ${SHOP_MODE:?set test or live}
     SITE_ADDRESS: https://${SITE_HOST:?set the public host name, such as example.org}
     SITE_KEY: ${SITE_KEY:?set a random secret of at least 32 characters}
@@ -198,14 +200,11 @@ services:
             dockerfile: apps/render/Dockerfile
         image: localhost/minomarkt/render:current
         environment:
-            REDIS_URL: redis://redis:6379
+            SENTRY_DSN: ${SENTRY_DSN:-}
             SHOP_MODE: ${SHOP_MODE}
             SITE_KEY: ${SITE_KEY}
             SITE_URL: http://web:3000
             TZ: UTC
-        depends_on:
-            redis:
-                condition: service_healthy
         networks:
             - backend
         stop_grace_period: 30s

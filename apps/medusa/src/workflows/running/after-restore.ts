@@ -20,7 +20,6 @@ import { forgetSettings } from '~/modules/system/settings/read';
 
 import { SYNC_PAYMENTS } from '../payments/sync-payments.ts';
 import { readMissingPayments } from './missing-payments.ts';
-import { writeErrorSettings } from './write-error-settings.ts';
 
 export const NUMBERS_SKIPPED = 100;
 
@@ -101,7 +100,6 @@ const bookPaymentsStep = createStep(
 const startJobsStep = createStep(
     { maxRetries: 0, name: 'start-jobs' },
     async (_: AfterRestoreInput, { container }) => {
-        await writeErrorSettings();
         await setJobsStopped(container, false);
         return new StepResponse(null);
     },

@@ -45,7 +45,7 @@ Every decision of the owner stands in [owner-constraints.md](specs/001-nextjs-sh
 - `apps/web/src/server/shop.ts` (Medusa) and `content.ts` (Payload) are the only doors to data. Only `session.ts` touches the cookie of a signed-in customer.
 - A feature uses another feature through its `index.ts`. By its own path only when the index would load server code in the browser, or a whole screen on every page. A Medusa module knows no other module: workflows and `links/` join them.
 - Every call to an outside service first asks `mayLeave(service, receiver?)` of `packages/shared/src/mode.ts`. Without `SHOP_MODE` the shop is `test`: [what may leave the shop](specs/002-base/spec.md#what-may-leave-the-shop).
-- Settings of a place (keys, addresses, mode) are read when a program starts, in `src/environment.ts`. No `NEXT_PUBLIC_` value depends on a place. Keys the owner can change are read with `readKey` at each use, and never logged.
+- Settings of a place (keys, addresses, mode) are read when a program starts, in `src/environment.ts`. Only `NEXT_PUBLIC_SENTRY_DSN` depends on a place, as in sadra.nl: the build gets it. Keys the owner can change are read with `readKey` at each use, and never logged.
 - A contract changes in the document first, and everywhere in the same merge.
 
 ## 4. Medusa: `apps/medusa/src/`
