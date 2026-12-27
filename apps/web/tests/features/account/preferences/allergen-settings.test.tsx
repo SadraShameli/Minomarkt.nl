@@ -15,10 +15,7 @@ import {
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { AllergenSettings } from '~/features/account/preferences/allergen-settings';
-import {
-    CONSENT_NOTE,
-    CONSENT_QUESTION,
-} from '~/features/account/preferences/allergen-texts';
+import { CONSENT_QUESTION } from '~/features/account/preferences/allergen-texts';
 
 const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     keepAllergens: vi.fn(),
@@ -93,7 +90,7 @@ it('saves after a yes, with the text that was shown', async () => {
     expect(submitAllergens).toHaveBeenCalledExactlyOnceWith({
         allergenIds: ['milk'],
         consent: true,
-        consentText: `${CONSENT_QUESTION} ${CONSENT_NOTE}`,
+        consentText: CONSENT_QUESTION,
     });
     expect(keepAllergens).toHaveBeenCalledWith([MILK]);
     expect(
