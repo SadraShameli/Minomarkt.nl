@@ -9,7 +9,6 @@ import {
     SwitchField,
     TextField,
 } from '../fields.tsx';
-
 import { type ChoiceValues, LONGEST_LINE } from './choice-group-values.ts';
 import { TermChoice } from './term-choice.tsx';
 

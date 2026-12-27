@@ -9,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 
 import { ChoiceField, NumberField } from '../fields.tsx';
 import { NotRead } from '../not-read.tsx';
-
 import { PackageItems, useDishesPrice } from './package-client.ts';
 
 const WAIT_MS = 600;

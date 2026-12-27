@@ -19,10 +19,8 @@ import { readFromShop } from '../components/access/read-shop.ts';
 import {
     CATALOGUE_KEY,
     useCatalogueSave,
-    useSiteAddress,
 } from '../components/catalogue/catalogue-client.ts';
 import { FormSection } from '../components/catalogue/form-section.tsx';
-import { PhotoButton } from '../components/catalogue/photo-choice.tsx';
 import {
     ChoiceField,
     CountedTextField,
@@ -31,6 +29,7 @@ import {
     TextField,
 } from '../components/fields.tsx';
 import { NotRead } from '../components/not-read.tsx';
+import { PhotoField, toLinkedPhoto } from '../components/photo-field.tsx';
 
 const LONGEST_LINE = 255;
 
@@ -56,52 +55,6 @@ const Category: z.ZodType<CategoryForOwner> = z.object({
     }),
     state: z.string(),
 });
-
-function PhotoField() {
-    const onSite = useSiteAddress();
-    const { t } = useTranslation('settings');
-    return (
-        <CustomField name="category.photo">
-            {({ id, ...control }, value, onChange) => {
-                const photo = LinkedPhoto.safeParse(value).data;
-                return (
-                    <div
-                        {...control}
-                        className="flex flex-wrap items-center gap-3"
-                    >
-                        {photo && (
-                            <img
-                                alt=""
-                                className="size-16 rounded-lg object-contain"
-                                src={onSite(photo.address)}
-                            />
-                        )}
-                        <PhotoButton
-                            id={id}
-                            onChoose={(chosen) =>
-                                onChange({
-                                    address: chosen.address,
-                                    photo_id: chosen.id,
-                                })
-                            }
-                            onSite={onSite}
-                        />
-                        {photo && (
-                            <Button
-                                onClick={() => onChange(null)}
-                                size="small"
-                                type="button"
-                                variant="transparent"
-                            >
-                                {t('photos.remove')}
-                            </Button>
-                        )}
-                    </div>
-                );
-            }}
-        </CustomField>
-    );
-}
 
 function HiddenPlacesField() {
     const { t } = useTranslation('catalogue');
@@ -187,7 +140,7 @@ function CategoryForm({
             title={t('category.title')}
             values={{ category }}
         >
-            <PhotoField />
+            <PhotoField name="category.photo" toValue={toLinkedPhoto} />
             <ChoiceField
                 choices={[
                     { label: t('category.noKind'), value: null },

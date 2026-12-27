@@ -14,7 +14,7 @@ import {
     ChoiceField,
     NumberField,
     TextField,
-} from '~/admin/components/catalogue/form-fields';
+} from '~/admin/components/fields';
 import { FormSection } from '~/admin/components/catalogue/form-section';
 
 import { showWithShop } from '../coupons/show.tsx';

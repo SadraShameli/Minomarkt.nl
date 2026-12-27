@@ -17,7 +17,7 @@ import {
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { NumberField, TextField } from '~/admin/components/settings/fields';
+import { NumberField, TextField } from '~/admin/components/fields';
 import { KeyField } from '~/admin/components/settings/key-field';
 import { ListField } from '~/admin/components/settings/list-field';
 import { SettingsForm } from '~/admin/components/settings/settings-form';

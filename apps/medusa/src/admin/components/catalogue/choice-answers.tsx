@@ -11,7 +11,6 @@ import type {
 
 import { useField } from '../field-place.ts';
 import { ChoiceField, NumberField, TextField } from '../fields.tsx';
-
 import { ownName } from './own-choices.ts';
 
 const LONGEST_NAME = 255;

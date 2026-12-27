@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
-import { type ChosenPhoto, PackageInput } from '~/workflows/catalogue/schemas';
+import type { ChosenPhoto } from '~/workflows/catalogue/schemas';
 
 import {
     ChoiceField,
@@ -16,12 +16,8 @@ import {
     MomentField,
     TextField,
 } from '../fields.tsx';
-
-import {
-    useCatalogueSave,
-    useDishes,
-    useSiteAddress,
-} from './catalogue-client.ts';
+import { PhotoField, toLinkedPhoto } from '../photo-field.tsx';
+import { useCatalogueSave, useDishes } from './catalogue-client.ts';
 import type { ChangedValues } from './changed-values.ts';
 import { DishChoice } from './dish-choice.tsx';
 import { FormSection } from './form-section.tsx';
@@ -32,12 +28,10 @@ import {
     SavedPackage,
 } from './package-client.ts';
 import { PackagePriceFields, type PriceValues } from './package-price.tsx';
-import { PhotoButton, PhotoChoice } from './photo-choice.tsx';
+import { PhotoChoice } from './photo-choice.tsx';
 
 const LONGEST_TITLE = 60;
 const LONGEST_DESCRIPTION = 160;
-
-const SquarePhoto = PackageInput.shape.square_photo;
 
 interface PackageValues {
     readonly description: string | null;
@@ -222,49 +216,6 @@ function PhotosField() {
     );
 }
 
-function SquarePhotoField() {
-    const onSite = useSiteAddress();
-    const { t } = useTranslation('settings');
-    return (
-        <CustomField name="square_photo">
-            {({ id, ...control }, value, onChange) => {
-                const photo = SquarePhoto.safeParse(value).data ?? null;
-                return (
-                    <div className="flex items-center gap-x-4" {...control}>
-                        {photo !== null && (
-                            <img
-                                alt=""
-                                className="size-16 rounded-lg object-cover"
-                                src={onSite(photo.address)}
-                            />
-                        )}
-                        <PhotoButton
-                            id={id}
-                            onChoose={(chosen) =>
-                                onChange({
-                                    address: chosen.address,
-                                    photo_id: chosen.id,
-                                })
-                            }
-                            onSite={onSite}
-                        />
-                        {photo !== null && (
-                            <Button
-                                onClick={() => onChange(null)}
-                                size="small"
-                                type="button"
-                                variant="transparent"
-                            >
-                                {t('photos.remove')}
-                            </Button>
-                        )}
-                    </div>
-                );
-            }}
-        </CustomField>
-    );
-}
-
 function StatusFields() {
     const { t } = useTranslation('catalogue');
     const status: unknown = useWatch({ name: 'status' });
@@ -334,7 +285,7 @@ export function PackageForm({ onSaved, stored }: PackageFormProps) {
             <ItemsField />
             <PackagePriceFields />
             <PhotosField />
-            <SquarePhotoField />
+            <PhotoField name="square_photo" toValue={toLinkedPhoto} />
             <CountedTextField longest={LONGEST_TITLE} name="search_title" />
             <CountedTextField
                 longest={LONGEST_DESCRIPTION}
