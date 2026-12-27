@@ -599,7 +599,7 @@ files = [
 "unicorn/prefer-top-level-await" = "off"
 
 [[lint.overrides]]
-files = ["apps/web/src/content/hooks/{earlier-photo,focus-point}.ts"]
+files = ["apps/web/src/content/hooks/earlier-photo.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-deprecated" = "off"
@@ -757,22 +757,10 @@ files = ["**/tests/**", "packages/theme/**", "lint/**"]
 ]
 
 [[lint.overrides]]
-files = [
-    "apps/medusa/src/start-data/**",
-    "apps/web/src/content/start-data/**",
-    "infra/**",
-    "tests/**",
-]
+files = ["infra/**"]
 
 [lint.overrides.rules]
 "import/no-relative-packages" = "off"
-
-[[lint.overrides]]
-files = ["tests/e2e/**"]
-
-[lint.overrides.rules]
-"react/exhaustive-deps" = "off"
-"react/rules-of-hooks" = "off"
 
 [[lint.overrides]]
 files = ["tests/load/**/*.js"]
@@ -790,7 +778,7 @@ files = [
 ]
 
 [lint.overrides.rules]
-"react-hooks/rules-of-hooks" = "off"
+"react/rules-of-hooks" = "off"
 
 [[lint.overrides]]
 files = [
@@ -859,12 +847,6 @@ files = ["apps/web/tests/features/measuring/early.test.tsx"]
 "@typescript-eslint/no-implied-eval" = "off"
 
 [[lint.overrides]]
-files = ["packages/observing/tests/sentry.test.ts"]
-
-[lint.overrides.rules]
-"@typescript-eslint/no-deprecated" = "off"
-
-[[lint.overrides]]
 files = ["infra/final-round/job/run.ts", "tests/money/stopped-program.ts"]
 
 [lint.overrides.rules]
@@ -909,15 +891,20 @@ files = ["apps/medusa/tests/**"]
 "unicorn/prefer-module" = "off"
 
 [[lint.overrides]]
+files = ["apps/medusa/src/modules/*/models/**"]
+
+[lint.overrides.rules]
+"import/no-cycle" = "off"
+
+[[lint.overrides]]
 files = [
-    "apps/medusa/src/modules/*/models/**",
     "apps/medusa/src/modules/system/settings/{read,report-unreadable}.ts",
     "apps/medusa/src/workflows/messages/{open-chats,raise-alert,shop-details}.ts",
     "apps/medusa/src/workflows/settings/report-unreadable-key.ts",
 ]
 
 [lint.overrides.rules]
-"import/no-cycle" = "off"
+"import/no-cycle" = ["error", { allowUnsafeDynamicCyclicDependency = true }]
 
 [[lint.overrides]]
 files = [
