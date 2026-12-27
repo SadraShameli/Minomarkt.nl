@@ -10,6 +10,7 @@ import {
 import type { Finder } from '~/content/start-data/finder';
 import { fill } from '~/content/start-data/values';
 
+vi.mock('~/environment', () => ({ environment: { PHOTOS_FOLDER: '/photos' } }));
 vi.mock('~/content/start-data/tools', () => ({
     textOf: (...paragraphs: string[]) => ({ paragraphs }),
 }));

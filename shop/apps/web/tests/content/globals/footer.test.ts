@@ -1,7 +1,9 @@
 import type { Field } from 'payload';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { footer } from '~/content/globals/footer';
+
+vi.mock('~/environment', () => ({ environment: {} }));
 
 function startValues(fields: readonly Field[]): Record<string, unknown> {
     return Object.fromEntries(

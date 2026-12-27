@@ -5,6 +5,7 @@ import { startTry } from '~/server/wrong-tries';
 
 const kept = new Map<string, number>();
 const connect = vi.fn();
+const { RedisClient } = Bun;
 
 class PretendRedis {
     public readonly connect = connect;
@@ -51,12 +52,12 @@ const tryOnce = (visitor = '192.0.2.1') =>
 beforeEach(() => {
     kept.clear();
     connect.mockReset();
-    vi.stubGlobal('Bun', { RedisClient: PretendRedis });
+    Object.assign(Bun, { RedisClient: PretendRedis });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
-    vi.unstubAllGlobals();
+    Object.assign(Bun, { RedisClient });
     vi.restoreAllMocks();
 });
 

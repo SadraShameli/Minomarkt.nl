@@ -10,6 +10,7 @@ import {
 
 import { blockOf, textOf } from '../page';
 
+vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/server/shop', () => ({
     readMenu: vi.fn(),
     readSettings: vi.fn(),

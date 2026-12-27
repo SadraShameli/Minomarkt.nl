@@ -2,7 +2,7 @@ import type { ContentBlock, OpenPage } from '~/server/content';
 
 export function openPage(changes: Partial<OpenPage> = {}): OpenPage {
     return {
-        address: '/voorbeeld/',
+        address: '/ons-verhaal/',
         blocks: [],
         id: '1',
         isOutOfGoogle: false,

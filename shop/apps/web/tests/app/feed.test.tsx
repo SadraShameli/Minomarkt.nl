@@ -25,9 +25,20 @@ function article(changes: object = {}) {
     };
 }
 
+const CDATA = /<!\[CDATA\[([\s\S]*?)\]\]>/g;
+
+function withoutCdata(xml: string): string {
+    return xml.replace(CDATA, (_, text: string) =>
+        text
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;'),
+    );
+}
+
 async function readFeed(): Promise<Document> {
     const text = await (await GET()).text();
-    return new DOMParser().parseFromString(text, 'text/xml');
+    return new DOMParser().parseFromString(withoutCdata(text), 'text/xml');
 }
 
 function texts(feed: Document, name: string): (string | null)[] {
@@ -89,6 +100,9 @@ describe('the news feed', () => {
         const feed = await readFeed();
         expect(feed.querySelector('parsererror')).toBeNull();
         expect(texts(feed, 'title')).toEqual(['Kaas & <vlees>']);
+        expect(texts(feed, 'description')).toEqual([
+            'Een ]] > en ]] > en een  en  en 😀',
+        ]);
     });
 
     it('works without articles', async () => {

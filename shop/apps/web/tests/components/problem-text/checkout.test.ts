@@ -178,6 +178,7 @@ const OF_OTHER_PARTS: readonly ProblemCode[] = [
     'not_allowed',
     'needs_confirmation',
     'confirmation_used',
+    'confirmation_expired',
     'already_done',
     'not_possible_now',
     'changed_meanwhile',

@@ -40,7 +40,11 @@ describe('the parts of the menu in the header', () => {
     it('are the same as on the card, with their place', async () => {
         expect(await readMenuSections()).toEqual(
             cardCategories(MENU, menuSettings(BOOK)).map(
-                ({ anchor, name }) => ({ address: `/menu/#${anchor}`, name }),
+                ({ anchor, name }) => ({
+                    address: `/menu/#${anchor}`,
+                    name,
+                    photo: null,
+                }),
             ),
         );
         expect(readPageById).toHaveBeenCalledWith('4');

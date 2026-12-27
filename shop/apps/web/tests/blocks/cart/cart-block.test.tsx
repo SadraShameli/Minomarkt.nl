@@ -19,7 +19,13 @@ vi.mock('~/blocks/product-selection/product-selection', () => ({
     shownDishes: (ids: string[], dishes: { id: string }[]) =>
         dishes.filter(({ id }) => ids.includes(id)),
 }));
+vi.mock('~/components/messages/passed-messages', () => ({
+    PassedMessages: () => null,
+}));
 vi.mock('~/features/cart/page/cart-screen', () => ({ CartScreen }));
+vi.mock('~/features/cart/server/cart-cookie', () => ({
+    readToldCoupons: () => Promise.resolve(['WELKOM']),
+}));
 vi.mock('~/features/cart/server/load-cart', () => ({
     loadCart: () => Promise.resolve({ kept: null, problem: null }),
 }));
@@ -89,6 +95,7 @@ describe('the block Cart', () => {
             orderUrl: '/producten/',
             showsExtras: false,
             title: 'Jouw mandje',
+            toldCoupons: ['WELKOM'],
         });
     });
 
