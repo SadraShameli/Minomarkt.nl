@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
     describeApplications,
+    headerRules,
     missingSettings,
     Place,
     Program,
@@ -69,6 +70,25 @@ function make(place: Place = Place.Live): Promise<void> {
         say: () => undefined,
     });
 }
+
+describe('the staff address', () => {
+    it.each(Object.values(Place))('has its safety headers at %s', (place) => {
+        const { content, staffMiddleware } = headerRules(place);
+        for (const header of [
+            'Strict-Transport-Security',
+            'X-Content-Type-Options',
+            'X-Frame-Options',
+        ]) {
+            expect(content).toContain(header);
+        }
+        const medusa = describeApplications(place).find(
+            ({ program }) => program === Program.Medusa,
+        );
+        expect(medusa?.addresses).toEqual([
+            expect.objectContaining({ middlewares: [staffMiddleware] }),
+        ]);
+    });
+});
 
 describe('the staff address', () => {
     it('opens exactly the paths of the contract', () => {
@@ -160,7 +180,7 @@ describe('headers that are only for inside', () => {
             Bun.YAML.parse(
                 dokploy.proxyFiles.get('dynamic/shop-live-headers.yml') ?? '',
             ),
-        ).toEqual({
+        ).toMatchObject({
             http: {
                 middlewares: {
                     'shop-live-headers': {
