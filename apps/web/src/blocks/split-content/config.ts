@@ -2,15 +2,14 @@ import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { button } from '~/content/fields/button';
+import { facts } from '~/content/fields/facts';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
 import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
-import { forPages } from '~/content/page-fields';
-import { FACT_DRAWING_OPTIONS } from '~/views/parts/drawing-choices';
 
 export const splitContent: Block = {
     slug: 'split-content',
-    fields: forPages('split-content', [
+    fields: [
         {
             admin: {
                 description:
@@ -29,58 +28,16 @@ export const splitContent: Block = {
             description: 'Staat onder de tekst. Leeg: er staat geen knop.',
         }),
         photo({ description: 'Staat bij de tekst. Leeg: geen foto.' }),
-        {
-            admin: {
-                description:
-                    'De rij met tekeningen onder de tekst. Sleep ze in de gewenste volgorde. Geen weetjes: de rij blijft weg.',
-            },
-            fields: [
-                {
-                    admin: {
-                        description: 'Eén of twee woorden bij de tekening.',
-                    },
-                    label: 'Woord',
-                    name: 'label',
-                    required: true,
-                    type: 'text',
-                },
-                {
-                    admin: {
-                        description: 'Staat boven of naast het woord.',
-                        isClearable: false,
-                    },
-                    enumName: 'fact_drawing',
-                    label: 'Tekening',
-                    name: 'drawing',
-                    options: FACT_DRAWING_OPTIONS,
-                    required: true,
-                    type: 'select',
-                },
-                {
-                    admin: {
-                        description:
-                            'Niet zichtbaar. Wordt voorgelezen aan mensen die de pagina niet kunnen zien. Leeg: het woord zelf wordt voorgelezen.',
-                    },
-                    label: 'Uitleg voor schermlezers',
-                    name: 'description',
-                    type: 'text',
-                },
-            ],
-            label: 'Korte weetjes',
-            labels: { plural: 'Weetjes', singular: 'Weetje' },
-            maxRows: 4,
-            name: 'facts',
-            type: 'array',
-        },
+        facts(),
         shopItems({
             description:
-                "De foto's van deze gerechten staan op de menupagina naast de tekst. Kies je er minder dan twee, dan staan alleen die er.",
+                "Alleen voor de menupagina: de foto's van deze gerechten staan daar naast de tekst. Kies je er minder dan twee, dan staan alleen die er.",
             kind: ShopItemKind.Dish,
             label: "Gerechten op de foto's",
             maximum: 2,
             name: 'dishes',
         }),
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Teksten met foto', singular: 'Tekst met foto' },
 };

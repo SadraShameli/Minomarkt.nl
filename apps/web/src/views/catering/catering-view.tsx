@@ -1,25 +1,26 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { FormKind } from '@minomarkt/shared/values/requests';
 import * as z from 'zod';
 
-import { FormValues, readPrivacyUrl } from '~/blocks/form/form';
-import { readPortions } from '~/blocks/form/portions';
+import { readPrivacyUrl } from '~/blocks/form/form';
 import { DrawingName } from '~/components/drawings/names';
 import { TurningDrawing } from '~/components/drawings/turning-drawing';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
+import { PageAnchor } from '~/content/page-anchors';
+import { PageBlock } from '~/content/screen-blocks';
 import { RequestStart } from '~/features/requests';
-import type { ContentBlock } from '~/server/content';
 import { readSettings } from '~/server/shop';
-import { anchorsOf } from '~/views/anchors';
-import { actionOf } from '~/views/parts/actions';
+import { actionOf, actionsOf } from '~/views/parts/actions';
 import { LinkValue, Words } from '~/views/parts/block-values';
 import { DrawingList, PartValues } from '~/views/parts/drawing-list';
 import { NamedDrawing } from '~/views/parts/named-drawing';
-import { openingOf } from '~/views/parts/opening-of';
-import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
+import {
+    neededBlock,
+    otherBlocks,
+    shownPart,
+} from '~/views/parts/page-blocks';
 import { PanelTitle } from '~/views/parts/panel-title';
 import {
     QuestionsLook,
@@ -34,6 +35,7 @@ import type { ViewProps } from '~/views/types';
 
 import { Amounts } from './amounts';
 import { CateringBar } from './catering-bar';
+import { readPortions } from './read-portions';
 import { RequestPanel, UNNAMED } from './request-panel';
 import { requestSteps } from './request-steps';
 
@@ -48,36 +50,42 @@ const PLATTER = [
 const PLATTER_ON_PHONE =
     'max-desktop:absolute max-desktop:bottom-0 max-desktop:left-[calc(50%-var(--platter)/2)] max-desktop:w-(--platter)';
 
+const Values = z.object({
+    button: LinkValue,
+    requestButton: Words,
+    text: Words,
+    title: Words,
+});
 const OccasionValues = z.object({ parts: PartValues, title: Words });
+const RequestValues = z.object({
+    first: Words,
+    second: Words,
+    text: Words,
+    title: Words,
+});
 const ReviewValues = z.object({ button: LinkValue, title: Words });
 
 function valuesOf<Shape extends z.ZodType>(
-    block: ContentBlock | null,
+    part: unknown,
     shape: Shape,
 ): z.output<Shape> | null {
-    return block === null ? null : shape.parse(block);
+    const shown = shownPart(part);
+    return shown === null ? null : shape.parse(shown);
 }
 
 export async function CateringView({ page, searchParams }: ViewProps) {
-    const { blocks } = page;
-    const hero = firstBlock(blocks, 'shop-hero');
-    const occasions = firstBlock(blocks, 'split-icon');
-    const form = firstBlock(blocks, 'form');
-    const questions = firstBlock(blocks, 'accordion');
-    const reviews = firstBlock(blocks, 'slider-quote');
-    const formValues = valuesOf(form, FormValues);
-    const kind = formValues?.form;
-    const request =
-        formValues && kind && kind !== FormKind.Newsletter
-            ? { ...formValues, form: kind }
-            : null;
+    const block = neededBlock(page.blocks, PageBlock.Catering);
+    const { button, requestButton, text, title } = Values.parse(block);
+    const occasions = valuesOf(block.occasions, OccasionValues);
+    const request = valuesOf(block.request, RequestValues);
+    const reviews = shownPart(block.reviews);
 
-    const [answer, amounts, privacyUrl, pageQuestions, quotes, trail] =
+    const [answer, amounts, privacyUrl, questions, quotes, trail] =
         await Promise.all([
             readSettings(),
-            request && readPortions(request),
+            readPortions(shownPart(block.amounts)),
             readPrivacyUrl(),
-            readPageQuestions(questions),
+            readPageQuestions(shownPart(block.questions)),
             reviews === null ? [] : quotesOf(reviews),
             readPageBreadcrumb(page).then(trailOf),
         ]);
@@ -86,33 +94,21 @@ export async function CateringView({ page, searchParams }: ViewProps) {
         ? `tel:${settings.company.phone}`
         : null;
 
-    const anchors = anchorsOf(page);
-    const idOf = (block: ContentBlock | null) =>
-        block === null ? undefined : anchors.get(block.id);
-    const opening = openingOf(hero, page);
-    const anchor = idOf(form);
-    const toForm = opening.actions.find(({ url }) => url === `#${anchor}`);
-    const start =
-        request?.form === FormKind.Catering && anchor
-            ? {
-                  anchor,
-                  title: (toForm?.title ?? '') || request.title || UNNAMED,
-              }
-            : null;
-    const actions = start
-        ? opening.actions.filter((action) => action !== toForm)
-        : opening.actions;
+    const start = request && {
+        anchor: PageAnchor.CateringForm,
+        title: requestButton || request.title || UNNAMED,
+    };
+    const actions = actionsOf([button]);
     const [platterBeat, startBeat] = beatsOf([
         EntranceEffect.Rise,
         EntranceEffect.Title,
-        ...[opening.text !== '', actions.length > 0]
+        ...[text !== '', actions.length > 0]
             .filter(Boolean)
             .map(() => EntranceEffect.Rise),
         EntranceEffect.Rise,
         EntranceEffect.Form,
     ]).slice(-2);
-    const shownOccasions = valuesOf(occasions, OccasionValues);
-    const reviewValues = valuesOf(reviews, ReviewValues);
+    const reviewValues = valuesOf(block.reviews, ReviewValues);
 
     return (
         <>
@@ -135,16 +131,16 @@ export async function CateringView({ page, searchParams }: ViewProps) {
                             </TurningDrawing>
                         </Enter>
                     }
-                    text={opening.text}
-                    title={opening.title}
+                    text={text}
+                    title={title || page.title}
                     tone={PanelTone.Sand}
                     trail={trail}
                 />
-                {shownOccasions && shownOccasions.parts.length > 0 && (
-                    <Panel id={idOf(occasions)}>
-                        <PanelTitle>{shownOccasions.title}</PanelTitle>
+                {occasions && occasions.parts.length > 0 && (
+                    <Panel>
+                        <PanelTitle>{occasions.title}</PanelTitle>
                         <div className="mt-[11px] desktop:mt-12">
-                            <DrawingList parts={shownOccasions.parts} />
+                            <DrawingList parts={occasions.parts} />
                         </div>
                     </Panel>
                 )}
@@ -153,26 +149,21 @@ export async function CateringView({ page, searchParams }: ViewProps) {
                     <RequestPanel
                         phoneUrl={phoneUrl}
                         privacyUrl={privacyUrl}
-                        request={{
-                            anchor,
-                            form: request.form,
-                            title: request.title,
-                        }}
                         steps={requestSteps(
-                            request.text,
+                            request,
                             settings?.company.address ?? null,
                         )}
+                        title={request.title}
                     />
                 )}
-                {pageQuestions && (
+                {questions && (
                     <QuestionsPanel
-                        id={idOf(questions)}
                         look={QuestionsLook.Catering}
-                        part={pageQuestions}
+                        part={questions}
                     />
                 )}
                 {reviewValues && quotes.length > 0 && (
-                    <Panel id={idOf(reviews)} tone={PanelTone.Sand}>
+                    <Panel tone={PanelTone.Sand}>
                         <ReviewSlider
                             googleUrl={settings?.reviews.googleUrl ?? ''}
                             link={actionOf(reviewValues.button)}
@@ -182,13 +173,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
                     </Panel>
                 )}
                 <Rest
-                    blocks={otherBlocks(blocks, [
-                        hero,
-                        occasions,
-                        request && form,
-                        questions,
-                        reviews,
-                    ])}
+                    blocks={otherBlocks(page.blocks, [block])}
                     page={page}
                     searchParams={searchParams}
                 />

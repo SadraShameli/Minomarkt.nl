@@ -103,13 +103,13 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Done when: a change of the pickup settings changes the sentences by itself; `ordering-facts.ts` can be used by the welcome page (P12)
   - Tests: `ordering-facts.test.ts`: one, two and three ways to pay, no Thuisbezorgd link, no hours
 
-- [x] **P23-T038 [P] Help texts and hidden fields per page**
-  - Files: `apps/web/src/content/page-fields.ts`, `page-fields.test.ts`
-  - Does: `forPages(block, fields)`, which every `config.ts` of a block puts around its fields. It gives every help text of `src/ThirdParty/ACF/Editor/FieldNotes.php` that still applies, on the page where it counts, and hides fields that a page does not show, as `UnusedFields.php` does today, "Anchor" too. Known pages come from the page links. T002 to T011 and the blocks of P11, P12, P22 and P26 call it by its path
+- [x] **P23-T038 [P] Own blocks of home, catering and contact**
+  - Files: `apps/web/src/blocks/{home,catering,contact}/config.ts`, `apps/web/src/content/fields/{part,questions-part}.ts`
+  - Does: one block per page with exactly the fields of that page, in the order of the page. Every part of the page is a group with "Dit deel tonen"
   - Lines: `FR-057`
   - Waits for: P23-T001
-  - Done when: every row of both files of today has its place, or a written reason in the pull request why it no longer applies; another page shows every field
-  - Tests: `page-fields.test.ts`: a field with a text on one page only, a field hidden on home and shown on catering, a page that is not known
+  - Done when: no field on these pages is without effect, and none needs a rule to be understood
+  - Tests: `home-data.test.ts`, `request-steps.test.ts`, `read-portions.test.ts`, `contact-options.test.ts`
 
 ## Routes
 

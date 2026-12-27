@@ -1,9 +1,10 @@
-import type { FormKind } from '@minomarkt/shared/values/requests';
+import { FormKind } from '@minomarkt/shared/values/requests';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { PageAnchor } from '~/content/page-anchors';
 import { RequestForm } from '~/features/requests';
 import { unbroken } from '~/lib/unbroken';
 import { NamedDrawing } from '~/views/parts/named-drawing';
@@ -16,12 +17,6 @@ export const UNNAMED = 'Catering aanvragen';
 
 const PHONE =
     'absolute bottom-3.5 left-1/2 -translate-x-1/2 text-primary-950 [--focus-ring:var(--color-primary-700)] desktop:bottom-8 desktop:left-9 desktop:translate-x-0 desktop:in-[:not(:has(form))]:left-1/2 desktop:in-[:not(:has(form))]:-translate-x-1/2';
-
-export interface CateringRequest {
-    readonly anchor: string | undefined;
-    readonly form: Exclude<FormKind, typeof FormKind.Newsletter>;
-    readonly title: string;
-}
 
 function Steps({ steps }: { readonly steps: readonly RequestStep[] }) {
     return (
@@ -59,19 +54,19 @@ function Steps({ steps }: { readonly steps: readonly RequestStep[] }) {
 export function RequestPanel({
     phoneUrl,
     privacyUrl,
-    request: { anchor, form, title },
     steps: { steps, text },
+    title,
 }: {
     readonly phoneUrl: string | null;
     readonly privacyUrl: string;
-    readonly request: CateringRequest;
     readonly steps: RequestSteps;
+    readonly title: string;
 }) {
     return (
         <Panel
             className="grid grid-cols-[minmax(0,1fr)] gap-space-24 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[auto_1fr] xl:gap-x-space-72 xl:gap-y-space-44"
             data-bar-rival=""
-            id={anchor}
+            id={PageAnchor.CateringForm}
             tone={PanelTone.Dark}
         >
             <div>
@@ -83,7 +78,7 @@ export function RequestPanel({
                 effect={EntranceEffect.Form}
             >
                 <RequestForm
-                    form={form}
+                    form={FormKind.Catering}
                     privacyUrl={privacyUrl}
                     title={title || UNNAMED}
                 />

@@ -20,19 +20,6 @@ function accordion({ from, own, ...rest }: Block<'accordion'>): Values {
     };
 }
 
-function form({ amounts, ...rest }: Block<'form'>): Values {
-    return {
-        ...rest,
-        amountsArticle: amounts?.article,
-        amountsTitle: amounts?.title,
-        portions: amounts?.dishes.map(({ advice, name, photo }) => ({
-            advice,
-            dish: photo,
-            name,
-        })),
-    };
-}
-
 function menuBook({ categories, ...rest }: Block<'menu-book'>): Values {
     return {
         ...rest,
@@ -85,9 +72,6 @@ function named(block: PageBlock): Values {
                 })),
             };
         }
-        case 'form': {
-            return form(block);
-        }
         case 'google-map': {
             const { showsTitle, ...rest } = block;
             return { ...rest, showContent: showsTitle };
@@ -120,17 +104,6 @@ function named(block: PageBlock): Values {
         case 'shop-hero': {
             const { line, ...rest } = block;
             return { ...rest, eyebrow: line };
-        }
-        case 'split-content': {
-            const { facts, ...rest } = block;
-            return {
-                ...rest,
-                facts: facts.map(({ drawing, spoken, word }) => ({
-                    description: spoken,
-                    drawing,
-                    label: word,
-                })),
-            };
         }
         case 'welcome-offer': {
             const { benefits, ...rest } = block;

@@ -2,11 +2,11 @@ import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { button } from '~/content/fields/button';
-import { forPages } from '~/content/page-fields';
+import { quotes } from '~/content/fields/quotes';
 
 export const sliderQuote: Block = {
     slug: 'slider-quote',
-    fields: forPages('slider-quote', [
+    fields: [
         {
             admin: { description: 'De kop boven de beoordelingen.' },
             label: 'Titel',
@@ -18,19 +18,8 @@ export const sliderQuote: Block = {
                 'Staat onder de beoordelingen. Leeg: er staat geen link.',
             label: 'Link',
         }),
-        {
-            admin: {
-                description:
-                    'Staan op de pagina, in deze volgorde. Leeg: alle beoordelingen.',
-            },
-            filterOptions: { _status: { equals: 'published' } },
-            hasMany: true,
-            label: 'Beoordelingen',
-            name: 'quotes',
-            relationTo: 'quotes',
-            type: 'relationship',
-        },
+        quotes(),
         anchor(),
-    ]),
-    labels: { plural: 'Beoordelingen', singular: 'Beoordelingen' },
+    ],
+    labels: { plural: 'Uitgelichte quotes', singular: 'Uitgelichte quotes' },
 };

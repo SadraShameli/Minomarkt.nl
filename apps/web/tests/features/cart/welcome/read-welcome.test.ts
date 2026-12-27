@@ -1,7 +1,7 @@
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { EXAMPLE_SETTINGS } from '@minomarkt/web/tests/features/order/example-settings';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
-import { blockOf, openPage, textOf } from '@minomarkt/web/tests/views/page';
+import { blockOf, openPage } from '@minomarkt/web/tests/views/page';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readWelcome } from '~/features/cart/welcome/read-welcome';
@@ -93,11 +93,14 @@ describe('the welcome page', () => {
         content.readPage.mockResolvedValue(
             openPage({
                 blocks: [
-                    blockOf('split-icon', {
-                        parts: [
-                            { text: textOf('Uit de oven'), title: '1. Kies' },
-                        ],
-                        title: 'Zo werkt het',
+                    blockOf('home', {
+                        steps: {
+                            first: { text: 'Uit de oven', title: 'Kies' },
+                            isShown: true,
+                            second: { text: null, title: null },
+                            third: { text: null, title: null },
+                            title: 'Zo werkt het',
+                        },
                     }),
                 ],
             }),

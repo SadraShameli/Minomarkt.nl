@@ -70,7 +70,7 @@ beforeEach(() => {
     readPage.mockResolvedValue({
         blocks: [
             {
-                blockType: 'product-selection',
+                blockType: 'home',
                 dishes: ['kaas', 'op', 'cola', 'gone', 'salami'],
             },
         ],

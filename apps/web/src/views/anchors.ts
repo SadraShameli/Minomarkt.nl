@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { ANCHOR } from '~/content/page-field-rules';
+import { ANCHOR } from '~/content/fields/anchor';
 import type { ContentBlock, TextNode } from '~/server/content';
 
 import type { PageContent } from './types';

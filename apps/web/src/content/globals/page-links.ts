@@ -8,7 +8,7 @@ export const pageLinks: GlobalConfig = {
     access: GLOBAL_ACCESS,
     admin: {
         description:
-            'Kies welke pagina bij welke knop en welk ontwerp hoort. Je kunt alleen een pagina kiezen die live staat.',
+            'Kies welke pagina bij welke knop en welk ontwerp hoort. De homepage, catering en contact krijgen hun ontwerp van hun eigen blok. Je kunt alleen een pagina kiezen die live staat.',
     },
     fields: Object.entries(PAGE_LINKS).map(
         ([name, { help, label, usualAddress }]): RelationshipField => ({

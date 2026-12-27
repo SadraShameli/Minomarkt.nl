@@ -1,11 +1,10 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
-import { forPages } from '~/content/page-fields';
 
 export const counter: Block = {
     slug: 'counter',
-    fields: forPages('counter', [
+    fields: [
         {
             admin: {
                 description:
@@ -50,6 +49,6 @@ export const counter: Block = {
             type: 'array',
         },
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Cijfers', singular: 'Cijfers' },
 };

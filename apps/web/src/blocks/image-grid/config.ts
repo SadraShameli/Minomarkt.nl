@@ -3,13 +3,12 @@ import type { Block } from 'payload';
 import { anchor } from '~/content/fields/anchor';
 import { link } from '~/content/fields/link';
 import { photo } from '~/content/fields/photo';
-import { forPages } from '~/content/page-fields';
 
 const PHOTOS = 3;
 
 export const imageGrid: Block = {
     slug: 'image-grid',
-    fields: forPages('image-grid', [
+    fields: [
         {
             admin: { description: "De kop boven de foto's." },
             label: 'Titel',
@@ -42,6 +41,6 @@ export const imageGrid: Block = {
             type: 'array',
         },
         anchor(),
-    ]),
+    ],
     labels: { plural: "Foto's met een link", singular: "Foto's met een link" },
 };

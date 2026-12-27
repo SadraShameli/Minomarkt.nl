@@ -1,10 +1,8 @@
 import type { Block } from 'payload';
 
-import { forPages } from '~/content/page-fields';
-
 export const checkout: Block = {
     slug: 'checkout',
-    fields: forPages('checkout', [
+    fields: [
         { label: 'Anker', name: 'anchor', type: 'text' },
         {
             admin: {
@@ -24,6 +22,6 @@ export const checkout: Block = {
             name: 'text',
             type: 'textarea',
         },
-    ]),
+    ],
     labels: { plural: 'Afrekenen', singular: 'Afrekenen' },
 };

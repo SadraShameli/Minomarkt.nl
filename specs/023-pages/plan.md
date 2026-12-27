@@ -114,20 +114,21 @@ tests/e2e/pages-of-the-site/
 ### Which view a page gets
 
 1. Closed by a password and not opened: `password`.
-2. Chosen in `page-links` (P06) as shop, about, contact, catering, articles, menu, privacy or cookies: that view. An empty link, or one to a page that is a draft or gone, counts for the page with the usual address, as `SitePage` does today; when that one is not there either, links to it are left out.
-3. It holds a screen block: that block gets the whole page.
-4. It holds the block Knowledge base or Menu book: that view.
-5. Otherwise `plain`.
+2. It holds the block Homepage, Cateringpagina or Contactpagina: that view.
+3. Chosen in `page-links` (P06) as shop, about, articles, menu, privacy or cookies: that view. An empty link, or one to a page that is a draft or gone, counts for the page with the usual address, as `SitePage` does today; when that one is not there either, links to it are left out.
+4. It holds a screen block: that block gets the whole page.
+5. It holds the block Knowledge base or Menu book: that view.
+6. Otherwise `plain`.
 
 `Product Overview Page` is the order page of every "Bestel online" link. The welcome page is chosen in `page-links` too and is a screen block.
 
 ## Blocks and their fields
 
-"Extra" are fields that were first missing in the list of inventory.md and now stand there too. Every block also has `Anchor`: the name of its place on the page, used in links with `#`.
+"Extra" are fields that were first missing in the list of inventory.md and now stand there too. Every block also has `Anchor`: the name of its place on the page, used in links with `#`. Home, catering and contact are one block each, with groups in the order of the page; their form is at `#aanvragen` and `#bericht`, and the visit of contact at `#bezoek`.
 
 | Block | Fields in inventory.md | Extra | Plain look |
 | --- | --- | --- | --- |
-| Accordion | Titel, Tekst, Vragen, Vraag, Vragen uit het menu FAQ gebruiken, Zelf vragen kiezen, Groepen vragen, Gekozen vragen | Antwoord, Foto, Link | Title, text, shadcn Accordion, one answer open at a time |
+| Accordion | Titel, Tekst, Vragen, Vraag, Vragen uit het menu FAQ gebruiken, Zelf vragen kiezen, Groepen vragen, Gekozen vragen | Antwoord, Link | Title, text, shadcn Accordion, one answer open at a time |
 | Company details | Titel, Tekst | Link | Title, text, contact details with KvK and BTW |
 | Counter | Cijfers, Voor het cijfer, Cijfer, Na het cijfer, Tekst | | Lines with the number that counts up |
 | Hero header compact | Titel | Foto (only for search and sharing) | Title |
@@ -154,12 +155,12 @@ tests/e2e/pages-of-the-site/
 
 | Layer | Filled by | Rule |
 | --- | --- | --- |
-| Dishes | Shop hero (hidden title), Product selection | Group "Favorieten" with the chosen dishes, then the categories by "Plek op de homepage" with "Korte naam op de homepage", without the ones with "Hier niet tonen". Kinds of pizza are one group. At most 6 dishes per group, only with photo and on sale |
-| Shop | First Split content that does not link to Catering | Opening status as title, address sentence from settings with the text, facts, hours, map card |
-| Catering | Split content whose button links to Catering | Photo, title, text, facts, button |
-| Reviews | Slider quote, Counter | Stars and number from the row whose text names Google; photo of the first favourite; each quote with a drawing: burger, butcher or wrap by its words |
-| Steps | Split icon | Three steps with pizza, clock and bag; numbers before the title fall away |
-| Articles | Latest articles | A sliding row of all articles |
+| Dishes | Kop voor Google (hidden title), Favorieten | Group "Favorieten" with the chosen dishes, then the categories by "Plek op de homepage" with "Korte naam op de homepage", without the ones with "Hier niet tonen". Kinds of pizza are one group. At most 6 dishes per group, only with photo and on sale |
+| Shop | Onze winkel | Opening status as title, address sentence from settings with the text, facts, hours, map card |
+| Catering | Catering | Photo, title, text, facts, button |
+| Reviews | Beoordelingen | Stars and number at Google; photo of the first favourite; each quote with a drawing: burger, butcher or wrap by its words |
+| Steps | Zo bestel je | Three steps with pizza, clock and bag |
+| Articles | Uit de kennisbank | A sliding row of all articles |
 | Footer | P05 | Last layer |
 
 Blocks that have no place in this design are not shown, as today. The owner's preview names them, so nobody searches for them in vain.
@@ -170,8 +171,8 @@ Blocks that have no place in this design are not shown, as today. The owner's pr
 | --- | --- | --- |
 | store | Shop hero, Split icon, Photo gallery, Google map | Opening with photo and shop status, departments (open one at a time; "Pakket" shows the partner logos when it has no photo), photo row, rest, visit |
 | about | Shop hero, Split icon, Photo gallery, Slider quote, Accordion, Google map | Opening, offer, collage of 3 or photo row, reviews with "Beoordeel ons op Google", questions, rest, visit |
-| contact | Shop hero, Company details, Google map, Form, Accordion | Opening with pickup and shop status and four ways to contact, hours and map, company data, message form, rest, questions with photo |
-| catering | Shop hero, Split icon, Form, Accordion, Slider quote | Opening with a start of the form, occasions, amounts per dish under a dome, request with three steps (two of the owner's sentences and the pickup step of the shop; the third sentence stands at the form), questions with photo, reviews, rest; own bar at the bottom |
+| contact | The block Contactpagina | Opening with pickup and shop status and four ways to contact, hours and map, company data, message form, rest, questions with photo |
+| catering | The block Cateringpagina | Opening with a start of the form, occasions, amounts per dish under a dome, request with three steps ("Stap 1" and "Stap 2" of the owner, and the pickup step of the shop), questions with photo, reviews, rest; own bar at the bottom |
 | knowledge-base | Shop hero, Knowledge base | Opening with loupe, list bar, articles (5 per page), pages, link, rest |
 | menu | Shop hero, Menu book, Split content, Split icon | Opening with three dish photos, menu card, how to order with two photos, facts, rest |
 | legal | Text of the page | Opening with the first slanted sentence and "Beheer toestemming", contents, text, button that stays in view; prints as a plain document |

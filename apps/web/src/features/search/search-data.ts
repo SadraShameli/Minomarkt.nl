@@ -13,6 +13,7 @@ import * as z from 'zod';
 
 import type { DrawingName } from '~/components/drawings/names';
 import { HOME_ADDRESS } from '~/content/fields/address';
+import { PageBlock } from '~/content/screen-blocks';
 import {
     addressOfSelection,
     canBeOrdered,
@@ -34,7 +35,6 @@ import { type ListAtAlgolia, readListAtAlgolia } from './server/search-algolia';
 import type { Suggestion } from './suggestion-groups';
 import type { SuggestionPrices } from './suggestion-list';
 
-const FAVOURITES_BLOCK = 'product-selection';
 const MOST_FAVOURITES = 6;
 const PACKAGES_ADDRESS = '/pakketten/';
 const ORDER_PAGE = '/producten/';
@@ -75,7 +75,7 @@ export const readFavourites = cache(async (): Promise<DishCard[]> => {
     const block =
         home !== null && !home.needsPassword
             ? home.blocks.find(
-                  ({ blockType }) => blockType === FAVOURITES_BLOCK,
+                  ({ blockType }) => blockType === PageBlock.Home,
               )
             : undefined;
     const chosen = ChosenDishes.safeParse(block);

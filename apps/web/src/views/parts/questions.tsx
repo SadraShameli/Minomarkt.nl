@@ -12,7 +12,7 @@ import type { PageAction } from '~/components/page/page-actions';
 import { Panel, type PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
 import { cn } from '~/lib/utils';
-import type { ContentBlock } from '~/server/content';
+import type { ContentValues } from '~/server/content';
 import type { PhotoView } from '~/server/photo';
 
 import { actionOf } from './actions';
@@ -22,7 +22,7 @@ import { PanelTitle } from './panel-title';
 
 const Values = z.object({
     button: LinkValue,
-    photo: PhotoValue,
+    photo: PhotoValue.optional().transform((photo) => photo ?? null),
     text: Words,
     title: Words,
 });
@@ -36,7 +36,7 @@ export interface PageQuestions {
 }
 
 export async function readPageQuestions(
-    block: ContentBlock | null,
+    block: ContentValues | null,
 ): Promise<PageQuestions | null> {
     const questions = block === null ? [] : await questionsOf(block);
     if (block === null || questions.length === 0) {
@@ -90,12 +90,10 @@ const TEXT_ONLY = {
 const LINE_ON_LIGHT = '[--questions-line:var(--color-primary-300)]';
 
 export function QuestionsPanel({
-    id,
     look,
     part: { link, photo, questions, text, title },
     tone,
 }: {
-    readonly id?: string | undefined;
     readonly look: QuestionsLook;
     readonly part: PageQuestions;
     readonly tone?: PanelTone;
@@ -109,7 +107,6 @@ export function QuestionsPanel({
                     ? withPhoto.panel
                     : look === QuestionsLook.Contact && LINE_ON_LIGHT,
             )}
-            id={id}
             tone={tone}
         >
             {photo && (

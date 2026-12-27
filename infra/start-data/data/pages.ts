@@ -25,6 +25,17 @@ export type ContentButton = {
 
 export type DishChoice = DishKey | typeof GONE_DISH;
 
+type Fact = { label: string; drawing: string; description: string };
+
+type Step = { title: string; text: string };
+
+type QuestionsPart = {
+    title: string;
+    text: string;
+    photo: PhotoKey;
+    groups: readonly string[];
+};
+
 export type PageBlock = { anchor?: string } & (
     | {
           block: 'accordion';
@@ -34,18 +45,62 @@ export type PageBlock = { anchor?: string } & (
           groups: readonly string[];
           questions: readonly string[];
           own: readonly { question: string; answer: string }[];
-          photo: PhotoKey | null;
           button: ContentButton | null;
       }
     | { block: 'account-dashboard'; title: string; text: string }
     | { block: 'bundle'; title: string; packages: readonly PackageKey[] }
     | { block: 'cart'; title: string; text: string; showsExtras: boolean }
+    | {
+          block: 'catering';
+          title: string;
+          text: string;
+          requestButton: string;
+          button: ContentButton;
+          occasions: {
+              title: string;
+              parts: readonly {
+                  drawing: string;
+                  title: string;
+                  text: string;
+                  button: ContentButton | null;
+              }[];
+          };
+          amounts: {
+              title: string;
+              portions: readonly {
+                  name: string;
+                  advice: string;
+                  dish: DishKey;
+              }[];
+              article: string;
+          };
+          request: {
+              title: string;
+              text: string;
+              first: string;
+              second: string;
+          };
+          questions: QuestionsPart;
+          reviews: { title: string; quotes: readonly string[] };
+      }
     | { block: 'checkout'; title: string; text: string }
     | {
           block: 'company-details';
           title: string;
           text: string;
           button: ContentButton | null;
+      }
+    | {
+          block: 'contact';
+          title: string;
+          text: string;
+          phoneText: string;
+          button: ContentButton;
+          optionsTitle: string;
+          visit: { title: string; text: string };
+          details: { button: ContentButton };
+          form: { title: string; text: string };
+          questions: QuestionsPart;
       }
     | {
           block: 'counter';
@@ -61,15 +116,6 @@ export type PageBlock = { anchor?: string } & (
           title: string;
           text: string;
           form: 'catering' | 'contact' | 'newsletter';
-          amounts: {
-              title: string;
-              dishes: readonly {
-                  name: string;
-                  advice: string;
-                  photo: PhotoKey;
-              }[];
-              article: string;
-          } | null;
       }
     | {
           block: 'google-map';
@@ -84,6 +130,26 @@ export type PageBlock = { anchor?: string } & (
           showsEmail: boolean;
       }
     | { block: 'hero-header-compact'; title: string; photo: PhotoKey }
+    | {
+          block: 'home';
+          title: string;
+          dishes: readonly DishChoice[];
+          shop: { text: string; photo: PhotoKey; facts: readonly Fact[] };
+          catering: {
+              title: string;
+              text: string;
+              button: ContentButton;
+              photo: PhotoKey;
+              facts: readonly Fact[];
+          };
+          reviews: {
+              rating: number;
+              ratingText: string;
+              quotes: readonly string[];
+          };
+          steps: { title: string; first: Step; second: Step; third: Step };
+          articles: { title: string };
+      }
     | {
           block: 'image-grid';
           title: string;
@@ -153,7 +219,7 @@ export type PageBlock = { anchor?: string } & (
           text: string;
           button: ContentButton | null;
           photo: PhotoKey;
-          facts: readonly { word: string; drawing: string; spoken: string }[];
+          facts: readonly Fact[];
           dishes: readonly DishKey[];
       }
     | {
@@ -247,171 +313,73 @@ export const pages: readonly Page[] = [
         searchDescription: 'Een verzonnen winkel om de site mee te bekijken.',
         blocks: [
             {
-                block: 'shop-hero',
-                line: 'Alles hier is verzonnen',
+                block: 'home',
                 title: 'Welkom in de proefkeuken',
-                text: 'Kies wat je lekker vindt en haal het op.',
-                dishes: [
-                    'pizza-zonnewijzer',
-                    'burger-tractor',
-                    'salade-vijver',
-                ],
-                buttons: [
-                    orderButton,
-                    {
-                        text: 'Bekijk het menu',
-                        look: 'arrow',
-                        to: { kind: 'page', page: 'menu' },
-                    },
-                ],
-                photo: 'zaak',
-            },
-            {
-                block: 'product-selection',
-                title: 'Om mee te beginnen',
-                text: 'Vier gerechten, waarvan er een niet meer bestaat.',
                 dishes: [
                     'pizza-kompas',
                     'rol-noorderwind',
                     GONE_DISH,
                     'taart-honingraat',
                 ],
-                button: orderButton,
-            },
-            {
-                block: 'bundle',
-                title: 'Samen eten',
-                packages: ['duo', 'gezin', 'lunch'],
-            },
-            {
-                block: 'split-content',
-                title: 'Zo werken we',
-                text: 'We tekenen elk gerecht zelf.',
-                button: {
-                    text: 'Lees over ons',
-                    look: 'arrow',
-                    to: { kind: 'page', page: 'over-ons' },
+                shop: {
+                    text: 'We tekenen elk gerecht zelf.',
+                    photo: 'keuken',
+                    facts: [
+                        {
+                            label: 'Warm',
+                            drawing: 'Grill',
+                            description: 'Van de grill',
+                        },
+                        {
+                            label: 'Samen',
+                            drawing: 'Gedekte tafel',
+                            description: 'Om samen te eten',
+                        },
+                    ],
                 },
-                photo: 'keuken',
-                facts: [
-                    { word: 'Warm', drawing: 'Grill', spoken: 'Van de grill' },
-                    {
-                        word: 'Samen',
-                        drawing: 'Gedekte tafel',
-                        spoken: 'Om samen te eten',
+                catering: {
+                    title: 'Eten voor een groep',
+                    text: 'Wij koken, jij haalt het op.',
+                    button: {
+                        text: 'Bekijk catering',
+                        look: 'button',
+                        to: { kind: 'page', page: 'catering' },
                     },
-                ],
-                dishes: ['schaal-kampvuur', 'kumpir-wolkenveld'],
-            },
-            {
-                block: 'counter',
-                figures: [
-                    {
-                        before: '',
-                        figure: 4.7,
-                        after: '',
-                        text: 'op een verzonnen Google',
-                    },
-                ],
-            },
-            {
-                block: 'split-content',
-                title: 'Eten voor een groep',
-                text: 'Wij koken, jij haalt het op.',
-                button: {
-                    text: 'Bekijk catering',
-                    look: 'button',
-                    to: { kind: 'page', page: 'catering' },
+                    photo: 'feestschaal-lantaarn',
+                    facts: [
+                        {
+                            label: 'Feest',
+                            drawing: 'Verjaardag',
+                            description: 'Voor een feest',
+                        },
+                        {
+                            label: 'Groep',
+                            drawing: 'Groep mensen',
+                            description: 'Voor een groep',
+                        },
+                    ],
                 },
-                photo: 'feestschaal-lantaarn',
-                facts: [
-                    {
-                        word: 'Feest',
-                        drawing: 'Verjaardag',
-                        spoken: 'Voor een feest',
-                    },
-                    {
-                        word: 'Groep',
-                        drawing: 'Groep mensen',
-                        spoken: 'Voor een groep',
-                    },
-                ],
-                dishes: [],
-            },
-            {
-                block: 'slider-quote',
-                title: 'Verzonnen meningen',
-                quotes: ['quote-lotte', 'quote-daan', 'quote-iris'],
-                button: null,
-            },
-            {
-                block: 'split-icon',
-                title: 'Zo bestel je',
-                parts: [
-                    {
-                        drawing: 'Grill',
-                        title: '1. Kies je eten',
+                reviews: {
+                    rating: 4.7,
+                    ratingText: 'op een verzonnen Google',
+                    quotes: ['quote-lotte', 'quote-daan', 'quote-iris'],
+                },
+                steps: {
+                    title: 'Zo bestel je',
+                    first: {
+                        title: 'Kies je eten',
                         text: 'Alles op het menu is verzonnen.',
-                        photo: null,
-                        button: null,
                     },
-                    {
-                        drawing: 'Vlees',
-                        title: '2. Kies een tijd',
+                    second: {
+                        title: 'Kies een tijd',
                         text: 'Dan maken we het vers.',
-                        photo: null,
-                        button: null,
                     },
-                    {
-                        drawing: 'Boodschappen',
-                        title: '3. Haal het op',
+                    third: {
+                        title: 'Haal het op',
                         text: 'Je tas staat klaar.',
-                        photo: null,
-                        button: null,
                     },
-                ],
-            },
-            {
-                block: 'image-grid',
-                title: 'Kies je kant',
-                text: 'Drie manieren om te beginnen.',
-                photos: [
-                    {
-                        photo: 'pizza-kompas',
-                        button: {
-                            text: 'Pizza’s',
-                            look: 'arrow',
-                            to: { kind: 'category', category: 'pizzas' },
-                        },
-                    },
-                    {
-                        photo: 'pakket-duo',
-                        button: {
-                            text: 'Pakket Tandem',
-                            look: 'arrow',
-                            to: { kind: 'package', package: 'duo' },
-                        },
-                    },
-                    {
-                        photo: 'zaak',
-                        button: {
-                            text: 'De winkel',
-                            look: 'arrow',
-                            to: { kind: 'page', page: 'winkel' },
-                        },
-                    },
-                ],
-            },
-            {
-                block: 'latest-articles',
-                title: 'Lees verder',
-                text: 'Kleine stukjes over eten.',
-                amount: 3,
-                button: {
-                    text: 'Alle artikelen',
-                    look: 'arrow',
-                    to: { kind: 'page', page: 'kennisbank' },
                 },
+                articles: { title: 'Lees verder' },
             },
         ],
     },
@@ -587,84 +555,64 @@ export const pages: readonly Page[] = [
         address: '/catering/',
         blocks: [
             {
-                block: 'shop-hero',
-                line: '',
+                block: 'catering',
                 title: 'Eten voor een groep',
                 text: 'Schalen vol verzonnen eten voor je feest, je werk of je familie. Wij koken, jij haalt het op.',
-                dishes: [],
-                buttons: [
-                    {
-                        text: 'Bel ons',
-                        look: 'button',
-                        to: { kind: 'address', address: 'tel:0200001234' },
-                    },
-                    {
-                        text: 'Catering aanvragen',
-                        look: 'button',
-                        to: { kind: 'address', address: '#aanvraag' },
-                    },
-                ],
-                photo: 'feestschaal-lantaarn',
-            },
-            {
-                block: 'split-icon',
-                title: 'Zo gaat het',
-                parts: [
-                    {
-                        drawing: 'Groep mensen',
-                        title: 'Vertel met hoeveel je bent',
-                        text: 'Een schatting is genoeg.',
-                        photo: null,
-                        button: null,
-                    },
-                    {
-                        drawing: 'Verjaardag',
-                        title: 'Kies wat je wilt eten',
-                        text: 'We denken met je mee.',
-                        photo: 'schaal-kampvuur',
-                        button: orderButton,
-                    },
-                ],
-            },
-            {
-                block: 'form',
-                anchor: 'aanvraag',
-                title: 'Vraag het aan',
-                text: 'Je vertelt ons wat je wilt eten. We bellen je terug om alles af te spreken. Vul het formulier in.',
-                form: 'catering',
+                requestButton: 'Catering aanvragen',
+                button: {
+                    text: 'Bel ons',
+                    look: 'button',
+                    to: { kind: 'address', address: 'tel:0200001234' },
+                },
+                occasions: {
+                    title: 'Zo gaat het',
+                    parts: [
+                        {
+                            drawing: 'Groep mensen',
+                            title: 'Vertel met hoeveel je bent',
+                            text: 'Een schatting is genoeg.',
+                            button: null,
+                        },
+                        {
+                            drawing: 'Verjaardag',
+                            title: 'Kies wat je wilt eten',
+                            text: 'We denken met je mee.',
+                            button: orderButton,
+                        },
+                    ],
+                },
                 amounts: {
                     title: 'Hoeveel heb je nodig?',
-                    dishes: [
+                    portions: [
                         {
                             name: 'Schaal Kampvuur',
                             advice: 'Een schaal voor twee mensen',
-                            photo: 'schaal-kampvuur',
+                            dish: 'schaal-kampvuur',
                         },
                         {
                             name: 'Taart Honingraat',
                             advice: 'Een stuk per persoon',
-                            photo: 'taart-honingraat',
+                            dish: 'taart-honingraat',
                         },
                     ],
                     article: 'artikel-groep',
                 },
-            },
-            {
-                block: 'accordion',
-                title: 'Vragen over catering',
-                text: 'Misschien staat je antwoord hier.',
-                from: 'groups',
-                groups: ['groepen'],
-                questions: [],
-                own: [],
-                photo: 'schaal-kampvuur',
-                button: null,
-            },
-            {
-                block: 'slider-quote',
-                title: 'Verzonnen meningen',
-                quotes: ['quote-lotte', 'quote-daan', 'quote-iris'],
-                button: null,
+                request: {
+                    title: 'Vraag het aan',
+                    text: 'Vul het formulier in.',
+                    first: 'Je vertelt ons wat je wilt eten.',
+                    second: 'We bellen je terug om alles af te spreken.',
+                },
+                questions: {
+                    title: 'Vragen over catering',
+                    text: 'Misschien staat je antwoord hier.',
+                    photo: 'schaal-kampvuur',
+                    groups: ['groepen'],
+                },
+                reviews: {
+                    title: 'Verzonnen meningen',
+                    quotes: ['quote-lotte', 'quote-daan', 'quote-iris'],
+                },
             },
         ],
     },
@@ -733,7 +681,6 @@ export const pages: readonly Page[] = [
                 groups: ['afhalen', 'betalen'],
                 questions: [],
                 own: [],
-                photo: null,
                 button: {
                     text: 'Bekijk de winkel',
                     look: 'arrow',
@@ -762,66 +709,34 @@ export const pages: readonly Page[] = [
         address: '/contact/',
         blocks: [
             {
-                block: 'shop-hero',
-                line: '',
+                block: 'contact',
                 title: 'Stel je vraag',
                 text: 'Bel, app of mail. We antwoorden zo snel als het kan.',
-                dishes: [],
-                buttons: [
-                    {
-                        text: 'Even bellen',
-                        look: 'button',
-                        to: { kind: 'address', address: 'tel:0200001234' },
-                    },
-                    {
-                        text: 'Stuur een bericht',
-                        look: 'arrow',
-                        to: { kind: 'address', address: '#bericht' },
-                    },
-                ],
-                photo: 'zaak',
-            },
-            {
-                block: 'company-details',
-                title: 'Zo bereik je ons',
-                text: '',
+                phoneText: 'Even bellen',
                 button: {
-                    text: 'Lees meer over ons',
+                    text: 'Stuur een bericht',
                     look: 'arrow',
-                    to: { kind: 'page', page: 'over-ons' },
+                    to: { kind: 'address', address: '#bericht' },
                 },
-            },
-            {
-                block: 'google-map',
-                anchor: 'bezoek',
-                title: 'Kom langs',
-                text: 'We staan op een plein dat niet bestaat.',
-                showsTitle: true,
-                showsContact: true,
-                showsHours: true,
-                showsMap: true,
-                showsAddress: true,
-                showsPhone: true,
-                showsEmail: true,
-            },
-            {
-                block: 'form',
-                anchor: 'bericht',
-                title: 'Stuur een bericht',
-                text: 'We lezen alles.',
-                form: 'contact',
-                amounts: null,
-            },
-            {
-                block: 'accordion',
-                title: 'Veelgestelde vragen',
-                text: 'Misschien staat je antwoord hier.',
-                from: 'groups',
-                groups: ['afhalen', 'betalen'],
-                questions: [],
-                own: [],
-                photo: 'keuken',
-                button: null,
+                optionsTitle: 'Zo bereik je ons',
+                visit: {
+                    title: 'Kom langs',
+                    text: 'We staan op een plein dat niet bestaat.',
+                },
+                details: {
+                    button: {
+                        text: 'Lees meer over ons',
+                        look: 'arrow',
+                        to: { kind: 'page', page: 'over-ons' },
+                    },
+                },
+                form: { title: 'Stuur een bericht', text: 'We lezen alles.' },
+                questions: {
+                    title: 'Veelgestelde vragen',
+                    text: 'Misschien staat je antwoord hier.',
+                    photo: 'keuken',
+                    groups: ['afhalen', 'betalen'],
+                },
             },
         ],
     },
@@ -837,7 +752,6 @@ export const pages: readonly Page[] = [
                 title: 'Blijf op de hoogte',
                 text: 'Een paar keer per jaar.',
                 form: 'newsletter',
-                amounts: null,
             },
         ],
     },
@@ -994,7 +908,6 @@ export const pages: readonly Page[] = [
                 groups: [],
                 questions: ['vraag-op-tijd', 'vraag-contant'],
                 own: [],
-                photo: 'thee-ochtendmist',
                 button: {
                     text: 'Stel je eigen vraag',
                     look: 'arrow',
@@ -1010,7 +923,87 @@ export const pages: readonly Page[] = [
                 groups: [],
                 questions: [],
                 own: [],
-                photo: null,
+                button: null,
+            },
+        ],
+    },
+    {
+        ...plainPage,
+        key: 'van-alles',
+        title: 'Van alles wat',
+        address: '/van-alles/',
+        searchDescription: 'Een verzonnen pagina met losse blokken.',
+        blocks: [
+            {
+                block: 'bundle',
+                title: 'Samen eten',
+                packages: ['duo', 'gezin', 'lunch'],
+            },
+            {
+                block: 'split-content',
+                title: 'Zo werken we',
+                text: 'We tekenen elk gerecht zelf.',
+                button: {
+                    text: 'Lees over ons',
+                    look: 'arrow',
+                    to: { kind: 'page', page: 'over-ons' },
+                },
+                photo: 'keuken',
+                facts: [
+                    {
+                        label: 'Warm',
+                        drawing: 'Grill',
+                        description: 'Van de grill',
+                    },
+                ],
+                dishes: [],
+            },
+            {
+                block: 'image-grid',
+                title: 'Kies je kant',
+                text: 'Drie manieren om te beginnen.',
+                photos: [
+                    {
+                        photo: 'pizza-kompas',
+                        button: {
+                            text: 'Pizza’s',
+                            look: 'arrow',
+                            to: { kind: 'category', category: 'pizzas' },
+                        },
+                    },
+                    {
+                        photo: 'pakket-duo',
+                        button: {
+                            text: 'Pakket Tandem',
+                            look: 'arrow',
+                            to: { kind: 'package', package: 'duo' },
+                        },
+                    },
+                    {
+                        photo: 'zaak',
+                        button: {
+                            text: 'De winkel',
+                            look: 'arrow',
+                            to: { kind: 'page', page: 'winkel' },
+                        },
+                    },
+                ],
+            },
+            {
+                block: 'latest-articles',
+                title: 'Lees verder',
+                text: 'Kleine stukjes over eten.',
+                amount: 3,
+                button: {
+                    text: 'Alle artikelen',
+                    look: 'arrow',
+                    to: { kind: 'page', page: 'kennisbank' },
+                },
+            },
+            {
+                block: 'company-details',
+                title: 'Zo bereik je ons',
+                text: '',
                 button: null,
             },
         ],

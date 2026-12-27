@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 import {
-    type ContentBlock,
+    type ContentValues,
     type QuoteView,
     readQuotes,
 } from '~/server/content';
@@ -41,7 +41,7 @@ function shownQuote({ id, name, photo, role, text }: QuoteView): ShownQuote[] {
     return quote.name === '' || quote.text === '' ? [] : [quote];
 }
 
-export async function quotesOf(block: ContentBlock): Promise<ShownQuote[]> {
+export async function quotesOf(block: ContentValues): Promise<ShownQuote[]> {
     const chosen = QuotesBlock.parse(block).quotes;
     const all = await readQuotes();
     const quotes =

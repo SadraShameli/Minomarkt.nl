@@ -31,20 +31,20 @@ Public pages do not show dishes that are drafts or hidden, choices that are off 
 
 ## Page blocks
 
-Fields stand in `blocks/<name>/config.ts`. A field that a known page does not use is hidden there by `content/page-field-rules.ts`.
+Fields stand in `blocks/<name>/config.ts`. The home page, catering and contact each have one block with only their own fields: `blocks/home`, `blocks/catering` and `blocks/contact`.
 
 | Line | Main file | Result | Seen |
 | --- | --- | --- | --- |
-| Accordion | `blocks/accordion/questions-of.ts` | built | Three ways to choose questions. Photo on Contact and Catering, as today. Questions for Google in `views/page-records.tsx` |
+| Accordion | `blocks/accordion/questions-of.ts` | built | Three ways to choose questions. The photo of Contact and Catering stands in their own block. Questions for Google in `views/page-records.tsx` |
 | Account dashboard | `features/account/account-dashboard.tsx` | built | Both fields are shown. Today nothing reads them |
 | Bundle | `blocks/bundle/bundle.tsx` | built | Empty is all packages, at most 6 in a row, as today |
 | Cart | `blocks/cart/cart.tsx` | built | Also the switch for cross-sells |
 | Checkout | `features/checkout/checkout-screen.tsx` | built | |
-| Company details | `blocks/company-details/company-details.tsx`, `views/contact/contact-view.tsx` | built | |
+| Company details | `blocks/company-details/company-details.tsx` | built | |
 | Consent switches | `features/consent/switches.tsx` | built | Anchor starts as `toestemming`, as today |
 | Cookie list | `features/consent/cookie-table.tsx` | built | |
-| Counter | `blocks/counter/counter.tsx` | built | On the home page the Google figure with its stars |
-| Form | `blocks/form/form.tsx`, `views/catering/catering-view.tsx` | built | With the dishes, advice and article |
+| Counter | `blocks/counter/counter.tsx` | built | The Google figure of the home page stands in its own block |
+| Form | `blocks/form/form.tsx` | built | The dishes, advice and article stand in the block of catering |
 | Google map | `blocks/google-map/google-map.tsx`, `views/parts/visit.tsx` | built | All seven switches |
 | Hero header compact | `blocks/product-overview/order-page.tsx` | built | |
 | Image grid | `blocks/image-grid/image-grid.tsx` | built | |

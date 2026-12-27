@@ -1,4 +1,3 @@
-import { PORTION_PHOTO_SIZES, type PortionsView } from '~/blocks/form/portions';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
@@ -8,6 +7,13 @@ import { unbroken } from '~/lib/unbroken';
 import { PanelTitle } from '~/views/parts/panel-title';
 
 import { UnderDome } from './dome';
+import type { PortionsView } from './read-portions';
+
+const PHOTO_SIZES = [
+    '(max-width: 50em) calc(40vw - 23px)',
+    '(max-width: 73.75em) calc(33.4vw - 37px)',
+    'min(32vw - 28px, 432px)',
+].join(', ');
 
 export function Amounts({ article, portions, title }: PortionsView) {
     return (
@@ -26,7 +32,7 @@ export function Amounts({ article, portions, title }: PortionsView) {
                             <Photo
                                 boxShape={1}
                                 photo={photo}
-                                sizes={PORTION_PHOTO_SIZES}
+                                sizes={PHOTO_SIZES}
                             />
                         </UnderDome>
                         <Enter

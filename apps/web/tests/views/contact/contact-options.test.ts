@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DrawingName } from '~/components/drawings';
-import { contactOptions, otherActions } from '~/views/contact/contact-options';
+import { contactOptions } from '~/views/contact/contact-options';
 
 const ROUTE = 'https://route.example.test/';
 const CHAT = 'https://chat.example.test/';
@@ -18,8 +18,6 @@ const COMPANY = {
     phone: '0200001234',
     socials: [{ icon: 'whatsapp', name: 'WhatsApp', url: CHAT }] as const,
 };
-const CALL = { title: 'Even bellen', url: 'tel:0200001234' };
-const WRITE = { title: 'Stuur een bericht', url: '#bericht' };
 
 type Company = Parameters<typeof contactOptions>[0];
 
@@ -27,7 +25,7 @@ function drawingsOf(changed: Partial<Company>): DrawingName[] {
     return contactOptions(
         { ...COMPANY, socials: [...COMPANY.socials], ...changed },
         ROUTE,
-        [],
+        '',
     ).map(({ drawing }) => drawing);
 }
 
@@ -36,7 +34,7 @@ describe('contactOptions', () => {
         const options = contactOptions(
             { ...COMPANY, socials: [...COMPANY.socials] },
             ROUTE,
-            [],
+            '',
         );
         expect(
             options.map(({ address, opensNewTab, title }) => [
@@ -66,17 +64,12 @@ describe('contactOptions', () => {
         ).toEqual([Receiver, Chat, Envelope]);
     });
 
-    it('takes the text of the owner’s own phone button', () => {
-        const [phone] = contactOptions({ ...COMPANY, socials: [] }, ROUTE, [
-            WRITE,
-            CALL,
-        ]);
+    it('takes the text of the owner for the phone', () => {
+        const [phone] = contactOptions(
+            { ...COMPANY, socials: [] },
+            ROUTE,
+            'Even bellen',
+        );
         expect(phone?.title).toBe('Even bellen');
-    });
-});
-
-describe('otherActions', () => {
-    it('keeps every button but the one for the phone', () => {
-        expect(otherActions([CALL, WRITE])).toEqual([WRITE]);
     });
 });

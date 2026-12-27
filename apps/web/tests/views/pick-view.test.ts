@@ -27,8 +27,6 @@ describe('pickView', () => {
     it.each([
         [PageLink.Shop, ViewName.Store],
         [PageLink.About, ViewName.About],
-        [PageLink.Contact, ViewName.Contact],
-        [PageLink.Catering, ViewName.Catering],
         [PageLink.Articles, ViewName.KnowledgeBase],
         [PageLink.Menu, ViewName.Menu],
         [PageLink.Privacy, ViewName.Legal],
@@ -42,10 +40,14 @@ describe('pickView', () => {
         expect(pickView(openPage(), NO_LINKS)).toBe(ViewName.Plain);
     });
 
-    it('knows the home page by its address', () => {
-        expect(pickView(openPage({ address: '/' }), NO_LINKS)).toBe(
-            ViewName.Home,
-        );
+    it.each([
+        ['home', ViewName.Home],
+        ['catering', ViewName.Catering],
+        ['contact', ViewName.Contact],
+    ])('gives the block %s its page %s, also at a chosen page', (slug, view) => {
+        const page = openPage({ blocks: [blockOf(slug), blockOf('form')] });
+        expect(pickView(page, NO_LINKS)).toBe(view);
+        expect(pickView(page, linksTo(PageLink.Shop, '1'))).toBe(view);
     });
 
     it.each([PageLink.Order, PageLink.Welcome])(
@@ -72,8 +74,8 @@ describe('pickView', () => {
 
     it('lets a chosen link win from a screen block', () => {
         const page = openPage({ blocks: [blockOf('cart')] });
-        expect(pickView(page, linksTo(PageLink.Contact, '1'))).toBe(
-            ViewName.Contact,
+        expect(pickView(page, linksTo(PageLink.About, '1'))).toBe(
+            ViewName.About,
         );
     });
 

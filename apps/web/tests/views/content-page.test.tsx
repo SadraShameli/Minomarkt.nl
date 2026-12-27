@@ -104,6 +104,18 @@ describe('what Google reads', () => {
         expect(description).toBe('Een tekst en een blok en nog een');
     });
 
+    it('is also the text of the parts that are shown', async () => {
+        const block = blockOf('contact', {
+            button: { address: '/x/', text: 'Knop' },
+            form: { isShown: false, text: 'verborgen' },
+            text: 'Bel ons',
+            visit: { isShown: true, text: textOf('of kom langs') },
+        });
+        door.readPage.mockResolvedValue(openPage({ blocks: [block] }));
+        const { description } = await describeContentPage('/x/', NO_SEARCH);
+        expect(description).toBe('Bel ons of kom langs');
+    });
+
     describe('at a topic of the articles', () => {
         const LIST = openPage({
             address: '/kennisbank/',

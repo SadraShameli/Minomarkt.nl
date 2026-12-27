@@ -2,14 +2,13 @@ import type { Block, Condition } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
 import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
-import { forPages } from '~/content/page-fields';
 
 const showsText: Condition = (_data, siblingData) =>
     siblingData.showsText !== false;
 
 export const productOverview: Block = {
     slug: 'product-overview',
-    fields: forPages('product-overview', [
+    fields: [
         {
             admin: {
                 description:
@@ -48,6 +47,6 @@ export const productOverview: Block = {
             name: 'firstCategories',
         }),
         anchor(),
-    ]),
+    ],
     labels: { plural: 'Bestelpagina', singular: 'Bestelpagina' },
 };

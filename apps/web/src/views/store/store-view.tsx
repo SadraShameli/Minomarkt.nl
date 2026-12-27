@@ -12,8 +12,8 @@ import { cn } from '~/lib/utils';
 import type { ContentBlock, LogoView } from '~/server/content';
 import { anchorsOf } from '~/views/anchors';
 import { actionOf } from '~/views/parts/actions';
-import { Words } from '~/views/parts/block-values';
-import { type DrawnPart, PartValues } from '~/views/parts/drawing-list';
+import { PhotoValue, Words } from '~/views/parts/block-values';
+import { PartValues } from '~/views/parts/drawing-list';
 import { NamedDrawing } from '~/views/parts/named-drawing';
 import { openingOf } from '~/views/parts/opening-of';
 import { OpeningPhoto } from '~/views/parts/opening-photo';
@@ -35,7 +35,13 @@ import type { ViewProps } from '~/views/types';
 
 import { type Department, Departments } from './departments';
 
-const DepartmentValues = z.object({ parts: PartValues, title: Words });
+const StorePart = PartValues.element.extend({ photo: PhotoValue });
+type StorePart = z.output<typeof StorePart>;
+
+const DepartmentValues = z.object({
+    parts: z.array(StorePart),
+    title: Words,
+});
 
 const PHOTO_SIZES =
     '(max-width: 50em) max(100vw - 40px, 58vw), max(50vw, clamp(380px, 100svh - 353px, 640px))';
@@ -81,7 +87,7 @@ function Picture({
     part: { drawing, photo },
     partners,
 }: {
-    readonly part: DrawnPart;
+    readonly part: StorePart;
     readonly partners: readonly LogoView[];
 }) {
     if (photo) {

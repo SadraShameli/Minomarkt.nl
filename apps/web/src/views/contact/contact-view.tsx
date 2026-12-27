@@ -12,14 +12,18 @@ import { type PageAction, PageActions } from '~/components/page/page-actions';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
+import { PageAnchor } from '~/content/page-anchors';
+import { PageBlock } from '~/content/screen-blocks';
 import { unbroken } from '~/lib/unbroken';
-import type { ContentBlock } from '~/server/content';
+import type { ContentValues } from '~/server/content';
 import { readSettings, readStatus } from '~/server/shop';
-import { anchorsOf } from '~/views/anchors';
-import { actionOf } from '~/views/parts/actions';
+import { actionOf, actionsOf } from '~/views/parts/actions';
 import { LinkValue, Words } from '~/views/parts/block-values';
-import { openingOf, type OpeningWords } from '~/views/parts/opening-of';
-import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
+import {
+    neededBlock,
+    otherBlocks,
+    shownPart,
+} from '~/views/parts/page-blocks';
 import { PanelText } from '~/views/parts/panel-text';
 import { PanelTitle } from '~/views/parts/panel-title';
 import {
@@ -39,15 +43,18 @@ import {
 } from '~/views/parts/visit';
 import type { ViewProps } from '~/views/types';
 
-import { contactOptions, otherActions } from './contact-options';
+import { contactOptions } from './contact-options';
 import { OptionList } from './option-list';
 
-const CompanyValues = z.object({ button: LinkValue, title: Words });
-const FormValues = z.object({
-    form: z.enum(FormKind).nullable(),
+const Values = z.object({
+    button: LinkValue,
+    optionsTitle: Words,
+    phoneText: Words,
     text: Words,
     title: Words,
 });
+const DetailsValues = z.object({ button: LinkValue });
+const FormValues = z.object({ text: Words, title: Words });
 
 const COMPANY_PARTS = [
     ContactPart.Address,
@@ -71,12 +78,10 @@ const LINKS =
     'mt-3.5 short:mt-[11px] desktop:col-span-full desktop:mt-5 lowest:mt-0.5 [&_a[href*="#"]>svg]:rotate-90';
 
 async function ContactOpening({
-    optionsTitle,
-    opening: { actions, text, title },
+    opening: { button, optionsTitle, phoneText, text, title },
     trail,
 }: {
-    readonly opening: OpeningWords;
-    readonly optionsTitle: string;
+    readonly opening: z.output<typeof Values>;
     readonly trail: readonly TrailLink[];
 }) {
     const [settings, status] = await Promise.all([
@@ -84,9 +89,13 @@ async function ContactOpening({
         readStatus().then(answerOrNull),
     ]);
     const options = settings
-        ? contactOptions(settings.company, routeAddress(settings.keys), actions)
+        ? contactOptions(
+              settings.company,
+              routeAddress(settings.keys),
+              phoneText,
+          )
         : [];
-    const links = settings ? otherActions(actions) : actions;
+    const links = actionsOf([button]);
     const statuses =
         status === null
             ? []
@@ -151,9 +160,9 @@ function OtherLinks({
     );
 }
 
-async function CompanyPart({ block }: { readonly block: ContentBlock }) {
+async function CompanyPart({ part }: { readonly part: ContentValues }) {
     const settings = answerOrNull(await readSettings());
-    const about = actionOf(CompanyValues.parse(block).button);
+    const about = actionOf(DetailsValues.parse(part).button);
     if (!settings && !about) {
         return null;
     }
@@ -180,18 +189,16 @@ async function CompanyPart({ block }: { readonly block: ContentBlock }) {
 }
 
 function VisitPanel({
-    company,
-    id,
+    details,
     visit,
 }: {
-    readonly company: ContentBlock | null;
-    readonly id: string | undefined;
+    readonly details: ContentValues | null;
     readonly visit: null | Visit;
 }) {
     return (
         <Panel
             className="grid grid-cols-[minmax(0,1fr)] gap-5 desktop:grid-cols-2 desktop:items-center desktop:gap-x-16 desktop:gap-y-10 narrow:grid-cols-[minmax(0,1fr)]"
-            id={id}
+            id={visit ? PageAnchor.Visit : undefined}
         >
             {visit && (
                 <>
@@ -207,82 +214,61 @@ function VisitPanel({
                     )}
                 </>
             )}
-            {company && <CompanyPart block={company} />}
+            {details && <CompanyPart part={details} />}
         </Panel>
     );
 }
 
-function MessagePanel({
-    block,
-    id,
-}: {
-    readonly block: ContentBlock;
-    readonly id: string | undefined;
-}) {
-    const { form, text, title } = FormValues.parse(block);
+function MessagePanel({ part }: { readonly part: ContentValues }) {
+    const { text, title } = FormValues.parse(part);
 
     return (
-        form && (
-            <Panel
-                className="grid grid-cols-[minmax(0,1fr)] gap-6 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] desktop:items-start desktop:gap-x-20 desktop:gap-y-10 narrow:grid-cols-[minmax(0,1fr)]"
-                data-bar-rival=""
-                id={id}
-                tone={PanelTone.Terra}
-            >
-                <div>
-                    <PanelTitle>{title}</PanelTitle>
-                    <PanelText text={text} />
-                </div>
-                <Enter effect={EntranceEffect.Form}>
-                    <FormCard form={form} title={title} />
-                </Enter>
-            </Panel>
-        )
+        <Panel
+            className="grid grid-cols-[minmax(0,1fr)] gap-6 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] desktop:items-start desktop:gap-x-20 desktop:gap-y-10 narrow:grid-cols-[minmax(0,1fr)]"
+            data-bar-rival=""
+            id={PageAnchor.ContactForm}
+            tone={PanelTone.Terra}
+        >
+            <div>
+                <PanelTitle>{title}</PanelTitle>
+                <PanelText text={text} />
+            </div>
+            <Enter effect={EntranceEffect.Form}>
+                <FormCard form={FormKind.Contact} title={title} />
+            </Enter>
+        </Panel>
     );
 }
 
 export async function ContactView({ page, searchParams }: ViewProps) {
-    const { blocks } = page;
-    const hero = firstBlock(blocks, 'shop-hero');
-    const company = firstBlock(blocks, 'company-details');
-    const map = firstBlock(blocks, 'google-map');
-    const form = firstBlock(blocks, 'form');
-    const accordion = firstBlock(blocks, 'accordion');
-    const anchors = anchorsOf(page);
+    const block = neededBlock(page.blocks, PageBlock.Contact);
+    const opening = Values.parse(block);
+    const details = shownPart(block.details);
+    const form = shownPart(block.form);
     const [questions, visit, trail] = await Promise.all([
-        readPageQuestions(accordion),
-        readVisit(map),
+        readPageQuestions(shownPart(block.questions)),
+        readVisit(shownPart(block.visit)),
         readPageBreadcrumb(page).then(trailOf),
     ]);
-    const idOf = (block: ContentBlock | null) =>
-        block === null ? undefined : anchors.get(block.id);
 
     return (
         <Panels>
             <ContactOpening
-                opening={openingOf(hero, page)}
-                optionsTitle={company ? CompanyValues.parse(company).title : ''}
+                opening={{ ...opening, title: opening.title || page.title }}
                 trail={trail}
             />
-            {(visit ?? company) && (
-                <VisitPanel company={company} id={idOf(map)} visit={visit} />
+            {(visit ?? details) && (
+                <VisitPanel details={details} visit={visit} />
             )}
-            {form && <MessagePanel block={form} id={idOf(form)} />}
+            {form && <MessagePanel part={form} />}
             <Rest
-                blocks={otherBlocks(blocks, [
-                    hero,
-                    company,
-                    map,
-                    form,
-                    accordion,
-                ])}
+                blocks={otherBlocks(page.blocks, [block])}
                 page={page}
                 searchParams={searchParams}
                 tone={PanelTone.Sand}
             />
             {questions && (
                 <QuestionsPanel
-                    id={idOf(accordion)}
                     look={QuestionsLook.Contact}
                     part={questions}
                     tone={PanelTone.Light}

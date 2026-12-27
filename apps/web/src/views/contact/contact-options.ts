@@ -2,7 +2,6 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
 import { DrawingName } from '~/components/drawings/names';
 import { phoneInGroups } from '~/components/page/contact-details';
-import type { PageAction } from '~/components/page/page-actions';
 
 type Company = Pick<
     SiteSettings['company'],
@@ -20,14 +19,10 @@ export interface ContactOption {
 const PHONE = 'tel:';
 const WHATSAPP = 'whatsapp';
 
-function isPhone({ url }: PageAction): boolean {
-    return url.startsWith(PHONE);
-}
-
 export function contactOptions(
     { address: { street }, email, phone, socials }: Company,
     routeUrl: string,
-    actions: readonly PageAction[],
+    phoneText: string,
 ): ContactOption[] {
     const whatsapp = socials.find(({ icon }) => icon === WHATSAPP);
     const options: (ContactOption | false)[] = [
@@ -36,7 +31,7 @@ export function contactOptions(
             drawing: DrawingName.Receiver,
             opensNewTab: false,
             text: phoneInGroups(phone),
-            title: actions.find(isPhone)?.title ?? 'Bel ons',
+            title: phoneText || 'Bel ons',
         },
         whatsapp !== undefined && {
             address: whatsapp.url,
@@ -62,8 +57,4 @@ export function contactOptions(
     ];
 
     return options.filter((option) => option !== false);
-}
-
-export function otherActions(actions: readonly PageAction[]): PageAction[] {
-    return actions.filter((action) => !isPhone(action));
 }

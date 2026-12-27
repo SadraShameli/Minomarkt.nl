@@ -13,7 +13,7 @@ export function button(settings: Partial<FieldSettings> = {}): GroupField {
             admin: {
                 condition: hasTarget,
                 description:
-                    'Een gevulde knop of een gewone link met een pijl.',
+                    'Een gevulde knop of een gewone link met een pijl. Op een pagina met een eigen ontwerp ligt dit soms vast.',
                 isClearable: false,
             },
             defaultValue: ButtonLook.Button,
