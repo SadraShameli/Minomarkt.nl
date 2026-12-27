@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import {
     ContainerRegistrationKeys,
@@ -42,6 +42,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { like } from '@minomarkt/tests/like';
 import { differenceInHours } from 'date-fns';
 import {
     afterAll,
@@ -226,7 +227,7 @@ beforeAll(async () => {
     const port = await findFreePort();
     mollieAddress = `http://127.0.0.1:${port}`;
     mollie = startMollie({
-        file: join(tmpdir(), `mollie-${randomUUID()}.json`),
+        file: path.join(tmpdir(), `mollie-${randomUUID()}.json`),
         port,
     });
     shop = await startShop({
@@ -327,7 +328,7 @@ describe('opening the cart of an unpaid order again', () => {
         const asked = { cancelsOrder: false, press: randomUUID() };
         expect(ShopProblem.parse(await press(order, asked))).toMatchObject({
             code: ProblemCode.CartAlreadyOrdered,
-            values: { address: expect.stringContaining(`/${order.number}/`) },
+            values: { address: like.stringContaining(`/${order.number}/`) },
         });
         expect((await recordOf(order)).state).toBe(
             OrderState.WaitingForPayment,
