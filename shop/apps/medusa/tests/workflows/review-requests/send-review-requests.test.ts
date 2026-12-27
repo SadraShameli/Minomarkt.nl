@@ -271,6 +271,41 @@ describe('asking for a review', () => {
     });
 });
 
+describe('an order that cannot be read', () => {
+    beforeEach(() => {
+        records = [record({ order_id: 'order_broken' }), record()];
+        requests = [
+            request({ id: 'revreq_broken', order_id: 'order_broken' }),
+            request(),
+        ];
+        const read = calls.order.getMockImplementation();
+        calls.order.mockImplementation(
+            async (container: unknown, orderId: string) => {
+                if (orderId === 'order_broken') {
+                    throw new Error('invented fault');
+                }
+                return read?.(container, orderId);
+            },
+        );
+    });
+
+    it('keeps nobody else from being asked', async () => {
+        await expect(sendReviewRequests(scope, NOW)).rejects.toThrow(
+            AggregateError,
+        );
+        expect(calls.queue).toHaveBeenCalledOnce();
+        expect(requests.map(({ state }) => state)).toEqual([
+            ReviewRequestState.Planned,
+            ReviewRequestState.Sent,
+        ]);
+    });
+
+    it('is left out of the figures', async () => {
+        const judged = await judgeReviewRequests(scope, NOW);
+        expect(judged.map(({ orderId }) => orderId)).toEqual([ORDER_ID]);
+    });
+});
+
 describe('a customer who is not asked', () => {
     const refusal = {
         email_key: EMAIL_KEY,

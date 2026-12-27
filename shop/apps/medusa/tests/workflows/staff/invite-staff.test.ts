@@ -138,6 +138,25 @@ describe('an accepted invitation', () => {
         expect(shop.members.at(-1)?.user_id).toBe('user_new');
     });
 
+    it('is linked by the job when the one before it fails', async () => {
+        const other = 'other@example.test';
+        shop.members.push(
+            memberRow('staff_other', { email: other, user_id: null }),
+        );
+        shop.users.push({ email: other, id: 'user_other' });
+        flows.logAction.mockImplementationOnce(() => {
+            throw new Error('invented fault');
+        });
+        await expect(linkLostInvitations(shop.scope)).rejects.toThrow(
+            AggregateError,
+        );
+        expect(shop.members.map(({ user_id }) => user_id)).toEqual([
+            'user_owner',
+            null,
+            'user_other',
+        ]);
+    });
+
     it('opens nothing for a user without a row', async () => {
         shop.users.push({ email: 'stranger@example.test', id: 'user_other' });
         const { result } = await link('user_other');

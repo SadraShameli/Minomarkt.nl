@@ -1,12 +1,15 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
+import { doTogether } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { runForgottenRequests } from '../workflows/customers/release-waiting-requests.ts';
 import { tellForgottenReviews } from '../workflows/customers/tell-new-review.ts';
 
-export async function findLostWork(scope: MedusaContainer): Promise<JobResult> {
-    const reviewsToldLate = await tellForgottenReviews(scope);
-    return { ...(await runForgottenRequests(scope)), reviewsToldLate };
+export function findLostWork(scope: MedusaContainer): Promise<JobResult> {
+    return doTogether({
+        requests: () => runForgottenRequests(scope),
+        reviewsToldLate: () => tellForgottenReviews(scope),
+    });
 }
 
 const privacyRequests = defineJob({

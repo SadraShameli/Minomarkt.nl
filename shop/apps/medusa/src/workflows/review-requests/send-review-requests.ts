@@ -14,6 +14,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { ReviewRequestState } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { captureException } from '@sentry/bun';
 import { subDays } from 'date-fns';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
@@ -81,10 +82,13 @@ async function readFacts(
     return { now, order, record, settings };
 }
 
-export async function judgeReviewRequests(
+async function judgeEach(
     scope: MedusaContainer,
     now: Date,
-): Promise<JudgedRequest[]> {
+): Promise<{
+    readonly faults: unknown[];
+    readonly judged: JudgedRequest[];
+}> {
     const requests = await scope
         .resolve<ReviewsService>(REVIEWS_MODULE)
         .listReviewRequests(
@@ -107,24 +111,42 @@ export async function judgeReviewRequests(
     const byOrder = new Map(
         records.map((record) => [record.order_id, record] as const),
     );
+    const faults: unknown[] = [];
     const judged: JudgedRequest[] = [];
     for (const { order_id: orderId, state } of requests) {
         const record = byOrder.get(orderId);
         if (!record) {
             continue;
         }
-        judged.push({
-            emailKey: record.email_key,
-            orderId,
-            skip:
-                state === ReviewRequestState.Planned
-                    ? await judgeOrder(
-                          scope,
-                          await readFacts(scope, record, now),
-                      )
-                    : (SKIP_OF_STATE[state] ?? null),
-            state,
-        });
+        try {
+            judged.push({
+                emailKey: record.email_key,
+                orderId,
+                skip:
+                    state === ReviewRequestState.Planned
+                        ? await judgeOrder(
+                              scope,
+                              await readFacts(scope, record, now),
+                          )
+                        : (SKIP_OF_STATE[state] ?? null),
+                state,
+            });
+        } catch (fault) {
+            faults.push(fault);
+        }
+    }
+    return { faults, judged };
+}
+
+export async function judgeReviewRequests(
+    scope: MedusaContainer,
+    now: Date,
+): Promise<JudgedRequest[]> {
+    const { faults, judged } = await judgeEach(scope, now);
+    if (faults.length > 0) {
+        captureException(
+            new AggregateError(faults, 'Not every request was judged'),
+        );
     }
     return judged;
 }
@@ -337,13 +359,13 @@ export async function sendReviewRequests(
     scope: MedusaContainer,
     now: Date = new Date(),
 ): Promise<Readonly<Record<string, number>>> {
-    const planned = (await judgeReviewRequests(scope, now)).filter(
+    const { faults, judged } = await judgeEach(scope, now);
+    const planned = judged.filter(
         ({ skip, state }) =>
             state === ReviewRequestState.Planned &&
             (skip === null || finalStateOf(skip) !== null),
     );
     const states: Record<string, number> = {};
-    const faults: unknown[] = [];
     for (const request of planned) {
         try {
             const state = await settle(scope, request, now);

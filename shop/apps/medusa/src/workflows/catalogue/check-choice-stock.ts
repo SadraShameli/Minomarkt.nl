@@ -17,6 +17,7 @@ import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
+import { doEach } from '~/lib/do-each';
 import { readProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
@@ -512,15 +513,18 @@ export async function checkChoiceStock(
     onlyOrder: string | null = null,
 ): Promise<ChoiceStockCheck> {
     const { forNobody, orders } = await readHoldsToCheck(scope, onlyOrder);
-    for (const row of forNobody) {
-        await tellHeldForNobody(scope, row);
-    }
     let repaired = 0;
     let wrong = forNobody.length;
-    for (const order of orders) {
-        const answer = await checkOrder(scope, order);
-        repaired += answer === 'repaired' ? 1 : 0;
-        wrong += answer === 'wrong' ? 1 : 0;
-    }
+    await doEach(
+        [
+            ...forNobody.map((row) => () => tellHeldForNobody(scope, row)),
+            ...orders.map((order) => async () => {
+                const answer = await checkOrder(scope, order);
+                repaired += answer === 'repaired' ? 1 : 0;
+                wrong += answer === 'wrong' ? 1 : 0;
+            }),
+        ],
+        (work) => work(),
+    );
     return { checked: orders.length, repaired, wrong };
 }
