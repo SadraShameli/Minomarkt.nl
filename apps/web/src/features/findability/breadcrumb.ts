@@ -6,6 +6,8 @@ import { isPrivateAddress } from '~/features/measuring';
 import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 
+import { fullAddress, type Site } from './structured-data/shop-facts';
+
 export interface Crumb {
     readonly address: string;
     readonly name: string;
@@ -67,7 +69,10 @@ export interface Breadcrumb {
     readonly links: readonly TrailLink[];
 }
 
-const HOME: Crumb = { address: routes.home, name: 'Home' };
+export interface TrailStart {
+    readonly homeName: string;
+    readonly orderPage: Crumb;
+}
 
 type PlacedCategory = Pick<Category, 'address' | 'id' | 'name' | 'parentId'>;
 
@@ -94,38 +99,42 @@ export function categoriesAbove(
     return above;
 }
 
-function crumbsOf(page: BreadcrumbPage, orderPage: Crumb): readonly Crumb[] {
+function crumbsOf(
+    page: BreadcrumbPage,
+    { homeName, orderPage }: TrailStart,
+): readonly Crumb[] {
+    const home = { address: routes.home, name: homeName };
     switch (page.kind) {
         case BreadcrumbKind.Home: {
             return [];
         }
         case BreadcrumbKind.CategoryGroup: {
-            return [HOME, orderPage];
+            return [home, orderPage];
         }
         case BreadcrumbKind.Page: {
-            return [HOME, ...page.above, page.current];
+            return [home, ...page.above, page.current];
         }
         case BreadcrumbKind.Category: {
-            return [HOME, orderPage, ...page.above, page.current];
+            return [home, orderPage, ...page.above, page.current];
         }
         case BreadcrumbKind.Tag:
         case BreadcrumbKind.Term: {
-            return [HOME, orderPage, page.current];
+            return [home, orderPage, page.current];
         }
         case BreadcrumbKind.Dish: {
             return [
-                HOME,
+                home,
                 orderPage,
                 ...(page.firstCategory === null ? [] : [page.firstCategory]),
                 page.current,
             ];
         }
         case BreadcrumbKind.Package: {
-            return [HOME, page.packagesPage, page.current];
+            return [home, page.packagesPage, page.current];
         }
         case BreadcrumbKind.Article: {
             return [
-                HOME,
+                home,
                 ...(page.articlesPage === null ? [] : [page.articlesPage]),
                 page.current,
             ];
@@ -150,15 +159,15 @@ function linksOf(
 
 export function breadcrumbOf(
     page: BreadcrumbPage,
-    orderPage: Crumb,
+    start: TrailStart,
 ): Breadcrumb {
-    const crumbs = crumbsOf(page, orderPage);
+    const crumbs = crumbsOf(page, start);
     return { crumbs, links: linksOf(page.kind, crumbs) };
 }
 
 export function breadcrumbNode(
     { crumbs }: Breadcrumb,
-    siteAddress: string,
+    site: Site,
 ): BreadcrumbList | null {
     const current = crumbs.at(-1);
     if (
@@ -168,11 +177,11 @@ export function breadcrumbNode(
         return null;
     }
     return {
-        '@id': `${new URL(current.address, siteAddress).href}#breadcrumb`,
+        '@id': `${fullAddress(current.address, site)}#breadcrumb`,
         '@type': 'BreadcrumbList',
         itemListElement: crumbs.map(({ address, name }, index) => ({
             '@type': 'ListItem',
-            item: new URL(address, siteAddress).href,
+            item: fullAddress(address, site),
             name,
             position: index + 1,
         })),

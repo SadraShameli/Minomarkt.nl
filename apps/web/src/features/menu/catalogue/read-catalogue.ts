@@ -50,6 +50,7 @@ export interface CatalogueView {
     readonly book: CatalogueBook;
     readonly found: readonly Dish[];
     readonly groups: readonly CategoryGroup[];
+    readonly homeName: string;
     readonly isAnswered: boolean;
     readonly listed: readonly Dish[];
     readonly menu: Menu;
@@ -70,10 +71,11 @@ function linksIn(items: readonly MenuItemView[]): GroupLink[] {
 }
 
 export const readCatalogueBase = cache(async () => {
-    const [menu, links, redirects, t, locale] = await Promise.all([
+    const [menu, links, redirects, common, t, locale] = await Promise.all([
         readMenu(),
         readPageLinks(),
         readRedirects(),
+        getTranslations('common'),
         getTranslations('menu'),
         getLocale(),
     ]);
@@ -88,6 +90,7 @@ export const readCatalogueBase = cache(async () => {
     );
     return {
         book: catalogueBook(menu, moved, orderPage, locale),
+        homeName: common('home'),
         menu,
         orderPageName: links.order?.name ?? t('orderPage'),
     };
@@ -99,11 +102,12 @@ export async function readCatalogue({
     path,
     place,
 }: CatalogueQuestion): Promise<CatalogueView> {
-    const [{ book, menu, orderPageName }, menus, t] = await Promise.all([
-        readCatalogueBase(),
-        readMenus(),
-        getTranslations('menu.catalogue'),
-    ]);
+    const [{ book, homeName, menu, orderPageName }, menus, t] =
+        await Promise.all([
+            readCatalogueBase(),
+            readMenus(),
+            getTranslations('menu.catalogue'),
+        ]);
     const selection = selectionOf(asked, place, book);
     const listed = listedDishes(menu, firstCategoryIds);
     const answer =
@@ -135,6 +139,7 @@ export async function readCatalogue({
         book,
         found,
         groups: categoryGroups(menu, listed, linksIn(menus.main), book, t),
+        homeName,
         isAnswered,
         listed,
         menu,

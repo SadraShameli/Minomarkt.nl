@@ -150,7 +150,7 @@ export async function OrderPage({
                     restaurantNode(shop),
                     breadcrumbNode(
                         catalogueBreadcrumb(catalogue, placeTexts?.title),
-                        shop.siteAddress,
+                        shop,
                     ),
                 ]}
             />

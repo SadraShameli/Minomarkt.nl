@@ -1,6 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
@@ -17,6 +17,7 @@ import {
     termMetadata,
     websiteNode,
 } from '~/features/findability';
+import { readInLanguage } from '~/features/findability/read-in-language';
 import { readCatalogueBase } from '~/features/menu/catalogue/read-catalogue';
 import {
     askedPage,
@@ -59,7 +60,7 @@ async function readPlace(kind: PlaceKind, address: string) {
         pathOfPlace({ address, kind }),
         book,
     );
-    const found = place && findPlace(place, menu, book);
+    const found = place && findPlace(place, menu);
     return {
         book,
         found,
@@ -85,16 +86,17 @@ export async function describePlace({
     kind,
     searchParams,
 }: PlacePageProps): Promise<Metadata> {
-    const [{ found, place, town }, site, asked] = await Promise.all([
+    const [{ found, place, town }, site, asked, language] = await Promise.all([
         readPlace(kind, address),
         readSite(),
         searchParams,
+        readInLanguage(),
     ]);
     if (found === null || place === null) {
-        return missingMetadata();
+        return missingMetadata(language);
     }
     const facts: MetadataFacts = {
-        locale: await getLocale(),
+        ...language,
         place: town,
         site,
         siteAddress: environment.SITE_ADDRESS,
@@ -111,7 +113,7 @@ export async function describePlace({
         }
         case PlaceSort.Tag: {
             return tagMetadata(
-                { address: path, name: found.name },
+                { ...found.tag, address: path },
                 facts,
                 pageNumber,
             );
@@ -139,11 +141,10 @@ export async function PlacePage({
     if (found === null || place === null) {
         notFound();
     }
-    const [{ shop }, page, headings, locale] = await Promise.all([
+    const [{ shop }, page, headings] = await Promise.all([
         readPageFacts(),
         readOrderPage(orderPageName, book.orderPage),
         getTranslations('menu.headings'),
-        getLocale(),
     ]);
 
     return (
@@ -153,7 +154,7 @@ export async function PlacePage({
                 page={page}
                 path={path ?? pathOfPlace(place)}
                 place={place}
-                placeTexts={placeTexts(found, town, headings, locale)}
+                placeTexts={placeTexts(found, town, headings, shop)}
                 searchParams={searchParams}
             />
             <StructuredData

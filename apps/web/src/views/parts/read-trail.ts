@@ -26,17 +26,18 @@ function crumbOf(page: RecordView | null): Crumb | null {
 }
 
 async function readBreadcrumb(page: BreadcrumbPage): Promise<Breadcrumb> {
-    const [{ order }, t] = await Promise.all([
+    const [{ order }, common, t] = await Promise.all([
         readPageLinks(),
+        getTranslations('common'),
         getTranslations('pages'),
     ]);
-    return breadcrumbOf(
-        page,
-        crumbOf(order) ?? {
+    return breadcrumbOf(page, {
+        homeName: common('home'),
+        orderPage: crumbOf(order) ?? {
             address: USUAL_ADDRESSES.order,
             name: t('orderFood'),
         },
-    );
+    });
 }
 
 export async function readPageBreadcrumb({

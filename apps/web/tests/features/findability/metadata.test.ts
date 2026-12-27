@@ -1,5 +1,6 @@
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import type { Metadata } from 'next';
 import { describe, expect, it } from 'vitest';
 
@@ -43,7 +44,10 @@ const facts: MetadataFacts = {
     site: { icon: photo('icoon', 512), socialPhoto: photo('winkel') },
     locale: Locale.Dutch,
     siteAddress: SITE,
+    t: translatorIn(Locale.Dutch, 'findability'),
 };
+
+const OFFERED = [Locale.English, Locale.Persian];
 
 const page = {
     address: '/contact/',
@@ -52,6 +56,7 @@ const page = {
     searchDescription: 'Eigen beschrijving',
     searchTitle: 'Eigen titel',
     title: 'Contact',
+    titleLanguages: OFFERED,
 };
 
 const dish = {
@@ -62,6 +67,7 @@ const dish = {
     searchDescription: '',
     searchTitle: '',
     text: '',
+    titleLanguages: OFFERED,
 };
 
 const category = {
@@ -71,6 +77,7 @@ const category = {
     searchDescription: '',
     searchTitle: '',
     text: 'Friet met döner.',
+    titleLanguages: OFFERED,
 };
 
 const box = {
@@ -81,6 +88,7 @@ const box = {
     photo: null,
     searchDescription: '',
     searchTitle: '',
+    titleLanguages: OFFERED,
 };
 
 const article = {
@@ -92,6 +100,7 @@ const article = {
     searchTitle: '',
     summary: 'Een dunne pizza.',
     title: 'Wat is lahmacun?',
+    titleLanguages: OFFERED,
     updatedAt: '2027-01-05T11:00:00.000Z',
     wordCount: 3,
 };
@@ -102,6 +111,7 @@ const topic = {
     name: 'Halal',
     searchDescription: 'Alles over halal.',
     searchTitle: '',
+    titleLanguages: OFFERED,
 };
 
 const term = { kind: TermKind.Allergen, name: 'Melk', text: '' };
@@ -113,7 +123,14 @@ const PUBLIC: readonly (readonly [string, Metadata, string])[] = [
     ['a category', categoryMetadata(category, facts), category.address],
     [
         'a tag',
-        tagMetadata({ address: '/product-tag/pittig/', name: 'Pittig' }, facts),
+        tagMetadata(
+            {
+                address: '/product-tag/pittig/',
+                name: 'Pittig',
+                titleLanguages: OFFERED,
+            },
+            facts,
+        ),
         '/product-tag/pittig/',
     ],
     [
@@ -124,6 +141,7 @@ const PUBLIC: readonly (readonly [string, Metadata, string])[] = [
                 description: 'Voordelig samen.',
                 photo: null,
                 title: 'Pakketten',
+                titleLanguages: OFFERED,
             },
             facts,
         ),
@@ -213,6 +231,73 @@ describe('the metadata of a public page', () => {
     });
 });
 
+describe('the metadata in another language', () => {
+    const inLanguage = (locale: Locale): MetadataFacts => ({
+        ...facts,
+        locale,
+        t: translatorIn(locale, 'findability'),
+    });
+
+    it('has its own address, and all that the page has', () => {
+        const { alternates, openGraph } = dishMetadata(
+            dish,
+            inLanguage(Locale.Persian),
+        );
+        expect(alternates).toMatchObject({
+            canonical: `${SITE}/fa/product/pizza-test/`,
+        });
+        expect(alternates?.languages).toEqual({
+            en: `${SITE}/en/product/pizza-test/`,
+            fa: `${SITE}/fa/product/pizza-test/`,
+            nl: `${SITE}/product/pizza-test/`,
+            'x-default': `${SITE}/product/pizza-test/`,
+        });
+        expect(openGraph).toMatchObject({
+            locale: 'fa_IR',
+            url: `${SITE}/fa/product/pizza-test/`,
+        });
+    });
+
+    const polish = inLanguage(Locale.Polish);
+
+    it.each<readonly [string, Metadata, string]>([
+        ['a page', contentPageMetadata(page, '', polish), page.address],
+        ['an article', articleMetadata(article, polish), article.address],
+        ['a dish', dishMetadata(dish, polish), dish.address],
+        ['a category', categoryMetadata(category, polish), category.address],
+        ['a package', packageMetadata(box, [], polish), box.address],
+        [
+            'a topic of a list that has no name',
+            topicMetadata(
+                topic,
+                { ...page, titleLanguages: [] },
+                '',
+                inLanguage(Locale.English),
+            ),
+            topic.address,
+        ],
+    ])(
+        'names the Dutch address for %s without a name',
+        (_name, { alternates, openGraph }, address) => {
+            expect(alternates?.canonical).toBe(`${SITE}${address}`);
+            expect(alternates?.languages).not.toHaveProperty('pl');
+            expect(openGraph).toMatchObject({ url: `${SITE}${address}` });
+        },
+    );
+
+    it('has the title of the dish as text of a photo without words', () => {
+        const [shown] = [
+            dishMetadata(
+                { ...dish, photo: { ...photo('pizza'), alternativeText: '' } },
+                inLanguage(Locale.English),
+            ).openGraph?.images,
+        ].flat();
+        expect(shown).toMatchObject({
+            alt: 'Pizza Test takeaway in Voorbeeldstad | Mino Grill & Toast',
+        });
+    });
+});
+
 describe('the photo for social media', () => {
     it('is the own one, else the standard one', () => {
         expect(contentPageMetadata(page, '', facts).openGraph?.images).toEqual([
@@ -246,8 +331,8 @@ describe('the photo for social media', () => {
 
 describe('what stays out of search engines', () => {
     it.each([
-        ['search results', searchMetadata('pizza')],
-        ['no page', missingMetadata()],
+        ['search results', searchMetadata('pizza', facts)],
+        ['no page', missingMetadata(facts)],
         [
             'a term',
             termMetadata({ ...term, address: '/allergen/melk/' }, facts),

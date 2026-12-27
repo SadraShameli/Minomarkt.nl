@@ -1,18 +1,28 @@
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import { PlaceKind } from '~/features/menu/catalogue/selection';
 import { findPlace, placeTexts } from '~/features/menu/catalogue/term-texts';
 
-import { BOOK, MENU } from './examples';
+import { MENU } from './examples';
 
 const TOWN = { city: 'Proefstad', locality: '' };
 
+function wordsIn(locale: Locale) {
+    return { locale, t: translatorIn(locale, 'findability') };
+}
+
 function textsFor(kind: PlaceKind, address: string, menu = MENU) {
-    const found = findPlace({ address, kind }, menu, BOOK);
+    const found = findPlace({ address, kind }, menu);
     return (
         found &&
-        placeTexts(found, TOWN, translatorIn('nl', 'menu.headings'), 'nl')
+        placeTexts(
+            found,
+            TOWN,
+            translatorIn('nl', 'menu.headings'),
+            wordsIn('nl'),
+        )
     );
 }
 
@@ -64,13 +74,19 @@ describe('the texts of a place', () => {
 
     it('writes the name of a term as it is in another language', () => {
         const place = { address: 'gluten', kind: PlaceKind.Allergen };
-        const found = findPlace(place, MENU, BOOK);
+        const found = findPlace(place, MENU);
         const texts =
             found &&
-            placeTexts(found, TOWN, translatorIn('de', 'menu.headings'), 'de');
+            placeTexts(
+                found,
+                TOWN,
+                translatorIn('de', 'menu.headings'),
+                wordsIn('de'),
+            );
         expect(texts?.heading).toBe(
             'Gerichte mit eingetragenem Allergen: gluten',
         );
+        expect(texts?.text).toMatch(/^Bei diesen Gerichten.*: gluten\./);
     });
 
     it('uses what the owner wrote', () => {
@@ -96,5 +112,6 @@ describe('the texts of a place', () => {
     it('has none for a term that is gone', () => {
         expect(textsFor(PlaceKind.Allergen, 'weg')).toBeNull();
         expect(textsFor(PlaceKind.Category, 'weg')).toBeNull();
+        expect(textsFor(PlaceKind.Tag, 'weg')).toBeNull();
     });
 });

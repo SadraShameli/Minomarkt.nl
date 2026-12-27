@@ -14,6 +14,7 @@ export {
     textDescription,
 } from './descriptions';
 export { DishTags } from './dish-tags';
+export type { InLanguage, Place } from './in-language';
 export {
     articleMetadata,
     categoryMetadata,

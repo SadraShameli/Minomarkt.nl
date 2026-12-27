@@ -82,6 +82,7 @@ describe('what Google reads', () => {
             name: 'Halal',
             searchDescription: 'Alles over halal',
             searchTitle: 'Halal eten',
+            titleLanguages: [],
         };
         const ask = (parameters: Record<string, string>) =>
             describeContentPage('/kennisbank/', Promise.resolve(parameters));

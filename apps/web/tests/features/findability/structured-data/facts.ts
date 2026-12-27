@@ -1,5 +1,7 @@
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { DepositMode, Weekday } from '@minomarkt/shared/values/order';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 
 import type { ShopFacts } from '~/features/findability/structured-data/shop-facts';
 
@@ -100,6 +102,7 @@ export const facts: ShopFacts = {
         id: '3',
         width: 512,
     },
+    locale: Locale.Dutch,
     menuAddress: '/menu/',
     orderAddress: '/producten/',
     settings: settings as unknown as SiteSettings,
@@ -116,7 +119,12 @@ export const facts: ShopFacts = {
         slotMinutes: 15,
     },
     storeAddress: '/winkel/',
+    t: translatorIn(Locale.Dutch, 'findability'),
 };
+
+export function factsIn(locale: Locale): ShopFacts {
+    return { ...facts, locale, t: translatorIn(locale, 'findability') };
+}
 
 export function withSettings(changes: {
     readonly company?: Partial<SiteSettings['company']>;

@@ -8,7 +8,7 @@ import type { ProductLeaf } from 'schema-dts';
 
 import { lowestPrice, offerNode, stateOfDish } from './offer';
 import { ratingNode, reviewNodes } from './reviews';
-import { fullAddress, type ShopFacts, withoutEmpty } from './shop-facts';
+import { fullAddress, type Site, withoutEmpty } from './shop-facts';
 
 interface ShownDish {
     readonly address: string;
@@ -30,7 +30,7 @@ export function categoriesOf<Known extends Pick<Category, 'id'>>(
 
 export function dishNode(
     { address, categories, dish, reviews }: ShownDish,
-    { siteAddress }: Pick<ShopFacts, 'siteAddress'>,
+    site: Site,
 ): ProductLeaf | null {
     const priceCents = lowestPrice(dish);
     const rating = ratingNode(dish.rating, reviews);
@@ -38,7 +38,7 @@ export function dishNode(
     if (priceCents === null && rating === null && shownReviews.length === 0) {
         return null;
     }
-    const url = fullAddress(address, { siteAddress });
+    const url = fullAddress(address, site);
     const ownCategories = categoriesOf(dish, categories);
     return withoutEmpty({
         '@id': `${url}#product`,
@@ -49,9 +49,7 @@ export function dishNode(
         description: dish.text || dish.description,
         image: [
             ...new Set(
-                dish.photos.map((photo) =>
-                    fullAddress(photo.address, { siteAddress }),
-                ),
+                dish.photos.map((photo) => fullAddress(photo.address, site)),
             ),
         ],
         name: dish.name,
@@ -69,7 +67,7 @@ export function dishNode(
                           },
                       ],
                       priceCents,
-                      siteAddress,
+                      siteAddress: site.siteAddress,
                       state: stateOfDish(dish.availability),
                       wasCents: null,
                   }),

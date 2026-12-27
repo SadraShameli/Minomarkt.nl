@@ -1,4 +1,6 @@
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -13,13 +15,21 @@ import {
 import {
     dishTitle,
     LONGEST_TITLE,
+    lengthOf,
     missingPageTitle,
     pageTitle,
+    placeTitle,
     searchPageTitle,
     titleOfListPage,
 } from '~/features/findability/titles';
 
+function wordsIn(locale: Locale) {
+    return { locale, t: translatorIn(locale, 'findability') };
+}
+
+const dutch = wordsIn(Locale.Dutch);
 const SUFFIX = ' | Mino Grill & Toast';
+const TOWN = { city: 'Stad' };
 const place = { city: 'Voorbeeldstad', locality: 'winkelcentrum Voorbeeld' };
 const PICKUP =
     'Bestel online bij Mino Grill & Toast in winkelcentrum Voorbeeld, Voorbeeldstad en haal je eten op.';
@@ -39,7 +49,7 @@ describe('titles', () => {
     it('uses the own title of a page exactly', () => {
         const searchTitle = 'Een eigen titel & meer';
         expect(pageTitle({ name: 'Kapsalon', searchTitle })).toBe(searchTitle);
-        expect(dishTitle({ name: 'Pizza', searchTitle }, 'Stad')).toBe(
+        expect(dishTitle({ name: 'Pizza', searchTitle }, TOWN, dutch)).toBe(
             searchTitle,
         );
     });
@@ -47,16 +57,25 @@ describe('titles', () => {
     it.each([
         [
             'a dish',
-            dishTitle({ name: 'Pizza', searchTitle: '' }, 'Stad'),
+            dishTitle({ name: 'Pizza', searchTitle: '' }, TOWN, dutch),
             'Pizza bestellen in Stad',
+        ],
+        [
+            'a category',
+            placeTitle({ name: 'Kapsalon', searchTitle: '' }, TOWN, dutch),
+            'Kapsalon',
         ],
         [
             'a page',
             pageTitle({ name: 'Kip & rijst', searchTitle: '' }),
             'Kip & rijst',
         ],
-        ['a search', searchPageTitle('pizza'), 'Zoekresultaten voor “pizza”'],
-        ['no page', missingPageTitle(), 'Pagina niet gevonden'],
+        [
+            'a search',
+            searchPageTitle('pizza', dutch),
+            'Zoekresultaten voor “pizza”',
+        ],
+        ['no page', missingPageTitle(dutch), 'Pagina niet gevonden'],
     ])('makes the title of %s', (_name, title, start) => {
         expect(title).toBe(`${start}${SUFFIX}`);
     });
@@ -72,21 +91,72 @@ describe('titles', () => {
     });
 
     it('names a later page of a list', () => {
-        expect(titleOfListPage('Kapsalon', 1)).toBe('Kapsalon');
-        expect(titleOfListPage('Kapsalon', 2)).toBe('Kapsalon | Pagina 2');
+        expect(titleOfListPage('Kapsalon', 1, dutch)).toBe('Kapsalon');
+        expect(titleOfListPage('Kapsalon', 2, dutch)).toBe(
+            'Kapsalon | Pagina 2',
+        );
+    });
+});
+
+describe('titles in every language', () => {
+    const others = LOCALES.filter((locale) => locale !== Locale.Dutch);
+    const alkmaar = { city: 'Alkmaar', locality: 'winkelcentrum De Mare' };
+
+    it.each([
+        ['en', 'Kapsalon takeaway in Alkmaar'],
+        ['de', 'Kapsalon bestellen in Alkmaar'],
+        ['tr', 'Alkmaar’da Kapsalon siparişi'],
+        ['ar', 'اطلب Kapsalon في ألكمار'],
+        ['fa', 'سفارش Kapsalon در آلکمار'],
+        ['pl', 'Kapsalon na wynos w Alkmaar'],
+        ['uk', 'Kapsalon: замовити в Алкмарі'],
+    ] as const)('name the dish and the town in %s', (locale, start) => {
+        const page = { name: 'Kapsalon', searchTitle: '' };
+        const language = wordsIn(locale);
+        expect(dishTitle(page, alkmaar, language)).toBe(`${start}${SUFFIX}`);
+        expect(placeTitle(page, alkmaar, language)).toBe(`${start}${SUFFIX}`);
+    });
+
+    it.each(others)('fit Google and hold nothing Dutch in %s', (locale) => {
+        const language = wordsIn(locale);
+        const name = 'Kapsalon';
+        const texts = [
+            dishDescription({ ...dish, name }, alkmaar, language),
+            categoryDescription(
+                { name, searchDescription: '', text: '' },
+                alkmaar,
+                language,
+            ),
+            tagDescription(name, language),
+        ];
+        for (const text of texts) {
+            expect(lengthOf(text)).toBeLessThanOrEqual(LONGEST_DESCRIPTION);
+            expect(text).toContain(name);
+            expect(text).not.toContain('winkelcentrum');
+        }
+        for (const text of [
+            missingPageTitle(language),
+            searchPageTitle('pizza', language),
+            titleOfListPage(name, 2, language),
+        ]) {
+            expect(lengthOf(text)).toBeLessThanOrEqual(LONGEST_TITLE);
+            expect(text).not.toMatch(/Pagina|Zoek/);
+        }
     });
 });
 
 describe('the description of a dish', () => {
     it('is the own one, exactly', () => {
         const searchDescription = 'Eigen tekst & meer';
-        expect(dishDescription({ ...dish, searchDescription }, place)).toBe(
-            searchDescription,
-        );
+        expect(
+            dishDescription({ ...dish, searchDescription }, place, dutch),
+        ).toBe(searchDescription);
     });
 
     it('says how to order when there is no text', () => {
-        expect(dishDescription(dish, place)).toBe(`Pizza Test. ${PICKUP}`);
+        expect(dishDescription(dish, place, dutch)).toBe(
+            `Pizza Test. ${PICKUP}`,
+        );
     });
 
     it('takes the short text before the long one', () => {
@@ -94,32 +164,34 @@ describe('the description of a dish', () => {
             dishDescription(
                 { ...dish, description: 'Lang.', text: 'Met kaas' },
                 place,
+                dutch,
             ),
         ).toBe(`Pizza Test. Met kaas. ${PICKUP}`);
-        expect(dishDescription({ ...dish, description: 'Lang.' }, place)).toBe(
-            `Pizza Test. Lang. ${PICKUP}`,
-        );
+        expect(
+            dishDescription({ ...dish, description: 'Lang.' }, place, dutch),
+        ).toBe(`Pizza Test. Lang. ${PICKUP}`);
     });
 
     it('is cut between words beyond 160 signs', () => {
         const room = LONGEST_DESCRIPTION - `Pizza Test.  ${PICKUP}`.length;
         const exact = `${'a'.repeat(room - 3)} b.`;
-        const whole = dishDescription({ ...dish, text: exact }, place);
+        const whole = dishDescription({ ...dish, text: exact }, place, dutch);
         expect(whole).toBe(`Pizza Test. ${exact} ${PICKUP}`);
         expect(whole).toHaveLength(LONGEST_DESCRIPTION);
         expect(
             dishDescription(
                 { ...dish, text: `kaas, ${'a'.repeat(room)}` },
                 place,
+                dutch,
             ),
         ).toBe(`Pizza Test. kaas… ${PICKUP}`);
     });
 
     it('leaves the text out when the name takes all room', () => {
         const name = 'Lang '.repeat(20).trim();
-        expect(dishDescription({ ...dish, name, text: 'Kaas' }, place)).toBe(
-            `${name}. ${PICKUP}`,
-        );
+        expect(
+            dishDescription({ ...dish, name, text: 'Kaas' }, place, dutch),
+        ).toBe(`${name}. ${PICKUP}`);
     });
 });
 
@@ -128,21 +200,35 @@ describe('other descriptions', () => {
 
     it('takes the first 30 words of a category', () => {
         expect(
-            categoryDescription({ ...category, text: manyWords(30) }, place),
+            categoryDescription(
+                { ...category, text: manyWords(30) },
+                place,
+                dutch,
+            ),
         ).toBe(manyWords(30));
         expect(
-            categoryDescription({ ...category, text: manyWords(31) }, place),
+            categoryDescription(
+                { ...category, text: manyWords(31) },
+                place,
+                dutch,
+            ),
         ).toBe(`${manyWords(30)}…`);
     });
 
     it('has a sentence for a category without a text', () => {
-        expect(categoryDescription(category, place)).toBe(
+        expect(categoryDescription(category, place, dutch)).toBe(
             'Bekijk ons assortiment Turkse pizza. Bestel online en haal je bestelling op bij Mino Grill & Toast in Voorbeeldstad.',
         );
         expect(
-            categoryDescription({ ...category, name: 'Salades' }, place),
+            categoryDescription(
+                { ...category, name: 'Salades' },
+                place,
+                dutch,
+            ),
         ).toContain('assortiment salades.');
-        expect(tagDescription('Pittig')).toBe('Deze gerechten zijn pittig.');
+        expect(tagDescription('Pittig', dutch)).toBe(
+            'Deze gerechten zijn pittig.',
+        );
     });
 
     it.each([
@@ -151,11 +237,14 @@ describe('other descriptions', () => {
         [TermKind.Diet, 'Bekijk gerechten die zijn ingedeeld bij melk.'],
     ])('has a sentence for a term: %s', (kind, start) => {
         expect(
-            termDescription({ kind, name: 'Melk', text: '' }).startsWith(start),
+            termDescription(
+                { kind, name: 'Melk', text: '' },
+                dutch,
+            ).startsWith(start),
         ).toBe(true);
-        expect(termDescription({ kind, name: 'Melk', text: 'Eigen.' })).toBe(
-            'Eigen.',
-        );
+        expect(
+            termDescription({ kind, name: 'Melk', text: 'Eigen.' }, dutch),
+        ).toBe('Eigen.');
     });
 
     it('names the dishes of a package without a text', () => {

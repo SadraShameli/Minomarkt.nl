@@ -46,10 +46,11 @@ export function localizedPath(address: string, locale: Locale): string {
 
 export function languageAlternates(
     address: string,
+    locales: readonly Locale[],
 ): Readonly<Record<string, string>> {
     return {
         ...Object.fromEntries(
-            LOCALES.map((locale) => [locale, localizedPath(address, locale)]),
+            locales.map((locale) => [locale, localizedPath(address, locale)]),
         ),
         [DEFAULT_ALTERNATE]: localizedPath(address, DEFAULT_LOCALE),
     };

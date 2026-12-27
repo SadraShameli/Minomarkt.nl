@@ -1,24 +1,20 @@
-import type { Category, Menu } from '@minomarkt/shared/shapes/catalogue';
+import type { Category, Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import type { Term } from '@minomarkt/shared/shapes/choices';
-import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import { Locale } from '@minomarkt/shared/values/locale';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
 import {
     categoryDescription,
+    type InLanguage,
     inSentence,
+    type Place,
     tagDescription,
     termDescription,
 } from '~/features/findability';
 import type { Translator } from '~/lib/i18n/translator';
 
 import type { PlaceTexts } from './catalogue-screen';
-import {
-    type CatalogueBook,
-    type CataloguePlace,
-    nameOf,
-    PlaceKind,
-} from './selection';
+import { type CataloguePlace, PlaceKind } from './selection';
 
 export const PlaceSort = {
     Category: 'category',
@@ -28,7 +24,10 @@ export const PlaceSort = {
 
 export type FoundPlace =
     | { readonly category: Category; readonly kind: typeof PlaceSort.Category }
-    | { readonly kind: typeof PlaceSort.Tag; readonly name: string }
+    | {
+          readonly kind: typeof PlaceSort.Tag;
+          readonly tag: Dish['tags'][number];
+      }
     | { readonly kind: typeof PlaceSort.Term; readonly term: Term };
 
 const TERM_KINDS = {
@@ -42,7 +41,7 @@ function headingOfTerm(
     t: Translator<'menu.headings'>,
     locale: Locale,
 ): string {
-    const written = locale === Locale.Dutch ? inSentence(name) : name;
+    const written = inSentence(name, locale);
     switch (kind) {
         case TermKind.Allergen: {
             return t('allergen', { name: written });
@@ -58,11 +57,13 @@ function headingOfTerm(
 
 export function findPlace(
     place: CataloguePlace,
-    { categories, terms }: Menu,
-    book: CatalogueBook,
+    { categories, dishes, terms }: Menu,
 ): FoundPlace | null {
     if (place.kind === PlaceKind.Tag) {
-        return { kind: PlaceSort.Tag, name: nameOf(book, place) };
+        const tag = dishes
+            .flatMap(({ tags }) => tags)
+            .find(({ address }) => address === place.address);
+        return tag ? { kind: PlaceSort.Tag, tag } : null;
     }
     if (place.kind === PlaceKind.Category) {
         const category = categories.find(
@@ -79,9 +80,9 @@ export function findPlace(
 
 export function placeTexts(
     found: FoundPlace,
-    place: Pick<CompanyForSite['address'], 'city' | 'locality'>,
+    place: Place,
     t: Translator<'menu.headings'>,
-    locale: Locale,
+    language: InLanguage,
 ): PlaceTexts {
     switch (found.kind) {
         case PlaceSort.Category: {
@@ -93,22 +94,23 @@ export function placeTexts(
                     categoryDescription(
                         { name, searchDescription: '', text: '' },
                         place,
+                        language,
                     ),
                 title: name,
             };
         }
         case PlaceSort.Tag: {
             return {
-                heading: found.name,
-                text: tagDescription(found.name),
-                title: found.name,
+                heading: found.tag.name,
+                text: tagDescription(found.tag.name, language),
+                title: found.tag.name,
             };
         }
         case PlaceSort.Term: {
             const { term } = found;
             return {
-                heading: headingOfTerm(term, t, locale),
-                text: term.text.trim() || termDescription(term),
+                heading: headingOfTerm(term, t, language.locale),
+                text: term.text.trim() || termDescription(term, language),
                 title: term.name,
             };
         }

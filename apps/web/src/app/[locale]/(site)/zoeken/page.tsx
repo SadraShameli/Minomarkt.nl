@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 
 import { searchMetadata } from '~/features/findability';
+import { readInLanguage } from '~/features/findability/read-in-language';
 import {
     askedSearch,
     searchAddress,
@@ -13,7 +14,10 @@ import { redirect } from '~/lib/i18n/navigation';
 export async function generateMetadata({
     searchParams,
 }: PageProps<'/[locale]/zoeken'>): Promise<Metadata> {
-    return searchMetadata(askedSearch(await searchParams).word);
+    return searchMetadata(
+        askedSearch(await searchParams).word,
+        await readInLanguage(),
+    );
 }
 
 export default async function SearchPage({

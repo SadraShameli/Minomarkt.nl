@@ -6,7 +6,7 @@ import {
     fullAddress,
     NodeName,
     referTo,
-    type ShopFacts,
+    type Site,
     withoutEmpty,
 } from './shop-facts';
 
@@ -18,7 +18,7 @@ interface ListedPage {
 export function listNode(
     address: string,
     shown: readonly ListedPage[],
-    site: Pick<ShopFacts, 'siteAddress'>,
+    site: Site,
 ): CollectionPageLeaf {
     const url = fullAddress(address, site);
     const items = shown.filter((page) => !isPrivateAddress(page.address));

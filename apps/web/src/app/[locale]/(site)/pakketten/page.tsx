@@ -1,5 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import type { Metadata } from 'next';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
@@ -21,11 +22,13 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
+import { readInLanguage } from '~/features/findability/read-in-language';
 import { PackagesScreen } from '~/features/menu/packages/packages-screen';
 import { packagesView } from '~/features/menu/packages/packages-selection';
 import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 import { readGlobal, readSite } from '~/server/content/site';
+import { readPackagesTitleLanguages } from '~/server/content/title-languages';
 import { readMenu, readSettings } from '~/server/shop';
 
 const PackagesPageFields = z.object({
@@ -63,7 +66,7 @@ async function readPackagesPage(searchParams: Promise<SearchParams>) {
         photo: pictured?.squarePhoto ?? pictured?.photo ?? null,
         texts: packagesTexts(fields, pages.packages, {
             name: SHOP_NAME,
-            town: locality || city,
+            town: (locale === DEFAULT_LOCALE && locality) || city,
         }),
         settings,
         town: settings.company.address,
@@ -75,19 +78,23 @@ export async function generateMetadata({
     searchParams,
 }: PageProps<'/[locale]/pakketten'>): Promise<Metadata> {
     await connection();
-    const [{ photo, texts, town, view }, site] = await Promise.all([
-        readPackagesPage(searchParams),
-        readSite(),
-    ]);
+    const [{ photo, texts, town, view }, site, titleLanguages, language] =
+        await Promise.all([
+            readPackagesPage(searchParams),
+            readSite(),
+            readPackagesTitleLanguages(),
+            readInLanguage(),
+        ]);
     return packagesMetadata(
         {
             address: routes.packages,
             description: texts.googleText,
             photo,
             title: texts.title,
+            titleLanguages,
         },
         {
-            locale: await getLocale(),
+            ...language,
             place: town,
             site,
             siteAddress: environment.SITE_ADDRESS,
@@ -100,7 +107,7 @@ export default async function PackagesPage({
     searchParams,
 }: PageProps<'/[locale]/pakketten'>) {
     await connection();
-    const [{ menu, settings, texts, view }, { orderPage, shop }, t] =
+    const [{ menu, settings, texts, view }, { homeName, orderPage, shop }, t] =
         await Promise.all([
             readPackagesPage(searchParams),
             readPageFacts(),
@@ -112,7 +119,7 @@ export default async function PackagesPage({
             current: { address: routes.packages, name: t('title') },
             kind: BreadcrumbKind.Page,
         },
-        orderPage,
+        { homeName, orderPage },
     );
 
     return (
@@ -141,7 +148,7 @@ export default async function PackagesPage({
                         shop,
                     ),
                     restaurantNode(shop),
-                    breadcrumbNode(breadcrumb, shop.siteAddress),
+                    breadcrumbNode(breadcrumb, shop),
                 ]}
             />
         </main>

@@ -49,8 +49,11 @@ export async function generateMetadata({
 export default async function ShownDishPage({
     params,
 }: PageProps<'/[locale]/product/[dish]'>) {
-    const [{ address, page }, menuAnswer, { orderPage, privacyUrl, shop }] =
-        await Promise.all([readShownDish(params), readMenu(), readPageFacts()]);
+    const [
+        { address, page },
+        menuAnswer,
+        { homeName, orderPage, privacyUrl, shop },
+    ] = await Promise.all([readShownDish(params), readMenu(), readPageFacts()]);
     const menu = answered(menuAnswer);
     const { dish, reviews } = page;
     const firstCategory = menu.categories.find(
@@ -70,7 +73,7 @@ export default async function ShownDishPage({
                 : null,
             kind: BreadcrumbKind.Dish,
         },
-        orderPage,
+        { homeName, orderPage },
     );
 
     return (
@@ -101,7 +104,7 @@ export default async function ShownDishPage({
                         shop,
                     ),
                     restaurantNode(shop),
-                    breadcrumbNode(breadcrumb, shop.siteAddress),
+                    breadcrumbNode(breadcrumb, shop),
                 ]}
             />
         </main>

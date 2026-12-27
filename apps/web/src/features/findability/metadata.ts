@@ -8,9 +8,12 @@ import type {
     Package,
 } from '@minomarkt/shared/shapes/catalogue';
 import type { Term } from '@minomarkt/shared/shapes/choices';
-import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
-import { LANGUAGES, type Locale } from '@minomarkt/shared/values/locale';
+import {
+    DEFAULT_LOCALE,
+    type Locale,
+    LOCALES,
+} from '@minomarkt/shared/values/locale';
 import type { Metadata } from 'next';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
@@ -28,11 +31,18 @@ import {
     termDescription,
     textDescription,
 } from './descriptions';
+import {
+    type InLanguage,
+    languageTag,
+    offeredIn,
+    type Place,
+} from './in-language';
 import { socialPhoto } from './social-photo';
 import {
     dishTitle,
     missingPageTitle,
     pageTitle,
+    placeTitle,
     searchPageTitle,
     titleOfListPage,
 } from './titles';
@@ -45,9 +55,8 @@ const OUT_OF_SEARCH = { follow: true, index: false } as const;
 const CLOSED = { follow: false, index: false } as const;
 const ICON_SIZE = 'any';
 
-export interface MetadataFacts {
-    readonly locale: Locale;
-    readonly place: Pick<CompanyForSite['address'], 'city' | 'locality'>;
+export interface MetadataFacts extends InLanguage {
+    readonly place: Place;
     readonly site: SiteView;
     readonly siteAddress: string;
 }
@@ -61,6 +70,7 @@ interface Described {
     readonly pageNumber?: number;
     readonly photos: readonly (PhotoView | null)[];
     readonly title: string;
+    readonly titleLanguages: readonly Locale[];
 }
 
 type Shown<Item> = { readonly address: string } & Item;
@@ -91,25 +101,36 @@ function describe(
         pageNumber = 1,
         photos,
         title: firstTitle,
+        titleLanguages,
     }: Described,
-    { locale, site, siteAddress }: MetadataFacts,
+    { locale, site, siteAddress, t }: MetadataFacts,
 ): Metadata {
-    const title = titleOfListPage(firstTitle, pageNumber);
+    const title = titleOfListPage(firstTitle, pageNumber, { locale, t });
     if (isPrivateAddress(address)) {
         return closed(title);
     }
+    const offered = offeredIn(titleLanguages);
     const canonical = wholeAddress(
-        localizedPath(address, locale),
+        localizedPath(
+            address,
+            offered.includes(locale) ? locale : DEFAULT_LOCALE,
+        ),
         siteAddress,
         pageNumber,
     );
     const languages = Object.fromEntries(
-        Object.entries(languageAlternates(address)).map(([language, page]) => [
-            language,
-            wholeAddress(page, siteAddress, pageNumber),
-        ]),
+        Object.entries(languageAlternates(address, offered)).map(
+            ([language, page]) => [
+                language,
+                wholeAddress(page, siteAddress, pageNumber),
+            ],
+        ),
     );
-    const photo = socialPhoto([...photos, site.socialPhoto], siteAddress);
+    const photo = socialPhoto(
+        [...photos, site.socialPhoto],
+        siteAddress,
+        title,
+    );
     const images = photo === null ? undefined : [photo];
     const shared = {
         description: description || undefined,
@@ -118,7 +139,7 @@ function describe(
     };
     const openGraph = {
         ...shared,
-        locale: LANGUAGES[locale].tag.replace('-', '_'),
+        locale: languageTag(locale).replace('-', '_'),
         siteName: SHOP_NAME,
         url: canonical,
     };
@@ -169,6 +190,7 @@ export function contentPageMetadata(
         | 'searchDescription'
         | 'searchTitle'
         | 'title'
+        | 'titleLanguages'
     >,
     text: string,
     facts: MetadataFacts,
@@ -187,6 +209,7 @@ export function contentPageMetadata(
             pageNumber,
             photos: [photo],
             title: pageTitle({ name: title, searchTitle }),
+            titleLanguages: page.titleLanguages,
         },
         facts,
     );
@@ -194,7 +217,7 @@ export function contentPageMetadata(
 
 export function topicMetadata(
     topic: Omit<TopicView, 'id'>,
-    page: Pick<OpenPage, 'isOutOfGoogle' | 'photo'>,
+    page: Pick<OpenPage, 'isOutOfGoogle' | 'photo' | 'titleLanguages'>,
     text: string,
     facts: MetadataFacts,
     pageNumber = 1,
@@ -212,6 +235,9 @@ export function topicMetadata(
             pageNumber,
             photos: [page.photo],
             title: pageTitle(topic),
+            titleLanguages: topic.titleLanguages.filter((language) =>
+                page.titleLanguages.includes(language),
+            ),
         },
         facts,
     );
@@ -241,6 +267,7 @@ export function articleMetadata(
             isInSearch: !article.isOutOfGoogle,
             photos: [photo],
             title: pageTitle({ name: title, searchTitle }),
+            titleLanguages: article.titleLanguages,
         },
         facts,
     );
@@ -256,6 +283,7 @@ export function dishMetadata(
             | 'searchDescription'
             | 'searchTitle'
             | 'text'
+            | 'titleLanguages'
         >
     >,
     facts: MetadataFacts,
@@ -263,10 +291,11 @@ export function dishMetadata(
     return describe(
         {
             address: dish.address,
-            description: dishDescription(dish, facts.place),
+            description: dishDescription(dish, facts.place, facts),
             isDish: true,
             photos: [dish.photo],
-            title: dishTitle(dish, facts.place.city),
+            title: dishTitle(dish, facts.place, facts),
+            titleLanguages: dish.titleLanguages,
         },
         facts,
     );
@@ -276,7 +305,12 @@ export function categoryMetadata(
     category: Shown<
         Pick<
             Category,
-            'name' | 'photo' | 'searchDescription' | 'searchTitle' | 'text'
+            | 'name'
+            | 'photo'
+            | 'searchDescription'
+            | 'searchTitle'
+            | 'text'
+            | 'titleLanguages'
         >
     >,
     facts: MetadataFacts,
@@ -285,27 +319,33 @@ export function categoryMetadata(
     return describe(
         {
             address: category.address,
-            description: categoryDescription(category, facts.place),
+            description: categoryDescription(category, facts.place, facts),
             pageNumber,
             photos: [category.photo],
-            title: pageTitle(category),
+            title: placeTitle(category, facts.place, facts),
+            titleLanguages: category.titleLanguages,
         },
         facts,
     );
 }
 
 export function tagMetadata(
-    { address, name }: Shown<{ readonly name: string }>,
+    {
+        address,
+        name,
+        titleLanguages,
+    }: Shown<Pick<Dish['tags'][number], 'name' | 'titleLanguages'>>,
     facts: MetadataFacts,
     pageNumber = 1,
 ): Metadata {
     return describe(
         {
             address,
-            description: tagDescription(name),
+            description: tagDescription(name, facts),
             pageNumber,
             photos: [],
-            title: pageTitle({ name, searchTitle: '' }),
+            title: placeTitle({ name, searchTitle: '' }, facts.place, facts),
+            titleLanguages,
         },
         facts,
     );
@@ -319,11 +359,12 @@ export function termMetadata(
     return describe(
         {
             address: term.address,
-            description: termDescription(term),
+            description: termDescription(term, facts),
             isInSearch: false,
             pageNumber,
             photos: [],
             title: pageTitle({ name: term.name, searchTitle: '' }),
+            titleLanguages: LOCALES,
         },
         facts,
     );
@@ -335,6 +376,7 @@ export function packagesMetadata(
         readonly description: string;
         readonly photo: PhotoView | null;
         readonly title: string;
+        readonly titleLanguages: readonly Locale[];
     },
     facts: MetadataFacts,
     pageNumber = 1,
@@ -346,6 +388,7 @@ export function packagesMetadata(
             pageNumber,
             photos: [page.photo],
             title: pageTitle({ name: page.title, searchTitle: '' }),
+            titleLanguages: page.titleLanguages,
         },
         facts,
     );
@@ -361,6 +404,7 @@ export function packageMetadata(
             | 'photo'
             | 'searchDescription'
             | 'searchTitle'
+            | 'titleLanguages'
         >
     >,
     dishes: readonly Pick<Dish, 'id' | 'name'>[],
@@ -372,22 +416,23 @@ export function packageMetadata(
             description: packageDescription(shownPackage, dishes),
             photos: [shownPackage.photo],
             title: pageTitle(shownPackage),
+            titleLanguages: shownPackage.titleLanguages,
         },
         facts,
     );
 }
 
-export function searchMetadata(words: string): Metadata {
+export function searchMetadata(word: string, language: InLanguage): Metadata {
     return {
         robots: OUT_OF_SEARCH,
-        title: { absolute: searchPageTitle(words) },
+        title: { absolute: searchPageTitle(word, language) },
     };
 }
 
-export function missingMetadata(): Metadata {
+export function missingMetadata(language: InLanguage): Metadata {
     return {
         robots: OUT_OF_SEARCH,
-        title: { absolute: missingPageTitle() },
+        title: { absolute: missingPageTitle(language) },
     };
 }
 

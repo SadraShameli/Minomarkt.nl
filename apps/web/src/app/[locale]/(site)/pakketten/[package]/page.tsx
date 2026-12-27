@@ -55,7 +55,7 @@ export default async function ShownPackagePage({
     const [
         { address, dishes, offered, related },
         menuAnswer,
-        { orderPage, shop },
+        { homeName, orderPage, shop },
         t,
     ] = await Promise.all([
         readShownPackage(params),
@@ -70,7 +70,7 @@ export default async function ShownPackagePage({
             kind: BreadcrumbKind.Package,
             packagesPage: { address: routes.packages, name: t('title') },
         },
-        orderPage,
+        { homeName, orderPage },
     );
 
     return (
@@ -99,7 +99,7 @@ export default async function ShownPackagePage({
                         shop,
                     ),
                     restaurantNode(shop),
-                    breadcrumbNode(breadcrumb, shop.siteAddress),
+                    breadcrumbNode(breadcrumb, shop),
                 ]}
             />
         </main>

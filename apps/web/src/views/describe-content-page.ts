@@ -9,6 +9,7 @@ import {
     missingMetadata,
     topicMetadata,
 } from '~/features/findability';
+import { readInLanguage } from '~/features/findability/read-in-language';
 import { askedPage } from '~/features/menu/catalogue/selection';
 import { readTopics } from '~/server/content/articles';
 import { readPage } from '~/server/content/pages';
@@ -39,7 +40,7 @@ export async function describeContentPage(
 ): Promise<Metadata> {
     const page = await readPage(address);
     if (page === null) {
-        return missingMetadata();
+        return missingMetadata(await readInLanguage());
     }
     if (page.needsPassword) {
         return closedMetadata(page.title);
