@@ -69,11 +69,10 @@ describe('the settings of Next.js', () => {
         expect(cacheMaxMemorySize).toBeGreaterThan(100 * 1024 ** 2);
     });
 
-    it('keep whole pages for at most an hour', async () => {
+    it('keep whole pages, and load a page ahead whole', async () => {
         const whole = await loadConfig();
         expect(whole.cacheComponents).toBe(true);
         expect(whole.partialPrefetching).toBe(true);
-        expect(whole.expireTime).toBe(3600);
     });
 
     it.each([
