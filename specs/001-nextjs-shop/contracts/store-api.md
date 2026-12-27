@@ -221,6 +221,8 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 | Dishes, choices, packages, settings, hours, status | Until Medusa reports a change to `POST /internal/refresh` on the site (shared secret, names of the tags), and never longer than 60 seconds |
 | Pages | Until Payload saves, and never longer than 60 seconds |
 
+Never longer than 60 seconds counts as long as Medusa or Payload answers. When one is silent, the last answer stays, so that the pages stay.
+
 The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. The internal addresses of both programs are in [between-parts.md](between-parts.md#internal-addresses).
 
 ## Cookies and storage

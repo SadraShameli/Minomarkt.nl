@@ -1,19 +1,11 @@
-import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { Category } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
 import type { RedirectView } from '~/server/content';
 import { articleDishes } from '~/views/article/article-dishes';
 
-function dish(id: string, changes: Partial<Dish> = {}): Dish {
-    return {
-        address: id,
-        availability: DishAvailability.Available,
-        hiddenFromList: false,
-        id,
-        ...changes,
-    } as Dish;
-}
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 
 function category(id: string, ...bestSoldDishIds: string[]): Category {
     return { address: id, bestSoldDishIds, id } as Category;
@@ -25,9 +17,11 @@ const menu = {
         category('kapsalon', 'k1', 'k2'),
     ],
     dishes: [
-        ...['p1', 'p2', 'p3', 'p4', 'k1', 'k2', 'cola'].map((id) => dish(id)),
-        dish('op', { availability: DishAvailability.SoldOut }),
-        dish('verborgen', { hiddenFromList: true }),
+        ...['p1', 'p2', 'p3', 'p4', 'k1', 'k2', 'cola'].map((id) =>
+            sampleDish(id),
+        ),
+        sampleDish('op', { availability: DishAvailability.SoldOut }),
+        sampleDish('verborgen', { hiddenFromList: true }),
     ],
 };
 

@@ -131,7 +131,7 @@ export const customers = {
             traces: 'Sporen in de techniek',
         },
         stays: {
-            backups: 'Back-ups verdwijnen vanzelf na 35 dagen.',
+            backups: 'Back-ups verdwijnen normaal vanzelf binnen 30 dagen.',
             orders: 'Nummer, gerechten, bedragen en btw van bestellingen, voor de Belastingdienst.',
             refusals:
                 'Afmeldingen en gebruikte kortingscodes, zonder naam of adres.',

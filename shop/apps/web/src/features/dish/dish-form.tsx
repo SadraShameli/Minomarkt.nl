@@ -5,7 +5,6 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import {
     type FormEvent,
@@ -44,11 +43,12 @@ import {
 import { dishWindows } from './window-data';
 import { ClosedFoot, WindowFoot } from './window-foot';
 import { OrderWindowLayout, WindowSide } from './window-layout';
+import type { WindowDish } from './window-shapes';
 
 export interface DishFormProps {
     readonly change?: CartLine | undefined;
     readonly children: ReactNode;
-    readonly dish: Dish;
+    readonly dish: WindowDish;
     readonly onDone: () => void;
     readonly side: ReactNode;
     readonly startAt: RefObject<HTMLElement | null>;

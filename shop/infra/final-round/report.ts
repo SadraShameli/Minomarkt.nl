@@ -122,7 +122,7 @@ function headline(round: Round): string {
     }
     const wrong = stepsIn(State.Wrong, round).length;
     const open = stepsIn(State.Open, round).length;
-    return `De winkel mag nog niet live. Fout: ${wrong}. Nog open: ${open}. Ontbreekt: ${missingIn(round).length}.`;
+    return `De winkel mag nog niet live. Fout: ${wrong}. Nog open: ${open}. Zonder test: ${missingIn(round).length}.`;
 }
 
 function section(title: string, lines: readonly string[]): readonly string[] {
@@ -186,7 +186,7 @@ export function writeReport(round: Round): string {
             wrong.map((step) => tellWrong(step, round)),
         ),
         ...section(
-            'Ontbreekt',
+            'Zonder test',
             missingIn(round).map((line) => `- ${line}`),
         ),
         ...section('Nog open', stepsIn(State.Open, round).map(tellOpen)),

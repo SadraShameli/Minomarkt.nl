@@ -82,7 +82,7 @@ Before the round:
 2. Install k6 (`brew install k6`), `wp`, and the browsers: `bunx --bun --no-install playwright install chromium webkit`.
 3. Give Docker 8 GB of memory: Docker Desktop, Settings, Resources. The four programs run from images for the server's processor, so on a Mac they are emulated.
 4. Put `CURRENT_SHOP_FOLDER` in `.env.local`, the folder of the current shop on this computer, and start that shop with its database.
-5. Make `.env.release`. For the money checks at Mollie itself: `MOLLIE_TEST_KEY`. For the 50 people at once, the shop in the mode `test` on the server, filled with the invented data: `SHOP_MODE=test`, `MEDUSA_URL`, `MEDUSA_DATABASE_URL`, `REDIS_URL`, `RENDER_URL`, `SITE_URL`, `SITE_KEY` and `MEDUSA_PUBLISHABLE_KEY`. A name that is missing makes its step red; it never falls back to the local shop.
+5. Make `.env.release`. For the money checks at Mollie itself: `MOLLIE_TEST_KEY`. Today's shop keeps that key in the option `mollie-payments-for-woocommerce_test_api_key`: read only that name with `wp option get`, straight into the file, and never show it. Do not search on a part of the name, because that also finds the live key. These checks need internet, and refuse a key that does not start with `test_`. For the 50 people at once, the shop in the mode `test` on the server, filled with the invented data: `SHOP_MODE=test`, `MEDUSA_URL`, `MEDUSA_DATABASE_URL`, `REDIS_URL`, `RENDER_URL`, `SITE_URL`, `SITE_KEY` and `MEDUSA_PUBLISHABLE_KEY`. A name that is missing makes its step red; it never falls back to the local shop.
 6. Close what uses much memory, and start between 06:00 and 17:00.
 
 `bun infra/final-round/ready.ts` says what is still missing, in a few seconds. The round starts with the same look, and goes on with everything that is possible.
@@ -90,7 +90,7 @@ Before the round:
 What the round does by itself:
 
 - **A fault stops nothing.** Every step has a longest time and its own log, and the report names all faults at once. Only when the shop does not start, or runs another version, the steps in that shop wait for the next time.
-- **A step in which no test ran is red**, and a file of which nothing ran in any step stands under "Ontbreekt".
+- **A step in which no test ran is red**, and a file of which nothing ran in any step stands under "Zonder test".
 - **Memory.** The checks of the code go one after the other, next to the tests against Medusa. After that they are done, and only then the shop and the browsers start.
 - **Speed.** Today's shop is measured in the same round, just before the new one: 50 visits, reading only. Nothing of that is committed. On a computer with another processor than the server a time that is too high proves nothing; the report then asks for a measurement on the server.
 - **After a repair:** commit, a new tag `shop-image-*`, then `--failed`. When all is green: the whole round once more.

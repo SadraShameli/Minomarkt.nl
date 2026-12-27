@@ -36,15 +36,23 @@ import {
     signInWithPassword,
 } from '~/server/shop';
 
-const { incoming, KEY, readHeaders, readSession, SITE_KEY } = vi.hoisted(
-    () => ({
-        incoming: new Map<string, string>(),
-        KEY: 'pk_invented',
-        readHeaders: vi.fn(),
-        readSession: vi.fn(),
-        SITE_KEY: 'invented-key-of-this-test-only-1',
-    }),
-);
+const {
+    earlier,
+    incoming,
+    keepAs,
+    KEY,
+    readHeaders,
+    readSession,
+    SITE_KEY,
+} = vi.hoisted(() => ({
+    earlier: [] as unknown[],
+    incoming: new Map<string, string>(),
+    keepAs: vi.fn(),
+    KEY: 'pk_invented',
+    readHeaders: vi.fn(),
+    readSession: vi.fn(),
+    SITE_KEY: 'invented-key-of-this-test-only-1',
+}));
 
 vi.mock('~/environment', () => ({
     environment: {
@@ -55,6 +63,23 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('next/headers', () => ({ headers: readHeaders }));
 vi.mock('~/server/session', () => ({ readSession }));
+vi.mock('next/cache', () => ({
+    unstable_cache: (
+        read: () => Promise<unknown>,
+        _name: string[],
+        keeping: object,
+    ) => {
+        keepAs(keeping);
+        return async () => {
+            const [old] = earlier.splice(0);
+            if (old === undefined) {
+                return read();
+            }
+            read().catch(() => undefined);
+            return old;
+        };
+    },
+}));
 
 const PLACE = 'http://medusa.example.test:9000/store/shop';
 const MENU = { categories: [], dishes: [], packages: [], terms: [] };
@@ -187,8 +212,9 @@ describe('what everybody may see', () => {
         ask.mockResolvedValue(Response.json(MENU));
         await expect(readMenu()).resolves.toEqual(MENU);
         expect(lastAddress()).toBe(`${PLACE}/menu`);
-        expect(ask.mock.lastCall?.[1]).toMatchObject({
-            next: { revalidate: 60, tags: ['menu'] },
+        expect(keepAs).toHaveBeenLastCalledWith({
+            revalidate: 60,
+            tags: ['menu'],
         });
         expect(lastHeaders().get('x-site-key')).toBe(SITE_KEY);
         expect(lastHeaders().get('x-publishable-api-key')).toBe(KEY);
@@ -205,9 +231,61 @@ describe('what everybody may see', () => {
 
     it('follows the settings and the hours in the status', async () => {
         ask.mockResolvedValue(Response.json(STATUS));
-        await expect(readStatus()).resolves.toEqual(STATUS);
-        expect(ask.mock.lastCall?.[1]).toMatchObject({
-            next: { revalidate: 60, tags: ['settings', 'hours'] },
+        await expect(readStatus()).resolves.toEqual({
+            ...STATUS,
+            now: expect.any(String),
+        });
+        expect(keepAs).toHaveBeenLastCalledWith({
+            revalidate: 60,
+            tags: ['settings', 'hours'],
+        });
+    });
+
+    describe('and is older than 60 seconds', () => {
+        beforeEach(() => {
+            earlier.push({ readAt: Date.now() - 60_000, value: STATUS });
+        });
+
+        it('is asked again before the page is made', async () => {
+            const closed = { ...STATUS, orderingOn: false };
+            ask.mockResolvedValue(Response.json(closed));
+            await expect(readStatus()).resolves.toMatchObject({
+                orderingOn: false,
+            });
+            expect(ask).toHaveBeenCalledTimes(1);
+        });
+
+        it('stays when the shop gives no answer', async () => {
+            ask.mockRejectedValue(new TypeError('fetch failed'));
+            await expect(readStatus()).resolves.toMatchObject({
+                orderingOn: true,
+            });
+        });
+
+        it('names the moment of showing, not the moment of asking', async () => {
+            const before = Date.now();
+            ask.mockRejectedValue(new TypeError('fetch failed'));
+            const status = await readStatus();
+            expect(isProblem(status)).toBe(false);
+            expect(
+                isProblem(status) ? 0 : Date.parse(status.now),
+            ).toBeGreaterThanOrEqual(before);
+        });
+
+        it('is gone when the shop says so', async () => {
+            ask.mockResolvedValue(new Response(null, { status: 404 }));
+            await expect(readStatus()).resolves.toEqual({
+                code: ProblemCode.NotFound,
+                values: {},
+            });
+        });
+    });
+
+    it('is a refusal when nothing was kept and the shop is silent', async () => {
+        ask.mockRejectedValue(new TypeError('fetch failed'));
+        await expect(readMenu()).resolves.toEqual({
+            code: ProblemCode.Busy,
+            values: {},
         });
     });
 });
