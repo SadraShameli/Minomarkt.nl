@@ -6,7 +6,6 @@ import {
     createProductCategoriesWorkflow,
     updateProductCategoriesWorkflow,
 } from '@medusajs/medusa/core-flows';
-import listener from '@minomarkt/medusa/src/subscribers/catalogue/category-upkeep';
 import { changeCategoryMetadata } from '@minomarkt/medusa/src/workflows/catalogue/category-metadata';
 import { readCategory } from '@minomarkt/medusa/src/workflows/catalogue/read/read-category';
 import { saveCategory } from '@minomarkt/medusa/src/workflows/catalogue/save-category';
@@ -17,12 +16,10 @@ import {
     CategoryKind,
     CategoryPlace,
 } from '@minomarkt/shared/values/catalogue';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
 import { actOf, makeCategory, makeOwner, problemOf } from './catalogue.ts';
-
-const LONGEST_WAIT = { timeout: 10_000 } as const;
 
 const FILLED: CategoryInput = {
     hidden_places: [CategoryPlace.Header],
@@ -73,14 +70,6 @@ async function create(rank?: number, parentId?: string): Promise<string> {
     return category.id;
 }
 
-function hearCreated(id: string): Promise<void> {
-    return listener({
-        container: shop.scope,
-        event: { data: { id }, name: 'product-category.created' },
-        pluginOptions: {},
-    });
-}
-
 beforeAll(async () => {
     shop = await startShop();
     owner = await makeOwner(shop.scope);
@@ -117,8 +106,8 @@ describe('saving a category', () => {
     });
 });
 
-describe('the upkeep of categories', () => {
-    it('empties the short name after a new name in the screen of Medusa', async () => {
+describe("a category in Medusa's own screen", () => {
+    it('loses its short name with a new name, and nothing else', async () => {
         const id = await makeCategory(shop.scope);
         await save(id, FILLED);
         await updateProductCategoriesWorkflow(shop.scope).run({
@@ -127,37 +116,24 @@ describe('the upkeep of categories', () => {
                 update: { name: `Nieuw ${randomUUID()}` },
             },
         });
-        await vi.waitFor(async () => {
-            const { metadata } = await storedCategory(id);
-            expect(metadata).not.toHaveProperty('home_name');
-            expect(metadata).toMatchObject({ kind: CategoryKind.Pizza });
-        }, LONGEST_WAIT);
-    });
-
-    it('keeps the short name when only the text changes', async () => {
-        const id = await makeCategory(shop.scope);
-        await save(id, FILLED);
-        await updateProductCategoriesWorkflow(shop.scope).run({
-            input: { selector: { id }, update: { description: 'Nieuw' } },
+        expect((await readCategory(shop.scope, id)).category).toEqual({
+            ...FILLED,
+            home_name: null,
         });
-        await hearCreated(id);
-        expect((await readCategory(shop.scope, id)).category.home_name).toBe(
-            FILLED.home_name,
-        );
     });
 
-    it('puts a new category at the end, also under another one', async () => {
+    it('stands at the end when it is new, also under another one', async () => {
         const [first, last] = [await create(), await create()];
         const ranks = [await storedCategory(first), await storedCategory(last)];
         expect(ranks[1]?.rank).toBe((ranks[0]?.rank ?? 0) + 1);
 
         const parentId = await create();
-        const child = await create(0, parentId);
-        const newChild = await create(0, parentId);
-        await hearCreated(newChild);
-        await vi.waitFor(async () => {
-            expect((await storedCategory(child)).rank).toBe(0);
-            expect((await storedCategory(newChild)).rank).toBe(1);
-        }, LONGEST_WAIT);
+        const children = [
+            await create(0, parentId),
+            await create(0, parentId),
+            await create(0, parentId),
+        ];
+        const placed = await Promise.all(children.map(storedCategory));
+        expect(placed.map(({ rank }) => rank)).toEqual([0, 1, 2]);
     });
 });

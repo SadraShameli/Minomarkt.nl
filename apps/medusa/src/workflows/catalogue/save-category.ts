@@ -87,7 +87,7 @@ const writeCategory = createStep(
     },
 );
 
-export const tellCategoryChanged = createStep(
+const tellCategoryChanged = createStep(
     'tell-category-changed',
     async (
         { categoryId }: { categoryId: string },

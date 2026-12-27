@@ -48,7 +48,7 @@ export interface CategoryForOwner {
     readonly state: string;
 }
 
-export function hasNewName(
+function hasNewName(
     metadata: StoredCategory['metadata'],
     name: string,
 ): boolean {
@@ -79,10 +79,10 @@ export function fieldsOfCategory(
     };
 }
 
-export async function findStoredCategory(
+export async function readStoredCategory(
     scope: MedusaContainer,
     categoryId: string,
-): Promise<StoredCategory | null> {
+): Promise<StoredCategory> {
     const [row] = await scope
         .resolve(Modules.PRODUCT)
         .listProductCategories(
@@ -90,7 +90,7 @@ export async function findStoredCategory(
             { select: ['id', 'metadata', 'name'], take: 1 },
         );
     if (!row) {
-        return null;
+        return throwProblem(ProblemCode.NotFound, {});
     }
     const metadata = row.metadata ?? null;
     return {
@@ -99,16 +99,6 @@ export async function findStoredCategory(
         metadata,
         name: row.name,
     };
-}
-
-export async function readStoredCategory(
-    scope: MedusaContainer,
-    categoryId: string,
-): Promise<StoredCategory> {
-    return (
-        (await findStoredCategory(scope, categoryId)) ??
-        throwProblem(ProblemCode.NotFound, {})
-    );
 }
 
 export async function readCategory(

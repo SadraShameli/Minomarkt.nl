@@ -100,6 +100,7 @@ const StoredCategory = z.object({
         .object({
             hidden_places: z.array(z.enum(CategoryPlace)).nullish(),
             home_name: z.string().nullish(),
+            home_name_of: z.string().nullish(),
             home_position: z.int().nullish(),
             kind: z.enum(CategoryKind).nullish(),
             photo_address: z.string().nullish(),

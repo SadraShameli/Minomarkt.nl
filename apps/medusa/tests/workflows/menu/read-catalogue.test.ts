@@ -466,6 +466,31 @@ describe('a category', () => {
             'oven',
         ]);
     });
+
+    it.each([
+        ['of this name', 'Pizza’s', 'Pizza'],
+        ['of an earlier name', 'Rond', 'Pizza’s'],
+    ])('shows a short name %s', (_, home_name_of, shortName) => {
+        const { categories } = assembleCatalogue(
+            {
+                ...ONE_DISH,
+                categories: [
+                    {
+                        description: null,
+                        handle: 'pizzas',
+                        id: 'pizzas',
+                        metadata: { home_name: 'Pizza', home_name_of },
+                        name: 'Pizza’s',
+                        parent_category_id: null,
+                        rank: 0,
+                        updated_at: LONG_AGO,
+                    },
+                ],
+            },
+            NOW,
+        );
+        expect(categories[0]?.shortName).toBe(shortName);
+    });
 });
 
 describe('the last change', () => {

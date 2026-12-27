@@ -23,8 +23,7 @@ import {
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
 
-import { textOrNull } from '~/lib/text-or-null';
-
+import { fieldsOfCategory } from '../catalogue/read/read-category.ts';
 import {
     lacksRequiredAnswer,
     orderGroups,
@@ -522,7 +521,7 @@ function toCategory(
         parentId: parent_category_id,
         address: handle,
         name,
-        shortName: textOrNull(metadata?.home_name) ?? name,
+        shortName: fieldsOfCategory(metadata ?? null, name).home_name ?? name,
         kind: metadata?.kind ?? null,
         text: description ?? '',
         photo: photoId && photoAddress ? toPhoto(photoId, photoAddress) : null,
