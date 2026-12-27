@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
-import { makeInvoice } from '~/workflows/documents/make-invoice';
+import { makeInvoice } from '~/workflows/documents/make-document';
 import { readBody } from '~/workflows/settings/input';
 
 const Body = z.object({ buyer: Buyer });
