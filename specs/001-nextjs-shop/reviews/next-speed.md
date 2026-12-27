@@ -217,13 +217,13 @@ Gains are expectations until a real build is measured. Effort: S is hours, M is 
 
 | # | State on 27 December, 16:30 | Commit or reason |
 | --- | --- | --- |
-| 1 | **Done** | `f6858d451`, `28e81fa41`: after 80 ms of rest, only public pages (`lib/i18n/link.tsx`). A page loaded ahead is used for 30 seconds (`staleTimes` in `next.config.ts`). Not on a phone: links in view load nothing ahead |
+| 1 | **Done** | `f6858d451`, `28e81fa41`: after 80 ms of rest, only public pages (`lib/i18n/link.tsx`). A page loaded ahead is used for 30 seconds (`staleTimes` in `next.config.ts`). On a phone only a touch longer than that counts: links in view load nothing ahead |
 | 2 | **Done**, about 30 kB instead of 200 | `61499fe85` for the cart, the menu, the order page, the checkout, signing in and the dishes of the home page; `17d43bf36` for what was left and worth it. See below |
 | 3 | **Open** | `connection()` still stands in the layout, and `when-made.test.ts` guards it. Way A does not fit Cache Components, so first decide about 10 |
 | 4 | **Done** | `4684247e6`, `cfcd8a6a9`; the owner agreed (C83) |
 | 5 | **Done** | `d4cd3166a`, `1a3db8b5b`, `bfeecac77` |
 | 6 | **Done** | `113242253` |
-| 7 | **Open** | No `loading` file or Suspense on category, packages and search. Change 1 covers a mouse and a keyboard, not a finger. Cache Components asks for the same Suspense, so do it there |
+| 7 | **Open** | No `loading` file or Suspense on category, packages and search. Change 1 covers a mouse and a keyboard, and hardly a finger. Cache Components asks for the same Suspense, so do it there |
 | 8 | **Partly done, open** | `18ea33408` sends only the shown parts of a dish, `6d0abc425` each drawing once. The structured data still stands in the page twice: as HTML and in what Next.js sends to React |
 | 9 | **Done** | `ed692781f` |
 | 10 | **Open** | On trial in the branch `t3/cache-components-on-a-branch-of-its-own`, not merged |
