@@ -40,6 +40,11 @@ export type Session = z.infer<typeof Session>;
 export const SignedIn = Session.extend({ newAccount: z.boolean() });
 export type SignedIn = z.infer<typeof SignedIn>;
 
+const passwordCode = z.string().min(1).nullable();
+
+export const SignedInWithProof = SignedIn.extend({ passwordCode });
+export type SignedInWithProof = z.infer<typeof SignedInWithProof>;
+
 export const PasswordSignInInput = z.object({
     email,
     password,
@@ -61,9 +66,8 @@ export const LinkView = z.object({
 });
 export type LinkView = z.infer<typeof LinkView>;
 
-export const SignedInByLink = SignedIn.extend({
+export const SignedInByLink = SignedInWithProof.extend({
     addedOrders: z.int().nonnegative(),
-    passwordCode: z.string().min(1).nullable(),
     returnTo: z.enum(AccountPlace),
 });
 export type SignedInByLink = z.infer<typeof SignedInByLink>;
@@ -86,7 +90,7 @@ export const GoogleFinishInput = CodeInput.extend({
 export type GoogleFinishInput = z.infer<typeof GoogleFinishInput>;
 
 export const GoogleFinished = z.discriminatedUnion('purpose', [
-    SignedIn.extend({
+    SignedInWithProof.extend({
         purpose: z.literal(GooglePurpose.SignIn),
         returnTo: z.enum(AccountPlace),
     }),
@@ -115,8 +119,11 @@ export const EmailChangeInput = z.object({
 });
 export type EmailChangeInput = z.infer<typeof EmailChangeInput>;
 
+export const EmailChanged = z.object({ passwordCode });
+export type EmailChanged = z.infer<typeof EmailChanged>;
+
 export const EmailUndone = z.object({
     result: z.enum(EmailUndoResult),
-    passwordCode: z.string().min(1).nullable(),
+    passwordCode,
 });
 export type EmailUndone = z.infer<typeof EmailUndone>;

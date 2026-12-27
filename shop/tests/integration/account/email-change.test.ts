@@ -137,7 +137,10 @@ describe('confirming another address', () => {
             time: new Date(),
         });
         const code = await makeCode(LinkKind.EmailChange, newEmail);
-        expect((await confirm(code)).status).toBe(200);
+        expect(await confirm(code)).toEqual({
+            answer: { passwordCode: null },
+            status: 200,
+        });
         expect(await addressOfAccount()).toBe(newEmail);
         expect((await accounts.profileOf(customerId))?.confirmed_email).toBe(
             newEmail,
@@ -152,6 +155,29 @@ describe('confirming another address', () => {
         expect(await confirm(code)).toMatchObject({
             answer: { code: 'link_used' },
         });
+    });
+
+    it('ends every way of an account that was never confirmed', async () => {
+        await accounts.people.changeProfile(customerId, {
+            confirmed_email: null,
+        });
+        await accounts.addGoogle(newAddress(), randomUUID(), customerId);
+        const earlier = await accounts.tokenOf(customerId);
+        const { answer } = await confirm(
+            await makeCode(LinkKind.EmailChange, newEmail),
+        );
+        expect(await accounts.providersOf(customerId)).toEqual([]);
+        expect(await accounts.isSignedIn(earlier)).toBe(false);
+        expect((await signIn(newEmail)).status).toBe(401);
+        expect((await accounts.profileOf(customerId))?.confirmed_email).toBe(
+            newEmail,
+        );
+        const chosen = await accounts.post('account/password/set', {
+            code: answer.passwordCode,
+            password: 'een nieuw woord',
+        });
+        expect(chosen.status).toBe(200);
+        expect((await signIn(newEmail, 'een nieuw woord')).status).toBe(200);
     });
 
     it('changes nothing when the address has an account', async () => {

@@ -9,6 +9,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { updateCustomersWorkflow } from '@medusajs/medusa/core-flows';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import type { EmailChanged } from '@minomarkt/shared/shapes/sign-in';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     ActorKind,
@@ -27,7 +28,7 @@ import {
     sendMovedNewsletter,
 } from '../newsletter/move-newsletter.ts';
 import { allowAccountMail } from './allow-mail.ts';
-import { noteConfirmedAddress } from './confirmed-address.ts';
+import { codeForNewPassword, confirmAddress } from './confirmed-address.ts';
 import { readContact } from './contact.ts';
 import { cleanAddress, underAddressLocks } from './email-address.ts';
 import { findCustomerId } from './finish-sign-in.ts';
@@ -203,10 +204,6 @@ export function putOnAddress(change: WorkflowData<AddressChange>): void {
             to: given.newEmail,
         })),
     );
-    noteConfirmedAddress({
-        customerId: change.customerId,
-        email: change.newEmail,
-    });
     copyRefusals(change);
     moveNewsletter(change);
 }
@@ -216,14 +213,22 @@ const confirmChange = createWorkflow(
     (input: WorkflowData<ConfirmedChange>) => {
         useOneTimeLink({ code: input.code, kind: LinkKind.EmailChange });
         putOnAddress(input);
-        return new WorkflowResponse(input.customerId);
+        const { customerId, newEmail: email, oldEmail } = input;
+        const confirmed = confirmAddress({
+            customerId,
+            email,
+            previousEmail: oldEmail,
+        });
+        return new WorkflowResponse({
+            passwordCode: codeForNewPassword({ customerId, email }, confirmed),
+        });
     },
 );
 
 export async function confirmEmailChange(
     scope: MedusaContainer,
     code: string,
-): Promise<void> {
+): Promise<EmailChanged> {
     const { kind, subject, target } = await scope
         .resolve<PeopleService>(PEOPLE_MODULE)
         .lookAtLink({ code });
@@ -232,7 +237,8 @@ export async function confirmEmailChange(
     }
     const newEmail = cleanAddress(target);
     const { email: oldEmail } = await readContact(scope, subject);
-    await underAddressLocks(scope, [oldEmail, newEmail], async () => {
+    const addresses = [oldEmail, newEmail];
+    const changed = await underAddressLocks(scope, addresses, async () => {
         const { email } = await readContact(scope, subject);
         if (email !== oldEmail) {
             throwProblem(ProblemCode.Busy, {});
@@ -240,13 +246,15 @@ export async function confirmEmailChange(
         if ((await findCustomerId(scope, newEmail)) !== null) {
             throwProblem(ProblemCode.AddressInUse, {});
         }
-        await confirmChange(scope).run({
+        const { result } = await confirmChange(scope).run({
             input: { code, customerId: subject, newEmail, oldEmail },
         });
+        return result;
     });
     await sendMovedNewsletter(scope, {
         customerId: subject,
         newEmail,
         oldEmail,
     });
+    return changed;
 }

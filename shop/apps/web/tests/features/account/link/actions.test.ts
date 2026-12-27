@@ -60,7 +60,7 @@ it('asks a new password when an unproven one was removed', async () => {
         address: '/account/wachtwoord-vergeten/?hersteld=confirmed',
     });
     expect(undoneText('confirmed')).toBe(
-        'Je e-mailadres is bevestigd. Kies een nieuw wachtwoord.',
+        'Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord.',
     );
     expect(mocks.startSession).toHaveBeenCalledOnce();
     expect(mocks.writeLinkCode).toHaveBeenCalledExactlyOnceWith('next-code');
@@ -76,10 +76,20 @@ it('tells how many earlier orders were added', async () => {
 });
 
 it('confirms another address', async () => {
-    mocks.confirmEmailChange.mockResolvedValue({ received: true });
+    mocks.confirmEmailChange.mockResolvedValue({ passwordCode: null });
     expect(await submitLink(LinkKind.EmailChange)).toEqual({
         done: 'Je e-mailadres is gewijzigd.',
     });
+    expect(mocks.clearSession).not.toHaveBeenCalled();
+});
+
+it('asks a new password when the old address was never confirmed', async () => {
+    mocks.confirmEmailChange.mockResolvedValue({ passwordCode: 'next-code' });
+    expect(await submitLink(LinkKind.EmailChange)).toEqual({
+        address: '/account/wachtwoord-vergeten/?hersteld=confirmed',
+    });
+    expect(mocks.clearSession).toHaveBeenCalledOnce();
+    expect(mocks.writeLinkCode).toHaveBeenCalledExactlyOnceWith('next-code');
 });
 
 it('goes on to a new password after an undo', async () => {

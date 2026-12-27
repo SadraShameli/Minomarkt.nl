@@ -9,7 +9,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { throwProblem } from '~/lib/problem';
 import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { trimPassword } from '~/modules/old-password/wordpress-hash';
-import { customerIdOf } from './finish-sign-in.ts';
+import { customerIdOf } from './customer-of-identity.ts';
 
 export const PASSWORD_PROVIDER = 'emailpass';
 
@@ -121,20 +121,6 @@ export async function dropLoosePasswords(
     await auth.deleteAuthIdentities(loose.map(({ id }) => id));
     return loose;
 }
-
-export const dropLoosePasswordsStep = createStep(
-    'drop-loose-passwords',
-    async (email: string, { container }) =>
-        new StepResponse(
-            undefined,
-            await dropLoosePasswords(container, email),
-        ),
-    async (loose, { container }) => {
-        if (loose) {
-            await container.resolve(Modules.AUTH).createAuthIdentities(loose);
-        }
-    },
-);
 
 export function isOfProvider(
     { provider_identities }: AuthIdentityDTO,
