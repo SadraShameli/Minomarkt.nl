@@ -1,7 +1,6 @@
 'use client';
 
 import type { DepositMode } from '@minomarkt/shared/values/order';
-import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import {
     type ComponentProps,
@@ -18,6 +17,7 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { StepButtons } from '~/components/page/step-buttons';
 import { followFinger, isSwiped } from '~/lib/swipe';
+import { usePan } from '~/lib/use-pan';
 import { cn } from '~/lib/utils';
 import type { DishGroup, HomeDish } from '~/views/home/dish-groups';
 
@@ -105,6 +105,7 @@ export function DishShow({
     const changes = useRef(0);
     const lastDrag = useRef(0);
     const isDragging = useRef(false);
+    const isPanning = useRef(false);
     const [groupKey, setGroupKey] = useState(firstGroup.key);
     const [place, setPlace] = useState(0);
     const [shown, setShown] = useState(firstSlide);
@@ -215,6 +216,42 @@ export function DishShow({
         !(target instanceof Element) ||
         target.closest('[data-dish-categories]') === null;
 
+    usePan(stage, {
+        onEnd: (event, pan) => {
+            isPanning.current = false;
+            if (!isDragging.current) {
+                return;
+            }
+            isDragging.current = false;
+            lastDrag.current = event.timeStamp;
+            const width = Math.min(
+                WIDEST_SWIPE,
+                (stage.current?.offsetWidth ?? 0) * SWIPE_SHARE,
+            );
+            const next = place - Math.sign(pan.offset.x);
+            const steps =
+                event.type !== 'pointercancel' &&
+                isSwiped(pan, width) &&
+                slides[next] !== undefined;
+            if (steps) {
+                show(next, Axis.Across);
+            } else {
+                letPhotoGo(elementOf(shown?.id));
+            }
+        },
+        onMove: ({ target }, { offset }) => {
+            if (!isPanning.current) {
+                isPanning.current = true;
+                isDragging.current =
+                    isFree(target) && Math.abs(offset.x) >= Math.abs(offset.y);
+            }
+            if (isDragging.current) {
+                setLeaving([]);
+                holdPhoto(elementOf(shown?.id), followFinger(offset.x));
+            }
+        },
+    });
+
     const loadNear = useEffectEvent(() => {
         const near = slides.slice(
             Math.max(0, place - LOAD_BEHIND),
@@ -290,45 +327,13 @@ export function DishShow({
                 data-dishes={isTouched ? 'touched' : 'untouched'}
                 {...props}
             >
-                <motion.div
+                <div
                     className="relative h-(--stage-height) touch-pan-y touch-pinch-zoom select-none"
                     data-dish-stage=""
                     onClickCapture={ignoreClickAfterDrag}
                     onDragStartCapture={(event) => event.preventDefault()}
-                    onPan={(_, { offset }) => {
-                        if (isDragging.current) {
-                            setLeaving([]);
-                            holdPhoto(
-                                elementOf(shown?.id),
-                                followFinger(offset.x),
-                            );
-                        }
-                    }}
-                    onPanEnd={(event, pan) => {
-                        if (!isDragging.current) {
-                            return;
-                        }
-                        isDragging.current = false;
-                        lastDrag.current = event.timeStamp;
-                        const width = Math.min(
-                            WIDEST_SWIPE,
-                            (stage.current?.offsetWidth ?? 0) * SWIPE_SHARE,
-                        );
-                        const next = place - Math.sign(pan.offset.x);
-                        const steps =
-                            event.type !== 'pointercancel' &&
-                            isSwiped(pan, width) &&
-                            slides[next] !== undefined;
-                        if (steps) {
-                            show(next, Axis.Across);
-                        } else {
-                            letPhotoGo(elementOf(shown?.id));
-                        }
-                    }}
-                    onPanStart={({ target }, { offset }) => {
-                        isDragging.current =
-                            isFree(target) &&
-                            Math.abs(offset.x) >= Math.abs(offset.y);
+                    onPointerDownCapture={() => {
+                        isPanning.current = false;
                     }}
                     ref={stage}
                 >
@@ -399,7 +404,7 @@ export function DishShow({
                             place: place + 1,
                         })}
                     </p>
-                </motion.div>
+                </div>
             </section>
             <div
                 className="hidden h-[calc((var(--dish-count)-0.5)*0.62*100svh)] motion-safe:block noscript:hidden! [@media(min-width:901px)_and_(min-height:501px)]:h-[calc((var(--dish-count)-0.5)*0.58*100svh)]"
