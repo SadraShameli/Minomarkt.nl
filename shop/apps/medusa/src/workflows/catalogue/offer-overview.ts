@@ -275,11 +275,11 @@ export function startChangingOffer(
         person,
         { action: StaffAction.CatalogueEdit, subject: id },
         async (act) => {
-            const offer = await readOffer(scope, id);
-            const { endsAt, otherDishes, startsAt } = await readOneOffer(
-                scope,
-                id,
-            );
+            const [offer, { endsAt, otherDishes, startsAt }] =
+                await Promise.all([
+                    readOffer(scope, id),
+                    readOneOffer(scope, id),
+                ]);
             const hasSameDays =
                 isSameMoment(days.ends_at, endsAt) &&
                 isSameMoment(days.starts_at, startsAt);

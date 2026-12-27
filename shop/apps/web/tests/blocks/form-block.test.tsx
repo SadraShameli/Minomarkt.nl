@@ -3,7 +3,10 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Form, type FormBlock } from '~/blocks/form/form';
+import { Form } from '~/blocks/form/form';
+import { BlockPlace } from '~/views/types';
+
+import { blockOf, NO_SEARCH, openPage } from '../views/page';
 
 const { readMenu, readPageLinks } = vi.hoisted(() => ({
     readMenu: vi.fn(),
@@ -21,7 +24,7 @@ vi.mock('~/server/shop', () => ({ readMenu }));
 
 const PHOTO = { address: '/invented.jpg', alternativeText: '', id: 'photo' };
 
-const BLOCK: FormBlock = {
+const VALUES = {
     amountsArticle: {
         address: '/kennisbank/hoeveel-eten/',
         id: '1',
@@ -38,9 +41,17 @@ const BLOCK: FormBlock = {
     title: 'Vraag catering aan',
 };
 
-async function show(changes: Partial<FormBlock> = {}): Promise<string> {
+async function show(
+    changes: Readonly<Record<string, unknown>> = {},
+): Promise<string> {
+    const block = blockOf('form', { ...VALUES, ...changes });
     const { container } = render(
-        await Form({ block: { ...BLOCK, ...changes } }),
+        await Form({
+            block,
+            page: openPage({ blocks: [block] }),
+            place: BlockPlace.Part,
+            searchParams: NO_SEARCH,
+        }),
     );
     return container.textContent ?? '';
 }

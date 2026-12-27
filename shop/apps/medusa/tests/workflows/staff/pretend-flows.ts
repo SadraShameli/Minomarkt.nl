@@ -18,11 +18,15 @@ export const flows = {
 };
 
 function pretend(name: string, answer: (input: unknown) => unknown) {
-    const step = createStep(`${name}-step`, async (input: unknown) =>
-        new StepResponse(await answer(input)),
+    const step = createStep(
+        `${name}-step`,
+        async (input: Record<string, unknown>) =>
+            new StepResponse(await answer(input)),
     );
-    return createWorkflow(name, (input: WorkflowData<unknown>) =>
-        new WorkflowResponse(step(input)),
+    return createWorkflow(
+        name,
+        (input: WorkflowData<Record<string, unknown>>) =>
+            new WorkflowResponse(step(input)),
     );
 }
 

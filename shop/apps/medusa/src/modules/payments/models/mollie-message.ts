@@ -10,7 +10,6 @@ export const MollieMessage = model
         error: model.text().nullable(),
     })
     .indexes([
-        { on: ['mollie_id'] },
         { on: ['received_at'] },
         {
             name: 'IDX_mollie_message_not_handled',

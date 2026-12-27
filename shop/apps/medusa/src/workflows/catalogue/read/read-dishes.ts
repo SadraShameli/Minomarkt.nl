@@ -104,12 +104,14 @@ export async function readDishForStaff(
     scope: MedusaContainer,
     id: string,
 ): Promise<DishForStaff> {
-    const variantId = await readDishVariantId(scope, id);
-    const [dish, choices, version, stock, [details], { data }] =
+    const [version, variantId] = await Promise.all([
+        readLastVersionId(scope, id),
+        readDishVariantId(scope, id),
+    ]);
+    const [dish, choices, stock, [details], { data }] =
         await Promise.all([
             readDishContent(scope, id),
             readDishChoices(scope, id),
-            readLastVersionId(scope, id),
             readDishStock(scope, variantId),
             scope
                 .resolve<DishService>(DISH_MODULE)

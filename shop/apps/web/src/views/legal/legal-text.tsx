@@ -32,8 +32,14 @@ const FOLD_TEXT =
     'typeset-answer [&_strong]:font-medium [--typeset-dot-color:var(--color-primary-600)] [--typeset-dot-size:9px] [--typeset-dot-top:0.62em] [--typeset-item-inset:var(--spacing-space-28)] [&_:is(h3,h4)]:mt-space-22 [&_:is(h3,h4)]:mb-1.5 [&_:is(h3,h4)]:text-18 [&_:is(h3,h4)]:leading-[1.3] [&_:is(h3,h4)]:font-bold [&_:is(h3,h4)]:tracking-normal [&_:is(h3,h4):first-child]:mt-1.5 [&_:is(p,ul,ol)]:mt-0!';
 
 type Convert = (args: JSXConverterArgs) => unknown;
-type Shown = ReactElement<{ children?: ReactNode }>;
-type ShowEntering = (shown: Shown, args: JSXConverterArgs) => ReactNode;
+type ShowEntering = (shown: Shown) => ReactNode;
+
+interface ShownProps {
+    readonly [FOLD_PART_MARK]?: string;
+    readonly children?: ReactNode;
+}
+
+type Shown = ReactElement<ShownProps>;
 
 function isFirstLevel({ parent }: JSXConverterArgs): boolean {
     return parent.type === 'root';
@@ -50,15 +56,14 @@ function adaptWith(
 ) {
     return (args: JSXConverterArgs): ReactNode => {
         const shown = (convert as Convert)(args);
-        return isValidElement<{ children?: ReactNode }>(shown) &&
-            isWanted(args)
-            ? show(shown, args)
+        return isValidElement<ShownProps>(shown) && isWanted(args)
+            ? show(shown)
             : (shown as ReactNode);
     };
 }
 
-function enterHeading(shown: Shown, { node }: JSXConverterArgs): ReactNode {
-    if (node.tag === 'h2') {
+function enterHeading(shown: Shown): ReactNode {
+    if (shown.type === 'h2') {
         return (
             <SplitTitle
                 effect={EntranceEffect.Heading}
@@ -68,7 +73,7 @@ function enterHeading(shown: Shown, { node }: JSXConverterArgs): ReactNode {
             </SplitTitle>
         );
     }
-    return node.tag === 'h3' ? (
+    return shown.type === 'h3' ? (
         <Enter effect={EntranceEffect.Topic} render={shown} />
     ) : (
         shown

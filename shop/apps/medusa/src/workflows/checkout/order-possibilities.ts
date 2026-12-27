@@ -390,11 +390,12 @@ export async function readRefusalToTakeAgain(
     order: OrderToTakeAgain,
     now: Date,
 ): Promise<ShopProblem | null> {
-    return (
-        (await refusalOfTime(scope, order, now)) ??
-        (await refusalOfWelcome(scope, order)) ??
-        (await refusalOfCoupons(scope, order)) ??
-        (await refusalOfPoints(scope, order)) ??
-        (await refusalOfStock(scope, order))
-    );
+    const refusals = await Promise.all([
+        refusalOfTime(scope, order, now),
+        refusalOfWelcome(scope, order),
+        refusalOfCoupons(scope, order),
+        refusalOfPoints(scope, order),
+        refusalOfStock(scope, order),
+    ]);
+    return refusals.find((refusal) => refusal !== null) ?? null;
 }

@@ -8,7 +8,7 @@ import {
     useState,
 } from 'react';
 
-import { DrawingName, DRAWINGS } from '~/components/drawings';
+import { Dome } from '~/components/drawings/dome';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Easing } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
@@ -44,8 +44,6 @@ const DOME_LIFTS: Keyframe[] = [
     { easing: GLIDE, offset: LIFT_START, opacity: 1, transform: 'none' },
     { opacity: 0, transform: 'translateY(-33%)' },
 ];
-
-const { Picture: DomePicture } = DRAWINGS[DrawingName.Dome];
 
 export function UnderDome({
     children,
@@ -133,7 +131,7 @@ export function UnderDome({
                     data-slot="dome"
                     ref={dome}
                 >
-                    <DomePicture />
+                    <Dome />
                 </span>
             )}
         </div>

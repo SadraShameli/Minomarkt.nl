@@ -79,8 +79,12 @@ async function choose({ shop }: ShopContext): Promise<Screen> {
     if (openOrders.length > 0) {
         return chooseScreen(openOrders, true);
     }
-    const { orders } = await findOrders(shop.scope, OrderQuestion.parse({}));
-    return chooseScreen(orders.slice(0, PAGE_SIZE), false);
+    const { orders } = await findOrders(
+        shop.scope,
+        OrderQuestion.parse({}),
+        PAGE_SIZE,
+    );
+    return chooseScreen(orders, false);
 }
 
 const part: TelegramPart = {

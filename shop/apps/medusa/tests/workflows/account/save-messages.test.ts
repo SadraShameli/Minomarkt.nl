@@ -21,12 +21,16 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('~/workflows/newsletter/set-newsletter', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
-    const step = sdk.createStep('set-newsletter-step', async (input: object) =>
-        new sdk.StepResponse(await setNewsletter(input)),
+    const step = sdk.createStep(
+        'set-newsletter-step',
+        async (input: Record<string, unknown>) =>
+            new sdk.StepResponse(await setNewsletter(input)),
     );
     return {
-        setNewsletter: sdk.createWorkflow('set-newsletter', (input: object) =>
-            new sdk.WorkflowResponse(step(input)),
+        setNewsletter: sdk.createWorkflow(
+            'set-newsletter',
+            (input: Record<string, unknown>) =>
+                new sdk.WorkflowResponse(step(input)),
         ),
     };
 });

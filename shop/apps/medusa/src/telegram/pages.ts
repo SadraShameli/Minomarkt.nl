@@ -13,11 +13,10 @@ export async function readPage<Item>(
     const start = (Math.max(1, wanted) - 1) * PAGE_SIZE;
     const firstRead = Math.floor(start / perRead) + 1;
     const lastRead = Math.floor((start + PAGE_SIZE - 1) / perRead) + 1;
-    const first = await read(firstRead);
-    const second =
-        lastRead > firstRead && first.total > firstRead * perRead
-            ? await read(lastRead)
-            : null;
+    const [first, second] = await Promise.all([
+        read(firstRead),
+        lastRead > firstRead ? read(lastRead) : null,
+    ]);
     const skip = start - (firstRead - 1) * perRead;
     const { total: count } = first;
     const total = Math.max(1, Math.ceil(count / PAGE_SIZE));

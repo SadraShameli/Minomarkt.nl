@@ -224,7 +224,7 @@ function recordOf(
         accepted_at: givenAt,
         done_at: givenAt,
         source: input.source,
-        lines: lines as unknown as Record<string, unknown>,
+        lines,
         reason: input.reason || null,
         person: input.person?.id ?? null,
         requested_at: requestedAt,

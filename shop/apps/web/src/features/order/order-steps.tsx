@@ -1,16 +1,30 @@
 import { timeOf } from '@minomarkt/shared/dates';
 
-import { DRAWINGS } from '~/components/drawings';
+import { AccountPhone } from '~/components/drawings/account-phone';
+import { Bag } from '~/components/drawings/bag';
+import { Grill } from '~/components/drawings/grill';
+import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import { DrawingName } from '~/components/drawings/names';
+import { Wrap } from '~/components/drawings/wrap';
 import { Icon, IconName } from '~/components/icons';
 import { dayText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import type { OrderStep } from './order-state';
 
+const STEP_DRAWINGS = {
+    [DrawingName.AccountPhone]: {
+        movement: MovementName.Phone,
+        Picture: AccountPhone,
+    },
+    [DrawingName.Bag]: { movement: MovementName.Bag, Picture: Bag },
+    [DrawingName.Grill]: { movement: MovementName.Grill, Picture: Grill },
+    [DrawingName.Wrap]: { movement: MovementName.Wrap, Picture: Wrap },
+} as const;
+
 function StepDrawing({ drawing, isCurrent }: OrderStep) {
-    const { movement, Picture } = DRAWINGS[drawing];
-    const picture = <Picture className="h-full w-auto" />;
+    const { movement, Picture } = STEP_DRAWINGS[drawing];
     return (
         <span
             aria-hidden
@@ -19,17 +33,13 @@ function StepDrawing({ drawing, isCurrent }: OrderStep) {
                 !isCurrent && 'desktop:scale-78',
             )}
         >
-            {movement === null ? (
-                picture
-            ) : (
-                <MovingDrawing
-                    className="h-full"
-                    isRepeating={isCurrent}
-                    movement={movement}
-                >
-                    {picture}
-                </MovingDrawing>
-            )}
+            <MovingDrawing
+                className="h-full"
+                isRepeating={isCurrent}
+                movement={movement}
+            >
+                <Picture className="h-full w-auto" />
+            </MovingDrawing>
         </span>
     );
 }

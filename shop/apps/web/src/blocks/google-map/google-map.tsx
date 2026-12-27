@@ -1,6 +1,4 @@
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
-
-import { RichText } from '@payloadcms/richtext-lexical/react';
+import * as z from 'zod';
 
 import { ShopMap } from '~/components/map/shop-map';
 import {
@@ -9,23 +7,27 @@ import {
 } from '~/components/page/contact-details';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { readSettings } from '~/server/shop';
+import { TextValue, Words } from '~/views/parts/block-values';
 import { answerOrNull } from '~/views/parts/shop-answer';
+import { SiteText } from '~/views/parts/site-text';
+import type { BlockProps } from '~/views/types';
 
-type Shown = boolean | null;
+const Shown = z.boolean().nullish();
 
-export type GoogleMapBlock = {
-    readonly showAddress?: Shown;
-    readonly showContact?: Shown;
-    readonly showContent?: Shown;
-    readonly showEmail?: Shown;
-    readonly showHours?: Shown;
-    readonly showMap?: Shown;
-    readonly showPhone?: Shown;
-    readonly text?: SerializedEditorState | null;
-    readonly title?: string | null;
-};
+export const MapValues = z.object({
+    showAddress: Shown,
+    showContact: Shown,
+    showContent: Shown,
+    showEmail: Shown,
+    showHours: Shown,
+    showMap: Shown,
+    showPhone: Shown,
+    text: TextValue,
+    title: Words,
+});
+export type MapValues = z.output<typeof MapValues>;
 
-export function contactPartsOf(block: GoogleMapBlock): ContactPart[] {
+export function contactPartsOf(block: MapValues): ContactPart[] {
     if (block.showContact === false) {
         return [];
     }
@@ -39,9 +41,10 @@ export function contactPartsOf(block: GoogleMapBlock): ContactPart[] {
         .map(({ part }) => part);
 }
 
-export async function GoogleMap({ block }: { readonly block: GoogleMapBlock }) {
+export async function GoogleMap({ block }: BlockProps) {
     const known = answerOrNull(await readSettings());
-    const parts = contactPartsOf(block);
+    const values = MapValues.parse(block);
+    const parts = contactPartsOf(values);
     const hoursOf = (isPickup: boolean) =>
         (known?.hours.groups ?? [])
             .filter((group) => group.isPickup === isPickup)
@@ -51,33 +54,31 @@ export async function GoogleMap({ block }: { readonly block: GoogleMapBlock }) {
 
     return (
         <div>
-            {block.showContent !== false && (
+            {values.showContent !== false && (
                 <>
-                    {block.title && (
+                    {values.title && (
                         <h2 className="mb-space-16 text-[calc(clamp(30px,3.3vw,48px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em]">
-                            {block.title}
+                            {values.title}
                         </h2>
                     )}
-                    {block.text && (
-                        <RichText
-                            className="typeset-site typeset-answer mb-space-24 max-w-[38em]"
-                            data={block.text}
-                        />
-                    )}
+                    <SiteText
+                        className="typeset-answer mb-space-24 max-w-[38em]"
+                        text={values.text}
+                    />
                 </>
             )}
             <div className="grid gap-space-28">
                 {known && parts.length > 0 && (
                     <ContactDetails company={known.company} parts={parts} />
                 )}
-                {known && block.showHours !== false && (
+                {known && values.showHours !== false && (
                     <OpeningHours
                         now={new Date().toISOString()}
                         pickupHours={hoursOf(true)}
                         shopHours={hoursOf(false)}
                     />
                 )}
-                {block.showMap !== false && (
+                {values.showMap !== false && (
                     <ShopMap className="h-105 desktop:h-105 narrow:h-105" />
                 )}
             </div>

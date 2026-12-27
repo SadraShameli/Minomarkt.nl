@@ -112,11 +112,14 @@ async function readOrdersBlock(
     now: Date,
 ): Promise<ReportBlock> {
     const period = closedPeriod(kind, dayOf(now));
-    const current = await readFigures(scope, period, now);
-    const earlier = [];
-    for (const before of earlierClosed(kind, period)) {
-        earlier.push(await readFigures(scope, before, now));
-    }
+    const [current, earlier] = await Promise.all([
+        readFigures(scope, period, now),
+        Promise.all(
+            earlierClosed(kind, period).map((before) =>
+                readFigures(scope, before, now),
+            ),
+        ),
+    ]);
     return figuresBlock(titleOn(ORDERS_TITLE, kind, period), [
         figure(
             'Bestellingen',

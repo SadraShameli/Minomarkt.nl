@@ -93,13 +93,12 @@ export async function OrderPage({
     const anchors = anchorsOf(page);
     const { about, firstCategoryIds } = overviewOf(overview);
     const offered = packages && Packages.parse(packages);
-    const catalogue = await readCatalogue({
-        asked: await searchParams,
-        firstCategoryIds,
-        path,
-        place,
-    });
-    const { shop } = await readPageFacts();
+    const [catalogue, { shop }] = await Promise.all([
+        searchParams.then((asked) =>
+            readCatalogue({ asked, firstCategoryIds, path, place }),
+        ),
+        readPageFacts(),
+    ]);
     const address = pathOfList(catalogue.selection.place, catalogue.book);
 
     return (

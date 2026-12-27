@@ -507,6 +507,15 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_print_job_state_created_at\" ON \"print_job\" (\"state\", \"created_at\") WHERE deleted_at IS NULL"
         },
         {
+          "keyName": "IDX_print_job_last_done",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_print_job_last_done\" ON \"print_job\" (\"updated_at\") WHERE state IN ('submitted', 'cancelled') AND deleted_at IS NULL"
+        },
+        {
           "keyName": "print_job_pkey",
           "columnNames": [
             "id"
@@ -727,15 +736,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_print_job_event_deleted_at\" ON \"print_job_event\" (\"deleted_at\") WHERE deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_print_job_event_job_id_time",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_print_job_event_job_id_time\" ON \"print_job_event\" (\"job_id\", \"time\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "print_job_event_pkey",

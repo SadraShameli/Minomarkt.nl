@@ -416,7 +416,7 @@ export function alertsOfShortage({
 }
 
 export function takeAgain(
-    input: WorkflowData<TakeAgainInput>,
+    input: TakeAgainInput | WorkflowData<TakeAgainInput>,
 ): WorkflowData<TakenAgain> {
     const taken = takeHoldsAgain(input);
     const stock = transform({ input }, (given) => ({

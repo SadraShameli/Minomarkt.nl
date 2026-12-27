@@ -151,6 +151,7 @@ describe('the records of an article', () => {
                     title: 'Wat is halal?',
                     topic: null,
                     updatedAt: '2027-01-03T09:00:00.000Z',
+                    wordCount: 2,
                 },
             }),
         );

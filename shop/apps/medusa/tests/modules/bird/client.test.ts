@@ -54,7 +54,8 @@ describe('sending an SMS', () => {
     it.each(['eu1', 'us1'])('goes to the host of %s', async (region) => {
         answer.mockResolvedValue(Response.json({ id: 'sms_1' }, { status: 202 }));
         expect(await postSms(`bk_${region}_invented`, SMS)).toBe('sms_1');
-        const [url, init] = answer.mock.calls[0] ?? [];
+        const url = answer.mock.calls[0]?.[0];
+        const init = answer.mock.calls[0]?.[1];
         expect(url).toBe(
             `https://${region}.platform.bird.com/v1/sms/messages`,
         );

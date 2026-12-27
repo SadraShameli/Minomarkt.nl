@@ -98,8 +98,10 @@ const planDishStock = createStep(
         } = stock;
         await requireSubject(container, productId, VersionSubject.Dish);
         await requireSameVersion(container, productId, stock.version);
-        const before = await readDishContent(container, productId);
-        const variantId = await readDishVariantId(container, productId);
+        const [before, variantId] = await Promise.all([
+            readDishContent(container, productId),
+            readDishVariantId(container, productId),
+        ]);
         const known = await readDishStock(container, variantId);
         const plan: DishPlan = await planDish(
             container,

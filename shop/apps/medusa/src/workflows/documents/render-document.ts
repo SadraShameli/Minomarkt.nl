@@ -164,8 +164,10 @@ export async function renderReceipt(
         ...question
     }: ReceiptQuestion & { readonly showsPerson: boolean },
 ) {
-    const document = await findDocument(scope, orderId, documentId);
-    const order = await readCustomerOrder(scope, orderId);
+    const [document, order] = await Promise.all([
+        findDocument(scope, orderId, documentId),
+        readCustomerOrder(scope, orderId),
+    ]);
     const present = withPresent(document.content, order);
     const isForPerson =
         document.kind === DocumentKind.Invoice ||

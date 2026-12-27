@@ -38,18 +38,16 @@ export async function GET(
 ): Promise<void> {
     const person = await requireStaff(scope, auth);
     const request = await readRequest(scope, params.id ?? '');
-    await logView(scope, {
-        channel: Channel.Dashboard,
-        person: actorOf(person),
-        screen: 'request',
-        subject: request.id,
-    });
-    response.json({
-        assignees: hasRole(person, Role.Owner)
-            ? await readAssignees(scope)
-            : [],
-        request,
-    });
+    const [assignees] = await Promise.all([
+        hasRole(person, Role.Owner) ? readAssignees(scope) : [],
+        logView(scope, {
+            channel: Channel.Dashboard,
+            person: actorOf(person),
+            screen: 'request',
+            subject: request.id,
+        }),
+    ]);
+    response.json({ assignees, request });
 }
 
 export async function POST(

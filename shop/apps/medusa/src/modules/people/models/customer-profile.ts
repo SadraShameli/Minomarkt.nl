@@ -18,4 +18,7 @@ export const CustomerProfile = model
         newsletter_consent_at: model.dateTime().nullable(),
         refused_measuring: model.boolean().default(false),
     })
-    .indexes([{ on: ['confirmed_email'] }]);
+    .indexes([
+        { on: ['confirmed_email'] },
+        { on: ['updated_at'] },
+    ]);

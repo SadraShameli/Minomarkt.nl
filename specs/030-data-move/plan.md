@@ -148,6 +148,13 @@ After that the script reads the new shop and writes to the old one: customers, o
 
 For the legal period (C20): per year one table file with orders, lines, VAT, discounts, refunds and payments, the receipts, the result of the comparison, and a page that explains each column. Names and contact details stand in a separate file with the order number, so a request to erase can be done there without touching amounts. It is locked with a passphrase of the owner and stands at two places of the owner, apart from the old hosting.
 
+- **Places (C47, no second server):** the folder `oude-winkel` in the bucket at Backblaze that Dokploy's backup uses already, and the owner's own Mac. The files are locked on the Mac before they go anywhere, so Backblaze and the server only ever hold what they cannot read.
+- **Form:** per year two encrypted disk images of macOS (AES-256): `bedragen-<year>` without a name, and `namen-<year>`. A Mac opens them by itself, with only the passphrase. Inside are tables for Excel or Numbers and the receipts as one page for the browser, made from the moved orders.
+- **Who:** only the owner. The passphrase stands in the owner's password manager and nowhere else: not in Dokploy, not on the server, not with an agent. The bookkeeper or the tax office gets the amounts of the year they ask for.
+- **How long:** 7 years from the end of the year in which something last happened with the order (C20). Each year is its own pair of files, so the owner throws one pair away every January, at both places.
+- **Erasing:** the dashboard names the numbers of the old orders of an erased person. The owner empties those lines in `namen-<year>`, locks it again and replaces it at both places. The bucket keeps no old versions.
+- **Made** after the switch, from the exports of that evening, and only when the comparison of that evening has no difference.
+
 ## Limits and faults
 
 | Fault | Handling |

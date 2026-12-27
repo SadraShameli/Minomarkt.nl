@@ -123,12 +123,12 @@ export function joinParts(parts: readonly TelegramPart[]): Parts {
 }
 
 export async function readParts(): Promise<Parts> {
-    const loaded: unknown[] = [];
-    for (const folder of FOLDERS) {
-        loaded.push(...(await loadFolder(folder)));
-    }
+    const loaded = await Promise.all(
+        FOLDERS.map((folder) => loadFolder(folder)),
+    );
     return joinParts(
         loaded
+            .flat()
             .filter((part) => part !== undefined)
             .map((part) => LoadedPart.parse(part)),
     );

@@ -21,14 +21,12 @@ import { readDishVariantId } from '../workflows/catalogue/dish-variant';
 import { readOfferLists } from '../workflows/catalogue/offer-rows';
 import { readLastVersionId } from '../workflows/catalogue/read-version';
 import { saveDish } from '../workflows/catalogue/save-dish';
-import type {
-    ChosenPhoto,
-    DishChange,
-} from '../workflows/catalogue/schemas';
+import type { DishChange } from '../workflows/catalogue/schemas';
 import { setOffer } from '../workflows/catalogue/set-offer';
 import { readDishContent } from '../workflows/catalogue/write-version';
 import {
     dateOf,
+    type KnownPhoto,
     newAct,
     pick,
     readDishIds,
@@ -37,7 +35,7 @@ import {
 } from './example-shop';
 
 type Container = ExecArgs['container'];
-type Photos = ReadonlyMap<PhotoKey, ChosenPhoto>;
+type Photos = ReadonlyMap<PhotoKey, KnownPhoto>;
 
 const OFFER_STATES = {
     active: PriceListStatus.ACTIVE,

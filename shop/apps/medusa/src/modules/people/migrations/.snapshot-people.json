@@ -496,6 +496,15 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_customer_profile_confirmed_email\" ON \"customer_profile\" (\"confirmed_email\") WHERE deleted_at IS NULL"
         },
         {
+          "keyName": "IDX_customer_profile_updated_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_customer_profile_updated_at\" ON \"customer_profile\" (\"updated_at\") WHERE deleted_at IS NULL"
+        },
+        {
           "keyName": "customer_profile_pkey",
           "columnNames": [
             "id"
@@ -690,15 +699,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_refusal_phone_key_kind\" ON \"message_refusal\" (\"phone_key\", \"kind\") WHERE deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_message_refusal_stop_key",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_message_refusal_stop_key\" ON \"message_refusal\" (\"stop_key\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "message_refusal_pkey",

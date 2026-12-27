@@ -50,6 +50,7 @@ import {
     CatalogueWork,
     staffIdOf,
 } from './staff-work.ts';
+import { readSubjects } from './subjects.ts';
 import {
     type DishPlan,
     ensureDishDetails,
@@ -127,11 +128,16 @@ export async function requireLinks(
             refuseField('term_ids');
         }
     }
-    for (const id of details?.extras ?? []) {
-        if (id === productId) {
-            refuseField('details.extras');
-        }
-        await requireSubject(scope, id, VersionSubject.Dish);
+    const extras = [...new Set(details?.extras)];
+    if (extras.includes(productId)) {
+        refuseField('details.extras');
+    }
+    const found = await readSubjects(scope, extras);
+    const dishes = found.filter(
+        ({ subject }) => subject === VersionSubject.Dish,
+    );
+    if (dishes.length !== extras.length) {
+        throwProblem(ProblemCode.NotFound, {});
     }
 }
 

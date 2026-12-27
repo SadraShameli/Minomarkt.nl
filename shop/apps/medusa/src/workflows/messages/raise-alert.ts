@@ -262,11 +262,11 @@ export async function prepareAlert(
         shop,
         values: ALERT_VALUES[kind].parse({ ...input.values, alert: kind }),
     };
-    return [
-        dashboardMessage(alert),
-        ...(await mailboxMessages(scope, alert)),
-        ...(await chatMessages(scope, alert)),
-    ];
+    const [toMailbox, toChats] = await Promise.all([
+        mailboxMessages(scope, alert),
+        chatMessages(scope, alert),
+    ]);
+    return [dashboardMessage(alert), ...toMailbox, ...toChats];
 }
 
 const raiseAlertStep = createStep(

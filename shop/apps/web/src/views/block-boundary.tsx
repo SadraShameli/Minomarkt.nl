@@ -1,6 +1,5 @@
 'use client';
 
-import { captureException } from '@sentry/nextjs';
 import { catchError, type ErrorInfo } from 'next/error';
 import { useEffect } from 'react';
 
@@ -13,7 +12,7 @@ function ReportedBlock({
     name,
 }: FailedBlock & { readonly error: unknown }) {
     useEffect(() => {
-        captureException(
+        reportError(
             new Error(`The block ${name} failed`, { cause: error }),
         );
     }, [error, name]);

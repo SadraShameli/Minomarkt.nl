@@ -2,6 +2,7 @@ import { DRAWINGS } from '~/components/drawings';
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Enter } from '~/components/motion/enter';
+import type { MotionStyle } from '~/components/motion/timing';
 
 const FOOD: readonly MovementName[] = [
     MovementName.Burger,
@@ -39,7 +40,7 @@ function PointsPizza() {
         >
             {SLICES.map((slice) => {
                 const angle = ((slice + 0.5) * Math.PI) / 4;
-                const place = {
+                const place: MotionStyle = {
                     '--slice-x': `${(Math.cos(angle) * 60).toFixed(1)}px`,
                     '--slice-y': `${(Math.sin(angle) * 60).toFixed(1)}px`,
                 };

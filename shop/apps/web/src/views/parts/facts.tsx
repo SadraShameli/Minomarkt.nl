@@ -2,7 +2,7 @@ import { useRender } from '@base-ui/react/use-render';
 import type { ReactElement } from 'react';
 import * as z from 'zod';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

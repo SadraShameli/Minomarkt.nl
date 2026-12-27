@@ -122,15 +122,15 @@ export function planDetails(
 
 const planDetailsStep = createStep(
     'plan-details',
-    async ({ cartId, details }: SetDetailsInput, { container }) =>
-        new StepResponse(
-            planDetails(
-                await readOpenCart(container, cartId),
-                details,
-                await readSettings(SettingGroup.Ordering),
-                new Date(),
-            ),
-        ),
+    async ({ cartId, details }: SetDetailsInput, { container }) => {
+        const [cart, ordering] = await Promise.all([
+            readOpenCart(container, cartId),
+            readSettings(SettingGroup.Ordering),
+        ]);
+        return new StepResponse(
+            planDetails(cart, details, ordering, new Date()),
+        );
+    },
 );
 
 export const setDetails = createWorkflow(

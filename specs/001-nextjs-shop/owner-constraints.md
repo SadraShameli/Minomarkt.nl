@@ -57,6 +57,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C49 | As many agents at the same time as there is code to write. They only write code: no shop, test, lint, type check or build while anything is still unwritten, also not to prove one repair (27 December 2026). This replaces the looks of single agents during the building | Yes |
 | C50 | The one test round at the end runs on the owner's PC and Mac, one heavy run at a time on the Mac. Tests and lint never run on the server (27 December 2026) | Yes |
 | C51 | No image is built on GitHub's machines. Dokploy builds the shop from the repository, as at sadra.nl (27 December 2026). This replaces the images of C48; the branch on GitHub stays | Yes |
+| C52 | Every single merge is checked at once, and all of them again at the end: no work is lost, reverted or changed without need. Whoever did the work checks a solved conflict too. When two pieces of work really contradict each other, the owner chooses (a rule for all projects, repeated on 27 December 2026) | Yes |
 
 ## Independent reviews
 
