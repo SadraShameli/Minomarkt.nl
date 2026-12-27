@@ -17,6 +17,7 @@ const config = defineConfig({
         tsconfigPaths: true,
     },
     test: {
+        allowOnly: false,
         env: { __NEXT_MANUAL_TRAILING_SLASH: 'true', TZ: 'UTC' },
         exclude: ['**/node_modules/**', '**/.next/**', '**/.medusa/**'],
         projects: [
@@ -24,10 +25,12 @@ const config = defineConfig({
                 extends: true,
                 test: {
                     environment: 'node',
-                    include: ['{apps,packages}/*/tests/**/*.test.ts'],
+                    include: [
+                        '{apps,packages}/*/tests/**/*.test.ts',
+                        'tests/unit/**/*.test.ts',
+                    ],
                     name: 'unit',
                     setupFiles: ['apps/web/tests/stubs/intl-setup.ts'],
-                    testTimeout: 30_000,
                 },
             },
             {
@@ -36,7 +39,6 @@ const config = defineConfig({
                     environment: 'happy-dom',
                     include: ['{apps,packages}/*/tests/**/*.test.tsx'],
                     name: 'dom',
-                    testTimeout: 30_000,
                     setupFiles: [
                         'tests/stubs/dom-setup.ts',
                         'apps/web/tests/stubs/intl-setup.ts',
@@ -68,6 +70,8 @@ const config = defineConfig({
             },
         ],
         reporters: ['minimal'],
+        slowTestThreshold: 300,
+        testTimeout: 10_000,
     },
 });
 

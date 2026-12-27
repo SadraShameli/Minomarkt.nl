@@ -3,23 +3,40 @@
 | Command                               | Runs                                                                                                                                                                                                                                     |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bun run check`                       | Types, lint, format, stylelint and knip                                                                                                                                                                                                  |
-| `bun run test`                        | The unit tests of the apps and packages                                                                                                                                                                                                  |
+| `bun run test`                        | The unit tests, without a database, network or build. One takes at most 10 seconds; one above 300 ms is named                                                                                                                            |
 | `bun run test:integration`            | Workflows against a started Medusa, and Telegram                                                                                                                                                                                         |
 | `bun run test:money`                  | Paying, refunds and rounding. `tests/money/kills` stops a program before every write and takes hours; `tests/money/real` needs internet and `MOLLIE_TEST_KEY`, and fails without it. For a part: `bun run test:money tests/money/<name>` |
-| `bun run test:e2e`                    | The browser. Starts the shop and the pretend Mollie and Telegram when they do not run yet                                                                                                                                                |
+| `bun run test:e2e`                    | Builds the shop, then runs the browser on that build. For a part of the last build: `bunx --bun --no-install playwright test tests/e2e/<name>`                                                                                           |
 | `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js`, `bun tests/load/check-after.ts` and `bun tests/load/fill-stock.ts away`                                               |
 
 The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bunx --bun --no-install playwright install chromium`.
+
+Every test file belongs to exactly one of these commands: `tests/unit/test-scripts.test.ts`.
+
+## The programs of the browser tests
+
+- Playwright starts them from `tests/e2e/fixtures/own-programs.ts`: the pretend services, the built Medusa, its worker, the render service and the compiled site, as the images start them. It stops them at the end.
+- Each checkout has ten ports of its own, from 11000 to 18999. That file changes the addresses of `.env` for the programs and for the tests. A port that is taken stops the run; nothing that runs already is used.
+- The databases, Redis, `MEDIA_FOLDER` and the keys come from `.env`. Stop a development shop on the same databases first: its worker would take the work of the tests.
+- The messages of the built Medusa stand in `apps/medusa/.local/messages`.
+- Nothing needs the development server. With `SHOP_MODE=test` the pretend services stay away, for the test of Mollie's own card fields.
+
+## How a browser test waits
+
+Never for a fixed time. For what appears, `expect` or `expect.poll`. For "nothing happens", first the thing that would have caused it: `knowsTheChoice` and `letTimePass` in `tests/e2e/measuring/visit.ts`, `openReady`, `isDrawn` and `hasMoved` in `tests/e2e/fixtures/ready.ts`. For time in the page `page.clock`, installed before the page opens; for time on the server its own record.
+
+`tests/e2e/fixtures/accessibility.ts` is the same file in all projects of the owner. Never change it here.
 
 ## The shop that the browser tests use
 
 - They know no name, price or text beforehand. They ask the running shop: `menu`, `pages` and `settings` in `tests/e2e/fixtures/`. What the shop does not have, or what a test changes, the test makes itself with `make` or `content`, and removes it.
 - Staff, customers, orders and coupons are invented, with `example.test`. The two people who sign in are made at the start and removed at the end. No test opens or changes an order or account of a real customer, but lists of staff show them: what stands in `test-results/` after a failure stays on this computer.
 - Ordering must be on. A moved shop starts with ordering off: switch it on under "Instellingen", "Online bestellen".
-- The pretend Mollie takes only a key that starts with `test_`. The setup saves one and the end puts the moved key back. After a run that was broken off, the next run does that. The own mailbox of the shop must be filled in; the test of the Telegram bot is skipped without a bot.
+- The pretend Mollie takes only a key that starts with `test_`. The setup saves one and the end puts the moved key back. After a run that was broken off, the next run does that. The own mailbox of the shop must be filled in. The tests of the settings connect a pretend Telegram bot and put the setting back; the test of wrong secrets for a bot is skipped without one.
 - Orders, accounts and sent forms of the tests stay in the database, as the shop keeps them. So run the tests on a copy of the databases, and put it back afterwards.
+- On another computer: a copy made by hand, never in git, with the menu, the coupon of the welcome offer, the pages with their photos, and the settings without keys. No people, orders, messages, reviews or staff. It needs the row of `MEDUSA_PUBLISHABLE_KEY` of the `.env` there.
 
-The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie on port 4100, Telegram on 4200, and Google and Brevo on 4300. The first two have a page to choose what they answer.
+The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie, Telegram, and Google with Brevo, on the addresses in `.env`. The first two have a page to choose what they answer.
 
 ## What no test proves
 

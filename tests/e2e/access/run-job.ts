@@ -1,11 +1,10 @@
 import { execFile } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
+import { MEDUSA_BUILD } from '../fixtures/settings.ts';
 import { inDatabase, type OwnPerson } from './own-staff.ts';
 
 const JOB_TIME = 120_000;
-const SHOP_FOLDER = fileURLToPath(new URL('../../../', import.meta.url));
 
 const execute = promisify(execFile);
 
@@ -17,6 +16,7 @@ export async function runJob(
     const { stdout } = await execute(
         process.execPath,
         [
+            '--bun',
             'run',
             'cli',
             'jobs',
@@ -27,7 +27,11 @@ export async function runJob(
             owner.email,
             '--confirm',
         ],
-        { cwd: SHOP_FOLDER, timeout: JOB_TIME },
+        {
+            cwd: MEDUSA_BUILD,
+            env: { ...process.env, NODE_ENV: 'production' },
+            timeout: JOB_TIME,
+        },
     );
     return stdout;
 }

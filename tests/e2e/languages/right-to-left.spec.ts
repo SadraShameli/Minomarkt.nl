@@ -48,6 +48,20 @@ for (const locale of [Locale.Arabic, Locale.Persian]) {
             }
         });
 
+        test('every kind of page is for everybody', async ({
+            menu,
+            page,
+            pages,
+        }) => {
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            for (const { address } of await readKindsOfPage(menu, pages)) {
+                await test.step(address, async () => {
+                    await openIn(page, locale, address);
+                    await expectAccessible(page);
+                });
+            }
+        });
+
         test('the header begins at the right', async ({ page }) => {
             await openIn(page, locale, '/contact/');
             const middle = (page.viewportSize()?.width ?? 0) / 2;

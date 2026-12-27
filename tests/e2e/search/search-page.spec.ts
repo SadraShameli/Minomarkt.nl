@@ -5,6 +5,7 @@ import type { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import type { FoundMenu } from '../fixtures/found-menu.ts';
 import type { FoundPages } from '../fixtures/found-pages.ts';
+import { openReady } from '../fixtures/ready.ts';
 import {
     expect,
     foundCard,
@@ -114,19 +115,21 @@ test('without a word it asks what you look for', async ({ page }) => {
 
 test.describe('words that type themselves', () => {
     test('stop when the visitor does something', async ({ page }) => {
+        await page.clock.install();
         await page.goto('/zoeken/');
         const input = page.locator('main input[name=s][type=search]');
         await expect(input).not.toHaveAttribute('placeholder', 'Zoeken');
         await input.click();
         await expect(input).toHaveAttribute('placeholder', 'Zoeken');
-        await page.waitForTimeout(LONGEST_TYPING_MS);
+        await page.clock.runFor(LONGEST_TYPING_MS);
         await expect(input).toHaveAttribute('placeholder', 'Zoeken');
     });
 
     test('never start with reduced motion', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await page.goto('/zoeken/');
-        await page.waitForTimeout(LONGEST_TYPING_MS / 2);
+        await page.clock.install();
+        await openReady(page, '/zoeken/');
+        await page.clock.runFor(LONGEST_TYPING_MS);
         await expect(
             page.locator('main input[name=s][type=search]'),
         ).toHaveAttribute('placeholder', 'Zoeken');

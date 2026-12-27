@@ -66,7 +66,7 @@
         "stylelint:fix": "bun run stylelint --fix --quiet",
         "test": "vitest run --project unit --project dom",
         "test:watch": "vitest watch --project unit --project dom",
-        "test:e2e": "playwright test",
+        "test:e2e": "bun run build && playwright test",
         "test:integration": "vitest run --project integration tests/integration tests/telegram",
         "test:load": "k6 run",
         "test:money": "vitest run --project integration tests/money",

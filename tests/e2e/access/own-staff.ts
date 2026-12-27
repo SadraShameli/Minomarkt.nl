@@ -12,8 +12,7 @@ import { z } from 'zod';
 
 import { readSetting } from '../fixtures/settings.ts';
 
-const CODE_TIME = 30_000;
-const SPARE_TIME = 1000;
+const CODE_SECONDS = 30;
 
 const Token = z.object({ token: z.string() });
 
@@ -138,11 +137,9 @@ export async function fillPassword(
     await page.locator('button[type="submit"]').click();
 }
 
-export async function nextCode(page: Page, secret: string): Promise<string> {
-    await page.waitForTimeout(
-        CODE_TIME - (Date.now() % CODE_TIME) + SPARE_TIME,
-    );
-    return generateSync({ secret });
+export function nextCode(secret: string): string {
+    const epoch = Math.floor(Date.now() / 1000) + CODE_SECONDS;
+    return generateSync({ epoch, secret });
 }
 
 export async function savedStateAt(

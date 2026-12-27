@@ -1,4 +1,4 @@
-import { createHmac, randomInt } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { CategoryKind, TermKind } from '@minomarkt/shared/values/catalogue';
@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 
 import { keepInside } from '../fixtures/borders.ts';
 import { searchWordOf } from '../fixtures/found-menu.ts';
+import { limitKeyOf } from '../fixtures/limits.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
@@ -44,9 +45,7 @@ async function isSamePage(page: Page): Promise<void> {
 
 async function useUpOwnSearch(visitor: string): Promise<void> {
     const { number, seconds } = LIMITS[LimitName.OwnSearch];
-    const key = createHmac('sha256', readSetting('PERSON_KEY'))
-        .update(`limit:${LimitName.OwnSearch}:${visitor}`)
-        .digest('hex');
+    const key = limitKeyOf(LimitName.OwnSearch, visitor);
     const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
     try {
         await redis.set(

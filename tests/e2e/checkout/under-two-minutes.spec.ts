@@ -7,7 +7,7 @@ import { CheckoutPage, Way } from './checkout-page.ts';
 
 const PHONE_WIDTH = 801;
 const LETTER_MS = 80;
-const CHOICE_MS = 1000;
+const THINKING_MS = 1000;
 const LONGEST_MS = 120_000;
 
 test('from the menu to the order at the pace of a person', async ({
@@ -17,8 +17,9 @@ test('from the menu to the order at the pace of a person', async ({
 }) => {
     test.skip((viewport?.width ?? 0) >= PHONE_WIDTH, 'This is about a phone.');
     test.setTimeout(2 * LONGEST_MS);
+    let choices = 0;
     const choose = async (part: Locator): Promise<void> => {
-        await page.waitForTimeout(CHOICE_MS);
+        choices += 1;
         await part.click();
     };
     const type = async (field: Locator, text: string): Promise<void> => {
@@ -35,7 +36,7 @@ test('from the menu to the order at the pace of a person', async ({
     const startedAt = Date.now();
     await choose(page.getByRole('button', { name: `${dish.name} bestellen` }));
     await steps.cartHolds(1);
-    await page.waitForTimeout(CHOICE_MS);
+    choices += 1;
     await page.goto('/winkelmandje/');
     await choose(
         page
@@ -50,5 +51,6 @@ test('from the menu to the order at the pace of a person', async ({
     await choose(checkout.submit);
     await checkout.received();
     await checkout.isReceived();
-    expect(Date.now() - startedAt).toBeLessThan(LONGEST_MS);
+    const thinking = choices * THINKING_MS;
+    expect(Date.now() - startedAt + thinking).toBeLessThan(LONGEST_MS);
 });

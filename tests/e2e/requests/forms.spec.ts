@@ -17,9 +17,9 @@ import {
     inDays,
     inventEmail,
     inventName,
-    NO_SCRIPT_REST_MS,
     openList,
     sendContact,
+    startedEarlier,
 } from './requests.ts';
 
 const SEND_CATERING = 'Aanvraag versturen';
@@ -265,10 +265,8 @@ test('2.4 without scripts a plain text goes to the inbox, one with a link is che
     ownerPage,
 }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
-    const refused = await keepInside(
-        context,
-        `10.22.${randomInt(1, 255)}.${randomInt(1, 255)}`,
-    );
+    const visitor = `10.22.${randomInt(1, 255)}.${randomInt(1, 255)}`;
+    const refused = await keepInside(context, visitor);
     const page = await context.newPage();
     const plain = inventName();
     const linked = inventName();
@@ -277,7 +275,7 @@ test('2.4 without scripts a plain text goes to the inbox, one with a link is che
         [linked, 'Kijk op www.example.test'],
     ] as const) {
         await fillContact(page, { message, name });
-        await page.waitForTimeout(NO_SCRIPT_REST_MS);
+        await startedEarlier(visitor);
         await formWith(page, 'Versturen')
             .getByRole('button', { name: 'Versturen' })
             .click();

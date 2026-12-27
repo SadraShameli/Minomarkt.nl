@@ -1,0 +1,43 @@
+import { PRESSES_READY } from '@minomarkt/web/src/components/frame/keep-presses';
+import type { Page } from '@playwright/test';
+
+const MARK = 'isShopReady';
+
+export async function openReady(page: Page, address: string): Promise<void> {
+    await page.addInitScript(
+        ({ event, mark }) => {
+            document.addEventListener(event, () => {
+                Reflect.set(window, mark, true);
+            });
+        },
+        { event: PRESSES_READY, mark: MARK },
+    );
+    await page.goto(address);
+    await page.waitForFunction(
+        (mark) => Reflect.get(window, mark) === true,
+        MARK,
+    );
+}
+
+export async function isDrawn(page: Page): Promise<void> {
+    await page.evaluate(
+        () =>
+            new Promise((resolve) => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(resolve);
+                });
+            }),
+    );
+}
+
+export async function hasMoved(page: Page): Promise<void> {
+    await isDrawn(page);
+    await page.evaluate(() =>
+        Promise.allSettled(
+            document
+                .getAnimations()
+                .filter((animation) => animation instanceof CSSTransition)
+                .map(({ finished }) => finished),
+        ).then(() => undefined),
+    );
+}

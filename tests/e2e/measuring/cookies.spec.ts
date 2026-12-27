@@ -9,17 +9,18 @@ import {
     chooseBefore,
     chooseInNotice,
     EVERYTHING,
+    letTimePass,
     makeAccount,
     openCheckout,
     orderAndPayLater,
     searchInHeader,
-    SETTLED_MS,
 } from './visit.ts';
 
 const COOKIE_PAGE = '/cookiebeleid/';
 const MOLLIE_FRAME = 'iframe[src*="mollie.com"]';
 const CARD_FIELDS = 4;
 const CARD_NUMBER = '4543474002249996';
+const CHECKED_WITHIN_MS = 1500;
 const ALWAYS_MET = [
     '__Host-mino_cart',
     '__Host-mino_customer',
@@ -78,9 +79,10 @@ test('a visit through the whole shop stores only what is in the list', async ({
     services,
 }) => {
     test.setTimeout(240_000);
+    await page.clock.install();
     const met = new Set<string>();
     const note = async (): Promise<void> => {
-        await page.waitForTimeout(SETTLED_MS);
+        await letTimePass(page, services);
         for (const name of await readStored(context, page)) {
             met.add(name);
         }
@@ -95,6 +97,7 @@ test('a visit through the whole shop stores only what is in the list', async ({
     await note();
     await page.goto('/over-ons/');
     await chooseInNotice(page, EVERYTHING);
+    await expect.poll(() => services.recordings).toBeGreaterThan(0);
     await note();
     await searchInHeader(page, 'burger');
     await page.getByRole('option', { name: services.found.name }).click();
@@ -117,10 +120,11 @@ test('an order of a guest stores only what is in the list', async ({
     services,
 }) => {
     test.slow();
+    await page.clock.install();
     const list = await readList(page);
     await chooseBefore(context, EVERYTHING);
     await orderAndPayLater(page, await menu.dish(), inventEmail());
-    await page.waitForTimeout(SETTLED_MS);
+    await letTimePass(page, services);
     expect(services.hits.length).toBeGreaterThan(0);
     expect(withoutLine(await readStored(context, page), list)).toEqual([]);
 });
@@ -133,6 +137,7 @@ realTest(
             'Only a shop in test mode loads the card fields of the real Mollie.',
         );
         realTest.slow();
+        await page.clock.install();
         const main = await openCheckout(page, await menu.dish());
         const before = await readStored(context, page);
         await main.getByRole('radio', { exact: true, name: 'Kaart' }).click();
@@ -145,7 +150,7 @@ realTest(
                 .first()
                 .pressSequentially(CARD_NUMBER);
         }
-        await page.waitForTimeout(SETTLED_MS);
+        await page.clock.runFor(CHECKED_WITHIN_MS);
         const after = await readStored(context, page);
         expect(after.toSorted()).toEqual(before.toSorted());
         for (const frame of page.frames()) {
