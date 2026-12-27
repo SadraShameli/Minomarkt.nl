@@ -33,7 +33,7 @@ export const order: Translated<typeof source> = {
             'بانک شما مبلغ پرداختی را پس گرفته است. با ما تماس بگیرید: ⁦{phone}⁩.',
         difference:
             '{difference}. می‌توانید این مبلغ را هنگام تحویل هم بپردازید.',
-        differenceAmount: 'مانده پرداخت: ⁦{amount}⁩',
+        differenceAmount: 'مبلغ باقی‌مانده برای پرداخت: ⁦{amount}⁩',
         onlineFailed:
             'پرداخت آنلاین انجام نشد. ⁦{amount}⁩ را هنگام تحویل بپردازید یا دوباره امتحان کنید.',
         onlineOpen:
@@ -132,7 +132,7 @@ export const order: Translated<typeof source> = {
     },
     refunds: {
         difference: 'مابه‌التفاوت بازپرداخت‌شده پس از تغییر سفارش',
-        differenceOnItsWay: 'مابه‌التفاوت پس از تغییر سفارش، در راه است',
+        differenceOnItsWay: 'مابه‌التفاوت پس از تغییر سفارش در راه است',
         done: 'بازپرداخت شده',
         left: 'جمع کل پس از بازپرداخت',
         onItsWay: 'بازپرداخت در راه است',

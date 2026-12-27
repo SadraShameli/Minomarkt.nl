@@ -6,7 +6,7 @@ export const payments: Translated<typeof source> = {
     difference: {
         amount: 'Sana iade ettiğimiz fark',
         subject:
-            '{shop} siparişin değişti, sana {amount} iade ediyoruz: {number}',
+            '{shop} siparişin değişti (sipariş no. {number}). Sana {amount} iade ediyoruz.',
         text: 'Siparişin değişti. Aradaki farkı sana iade ediyoruz: {amount}.',
         title: 'Farkı sana iade ediyoruz: sipariş {number}',
     },
@@ -19,8 +19,8 @@ export const payments: Translated<typeof source> = {
         changed:
             'Siparişin değişti. Farkı aşağıdaki bağlantıdan veya teslim alırken öde:',
         changedSubject:
-            '{shop} siparişin değişti, kalan tutar {amount}: {number}',
-        changedTitle: 'Kalan tutar: sipariş {number}',
+            '{shop} siparişin değişti (sipariş no. {number}). Ödemen gereken tutar: {amount}',
+        changedTitle: 'Ödemen gereken tutar: sipariş {number}',
         text: 'Senin için bir sipariş oluşturduk. Hazır olduğunda aşağıdaki bağlantıdan öde:',
     },
     onHold: 'Siparişini aldık. Ödemen onaylanır onaylanmaz hazırlamaya başlıyoruz.',

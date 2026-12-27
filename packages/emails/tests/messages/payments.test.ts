@@ -69,7 +69,7 @@ const ROWS = [
         MessageKind.OrderPartRefunded,
         'Na een wijziging',
         'Je bestelling #1042 bij Voorbeeldwinkel is gewijzigd: je krijgt €7,50 terug',
-        'Het verschil van €7,50 gaat naar je terug.',
+        'Je krijgt het verschil van €7,50 terug.',
     ],
 ] as const;
 

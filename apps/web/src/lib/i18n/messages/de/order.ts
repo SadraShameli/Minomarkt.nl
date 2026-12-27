@@ -137,7 +137,7 @@ export const order: Translated<typeof source> = {
         done: 'Erstattet',
         left: 'Gesamt nach Erstattung',
         onItsWay: 'Erstattung unterwegs',
-        owed: 'Du bekommst noch zurück',
+        owed: 'Das bekommst du noch zurück',
         removed: '{name} (aus der Bestellung genommen)',
     },
     steps: {

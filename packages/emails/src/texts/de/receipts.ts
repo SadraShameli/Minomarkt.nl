@@ -5,7 +5,7 @@ export const receipts: Translated<typeof source> = {
     date: 'Datum',
     difference: {
         subject:
-            'Beleg über die Differenz aus deiner Bestellung bei {shop}, Nr. {number}',
+            'Beleg über die Erstattung der Differenz für deine Bestellung Nr. {number} bei {shop}',
         text: 'Deine Bestellung bei {shop} wurde geändert. Hier ist der Beleg über die Differenz, die du zurückbekommst.',
     },
     number: 'Belegnummer',

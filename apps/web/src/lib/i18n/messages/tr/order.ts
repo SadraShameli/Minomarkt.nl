@@ -31,7 +31,7 @@ export const order: Translated<typeof source> = {
     extras: {
         chargeback: 'Bankan ödemeni geri aldı. Bizi ara: {phone}.',
         difference: '{difference}. Bunu teslim alırken de ödeyebilirsin.',
-        differenceAmount: 'Kalan tutar: {amount}',
+        differenceAmount: 'Ödemen gereken tutar: {amount}',
         onlineFailed:
             'Online ödeme tamamlanamadı. {amount} tutarını teslim alırken ödeyebilir veya tekrar deneyebilirsin.',
         onlineOpen:
@@ -129,7 +129,7 @@ export const order: Translated<typeof source> = {
     },
     refunds: {
         difference: 'Değişiklikten sonra iade edilen fark',
-        differenceOnItsWay: 'Değişiklikten sonraki fark, sana doğru yolda',
+        differenceOnItsWay: 'Sipariş değişikliği sonrası fark iadesi yolda',
         done: 'İade edildi',
         left: 'İade sonrası toplam',
         onItsWay: 'İade yolda',

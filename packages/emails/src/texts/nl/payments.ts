@@ -4,7 +4,7 @@ export const payments = {
         amount: 'Verschil dat je terugkrijgt',
         subject:
             'Je bestelling {number} bij {shop} is gewijzigd: je krijgt {amount} terug',
-        text: 'Je bestelling is gewijzigd. Het verschil van {amount} gaat naar je terug.',
+        text: 'Je bestelling is gewijzigd. Je krijgt het verschil van {amount} terug.',
         title: 'Je krijgt het verschil terug: bestelling {number}',
     },
     failed: {

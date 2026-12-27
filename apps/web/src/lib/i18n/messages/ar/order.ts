@@ -126,7 +126,7 @@ export const order: Translated<typeof source> = {
     },
     refunds: {
         difference: 'فرق مسترد بعد تغيير الطلب',
-        differenceOnItsWay: 'فرق بعد تغيير الطلب، في طريقه إليك',
+        differenceOnItsWay: 'فرق السعر بعد تعديل طلبك في طريقه إليك',
         done: 'المبلغ المسترد',
         left: 'المجموع بعد الاسترداد',
         onItsWay: 'مبلغ في طريقه إليك',

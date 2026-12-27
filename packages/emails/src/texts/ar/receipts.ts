@@ -4,7 +4,8 @@ import type { Translated } from '@minomarkt/shared/translated';
 export const receipts: Translated<typeof source> = {
     date: 'التاريخ',
     difference: {
-        subject: 'إيصال الفرق الذي سنعيده إليك من {shop}، رقم {number}',
+        subject:
+            'إيصال فرق المبلغ الذي سنعيده إليك عن طلبك رقم {number} من {shop}',
         text: 'تغيّر طلبك من {shop}. هذا إيصال الفرق الذي سنعيده إليك.',
     },
     number: 'رقم الإيصال',

@@ -18,7 +18,7 @@ export const payments: Translated<typeof source> = {
         changed: 'تغيّر طلبك. ادفع الفرق عبر الرابط أدناه أو عند الاستلام:',
         changedSubject:
             'تغيّر طلبك {number} من {shop}: بقي عليك دفع ⁦{amount}⁩',
-        changedTitle: 'المبلغ المتبقي: الطلب {number}',
+        changedTitle: 'المبلغ المتبقي عليك دفعه: الطلب {number}',
         text: 'أنشأنا طلبًا لك. ادفع عبر الرابط أدناه عندما تكون مستعدًا:',
     },
     onHold: 'وصلنا طلبك، وسنبدأ في تحضيره فور تأكيد الدفع.',

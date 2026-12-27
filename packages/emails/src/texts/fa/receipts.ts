@@ -4,7 +4,8 @@ import type { Translated } from '@minomarkt/shared/translated';
 export const receipts: Translated<typeof source> = {
     date: 'تاریخ',
     difference: {
-        subject: 'رسید مابه‌التفاوت سفارش شما در {shop}، شماره {number}',
+        subject:
+            'رسید بازپرداخت مابه‌التفاوت سفارش شماره {number} شما در {shop}',
         text: 'سفارش شما در {shop} تغییر کرد. این رسید مابه‌التفاوتی است که به شما برمی‌گردد.',
     },
     number: 'شماره رسید',

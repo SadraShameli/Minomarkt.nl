@@ -59,7 +59,7 @@ export const order: Translated<typeof source> = {
         discount: 'الخصم',
         goods: 'المجموع الفرعي',
         method: 'طريقة الدفع',
-        open: 'المبلغ المتبقي',
+        open: 'المتبقي للدفع',
         openCash: 'يُدفع عند الاستلام',
         owed: 'ما زال علينا أن نعيد إليك',
         packageDiscount: 'خصم الباقة',

@@ -6,7 +6,7 @@ export const receipts: Translated<typeof source> = {
     difference: {
         subject:
             'Potwierdzenie zwrotu różnicy za zamówienie w {shop}, nr {number}',
-        text: 'Twoje zamówienie w {shop} zostało zmienione. To potwierdzenie różnicy, którą Ci zwracamy.',
+        text: 'Twoje zamówienie w {shop} zostało zmienione. To potwierdzenie zwrotu różnicy.',
     },
     number: 'Numer paragonu',
     open: 'Zobacz paragon',

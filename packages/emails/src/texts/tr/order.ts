@@ -59,7 +59,7 @@ export const order: Translated<typeof source> = {
         discount: 'İndirim',
         goods: 'Ara toplam',
         method: 'Ödeme yöntemi',
-        open: 'Kalan tutar',
+        open: 'Ödemen gereken tutar',
         openCash: 'Teslim alırken ödenecek',
         owed: 'Sana iade edeceğimiz tutar',
         packageDiscount: 'Menü indirimi',
