@@ -11,7 +11,12 @@ import { Machine } from './machines.ts';
 import { askRoom, GIBIBYTE } from './memory.ts';
 import { SHOP_FOLDER } from './missing.ts';
 import { MACHINE_SETTING } from './order.ts';
-import { MOLLIE_NAMES, MOST_GB, RELEASE_SETTINGS } from './parts.ts';
+import {
+    describeJobs,
+    MOLLIE_NAMES,
+    RELEASE_SETTINGS,
+} from './parts.ts';
+import { roomFor } from './plan.ts';
 
 const LEAST_DOCKER_MEMORY = 7 * GIBIBYTE;
 const LEAST_DISK = 25 * GIBIBYTE;
@@ -30,6 +35,7 @@ export interface Facts {
     readonly missingSettings: readonly string[];
     readonly roomGb: number;
     readonly userNumber: number;
+    readonly wantedRoomGb: number;
 }
 
 function inGigabytes(bytes: number): string {
@@ -47,6 +53,7 @@ export function findObstacles({
     missingSettings,
     roomGb,
     userNumber,
+    wantedRoomGb,
 }: Facts): readonly string[] {
     const wantedBun = packageManager.replace('bun@', '');
     return [
@@ -65,9 +72,9 @@ export function findObstacles({
                   `Er is ${inGigabytes(diskBytes)} GB vrij op de schijf. Maak ruimte tot ${inGigabytes(LEAST_DISK)} GB.`,
               ]
             : []),
-        ...(roomGb < MOST_GB
+        ...(roomGb < wantedRoomGb
             ? [
-                  `Er is ruimte voor ${inGigabytes(roomGb * GIBIBYTE)} GB aan programma's. Sluit programma's tot er ruimte is voor ${MOST_GB} GB.`,
+                  `Er is ruimte voor ${inGigabytes(roomGb * GIBIBYTE)} GB aan programma's. Sluit programma's tot er ruimte is voor ${wantedRoomGb} GB.`,
               ]
             : []),
         ...(userNumber === USER_IN_IMAGE
@@ -114,6 +121,7 @@ async function doesCurrentShopRun(): Promise<boolean> {
 
 async function readFacts(): Promise<Facts> {
     const isMac = process.env[MACHINE_SETTING] !== Machine.Pc;
+    const machine = isMac ? Machine.Mac : Machine.Pc;
     const kept = readKept(join(SHOP_FOLDER, RELEASE_SETTINGS));
     const [currentShop, disk, dockerBytes, roomGb] = await Promise.all([
         isMac ? doesCurrentShopRun() : true,
@@ -139,6 +147,11 @@ async function readFacts(): Promise<Facts> {
         userNumber: isMac
             ? USER_IN_IMAGE
             : (process.getuid?.() ?? USER_IN_IMAGE),
+        wantedRoomGb: Math.max(
+            ...describeJobs()
+                .filter(({ machines }) => machines.includes(machine))
+                .map((job) => roomFor(job, machine)),
+        ),
     };
 }
 

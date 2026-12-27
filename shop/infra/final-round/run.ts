@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
 import { z } from 'zod';
@@ -35,6 +36,7 @@ import {
     chooseNext,
     machinesFor,
     type Place,
+    waitsForRoom,
     whyNowhere,
 } from './plan.ts';
 import {
@@ -47,7 +49,9 @@ import {
 
 const RESULTS_FILE = join(SHOP_FOLDER, RESULTS, RESULTS_NAME);
 const REPORT = `${RESULTS}/report.md`;
-const RUN_JOB = ['bun', 'infra/final-round/run-job.ts'] as const;
+const LONGEST_WAIT_FOR_ROOM = 5 * 60_000;
+const TIME_BETWEEN_LOOKS = 10_000;
+const RUN_JOB = ['bun', 'infra/final-round/job/run.ts'] as const;
 
 interface OpenPlace {
     hasImages: boolean;
@@ -214,6 +218,7 @@ class FinalRound {
         );
         const waiting = jobs.filter(({ isEverywhere }) => !isEverywhere);
         const running = new Set<Promise<void>>();
+        let idleSince = Date.now();
         try {
             while (waiting.length > 0 || running.size > 0) {
                 this.stop.throwIfAborted();
@@ -232,6 +237,14 @@ class FinalRound {
                         .then(() => running.delete(work));
                 } else if (running.size > 0) {
                     await Promise.race(running);
+                    idleSince = Date.now();
+                } else if (
+                    waitsForRoom(waiting, places) &&
+                    Date.now() - idleSince < LONGEST_WAIT_FOR_ROOM
+                ) {
+                    await wait(TIME_BETWEEN_LOOKS, undefined, {
+                        signal: this.stop,
+                    });
                 } else {
                     for (const job of waiting.splice(0)) {
                         this.fail(job, whyNowhere(job, places));

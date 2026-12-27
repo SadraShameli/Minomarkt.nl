@@ -106,3 +106,17 @@ it('has the memory for all containers of a shop', () => {
     expect(databases).toHaveLength(2);
     expect(megabytes / 1024).toBe(wanted?.containersGb);
 });
+
+it('orders again before it counts the orders again', () => {
+    const steps = describeSteps();
+    const counting = steps.findIndex(({ id }) => id === 'orders-counted');
+
+    expect(
+        steps
+            .slice(counting - 2, counting)
+            .map(({ id, isAlwaysRun }) => [id, isAlwaysRun]),
+    ).toEqual([
+        ['few-portions', true],
+        ['ordering', true],
+    ]);
+});

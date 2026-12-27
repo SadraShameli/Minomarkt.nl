@@ -65,7 +65,7 @@ export class RoundPc {
 
     public runJob(): readonly [string, ...string[]] {
         return this.command(
-            `cd "$HOME/${this.folder}/shop" && PATH="$HOME/.bun/bin:$PATH" exec bun infra/final-round/run-job.ts`,
+            `cd "$HOME/${this.folder}/shop" && PATH="$HOME/.bun/bin:$PATH" exec bun infra/final-round/job/run.ts`,
         );
     }
 

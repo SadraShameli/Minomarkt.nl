@@ -14,12 +14,12 @@ import { stripVTControlCharacters } from 'node:util';
 
 import { $ } from 'bun';
 
-import { keptFolder } from '../local/kept.ts';
-import { endGroup } from '../local/processes.ts';
-import { prepareSettings, readKept } from '../local/settings.ts';
-import { COMMIT_SETTING } from './commit.ts';
-import { readRan, totalOf } from './counted.ts';
-import { checkRoundIsOpen, RoundProblem } from './lock.ts';
+import { keptFolder } from '@minomarkt/infra/local/kept';
+import { endGroup } from '@minomarkt/infra/local/processes';
+import { prepareSettings, readKept } from '@minomarkt/infra/local/settings';
+import { COMMIT_SETTING } from '../commit.ts';
+import { readRan, totalOf } from '../counted.ts';
+import { checkRoundIsOpen, RoundProblem } from '../lock.ts';
 import {
     askFreeShare,
     askProcesses,
@@ -28,14 +28,14 @@ import {
     LEAST_FREE,
     limitsFor,
     treeOf,
-} from './memory.ts';
-import { SHOP_FOLDER } from './missing.ts';
+} from '../memory.ts';
+import { SHOP_FOLDER } from '../missing.ts';
 import {
     JobEnd,
     MACHINE_SETTING,
     RESULTS_NAME,
     RoundOrder,
-} from './order.ts';
+} from '../order.ts';
 import {
     countFileOf,
     describeJobs,
@@ -45,8 +45,8 @@ import {
     RELEASE_SETTINGS,
     type Step,
     TESTS_PROJECT,
-} from './parts.ts';
-import type { Result } from './report.ts';
+} from '../parts.ts';
+import type { Result } from '../report.ts';
 
 const SHOP_RUNS = 'De winkel draait.';
 const SHOP_FAILS = "Niet alle programma's draaien.";
@@ -322,6 +322,7 @@ class JobRun {
         const log = `${this.folder}/${id}.log`;
         const startedAt = Date.now();
         console.log(`  ${name}...`);
+        await this.removeTestDatabases(step);
         const { code, fault } = await this.waitFor(
             this.start(command, log, step),
             longestMinutes,

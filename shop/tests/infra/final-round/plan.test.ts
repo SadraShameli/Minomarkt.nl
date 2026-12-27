@@ -6,6 +6,7 @@ import {
     chooseNext,
     machinesFor,
     type Place,
+    waitsForRoom,
     whyNowhere,
 } from '@minomarkt/infra/final-round/plan';
 
@@ -50,7 +51,16 @@ describe('on the Mac', () => {
         const places = [mac({ roomGb: 5 })];
 
         expect(chooseNext([small], places)).toBeNull();
-        expect(whyNowhere(small, places)).toContain('mac 5.0 GB');
+        expect(whyNowhere(small, places)).toContain('mac 5.0 van 6 GB');
+        expect(waitsForRoom([small], places)).toBe(true);
+    });
+
+    it('does not count the memory that Docker already holds', () => {
+        const places = [mac({ roomGb: 3 })];
+        const held = { ...shop, containersGb: 4.25 };
+
+        expect(chooseNext([held], places)?.job).toBe(held);
+        expect(chooseNext([held], [pc({ roomGb: 6 })])).toBeNull();
     });
 });
 
@@ -87,6 +97,7 @@ describe('what runs nowhere', () => {
 
         expect(chooseNext([shop], places)).toBeNull();
         expect(whyNowhere(shop, places)).toContain('images');
+        expect(waitsForRoom([shop], places)).toBe(false);
     });
 
     it('says that the computer does not take part', () => {

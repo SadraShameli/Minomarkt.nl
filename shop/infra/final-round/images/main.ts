@@ -1,8 +1,8 @@
 import { $ } from 'bun';
 
-import { readCommit } from './commit.ts';
-import { SHOP_FOLDER } from './missing.ts';
-import { BUILD_GB } from './parts.ts';
+import { readCommit } from '../commit.ts';
+import { SHOP_FOLDER } from '../missing.ts';
+import { BUILD_GB } from '../parts.ts';
 
 const BUILDER = 'minomarkt-round';
 const IMAGES = ['shop', 'render'] as const;

@@ -316,9 +316,6 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
         await Promise.all(
             programs.map((program) => program.waitUntilUp(stop)),
         );
-        if (image && programs.every(({ isUp }) => isUp)) {
-            await image.look(stop);
-        }
         let isFilled = false;
         if (programs.some(({ isMedusa, isUp }) => isMedusa && isUp)) {
             isFilled = await fillShop(
@@ -328,6 +325,9 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
             );
         } else {
             console.error('Zonder Medusa worden er geen gegevens geladen.');
+        }
+        if (image && isFilled && programs.every(({ isUp }) => isUp)) {
+            await image.look(stop);
         }
         showAddresses(
             settings,

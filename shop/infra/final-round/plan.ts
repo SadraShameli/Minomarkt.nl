@@ -23,11 +23,18 @@ export function machinesFor(
     return isMeasured && present.includes(Machine.Pc) ? [Machine.Pc] : present;
 }
 
+export function roomFor(
+    { containersGb = 0, memoryGb }: Job,
+    machine: Machine,
+): number {
+    return machine === Machine.Mac ? memoryGb - containersGb : memoryGb;
+}
+
 function fits(
     job: Job,
     { hasImages, machine, roomGb, running }: Place,
 ): boolean {
-    if (job.memoryGb > roomGb || (job.isWithShop && !hasImages)) {
+    if (roomFor(job, machine) > roomGb || (job.isWithShop && !hasImages)) {
         return false;
     }
     if (running.length === 0) {
@@ -60,6 +67,17 @@ export function chooseNext(
     return null;
 }
 
+export function waitsForRoom(
+    waiting: readonly Job[],
+    places: readonly Place[],
+): boolean {
+    const roomy = places.map((place) => ({
+        ...place,
+        roomGb: Number.POSITIVE_INFINITY,
+    }));
+    return chooseNext(waiting, roomy) !== null;
+}
+
 export function whyNowhere(job: Job, places: readonly Place[]): string {
     const wanted = places.filter(({ machine }) =>
         machinesFor(job, places).includes(machine),
@@ -71,7 +89,8 @@ export function whyNowhere(job: Job, places: readonly Place[]): string {
         return 'De images van deze versie zijn niet gebouwd.';
     }
     const rooms = wanted.map(
-        ({ machine, roomGb }) => `${machine} ${roomGb.toFixed(1)} GB`,
+        ({ machine, roomGb }) =>
+            `${machine} ${roomGb.toFixed(1)} van ${roomFor(job, machine)} GB`,
     );
-    return `Dit heeft ${job.memoryGb} GB geheugen nodig, en er is te weinig ruimte: ${rooms.join(', ')}. Sluit programma's en draai de foute delen opnieuw.`;
+    return `Er is te weinig geheugen vrij: ${rooms.join(', ')}. Sluit programma's en draai de foute delen opnieuw.`;
 }

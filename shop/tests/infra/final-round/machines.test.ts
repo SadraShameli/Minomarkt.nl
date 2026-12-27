@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { readLines } from '@minomarkt/infra/final-round/lines';
+import { linesIn, readLines } from '@minomarkt/infra/final-round/lines';
 import { Machine, readMachines } from '@minomarkt/infra/final-round/machines';
 import { receiveCode } from '@minomarkt/infra/final-round/pc';
 
@@ -45,4 +45,8 @@ it('reads every line for the final round once', () => {
 
     expect(numbers).not.toEqual([]);
     expect(numbers).toEqual([...new Set(numbers)]);
+});
+
+it('refuses a line for the final round that it cannot read', () => {
+    expect(() => linesIn('| 7 | P01 | Run a | b | Good |')).toThrow('P01');
 });

@@ -394,7 +394,7 @@ export function describeJobs(shop = SHOP_FOLDER): readonly Job[] {
             phase: Phase.Images,
             steps: [
                 {
-                    command: ['bun', 'infra/final-round/images.ts'],
+                    command: ['bun', 'infra/final-round/images/main.ts'],
                     id: 'images',
                     longestMinutes: 60,
                     name: 'De images van deze versie bouwen',
@@ -550,6 +550,7 @@ export function describeJobs(shop = SHOP_FOLDER): readonly Job[] {
                         'today',
                     ],
                     id: 'speed-of-today',
+                    isAlwaysRun: true,
                     name: 'De huidige winkel meten, om mee te vergelijken',
                     part: 8,
                 },
@@ -584,6 +585,7 @@ export function describeJobs(shop = SHOP_FOLDER): readonly Job[] {
                 {
                     command: script('test:load', 'tests/load/ordering.js'),
                     id: 'ordering',
+                    isAlwaysRun: true,
                     name: '50 bestellingen tegelijk',
                     needs: ['tests/load/ordering.js'],
                     part: 7,

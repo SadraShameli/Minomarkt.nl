@@ -15,6 +15,7 @@ const READY: Facts = {
     missingSettings: [],
     roomGb: 12,
     userNumber: 1000,
+    wantedRoomGb: 6,
 };
 
 it('has nothing to say when everything is there', () => {
