@@ -118,6 +118,7 @@ const LUNCH = {
     })),
     name: 'Lunchpakket',
     photo: null,
+    price: { discountCents: 200, rule: PriceRule.FixedDiscount },
     squarePhoto: null,
 } as unknown as Package;
 

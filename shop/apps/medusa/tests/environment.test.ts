@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { readEnvironment, WorkerMode } from '../src/environment.ts';
+import { Dashboard, readEnvironment, WorkerMode } from '../src/environment.ts';
 
 const KEY = 'invented-key-with-enough-characters';
 
@@ -31,7 +31,10 @@ afterEach(() => {
 describe('readEnvironment', () => {
     it.each(Object.values(WorkerMode))('accepts the mode %s', (mode) => {
         const source = { ...complete, WORKER_MODE: mode };
-        expect(readEnvironment(source)).toEqual(source);
+        expect(readEnvironment(source)).toEqual({
+            ...source,
+            DASHBOARD: Dashboard.On,
+        });
     });
 
     it.each(names)('names %s when it is missing', (name) => {
@@ -94,7 +97,10 @@ describe('the pretend Telegram', () => {
 
     it('is accepted in local', () => {
         vi.stubEnv('SHOP_MODE', 'local');
-        expect(readEnvironment(withTelegram)).toEqual(withTelegram);
+        expect(readEnvironment(withTelegram)).toEqual({
+            ...withTelegram,
+            DASHBOARD: Dashboard.On,
+        });
     });
 
     it.each(['test', 'live', undefined])('is refused in %s', (mode) => {

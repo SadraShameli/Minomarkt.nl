@@ -91,7 +91,7 @@ describe('print again', () => {
     it.each([
         [['submitted'], 's_1', 'zou opnieuw naar de printer gaan'],
         [['held'], 's_1', 'zou opnieuw naar de printer gaan'],
-        [['queued'], 's_1', 'wacht al op de printer'],
+        [['queued'], 's_1', 'heeft al een actieve printtaak'],
         [['uncertain'], 's_1', 'niet zeker'],
         [['submitted'], null, 'geen printer gekozen'],
     ])('tells with test what would happen: %s %s', async (jobs, id, text) => {

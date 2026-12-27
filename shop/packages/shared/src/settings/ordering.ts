@@ -31,6 +31,7 @@ export const OrderingSettings = z
     })
     .refine(({ maxPerDish, maxItems }) => maxPerDish <= maxItems, {
         path: ['maxPerDish'],
+        when: ({ issues }) => issues.length === 0,
     })
     .refine(({ cartDays, cartDaysAccount }) => cartDays <= cartDaysAccount, {
         path: ['cartDaysAccount'],

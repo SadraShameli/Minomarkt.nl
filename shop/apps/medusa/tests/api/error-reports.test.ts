@@ -95,6 +95,7 @@ async function failAt(path: string, fault: string): Promise<void> {
                 headers: {},
                 method: 'GET',
                 path,
+                query: {},
                 scope: {},
             } as unknown as MedusaRequest,
             response as unknown as MedusaResponse,
