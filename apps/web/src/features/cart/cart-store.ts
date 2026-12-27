@@ -39,6 +39,7 @@ export interface CartSnapshot {
     readonly isWaiting: boolean;
     readonly orderAddress: string | null;
     readonly shown: CartView | null;
+    readonly startedWith: CartAnswer | null;
     readonly waitsForGoods: boolean;
     readonly waitsForTotal: boolean;
 }
@@ -79,6 +80,7 @@ const NOTHING_KNOWN: CartSnapshot = {
     isWaiting: false,
     orderAddress: null,
     shown: null,
+    startedWith: null,
     waitsForGoods: false,
     waitsForTotal: false,
 };
@@ -191,6 +193,8 @@ export class CartStore {
 
     private snapshot = NOTHING_KNOWN;
 
+    private startedWith: CartAnswer | null = null;
+
     private unanswered: Attempt | null = null;
 
     private readonly watchers = new Set<() => void>();
@@ -248,6 +252,8 @@ export class CartStore {
     }
 
     public startWith(loaded: CartAnswer): void {
+        this.startedWith = loaded;
+        this.publish();
         const cookie = readCountCookie();
         const known = loaded.kept
             ? encodeURIComponent(countMark(loaded.kept.cart))
@@ -648,6 +654,7 @@ export class CartStore {
             isWaiting,
             orderAddress: this.orderAddress,
             shown,
+            startedWith: this.startedWith,
             waitsForGoods: !knowsGoods,
             waitsForTotal: isWaiting && !knowsTotal,
         };
