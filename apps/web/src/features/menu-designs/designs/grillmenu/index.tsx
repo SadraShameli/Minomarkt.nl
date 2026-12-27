@@ -16,19 +16,16 @@ export const grillMenu = defineDesign<typeof grillmenuSettings>({
     purpose: DesignPurpose.Print,
     screens: (source) => {
         const { menu, t, values } = source;
-        const columns = {
-            grillmenu_back_left_categories:
-                values.grillmenu_back_left_categories,
-            grillmenu_back_middle_categories:
-                values.grillmenu_back_middle_categories,
-            grillmenu_back_right_categories:
-                values.grillmenu_back_right_categories,
+        const chosen = {
+            left: values.grillmenu_back_left_categories,
+            middle: values.grillmenu_back_middle_categories,
+            right: values.grillmenu_back_right_categories,
         };
-        const back = placeRest(menu, columns, {
+        const columns = placeRest(menu, chosen, {
             boxedDishes: new Set(),
             placedCategories: new Set([
                 ...values.grillmenu_front_categories,
-                ...Object.values(columns).flat(),
+                ...Object.values(chosen).flat(),
             ]),
         });
         return [
@@ -38,12 +35,7 @@ export const grillMenu = defineDesign<typeof grillmenuSettings>({
                 title: t('sides.front'),
             },
             {
-                content: (
-                    <GrillMenuBack
-                        {...source}
-                        values={{ ...values, ...back }}
-                    />
-                ),
+                content: <GrillMenuBack {...source} columns={columns} />,
                 key: 'achterkant',
                 title: t('sides.back'),
             },

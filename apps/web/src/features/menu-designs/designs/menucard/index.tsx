@@ -18,27 +18,19 @@ export const menuCard = defineDesign<typeof menucardSettings>({
     purpose: DesignPurpose.Print,
     screens: (source) => {
         const { menu, t, values } = source;
-        const columns = {
-            menucard_back_categories: values.menucard_back_categories,
-            menucard_grill_left_categories:
-                values.menucard_grill_left_categories,
-            menucard_grill_right_categories:
-                values.menucard_grill_right_categories,
+        const chosen = {
+            back: values.menucard_back_categories,
+            left: values.menucard_grill_left_categories,
+            right: values.menucard_grill_right_categories,
         };
-        const filled = {
-            ...source,
-            values: {
-                ...values,
-                ...placeRest(menu, columns, {
-                    boxedDishes: new Set(),
-                    placedCategories: new Set([
-                        ...values.menucard_pizza_categories,
-                        ...values.menucard_back_split_categories,
-                        ...Object.values(columns).flat(),
-                    ]),
-                }),
-            },
-        };
+        const columns = placeRest(menu, chosen, {
+            boxedDishes: new Set(),
+            placedCategories: new Set([
+                ...values.menucard_pizza_categories,
+                ...values.menucard_back_split_categories,
+                ...Object.values(chosen).flat(),
+            ]),
+        });
 
         return [
             {
@@ -52,12 +44,12 @@ export const menuCard = defineDesign<typeof menucardSettings>({
                 title: values.menucard_pizza_title,
             },
             {
-                content: <GrillPage {...filled} />,
+                content: <GrillPage {...source} columns={columns} />,
                 key: 'grill',
                 title: values.menucard_grill_title,
             },
             {
-                content: <Back {...filled} />,
+                content: <Back {...source} categoryIds={columns.back} />,
                 key: 'achterkant',
                 title: t('sides.back'),
             },

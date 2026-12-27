@@ -1,3 +1,4 @@
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
@@ -124,7 +125,7 @@ function BackAside({ menu, t, values }: CardSource) {
                 <span className={QUIET}>{values.menucard_catering_text}</span>
             </Block>
             {values.menucard_extra_note !== '' && (
-                <span className="flex items-center gap-[8px] text-[12px] font-semibold">
+                <span className="flex items-center gap-[8px] text-[length:calc(12px*var(--kit-letter-fit,1))] font-semibold">
                     <KitIcon
                         className="size-[16px] text-kit-heading"
                         name={KitIconName.Check}
@@ -139,7 +140,11 @@ function BackAside({ menu, t, values }: CardSource) {
     );
 }
 
-export function Back({ menu, t, values }: CardSource) {
+interface BackProps extends CardSource {
+    readonly categoryIds: readonly Id[];
+}
+
+export function Back({ categoryIds, menu, t, values }: BackProps) {
     return (
         <Sheet className={CARD}>
             <div
@@ -151,7 +156,7 @@ export function Back({ menu, t, values }: CardSource) {
             >
                 <CardSections
                     describedCategories={values.menucard_described_categories}
-                    sections={sectionsOf(menu, values.menucard_back_categories)}
+                    sections={sectionsOf(menu, categoryIds)}
                 />
                 <SplitSections
                     sections={sectionsOf(

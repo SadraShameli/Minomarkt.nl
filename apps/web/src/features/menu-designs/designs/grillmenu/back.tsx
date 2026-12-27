@@ -79,11 +79,18 @@ function idsOf(...items: readonly (MenuItem | null)[]): ReadonlySet<Id> {
     return new Set(items.flatMap((item) => item?.id ?? []));
 }
 
+interface GrillMenuBackProps extends DesignSource<typeof grillmenuSettings> {
+    readonly columns: Readonly<
+        Record<'left' | 'middle' | 'right', readonly Id[]>
+    >;
+}
+
 export function GrillMenuBack({
+    columns,
     menu,
     t,
     values,
-}: DesignSource<typeof grillmenuSettings>) {
+}: GrillMenuBackProps) {
     const { business } = menu;
     const {
         grillmenu_back_left_categories: left,
@@ -106,17 +113,17 @@ export function GrillMenuBack({
                 )}
             >
                 <BackColumn
-                    categoryIds={left}
+                    categoryIds={columns.left}
                     filling={leftPhoto}
                     menu={menu}
                 />
                 <BackColumn
-                    categoryIds={middle}
+                    categoryIds={columns.middle}
                     filling={middlePhoto}
                     menu={menu}
                 />
                 <BackColumn
-                    categoryIds={right}
+                    categoryIds={columns.right}
                     featured={featured}
                     filling={rightPhoto}
                     menu={menu}
