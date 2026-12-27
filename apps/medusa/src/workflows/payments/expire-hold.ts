@@ -46,7 +46,7 @@ import {
 import { queueUnpaid, readMessageOrderStep } from '../orders/order-messages.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { changeState } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { freePlaceAndCoupons } from '../refunds/free-holds.ts';
@@ -196,7 +196,7 @@ const endHold = createWorkflow(
 const expireOrder = createWorkflow(
     'expire-hold',
     (input: WorkflowData<OrderOfHold>) => {
-        const closed = withWholeOrder(input.orderId, () => {
+        const closed = withMoneyFirst(input.orderId, () => {
             const attempts = closeForExpiry(input);
             when(
                 'hold-has-ended-unpaid',

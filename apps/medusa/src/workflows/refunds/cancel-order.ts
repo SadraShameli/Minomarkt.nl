@@ -21,7 +21,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { writeRefused } from '~/modules/staff/access/log';
 
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import {
     changeState,
@@ -83,7 +83,7 @@ const checkCanceller = createStep(
 const requestCancel = createWorkflow(
     'cancel-shop-order',
     (input: WorkflowData<CancelOrderInput>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             const order = { orderId: input.orderId };
             const step = transform({ input }, ({ input: given }) => ({
                 orderId: given.orderId,

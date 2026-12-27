@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { chooseDelivery, DeliveryWay } from '~/workflows/orders/hand-over';
 
 vi.mock('~/workflows/orders/whole-order', () => ({
+    withMoneyFirst: (_orderId: string, steps: () => unknown) => steps(),
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
 vi.mock('~/workflows/messages/raise-alert', () => ({

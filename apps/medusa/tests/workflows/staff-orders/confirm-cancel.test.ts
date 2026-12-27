@@ -14,6 +14,7 @@ import {
 import { moneyBackText } from '~/workflows/staff-orders/refund-text';
 
 vi.mock('~/workflows/orders/whole-order', () => ({
+    withMoneyFirst: (_orderId: string, steps: () => unknown) => steps(),
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
 vi.mock('~/workflows/messages/raise-alert', () => ({

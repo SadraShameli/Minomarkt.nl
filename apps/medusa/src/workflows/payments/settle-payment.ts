@@ -41,7 +41,7 @@ import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readMessageOrder } from '../orders/order-messages.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { receiveOrder } from '../place/finish-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { readLines } from '../place/save-line-amounts.ts';
@@ -501,7 +501,7 @@ function tellAboutAttempt(
 const settleLocked = createWorkflow(
     'settle-payment',
     (input: WorkflowData<SettlePaymentInput>) => {
-        const decision = withWholeOrder(input.orderId, () => {
+        const decision = withMoneyFirst(input.orderId, () => {
             const plan = planSettle(input);
             takeHoldsOfLatePayment(input, plan);
             const session = bookAtMedusa(input, plan);

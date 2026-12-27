@@ -44,7 +44,7 @@ import {
     queueUnpaid,
     readMessageOrderStep,
 } from '../orders/order-messages.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { changeState } from '../place/change-state.ts';
 import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import {
@@ -218,7 +218,7 @@ const tellCancel = createWorkflow(
 export const finishCancel = createWorkflow(
     'finish-cancel',
     (input: WorkflowData<FinishCancelInput>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             const order = { orderId: input.orderId };
             const plan = planFinish(input);
             freeDishStock(order);

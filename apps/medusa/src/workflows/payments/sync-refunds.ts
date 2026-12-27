@@ -35,7 +35,7 @@ import {
     raiseOrderAlerts,
     sendAlerts,
 } from '../orders/alerts.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import type { LineRow } from '../place/save-line-amounts.ts';
 import {
@@ -184,7 +184,7 @@ const saveEnd = createStep(
 const endRefund = createWorkflow(
     'end-refund',
     (input: WorkflowData<RefundEnd>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             raiseOrderAlerts(planEndAlert(input));
             saveEnd(input);
             bookRefund.runAsStep({ input: { refundId: input.refundId } });

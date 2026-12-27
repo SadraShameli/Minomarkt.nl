@@ -28,7 +28,7 @@ import { PointsCause } from '~/modules/points/service';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
 import { readActorOfChange, readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
@@ -110,7 +110,7 @@ const planFreeing = createStep(
 export const freeCancelled = createWorkflow(
     'free-cancelled-order',
     (input: WorkflowData<{ orderId: string }>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             const order = { orderId: input.orderId };
             const plan = planFreeing(order);
             closeAttempt(order);

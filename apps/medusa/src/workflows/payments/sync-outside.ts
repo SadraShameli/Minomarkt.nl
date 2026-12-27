@@ -43,7 +43,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookChargeback } from '../refunds/book-chargeback.ts';
 import { bookRefund } from '../refunds/book-refund.ts';
@@ -205,7 +205,7 @@ const saveOutside = createStep(
 const bookOutside = createWorkflow(
     'save-outside-refund',
     (input: WorkflowData<OutsideRefund>) => {
-        const saved = withWholeOrder(input.orderId, () => {
+        const saved = withMoneyFirst(input.orderId, () => {
             const refund = saveOutside(input);
             raiseOrderAlerts(refund.alerts);
             return refund;
@@ -219,7 +219,7 @@ const bookOutside = createWorkflow(
 const bookSavedRefund = createWorkflow(
     'book-saved-refund',
     (input: WorkflowData<{ orderId: string; refundId: string }>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             bookRefund.runAsStep({ input: { refundId: input.refundId } });
         });
         return new WorkflowResponse(input.refundId);
@@ -241,7 +241,7 @@ async function takeOutsideRefund(
 const bookLockedChargeback = createWorkflow(
     'book-locked-chargeback',
     (input: WorkflowData<ChargebackToBook>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             bookChargeback.runAsStep({
                 input: {
                     chargebackId: input.chargebackId,

@@ -38,7 +38,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 
 import { logAction } from '../access/log-action.ts';
 import { orRefuse } from '../orders/staff-step.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund, takeBookingsBack } from './book-refund.ts';
@@ -106,7 +106,7 @@ const bookRefunds = createStep(
 const recordRefund = createWorkflow(
     'refund-by-hand',
     (input: WorkflowData<RefundByHandInput>) => {
-        const refundIds = withWholeOrder(input.orderId, () => {
+        const refundIds = withMoneyFirst(input.orderId, () => {
             checkDay(input);
             const saved = saveRefundRecords(
                 transform({ input }, ({ input: given }): RefundToSave => ({
@@ -190,7 +190,7 @@ const planTelling = createStep(
 const refundAtMedusa = createWorkflow(
     'refund-by-hand-at-medusa',
     (input: WorkflowData<OwnRefund>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             const plan = planTelling(input);
             when(
                 'medusa-does-not-know-the-refund',
@@ -239,7 +239,7 @@ const saveMedusaId = createStep(
 const keepMedusaRefund = createWorkflow(
     'keep-refund-of-medusa',
     (input: WorkflowData<OwnRefund>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             writeRefundTransaction({
                 orderId: input.orderId,
                 refundId: input.refundId,

@@ -24,7 +24,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import {
     isOpenAttempt,
     lookUpAttempt,
@@ -94,7 +94,7 @@ const resumePayments = createWorkflow(
     'resume-payments',
     (input: WorkflowData<{ orderId: string }>) =>
         new WorkflowResponse(
-            withWholeOrder(input.orderId, () => resumeAttempts(input)),
+            withMoneyFirst(input.orderId, () => resumeAttempts(input)),
         ),
 );
 

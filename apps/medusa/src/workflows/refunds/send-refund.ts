@@ -41,7 +41,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
-import { withWholeOrder } from '../orders/whole-order.ts';
+import { withMoneyFirst } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund } from './book-refund.ts';
 import type { RefundRow } from './refund-shares.ts';
@@ -370,7 +370,7 @@ export function writeRefundTransaction(
 const sendOne = createWorkflow(
     'send-one-refund',
     (input: WorkflowData<RefundToSend>) => {
-        const mollieRefundId = withWholeOrder(input.orderId, () => {
+        const mollieRefundId = withMoneyFirst(input.orderId, () => {
             const refund = prepareRefund(input);
             when(
                 'refund-through-medusa',
@@ -541,7 +541,7 @@ const saveAnswer = createStep(
 const keepAnswer = createWorkflow(
     'keep-refund-answer',
     (input: WorkflowData<AnswerToSave & { mollieRefundId: string | null }>) => {
-        withWholeOrder(input.orderId, () => {
+        withMoneyFirst(input.orderId, () => {
             raiseOrderAlerts(planRefusalAlert(input));
             saveAnswer(input);
             when(
@@ -566,7 +566,7 @@ const saveRefunds = createWorkflow(
     'save-refunds',
     (input: WorkflowData<RefundToSave>) =>
         new WorkflowResponse(
-            withWholeOrder(input.orderId, () => saveRefundRecords(input)),
+            withMoneyFirst(input.orderId, () => saveRefundRecords(input)),
         ),
 );
 
@@ -574,7 +574,7 @@ const saveReturn = createWorkflow(
     'save-return',
     (input: WorkflowData<PaymentToReturn>) =>
         new WorkflowResponse(
-            withWholeOrder(input.orderId, () => saveReturnRecord(input)),
+            withMoneyFirst(input.orderId, () => saveReturnRecord(input)),
         ),
 );
 
