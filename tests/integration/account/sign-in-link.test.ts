@@ -7,7 +7,7 @@ import {
     askSignInLink,
     writeTarget,
 } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { AccountPlace, SignedInByLink } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import {
     afterAll,
@@ -80,7 +80,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 beforeEach(() => {
@@ -96,7 +96,8 @@ describe('asking a sign-in link', () => {
         const answers = await Promise.all(
             [known, email].map(async (address) => {
                 const response = await ask(address);
-                return [response.status, await response.json()];
+                const answer: unknown = await response.json();
+                return [response.status, answer];
             }),
         );
         expect(answers[0]).toEqual([200, { received: true }]);
@@ -169,7 +170,7 @@ describe('the link', () => {
         const used = await post('link/use', {
             code: await makeCode(LinkKind.SignIn, id),
         });
-        const { passwordCode, token } = await used.json();
+        const { passwordCode, token } = SignedInByLink.parse(await used.json());
         expect(await accounts.isSignedIn(token)).toBe(true);
         expect(await accounts.isSignedIn(earlier)).toBe(false);
         expect(await signInWith(OLD_PASSWORD)).toBe(401);
@@ -199,7 +200,9 @@ describe('the link', () => {
             const used = await post('link/use', {
                 code: await makeCode(LinkKind.SignIn, id),
             });
-            const { passwordCode, token } = await used.json();
+            const { passwordCode, token } = SignedInByLink.parse(
+                await used.json(),
+            );
             expect(await accounts.isSignedIn(token)).toBe(true);
             expect(await accounts.isSignedIn(earlier)).toBe(false);
             expect(await signInWith(OLD_PASSWORD)).toBe(401);
@@ -244,7 +247,9 @@ describe('the link', () => {
         const used = await post('link/use', {
             code: await makeCode(LinkKind.ClaimOrders, id),
         });
-        const { addedOrders, passwordCode } = await used.json();
+        const { addedOrders, passwordCode } = SignedInByLink.parse(
+            await used.json(),
+        );
         expect(addedOrders).toBe(0);
         expect(passwordCode).not.toBeNull();
         expect(await signInWith(OLD_PASSWORD)).toBe(401);
@@ -257,7 +262,7 @@ describe('the link', () => {
         const used = await post('link/use', {
             code: await makeCode(LinkKind.SignIn, id),
         });
-        const { passwordCode, token } = await used.json();
+        const { passwordCode, token } = SignedInByLink.parse(await used.json());
         expect(passwordCode).toBeNull();
         expect(await accounts.isSignedIn(token)).toBe(true);
         expect(await accounts.isSignedIn(earlier)).toBe(false);
@@ -274,7 +279,8 @@ describe('the link', () => {
         const used = await post('link/use', {
             code: await makeCode(LinkKind.SignIn, id),
         });
-        expect((await used.json()).passwordCode).not.toBeNull();
+        const { passwordCode } = SignedInByLink.parse(await used.json());
+        expect(passwordCode).not.toBeNull();
         expect(await accounts.isSignedIn(earlier)).toBe(false);
         expect(await signInWith(OLD_PASSWORD)).toBe(401);
         expect(await accounts.providersOf(id)).toEqual([
