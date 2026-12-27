@@ -23,9 +23,12 @@ const imageCache = fileURLToPath(
 const config: NextConfig = {
     cacheHandler: isAotBuild ? imageCache : undefined,
     devIndicators: false,
-    experimental: isAotBuild
-        ? { isrFlushToDisk: false }
-        : { devMemoryThresholdRestart: false },
+    experimental: {
+        ...(isAotBuild
+            ? { isrFlushToDisk: false }
+            : { devMemoryThresholdRestart: false }),
+        staleTimes: { static: 60 },
+    },
     images: { ...PHOTO_SETTINGS, customCacheHandler: isAotBuild },
     logging: isProduction ? undefined : { browserToTerminal: true },
     headers: () =>

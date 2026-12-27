@@ -60,6 +60,15 @@ describe('the settings of Next.js', () => {
         expect(whole.images?.customCacheHandler).toBe(false);
     });
 
+    it.each([undefined, '1'])(
+        'keep a page that was loaded ahead for one minute',
+        async (isAotBuild) => {
+            vi.stubEnv('SITE_AOT', isAotBuild);
+            const whole = await loadConfig();
+            expect(whole.experimental?.staleTimes?.static).toBe(60);
+        },
+    );
+
     it('ask Chrome to load only the content admin again', async () => {
         const { headers } = await loadConfig();
         const rules = (await headers?.()) ?? [];

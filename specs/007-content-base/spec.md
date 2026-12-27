@@ -83,7 +83,7 @@ Read in the source of Next.js 16.5.3 and in every file of `apps/web/src/app`. No
 
 "Oldest possible" counts while Medusa and Payload answer. When they are silent, the last answer stays until they are back or the site starts again. The settings can be 5 seconds older, because Medusa keeps them that long itself.
 
-The browser keeps no page that was loaded ahead: no link loads a whole page ahead. An answer above 2 MB is not kept at all (Next.js' own limit); the log then says so at every visit.
+`Link` loads a public page ahead once a pointer, a finger or the keyboard reaches it, never for every link in view. The browser keeps such a page for 1 minute (`staleTimes`), on top of the times above. A page of one visitor, an address with a question and a file are never loaded ahead: `mayLoadAhead` in `lib/i18n/link.tsx`. Partial Prefetching of Next.js replaces this part later. An answer above 2 MB is not kept at all (Next.js' own limit); the log then says so at every visit.
 
 At the build Next.js tries each page without a part in brackets once, to see whether it is static. So such a page awaits its question, session or `connection()` before it asks for data: there is no Medusa or Payload then.
 
