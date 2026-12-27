@@ -23,7 +23,7 @@ export function readContact(texts: ContactTexts) {
         email: texts.email.trim() === '' ? null : texts.email,
     });
     const wrong = new Set<string>(
-        read.success ? [] : read.error.issues.map(({ path }) => `${path[0]}`),
+        read.success ? [] : read.error.issues.map(({ path }) => String(path[0])),
     );
     if (cleanPhone(texts.phone) === null) {
         wrong.add('phone');
