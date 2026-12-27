@@ -1,11 +1,8 @@
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '~/lib/problem';
-import pickup from '~/scripts/shop/pickup';
-
-import { contextWith, onlyLook } from './person.ts';
+import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
+import { runCli } from '../run-cli.ts';
 
 const calls = vi.hoisted(() => ({
     carryOutClosing: vi.fn(),
@@ -41,12 +38,16 @@ vi.mock('~/workflows/staff-orders/read/pickup-days', () => ({
 
 const TODAY = '2027-01-09';
 const TOMORROW = '2027-01-10';
-const { close, move, reopen } = pickup.works;
-const context = contextWith();
+const CLOSE = ['pickup', 'close', '--day', 'morgen'];
+const MOVE = ['pickup', 'move', '--order', '#1042', '--to'];
 
 beforeEach(() => {
     vi.resetAllMocks();
-    vi.useFakeTimers({ now: new Date(`${TODAY}T10:00:00Z`) });
+    registerStaff();
+    vi.useFakeTimers({
+        now: new Date(`${TODAY}T10:00:00Z`),
+        toFake: ['Date'],
+    });
     calls.closingLines.mockResolvedValue(['#1042 · 18:00–18:15 · Anna']);
     calls.readInShort.mockResolvedValue([inventShort(1042)]);
     calls.readPickupDay.mockResolvedValue({
@@ -63,12 +64,16 @@ afterEach(() => {
 });
 
 describe('pickup close', () => {
-    it('shows the orders of that day and closes nothing with test', async () => {
-        expect(await onlyLook(close, context, { day: 'morgen' })).toEqual({
-            lines: ['#1042 · 18:00–18:15 · Anna'],
-        });
-        expect(calls.closingLines).toHaveBeenCalledWith(
-            context.scope,
+    it('shows the orders of that day to the owner only', async () => {
+        expect((await runCli(...CLOSE, '--dry-run')).exitCode).toBe(1);
+        const { output } = await runCli(
+            ...CLOSE,
+            ...OWNER_CONFIRMS,
+            '--dry-run',
+        );
+        expect(output).toBe('#1042 · 18:00–18:15 · Anna\n');
+        expect(calls.closingLines).toHaveBeenCalledExactlyOnceWith(
+            expect.anything(),
             { channel: 'system' },
             TOMORROW,
             '',
@@ -77,44 +82,64 @@ describe('pickup close', () => {
     });
 
     it('closes the day with its reason', async () => {
-        await close?.run(context, { day: TOMORROW, reason: 'Verbouwing' });
+        await runCli(...CLOSE, '--reason', 'Verbouwing', ...OWNER_CONFIRMS);
         expect(calls.carryOutClosing).toHaveBeenCalledExactlyOnceWith(
-            context.scope,
-            { channel: 'system', person: context.person },
+            expect.anything(),
+            {
+                channel: 'system',
+                person: expect.objectContaining({
+                    id: 'staff_owner',
+                }) as unknown,
+            },
             expect.objectContaining({ day: TOMORROW, reason: 'Verbouwing' }),
         );
     });
 
-    it('says with test that a day is closed already, or over', async () => {
+    it('says with --dry-run that a day is closed already', async () => {
         calls.readPickupDay.mockResolvedValue({ closing: {}, times: [] });
-        await expect(
-            onlyLook(close, context, { day: TOMORROW }),
-        ).rejects.toThrow('al gesloten');
-        const past = await onlyLook(close, context, {
-            day: '2027-01-08',
-        }).catch((error: unknown) => error);
-        expect(readProblem(past)?.code).toBe(ProblemCode.NotPossibleNow);
+        const { exitCode, output } = await runCli(
+            ...CLOSE,
+            ...OWNER_CONFIRMS,
+            '--dry-run',
+        );
+        expect(exitCode).toBe(1);
+        expect(output).toContain('al gesloten');
     });
 
-    it('refuses a day that does not exist', () => {
-        expect(close?.input.safeParse({ day: '31-2-2027' }).success).toBe(
-            false,
-        );
-    });
+    it.each(['2027-01-08', '31-2-2027'])(
+        'refuses a day that is over or does not exist: %s',
+        async (day) => {
+            const { exitCode } = await runCli(
+                ...CLOSE,
+                '--day',
+                day,
+                ...OWNER_CONFIRMS,
+                '--dry-run',
+            );
+            expect(exitCode).toBe(1);
+            expect(calls.closingLines).not.toHaveBeenCalled();
+        },
+    );
 });
 
 describe('pickup reopen', () => {
-    it('does nothing for a day that is open', async () => {
-        await expect(
-            onlyLook(reopen, context, { day: TOMORROW }),
-        ).rejects.toThrow('niet gesloten');
+    it('says with --dry-run that a day is open', async () => {
+        const { exitCode, output } = await runCli(
+            'pickup',
+            'reopen',
+            '--day',
+            TOMORROW,
+            '--dry-run',
+        );
+        expect(exitCode).toBe(1);
+        expect(output).toContain('niet gesloten');
         expect(calls.carryOutReopening).not.toHaveBeenCalled();
     });
 });
 
 describe('pickup move', () => {
     it('moves to a free time with what was seen', async () => {
-        await move?.run(context, { order: '#1042', to: 'morgen 17:30' });
+        await runCli(...MOVE, 'morgen 17:30', ...OWNER_CONFIRMS);
         expect(calls.move).toHaveBeenCalledExactlyOnceWith({
             input: expect.objectContaining({
                 orderId: 'order_1042',
@@ -126,23 +151,33 @@ describe('pickup move', () => {
         });
     });
 
-    it('goes over a full time only with the word full', async () => {
-        const asked = { order: '1042', to: 'morgen 17:45' };
-        await expect(move?.run(context, asked)).rejects.toThrow('"full"');
-        await move?.run(context, { ...asked, words: ['full'] });
+    it('goes over a full time only with --full', async () => {
+        const asked = [...MOVE, 'morgen 17:45', ...OWNER_CONFIRMS];
+        expect((await runCli(...asked)).output).toContain('--full');
+        expect(calls.move).not.toHaveBeenCalled();
+        await runCli(...asked, '--full');
         expect(calls.move).toHaveBeenCalledExactlyOnceWith({
             input: expect.objectContaining({ overTheLimit: true }) as unknown,
         });
     });
 
-    it('moves nothing with test', async () => {
-        await onlyLook(move, context, { order: '1042', to: 'morgen 17:30' });
+    it('moves nothing with --dry-run', async () => {
+        const { exitCode } = await runCli(
+            ...MOVE,
+            'morgen 17:30',
+            '--dry-run',
+        );
+        expect(exitCode).toBe(0);
         expect(calls.move).not.toHaveBeenCalled();
     });
 
-    it.each(['morgen', '17:30', 'ooit 17:30'])('refuses "%s"', (to) => {
-        expect(move?.input.safeParse({ order: '1042', to }).success).toBe(
-            false,
+    it.each(['morgen', '17:30', 'ooit 17:30'])('refuses "%s"', async (to) => {
+        const { exitCode, output } = await runCli(
+            ...MOVE,
+            to,
+            ...OWNER_CONFIRMS,
         );
+        expect(exitCode).toBe(1);
+        expect(output).toContain('--to');
     });
 });

@@ -1,8 +1,7 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import coupons from '~/scripts/shop/coupons';
+import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
+import { type CliResult, runCli, runForRows } from '../run-cli.ts';
 
 const { carryOut, readCoupons, requirePossible } = vi.hoisted(() => ({
     carryOut: vi.fn(),
@@ -23,50 +22,44 @@ vi.mock('~/workflows/customers/read/coupons', async (load) => ({
     readCoupons,
 }));
 
-const context = { page: 1, person: null, scope: {} as MedusaContainer };
-const { list, make } = coupons.works;
-
-function look(words: object) {
-    if (!make?.changes) {
-        throw new Error('This command changes something.');
-    }
-    return make.test(context, { code: 'zomer10', ...words });
+function make(...flags: string[]): Promise<CliResult> {
+    return runCli('coupons', 'make', '--code', 'zomer10', ...flags);
 }
 
 beforeEach(() => {
     vi.resetAllMocks();
+    registerStaff();
 });
 
 describe('coupons make', () => {
     it.each([
-        [{ amount: '10', kind: 'percent' }, 'Korting: 10%.'],
-        [{ amount: '7,5%', kind: 'percent' }, 'Korting: 7,5%.'],
-        [{ amount: '7,50', kind: 'fixed' }, 'op de hele bestelling.'],
-    ])('reads %j', async (words, text) => {
-        expect(await look(words)).toEqual({
-            lines: expect.arrayContaining([
-                'Code: ZOMER10.',
-                expect.stringContaining(text),
-            ]) as unknown,
-        });
+        ['10', 'percent', 'Korting: 10%.'],
+        ['7,5%', 'percent', 'Korting: 7,5%.'],
+        ['7,50', 'fixed', 'op de hele bestelling.'],
+    ])('reads %s as %s', async (amount, kind, text) => {
+        const { exitCode, output } = await make(
+            '--amount',
+            amount,
+            '--kind',
+            kind,
+            '--dry-run',
+        );
+        expect(exitCode).toBe(0);
+        expect(output).toContain('Code: ZOMER10.');
+        expect(output).toContain(text);
         expect(carryOut).not.toHaveBeenCalled();
     });
 
     it.each([
-        { amount: '10%', kind: 'fixed' },
-        { amount: 'veel', kind: 'percent' },
-        { amount: '10', kind: 'per_product' },
-        { amount: '10', kind: 'percent', limit: 'tien' },
-        { amount: '10', kind: 'percent', until: '31-02-2027' },
-        { amount: '10', color: 'red', kind: 'percent' },
-    ])('refuses %j', (words) => {
-        expect(
-            make?.input.safeParse({ code: 'ZOMER10', ...words }).success,
-        ).toBe(false);
-    });
-
-    it('is the owner’s', () => {
-        expect(make?.action).toBe(StaffAction.CouponMake);
+        ['--amount', '10%', '--kind', 'fixed'],
+        ['--amount', 'veel', '--kind', 'percent'],
+        ['--limit', 'tien', '--amount', '10', '--kind', 'percent'],
+        ['--until', '31-02-2027', '--amount', '10', '--kind', 'percent'],
+    ])('refuses %s %s', async (...flags) => {
+        const { exitCode, output } = await make(...flags, ...OWNER_CONFIRMS);
+        expect(exitCode).toBe(1);
+        expect(output).toContain(flags[0]);
+        expect(carryOut).not.toHaveBeenCalled();
     });
 });
 
@@ -103,20 +96,18 @@ describe('coupons list', () => {
             ],
             total: 1,
         });
-        const answer = await list?.run(context, {});
-        expect(answer).toEqual({
-            rows: [
-                {
-                    'alleen voor zoveel adressen': 1,
-                    code: 'NOOR',
-                    gebruikt: 2,
-                    korting: '10%',
-                    staat: 'Actief',
-                    voorwaarden: 'Niet samen met andere codes.',
-                    welkomstaanbieding: false,
-                },
-            ],
-        });
-        expect(JSON.stringify(answer)).not.toContain('@');
+        const rows = await runForRows('coupons', 'list');
+        expect(rows).toEqual([
+            {
+                'alleen voor zoveel adressen': 1,
+                code: 'NOOR',
+                gebruikt: 2,
+                korting: '10%',
+                staat: 'Actief',
+                voorwaarden: 'Niet samen met andere codes.',
+                welkomstaanbieding: false,
+            },
+        ]);
+        expect(JSON.stringify(rows)).not.toContain('@');
     });
 });

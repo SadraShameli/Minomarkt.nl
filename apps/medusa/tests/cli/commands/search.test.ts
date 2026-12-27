@@ -1,8 +1,12 @@
+import { Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import search from '~/scripts/shop/search';
-
-import { contextWith, onlyLook } from './person.ts';
+import {
+    OWNER_CONFIRMS,
+    registerServices,
+    registerStaff,
+} from '../register-staff.ts';
+import { runCli } from '../run-cli.ts';
 
 const calls = vi.hoisted(() => ({
     fillList: vi.fn(),
@@ -47,11 +51,10 @@ vi.mock('~/workflows/search/refresh-search', () => ({
     refreshSearch: () => ({ run: calls.refresh }),
 }));
 
-const { ranking, rebuild, settings, sync } = search.works;
-const context = contextWith({ resolve: () => ({ reindex: calls.reindex }) });
-
 beforeEach(() => {
     vi.resetAllMocks();
+    registerStaff();
+    registerServices({ [Modules.SEARCH]: { reindex: calls.reindex } });
     calls.sendOutsideCopy.mockResolvedValue('done');
     calls.fillList.mockImplementation(async function* fill() {
         yield [
@@ -64,13 +67,15 @@ beforeEach(() => {
 describe('search settings', () => {
     it('puts them in place without touching a dish', async () => {
         calls.putSearchSettings.mockResolvedValue('live_site_v1');
-        const answer = await settings?.run(context, {});
-        expect(answer).toEqual({
-            lines: [expect.stringContaining('live_site_v1')],
-        });
+        const { output } = await runCli(
+            'search',
+            'settings',
+            ...OWNER_CONFIRMS,
+        );
+        expect(output).toContain('live_site_v1');
         expect(calls.reindex).not.toHaveBeenCalled();
         expect(calls.writeLog).toHaveBeenCalledWith(
-            context.scope,
+            expect.anything(),
             expect.objectContaining({
                 result: 'done',
                 subject: 'search-settings',
@@ -80,26 +85,31 @@ describe('search settings', () => {
 
     it('says that Algolia is off instead of doing nothing', async () => {
         calls.putSearchSettings.mockResolvedValue(null);
-        await expect(settings?.run(context, {})).rejects.toThrow('staat uit');
+        const { exitCode, output } = await runCli(
+            'search',
+            'settings',
+            ...OWNER_CONFIRMS,
+        );
+        expect(exitCode).toBe(1);
+        expect(output).toContain('staat uit');
     });
 
-    it('only names them with test', async () => {
+    it('only names them with --dry-run', async () => {
         calls.readSearchList.mockResolvedValue('live_site_v1');
-        expect(await onlyLook(settings, context, {})).toEqual({
-            lines: [expect.stringContaining('1 synoniemen en 2 samengestelde')],
-        });
+        const { output } = await runCli('search', 'settings', '--dry-run');
+        expect(output).toContain('1 synoniemen en 2 samengestelde');
         expect(calls.putSearchSettings).not.toHaveBeenCalled();
     });
 });
 
 describe('search rebuild', () => {
-    it('counts what would be sent with test', async () => {
-        expect(await onlyLook(rebuild, context, {})).toEqual({
-            lines: [
+    it('counts what would be sent with --dry-run', async () => {
+        expect((await runCli('search', 'rebuild', '--dry-run')).output).toBe(
+            [
                 'Eigen zoeklijst: 2 bijwerken, 1 verwijderen.',
-                'Zoeklijst bij Algolia: 2 bijwerken, 1 verwijderen.',
-            ],
-        });
+                'Zoeklijst bij Algolia: 2 bijwerken, 1 verwijderen.\n',
+            ].join('\n'),
+        );
         expect(calls.refresh).not.toHaveBeenCalled();
     });
 
@@ -111,7 +121,13 @@ describe('search rebuild', () => {
                 refused: [{ found: 1, list: 'site', present: 90 }],
             },
         });
-        await expect(rebuild?.run(context, {})).rejects.toThrow(
+        const { exitCode, output } = await runCli(
+            'search',
+            'rebuild',
+            ...OWNER_CONFIRMS,
+        );
+        expect(exitCode).toBe(1);
+        expect(output).toContain(
             'niet vervangen: er zijn 1 gevonden, en er staan er nu 90 in',
         );
     });
@@ -119,7 +135,7 @@ describe('search rebuild', () => {
 
 describe('search sync', () => {
     it('sends one dish to both lists', async () => {
-        await sync?.run(context, { dish: 'prod_1' });
+        await runCli('search', 'sync', '--dish', 'prod_1', ...OWNER_CONFIRMS);
         expect(calls.reindex.mock.calls).toEqual([
             [{ filters: { id: ['prod_1'] }, index: 'dishes' }],
             [{ filters: { id: ['prod_1'] }, index: 'site' }],
@@ -129,13 +145,18 @@ describe('search sync', () => {
 
     it('says when Algolia did not take the changes', async () => {
         calls.sendOutsideCopy.mockResolvedValue('waiting');
-        await expect(sync?.run(context, {})).rejects.toThrow('outside-copies');
+        const { exitCode, output } = await runCli(
+            'search',
+            'sync',
+            ...OWNER_CONFIRMS,
+        );
+        expect(exitCode).toBe(1);
+        expect(output).toContain('outside-copies');
     });
 
     it('also follows a new ranking', async () => {
-        expect(await ranking?.run(context, {})).toEqual({
-            lines: [expect.stringContaining('3 gerechten')],
-        });
+        const { output } = await runCli('search', 'ranking', ...OWNER_CONFIRMS);
+        expect(output).toContain('3 gerechten');
         expect(calls.sendOutsideCopy).toHaveBeenCalledOnce();
     });
 });

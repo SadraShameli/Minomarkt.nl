@@ -1,17 +1,16 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Role } from '@minomarkt/shared/values/people';
-import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
-import screen from '~/scripts/shop/screen';
 import { requireLowestRole } from '~/telegram/access';
 import { joinParts, readParts } from '~/telegram/commands/index';
 import { openForm } from '~/telegram/forms/base';
 import { FieldKind } from '~/telegram/forms/values';
 import { wordsOf } from '~/telegram/order-list';
 import type { Screen } from '~/telegram/screen';
+
+import { BY_COOK, registerStaff } from '../register-staff.ts';
+import { type CliResult, runCli } from '../run-cli.ts';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/telegram/access', () => ({
@@ -37,20 +36,6 @@ const form = {
     name: 'coupon',
     title: 'Nieuwe code',
 };
-const context = {
-    page: 1,
-    person: {
-        email: 'staff@example.test',
-        id: 'staff_1',
-        name: 'Eva',
-        role: Role.Staff,
-        secondStepDone: true,
-        telegramNumbers: [],
-        userId: null,
-    },
-    scope: {} as MedusaContainer,
-};
-const work = screen.works[WITHOUT_WORD];
 
 function shown(title: string, page = 1): Screen {
     return {
@@ -62,13 +47,13 @@ function shown(title: string, page = 1): Screen {
     };
 }
 
-async function read(words: string[], page = 1): Promise<string> {
-    const answer = await work?.run({ ...context, page }, { words });
-    return answer && 'lines' in answer ? answer.lines.join('\n') : '';
+function read(...words: string[]): Promise<CliResult> {
+    return runCli('screen', ...words, ...BY_COOK);
 }
 
 beforeEach(() => {
     vi.clearAllMocks();
+    registerStaff();
     vi.mocked(requireLowestRole).mockResolvedValue();
     vi.mocked(readParts).mockResolvedValue(
         joinParts([
@@ -114,42 +99,53 @@ beforeEach(() => {
 });
 
 describe('the command screen', () => {
-    it('needs a person, as every personal screen', () => {
-        expect(work?.action).toBe(StaffAction.PersonView);
+    it('needs a person, as every personal screen', async () => {
+        expect((await runCli('screen', 'zoek', 'anna')).exitCode).toBe(1);
+        expect(readParts).not.toHaveBeenCalled();
     });
 
     it('shows the screen of a command with its words', async () => {
-        expect(await read(['/zoek', 'anna', 'v'])).toContain('“anna v”');
+        const { output } = await read('/zoek', 'anna', 'v');
+        expect(output).toContain('“anna v”');
         expect(requireLowestRole).toHaveBeenCalledWith(
-            { person: context.person, scope: context.scope },
+            expect.objectContaining({
+                person: expect.objectContaining({
+                    id: 'staff_cook',
+                }) as unknown,
+            }),
             Role.Staff,
             'zoek',
         );
     });
 
     it('goes to another page of the same screen', async () => {
-        expect(await read(['zoek', 'anna'], 2)).toContain('~abc 2');
+        const { output } = await read('zoek', 'anna', '--page', '2');
+        expect(output).toContain('~abc 2');
     });
 
     it('shows the first question of a form', async () => {
-        expect(await read(['coupon', 'nieuw'])).toContain('Welke code?');
+        expect((await read('coupon', 'nieuw')).output).toContain('Welke code?');
     });
 
     it('changes nothing with a command that works at once', async () => {
-        expect(await read(['webhook'])).toContain('Nog niets gedaan');
+        expect((await read('webhook')).output).toContain('Nog niets gedaan');
         expect(connect).not.toHaveBeenCalled();
     });
 
     it('sends nothing to Telegram', async () => {
-        await expect(read(['menu'])).rejects.toThrow('sends nothing');
+        const { exitCode, output } = await read('menu');
+        expect(exitCode).toBe(1);
+        expect(output).toContain('sends nothing');
     });
 
     it('refuses when the role is too low', async () => {
         vi.mocked(requireLowestRole).mockRejectedValue(new Error('refused'));
-        await expect(read(['zoek'])).rejects.toThrow('refused');
+        expect((await read('zoek')).output).toContain('refused');
     });
 
     it.each([[[]], [['bestaat-niet']]])('names the screens', async (words) => {
-        await expect(read(words)).rejects.toThrow('menu, vandaag');
+        const { exitCode, output } = await read(...words);
+        expect(exitCode).toBe(1);
+        expect(output).toContain('menu, vandaag');
     });
 });

@@ -1,9 +1,7 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { Role } from '@minomarkt/shared/values/people';
-import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import jobs from '~/scripts/shop/jobs';
+import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
+import { runCli, runForRows } from '../run-cli.ts';
 
 const { loadJobs, readJobs, runJobOnce, settings, writeLog } = vi.hoisted(
     () => ({
@@ -36,25 +34,16 @@ vi.mock('~/workflows/messages/message-overview', () => ({
     readJobs,
 }));
 
-const context = {
-    page: 1,
-    person: {
-        email: 'owner@example.test',
-        id: 'staff_owner',
-        name: 'Invented Owner',
-        role: Role.Owner,
-        secondStepDone: true,
-        telegramNumbers: [],
-        userId: 'user_owner',
-    },
-    scope: {} as MedusaContainer,
-};
 const NAME = { name: 'sync-payments' };
-const { list, run } = jobs.works;
+const RUN = ['jobs', 'run', '--name', NAME.name];
 
 beforeEach(() => {
     vi.resetAllMocks();
-    vi.useFakeTimers({ now: new Date('2027-01-09T14:02:00.000Z') });
+    registerStaff();
+    vi.useFakeTimers({
+        now: new Date('2027-01-09T14:02:00.000Z'),
+        toFake: ['Date'],
+    });
     settings.jobsStopped = false;
     loadJobs.mockResolvedValue([
         { config: NAME, times: '*/5 * * * *' },
@@ -80,36 +69,32 @@ afterEach(() => {
 
 describe('jobs list', () => {
     it('shows times, the last and the next turn in Dutch time', async () => {
-        expect(await list?.run(context, {})).toEqual({
-            rows: [
-                {
-                    fout: 'Error 500',
-                    'laatste keer': '2027-01-09 15:00',
-                    'laatste keer goed': '2027-01-09 14:55',
-                    taak: 'sync-payments',
-                    tijden: '*/5 * * * *',
-                    'volgende keer': '2027-01-09 15:05',
-                },
-                {
-                    fout: null,
-                    'laatste keer': null,
-                    'laatste keer goed': null,
-                    taak: 'clean-up',
-                    tijden: '04:00',
-                    'volgende keer': '2027-01-10 04:00',
-                },
-            ],
-        });
+        expect(await runForRows('jobs', 'list')).toEqual([
+            {
+                fout: 'Error 500',
+                'laatste keer': '2027-01-09 15:00',
+                'laatste keer goed': '2027-01-09 14:55',
+                taak: 'sync-payments',
+                tijden: '*/5 * * * *',
+                'volgende keer': '2027-01-09 15:05',
+            },
+            {
+                fout: null,
+                'laatste keer': null,
+                'laatste keer goed': null,
+                taak: 'clean-up',
+                tijden: '04:00',
+                'volgende keer': '2027-01-10 04:00',
+            },
+        ]);
     });
 
     it('says that all jobs are stopped', async () => {
         settings.jobsStopped = true;
-        expect(await list?.run(context, {})).toMatchObject({
-            rows: [
-                { 'volgende keer': 'gestopt' },
-                { 'volgende keer': 'gestopt' },
-            ],
-        });
+        expect(await runForRows('jobs', 'list')).toMatchObject([
+            { 'volgende keer': 'gestopt' },
+            { 'volgende keer': 'gestopt' },
+        ]);
     });
 });
 
@@ -117,19 +102,16 @@ describe('jobs run', () => {
     it('runs one job once, also while all jobs are stopped', async () => {
         settings.jobsStopped = true;
         runJobOnce.mockResolvedValue({ outcome: 'done', result: { seen: 2 } });
-        expect(run).toMatchObject({
-            action: StaffAction.JobRun,
-            changes: true,
-        });
-        expect(await run?.run(context, NAME)).toEqual({
-            lines: ['sync-payments is klaar.', '{"seen":2}'],
+        expect(await runCli(...RUN, ...OWNER_CONFIRMS)).toEqual({
+            exitCode: 0,
+            output: 'sync-payments is klaar.\n{"seen":2}\n',
         });
         expect(runJobOnce).toHaveBeenCalledExactlyOnceWith(
-            context.scope,
+            expect.anything(),
             'sync-payments',
         );
         expect(writeLog).toHaveBeenCalledExactlyOnceWith(
-            context.scope,
+            expect.anything(),
             expect.objectContaining({
                 action: 'job.run',
                 person: expect.objectContaining({
@@ -150,36 +132,43 @@ describe('jobs run', () => {
         ],
     ])('fails on %o', async (answer, text, result) => {
         runJobOnce.mockResolvedValue(answer);
-        await expect(run?.run(context, NAME)).rejects.toThrow(text);
+        const { exitCode, output } = await runCli(...RUN, ...OWNER_CONFIRMS);
+        expect(exitCode).toBe(1);
+        expect(output).toContain(text);
         expect(writeLog).toHaveBeenCalledExactlyOnceWith(
-            context.scope,
+            expect.anything(),
             expect.objectContaining({ result }),
         );
     });
 
     it('is also in the log when it breaks off', async () => {
         runJobOnce.mockRejectedValue(new Error('No database'));
-        await expect(run?.run(context, NAME)).rejects.toThrow('No database');
+        const { exitCode, output } = await runCli(...RUN, ...OWNER_CONFIRMS);
+        expect(exitCode).toBe(1);
+        expect(output).toContain('No database');
         expect(writeLog).toHaveBeenCalledExactlyOnceWith(
-            context.scope,
+            expect.anything(),
             expect.objectContaining({ result: 'failed' }),
         );
     });
 
     it('names the jobs that exist', async () => {
-        await expect(run?.run(context, { name: 'invented' })).rejects.toThrow(
-            'sync-payments, clean-up',
+        const { exitCode, output } = await runCli(
+            'jobs',
+            'run',
+            '--name',
+            'invented',
+            ...OWNER_CONFIRMS,
         );
+        expect(exitCode).toBe(1);
+        expect(output).toContain('sync-payments, clean-up');
         expect(runJobOnce).not.toHaveBeenCalled();
     });
 
-    it('starts nothing with test', async () => {
-        if (!run?.changes) {
-            throw new Error('This command changes something.');
-        }
-        expect(await run.test(context, NAME)).toEqual({
-            lines: [expect.stringContaining('zou nu één keer starten')],
-        });
+    it('starts nothing with --dry-run', async () => {
+        expect((await runCli(...RUN, '--dry-run')).output).toContain(
+            'zou nu één keer starten',
+        );
         expect(runJobOnce).not.toHaveBeenCalled();
     });
 });

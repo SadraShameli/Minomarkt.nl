@@ -1,11 +1,11 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { Channel, Role } from '@minomarkt/shared/values/people';
-import { StaffAction } from '@minomarkt/shared/values/staff-actions';
+import { Channel } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readTelegramStatus } from '~/modules/system/status/chats';
-import telegram from '~/scripts/shop/telegram';
 import { readSetupPlan } from '~/telegram/setup';
+
+import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
+import { runCli, runForRows } from '../run-cli.ts';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
@@ -21,23 +21,9 @@ vi.mock('~/workflows/telegram/telegram-setup', () => ({
     telegramSetup: () => ({ run }),
 }));
 
-const context = {
-    page: 1,
-    person: {
-        email: 'owner@example.test',
-        id: 'staff_owner',
-        name: 'Invented Owner',
-        role: Role.Owner,
-        secondStepDone: true,
-        telegramNumbers: [],
-        userId: 'user_owner',
-    },
-    scope: {} as MedusaContainer,
-};
-const { commands, connect, status } = telegram.works;
-
 beforeEach(() => {
     vi.clearAllMocks();
+    registerStaff();
     run.mockResolvedValue({
         result: { bots: [{ bot: 'kitchen', chats: [], fault: null }] },
     });
@@ -52,19 +38,20 @@ beforeEach(() => {
 
 describe('the command telegram', () => {
     it.each([
-        [commands, StaffAction.TelegramCommands, 'commands'],
-        [connect, StaffAction.TelegramConnect, 'connection'],
-    ])('sets up what is asked', async (work, action, wanted) => {
-        expect(work?.action).toBe(action);
-        const answer = await work?.run(context, {});
+        ['commands', 'commands'],
+        ['connect', 'connection'],
+    ])('%s sets up what is asked', async (word, work) => {
+        const { output } = await runCli('telegram', word, ...OWNER_CONFIRMS);
         expect(run).toHaveBeenCalledExactlyOnceWith({
             input: {
                 channel: Channel.System,
-                person: context.person,
-                work: wanted,
+                person: expect.objectContaining({
+                    id: 'staff_owner',
+                }) as unknown,
+                work,
             },
         });
-        expect(JSON.stringify(answer)).toContain('kitchen');
+        expect(output).toContain('kitchen');
     });
 
     it('fails when a bot was not set up', async () => {
@@ -73,25 +60,24 @@ describe('the command telegram', () => {
                 bots: [{ bot: 'kitchen', chats: [], fault: 'key_refused' }],
             },
         });
-        await expect(connect?.run(context, {})).rejects.toThrow(
-            'Telegram weigert de sleutel',
+        const { exitCode, output } = await runCli(
+            'telegram',
+            'connect',
+            ...OWNER_CONFIRMS,
         );
+        expect(exitCode).toBe(1);
+        expect(output).toContain('Telegram weigert de sleutel');
     });
 
-    it('shows with test what would be renewed, and calls nothing', async () => {
-        if (!connect?.changes) {
-            throw new Error('This command changes something.');
-        }
-        expect(await connect.test(context, {})).toEqual({
-            rows: [
-                {
-                    bot: 'kitchen',
-                    chats: 'Keuken, Balie',
-                    opdrachten: 33,
-                    webadres: 'https://example.test/webhook/kitchen',
-                },
-            ],
-        });
+    it('shows with --dry-run what would be renewed', async () => {
+        expect(await runForRows('telegram', 'connect', '--dry-run')).toEqual([
+            {
+                bot: 'kitchen',
+                chats: 'Keuken, Balie',
+                opdrachten: 33,
+                webadres: 'https://example.test/webhook/kitchen',
+            },
+        ]);
         expect(run).not.toHaveBeenCalled();
     });
 
@@ -119,11 +105,9 @@ describe('the command telegram', () => {
                 },
             ],
         });
-        expect(await status?.run(context, {})).toMatchObject({
-            rows: [
-                { naam: 'kitchen', soort: 'bot', stand: 'gekoppeld' },
-                { fout: 'bot_removed', naam: 'Keuken', soort: 'chat' },
-            ],
-        });
+        expect(await runForRows('telegram', 'status')).toMatchObject([
+            { naam: 'kitchen', soort: 'bot', stand: 'gekoppeld' },
+            { fout: 'bot_removed', naam: 'Keuken', soort: 'chat' },
+        ]);
     });
 });

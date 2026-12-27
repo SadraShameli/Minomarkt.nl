@@ -1,15 +1,13 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { MESSAGES } from '@minomarkt/emails';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
-import { STAFF_MODULE } from '~/modules/staff/index';
-import mails from '~/scripts/shop/mails';
-
-import { contextWith, onlyLook } from './person.ts';
+import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
+import { runCli, runForRows } from '../run-cli.ts';
 
 interface SentMail {
     readonly content: { readonly html: string; readonly subject: string };
@@ -81,27 +79,33 @@ const SHOP = {
     phone: '+31200000000',
     siteUrl: 'https://example.test',
 };
-const TO = 'kok@example.test';
+const TO = 'cook@example.test';
 const TIME_FOR_EVERY_MAIL = 60_000;
+const HELD_BACK = new Error(
+    'send-fault:{"name":"held_back","status":null,"waitSeconds":null}',
+);
 
-const resolve = vi.fn((name: string) => {
-    if (name !== STAFF_MODULE) {
-        throw new Error(`A test mail may not use ${name}`);
-    }
-    return { listStaffMembers: async () => [{ email: TO, id: 'staff_cook' }] };
-});
-
-const context = {
-    page: 1,
-    person: null,
-    scope: { resolve } as unknown as MedusaContainer,
-};
-
-const { export: exportWork, list, send, sms } = mails.works;
+const Rows = z.array(
+    z.object({ kanaal: z.string(), nummer: z.string(), soort: z.string() }),
+);
 
 async function listed() {
-    const answer = await list?.run(context, {});
-    return answer && 'rows' in answer ? answer.rows : [];
+    return Rows.parse(await runForRows('mails', 'list'));
+}
+
+function send(...flags: string[]) {
+    return runCli('mails', 'send', '--to', TO, '--confirm', ...flags);
+}
+
+function sendSms(...flags: string[]) {
+    return runCli(
+        'mails',
+        'sms',
+        '--to',
+        '06 12345678',
+        ...OWNER_CONFIRMS,
+        ...flags,
+    );
 }
 
 function sentMails() {
@@ -111,6 +115,7 @@ function sentMails() {
 beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('SHOP_MODE', 'live');
+    registerStaff();
     calls.send.mockResolvedValue({ id: 'mail_1' });
     calls.key.mockResolvedValue({ ok: true, value: 'invented' });
     calls.settings.mockResolvedValue({ smsEnabled: true });
@@ -131,7 +136,7 @@ describe('mails send', () => {
     it(
         'sends each mail to one address, one per second',
         async () => {
-            await send?.run(context, { to: TO.toUpperCase() });
+            await send('--to', TO.toUpperCase());
             const wanted = (await listed()).filter(
                 ({ kanaal }) => kanaal === MessageChannel.Email,
             );
@@ -142,21 +147,18 @@ describe('mails send', () => {
             for (const [index, { content, to }] of sent.entries()) {
                 expect(to).toBe(TO);
                 expect(content.subject.startsWith('[Test ')).toBe(true);
-                expect(content.subject).toContain(
-                    String(wanted[index]?.nummer),
-                );
+                expect(content.subject).toContain(wanted[index]?.nummer);
             }
             expect(calls.wait).toHaveBeenCalledTimes(sent.length - 1);
-            expect(resolve).toHaveBeenCalledExactlyOnceWith(STAFF_MODULE);
         },
         TIME_FOR_EVERY_MAIL,
     );
 
     it('sends only the asked kinds', async () => {
-        await send?.run(context, {
-            only: `${MessageKind.OrderReady}, ${MessageKind.ReviewRequest}`,
-            to: TO,
-        });
+        await send(
+            '--only',
+            `${MessageKind.OrderReady}, ${MessageKind.ReviewRequest}`,
+        );
         expect(new Set(sentMails().map(({ template }) => template))).toEqual(
             new Set([MessageKind.OrderReady, MessageKind.ReviewRequest]),
         );
@@ -177,50 +179,39 @@ describe('mails send', () => {
                 name: 'Pizza Bestelling',
             })),
         });
-        await send?.run(context, {
-            only: MessageKind.OrderDetails,
-            order: '1042',
-            to: TO,
-        });
+        await send('--only', MessageKind.OrderDetails, '--order', '1042');
         const [mail] = sentMails();
         expect(mail?.content.html).toContain('Pizza Bestelling');
         expect(mail?.content.html).not.toContain('Echte');
     });
 
     it.each([
-        ['somebody who is not staff', { to: 'gast@example.test' }],
-        ['a name that does not exist', { only: 'verzonnen', to: TO }],
-        ['an SMS', { only: MessageKind.OrderReadySms, to: TO }],
-    ])('refuses %s', async (_name, input) => {
-        await expect(send?.run(context, input)).rejects.toThrow();
+        ['somebody who is not staff', ['--to', 'gast@example.test']],
+        ['a name that does not exist', ['--only', 'verzonnen']],
+        ['an SMS', ['--only', MessageKind.OrderReadySms]],
+    ])('refuses %s', async (_name, flags) => {
+        expect((await send(...flags)).exitCode).toBe(1);
         expect(calls.send).not.toHaveBeenCalled();
     });
 
-    it('sends nothing as a try', async () => {
-        const work = send?.changes ? send.test : undefined;
-        await work?.(context, { to: TO });
+    it('sends nothing without --confirm or with --dry-run', async () => {
+        expect((await runCli('mails', 'send', '--to', TO)).exitCode).toBe(1);
+        expect((await send('--dry-run')).exitCode).toBe(0);
         expect(calls.send).not.toHaveBeenCalled();
     });
 
     it('stops at a mail that is refused', async () => {
-        calls.send.mockRejectedValue(
-            new Error(
-                'send-fault:{"name":"held_back","status":null,"waitSeconds":null}',
-            ),
-        );
-        await expect(send?.run(context, { to: TO })).rejects.toThrow(
-            'niet live',
-        );
+        calls.send.mockRejectedValue(HELD_BACK);
+        const { exitCode, output } = await send();
+        expect(exitCode).toBe(1);
+        expect(output).toContain('niet live');
         expect(calls.send).toHaveBeenCalledOnce();
     });
 });
 
 describe('mails sms', () => {
-    const TYPED = '06 12345678';
-    const owner = contextWith();
-
     it('sends one SMS and logs who did it, never the number', async () => {
-        await sms?.run(owner, { only: MessageKind.OrderNoteSms, to: TYPED });
+        await sendSms('--only', MessageKind.OrderNoteSms);
         expect(calls.sms).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
                 content: {
@@ -236,37 +227,31 @@ describe('mails sms', () => {
         expect(calls.writeLog).toHaveBeenCalledOnce();
     });
 
-    it('sends nothing with test', async () => {
-        const answer = await onlyLook(sms, owner, { to: TYPED });
-        expect(answer).toEqual({ lines: [expect.stringContaining('[Test]')] });
+    it('sends nothing with --dry-run', async () => {
+        expect((await sendSms('--dry-run')).output).toContain('[Test]');
         expect(calls.sms).not.toHaveBeenCalled();
     });
 
     it('says why it did not go', async () => {
-        calls.sms.mockRejectedValue(
-            new Error(
-                'send-fault:{"name":"held_back","status":null,"waitSeconds":null}',
-            ),
-        );
-        await expect(sms?.run(owner, { to: TYPED })).rejects.toThrow(
-            'niet live',
-        );
+        calls.sms.mockRejectedValue(HELD_BACK);
+        expect((await sendSms()).output).toContain('niet live');
         calls.settings.mockResolvedValue({ smsEnabled: false });
-        await expect(sms?.run(owner, { to: TYPED })).rejects.toThrow(
-            'staat uit',
-        );
+        expect((await sendSms()).output).toContain('staat uit');
         calls.settings.mockResolvedValue({ smsEnabled: true });
         calls.key.mockResolvedValue({ ok: false, reason: 'missing' });
-        await expect(sms?.run(owner, { to: TYPED })).rejects.toThrow(
-            'Bird-sleutel ontbreekt',
-        );
+        const { exitCode, output } = await sendSms();
+        expect(exitCode).toBe(1);
+        expect(output).toContain('Bird-sleutel ontbreekt');
     });
 
-    it('refuses a wrong number and a kind that is a mail', async () => {
-        expect(sms?.input.safeParse({ to: '12' }).success).toBe(false);
-        await expect(
-            sms?.run(owner, { only: MessageKind.OrderReady, to: TYPED }),
-        ).rejects.toThrow('bestaat niet');
+    it.each([
+        ['--to', '12', '--to'],
+        ['--only', MessageKind.OrderReady, 'bestaat niet'],
+    ])('refuses %s %s', async (flag, value, fault) => {
+        const { exitCode, output } = await sendSms(flag, value);
+        expect(exitCode).toBe(1);
+        expect(output).toContain(fault);
+        expect(calls.sms).not.toHaveBeenCalled();
     });
 });
 
@@ -274,7 +259,7 @@ describe('mails export', () => {
     it(
         'writes each mail light, dark and as text',
         async () => {
-            await exportWork?.run(context, {});
+            await runCli('mails', 'export');
             const files = calls.writeFile.mock.calls.map(([file]) =>
                 String(file),
             );

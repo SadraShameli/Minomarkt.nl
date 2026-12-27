@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import choices from '~/scripts/shop/choices';
+import { ORDERS_MODULE } from '~/modules/orders/index';
 
-import { contextWith, onlyLook } from './person.ts';
+import {
+    OWNER_CONFIRMS,
+    registerServices,
+    registerStaff,
+} from '../register-staff.ts';
+import { runCli } from '../run-cli.ts';
 
 const { checkChoiceStock, findWrongChoices, writeLog } = vi.hoisted(() => ({
     checkChoiceStock: vi.fn(),
@@ -22,17 +27,18 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1' }),
 }));
 
-const { stock } = choices.works;
-const context = contextWith({
-    resolve: () => ({
-        listOrderRecords: async () => [
-            { order_id: 'order_1', visible_number: 1042 },
-        ],
-    }),
-});
+const STOCK = ['choices', 'stock'];
 
 beforeEach(() => {
     vi.resetAllMocks();
+    registerStaff();
+    registerServices({
+        [ORDERS_MODULE]: {
+            listOrderRecords: async () => [
+                { order_id: 'order_1', visible_number: 1042 },
+            ],
+        },
+    });
 });
 
 describe('choices stock', () => {
@@ -42,16 +48,13 @@ describe('choices stock', () => {
             repaired: 1,
             wrong: 0,
         });
-        expect(await stock?.run(context, {})).toEqual({
-            lines: ['Nagekeken: 2 bestellingen. Hersteld: 1. Nog fout: 0.'],
-        });
-        await stock?.run(context, { order: '#1042' });
+        expect((await runCli(...STOCK, ...OWNER_CONFIRMS)).output).toContain(
+            'Nagekeken: 2 bestellingen. Hersteld: 1. Nog fout: 0.',
+        );
+        await runCli(...STOCK, '--order', '#1042', ...OWNER_CONFIRMS);
         expect(
             checkChoiceStock.mock.calls.map(([, order]): unknown => order),
-        ).toEqual([
-            null,
-            'order_1',
-        ]);
+        ).toEqual([null, 'order_1']);
     });
 
     it('fails when something stays wrong, and logs that', async () => {
@@ -60,26 +63,28 @@ describe('choices stock', () => {
             repaired: 0,
             wrong: 1,
         });
-        await expect(stock?.run(context, {})).rejects.toThrow('Nog fout: 1');
+        const { exitCode, output } = await runCli(...STOCK, ...OWNER_CONFIRMS);
+        expect(exitCode).toBe(1);
+        expect(output).toContain('Nog fout: 1');
         expect(writeLog).toHaveBeenCalledWith(
-            context.scope,
+            expect.anything(),
             expect.objectContaining({ result: 'failed' }),
         );
     });
 
-    it('names the orders and repairs nothing with test', async () => {
+    it('names the orders and repairs nothing with --dry-run', async () => {
         findWrongChoices.mockResolvedValue({
             checked: 2,
             forNobody: 1,
             wrongOrders: ['order_1'],
         });
-        expect(await onlyLook(stock, context, {})).toEqual({
-            lines: [
+        expect((await runCli(...STOCK, '--dry-run')).output).toBe(
+            [
                 'Nagekeken: 2 bestellingen.',
                 'Te herstellen: #1042.',
-                'Vastgehouden zonder bestelling: 1.',
-            ],
-        });
+                'Vastgehouden zonder bestelling: 1.\n',
+            ].join('\n'),
+        );
         expect(checkChoiceStock).not.toHaveBeenCalled();
     });
 });

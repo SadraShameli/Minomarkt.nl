@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import reminders from '~/scripts/shop/reminders';
+import { ORDERS_MODULE } from '~/modules/orders/index';
 
-import { contextWith, onlyLook } from './person.ts';
+import {
+    OWNER_CONFIRMS,
+    registerServices,
+    registerStaff,
+} from '../register-staff.ts';
+import { runCli } from '../run-cli.ts';
 
 const calls = vi.hoisted(() => ({
     findOrderAlerts: vi.fn(),
@@ -12,6 +17,9 @@ const calls = vi.hoisted(() => ({
     writeLog: vi.fn(),
 }));
 
+vi.mock('~/cli/start-job', () => ({
+    startJob: calls.startJob,
+}));
 vi.mock('~/jobs/order-alerts', () => ({
     config: { name: 'order-alerts' },
     findOrderAlerts: calls.findOrderAlerts,
@@ -19,9 +27,6 @@ vi.mock('~/jobs/order-alerts', () => ({
 vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<object>()),
     writeLog: calls.writeLog,
-}));
-vi.mock('~/scripts/shop-runner/start-job', () => ({
-    startJob: calls.startJob,
 }));
 vi.mock('~/workflows/order-messages/send-reminders', () => ({
     findReminders: calls.findReminders,
@@ -31,34 +36,33 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1' }),
 }));
 
-const { customers, staff } = reminders.works;
-const context = contextWith({
-    resolve: () => ({
-        listOrderRecords: async ({ order_id }: { order_id: string[] }) =>
-            order_id.map((id) => ({
-                order_id: id,
-                visible_number: id === 'order_1' ? 1042 : 1043,
-            })),
-    }),
-});
+const CUSTOMERS = ['reminders', 'customers'];
+const STAFF = ['reminders', 'staff'];
 
 beforeEach(() => {
     vi.resetAllMocks();
+    registerStaff();
+    registerServices({
+        [ORDERS_MODULE]: {
+            listOrderRecords: async ({ order_id }: { order_id: string[] }) =>
+                order_id.map((id) => ({ order_id: id, visible_number: 1042 })),
+        },
+    });
     calls.findReminders.mockResolvedValue([{ number: '1042' }]);
 });
 
 describe('reminders customers', () => {
-    it('names the orders and sends nothing with test', async () => {
-        expect(await onlyLook(customers, context, {})).toEqual({
-            lines: ['#1042 zou een herinnering krijgen.'],
-        });
+    it('names the orders and sends nothing with --dry-run', async () => {
+        expect((await runCli(...CUSTOMERS, '--dry-run')).output).toBe(
+            '#1042 zou een herinnering krijgen.\n',
+        );
         expect(calls.sendReminders).not.toHaveBeenCalled();
     });
 
     it('sends those that are due, or one order once more', async () => {
         calls.sendReminders.mockResolvedValue(1);
-        await customers?.run(context, {});
-        await customers?.run(context, { order: '1042' });
+        await runCli(...CUSTOMERS, ...OWNER_CONFIRMS);
+        await runCli(...CUSTOMERS, '--order', '1042', ...OWNER_CONFIRMS);
         expect(
             calls.sendReminders.mock.calls.map(([, only]): unknown => only),
         ).toEqual([
@@ -69,22 +73,29 @@ describe('reminders customers', () => {
 
     it('says why one order gets none', async () => {
         calls.sendReminders.mockResolvedValue(0);
-        expect(await customers?.run(context, { order: '1042' })).toEqual({
-            lines: [expect.stringContaining('krijgt geen herinnering')],
-        });
+        const { output } = await runCli(
+            ...CUSTOMERS,
+            '--order',
+            '1042',
+            ...OWNER_CONFIRMS,
+        );
+        expect(output).toContain('krijgt geen herinnering');
     });
 });
 
 describe('reminders staff', () => {
-    it('starts the same job, and only names the orders with test', async () => {
+    it('starts the same job, and only names the orders first', async () => {
         calls.findOrderAlerts.mockResolvedValue([
             { kind: 'order_due', subject: { id: 'order_1' } },
         ]);
-        expect(await onlyLook(staff, context, {})).toEqual({
-            lines: ['Bijna tijd: #1042.', 'Over de tijd: geen.'],
-        });
+        expect((await runCli(...STAFF, '--dry-run')).output).toBe(
+            'Bijna tijd: #1042.\nOver de tijd: geen.\n',
+        );
         expect(calls.startJob).not.toHaveBeenCalled();
-        await staff?.run(context, {});
-        expect(calls.startJob).toHaveBeenCalledWith(context, 'order-alerts');
+        await runCli(...STAFF, ...OWNER_CONFIRMS);
+        expect(calls.startJob).toHaveBeenCalledWith(
+            expect.anything(),
+            'order-alerts',
+        );
     });
 });

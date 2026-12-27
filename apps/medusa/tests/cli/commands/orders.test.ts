@@ -1,11 +1,8 @@
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
-import orders from '~/scripts/shop/orders';
-import preorders from '~/scripts/shop/preorders';
-
-import { contextWith } from './person.ts';
+import { BY_COOK, registerStaff } from '../register-staff.ts';
+import { runCli, runForRows } from '../run-cli.ts';
 
 const { logView, readBoard } = vi.hoisted(() => ({
     logView: vi.fn(),
@@ -39,11 +36,9 @@ vi.mock('~/workflows/reports/read/preorders', () => ({
     }),
 }));
 
-const { open, today } = orders.works;
-const context = contextWith();
-
 beforeEach(() => {
     vi.resetAllMocks();
+    registerStaff();
     readBoard.mockResolvedValue({
         broken: [{ id: 'order_9', number: '9' }],
         day: { times: [{ orders: [inventShort(1042)] }] },
@@ -53,14 +48,19 @@ beforeEach(() => {
 
 describe('orders', () => {
     it('shows today, with the chosen state, and logs the view', async () => {
-        const answer = await today?.run(context, { state: 'finished' });
-        expect(answer).toMatchObject({
-            rows: [
-                { bestelling: '#1042', naam: 'Anna Voorbeeld' },
-                { bestelling: '#9', status: 'Kan niet worden getoond' },
-            ],
-        });
-        expect(readBoard).toHaveBeenCalledWith(context.scope, {
+        expect(
+            await runForRows(
+                'orders',
+                'today',
+                '--state',
+                'finished',
+                ...BY_COOK,
+            ),
+        ).toMatchObject([
+            { bestelling: '#1042', naam: 'Anna Voorbeeld' },
+            { bestelling: '#9', status: 'Kan niet worden getoond' },
+        ]);
+        expect(readBoard).toHaveBeenCalledWith(expect.anything(), {
             day: null,
             filter: 'all',
             shown: 'finished',
@@ -69,19 +69,22 @@ describe('orders', () => {
     });
 
     it('shows everything that is open', async () => {
-        expect(await open?.run(context, {})).toMatchObject({
-            rows: [{ bestelling: '#1043' }, { bestelling: '#9' }],
-        });
+        expect(await runForRows('orders', 'open', ...BY_COOK)).toMatchObject([
+            { bestelling: '#1043' },
+            { bestelling: '#9' },
+        ]);
+    });
+
+    it.each(['open', 'today'])('%s asks who looks', async (word) => {
+        expect((await runCli('orders', word)).exitCode).toBe(1);
+        expect(readBoard).not.toHaveBeenCalled();
     });
 });
 
 describe('preorders', () => {
     it('gives one row per dish with its day', async () => {
-        const work = preorders.works[WITHOUT_WORD];
-        expect(await work?.run(context, {})).toEqual({
-            rows: [
-                { besteld: 3, dag: 'Afhalen 10 jan 2027', gerecht: 'Kumpir' },
-            ],
-        });
+        expect(await runForRows('preorders')).toEqual([
+            { besteld: 3, dag: 'Afhalen 10 jan 2027', gerecht: 'Kumpir' },
+        ]);
     });
 });

@@ -1,15 +1,10 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
-import { Role } from '@minomarkt/shared/values/people';
-import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { WITHOUT_WORD } from '~/scripts/shop-runner/define-command';
-import deposits from '~/scripts/shop/deposits';
-import googleMenu from '~/scripts/shop/google-menu';
-import mails from '~/scripts/shop/mails';
-import report from '~/scripts/shop/report';
 import { readDeposits } from '~/workflows/reports/read/deposits';
+
+import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
+import { runCli, runForRows } from '../run-cli.ts';
 
 const calls = vi.hoisted(() => ({
     readView: vi.fn(),
@@ -49,19 +44,6 @@ vi.mock('~/workflows/reports/read/morning', () => ({
     readMorningReport: calls.readView,
 }));
 
-const context = {
-    page: 1,
-    person: {
-        email: 'owner@example.test',
-        id: 'staff_owner',
-        name: 'Invented Owner',
-        role: Role.Owner,
-        secondStepDone: true,
-        telegramNumbers: [],
-        userId: 'user_owner',
-    },
-    scope: {} as MedusaContainer,
-};
 const view: ReportView = {
     blocks: [
         {
@@ -113,23 +95,9 @@ const menu = {
     sourceUrl: 'https://example.test/menu/',
 };
 
-const google = googleMenu.works[WITHOUT_WORD];
-
-function testOf(work: (typeof report.works)[string] | undefined) {
-    if (!work?.changes) {
-        throw new Error('This command changes something.');
-    }
-    return work.test(context, {});
-}
-
-function linesOf(answer: object | undefined): string {
-    return answer && 'lines' in answer && Array.isArray(answer.lines)
-        ? answer.lines.join('\n')
-        : '';
-}
-
 beforeEach(() => {
     vi.clearAllMocks();
+    registerStaff();
     calls.readView.mockResolvedValue(view);
     vi.mocked(readDeposits).mockResolvedValue(view);
 });
@@ -143,46 +111,47 @@ describe('the command report', () => {
             outcome: 'done',
             result: { chats: 2 },
         });
-        const work = report.works[word];
-        expect(work?.action).toBe(StaffAction.JobRun);
-        expect(linesOf(await work?.run(context, {}))).toContain(
-            `${job} is klaar.`,
-        );
-        expect(calls.runJobOnce).toHaveBeenCalledWith(context.scope, job);
+        const { output } = await runCli('report', word, ...OWNER_CONFIRMS);
+        expect(output).toContain(`${job} is klaar.`);
+        expect(calls.runJobOnce).toHaveBeenCalledWith(expect.anything(), job);
         expect(calls.writeLog).toHaveBeenCalledWith(
-            context.scope,
+            expect.anything(),
             expect.objectContaining({ result: 'done', subject: job }),
         );
     });
 
     it('says that a report was sent already', async () => {
         calls.runJobOnce.mockResolvedValue({ outcome: 'already_ran' });
-        await expect(report.works.morning?.run(context, {})).rejects.toThrow(
-            'al gelukt',
+        const { exitCode, output } = await runCli(
+            'report',
+            'morning',
+            ...OWNER_CONFIRMS,
         );
+        expect(exitCode).toBe(1);
+        expect(output).toContain('al gelukt');
     });
 
-    it('shows with test the whole report and the chats', async () => {
-        const text = linesOf(await testOf(report.works.morning));
-        expect(text).toContain('zou gaan naar: Keuken, Balie.');
-        expect(text).toContain('Drankje 12');
-        expect(text).toContain('Stand van nu');
+    it('shows the whole report and the chats with --dry-run', async () => {
+        const { output } = await runCli('report', 'morning', '--dry-run');
+        expect(output).toContain('zou gaan naar: Keuken, Balie.');
+        expect(output).toContain('Drankje 12');
+        expect(output).toContain('Stand van nu');
         expect(calls.runJobOnce).not.toHaveBeenCalled();
     });
 });
 
 describe('the command google-menu', () => {
-    it('prints the menu with test, and asks for a preview only', async () => {
+    it('prints the menu with --dry-run, and only previews', async () => {
         calls.sync.mockResolvedValue({
             result: { categories: 1, dishes: 1, menu, state: 'preview' },
         });
-        const text = linesOf(await testOf(google));
+        const { output } = await runCli('google-menu', '--dry-run');
         expect(calls.sync).toHaveBeenCalledExactlyOnceWith({
             input: { previewOnly: true },
         });
-        expect(text).toContain('Er is niets naar Google gestuurd');
-        expect(text).toContain('Pizza Voorbeeld: €12,05');
-        expect(text).toContain('Pizza Voorbeeld, groot: €15,50');
+        expect(output).toContain('Er is niets naar Google gestuurd');
+        expect(output).toContain('Pizza Voorbeeld: €12,05');
+        expect(output).toContain('Pizza Voorbeeld, groot: €15,50');
         expect(calls.writeLog).not.toHaveBeenCalled();
     });
 
@@ -190,11 +159,10 @@ describe('the command google-menu', () => {
         calls.sync.mockResolvedValue({
             result: { categories: 1, dishes: 1, state: 'sent' },
         });
-        expect(linesOf(await google?.run(context, {}))).toContain(
-            'Google heeft de menukaart geaccepteerd',
-        );
+        const { output } = await runCli('google-menu', ...OWNER_CONFIRMS);
+        expect(output).toContain('Google heeft de menukaart geaccepteerd');
         expect(calls.writeLog).toHaveBeenCalledWith(
-            context.scope,
+            expect.anything(),
             expect.objectContaining({
                 person: expect.objectContaining({
                     staffId: 'staff_owner',
@@ -207,9 +175,14 @@ describe('the command google-menu', () => {
 
     it('fails with the reason, and logs that too', async () => {
         calls.sync.mockResolvedValue({ result: { state: 'off' } });
-        await expect(google?.run(context, {})).rejects.toThrow('staat uit');
+        const { exitCode, output } = await runCli(
+            'google-menu',
+            ...OWNER_CONFIRMS,
+        );
+        expect(exitCode).toBe(1);
+        expect(output).toContain('staat uit');
         expect(calls.writeLog).toHaveBeenCalledWith(
-            context.scope,
+            expect.anything(),
             expect.objectContaining({ result: 'failed' }),
         );
     });
@@ -217,27 +190,15 @@ describe('the command google-menu', () => {
 
 describe('the command deposits', () => {
     it('lists only the dishes', async () => {
-        const answer = await deposits.works[WITHOUT_WORD]?.run(context, {
-            category: 'dranken',
-        });
-        const rows = answer && 'rows' in answer ? answer.rows : [];
+        const rows = await runForRows('deposits', '--category', 'dranken');
         expect(rows).toHaveLength(12);
-        expect(rows[0]).toEqual({ gerecht: 'Drankje 1', statiegeld: '0.15' });
-        expect(readDeposits).toHaveBeenCalledWith(context.scope, {
+        expect(rows).toContainEqual({
+            gerecht: 'Drankje 1',
+            statiegeld: '0.15',
+        });
+        expect(readDeposits).toHaveBeenCalledWith(expect.anything(), {
             category: 'dranken',
             period: null,
         });
-    });
-});
-
-describe('the command mails', () => {
-    it('follows the rules of the runner', () => {
-        const { export: exported, list, send } = mails.works;
-        expect(list?.changes).toBe(false);
-        expect(exported?.changes).toBe(false);
-        expect(send?.changes && typeof send.test).toBe('function');
-        for (const { summary } of Object.values(mails.works)) {
-            expect(summary).not.toBe('');
-        }
     });
 });

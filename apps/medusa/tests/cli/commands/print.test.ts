@@ -2,9 +2,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
-import print from '~/scripts/shop/print';
 
-import { contextWith, onlyLook } from './person.ts';
+import { OWNER_CONFIRMS, registerStaff } from '../register-staff.ts';
+import { runCli } from '../run-cli.ts';
 
 const { findRecord, printAgain, readPrinting } = vi.hoisted(() => ({
     findRecord: vi.fn(),
@@ -32,8 +32,7 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord,
 }));
 
-const { again, status } = print.works;
-const context = contextWith();
+const AGAIN = ['print', 'again', '--order', '1042'];
 const CHANGED = '2027-01-09T16:00:00.000Z';
 
 function board(states: readonly string[], stationId: string | null = 's_1') {
@@ -51,18 +50,17 @@ function board(states: readonly string[], stationId: string | null = 's_1') {
 
 beforeEach(() => {
     vi.resetAllMocks();
+    registerStaff();
     findRecord.mockResolvedValue({ order_id: 'order_1', state: 'received' });
     board(['submitted']);
 });
 
 describe('print status', () => {
-    it('shows the queue, or the receipts of one order, without a name', async () => {
-        expect(await status?.run(context, {})).toEqual({
-            lines: expect.arrayContaining(['Printers']) as unknown,
-        });
-        expect(await status?.run(context, { order: '#1042' })).toEqual({
-            lines: ['Bon afgedrukt · 9 jan 2027 17:00'],
-        });
+    it('shows the queue, or the receipts of one order', async () => {
+        expect((await runCli('print', 'status')).output).toContain('Printers');
+        expect(
+            (await runCli('print', 'status', '--order', '#1042')).output,
+        ).toBe('Bon afgedrukt · 9 jan 2027 17:00\n');
     });
 });
 
@@ -70,9 +68,9 @@ describe('print again', () => {
     it('prints and says how the job stands', async () => {
         printAgain.mockResolvedValue({ id: 'job_0' });
         board(['queued']);
-        expect(await again?.run(context, { order: '1042' })).toEqual({
-            lines: ['Bon #1042: Bon wacht op de printer.'],
-        });
+        expect((await runCli(...AGAIN, ...OWNER_CONFIRMS)).output).toBe(
+            'Bon #1042: Bon wacht op de printer.\n',
+        );
     });
 
     it('says in words why it is refused', async () => {
@@ -83,9 +81,9 @@ describe('print again', () => {
                 state: 'job_uncertain',
             }),
         );
-        await expect(again?.run(context, { order: '1042' })).rejects.toThrow(
-            'Kijk eerst bij de printer',
-        );
+        const { exitCode, output } = await runCli(...AGAIN, ...OWNER_CONFIRMS);
+        expect(exitCode).toBe(1);
+        expect(output).toContain('Kijk eerst bij de printer');
     });
 
     it.each([
@@ -94,11 +92,9 @@ describe('print again', () => {
         [['queued'], 's_1', 'heeft al een actieve printtaak'],
         [['uncertain'], 's_1', 'niet zeker'],
         [['submitted'], null, 'geen printer gekozen'],
-    ])('tells with test what would happen: %s %s', async (jobs, id, text) => {
+    ])('--dry-run tells what would happen: %s %s', async (jobs, id, text) => {
         board(jobs, id);
-        expect(await onlyLook(again, context, { order: '1042' })).toEqual({
-            lines: [expect.stringContaining(text)],
-        });
+        expect((await runCli(...AGAIN, '--dry-run')).output).toContain(text);
         expect(printAgain).not.toHaveBeenCalled();
     });
 });

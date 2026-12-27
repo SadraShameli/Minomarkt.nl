@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { reportLines } from '~/scripts/shop-runner/report-lines';
+import { reportLines } from '~/cli/report-lines';
 
 it('writes every kind of block as text', () => {
     const points = { kind: 'count', value: 1200 } as const;
@@ -46,7 +46,7 @@ it('writes every kind of block as text', () => {
         'Punten: 1.200, Vorige week: –',
         '',
         'Klanten',
-        'Klant  Punten\nNoor   1.200',
+        'Klant: Noor, Punten: 1.200',
         '',
         'Leeg',
         'Niets gevonden.',
