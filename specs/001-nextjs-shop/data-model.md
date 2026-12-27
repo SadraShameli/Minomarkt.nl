@@ -22,7 +22,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 
 | Subject | Medusa's record | Agreement |
 | --- | --- | --- |
-| Dish | Product with one variant | The variant holds price, stock and product number. Short text in `subtitle`, long text in `description`. Each image has Payload's number in `metadata.photo_id`. The product id that Google knows is in `metadata.google_id`: the old number, for a new dish Medusa's id. `metadata.reported_address`: the last address told to the site |
+| Dish | Product with one variant | The variant holds price, stock and product number. Short text in `subtitle`, long text in `description`. Each image has Payload's number in `metadata.photo_id`. The product id that Google knows is in `metadata.google_id`: the old number. A new dish has none, and Medusa's id counts. `metadata.reported_address`: the last address told to the site |
 | Offer price with dates | Price list | The "was" price comes from `price_change` |
 | Category, tag such as "Pittig" | Product category, product tag | In the category's `metadata`: `kind` (kind of dish, 11 values), `home_name`, `home_name_of` (the name of the category for which that short name was typed), `home_position`, `hidden_places`, `photo_id` with address, search title and description, `reported_address`. A tag has only `reported_address` |
 | Price and stock of a choice | Variant of one hidden product, "Keuzes" | Never shown, searched or sold by itself |

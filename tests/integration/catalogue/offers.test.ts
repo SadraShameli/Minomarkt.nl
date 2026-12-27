@@ -1,6 +1,5 @@
-import { Modules, ProductStatus } from '@medusajs/framework/utils';
+import { ProductStatus } from '@medusajs/framework/utils';
 import { tellTurnedOffers } from '@minomarkt/medusa/src/jobs/offers';
-import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
 import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
 import { readOffers } from '@minomarkt/medusa/src/workflows/catalogue/offer-overview';
@@ -30,6 +29,7 @@ import {
     makeCategory,
     makeOwner,
     makeProduct,
+    packageTypeId,
     signIn,
 } from './catalogue.ts';
 
@@ -254,11 +254,8 @@ describe("Medusa's own form for a price list", () => {
     });
 
     it('refuses a package', async () => {
-        const type = await shop.scope
-            .resolve(Modules.PRODUCT)
-            .createProductTypes({ value: PACKAGE_TYPE });
         const { variantId } = await makeProduct(shop.scope, 30, {
-            type_id: type.id,
+            type_id: await packageTypeId(shop.scope),
         });
         const { answer, status } = await asOwner(
             'POST',

@@ -128,12 +128,12 @@ beforeAll(async () => {
         },
     ]);
 
-    const type = await products.createProductTypes({ value: PACKAGE_TYPE });
+    const [type] = await products.listProductTypes({ value: PACKAGE_TYPE });
     const pack = await products.createProducts({
         handle: 'proef-pakket',
         status: ProductStatus.PUBLISHED,
         title: 'Verzonnen pakket',
-        type_id: type.id,
+        type_id: type?.id,
     });
     await packages.createPackageDetails({
         price_rule: PriceRule.Percent,

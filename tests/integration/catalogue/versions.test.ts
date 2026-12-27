@@ -7,7 +7,6 @@ import {
     updateProductsWorkflow,
     updateProductVariantsWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
 import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
@@ -39,6 +38,7 @@ import {
     makeOwner,
     makeProduct,
     makeTerm,
+    packageTypeId,
     problemOf,
 } from './catalogue.ts';
 
@@ -409,13 +409,9 @@ describe('restoring a dish', () => {
 describe('restoring a package', () => {
     it('puts the rule, the dishes and the photos back', async () => {
         const { scope } = shop;
-        const products = scope.resolve(Modules.PRODUCT);
         const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
-        const type = await products.createProductTypes({
-            value: PACKAGE_TYPE,
-        });
         const { productId } = await makeProduct(scope, 1, {
-            type_id: type.id,
+            type_id: await packageTypeId(scope),
         });
         const [pizza, drink] = [
             await makeProduct(scope, 9),

@@ -174,7 +174,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `ordering_still_off` | The moment "Weer open op" has passed and ordering is still off. Once per moment | P13 | On | `shop_setup_problem`, on |
 | `choice_stock_wrong` | A reservation of a choice could not be repaired | P10 | On | `shop_technical`, on |
 | `search_refresh_refused` | A rebuild found far fewer records than the list holds | P15 | On | `shop_technical`, on |
-| `google_failed` | The menu or a dish without a number cannot go to Google; first failure after a success | P27 | On | `shop_technical`, on |
+| `google_failed` | The menu or a dish cannot go to Google; first failure after a success | P27 | On | `shop_technical`, on |
 | `figures_differ` | The two ways of adding up a period are not equal (FR-052) | P19 | On, owner's chats | `shop_technical`, on |
 | `erase_failed` | A request to erase is not finished after 7 days | P21 | On, owner's chats | `shop_technical`, on |
 | `job_failed` | A part of the clean-up failed, or a job failed three times in a row | P04, P29 | On | `shop_technical`, on |

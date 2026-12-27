@@ -8,6 +8,7 @@ import {
     type ProductStatus,
 } from '@medusajs/framework/utils';
 import { createProductsWorkflow } from '@medusajs/medusa/core-flows';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
@@ -99,6 +100,16 @@ export async function makeProduct(
         throw new Error('The product was not made.');
     }
     return { productId: product.id, variantId: variant.id };
+}
+
+export async function packageTypeId(scope: MedusaContainer): Promise<string> {
+    const [type] = await scope
+        .resolve(Modules.PRODUCT)
+        .listProductTypes({ value: PACKAGE_TYPE });
+    if (!type) {
+        throw new Error('The new shop has no type for a package.');
+    }
+    return type.id;
 }
 
 export async function makeCategory(scope: MedusaContainer): Promise<string> {

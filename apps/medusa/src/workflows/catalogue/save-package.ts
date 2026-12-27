@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -139,31 +138,6 @@ async function requireDishes(
     }
 }
 
-const ensurePackageType = createStep(
-    'ensure-package-type',
-    async (_input: undefined, { container }) => {
-        const products = container.resolve(Modules.PRODUCT);
-        const [known] = await products.listProductTypes(
-            { value: PACKAGE_TYPE },
-            { select: ['id'], take: 1 },
-        );
-        if (known) {
-            return new StepResponse(known.id, null);
-        }
-        const made = await products.createProductTypes({
-            value: PACKAGE_TYPE,
-        });
-        return new StepResponse(made.id, made.id);
-    },
-    async (madeId, { container }) => {
-        if (madeId) {
-            await container
-                .resolve(Modules.PRODUCT)
-                .deleteProductTypes([madeId]);
-        }
-    },
-);
-
 const planPackageChange = createStep(
     'plan-package-change',
     async (
@@ -197,16 +171,15 @@ export const savePackage = createWorkflow(
                 'new-package',
                 { input },
                 (data) => data.input.productId === null,
-            ).then(() => {
-                const typeId = ensurePackageType();
-                return makeProduct(
-                    transform({ input, typeId }, (data) => ({
-                        handle: data.input.change.handle,
-                        title: data.input.change.title ?? '',
-                        type_id: data.typeId,
+            ).then(() =>
+                makeProduct(
+                    transform({ input }, ({ input: { change } }) => ({
+                        handle: change.handle,
+                        title: change.title ?? '',
+                        type: PACKAGE_TYPE,
                     })),
-                );
-            });
+                ),
+            );
             const productId = transform(
                 { input, madeId },
                 (data): string => data.input.productId ?? data.madeId ?? '',
