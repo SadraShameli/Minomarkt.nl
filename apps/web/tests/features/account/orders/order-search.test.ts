@@ -1,4 +1,6 @@
 import { OwnOrderKind } from '@minomarkt/shared/shapes/account';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { expect, it } from 'vitest';
 
 import {
@@ -33,6 +35,7 @@ it('gives an address that can be kept', () => {
 
 it('closes a kind without orders, but never the chosen one', () => {
     const choices = orderChoices(
+        translatorIn(Locale.Dutch, 'account'),
         { cancelled: 0, not_picked_up: 0, open: 2, picked_up: 0 },
         { kind: OwnOrderKind.PickedUp, page: 1, search: '' },
     );

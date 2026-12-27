@@ -1,4 +1,5 @@
 import { AccountPlace, GooglePurpose } from '@minomarkt/shared/shapes/sign-in';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { NextRequest } from 'next/server';
 import { afterEach, expect, it, vi } from 'vitest';
 
@@ -54,6 +55,27 @@ it('signs in and goes on', async () => {
     );
     expect(startSession).toHaveBeenCalledOnce();
     expect(writeLinkCode).not.toHaveBeenCalled();
+});
+
+it.each([
+    [Locale.English, '/en/afrekenen/'],
+    [Locale.Arabic, '/ar/afrekenen/'],
+])('comes back in the language it left in: %s', async (language, address) => {
+    takeGoogleStart.mockResolvedValue({ ...START, language });
+    finishGoogle.mockResolvedValue({
+        keepUntil: null,
+        newAccount: false,
+        passwordCode: null,
+        purpose: GooglePurpose.SignIn,
+        returnTo: AccountPlace.Checkout,
+        token: 'invented',
+    });
+    expect(await comeBack('code=invented&state=state-1')).toBe(
+        `${SITE}${address}`,
+    );
+    expect(await comeBack('error=access_denied&state=state-1')).toBe(
+        `${SITE}/${language}/account/?mino_return=checkout&google=sign_in_failed`,
+    );
 });
 
 it('asks a new password when an unproven one was removed', async () => {

@@ -10,6 +10,7 @@ import {
 import { updateCustomersWorkflow } from '@medusajs/medusa/core-flows';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { EmailChanged } from '@minomarkt/shared/shapes/sign-in';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind, RefusalKind } from '@minomarkt/shared/values/people';
 
@@ -41,6 +42,7 @@ interface AskedEmail {
     readonly currentPassword: string | null;
     readonly customerId: string;
     readonly email: string;
+    readonly language: Locale;
 }
 
 export interface AddressChange {
@@ -49,13 +51,17 @@ export interface AddressChange {
     readonly oldEmail: string;
 }
 
+interface AskedChange extends AddressChange {
+    readonly language: Locale;
+}
+
 interface ConfirmedChange extends AddressChange {
     readonly code: string;
 }
 
 const askChange = createWorkflow(
     'ask-email-change',
-    (input: WorkflowData<AddressChange>) => {
+    (input: WorkflowData<AskedChange>) => {
         allowAccountMail(MessageKind.EmailChangeNotice);
         allowAccountMail(MessageKind.EmailChangeConfirm).config({
             name: 'allow-mail-to-new-address',
@@ -69,6 +75,7 @@ const askChange = createWorkflow(
             transform({ input }, ({ input: given }) => ({
                 customerId: given.customerId,
                 kind: MessageKind.EmailChangeNotice,
+                language: given.language,
                 link: {
                     kind: LinkKind.EmailUndo,
                     subject: given.customerId,
@@ -81,6 +88,7 @@ const askChange = createWorkflow(
             transform({ input }, ({ input: given }) => ({
                 customerId: given.customerId,
                 kind: MessageKind.EmailChangeConfirm,
+                language: given.language,
                 link: {
                     kind: LinkKind.EmailChange,
                     subject: given.customerId,
@@ -118,7 +126,7 @@ export async function askEmailChange(
     scope: MedusaContainer,
     asked: AskedEmail,
 ): Promise<void> {
-    const { customerId } = asked;
+    const { customerId, language } = asked;
     const newEmail = cleanAddress(asked.email);
     const { email: oldEmail } = await readContact(scope, customerId);
     if (newEmail === oldEmail) {
@@ -126,7 +134,9 @@ export async function askEmailChange(
     }
     await requirePasswordIfAny(scope, asked, oldEmail);
     await underAddressLocks(scope, [oldEmail], () =>
-        askChange(scope).run({ input: { customerId, newEmail, oldEmail } }),
+        askChange(scope).run({
+            input: { customerId, language, newEmail, oldEmail },
+        }),
     );
 }
 

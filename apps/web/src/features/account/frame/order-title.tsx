@@ -83,7 +83,9 @@ export function titleOfOrder(
     const names = [...new Set(lines.map(({ name }) => name).filter(Boolean))];
     return titleOfNames(
         t,
-        names.length === 0 ? [t('orders.number', { number: orderNumberText(number, locale) })] : names,
+        names.length === 0
+            ? [t('orders.number', { number: orderNumberText(number, locale) })]
+            : names,
         locale,
     );
 }

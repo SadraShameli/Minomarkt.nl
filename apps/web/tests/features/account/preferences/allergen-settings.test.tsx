@@ -15,7 +15,7 @@ import {
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { AllergenSettings } from '~/features/account/preferences/allergen-settings';
-import { CONSENT_QUESTION } from '~/features/account/preferences/allergen-texts';
+import { account } from '~/lib/i18n/messages/nl/account';
 
 const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     keepAllergens: vi.fn(),
@@ -70,7 +70,7 @@ afterEach(() => {
 
 it('asks for consent first and sends nothing without it', async () => {
     show({ allergens: [], consent: AllergenConsent.None });
-    expect(isChecked(CONSENT_QUESTION)).toBe(false);
+    expect(isChecked(account.allergens.consent)).toBe(false);
     fireEvent.click(screen.getByText('Melk'));
     await press('Allergenen opslaan');
     expect(submitAllergens).not.toHaveBeenCalled();
@@ -84,17 +84,17 @@ it('saves after a yes, with the text that was shown', async () => {
         consent: AllergenConsent.Given,
     });
     show({ allergens: [], consent: AllergenConsent.None });
-    fireEvent.click(screen.getByRole('checkbox', { name: CONSENT_QUESTION }));
+    fireEvent.click(screen.getByRole('checkbox', { name: account.allergens.consent }));
     fireEvent.click(screen.getByText('Melk'));
     await press('Allergenen opslaan');
     expect(submitAllergens).toHaveBeenCalledExactlyOnceWith({
         allergenIds: ['milk'],
         consent: true,
-        consentText: CONSENT_QUESTION,
+        consentText: account.allergens.consent,
     });
     expect(keepAllergens).toHaveBeenCalledWith([MILK]);
     expect(
-        screen.queryByRole('checkbox', { name: CONSENT_QUESTION }),
+        screen.queryByRole('checkbox', { name: account.allergens.consent }),
     ).toBeNull();
 });
 

@@ -1,7 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { POINTS_BOOKING_NAMES } from '@minomarkt/emails/lib/names';
-
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { POINTS_MODULE } from '~/modules/points/index';
@@ -42,7 +40,8 @@ export const points: PersonSource = {
         }
         return done(erased);
     },
-    export: async (scope, { customerIds }) => {
+    export: async (scope, { customerIds }, words) => {
+        const { t } = words;
         const service = scope.resolve<PointsService>(POINTS_MODULE);
         const [entries, balances] = await Promise.all([
             service.listPointsEntries(
@@ -58,20 +57,23 @@ export const points: PersonSource = {
         const balance = balances.reduce((sum, one) => sum + one.balance, 0);
         return entries.length === 0
             ? []
-            : part('Punten', [
-                  { lines: lines({ Punten: balance }), title: 'Saldo' },
+            : part(t('file.titles.points'), [
+                  {
+                      lines: lines(words, { points: balance }),
+                      title: t('file.titles.balance'),
+                  },
                   ...entries.map((entry) => ({
-                      lines: lines({
-                          Op: momentText(entry.created_at),
-                          Punten: entry.points,
-                          Stand: entry.state,
-                          Bestelling: entry.order_id
+                      lines: lines(words, {
+                          usedOn: momentText(words, entry.created_at),
+                          points: entry.points,
+                          state: entry.state,
+                          order: entry.order_id
                               ? numbers.get(entry.order_id)
                               : null,
-                          Reden: entry.reason,
-                          'Verloopt op': momentText(entry.expires_at),
+                          reason: entry.reason,
+                          expiresOn: momentText(words, entry.expires_at),
                       }),
-                      title: POINTS_BOOKING_NAMES[entry.kind],
+                      title: t(`file.points.${entry.kind}`),
                   })),
               ]);
     },

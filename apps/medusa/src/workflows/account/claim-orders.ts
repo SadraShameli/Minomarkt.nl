@@ -14,6 +14,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ClaimedOrders } from '@minomarkt/shared/shapes/account';
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';
 import type { ActorInput } from '@minomarkt/shared/shapes/staff';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     ActorKind,
@@ -75,6 +76,7 @@ interface ClaimLinkInput {
     readonly customerId: string;
     readonly email: string;
     readonly firstName: string;
+    readonly language: Locale;
 }
 
 const NO_POINTS: PointsOfClaim = { pendingPoints: 0, points: 0 };
@@ -254,6 +256,7 @@ const askClaimLink = createWorkflow(
                 transform({ input }, ({ input: given }) => ({
                     customerId: given.customerId,
                     kind: MessageKind.EmailConfirm,
+                    language: given.language,
                     link: {
                         kind: LinkKind.ClaimOrders,
                         subject: given.customerId,
@@ -299,6 +302,7 @@ async function addOrders(
 async function claimOnce(
     scope: MedusaContainer,
     customerId: string,
+    language: Locale,
 ): Promise<ClaimedOrders> {
     const [{ email, first_name }, [profile]] = await Promise.all([
         scope.resolve(Modules.CUSTOMER).retrieveCustomer(customerId),
@@ -310,7 +314,7 @@ async function claimOnce(
         return addOrders(scope, customerId, email);
     }
     await askClaimLink(scope).run({
-        input: { customerId, email, firstName: first_name ?? '' },
+        input: { customerId, email, firstName: first_name ?? '', language },
     });
     return { linkSent: true };
 }
@@ -320,7 +324,12 @@ export async function claimOrders(
     {
         customerId,
         key,
-    }: { readonly customerId: string; readonly key: ActionKey },
+        language,
+    }: {
+        readonly customerId: string;
+        readonly key: ActionKey;
+        readonly language: Locale;
+    },
 ): Promise<ClaimedOrders> {
     const { email } = await scope
         .resolve(Modules.CUSTOMER)
@@ -331,7 +340,7 @@ export async function claimOrders(
     }
     return underSmallLock(scope, SmallLock.address(emailKey), () =>
         makeOnce(scope, `claim-orders:${customerId}:${key}`, () =>
-            claimOnce(scope, customerId),
+            claimOnce(scope, customerId, language),
         ),
     );
 }

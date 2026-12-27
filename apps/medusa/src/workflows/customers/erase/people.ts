@@ -21,9 +21,9 @@ import {
 } from './source';
 
 const REFUSALS = {
-    newsletter: 'Nieuwsbrief',
-    reminder: 'Herinneringen',
-    review: 'Vraag om een beoordeling',
+    newsletter: 'file.titles.newsletter',
+    reminder: 'file.titles.reminders',
+    review: 'file.titles.review',
 } as const;
 
 const Removed = z.number();
@@ -111,7 +111,8 @@ export const people: PersonSource = {
         });
         return done(alerts.length + links + saved.length);
     },
-    export: async (scope, person) => {
+    export: async (scope, person, words) => {
+        const { t } = words;
         const { customerIds, emails } = person;
         const own = peopleOf(scope);
         const ofPerson = { customer_id: [...customerIds] };
@@ -147,82 +148,86 @@ export const people: PersonSource = {
         const names = new Map(terms.map(({ id, name }) => [id, name]));
         return [
             ...part(
-                'Voorkeuren',
+                t('file.titles.preferences'),
                 profiles.map((profile) => ({
-                    lines: lines({
-                        'Naam in je account': profile.display_name,
-                        'Bevestigd e-mailadres': profile.confirmed_email,
-                        'Allergenen die je mijdt': (profile.allergens ?? [])
+                    lines: lines(words, {
+                        displayName: profile.display_name,
+                        confirmedEmail: profile.confirmed_email,
+                        avoidedAllergens: (profile.allergens ?? [])
                             .map((id) => names.get(id) ?? id)
                             .join(', '),
-                        'Toestemming voor allergenen': momentText(
+                        allergenConsent: momentText(
+                            words,
                             profile.allergens_consent_at,
                         ),
-                        'Tekst bij die toestemming':
+                        allergenConsentText:
                             profile.allergens_consent_text,
-                        'Vaste afhaaltijd': profile.preferred_pickup_time,
-                        'Toestemming voor de nieuwsbrief':
+                        pickupTime: profile.preferred_pickup_time,
+                        newsletterConsent:
                             profile.newsletter_consent,
-                        'Moment van die toestemming': momentText(
+                        newsletterConsentOn: momentText(
+                            words,
                             profile.newsletter_consent_at,
                         ),
-                        'Tekst bij de nieuwsbrief':
+                        newsletterConsentText:
                             profile.newsletter_consent_text,
-                        'Statistieken geweigerd': profile.refused_measuring,
+                        refusedStatistics: profile.refused_measuring,
                     }),
-                    title: 'Voorkeuren',
+                    title: t('file.titles.preferences'),
                 })),
             ),
             ...part(
-                'Eerdere e-mailadressen',
+                t('file.titles.earlierEmails'),
                 undoLinks.map(({ expires_at, target }) => ({
-                    lines: lines({
-                        'E-mailadres': target,
-                        'Terug te draaien tot': momentText(expires_at),
+                    lines: lines(words, {
+                        email: target,
+                        undoUntil: momentText(words, expires_at),
                     }),
-                    title: 'Gewijzigd adres',
+                    title: t('file.titles.changedAddress'),
                 })),
             ),
             ...part(
-                'Bewaarde gerechten',
+                t('file.titles.savedDishes'),
                 saved.map(({ created_at, dish_id }) => ({
-                    lines: lines({ 'Bewaard op': momentText(created_at) }),
-                    title: titles.get(dish_id) ?? 'Een gerecht van eerder',
+                    lines: lines(words, {
+                        savedOn: momentText(words, created_at),
+                    }),
+                    title: titles.get(dish_id) ?? t('file.titles.oldDish'),
                 })),
             ),
             ...part(
-                'Voorraadmeldingen',
+                t('file.titles.stockAlerts'),
                 alerts.map((alert) => ({
-                    lines: lines({
-                        'E-mailadres': alert.email,
-                        'Bevestigd op': momentText(alert.confirmed_at),
-                        'Verstuurd op': momentText(alert.sent_at),
-                        'Gestopt op': momentText(alert.stopped_at),
+                    lines: lines(words, {
+                        email: alert.email,
+                        confirmedOn: momentText(words, alert.confirmed_at),
+                        sentOn: momentText(words, alert.sent_at),
+                        stoppedOn: momentText(words, alert.stopped_at),
                     }),
                     title:
-                        titles.get(alert.dish_id) ?? 'Een gerecht van eerder',
+                        titles.get(alert.dish_id) ?? t('file.titles.oldDish'),
                 })),
             ),
             ...part(
-                'Nieuwsbrief',
+                t('file.titles.newsletter'),
                 signups.map((signup) => ({
-                    lines: lines({
-                        'E-mailadres': signup.contact,
-                        Stand: signup.state,
-                        'Toestemming op': momentText(signup.consent_at),
-                        'Tekst bij de toestemming': signup.consent_text,
+                    lines: lines(words, {
+                        email: signup.contact,
+                        state: signup.state,
+                        consentOn: momentText(words, signup.consent_at),
+                        consentText: signup.consent_text,
                     }),
-                    title: 'Aanmelding',
+                    title: t('file.titles.signup'),
                 })),
             ),
-            ...part('Berichten die je niet wilt', [
+            ...part(t('file.titles.refused'), [
                 ...refusals.map(({ kind, time }) => ({
-                    lines: lines({ 'Geweigerd op': momentText(time) }),
-                    title: REFUSALS[kind],
+                    lines: lines(words, { refusedOn: momentText(words, time) }),
+                    title: t(REFUSALS[kind]),
                 })),
                 ...blocked.map(({ time }) => ({
-                    lines: lines({ Sinds: momentText(time) }),
-                    title: 'E-mail kwam niet aan of werd ongewenst genoemd',
+                    lines: lines(words, { since: momentText(words, time) }),
+                    title: t('file.titles.blocked'),
                 })),
             ]),
         ];

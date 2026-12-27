@@ -49,7 +49,8 @@ export const orderExtras: PersonSource = {
         });
         return done(notes.length + orderIds.length);
     },
-    export: async (scope, { orderIds }) => {
+    export: async (scope, { orderIds }, words) => {
+        const { t } = words;
         const records = await scope
             .resolve<OrdersService>(ORDERS_MODULE)
             .listOrderRecords(
@@ -57,17 +58,17 @@ export const orderExtras: PersonSource = {
                 { order: { placed_at: 'DESC' }, take: null },
             );
         return part(
-            'Meetnummers van de laatste 90 dagen',
+            t('file.titles.measuring'),
             records.flatMap(({ measuring, visible_number: number }) => {
                 const known = OrderMeasuring.safeParse(measuring);
                 return known.success
                     ? [
                           {
-                              lines: lines({
-                                  Statistieken: known.data.statistics,
-                                  Meetnummers: JSON.stringify(known.data),
+                              lines: lines(words, {
+                                  statistics: known.data.statistics,
+                                  measuringNumbers: JSON.stringify(known.data),
                               }),
-                              title: `Bestelling ${number}`,
+                              title: t('file.titles.order', { number }),
                           },
                       ]
                     : [];

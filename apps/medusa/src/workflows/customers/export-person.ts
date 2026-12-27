@@ -12,6 +12,11 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { PRIVACY_FILE_MINUTES } from '@minomarkt/shared/link-validity';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    DEFAULT_LOCALE,
+    type Locale,
+    StoredLocale,
+} from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     LinkKind,
@@ -67,10 +72,12 @@ interface ReadyCopy {
 async function makeDataFile(
     scope: MedusaContainer,
     person: PersonData,
+    language: Locale,
 ): Promise<DataFile> {
     return DataFile.parse({
+        language,
         madeAt: new Date().toISOString(),
-        parts: await exportPersonData(scope, person),
+        parts: await exportPersonData(scope, person, language),
     });
 }
 
@@ -134,7 +141,11 @@ const makeCopyStep = createStep(
             container,
             questionOf({ contact: request.contact }),
         );
-        const file = await makeDataFile(container, person);
+        const file = await makeDataFile(
+            container,
+            person,
+            StoredLocale.parse(request.language),
+        );
         const expiresAt = addMinutes(new Date(), PRIVACY_FILE_MINUTES);
         const link = await people.makeLink({
             kind: LinkKind.Privacy,
@@ -245,7 +256,7 @@ export function exportForStaff(
     const action = StaffAction.PersonExport;
     return logFault(scope, act, { action, subject: null }, async () => {
         const { person } = await findCheckedPerson(scope, asked);
-        const file = await makeDataFile(scope, person);
+        const file = await makeDataFile(scope, person, DEFAULT_LOCALE);
         await writeLog(scope, {
             action,
             channel: act.channel,

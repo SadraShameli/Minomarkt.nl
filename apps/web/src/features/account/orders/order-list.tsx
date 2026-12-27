@@ -2,7 +2,6 @@ import type {
     OwnOrders,
     OwnOrdersQuestion,
 } from '@minomarkt/shared/shapes/account';
-
 import { useTranslations } from 'next-intl';
 
 import { DrawingName } from '~/components/drawings/names';

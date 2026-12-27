@@ -1,7 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { shortDayText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
-
 import { useLocale, useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';

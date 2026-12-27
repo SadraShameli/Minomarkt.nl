@@ -5,7 +5,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useMemo } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
@@ -62,6 +62,7 @@ interface DetailsFormProps {
 }
 
 export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
+    const locale = useLocale();
     const common = useTranslations('common');
     const problems = useTranslations('problems.account');
     const signIn = useTranslations('signIn');
@@ -144,7 +145,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
 
     function confirm(newEmail: string | null): void {
         showMessage({
-            ...savedMessage(t, newEmail),
+            ...savedMessage(t, newEmail, locale),
             stays: newEmail !== null,
         });
         form.reset({

@@ -2,6 +2,7 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { ORDER_EXAMPLES } from '@minomarkt/web/tests/features/order/order-examples';
 import { orderWordsIn } from '@minomarkt/web/tests/features/order/order-words-in';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -49,6 +50,7 @@ describe('an order in short', () => {
     });
 
     it('counts the pieces', () => {
-        expect(piecesText(exampleOf(OrderRow.PickedUp))).toBe('2 producten');
+        const t = translatorIn(Locale.Dutch, 'account');
+        expect(piecesText(t, exampleOf(OrderRow.PickedUp))).toBe('2 producten');
     });
 });

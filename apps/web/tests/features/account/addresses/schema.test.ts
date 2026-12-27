@@ -1,11 +1,18 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
     type AddressEntry,
-    CheckedAddress,
+    checkedAddress,
     entryOf,
     shownPostcode,
 } from '~/features/account/addresses/schema';
+
+const CheckedAddress = checkedAddress({
+    account: translatorIn(Locale.Dutch, 'account'),
+    signIn: translatorIn(Locale.Dutch, 'signIn'),
+});
 
 const ENTRY: AddressEntry = {
     ...entryOf(null),
