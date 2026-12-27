@@ -6,7 +6,7 @@ import { AccountPlace, GooglePurpose } from '@minomarkt/shared/shapes/sign-in';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
-import { GoogleColors } from '~/components/icons/brands';
+import { GoogleColors } from '~/components/icons/google-colors';
 import { MessageType, showMessage } from '~/components/messages';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
