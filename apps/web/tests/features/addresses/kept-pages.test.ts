@@ -46,7 +46,7 @@ describe('a page that is made for one visit', () => {
         expect(isPerVisit(path)).toBe(true);
     });
 
-    it.each(['?gclid=a', '?kenmerk=pittig', '?key=secret'])(
+    it.each(['?gclid=a', '?kenmerk=pittig', '?code=secret'])(
         'is every page with %s, also when a script asks',
         (search) => {
             expect(isPerVisit('/menu/', search)).toBe(true);

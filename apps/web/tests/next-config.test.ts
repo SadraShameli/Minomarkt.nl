@@ -101,6 +101,11 @@ describe('the settings of Next.js', () => {
         expect(whole.partialPrefetching).toBe(true);
     });
 
+    it('show nobody a kept page of more than an hour old', async () => {
+        const whole = await loadConfig();
+        expect(whole.expireTime).toBe(3600);
+    });
+
     it.each([
         ['Mozilla/5.0 (example) MinoPerVisit', true],
         ['Bingbot/2.0', true],
