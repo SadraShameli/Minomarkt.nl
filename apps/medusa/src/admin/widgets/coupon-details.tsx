@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { CouponWork } from '~/workflows/customers/coupon-input';
 import { CouponState } from '~/workflows/customers/coupon-state';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
@@ -59,7 +60,11 @@ function Actions({
 
     async function stop(): Promise<void> {
         await act(
-            { address: `${address}/stop`, title: t('questions.stop') },
+            {
+                address,
+                body: { work: CouponWork.Stop },
+                title: t('questions.stop'),
+            },
             t('done.stopped'),
         );
         await refresh();
@@ -73,6 +78,7 @@ function Actions({
                     coupon: coupon.coupon,
                     seen: coupon.savedState,
                     switchOn: true,
+                    work: CouponWork.Change,
                 },
                 title: t('questions.switchOn'),
             },
@@ -83,7 +89,11 @@ function Actions({
 
     async function remove(): Promise<void> {
         const isGone = await act(
-            { address, method: 'DELETE', title: t('questions.delete') },
+            {
+                address,
+                body: { work: CouponWork.Delete },
+                title: t('questions.delete'),
+            },
             t('done.deleted'),
         );
         if (isGone) {

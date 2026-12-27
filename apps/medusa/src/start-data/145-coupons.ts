@@ -18,10 +18,10 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import type { StaffAct } from '../modules/staff/access/log-fault';
-import { CouponWork } from '../workflows/customers/check-coupon-change';
 import {
     type CouponDiscount,
     CouponInput,
+    CouponWork,
 } from '../workflows/customers/coupon-input';
 import {
     type CouponRow,

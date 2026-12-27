@@ -5,6 +5,7 @@ import {
     type BookedAddress,
     CUSTOMER_ADDRESSES,
 } from '~/admin/lib/customers/api';
+import { CorrectionWork } from '~/workflows/customers/correction-input';
 
 import { OwnerOnly } from '../access/owner-only.tsx';
 import { Line } from './block.tsx';
@@ -46,7 +47,8 @@ function AddressActions({
 }) {
     const { t } = useTranslation('customers');
     const { correct, isRunning } = useCorrection();
-    const place = CUSTOMER_ADDRESSES.address(customerId, address.id);
+    const place = CUSTOMER_ADDRESSES.customer(customerId);
+    const seen = { addressId: address.id, seen: address.savedState };
     return (
         <div className="flex flex-wrap gap-2">
             <CorrectionDrawer
@@ -55,9 +57,12 @@ function AddressActions({
                 send={(values) => ({
                     address: place,
                     body: {
-                        ...values,
-                        is_default_shipping: address.isDefault,
-                        seen: address.savedState,
+                        ...seen,
+                        address: {
+                            ...values,
+                            is_default_shipping: address.isDefault,
+                        },
+                        work: CorrectionWork.Address,
                     },
                 })}
                 title={t('account.address.change')}
@@ -73,9 +78,12 @@ function AddressActions({
                         void correct({
                             address: place,
                             body: {
-                                ...textsOf(address),
-                                is_default_shipping: true,
-                                seen: address.savedState,
+                                ...seen,
+                                address: {
+                                    ...textsOf(address),
+                                    is_default_shipping: true,
+                                },
+                                work: CorrectionWork.Address,
                             },
                             title: t('account.address.makeDefault'),
                         })
@@ -91,8 +99,7 @@ function AddressActions({
                 onClick={() =>
                     void correct({
                         address: place,
-                        body: { seen: address.savedState },
-                        method: 'DELETE',
+                        body: { ...seen, work: CorrectionWork.RemoveAddress },
                         title: t('account.address.remove'),
                     })
                 }
@@ -122,8 +129,16 @@ export function AddressBook({
                         initial={EMPTY}
                         key={addresses.length}
                         send={(values) => ({
-                            address: CUSTOMER_ADDRESSES.addresses(customerId),
-                            body: { ...values, is_default_shipping: false },
+                            address: CUSTOMER_ADDRESSES.customer(customerId),
+                            body: {
+                                address: {
+                                    ...values,
+                                    is_default_shipping: false,
+                                },
+                                addressId: null,
+                                seen: null,
+                                work: CorrectionWork.Address,
+                            },
                         })}
                         title={t('account.address.add')}
                     >

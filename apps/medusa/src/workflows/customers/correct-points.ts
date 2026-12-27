@@ -32,10 +32,7 @@ import { pointsText } from '~/lib/count-text';
 import { throwProblem } from '~/lib/problem';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
-import {
-    askConfirmation,
-    useConfirmation,
-} from '~/modules/staff/access/confirm';
+import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
 import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
@@ -44,7 +41,6 @@ import { logAction } from '../access/log-action.ts';
 import { findOwnOrder } from './find-own-order.ts';
 import { toFoundPerson } from './read/find-people.ts';
 import { readPersonRow } from './read/person-rows.ts';
-import { type Confirmed, isConfirmed } from './staff-act.ts';
 import { takePointsBack } from './take-points-back.ts';
 
 const MOST_POINTS = 100_000;
@@ -232,32 +228,18 @@ export async function planCorrection(
     };
 }
 
-async function ask(
+async function askForPoints(
     scope: MedusaContainer,
-    { person }: StaffAct,
     customerId: string,
     { key, ...correction }: AskedCorrection,
-): Promise<CorrectedPoints> {
+): Promise<PlannedCorrection | { readonly done: CorrectedPoints }> {
     if (await isReferenceBooked(scope, key)) {
         const { balance } = await scope
             .resolve<PointsService>(POINTS_MODULE)
             .readBalance(customerId);
-        return { balance };
+        return { done: { balance } };
     }
-    const { content, lines } = await planCorrection(
-        scope,
-        customerId,
-        correction,
-        keyOfReference(key),
-    );
-    return askConfirmation(
-        scope,
-        person,
-        StaffAction.PointsCorrect,
-        { ...content },
-        lines,
-        { subject: customerId },
-    );
+    return planCorrection(scope, customerId, correction, keyOfReference(key));
 }
 
 function keyOfReference(reference: string): string {
@@ -302,33 +284,24 @@ export function correctPointsNow(
     });
 }
 
-export async function startCorrectingPoints(
+export function startCorrectingPoints(
     scope: MedusaContainer,
     act: StaffAct,
     customerId: string,
     body: AskedCorrection | Confirmed,
 ): Promise<CorrectedPoints> {
-    const { channel, person } = act;
-    const action = StaffAction.PointsCorrect;
-    const about = { action, subject: customerId };
-    if (!isConfirmed(body)) {
-        return logFault(scope, act, about, () =>
-            ask(scope, act, customerId, body),
-        );
-    }
-    const prepared = PreparedCorrection.parse(
-        await useConfirmation(scope, person, body.confirmation, {
-            action,
-            channel,
+    return askOrRun(scope, act, body, {
+        action: StaffAction.PointsCorrect,
+        ask: (asked) => askForPoints(scope, customerId, asked),
+        content: PreparedCorrection.extend({
+            customerId: z.literal(customerId),
         }),
-    );
-    return logFault(scope, act, about, async () => {
-        if (prepared.customerId !== customerId) {
-            return throwProblem(ProblemCode.NotFound, {});
-        }
-        const { result } = await correctPoints(scope).run({
-            input: { ...prepared, channel, person },
-        });
-        return result;
+        run: async (prepared) => {
+            const { result } = await correctPoints(scope).run({
+                input: { ...prepared, ...act },
+            });
+            return result;
+        },
+        subject: customerId,
     });
 }

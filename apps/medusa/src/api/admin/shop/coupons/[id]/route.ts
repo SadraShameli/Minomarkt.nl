@@ -12,15 +12,10 @@ import {
     readCoupon,
 } from '~/workflows/customers/read/coupons';
 import type { SavedCoupon } from '~/workflows/customers/save-coupon';
-import {
-    NothingElse,
-    PageQuestion,
-    readAct,
-} from '~/workflows/customers/staff-act';
+import { PageQuestion, readAct } from '~/workflows/customers/staff-act';
 import {
     ChangeCouponInput,
     startChangingCoupon,
-    startDeletingCoupon,
 } from '~/workflows/customers/start-coupon';
 import { readBody } from '~/workflows/settings/input';
 
@@ -44,21 +39,6 @@ export async function POST(
             { channel: Channel.Dashboard, person },
             readBody(Id, params.id),
             readAct(ChangeCouponInput, body),
-        ),
-    );
-}
-
-export async function DELETE(
-    { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<SavedCoupon>,
-): Promise<void> {
-    const person = await requireStaff(scope, auth, StaffAction.CouponRemove);
-    response.json(
-        await startDeletingCoupon(
-            scope,
-            { channel: Channel.Dashboard, person },
-            readBody(Id, params.id),
-            readAct(NothingElse, body ?? {}),
         ),
     );
 }

@@ -96,36 +96,6 @@ export const customers: PartRules = {
         ),
         ownerRow(
             Method.Post,
-            '/admin/shop/customers/:id/password-link',
-            StaffAction.CustomerCorrect,
-        ),
-        ownerRow(
-            Method.Post,
-            '/admin/shop/customers/:id/sign-out',
-            StaffAction.CustomerCorrect,
-        ),
-        ownerRow(
-            Method.Post,
-            '/admin/shop/customers/:id/address-block',
-            StaffAction.CustomerCorrect,
-        ),
-        ownerRow(
-            Method.Post,
-            '/admin/shop/customers/:id/addresses',
-            StaffAction.CustomerCorrect,
-        ),
-        ownerRow(
-            Method.Post,
-            '/admin/shop/customers/:id/addresses/:address',
-            StaffAction.CustomerCorrect,
-        ),
-        ownerRow(
-            Method.Delete,
-            '/admin/shop/customers/:id/addresses/:address',
-            StaffAction.CustomerCorrect,
-        ),
-        ownerRow(
-            Method.Post,
             '/admin/shop/customers/:id/orders',
             StaffAction.CustomerClaim,
         ),
@@ -149,16 +119,6 @@ export const customers: PartRules = {
             Method.Post,
             '/admin/shop/coupons/:id',
             StaffAction.CouponMake,
-        ),
-        ownerRow(
-            Method.Delete,
-            '/admin/shop/coupons/:id',
-            StaffAction.CouponRemove,
-        ),
-        ownerRow(
-            Method.Post,
-            '/admin/shop/coupons/:id/stop',
-            StaffAction.CouponStop,
         ),
         {
             address: '/store/shop/privacy/file',

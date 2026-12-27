@@ -14,8 +14,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/customers/correction-input';
 import { readPerson } from '@minomarkt/medusa/src/workflows/customers/read/person';
 import {
-    askCorrection,
-    confirmCorrection,
+    startCorrecting,
 } from '@minomarkt/medusa/src/workflows/customers/start-correcting';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -58,22 +57,12 @@ function act() {
 }
 
 function ask(correction: Correction, id = customerId) {
-    return askCorrection(shop.scope, act(), id, correction);
+    return startCorrecting(shop.scope, act(), id, correction);
 }
 
 async function correct(correction: Correction, id = customerId) {
     const { code } = await questionOf(ask(correction, id));
-    const addressId =
-        'addressId' in correction
-            ? (correction.addressId ?? undefined)
-            : undefined;
-    return confirmCorrection(
-        shop.scope,
-        act(),
-        id,
-        { addressId, works: [correction.work] },
-        { confirmation: code },
-    );
+    return startCorrecting(shop.scope, act(), id, { confirmation: code });
 }
 
 async function signIn(address: string) {
@@ -183,13 +172,9 @@ describe('correcting an account', () => {
         const { code } = await questionOf(ask(nameOf('Mijn')));
         await correct(nameOf('Ander'));
         const late = await problemOf(
-            confirmCorrection(
-                shop.scope,
-                act(),
-                customerId,
-                { works: [CorrectionWork.Details] },
-                { confirmation: code },
-            ),
+            startCorrecting(shop.scope, act(), customerId, {
+                confirmation: code,
+            }),
         );
         expect(late?.code).toBe(ProblemCode.ChangedMeanwhile);
         expect((await problemOf(ask(nameOf('Mijn'))))?.code).toBe(
@@ -237,13 +222,9 @@ describe('correcting an account', () => {
         const { code } = await questionOf(ask(correction));
         await accounts.makeAccount(next);
         const late = await problemOf(
-            confirmCorrection(
-                shop.scope,
-                act(),
-                customerId,
-                { works: [CorrectionWork.Email] },
-                { confirmation: code },
-            ),
+            startCorrecting(shop.scope, act(), customerId, {
+                confirmation: code,
+            }),
         );
         expect(late?.code).toBe(ProblemCode.AddressInUse);
         expect((await problemOf(ask(correction)))?.code).toBe(
@@ -257,13 +238,9 @@ describe('correcting an account', () => {
         );
         await correct({ email: newAddress(), work: CorrectionWork.Email });
         const late = await problemOf(
-            confirmCorrection(
-                shop.scope,
-                act(),
-                customerId,
-                { works: [CorrectionWork.SignOut] },
-                { confirmation: code },
-            ),
+            startCorrecting(shop.scope, act(), customerId, {
+                confirmation: code,
+            }),
         );
         expect(late?.code).toBe(ProblemCode.ChangedMeanwhile);
     });
@@ -324,6 +301,23 @@ describe('correcting an account', () => {
     });
 });
 
+describe('a code', () => {
+    it('counts only for the customer it was asked for', async () => {
+        const token = await accounts.tokenOf(customerId);
+        const { code } = await questionOf(
+            ask({ work: CorrectionWork.SignOut }),
+        );
+        const otherId = await accounts.makeAccount(newAddress());
+        const problem = await problemOf(
+            startCorrecting(shop.scope, act(), otherId, {
+                confirmation: code,
+            }),
+        );
+        expect(problem?.code).toBe(ProblemCode.NotFound);
+        expect(await accounts.isSignedIn(token)).toBe(true);
+    });
+});
+
 describe('the address book', () => {
     it('always has one default', async () => {
         await save('Thuis');
@@ -366,13 +360,9 @@ describe('the address book', () => {
         await save('Van de ander', true, id);
         const problems = [
             await problemOf(
-                confirmCorrection(
-                    shop.scope,
-                    act(),
-                    customerId,
-                    { addressId: id, works: [CorrectionWork.Address] },
-                    { confirmation: code },
-                ),
+                startCorrecting(shop.scope, act(), customerId, {
+                    confirmation: code,
+                }),
             ),
             await problemOf(ask(stale)),
             await problemOf(

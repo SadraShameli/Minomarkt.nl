@@ -1,64 +1,43 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
-import { throwProblem } from '~/lib/problem';
 import {
-    askConfirmation,
-    useConfirmation,
-} from '~/modules/staff/access/confirm';
-import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
+    askOrRun,
+    type Confirmed,
+    isConfirmed,
+} from '~/modules/staff/access/ask-or-run';
+import { readQuestion } from '~/modules/staff/access/confirm';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 
 import {
     type CouponChange,
-    CouponWork,
     readCouponNames,
     requirePossible,
 } from './check-coupon-change.ts';
-import { CouponInput } from './coupon-input.ts';
+import { CouponInput, CouponWork } from './coupon-input.ts';
 import { couponLines } from './coupon-lines.ts';
 import type { CouponRow } from './read/coupon-rows.ts';
 import { runSaveCoupon, type SavedCoupon } from './save-coupon.ts';
-import { type Confirmed, isConfirmed } from './staff-act.ts';
 
-export const ChangeCouponInput = z.strictObject({
-    coupon: CouponInput,
-    seen: z.string().min(1),
-    switchOn: z.boolean().default(false),
-});
+export const ChangeCouponInput = z.discriminatedUnion('work', [
+    z.strictObject({
+        coupon: CouponInput,
+        seen: z.string().min(1),
+        switchOn: z.boolean().default(false),
+        work: z.literal(CouponWork.Change),
+    }),
+    z.strictObject({ work: z.enum([CouponWork.Delete, CouponWork.Stop]) }),
+]);
 
 export type ChangeCouponInput = z.infer<typeof ChangeCouponInput>;
 
-const PreparedChange = z.discriminatedUnion('work', [
-    z.object({
-        coupon: CouponInput,
-        promotionId: z.null(),
-        work: z.literal(CouponWork.Make),
-    }),
-    z.object({
-        coupon: CouponInput,
-        promotionId: Id,
-        seen: z.string().min(1),
-        switchOn: z.boolean(),
-        work: z.literal(CouponWork.Change),
-    }),
-    z.object({
-        promotionId: Id,
-        work: z.enum([CouponWork.Delete, CouponWork.Stop]),
-    }),
-]);
-
-const ACTION_OF: Readonly<Record<CouponWork, StaffAction>> = {
+const ACTION_OF: Readonly<Record<ChangeCouponInput['work'], StaffAction>> = {
     [CouponWork.Change]: StaffAction.CouponMake,
     [CouponWork.Delete]: StaffAction.CouponRemove,
-    [CouponWork.Make]: StaffAction.CouponMake,
     [CouponWork.Stop]: StaffAction.CouponStop,
 };
-
-type AskedWork = Pick<CouponChange, 'promotionId' | 'work'>;
 
 async function describe(
     scope: MedusaContainer,
@@ -95,6 +74,13 @@ async function describe(
     }
 }
 
+async function linesOf(
+    scope: MedusaContainer,
+    change: CouponChange,
+): Promise<string[]> {
+    return describe(scope, change, await requirePossible(scope, change));
+}
+
 export function carryOut(
     scope: MedusaContainer,
     act: StaffAct,
@@ -115,45 +101,18 @@ export function carryOut(
         : saveUnderOwnLock();
 }
 
-function askCoupon(
+async function actionOf(
     scope: MedusaContainer,
-    act: StaffAct,
-    change: CouponChange,
-): Promise<never> {
-    const action = ACTION_OF[change.work];
-    const subject = change.promotionId;
-    return logFault(scope, act, { action, subject }, async () => {
-        const before = await requirePossible(scope, change);
-        const lines = await describe(scope, change, before);
-        return askConfirmation(
-            scope,
-            act.person,
-            action,
-            { ...change },
-            lines,
-            { subject },
-        );
-    });
-}
-
-async function confirmCoupon(
-    scope: MedusaContainer,
-    act: StaffAct,
-    asked: AskedWork,
-    { confirmation }: Confirmed,
-): Promise<SavedCoupon> {
-    const action = ACTION_OF[asked.work];
-    const change = PreparedChange.parse(
-        await useConfirmation(scope, act.person, confirmation, {
-            action,
-            channel: act.channel,
-        }),
-    );
-    const about = { action, subject: asked.promotionId };
-    return logFault(scope, act, about, async () =>
-        change.work === asked.work && change.promotionId === asked.promotionId
-            ? carryOut(scope, act, change)
-            : throwProblem(ProblemCode.NotFound, {}),
+    body: ChangeCouponInput | Confirmed,
+): Promise<StaffAction> {
+    if (!isConfirmed(body)) {
+        return ACTION_OF[body.work];
+    }
+    const question = await readQuestion(scope, body.confirmation);
+    return (
+        Object.values(ACTION_OF).find(
+            (action) => action === question?.action,
+        ) ?? StaffAction.CouponMake
     );
 }
 
@@ -162,44 +121,36 @@ export function startMakingCoupon(
     act: StaffAct,
     body: Confirmed | CouponInput,
 ): Promise<SavedCoupon> {
-    const asked = { promotionId: null, work: CouponWork.Make } as const;
-    return isConfirmed(body)
-        ? confirmCoupon(scope, act, asked, body)
-        : askCoupon(scope, act, { ...asked, coupon: body });
+    const making = { promotionId: null, work: CouponWork.Make } as const;
+    return askOrRun(scope, act, body, {
+        action: StaffAction.CouponMake,
+        ask: async (coupon) => ({
+            content: { coupon },
+            lines: await linesOf(scope, { ...making, coupon }),
+        }),
+        content: z.object({ coupon: CouponInput }),
+        run: ({ coupon }) => carryOut(scope, act, { ...making, coupon }),
+        subject: null,
+    });
 }
 
-export function startChangingCoupon(
+export async function startChangingCoupon(
     scope: MedusaContainer,
     act: StaffAct,
     promotionId: string,
     body: ChangeCouponInput | Confirmed,
 ): Promise<SavedCoupon> {
-    const asked = { promotionId, work: CouponWork.Change } as const;
-    return isConfirmed(body)
-        ? confirmCoupon(scope, act, asked, body)
-        : askCoupon(scope, act, { ...asked, ...body });
-}
-
-export function startStoppingCoupon(
-    scope: MedusaContainer,
-    act: StaffAct,
-    promotionId: string,
-    body: Confirmed | object,
-): Promise<SavedCoupon> {
-    const asked = { promotionId, work: CouponWork.Stop } as const;
-    return isConfirmed(body)
-        ? confirmCoupon(scope, act, asked, body)
-        : askCoupon(scope, act, asked);
-}
-
-export function startDeletingCoupon(
-    scope: MedusaContainer,
-    act: StaffAct,
-    promotionId: string,
-    body: Confirmed | object,
-): Promise<SavedCoupon> {
-    const asked = { promotionId, work: CouponWork.Delete } as const;
-    return isConfirmed(body)
-        ? confirmCoupon(scope, act, asked, body)
-        : askCoupon(scope, act, asked);
+    return askOrRun(scope, act, body, {
+        action: await actionOf(scope, body),
+        ask: async (change) => ({
+            content: { change, promotionId },
+            lines: await linesOf(scope, { ...change, promotionId }),
+        }),
+        content: z.object({
+            change: ChangeCouponInput,
+            promotionId: z.literal(promotionId),
+        }),
+        run: ({ change }) => carryOut(scope, act, { ...change, promotionId }),
+        subject: promotionId,
+    });
 }

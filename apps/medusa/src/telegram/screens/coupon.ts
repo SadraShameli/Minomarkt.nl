@@ -13,6 +13,7 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '~/lib/problem';
+import { CouponWork } from '~/workflows/customers/coupon-input';
 import { CouponState } from '~/workflows/customers/coupon-state';
 import {
     type CouponForStaff,
@@ -21,7 +22,7 @@ import {
     readCoupon,
     readCoupons,
 } from '~/workflows/customers/read/coupons';
-import { startStoppingCoupon } from '~/workflows/customers/start-coupon';
+import { startChangingCoupon } from '~/workflows/customers/start-coupon';
 
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen, showQuestion } from '../confirm.ts';
@@ -274,7 +275,7 @@ const part: TelegramPart = {
                     confirmation,
                     subject,
                 ) => {
-                    await startStoppingCoupon(
+                    await startChangingCoupon(
                         scope,
                         { channel: Channel.Telegram, person },
                         subject ?? '',
@@ -290,11 +291,11 @@ const part: TelegramPart = {
             start: ({ shop: { person, scope } }, { subject }) =>
                 showQuestion(
                     () =>
-                        startStoppingCoupon(
+                        startChangingCoupon(
                             scope,
                             { channel: Channel.Telegram, person },
                             subject,
-                            {},
+                            { work: CouponWork.Stop },
                         ),
                     {
                         action: StaffAction.CouponStop,

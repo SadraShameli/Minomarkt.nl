@@ -23,16 +23,6 @@ describe('the addresses of customers', () => {
         ['POST', '/admin/shop/customers/cus_1', StaffAction.CustomerCorrect],
         [
             'POST',
-            '/admin/shop/customers/cus_1/password-link',
-            StaffAction.CustomerCorrect,
-        ],
-        [
-            'DELETE',
-            '/admin/shop/customers/cus_1/addresses/cuaddr_1',
-            StaffAction.CustomerCorrect,
-        ],
-        [
-            'POST',
             '/admin/shop/customers/cus_1/orders',
             StaffAction.CustomerClaim,
         ],
@@ -42,8 +32,7 @@ describe('the addresses of customers', () => {
             StaffAction.PointsCorrect,
         ],
         ['POST', '/admin/shop/coupons', StaffAction.CouponMake],
-        ['POST', '/admin/shop/coupons/promo_1/stop', StaffAction.CouponStop],
-        ['DELETE', '/admin/shop/coupons/promo_1', StaffAction.CouponRemove],
+        ['POST', '/admin/shop/coupons/promo_1', StaffAction.CouponMake],
         ['POST', '/admin/shop/reviews/review_1', StaffAction.ReviewHandle],
     ])('belong to the owner: %s %s', (method, address, action) => {
         expect(findRule(method, address)).toMatchObject({

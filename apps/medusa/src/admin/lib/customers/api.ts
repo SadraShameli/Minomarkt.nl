@@ -22,17 +22,9 @@ const oneCustomer = (id: string) =>
     `/admin/shop/customers/${encodeURIComponent(id)}` as const;
 
 export const CUSTOMER_ADDRESSES = {
-    addresses: (id: string) => `${oneCustomer(id)}/addresses` as const,
-    address: (id: string, address: string) =>
-        `${oneCustomer(id)}/addresses/${encodeURIComponent(address)}` as const,
     customer: oneCustomer,
     orders: (id: string) => `${oneCustomer(id)}/orders` as const,
-    passwordLink: (id: string) => `${oneCustomer(id)}/password-link` as const,
-    signOut: (id: string) => `${oneCustomer(id)}/sign-out` as const,
-    block: (id: string) =>
-        `/admin/shop/customers/${encodeURIComponent(id)}/address-block` as const,
-    points: (id: string) =>
-        `/admin/shop/customers/${encodeURIComponent(id)}/points` as const,
+    points: (id: string) => `${oneCustomer(id)}/points` as const,
 };
 
 const count = z.int().nonnegative();

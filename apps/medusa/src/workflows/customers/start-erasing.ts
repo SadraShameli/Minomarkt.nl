@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     createStep,
@@ -24,11 +22,8 @@ import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
-import {
-    askConfirmation,
-    useConfirmation,
-} from '~/modules/staff/access/confirm';
-import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
+import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
@@ -39,7 +34,6 @@ import {
     previewPersonData,
     readOpenOrderIds,
 } from './read/data-preview.ts';
-import { type Confirmed, isConfirmed } from './staff-act.ts';
 
 export const ErasePersonInput = AskedPerson.strict();
 
@@ -154,11 +148,7 @@ function subjectOf({
     return customerIds[0] ?? orderIds[0] ?? null;
 }
 
-async function ask(
-    scope: MedusaContainer,
-    act: StaffAct,
-    asked: AskedPerson,
-): Promise<never> {
+async function planErasing(scope: MedusaContainer, asked: AskedPerson) {
     const [{ person }, { name, orders, parts }] = await Promise.all([
         findCheckedPerson(scope, asked),
         previewPersonData(scope, asked),
@@ -168,12 +158,9 @@ async function ask(
         return throwProblem(ProblemCode.NotFound, {});
     }
     const open = chosen.filter(({ isOpen }) => isOpen);
-    return askConfirmation(
-        scope,
-        act.person,
-        StaffAction.PersonErase,
-        { asked },
-        [
+    return {
+        content: { asked },
+        lines: [
             `Je wist alle gegevens van ${name || 'deze persoon'} (${asked.contact}).`,
             `Van ${ordersText(chosen.length)} blijven alleen gerechten en bedragen over.`,
             ...(open.length > 0
@@ -183,40 +170,34 @@ async function ask(
                 : []),
             'Dit kan niet ongedaan worden gemaakt.',
         ],
-        { subject: subjectOf(person) },
-    );
+        subject: subjectOf(person),
+    };
 }
 
-export async function startErasing(
+export function startErasing(
     scope: MedusaContainer,
     act: StaffAct,
     body: AskedPerson | Confirmed,
 ): Promise<AskedErasing> {
-    const action = StaffAction.PersonErase;
-    if (!isConfirmed(body)) {
-        return logFault(scope, act, { action, subject: null }, () =>
-            ask(scope, act, body),
-        );
-    }
-    const { asked } = z.object({ asked: AskedPerson }).parse(
-        await useConfirmation(scope, act.person, body.confirmation, {
-            action,
-            channel: act.channel,
-        }),
-    );
-    return logFault(scope, act, { action, subject: null }, async () => {
-        const { person } = await findCheckedPerson(scope, asked);
-        const open = await readOpenOrderIds(scope, person.orderIds);
-        const waitsForOrders = open.size > 0;
-        const { result } = await askErasing(scope).run({
-            input: {
-                ...act,
-                asked,
-                key: `erase-person:${randomUUID()}`,
-                subject: subjectOf(person),
-                waitsForOrders,
-            },
-        });
-        return { requestId: result, waitsForOrders };
+    return askOrRun(scope, act, body, {
+        action: StaffAction.PersonErase,
+        ask: (asked) => planErasing(scope, asked),
+        content: z.object({ asked: AskedPerson }),
+        run: async ({ asked }, key) => {
+            const { person } = await findCheckedPerson(scope, asked);
+            const open = await readOpenOrderIds(scope, person.orderIds);
+            const waitsForOrders = open.size > 0;
+            const { result } = await askErasing(scope).run({
+                input: {
+                    ...act,
+                    asked,
+                    key: `erase-person:${key}`,
+                    subject: subjectOf(person),
+                    waitsForOrders,
+                },
+            });
+            return { requestId: result, waitsForOrders };
+        },
+        subject: null,
     });
 }

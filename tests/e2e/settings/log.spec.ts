@@ -93,7 +93,9 @@ test.describe('the log', () => {
             request,
         });
         await theirs.request.get(dashboard('/admin/shop/settings/company'));
-        await doConfirmed(page, `${STAFF}/${person.id}`, {}, 'delete');
+        await doConfirmed(page, `${STAFF}/${person.id}`, {
+            work: 'remove',
+        });
         await openLog(page, { person: person.id });
         const line = page
             .getByRole('row')

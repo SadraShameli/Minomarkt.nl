@@ -13,11 +13,13 @@ import {
 } from '~/telegram/forms/values';
 import { STATE_TEXTS } from '~/telegram/screens/coupon';
 import {
-    CouponWork,
     readCouponNames,
     requirePossible,
 } from '~/workflows/customers/check-coupon-change';
-import type { CouponInput } from '~/workflows/customers/coupon-input';
+import {
+    type CouponInput,
+    CouponWork,
+} from '~/workflows/customers/coupon-input';
 import {
     conditionLines,
     couponLines,

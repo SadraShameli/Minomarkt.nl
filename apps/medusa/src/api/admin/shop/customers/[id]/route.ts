@@ -7,23 +7,13 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { requireStaff } from '~/modules/staff/access/require-staff';
-import {
-    CorrectCustomerInput,
-    CorrectionWork,
-} from '~/workflows/customers/correction-input';
+import { Correction } from '~/workflows/customers/correction-input';
 import { readAct } from '~/workflows/customers/staff-act';
 import {
     type CorrectedCustomer,
     startCorrecting,
 } from '~/workflows/customers/start-correcting';
 import { readBody } from '~/workflows/settings/input';
-
-const WORKS = [
-    CorrectionWork.Account,
-    CorrectionWork.Details,
-    CorrectionWork.Email,
-    CorrectionWork.Google,
-];
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,
@@ -35,9 +25,7 @@ export async function POST(
             scope,
             { channel: Channel.Dashboard, person },
             readBody(Id, params.id),
-            { works: WORKS },
-            readAct(CorrectCustomerInput, body),
-            (correction) => correction,
+            readAct(Correction, body),
         ),
     );
 }

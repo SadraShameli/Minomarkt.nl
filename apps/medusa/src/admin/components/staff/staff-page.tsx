@@ -14,10 +14,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 
-import {
-    type ConfirmedAction,
-    useConfirmedAction,
-} from '../access/use-confirmed-action.tsx';
+import { StaffWork } from '~/workflows/staff/staff-input';
+
+import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { useStaff } from '../access/use-staff.ts';
 import {
     STAFF_LIST,
@@ -27,17 +26,10 @@ import {
     useStaffList,
 } from './read-staff.ts';
 import { StaffForm } from './staff-form.tsx';
-import { StaffTable, StaffWork } from './staff-table.tsx';
+import { StaffTable } from './staff-table.tsx';
 
 type Answer = z.infer<typeof StaffAnswer>;
 type Opened = { readonly member: StaffMember | null };
-
-const ADDRESSES = {
-    [StaffWork.Invite]: '/invite',
-    [StaffWork.PasswordLink]: '/password-link',
-    [StaffWork.Remove]: '',
-    [StaffWork.SecondStep]: '/second-step',
-} as const;
 
 function InviteLink({ link }: { readonly link: string }) {
     const { t } = useTranslation('settings');
@@ -73,16 +65,15 @@ export function StaffPage() {
 
     async function work(kind: StaffWork, member: StaffMember): Promise<void> {
         setLink(null);
-        if (kind === StaffWork.Change) {
+        if (kind === StaffWork.Save) {
             setOpened({ member });
             return;
         }
-        const action: ConfirmedAction = {
-            address: `${STAFF_LIST}/${member.id}${ADDRESSES[kind]}`,
-            method: kind === StaffWork.Remove ? 'DELETE' : 'POST',
+        const done = await run({
+            address: `${STAFF_LIST}/${member.id}`,
+            body: { work: kind },
             title: t(`staff.work.${kind}`),
-        };
-        const done = await run(action);
+        });
         if (done.isDone) {
             await finish(StaffAnswer.parse(done.answer));
         }

@@ -3,8 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
-import { CouponWork } from '@minomarkt/medusa/src/workflows/customers/check-coupon-change';
-import { CouponInput } from '@minomarkt/medusa/src/workflows/customers/coupon-input';
+import {
+    CouponInput,
+    CouponWork,
+} from '@minomarkt/medusa/src/workflows/customers/coupon-input';
 import { CouponState } from '@minomarkt/medusa/src/workflows/customers/coupon-state';
 import {
     CouponQuestion,

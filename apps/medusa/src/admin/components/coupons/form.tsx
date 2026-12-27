@@ -24,7 +24,10 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { isErasedAddress } from '~/workflows/customers/coupon-input';
+import {
+    CouponWork,
+    isErasedAddress,
+} from '~/workflows/customers/coupon-input';
 import { erasedText } from '~/workflows/customers/coupon-lines';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
@@ -299,7 +302,11 @@ function CouponForm({ coupon, onClose, onEdited, onSaved }: CouponFormProps) {
                   }
                 : {
                       address: addressOf(coupon.id),
-                      body: { coupon: read.coupon, seen, switchOn: false },
+                      body: {
+                          coupon: read.coupon,
+                          seen,
+                          work: CouponWork.Change,
+                      },
                       title: t('questions.change'),
                   },
         );

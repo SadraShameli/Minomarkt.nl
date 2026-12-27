@@ -55,8 +55,8 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Refresh the Telegram command list | `telegram.commands` | Owner | No | `POST /telegram/commands` | `telegram-setup` | Yes | P17 |
 | Refresh the Telegram connection | `telegram.connect` | Owner | No | `POST /telegram/connect` | `telegram-setup` | Yes | P17 |
 | Make a coupon, change it, switch it on again | `coupon.make` | Owner | Yes | `POST /coupons`, `/coupons/:id` | `save-coupon` | Yes, making | P21 |
-| Switch off a coupon | `coupon.stop` | Owner | Yes | `POST /coupons/:id/stop` | `save-coupon` | Yes | P21 |
-| Delete a coupon that was never used | `coupon.remove` | Owner | Yes | `DELETE /coupons/:id` | `save-coupon` | No | P21 |
+| Switch off a coupon | `coupon.stop` | Owner | Yes | `POST /coupons/:id` with `work` `stop` | `save-coupon` | Yes | P21 |
+| Delete a coupon that was never used | `coupon.remove` | Owner | Yes | `POST /coupons/:id` with `work` `delete` | `save-coupon` | No | P21 |
 | Change a form request | `request.handle` | Owner | Yes | `POST /requests/:id`, `/requests/many` | `handle-request` | Yes | P22 |
 | Correct points | `points.correct` | Owner | Yes | `POST /customers/:id/points` | `correct-points` | Yes | P21 |
 | Cancel an order, with refund | `order.cancel` | Staff | Yes | `POST /orders/:id/cancel` | `cancel-order` | Yes | P16 |
@@ -88,14 +88,14 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Send an order mail again, or a note to the customer | `order.mail` | Staff | No | `POST /orders/:id/messages` | `send-order-message` | No | P20 |
 | Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `retry-message` | No | P28 |
 | Approve or answer a review | `review.handle` | Owner | No | `POST /reviews/:id` | `approve-review`, `answer-review` | No | P21 |
-| Correct an account and its addresses, send a password link, sign out everywhere, release a blocked email address | `customer.correct` | Owner | Yes | `POST /customers/:id`, `/customers/:id/password-link`, `/customers/:id/sign-out`, `/customers/:id/address-block`, `/customers/:id/addresses`; `POST` and `DELETE /customers/:id/addresses/:address` | `correct-customer`, `send-password-link`, `sign-out-everywhere`, `release-address` | No | P21 |
+| Correct an account and its addresses, send a password link, sign out everywhere, release a blocked email address | `customer.correct` | Owner | Yes | `POST /customers/:id`: `work` in `correction-input.ts` names what | `correct-customer`, `send-password-link`, `sign-out-everywhere`, `release-address` | No | P21 |
 | Put a guest's order on an account | `customer.claim` | Owner | Yes, with the points that come along | `POST /customers/:id/orders` | `claim-orders` | No | P21 |
 | Set stock numbers | `dish.stock` | Owner | No | `POST /dishes/:id/stock` | `set-dish-stock` | No | P10 |
 | Change a choice for one dish | `dish.choice` | Owner | No | `POST /dishes/:id/choices` | `save-dish-choices` | No | P10 |
 | Change anything else in the catalogue | `catalogue.edit` | Owner | When a dish is published whose allergens were not checked, and when a new price ends an offer | "Catalogue" below | "Dishes" in workflows.md | No | P10 |
 | Pair or withdraw a printer station | `print.station` | Owner | Yes | `POST /printing/stations`, `/printing/stations/:id/revoke` | `save-station` | No | P18 |
 | Release, retry or cancel a print job | `print.job` | Staff | Only when uncertain | `POST /printing/jobs/:id/release`, `/printing/jobs/:id/retry`, `/printing/jobs/:id/cancel` | `handle-print-job` | No | P18 |
-| Add, change or remove staff; new link, password link, reset of the second step | `staff.change` | Owner | Yes | `POST /staff`, `POST` and `DELETE /staff/:id`, `POST /staff/:id/invite`, `/staff/:id/password-link`, `/staff/:id/second-step` | `invite-staff`, `save-staff`, `remove-staff`, `reset-second-step` | No | P28 |
+| Add, change or remove staff; new link, password link, reset of the second step | `staff.change` | Owner | Yes | `POST /staff`, `/staff/:id`: `work` in `staff-input.ts` names what | `invite-staff`, `save-staff`, `remove-staff`, `reset-second-step` | No | P28 |
 | Change a setting, or put an earlier version back | `settings.change` | Owner | Only where the page warns | `POST /settings/:group`, `/settings/:group/versions/:id/restore` | `save-settings`, `restore-settings` | No | P03 |
 | Connect Google | `google.connect` | Owner | No | `POST /google/connect` | `start-google-connection`, `finish-google-connection` | No | P27 |
 | See or download the action log | `log.view` | Owner | No | `GET /log`, `/log/file` | None | Yes, seeing | P28 |

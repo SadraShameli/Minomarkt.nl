@@ -56,10 +56,13 @@ import { SHOP_COUPONS } from '../cart/check-coupon.ts';
 import {
     changedCouponFields,
     type CouponChange,
-    CouponWork,
     requirePossible,
 } from './check-coupon-change.ts';
-import type { CouponDiscount, CouponInput } from './coupon-input.ts';
+import {
+    type CouponDiscount,
+    type CouponInput,
+    CouponWork,
+} from './coupon-input.ts';
 import type { CouponRow } from './read/coupon-rows.ts';
 
 const CURRENCY = 'eur';

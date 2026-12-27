@@ -12,22 +12,13 @@ import { readSettings } from '~/modules/system/settings/read';
 import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
 
 import { readSubjects } from '../catalogue/subjects.ts';
-import type { CouponInput } from './coupon-input.ts';
+import { type CouponInput, CouponWork } from './coupon-input.ts';
 import type { NamesById } from './coupon-lines.ts';
 import {
     type CouponRow,
     findCouponRow,
     wasCouponUsed,
 } from './read/coupon-rows.ts';
-
-export const CouponWork = {
-    Change: 'change',
-    Delete: 'delete',
-    Make: 'make',
-    Stop: 'stop',
-} as const;
-
-export type CouponWork = (typeof CouponWork)[keyof typeof CouponWork];
 
 export type CouponChange =
     | {
