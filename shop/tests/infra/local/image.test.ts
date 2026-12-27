@@ -49,6 +49,13 @@ describe('a shop from the release image', () => {
         ]);
     });
 
+    it('gets a bridge to them where Docker has its own network', () => {
+        const [bridge] = describePrograms(settings, image, '172.17.0.1');
+
+        expect(bridge?.address).toBe('http://172.17.0.1:20003');
+        expect(bridge?.work.command).toEqual(['bun', 'infra/local/bridge.ts']);
+    });
+
     it('looks at the same addresses as a shop from source', () => {
         const addresses = (from?: ReleaseImage) =>
             describePrograms(settings, from).map(({ address }) => address);

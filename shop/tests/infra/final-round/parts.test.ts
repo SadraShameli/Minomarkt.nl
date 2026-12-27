@@ -5,7 +5,11 @@ import { expect, it } from 'vitest';
 
 import { Counter } from '@minomarkt/infra/final-round/counted';
 import { SHOP_FOLDER } from '@minomarkt/infra/final-round/missing';
-import { describeSteps } from '@minomarkt/infra/final-round/parts';
+import {
+    describeJobs,
+    describeSteps,
+    MOST_GB,
+} from '@minomarkt/infra/final-round/parts';
 
 const SPEED_AND_LOAD = [7, 8];
 
@@ -29,25 +33,29 @@ it('starts only load and speed tests that exist', () => {
 const ONLY_COMPUTER_CHROMIUM =
     /project\.name !== (?:ONE_PROJECT|'computer chromium')|browserName !== 'chromium' \|\| isMobile/;
 
-it.each(
-    describeSteps().filter(
-        ({ counter, needs = [] }) =>
-            counter === Counter.Playwright && needs.length > 0,
-    ),
-)('$id uses a browser in which its tests do not skip', (step) => {
-    const { command = [], needs = [] } = step;
-    const wantsComputer = needs.some((file) =>
-        ONLY_COMPUTER_CHROMIUM.test(
-            readFileSync(join(SHOP_FOLDER, file), 'utf8'),
-        ),
+it('opens a test for computers in Chromium on a computer', () => {
+    const steps = describeSteps().filter(
+        ({ counter }) => counter === Counter.Playwright,
     );
-    const isWebKitOnly = command.every((word) => !word.includes('chromium'));
+    const onComputer = new Set(
+        steps
+            .filter(({ command = [] }) =>
+                command.includes('--project=computer chromium'),
+            )
+            .flatMap(({ needs = [] }) => needs),
+    );
+    const silent = steps
+        .flatMap(({ needs = [] }) => needs)
+        .filter(
+            (file) =>
+                !onComputer.has(file) &&
+                ONLY_COMPUTER_CHROMIUM.test(
+                    readFileSync(join(SHOP_FOLDER, file), 'utf8'),
+                ),
+        );
 
-    expect(
-        !wantsComputer ||
-            isWebKitOnly ||
-            command.includes('--project=computer chromium'),
-    ).toBe(true);
+    expect(onComputer.size).toBeGreaterThan(0);
+    expect(silent).toEqual([]);
 });
 
 it('starts nothing twice through the sign-in of staff', () => {
@@ -58,11 +66,57 @@ it('starts nothing twice through the sign-in of staff', () => {
     }
 });
 
-it('signs staff in before the browsers, and changes the whole shop last', () => {
-    const inShop = describeSteps()
-        .filter(({ counter }) => counter === Counter.Playwright)
-        .map(({ id }) => id);
+it('looks at the version and signs staff in before every other test', () => {
+    const jobs = describeJobs().filter(({ isWithShop }) => isWithShop);
 
-    expect(inShop.at(0)).toBe('staff-sign-in');
-    expect(inShop.at(-1)).toBe('whole-shop');
+    expect(jobs).not.toEqual([]);
+    for (const { id, steps } of jobs) {
+        expect(steps.slice(0, 2).map((step) => step.id)).toEqual([
+            `${id}-image`,
+            `${id}-staff`,
+        ]);
+    }
+});
+
+it('asks no more memory than the Mac may give to one run', () => {
+    for (const { containersGb = 0, memoryGb } of describeJobs()) {
+        expect(memoryGb).toBeLessThanOrEqual(MOST_GB);
+        expect(memoryGb - containersGb).toBeGreaterThanOrEqual(1);
+    }
+});
+
+it('has the memory for all containers of a shop', () => {
+    const limitsIn = (file: string) =>
+        [
+            ...readFileSync(
+                join(SHOP_FOLDER, 'infra/local', file),
+                'utf8',
+            ).matchAll(/ mem_limit: (\d+)([gm])/g),
+        ].map(
+            ([, size, unit]) => Number(size) * (unit === 'g' ? 1024 : 1),
+        );
+    const [shop = 0, worker = 0, render = 0] = limitsIn('image.yaml');
+    const databases = limitsIn('compose.yaml');
+    const megabytes = [shop, shop, worker, render, ...databases].reduce(
+        (sum, one) => sum + one,
+        0,
+    );
+    const wanted = describeJobs().find(({ isWithShop }) => isWithShop);
+
+    expect(databases).toHaveLength(2);
+    expect(megabytes / 1024).toBe(wanted?.containersGb);
+});
+
+it('orders again before it counts the orders again', () => {
+    const steps = describeSteps();
+    const counting = steps.findIndex(({ id }) => id === 'orders-counted');
+
+    expect(
+        steps
+            .slice(counting - 2, counting)
+            .map(({ id, isAlwaysRun }) => [id, isAlwaysRun]),
+    ).toEqual([
+        ['few-portions', true],
+        ['ordering', true],
+    ]);
 });

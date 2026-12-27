@@ -77,23 +77,40 @@ Tests, lint, format, type check and builds are blocked until every line of the s
 
 The report stands in `.local/final-round/report.md`, in Dutch. The round is green only when everything passed in one go on one version.
 
-Before the round:
+**Where it runs.** On the owner's Mac, and on the owner's PC when it takes part. Never on the server, and nothing is built at GitHub. Settings in `.env.local`, never in git:
 
-1. Commit everything in `shop/`, stop `bun run local`, and let GitHub build the images of this commit with a tag `shop-image-*`. When they are private, sign in with `docker login ghcr.io`.
+| Setting | Means |
+| --- | --- |
+| `FINAL_ROUND_MACHINES` | `mac` (without a setting), `pc,mac` or `pc`. With `mac` everything runs on the Mac alone. The example carts need the Mac |
+| `FINAL_ROUND_PC` | `<user>@<address>` of the PC on the private network |
+| `FINAL_ROUND_PC_FOLDER` | The folder in the home of that user, `minomarkt-final-round` without a setting. The round empties it at every start, and refuses a folder that is not its own |
+
+Before the round, on the Mac:
+
+1. Commit everything in `shop/` and stop `bun run local`.
 2. Install k6 (`brew install k6`), `wp`, and the browsers: `bunx --bun --no-install playwright install chromium webkit`.
-3. Give Docker 8 GB of memory: Docker Desktop, Settings, Resources. The four programs run from images for the server's processor, so on a Mac they are emulated.
+3. Give Docker 8 GB of memory: Docker Desktop, Settings, Resources.
 4. Put `CURRENT_SHOP_FOLDER` in `.env.local`, the folder of the current shop on this computer, and start that shop with its database.
-5. Make `.env.release`. For the money checks at Mollie itself: `MOLLIE_TEST_KEY`. Today's shop keeps that key in the option `mollie-payments-for-woocommerce_test_api_key`: read only that name with `wp option get`, straight into the file, and never show it. Do not search on a part of the name, because that also finds the live key. These checks need internet, and refuse a key that does not start with `test_`. For the 50 people at once, the shop in the mode `test` on the server, filled with the invented data: `SHOP_MODE=test`, `MEDUSA_URL`, `MEDUSA_DATABASE_URL`, `REDIS_URL`, `RENDER_URL`, `SITE_URL`, `SITE_KEY` and `MEDUSA_PUBLISHABLE_KEY`. A name that is missing makes its step red; it never falls back to the local shop.
+5. Make `.env.release` with `MOLLIE_TEST_KEY`, for the money checks at Mollie itself. Today's shop keeps that key in the option `mollie-payments-for-woocommerce_test_api_key`: read only that name with `wp option get`, straight into the file, and never show it. Do not search on a part of the name, because that also finds the live key. These checks need internet, and refuse a key that does not start with `test_`. The round hands the key only to the step that needs it, also on the PC, and writes it nowhere.
 6. Close what uses much memory, and start between 06:00 and 17:00.
 
-`bun infra/final-round/ready.ts` says what is still missing, in a few seconds. The round starts with the same look, and goes on with everything that is possible.
+Once on the PC, with Debian:
+
+1. Docker with its compose and buildx plugins, k6, and the Bun of `package.json` in `~/.bun`. The user of the round has number 1000, may use Docker, and signs in with a key of the Mac.
+2. Start the round once, which brings the code, and stop it with Ctrl+C after the first look. Then, in `~/minomarkt-final-round/shop`: `bunx --bun --no-install playwright install --with-deps chromium webkit`.
+3. A firewall lets containers reach the computer itself, because the pretend Mollie and Telegram run beside them. The PC does not go to sleep by itself.
+
+`bun infra/final-round/ready.ts` says what is still missing, in a few seconds. The round starts with the same look on each computer, and goes on with everything that is possible.
 
 What the round does by itself:
 
+- **The order.** Types, then lint, format, Stylelint and Knip, then the unit tests, then the images, then everything that needs a running shop. The next group starts when the one before is done, also when something in it is red.
 - **A fault stops nothing.** Every step has a longest time and its own log, and the report names all faults at once. Only when the shop does not start, or runs another version, the steps in that shop wait for the next time.
 - **A step in which no test ran is red**, and a file of which nothing ran in any step stands under "Zonder test".
-- **Memory.** The checks of the code go one after the other, next to the tests against Medusa. After that they are done, and only then the shop and the browsers start.
-- **Speed.** Today's shop is measured in the same round, just before the new one: 50 visits, reading only. Nothing of that is committed. On a computer with another processor than the server a time that is too high proves nothing; the report then asks for a measurement on the server.
-- **After a repair:** commit, a new tag `shop-image-*`, then `--failed`. When all is green: the whole round once more.
+- **Memory.** Every part in `infra/final-round/parts.ts` says how much it needs, at most 7 GB with its containers, and what goes over it is ended. The Mac does one part at a time. The PC does as many next to each other as fit, with one shop at a time. A part starts only when a quarter of the memory stays free. On the Mac the memory of the containers does not count for that, because Docker keeps it. A computer with less than a quarter free stops at once. Containers have limits in `infra/local/image.yaml` and `compose.yaml`, and the images are built by a builder with a limit.
+- **Speed** is measured with nothing else on that computer, on the PC when it takes part. Today's shop is measured just before the new one: 50 visits, reading only. Nothing of that is committed.
+- **After a repair:** commit, then `--failed`. When all is green: the whole round once more.
 
-For the other parts the round starts its own shop from those images, with `SHOP_MODE=local`, a new database and the invented data. Afterwards that shop is thrown away, with the kept messages and the payments of the pretend Mollie in `.local`. The same shop to look at: `bun infra/local/start.ts --image <commit>`.
+What only a run can prove stands in [lines.md](infra/final-round/lines.md), from the reports of the agents. Each row is a step that a person ticks.
+
+For the other parts the round starts its own shop from the images it built, with `SHOP_MODE=local`, a new database and the invented data. Afterwards that shop is thrown away, with the kept messages and the payments of the pretend Mollie in `.local`. The same shop to look at, after the images are built: `bun infra/local/start.ts --image <commit>`.

@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { packageManager } from '@minomarkt/shop/package.json';
 import { customers, staff } from '../start-data/data/customers.ts';
 import { loadStartData } from '../start-data/run.ts';
+import { bridgeAddress } from './bridge.ts';
 import { Databases } from './databases.ts';
 import { ReleaseImage } from './image.ts';
 import { keptFolder } from './kept.ts';
@@ -266,10 +267,6 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
             : undefined;
     const programs: RunningProgram[] = [];
     try {
-        if (image) {
-            console.log('Release-image ophalen...');
-            await image.pull(stop);
-        }
         console.log('Databases starten...');
         if (!isKept || !(await Databases.haveData(projects[kind]))) {
             await throwAway(databases, kind);
@@ -279,15 +276,17 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
         }
         await databases.start(stop);
         console.log('Bestanden en tabellen maken...');
-        await runToEnd(
-            {
-                command: ['bun', 'run', 'make-files'],
-                folder: FOLDER,
-                name: 'make-files',
-                settings: { ...settings, TURBO_TELEMETRY_DISABLED: '1' },
-            },
-            stop,
-        );
+        if (process.env.FILES_ARE_MADE !== 'yes') {
+            await runToEnd(
+                {
+                    command: ['bun', 'run', 'make-files'],
+                    folder: FOLDER,
+                    name: 'make-files',
+                    settings: { ...settings, TURBO_TELEMETRY_DISABLED: '1' },
+                },
+                stop,
+            );
+        }
         const loading = {
             ...settings,
             NODE_ENV: image ? 'production' : 'development',
@@ -308,6 +307,7 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
         for (const program of describePrograms(
             { ...settings, MEDUSA_PUBLISHABLE_KEY },
             image,
+            bridgeAddress(),
         )) {
             programs.push(
                 await RunningProgram.start(program, settings.SITE_KEY),
@@ -316,9 +316,6 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
         await Promise.all(
             programs.map((program) => program.waitUntilUp(stop)),
         );
-        if (image && programs.every(({ isUp }) => isUp)) {
-            await image.askPrograms(stop);
-        }
         let isFilled = false;
         if (programs.some(({ isMedusa, isUp }) => isMedusa && isUp)) {
             isFilled = await fillShop(
@@ -328,6 +325,9 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
             );
         } else {
             console.error('Zonder Medusa worden er geen gegevens geladen.');
+        }
+        if (image && isFilled && programs.every(({ isUp }) => isUp)) {
+            await image.look(stop);
         }
         showAddresses(
             settings,

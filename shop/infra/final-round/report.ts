@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 import { findSilent } from './counted.ts';
-import { PARTS, Stage, type Step } from './parts.ts';
+import { Machine } from './machines.ts';
+import { PARTS, type Step } from './parts.ts';
 
 export const resultSchema = z.object({
     commit: z.string(),
@@ -9,6 +10,7 @@ export const resultSchema = z.object({
     isGood: z.boolean(),
     lastLines: z.string().default(''),
     log: z.string().optional(),
+    machine: z.enum(Machine).optional(),
     minutes: z.number().optional(),
     note: z.string().optional(),
     ran: z.record(z.string(), z.number()).optional(),
@@ -24,6 +26,33 @@ export interface Round {
     readonly steps: readonly Step[];
 }
 
+export function joinResults(found: readonly Result[]): readonly Result[] {
+    return [...Map.groupBy(found, ({ id }) => id).values()].flatMap(
+        (results) => {
+            const [first] = results;
+            const wrong = results.filter(({ isGood }) => !isGood);
+            if (first === undefined) {
+                return [];
+            }
+            return [
+                {
+                    ...first,
+                    ...wrong[0],
+                    lastLines: wrong
+                        .map(
+                            ({ lastLines, machine }) =>
+                                `Op de ${machine ?? 'computer'}:\n${lastLines}`,
+                        )
+                        .join('\n'),
+                    minutes: Math.max(
+                        ...results.map(({ minutes = 0 }) => minutes),
+                    ),
+                },
+            ];
+        },
+    );
+}
+
 const State = {
     Good: 'Goed',
     Wrong: 'Fout',
@@ -35,8 +64,6 @@ type State = (typeof State)[keyof typeof State];
 const SHOWN_COMMIT = 8;
 const WHOLE_ROUND = '`bun run final-round`';
 const ONLY_FAILED = '`bun run final-round --failed`';
-const WAITS_FOR_TEST_SHOP =
-    'Zet de instellingen van de testwinkel, met de testsleutel van Mollie, in `shop/.env.release`.';
 const NOT_STARTED = 'Nog niet gedraaid.';
 
 function resultOf(
@@ -81,7 +108,7 @@ function stepsIn(state: State, round: Round): readonly Step[] {
 
 function isCounted(round: Round): boolean {
     return round.steps
-        .filter(({ counter, inTestMode }) => counter && !inTestMode)
+        .filter(({ counter }) => counter !== undefined)
         .every((step) => resultOf(step, round) !== undefined);
 }
 
@@ -135,7 +162,7 @@ function tellWrong(step: Step, round: Round): string {
         .split('\n')
         .map((line) => `      ${line}`.trimEnd());
     return [
-        `- **${step.part}. ${step.name}**`,
+        `- **${step.part}. ${step.name}**${result?.machine ? ` (${result.machine})` : ''}`,
         '',
         ...lines,
         '',
@@ -153,11 +180,8 @@ function tellOpen(step: Step): string {
 }
 
 function todoFor(step: Step): string {
-    if (step.stage === Stage.ByHand) {
-        return `${step.byHand ?? ''} ${howToNote(step)}`;
-    }
-    return step.inTestMode
-        ? `${NOT_STARTED} ${WAITS_FOR_TEST_SHOP}`
+    return step.command === undefined
+        ? `${step.byHand ?? ''} ${howToNote(step)}`
         : NOT_STARTED;
 }
 

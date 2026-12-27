@@ -24,8 +24,12 @@ x-settings: &settings
   TZ: UTC
 
 x-shop: &shop
-  image: ghcr.io/sadrashameli/minomarkt-shop:${SHOP_COMMIT:?}
-  platform: linux/amd64
+  image: minomarkt-shop:${SHOP_COMMIT:?}
+  mem_limit: 1g
+  memswap_limit: 1g
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  pull_policy: never
   restart: unless-stopped
   environment: *settings
 
@@ -42,6 +46,8 @@ services:
   worker:
     <<: *shop
     command: [infra/docker/start.sh, worker]
+    mem_limit: 768m
+    memswap_limit: 768m
     ports:
       - 127.0.0.1:${WORKER_PORT:?}:9000
     volumes:
@@ -58,8 +64,10 @@ services:
       - ${PHOTOS_FOLDER:?}:/photos
 
   render:
-    image: ghcr.io/sadrashameli/minomarkt-render:${SHOP_COMMIT:?}
-    platform: linux/amd64
+    image: minomarkt-render:${SHOP_COMMIT:?}
+    mem_limit: 768m
+    memswap_limit: 768m
+    pull_policy: never
     restart: unless-stopped
     environment:
       REDIS_URL: redis://redis:6379
