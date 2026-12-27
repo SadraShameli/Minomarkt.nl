@@ -3,12 +3,14 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
+    when,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import {
     centsLeftOn,
+    giveBackChargeback,
     oppositeRows,
     type OrderedLine,
     shareOfLines,
@@ -16,6 +18,7 @@ import {
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
+import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { BookChargebackInput } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
@@ -45,7 +48,16 @@ import {
 } from '~/workflows/place/write-amount-rows';
 
 import { readCodedLines } from './coded-lines';
-import { type ChargebackRow, sharesOfChargeback } from './refund-shares';
+import {
+    correctionOf,
+    NO_CORRECTION,
+    type RateCorrection,
+} from './correct-rate';
+import {
+    type ChargebackRow,
+    saveRefundedSharesStep,
+    sharesOfChargeback,
+} from './refund-shares';
 
 export function sharesToBook(
     chargeback: ChargebackRow,
@@ -103,6 +115,31 @@ export function rowsOfChargeback(
         rows: oppositeRows(shares),
         bookedOn: chargeback.charged_back_on,
     };
+}
+
+export function correctionOfReversal(
+    before: ChargebackRow,
+    returnedOn: Day | null,
+    orderId: string,
+    lines: readonly OrderedLine[],
+    stored: readonly StoredRow[],
+): RateCorrection {
+    const isBooked =
+        rowsOfSource(stored, AmountRowKind.Chargeback, before.id).length > 0;
+    if (before.reversed_on !== null || returnedOn === null || !isBooked) {
+        return NO_CORRECTION;
+    }
+    const after = giveBackChargeback({
+        lines,
+        shares: sharesOfChargeback(before),
+    });
+    return after.reversedRows.length === 0
+        ? NO_CORRECTION
+        : correctionOf(
+              after,
+              { orderId, sourceId: before.id, bookedOn: returnedOn },
+              stored,
+          );
 }
 
 export function leftAfterReversal(
@@ -165,6 +202,9 @@ async function planBooking(
     const shares = isOfSale ? sharesToBook(chargeback, lines, booked) : [];
     const rows = rowsOfChargeback(chargeback, orderId, shares, booked);
     const { reversed_on: returnedOn } = chargeback;
+    const correction = isOfSale
+        ? correctionOfReversal(stored, returnedOn, orderId, lines, booked)
+        : NO_CORRECTION;
     const leftCents = leftAfterReversal(money, stored);
     const mustGoBack =
         returnedOn !== null &&
@@ -192,7 +232,8 @@ async function planBooking(
     return {
         orderId,
         alerts: returnedOn === null || mustGoBack ? [alert] : [],
-        rows: isOfSale ? rows : { ...rows, rows: [] },
+        correctedVat: correction.correctedVat,
+        rows: isOfSale ? [rows, ...correction.rows] : [],
         shares,
     };
 }
@@ -265,7 +306,17 @@ export const bookChargeback = createWorkflow(
             chargebackId: input.chargebackId,
             shares: planned.shares,
         });
-        writeAmountRows([planned.rows]);
+        writeAmountRows(planned.rows);
+        when(
+            'reversal-changes-vat',
+            { planned },
+            (given) => given.planned.correctedVat.length > 0,
+        ).then(() => {
+            saveRefundedSharesStep({
+                orderId: planned.orderId,
+                correctedVat: planned.correctedVat,
+            });
+        });
         saveReversal(input);
         return new WorkflowResponse(planned.orderId);
     },

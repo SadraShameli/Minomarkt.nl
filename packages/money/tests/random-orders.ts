@@ -1,6 +1,7 @@
 import {
     type AmountColumns,
     Amounts,
+    type LineAmounts,
     type RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
 
@@ -16,6 +17,7 @@ import {
     sumPerRate,
 } from '../src/columns.ts';
 import { sum } from '../src/divide.ts';
+import { giveBackChargeback, moveAmounts } from '../src/move-amounts.ts';
 import {
     centsLeftOn,
     NOTHING_CHARGED_BACK,
@@ -28,6 +30,7 @@ import {
     afterChange,
     afterChargeback,
     afterRefund,
+    ledger,
     ordered,
     paid,
     refundOf,
@@ -39,7 +42,16 @@ type RandomOrder = {
     amounts: Amounts;
     lines: ChangedLine[];
     ledger: RateAmounts[];
+    chargebacks: LineAmounts[][];
+    gotMoneyBack: boolean;
 };
+
+const OTHER_RATE: ReadonlyMap<number, number> = new Map([
+    [900, 1000],
+    [1000, 900],
+    [2100, 2200],
+    [2200, 2100],
+]);
 
 function check(isRight: boolean, rule: string, seen: unknown): void {
     if (!isRight) {
@@ -116,6 +128,64 @@ function chargeBackSome(before: RandomOrder, random: Random): RandomOrder {
         ...before,
         lines: afterChargeback(before.lines, shares),
         ledger: subtractRows(before.ledger, shares),
+        chargebacks: [...before.chargebacks, shares],
+    };
+}
+
+function giveBackSome(before: RandomOrder, random: Random): RandomOrder {
+    const { chargebacks, lines } = before;
+    const shares = chargebacks[random(0, chargebacks.length)];
+    if (shares === undefined) {
+        return before;
+    }
+    const after = giveBackChargeback({ lines, shares });
+    return {
+        ...before,
+        lines: lines.map((line, place) => ({ ...line, ...after.lines[place] })),
+        ledger: subtractRows(
+            [
+                ...before.ledger,
+                ...shares,
+                ...after.reversedRows,
+                ...after.saleRows,
+            ],
+            [],
+        ),
+        chargebacks: chargebacks.filter((one) => one !== shares),
+        gotMoneyBack: true,
+    };
+}
+
+function moveSome(before: RandomOrder, random: Random): RandomOrder {
+    const { input, lines } = before;
+    if (random(0, 2) !== 0) {
+        return before;
+    }
+    const rateOf = (vatRate: number): number =>
+        OTHER_RATE.get(vatRate) ?? vatRate;
+    const after = moveAmounts({
+        lines,
+        rows: ledger('sale', 'order', before.ledger),
+        newVatRates: new Map(
+            lines
+                .filter(({ part }) => part === 'goods')
+                .map(({ lineId, vatRate }) => [lineId, rateOf(vatRate)]),
+        ),
+    });
+    return {
+        ...before,
+        input: {
+            ...input,
+            lines: input.lines.map((line) => ({
+                ...line,
+                vatRate: rateOf(line.vatRate),
+            })),
+        },
+        lines: lines.map((line, place) => ({ ...line, ...after.lines[place] })),
+        ledger: subtractRows(
+            [...before.ledger, ...after.reversedRows, ...after.saleRows],
+            [],
+        ),
     };
 }
 
@@ -209,6 +279,7 @@ function changeSome(
     check(
         !onlyAdds ||
             isNothingLeft ||
+            before.gotMoneyBack ||
             before.amounts.packages.every(
                 ({ key, savingCents }) =>
                     (amounts.packages.find((saving) => saving.key === key)
@@ -218,6 +289,7 @@ function changeSome(
         { before: before.amounts, after: amounts },
     );
     return {
+        ...before,
         input,
         amounts,
         lines,
@@ -233,12 +305,18 @@ export function checkRandomOrder(random: Random): void {
         amounts,
         lines: ordered(amounts, input.lines),
         ledger: amounts.rates,
+        chargebacks: [],
+        gotMoneyBack: false,
     };
     checkOrder(current);
     for (const round of [1, 2, 3]) {
         current = chargeBackSome(current, random);
         checkOrder(current);
+        current = moveSome(current, random);
+        checkOrder(current);
         current = refundSome(current, random);
+        checkOrder(current);
+        current = giveBackSome(current, random);
         checkOrder(current);
         current = changeSome(current, random, `new-${round}`);
         checkOrder(current);

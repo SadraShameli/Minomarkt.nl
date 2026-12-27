@@ -1,4 +1,9 @@
-import { refundAmounts, type RefundPart } from '@minomarkt/money';
+import {
+    moveAmounts,
+    refundAmounts,
+    type RefundPart,
+    sumPerRate,
+} from '@minomarkt/money';
 import { subtractRows } from '@minomarkt/money/src/columns';
 import {
     afterRefund,
@@ -18,11 +23,13 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import type {
-    NewAmountRows,
-    StoredRow,
+import {
+    ledgerRowOf,
+    type NewAmountRows,
+    type StoredRow,
 } from '~/workflows/place/write-amount-rows';
 import {
+    correctionOfReversal,
     leftAfterReversal,
     rowsOfChargeback,
     sharesToBook,
@@ -290,6 +297,98 @@ describe('rowsOfChargeback', () => {
         expect(
             book({ ...chargeback, reversed_on: '2027-02-10' }, SALE).rows,
         ).toEqual([]);
+    });
+});
+
+describe('money of a bank that comes back after a move', () => {
+    const [REVERSED_ON, NEW_RATE] = ['2027-02-10', 1000];
+    const saved = {
+        id: 'chargeb_moved',
+        mollie_id: 'chb_moved',
+        mollie_payment_id: 'payment',
+        amount_cents: 1000,
+        charged_back_on: '2027-01-08',
+        reversed_on: null,
+        lines: null,
+        created_at: DAY,
+        updated_at: DAY,
+        deleted_at: null,
+    };
+    const shares = sharesToBook(saved, LINES, SALE);
+    const chargeback = { ...saved, lines: shares };
+    const booked = [
+        ...SALE,
+        ...store(rowsOfChargeback(chargeback, 'order_invented', shares, SALE)),
+    ];
+    const atBank = withChargedBack(LINES, shares);
+    const moved = moveAmounts({
+        lines: atBank,
+        rows: booked.map(ledgerRowOf),
+        newVatRates: new Map(
+            LINES.map(({ lineId }) => [lineId, NEW_RATE] as const),
+        ),
+    });
+    const correct = (
+        row: Parameters<typeof correctionOfReversal>[0] = chargeback,
+        lines = moved.lines,
+    ) =>
+        correctionOfReversal(
+            row,
+            REVERSED_ON,
+            'order_invented',
+            lines,
+            booked,
+        );
+
+    it('is sold again at the new rate, on the day it came back', () => {
+        const { correctedVat, rows } = correct();
+        expect(
+            rows.map(({ bookedOn, kind, rows: written, sourceId }) => ({
+                bookedOn,
+                kind,
+                sourceId,
+                sums: sumPerRate(written).map(
+                    ({ netCents, vatCents, vatRate }) => [
+                        vatRate,
+                        netCents,
+                        vatCents,
+                    ],
+                ),
+            })),
+        ).toEqual([
+            {
+                bookedOn: REVERSED_ON,
+                kind: AmountRowKind.Reversed,
+                sourceId: chargeback.id,
+                sums: [[900, -1000, -82]],
+            },
+            {
+                bookedOn: REVERSED_ON,
+                kind: AmountRowKind.Sale,
+                sourceId: chargeback.id,
+                sums: [[NEW_RATE, 1000, 91]],
+            },
+        ]);
+        expect(
+            correctedVat.reduce((sum, { vatCents }) => sum + vatCents, 0),
+        ).toBe(227);
+    });
+
+    it('corrects the same VAT when the work starts again', () => {
+        const { correctedVat } = correct();
+        const again = moved.lines.map((line, place) => ({
+            ...line,
+            vatCents: correctedVat[place]?.vatCents ?? 0,
+        }));
+        expect(correct(chargeback, again).correctedVat).toEqual(correctedVat);
+    });
+
+    it('corrects nothing without a new rate or a second time', () => {
+        const nothing = { correctedVat: [], rows: [] };
+        expect(correct(chargeback, atBank)).toEqual(nothing);
+        expect(correct({ ...chargeback, reversed_on: REVERSED_ON })).toEqual(
+            nothing,
+        );
     });
 });
 

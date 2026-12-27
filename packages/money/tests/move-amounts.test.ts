@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { calculateAmounts } from '../src/calculate-amounts.ts';
-import { oppositeRows, subtractRows } from '../src/columns.ts';
-import { giveBackRefund, moveAmounts } from '../src/move-amounts.ts';
+import { oppositeRows, subtractRows, sumPerRate } from '../src/columns.ts';
+import {
+    giveBackChargeback,
+    giveBackRefund,
+    moveAmounts,
+} from '../src/move-amounts.ts';
 import { refundAmounts, shareOfLines } from '../src/refund-amounts.ts';
 import { cart, order } from './examples.ts';
 import {
@@ -192,5 +196,80 @@ describe('giveBackRefund', () => {
                 failed.lines,
             ),
         ).toEqual([]);
+    });
+});
+
+describe('giveBackChargeback', () => {
+    const chargeBack = (amountCents: number, from = lines) =>
+        shareOfLines(from, amountCents).map((share) => ({
+            ...share,
+            pieces: 0,
+        }));
+
+    it('changes nothing when the rate is the same', () => {
+        const shares = chargeBack(1000);
+        expect(
+            giveBackChargeback({
+                lines: afterChargeback(lines, shares),
+                shares,
+            }),
+        ).toEqual({ lines, reversedRows: [], saleRows: [] });
+    });
+
+    it.each([
+        [1000, 82, 91],
+        [2500, 206, 227],
+    ])(
+        'sells the %i cents of the bank at the new rate',
+        (amountCents, oldVatCents, newVatCents) => {
+            const shares = chargeBack(amountCents);
+            const booked = ledger('chargeback', 'bank', oppositeRows(shares));
+            const moved = moveAmounts({
+                lines: afterChargeback(lines, shares),
+                rows: [...sale, ...booked],
+                newVatRates,
+            });
+            const back = giveBackChargeback({ lines: moved.lines, shares });
+            expect(sumPerRate(back.reversedRows)).toMatchObject([
+                {
+                    vatRate: 900,
+                    netCents: -amountCents,
+                    vatCents: -oldVatCents,
+                },
+            ]);
+            expect(back.saleRows).toMatchObject([
+                {
+                    vatRate: 1000,
+                    netCents: amountCents,
+                    vatCents: newVatCents,
+                },
+            ]);
+            expect(sumPerRate(back.lines)).toMatchObject([
+                { vatRate: 1000, netCents: 2500, vatCents: 227 },
+            ]);
+            expect(
+                subtractRows(
+                    [
+                        ...sale,
+                        ...moved.reversedRows,
+                        ...moved.saleRows,
+                        ...back.reversedRows,
+                        ...back.saleRows,
+                    ],
+                    back.lines,
+                ),
+            ).toEqual([]);
+        },
+    );
+
+    it('leaves another chargeback at the bank', () => {
+        const first = chargeBack(1000);
+        const once = afterChargeback(lines, first);
+        const second = chargeBack(500, once);
+        const back = giveBackChargeback({
+            lines: afterChargeback(once, second),
+            shares: first,
+        });
+        expect(back.lines).toEqual(afterChargeback(lines, second));
     });
 });

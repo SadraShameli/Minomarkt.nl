@@ -43,12 +43,16 @@ import {
     type NewAmountRows,
     readRows,
     rowsOfSource,
-    standingRows,
     type StoredRow,
     writeAmountRows,
 } from '~/workflows/place/write-amount-rows';
 
 import { withChargedBack } from './coded-lines';
+import {
+    correctionOf,
+    NO_CORRECTION,
+    type RateCorrection,
+} from './correct-rate';
 import {
     areSharesRight,
     type CorrectedVat,
@@ -94,9 +98,9 @@ function correctionOfFailure(
     refunds: readonly RefundRow[],
     stored: readonly StoredRow[],
     atBank: readonly LineAmounts[],
-): Pick<PlannedBooking, 'correctedVat' | 'rows'> {
+): RateCorrection {
     if (refund.state !== RefundState.Failed || areSharesRight(lines, refunds)) {
-        return { correctedVat: [], rows: [] };
+        return NO_CORRECTION;
     }
     const whileItCounted = [
         ...refunds.filter(({ id }) => id !== refund.id),
@@ -114,34 +118,16 @@ function correctionOfFailure(
         ),
         refundLines: sharesOf(refund),
     });
-    const isInLedger = standingRows(stored).length > 0;
-    const booking = {
-        orderId: refund.order_id,
-        sourceId: refund.id,
-        bookedOn: refund.failed_at === null ? null : dayOf(refund.failed_at),
-        paidAfterHold: false,
-    };
-    return {
-        correctedVat: after.lines.map(({ lineId, part, vatCents }) => ({
-            lineId,
-            part,
-            vatCents,
-        })),
-        rows: isInLedger
-            ? [
-                  {
-                      ...booking,
-                      kind: AmountRowKind.Reversed,
-                      rows: after.reversedRows,
-                  },
-                  {
-                      ...booking,
-                      kind: AmountRowKind.Sale,
-                      rows: after.saleRows,
-                  },
-              ]
-            : [],
-    };
+    return correctionOf(
+        after,
+        {
+            orderId: refund.order_id,
+            sourceId: refund.id,
+            bookedOn:
+                refund.failed_at === null ? null : dayOf(refund.failed_at),
+        },
+        stored,
+    );
 }
 
 async function isOfSale(
