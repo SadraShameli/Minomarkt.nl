@@ -98,13 +98,13 @@ export const OWN_PROGRAMS: Program[] = [
         url: `${addressOf('worker')}/health`,
     }),
     program('render', {
-        command: 'bun --preload ./instrument.ts src/server.ts',
+        command: 'bun src/server.ts',
         cwd: 'apps/render',
         url: `${addressOf('render')}/health`,
     }),
     program('site', {
         command: 'bun run --cwd=apps/web start',
-        env: { PORT: portOf('site') },
+        env: { SITE_PORT: portOf('site') },
         url: `${addressOf('site')}/robots.txt`,
     }),
 ];

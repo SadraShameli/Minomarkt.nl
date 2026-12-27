@@ -41,6 +41,7 @@ packages/
   connector/    the print connector in the shop
   observability/ log lines, error reports and the counters of the limits
   theme/        Tailwind theme and fonts
+scripts/        the logins of the site and Medusa in the database, for the deploy
 tests/          integration, money, telegram, e2e, load and the fakes
 docs/           deployment, testing, measuring
 ```

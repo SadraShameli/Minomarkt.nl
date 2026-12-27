@@ -1,7 +1,7 @@
 import 'server-only';
 
 import type { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
-import { subDays } from 'date-fns';
+import { subDays, subHours } from 'date-fns';
 import type { Payload } from 'payload';
 
 import { passOnPhoto } from '~/content/hooks/photo-changed';
@@ -9,6 +9,27 @@ import { passOnPhoto } from '~/content/hooks/photo-changed';
 import { openPayload } from './read';
 
 const DAYS_OF_JOBS = 7;
+const HOURS_OF_ONE_JOB = 1;
+
+async function releaseStoppedJobs(payload: Payload, now: Date): Promise<void> {
+    const before = subHours(now, HOURS_OF_ONE_JOB).toISOString();
+    const { errors } = await payload.update({
+        collection: 'payload-jobs',
+        data: { processing: false },
+        depth: 0,
+        where: {
+            and: [
+                { processing: { equals: true } },
+                { completedAt: { exists: false } },
+                { hasError: { not_equals: true } },
+                { updatedAt: { less_than: before } },
+            ],
+        },
+    });
+    if (errors.length > 0) {
+        throw new Error(`${errors.length} stopped jobs still wait.`);
+    }
+}
 
 async function deleteOldJobs(payload: Payload, now: Date): Promise<number> {
     const before = subDays(now, DAYS_OF_JOBS).toISOString();
@@ -52,6 +73,7 @@ async function passOnWaitingPhotos(
 
 export async function cleanUpContent(now: Date): Promise<SiteCleanUp> {
     const payload = await openPayload();
+    await releaseStoppedJobs(payload, now);
     return {
         ...(await passOnWaitingPhotos(payload)),
         finishedJobs: await deleteOldJobs(payload, now),

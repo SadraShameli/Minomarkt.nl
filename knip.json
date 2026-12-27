@@ -7,6 +7,7 @@
     "workspaces": {
         ".": {
             "entry": [
+                "scripts/*.ts",
                 "tests/load/*.{js,ts}",
                 "tests/money/{stopped-program,write-watch}.ts",
                 "tests/stubs/*.ts"
@@ -15,7 +16,7 @@
                 "^@medusajs/.+",
                 "tailwindcss"
             ],
-            "project": ["*.ts", "tests/**/*.{js,ts,tsx}"]
+            "project": ["*.ts", "{scripts,tests}/**/*.{js,ts,tsx}"]
         },
         "apps/medusa": {
             "entry": [
@@ -38,8 +39,7 @@
             "project": ["{src,tests}/**/*.ts"]
         },
         "apps/render": {
-            "entry": ["instrument.ts"],
-            "project": ["{src,tests}/**/*.{ts,tsx}", "*.ts"]
+            "project": ["{src,tests}/**/*.ts"]
         },
         "apps/web": {
             "entry": [
