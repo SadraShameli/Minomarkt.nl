@@ -34,8 +34,8 @@ export const messages: PersonSource = {
         ];
         let erased = 0;
         for (const input of receivers) {
-            const { result } = await forgetReceiver(scope).run({ input });
-            erased += result.messages + result.notifications;
+            const forgotten = await forgetReceiver(scope, input);
+            erased += forgotten.messages + forgotten.notifications;
         }
         return done(erased);
     },

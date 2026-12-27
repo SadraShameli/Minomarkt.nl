@@ -46,12 +46,9 @@ vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
 }));
 
-vi.mock('~/workflows/messages/report-blocked-chat', () => ({
-    reportBlockedChat: () => ({ run: report }),
-}));
-
-vi.mock('~/workflows/messages/clear-blocked-chat', () => ({
+vi.mock('~/workflows/messages/blocked-chat', () => ({
     clearBlockedChat: () => ({ run: clear }),
+    reportBlockedChat: () => ({ run: report }),
 }));
 
 const CHAT = '-1001';

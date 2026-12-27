@@ -6,7 +6,7 @@ The site, the dashboard, Telegram, jobs and Mollie's messages change data only t
 
 Every workflow is in one table of this file, with the part that makes it. The name is also its id in Medusa, so no two parts use the same name; the file may have a shorter one. Workflows that only one other workflow or function starts are in [Workflows inside another one](#workflows-inside-another-one). Files with only steps or helper functions of one part are not listed.
 
-Some rows are a function in the file of that name, not a workflow, because it starts more than one run or only reads: `handle-message`, `end-unpaid`, `sync-payments`, `enter-order`, `export-dishes`, `forget-contact` and `clean-up`. They stand here because other parts start them in the same way.
+Some rows are a function in the file of that name, not a workflow. Some start more than one run or only read: `handle-message`, `end-unpaid`, `sync-payments`, `enter-order`, `export-dishes`, `forget-contact` and `clean-up`. For others a workflow gives nothing, because they have one step without undo, lock of a workflow or wait, and starting them again repairs a run that stopped: `send-message`, `block-address`, `forget-receiver`, `report-unreadable-key`, `sync-card`, `forget-card`, `forget-messages`, `refuse-measuring`, `send-order-event`, `send-algolia-order`, `sync-google-menu` and `sync-product`. They stand here because other parts start them in the same way.
 
 ## Rules for every workflow
 
@@ -337,7 +337,7 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `send-order-event`, `send-algolia-order` | Events of an order, job `outside-copies` | `order_placed` and `purchase` to Google; the order to Algolia | P26 |
 | `start-google-connection`, `finish-google-connection` | Owner | Sign-in at Google, each permission by itself. The return starts `finish-google-connection` through `finishConnection`, which also logs an attempt that was refused, cancelled or failed | P27 |
 | `sync-google-menu` | Job, command | The menu on the business profile | P27 |
-| `send-product`, `remove-product` | `shop.dish.changed`, jobs | A dish in Merchant Center | P27 |
+| `sync-product` | `shop.dish.changed`, jobs | A dish in Merchant Center: sent, or taken away | P27 |
 
 ## Workflows inside another one
 
@@ -368,7 +368,6 @@ No route, job or event starts these. They exist because Medusa cannot put one co
 | `begin-erasing-person` | `erase-person` | Takes the request for one run. With an open order it stays waiting; otherwise the mail about it is queued before the address is gone | P21 |
 | `queue-log-line` | The step `log-action` | The line of a staff action in the topic "Log" of the Telegram group | P03 |
 | `queue-receipt-mail` | `mailReceipt` of P18, at the events of an order | The mail with a receipt | P18 |
-| `report-payment-way-on` | `after-settings` | The alert that a way to pay was switched on | P28 |
 | `remove-old-cart`, `remove-old-order` | `clean-up` | One old cart; one old order, each under its lock | P29 |
 
 ## Steps that other parts put in their workflow

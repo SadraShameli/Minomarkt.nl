@@ -204,15 +204,11 @@ async function noteChat(
 ): Promise<void> {
     try {
         const input = { bot, chat };
-        if (isBlocked) {
-            const { reportBlockedChat } =
-                await import('~/workflows/messages/report-blocked-chat');
-            await reportBlockedChat(container).run({ input });
-        } else {
-            const { clearBlockedChat } =
-                await import('~/workflows/messages/clear-blocked-chat');
-            await clearBlockedChat(container).run({ input });
-        }
+        const { clearBlockedChat, reportBlockedChat } =
+            await import('~/workflows/messages/blocked-chat');
+        await (isBlocked
+            ? reportBlockedChat(container).run({ input })
+            : clearBlockedChat(container).run({ input }));
     } catch (error) {
         captureException(
             new Error('The state of a chat was not noted', { cause: error }),

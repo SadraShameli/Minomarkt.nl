@@ -39,10 +39,8 @@ vi.mock('~/telegram/connection', () => ({
 vi.mock('~/workflows/messages/open-chats', () => ({
     readOpenChats: vi.fn(),
 }));
-vi.mock('~/workflows/messages/clear-blocked-chat', () => ({
+vi.mock('~/workflows/messages/blocked-chat', () => ({
     clearBlockedChat: () => ({ run: clear }),
-}));
-vi.mock('~/workflows/messages/report-blocked-chat', () => ({
     reportBlockedChat: () => ({ run: report }),
 }));
 vi.mock('~/workflows/staff-orders/read/read-order', async (importOriginal) => ({

@@ -84,7 +84,7 @@ async function refreshCard(
     orderId: string,
 ): Promise<void> {
     try {
-        await syncCard(scope).run({ input: { orderId } });
+        await syncCard(scope, orderId);
     } catch (error) {
         reportFault(error, bot);
     }

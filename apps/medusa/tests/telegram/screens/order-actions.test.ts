@@ -40,7 +40,7 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1' }),
 }));
 vi.mock('~/workflows/telegram/sync-card', () => ({
-    syncCard: () => ({ run: sync }),
+    syncCard: sync,
 }));
 
 const scope = {} as MedusaContainer;
@@ -102,9 +102,10 @@ describe('a step', () => {
         );
         await step('1042.preparing.ready');
         expect(said()).toContain('Klaar voor afhalen, door Eva');
-        expect(sync).toHaveBeenCalledExactlyOnceWith({
-            input: { orderId: 'order_1' },
-        });
+        expect(sync).toHaveBeenCalledExactlyOnceWith(
+            expect.anything(),
+            'order_1',
+        );
     });
 
     it('changes the screen of one person, never a posted card', async () => {

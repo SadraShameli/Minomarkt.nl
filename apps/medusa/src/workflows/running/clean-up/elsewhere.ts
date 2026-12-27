@@ -27,22 +27,20 @@ function countOrFail({ done, failed }: Forgotten): number {
 }
 
 export async function forgetCards(scope: MedusaContainer): Promise<number> {
-    const { result } = await forgetCard(scope).run({ input: {} });
-    return countOrFail(result);
+    return countOrFail(await forgetCard(scope, {}));
 }
 
 export async function forgetTelegramMessages(
     scope: MedusaContainer,
 ): Promise<number> {
-    const { result } = await forgetMessages(scope).run();
-    return countOrFail(result);
+    return countOrFail(await forgetMessages(scope));
 }
 
 export async function forgetReceivers(scope: MedusaContainer): Promise<number> {
-    const { result } = await forgetReceiver(scope).run({
-        input: { before: oldestTechnical() },
+    const { messages, notifications } = await forgetReceiver(scope, {
+        before: oldestTechnical(),
     });
-    return result.messages + result.notifications;
+    return messages + notifications;
 }
 
 export async function clearPrintContent(

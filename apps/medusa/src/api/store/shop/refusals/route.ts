@@ -6,7 +6,7 @@ import {
 } from '@minomarkt/shared/shapes/refusals';
 
 import { readInput } from '~/api/read-input';
-import { refuseMeasuring } from '~/workflows/measuring/refuse-measuring';
+import { forgetVisitorNumber } from '~/workflows/measuring/refuse-measuring';
 import { refuseMessages } from '~/workflows/review-requests/refuse-messages';
 
 export async function POST(
@@ -15,7 +15,7 @@ export async function POST(
 ): Promise<void> {
     const input = readInput(RefusalInput, body);
     await (input.kind === MEASURING_REFUSAL
-        ? refuseMeasuring(scope).run({ input: { clientId: input.clientId } })
+        ? forgetVisitorNumber(scope, input.clientId)
         : refuseMessages(scope).run({ input }));
     response.json({ received: true });
 }

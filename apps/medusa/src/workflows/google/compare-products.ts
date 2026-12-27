@@ -193,7 +193,7 @@ export async function compareProducts(
     const sender = {
         ...merchantCopy,
         send: (_scope: MedusaContainer, dishId: string) =>
-            syncProduct(scope, dishId, found),
+            syncProduct(scope, merchant, dishId, found),
     };
     const turn = takeTurns(CALLS_AT_ONCE);
     await Promise.all(

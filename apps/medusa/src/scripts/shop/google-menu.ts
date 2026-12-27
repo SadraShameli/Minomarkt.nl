@@ -1,4 +1,3 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { amountText } from '@minomarkt/shared/amounts';
 import {
     ActionResult,
@@ -53,21 +52,11 @@ function menuLines({ labels: [title], sections, sourceUrl }: GoogleMenu) {
     ];
 }
 
-async function runMenu(
-    scope: MedusaContainer,
-    previewOnly: boolean,
-): Promise<MenuRun> {
-    const { result } = await syncGoogleMenu(scope).run({
-        input: { previewOnly },
-    });
-    return result;
-}
-
 function sendAndLog(context: CommandContext): Promise<MenuRun> {
     return logWork(
         context,
         SUBJECT,
-        () => runMenu(context.scope, false),
+        () => syncGoogleMenu(context.scope, { previewOnly: false }),
         ({ state }) =>
             state === MenuRunState.Sent
                 ? ActionResult.Done
@@ -91,7 +80,7 @@ export default defineCommand({
             },
             summary: 'Zet de menukaart nu bij Google',
             test: async ({ scope }) => {
-                const run = await runMenu(scope, true);
+                const run = await syncGoogleMenu(scope, { previewOnly: true });
                 if (run.state !== MenuRunState.Preview) {
                     throw new Error(menuRunText(run));
                 }

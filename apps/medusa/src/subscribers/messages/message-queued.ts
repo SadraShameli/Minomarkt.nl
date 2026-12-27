@@ -1,13 +1,13 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
 import { listen } from '~/lib/listen';
-import { sendMessage } from '~/workflows/messages/send-message';
+import { sendOneMessage } from '~/workflows/messages/send-message';
 
 const listener = listen(
     ShopEvent.MessageQueued,
     'messages/message-queued',
-    async ({ content: { messageId }, scope }) => {
-        await sendMessage(scope).run({ input: { messageId } });
+    async ({ content, scope }) => {
+        await sendOneMessage(scope, content);
     },
 );
 

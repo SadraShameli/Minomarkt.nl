@@ -13,7 +13,7 @@ const listener = listen(
     ],
     'telegram/order-card',
     async ({ content: { orderId }, scope }) => {
-        await syncCard(scope).run({ input: { orderId } });
+        await syncCard(scope, orderId);
     },
 );
 

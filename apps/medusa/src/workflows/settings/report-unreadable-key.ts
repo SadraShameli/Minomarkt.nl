@@ -1,14 +1,10 @@
-import {
-    createWorkflow,
-    transform,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { KeyedService, KeyFault } from '@minomarkt/emails/lib/alerts';
 import { OutsideService } from '@minomarkt/shared/mode';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
-import { raiseAlert } from '../messages/raise-alert.ts';
+import { raiseAlertAlone } from '../messages/raise-alert.ts';
 
 export interface UnreadableKey {
     readonly day: Day;
@@ -37,18 +33,16 @@ function keyedServiceOf(service: OutsideService): KeyedService {
     return keyed;
 }
 
-export const reportUnreadableKey = createWorkflow(
-    'report-unreadable-key',
-    (input: UnreadableKey) => {
-        const subject = transform({ input }, ({ input: { day, service } }) => ({
-            type: 'service',
-            id: `${keyedServiceOf(service)}:${day}`,
-        }));
-        const values = transform({ input }, ({ input: { service } }) => ({
-            fault: KeyFault.Unreadable,
-            service: keyedServiceOf(service),
-        }));
-        raiseAlert(AlertKind.KeysUnreadable, subject, values);
-        return new WorkflowResponse(subject);
-    },
-);
+export async function reportUnreadableKey(
+    scope: MedusaContainer,
+    { day, service }: UnreadableKey,
+): Promise<void> {
+    const keyed = keyedServiceOf(service);
+    await raiseAlertAlone(scope).run({
+        input: {
+            kind: AlertKind.KeysUnreadable,
+            subject: { id: `${keyed}:${day}`, type: 'service' },
+            values: { fault: KeyFault.Unreadable, service: keyed },
+        },
+    });
+}

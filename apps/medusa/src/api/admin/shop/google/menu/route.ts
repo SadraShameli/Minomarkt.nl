@@ -19,9 +19,7 @@ export async function GET(
     response: MedusaResponse<GoogleMenuAnswer>,
 ): Promise<void> {
     await requireStaff(scope, auth, StaffAction.GoogleConnect);
-    const { result: run } = await syncGoogleMenu(scope).run({
-        input: { previewOnly: true },
-    });
+    const run = await syncGoogleMenu(scope, { previewOnly: true });
     response.set('cache-control', 'no-store').json({
         menu: run.state === MenuRunState.Preview ? run.menu : null,
         text: menuRunText(run),

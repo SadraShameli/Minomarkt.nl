@@ -102,7 +102,7 @@ beforeEach(() => {
 
 describe('forget-card', () => {
     it('leaves only number, state and total', async () => {
-        const { result } = await forgetCard(scope).run({ input: {} });
+        const result = await forgetCard(scope, {});
         expect(result).toEqual({ done: 1, failed: 0 });
         const payload = calls[0]?.payload;
         expect(payload).toMatchObject({ chat_id: '-100', message_id: 55 });
@@ -117,7 +117,7 @@ describe('forget-card', () => {
     });
 
     it('takes the orders that ended 90 days ago', async () => {
-        await forgetCard(scope).run({ input: {} });
+        await forgetCard(scope, {});
         const [[{ ended_at }]] = orders.listOrderRecords.mock.calls as [
             [{ ended_at: { $lte: Date } }],
         ];
@@ -126,7 +126,7 @@ describe('forget-card', () => {
     });
 
     it('takes the orders of one person at once', async () => {
-        await forgetCard(scope).run({ input: { orderIds: [ORDER] } });
+        await forgetCard(scope, { orderIds: [ORDER] });
         expect(orders.listOrderRecords).toHaveBeenCalledExactlyOnceWith(
             { order_id: [ORDER] },
             expect.anything(),
@@ -153,8 +153,8 @@ describe('forget-card', () => {
                 visible_number: 1042,
             })),
         );
-        const { result } = await forgetCard(scope).run({
-            input: { orderIds: ['order_a', 'order_b', 'order_gone'] },
+        const result = await forgetCard(scope, {
+            orderIds: ['order_a', 'order_b', 'order_gone'],
         });
         expect(result).toEqual({ done: 3, failed: 1 });
         expect(orders.listOrderRecords).toHaveBeenCalledOnce();
@@ -170,7 +170,7 @@ describe('forget-card', () => {
         [502, { done: 0, failed: 1 }],
     ])('counts the answer %i', async (answer, counted) => {
         status = answer;
-        const { result } = await forgetCard(scope).run({ input: {} });
+        const result = await forgetCard(scope, {});
         expect(result).toEqual(counted);
         expect(telegram.updateTelegramCards).toHaveBeenCalledTimes(
             counted.done,
@@ -183,7 +183,7 @@ describe('forget-messages', () => {
         system.listMessages.mockResolvedValue([
             { id: 'msg_1', place: 'tgchat_1', service_number: '77' },
         ]);
-        await forgetMessages(scope).run();
+        await forgetMessages(scope);
         const [[wanted]] = system.listMessages.mock.calls as [
             [{ kind: string[] }],
         ];
@@ -216,7 +216,7 @@ describe('forget-messages', () => {
                 },
             })),
         );
-        const { result } = await forgetMessages(scope).run();
+        const result = await forgetMessages(scope);
         expect(result).toEqual({ done: 2, failed: 0 });
         expect(calls.map(({ method }) => method)).toEqual([
             'editMessageText',

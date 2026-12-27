@@ -164,8 +164,9 @@ beforeEach(() => {
 
 describe('forgetting a person', () => {
     beforeEach(async () => {
-        const { result } = await forgetReceiver(scope).run({
-            input: { email: EMAIL, phone: '0612345678' },
+        const result = await forgetReceiver(scope, {
+            email: EMAIL,
+            phone: '0612345678',
         });
         expect(result).toEqual({ messages: 3, notifications: 2 });
     });
@@ -219,8 +220,9 @@ describe('forgetting an address that is not proven', () => {
             { id: 'noti_own', idempotency_key: 'own', to: PHONE },
             { id: 'noti_theirs', idempotency_key: 'theirs', to: PHONE },
         ];
-        const { result } = await forgetReceiver(scope).run({
-            input: { orderIds: ['order_1'], phone: PHONE },
+        const result = await forgetReceiver(scope, {
+            orderIds: ['order_1'],
+            phone: PHONE,
         });
         expect(result).toEqual({ messages: 1, notifications: 1 });
         expect(rows.map(({ receiver, state }) => [receiver, state])).toEqual([
@@ -235,9 +237,7 @@ describe('forgetting by age', () => {
     it('goes on until nothing old is left', async () => {
         forgetOldMessages.mockResolvedValueOnce(500).mockResolvedValueOnce(20);
         const before = new Date('2026-10-11T00:00:00.000Z');
-        const { result } = await forgetReceiver(scope).run({
-            input: { before },
-        });
+        const result = await forgetReceiver(scope, { before });
         expect(result).toEqual({ messages: 520, notifications: 3 });
         expect(forgetOldMessages).toHaveBeenCalledTimes(2);
         expect(forgetOldMessages.mock.calls[0]?.[0]).toEqual(before);
@@ -245,7 +245,7 @@ describe('forgetting by age', () => {
     });
 
     it('does nothing without a person or an age', async () => {
-        const { result } = await forgetReceiver(scope).run({ input: {} });
+        const result = await forgetReceiver(scope, {});
         expect(result).toEqual({ messages: 0, notifications: 0 });
         expect(forgetOldMessages).not.toHaveBeenCalled();
     });

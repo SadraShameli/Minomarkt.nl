@@ -90,10 +90,10 @@ No shipping, because the shop has none. Prices are the basic price of the dish, 
 
 | Moment | Does |
 | --- | --- |
-| `shop.dish.changed` | `send-product` builds the entry. Same fingerprint as in `outside_copy`: nothing. Otherwise insert, which replaces the old entry |
-| Not published, hidden or removed | `remove-product`: delete, and the row in `outside_copy` is closed |
+| `shop.dish.changed` | `sync-product` builds the entry. Same fingerprint as in `outside_copy`: nothing. Otherwise insert, which replaces the old entry |
+| Not published, hidden or removed | `sync-product`: delete, and the row in `outside_copy` is closed |
 | Job `outside-copies`, every 5 minutes | Rows with an error, after 5, 10, 20 and 40 minutes and then every hour, without an end; rows older than 25 days. The rules stand in `outside-copies/merchant.ts`, made with `defineOutsideCopy` |
-| Hourly, first step of the job `google-menu`, also when the menu itself is switched off | Compares every dish that may be sold with its fingerprint in `outside_copy`, and every row there with the dishes, and starts `send-product` or `remove-product` for what differs. This is the safety net when `shop.dish.changed` was lost, or a price changed in another way |
+| Hourly, first step of the job `google-menu`, also when the menu itself is switched off | Compares every dish that may be sold with its fingerprint in `outside_copy`, and every row there with the dishes, and starts `sync-product` for what differs. This is the safety net when `shop.dish.changed` was lost, or a price changed in another way |
 
 - `versionNumber` is the time of the change in Medusa. Google answers 409 to an older one, which counts as done.
 - At most 10 calls at once; 429 and 5xx wait as Google asks.

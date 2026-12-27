@@ -1,11 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
@@ -286,18 +279,9 @@ async function runPreview(scope: MedusaContainer): Promise<MenuRun> {
     }
 }
 
-const syncMenu = createStep(
-    'sync-menu',
-    async ({ previewOnly }: SyncGoogleMenuInput, { container }) =>
-        new StepResponse(
-            previewOnly
-                ? await runPreview(container)
-                : await runSync(container),
-        ),
-);
-
-export const syncGoogleMenu = createWorkflow(
-    'sync-google-menu',
-    (input: WorkflowData<SyncGoogleMenuInput>) =>
-        new WorkflowResponse(syncMenu(input)),
-);
+export function syncGoogleMenu(
+    scope: MedusaContainer,
+    { previewOnly }: SyncGoogleMenuInput,
+): Promise<MenuRun> {
+    return previewOnly ? runPreview(scope) : runSync(scope);
+}
