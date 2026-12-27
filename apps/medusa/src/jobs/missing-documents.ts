@@ -8,6 +8,7 @@ import {
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { subDays, subMinutes } from 'date-fns';
 
+import { doEach } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { DOCUMENTS_MODULE } from '../modules/documents/index.ts';
 import type { DocumentsService } from '../modules/documents/service.ts';
@@ -179,30 +180,21 @@ export async function findMissingDocuments(
     const now = new Date();
     const since = subDays(now, DAYS_BACK);
     const until = subMinutes(now, MINUTES_FOR_THE_LISTENER);
-    const searches = await Promise.allSettled([
-        findPrints(scope, since),
-        findWaiting(scope, now),
-        findGoneStations(scope),
-        findRefunds(scope, since, until),
-        findMails(scope, since, until),
-    ]);
-    const works = searches.flatMap((search) =>
-        search.status === 'fulfilled' ? search.value : [],
+    let checked = 0;
+    await doEach(
+        [
+            () => findPrints(scope, since),
+            () => findWaiting(scope, now),
+            () => findGoneStations(scope),
+            () => findRefunds(scope, since, until),
+            () => findMails(scope, since, until),
+        ],
+        async (find) => {
+            const done = await doEach(await find(), (work) => work());
+            checked += done;
+        },
     );
-    const faults: unknown[] = searches.flatMap((search): unknown[] =>
-        search.status === 'rejected' ? [search.reason] : [],
-    );
-    for (const work of works) {
-        try {
-            await work();
-        } catch (error) {
-            faults.push(error);
-        }
-    }
-    if (faults.length > 0) {
-        throw new AggregateError(faults, 'Some documents are still missing.');
-    }
-    return { checked: works.length };
+    return { checked };
 }
 
 const job = defineJob({

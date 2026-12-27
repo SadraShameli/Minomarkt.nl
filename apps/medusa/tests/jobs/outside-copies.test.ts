@@ -219,7 +219,7 @@ describe('the job for outside services', () => {
             addRow({ next_attempt_at: NOW, service, subject: 'subject_1' });
         }
         await expect(sendOutsideCopies(scope)).rejects.toThrow(
-            'Not every service',
+            'Not every part',
         );
         expect(good.send).toHaveBeenCalledOnce();
         expect(broken.send).toHaveBeenCalledOnce();

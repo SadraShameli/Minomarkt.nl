@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
+import { doEach } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { ORDERS_MODULE } from '../modules/orders/index.ts';
 import type { OrdersService } from '../modules/orders/service.ts';
@@ -38,18 +39,12 @@ async function readPassed(scope: MedusaContainer): Promise<string[]> {
 export async function endUnpaidOrders(
     scope: MedusaContainer,
 ): Promise<JobResult> {
-    const faults: unknown[] = [];
     let ended = 0;
-    for (const orderId of await readPassed(scope)) {
-        try {
-            ended += (await endUnpaid(scope, { orderId })) ? 1 : 0;
-        } catch (error) {
-            faults.push(error);
+    await doEach(await readPassed(scope), async (orderId) => {
+        if (await endUnpaid(scope, { orderId })) {
+            ended += 1;
         }
-    }
-    if (faults.length > 0) {
-        throw new AggregateError(faults, 'Some unpaid orders did not end.');
-    }
+    });
     return { ended };
 }
 

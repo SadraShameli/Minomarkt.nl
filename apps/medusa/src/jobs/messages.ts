@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { subMinutes } from 'date-fns';
 
+import { takeTurns } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { SYSTEM_MODULE } from '../modules/system/index.ts';
 import type { SystemService } from '../modules/system/service.ts';
@@ -45,43 +46,27 @@ async function readDue(scope: MedusaContainer): Promise<string[]> {
     return rows.map(({ id }) => id);
 }
 
-async function sendAll(
-    scope: MedusaContainer,
-    waiting: string[],
-    faults: unknown[],
-): Promise<void> {
-    for (
-        let messageId = waiting.shift();
-        messageId !== undefined;
-        messageId = waiting.shift()
-    ) {
-        try {
-            await sendMessage(scope).run({ input: { messageId } });
-        } catch (error) {
-            faults.push(error);
-        }
-    }
-}
-
 export async function sendDueMessages(
     scope: MedusaContainer,
 ): Promise<JobResult> {
-    const waiting = await readDue(scope);
-    const found = waiting.length;
-    const faults: unknown[] = [];
-    await Promise.all(
-        Array.from({ length: MESSAGES_AT_ONCE }, () =>
-            sendAll(scope, waiting, faults),
+    const due = await readDue(scope);
+    const turn = takeTurns(MESSAGES_AT_ONCE);
+    const sent = await Promise.allSettled(
+        due.map((messageId) =>
+            turn(() => sendMessage(scope).run({ input: { messageId } })),
         ),
     );
     const followed = await followSms(scope);
     await scope
         .resolve<SystemService>(SYSTEM_MODULE)
         .emptySentMessages(subMinutes(new Date(), MINUTES_FOR_A_REPORT));
+    const faults = sent.flatMap((one): unknown[] =>
+        one.status === 'rejected' ? [one.reason] : [],
+    );
     if (faults.length > 0) {
         throw new AggregateError(faults, 'Not every message was handled');
     }
-    return { followed, found };
+    return { followed, found: due.length };
 }
 
 const messages = defineJob({

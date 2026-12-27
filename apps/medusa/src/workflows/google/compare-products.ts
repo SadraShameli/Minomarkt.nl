@@ -4,6 +4,7 @@ import { Day } from '@minomarkt/shared/shapes/basics';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
+import { takeTurns } from '~/lib/do-each';
 import { isWithoutConnection, readGoogleFault } from '~/lib/google/errors';
 import {
     fingerprintOf,
@@ -102,23 +103,6 @@ function findDifferent(
     ];
 }
 
-async function inTurns<Item>(
-    items: readonly Item[],
-    work: (item: Item) => Promise<void>,
-): Promise<void> {
-    const waiting = [...items];
-    const serve = async (): Promise<void> => {
-        for (
-            let item = waiting.shift();
-            item !== undefined;
-            item = waiting.shift()
-        ) {
-            await work(item);
-        }
-    };
-    await Promise.all(Array.from({ length: CALLS_AT_ONCE }, serve));
-}
-
 async function tellFaults(
     scope: MedusaContainer,
     { dishes }: DishesForGoogle,
@@ -211,11 +195,13 @@ export async function compareProducts(
         send: (_scope: MedusaContainer, dishId: string) =>
             syncProduct(scope, dishId, found),
     };
-    await inTurns(
-        dishIds ?? findDifferent(found, await readRows(scope)),
-        async (dishId) => {
-            counts[await sendOutsideCopy(scope, sender, dishId)] += 1;
-        },
+    const turn = takeTurns(CALLS_AT_ONCE);
+    await Promise.all(
+        (dishIds ?? findDifferent(found, await readRows(scope))).map((dishId) =>
+            turn(async () => {
+                counts[await sendOutsideCopy(scope, sender, dishId)] += 1;
+            }),
+        ),
     );
     if (dishIds === undefined) {
         await tellFaults(scope, found);

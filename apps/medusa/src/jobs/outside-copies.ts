@@ -5,6 +5,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { add, subDays } from 'date-fns';
 
 import { describeError } from '../lib/describe-error.ts';
+import { doEach, doTogether } from '../lib/do-each.ts';
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
 import { loadFolder } from '../lib/load-folder.ts';
 import {
@@ -59,13 +60,8 @@ async function addMissing(
 async function sendDue(
     scope: MedusaContainer,
     sender: OutsideSender,
-    faults: unknown[],
-): Promise<Record<SendResult, number>> {
-    const counts = {
-        [SendResult.Closed]: 0,
-        [SendResult.Done]: 0,
-        [SendResult.Waiting]: 0,
-    };
+    counts: Record<SendResult, number>,
+): Promise<void> {
     const now = new Date();
     const due = await systemOf(scope).listOutsideCopies(
         {
@@ -81,29 +77,30 @@ async function sendDue(
             take: COPIES_PER_TURN,
         },
     );
-    for (const { subject } of due) {
-        try {
-            counts[await sendOutsideCopy(scope, sender, subject)] += 1;
-        } catch (error) {
-            faults.push(error);
-        }
-    }
-    return counts;
+    await doEach(due, async ({ subject }) => {
+        counts[await sendOutsideCopy(scope, sender, subject)] += 1;
+    });
 }
 
 async function serve(
     scope: MedusaContainer,
     sender: OutsideSender,
 ): Promise<JobResult> {
-    const faults: unknown[] = [];
-    const missing = await addMissing(scope, sender).catch((error: unknown) => {
-        faults.push(error);
-        return 0;
-    });
-    const counts = await sendDue(scope, sender, faults);
-    if (faults.length > 0) {
-        throw new AggregateError(faults, `${sender.service} has faults`);
-    }
+    const counts = {
+        [SendResult.Closed]: 0,
+        [SendResult.Done]: 0,
+        [SendResult.Waiting]: 0,
+    };
+    let missing = 0;
+    await doEach(
+        [
+            async () => {
+                missing = await addMissing(scope, sender);
+            },
+            () => sendDue(scope, sender, counts),
+        ],
+        (work) => work(),
+    );
     return { ...counts, missing };
 }
 
@@ -123,22 +120,21 @@ export async function sendOutsideCopies(
     scope: MedusaContainer,
 ): Promise<JobResult> {
     const senders = await loadSenders();
-    const results: Record<string, JobResult> = {};
-    const faults: unknown[] = [];
-    await Promise.all(
-        senders.map(async (sender) => {
-            try {
-                results[sender.service] = await serve(scope, sender);
-            } catch (error) {
-                reportFault(scope, sender.service, error);
-                faults.push(error);
-            }
-        }),
+    return doTogether(
+        Object.fromEntries(
+            senders.map((sender) => [
+                sender.service,
+                async () => {
+                    try {
+                        return await serve(scope, sender);
+                    } catch (error) {
+                        reportFault(scope, sender.service, error);
+                        throw error;
+                    }
+                },
+            ]),
+        ),
     );
-    if (faults.length > 0) {
-        throw new AggregateError(faults, 'Not every service was served');
-    }
-    return results;
 }
 
 const outsideCopies = defineJob({
