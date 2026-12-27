@@ -3,11 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { TextNode } from '~/server/content';
 import { SiteText } from '~/views/parts/site-text';
-import {
-    adaptWith,
-    isAtTop,
-    isInTopList,
-} from '~/views/parts/text-entrances';
+import { adaptWith, isAtTop, isInTopList } from '~/views/parts/text-entrances';
 
 function words(text: string): TextNode {
     return { format: 0, text, type: 'text' };

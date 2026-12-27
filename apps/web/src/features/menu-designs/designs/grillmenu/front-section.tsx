@@ -34,11 +34,7 @@ export function RaisedSection({
 
     return (
         <section className="mx-[-16px] flex flex-col gap-[calc(6px*var(--kit-fit,1))] rounded-[16px] bg-kit-raised px-[16px] pt-[10px] pb-[8px] [--kit-title-size:22px]">
-            <SectionTitle
-                aside={<Legend />}
-                hasLine
-                title={category.name}
-            />
+            <SectionTitle aside={<Legend />} hasLine title={category.name} />
             <div className="grid grid-cols-2 items-start gap-x-[32px]">
                 {[items.slice(0, half), items.slice(half)].map(
                     (shown, place) => (

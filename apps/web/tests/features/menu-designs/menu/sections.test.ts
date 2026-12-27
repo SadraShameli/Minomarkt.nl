@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    rowsOfList,
-    sectionsOf,
-} from '~/features/menu-designs/menu/sections';
+import { rowsOfList, sectionsOf } from '~/features/menu-designs/menu/sections';
 
 import { sampleItem } from './sample-item';
 import { sampleMenu } from './sample-menu';

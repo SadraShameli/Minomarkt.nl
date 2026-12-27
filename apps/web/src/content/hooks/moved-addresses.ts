@@ -30,7 +30,7 @@ export const MovedCollection = {
     Articles: 'articles',
 } as const;
 
-type MovedCollection = (typeof MovedCollection)[keyof typeof MovedCollection];
+export type MovedCollection = (typeof MovedCollection)[keyof typeof MovedCollection];
 
 const TOPICS = 'topics';
 

@@ -27,9 +27,7 @@ const TYPES: Readonly<Record<FileType, string>> = {
 const Question = PageQuestion.extend({
     design: z.string().min(1),
     type: z.enum(FileType),
-}).refine(
-    ({ screens, type }) => type === FileType.Pdf || screens.length === 1,
-);
+}).refine(({ screens, type }) => type === FileType.Pdf || screens.length === 1);
 
 function refuse(fault: FileFault, status: number): Response {
     return Response.json(fault, { headers: HEADERS, status });

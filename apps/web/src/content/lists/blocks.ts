@@ -29,7 +29,7 @@ import { sliderQuote } from '~/blocks/slider-quote/config';
 import { splitContent } from '~/blocks/split-content/config';
 import { splitIcon } from '~/blocks/split-icon/config';
 import { welcomeOffer } from '~/blocks/welcome-offer/config';
-import { mayStandInText } from '~/content/screen-blocks';
+import { mayStandInText } from '~/content/utilities/screen-blocks';
 
 export const blocks: Block[] = [
     accordion,
