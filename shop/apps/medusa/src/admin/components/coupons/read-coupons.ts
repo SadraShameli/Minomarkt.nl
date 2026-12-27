@@ -49,6 +49,7 @@ const FoundCoupons = z.object({
 
 const OpenedCoupon = CouponForStaff.extend({
     isUsed: z.boolean(),
+    savedState: z.string(),
     uses: z.array(
         z.object({
             at: Moment,

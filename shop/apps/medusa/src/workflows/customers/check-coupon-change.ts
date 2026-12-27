@@ -7,6 +7,7 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '../../lib/problem.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { readSubjects } from '../catalogue/subjects.ts';
@@ -36,6 +37,7 @@ export type CouponChange =
     | {
           readonly coupon: CouponInput;
           readonly promotionId: string;
+          readonly seen: string;
           readonly switchOn: boolean;
           readonly work: typeof CouponWork.Change;
       }
@@ -79,6 +81,10 @@ export function changedCouponFields(
     return Object.entries(fieldsOf(after)).flatMap(([name, value]) =>
         isDeepStrictEqual(old[name], value) ? [] : [name],
     );
+}
+
+export function savedStateOf(row: CouponRow): string {
+    return stateOf({ ...fieldsOf(row), isOn: row.isOn });
 }
 
 function refuseFields(...fields: readonly string[]): never {
@@ -226,6 +232,7 @@ export async function requirePossible(
     const isChosen = promotionId === before.promotionId;
     switch (change.work) {
         case CouponWork.Change:
+            refuseOtherState(savedStateOf(before), change.seen);
             if (isChosen && enabled && !change.coupon.isWelcome) {
                 refuseFields('isWelcome');
             }

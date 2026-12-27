@@ -65,7 +65,11 @@ function Actions({
         await act(
             {
                 address,
-                body: { coupon: coupon.coupon, switchOn: true },
+                body: {
+                    coupon: coupon.coupon,
+                    seen: coupon.savedState,
+                    switchOn: true,
+                },
                 title: t('questions.switchOn'),
             },
             t('done.switchedOn'),

@@ -14,7 +14,7 @@ import type { CouponsService } from '../../../modules/coupons/service.ts';
 import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
 import type { OrdersService } from '../../../modules/orders/service.ts';
 import { readSettings } from '../../../modules/system/settings/read.ts';
-import { readCouponNames } from '../check-coupon-change.ts';
+import { readCouponNames, savedStateOf } from '../check-coupon-change.ts';
 import type { CouponInput } from '../coupon-input.ts';
 import { conditionLines, discountText } from '../coupon-lines.ts';
 import { CouponState } from '../coupon-state.ts';
@@ -64,6 +64,7 @@ export interface CouponUseForStaff {
 
 export interface OpenedCoupon extends CouponForStaff {
     readonly isUsed: boolean;
+    readonly savedState: string;
     readonly uses: readonly CouponUseForStaff[];
     readonly usesTotal: number;
 }
@@ -292,6 +293,7 @@ export async function readCoupon(
     return {
         ...shown,
         isUsed,
+        savedState: savedStateOf(row),
         uses: await showUses(scope, uses, row.code),
         usesTotal,
     };
