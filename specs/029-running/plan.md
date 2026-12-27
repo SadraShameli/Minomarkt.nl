@@ -107,7 +107,7 @@ A merge to `release` that touches `shop/` starts a release, as the owner is used
 | `render`, `medusa`, `web` | One after the other, `web` last: a new copy starts beside the old one. When it is healthy the old one stops | The old copy stays and keeps the visitors |
 | `worker` | After the new `medusa` has proven that the version starts: the old one stops, then the new one starts | The shop is open; jobs and messages wait |
 | `look` | Asks every program inside the network for its mode, database and Redis (`GET /internal/state`, and the note that P01's job `worker-state` writes in Redis) | The deploy is red; the new version runs |
-| `open-pages` | Opens every category, dish and package once, so the first visitor does not wait | Named in the log, stops nothing |
+| `open-pages` | Empties the pages that the new site kept during the overlap, because a change can have reached only the old copy, and opens every category, dish and package once, so the first visitor does not wait | A page that fails is named in the log and stops nothing |
 
 **The field "Command" in Dokploy.** Dokploy's own command is one `docker compose up --build`. Read in the source of Compose 5.8.1, the version in Dokploy 0.32.0: one `up` is one plan in two halves, and "the Create phase is a hard barrier" (`executor.go`). In the first half every changed service gets a new container and **its old one is stopped and removed** (`planRecreateContainer`). Only then the second half starts, and there each `depends_on` is waited for. So with our file the site would be gone during `save`, `migrate` and the start of all programs. No order of `depends_on` changes that.
 
