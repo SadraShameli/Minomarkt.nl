@@ -171,7 +171,7 @@ it.each<[Locale, string]>([
     ['en', '3 meal deals'],
     ['de', '3 Pakete'],
     ['tr', '3 fırsat menüsü'],
-    ['ar', '3 وجبات'],
+    ['ar', '3 باقات'],
     ['fa', '3 پک'],
     ['pl', '3 zestawy'],
     ['uk', '3 набори'],

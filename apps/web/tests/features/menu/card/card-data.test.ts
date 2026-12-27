@@ -312,7 +312,11 @@ describe('the extras', () => {
 });
 
 describe('what the settings show', () => {
-    const dish = pizza('a', { terms: [CHEESE, GLUTEN, MILK], text: 'kaas' });
+    const dish = pizza('a', {
+        terms: [CHEESE, GLUTEN, MILK],
+        text: 'kaas',
+        textIsIngredients: true,
+    });
 
     it('says the known allergens, and nothing without them', () => {
         expect(only(menuWith(dish)).dishes[0]?.allergens).toBe('gluten, melk');
@@ -325,7 +329,12 @@ describe('what the settings show', () => {
 
     it('leaves out ingredients but never a written text', () => {
         const settings = { ...AUTOMATIC, showsIngredients: false };
-        const written = { ...dish, id: 'b', text: 'Met veel kaas' };
+        const written = {
+            ...dish,
+            id: 'b',
+            text: 'Met veel kaas',
+            textIsIngredients: false,
+        };
         expect(
             only(menuWith(dish, written), settings).dishes.map(
                 ({ text }) => text,
