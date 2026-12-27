@@ -22,7 +22,8 @@ export const signIn: Translated<typeof source> = {
         forgotten: 'Nie pamiętasz hasła?',
         google: 'Kontynuuj z Google',
         next: 'Dalej',
-        nextText: 'Logujesz się lub zakładasz konto linkiem z e-maila.',
+        nextText:
+            'Za pomocą linku z e-maila możesz się zalogować lub założyć konto.',
         orByEmail: 'lub podaj adres e-mail',
         password: 'Hasło',
         signIn: 'Zaloguj się',

@@ -7,7 +7,7 @@ export const sms: Translated<typeof source> = {
     confirmed:
         'Zamówienie {number} w {shop} przyjęte. Odbiór: {moment}. Twoje zamówienie: {link}',
     delayed:
-        'Zamówienie {number} w {shop} będzie gotowe trochę później. Nowa godzina odbioru: {time}. Przepraszamy!',
+        'Zamówienie {number} w {shop} będzie gotowe trochę później. Nowa godzina odbioru: {time}. Przepraszamy, że musisz poczekać!',
     greeting: 'Cześć, {name}!',
     greetingWithoutName: 'Cześć!',
     late: 'Płatność za zamówienie {number} dotarła, ale termin odbioru już minął. Zadzwoń do nas: {phone}.',
