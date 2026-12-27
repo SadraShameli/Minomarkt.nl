@@ -226,11 +226,13 @@ describe('the opening of a dish', () => {
         expect(pageText()).not.toMatch(/allergenen/i);
     });
 
-    it('asks for an address when a sold out dish may be watched', () => {
+    it('asks for an address when a sold out dish may be watched', async () => {
         show(sampleDish('a', { availability: DishAvailability.SoldOut }), {
             hasStockAlert: true,
         });
-        expect(screen.getByRole('button', { name: 'Mail mij' })).toBeDefined();
+        expect(
+            await screen.findByRole('button', { name: 'Mail mij' }),
+        ).toBeDefined();
     });
 });
 
