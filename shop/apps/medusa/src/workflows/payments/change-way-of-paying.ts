@@ -19,11 +19,11 @@ import type {
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { requireWayThatIsOn } from '../cart/set-details.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { receiveOrder } from '../place/finish-order.ts';
 import { CASH_PROVIDER_ID } from '../place/payment-session.ts';
 import { closeAttempt } from './close-attempt.ts';
@@ -112,7 +112,7 @@ const saveWay = createStep(
 const payInTheShop = createWorkflow(
     'change-way-of-paying',
     (input: WorkflowData<ToCashInput>) => {
-        const closed = withOrderLock(input.orderId, () => {
+        const closed = withWholeOrder(input.orderId, () => {
             const order = { orderId: input.orderId };
             const plan = planChange(input);
             const attempts = closeAttempt(order);

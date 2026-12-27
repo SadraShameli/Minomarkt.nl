@@ -14,7 +14,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { subDays, subMinutes } from 'date-fns';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem } from '../../lib/problem.ts';
 import { isMollieOff } from '../../modules/mollie/client.ts';
 import { readRecord } from '../../modules/orders/history.ts';
@@ -24,6 +23,7 @@ import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import {
     isOpenAttempt,
     lookUpAttempt,
@@ -47,6 +47,7 @@ import {
     planRefunds,
     planRefundsByHand,
     planReturns,
+    planUntoldRefunds,
     type SyncWork,
 } from './sync-refunds.ts';
 
@@ -92,7 +93,7 @@ const resumePayments = createWorkflow(
     'resume-payments',
     (input: WorkflowData<{ orderId: string }>) =>
         new WorkflowResponse(
-            withOrderLock(input.orderId, () => resumeAttempts(input)),
+            withWholeOrder(input.orderId, () => resumeAttempts(input)),
         ),
 );
 
@@ -209,6 +210,7 @@ export async function syncPayments(
     scope: MedusaContainer,
 ): Promise<{ handled: number }> {
     const startedAt = new Date();
+    const settled = subMinutes(startedAt, MINUTES_FOR_THE_FIRST_TRY);
     const since = await readStartOfLists(scope);
     const skipsLists = await hasNothingAtMollie(scope);
     const plans: (() => Promise<SyncWork[]>)[] = [
@@ -228,11 +230,8 @@ export async function syncPayments(
         () => planRefundsByHand(scope),
         () => planReturns(scope),
         () => planDifferences(scope),
-        () =>
-            planStoppedWork(
-                scope,
-                subMinutes(new Date(), MINUTES_FOR_THE_FIRST_TRY),
-            ),
+        () => planStoppedWork(scope, settled),
+        () => planUntoldRefunds(scope, settled),
     ];
     const faults: unknown[] = [];
     let handled = 0;

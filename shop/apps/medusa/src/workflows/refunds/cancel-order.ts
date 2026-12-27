@@ -18,7 +18,6 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import {
     readLastChange,
@@ -29,6 +28,7 @@ import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { writeRefused } from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import {
     changeState,
@@ -130,7 +130,7 @@ const noteReason = createStep(
 const requestCancel = createWorkflow(
     'cancel-shop-order',
     (input: WorkflowData<CancelOrderInput>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             const order = { orderId: input.orderId };
             const step = transform({ input }, ({ input: given }) => ({
                 orderId: given.orderId,

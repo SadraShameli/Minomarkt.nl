@@ -18,7 +18,6 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { StepKind } from '../../modules/orders/history.ts';
 import { STAFF_ACTIONS } from '../../modules/staff/access/actions.ts';
@@ -26,6 +25,7 @@ import { writeRefused } from '../../modules/staff/access/log.ts';
 import { hasRole } from '../../modules/staff/access/require-staff.ts';
 import { logAction } from '../access/log-action.ts';
 import { changeState, readAllowedStep } from '../place/change-state.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 export interface AskedAction {
     readonly action: StaffAction;
@@ -157,7 +157,7 @@ export function takeStaffStep(
     work: (orderId: WorkflowData<string>) => void,
 ) {
     const orderId = checkedOrderId(input);
-    return withOrderLock(orderId, () => {
+    return withWholeOrder(orderId, () => {
         checkStaffStep(
             transform({ input }, (given) => ({ ...given.input, to })),
         );

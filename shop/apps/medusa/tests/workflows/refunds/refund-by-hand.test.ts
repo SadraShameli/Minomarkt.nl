@@ -14,6 +14,9 @@ const { writeRefused } = vi.hoisted(() => ({
     writeRefused: vi.fn<(...given: unknown[]) => Promise<void>>(),
 }));
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/modules/staff/access/log.ts', () => ({
     writeLog: vi.fn(),
     writeRefused,

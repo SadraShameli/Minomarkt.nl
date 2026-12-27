@@ -33,6 +33,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | Without an email address a customer gets a text message with a link to the order | You asked for it; today texts are switched on but never go out, because the key is missing |
 | The checkout says that a request for a review follows, with a box "Liever niet" | You asked for a way to refuse |
 | A changed price or sold out dish opens a window with old and new, and the customer must agree | Nobody pays an amount they did not see |
+| When you change which dishes are in a package, its discount ends in a cart that already holds it. The cart names the package, and the customer sees the new total before ordering | Today the discount stays when you take a dish out, although the customer no longer orders the package you offer. When you add a dish, it ends today too |
 | The page of an order says more: being prepared, moved, not picked up, money on its way | Today some of these moments have no text |
 | Names have at most 100 signs and a note 1,000 | Today there is no limit |
 | A customer can cancel an order that is not paid yet, on the page of the order | Less phoning. An order to pay in the shop is still cancelled by phone. **Your choice** |
@@ -44,7 +45,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | When discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent. See "Orders with other VAT" below | The old shop then ends some cents too high or too low. **Needs your written yes** |
 | With a coupon of, for example, 29%, 35%, 57% or 58%, one cent of the discount can go to another dish in the order | The old shop makes a small mistake in counting there. The customer pays the same; the VAT can differ by 1 cent |
 | Discounts never take anything off the deposit, when you charge deposit as a separate amount. Example: the discounts cover all dishes and there is €0.90 deposit. The new shop asks €0.90, the old shop can ask nothing | You pay the deposit back when the bottle returns, so it is not a price to give a discount on. Deposit is off in the shop today, so nobody notices this now |
-| A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits | Today the code is refused until the address is known |
+| A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits. A code that does not go with other codes is still refused until then, so nothing goes out of the cart for it | Today every such code is refused until the address is known |
 
 ### New sentences on the pages of an order
 

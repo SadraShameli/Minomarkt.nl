@@ -37,6 +37,7 @@ const book: AddressBook = {
     ]),
     removed: new Set(['/contact/', '/weg/']),
     temporary: new Set(['/actie/']),
+    welcome: null,
 };
 
 const page: AddressAnswer = { kind: AddressAnswerKind.Page };

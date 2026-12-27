@@ -176,6 +176,23 @@ export async function makePackage(
     return { itemIds: items.map(({ id }) => id), packageId };
 }
 
+export async function changePriceRule(
+    scope: MedusaContainer,
+    { packageId }: MadePackage,
+    rule: PriceRule,
+    value: number,
+): Promise<void> {
+    const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
+    const [details] = await packages.listPackageDetails({
+        product_id: packageId,
+    });
+    await packages.updatePackageDetails({
+        id: details?.id ?? '',
+        price_rule: rule,
+        value,
+    });
+}
+
 export async function makeCoupon(
     scope: MedusaContainer,
     owner: StaffPerson,

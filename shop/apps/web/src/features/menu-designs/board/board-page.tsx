@@ -20,12 +20,15 @@ const WAITING_CARDS = [1, 2] as const;
 function WaitingBoard() {
     return (
         <BoardPanel aria-busy>
-            <span className="sr-only" role="status">
+            <span className="sr-only noscript:hidden" role="status">
                 {word('board_waiting')}
             </span>
+            <p className="not-noscript:hidden">
+                {word('board_without_scripts')}
+            </p>
             <div
                 aria-hidden
-                className="grid gap-space-16 desktop:grid-cols-2 desktop:pt-13"
+                className="grid noscript:hidden gap-space-16 desktop:grid-cols-2 desktop:pt-13"
             >
                 {WAITING_CARDS.map((card) => (
                     <div

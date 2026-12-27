@@ -20,6 +20,7 @@ import {
     divideRefund,
     recordsOf,
     stillOwedOf,
+    targetOf,
 } from '../../../src/workflows/refunds/save-refund-records.ts';
 import {
     answerOf,
@@ -28,6 +29,9 @@ import {
     RefundAnswer,
 } from '../../../src/workflows/refunds/send-refund.ts';
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
     raiseAlertAlone: vi.fn(),
 }));
@@ -177,6 +181,25 @@ describe('divideRefund', () => {
             [RefundPurpose.Difference, 550],
             [RefundPurpose.Order, 150],
         ]);
+    });
+
+    it('pays only what is still owed when the job asks for it', () => {
+        const asked = {
+            amountCents: 550,
+            onlyOwed: true,
+            orderId: 'order_invented',
+            person: null,
+            reason: '',
+            source: RefundSource.System,
+        } as const;
+        const owed = money(1950, [2500]);
+        expect(targetOf(asked, owed)).toEqual(amount(550));
+        const onTheWay = refund({
+            amount_cents: 550,
+            purpose: RefundPurpose.Difference,
+        });
+        const paidMeanwhile = money(1950, [2500], [onTheWay]);
+        expect(targetOf(asked, paidMeanwhile)).toEqual(amount(0));
     });
 
     it('does not pay a difference twice while it is on the way', () => {

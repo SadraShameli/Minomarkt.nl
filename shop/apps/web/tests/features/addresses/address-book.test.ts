@@ -12,6 +12,7 @@ function bookOf(...live: string[]): StoredAddressBook {
         redirects: [],
         removed: ['/voorbij/'],
         temporary: ['/actie/'],
+        welcome: null,
     };
 }
 

@@ -29,7 +29,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { personKeys } from '../../lib/person-key.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
@@ -43,6 +42,7 @@ import type { OrdersService } from '../../modules/orders/service.ts';
 import { writeRefused } from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
 import { idOfActor, readStateOfNow } from '../place/change-state.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 const StoredContact = z.object({
     email: z.string().nullable(),
@@ -211,7 +211,7 @@ const savePersonKeys = createStep(
 const saveContact = createWorkflow(
     'change-contact',
     (input: WorkflowData<ChangeContactInput>) => {
-        const fields = withOrderLock(input.orderId, () => {
+        const fields = withWholeOrder(input.orderId, () => {
             const plan = planContact(input);
             when(
                 'contact-is-different',

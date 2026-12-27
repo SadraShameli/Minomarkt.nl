@@ -5,7 +5,7 @@ export const RENDER_LIMITS = {
     requestBytes: 32 * 1024 * 1024,
     answerBytes: 40 * 1024 * 1024,
     milliseconds: 20_000,
-    atTheSameTime: 2,
+    atTheSameTime: 1,
     filesPerBrowser: 100,
     imageSide: 12_000,
     paperMillimetres: 5_000,

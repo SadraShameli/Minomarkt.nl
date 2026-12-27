@@ -19,7 +19,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { subDays } from 'date-fns';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { LEDGER_MODULE } from '../../modules/ledger/index.ts';
 import type { LedgerService } from '../../modules/ledger/service.ts';
@@ -35,6 +34,7 @@ import {
     raiseOrderAlerts,
     sendAlerts,
 } from '../orders/alerts.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import type { LineRow } from '../place/save-line-amounts.ts';
 import {
@@ -43,6 +43,7 @@ import {
     type StoredRow,
 } from '../place/write-amount-rows.ts';
 import { bookRefund } from '../refunds/book-refund.ts';
+import { tellMedusa } from '../refunds/refund-by-hand.ts';
 import {
     areSharesRight,
     type RefundRow,
@@ -171,7 +172,7 @@ const saveEnd = createStep(
 const endRefund = createWorkflow(
     'end-refund',
     (input: WorkflowData<RefundEnd>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             raiseOrderAlerts(planEndAlert(input));
             saveEnd(input);
             bookRefund.runAsStep({ input: { refundId: input.refundId } });
@@ -392,6 +393,30 @@ export async function planRefundsByHand(
         );
 }
 
+export async function planUntoldRefunds(
+    scope: MedusaContainer,
+    settled: Date,
+): Promise<SyncWork[]> {
+    const refunds = await paymentsOf(scope).listRefundRecords(
+        {
+            cash_payment_id: { $ne: null },
+            refund_id: null,
+            requested_at: {
+                $gte: subDays(settled, DAYS_TO_LOOK_FOR_CHANGES),
+                $lte: settled,
+            },
+            state: RefundState.Done,
+            way: RefundWay.ByHand,
+        },
+        { select: ['id'] },
+    );
+    return refunds.map(
+        ({ id }) =>
+            () =>
+                tellMedusa(scope, id),
+    );
+}
+
 export async function planReturns(
     scope: MedusaContainer,
 ): Promise<SyncWork[]> {
@@ -456,6 +481,7 @@ async function payDifference(
     await sendRefund(scope, {
         orderId,
         amountCents,
+        onlyOwed: true,
         source: RefundSource.System,
         person: null,
         reason: '',
