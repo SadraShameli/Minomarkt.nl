@@ -13,10 +13,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CancelOrderInput } from '@minomarkt/shared/shapes/refund';
 import { OrderState, RefundSource } from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
@@ -28,12 +25,10 @@ import {
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
 import { writeRefused } from '../../modules/staff/access/log.ts';
-import { logAction } from '../access/log-action.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import {
     changeState,
     checkState,
-    idOfActor,
     readStateOfNow,
 } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
@@ -72,8 +67,8 @@ export function mayCancel(
     );
 }
 
-const planCancel = createStep(
-    'plan-cancel',
+const checkCanceller = createStep(
+    'check-canceller',
     async (input: CancelOrderInput, { container }) => {
         const { orderId } = input;
         const orders = container.resolve<OrdersService>(ORDERS_MODULE);
@@ -88,42 +83,7 @@ const planCancel = createStep(
                 ),
             );
         }
-        const { leftToRefundCents } = await readOrderMoney(container, orderId);
-        return new StepResponse({
-            from: state,
-            refundCents: leftToRefundCents,
-        });
-    },
-);
-
-const noteReason = createStep(
-    'note-cancel-reason',
-    async ({ actor, orderId, reason }: CancelOrderInput, { container }) => {
-        const text = reason.trim();
-        if (text === '') {
-            return new StepResponse<string | null, string | null>(null, null);
-        }
-        const note = await container
-            .resolve<OrdersService>(ORDERS_MODULE)
-            .createOrderNotes({
-                order_id: orderId,
-                text,
-                person: idOfActor(actor),
-                from_customer:
-                    actor.kind === ActorKind.Customer ||
-                    actor.kind === ActorKind.Guest,
-            });
-        return new StepResponse<string | null, string | null>(
-            note.id,
-            note.id,
-        );
-    },
-    async (noteId, { container }) => {
-        if (noteId) {
-            await container
-                .resolve<OrdersService>(ORDERS_MODULE)
-                .deleteOrderNotes(noteId);
-        }
+        return new StepResponse(state);
     },
 );
 
@@ -139,7 +99,7 @@ const requestCancel = createWorkflow(
                 seenState: given.seenState ?? null,
             }));
             checkState(step);
-            const plan = planCancel(input);
+            checkCanceller(input);
             changeState(
                 transform({ input, step }, (given) => ({
                     ...given.step,
@@ -148,22 +108,7 @@ const requestCancel = createWorkflow(
                     cause: given.input.cause,
                     reason: null,
                     holdUntil: null,
-                })),
-            );
-            noteReason(input);
-            logAction(
-                transform({ input, plan }, (given) => ({
-                    person: given.input.actor,
-                    channel: given.input.channel,
-                    action: StaffAction.OrderCancel,
-                    subject: given.input.orderId,
-                    result: ActionResult.Done,
-                    details: {
-                        cause: given.input.cause,
-                        from: given.plan.from,
-                        refundCents: given.plan.refundCents,
-                    },
-                    key: given.input.key,
+                    note: given.input.reason,
                 })),
             );
             emitEventStep({
