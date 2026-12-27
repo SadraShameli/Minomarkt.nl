@@ -1,8 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
-import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { amountText } from '@minomarkt/shared/amounts';
 import { dayText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -124,7 +125,7 @@ async function eraseContacts(
 }
 
 function pickupIn({ day, end, start }: ChosenTime, locale: Locale): string {
-    return `${dayText(day, locale)} · ${keptTogether(`${start}–${end}`, locale)}`;
+    return `${dayText(day, locale)} · ${isolated(`${start}–${end}`, locale)}`;
 }
 
 function wayText(

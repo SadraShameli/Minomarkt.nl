@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AmountLook, amountText, keptTogether } from '../src/amounts.ts';
+import { AmountLook, amountText } from '../src/amounts.ts';
 import { Locale } from '../src/values/locale.ts';
 
 describe('amounts as the shop writes them', () => {
@@ -47,13 +47,5 @@ describe('amounts as the shop writes them', () => {
         expect(amountText(-1150, { locale: Locale.Arabic })).toBe(
             '\u2066-€11,50\u2069',
         );
-    });
-
-    it('keeps a phone number together, and leaves nothing as nothing', () => {
-        expect(keptTogether('+31200000000', Locale.Persian)).toBe(
-            '\u2066+31200000000\u2069',
-        );
-        expect(keptTogether('', Locale.Persian)).toBe('');
-        expect(keptTogether('+31200000000', Locale.Dutch)).toBe('+31200000000');
     });
 });

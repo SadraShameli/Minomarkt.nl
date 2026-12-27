@@ -1,5 +1,6 @@
-import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { amountText } from '@minomarkt/shared/amounts';
 import { dateText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -65,14 +66,14 @@ function signedPoints(points: number, locale: Locale): string {
     if (points === 0) {
         return '0';
     }
-    return keptTogether(
+    return isolated(
         points > 0 ? `+${points}` : `${MINUS}${Math.abs(points)}`,
         locale,
     );
 }
 
 function signedAmount(cents: number, locale: Locale): string {
-    return keptTogether(
+    return isolated(
         `${cents < 0 ? MINUS : ''}${amountText(Math.abs(cents), { locale })}`,
         locale,
     );
@@ -270,7 +271,7 @@ export function PointsTable({
                             )}
                             role="cell"
                         >
-                            {keptTogether(String(balance), locale)}
+                            {isolated(String(balance), locale)}
                         </TableCell>
                     </TableRow>
                 </TableFooter>
