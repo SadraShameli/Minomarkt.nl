@@ -1,11 +1,8 @@
 import { getPayload, type Payload } from 'payload';
 import * as z from 'zod';
 
-import { refreshSite } from '~/content/hooks/refresh';
 import config from '~/payload.config';
-import { CacheName } from '~/server/cache-names';
 
-import { placeLegalTexts } from './legal-texts';
 import { countPhotos, makeCopies } from './photos';
 import { upgradeTables } from './upgrade-tables';
 
@@ -17,7 +14,6 @@ const Seconds = z
 
 const USAGE = [
     'content:upgrade [test]',
-    'content:legal [test]',
     'content:photos count',
     'content:photos make [seconds=60]',
 ];
@@ -39,15 +35,6 @@ function readWork([tool, ...words]: readonly string[]): Work | null {
     }
     if (words.length > 1 || (first !== undefined && !isTest)) {
         return null;
-    }
-    if (tool === 'legal') {
-        return async (payload) => {
-            const lines = await placeLegalTexts(payload, { isTest });
-            if (!isTest) {
-                await refreshSite([CacheName.Content]);
-            }
-            return lines;
-        };
     }
     if (tool === 'upgrade') {
         return async (payload) => {

@@ -9,7 +9,6 @@ ignorePatterns = [
     "next-env.d.ts",
     "**/content/lists/made*",
     "**/migrations/",
-    "infra/legal/*.html",
     "packages/connector/src/print-connector/",
     "packages/print/src/printing/",
     "packages/theme/src/colors.css",
@@ -616,7 +615,7 @@ files = ["{apps,packages}/*/src/**/*.{test,spec}.{ts,tsx}"]
 ]
 
 [[lint.overrides]]
-files = ["**/tests/**", "packages/theme/**", "lint/**", "infra/legal/**"]
+files = ["**/tests/**", "packages/theme/**", "lint/**"]
 
 [lint.overrides.rules]
 "bun/no-restricted-text" = [

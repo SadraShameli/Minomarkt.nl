@@ -20,7 +20,6 @@ import {
     RedirectTarget,
 } from '~/content/redirect-values';
 import { STAFF_STRATEGY } from '~/content/sign-in/strategy';
-import { placeLegalTexts } from '~/content/tools/legal-texts';
 
 import {
     namesOfBlock,
@@ -28,6 +27,7 @@ import {
     namesOfPackagesPage,
 } from './block-names';
 import { type Finder, makeFinder, orSkip, pageAddressOf } from './finder';
+import { textOfPage } from './page-text';
 import {
     dateOf,
     ensure,
@@ -103,6 +103,7 @@ async function ensurePage(
             },
             password: page.password,
             photo: page.photo && (await finder.record('media', page.photo)),
+            text: textOfPage(page.text),
             title: page.title,
         },
         page.state,
@@ -225,7 +226,6 @@ await load(async (payload) => {
         await fillPage(payload, page, finder);
     }
     await fillGlobal(payload, 'page-links', pageLinks, finder);
-    await placeLegalTexts(payload, { isTest: false });
     for (const [slug, data] of Object.entries(GLOBALS)) {
         await fillGlobal(payload, slug, data, finder);
     }

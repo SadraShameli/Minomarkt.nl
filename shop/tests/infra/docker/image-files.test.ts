@@ -192,15 +192,15 @@ describe('the check itself', () => {
         write('.dockerignore', '**/node_modules\ntests\n');
         write('package.json', '{ "name": "invented" }');
         write('infra/key.ts', 'export const KEY = 1;');
-        write('infra/legal/privacy.html', 'Invented');
+        write('infra/words/invented.txt', 'Invented');
         write(
             'infra/release/step.ts',
             `import { join } from 'node:path';
 import * as z from 'zod';
 import type { Nothing } from './nothing.ts';
 import { KEY } from '../key.ts';
-const LEGAL = join(import.meta.dirname, '../legal');
-console.log(KEY, LEGAL, z);`,
+const WORDS = join(import.meta.dirname, '../words');
+console.log(KEY, WORDS, z);`,
         );
         write('apps/web/package.json', '{ "name": "web" }');
         write(
@@ -248,7 +248,7 @@ COPY --from=build --exclude=**/environment.ts /shop/apps/web/src ./apps/web/src
             'apps/web/src/start.ts needs apps/web/tsconfig.json',
             'infra/release/step.ts needs infra/key.ts',
             'infra/release/step.ts needs the package zod, which package.json does not bring into the image',
-            'infra/release/step.ts reads infra/legal/privacy.html',
+            'infra/release/step.ts reads infra/words/invented.txt',
         ]);
     });
 });

@@ -45,8 +45,6 @@ import {
 } from '@minomarkt/shared/values/requests';
 import { describe, expect, it } from 'vitest';
 
-const OF_LEGAL_TEXTS = ['consent-switches', 'cookie-list'];
-
 const blockFolder = resolve(
     import.meta.dirname,
     '../../../apps/web/src/blocks',
@@ -473,15 +471,17 @@ describe('the requests', () => {
 });
 
 describe('the pages', () => {
-    it('use every block, two of them through the legal texts', () => {
+    it('use every block, two of them inside a text', () => {
         const names = content.pages.flatMap((page) =>
             page.blocks.map((block): string => block.block),
         );
-        expect([...new Set([...names, ...OF_LEGAL_TEXTS])].sort()).toEqual(
+        const inTexts = content.pages.flatMap(({ text }) =>
+            text.flatMap((part) => (part.kind === 'block' ? [part.block] : [])),
+        );
+        expect(inTexts.toSorted()).toEqual(['consent-switches', 'cookie-list']);
+        expect([...new Set([...names, ...inTexts])].sort()).toEqual(
             readdirSync(blockFolder).sort(),
         );
-        const cookies = content.pages.find(({ key }) => key === 'cookiebeleid');
-        expect(cookies?.blocks).toEqual([]);
     });
 
     it('have a draft, a planned page, a password and a dish that is gone', () => {
