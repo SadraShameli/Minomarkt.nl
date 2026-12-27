@@ -1,3 +1,4 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ShopContext } from '~/telegram/context';
@@ -29,7 +30,9 @@ const found: CouponForStaff = {
 };
 const context = {
     shop: {
-        scope: { resolve: () => ({ listPromotions }) } as never,
+        scope: {
+            resolve: () => ({ listPromotions }),
+        } as unknown as MedusaContainer,
     },
 } as ShopContext;
 

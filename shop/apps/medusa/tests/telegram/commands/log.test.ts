@@ -156,6 +156,7 @@ describe('/wie', () => {
             name: 'Eva Voorbeeld',
             on: true,
             role: Role.Owner,
+            savedState: 'state_1',
             secondStepDone: true,
             telegramNumbers: ['1001'],
             userId: 'user_1',

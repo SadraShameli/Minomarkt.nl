@@ -6,6 +6,7 @@ import {
     PackageForm,
     valuesOf,
 } from '~/admin/components/catalogue/package-form';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
 import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
 
 import { showWithShop } from '../coupons/show.tsx';
@@ -31,7 +32,7 @@ const dish = {
     name: 'Verzonnen soep',
     photoAddress: null,
     position: 0,
-    status: 'draft',
+    status: PRODUCT_STATUS.Draft,
 };
 
 function invent(
@@ -49,7 +50,7 @@ function invent(
             items,
             photos: [],
             shape: 1,
-            status: 'draft',
+            status: PRODUCT_STATUS.Draft,
             subject: 'package',
             subtitle: null,
             title: 'Verzonnen pakket',

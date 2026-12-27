@@ -182,7 +182,10 @@ describe('confirming', () => {
 
     it('asks again when the time filled up in between', async () => {
         vi.mocked(carryOutMove).mockImplementationOnce(ask);
-        const screen = await work?.carryOut(contextWith(), {});
+        const screen =
+            work && 'carryOut' in work
+                ? await work.carryOut(contextWith(), {})
+                : null;
         expect(screen && toText(screen)).toContain('[Ja, toch inplannen]');
     });
 
@@ -196,7 +199,10 @@ describe('confirming', () => {
             seenStart: momentOf(TODAY, '18:00').toISOString(),
             seenState: OrderState.Received,
         });
-        const screen = await work?.carryOut(contextWith(), {});
+        const screen =
+            work && 'carryOut' in work
+                ? await work.carryOut(contextWith(), {})
+                : null;
         expect(screen && toText(screen)).toContain(
             'Geef de nieuwe tijd zelf door aan de klant.',
         );

@@ -5,9 +5,10 @@ import {
     refundAmounts,
 } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { Dish, PackageLine } from '@minomarkt/shared/shapes/catalogue';
 import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
     DepositMode,
@@ -743,7 +744,7 @@ describe('what stays on a changed order', () => {
 });
 
 describe('packages', () => {
-    const copy = {
+    const copy: PackageLine = {
         itemId: 'item',
         items: [
             { dishId: 'dish', pieces: 1 },
@@ -753,8 +754,8 @@ describe('packages', () => {
         name: 'Verzonnen pakket',
         packageId: 'package',
         pieces: 1,
-        price: { discountCents: 500, rule: 'fixed_discount' },
-    } as const;
+        price: { discountCents: 500, rule: PriceRule.FixedDiscount },
+    };
 
     function packagedOrder(): OrderToChange {
         const lines = PATH_LINES.map((line) => ({ ...line, package: copy }));

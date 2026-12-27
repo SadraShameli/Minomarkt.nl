@@ -58,16 +58,16 @@ describe('readVisitor', () => {
         expect(readVisitor(request, '/store/shop/cart')).toBe('192.0.2.1');
     });
 
-    it.each([{}, { 'x-site-key': 'made up' }])(
-        'does not believe a made-up visitor',
-        (key) => {
-            const request = ask({ ...visitor, ...key });
-            expect(readVisitor(request, '/store/shop/cart')).toBeNull();
-            expect(readVisitor(request, '/auth/user/emailpass')).toBe(
-                '198.51.100.7',
-            );
-        },
-    );
+    it.each<Readonly<Record<string, string>>>([
+        {},
+        { 'x-site-key': 'made up' },
+    ])('does not believe a made-up visitor', (key) => {
+        const request = ask({ ...visitor, ...key });
+        expect(readVisitor(request, '/store/shop/cart')).toBeNull();
+        expect(readVisitor(request, '/auth/user/emailpass')).toBe(
+            '198.51.100.7',
+        );
+    });
 
     it('knows no visitor when the site names none', () => {
         const request = ask({ 'x-site-key': SITE_KEY });

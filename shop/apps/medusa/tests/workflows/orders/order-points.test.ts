@@ -71,6 +71,7 @@ function entry(
         cart_id: null,
         hold_until: null,
         point_value: null,
+        raw_point_value: null,
         expires_at: null,
         reason: null,
         person: null,

@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import texts from '~/admin/i18n/index';
+
 const CLOSED_PARTS = new Set([
     'auditLogs',
     'campaigns',
@@ -42,9 +44,9 @@ function formalIn(core: Texts, own: Texts, place = ''): string[] {
     });
 }
 
-async function loadTexts() {
+async function openDashboard(): Promise<void> {
     vi.resetModules();
-    return (await import('~/admin/i18n/index')).default;
+    await import('~/admin/i18n/index');
 }
 
 beforeEach(() => {
@@ -53,17 +55,17 @@ beforeEach(() => {
 
 describe('the texts of the dashboard', () => {
     it('start in Dutch', async () => {
-        await loadTexts();
+        await openDashboard();
         expect(localStorage.getItem('lng')).toBe('nl');
     });
 
     it('keep the language that a person chose', async () => {
         localStorage.setItem('lng', 'en');
-        await loadTexts();
+        await openDashboard();
         expect(localStorage.getItem('lng')).toBe('en');
     });
 
-    it("say je everywhere, also in Medusa's own pages", async () => {
+    it("say je everywhere, also in Medusa's own pages", () => {
         const folder = dirname(
             createRequire(__filename).resolve(
                 '@medusajs/dashboard/package.json',
@@ -72,12 +74,11 @@ describe('the texts of the dashboard', () => {
         const dutch: Texts = JSON.parse(
             readFileSync(join(folder, 'src/i18n/translations/nl.json'), 'utf8'),
         );
-        const { nl } = await loadTexts();
-        expect(formalIn(dutch, nl.translation)).toEqual([]);
+        expect(formalIn(dutch, texts.nl.translation)).toEqual([]);
     });
 
-    it('leave the words of Medusa alone in another language', async () => {
-        const { en, nl } = await loadTexts();
+    it('leave the words of Medusa alone in another language', () => {
+        const { en, nl } = texts;
         const { translation, ...parts } = nl;
         expect(en).toEqual(parts);
         expect(translation).toHaveProperty('login.mfa.description');

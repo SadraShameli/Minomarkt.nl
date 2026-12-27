@@ -179,6 +179,7 @@ export function inventPoints(
         cart_id: null,
         hold_until: null,
         point_value: null,
+        raw_point_value: null,
         expires_at: null,
         reason: null,
         person: null,
@@ -277,6 +278,7 @@ export function inventBooking(
         state: BookingState.Active,
         over_limit: false,
         person: null,
+        last_move: null,
         ...values,
     };
 }

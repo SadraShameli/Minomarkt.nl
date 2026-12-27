@@ -70,7 +70,7 @@ vi.mock('~/workflows/messages/raise-alert', async () => {
         },
     );
     return {
-        raiseAlert: (kind: string, subject: unknown, values: unknown) =>
+        raiseAlert: (kind: AlertKind, subject: unknown, values: object) =>
             raise({ kind, subject, values }),
     };
 });

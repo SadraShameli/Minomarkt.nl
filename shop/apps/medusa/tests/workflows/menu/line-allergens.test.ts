@@ -11,10 +11,12 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { DISH_MODULE } from '~/modules/dish/index';
 import { lineAllergens } from '~/workflows/menu/line-allergens';
 
-const TERMS_OF = {
+const TERMS_OF: Readonly<
+    Record<'choice' | 'product', Readonly<Record<string, readonly string[]>>>
+> = {
     choice: { garlic: ['milk'], plain: [] },
     product: { new: [], pizza: ['cheese', 'gluten'] },
-} as const satisfies Record<string, Record<string, readonly string[]>>;
+};
 
 const service = { listDishDetails: vi.fn(), listDishTerms: vi.fn() };
 

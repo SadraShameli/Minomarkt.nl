@@ -1,6 +1,7 @@
 import {
     type AmountsInput,
     changeAmounts,
+    type ChangedLine,
     type LedgerRow,
     moveAmounts,
     openRows,
@@ -225,7 +226,7 @@ class PathOrder {
             const shares = refunds
                 .flatMap(({ lines }) => lines)
                 .filter(({ lineId }) => lineId === line.lineId);
-            return shares.reduce(
+            return shares.reduce<ChangedLine>(
                 (left, share) => ({
                     ...left,
                     refundedPieces: left.refundedPieces - share.pieces,
@@ -285,7 +286,10 @@ class PathOrder {
                 this.lines.map(({ lineId }) => [lineId, newRate]),
             ),
         });
-        this.lines = moved.lines;
+        this.lines = this.lines.map((line, index) => ({
+            ...line,
+            ...moved.lines[index],
+        }));
         this.#book(AmountRowKind.Reversed, moved.reversedRows);
         this.#book(AmountRowKind.Sale, moved.saleRows);
     }

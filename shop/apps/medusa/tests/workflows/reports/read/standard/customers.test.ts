@@ -42,7 +42,7 @@ describe('the customers report', () => {
     const order = (
         number: number,
         placedAt: string,
-        keys: object,
+        keys: NonNullable<PretendOrder['record']>,
         cents = 1000,
     ): PretendOrder => ({
         number,
