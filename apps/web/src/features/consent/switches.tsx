@@ -2,7 +2,6 @@
 
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
 import { ChevronDown } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 
@@ -12,6 +11,7 @@ import { Enter } from '~/components/motion/enter';
 import { enterFoldContent } from '~/components/motion/fold-content';
 import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { hasReducedMotion } from '~/components/motion/reduced';
+import type { MotionStyle } from '~/components/motion/timing';
 import { Button } from '~/components/ui/button';
 import {
     Collapsible,
@@ -28,9 +28,7 @@ import { KindChoice } from './kind-choice';
 const KINDS = Object.values(ConsentKind);
 const EVERYTHING: Choice = { marketing: true, statistics: true };
 const CRUMB_ANGLES = [-150, -110, -75, -40, -10, 160] as const;
-const CRUMB_START = 12;
-const CRUMB_TIME = 0.7;
-const CRUMB_STEP = 0.018;
+const CRUMB_STEP = 18;
 
 export function ConsentSwitches() {
     const t = useTranslations('consent');
@@ -222,26 +220,20 @@ function Crumb({ angle, order }: CrumbProps) {
     const radius = 26 + (order % 3) * 9;
     const x = Math.cos((angle * Math.PI) / 180) * radius;
     const y = Math.sin((angle * Math.PI) / 180) * radius;
+    const style: MotionStyle = {
+        '--crumb-wait': `${order * CRUMB_STEP}ms`,
+        '--crumb-x': `${x}px`,
+        '--crumb-y': `${y}px`,
+    };
 
     return (
-        <motion.i
-            animate={{
-                opacity: [1, 1, 0],
-                scale: [0.4, 1, 0.8],
-                x: [CRUMB_START, CRUMB_START + x, CRUMB_START + x * 1.25],
-                y: [0, y, y + 34],
-            }}
+        <i
             aria-hidden
             className={cn(
-                'pointer-events-none absolute start-1/2 top-1/2 -m-[3.5px] size-1.75 rounded-[50%_42%_55%_46%]',
+                'pointer-events-none absolute start-1/2 top-1/2 -m-[3.5px] size-1.75 animate-throw-crumb rounded-[50%_42%_55%_46%]',
                 order % 2 === 0 ? 'bg-primary-700' : 'bg-primary-500',
             )}
-            initial={{ opacity: 0 }}
-            transition={{
-                delay: order * CRUMB_STEP,
-                duration: CRUMB_TIME,
-                ease: ['easeOut', 'easeIn'],
-            }}
+            style={style}
         />
     );
 }

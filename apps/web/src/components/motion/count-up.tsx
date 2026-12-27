@@ -1,15 +1,14 @@
 'use client';
 
 import { numberText } from '@minomarkt/shared/format';
-import { animate } from 'motion/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { runClock } from './clock';
 import { type Movement, usePlayOnEnter } from './enter';
 
 const NUMBER = /\d+(?:\.\d{3})*/;
 const COUNT_WAIT = 100;
 const COUNT_TIME = 1100;
-const SECOND = 1000;
 
 export interface CountedText {
     readonly after: string;
@@ -51,21 +50,21 @@ function slowDown(progress: number): number {
 
 export function CountUp({ children }: { readonly children: string }) {
     const [progress, setProgress] = useState(1);
+    const number = useRef<HTMLSpanElement>(null);
     const counted = findNumber(children);
 
     usePlayOnEnter(({ isOpening, wait }): readonly Movement[] => {
-        if (isOpening || !counted) {
+        if (isOpening || !number.current) {
             return [];
         }
-        setProgress(0);
-        const count = animate(0, 1, {
-            delay: (wait + COUNT_WAIT) / SECOND,
-            duration: COUNT_TIME / SECOND,
-            ease: slowDown,
-            onUpdate: setProgress,
-        });
 
-        return [{ finish: () => count.complete(), finished: count.finished }];
+        return [
+            runClock(
+                number.current,
+                { delay: wait + COUNT_WAIT, duration: COUNT_TIME },
+                (share) => setProgress(slowDown(share)),
+            ),
+        ];
     });
 
     if (!counted) {
@@ -78,6 +77,7 @@ export function CountUp({ children }: { readonly children: string }) {
             <span
                 aria-hidden="true"
                 className="inline-grid text-end whitespace-nowrap"
+                ref={number}
             >
                 <span className="invisible col-start-1 row-start-1 select-none">
                     {counted.number}

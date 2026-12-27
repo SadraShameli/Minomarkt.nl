@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { GlidingMarker } from '~/components/motion/gliding-marker';
 import {
     NavigationMenu,
     NavigationMenuItem,
@@ -12,7 +13,6 @@ import {
 import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
-import { AccountNavigationMarker } from './account-navigation-marker';
 import { accountAddress, AccountSection, currentMark } from './sections';
 import { SignOut } from './sign-out';
 
@@ -55,6 +55,8 @@ const ICON_WIDTH = 'w-[calc(clamp(46px,13vw,58px)*var(--drawing-scale))]';
 
 const LINK =
     'relative flex min-w-touch flex-col items-center gap-[5px] rounded-md p-0 text-[14px] leading-[1.2] font-bold tracking-normal whitespace-nowrap transition-colors max-[379px]:text-[13px] max-[379px]:tracking-[-0.01em] max-[349px]:text-[12px] max-[349px]:tracking-[-0.03em] desktop:h-12 desktop:flex-row desktop:rounded-pill desktop:px-[clamp(14px,2.2vw,22px)] desktop:text-[18px] desktop:hover:bg-current/12 desktop:focus-visible:rounded-pill [&>span]:contents';
+
+const MARKER = 'rounded-pill bg-(--account-marker)';
 
 const CHOSEN_LINK =
     'desktop:text-(--account-marker-ink) desktop:hover:bg-transparent';
@@ -105,8 +107,9 @@ export function AccountNavigation({
                                     }
                                 >
                                     {isChosen && (
-                                        <AccountNavigationMarker
+                                        <GlidingMarker
                                             className={cn(
+                                                MARKER,
                                                 'inset-x-0 top-0 mx-auto h-9 desktop:inset-0 desktop:h-auto desktop:w-auto',
                                                 ICON_WIDTH,
                                             )}
@@ -178,8 +181,8 @@ export function AccountTabs({ section }: { readonly section: AccountSection }) {
                         key={target}
                     >
                         {isChosen && (
-                            <AccountNavigationMarker
-                                className="inset-0"
+                            <GlidingMarker
+                                className={cn(MARKER, 'inset-0')}
                                 name="account-tabs"
                             />
                         )}

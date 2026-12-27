@@ -1,9 +1,10 @@
 'use client';
 
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import {
     type ComponentType,
     lazy,
+    type ReactNode,
     Suspense,
     useDeferredValue,
     useEffect,
@@ -16,11 +17,10 @@ import { Magnifier as Handle } from '~/components/drawings/magnifier';
 import { MagnifierShine } from '~/components/drawings/magnifier-shine';
 import type { DrawingName } from '~/components/drawings/names';
 import { play } from '~/components/motion/effects';
-import {
-    hasReducedMotion,
-    useReducedMotion,
-} from '~/components/motion/reduced';
+import { useHasChanged, useLeaving } from '~/components/motion/presence';
+import { hasReducedMotion } from '~/components/motion/reduced';
 import { Easing } from '~/components/motion/timing';
+import { cn } from '~/lib/utils';
 
 type Picture = ComponentType<DrawingProps>;
 
@@ -89,9 +89,32 @@ const PICTURES: Partial<Record<DrawingName, Picture>> = {
     ),
 };
 
-const SWAP_SECONDS = 0.62;
 const SHAKE_MS = 700;
 const SHAKE = [0, -9, 8, -6, 4, 0];
+
+function SwappedPicture({
+    children,
+    slidesIn,
+}: {
+    readonly children: ReactNode;
+    readonly slidesIn: boolean;
+}) {
+    const picture = useRef<HTMLSpanElement>(null);
+    const isLeaving = useLeaving(picture);
+
+    return (
+        <span
+            className={cn(
+                'absolute inset-[11.36%] transition-[rotate,translate] duration-620 ease-soft motion-reduce:transition-none',
+                slidesIn && 'starting:translate-x-[140%] starting:rotate-24',
+                isLeaving && '-translate-x-[140%] -rotate-24',
+            )}
+            ref={picture}
+        >
+            {children}
+        </span>
+    );
+}
 
 interface MagnifierProps {
     readonly name: DrawingName;
@@ -100,8 +123,8 @@ interface MagnifierProps {
 
 export function Magnifier({ name, shakes }: MagnifierProps) {
     const element = useRef<HTMLDivElement>(null);
-    const isStill = useReducedMotion();
     const shown = useDeferredValue(name);
+    const isSwapped = useHasChanged(shown);
     const Picture = PICTURES[shown] ?? Bag;
 
     useEffect(() => {
@@ -124,19 +147,9 @@ export function Magnifier({ name, shakes }: MagnifierProps) {
             <span className="absolute start-[10%] top-[10%] size-[58.67%] overflow-hidden rounded-full">
                 <Suspense fallback={null}>
                     <AnimatePresence initial={false}>
-                        <motion.span
-                            animate={{ rotate: 0, x: 0 }}
-                            className="absolute inset-[11.36%]"
-                            exit={{ rotate: -24, x: '-140%' }}
-                            initial={{ rotate: 24, x: '140%' }}
-                            key={shown}
-                            transition={{
-                                duration: isStill ? 0 : SWAP_SECONDS,
-                                ease: Easing.Soft,
-                            }}
-                        >
+                        <SwappedPicture key={shown} slidesIn={isSwapped}>
                             <Picture className="size-full overflow-visible" />
-                        </motion.span>
+                        </SwappedPicture>
                     </AnimatePresence>
                 </Suspense>
             </span>

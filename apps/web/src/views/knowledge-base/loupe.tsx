@@ -1,39 +1,35 @@
 'use client';
 
-import {
-    animate,
-    type AnimationPlaybackControls,
-    useInView,
-    useMotionValueEvent,
-    useSpring,
-} from 'motion/react';
+import { useInView } from 'motion/react';
 import { type ReactNode, useEffect, useEffectEvent, useRef } from 'react';
 
+import { runClock } from '~/components/motion/clock';
 import { useReducedMotion } from '~/components/motion/reduced';
-
-interface Point {
-    readonly x: number;
-    readonly y: number;
-}
+import { type Point, startSpring } from '~/components/motion/spring';
 
 const START: Point = { x: 150, y: 60 };
 const LENS: Point = { x: 156, y: 286 };
 const RESTING: Point = { x: 85, y: -95 };
 const DRIFT_REACH = 105;
-const DRIFT_WAIT = 1.3;
-const DRIFT_SECONDS = 2.4;
+const DRIFT_WAIT = 1300;
+const DRIFT_TIME = 2400;
+const SECOND = 1000;
 const MAGNIFICATION = 1.7;
 const SPRING = { damping: 15, stiffness: 60 };
 const LEFT_EDGE = -20;
 const FARTHEST = { bottom: 60, left: -40, right: 200, top: -200 };
 const MOUSE = 'mouse';
+const PARTS = [
+    ['glass', 1],
+    ['image', -MAGNIFICATION],
+] as const;
 
 function clamp(value: number, lowest: number, highest: number): number {
     return Math.min(highest, Math.max(lowest, value));
 }
 
 export function driftAt(share: number): Point {
-    const seconds = share * DRIFT_SECONDS;
+    const seconds = (share * DRIFT_TIME) / SECOND;
     const reach = DRIFT_REACH * (1 - share);
     return {
         x: RESTING.x + Math.cos(seconds * 0.55 + 2.6) * reach,
@@ -60,6 +56,17 @@ function placeInDrawing(
         : new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
 }
 
+function showLoupe(place: Element, { x, y }: Point): void {
+    for (const [name, share] of PARTS) {
+        const part = place.querySelector<SVGGElement>(
+            `[data-part=${CSS.escape(name)}]`,
+        );
+        if (part) {
+            part.style.translate = `${x * share}px ${y * share}px`;
+        }
+    }
+}
+
 export function MovingLoupe({
     children,
     className,
@@ -68,48 +75,24 @@ export function MovingLoupe({
     readonly className?: string;
 }) {
     const place = useRef<HTMLDivElement>(null);
-    const drift = useRef<AnimationPlaybackControls | null>(null);
+    const spring = useRef<ReturnType<typeof startSpring> | null>(null);
+    const drift = useRef<Animation | null>(null);
     const isInView = useInView(place);
     const isStill = useReducedMotion();
-    const x = useSpring(START.x, SPRING);
-    const y = useSpring(START.y, SPRING);
-
-    const show = (): void => {
-        const across = x.get();
-        const down = y.get();
-        const parts = [
-            ['glass', 1],
-            ['image', -MAGNIFICATION],
-        ] as const;
-        for (const [name, share] of parts) {
-            const part = place.current?.querySelector<SVGGElement>(
-                `[data-part=${CSS.escape(name)}]`,
-            );
-            if (part) {
-                part.style.translate = `${across * share}px ${down * share}px`;
-            }
-        }
-    };
-    useMotionValueEvent(x, 'change', show);
-    useMotionValueEvent(y, 'change', show);
-
-    const moveTo = (point: Point): void => {
-        x.set(point.x);
-        y.set(point.y);
-    };
 
     const startDrift = useEffectEvent((): void => {
-        drift.current?.stop();
-        drift.current = animate(0, 1, {
-            delay: DRIFT_WAIT,
-            duration: DRIFT_SECONDS,
-            ease: 'linear',
-            onUpdate: (share) => {
-                if (share > 0) {
-                    moveTo(driftAt(share));
-                }
-            },
-        });
+        drift.current?.cancel();
+        drift.current =
+            place.current &&
+            runClock(
+                place.current,
+                { delay: DRIFT_WAIT, duration: DRIFT_TIME },
+                (share) => {
+                    if (share > 0) {
+                        spring.current?.moveTo(driftAt(share));
+                    }
+                },
+            );
     });
 
     const follow = useEffectEvent((event: PointerEvent): void => {
@@ -117,10 +100,21 @@ export function MovingLoupe({
         const pointer = drawing && placeInDrawing(drawing, event);
         const point = pointer && glassUnder(pointer);
         if (event.pointerType === MOUSE && point) {
-            moveTo(point);
+            spring.current?.moveTo(point);
             startDrift();
         }
     });
+
+    useEffect(() => {
+        const started = startSpring(SPRING, START, (shown) => {
+            if (place.current) {
+                showLoupe(place.current, shown);
+            }
+        });
+        spring.current = started;
+
+        return () => started.stop();
+    }, []);
 
     useEffect(() => {
         const opening = place.current?.closest('section');
@@ -131,7 +125,7 @@ export function MovingLoupe({
         startDrift();
         opening.addEventListener('pointermove', move, { passive: true });
         return () => {
-            drift.current?.stop();
+            drift.current?.cancel();
             opening.removeEventListener('pointermove', move);
         };
     }, [isInView, isStill]);

@@ -140,6 +140,29 @@
     }
 }
 
+@keyframes throw-crumb {
+    from {
+        animation-timing-function: ease-out;
+        opacity: 1;
+        scale: 0.4;
+        translate: 12px 0;
+    }
+
+    50% {
+        animation-timing-function: ease-in;
+        opacity: 1;
+        scale: 1;
+        translate: calc(12px + var(--crumb-x)) var(--crumb-y);
+    }
+
+    to {
+        opacity: 0;
+        scale: 0.8;
+        translate: calc(12px + var(--crumb-x) * 1.25)
+            calc(var(--crumb-y) + 34px);
+    }
+}
+
 @keyframes enter-appear {
     from {
         opacity: 0;
@@ -263,6 +286,7 @@
     --animate-enter-mark: enter-dot 500ms var(--ease-spring)
         calc(var(--enter-wait) + 700ms) backwards;
     --animate-shutter: store-shutter 1.9s ease-out 0.25s both;
+    --animate-throw-crumb: throw-crumb 700ms var(--crumb-wait) both;
     --animate-late: entrance-late 0.3s 3s backwards;
     --animate-reveal-drawing: reveal-drawing var(--drawing-time, 700ms)
         var(--drawing-ease, var(--ease-soft)) var(--drawing-wait, 0ms) backwards;
