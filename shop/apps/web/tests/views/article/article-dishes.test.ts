@@ -19,7 +19,7 @@ const menu = {
     dishes: [
         ...['p1', 'p2', 'p3', 'p4', 'k1', 'k2', 'cola'].map((id) =>
             sampleDish(id),
-       ),
+        ),
         sampleDish('op', { availability: DishAvailability.SoldOut }),
         sampleDish('verborgen', { hiddenFromList: true }),
     ],
