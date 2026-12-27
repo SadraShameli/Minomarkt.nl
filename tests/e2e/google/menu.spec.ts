@@ -82,7 +82,7 @@ async function makeReady(google: GoogleShop): Promise<void> {
     await google.connect();
 }
 
-const StoredLinks = z.object({ menu: z.unknown() });
+const StoredLinks = z.object({ menu: z.unknown().optional() });
 
 async function takeMenuPageAway(ownerPage: Page): Promise<() => Promise<void>> {
     const content = new ContentAdmin(ownerPage);

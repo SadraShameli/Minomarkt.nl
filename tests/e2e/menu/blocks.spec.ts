@@ -15,10 +15,10 @@ import {
 } from './shop-data.ts';
 
 const StoredPage = z.object({
-    googleText: z.unknown(),
-    photoOfPackage: z.unknown(),
-    text: z.unknown(),
-    title: z.unknown(),
+    googleText: z.unknown().optional(),
+    photoOfPackage: z.unknown().optional(),
+    text: z.unknown().optional(),
+    title: z.unknown().optional(),
 });
 
 const PACKAGES_PAGE = '/globals/packages-page';
