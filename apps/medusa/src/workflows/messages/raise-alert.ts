@@ -107,22 +107,15 @@ function dashboardMessage({ key, kind, now, subject }: Alert): NewMessage {
 }
 
 function isAboutMail({ kind, values }: AlertInput): boolean {
-    switch (kind) {
-        case AlertKind.KeysUnreadable: {
-            const { service } = ALERT_VALUES[kind].parse(values);
-            return service === KeyedService.Lettermint;
-        }
-        case AlertKind.MailLimitReached: {
-            return true;
-        }
-        case AlertKind.MessageFailed: {
-            const { channel } = ALERT_VALUES[kind].parse(values);
-            return channel === MessageChannel.Email;
-        }
-        default: {
-            return false;
-        }
+    if (kind === AlertKind.KeysUnreadable) {
+        const { service } = ALERT_VALUES[kind].parse(values);
+        return service === KeyedService.Lettermint;
     }
+    if (kind === AlertKind.MessageFailed) {
+        const { channel } = ALERT_VALUES[kind].parse(values);
+        return channel === MessageChannel.Email;
+    }
+    return kind === AlertKind.MailLimitReached;
 }
 
 async function mailboxMessages(

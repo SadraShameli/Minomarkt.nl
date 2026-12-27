@@ -103,7 +103,9 @@ describe('a form of the catalogue', () => {
             <FormSection
                 isSaving={false}
                 onSave={async () => ({ answer: 'prod_2', isSaved: true })}
-                onSaved={(answer) => wasHeld(answer, typedForms.isAny())}
+                onSaved={(answer) => {
+                    wasHeld(answer, typedForms.isAny());
+                }}
                 title="Pakket"
                 values={{ title: '' }}
             >

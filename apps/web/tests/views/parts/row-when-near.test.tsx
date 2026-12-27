@@ -21,7 +21,7 @@ async function makeRow() {
             label="Populaire gerechten"
             names={{ next: 'Volgende', previous: 'Vorige' }}
         >
-            <a href="/product/kapsalon/">Kapsalon</a>
+            <a href="#kapsalon">Kapsalon</a>
         </RowWhenNear>
     );
 }

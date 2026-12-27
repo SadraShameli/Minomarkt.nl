@@ -11,7 +11,7 @@ export function ButtonWaiting() {
             aria-hidden
             aria-label={undefined}
             className="absolute inset-0 m-auto size-[1em] border-2"
-            role={undefined}
+            role="presentation"
         />
     );
 }

@@ -86,7 +86,7 @@ it('takes no words of an error for a place in the code', () => {
     const words = `Failed for\n    at ${NAME} (${STREET}:12:3)\nat ${KEY}:1:2`;
     const cause = new Error(words);
     const repeated = new Error(words, { cause });
-    repeated.stack += `\n\n    at ${NAME} (${STREET}:12:3)\nat ${KEY}:1:2`;
+    repeated.stack = `${repeated.stack ?? ''}\n\n    at ${NAME} (${STREET}:12:3)\nat ${KEY}:1:2`;
     const changed = new Error(`Failed\n    at ${NAME} of ${STREET}`);
     changed.message = 'Failed';
     captureError(repeated, { tag: 'proof' });

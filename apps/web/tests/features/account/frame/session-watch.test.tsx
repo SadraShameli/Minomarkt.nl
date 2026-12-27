@@ -11,7 +11,7 @@ const {
     replaceAddress,
     replaceMessages,
 } = vi.hoisted(() => ({
-    askToReload: vi.fn(),
+    askToReload: vi.fn<(text: string, keepTyped: () => boolean) => void>(),
     hasSessionEnded: vi.fn(),
     nameVisitor: vi.fn(),
     replaceAddress: vi.fn(),
@@ -164,8 +164,7 @@ describe('a page with a changed form', () => {
         fireEvent.input(screen.getByRole('checkbox'));
         hasSessionEnded.mockResolvedValue(true);
         await happens('focus');
-        const [, keepTyped] = askToReload.mock.calls[0] ?? [];
-        expect(keepTyped()).toBe(false);
+        expect(askToReload.mock.calls[0]?.[1]()).toBe(false);
     });
 
     it('gives the checkout a link to sign in', async () => {

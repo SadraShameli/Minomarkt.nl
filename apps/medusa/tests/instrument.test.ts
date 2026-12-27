@@ -8,7 +8,7 @@ vi.mock('@minomarkt/observability/sentry', () => ({ startReports: vi.fn() }));
 
 it('keeps a quiet connection as long as it is told', async () => {
     vi.stubEnv('KEEP_ALIVE_TIMEOUT', '95000');
-    await import('@minomarkt/medusa/instrument.mts');
+    await import('@minomarkt/medusa/instrument.mjs');
     const server = createServer();
     channel('tracing:net.server.listen:asyncStart').publish({ server });
     expect(server.keepAliveTimeout).toBe(95_000);

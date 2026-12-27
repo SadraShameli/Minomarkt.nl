@@ -39,7 +39,7 @@ export function PhoneMenu({ isOpen, onOpenChange, ...menu }: PhoneMenuProps) {
     function isInMenu(place: Element): boolean {
         return (
             place.matches(FOCUS_GUARD) ||
-            document.getElementById(id)?.contains(place) === true
+            document.querySelector(`#${id}`)?.contains(place) === true
         );
     }
 

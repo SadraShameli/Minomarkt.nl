@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { RecordedClient } from '~/features/error-reports/recording';
+
 const sentry = vi.hoisted(() => ({
     addEventProcessor: vi.fn(),
     replayIntegration: vi.fn(),
@@ -23,7 +25,11 @@ const PRIVATE = '/afrekenen/bestelling-ontvangen/1/?key=invented';
 
 const stop = vi.fn();
 const addIntegration = vi.fn();
-const options = {};
+const options: ReturnType<RecordedClient['getOptions']> = {
+    integrations: [],
+    stackParser: () => [],
+    transport: vi.fn(),
+};
 const getOptions = vi.fn(() => options);
 
 async function follow() {
@@ -58,7 +64,7 @@ describe('a recording', () => {
         await follow();
         await sayYes();
         expect(addIntegration).toHaveBeenCalledTimes(1);
-        expect(options).toEqual({
+        expect(options).toMatchObject({
             replaysOnErrorSampleRate: 1,
             replaysSessionSampleRate: 0,
         });

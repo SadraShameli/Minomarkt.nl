@@ -64,7 +64,13 @@ export const queueMessage = createStep(
     },
 );
 
-const raiseAlertStep = createStep('raise-alert', async (alert: unknown) => {
+interface RaisedAlert {
+    readonly kind: string;
+    readonly subject: object;
+    readonly values: object;
+}
+
+const raiseAlertStep = createStep('raise-alert', async (alert: RaisedAlert) => {
     flows.raiseAlert(alert);
     return new StepResponse(null);
 });
