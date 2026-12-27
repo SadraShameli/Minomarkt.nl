@@ -1,6 +1,7 @@
 import { globSync } from 'node:fs';
 import path from 'node:path';
 
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import { isUnder } from '~/lib/paths';
@@ -8,6 +9,7 @@ import { apiRoutes, folders, routes } from '~/lib/routes';
 
 const APP = path.join(import.meta.dirname, '../../src/app');
 const PART = 'invented';
+const CHANGING: ReadonlySet<string> = new Set([PART, DEFAULT_LOCALE]);
 
 const FOR_EVERY_ADDRESS = new Set(['[...path]', '[...missing]', '[...slug]']);
 const WITHOUT_OWN_FILE = new Set([
@@ -31,7 +33,7 @@ const PLACED = [allergen, category, diet, dish, ingredient, deal, tag].map(
 );
 
 type Address =
-    string | ((first: string, second: string, third: string) => string);
+    string | ((first: string, second: Locale, third: string) => string);
 
 interface Addresses {
     readonly [name: string]: Address | Addresses;
@@ -57,7 +59,9 @@ function addressesIn(list: Addresses): string[] {
             return addressesIn(entry);
         }
         return withoutEnd(
-            typeof entry === 'string' ? entry : entry(PART, PART, PART),
+            typeof entry === 'string'
+                ? entry
+                : entry(PART, DEFAULT_LOCALE, PART),
         );
     });
 }
@@ -67,9 +71,10 @@ function belongsTo(address: string, file: string): boolean {
     const known = file.split('/');
     return (
         asked.length === known.length &&
-        known.every(
-            (part, place) =>
-                asked[place] === (part.startsWith('[') ? PART : part),
+        known.every((part, place) =>
+            part.startsWith('[')
+                ? CHANGING.has(asked[place] ?? '')
+                : asked[place] === part,
         )
     );
 }

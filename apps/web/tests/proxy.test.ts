@@ -525,7 +525,10 @@ const PAGE = { accept: 'text/html,*/*;q=0.8' };
 
 function askPage(
     path: string,
-    { accepted, cookie }: { accepted?: string; cookie?: string } = {},
+    {
+        accepted,
+        cookie,
+    }: { accepted?: string | undefined; cookie?: string | undefined } = {},
 ) {
     return ask(path, {
         headers: {

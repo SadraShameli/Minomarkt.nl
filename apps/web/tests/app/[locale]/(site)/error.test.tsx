@@ -25,7 +25,11 @@ it('offers the phone number of the footer', () => {
     );
     render(
         <ChosenPages addresses={USUAL_ADDRESSES}>
-            <SiteFault error={new Error('Invented fault')} retry={vi.fn()} />
+            <SiteFault
+                error={new Error('Invented fault')}
+                reset={vi.fn()}
+                retry={vi.fn()}
+            />
         </ChosenPages>,
     );
     expect(

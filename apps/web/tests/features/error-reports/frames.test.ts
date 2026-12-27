@@ -6,10 +6,13 @@ it.each([
     ['./.next/server/chunks/a.js', 'app:///.next/server/chunks/a.js'],
     ['/app/server.js', '/app/server.js'],
     ['native', 'native'],
-    [undefined, undefined],
 ])('turns %s into a path Sentry finds the source map for', (from, to) => {
     expect(withAbsoluteFilename({ filename: from, lineno: 9 })).toEqual({
         filename: to,
         lineno: 9,
     });
+});
+
+it('leaves a place without a file as it is', () => {
+    expect(withAbsoluteFilename({ lineno: 9 })).toEqual({ lineno: 9 });
 });

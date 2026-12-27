@@ -121,7 +121,7 @@ describe('the groups of dishes on the home page', () => {
         const names = ['a', 'b', 'c', 'd'];
         const places = [null, 2, null, 1];
         const categories = names.map((id, position) =>
-            category(id, { homePosition: places[position], position }),
+            category(id, { homePosition: places[position] ?? null, position }),
         );
         const dishes = names.map((id) =>
             dish(`dish-${id}`, {
