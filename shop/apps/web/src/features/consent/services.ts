@@ -141,8 +141,8 @@ export const SERVICES: readonly ConsentService[] = [
             ),
             inTab(
                 'mino-order-again-*',
-                'Voorkomt dat een link om opnieuw te bestellen dubbel bestelt',
-                'Tot de bestelling in je winkelmandje staat, of tot je het tabblad sluit',
+                'Zorgt dat een link om opnieuw te bestellen maar één keer bestelt',
+                'Tot de gerechten in je winkelmandje liggen, of tot je het tabblad sluit',
             ),
             inTab(
                 'mino-form-draft',
