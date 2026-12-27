@@ -11,9 +11,9 @@ export type CheckoutPart = (typeof CheckoutPart)[keyof typeof CheckoutPart];
 export type PartMarks = Readonly<Record<CheckoutPart, boolean>>;
 
 export const CHECKOUT_STEPS = [
-    { label: 'Gegevens', part: CheckoutPart.Details },
-    { label: 'Afhalen', part: CheckoutPart.Pickup },
-    { label: 'Betaling', part: CheckoutPart.Payment },
+    { name: 'steps.details', part: CheckoutPart.Details },
+    { name: 'steps.pickup', part: CheckoutPart.Pickup },
+    { name: 'payment', part: CheckoutPart.Payment },
 ] as const;
 
 export const NO_PART: PartMarks = {

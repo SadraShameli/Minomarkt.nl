@@ -6,6 +6,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { CartSubject } from '@minomarkt/shared/values/order';
 
 import { removedCouponText } from '~/components/problem-text/cart';
+import { readShopWords } from '~/components/problem-text/read-shop-words';
 import { refusalText } from '~/features/cart/cart-texts';
 import { joinCarts, makeCart } from '~/server/shop';
 
@@ -64,8 +65,11 @@ export async function joinCart(): Promise<readonly string[]> {
     if (lost.length > 0) {
         await keepToldCoupons(lost.map(({ name }) => name));
     }
+    const words = await readShopWords();
     return [
-        ...lost.map(({ name, problem }) => removedCouponText(name, problem)),
-        ...cart.problems.map(refusalText),
+        ...lost.map(({ name, problem }) =>
+            removedCouponText(name, problem, words),
+        ),
+        ...cart.problems.map((problem) => refusalText(problem, words)),
     ];
 }

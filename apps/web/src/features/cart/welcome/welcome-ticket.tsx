@@ -1,6 +1,7 @@
 'use client';
 
 import { Check } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Digits } from '~/components/motion/digits';
@@ -24,18 +25,11 @@ import {
     welcomeState,
 } from './welcome-state';
 
-const COPY_LABELS: Readonly<Record<CopyState, string>> = {
-    [CopyState.Copied]: 'Gekopieerd',
-    [CopyState.Ready]: 'Kopieer',
-    [CopyState.Selected]: 'Geselecteerd',
-};
-
-const MESSAGES: Readonly<Record<WelcomeState, string>> = {
-    [WelcomeState.Applied]: 'De welkomstkorting zit al in je winkelmandje.',
-    [WelcomeState.Available]: 'Wordt automatisch toegepast in je winkelmandje.',
-    [WelcomeState.Used]:
-        'De welkomstkorting geldt alleen voor je eerste online bestelling.',
-};
+const COPY_LABELS = {
+    [CopyState.Copied]: 'copied',
+    [CopyState.Ready]: 'copy',
+    [CopyState.Selected]: 'selected',
+} as const;
 
 function useWelcomeState(): WelcomeState {
     const { cart } = useCart();
@@ -69,14 +63,15 @@ function useWelcomeState(): WelcomeState {
 }
 
 function CodeToCopy({ code }: { readonly code: string }) {
+    const t = useTranslations('cart.welcome');
     const value = useRef<HTMLElement>(null);
     const { copy, state } = useCopy(code, value);
-    const label = COPY_LABELS[state];
+    const label = t(COPY_LABELS[state]);
 
     return (
         <div className="grid grid-cols-[auto_auto] items-center justify-start gap-x-space-14-16 gap-y-2 desktop:flex">
             <span className="col-span-full text-[16px] desktop:text-[18px]">
-                Of gebruik de code
+                {t('orCode')}
             </span>
             <strong
                 className="text-24-28 leading-[1.2] font-extrabold tracking-[0.02em] whitespace-nowrap"
@@ -120,12 +115,13 @@ function LinkOfState({
     readonly order: PageLink;
     readonly state: WelcomeState;
 }): ReactNode {
+    const t = useTranslations('cart.welcome');
     switch (state) {
         case WelcomeState.Applied: {
             return (
                 <ArrowLink
                     link={{
-                        title: 'Bekijk je winkelmandje',
+                        title: t('toCart'),
                         url: routes.cart,
                     }}
                     prefetch={false}
@@ -148,6 +144,8 @@ export function WelcomeTicket({
     readonly offer: Offer;
     readonly order: PageLink;
 }) {
+    const t = useTranslations('cart.welcome');
+    const locale = useLocale();
     const state = useWelcomeState();
     const isUsed = state === WelcomeState.Used;
 
@@ -166,7 +164,7 @@ export function WelcomeTicket({
         >
             <div className="grid justify-items-start gap-space-9-10">
                 <p className="text-[17px] leading-[1.3] font-bold text-balance desktop:text-[21px]">
-                    {MESSAGES[state]}
+                    {t(state)}
                 </p>
                 {state === WelcomeState.Available && (
                     <CodeToCopy code={offer.code} />
@@ -175,7 +173,7 @@ export function WelcomeTicket({
             </div>
             {!isUsed && (
                 <ul className="grid gap-2 text-[15px] leading-[1.35] desktop:text-[length:inherit]">
-                    {conditionsOf(offer).map((condition) => (
+                    {conditionsOf(offer, t, locale).map((condition) => (
                         <Condition key={condition}>{condition}</Condition>
                     ))}
                 </ul>

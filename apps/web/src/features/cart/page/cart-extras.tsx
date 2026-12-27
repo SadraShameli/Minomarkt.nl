@@ -4,6 +4,7 @@ import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { useInView } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { type Ref, useRef, useState } from 'react';
 
 import type { PageLink } from '~/components/page/arrow-link';
@@ -37,6 +38,7 @@ function CartDishes({ place, ...row }: PlacedDishesProps) {
 }
 
 function SteadyExtras({ dishes, ...row }: CartDishesProps) {
+    const t = useTranslations('cart');
     const place = useRef<HTMLElement>(null);
     const isSeen = useInView(place);
     const [shown, setShown] = useState(dishes);
@@ -50,7 +52,7 @@ function SteadyExtras({ dishes, ...row }: CartDishesProps) {
             {...row}
             dishes={shown}
             place={place}
-            title="Lekker erbij"
+            title={t('extras')}
         />
     );
 }
@@ -60,5 +62,7 @@ export function CartExtras(props: CartDishesProps) {
 }
 
 export function CartFavourites(props: CartDishesProps) {
-    return <CartDishes {...props} title="Favorieten" />;
+    const t = useTranslations('cart');
+
+    return <CartDishes {...props} title={t('favourites')} />;
 }

@@ -5,19 +5,14 @@ import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { AnimatePresence } from 'motion/react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
 import { useCart } from '~/features/cart/cart-provider';
-import { AmountRow, TotalRow, vatLabel, vatPerRate } from '~/features/order';
+import { AmountRow, TotalRow, vatPerRate, VatRow } from '~/features/order';
+import { discountText } from '~/lib/extra-amount';
 
 import { FoldingRow } from './folding-item';
-
-function couponLabel({ code, pieces }: CartView['coupons'][number]): string {
-    const label = `Kortingscode ${code.toUpperCase()}`;
-    return pieces === null
-        ? label
-        : `${label} voor ${pieces} ${pieces === 1 ? 'product' : 'producten'}`;
-}
 
 function Amount({
     cents,
@@ -26,10 +21,14 @@ function Amount({
     readonly cents: Cents;
     readonly isDiscount?: boolean;
 }) {
+    const locale = useLocale();
+
     return (
         <WaitingPart>
             <GlidingNumber>
-                {`${isDiscount ? '-' : ''}${amountText(cents)}`}
+                {isDiscount
+                    ? discountText(cents, locale)
+                    : amountText(cents, { locale })}
             </GlidingNumber>
         </WaitingPart>
     );
@@ -50,6 +49,8 @@ export function AmountLines({
 }: {
     readonly cart: Pick<CartView, 'amounts' | 'coupons'>;
 }) {
+    const t = useTranslations('common.amounts');
+    const cartWords = useTranslations('cart');
     const { waitsForTotal } = useCart();
     const { depositCents, goodsCents, lines, total } = amounts;
     const isDepositInside = !lines.some(
@@ -59,36 +60,39 @@ export function AmountLines({
     return (
         <Waiting isWaiting={waitsForTotal}>
             <dl className="text-17-19 tabular-nums">
-                <AmountRow label="Subtotaal">
+                <AmountRow label={t('subtotal')}>
                     <DishAmount cents={goodsCents - total.packageCents} />
                 </AmountRow>
                 {depositCents > 0 && (
                     <AmountRow
                         isSmall={isDepositInside}
-                        label={
-                            isDepositInside
-                                ? 'waarvan statiegeld'
-                                : 'Statiegeld'
-                        }
+                        label={t(isDepositInside ? 'depositInside' : 'deposit')}
                     >
                         <DishAmount cents={depositCents} />
                     </AmountRow>
                 )}
                 <AnimatePresence initial={false}>
-                    {coupons.map((coupon) => (
+                    {coupons.map(({ code, pieces, savingCents }) => (
                         <AmountRow
                             as={FoldingRow}
-                            key={coupon.code}
-                            label={couponLabel(coupon)}
+                            key={code}
+                            label={
+                                pieces === null
+                                    ? t('coupon', { code: code.toUpperCase() })
+                                    : cartWords('couponFor', {
+                                          code: code.toUpperCase(),
+                                          pieces,
+                                      })
+                            }
                         >
-                            <Amount cents={coupon.savingCents} isDiscount />
+                            <Amount cents={savingCents} isDiscount />
                         </AmountRow>
                     ))}
                     {total.pointsCents > 0 && (
                         <AmountRow
                             as={FoldingRow}
                             key="points"
-                            label="Mino Punten"
+                            label={t('points')}
                         >
                             <Amount cents={total.pointsCents} isDiscount />
                         </AmountRow>
@@ -98,9 +102,9 @@ export function AmountLines({
                     <Amount cents={total.netCents} />
                 </TotalRow>
                 {vatPerRate(amounts).map(({ cents, rate }) => (
-                    <AmountRow isSmall key={rate} label={vatLabel(rate)}>
+                    <VatRow key={rate} rate={rate}>
                         <Amount cents={cents} />
-                    </AmountRow>
+                    </VatRow>
                 ))}
             </dl>
         </Waiting>

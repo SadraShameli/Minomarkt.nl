@@ -10,10 +10,10 @@ export const checkout = {
         'Ik begrijp dat ik mijn bestelling zelf moet ophalen. Wij bezorgen niet. Door je bestelling te plaatsen ga je akkoord met ons <link>privacybeleid</link>.',
     details: {
         addresses: 'Kies een opgeslagen adres',
-        confirmation: 'Je bevestiging gaat naar <email>{email}</email>.',
+        confirmation: 'Je bevestiging gaat naar <strong>{email}</strong>.',
         firstName: 'Voornaam',
         lastName: 'Achternaam',
-        news: 'Berichten over je bestelling gaan naar <email>{email}</email>.',
+        news: 'Berichten over je bestelling gaan naar <strong>{email}</strong>.',
         otherAddress: 'Ander adres',
         title: 'Klantgegevens',
     },

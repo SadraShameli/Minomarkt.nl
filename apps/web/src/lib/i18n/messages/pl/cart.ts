@@ -40,7 +40,7 @@ export const cart: Translated<typeof source> = {
         pieces: 'Ilość: {pieces}',
         remove: 'Usuń: {name}',
         removePackage: 'Usuń zestaw: {name}',
-        saving: 'Oszczędzasz <amount>{amount}</amount>',
+        saving: 'Oszczędzasz <sum>{amount}</sum>',
     },
     notices: {
         points: 'Liczba Twoich punktów Mino się zmieniła. Sprawdź swój rabat.',
@@ -58,17 +58,17 @@ export const cart: Translated<typeof source> = {
     points: {
         guest: 'Z kontem zbierasz punkty Mino przy każdym zamówieniu.',
         guestEarns:
-            'Z kontem zbierzesz za to zamówienie <points>{earned}</points> {earned, plural, one {punkt Mino} few {punkty Mino} many {punktów Mino} other {punktu Mino}} (<amount>{amount}</amount>).',
+            'Z kontem zbierzesz za to zamówienie <points>{earned}</points> {earned, plural, one {punkt Mino} few {punkty Mino} many {punktów Mino} other {punktu Mino}} (<sum>{amount}</sum>).',
         memberEarns:
-            'Za to zamówienie zbierzesz <points>{earned}</points> {earned, plural, one {punkt Mino} few {punkty Mino} many {punktów Mino} other {punktu Mino}} (<amount>{amount}</amount>).',
-        needed: 'Jeszcze <points>{needed}</points> {needed, plural, one {punkt} few {punkty} many {punktów} other {punktu}} do rabatu <amount>{amount}</amount>',
+            'Za to zamówienie zbierzesz <points>{earned}</points> {earned, plural, one {punkt Mino} few {punkty Mino} many {punktów Mino} other {punktu Mino}} (<sum>{amount}</sum>).',
+        needed: 'Jeszcze <points>{needed}</points> {needed, plural, one {punkt} few {punkty} many {punktów} other {punktu}} do rabatu <sum>{amount}</sum>',
         progress: 'Postęp do rabatu za punkty Mino',
         progressValue:
             '{balance} z {goal} {goal, plural, one {punktu} few {punktów} many {punktów} other {punktu}}',
         signIn: 'Zaloguj się lub załóż konto',
         spend: 'Wymień punkty',
         spendable:
-            'Masz {balance} {balance, plural, one {punkt Mino} few {punkty Mino} many {punktów Mino} other {punktu Mino}}. Wymień je na rabat <amount>{amount}</amount>.',
+            'Masz {balance} {balance, plural, one {punkt Mino} few {punkty Mino} many {punktów Mino} other {punktu Mino}}. Wymień je na rabat <sum>{amount}</sum>.',
     },
     retry: 'Spróbuj ponownie',
     updated:

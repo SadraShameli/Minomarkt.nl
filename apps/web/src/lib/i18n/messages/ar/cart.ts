@@ -38,7 +38,7 @@ export const cart: Translated<typeof source> = {
         pieces: 'الكمية: {pieces}',
         remove: 'إزالة {name}',
         removePackage: 'إزالة وجبة {name}',
-        saving: 'توفر <amount>{amount}</amount>',
+        saving: 'توفر <sum>{amount}</sum>',
     },
     notices: {
         points: 'تغيّر رصيدك من نقاط Mino. تحقق من الخصم.',
@@ -56,17 +56,17 @@ export const cart: Translated<typeof source> = {
     points: {
         guest: 'مع حساب تجمع نقاط Mino مع كل طلب.',
         guestEarns:
-            'مع حساب تجمع <points>{earned}</points> {earned, plural, zero {نقاط Mino} one {نقطة Mino} two {نقطة Mino} few {نقاط Mino} many {نقطة Mino} other {نقطة Mino}} (<amount>{amount}</amount>) بهذا الطلب.',
+            'مع حساب تجمع <points>{earned}</points> {earned, plural, zero {نقاط Mino} one {نقطة Mino} two {نقطة Mino} few {نقاط Mino} many {نقطة Mino} other {نقطة Mino}} (<sum>{amount}</sum>) بهذا الطلب.',
         memberEarns:
-            'تجمع بهذا الطلب <points>{earned}</points> {earned, plural, zero {نقاط Mino} one {نقطة Mino} two {نقطة Mino} few {نقاط Mino} many {نقطة Mino} other {نقطة Mino}} (<amount>{amount}</amount>).',
-        needed: 'بقي <points>{needed}</points> {needed, plural, zero {نقاط} one {نقطة} two {نقطة} few {نقاط} many {نقطة} other {نقطة}} لخصم <amount>{amount}</amount>',
+            'تجمع بهذا الطلب <points>{earned}</points> {earned, plural, zero {نقاط Mino} one {نقطة Mino} two {نقطة Mino} few {نقاط Mino} many {نقطة Mino} other {نقطة Mino}} (<sum>{amount}</sum>).',
+        needed: 'بقي <points>{needed}</points> {needed, plural, zero {نقاط} one {نقطة} two {نقطة} few {نقاط} many {نقطة} other {نقطة}} لخصم <sum>{amount}</sum>',
         progress: 'التقدم نحو خصم نقاط Mino',
         progressValue:
             '{balance} من {goal} {goal, plural, zero {نقاط} one {نقطة} two {نقطة} few {نقاط} many {نقطة} other {نقطة}}',
         signIn: 'سجّل الدخول أو أنشئ حسابًا',
         spend: 'استبدال النقاط',
         spendable:
-            'لديك {balance} {balance, plural, zero {نقاط Mino} one {نقطة Mino} two {نقطة Mino} few {نقاط Mino} many {نقطة Mino} other {نقطة Mino}}. استبدلها بخصم <amount>{amount}</amount>.',
+            'لديك {balance} {balance, plural, zero {نقاط Mino} one {نقطة Mino} two {نقطة Mino} few {نقاط Mino} many {نقطة Mino} other {نقطة Mino}}. استبدلها بخصم <sum>{amount}</sum>.',
     },
     retry: 'حاول مرة أخرى',
     updated:

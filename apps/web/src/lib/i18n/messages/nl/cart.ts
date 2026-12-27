@@ -36,7 +36,7 @@ export const cart = {
         pieces: 'Aantal: {pieces}',
         remove: 'Verwijder {name}',
         removePackage: 'Verwijder pakket {name}',
-        saving: 'Je bespaart <amount>{amount}</amount>',
+        saving: 'Je bespaart <sum>{amount}</sum>',
     },
     notices: {
         points: 'Je Mino Punten-saldo is gewijzigd. Controleer je korting.',
@@ -54,17 +54,17 @@ export const cart = {
     points: {
         guest: 'Met een account spaar je Mino Punten bij elke bestelling.',
         guestEarns:
-            'Met een account spaar je <points>{earned}</points> {earned, plural, one {Mino Punt} other {Mino Punten}} (<amount>{amount}</amount>) met deze bestelling.',
+            'Met een account spaar je <points>{earned}</points> {earned, plural, one {Mino Punt} other {Mino Punten}} (<sum>{amount}</sum>) met deze bestelling.',
         memberEarns:
-            'Met deze bestelling spaar je <points>{earned}</points> {earned, plural, one {Mino Punt} other {Mino Punten}} (<amount>{amount}</amount>).',
-        needed: 'Nog <points>{needed}</points> {needed, plural, one {punt} other {punten}} tot <amount>{amount}</amount> korting',
+            'Met deze bestelling spaar je <points>{earned}</points> {earned, plural, one {Mino Punt} other {Mino Punten}} (<sum>{amount}</sum>).',
+        needed: 'Nog <points>{needed}</points> {needed, plural, one {punt} other {punten}} tot <sum>{amount}</sum> korting',
         progress: 'Voortgang naar je Mino Punten-korting',
         progressValue:
             '{balance} van {goal} {goal, plural, one {punt} other {punten}}',
         signIn: 'Inloggen of account aanmaken',
         spend: 'Punten inwisselen',
         spendable:
-            'Je hebt {balance} {balance, plural, one {Mino Punt} other {Mino Punten}}. Wissel {balance, plural, one {het} other {ze}} in voor <amount>{amount}</amount> korting.',
+            'Je hebt {balance} {balance, plural, one {Mino Punt} other {Mino Punten}}. Wissel {balance, plural, one {het} other {ze}} in voor <sum>{amount}</sum> korting.',
     },
     retry: 'Probeer het opnieuw',
     updated:
