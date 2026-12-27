@@ -76,6 +76,8 @@ const OrderLines = z.array(
     }),
 );
 
+const OrdersWithLines = z.array(z.object({ items: OrderLines.nullish() }));
+
 export interface ChoiceHold extends StockPlace {
     readonly externalId: string;
     readonly givenBack: readonly z.infer<typeof GivenBack>[];
@@ -156,7 +158,8 @@ export async function readStockLines(
         },
         { throwIfKeyNotFound: true },
     );
-    return OrderLines.parse(data[0]?.items ?? []).flatMap((line) =>
+    const [order] = OrdersWithLines.parse(data);
+    return (order?.items ?? []).flatMap((line) =>
         line.product_id === null
             ? []
             : [
