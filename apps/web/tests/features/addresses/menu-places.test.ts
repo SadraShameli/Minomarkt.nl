@@ -1,5 +1,6 @@
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { expect, it } from 'vitest';
 
 import {
@@ -7,8 +8,6 @@ import {
     typedAddressIn,
     withLocalLinks,
 } from '~/features/addresses/menu-places';
-
-import { sampleDish } from '../../sample-dish';
 
 const MENU: Menu = {
     addresses: { current: { friet: { pl: 'frytki' } }, former: [] },
