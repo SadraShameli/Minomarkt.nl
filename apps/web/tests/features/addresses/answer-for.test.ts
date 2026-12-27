@@ -120,9 +120,9 @@ describe('the answer before the page starts', () => {
         expect(response?.headers.get('x-middleware-rewrite')).toBe(
             `${SITE}/nl/~missing/`,
         );
-        expect(
-            response?.headers.get('x-middleware-request-user-agent'),
-        ).toBe('MinoPerVisit');
+        expect(response?.headers.get('x-middleware-request-user-agent')).toBe(
+            'MinoPerVisit',
+        );
         expect(response?.headers.get('x-middleware-override-headers')).toBe(
             'user-agent,x-cleaned',
         );

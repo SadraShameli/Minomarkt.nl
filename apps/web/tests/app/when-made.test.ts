@@ -51,9 +51,9 @@ describe('when a page is made', () => {
     it('is never set with the settings that Cache Components refuses', () => {
         const files = globSync('**/*.{ts,tsx}', { cwd: APP });
         expect(files).toContain(path.join('feed', 'route.ts'));
-        expect(files.filter((file) => OLD_SETTING.test(sourceOf(file)))).toEqual(
-            [],
-        );
+        expect(
+            files.filter((file) => OLD_SETTING.test(sourceOf(file))),
+        ).toEqual([]);
     });
 
     it('is at a visit for every answer that does not read its question', () => {

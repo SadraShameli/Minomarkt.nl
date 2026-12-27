@@ -12,9 +12,7 @@ export async function generateMetadata({
     return describeContentPage(routes.home, searchParams);
 }
 
-export default function HomePage({
-    searchParams,
-}: PageProps<'/[locale]'>) {
+export default function HomePage({ searchParams }: PageProps<'/[locale]'>) {
     return (
         <>
             <PageFrame address={routes.home}>
