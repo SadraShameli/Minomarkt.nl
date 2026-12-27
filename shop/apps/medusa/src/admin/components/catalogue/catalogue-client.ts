@@ -33,6 +33,8 @@ export const CATALOGUE_KEY = ['shop', 'catalogue'] as const;
 
 const PRODUCTS = 'products';
 
+const ProductsKey = z.tuple([z.literal(PRODUCTS)], z.unknown());
+
 const MEDUSA_KEYS = [
     'categories',
     'price-lists',
@@ -183,7 +185,7 @@ function useFollowedProduct(id: string, queryKey: QueryKey): void {
                 if (
                     event.type !== 'updated' ||
                     event.action.type !== 'success' ||
-                    event.query.queryKey[0] !== PRODUCTS
+                    !ProductsKey.safeParse(event.query.queryKey).success
                 ) {
                     return;
                 }
@@ -292,35 +294,30 @@ export function useCatalogueSave() {
     }
 
     function namesOf(problem: ShopProblem): string {
-        switch (problem.code) {
-            case ProblemCode.StillUsed: {
-                return problem.values.by.map(({ name }) => name).join(', ');
-            }
-            case ProblemCode.ConditionCircle: {
-                return problem.values.groups.map(({ name }) => name).join(', ');
-            }
-            case ProblemCode.DetailsMissing: {
-                return [
-                    ...new Set(
-                        wrongFieldsOf(problem).map(({ name }) =>
-                            t(`${fieldKeyOf(name)}.label`, {
-                                defaultValue: t('problems.aField'),
-                            }),
-                        ),
-                    ),
-                ].join(', ');
-            }
-            case ProblemCode.StockChanged: {
-                return problem.values.name;
-            }
-            case ProblemCode.DishGone:
-            case ProblemCode.DishOff: {
-                return problem.values.dish.name;
-            }
-            default: {
-                return '';
-            }
+        if (problem.code === ProblemCode.StillUsed) {
+            return problem.values.by.map(({ name }) => name).join(', ');
         }
+        if (problem.code === ProblemCode.ConditionCircle) {
+            return problem.values.groups.map(({ name }) => name).join(', ');
+        }
+        if (problem.code === ProblemCode.DetailsMissing) {
+            return [
+                ...new Set(
+                    wrongFieldsOf(problem).map(({ name }) =>
+                        t(`${fieldKeyOf(name)}.label`, {
+                            defaultValue: t('problems.aField'),
+                        }),
+                    ),
+                ),
+            ].join(', ');
+        }
+        if (problem.code === ProblemCode.StockChanged) {
+            return problem.values.name;
+        }
+        return problem.code === ProblemCode.DishGone ||
+            problem.code === ProblemCode.DishOff
+            ? problem.values.dish.name
+            : '';
     }
 
     const explain: Refuse = (problem, isUnanswered) => {
