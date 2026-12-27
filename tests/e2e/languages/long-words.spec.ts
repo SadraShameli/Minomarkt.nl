@@ -1,8 +1,8 @@
 import { Locale } from '@minomarkt/shared/values/locale';
 
 import { expect, test } from '../fixtures/shop.ts';
-import { ONE_PROJECT } from '../menu/shop-data.ts';
 import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
+import { ONE_PROJECT } from '../menu/shop-data.ts';
 import {
     fitsAcross,
     hasWholeWords,

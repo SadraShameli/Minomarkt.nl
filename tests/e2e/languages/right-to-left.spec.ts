@@ -5,8 +5,8 @@ import type { Page } from '@playwright/test';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { dishPage } from '../menu/shop-data.ts';
 import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
+import { dishPage } from '../menu/shop-data.ts';
 import {
     fitsAcross,
     openIn,

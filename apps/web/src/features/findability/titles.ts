@@ -35,7 +35,7 @@ export function dishTitle(
     );
 }
 
-export function placeTitle(
+export function categoryTitle(
     page: NamedPage,
     place: Pick<Place, 'city'>,
     language: InLanguage,

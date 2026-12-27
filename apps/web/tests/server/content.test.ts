@@ -272,8 +272,8 @@ describe('a page', () => {
             ['en', 'de', 'tr', 'ar', 'fa', 'pl', 'uk'],
         ],
         [
-            'nothing saved yet',
-            undefined,
+            'nothing saved yet, so Payload gives the standard one',
+            'Pakketten',
             ['en', 'de', 'tr', 'ar', 'fa', 'pl', 'uk'],
         ],
     ])(

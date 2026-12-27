@@ -9,8 +9,8 @@ import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
 
 import { inventEmail, said } from '../account/account-page.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { ONE_PROJECT } from '../menu/shop-data.ts';
 import { chooseBefore, NOTHING } from '../measuring/visit.ts';
+import { ONE_PROJECT } from '../menu/shop-data.ts';
 import {
     fitsAcross,
     isIn,

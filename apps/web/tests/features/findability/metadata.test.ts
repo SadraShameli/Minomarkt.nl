@@ -285,6 +285,20 @@ describe('the metadata in another language', () => {
         },
     );
 
+    it('has the name of a tag alone, as in Dutch', () => {
+        const metadata = tagMetadata(
+            {
+                address: '/product-tag/pittig/',
+                name: 'Scharf',
+                titleLanguages: [Locale.German],
+            },
+            inLanguage(Locale.German),
+        );
+        expect(metadata.title).toEqual({
+            absolute: 'Scharf | Mino Grill & Toast',
+        });
+    });
+
     it('has the title of the dish as text of a photo without words', () => {
         const [shown] = [
             dishMetadata(

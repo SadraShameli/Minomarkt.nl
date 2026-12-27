@@ -30,7 +30,12 @@ const NameInLanguages = z
 type NameInLanguages = z.infer<typeof NameInLanguages>;
 
 const WithId = z.looseObject({ id: Key });
-const PackagesPage = z.looseObject({ title: NameInLanguages });
+const PackagesPage = z.looseObject({
+    title: z.union([
+        z.string().transform((): NameInLanguages => ({})),
+        NameInLanguages,
+    ]),
+});
 const Languages = z.array(z.enum(Locale));
 
 function languagesOf(names: NameInLanguages): Locale[] {

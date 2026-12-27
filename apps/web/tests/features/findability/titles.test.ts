@@ -13,12 +13,12 @@ import {
     textDescription,
 } from '~/features/findability/descriptions';
 import {
+    categoryTitle,
     dishTitle,
     LONGEST_TITLE,
     lengthOf,
     missingPageTitle,
     pageTitle,
-    placeTitle,
     searchPageTitle,
     titleOfListPage,
 } from '~/features/findability/titles';
@@ -62,7 +62,7 @@ describe('titles', () => {
         ],
         [
             'a category',
-            placeTitle({ name: 'Kapsalon', searchTitle: '' }, TOWN, dutch),
+            categoryTitle({ name: 'Kapsalon', searchTitle: '' }, TOWN, dutch),
             'Kapsalon',
         ],
         [
@@ -114,7 +114,7 @@ describe('titles in every language', () => {
         const page = { name: 'Kapsalon', searchTitle: '' };
         const language = wordsIn(locale);
         expect(dishTitle(page, alkmaar, language)).toBe(`${start}${SUFFIX}`);
-        expect(placeTitle(page, alkmaar, language)).toBe(`${start}${SUFFIX}`);
+        expect(categoryTitle(page, alkmaar, language)).toBe(`${start}${SUFFIX}`);
     });
 
     it.each(others)('fit Google and hold nothing Dutch in %s', (locale) => {

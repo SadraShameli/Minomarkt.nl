@@ -39,10 +39,10 @@ import {
 } from './in-language';
 import { socialPhoto } from './social-photo';
 import {
+    categoryTitle,
     dishTitle,
     missingPageTitle,
     pageTitle,
-    placeTitle,
     searchPageTitle,
     titleOfListPage,
 } from './titles';
@@ -322,7 +322,7 @@ export function categoryMetadata(
             description: categoryDescription(category, facts.place, facts),
             pageNumber,
             photos: [category.photo],
-            title: placeTitle(category, facts.place, facts),
+            title: categoryTitle(category, facts.place, facts),
             titleLanguages: category.titleLanguages,
         },
         facts,
@@ -344,7 +344,7 @@ export function tagMetadata(
             description: tagDescription(name, facts),
             pageNumber,
             photos: [],
-            title: placeTitle({ name, searchTitle: '' }, facts.place, facts),
+            title: pageTitle({ name, searchTitle: '' }),
             titleLanguages,
         },
         facts,

@@ -12,8 +12,8 @@ import type { Page } from '@playwright/test';
 
 import { ONE_PROJECT, onSite } from '../findability/look.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { dishPage } from '../menu/shop-data.ts';
 import { chooseBefore, NOTHING } from '../measuring/visit.ts';
+import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
 import { dutchLeft, namesThatStay, readTexts } from './dutch-left.ts';
 import { isIn, languageLink, openIn, readKindsOfPage } from './in-language.ts';
 
@@ -108,6 +108,49 @@ for (const locale of OTHERS) {
         }
     });
 }
+
+test('Google is offered what has a name of its own in a language', async ({
+    menu,
+    page,
+    request,
+    store,
+}) => {
+    test.setTimeout(LONGEST_MS);
+    const dutch = await menu.read();
+    const sitemap = await (await request.get(onSite('/sitemap.xml'))).text();
+    for (const locale of OTHERS) {
+        const translated = await store.menu(locale);
+        const renamed = <Item extends { id: string; name: string }>(
+            items: readonly Item[],
+            others: readonly Item[],
+        ): Item | undefined =>
+            items.find(({ id, name }) =>
+                others.some((other) => other.id === id && other.name !== name),
+            );
+        const category = renamed(dutch.categories, translated.categories);
+        const dish = renamed(dutch.dishes, translated.dishes);
+        const box = renamed(dutch.packages, translated.packages);
+        const addresses = [
+            ...(category ? [categoryPage(category)] : []),
+            ...(dish ? [dishPage(dish)] : []),
+            ...(box ? [packagePage(box)] : []),
+        ];
+        expect(addresses.length, `names in ${locale}`).toBeGreaterThan(0);
+        for (const address of addresses) {
+            const own = onSite(localizedPath(address, locale));
+            await test.step(own, async () => {
+                await openIn(page, locale, address);
+                await expect(
+                    page.locator('link[rel=canonical]'),
+                ).toHaveAttribute('href', own);
+                await expect(
+                    page.locator(`link[rel=alternate][hreflang=${locale}]`),
+                ).toHaveAttribute('href', own);
+                expect(sitemap).toContain(`<loc>${own}</loc>`);
+            });
+        }
+    }
+});
 
 test('another language opens the same page with the same filters', async ({
     menu,

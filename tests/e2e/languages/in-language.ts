@@ -79,7 +79,7 @@ export async function putInCart(
         .locator('form')
         .filter({ has: more })
         .first()
-        .getByRole('button', { exact: true, name: order.action })
+        .getByRole('button', { name: new RegExp(`^${order.action}`) })
         .click();
     await expect(page.locator('[data-sonner-toast]').first()).toBeVisible();
 }
