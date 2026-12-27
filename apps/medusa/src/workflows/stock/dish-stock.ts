@@ -551,7 +551,7 @@ export const returnDishStock = createStep(
         ]);
         const back = used.filter(
             ({ itemId, lineId, locationId }) =>
-                !held.some((row) => row.lineId === lineId) &&
+                held.every((row) => row.lineId !== lineId) &&
                 levels.some(
                     (level) =>
                         level.inventory_item_id === itemId &&

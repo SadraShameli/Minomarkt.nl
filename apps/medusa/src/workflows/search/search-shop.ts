@@ -32,7 +32,7 @@ const Found = z.object({ id: z.string(), group: z.enum(ListGroup) });
 type Found = z.infer<typeof Found>;
 
 function mayBeGuessed(words: readonly string[]): boolean {
-    return !EXACT_WORDS.some((exact) => words.includes(exact));
+    return EXACT_WORDS.every((exact) => !words.includes(exact));
 }
 
 async function ask(
@@ -45,7 +45,7 @@ async function ask(
         fields: ['id', 'group'],
         filters: {
             q: word,
-            ...(kind === null ? {} : { group: GROUPS[kind] }),
+            ...(kind !== null && { group: GROUPS[kind] }),
         },
         pagination: {
             take: MOST_FOUND,

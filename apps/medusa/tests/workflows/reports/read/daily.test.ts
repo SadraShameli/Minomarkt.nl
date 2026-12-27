@@ -115,7 +115,7 @@ describe('the morning report', () => {
         const at = (number: number, starts: string, state?: OrderState) => ({
             number,
             bookings: pickupAt(starts, '13:00'),
-            ...(state ? { state } : {}),
+            ...(state && { state }),
         });
         const report = await readMorningReport(
             shopWith([

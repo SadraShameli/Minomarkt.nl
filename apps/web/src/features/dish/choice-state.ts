@@ -263,7 +263,7 @@ export function avoidAllergens(
             answers.push({
                 groupId: group.id,
                 choiceIds: answer.choiceIds.filter(
-                    (id) => !dropped.some((choice) => choice.id === id),
+                    (id) => dropped.every((choice) => choice.id !== id),
                 ),
             });
         }

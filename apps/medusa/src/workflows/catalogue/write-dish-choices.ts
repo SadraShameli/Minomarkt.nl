@@ -100,8 +100,8 @@ function compare<Row, Stored extends { readonly id: string }>(
     isSame: (stored: Stored, wanted: Row) => boolean,
 ): Changes<Row, Stored> {
     return {
-        added: wanted.filter((row) => !stored.some((one) => isSame(one, row))),
-        gone: stored.filter((one) => !wanted.some((row) => isSame(one, row))),
+        added: wanted.filter((row) => stored.every((one) => !isSame(one, row))),
+        gone: stored.filter((one) => wanted.every((row) => !isSame(one, row))),
         kept: wanted.flatMap((row) => {
             const found = stored.find((one) => isSame(one, row));
             return found ? [{ ...row, id: found.id }] : [];

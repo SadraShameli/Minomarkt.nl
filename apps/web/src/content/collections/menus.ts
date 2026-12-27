@@ -111,7 +111,7 @@ export const menus: CollectionConfig = {
                     req,
                     where: {
                         place: { equals: place },
-                        ...(id === undefined ? {} : { id: { not_equals: id } }),
+                        ...(id !== undefined && { id: { not_equals: id } }),
                     },
                 });
                 return (

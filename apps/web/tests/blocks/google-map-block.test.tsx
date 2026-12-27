@@ -87,7 +87,7 @@ describe('the block with the map', () => {
         [{ showEmail: false }, ['email']],
     ])('with %j leaves out %j', async (switches, hidden) => {
         const expected = Object.keys(PARTS).filter(
-            (name) => !hidden.some((part) => part === name),
+            (name) => hidden.every((part) => part !== name),
         );
         expect(await shownWith(switches)).toEqual(expected);
     });

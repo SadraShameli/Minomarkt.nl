@@ -23,7 +23,7 @@ function choosePlainDish(dishes, isWanted) {
         (dish) =>
             dish.availability === 'available' &&
             dish.preorder === null &&
-            !dish.choiceGroups.some(({ required }) => required) &&
+            dish.choiceGroups.every(({ required }) => !required) &&
             isWanted(dish),
     );
 }

@@ -111,11 +111,11 @@ export function amountsOfRemovedLines({
     const removed = money.lines.filter(
         (row) =>
             row.gross_cents !== 0 &&
-            !money.lines.some(
+            money.lines.every(
                 ({ amount, line_item_id: lineId, part }) =>
-                    lineId === row.line_item_id &&
-                    part === AmountPart.Goods &&
-                    amount > 0,
+                    lineId !== row.line_item_id ||
+                    part !== AmountPart.Goods ||
+                    amount <= 0,
             ),
     );
     return withCodes(removed.map(orderedLineOf), new Map(), money.refunds).map(

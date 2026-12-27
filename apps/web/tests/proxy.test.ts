@@ -536,8 +536,8 @@ function askPage(
     return ask(path, {
         headers: {
             ...PAGE,
-            ...(accepted === undefined ? {} : { 'accept-language': accepted }),
-            ...(cookie === undefined ? {} : { cookie }),
+            ...(accepted !== undefined && { 'accept-language': accepted }),
+            ...(cookie !== undefined && { cookie }),
         },
     });
 }

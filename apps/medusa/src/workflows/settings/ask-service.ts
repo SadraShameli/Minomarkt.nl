@@ -176,7 +176,7 @@ export function askAlgoliaSearchKey(
         key,
         (rights) =>
             rights.includes(SEARCH_RIGHT) &&
-            !WRITE_RIGHTS.some((right) => rights.includes(right)),
+            WRITE_RIGHTS.every((right) => !rights.includes(right)),
     );
 }
 

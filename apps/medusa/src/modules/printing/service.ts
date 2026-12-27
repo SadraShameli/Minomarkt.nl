@@ -410,7 +410,7 @@ export class PrintingService extends MedusaService({
         receipt?: Receipt,
     ): Promise<void> {
         await this.updatePrintJobs(
-            { id, ...job, ...(receipt ? { receipt } : {}) },
+            { id, ...job, ...(receipt && { receipt }) },
             context,
         );
         if (event) {

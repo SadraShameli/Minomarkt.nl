@@ -266,13 +266,13 @@ async function askMedusa<Result>(
         }
         const response = await fetch(place, {
             cache: 'no-store',
-            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            ...(body !== undefined && { body: JSON.stringify(body) }),
             headers: {
                 ...ofVisitor,
                 ...own,
-                ...(body === undefined
-                    ? {}
-                    : { 'content-type': 'application/json' }),
+                ...(body !== undefined && {
+                    'content-type': 'application/json',
+                }),
                 'x-publishable-api-key': environment.MEDUSA_PUBLISHABLE_KEY,
                 'x-site-key': environment.SITE_KEY,
             },
@@ -346,8 +346,8 @@ async function readAskingOfVisitor(): Promise<Asking> {
     return {
         headers: {
             'x-medusa-locale': locale,
-            ...(visitor === null ? {} : { 'x-visitor-ip': visitor }),
-            ...(token === null ? {} : { authorization: `Bearer ${token}` }),
+            ...(visitor !== null && { 'x-visitor-ip': visitor }),
+            ...(token !== null && { authorization: `Bearer ${token}` }),
         },
     };
 }

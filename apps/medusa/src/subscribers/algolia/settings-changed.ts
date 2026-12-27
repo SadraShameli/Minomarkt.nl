@@ -14,7 +14,7 @@ const listener = listen(
     async ({ content: { fields, group }, scope }) => {
         if (
             group !== SettingGroup.Search ||
-            !fields.some((field) => REBUILDING_FIELDS.has(field))
+            fields.every((field) => !REBUILDING_FIELDS.has(field))
         ) {
             return;
         }

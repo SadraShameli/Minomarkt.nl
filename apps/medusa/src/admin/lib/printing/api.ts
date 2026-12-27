@@ -33,8 +33,8 @@ function fileQuery({
     return new URLSearchParams({
         kind,
         paper,
-        ...(documentId === undefined ? {} : { document: documentId }),
-        ...(prints ? { print: '1' } : {}),
+        ...(documentId !== undefined && { document: documentId }),
+        ...(prints && { print: '1' }),
     });
 }
 

@@ -61,7 +61,7 @@ export class IppClient {
         const accepting = response.values.find(
             (value) => value.name === 'printer-is-accepting-jobs',
         )?.value;
-        if (!formats.some((value) => value.value === 'application/pdf')) {
+        if (formats.every((value) => value.value !== 'application/pdf')) {
             throw new ConnectorError('Deze IPP-printer ondersteunt geen PDF.');
         }
         if (state === STOPPED || accepting === false) {

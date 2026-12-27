@@ -50,7 +50,7 @@ function plainDish(shop: Shop): Dish {
             availability === 'available' &&
             preorder === null &&
             stock === null &&
-            !choiceGroups.some(({ required }) => required),
+            choiceGroups.every(({ required }) => !required),
     );
     if (plain === undefined) {
         throw new Error('The menu has no dish without a choice.');

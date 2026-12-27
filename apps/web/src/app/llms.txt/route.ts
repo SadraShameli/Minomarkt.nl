@@ -26,7 +26,7 @@ export async function GET(): Promise<Response> {
     }
     const { articles: articlesPage } = links;
     const isShown = (address: string | undefined) =>
-        !pages.some((page) => page.address === address && page.isOutOfGoogle);
+        pages.every((page) => page.address !== address || !page.isOutOfGoogle);
     const text = aiText({
         articles: articles.filter(({ isOutOfGoogle }) => !isOutOfGoogle),
         articlesPage: articlesPage?.address

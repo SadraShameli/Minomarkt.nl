@@ -425,7 +425,7 @@ export class PointsService extends MedusaService({ PointsEntry }) {
         work: (entries: Entry[], context: Context) => Promise<void>,
     ): Promise<void> {
         return this.change(scope, customerId, async (entries, context) => {
-            if (!entries.some((entry) => entry.key === key)) {
+            if (entries.every((entry) => entry.key !== key)) {
                 await work(entries, context);
             }
         });

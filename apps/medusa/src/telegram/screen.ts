@@ -147,13 +147,11 @@ export function toMessage(screen: Screen): ScreenMessage {
         content: {
             link_preview_options: { is_disabled: true },
             parse_mode: 'HTML',
-            ...(rows.length === 0
-                ? {}
-                : {
-                      reply_markup: InlineKeyboard.from(
-                          rows.map((row) => row.map(toTelegram)),
-                      ),
-                  }),
+            ...(rows.length !== 0 && {
+                reply_markup: InlineKeyboard.from(
+                    rows.map((row) => row.map(toTelegram)),
+                ),
+            }),
             text: writeHtml(sectionsOf(screen)),
         },
         isPrivate: screen.isPrivate,

@@ -123,14 +123,14 @@ async function checkChats(chats: readonly WantedChat[]): Promise<void> {
         fresh: true,
     });
     const unknown = chats.findIndex(
-        ({ bot }) => !bots.some(({ id }) => id === bot),
+        ({ bot }) => bots.every(({ id }) => id !== bot),
     );
     if (unknown !== -1) {
         refuse(`${unknown}.bot`);
     }
     const isSilent = bots.some(
         ({ enabled, id }) =>
-            enabled && !chats.some(({ bot, on }) => on && bot === id),
+            enabled && chats.every(({ bot, on }) => !on || bot !== id),
     );
     if (isSilent) {
         refuse('chats');
@@ -177,9 +177,10 @@ const saveChatsStep = createStep(
                 : [
                       {
                           ...row,
-                          ...(isSamePlace
-                              ? {}
-                              : { last_fault: null, topics: null }),
+                          ...(!isSamePlace && {
+                              last_fault: null,
+                              topics: null,
+                          }),
                           id: old.id,
                       },
                   ];

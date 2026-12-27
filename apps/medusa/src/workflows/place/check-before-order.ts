@@ -193,7 +193,7 @@ export function changesBetween(
         ...[...names].flatMap((name) =>
             changeOfDiscount(name, centsIn(before, name), centsIn(after, name)),
         ),
-    ].filter((change) => !agreed.some((known) => isSameChange(known, change)));
+    ].filter((change) => agreed.every((known) => !isSameChange(known, change)));
 }
 
 export function requireDetails({

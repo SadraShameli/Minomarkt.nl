@@ -133,7 +133,7 @@ async function requireTerms(
     const isKind = (id: string, kind: TermKind): boolean =>
         terms.some((term) => term.id === id && term.kind === kind);
     for (const { allergen_ids, ingredient_id } of choices) {
-        if (!allergen_ids.every((id) => isKind(id, TermKind.Allergen))) {
+        if (allergen_ids.some((id) => !isKind(id, TermKind.Allergen))) {
             refuseField('choices.allergen_ids');
         }
         if (
@@ -361,9 +361,9 @@ export async function planChoiceGroup(
                     : [
                           {
                               id: old.variant_id,
-                              ...(isPriced
-                                  ? {}
-                                  : { prices: priceOf(choice.price_cents) }),
+                              ...(!isPriced && {
+                                  prices: priceOf(choice.price_cents),
+                              }),
                               title: choice.label,
                           },
                       ];

@@ -13,7 +13,7 @@ export function adminOf({
     description,
 }: Pick<FieldSettings, 'condition' | 'description'>) {
     return {
-        ...(condition === undefined ? {} : { condition }),
-        ...(description === undefined ? {} : { description }),
+        ...(condition !== undefined && { condition }),
+        ...(description !== undefined && { description }),
     };
 }

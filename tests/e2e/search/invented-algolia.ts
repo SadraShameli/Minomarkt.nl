@@ -175,7 +175,7 @@ export class InventedAlgolia {
             params: '',
             processingTimeMS: 1,
             query,
-            ...(clickAnalytics ? { queryID: QUESTION_NUMBER } : {}),
+            ...(clickAnalytics && { queryID: QUESTION_NUMBER }),
         };
     }
 }

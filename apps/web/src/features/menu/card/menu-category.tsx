@@ -145,7 +145,7 @@ export function MenuCategory({
                         className={cn(
                             'mt-space-11-12 grid w-fit gap-2 rounded-corner-17-20 bg-(--menu-soft) px-space-14-16 pt-space-11-13 pb-space-12-14 text-15-16 leading-[1.35] desktop:mt-[18px]',
                             !isOpen &&
-                                !facts.some(({ isPaid }) => isPaid) &&
+                                facts.every(({ isPaid }) => !isPaid) &&
                                 details !== '' &&
                                 FOLDED_ON_PHONE,
                         )}

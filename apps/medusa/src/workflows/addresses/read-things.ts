@@ -80,7 +80,7 @@ async function readStored<Shape extends z.ZodType>(
             ...question,
             filters: {
                 ...question.filters,
-                ...(ids === null ? {} : { id: [...ids] }),
+                ...(ids !== null && { id: [...ids] }),
             },
         });
     return z.array(shape).parse(data);

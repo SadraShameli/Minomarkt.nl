@@ -216,7 +216,7 @@ export class FoundMenu {
             return (
                 parentId === null &&
                 hiddenPlaces.length === 0 &&
-                !categories.some((other) => other.parentId === id) &&
+                categories.every((other) => other.parentId !== id) &&
                 length >= fewest &&
                 length <= most
             );

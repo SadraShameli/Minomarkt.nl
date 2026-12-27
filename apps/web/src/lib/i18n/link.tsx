@@ -41,7 +41,7 @@ export function mayLoadAhead({
         return false;
     }
     const [path = ''] = splitLocale(href).pathname.split('#', 1);
-    return !OF_ONE_VISITOR.some((folder) => isUnder(path, folder));
+    return OF_ONE_VISITOR.every((folder) => !isUnder(path, folder));
 }
 
 function LeavingPage() {

@@ -43,7 +43,7 @@ export function stepButton(
             kind: ButtonKind.Action,
             subject: `${number}.${state}.${to}`,
         }),
-        ...(style ? { style } : {}),
+        ...(style && { style }),
         text,
     };
 }

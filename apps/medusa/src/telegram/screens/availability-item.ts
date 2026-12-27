@@ -175,7 +175,7 @@ function switchRows(
                     STATE_LETTERS[wanted],
                 ].join(BETWEEN),
             }),
-            ...(style ? { style } : {}),
+            ...(style && { style }),
             text,
         },
     ];

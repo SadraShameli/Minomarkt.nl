@@ -43,9 +43,9 @@ export function connectWith(bot: string, token: string): Connection {
     const [botNumber = ''] = token.split(':', 1);
     const client = {
         timeoutSeconds: LONGEST_ANSWER_SECONDS,
-        ...(pretendTelegram === undefined
-            ? {}
-            : { apiRoot: pretendTelegram.replace(/\/$/, '') }),
+        ...(pretendTelegram !== undefined && {
+            apiRoot: pretendTelegram.replace(/\/$/, ''),
+        }),
     };
     const api = new Api(token, client);
     api.config.use(

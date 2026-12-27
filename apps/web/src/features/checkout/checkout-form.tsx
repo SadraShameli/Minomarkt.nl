@@ -247,10 +247,10 @@ export function CheckoutForm({
             );
         }
         const missing: Draft = {
-            ...(isSameCollector(collector, start) ? {} : collector),
-            ...(start.pickup === null && firstPickup.start !== null
-                ? { pickup: firstPickup.start }
-                : {}),
+            ...(!isSameCollector(collector, start) && collector),
+            ...(start.pickup === null && firstPickup.start !== null && {
+                pickup: firstPickup.start,
+            }),
         };
         saver.choose({ ...missing, ...draft });
     });

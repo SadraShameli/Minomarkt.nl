@@ -155,7 +155,7 @@ async function planAtMedusa(
     const payment = await readAtMedusa(scope, cash.payment_id);
     const mayRefund =
         payment !== null &&
-        !payment.refunds.some((row) => row.idempotency_key === refund.key) &&
+        payment.refunds.every((row) => row.idempotency_key !== refund.key) &&
         leftAtMedusa(payment, new Set()) >= refund.amount_cents;
     return mayRefund
         ? {

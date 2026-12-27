@@ -90,7 +90,7 @@ export function makePretend(): Pretend {
         asValue({
             addMessages: async (messages: readonly NewMessage[]) => {
                 const added = messages
-                    .filter(({ key }) => !rows.some((row) => row.key === key))
+                    .filter(({ key }) => rows.every((row) => row.key !== key))
                     .map((message, index) => ({
                         ...message,
                         id: `msg_${rows.length + index + 1}`,

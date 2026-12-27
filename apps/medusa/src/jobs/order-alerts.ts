@@ -55,7 +55,7 @@ function alertOf(
     return {
         kind,
         subject: {
-            ...(event === undefined ? {} : { event }),
+            ...(event !== undefined && { event }),
             id: record.order_id,
             type: SubjectType.Order,
         },

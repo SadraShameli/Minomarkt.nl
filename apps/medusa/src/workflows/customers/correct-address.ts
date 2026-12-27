@@ -103,9 +103,9 @@ export function isDefaultAfterSaving(
 ): boolean {
     return (
         isWanted ||
-        !addresses.some(
+        addresses.every(
             ({ id, is_default_shipping: isDefault }) =>
-                isDefault && id !== addressId,
+                !isDefault || id === addressId,
         )
     );
 }

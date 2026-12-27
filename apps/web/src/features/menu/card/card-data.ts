@@ -278,7 +278,9 @@ function toCategory(
         dishes: dishes.map((dish) => ({
             ...dish,
             extras: dish.extras
-                .filter((extra) => !told.some((one) => isSameExtra(one, extra)))
+                .filter((extra) =>
+                    told.every((one) => !isSameExtra(one, extra)),
+                )
                 .map(withoutGroup),
         })),
         facts: facts
