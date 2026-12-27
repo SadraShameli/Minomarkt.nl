@@ -16,6 +16,7 @@ import {
 import { readCookie } from '~/features/consent/choice';
 import { usePathname } from '~/lib/i18n/navigation';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
+import { useSeenAgain } from '~/lib/use-seen-again';
 
 import { readVisitorLists } from './actions';
 import type { ShownDish } from './shown-dish';
@@ -132,24 +133,10 @@ export function VisitorProvider({
 
     const reloadNow = useEffectEvent(reload);
 
+    useSeenAgain(reload);
+
     useEffect(() => {
-        const comeBack = (): void => {
-            if (document.visibilityState === 'visible') {
-                void reloadNow();
-            }
-        };
-        const showAgain = ({ persisted }: PageTransitionEvent): void => {
-            if (persisted) {
-                void reloadNow();
-            }
-        };
         void reloadNow();
-        document.addEventListener('visibilitychange', comeBack);
-        window.addEventListener('pageshow', showAgain);
-        return () => {
-            document.removeEventListener('visibilitychange', comeBack);
-            window.removeEventListener('pageshow', showAgain);
-        };
     }, []);
 
     function keepAllergens(allergens: readonly Term[]): void {

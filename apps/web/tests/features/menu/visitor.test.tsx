@@ -120,6 +120,16 @@ describe('the lists of a visitor', () => {
         expect(result.current.savedDishIds).toEqual([]);
     });
 
+    it('reads again when the window gets the focus', async () => {
+        const { result } = renderVisitor();
+        await waitFor(() => expect(result.current.isSignedIn).toBe(true));
+        readVisitorLists.mockResolvedValue(null);
+        act(() => {
+            window.dispatchEvent(new Event('focus'));
+        });
+        await waitFor(() => expect(result.current.isSignedIn).toBe(false));
+    });
+
     it('keeps the warnings when a list has no answer', async () => {
         const { result } = renderVisitor();
         await waitFor(() => expect(result.current.isSignedIn).toBe(true));

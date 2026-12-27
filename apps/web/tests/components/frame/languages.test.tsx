@@ -13,10 +13,17 @@ import { OpeningStatus } from '~/components/page/opening-status';
 import { ConsentOpener } from '~/features/consent/notice/opener';
 import { messagesIn } from '~/lib/i18n/messages';
 
-const { switchLanguage } = vi.hoisted(() => ({ switchLanguage: vi.fn() }));
+const { page, pageInLanguage, switchLanguage } = vi.hoisted(() => ({
+    page: { pathname: '/pakketten/' },
+    pageInLanguage: vi.fn(() => '/de/gericht/pommes/?a=1'),
+    switchLanguage: vi.fn(),
+}));
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/pakketten/' }));
-vi.mock('~/lib/i18n/switch-language', () => ({ switchLanguage }));
+vi.mock('next/navigation', () => ({ usePathname: () => page.pathname }));
+vi.mock('~/lib/i18n/switch-language', () => ({
+    pageInLanguage,
+    switchLanguage,
+}));
 
 function linkTo(locale: Locale): HTMLElement {
     return screen.getByRole('link', {
@@ -29,6 +36,7 @@ const hidePopover = vi.fn();
 
 beforeEach(() => {
     vi.clearAllMocks();
+    page.pathname = '/pakketten/';
     Object.assign(HTMLElement.prototype, { hidePopover });
 });
 
@@ -37,7 +45,7 @@ describe('the languages in the menu', () => {
         render(withMessages('nl', <LanguagePicker />));
         for (const locale of LOCALES) {
             expect(linkTo(locale).getAttribute('href')).toBe(
-                `${explicitLocalePath('/pakketten/', locale)}?taal=1`,
+                explicitLocalePath('/pakketten/', locale),
             );
             expect(linkTo(locale).getAttribute('lang')).toBe(locale);
         }
@@ -49,9 +57,18 @@ describe('the languages in the menu', () => {
         render(withMessages('de', <LanguagePicker />));
         fireEvent.click(linkTo('tr'));
         expect(switchLanguage).toHaveBeenCalledExactlyOnceWith(
-            'de',
-            'tr',
             expect.any(URL),
+            'tr',
+        );
+    });
+
+    it('know the word of a dish as soon as they are reached', () => {
+        page.pathname = '/gerecht/patat/';
+        render(withMessages('nl', <LanguagePicker />));
+        expect(linkTo('de').getAttribute('href')).toBe('/de');
+        fireEvent.pointerEnter(linkTo('de'));
+        expect(linkTo('de').getAttribute('href')).toBe(
+            '/de/gericht/pommes/?a=1',
         );
     });
 
@@ -74,15 +91,18 @@ describe('the language menu', () => {
         expect(linkTo('nl').hasAttribute('aria-current')).toBe(false);
     });
 
-    it.each(['nl', 'tr'] as const)('closes after choosing %s', (option) => {
+    it('closes after choosing another language', () => {
         render(withMessages('nl', <LanguagePicker />));
-        fireEvent.click(linkTo(option));
+        fireEvent.click(linkTo('tr'));
         expect(hidePopover).toHaveBeenCalledOnce();
-        expect(switchLanguage).toHaveBeenCalledExactlyOnceWith(
-            'nl',
-            option,
-            expect.any(URL),
-        );
+        expect(switchLanguage).toHaveBeenCalledOnce();
+    });
+
+    it('stays on the page for the language that is on already', () => {
+        render(withMessages('nl', <LanguagePicker />));
+        fireEvent.click(linkTo('nl'));
+        expect(hidePopover).toHaveBeenCalledOnce();
+        expect(switchLanguage).not.toHaveBeenCalled();
     });
 });
 

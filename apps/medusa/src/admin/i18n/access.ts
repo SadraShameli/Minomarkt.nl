@@ -50,6 +50,10 @@ export const access = {
     secondStep: {
         reason: 'Zet eerst tweestapsverificatie aan. Daarna log je één keer opnieuw in met de code uit je app en kun je aan de slag.',
     },
+    session: {
+        ended: 'Je bent uitgelogd. Wat je hebt ingevuld en nog niet hebt opgeslagen, ben je kwijt als je opnieuw inlogt.',
+        signIn: 'Opnieuw inloggen',
+    },
 };
 
 export const signInTexts = {

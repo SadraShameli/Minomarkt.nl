@@ -108,7 +108,7 @@ describe('a menu file', () => {
         expect(String(asked?.[0])).toBe('http://render.example.test:4000/pdf');
         expect(JSON.parse(asked?.[1]?.body ?? '')).toEqual({
             paper: { heightMm: 210, widthMm: 148 },
-            path: '/menu-scherm/tafelmenu?screens=grill&theme=light',
+            path: '/menu-scherm/nl/tafelmenu?screens=grill&theme=light',
         });
     });
 

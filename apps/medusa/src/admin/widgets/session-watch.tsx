@@ -1,0 +1,96 @@
+import { defineWidgetConfig } from '@medusajs/admin-sdk';
+import { toast } from '@medusajs/ui';
+import { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { useEffect, useEffectEvent, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const UNAUTHORIZED = 401;
+const FIELD =
+    'input:not([type="search"]), select, textarea, [role="checkbox"], [role="combobox"], [role="radio"], [role="switch"]';
+const EVENTS = ['focus', 'pageshow', 'popstate'] as const;
+
+async function readStaffId(): Promise<string | null | undefined> {
+    try {
+        const answer = await fetch('/admin/shop/me', {
+            credentials: 'include',
+        });
+        if (answer.status === UNAUTHORIZED) {
+            return null;
+        }
+        return answer.ok
+            ? StaffPerson.parse(await answer.json()).id
+            : undefined;
+    } catch (error) {
+        console.warn('The dashboard could not check who is signed in', error);
+        return undefined;
+    }
+}
+
+export default function SessionWatch() {
+    const { t } = useTranslation('access');
+    const staffId = useRef<string | null>(null);
+    const changedField = useRef<Element | null>(null);
+
+    const look = useEffectEvent(async (): Promise<void> => {
+        if (document.visibilityState !== 'visible') {
+            return;
+        }
+        const current = await readStaffId();
+        if (current === undefined) {
+            return;
+        }
+        if (current !== null) {
+            staffId.current ??= current;
+            if (current === staffId.current) {
+                return;
+            }
+        }
+        if (changedField.current?.isConnected) {
+            toast.warning(t('session.ended'), {
+                action: {
+                    altText: t('session.signIn'),
+                    label: t('session.signIn'),
+                    onClick: () => window.location.reload(),
+                },
+                duration: Infinity,
+                id: 'session-ended',
+            });
+            return;
+        }
+        document.documentElement.hidden = true;
+        window.location.reload();
+    });
+
+    useEffect(() => {
+        const ended = new AbortController();
+        const { signal } = ended;
+        const see = (): void => {
+            void look();
+        };
+        const noteChange = ({ target }: Event): void => {
+            const field =
+                target instanceof Element ? target.closest(FIELD) : null;
+            changedField.current = field ?? changedField.current;
+        };
+        for (const event of EVENTS) {
+            window.addEventListener(event, see, { signal });
+        }
+        document.addEventListener('visibilitychange', see, { signal });
+        document.addEventListener('click', noteChange, {
+            capture: true,
+            signal,
+        });
+        document.addEventListener('input', noteChange, { signal });
+        see();
+        return () => {
+            ended.abort();
+        };
+    }, []);
+
+    return null;
+}
+
+export const config = defineWidgetConfig({
+    id: 'session-watch',
+    zone: 'topbar',
+});

@@ -73,7 +73,7 @@ describe('the address of the page that becomes a file', () => {
     it('holds screens and theme', () => {
         const question = 'screens=buitenkant%2Cmeer-1&theme=dark';
         expect(designPagePath(file)).toBe(
-            `/menu-scherm/tri-fold-a4?${question}`,
+            `/menu-scherm/nl/tri-fold-a4?${question}`,
         );
         expect(
             PageQuestion.parse(

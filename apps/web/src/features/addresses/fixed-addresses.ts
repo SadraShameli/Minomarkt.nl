@@ -55,7 +55,7 @@ const FIRST_PARTS = new Set<string | undefined>([
 ]);
 const FILE_NAME = /\.[^/]+$/;
 const PLACES_WITHOUT_LANGUAGE =
-    /^\/(?:\.well-known\/change-password|_next\/.+|admin(?:\/.*)?|api\/.+|feed|internal\/[^/]+|mail\/(?:gabarito-latin(?:-ext)?\.woff2|logo\.png)|menu-bestanden\/[^/]+|menu-scherm\/(?:[a-z]{2}\/)?[^/]+|monitoring|staff\/(?:callback|leave|start)|voorbeeld(?:\/[^/]+\/[^/]+\/[^/]+)?|[^/]+\.(?:txt|webmanifest|xml))\/?$/;
+    /^\/(?:\.well-known\/change-password|_next\/.+|admin(?:\/.*)?|api\/.+|feed|internal\/[^/]+|mail\/(?:gabarito-latin(?:-ext)?\.woff2|logo\.png)|menu-bestanden\/[^/]+|menu-scherm\/[a-z]{2}\/[^/]+|monitoring|staff\/(?:callback|leave|start)|voorbeeld(?:\/[^/]+\/[^/]+\/[^/]+)?|[^/]+\.(?:txt|webmanifest|xml))\/?$/;
 
 function isBelow(path: string, parents: readonly string[]): boolean {
     return parents.some((parent) => isUnder(path, parent));

@@ -11,6 +11,11 @@ import { PartMessages } from '~/components/part-messages';
 import { PageLink } from '~/content/utilities/page-link-list';
 import { PageBlock } from '~/content/utilities/screen-blocks';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { SessionPlace } from '~/features/account/server/session-place';
 import { CartScreen } from '~/features/cart/page/on-demand';
 import { readToldCoupons } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
@@ -123,6 +128,9 @@ export async function Cart({
                 />
             </Panels>
             <PassedMessages />
+            <SessionPlace
+                signInAddress={accountAddress(AccountSection.Overview)}
+            />
         </>
     );
 }

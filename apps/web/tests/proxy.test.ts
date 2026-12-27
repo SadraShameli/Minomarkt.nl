@@ -104,7 +104,6 @@ describe('the slash at the end', () => {
         '/admin',
         '/admin/collections/pages',
         '/menu-bestanden/kaart',
-        '/menu-scherm/kaart',
         '/menu-scherm/fa/kaart',
         '/print/receipt-a4.css',
         '/sitemap.xml',
@@ -639,6 +638,7 @@ describe('the language in an address', () => {
         '/voorbeeld/cart/',
         '/voorbeeld/pages/7/',
         '/.well-known/other',
+        '/menu-scherm/kaart',
         '/menu-scherm/kaart/cart/',
     ])('is no way into the site at %s', async (path) => {
         const response = await ask(path);
@@ -745,28 +745,6 @@ describe('the language a visitor gets', () => {
         const response = await askPage('/koszyk/', { accepted: 'pl' });
         expect(response.headers.has('location')).toBe(false);
         expect(answerFor).toHaveBeenCalledOnce();
-    });
-
-    it('is the one of the language menu, with the word of the page', async () => {
-        localPathOf.mockReturnValue('/gerecht/pommes/');
-        const response = await askPage('/de/gericht/frytki/?a=1,2&taal=1', {
-            accepted: 'pl',
-        });
-        expect(response.status).toBe(307);
-        expect(localPathOf).toHaveBeenCalledWith('/gerecht/frytki/', 'de');
-        expect(response.headers.get('location')).toBe(
-            `${SITE}/de/gericht/pommes/?a=1,2`,
-        );
-        expect(response.cookies.get('mino_language')?.value).toBe('de');
-    });
-
-    it('keeps the key of an order when it is chosen', async () => {
-        const response = await askPage(
-            '/nl/afrekenen/bestelling-ontvangen/1042/?key=a&taal=1',
-        );
-        expect(response.headers.get('location')).toBe(
-            `${SITE}/afrekenen/bestelling-ontvangen/1042/?key=a`,
-        );
     });
 
     it('never moves an action', async () => {
