@@ -78,13 +78,16 @@ jobs:
               run: |
                   printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin > /dev/null
                   docker buildx build \
-                      --quiet \
+                      --progress plain \
                       --push \
                       --provenance=false \
                       --build-arg "SHOP_COMMIT=$COMMIT" \
                       --file "shop/infra/docker/$PROGRAM.Dockerfile" \
                       --tag "$IMAGE" \
-                      shop > /dev/null
+                      shop > "$RUNNER_TEMP/build.log" 2>&1 || {
+                      tail --lines 400 "$RUNNER_TEMP/build.log"
+                      exit 1
+                  }
 
             - name: Show the name of the image
               run: echo "$IMAGE"

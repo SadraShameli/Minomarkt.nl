@@ -75,7 +75,7 @@ The two rows with keys and signing in are there because the owner and staff prep
 
 **One shop image.** `web`, `medusa` and `worker` run from one image with another start command. They share one lockfile and most packages, so the server keeps one set of layers, and the three can never be of different versions. `render` has its own image because of Chromium.
 
-**Nothing about a place in the image.** Keys, addresses and the mode are read when a container starts. No `NEXT_PUBLIC_` value depends on a place: the site's server gives the browser what it needs. No page asks Medusa or Payload for data while the image is built, because GitHub Actions has neither. Such pages are made at the first visit and then kept in the cache. So the image that passed the final round is the one that goes live.
+**Nothing about a place in the image.** Keys, addresses and the mode are read when a container starts. No `NEXT_PUBLIC_` value depends on a place: the site's server gives the browser what it needs. No page asks Medusa or Payload for data while the image is built, because GitHub Actions has neither. Pages are made at every visit, from data that the running site keeps for at most 60 seconds (plan of P06, "When a page is made"). So the image that passed the final round is the one that goes live.
 
 **No Next.js "standalone" output.** The image keeps the installed packages, because the commands that change tables need them, and because the trial ran this way.
 

@@ -31,7 +31,6 @@ export const EXAMPLE_CART: CartView = {
     lines: [],
     mark: 'one',
     mayAskReview: true,
-    mayAskReview: true,
     method: null,
     note: '',
     openOrder: null,

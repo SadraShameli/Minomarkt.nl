@@ -21,6 +21,7 @@ import {
     percentOff,
     pointsOff,
     randomCart,
+    RULES,
 } from './examples.ts';
 import {
     afterChange,

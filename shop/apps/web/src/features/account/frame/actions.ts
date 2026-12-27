@@ -3,11 +3,15 @@
 import { redirect } from 'next/navigation';
 
 import { forgetCart } from '~/features/cart/server/cart-cookie';
-import { clearSession } from '~/server/session';
+import { clearSession, readSession } from '~/server/session';
+import { endCustomerSession } from '~/server/shop';
 
 import { accountAddress, AccountSection } from './sections';
 
 export async function endSession(): Promise<void> {
+    if ((await readSession()) !== null) {
+        await endCustomerSession();
+    }
     await clearSession();
     await forgetCart();
 }

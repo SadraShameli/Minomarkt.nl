@@ -20,6 +20,7 @@ import {
 } from './move-identities.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
 import {
+    dropLoosePasswordsStep,
     isFromOldShop,
     isOfProvider,
     PASSWORD_PROVIDER,
@@ -90,6 +91,7 @@ export const dropWays = createStep(
 export function dropUnprovenWays(
     email: WorkflowData<string>,
 ): WorkflowData<string | null> {
+    dropLoosePasswordsStep(email);
     const dropped = dropWays(email);
     const customerId = transform(
         { dropped },

@@ -11,7 +11,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | A dish page has a line "Ingrediënten" when the text does not list them already | People with an allergy or a diet need it |
 | A dish of which nobody has checked the allergens says so | Saying nothing would look as if there are none |
 | A checked dish without allergens says "geen van de 14 wettelijke allergenen" | Saying nothing looks as if nobody checked |
-| The allergens of every choice and of every dish in a package are always shown | Today they only show when they are on your own list. The law asks that everybody can read them before ordering |
+| The allergens of every choice and of every dish in a package are always shown | Today a choice names only the allergens on your own list, and the dishes in a package name none. The law asks that everybody can read them before ordering |
 | Someone who saved allergens to avoid is asked once for permission at the next visit to the account. "No" deletes the list | This is health data, and the old shop never asked. **Your choice** |
 | Next to the reviews stands where they come from and how they are checked, and a review from a real buyer has a mark | The law asks for it |
 | A "was" price is the lowest price of the past 30 days. Until 30 days are known there is none | The law asks for it |
@@ -86,7 +86,7 @@ These sentences are not in the shop today.
 | A mail about an order that is not paid yet names the amount that is still open. Paying in the shop is called "Contant bij afhalen" | Today the mail does not say what the customer still has to pay |
 | A mail about money back does not show the reason that staff typed. It has one extra sentence: the receipt of the refund is on the page of the order | Staff write the reason for themselves; the customer does get a receipt |
 | The mail about an order that was not paid says "Niet betaald" as its status, not "Geannuleerd" | It says what happened, and while the pickup time is still free the customer can pay after all |
-| Someone who chose a password when making an account no longer gets a button to set one in the welcome mail | They already have a password |
+| The mail that welcomes a new customer has no button to set a password any more. Only a guest for whom staff make an account gets that button | A new customer signs in with the link from a mail or with Google, and can choose a password in the account. Today every welcome mail has the button |
 | After 10 wrong passwords for a closed page, or 120 menu files in 10 minutes, a visitor has to wait | Today nothing stops guessing or overloading the server |
 
 ### Orders with other VAT
@@ -174,7 +174,7 @@ This follows from your choice for no second server (27 December 2026).
 
 ## Needs your answer
 
-These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, Uptime Kuma, and no accounts at Bird and Postcode.eu.
+These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, no second server and nothing that watches the shop from outside, and no accounts at Bird and Postcode.eu.
 
 **What we need from you:**
 

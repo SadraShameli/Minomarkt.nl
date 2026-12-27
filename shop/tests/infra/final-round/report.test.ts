@@ -81,6 +81,16 @@ describe('the steps', () => {
     });
 });
 
+describe('the minutes', () => {
+    it('are added up per part', () => {
+        const report = writeReport(
+            roundWith({ lint: { minutes: 1 }, typecheck: { minutes: 4 } }),
+        );
+
+        expect(report).toMatch(/\| 4 \| .* \| Goed \| 5 \|/);
+    });
+});
+
 describe('a green round', () => {
     it('is green in one go', () => {
         expect(isInOneGo(roundWith())).toBe(true);
@@ -97,14 +107,14 @@ describe('a green round', () => {
     });
 
     it('has to run once more when a step is of an older version', () => {
-        const round = roundWith({ restore: { commit: OLDER_COMMIT } });
+        const round = roundWith({ backup: { commit: OLDER_COMMIT } });
 
         expect(isInOneGo(round)).toBe(false);
     });
 
     it('may have notes that were written later', () => {
         const round = roundWith({
-            restore: { note: 'Open na een uur', round: 'later' },
+            backup: { note: 'Open na een uur', round: 'later' },
         });
 
         expect(isInOneGo(round)).toBe(true);
@@ -124,7 +134,7 @@ describe('a round that is not green', () => {
             }),
         );
 
-        expect(report).toContain('Fout: 1. Nog open: 0. Ontbreekt: 0.');
+        expect(report).toContain('Fout: 1. Nog open: 0. Zonder test: 0.');
         expect(report).toMatch(/\| 2 \| .* \| Fout \|/);
         expect(report).toContain('one paid order');
         expect(report).toContain('.local/final-round/money.log');
@@ -132,12 +142,12 @@ describe('a round that is not green', () => {
     });
 
     it('stays open while something waits for a person', () => {
-        const round = roundWith({ restore: null });
+        const round = roundWith({ backup: null });
         const report = writeReport(round);
 
         expect(isInOneGo(round)).toBe(false);
         expect(report).toMatch(/\| 13 \| .* \| Nog open \|/);
-        expect(report).toContain('--done restore');
+        expect(report).toContain('--done backup');
     });
 
     it('stays open while there is no shop in the mode test', () => {
@@ -153,5 +163,28 @@ describe('a round that is not green', () => {
 
         expect(isInOneGo(round)).toBe(false);
         expect(writeReport(round)).toContain(flow);
+    });
+
+    it('names a file of which nothing ran in any step', () => {
+        const skipped = 'tests/e2e/findability/unknown.spec.ts';
+        const round = roundWith({
+            chromium: { ran: { 'tests/e2e/cart/cart.spec.ts': 4 } },
+            'old-addresses': { ran: { [skipped]: 0 } },
+        });
+
+        expect(isInOneGo(round)).toBe(false);
+        expect(writeReport(round)).toContain(
+            `In geen enkele stap draaide een test uit ${skipped}`,
+        );
+    });
+
+    it('says nothing of a file that ran in another browser', () => {
+        const file = 'tests/e2e/checkout/under-two-minutes.spec.ts';
+        const round = roundWith({
+            chromium: { ran: { [file]: 1 } },
+            webkit: { ran: { [file]: 0 } },
+        });
+
+        expect(isInOneGo(round)).toBe(true);
     });
 });

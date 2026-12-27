@@ -4,6 +4,8 @@
 
 Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, lint, format, type check or build; the search for secrets may run (C6). Nothing on a server happens without the owner's word. `[P]` means: can run side by side with the other `[P]` tasks whose waits are met. T001 to T004 and T021 wait for no other part. The exact waits are in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits).
 
+**Changed on 27 December 2026 (C47)**: T005 to T007, T009 and T012 to T014 were built and taken out again, with what the other tasks held of them: no second server, no image for PostgreSQL, no check of the shop. Dokploy makes the copies. The texts below stay as they were built; what counts is [plan.md](plan.md).
+
 ## Keeping things private
 
 - [x] **P29-T001** [P] Write the rules of the search for secrets.

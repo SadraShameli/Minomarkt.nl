@@ -350,7 +350,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
                     expiresAt: null,
                     key: randomUUID(),
                     orderId: null,
-                    person: null,
+                    person: 'user_invented',
                     points,
                     reason: 'Verzonnen',
                 },

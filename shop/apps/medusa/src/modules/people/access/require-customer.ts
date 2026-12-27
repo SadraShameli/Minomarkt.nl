@@ -5,6 +5,7 @@ import { Modules } from '@medusajs/framework/utils';
 import { isIssuedAfter, throwUnauthorized } from '~/lib/session';
 import { PEOPLE_MODULE } from '../index.ts';
 import type { PeopleService } from '../service.ts';
+import { isEnded } from './ended-session.ts';
 
 const CUSTOMER = 'customer';
 
@@ -21,7 +22,8 @@ export async function readCustomer(
         return null;
     }
     const customerId = auth.actor_id;
-    const [[customer], [profile]] = await Promise.all([
+    const [hasSignedOut, [customer], [profile]] = await Promise.all([
+        isEnded(scope, auth),
         scope
             .resolve(Modules.CUSTOMER)
             .listCustomers({ id: customerId }, { select: ['id', 'email'], take: 1 }),
@@ -33,6 +35,7 @@ export async function readCustomer(
             ),
     ]);
     return customer &&
+        !hasSignedOut &&
         isIssuedAfter(auth, profile?.sessions_valid_after ?? null)
         ? { customerId, email: customer.email ?? null }
         : null;

@@ -173,7 +173,7 @@ export function limitsOf({
     }
     if ('view' in rule && rule.view) {
         return request.get('x-own-refresh') === OWN_REFRESH
-            ? []
+            ? [LimitName.AdminOwnRefresh]
             : [LimitName.AdminPersonalData];
     }
     return rule.address.startsWith(SHOP_ADDRESS) && rule.method !== Method.Get

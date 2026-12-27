@@ -176,24 +176,28 @@ describe('a dish for search engines', () => {
         [DishAvailability.PreorderFull, 'OutOfStock'],
         [DishAvailability.PreorderClosed, 'OutOfStock'],
     ])('says of %s that it is %s', (availability, state) => {
-        expect(nodeOf({ availability }).offers).toMatchObject({
+        expect(nodeOf({ availability })?.offers).toMatchObject({
             availability: `https://schema.org/${state}`,
         });
     });
 
-    it('has no offer without a price', () => {
-        const node = nodeOf({
+    it('is left out without a price, as long as nobody reviewed it', () => {
+        const unpriced = {
             availability: DishAvailability.NoPrice,
             priceCents: null,
-        });
-        expect(node).not.toHaveProperty('offers');
+        };
+        expect(nodeOf(unpriced)).toBeNull();
+        expect(nodeOf(unpriced, [review(1, null)])).toBeNull();
+        const reviewed = nodeOf(unpriced, [review(1)]);
+        expect(reviewed).not.toHaveProperty('offers');
+        expect(reviewed?.review).toHaveLength(1);
     });
 
     it.each([
         ['a sealed drink', { categoryIds: ['drinks'] }],
         ['packaged goods', { packaged: true }],
     ])('takes %s back within 14 days', (_name, changes) => {
-        expect(nodeOf(changes).offers).toMatchObject({
+        expect(nodeOf(changes)?.offers).toMatchObject({
             hasMerchantReturnPolicy: {
                 merchantReturnDays: 14,
                 returnMethod: 'https://schema.org/ReturnInStore',
@@ -206,12 +210,12 @@ describe('a dish for search engines', () => {
     it('shows the last five reviews, and a score only with reviews', () => {
         const rating = { average: 4.25, count: 8 };
         const node = nodeOf({ rating }, [1, 2, 3, 4, 5, 6].map((n) => review(n)));
-        expect(node.aggregateRating).toMatchObject({
+        expect(node?.aggregateRating).toMatchObject({
             ratingCount: 8,
             ratingValue: '4.3',
         });
-        expect(node.review).toHaveLength(5);
-        expect(node.review).toMatchObject([
+        expect(node?.review).toHaveLength(5);
+        expect(node?.review).toMatchObject([
             {
                 author: { name: 'Gast 6' },
                 datePublished: '2027-01-07',

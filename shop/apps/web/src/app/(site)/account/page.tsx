@@ -12,6 +12,7 @@ interface AccountPageProps {
 }
 
 export default async function AccountPage({ searchParams }: AccountPageProps) {
+    await searchParams;
     const page = await readPage(accountAddress(AccountSection.Overview));
 
     return page === null || page.needsPassword ? (

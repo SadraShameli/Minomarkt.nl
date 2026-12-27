@@ -3,6 +3,7 @@ x-settings: &settings
   COOKIE_SECRET:
   DASHBOARD_ADDRESS:
   JWT_SECRET:
+  MEASUREMENTS_FOLDER: /measurements
   MEDUSA_DATABASE_URL: postgres://medusa:${MEDUSA_DATABASE_PASSWORD:?}@postgres:5432/medusa
   MEDUSA_PUBLISHABLE_KEY:
   MEDUSA_URL: http://medusa:9000
@@ -35,6 +36,7 @@ services:
     ports:
       - 127.0.0.1:${MEDUSA_PORT:?}:9000
     volumes:
+      - ${MEASUREMENTS_FOLDER:?}:/measurements
       - ../../.local/messages:/shop/apps/medusa/.local/messages
 
   worker:
@@ -43,6 +45,7 @@ services:
     ports:
       - 127.0.0.1:${WORKER_PORT:?}:9000
     volumes:
+      - ${MEASUREMENTS_FOLDER:?}:/measurements
       - ../../.local/messages:/shop/apps/medusa/.local/messages
 
   site:
@@ -51,6 +54,7 @@ services:
     ports:
       - 127.0.0.1:${SITE_PORT:?}:3000
     volumes:
+      - ${MEASUREMENTS_FOLDER:?}:/measurements
       - ${PHOTOS_FOLDER:?}:/photos
 
   render:
