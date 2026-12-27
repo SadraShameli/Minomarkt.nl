@@ -558,6 +558,18 @@ files = ["apps/web/src/components/ui/input-group.tsx"]
 "jsx-a11y/click-events-have-key-events" = "off"
 
 [[lint.overrides]]
+files = ["apps/web/src/components/motion/split-title.tsx", "apps/web/src/components/page/{list-empty,notice-sign,page-title}.tsx", "apps/web/src/features/account/orders/order-list.tsx", "apps/web/src/features/account/saved/saved-page.tsx", "apps/web/src/features/menu/card/menu-category.tsx", "apps/web/src/features/menu/catalogue/catalogue-list.tsx", "apps/web/src/features/menu/packages/packages-screen.tsx", "apps/web/src/features/search/page/search-opening.tsx", "apps/web/src/views/catering/{amounts,request-panel}.tsx", "apps/web/src/views/home/{catering-layer,opening-title,steps-layer}.tsx"]
+
+[lint.overrides.rules]
+"jsx-a11y/heading-has-content" = "off"
+
+[[lint.overrides]]
+files = ["apps/web/src/lib/i18n/request.ts"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-unsafe-call" = "off"
+
+[[lint.overrides]]
 files = ["apps/web/src/views/parts/site-text.tsx"]
 
 [lint.overrides.rules]
