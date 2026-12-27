@@ -40,7 +40,6 @@ function useFollowing(
     const askedAt = useRef<number | null>(null);
     const pauseMs = following?.pauseMs ?? null;
     const mostQuestions = following?.mostQuestions ?? null;
-    const isDone = mostQuestions !== null && questions >= mostQuestions;
 
     const askNow = useEffectEvent(async (): Promise<void> => {
         askedAt.current = performance.now();
@@ -51,6 +50,7 @@ function useFollowing(
     });
 
     useEffect(() => {
+        const isDone = mostQuestions !== null && questions >= mostQuestions;
         if (pauseMs === null || isAsking || isDone || !isInSight) {
             return undefined;
         }
@@ -65,7 +65,7 @@ function useFollowing(
         return () => {
             window.clearTimeout(timer);
         };
-    }, [isAsking, isDone, isInSight, pauseMs]);
+    }, [isAsking, isInSight, mostQuestions, pauseMs, questions]);
 }
 
 function OrderInSight({
