@@ -24,6 +24,7 @@ import { users } from '~/content/collections/users';
 import { FOLDER_SETTINGS, nameFoldersInDutch } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
 import { globals, plugins } from '~/content/lists/made';
+import { CONTENT_CONNECTIONS } from '~/database-pool';
 import { environment } from '~/environment';
 
 const LARGEST_FILE_MEGABYTES = 20;
@@ -105,7 +106,10 @@ const built = buildConfig({
     csrf: [environment.SITE_ADDRESS],
     db: postgresAdapter({
         migrationDir: path.join(source, 'migrations'),
-        pool: { connectionString: environment.PAYLOAD_DATABASE_URL },
+        pool: {
+            connectionString: environment.PAYLOAD_DATABASE_URL,
+            max: CONTENT_CONNECTIONS,
+        },
         push: false,
     }),
     editor: lexicalEditor(),
