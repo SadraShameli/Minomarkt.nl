@@ -595,6 +595,9 @@ files = ["apps/web/src/components/icons/brands.tsx"]
     "error",
     { patterns = [
         { pattern = "[\\s\\S]+", message = "No comments. Names explain the code, and a reason goes in the report.", in = ["comments"] },
+        { pattern = "\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\\(", flags = "iu", message = "Colours come from packages/theme. See-through is written with a slash: bg-primary-950/40.", in = ["strings", "templates"] },
+        { pattern = "(?:^|[\\s:!])(?:bg|text|border(?:-[trblxyse])?|ring|ring-offset|outline|fill|stroke|from|via|to|decoration|accent|caret|divide|placeholder|shadow|drop-shadow)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe|black)(?:-\\d{2,3})?(?:/\\S+)?(?=$|[\\s!])", message = "Use a colour name of packages/theme, not one of Tailwind.", in = ["strings", "templates"] },
+        { pattern = "^(?:red|crimson|darkred|firebrick|indianred|maroon|orangered|tomato|salmon|rose|coral)$", flags = "iu", message = "Never red, also not for an error, a warning or removing.", in = ["strings", "templates"] },
     ] },
 ]
 
