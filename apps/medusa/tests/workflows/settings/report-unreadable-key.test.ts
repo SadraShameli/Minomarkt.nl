@@ -23,7 +23,7 @@ vi.mock('~/workflows/messages/raise-alert', () => ({
 }));
 
 beforeEach(() => {
-    raised.splice(0);
+    raised.length = 0;
 });
 
 it.each([
