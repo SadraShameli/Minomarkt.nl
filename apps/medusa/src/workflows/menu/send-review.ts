@@ -319,7 +319,7 @@ export const sendReview = createWorkflow(
             (both) => both.fromBuyer ?? both.fromOther,
         );
         const received = transform({ saved }, (work) => ({
-            reviewId: filled(work.saved).reviewId,
+            reviewId: filled(work.saved ?? null).reviewId,
         }));
         when(
             'the-review-is-new',

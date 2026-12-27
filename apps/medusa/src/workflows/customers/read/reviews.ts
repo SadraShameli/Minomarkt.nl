@@ -92,7 +92,9 @@ async function readOrdersOfLines(
     return new Map(
         lines.flatMap(({ line_item_id: lineId, order_id: id }) => {
             const number = numbers.get(id);
-            return number === undefined ? [] : [[lineId, { id, number }]];
+            return number === undefined
+                ? []
+                : [[lineId, { id, number }] as const];
         }),
     );
 }
