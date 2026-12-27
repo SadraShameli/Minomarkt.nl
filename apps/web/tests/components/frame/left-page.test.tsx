@@ -35,9 +35,7 @@ it('empties a page once it is left, and starts it again', async () => {
     rerender(<Page isOpen={false} />);
     await expect.poll(() => container.querySelector('input')).toBeNull();
     rerender(<Page isOpen />);
-    expect(screen.getByLabelText<HTMLInputElement>('Wachtwoord').value).toBe(
-        '',
-    );
+    expect(screen.getByLabelText('Wachtwoord')).toHaveProperty('value', '');
 });
 
 it('keeps what was typed while the page is open', () => {
@@ -46,7 +44,8 @@ it('keeps what was typed while the page is open', () => {
         target: { value: 'typed' },
     });
     rerender(<Page isOpen />);
-    expect(screen.getByLabelText<HTMLInputElement>('Wachtwoord').value).toBe(
+    expect(screen.getByLabelText('Wachtwoord')).toHaveProperty(
+        'value',
         'typed',
     );
 });

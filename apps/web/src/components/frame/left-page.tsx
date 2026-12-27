@@ -1,18 +1,15 @@
 'use client';
 
-import {
-    type ReactNode,
-    useEffect,
-    useLayoutEffect,
-    useState,
-} from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 export function LeftPage({ children }: { readonly children: ReactNode }) {
     const [isLeft, setIsLeft] = useState(false);
-
-    useLayoutEffect(() => {
-        setIsLeft(false);
+    const show = useCallback((mark: HTMLSpanElement | null) => {
+        if (mark !== null) {
+            setIsLeft(false);
+        }
     }, []);
+
     useEffect(
         () => () => {
             setIsLeft(true);
@@ -20,5 +17,10 @@ export function LeftPage({ children }: { readonly children: ReactNode }) {
         [],
     );
 
-    return isLeft ? null : children;
+    return (
+        <>
+            {!isLeft && children}
+            <span hidden ref={show} />
+        </>
+    );
 }

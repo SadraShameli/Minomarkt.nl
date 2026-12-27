@@ -1,12 +1,12 @@
 import { type RefObject, useLayoutEffect } from 'react';
 
 export function useShownMark(
-    part: RefObject<HTMLElement | null>,
+    partRef: RefObject<HTMLElement | null>,
     name: `data-${string}`,
     value: string | null = '',
 ): void {
     useLayoutEffect(() => {
-        const element = part.current;
+        const element = partRef.current;
         if (element === null || value === null) {
             return undefined;
         }
@@ -14,5 +14,5 @@ export function useShownMark(
         return () => {
             element.removeAttribute(name);
         };
-    }, [name, part, value]);
+    }, [name, partRef, value]);
 }
