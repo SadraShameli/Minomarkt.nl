@@ -6,6 +6,7 @@ import {
     type ReactNode,
 } from 'react';
 import type * as ReactDomServer from 'react-dom/server';
+import type * as ReactDomStatic from 'react-dom/static';
 import { vi } from 'vitest';
 
 async function inDutch(): Promise<(node: ReactNode) => ReactNode> {
@@ -47,6 +48,18 @@ vi.mock('react-dom/server', async (load) => {
         renderToStaticMarkup: (node: ReactNode) =>
             actual.renderToStaticMarkup(dutch(node)),
         renderToString: (node: ReactNode) => actual.renderToString(dutch(node)),
+    };
+});
+
+vi.mock('react-dom/static', async (load) => {
+    const actual = await load<typeof ReactDomStatic>();
+    const dutch = await inDutch();
+    return {
+        ...actual,
+        prerenderToNodeStream: (
+            node: ReactNode,
+            options?: ReactDomStatic.PrerenderOptions,
+        ) => actual.prerenderToNodeStream(dutch(node), options),
     };
 });
 
