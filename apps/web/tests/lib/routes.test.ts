@@ -15,6 +15,7 @@ const FOR_EVERY_ADDRESS = new Set(['[...path]', '[...missing]', '[...slug]']);
 const WITHOUT_OWN_FILE = new Set([
     '/winkelmandje',
     '/api/media/file',
+    `/api/media/file/${PART}`,
     '/sitemap.xml',
 ]);
 
@@ -46,6 +47,7 @@ const files = globSync('**/{page,route}.{ts,tsx}', { cwd: APP })
             .split(path.sep)
             .filter((part) => part !== '.' && !/^\(.*\)$/.test(part)),
     )
+    .map((parts) => (parts[0] === '[locale]' ? parts.slice(1) : parts))
     .filter((parts) => !FOR_EVERY_ADDRESS.has(parts.at(-1) ?? ''))
     .map((parts) => `/${parts.join('/')}`);
 
