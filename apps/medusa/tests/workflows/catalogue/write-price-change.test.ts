@@ -20,7 +20,6 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import {
     findNewRows,
-    findUndoRows,
     keepPrices,
     priceAt,
     writePriceChange,
@@ -151,34 +150,10 @@ describe('new rows in the price history', () => {
     });
 });
 
-describe('taking a price back', () => {
-    it('gives every later day the price of before', () => {
-        const before = [makeRow({ price_cents: 900 }), PLANNED_ROW];
-        const changed = follow(before, makePrice(100), NOW);
-        const later = new Date(NOW.getTime() + 1000);
-        const undone = [
-            ...changed,
-            ...findUndoRows(before, NOW).map((row) => ({
-                ...row,
-                created_at: later,
-            })),
-        ];
-        for (const number of [5, 6, 15, 25]) {
-            expect(priceAt(undone, day(number))).toEqual(
-                priceAt(before, day(number)),
-            );
-        }
-    });
-
-    it('needs nothing for a dish that was new', () => {
-        expect(findUndoRows([], NOW)).toEqual([]);
-    });
-});
-
 describe('writing prices', () => {
     const emit = vi.fn();
     let amount: number;
-    let rows: (PriceRow & { variant_id: string })[];
+    let rows: (PriceRow & { id: string; variant_id: string })[];
     let scope: MedusaContainer;
 
     beforeEach(() => {
@@ -235,14 +210,18 @@ describe('writing prices', () => {
             [DISH_MODULE]: asValue({
                 listPriceChanges: async () => rows,
                 createPriceChanges: async (
-                    made: Omit<(typeof rows)[number], 'created_at'>[],
+                    made: Omit<(typeof rows)[number], 'created_at' | 'id'>[],
                 ) => {
-                    rows.push(
-                        ...made.map((row) => ({
-                            ...row,
-                            created_at: new Date(),
-                        })),
-                    );
+                    const stored = made.map((row, index) => ({
+                        ...row,
+                        created_at: new Date(),
+                        id: `price_${rows.length + index}`,
+                    }));
+                    rows.push(...stored);
+                    return stored;
+                },
+                deletePriceChanges: async (ids: string[]) => {
+                    rows = rows.filter(({ id }) => !ids.includes(id));
                 },
             }),
         });
@@ -275,7 +254,7 @@ describe('writing prices', () => {
         });
     });
 
-    it('takes the price back when a later step fails', async () => {
+    it('leaves no trace of a price when a later step fails', async () => {
         const fail = createStep(
             'price-test-fail',
             async (): Promise<StepResponse<null>> => {
@@ -292,14 +271,12 @@ describe('writing prices', () => {
             },
         );
         await keepPrices(scope, ['variant_1']);
+        const before = [...rows];
         amount = 1.5;
         vi.setSystemTime(NOW.getTime() + 500);
         await expect(
             change(scope).run({ input: { variantIds: ['variant_1'] } }),
         ).rejects.toThrow('Invented fault');
-        expect(priceAt(rows, day(6))?.priceCents).toBe(950);
-        expect(priceAt(rows, new Date(NOW.getTime() + 500))?.priceCents).toBe(
-            950,
-        );
+        expect(rows).toEqual(before);
     });
 });

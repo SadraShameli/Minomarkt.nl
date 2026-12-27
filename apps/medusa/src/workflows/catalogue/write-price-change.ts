@@ -25,8 +25,6 @@ type NewPriceRow = Pick<
 export type PriceRow = NewPriceRow &
     Pick<InferTypeOf<typeof PriceChange>, 'created_at'>;
 
-type VariantRow = NewPriceRow & { variant_id: string };
-
 export interface Price {
     readonly offerCents: number | null;
     readonly priceCents: number;
@@ -48,8 +46,8 @@ export interface PriceOfVariant extends MedusaPrice {
 }
 
 export interface WrittenPrices {
+    readonly madeIds: readonly string[];
     readonly productIds: readonly string[];
-    readonly undo: readonly VariantRow[];
 }
 
 const StoredVariant = z.object({
@@ -208,26 +206,6 @@ export function findNewRows(
     return [[], offerRows].find(givesTheSame) ?? all;
 }
 
-export function findUndoRows(
-    history: readonly PriceRow[],
-    now: Date,
-): NewPriceRow[] {
-    const rows = history.toSorted(inWrittenOrder);
-    const lastNormal = rows.findLastIndex(
-        ({ offer_cents, valid_from, valid_to }) =>
-            offer_cents === null && valid_to === null && valid_from <= now,
-    );
-    return rows
-        .slice(Math.max(lastNormal, 0))
-        .filter(({ valid_to }) => valid_to === null || valid_to > now)
-        .map(({ offer_cents, price_cents, valid_from, valid_to }) => ({
-            offer_cents,
-            price_cents,
-            valid_from: laterOf(valid_from, now),
-            valid_to,
-        }));
-}
-
 async function recordPrices(
     scope: MedusaContainer,
     variantIds: readonly string[],
@@ -240,39 +218,30 @@ async function recordPrices(
         ({ variant_id }) => variant_id,
     );
     const changes = [...prices].flatMap(([variantId, price]) => {
-        const before = history.get(variantId) ?? [];
-        const rows = findNewRows(before, price, now);
-        const ofVariant = (row: NewPriceRow): VariantRow => ({
-            ...row,
-            variant_id: variantId,
-        });
-        return rows.length === 0
-            ? []
-            : [
-                  {
-                      productId: price.productId,
-                      rows: rows.map(ofVariant),
-                      undo: findUndoRows(before, now).map(ofVariant),
-                  },
-              ];
+        const rows = findNewRows(history.get(variantId) ?? [], price, now);
+        return rows.map((row) => ({
+            productId: price.productId,
+            row: { ...row, variant_id: variantId },
+        }));
     });
-    if (changes.length > 0) {
-        await dishes.createPriceChanges(changes.flatMap(({ rows }) => rows));
-    }
+    const made =
+        changes.length === 0
+            ? []
+            : await dishes.createPriceChanges(changes.map(({ row }) => row));
     return {
+        madeIds: made.map(({ id }) => id),
         productIds: [...new Set(changes.map(({ productId }) => productId))],
-        undo: changes.flatMap(({ undo }) => undo),
     };
 }
 
 export async function takeBackPrices(
     scope: MedusaContainer,
-    { undo }: WrittenPrices,
+    { madeIds }: WrittenPrices,
 ): Promise<void> {
-    if (undo.length > 0) {
+    if (madeIds.length > 0) {
         await scope
             .resolve<DishService>(DISH_MODULE)
-            .createPriceChanges([...undo]);
+            .deletePriceChanges([...madeIds]);
     }
 }
 
