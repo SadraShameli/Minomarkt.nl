@@ -8,13 +8,11 @@ import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 
-import { ShopItemKind } from '~/content/fields/shop-items';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { searchSite } from '~/features/search/server';
 import { permanentRedirect, redirect } from '~/lib/i18n/navigation';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
 import { readPageLinks } from '~/server/content/page-links';
-import { readRedirects } from '~/server/content/redirects';
 import { readMenu } from '~/server/shop';
 
 import {
@@ -71,10 +69,9 @@ function linksIn(items: readonly MenuItemView[]): GroupLink[] {
 }
 
 export const readCatalogueBase = cache(async () => {
-    const [menu, links, redirects, common, t, locale] = await Promise.all([
+    const [menu, links, common, t, locale] = await Promise.all([
         readMenu(),
         readPageLinks(),
-        readRedirects(),
         getTranslations('common'),
         getTranslations('menu'),
         getLocale(),
@@ -83,13 +80,8 @@ export const readCatalogueBase = cache(async () => {
         throw new Error(`The menu gave no answer: ${menu.code}`);
     }
     const orderPage = links.order?.address ?? USUAL_ADDRESSES.order;
-    const moved = redirects.flatMap(({ from, goal }) =>
-        goal.type === 'shop' && goal.kind === ShopItemKind.Category
-            ? [{ from, id: goal.id }]
-            : [],
-    );
     return {
-        book: catalogueBook(menu, moved, orderPage, locale),
+        book: catalogueBook(menu, orderPage, locale),
         homeName: common('home'),
         menu,
         orderPageName: links.order?.name ?? t('orderPage'),

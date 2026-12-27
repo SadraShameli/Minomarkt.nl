@@ -42,7 +42,7 @@ afterEach(cleanup);
 
 it('is a plain field for the search page without scripts', () => {
     const page = renderToString(<SearchField {...usual} />);
-    expect(page).toContain('name="s"');
+    expect(page).toContain('name="zoek"');
     expect(page).toContain('placeholder="Zoek een gerecht"');
 });
 

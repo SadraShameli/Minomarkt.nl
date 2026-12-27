@@ -77,7 +77,6 @@ const MACHINE_ADDRESSES: readonly MachineAddress[] = [
 
 const ONLY_ON_THE_SITE = /^\/api(?=\/)/;
 
-const SEARCH = 's';
 const STOP_MESSAGES = 'mino_review_optout';
 
 const ONLY_HTTPS = 'upgrade-insecure-requests';
@@ -180,12 +179,10 @@ function pageShownAtHome({
     method,
     nextUrl: { searchParams },
 }: NextRequest): string | undefined {
-    if (searchParams.has(STOP_MESSAGES)) {
-        return method === 'POST' ? apiRoutes.stopMessages : routes.stopMessages;
+    if (!searchParams.has(STOP_MESSAGES)) {
+        return undefined;
     }
-    return isReading(method) && searchParams.has(SEARCH)
-        ? routes.searchPage
-        : undefined;
+    return method === 'POST' ? apiRoutes.stopMessages : routes.stopMessages;
 }
 
 function showAtHome(asked: Asked): NextResponse | null {

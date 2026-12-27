@@ -18,7 +18,7 @@ describe('Clarity', () => {
         const { startClarity } = await loadClarity();
         startClarity();
         startClarity();
-        expect(window.dataLayer).toEqual([{ event: 'cmplz_event_statistics' }]);
+        expect(window.dataLayer).toEqual([{ event: 'statistics_allowed' }]);
     });
 
     it('hears a refusal and stops', async () => {

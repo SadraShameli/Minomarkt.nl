@@ -8,7 +8,6 @@ const PAGE_TYPE_MARK = 'data-page-type';
 export const DELIVERY_PLACE_MARK = 'data-delivery-place';
 
 const PAGE_WITH_TYPE = `[${PAGE_TYPE_MARK}]`;
-const SEARCH_WORD = 's';
 const WIDEST_MOBILE = '(width < 768px)';
 const WIDEST_TABLET = '(width < 992px)';
 
@@ -17,7 +16,7 @@ const PAGE_TYPES = new Map<string, PageType>([
     [routes.cart, PageType.Cart],
     [routes.checkout.index, PageType.Checkout],
     [routes.packages, PageType.Bundles],
-    [routes.searchPage, PageType.Search],
+    [routes.search, PageType.Search],
     [`${folders.allergen}/`, PageType.Catalogue],
     [`${folders.category}/`, PageType.Catalogue],
     [`${folders.diet}/`, PageType.Catalogue],
@@ -39,12 +38,12 @@ const TYPES_BELOW = new Map<string, PageType>([
 ]);
 
 export function pageTypeOf(address: string): PageType {
-    const { pathname, searchParams } = new URL(address);
+    const { pathname } = new URL(address);
     const [first, second] = splitLocale(pathname)
         .pathname.split('/')
         .filter(Boolean);
     if (first === undefined) {
-        return searchParams.has(SEARCH_WORD) ? PageType.Search : PageType.Home;
+        return PageType.Home;
     }
     const start = `/${first}/`;
     const below = second === undefined ? undefined : TYPES_BELOW.get(start);

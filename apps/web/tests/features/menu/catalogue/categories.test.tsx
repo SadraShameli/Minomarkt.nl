@@ -70,7 +70,7 @@ const GROUPS = categoryGroups(
     DISHES,
     [
         {
-            address: '/producten/?_product_category=drinken,nagerechten',
+            address: '/producten/?categorie=drinken,nagerechten',
             text: 'Drinken en toetjes',
         },
     ],
@@ -124,16 +124,16 @@ describe('the list beside the dishes', () => {
         expect(lastAddress()).toBe('/categorie/wraps-en-broodjes/');
         fireEvent.click(screen.getByRole('link', { name: /Pizza’s/ }));
         expect(lastAddress()).toBe(
-            '/producten/?_product_category=pizza,kip-pizza-s',
+            '/producten/?categorie=pizza,kip-pizza-s',
         );
     });
 
     it('follows the press at once and keeps a word under way', () => {
-        list.asked = '/producten/?_product_search=kip';
+        list.asked = '/producten/?zoek=kip';
         show({}, <CategoryList count="2" rows={ROWS} />);
         fireEvent.click(screen.getByRole('link', { name: /Drinken/ }));
         expect(lastAddress()).toBe(
-            '/categorie/drinken/?_product_search=kip',
+            '/categorie/drinken/?zoek=kip',
         );
     });
 
@@ -151,7 +151,7 @@ describe('the list beside the dishes', () => {
             vi.advanceTimersByTime(300);
         });
         expect(new URL(lastAddress()).pathname).toBe('/producten/');
-        expect(new URL(lastAddress()).search).toBe('?_product_search=cola');
+        expect(new URL(lastAddress()).search).toBe('?zoek=cola');
     });
 });
 

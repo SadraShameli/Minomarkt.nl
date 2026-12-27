@@ -115,7 +115,7 @@ export function SearchOpening({
                     ]}
                 />
                 <form
-                    action={localizedPath(routes.home, locale)}
+                    action={localizedPath(routes.search, locale)}
                     className="relative col-span-full mt-3 scroll-mt-[77px] desktop:mt-7 low:mt-3"
                     method="get"
                     role="search"

@@ -5,6 +5,7 @@ import * as migration_20261227_104025_languages from './20261227_104025_language
 import * as migration_20261227_110119_persian from './20261227_110119_persian';
 import * as migration_20261227_123000_usual_texts from './20261227_123000_usual_texts';
 import * as migration_20261227_124100_addresses_per_language from './20261227_124100_addresses_per_language';
+import * as migration_20261227_135500_no_redirects from './20261227_135500_no_redirects';
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261227_124100_addresses_per_language.up,
     down: migration_20261227_124100_addresses_per_language.down,
     name: '20261227_124100_addresses_per_language'
+  },
+  {
+    up: migration_20261227_135500_no_redirects.up,
+    down: migration_20261227_135500_no_redirects.down,
+    name: '20261227_135500_no_redirects'
   },
 ];

@@ -25,7 +25,6 @@ import { questionGroups } from '~/content/collections/question-groups';
 import { questions } from '~/content/collections/questions';
 import { quotes } from '~/content/collections/quotes';
 import { topics } from '~/content/collections/topics';
-import { unknownAddresses } from '~/content/collections/unknown-addresses';
 import { users } from '~/content/collections/users';
 import {
     FOLDER_SETTINGS,
@@ -33,7 +32,6 @@ import {
 } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/refuse-file';
 import { globals } from '~/content/lists/globals';
-import { redirects } from '~/content/plugins/redirects';
 import { refresh } from '~/content/plugins/refresh';
 import { seo } from '~/content/plugins/seo';
 import { CONTENT_CONNECTIONS } from '~/database-pool';
@@ -115,7 +113,6 @@ const built = buildConfig({
         menus,
         menuDesigns,
         media,
-        unknownAddresses,
         users,
     ],
     cors: [],
@@ -148,7 +145,7 @@ const built = buildConfig({
         })),
     },
     jobs: { autoRun: [{ cron: '* * * * *' }] },
-    plugins: [redirects, refresh, seo],
+    plugins: [refresh, seo],
     secret: environment.PAYLOAD_SECRET,
     sharp,
     telemetry: false,

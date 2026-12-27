@@ -1,6 +1,5 @@
 import { logger } from '@minomarkt/observability/logger';
 import { Locale } from '@minomarkt/shared/values/locale';
-import type * as NextServer from 'next/server';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,25 +12,8 @@ vi.mock('~/environment', () => ({
     },
 }));
 
-const { later } = vi.hoisted(() => ({
-    later: [] as (() => Promise<void>)[],
-}));
-
-vi.mock('next/server', async (load) => ({
-    ...(await load<typeof NextServer>()),
-    after: (task: () => Promise<void>) => {
-        later.push(task);
-    },
-}));
-
 const BOOK = {
     live: ['/', '/contact/', '/producten/'],
-    redirects: [
-        ['/about/', '/contact/'],
-        ['/actie/', '/producten/'],
-    ],
-    removed: ['/voorbij/'],
-    temporary: ['/actie/'],
     welcome: {
         address: '/hallo/',
         days: { cartDays: 3, cartDaysAccount: 9 },
@@ -73,7 +55,6 @@ beforeEach(() => {
     vi.stubGlobal('fetch', ask);
     vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     ask.mockReset();
-    later.length = 0;
     ask.mockImplementation(() => Promise.resolve(Response.json(BOOK)));
 });
 
@@ -98,8 +79,7 @@ describe('the welcome page', () => {
 
 describe('the first visitor after a start', () => {
     it.each([
-        ['/about/', 308],
-        ['/voorbij/', 410],
+        ['/contact', 308],
         ['/weg/', 404],
     ])('gets the right answer for %s', async (path, status) => {
         const open = await start(false);
@@ -114,8 +94,7 @@ describe('the first visitor after a start', () => {
 
 describe('the answer before the page starts', () => {
     it.each([
-        ['/about', '/contact/'],
-        ['/About/?utm_source=mail', '/contact/?utm_source=mail'],
+        ['/Contact/?utm_source=mail', '/contact/?utm_source=mail'],
         ['/contact', '/contact/'],
     ])('sends %s on for good in one step', async (path, target) => {
         const open = await start();
@@ -125,23 +104,6 @@ describe('the answer before the page starts', () => {
             expect(response?.headers.get('cache-control')).toBe('no-cache');
             expect(response?.headers.get('location')).toBe(`${SITE}${target}`);
         }
-    });
-
-    it('sends a temporary address on without making it lasting', async () => {
-        const open = await start();
-        const response = await open('/actie/');
-        expect(response?.status).toBe(307);
-        expect(response?.headers.get('location')).toBe(`${SITE}/producten/`);
-    });
-
-    it('says that an address is gone for good, and keeps no note of it', async () => {
-        const open = await start();
-        const response = await open('/voorbij/');
-        expect(response?.status).toBe(410);
-        expect(response?.headers.get('x-middleware-rewrite')).toBe(
-            `${SITE}/nl/~/`,
-        );
-        expect(later).toHaveLength(0);
     });
 
     it('lets a page go on', async () => {
@@ -158,20 +120,6 @@ describe('the answer before the page starts', () => {
         );
         expect(response?.headers.get('x-middleware-override-headers')).toBe(
             'x-cleaned',
-        );
-    });
-
-    it('keeps an unknown address after the answer, without its question', async () => {
-        const open = await start();
-        await open('/weg/?key=example');
-        expect(ask).toHaveBeenCalledTimes(1);
-        await later[0]?.();
-        expect(ask).toHaveBeenLastCalledWith(
-            new URL('http://127.0.0.1:3000/internal/addresses'),
-            expect.objectContaining({
-                body: JSON.stringify({ address: '/weg/' }),
-                method: 'POST',
-            }),
         );
     });
 
@@ -200,7 +148,6 @@ describe('the answer before the page starts', () => {
         '/api/print/connector/claim',
         '/api/mail-events',
         '/contact',
-        '/about/',
     ])('never touches a POST to %s', async (path) => {
         const open = await start();
         expect(await open(path, { method: 'POST' })).toBeNull();
@@ -228,7 +175,7 @@ describe('the answer before the page starts', () => {
         ask.mockRejectedValue(new Error('No answer'));
         const open = await start();
         expect(await open('/weg/')).toBeNull();
-        expect(await open('/about/')).toBeNull();
+        expect(await open('/contact')).toBeNull();
     });
 
     it('asks with the key of the site', async () => {
@@ -246,7 +193,7 @@ describe('the answer before the page starts', () => {
 describe('another language', () => {
     it('keeps its prefix at a redirect', async () => {
         const open = await start();
-        const response = await open('/about/', { locale: Locale.Turkish });
+        const response = await open('/contact', { locale: Locale.Turkish });
         expect(response?.headers.get('location')).toBe(`${SITE}/tr/iletisim/`);
     });
 

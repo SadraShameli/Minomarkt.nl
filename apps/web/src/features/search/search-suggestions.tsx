@@ -28,6 +28,7 @@ import {
     ComboboxInput,
 } from '~/components/ui/combobox';
 import { measureTypedWord } from '~/features/measuring';
+import { Parameter } from '~/lib/parameters';
 import { cn } from '~/lib/utils';
 
 import { ClearButton, FieldLook, inputLook, SearchSign } from './field-look';
@@ -267,7 +268,7 @@ function SuggestionField({
                     autoComplete="off"
                     className={inputLook(look)}
                     enterKeyHint="search"
-                    name="s"
+                    name={Parameter.Word}
                     onFocus={comeBack}
                     placeholder={placeholder}
                     ref={input}

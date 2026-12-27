@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Event } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
@@ -14,12 +13,11 @@ import {
 import { removeTerm } from '@minomarkt/medusa/src/workflows/catalogue/remove-term';
 import { saveTerm } from '@minomarkt/medusa/src/workflows/catalogue/save-term';
 import type { TermInput } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
-import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { Role } from '@minomarkt/shared/values/people';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
 import {
@@ -85,19 +83,6 @@ function ofChoice(choiceId: string, termId: string) {
     };
 }
 
-async function movedAddresses(work: () => Promise<unknown>) {
-    const emit = vi.spyOn(shop.scope.resolve(Modules.EVENT_BUS), 'emit');
-    try {
-        await work();
-        return emit.mock.calls
-            .flatMap(([messages]): Event[] => [messages].flat())
-            .filter(({ name }) => name === ShopEvent.AddressChanged)
-            .map(({ data }) => data);
-    } finally {
-        emit.mockRestore();
-    }
-}
-
 beforeAll(async () => {
     shop = await startShop();
     owner = await makeOwner(shop.scope);
@@ -121,17 +106,6 @@ describe('saving a term', () => {
         ).resolves.toEqual(expect.any(String));
     });
 
-    it('sends one event when the address changes, else none', async () => {
-        const [oldAddress, newAddress] = [randomUUID(), randomUUID()];
-        const id = await make(term('Noten', oldAddress));
-        expect(
-            await movedAddresses(() => change(id, term('Nootjes', oldAddress))),
-        ).toEqual([]);
-        expect(
-            await movedAddresses(() => change(id, term('Nootjes', newAddress))),
-        ).toEqual([{ id, kind: TermKind.Allergen, newAddress, oldAddress }]);
-    });
-
     it('refuses what somebody else changed in between', async () => {
         const id = await make(term('Ei'));
         const { state } = await readTerm(shop.scope, id);
@@ -144,9 +118,8 @@ describe('saving a term', () => {
 describe('joining two terms', () => {
     it('leaves one at every dish, choice and customer, once', async () => {
         const link = shop.scope.resolve(ContainerRegistrationKeys.LINK);
-        const goneAddress = randomUUID();
         const kept = await make(term('Melk'));
-        const gone = await make(term('Lactose', goneAddress));
+        const gone = await make(term('Lactose'));
         const [both, onlyGone] = [
             await makeProduct(shop.scope, 5),
             await makeProduct(shop.scope, 6),
@@ -167,15 +140,7 @@ describe('joining two terms', () => {
             customer_id: `cus_${randomUUID()}`,
         });
 
-        const { address } = await readTerm(shop.scope, kept);
-        expect(await movedAddresses(() => join(kept, gone))).toEqual([
-            {
-                id: kept,
-                kind: TermKind.Allergen,
-                newAddress: address,
-                oldAddress: goneAddress,
-            },
-        ]);
+        await join(kept, gone);
 
         const after = await readTerm(shop.scope, kept);
         expect(after.dishes.map(({ id }) => id).toSorted()).toEqual(

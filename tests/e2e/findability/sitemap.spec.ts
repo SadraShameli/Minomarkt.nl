@@ -19,7 +19,7 @@ const PHOTO = /<image:loc>([^<]+)<\/image:loc>/g;
 const LONGEST_MS = 240_000;
 const MOST_OF_A_KIND = 25;
 const SCREENS = [
-    '/?s=pizza',
+    '/zoeken/?zoek=pizza',
     '/account/',
     '/afrekenen/',
     '/winkelmandje/',

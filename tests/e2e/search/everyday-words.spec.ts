@@ -68,7 +68,7 @@ test('everyday words find their dish', async ({ ownDishes, page }, {
     }
     for (const word of ['halal', 'veganistisch']) {
         await test.step(`${word} is not guessed`, async () => {
-            await page.goto(`/?s=${word}`);
+            await page.goto(`/zoeken/?zoek=${word}`);
             await expect(foundCard(page, 'Falafel vegan')).toHaveCount(0);
         });
     }

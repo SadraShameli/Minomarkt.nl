@@ -9,7 +9,6 @@ export interface PlacedThing {
 export interface LocalAddressRow {
     readonly address: string;
     readonly id: string;
-    readonly is_current: boolean;
     readonly kind: AddressKind;
     readonly locale: Locale;
     readonly thing_id: string;
@@ -23,6 +22,7 @@ export interface WantedAddress {
 export interface LocalAddressPlan {
     readonly made: readonly Omit<LocalAddressRow, 'id'>[];
     readonly refused: readonly Locale[];
+    readonly removed: readonly LocalAddressRow[];
     readonly updated: readonly LocalAddressRow[];
 }
 
@@ -43,22 +43,17 @@ export function planLocalAddresses(
     const taken = new Set([
         ...others.map(({ address }) => address),
         ...rows
-            .filter(
-                ({ is_current, thing_id }) =>
-                    is_current && otherIds.has(thing_id),
-            )
+            .filter(({ thing_id }) => otherIds.has(thing_id))
             .map(({ address }) => address),
     ]);
     const made: Omit<LocalAddressRow, 'id'>[] = [];
     const updated: LocalAddressRow[] = [];
     const refused: Locale[] = [];
+    const removed: LocalAddressRow[] = [];
     for (const { address: typed, locale } of wanted) {
         const address = typed === dutch ? null : typed;
         const before = rows.find(
-            (row) =>
-                row.is_current &&
-                row.locale === locale &&
-                row.thing_id === thingId,
+            (row) => row.locale === locale && row.thing_id === thingId,
         );
         if (address === (before?.address ?? null)) {
             continue;
@@ -67,21 +62,23 @@ export function planLocalAddresses(
             refused.push(locale);
             continue;
         }
-        if (before !== undefined) {
-            updated.push({ ...before, is_current: false });
+        const inTheWay =
+            address === null
+                ? before
+                : rows.find(
+                      (row) => row.locale === locale && row.address === address,
+                  );
+        if (inTheWay !== undefined) {
+            removed.push(inTheWay);
         }
         if (address === null) {
             continue;
         }
-        const known = rows.find(
-            (row) => row.locale === locale && row.address === address,
-        );
-        const now = { address, is_current: true, kind, locale };
-        if (known === undefined) {
-            made.push({ ...now, thing_id: thingId });
+        if (before === undefined) {
+            made.push({ address, kind, locale, thing_id: thingId });
         } else {
-            updated.push({ ...now, id: known.id, thing_id: thingId });
+            updated.push({ ...before, address });
         }
     }
-    return { made, refused, updated };
+    return { made, refused, removed, updated };
 }

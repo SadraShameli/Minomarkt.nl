@@ -93,10 +93,10 @@ describe('what Google reads', () => {
         });
 
         it('is what the topic says, at its own address', async () => {
-            expect(await ask({ _kb_category: 'halal' })).toMatchObject({
+            expect(await ask({ onderwerp: 'halal' })).toMatchObject({
                 alternates: {
                     canonical:
-                        'https://shop.example.test/kennisbank/?_kb_category=halal',
+                        'https://shop.example.test/kennisbank/?onderwerp=halal',
                 },
                 description: 'Alles over halal',
                 title: { absolute: 'Halal eten' },
@@ -107,7 +107,7 @@ describe('what Google reads', () => {
             door.readTopics.mockResolvedValue([
                 { ...TOPIC, isOutOfGoogle: true },
             ]);
-            const { robots } = await ask({ _kb_category: 'halal' });
+            const { robots } = await ask({ onderwerp: 'halal' });
             expect(robots).toMatchObject({ index: false });
         });
 
@@ -120,7 +120,7 @@ describe('what Google reads', () => {
             ],
         ])('stays that of the list for %s', async (_name, topics, asked) => {
             door.readTopics.mockResolvedValue(topics);
-            expect(await ask({ _kb_category: asked })).toMatchObject({
+            expect(await ask({ onderwerp: asked })).toMatchObject({
                 alternates: {
                     canonical: 'https://shop.example.test/kennisbank/',
                 },
@@ -145,13 +145,13 @@ describe('what Google reads', () => {
     });
 
     it.each([
-        ['knowledge-base', 'https://shop.example.test/ons-verhaal/?_paged=2'],
+        ['knowledge-base', 'https://shop.example.test/ons-verhaal/?pagina=2'],
         ['counter', 'https://shop.example.test/ons-verhaal/'],
     ])('names the second page only of a list: %s', async (slug, canonical) => {
         door.readPage.mockResolvedValue(openPage({ blocks: [blockOf(slug)] }));
         const { alternates } = await describeContentPage(
             '/ons-verhaal/',
-            Promise.resolve({ _paged: '2' }),
+            Promise.resolve({ pagina: '2' }),
         );
         expect(alternates?.canonical).toBe(canonical);
     });

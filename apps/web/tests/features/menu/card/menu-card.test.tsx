@@ -185,7 +185,7 @@ describe('searching on the card', () => {
         expect(screen.queryByRole('link', { name: 'lahmacun' })).toBeNull();
         expect(onUrlUpdate.mock.lastCall?.[0]).toMatchObject({
             options: { history: 'push' },
-            queryString: '?_menu_search=cola',
+            queryString: '?zoek=cola',
         });
         fireEvent.click(screen.getByRole('button', { name: 'Wis zoekwoord' }));
         await screen.findByRole('link', { name: 'lahmacun' });
@@ -194,7 +194,7 @@ describe('searching on the card', () => {
 
     it('shows the same for a shared address', async () => {
         searchCard.mockResolvedValue(['cola', 'wrap-kip']);
-        show('?_menu_search=kip&_menu_labels=spicy');
+        show('?zoek=kip&kenmerk=pittig');
         await screen.findByText('1 gerecht');
         expect(screen.getByRole('link', { name: 'wrap-kip' })).toBeDefined();
         expect(screen.getByDisplayValue('kip')).toBeDefined();
@@ -220,7 +220,7 @@ describe('searching on the card', () => {
     });
 
     it('clears the filter for a category that is hidden', async () => {
-        show('?_menu_labels=spicy');
+        show('?kenmerk=pittig');
         expect(document.querySelector('#menu-drinken')).toBeNull();
         window.history.replaceState(null, '', '/menu/#menu-drinken');
         window.dispatchEvent(new HashChangeEvent('hashchange'));

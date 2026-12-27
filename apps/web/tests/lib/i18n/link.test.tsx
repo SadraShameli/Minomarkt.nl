@@ -111,7 +111,7 @@ describe('a press on a link', () => {
 
     it('goes nowhere when a list moves by itself', () => {
         const link = show({
-            href: '/producten/?_paged=2',
+            href: '/producten/?pagina=2',
             onNavigate: (event) => event.preventDefault(),
         });
         expect(fireEvent.click(link)).toBe(false);
@@ -152,7 +152,7 @@ it.each([
     ['/welkom/', false],
     ['/afmelden/?key=1', false],
     ['/kennisbank/?onderwerp=vlees', false],
-    ['/?s=kip', false],
+    ['/?utm_source=qr', false],
     ['/api/media/file/kaart.pdf', false],
     ['#gerechten', false],
     ['tel:+31200000000', false],

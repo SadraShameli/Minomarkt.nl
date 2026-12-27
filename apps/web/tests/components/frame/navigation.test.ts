@@ -262,11 +262,11 @@ describe('categories on the ordering page', () => {
     it('leaves out a category that a link names', () => {
         const children = [
             link('/categorie/pizza'),
-            link('/producten/?_product_category=wraps,kapsalon'),
+            link('/producten/?categorie=wraps,kapsalon'),
         ];
         expect(urlsOf(item('/producten/', { children }), menu)).toEqual([
             '/categorie/pizza',
-            '/producten/?_product_category=wraps,kapsalon',
+            '/producten/?categorie=wraps,kapsalon',
         ]);
     });
 
@@ -291,7 +291,7 @@ describe('isCurrent', () => {
         ['/menu/', '/menu/', true],
         ['/menu', '/menu/', true],
         ['/menu/#pizza', '/menu/', false],
-        ['/producten/?_product_category=pizza', '/producten/', false],
+        ['/producten/?categorie=pizza', '/producten/', false],
         ['https://other.example.test/menu/', '/menu/', false],
     ])('compares %s with %s', (url, pathname, isSame) => {
         expect(isCurrent(url, pathname)).toBe(isSame);

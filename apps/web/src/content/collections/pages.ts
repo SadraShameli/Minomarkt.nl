@@ -4,11 +4,6 @@ import { CONTENT_ACCESS } from '~/content/access';
 import { pageAddress } from '~/content/fields/address';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
-import {
-    followMove,
-    MovedCollection,
-    rememberLastAddress,
-} from '~/content/hooks/moved-addresses';
 import { blocks, blocksInText } from '~/content/lists/blocks';
 import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
@@ -66,10 +61,6 @@ export const pages: CollectionConfig = {
             type: 'text',
         },
     ],
-    hooks: {
-        afterChange: [followMove(MovedCollection.Pages)],
-        beforeChange: [rememberLastAddress(MovedCollection.Pages)],
-    },
     labels: { plural: "Pagina's", singular: 'Pagina' },
     orderable: true,
     slug: 'pages',

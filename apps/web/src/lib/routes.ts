@@ -85,8 +85,7 @@ export const routes = {
     packages: `${folders.package}/`,
     preview: (locale: string, collection: string, id: string) =>
         `${folders.preview}/${locale}/${collection}/${id}/` as const,
-    search: '/?s=',
-    searchPage: `${folders.search}/`,
+    search: `${folders.search}/`,
     shopMailbox: `${folders.shopMailbox}/`,
     sitemap: '/sitemap.xml',
     staff: {

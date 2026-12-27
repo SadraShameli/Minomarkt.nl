@@ -2,15 +2,15 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { createMultiParser, parseAsString } from 'nuqs/server';
 
-import { isSameList, splitValues } from '~/features/menu/catalogue/selection';
+import {
+    isSameList,
+    LABEL_PLACES,
+    splitValues,
+} from '~/features/menu/catalogue/selection';
 import type { Translator } from '~/lib/i18n/translator';
+import { Parameter } from '~/lib/parameters';
 
 import type { CardCategory } from './card-data';
-
-const MenuParameter = {
-    Labels: '_menu_labels',
-    Word: '_menu_search',
-} as const;
 
 export interface CardFilter {
     readonly foundIds: readonly Id[] | null;
@@ -30,16 +30,25 @@ export const MENU_FILTER_PARSERS = {
         eq: isSameList,
         parse: (values) => {
             const asked = splitValues(values.join(','));
-            return LABELS.filter((label) => asked.includes(label));
+            return LABELS.filter((label) =>
+                asked.includes(LABEL_PLACES[label].address),
+            );
         },
-        serialize: (labels) => (labels.length === 0 ? [] : [labels.join(',')]),
+        serialize: (labels) =>
+            labels.length === 0
+                ? []
+                : [
+                      labels
+                          .map((label) => LABEL_PLACES[label].address)
+                          .join(','),
+                  ],
     }).withDefault([]),
     word: parseAsString.withDefault(''),
 };
 
 export const MENU_FILTER_KEYS = {
-    labels: MenuParameter.Labels,
-    word: MenuParameter.Word,
+    labels: Parameter.Label,
+    word: Parameter.Word,
 } as const;
 
 export function pressLabel(

@@ -36,7 +36,7 @@ describe('the address of the card', () => {
     });
 
     it('ignores a label that does not exist', () => {
-        expect(read('?_menu_labels=lekker,spicy').labels).toEqual([Spicy]);
+        expect(read('?kenmerk=lekker,pittig').labels).toEqual([Spicy]);
     });
 });
 

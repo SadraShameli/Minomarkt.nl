@@ -17,7 +17,7 @@ it.each([
     ],
     ['/tr/sepet/', '', '', 'nl', '/nl/winkelmandje/?taal=1'],
     ['/tr/sepet/', '', '', 'pl', '/pl/koszyk/?taal=1'],
-    ['/de', '?s=kip', '', 'uk', '/uk?s=kip&taal=1'],
+    ['/de', '?utm_source=qr', '', 'uk', '/uk?utm_source=qr&taal=1'],
 ] as const)(
     'opens the same page from %s%s%s in %s',
     (pathname, search, hash, locale, wanted) => {
