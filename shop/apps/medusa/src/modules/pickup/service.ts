@@ -195,6 +195,14 @@ export class PickupService extends MedusaService({
             : PickupTimeState.Free;
     }
 
+    async isClosedOn(
+        day: Day,
+        { hours }: Pick<PickupRules, 'hours'>,
+    ): Promise<boolean> {
+        const otherDays = await this.listPickupDays({ day });
+        return openHoursOf(day, { hours, otherDays }) === null;
+    }
+
     take(
         scope: MedusaContainer,
         { owner, holdUntil, ...request }: TakeRequest,

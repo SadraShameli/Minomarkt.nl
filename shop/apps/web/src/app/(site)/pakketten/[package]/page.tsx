@@ -39,10 +39,6 @@ async function readShownPackage(params: PackageAddress['params']) {
     };
 }
 
-export function generateStaticParams(): Awaited<PackageAddress['params']>[] {
-    return [];
-}
-
 export async function generateMetadata({
     params,
 }: PackageAddress): Promise<Metadata> {

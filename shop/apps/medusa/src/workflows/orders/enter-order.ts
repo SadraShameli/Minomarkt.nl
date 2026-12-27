@@ -150,19 +150,22 @@ export async function previewEnteredOrder(
             readSettings(SettingGroup.Pickup),
             readSettings(SettingGroup.Hours),
         ]);
-        const pickupState = await scope
-            .resolve<PickupService>(PICKUP_MODULE)
-            .readState({
-                pickup,
-                hours,
-                wanted: {
-                    rule: TimeRule.Offered,
-                    chosen: input.pickup,
-                    onlyDay,
-                },
-                leaveOut: null,
-            });
+        const service = scope.resolve<PickupService>(PICKUP_MODULE);
+        const pickupState = await service.readState({
+            pickup,
+            hours,
+            wanted: {
+                rule: TimeRule.Offered,
+                chosen: input.pickup,
+                onlyDay,
+            },
+            leaveOut: null,
+        });
         if (pickupState === PickupTimeState.NotOffered) {
+            const { day } = input.pickup;
+            if (await service.isClosedOn(day, { hours })) {
+                throwProblem(ProblemCode.DayClosed, { day });
+            }
             throwProblem(ProblemCode.TimeNotOffered, input.pickup);
         }
         return {

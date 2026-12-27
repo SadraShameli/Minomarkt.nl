@@ -1,19 +1,35 @@
 import { Pieces } from '@minomarkt/shared/shapes/basics';
-import { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
+import { Dish, DishCard, Package } from '@minomarkt/shared/shapes/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
+export const WindowDish = DishCard.extend({
+    choiceGroups: Dish.shape.choiceGroups,
+    description: Dish.shape.description,
+});
+export type WindowDish = z.infer<typeof WindowDish>;
+
+const WindowPackage = Package.omit({
+    description: true,
+    price: true,
+    salesRank: true,
+    searchDescription: true,
+    searchTitle: true,
+    subtitle: true,
+    updatedAt: true,
+});
+
 export const DishForWindow = z.object({
     depositMode: z.enum(DepositMode),
-    dish: Dish,
+    dish: WindowDish,
     hasStockAlert: z.boolean(),
 });
 export type DishForWindow = z.infer<typeof DishForWindow>;
 
 export const PackageForWindow = z.object({
-    dishes: z.array(Dish),
+    dishes: z.array(WindowDish),
     maxItems: Pieces,
     maxPerDish: Pieces,
-    offered: Package,
+    offered: WindowPackage,
 });
 export type PackageForWindow = z.infer<typeof PackageForWindow>;

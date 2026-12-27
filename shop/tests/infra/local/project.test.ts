@@ -33,12 +33,13 @@ describe('the range of a local shop', () => {
     });
 
     it('stays the one the shop has', () => {
-        const own = network(`${PROJECT}_default`, '10.213.7.0/28', 'fd00::/64');
-        expect(subnetFor(PROJECT, [own])).toBe('10.213.7.0/28');
+        const subnet = subnetFor('shop-ander', []);
+        const own = network(`${PROJECT}_default`, subnet, '2001:db8::/64');
+        expect(subnetFor(PROJECT, [own])).toBe(subnet);
     });
 
     it('takes the place of a large one of the shop itself', () => {
-        const own = network(`${PROJECT}_default`, '172.28.0.0/16');
+        const own = network(`${PROJECT}_default`, '172.16.0.0/16');
         expect(subnetFor(PROJECT, [own])).toMatch(SMALL);
     });
 

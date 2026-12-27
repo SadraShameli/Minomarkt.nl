@@ -38,7 +38,11 @@ import {
     finishSignIn,
 } from './finish-sign-in.ts';
 import { GOOGLE_PROVIDER } from './move-identities.ts';
-import { isOfProvider, readIdentitiesOf } from './password-identity.ts';
+import {
+    dropLoosePasswordsStep,
+    isOfProvider,
+    readIdentitiesOf,
+} from './password-identity.ts';
 
 const STATE_COUNTS_SECONDS = 20 * 60;
 const NOT_VERIFIED = 'Email not verified';
@@ -150,8 +154,11 @@ async function readGoogleIdentity(
 
 const signIn = createWorkflow(
     'sign-in-with-google',
-    (input: WorkflowData<FinishSignInInput>) =>
-        new WorkflowResponse(finishSignIn.runAsStep({ input })),
+    (input: WorkflowData<FinishSignInInput>) => {
+        const signedIn = finishSignIn.runAsStep({ input });
+        dropLoosePasswordsStep(input.email);
+        return new WorkflowResponse(signedIn);
+    },
 );
 
 async function forgetUnlinked(

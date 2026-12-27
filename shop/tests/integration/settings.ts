@@ -44,6 +44,7 @@ export function medusaSettings({
         SHOP_MODE: mode,
         SITE_ADDRESS: NOBODY_ANSWERS,
         SITE_URL: NOBODY_ANSWERS,
+        TELEGRAM_API_ROOT: '',
         TEST_RECEIVERS: '',
         TZ: 'UTC',
         WORKER_MODE: WorkerMode.Server,

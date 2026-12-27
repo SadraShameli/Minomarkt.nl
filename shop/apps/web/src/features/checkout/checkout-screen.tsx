@@ -20,6 +20,7 @@ import {
 import { readCartId } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
+import { sellerOf } from '~/features/order/pay/seller-details';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content';
@@ -103,8 +104,11 @@ async function readFormStart(
         contactUrl,
         firstPickup: pickup,
         privacyUrl,
-        seller: company,
-        ways: ordering,
+        seller: sellerOf(company),
+        ways: {
+            payMethods: ordering.payMethods,
+            waysToPay: ordering.waysToPay,
+        },
     };
 }
 

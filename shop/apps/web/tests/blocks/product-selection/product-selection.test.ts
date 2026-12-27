@@ -1,3 +1,4 @@
+import { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -27,6 +28,12 @@ describe('the block with chosen dishes', () => {
 
     it('leaves out what is gone, hidden or cannot be ordered', () => {
         expect(shownDishes(['gone', 'hidden', 'off'], DISHES)).toEqual([]);
+    });
+
+    it('sends the fields of a card and nothing else', () => {
+        const [pizza] = shownDishes(['pizza'], DISHES);
+        expect(pizza).toEqual(DishCard.parse(sampleDish('pizza')));
+        expect(pizza).not.toHaveProperty('choiceGroups');
     });
 
     it('asks for 1 to 12 dishes', () => {

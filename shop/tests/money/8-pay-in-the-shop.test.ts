@@ -15,7 +15,7 @@ import {
     PointsState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { createMollieClient } from '@mollie/api-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -33,6 +33,7 @@ import {
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
 import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
+import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import {
@@ -45,7 +46,13 @@ import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
 import { together, waitFor } from './together.ts';
-import { readAlerts, readPayments, readRefunds, readStates } from './watch.ts';
+import {
+    readPayments,
+    readRefunds,
+    readStates,
+    waitForAlert,
+    waitForMoney,
+} from './watch.ts';
 
 const DISH_CENTS = 1950;
 const EARNED = 19;
@@ -318,16 +325,41 @@ describe('money check 8: paying in the shop', () => {
 
         await shop.startPaying(orderId);
         await shop.pay(orderId);
-        await waitFor(
-            'The online payment',
-            () => shop.checkMoney(orderId),
-            ({ openCents }) => openCents === 0,
-        );
+        await waitForMoney(shop, orderId, ({ openCents }) => openCents === 0);
         expect(await shop.readState(orderId)).toBe(OrderState.Ready);
-        expect(
-            await readAlerts(shop, orderId, AlertKind.PaidOnlineAfterAll),
-        ).toHaveLength(1);
+        await waitForAlert(shop, orderId, AlertKind.PaidOnlineAfterAll);
         expect((await readOrder(shop.scope, orderId)).toCollectCents).toBe(0);
+    });
+
+    it('scenario 14: paid online after choosing the shop', async () => {
+        const { orderId } = await shop.order({ dishes: [{ dishId: dish.id }] });
+        checked.push(orderId);
+        const { pay_address: payAddress } = await shop.newestPayment(orderId);
+        const mollieId = await shop.answerPayment(orderId, PaymentChoice.Late);
+        await changeWayOfPaying(shop.scope, {
+            actor: { kind: ActorKind.Guest },
+            channel: Channel.Site,
+            key: crypto.randomUUID(),
+            orderId,
+            way: WayToPay.Cash,
+        });
+        expect(await shop.readState(orderId)).toBe(OrderState.Received);
+        expect((await shop.checkMoney(orderId)).openCents).toBe(DISH_CENTS);
+        const [old] = await readPayments(shop, orderId);
+        expect(old?.state).toBe(PaymentState.Replaced);
+
+        await shop.mollie.answer(payAddress ?? '', PaymentChoice.Paid);
+        await shop.sendMessage(mollieId);
+        await waitForMoney(
+            shop,
+            orderId,
+            ({ paidCents }) => paidCents === DISH_CENTS,
+        );
+        const order = await readOrder(shop.scope, orderId);
+        expect(order.state).toBe(OrderState.Received);
+        expect(order.toCollectCents).toBe(0);
+        await waitForAlert(shop, orderId, AlertKind.PaidOnlineAfterAll);
+        expect(await readRefunds(shop, orderId)).toEqual([]);
     });
 });
 

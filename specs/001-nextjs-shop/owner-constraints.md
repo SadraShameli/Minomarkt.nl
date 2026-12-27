@@ -52,6 +52,8 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C44 | No long paths such as `../../../../` in the code. Short names as `~/`, as in sadra.nl and shiftpilot, in every part (27 December 2026) | Yes |
 | C45 | No accounts at Bird (text messages) and Postcode.eu (27 December 2026). Both parts stay in the shop, switched off without a key, and nothing depends on them. This replaces the key of C35, and the text message of C18 until there is one | Yes |
 | C46 | The new shop runs on the owner's own Debian server (27 December 2026) | Yes |
+| C47 | No second server. Copies are made by Dokploy's own backup, to the place the owner's other projects use already. Nothing watches the shop from outside (27 December 2026). This replaces the point about Uptime Kuma in C39 | Yes |
+| C48 | The code goes on GitHub on its own branch, as one clean version without the history of the building, so that the real images can be built (27 December 2026). Nothing is merged into `release` | Yes |
 
 ## Independent reviews
 

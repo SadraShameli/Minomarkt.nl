@@ -233,7 +233,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Lines**: FR-001, FR-006, SC-005
   - **Waits for**: P11-T030, P11-T034
   - **Does**: "Gebruiksaanwijzing" and "Productnummer", "Onderdeel van dit pakket" or "deze pakketten", related dishes with their own or standard texts, and the reviews. Gives its data to the title and structured data of P25. Sends `view_item` once.
-  - **Done when**: The page comes from the cache, is readable without scripts, and an unknown dish gives 404.
+  - **Done when**: The data comes from the cache, the page is readable without scripts, and an unknown dish gives 404. Only a built site shows the first: open one dish and one package there, both must answer 200.
 
 - [x] **P11-T032** [P] Package page
   - **Files**: `shop/apps/web/src/features/dish/page/package-page.tsx`, `shop/apps/web/src/features/dish/page/package-receipt.tsx`, `shop/apps/web/src/app/(site)/pakketten/[package]/page.tsx`
