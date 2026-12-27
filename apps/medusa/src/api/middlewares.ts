@@ -1,7 +1,6 @@
 import {
     authenticate,
     defineMiddlewares,
-    errorHandler,
     getAuthContextFromJwtToken,
     getHttpResponseFromError,
 } from '@medusajs/framework/http';
@@ -499,13 +498,11 @@ async function answerInLanguage(
     response.status(status).json(shown);
 }
 
-const answerOtherErrors = errorHandler();
-
 export function answerError(
     error: unknown,
     request: MedusaRequest,
     response: MedusaResponse,
-    next: MedusaNextFunction,
+    _next: MedusaNextFunction,
 ): void {
     if (error instanceof URIError) {
         response.sendStatus(REFUSED);
@@ -513,13 +510,11 @@ export function answerError(
     }
     const problem = readProblem(error);
     if (problem === null) {
-        const { body, statusCode } = getHttpResponseFromError(error);
+        const { body, statusCode } = getHttpResponseFromError(inDutch(error));
         if (statusCode >= BROKEN) {
             captureError(error, { tag: 'api' });
-            response.status(statusCode).json(body);
-            return;
         }
-        answerOtherErrors(inDutch(error), request, response, next);
+        response.status(statusCode).json(body);
         return;
     }
     const status = STATUS_OF[problem.code] ?? REFUSED;

@@ -125,6 +125,14 @@ describe('saving', () => {
         expect(captureError).toHaveBeenCalledOnce();
     });
 
+    it('reports no refusal of our own, but says it', async () => {
+        calls.afterSettings.mockImplementation(async () =>
+            throwProblem(ProblemCode.Busy, {}),
+        );
+        expect(await savePickup()).toMatchObject({ isFollowedUp: false });
+        expect(captureError).not.toHaveBeenCalled();
+    });
+
     it('gives the workflow no readable key', async () => {
         await startSaving(scope, owner, SettingGroup.Search, {
             content: {},

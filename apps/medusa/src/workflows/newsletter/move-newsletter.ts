@@ -8,6 +8,7 @@ import { addMinutes } from 'date-fns';
 import brevo, { optOutSubject } from '~/integrations/brevo';
 import { sendOutsideCopy } from '~/lib/outside-copy';
 import { personKeys } from '~/lib/person-key';
+import { readProblem } from '~/lib/problem';
 import { peopleOf } from '~/modules/people/people-of';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
@@ -166,7 +167,10 @@ export async function sendMovedNewsletter(
         sendKeptSignup(scope, move),
     ]);
     for (const result of results) {
-        if (result.status === 'rejected') {
+        if (
+            result.status === 'rejected' &&
+            readProblem(result.reason) === null
+        ) {
             captureError(
                 new Error('The newsletter of a customer moves later', {
                     cause: result.reason,

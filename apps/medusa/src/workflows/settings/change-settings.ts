@@ -10,7 +10,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '~/lib/problem';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
@@ -82,6 +82,9 @@ async function followUp(
         result.status === 'rejected' ? [result.reason] : [],
     );
     for (const fault of faults) {
+        if (readProblem(fault) !== null) {
+            continue;
+        }
         captureError(
             new Error(`The work after saving the settings ${group} failed`, {
                 cause: fault,

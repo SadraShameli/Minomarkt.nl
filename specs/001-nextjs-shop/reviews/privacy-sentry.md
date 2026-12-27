@@ -49,7 +49,7 @@ Sitemizde bir şey ters giderse, hataları bizim için takip eden Sentry hizmeti
 
 **Zgłoszenia błędów i szybkość**
 
-Gdy na naszej stronie coś pójdzie nie tak, dostajemy zgłoszenie błędu przez Sentry, usługę, która rejestruje dla nas błędy. Zawiera ono Twój adres internetowy (adres IP) oraz, jeśli jesteś po zalogowaniu, numer Twojego konta. Nie wysyłamy Twojego imienia i nazwiska ani adresu e-mail. Przy jednej na dziesięć wizyt mierzymy też, jak szybko wczytują się nasze strony. Sentry przechowuje to wszystko w Unii Europejskiej przez 30 dni.
+Gdy na naszej stronie coś pójdzie nie tak, dostajemy zgłoszenie błędu przez Sentry, usługę, która rejestruje dla nas błędy. Zawiera ono Twój adres internetowy (adres IP), a po zalogowaniu także numer Twojego konta. Nie wysyłamy Twojego imienia i nazwiska ani adresu e-mail. Przy jednej na dziesięć wizyt mierzymy też, jak szybko wczytują się nasze strony. Sentry przechowuje to wszystko w Unii Europejskiej przez 30 dni.
 
 ## Ukrainian
 
