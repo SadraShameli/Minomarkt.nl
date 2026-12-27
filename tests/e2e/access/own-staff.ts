@@ -1,12 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
 import type { Role } from '@minomarkt/shared/values/people';
-import type { APIRequestContext, APIResponse, Page } from '@playwright/test';
+import {
+    type APIRequestContext,
+    type APIResponse,
+    expect,
+    type Page,
+} from '@playwright/test';
 import { generateSync } from 'otplib';
 import { z } from 'zod';
 
 import { readSetting } from '../fixtures/settings.ts';
-import { expect } from '../fixtures/shop.ts';
 
 const CODE_TIME = 30_000;
 const SPARE_TIME = 1000;
@@ -93,10 +97,9 @@ export async function makePerson(
 }
 
 export async function signInByCall(
-    page: Page,
+    { request }: Pick<Page, 'request'>,
     { email, password }: OwnPerson,
 ): Promise<void> {
-    const { request } = page;
     const { token } = await jsonOf(
         await request.post(dashboard('/auth/user/emailpass'), {
             data: { email, password },

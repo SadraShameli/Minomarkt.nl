@@ -1,3 +1,5 @@
+import type { OpenHours } from '@minomarkt/shared/pickup-steps';
+import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { APIRequestContext, Page } from '@playwright/test';
@@ -10,6 +12,8 @@ import {
     signInByCall,
 } from '../access/own-staff.ts';
 import { expect } from '../fixtures/shop.ts';
+
+const DAYS = '/admin/shop/pickup/days';
 
 export const ON_SITE_WITHIN_MS = 75_000;
 
@@ -84,6 +88,26 @@ export async function saveGroup(
         keys,
         version,
     });
+}
+
+export async function closeDay(
+    page: Page,
+    day: Day,
+    reason: string,
+): Promise<void> {
+    await sendConfirmed(page, `${DAYS}/${day}/close`, { reason });
+}
+
+export async function reopenDay(page: Page, day: Day): Promise<void> {
+    await sendConfirmed(page, `${DAYS}/${day}/reopen`, {});
+}
+
+export async function changeHours(
+    page: Page,
+    day: Day,
+    { hours, seen }: Readonly<Record<'hours' | 'seen', OpenHours | null>>,
+): Promise<void> {
+    await sendConfirmed(page, `${DAYS}/${day}/hours`, { hours, seen });
 }
 
 export async function openGroup(

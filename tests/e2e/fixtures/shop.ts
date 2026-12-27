@@ -1,5 +1,7 @@
 import { randomInt } from 'node:crypto';
 
+import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { Role } from '@minomarkt/shared/values/people';
 import {
     type Browser,
     expect,
@@ -8,10 +10,13 @@ import {
 } from '@playwright/test';
 
 import { keepInside } from './borders.ts';
+import { FoundMenu } from './found-menu.ts';
+import { FoundPages } from './found-pages.ts';
 import { KeptMessages } from './messages.ts';
 import { MolliePage } from './mollie.ts';
 import { readSetting } from './settings.ts';
-import { sessionFile, StaffPerson } from './staff.ts';
+import { sessionFile } from './staff.ts';
+import { openStore } from './store.ts';
 
 interface Fixtures {
     messages: KeptMessages;
@@ -19,6 +24,12 @@ interface Fixtures {
     newVisitor: () => Promise<Page>;
     ownerPage: Page;
     staffPage: Page;
+}
+
+interface WorkerFixtures {
+    menu: FoundMenu;
+    pages: FoundPages;
+    settings: SiteSettings;
 }
 
 const PARTS_OF_ADDRESS = 3;
@@ -33,12 +44,12 @@ export function inventVisitorAddress(): string {
 
 async function withStaffPage(
     browser: Browser,
-    person: StaffPerson,
+    role: Role,
     use: (page: Page) => Promise<void>,
 ): Promise<void> {
     const context = await browser.newContext({
         baseURL: readSetting('DASHBOARD_ADDRESS'),
-        storageState: sessionFile(person),
+        storageState: sessionFile(role),
     });
     const refused = await keepInside(context, inventVisitorAddress());
     await use(await context.newPage());
@@ -46,12 +57,24 @@ async function withStaffPage(
     expect(refused, 'the dashboard called nobody outside').toEqual([]);
 }
 
-export const test = base.extend<Fixtures>({
+export const test = base.extend<Fixtures, WorkerFixtures>({
     context: async ({ context }, use) => {
         const refused = await keepInside(context, inventVisitorAddress());
         await use(context);
         expect(refused, 'the site called nobody outside').toEqual([]);
     },
+    menu: [
+        async ({ playwright }, use) => {
+            const store = await openStore(playwright);
+            const request = await playwright.request.newContext();
+            const menu = new FoundMenu(store, request);
+            await use(menu);
+            await menu.removeMade();
+            await request.dispose();
+            await store.close();
+        },
+        { scope: 'worker' },
+    ],
     messages: async ({}, use) => {
         await use(new KeptMessages());
     },
@@ -74,11 +97,29 @@ export const test = base.extend<Fixtures>({
             expect(refused, 'the site called nobody outside').toEqual([]);
         }
     },
+    pages: [
+        async ({ playwright }, use) => {
+            const request = await playwright.request.newContext({
+                storageState: sessionFile(Role.Owner),
+            });
+            await use(new FoundPages(request));
+            await request.dispose();
+        },
+        { scope: 'worker' },
+    ],
+    settings: [
+        async ({ playwright }, use) => {
+            const store = await openStore(playwright);
+            await use(await store.settings());
+            await store.close();
+        },
+        { scope: 'worker' },
+    ],
     ownerPage: async ({ browser }, use) => {
-        await withStaffPage(browser, StaffPerson.Owner, use);
+        await withStaffPage(browser, Role.Owner, use);
     },
     staffPage: async ({ browser }, use) => {
-        await withStaffPage(browser, StaffPerson.Staff, use);
+        await withStaffPage(browser, Role.Staff, use);
     },
 });
 
