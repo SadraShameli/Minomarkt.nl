@@ -14,6 +14,7 @@ import {
     FormPasswordField,
     FormTextField,
 } from '~/components/form-fields';
+import { LeaveQuestion } from '~/components/leave-question';
 import { showMessage } from '~/components/messages';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
@@ -82,7 +83,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
         defaultValues: stored,
         resolver: zodResolver(schema),
     });
-    const { defaultValues, errors, isSubmitting } = form.formState;
+    const { defaultValues, errors, isDirty, isSubmitting } = form.formState;
     const draftOwner = {
         address: accountAddress(AccountSection.Details),
         customerId: account.customerId,
@@ -260,6 +261,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                     </Button>
                 </SaveRow>
             </form>
+            <LeaveQuestion isTyped={isDirty} />
         </FormProvider>
     );
 }

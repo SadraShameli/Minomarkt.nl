@@ -52,6 +52,5 @@ test('what was typed stays until the customer chooses', async ({
     await expect(page.getByText(ENDED)).toBeVisible();
     await expect(firstName).toHaveValue('Noor');
     await page.getByRole('button', { name: 'Pagina vernieuwen' }).click();
-    await page.getByRole('button', { name: 'Toch vernieuwen' }).click();
     await expect(account.button('Ga verder')).toBeVisible();
 });

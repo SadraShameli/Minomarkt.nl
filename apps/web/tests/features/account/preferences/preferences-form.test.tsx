@@ -195,3 +195,14 @@ describe('PreferencesForm', () => {
         expect(time().value).toBe('18:00');
     });
 });
+
+it('is not left with a changed preference without a question', async () => {
+    const closesAtOnce = (): boolean =>
+        window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    show();
+    press('Afhaalherinnering');
+    await act(() => vi.dynamicImportSettled());
+    expect(closesAtOnce()).toBe(false);
+    press('Afhaalherinnering');
+    expect(closesAtOnce()).toBe(true);
+});

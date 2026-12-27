@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { LeaveQuestion } from '~/components/leave-question';
 import { showMessage } from '~/components/messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { wholeEmailWord } from '~/components/page/title-measure';
@@ -175,31 +176,41 @@ export function PreferencesForm({
         }
     }
 
+    const chosen = { newsletter, pickupTime, reminder, reviewRequest };
+    const isTyped = Object.keys(changesBetween(stored, chosen)).length > 0;
+
     return (
-        <form
-            aria-busy={isSaving}
-            className={PARTS}
-            method="post"
-            noValidate
-            onSubmit={save}
-            ref={place}
-        >
-            <Messages
-                choices={{ newsletter, reminder, reviewRequest }}
-                isNewsletterOn={isNewsletterOn}
-                onChoose={(name, isOn) => setValue(name, isOn)}
-            />
-            <PickupTime
-                chosen={pickupTime}
-                onChoose={(time) => setValue('pickupTime', time)}
-                slotMinutes={slotMinutes}
-                times={pickupTimes}
-            />
-            <SaveRow>
-                <Button aria-disabled={isSaving} type="submit" variant="dark">
-                    {t('preferences.save')}
-                </Button>
-            </SaveRow>
-        </form>
+        <>
+            <form
+                aria-busy={isSaving}
+                className={PARTS}
+                method="post"
+                noValidate
+                onSubmit={save}
+                ref={place}
+            >
+                <Messages
+                    choices={{ newsletter, reminder, reviewRequest }}
+                    isNewsletterOn={isNewsletterOn}
+                    onChoose={(name, isOn) => setValue(name, isOn)}
+                />
+                <PickupTime
+                    chosen={pickupTime}
+                    onChoose={(time) => setValue('pickupTime', time)}
+                    slotMinutes={slotMinutes}
+                    times={pickupTimes}
+                />
+                <SaveRow>
+                    <Button
+                        aria-disabled={isSaving}
+                        type="submit"
+                        variant="dark"
+                    >
+                        {t('preferences.save')}
+                    </Button>
+                </SaveRow>
+            </form>
+            <LeaveQuestion isTyped={isTyped} />
+        </>
     );
 }

@@ -29,6 +29,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { useRouter } from '~/lib/i18n/navigation';
+import { letGo } from '~/lib/leaving';
 
 import { submitAddress } from './actions';
 import { AddressFields } from './address-fields';
@@ -106,6 +107,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
         await change({
             ask: () => submitAddress({ entry, id, owner }),
             onDone: () => {
+                letGo();
                 showMessage({
                     kind: MessageType.Success,
                     text: t('addresses.saved'),
@@ -197,6 +199,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                     </FieldGroup>
                 </form>
             </FormProvider>
+            <LeaveQuestion hasOwnSearch isTyped={form.formState.isDirty} />
         </AccountPart>
     );
 }
