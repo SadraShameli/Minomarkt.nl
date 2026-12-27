@@ -1,0 +1,112 @@
+import { explicitLocalePath } from '@minomarkt/shared/locale-path';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import {
+    directionOf,
+    LANGUAGES,
+    type Locale,
+} from '@minomarkt/shared/values/locale';
+import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
+import type { Locator, Page } from '@playwright/test';
+
+import type { FoundMenu } from '../fixtures/found-menu.ts';
+import type { FoundPages } from '../fixtures/found-pages.ts';
+import { expect } from '../fixtures/shop.ts';
+import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
+import {
+    readAllPages,
+    type ShownPage,
+} from '../pages-of-the-site/page-addresses.ts';
+
+const OK = 200;
+
+export async function readKindsOfPage(
+    menu: FoundMenu,
+    pages: FoundPages,
+): Promise<readonly ShownPage[]> {
+    const { categories, dishes, terms } = await menu.read();
+    const kinds = Object.values(
+        Object.groupBy(terms, ({ kind }) => kind),
+    ).flatMap(([term] = []) => term ?? []);
+    const [tag] = dishes.flatMap(({ tags }) => tags);
+    const [category] = categories;
+    return [
+        ...(await readAllPages(pages)),
+        ...[
+            dishPage(await menu.dish()),
+            packagePage(await menu.package()),
+            ...(category ? [categoryPage(category)] : []),
+            ...(tag ? [`/product-tag/${tag.address}/`] : []),
+            ...kinds.map(({ address, kind }) => `/${kind}/${address}/`),
+        ].map((address) => ({ address, name: address, status: OK })),
+    ];
+}
+
+export async function openIn(
+    page: Page,
+    locale: Locale,
+    address: string,
+): Promise<number> {
+    const answer = await page.goto(explicitLocalePath(address, locale));
+    await isIn(page, locale);
+    return answer?.status() ?? 0;
+}
+
+export async function isIn(page: Page, locale: Locale): Promise<void> {
+    const document = page.locator('html');
+    await expect(document).toHaveAttribute('lang', locale);
+    await expect(document).toHaveAttribute('dir', directionOf(locale));
+}
+
+export function languageLink(page: Page, from: Locale, to: Locale): Locator {
+    return page
+        .getByRole('contentinfo')
+        .getByRole('navigation', {
+            name: messagesIn(from).frame.language.title,
+        })
+        .getByRole('link', { exact: true, name: LANGUAGES[to].name });
+}
+
+export async function putInCart(
+    page: Page,
+    locale: Locale,
+    dish: Dish,
+): Promise<void> {
+    const { amount, order } = messagesIn(locale).common;
+    await openIn(page, locale, dishPage(dish));
+    const more = page.getByRole('button', { exact: true, name: amount.more });
+    await page
+        .getByRole('main')
+        .locator('form')
+        .filter({ has: more })
+        .first()
+        .getByRole('button', { exact: true, name: order.action })
+        .click();
+    await expect(page.locator('[data-sonner-toast]').first()).toBeVisible();
+}
+
+export async function fitsAcross(page: Page): Promise<void> {
+    const tooWide = await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+    );
+    expect(tooWide, `${page.url()} sticks out`).toBeLessThanOrEqual(0);
+}
+
+export async function hasWholeWords(page: Page): Promise<void> {
+    const cut = await page.evaluate(() =>
+        [
+            ...document.querySelectorAll<HTMLElement>(
+                'button, [role=tab], a[data-slot=button], label',
+            ),
+        ]
+            .filter(
+                (part) =>
+                    part.checkVisibility() &&
+                    getComputedStyle(part).display !== 'inline' &&
+                    part.clientWidth > 1 &&
+                    part.scrollWidth > part.clientWidth + 1,
+            )
+            .map((part) => part.textContent.trim())
+            .filter((text) => text !== ''),
+    );
+    expect(cut, `words that do not fit on ${page.url()}`).toEqual([]);
+}

@@ -15,6 +15,7 @@ import {
 } from '@minomarkt/shared/shapes/pickup';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { DishAvailability, DishUnit } from '@minomarkt/shared/values/catalogue';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import {
     PayMethod,
     PickupTimeState,
@@ -115,8 +116,10 @@ export class Store {
         );
     }
 
-    public async menu(): Promise<Menu> {
-        const answer = await this.request.get('/store/shop/menu');
+    public async menu(locale: Locale = DEFAULT_LOCALE): Promise<Menu> {
+        const answer = await this.request.get('/store/shop/menu', {
+            params: { locale },
+        });
         return Menu.parse(await answer.json());
     }
 
