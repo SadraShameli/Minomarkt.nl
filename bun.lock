@@ -177,6 +177,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@sentry/bun": "catalog:",
         "@tailwindcss/postcss": "catalog:",
         "@types/bun": "catalog:",
         "@types/google.maps": "3.67.1",
