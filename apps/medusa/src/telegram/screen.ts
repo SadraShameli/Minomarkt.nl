@@ -147,7 +147,7 @@ export function toMessage(screen: Screen): ScreenMessage {
         content: {
             link_preview_options: { is_disabled: true },
             parse_mode: 'HTML',
-            ...(rows.length !== 0 && {
+            ...(rows.length > 0 && {
                 reply_markup: InlineKeyboard.from(
                     rows.map((row) => row.map(toTelegram)),
                 ),

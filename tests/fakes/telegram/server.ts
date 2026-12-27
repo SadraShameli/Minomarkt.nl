@@ -340,7 +340,7 @@ export class PretendTelegram {
             date: Math.floor(Date.now() / 1000),
             message_id: id,
             text,
-            ...(buttons.length !== 0 && {
+            ...(buttons.length > 0 && {
                 reply_markup: { inline_keyboard: buttons },
             }),
             ...(isProtected && { has_protected_content: true }),
