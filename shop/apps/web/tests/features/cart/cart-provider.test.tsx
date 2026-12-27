@@ -167,6 +167,19 @@ describe('CartProvider', () => {
         expect(cart.cart).toBeNull();
     });
 
+    it('asks once when page and provider both want to read', async () => {
+        setCookie('3.abc');
+        actions.askCart.mockResolvedValue({ kept: undefined, problem: BUSY });
+        await open(0);
+        act(() => {
+            cart.store.startWith({ kept: undefined, problem: BUSY });
+            cart.store.readAgain();
+        });
+        await pass(0);
+        expect(actions.askCart).toHaveBeenCalledTimes(2);
+        expect(cart.isWaiting).toBe(false);
+    });
+
     it('starts with the cart of the page without another question', async () => {
         await open(0);
         setCookie('2.2');

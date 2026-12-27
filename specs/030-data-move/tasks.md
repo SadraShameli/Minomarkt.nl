@@ -85,7 +85,7 @@ Each task makes one export and one writer.
   - Lines: Coupons with use per person
   - Waits for: P30-T011
   - Done when: someone who used the welcome offer is refused by account, by email and by phone, and each difference with the old counter is explained
-- [ ] **P30-T013** Orders (row 9).
+- [x] **P30-T013** Orders (row 9).
   - Files: private `export/09`, `write/09`
   - Holds: the table "Order states" of the plan; lines with choices, package and deposit; notes for staff and customer; history; origin; other collector; access key; "wants an account" always off, whatever the old order says; line amounts from the old order; `email_key` and `phone_key`; an old order without a package mark is recognised as `PackageRecognition` does today, by the title of the discount and its dishes
   - Holds: also the note the customer wrote (`_mino_pickup_notes`), handed over together (`_mino_bulk_closed`) and the measuring numbers; an open order whose stock of choices must be checked by hand stops the run, by "Fields that are easy to miss" in data-move.md
@@ -135,7 +135,7 @@ Each task makes one export and one writer.
   - Lines: "already sent" marks of messages, prints and statistics
   - Waits for: P30-T014, P30-T016, P30-T019
   - Done when: each old mark has its new key, by the list in events-and-messages.md, and an old receipt holds the old amounts
-- [ ] **P30-T021** [P] Open orders and the counter (row 18).
+- [x] **P30-T021** [P] Open orders and the counter (row 18).
   - Files: private `write/18`, `write/open-orders`, `export/unpaid`
   - Holds: Mollie asked for every unpaid order, result in a list next to the copy; pickup booking, reservations of dish and choice, coupon use, state, open payment with its session, review request that is due; counter past the highest number of all posts plus 1,000
   - Lines: FR-076, FR-077

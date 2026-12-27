@@ -11,10 +11,10 @@ import {
     ContactPart,
 } from '~/components/page/contact-details';
 import { type PageAction, PageActions } from '~/components/page/page-actions';
+import { OpeningStatus } from '~/components/page/opening-status';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
-import { PickupStatus } from '~/features/pickup-status';
 import { unbroken } from '~/lib/unbroken';
 import type { ContentBlock } from '~/server/content';
 import { readSettings, readStatus } from '~/server/shop';
@@ -98,10 +98,12 @@ async function ContactOpening({
         status === null
             ? []
             : [
-                  <PickupStatus
+                  <OpeningStatus
                       className={`mt-1 desktop:mt-2.5 ${STATUS} ${FIRST_STATUS}`}
+                      days={status.pickupHours}
                       key="pickup"
-                      status={status}
+                      now={status.now}
+                      otherDays={status.otherDays}
                   />,
                   <StoreStatus
                       className={`mt-1 desktop:mt-2.5 ${STATUS}`}

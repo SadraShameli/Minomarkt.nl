@@ -8,11 +8,9 @@ import { openingWithHint } from './order-hint';
 
 export function PickupStatus({
     className,
-    hasClock,
     status,
 }: {
     readonly className?: string;
-    readonly hasClock?: boolean;
     readonly status: ShopStatus;
 }) {
     return (
@@ -20,7 +18,7 @@ export function PickupStatus({
             className={className}
             days={status.pickupHours}
             describe={(now) => openingWithHint(now, status)}
-            hasClock={hasClock}
+            hasClock
             now={status.now}
             otherDays={status.otherDays}
         />

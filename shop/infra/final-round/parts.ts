@@ -345,6 +345,14 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
             [PAGE_SPEED],
             Browsers.Phone,
         ),
+        {
+            command: ['bun', 'infra/final-round/page-speed/main.ts'],
+            id: 'pages-beside-today',
+            name: 'Pagina’s niet langzamer dan de huidige winkel',
+            needs: ['infra/final-round/page-speed/today.json'],
+            part: 8,
+            stage: Stage.Shop,
+        },
         handStep(
             8,
             'checkout-beside-today',

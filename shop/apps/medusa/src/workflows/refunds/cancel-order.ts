@@ -1,21 +1,13 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
-    ContainerRegistrationKeys,
-    OrderChangeStatus,
-} from '@medusajs/framework/utils';
-import {
     createStep,
     createWorkflow,
     StepResponse,
     transform,
-    when,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import {
-    cancelBeginOrderEditWorkflow,
-    emitEventStep,
-} from '@medusajs/medusa/core-flows';
+import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CancelOrderInput } from '@minomarkt/shared/shapes/refund';
@@ -35,15 +27,8 @@ import {
 } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
-import { PointsCause } from '../../modules/points/service.ts';
 import { writeRefused } from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
-import {
-    type OrderPointsInput,
-    settleOrderPoints,
-} from '../orders/order-points.ts';
-import { readOrderPoints } from '../orders/read-order-points.ts';
-import { closeAttempt } from '../payments/close-attempt.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import {
     changeState,
@@ -52,13 +37,8 @@ import {
     readStateOfNow,
 } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
-import { freeChoiceStock } from '../stock/choice-stock.ts';
-import {
-    cancelOpenFulfillment,
-    findOpenFulfillment,
-} from './cancel-open-fulfillment.ts';
 import { finishCancel } from './finish-cancel.ts';
-import { freePlaceAndCoupons } from './free-holds.ts';
+import { freeCancelled } from './free-cancelled.ts';
 import {
     RefundAnswer,
     sendRefund,
@@ -108,42 +88,10 @@ const planCancel = createStep(
                 ),
             );
         }
-        const { data: changes } = await container
-            .resolve(ContainerRegistrationKeys.QUERY)
-            .graph({
-                entity: 'order_change',
-                fields: ['id'],
-                filters: {
-                    order_id: orderId,
-                    change_type: 'edit',
-                    status: [
-                        OrderChangeStatus.PENDING,
-                        OrderChangeStatus.REQUESTED,
-                    ],
-                },
-            });
-        const [money, points, fulfillmentId] = await Promise.all([
-            readOrderMoney(container, orderId),
-            readOrderPoints(
-                container,
-                orderId,
-                PointsCause.Cancelled,
-                OrderState.CancelRequested,
-            ),
-            findOpenFulfillment(container, orderId),
-        ]);
-        return new StepResponse<{
-            from: OrderState;
-            fulfillmentId: string | null;
-            hasOpenChange: boolean;
-            points: OrderPointsInput;
-            refundCents: number;
-        }>({
+        const { leftToRefundCents } = await readOrderMoney(container, orderId);
+        return new StepResponse({
             from: state,
-            fulfillmentId,
-            hasOpenChange: changes.length > 0,
-            points,
-            refundCents: money.leftToRefundCents,
+            refundCents: leftToRefundCents,
         });
     },
 );
@@ -192,19 +140,16 @@ const requestCancel = createWorkflow(
             }));
             checkState(step);
             const plan = planCancel(input);
-            when(
-                'cancelled-order-has-open-change',
-                { plan },
-                (given) => given.plan.hasOpenChange,
-            ).then(() => {
-                cancelBeginOrderEditWorkflow.runAsStep({
-                    input: { order_id: input.orderId },
-                });
-            });
-            closeAttempt(order);
-            freePlaceAndCoupons(order);
-            settleOrderPoints(plan.points);
-            freeChoiceStock(order);
+            changeState(
+                transform({ input, step }, (given) => ({
+                    ...given.step,
+                    actor: given.input.actor,
+                    channel: given.input.channel,
+                    cause: given.input.cause,
+                    reason: null,
+                    holdUntil: null,
+                })),
+            );
             noteReason(input);
             logAction(
                 transform({ input, plan }, (given) => ({
@@ -225,27 +170,17 @@ const requestCancel = createWorkflow(
                 eventName: ShopEvent.OrderChanged,
                 data: order,
             });
-            changeState(
-                transform({ input, step }, (given) => ({
-                    ...given.step,
-                    actor: given.input.actor,
-                    channel: given.input.channel,
-                    cause: given.input.cause,
-                    reason: null,
-                    holdUntil: null,
-                })),
-            );
-            cancelOpenFulfillment(input.orderId, plan.fulfillmentId);
         });
         return new WorkflowResponse(input.orderId);
     },
 );
 
-async function hasAnswerOfMollie(
+export async function freeAndAskMollie(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<boolean> {
     try {
+        await freeCancelled(scope).run({ input: { orderId } });
         await askMollie(scope, orderId);
         return true;
     } catch (error) {
@@ -256,14 +191,11 @@ async function hasAnswerOfMollie(
     }
 }
 
-export async function continueCancel(
+export async function refundAndFinish(
     scope: MedusaContainer,
     orderId: string,
     refund: RefundReason = BY_THE_SYSTEM,
 ): Promise<SentRefund[]> {
-    if (!(await hasAnswerOfMollie(scope, orderId))) {
-        return [];
-    }
     const { leftToRefundCents } = await readOrderMoney(scope, orderId);
     const refunds =
         leftToRefundCents > 0
@@ -284,6 +216,16 @@ export async function continueCancel(
         await finishCancel(scope).run({ input: { orderId } });
     }
     return refunds;
+}
+
+export async function continueCancel(
+    scope: MedusaContainer,
+    orderId: string,
+    refund: RefundReason = BY_THE_SYSTEM,
+): Promise<SentRefund[]> {
+    return (await freeAndAskMollie(scope, orderId))
+        ? refundAndFinish(scope, orderId, refund)
+        : [];
 }
 
 export async function startCancel(

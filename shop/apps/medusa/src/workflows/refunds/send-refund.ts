@@ -51,6 +51,7 @@ import {
 
 const EQUAL_REFUND_WAITS_MINUTES = 60;
 const REFUSED = 'Mollie heeft de terugbetaling geweigerd.';
+const FAILED_LATER = 'Mollie heeft de terugbetaling later afgekeurd.';
 
 export const RefundAnswer = {
     Accepted: 'accepted',
@@ -353,6 +354,32 @@ export function refundFailedAlert(
     };
 }
 
+export function reasonOfFailure({
+    accepted_at: acceptedAt,
+}: Pick<RefundRow, 'accepted_at'>): string {
+    return acceptedAt === null ? REFUSED : FAILED_LATER;
+}
+
+const planRefusalAlert = createStep(
+    'plan-refusal-alert',
+    async ({ answer, orderId, refundId }: AnswerToSave, { container }) => {
+        const refund = await readRefund(container, refundId);
+        if (
+            answer !== RefundAnswer.Refused ||
+            !OPEN_STATES.includes(refund.state)
+        ) {
+            return new StepResponse<OrderAlert[]>([]);
+        }
+        const record = await readRecord(
+            container.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
+        return new StepResponse<OrderAlert[]>([
+            refundFailedAlert(record, refund, reasonOfFailure(refund)),
+        ]);
+    },
+);
+
 const saveAnswer = createStep(
     'save-refund-answer',
     async (
@@ -367,7 +394,7 @@ const saveAnswer = createStep(
         const payments = container.resolve<PaymentsService>(PAYMENTS_MODULE);
         const refund = await readRefund(container, refundId);
         if (!OPEN_STATES.includes(refund.state)) {
-            return new StepResponse<OrderAlert[], RefundRow | null>([], null);
+            return new StepResponse<null, RefundRow | null>(null, null);
         }
         const now = new Date();
         const save = (changes: Partial<RefundRow>) =>
@@ -398,35 +425,19 @@ const saveAnswer = createStep(
                             ? (sent.data.refunds[refund.key] ?? null)
                             : null),
                 });
-                return new StepResponse<OrderAlert[], RefundRow | null>(
-                    [],
-                    refund,
-                );
+                break;
             }
             case RefundAnswer.Waiting:
                 await save({ state: RefundState.Waiting });
-                return new StepResponse<OrderAlert[], RefundRow | null>(
-                    [],
-                    refund,
-                );
+                break;
             case RefundAnswer.NoAnswer:
                 await save({});
-                return new StepResponse<OrderAlert[], RefundRow | null>(
-                    [],
-                    refund,
-                );
-            case RefundAnswer.Refused: {
-                const record = await readRecord(
-                    container.resolve<OrdersService>(ORDERS_MODULE),
-                    refund.order_id,
-                );
+                break;
+            case RefundAnswer.Refused:
                 await save({ state: RefundState.Failed, failed_at: now });
-                return new StepResponse<OrderAlert[], RefundRow | null>(
-                    [refundFailedAlert(record, refund, REFUSED)],
-                    refund,
-                );
-            }
+                break;
         }
+        return new StepResponse<null, RefundRow | null>(null, refund);
     },
     async (before, { container }) => {
         if (before) {
@@ -453,17 +464,17 @@ const keepAnswer = createWorkflow(
     'keep-refund-answer',
     (input: WorkflowData<AnswerToSave & { mollieRefundId: string | null }>) => {
         withOrderLock(input.orderId, () => {
-            const alerts = saveAnswer(input);
+            raiseOrderAlerts(planRefusalAlert(input));
+            saveAnswer(input);
             when(
                 'refund-is-refused',
-                { alerts, input },
+                { input },
                 (given) => given.input.answer === RefundAnswer.Refused,
             ).then(() => {
                 bookRefund.runAsStep({
                     input: { refundId: input.refundId },
                 });
             });
-            raiseOrderAlerts(alerts);
             emitEventStep({
                 eventName: ShopEvent.RefundChanged,
                 data: { orderId: input.orderId, refundId: input.refundId },

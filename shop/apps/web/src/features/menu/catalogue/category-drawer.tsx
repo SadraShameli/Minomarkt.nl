@@ -42,7 +42,7 @@ export function CategoryDrawer({
             <DrawerContent initialFocus={title} tone="dark">
                 <DrawerHeader className="pb-2">
                     <DrawerTitle
-                        className="text-30 outline-none"
+                        className="text-30 leading-[0.88] outline-none"
                         ref={title}
                         tabIndex={-1}
                     >

@@ -96,7 +96,7 @@ export function WelcomeFacts({
                             boxShape={1}
                             photo={{
                                 ...photo,
-                                focus: photo.focus ?? { x: 46, y: 50 },
+                                focus: { x: 46, y: 50 },
                             }}
                             sizes={PHOTO_SIZES}
                         />

@@ -274,8 +274,11 @@ function layoutOf(
     }
     return cn(
         'grid grid-cols-2 gap-2 desktop:gap-space-10 large-text:grid-cols-1',
-        choices.length === THREE && 'min-[350px]:grid-cols-3',
         isDescribed && 'max-navigation:grid-cols-1',
+        choices.length === THREE &&
+            (isDescribed
+                ? 'navigation:grid-cols-3'
+                : 'min-[350px]:grid-cols-3'),
     );
 }
 

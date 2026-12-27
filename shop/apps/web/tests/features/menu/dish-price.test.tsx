@@ -69,10 +69,10 @@ describe('DishPrice', () => {
 
     it('names the deposit as the setting says', () => {
         expect(depositText(15, DepositMode.Separate)).toMatch(
-            /^\+ €\s0,15 statiegeld$/,
+            /^\+ €0,15 statiegeld$/,
         );
         expect(depositText(15, DepositMode.Included)).toMatch(
-            /^incl\. €\s0,15 statiegeld$/,
+            /^incl\. €0,15 statiegeld$/,
         );
         expect(depositText(15, DepositMode.Off)).toBeNull();
         expect(depositText(0, DepositMode.Separate)).toBeNull();

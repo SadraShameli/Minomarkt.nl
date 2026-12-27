@@ -1,5 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -123,6 +123,34 @@ describe('changing an order', () => {
                 work: 'order',
             },
         ]);
+    });
+
+    it('shows no preview that comes after another change', async () => {
+        const answers: ((answer: Response) => void)[] = [];
+        const usual = ask.getMockImplementation();
+        ask.mockImplementation((address: string) =>
+            address.endsWith('/change/preview')
+                ? new Promise((resolve) => {
+                      answers.push(resolve);
+                  })
+                : usual?.(address),
+        );
+        show();
+        const pieces = await screen.findByLabelText('entry.pieces Soep');
+        fireEvent.change(pieces, { target: { value: '3' } });
+        const check = screen.getByRole('button', { name: 'entry.checkChange' });
+        fireEvent.click(check);
+        await waitFor(() => expect(answers).toHaveLength(1));
+        fireEvent.change(pieces, { target: { value: '4' } });
+        await act(async () => answers[0]?.(Response.json(preview)));
+        expect(screen.queryByRole('button', { name: 'entry.save' })).toBeNull();
+
+        fireEvent.click(check);
+        await waitFor(() => expect(answers).toHaveLength(2));
+        await act(async () => answers[1]?.(Response.json(preview)));
+        expect(
+            await screen.findByRole('button', { name: 'entry.save' }),
+        ).toBeTruthy();
     });
 
     it('is only for the owner', () => {

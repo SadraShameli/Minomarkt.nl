@@ -4,6 +4,7 @@ import type { DepositMode } from '@minomarkt/shared/values/order';
 
 import type { PageLink } from '~/components/page/arrow-link';
 import { MovingRow } from '~/components/page/moving-row';
+import { cn } from '~/lib/utils';
 
 import { DishCard } from './dish-card';
 import { RowTitle } from './row-title';
@@ -25,6 +26,9 @@ const CARD_WIDTH =
 const WITHOUT_NEXT_CARD =
     'desktop:[&_[data-slot=carousel-content]]:-mx-2 desktop:[&_[data-slot=carousel-content]]:px-2';
 
+const ONLY_WHOLE_CARDS =
+    'desktop:max-[1001px]:nth-[n+4]:hidden min-[1001px]:max-[1241px]:nth-[n+5]:hidden min-[1241px]:nth-[n+6]:hidden';
+
 export function DishRow({
     depositMode,
     dishes,
@@ -39,7 +43,8 @@ export function DishRow({
 
     return (
         <MovingRow
-            cardClassName={CARD_WIDTH}
+            buttonsClassName="desktop:hidden"
+            cardClassName={cn(CARD_WIDTH, ONLY_WHOLE_CARDS)}
             className={WITHOUT_NEXT_CARD}
             heading={<RowTitle>{title}</RowTitle>}
             label={title}

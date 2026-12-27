@@ -5,12 +5,6 @@ import { LineChoices } from '@minomarkt/shared/shapes/choices';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
-export const EntryWork = {
-    Place: 'place',
-    Preview: 'preview',
-} as const;
-export type EntryWork = (typeof EntryWork)[keyof typeof EntryWork];
-
 export const ChangeWork = {
     Contact: 'contact',
     Order: 'order',
