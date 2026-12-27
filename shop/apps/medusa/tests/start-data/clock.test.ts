@@ -8,14 +8,14 @@ const LONG_AGO = new Date('2020-02-03T10:00:00.000Z');
 const SECOND = 1000;
 
 it('gives the moment during the work, and lets time go on', async () => {
-    const [made, now] = await atMoment(LONG_AGO, async () => [
-        Date.now(),
-        Date.now(),
-    ]);
+    const { made, now } = await atMoment(LONG_AGO, async () => {
+        const date = new Date();
+        return { made: date.getTime(), now: Date.now() };
+    });
 
     expect(made).toBeGreaterThanOrEqual(LONG_AGO.getTime());
     expect(made).toBeLessThan(LONG_AGO.getTime() + SECOND);
-    expect(now).toBeGreaterThanOrEqual(made ?? 0);
+    expect(now).toBeGreaterThanOrEqual(made);
 });
 
 it('leaves written dates alone and makes real dates', async () => {
