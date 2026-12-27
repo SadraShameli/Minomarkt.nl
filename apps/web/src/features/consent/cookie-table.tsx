@@ -10,12 +10,14 @@ import {
     TableHeader,
     TableRow,
 } from '~/components/ui/table';
+import { cn } from '~/lib/utils';
 
 import { COOKIE_LIST_TEXTS, KIND_TITLES } from './notice/texts';
 import { type ConsentService, SERVICES, type StoredValue } from './services';
 
 const PART = { [FOLD_PART_MARK]: '' };
-const HEADING = 'mt-space-18-22 mb-1.5 text-16-18 leading-[1.3] font-bold';
+const HEADING =
+    'mt-space-18-22 mb-1.5 text-16-18 leading-[1.3] font-bold max-desktop:px-1.5';
 const CELL =
     'h-auto p-3 px-2.5 align-top leading-[1.35] whitespace-normal wrap-anywhere first:w-auto first:pl-4.5 last:pr-2.5 last:pl-2.5 desktop:h-auto desktop:px-2.5 desktop:py-3 desktop:first:pl-4.5 desktop:last:pr-2.5 narrow:first:pl-4.5 tablet:first:w-auto low:h-auto lowest:h-auto @max-[680px]:p-0! lowest:narrow:h-auto';
 const STACKED_CELL =
@@ -48,19 +50,19 @@ function ServiceFold({
             note={KIND_TITLES[service.kind]}
             value={service.name}
         >
-            <h4 className={`${HEADING} mt-1.5 max-desktop:px-1.5`} {...PART}>
+            <h4 className={cn(HEADING, 'mt-0')} {...PART}>
                 {COOKIE_LIST_TEXTS.use}
             </h4>
             <p className="max-desktop:px-1.5" {...PART}>
                 {service.use}
             </p>
-            <h4 className={`${HEADING} max-desktop:px-1.5`} {...PART}>
+            <h4 className={HEADING} {...PART}>
                 {COOKIE_LIST_TEXTS.sharing}
             </h4>
             <p className="max-desktop:px-1.5" {...PART}>
                 {service.sharing}
             </p>
-            <h4 className={`${HEADING} max-desktop:px-1.5`} {...PART}>
+            <h4 className={HEADING} {...PART}>
                 {COOKIE_LIST_TEXTS.title}
             </h4>
             {service.stored.length === 0 ? (
