@@ -47,7 +47,7 @@ describe('asking a link', () => {
     it('says the same for every address', async () => {
         submitPasswordLink.mockResolvedValue({ received: true });
         render(<PasswordColumn email={null} reason={null} undone={null} />);
-        fill(/E-mailadres/, EMAIL);
+        fill(/E\u2011mailadres/, EMAIL);
         press('Stuur de link');
         await screen.findByText(/Misschien is er geen account/);
         expect(submitPasswordLink).toHaveBeenCalledExactlyOnceWith({
@@ -57,7 +57,7 @@ describe('asking a link', () => {
 
     it('asks an address of somebody who types a name', async () => {
         render(<PasswordColumn email={null} reason={null} undone={null} />);
-        fill(/E-mailadres/, 'samvoorbeeld');
+        fill(/E\u2011mailadres/, 'samvoorbeeld');
         press('Stuur de link');
         await screen.findByText('Vul een geldig e-mailadres in.');
         expect(submitPasswordLink).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe('asking a link', () => {
             values: { period: 'day' },
         });
         render(<PasswordColumn email={null} reason={null} undone={null} />);
-        fill(/E-mailadres/, EMAIL);
+        fill(/E\u2011mailadres/, EMAIL);
         press('Stuur de link');
         await screen.findByText(/vandaag bijna geen e-mails/);
     });

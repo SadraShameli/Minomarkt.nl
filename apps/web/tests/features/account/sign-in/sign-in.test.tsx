@@ -76,7 +76,7 @@ describe('asking a link', () => {
         ],
     ])('refuses the address "%s"', async (address, text) => {
         show();
-        fill(/E-mailadres/, address);
+        fill(/E\u2011mailadres/, address);
         press('Ga verder');
         await screen.findByText(text);
         expect(submitSignInLink).not.toHaveBeenCalled();
@@ -85,9 +85,9 @@ describe('asking a link', () => {
     it('shows where to look and can go back', async () => {
         submitSignInLink.mockResolvedValue({ received: true });
         show();
-        fill(/E-mailadres/, ` ${EMAIL} `);
+        fill(/E\u2011mailadres/, ` ${EMAIL} `);
         press('Ga verder');
-        await screen.findByRole('heading', { name: /mail verzonden/ });
+        await screen.findByRole('heading', { name: /Kijk in je e\u2011mail/ });
         expect(submitSignInLink).toHaveBeenCalledExactlyOnceWith({
             email: EMAIL,
             returnTo: AccountPlace.Dashboard,
@@ -104,7 +104,7 @@ describe('asking a link', () => {
             values: { period: 'day' },
         });
         show();
-        fill(/E-mailadres/, EMAIL);
+        fill(/E\u2011mailadres/, EMAIL);
         press('Ga verder');
         await screen.findByText(/vandaag geen inloglink mailen/);
         expect(screen.getByRole('button', { name: 'Inloggen' })).toBeDefined();
@@ -116,7 +116,7 @@ describe('signing in with a password', () => {
     it('goes to the page that was asked', async () => {
         submitPassword.mockResolvedValue({ received: true });
         show();
-        fill(/E-mailadres/, EMAIL);
+        fill(/E\u2011mailadres/, EMAIL);
         openPassword();
         fill(/^Wachtwoord/, 'een lang wachtwoord');
         press('Inloggen');
@@ -136,7 +136,7 @@ describe('signing in with a password', () => {
             values: {},
         });
         show();
-        fill(/E-mailadres/, EMAIL);
+        fill(/E\u2011mailadres/, EMAIL);
         openPassword();
         fill(/^Wachtwoord/, 'fout');
         press('Inloggen');
@@ -154,7 +154,7 @@ describe('signing in with a password', () => {
             values: { limit: LimitName.LoginUser, waitSeconds: 60 },
         });
         show();
-        fill(/E-mailadres/, EMAIL);
+        fill(/E\u2011mailadres/, EMAIL);
         openPassword();
         fill(/^Wachtwoord/, 'fout');
         press('Inloggen');
@@ -189,11 +189,11 @@ describe('signing in with a password', () => {
         openPassword();
         await waitFor(() =>
             expect(document.activeElement).toBe(
-                screen.getByLabelText(/E-mailadres/),
+                screen.getByLabelText(/E\u2011mailadres/),
             ),
         );
         press(wholeEmailWord('Liever een link per e-mail?'));
-        fill(/E-mailadres/, EMAIL);
+        fill(/E\u2011mailadres/, EMAIL);
         openPassword();
         await waitFor(() =>
             expect(document.activeElement).toBe(
