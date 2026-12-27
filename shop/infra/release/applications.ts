@@ -123,6 +123,12 @@ const LOG_FILES = {
 
 const HEADERS_ONLY_INSIDE = ['x-middleware-rewrite'] as const;
 
+const SAFETY_HEADERS = {
+    'Strict-Transport-Security': 'max-age=15811200',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+} as const;
+
 export interface Address {
     readonly host: HostSetting;
     readonly middlewares?: readonly string[];
@@ -188,6 +194,7 @@ export function networkOf(place: Place) {
 
 export function headerRules(place: Place) {
     const name = `shop-${place}-headers`;
+    const staffName = `shop-${place}-staff-headers`;
     return {
         content: [
             'http:',
@@ -196,10 +203,17 @@ export function headerRules(place: Place) {
             '      headers:',
             '        customResponseHeaders:',
             ...HEADERS_ONLY_INSIDE.map((header) => `          ${header}: ""`),
+            `    ${staffName}:`,
+            '      headers:',
+            '        customResponseHeaders:',
+            ...Object.entries(SAFETY_HEADERS).map(
+                ([header, value]) => `          ${header}: "${value}"`,
+            ),
             '',
         ].join('\n'),
         middleware: `${name}@file`,
         path: `dynamic/${name}.yml`,
+        staffMiddleware: `${staffName}@file`,
     };
 }
 
@@ -297,7 +311,8 @@ export function describeApplications(place: Place): readonly Application[] {
         folder: '/measurements',
         name: `shop-${place}-measurements`,
     };
-    const middlewares = [headerRules(place).middleware];
+    const { middleware, staffMiddleware } = headerRules(place);
+    const middlewares = [middleware];
     const measuring: Settings = { MEASUREMENTS_FOLDER: measurements.folder };
     const usual = {
         addresses: [],
@@ -353,7 +368,12 @@ export function describeApplications(place: Place): readonly Application[] {
         {
             ...usual,
             addresses: [
-                { host: HostSetting.Dashboard, paths: STAFF_PATHS, port: 9000 },
+                {
+                    host: HostSetting.Dashboard,
+                    middlewares: [staffMiddleware],
+                    paths: STAFF_PATHS,
+                    port: 9000,
+                },
             ],
             disks: [measurements],
             memoryBytes: 1.5 * GIBIBYTE,

@@ -55,6 +55,7 @@ interface AnyRule {
 
 export interface StaffRule extends AnyRule {
     readonly action?: StaffAction;
+    readonly mostRows?: number;
     readonly role: Role;
     readonly view?: true;
 }
