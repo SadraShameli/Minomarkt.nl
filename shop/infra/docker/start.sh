@@ -3,6 +3,8 @@ set -euo pipefail
 
 shop=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 export SHOP_PROGRAM=${1:-}
+SHOP_COMMIT=$(<"$shop/version")
+export SHOP_COMMIT NEXT_DEPLOYMENT_ID=$SHOP_COMMIT
 preloads=(--preload "$shop/infra/docker/restart-watch.ts")
 
 case $SHOP_PROGRAM in

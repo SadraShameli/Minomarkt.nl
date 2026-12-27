@@ -6,18 +6,20 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
-import {
-    PUBLISHABLE_KEY_QUESTION,
-    PUBLISHABLE_KEY_SETTING,
-} from './publishable-key.ts';
-import { Program, StepCommand } from './applications.ts';
+import { PUBLISHABLE_KEY_QUESTION } from './publishable-key.ts';
+
+export const StepCommand = {
+    ChangeTables: 'change-tables',
+    Look: 'look',
+    OpenPages: 'open-pages',
+} as const;
 
 const SHOP = resolve(import.meta.dirname, '../..');
 export const WORKER_STATE_KEY = 'state:worker';
 const WORKER_STATE_SECONDS = 3 * 60;
 const ANSWER_MILLISECONDS = 15_000;
 const PAGE_MILLISECONDS = 30_000;
-const LONGEST_ASK = 8 * 60_000;
+const LONGEST_ASK = 3 * 60_000;
 const TIME_BETWEEN_QUESTIONS = 3_000;
 const PAGES_AT_ONCE = 4;
 const PAGES_FOR_ORDERING = ['/', '/producten/', '/cart/', '/afrekenen/'];
@@ -27,7 +29,6 @@ const settingsSchema = z.object({
     MEDUSA_URL: z.url(),
     REDIS_URL: z.url(),
     RENDER_URL: z.url(),
-    SHOP_COMMIT: z.string().min(1),
     SITE_ADDRESS: z.url(),
     SITE_KEY: z.string().min(1),
     SITE_URL: z.url(),
@@ -36,7 +37,6 @@ const settingsSchema = z.object({
 type StepSettings = z.infer<typeof settingsSchema>;
 
 const stateSchema = z.object({
-    commit: z.string().nullable(),
     database: z.boolean().optional(),
     mode: z.enum(ShopMode),
     redis: z.boolean().optional(),
@@ -44,16 +44,17 @@ const stateSchema = z.object({
 
 type State = z.infer<typeof stateSchema>;
 
+const keySettingsSchema = z.object({
+    MEDUSA_DATABASE_URL: z.url(),
+    MEDUSA_PUBLISHABLE_KEY: z
+        .string()
+        .regex(/^(?:pk_\w{32,})?$/)
+        .default(''),
+});
+
 class StepProblem extends Error {}
 
-export function findFault(
-    state: State,
-    commit: string,
-    mode: ShopMode,
-): string | null {
-    if (state.commit !== commit) {
-        return 'it runs another commit';
-    }
+export function findFault(state: State, mode: ShopMode): string | null {
     if (state.mode !== mode) {
         return `it runs in the mode ${state.mode}, the settings say ${mode}`;
     }
@@ -106,18 +107,27 @@ async function run(
     }
 }
 
-async function readPublishableKey(): Promise<string> {
-    const { MEDUSA_DATABASE_URL } = z
-        .object({ MEDUSA_DATABASE_URL: z.url() })
-        .parse(process.env);
+async function keepPublishableKey(): Promise<string> {
+    const { MEDUSA_DATABASE_URL, MEDUSA_PUBLISHABLE_KEY: wanted } =
+        keySettingsSchema.parse(process.env);
     await using medusa = new Bun.SQL(MEDUSA_DATABASE_URL, { max: 1 });
     const [found] = z
-        .array(z.object({ token: z.string().regex(/^pk_\w+$/) }))
+        .array(z.object({ id: z.string(), token: z.string() }))
         .parse(await medusa.unsafe(PUBLISHABLE_KEY_QUESTION));
     if (found === undefined) {
         throw new StepProblem('Medusa made no publishable key');
     }
-    return found.token;
+    if (wanted === '' || wanted === found.token) {
+        return found.token;
+    }
+    await medusa`
+        UPDATE api_key
+        SET token = ${wanted},
+            redacted = ${`${wanted.slice(0, 6)}***${wanted.slice(-3)}`},
+            updated_at = now()
+        WHERE id = ${found.id}
+    `;
+    return wanted;
 }
 
 async function makeDatabases(): Promise<void> {
@@ -145,12 +155,10 @@ async function changeTables(): Promise<void> {
         ],
         { WORKER_MODE: 'server' },
     );
-    const publishableKey = await readPublishableKey();
     await run('apps/web', ['run', 'content:upgrade'], {
-        [PUBLISHABLE_KEY_SETTING]: publishableKey,
+        MEDUSA_PUBLISHABLE_KEY: await keepPublishableKey(),
         PAYLOAD_CONFIG_PATH: 'src/payload.config.ts',
     });
-    console.log(`Publishable key: ${publishableKey}`);
 }
 
 async function readOverHttp(
@@ -193,53 +201,43 @@ async function readOfWorker(address: string, since: number): Promise<unknown> {
     }
 }
 
-function readState(
-    program: string | undefined,
-    settings: StepSettings,
-    since: number,
-): Promise<unknown> {
-    switch (program) {
-        case Program.Web:
-            return readOverHttp(settings.SITE_URL, settings.SITE_KEY);
-        case Program.Medusa:
-            return readOverHttp(settings.MEDUSA_URL, settings.SITE_KEY);
-        case Program.Render:
-            return readOverHttp(settings.RENDER_URL, settings.SITE_KEY);
-        case Program.Worker:
-            return readOfWorker(settings.REDIS_URL, since);
-        default:
-            throw new StepProblem('Ask render, worker, medusa or web');
-    }
-}
-
-async function ask(program: string | undefined): Promise<void> {
-    const settings = readSettings();
-    const mode = readMode();
-    const since = Date.now();
-    let fault = 'it does not answer';
-    while (Date.now() - since < LONGEST_ASK) {
+async function ask(
+    name: string,
+    mode: ShopMode,
+    read: () => Promise<unknown>,
+): Promise<void> {
+    const end = Date.now() + LONGEST_ASK;
+    let fault: string | null = 'it does not answer';
+    while (fault !== null && Date.now() < end) {
         try {
-            const state = stateSchema.parse(
-                await readState(program, settings, since),
-            );
-            const found = findFault(state, settings.SHOP_COMMIT, mode);
-            if (found === null) {
-                console.log(`${program} is good`);
-                return;
-            }
-            fault = found;
-            if (state.commit === settings.SHOP_COMMIT && state.mode !== mode) {
-                break;
-            }
+            fault = findFault(stateSchema.parse(await read()), mode);
         } catch (error) {
             fault =
                 error instanceof StepProblem
                     ? error.message
                     : 'it does not answer';
         }
-        await wait(TIME_BETWEEN_QUESTIONS);
+        if (fault !== null) {
+            await wait(TIME_BETWEEN_QUESTIONS);
+        }
     }
-    throw new StepProblem(`${program}: ${fault}`);
+    if (fault !== null) {
+        throw new StepProblem(`${name}: ${fault}`);
+    }
+    console.log(`${name} is good`);
+}
+
+async function askPrograms(): Promise<void> {
+    const { MEDUSA_URL, REDIS_URL, RENDER_URL, SITE_KEY, SITE_URL } =
+        readSettings();
+    const mode = readMode();
+    const since = Date.now();
+    await Promise.all([
+        ask('render', mode, () => readOverHttp(RENDER_URL, SITE_KEY)),
+        ask('medusa', mode, () => readOverHttp(MEDUSA_URL, SITE_KEY)),
+        ask('web', mode, () => readOverHttp(SITE_URL, SITE_KEY)),
+        ask('worker', mode, () => readOfWorker(REDIS_URL, since)),
+    ]);
 }
 
 function pageOpener(): (path: string) => Promise<Response> {
@@ -257,6 +255,7 @@ function pageOpener(): (path: string) => Promise<Response> {
 }
 
 async function lookAtShop(): Promise<void> {
+    await askPrograms();
     const open = pageOpener();
     for (const path of PAGES_FOR_ORDERING) {
         const { status } = await open(path);
@@ -297,16 +296,14 @@ async function openPages(): Promise<void> {
 }
 
 async function runCommand(words: readonly string[]): Promise<void> {
-    const [command, program] = words;
+    const [command] = words;
     switch (command) {
         case StepCommand.ChangeTables:
             return changeTables();
-        case StepCommand.LookAtShop:
+        case StepCommand.Look:
             return lookAtShop();
         case StepCommand.OpenPages:
             return openPages();
-        case 'ask':
-            return ask(program);
         default:
             throw new StepProblem('This command does not exist');
     }

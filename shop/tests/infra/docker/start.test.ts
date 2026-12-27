@@ -14,8 +14,9 @@ import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const script = resolve(import.meta.dirname, '../../../infra/docker/start.sh');
+const VERSION = '20300102-030405';
 const PRETEND_BUN = `#!/usr/bin/env bash
-printf '%s\\n' "$PWD" "$SHOP_PROGRAM" "$PORT" "\${WORKER_MODE:-}" "$*"
+printf '%s\\n' "$PWD" "$SHOP_PROGRAM" "$PORT" "\${WORKER_MODE:-}" "$SHOP_COMMIT" "$NEXT_DEPLOYMENT_ID" "$*"
 `;
 
 let shop: string;
@@ -38,6 +39,7 @@ beforeEach(() => {
         mkdirSync(join(shop, folder), { recursive: true });
     }
     cpSync(script, join(shop, 'infra/docker/start.sh'));
+    writeFileSync(join(shop, 'version'), VERSION);
     writeFileSync(join(shop, 'programs/bun'), PRETEND_BUN);
     chmodSync(join(shop, 'programs/bun'), 0o755);
 });
@@ -74,6 +76,8 @@ describe('the start of the shop image', () => {
                 program,
                 port,
                 mode,
+                VERSION,
+                VERSION,
                 `--bun --preload ${shop}/infra/docker/restart-watch.ts ${second}${shop}/apps/${command} start`,
                 '',
             ]);
