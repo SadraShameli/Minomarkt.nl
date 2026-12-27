@@ -97,7 +97,9 @@ function pretendTag(settings: TagSettings): void {
     const push = shown.dataLayer.push.bind(shown.dataLayer);
     shown.dataLayer.push = (...entries) => {
         const length = push(...entries);
-        entries.forEach(read);
+        for (const entry of entries) {
+            read(entry);
+        }
         return length;
     };
     for (const method of ['pushState', 'replaceState'] as const) {
@@ -108,13 +110,17 @@ function pretendTag(settings: TagSettings): void {
         };
     }
     window.addEventListener('popstate', viewPage);
-    earlier
-        .filter((entry) => Reflect.get(entry, '0') === 'consent')
-        .forEach(read);
+    for (const entry of earlier) {
+        if (Reflect.get(entry, '0') === 'consent') {
+            read(entry);
+        }
+    }
     viewPage();
-    earlier
-        .filter((entry) => Reflect.get(entry, '0') !== 'consent')
-        .forEach(read);
+    for (const entry of earlier) {
+        if (Reflect.get(entry, '0') !== 'consent') {
+            read(entry);
+        }
+    }
 }
 
 function pretendRecorder(address: string): void {
@@ -174,7 +180,9 @@ function pretendMaps(): void {
         }
 
         private tell(name: string): void {
-            this.listeners.get(name)?.forEach((listener) => listener());
+            for (const listener of this.listeners.get(name) ?? []) {
+                listener();
+            }
         }
     }
 

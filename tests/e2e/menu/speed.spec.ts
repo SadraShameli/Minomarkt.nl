@@ -40,7 +40,9 @@ async function followSpeed(page: Page): Promise<void> {
             note: (entry: PerformanceEntry) => void,
         ): void => {
             new PerformanceObserver((list) => {
-                list.getEntries().forEach(note);
+                for (const entry of list.getEntries()) {
+                    note(entry);
+                }
             }).observe({ buffered: true, type });
         };
         follow('largest-contentful-paint', ({ startTime }) => {

@@ -61,9 +61,10 @@ test('5.1 and 5.3 the automatic menu has every category in the order of the shop
 
     await page.goto(MENU);
     const chosen = await sectionsOn(page);
-    for (const { address: hidden } of categories.filter(({ hiddenPlaces }) =>
+    const notInMenu = categories.filter(({ hiddenPlaces }) =>
         hiddenPlaces.includes(CategoryPlace.Menu),
-    )) {
+    );
+    for (const { address: hidden } of notInMenu) {
         expect([...automatic, ...chosen]).not.toContain(`menu-${hidden}`);
     }
     expect(chosen.toSorted()).toEqual(automatic.toSorted());

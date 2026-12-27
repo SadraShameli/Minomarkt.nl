@@ -80,7 +80,9 @@ export async function sendOwnerFigures(
                     closed,
                     now,
                 );
-                figures.failed.forEach((source) => failed.add(source));
+                for (const source of figures.failed) {
+                    failed.add(source);
+                }
                 return figures.view;
             },
         });
