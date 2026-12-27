@@ -6,7 +6,6 @@ import { PASSWORD_ADDRESS } from '~/features/account/frame/sections';
 
 import { AUTH_LINK } from './auth-look';
 import { PasswordField } from './password-field';
-import { SignInWay, WAY_FIELD } from './sign-in-state';
 
 interface PasswordPartProps {
     readonly field: Omit<
@@ -46,9 +45,7 @@ export function PasswordPart({
             <Button
                 aria-disabled={isBusy}
                 className="w-full"
-                name={WAY_FIELD}
                 type={isShown ? 'submit' : 'button'}
-                value={SignInWay.Password}
                 variant="dark"
             >
                 Inloggen
