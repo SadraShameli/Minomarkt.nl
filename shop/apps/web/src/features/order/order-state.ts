@@ -338,7 +338,7 @@ export function isConfirmed(
 
 function confirmationText(view: OrderView, ways: ConfirmationWays): string {
     if (!isConfirmed(view, ways)) {
-        return 'Je krijgt hiervan geen bevestiging per e-mail of sms. Deze pagina is je bewijs, dus bewaar de link.';
+        return 'Je krijgt hiervan geen bevestiging. Deze pagina is je bewijs, dus bewaar de link.';
     }
     return view.contact.email
         ? 'Je ontvangt een bevestiging per e-mail.'

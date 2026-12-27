@@ -53,7 +53,7 @@ const ORDERED = {
     code: 'cart_already_ordered',
     values: { address: ADDRESS },
 };
-const BUSY = { code: 'busy', values: {} };
+const BUSY = { code: 'busy', values: {} } as const;
 const NOT_FOUND = { code: 'not_found', values: {} };
 
 function cartWith(changes: Partial<CartView>): CartView {

@@ -21,10 +21,9 @@ const identities = {
     update: vi.fn(),
 } satisfies AuthIdentityProviderService;
 
-const provider = new GoogleSignInService(
-    { logger: {} as unknown as Logger },
-    {},
-);
+const provider = new GoogleSignInService({
+    logger: {} as unknown as Logger,
+});
 
 async function addressOfGoogle(input: object = {}) {
     const { location } = await provider.authenticate(input, identities);

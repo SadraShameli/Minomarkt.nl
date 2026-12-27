@@ -21,8 +21,11 @@ interface CloseDayProps extends BoardTabProps {
     readonly onClose: () => void;
 }
 
-function dayRefusalOf(problem: ShopProblem | null): OrderRefusal {
-    const refusal = refusalOf(problem);
+function dayRefusalOf(
+    problem: ShopProblem | null,
+    isUnanswered: boolean,
+): OrderRefusal {
+    const refusal = refusalOf(problem, isUnanswered);
     return problem?.code === ProblemCode.NotPossibleNow
         ? { ...refusal, key: 'days.notPossible' }
         : refusal;
@@ -38,12 +41,15 @@ export function CloseDay({ day: first, onClose, onOpen }: CloseDayProps) {
     const { refresh } = useOrderAnswer();
     const { t } = useTranslation('orders');
 
-    function refuse(problem: ShopProblem | null): void {
+    function refuse(
+        problem: ShopProblem | null,
+        isUnanswered: boolean,
+    ): void {
         refresh();
         if (problem?.code === ProblemCode.AlreadyDone) {
             setClosedAlready(day);
         } else {
-            setRefusal(dayRefusalOf(problem));
+            setRefusal(dayRefusalOf(problem, isUnanswered));
         }
     }
 

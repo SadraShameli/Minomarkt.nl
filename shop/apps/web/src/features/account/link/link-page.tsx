@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import Link from 'next/link';
@@ -35,7 +35,7 @@ import { textsOfLink } from './link-texts';
 const PRIVACY_ADDRESS = '/privacybeleid/';
 const CONTACT_ADDRESS = '/contact/';
 
-const NO_LINK: ShopProblem = { code: ProblemCode.LinkUnknown, values: {} };
+const NO_LINK: Refusal = { code: ProblemCode.LinkUnknown, values: {} };
 
 interface WayOut {
     readonly address: string;
