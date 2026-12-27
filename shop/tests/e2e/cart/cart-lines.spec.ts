@@ -9,6 +9,7 @@ import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import {
     dishOf,
+    dishPage,
     ONE_PROJECT,
     packageOf,
     shopIdOf,
@@ -171,6 +172,40 @@ test('1.9 the checkout waits for a change that is under way', async ({
     await expect(
         page.getByRole('complementary', { name: 'Jouw bestelling' }),
     ).toContainText('2 producten');
+});
+
+test('a dish is added once when its answer got lost', async ({ page }) => {
+    const cart = new CartPage(page);
+    await cart.addDish('taart-honingraat');
+    await page.goto(dishPage('calzone-vuurtoren'));
+    await cart.loseNextAnswer();
+    const order = new OrderSteps(page).orderButton();
+    await order.click();
+    await expect(
+        cart.message('Er ging iets mis. Probeer het opnieuw.'),
+    ).toBeVisible();
+    await order.click();
+    await expect(
+        cart.message(
+            `${dishOf('calzone-vuurtoren').name} toegevoegd aan winkelmandje`,
+        ),
+    ).toBeVisible();
+    await cart.holds(2);
+});
+
+test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('a dish goes to the cart and says so', async ({ page }) => {
+        await page.goto(dishPage('calzone-vuurtoren'));
+        await new OrderSteps(page).orderButton().click();
+        await expect(page).toHaveURL(CART);
+        await expect(
+            page.getByText(
+                `${dishOf('calzone-vuurtoren').name} toegevoegd aan winkelmandje`,
+            ),
+        ).toBeVisible();
+    });
 });
 
 test('1.9 the cart stays when that change is refused', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import {
     type CartView,
     LONGEST_AMOUNT,
@@ -37,6 +37,12 @@ export interface CartSnapshot {
 interface Outcome extends CartAnswer {
     readonly before: CartView | null;
     readonly wish: CartWish | null;
+}
+
+interface Attempt {
+    readonly before: CartView | null;
+    readonly key: ActionKey;
+    readonly wish: CartWish;
 }
 
 interface WishedDish {
@@ -131,6 +137,10 @@ function nameOf(wish: CartWish): string {
     }
 }
 
+function isSameWish(one: CartWish, other: CartWish): boolean {
+    return JSON.stringify(one) === JSON.stringify(other);
+}
+
 async function inTime(ask: () => Promise<CartAnswer>): Promise<CartAnswer> {
     const answer = await answerInTime(ask);
     return typeof answer === 'string' ? NO_ANSWER : answer;
@@ -158,6 +168,8 @@ export class CartStore {
     private seenCookie: string | null = null;
 
     private snapshot = NOTHING_KNOWN;
+
+    private unanswered: Attempt | null = null;
 
     private readonly watchers = new Set<() => void>();
 
@@ -272,7 +284,9 @@ export class CartStore {
 
     public wantDish(dishId: Id, amount: number): Promise<OrderAnswer> {
         const earlier = this.wishedDishes.get(dishId);
-        const start = this.hasToRead && this.kept === null ? null : 0;
+        const isCartUnknown = this.hasToRead && this.kept === null;
+        const start =
+            isCartUnknown && !this.isAddingUnanswered(dishId) ? null : 0;
         const wished: WishedDish = {
             alreadyThere: earlier ? earlier.alreadyThere : start,
             amount,
@@ -343,6 +357,19 @@ export class CartStore {
         return this.queue.settled();
     }
 
+    private isAddingUnanswered(dishId: Id): boolean {
+        const wish = this.unanswered?.wish;
+        return (
+            wish?.kind === WishKind.AddDish && wish.order.dishId === dishId
+        );
+    }
+
+    private attemptFor(wish: CartWish, before: CartView | null): Attempt {
+        return this.unanswered && isSameWish(this.unanswered.wish, wish)
+            ? this.unanswered
+            : { before, key: crypto.randomUUID(), wish };
+    }
+
     private settleStart(dishId: Id, alreadyThere: number): void {
         const latest = this.wishedDishes.get(dishId);
         if (latest) {
@@ -399,11 +426,16 @@ export class CartStore {
         }
         const before = this.kept?.cart ?? null;
         const wish = plan(before);
-        const answer =
-            wish === null
-                ? { kept: undefined, problem: null }
-                : await inTime(() => submitWish(wish, crypto.randomUUID()));
-        return { ...answer, before, wish };
+        if (wish === null) {
+            return { before, kept: undefined, problem: null, wish };
+        }
+        const attempt = this.attemptFor(wish, before);
+        this.unanswered = attempt;
+        const answer = await inTime(() => submitWish(wish, attempt.key));
+        if (answer.problem?.code !== ProblemCode.Busy) {
+            this.unanswered = null;
+        }
+        return { ...answer, before: attempt.before, wish };
     }
 
     private receive({ kept, problem }: CartAnswer): void {

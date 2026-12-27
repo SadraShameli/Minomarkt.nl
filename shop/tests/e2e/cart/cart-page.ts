@@ -138,6 +138,22 @@ export class CartPage {
         return () => sent;
     }
 
+    public async loseNextAnswer(): Promise<void> {
+        let isLost = false;
+        await this.page.route('**/*', async (route) => {
+            if (
+                isLost ||
+                route.request().headers()[ACTION_HEADER] === undefined
+            ) {
+                await route.fallback();
+                return;
+            }
+            isLost = true;
+            await route.fetch();
+            await route.abort();
+        });
+    }
+
     public async slowDown(milliseconds: number): Promise<void> {
         await this.page.route(`**${CART}`, async (route) => {
             if (route.request().headers()[ACTION_HEADER] !== undefined) {
