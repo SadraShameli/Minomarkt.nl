@@ -4,6 +4,7 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 import { arabicMessages } from './ar';
 import { germanMessages } from './de';
 import { englishMessages } from './en';
+import { persianMessages } from './fa';
 import { dutchMessages } from './nl';
 import { polishMessages } from './pl';
 import { turkishMessages } from './tr';
@@ -19,6 +20,7 @@ const MESSAGES: Readonly<Record<Locale, Translated<Messages>>> = {
     de: germanMessages,
     tr: turkishMessages,
     ar: arabicMessages,
+    fa: persianMessages,
     pl: polishMessages,
     uk: ukrainianMessages,
 };

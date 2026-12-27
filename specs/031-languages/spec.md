@@ -4,7 +4,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ## What it does
 
-**For customers:** the whole shop in Dutch, English, German, Turkish, Arabic, Polish and Ukrainian: site, cart, checkout, account, order page, receipts and every mail (C79). Arabic is plain modern standard Arabic, from right to left.
+**For customers:** the whole shop in Dutch, English, German, Turkish, Arabic, Persian, Polish and Ukrainian: site, cart, checkout, account, order page, receipts and every mail (C79). Arabic is plain modern standard Arabic, from right to left.
 
 **For staff:** nothing changes. The dashboard, Telegram, the mails to the shop, the kitchen receipt and the content admin stay Dutch. Staff see the language of an order, so they know in which language to call.
 
@@ -21,6 +21,7 @@ The owner wants the languages that are really used a lot in the Netherlands for 
 | German    | Germans are the largest foreign group of overnight guests, 19% (KHN, hotel study)       |
 | Turkish   | 2,582 people of Turkish origin in the municipality of Alkmaar                           |
 | Arabic    | 2,223 of Moroccan and 1,111 of Syrian origin. One plain modern standard Arabic for both |
+| Persian   | The owner asked for it (27 December 2026)                                               |
 | Polish    | 810 of Polish origin                                                                    |
 | Ukrainian | 844 of Ukrainian origin                                                                 |
 
@@ -105,7 +106,7 @@ What still makes every page anew is `await connection()` in the layouts and the 
 - Keys are typed from the Dutch file, so a missing or extra key does not pass the type check. `messages.test.ts` refuses the same, and also an empty text, another name or tag than in Dutch, and a plural without a form its language has. So a key never reaches a visitor, and nothing is merged at run time. Texts of Payload and Medusa can be missing; those show Dutch.
 - The browser gets the texts of the frame and of the part on the page, never all.
 - Translations are first written by the builders in this repository, without a paid service. Texts of Payload and Medusa are first written by a throwaway script next to the data move, from a list that a person can read, and never over a text that is already there.
-- Names stay: Kapsalon, Döner, Dürüm, Mino Grill & Toast. "Mino Punten" is Mino Points, Mino Punkte, Mino Puan, نقاط Mino, punkty Mino and бали Mino. A dish is described the way a restaurant in that language does. The tone is that of a friendly shop: "je" in Dutch, "sen" in Turkish, "du" in German, the plain imperative without "Pan" or "Pani" in Polish, "ви" in small letters in Ukrainian because "ти" is rude to a customer there, and the plain masculine singular in Arabic.
+- Names stay: Kapsalon, Döner, Dürüm, Mino Grill & Toast. "Mino Punten" is Mino Points, Mino Punkte, Mino Puan, نقاط Mino, امتیاز Mino, punkty Mino and бали Mino. A dish is described the way a restaurant in that language does. The tone is that of a friendly shop: "je" in Dutch, "sen" in Turkish, "du" in German, the plain imperative without "Pan" or "Pani" in Polish, "شما" in Persian, "ви" in small letters in Ukrainian because "ти" is rude to a customer there, and the plain masculine singular in Arabic.
 - A mail keeps no text of its own: it stores its values and its language, and is written when it is sent.
 
 ### Payload
@@ -149,12 +150,13 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 - `format.ts` and `amounts.ts` take a language and are Dutch without one, so staff screens do not change.
 - An amount has the sign in front and no space in every language, as on the paper menu: "€16,00", in English "€16.00".
 - Arabic uses the digits 0 to 9, as in Morocco (`ar-MA`), and an amount is kept together from left to right.
+- Persian uses the same digits and the Gregorian calendar (`fa-IR-u-ca-gregory-nu-latn`): without that, a browser shows the Iranian year.
 - Times are 24 hours in every language. A date is a day in Europe/Amsterdam.
 - A word is never put in capitals or cut by code: Turkish has İ and ı, and Arabic has no capitals. A plural is always ICU, never "s" behind a word: Polish and Ukrainian have four forms, Arabic six. Inside it stands `{count}`, never `#`, which some browsers write with other digits in Arabic.
 
 ### Right to left
 
-- `<html dir="rtl">` for Arabic, and Base UI's direction provider.
+- `<html dir="rtl">` for Arabic and Persian, and Base UI's direction provider.
 - The whole site has only logical classes already, because a class with `ps-` never replaces one with `pl-` in a part that is reused: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`, `rounded-s-`, `border-e`.
 - Arrows that mean forward or back mirror (`rtl:-scale-x-100`). Not mirrored: the drawings, photos, logos, a tick, the magnifier, the arrow that opens another site, and the hands of a clock.
 - Phone numbers, email addresses, order numbers and postcodes are `dir="ltr"`.
@@ -162,7 +164,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 
 ### Letters
 
-Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Ukrainian and Vazirmatn Arabic, both under the same free licence and already close in shape. A browser loads them only on a page with those letters.
+Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Ukrainian, and Vazirmatn Arabic and Persian, both under the same free licence and already close in shape. A browser loads them only on a page with those letters.
 
 ### Not translated, and why
 
@@ -245,7 +247,7 @@ Stage 1 made the addresses, the language of a request, the message files, the sw
 
 Eight parts that can be built side by side. Nobody touches an `index.ts` of the messages: all files exist. A part that needs a new word for everybody puts it in `common`.
 
-**Finished**, for every part: no visible Dutch in its files outside `messages/nl` and `texts/nl`; all seven languages written, natural and short; dates, numbers and amounts with the language; plurals in ICU; arrows that mirror; `PartMessages` around its client parts, so the browser gets no more than it needs; its tests in the list below written; and the old Dutch constants gone.
+**Finished**, for every part: no visible Dutch in its files outside `messages/nl` and `texts/nl`; all eight languages written, natural and short; dates, numbers and amounts with the language; plurals in ICU; arrows that mirror; `PartMessages` around its client parts, so the browser gets no more than it needs; its tests in the list below written; and the old Dutch constants gone.
 
 | Part                              | Files                                                                                                                                                                                                                                                 | Message files                                                                                                            | Also                                                                                                                                                                                                                         |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
