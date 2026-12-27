@@ -187,11 +187,7 @@ function SocialSign({ icon }: { readonly icon: null | SocialIcon }) {
     if (icon === null) {
         return <ArrowUpRight />;
     }
-    return icon === SocialIcon.Map ? (
-        <MapPin />
-    ) : (
-        <BrandIcon name={icon} />
-    );
+    return icon === SocialIcon.Map ? <MapPin /> : <BrandIcon name={icon} />;
 }
 
 function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {

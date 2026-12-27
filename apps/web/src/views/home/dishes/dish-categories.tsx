@@ -74,10 +74,7 @@ export function DishCategories({
             >
                 {groups.map(({ key, name }) => (
                     <Toggle
-                        className={cn(
-                            PILL,
-                            'large-text:h-(--category-height)',
-                        )}
+                        className={cn(PILL, 'large-text:h-(--category-height)')}
                         key={key}
                         onClick={(event) => press(event, key)}
                         onPointerEnter={() => onPrepare(key)}

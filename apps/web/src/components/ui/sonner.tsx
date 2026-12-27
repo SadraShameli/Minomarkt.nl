@@ -57,7 +57,7 @@ function Toaster({ style, ...props }: React.ComponentProps<typeof Sonner>) {
                     ),
                     closeButton: cn(
                         buttonVariants({ size: 'icon-xs', variant: 'ghost' }),
-                        'col-start-3 row-span-2 row-start-1 group-data-[type=error]/toast:hover:bg-primary-100 hover:bg-primary-800 focus-visible:-outline-offset-3 [&_svg]:size-size-18-20! [&_svg]:[stroke-width:2.8]',
+                        'col-start-3 row-span-2 row-start-1 hover:bg-primary-800 group-data-[type=error]/toast:hover:bg-primary-100 focus-visible:-outline-offset-3 [&_svg]:size-size-18-20! [&_svg]:[stroke-width:2.8]',
                     ),
                     content: 'col-start-2 row-start-1',
                     icon: 'col-start-1 row-span-2 row-start-1',

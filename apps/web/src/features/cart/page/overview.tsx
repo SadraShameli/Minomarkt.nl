@@ -51,9 +51,7 @@ function PickupFact({
 }: Pick<OverviewProps, 'cart' | 'contactAddress'>) {
     if (preorder) {
         return (
-            <Fact icon={Clock}>
-                Afhalen op {preorderDayText(preorder.day)}
-            </Fact>
+            <Fact icon={Clock}>Afhalen op {preorderDayText(preorder.day)}</Fact>
         );
     }
     return (
@@ -141,9 +139,7 @@ export function Overview({
                 <ul className="mt-space-16-20 grid gap-1.5">
                     <PickupFact cart={cart} contactAddress={contactAddress} />
                     {showsPickupNote && (
-                        <Fact icon={Check}>
-                            Geen servicekosten bij afhalen
-                        </Fact>
+                        <Fact icon={Check}>Geen servicekosten bij afhalen</Fact>
                     )}
                 </ul>
                 <PointsSummary cart={cart} />

@@ -50,12 +50,7 @@ interface DetailFieldProps extends Omit<
     readonly onType: (value: string) => void;
 }
 
-function DetailField({
-    field,
-    onLeave,
-    onType,
-    ...input
-}: DetailFieldProps) {
+function DetailField({ field, onLeave, onType, ...input }: DetailFieldProps) {
     const { control, register } = useFormContext<CheckoutEntry>();
     const { errors } = useFormState({ control, name: field });
 
