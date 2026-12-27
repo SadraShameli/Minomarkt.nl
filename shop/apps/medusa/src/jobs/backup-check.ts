@@ -37,12 +37,20 @@ async function alertWhenLate(
     });
 }
 
+function isStillGood(
+    { copy, day, photos, restoreTest }: CopiesState,
+    now: Date,
+): boolean {
+    const isLooked = day === dayOf(now) || timeOf(now) < FULL_CHECK_AT;
+    return isLooked && copy.good && photos.good && restoreTest.good;
+}
+
 async function checkCopies(
     scope: MedusaContainer,
-): Promise<CopiesState | null> {
+): Promise<CopiesState> {
     const now = new Date();
     const last = await readLastCopies(scope);
-    if (last?.day === dayOf(now) || timeOf(now) < FULL_CHECK_AT) {
+    if (last !== null && isStillGood(last, now)) {
         return last;
     }
     const copies = await readCopies(last);
