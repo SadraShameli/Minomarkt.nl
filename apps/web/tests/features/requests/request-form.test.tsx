@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { type PropsWithChildren, type Ref, useImperativeHandle } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RequestForm } from '~/features/requests';
+import { RequestForm } from '~/features/requests/request-form';
 import type { SpamCheckHandle } from '~/features/requests/spam-check';
 
 const mocks = vi.hoisted(() => ({

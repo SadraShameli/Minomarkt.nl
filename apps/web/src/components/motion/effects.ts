@@ -43,6 +43,7 @@ interface Timing {
     readonly delay: number;
     readonly duration: number;
     readonly easing?: Easing | undefined;
+    readonly fill?: FillMode;
 }
 
 const LINE_GAP = 8;
