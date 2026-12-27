@@ -32,6 +32,10 @@
         text-align: right;
     }
 
+    [dir='rtl'] :is(h1, h2, h3, h4) {
+        line-height: 1.18 !important;
+    }
+
     body {
         background-color: var(--color-white);
         color: var(--color-primary-950);
