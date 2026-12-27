@@ -12,12 +12,12 @@ import { readOrder } from '../customers/invented.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
-import { sendConfirmed, type SignedIn, signInAs } from './settings-page.ts';
+import { BOT_TOKEN, connectBot, withPretendBot } from './pretend-bot.ts';
+import { type SignedIn, signInAs } from './settings-page.ts';
 import { switchSmsOff, switchSmsOn } from './sms-switch.ts';
 
 const FRESH_WITHIN_MS = 60_000;
 const LONGEST_READING_MS = 15_000;
-const PRETEND_BOT = '7000000001:invented-token-of-the-pretend-telegram';
 const FAULT = 'Verzonnen storing van de sms-dienst';
 const TRY_AGAIN = 'Opnieuw proberen';
 const SMS = 'Bevestiging zonder e-mailadres';
@@ -157,38 +157,42 @@ test.describe('the page Status', () => {
 
     test('says in words that the bot is disconnected', async () => {
         const { page } = owner;
-        const moved = await page.request.post(
-            telegramAddress(`/bot${PRETEND_BOT}/setWebhook`),
-            {
-                data: {
-                    secret_token: 'verzonnen',
-                    url: 'https://ergens-anders.example.test/',
+        await withPretendBot(page, async () => {
+            const moved = await page.request.post(
+                telegramAddress(`/bot${BOT_TOKEN}/setWebhook`),
+                {
+                    data: {
+                        secret_token: 'verzonnen',
+                        url: 'https://ergens-anders.example.test/',
+                    },
                 },
-            },
-        );
-        expect(moved.ok()).toBe(true);
-        try {
-            await expectOnStatus(page, [
-                /^De Telegram-bot .+ is niet verbonden$/,
-                'Niet verbonden',
-            ]);
-        } finally {
-            await sendConfirmed(page, '/admin/shop/telegram/connect', {});
-        }
+            );
+            expect(moved.ok()).toBe(true);
+            try {
+                await expectOnStatus(page, [
+                    /^De Telegram-bot .+ is niet verbonden$/,
+                    'Niet verbonden',
+                ]);
+            } finally {
+                await connectBot(page);
+            }
+        });
     });
 
     test('shows the rest while Telegram gives no answer', async () => {
         const { page } = owner;
-        await setTelegram(page, 'down');
-        try {
-            await expectOnStatus(page, [
-                'Telegram geeft geen antwoord',
-                'Automatische taken',
-                'Verbindingen',
-            ]);
-        } finally {
-            await setTelegram(page, 'up');
-        }
+        await withPretendBot(page, async () => {
+            await setTelegram(page, 'down');
+            try {
+                await expectOnStatus(page, [
+                    'Telegram geeft geen antwoord',
+                    'Automatische taken',
+                    'Verbindingen',
+                ]);
+            } finally {
+                await setTelegram(page, 'up');
+            }
+        });
     });
 
     test('says that a service without a key is off, and asks nothing', async () => {

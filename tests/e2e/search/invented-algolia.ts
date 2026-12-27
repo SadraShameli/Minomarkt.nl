@@ -119,6 +119,14 @@ export class InventedAlgolia {
         return resolve;
     }
 
+    public wordOf(request: Request): string | null {
+        if (!ADDRESS.test(request.url())) {
+            return null;
+        }
+        const asked = Questions.safeParse(request.postDataJSON());
+        return asked.data?.requests[0].query ?? null;
+    }
+
     public wasAsked(word: string): boolean {
         return this.questions.some(({ query }) => query === word);
     }

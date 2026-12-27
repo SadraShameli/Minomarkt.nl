@@ -71,8 +71,9 @@ export const messages: PersonSource = {
                     plannedOn:
                         sentAt === null ? momentText(words, dueAt) : null,
                     via:
-                        channel === MessageChannel.Email
-                            ? t('file.ways.email')
+                        channel === MessageChannel.Email ||
+                        channel === MessageChannel.Sms
+                            ? t(`file.channels.${channel}`)
                             : CHANNEL_NAMES[channel],
                 }),
                 title: titleOf(kind, locale),

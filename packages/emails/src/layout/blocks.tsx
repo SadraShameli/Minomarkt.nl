@@ -1,4 +1,5 @@
-import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { amountText } from '@minomarkt/shared/amounts';
+import { isolated } from '@minomarkt/shared/isolated';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { Contact } from '@minomarkt/shared/shapes/people';
 import {
@@ -76,7 +77,7 @@ export function LeftToRight({
     locale = DEFAULT_LOCALE,
     text,
 }: InLanguage & { text: string }) {
-    const lines = text.split('\n').map((line) => keptTogether(line, locale));
+    const lines = text.split('\n').map((line) => isolated(line, locale));
 
     return (
         <span dir="ltr">

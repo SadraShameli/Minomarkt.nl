@@ -1,9 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import {
+    OWN_ADDRESSES,
+    OWN_PROGRAMS,
+} from './tests/e2e/fixtures/own-programs.ts';
 import { OUTPUT_FOLDER } from './tests/e2e/fixtures/settings.ts';
 
-const SITE = process.env.SITE_ADDRESS ?? 'http://localhost:3000';
-const TELEGRAM = process.env.TELEGRAM_API_ROOT ?? 'http://localhost:4200';
+Object.assign(process.env, OWN_ADDRESSES);
 
 const STAFF_PROJECT = 'staff sign-in';
 const WHOLE_SHOP_PROJECT = 'whole shop';
@@ -59,26 +62,14 @@ const config = defineConfig({
     timeout: 60_000,
     use: {
         actionTimeout: 10_000,
-        baseURL: SITE,
+        baseURL: OWN_ADDRESSES.SITE_ADDRESS,
         locale: 'nl-NL',
         screenshot: 'only-on-failure',
         serviceWorkers: 'block',
         timezoneId: 'Europe/Amsterdam',
         trace: 'retain-on-failure',
     },
-    webServer: [
-        {
-            command: 'bun run fakes',
-            reuseExistingServer: true,
-            url: TELEGRAM,
-        },
-        {
-            command: 'bun run dev',
-            reuseExistingServer: true,
-            timeout: 300_000,
-            url: SITE,
-        },
-    ],
+    webServer: OWN_PROGRAMS,
 });
 
 export default config;

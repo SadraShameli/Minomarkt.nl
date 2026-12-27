@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { hasMoved, openReady } from '../fixtures/ready.ts';
+
 const READING_PAGES = [
     '/',
     '/contact/',
@@ -9,7 +11,7 @@ const READING_PAGES = [
 ];
 const SELLING_PAGES = ['/producten/', '/pakketten/'];
 const STEP = 0.45;
-const SETTLED_MS = 500;
+const AT_REST_MS = 500;
 
 function shownBar(page: Page): Locator {
     return page.locator('[data-messages-above]:visible');
@@ -19,7 +21,7 @@ async function scrollTo(page: Page, place: number) {
     await page.evaluate((top) => {
         window.scrollTo({ behavior: 'instant', top });
     }, place);
-    await page.waitForTimeout(SETTLED_MS);
+    await hasMoved(page);
 }
 
 async function lengthOf(page: Page) {
@@ -60,13 +62,15 @@ async function walkAlong(page: Page) {
     const { height, lowest } = await lengthOf(page);
     for (let place = 0; place <= lowest; place += height * STEP) {
         await scrollTo(page, place);
-        expect(await coveredControl(page)).toBeNull();
+        await expect
+            .poll(() => coveredControl(page), { timeout: AT_REST_MS })
+            .toBeNull();
     }
 }
 
 for (const address of READING_PAGES) {
     test(`is right at every place along ${address}`, async ({ page }) => {
-        await page.goto(address);
+        await openReady(page, address);
         await walkAlong(page);
     });
 }
@@ -77,21 +81,23 @@ for (const address of SELLING_PAGES) {
         const first = page
             .locator('main a[href^="/gerecht/"], main a[href^="/pakketten/"]')
             .first();
-        await page.goto((await first.getAttribute('href')) ?? address);
+        await openReady(page, (await first.getAttribute('href')) ?? address);
         await walkAlong(page);
     });
 }
 
 test('is right along the cart', async ({ page }) => {
-    await page.goto('/winkelmandje/');
+    await openReady(page, '/winkelmandje/');
     await walkAlong(page);
 });
 
 test('never changes without scrolling', async ({ page }) => {
-    await page.goto('/contact/');
+    await page.clock.install();
+    await openReady(page, '/contact/');
     await scrollTo(page, 0);
     const before = await shownBar(page).count();
-    await page.waitForTimeout(2000);
+    await page.clock.runFor(2000);
+    await hasMoved(page);
     expect(await shownBar(page).count()).toBe(before);
 });
 

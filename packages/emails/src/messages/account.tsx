@@ -16,7 +16,7 @@ import {
     PersonalLinkValues,
     PersonValues,
 } from '@minomarkt/emails/lib/values';
-import { keptTogether } from '@minomarkt/shared/amounts';
+import { isolated } from '@minomarkt/shared/isolated';
 import { LINK_MINUTES } from '@minomarkt/shared/link-validity';
 import { LONGEST_EMAIL } from '@minomarkt/shared/values/lengths';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -114,7 +114,7 @@ export const emailConfirm = defineLinkMail({
             ),
             firstName,
             href: pageOnSite(address, shop, locale),
-            text: t('confirm.text', { email: keptTogether(email, locale) }),
+            text: t('confirm.text', { email: isolated(email, locale) }),
             title: t('confirm.title'),
         };
     },
@@ -160,7 +160,7 @@ export const emailChangeNotice = defineLinkMail({
                 period: periodText(LINK_MINUTES[LinkKind.EmailUndo], locale),
             }),
             text: t('changeNotice.text', {
-                email: keptTogether(newEmail, locale),
+                email: isolated(newEmail, locale),
                 shop: shop.name,
             }),
             title: t('changeNotice.title'),

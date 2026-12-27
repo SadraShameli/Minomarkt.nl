@@ -4,6 +4,10 @@ export const OUTPUT_FOLDER = fileURLToPath(
     new URL('../../../test-results/', import.meta.url),
 );
 
+export const MEDUSA_BUILD = fileURLToPath(
+    new URL('../../../apps/medusa/.medusa/server/', import.meta.url),
+);
+
 export function readSetting(name: string): string {
     const value = process.env[name];
     if (value === undefined || value === '') {

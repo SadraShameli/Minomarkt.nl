@@ -198,9 +198,12 @@ test('a connector that stops while it sends leaves the job uncertain (scenario 7
     const { attempt, leaseToken } = job;
     const begun = await call('begin', { attempt, jobId, leaseToken });
     expect(begun.ok()).toBe(true);
-    await staffPage.waitForTimeout(LEASE_AND_MORE);
-    const [shown] = await readJobs(staffPage, order.id);
-    expect(shown?.state).toBe(JobState.Uncertain);
+    await expect
+        .poll(
+            async () => (await readJobs(staffPage, order.id))[0]?.state,
+            { timeout: LEASE_AND_MORE },
+        )
+        .toBe(JobState.Uncertain);
     const told = await call('result', {
         attempt,
         jobId,

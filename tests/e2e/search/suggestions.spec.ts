@@ -3,6 +3,7 @@ import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { searchWordOf } from '../fixtures/found-menu.ts';
+import { isDrawn } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import { InventedAlgolia, toRecords } from './invented-algolia.ts';
@@ -114,6 +115,9 @@ test('an older answer that comes later is ignored', async ({ menu, page }) => {
     const algolia = new InventedAlgolia(page, toRecords([first, second]));
     await algolia.start();
     const letGo = algolia.holdBack(slow);
+    const late = page.waitForResponse(
+        (response) => algolia.wordOf(response.request()) === slow,
+    );
     const field = new SearchField(page);
     await field.openInHeader();
     await field.input.fill(slow);
@@ -121,7 +125,8 @@ test('an older answer that comes later is ignored', async ({ menu, page }) => {
     await field.input.fill(quick);
     await expect(field.result(second.name)).toHaveCount(1);
     letGo();
-    await page.waitForTimeout(500);
+    await (await late).finished();
+    await isDrawn(page);
     await expect(field.result(second.name)).toHaveCount(1);
     await expect(field.result(first.name)).toHaveCount(0);
 });

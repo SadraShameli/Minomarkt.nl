@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
-import { MovingRow } from '~/components/page/moving-row';
+import { MovingRow } from '~/components/page/on-demand';
 
 import {
     looksInRow,

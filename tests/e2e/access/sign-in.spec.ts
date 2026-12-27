@@ -60,7 +60,7 @@ test('a new person sets up a second step and signs in with it', async ({
     await fillPassword(withCode, person);
     const field = withCode.locator('input').first();
     await expect(withCode.getByText('Vul de code van 6 cijfers')).toBeVisible();
-    await field.fill(await nextCode(withCode, secret));
+    await field.fill(nextCode(secret));
     await expect(withCode).toHaveURL(ORDERS);
 
     const withRecovery = await newVisitor();

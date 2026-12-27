@@ -6,7 +6,6 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { inDatabase } from '../access/own-staff.ts';
 import {
     type AccountPage,
     inventEmail,
@@ -18,6 +17,7 @@ import {
     test as base,
 } from '../account/customer-orders.ts';
 import { saveGroup } from '../settings/settings-page.ts';
+import { putGroupBack, readStoredGroup } from '../settings/stored-group.ts';
 import { inNewsletterTurn } from './requests.ts';
 
 const ONE_PROJECT = 'computer chromium';
@@ -28,13 +28,6 @@ const LONGEST_EVENT_MS = 90_000;
 const NewsletterFacts = z.object({
     facts: z.object({ brevoAddress: z.url().nullable() }),
 });
-const StoredSetting = z.object({
-    content: z.record(z.string(), z.unknown()),
-    encrypted_keys: z.record(z.string(), z.string()).nullable(),
-});
-const Version = z.object({ id: z.string() });
-
-type StoredNewsletter = Awaited<ReturnType<typeof readStoredNewsletter>>;
 
 function newsletterSwitch(page: Page) {
     return page.getByRole('switch', { name: 'Nieuwsbrief' });
@@ -65,39 +58,6 @@ async function readBrevoAddress(owner: Page): Promise<string | null> {
     return NewsletterFacts.parse(await answer.json()).facts.brevoAddress;
 }
 
-function readStoredNewsletter() {
-    return inDatabase(async (sql) => {
-        const { Newsletter } = SettingGroup;
-        const [setting] = await sql<
-            unknown[]
-        >`select "content", "encrypted_keys" from "setting" where "group" = ${Newsletter}`;
-        const versions = await sql<
-            unknown[]
-        >`select "id" from "setting_version" where "group" = ${Newsletter}`;
-        return {
-            setting:
-                setting === undefined ? null : StoredSetting.parse(setting),
-            versions: z.array(Version).parse(versions),
-        };
-    });
-}
-
-function putNewsletterBack({ setting, versions }: StoredNewsletter) {
-    return inDatabase(async (sql) => {
-        const { Newsletter } = SettingGroup;
-        const known = versions.map(({ id }) => id).join(',');
-        await sql`delete from "setting_version" where "group" = ${Newsletter} and "id" <> all(string_to_array(${known}, ','))`;
-        if (setting === null) {
-            await sql`delete from "setting" where "group" = ${Newsletter}`;
-            return;
-        }
-        const content = JSON.stringify(setting.content);
-        const keys =
-            setting.encrypted_keys && JSON.stringify(setting.encrypted_keys);
-        await sql`update "setting" set "content" = ${content}::text::jsonb, "encrypted_keys" = ${keys}::text::jsonb where "group" = ${Newsletter}`;
-    });
-}
-
 const test = base.extend<{ brevoAddress: string }>({
     brevoAddress: async ({ ownerPage }, use) => {
         const known = await readBrevoAddress(ownerPage);
@@ -105,7 +65,7 @@ const test = base.extend<{ brevoAddress: string }>({
             await use(known);
             return;
         }
-        const before = await readStoredNewsletter();
+        const before = await readStoredGroup(SettingGroup.Newsletter);
         try {
             await saveGroup(
                 ownerPage,
@@ -119,7 +79,7 @@ const test = base.extend<{ brevoAddress: string }>({
             }
             await use(made);
         } finally {
-            await putNewsletterBack(before);
+            await putGroupBack(before);
         }
     },
 });

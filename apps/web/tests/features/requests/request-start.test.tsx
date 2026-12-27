@@ -20,7 +20,7 @@ vi.mock('~/components/motion/enter', async () => {
     };
 });
 
-const LOADING = { timeout: 15_000 };
+const LOADING = { timeout: 9000 };
 const scrollIntoView = vi.fn();
 let hasMouse = true;
 

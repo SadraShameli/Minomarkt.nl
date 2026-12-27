@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { ReviewState } from '@minomarkt/shared/values/people';
@@ -9,6 +10,7 @@ import { z } from 'zod';
 import { AccountPage } from '../account/account-page.ts';
 import { addEarlierOrders } from '../account/customer-orders.ts';
 import { handOver } from '../customers/invented.ts';
+import { openIn } from '../languages/in-language.ts';
 import { expect, test } from './own-menu.ts';
 import { dishPage, LONGEST_CACHE_MS, ONE_PROJECT } from './shop-data.ts';
 
@@ -76,6 +78,24 @@ async function decide(
         data: { seen, state },
     });
     expect(answer.ok(), await answer.text()).toBe(true);
+}
+
+function endsAt(text: Locator): Promise<'left' | 'right'> {
+    return text.evaluate((element) => {
+        const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const written = texts.lastChild();
+        if (!(written instanceof Text)) {
+            throw new TypeError('The review has no text');
+        }
+        const leftOf = (place: number): number => {
+            const letter = new Range();
+            letter.setStart(written, place);
+            letter.setEnd(written, place + 1);
+            return letter.getBoundingClientRect().left;
+        };
+        const last = written.length - 1;
+        return leftOf(last) > leftOf(last - 1) ? 'right' : 'left';
+    });
 }
 
 test('a visitor sends a review that waits for approval', async ({
@@ -225,4 +245,62 @@ test('a buyer is marked after approval, with the answer of the shop', async ({
 test('the key of a review link leaves the address', async ({ own, page }) => {
     await page.goto(`${dishPage(own.plain)}?key=verzonnen-sleutel`);
     await expect(page).toHaveURL(dishPage(own.plain));
+});
+
+test('a review keeps its own direction on every page', async ({
+    own,
+    ownerPage,
+    page,
+}, { project }) => {
+    test.skip(
+        project.name !== ONE_PROJECT,
+        'An approved review counts for the whole shop.',
+    );
+    test.setTimeout(3 * LONGEST_CACHE_MS);
+    const key = randomUUID().slice(0, 8);
+    const written = [
+        { end: 'right', text: `${ownText()} is lekker.` },
+        { end: 'left', text: `طعام ${key} لذيذ.` },
+    ] as const;
+    const approved: string[] = [];
+    try {
+        for (const { text } of written) {
+            const form = await openForm(page, dishPage(own.plain));
+            await choose(form, text);
+            await introduce(form);
+            await send(form);
+            await expect(page.getByText(THANKS)).toBeVisible();
+            const id = (await findWaiting(ownerPage, text))?.id ?? '';
+            await decide(
+                ownerPage,
+                id,
+                ReviewState.Waiting,
+                ReviewState.Approved,
+            );
+            approved.push(id);
+        }
+        for (const locale of [Locale.Dutch, Locale.Arabic]) {
+            for (const { end, text } of written) {
+                const review = page
+                    .locator('#reviews')
+                    .getByText(text, { exact: true });
+                await expect(async () => {
+                    await openIn(page, locale, dishPage(own.plain));
+                    await expect(review).toBeVisible({
+                        timeout: LOOK_AGAIN_MS,
+                    });
+                }).toPass({ timeout: LONGEST_CACHE_MS });
+                expect(await endsAt(review), `${locale}: ${text}`).toBe(end);
+            }
+        }
+    } finally {
+        for (const id of approved) {
+            await decide(
+                ownerPage,
+                id,
+                ReviewState.Approved,
+                ReviewState.Refused,
+            );
+        }
+    }
 });

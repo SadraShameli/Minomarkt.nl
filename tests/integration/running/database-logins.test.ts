@@ -4,7 +4,7 @@ import {
     Login,
     openForMedusa,
     openForSite,
-} from '@minomarkt/scripts/database-logins';
+} from '@minomarkt/shop/scripts/database-logins';
 import { SQL } from 'bun';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 

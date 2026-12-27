@@ -34,6 +34,7 @@ Every program answers only this computer. No message leaves it: each one is kept
 | `bun run check`, `bun run fix`       | All checks of the code, and repairing what can be repaired               |
 | `bun run verify`                     | Repairs first, then the checks that `fix` does not do                    |
 | `bun run test`, `bun run test:watch` | The unit tests. All others: [testing.md](docs/testing.md)                |
+| `bun run test:e2e`                   | Builds the shop and tests that build in a browser, on ports of its own   |
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
 | `bun run --cwd=apps/web start`       | Starts the site that `build` compiled, with the settings of the terminal |
 | `bun run profile`                    | Which pages are slow, slowest first: [profiling.md](docs/profiling.md)   |

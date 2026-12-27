@@ -1,5 +1,6 @@
 import { inventEmail } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
+import { hasMoved } from '../fixtures/ready.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import { expect, Outside, SEARCH_LIST, test } from './measuring-test.ts';
@@ -13,16 +14,19 @@ import {
     EVERYTHING,
     followLink,
     type Kinds,
+    knowsTheChoice,
+    letTimePass,
     NOTHING,
     noticeOf,
     orderAndPayLater,
     press,
     searchInHeader,
-    SETTLED_MS,
     YEAR_SECONDS,
 } from './visit.ts';
 
 const COOKIE_PAGE = '/cookiebeleid/';
+const PRIVACY_PAGE = '/privacybeleid/';
+const LONGEST_PATIENCE_MS = 4000;
 const CHOICE_COOKIE = 'mino_cookies';
 const DAY_SECONDS = 24 * 60 * 60;
 const STATISTICS_COOKIES =
@@ -150,13 +154,15 @@ test.describe('the notice', () => {
         const seconds = (saved?.expires ?? 0) - Date.now() / 1000;
         expect(Math.abs(seconds - YEAR_SECONDS)).toBeLessThan(DAY_SECONDS);
         await page.reload();
-        await page.waitForTimeout(SETTLED_MS);
-        await expect(noticeOf(page)).toHaveCount(0);
+        await knowsTheChoice(page);
     });
 
     test('1.5 the notice covers no button to order', async ({ menu, page }) => {
+        await page.clock.install();
         await page.goto(dishPage(await menu.dish()));
-        await page.waitForTimeout(2 * SETTLED_MS);
+        await expect(noticeOf(page)).toBeAttached();
+        await page.clock.runFor(LONGEST_PATIENCE_MS);
+        await hasMoved(page);
         const button = page
             .getByRole('main')
             .getByRole('button', { name: /^Bestellen/ })
@@ -182,7 +188,7 @@ test.describe('the notice', () => {
         page,
     }) => {
         await chooseBefore(context, { marketing: false, statistics: true });
-        await page.goto('/over-ons/');
+        await page.goto(PRIVACY_PAGE);
         const opener = page.locator('[data-consent-open]').first();
         await opener.scrollIntoViewIfNeeded();
         await opener.press('Enter');
@@ -205,10 +211,11 @@ test.describe('the notice', () => {
         page,
         services,
     }) => {
+        await page.clock.install();
         await chooseBefore(context, NOTHING);
         await page.goto('/');
-        await page.waitForTimeout(SETTLED_MS);
-        await expect(noticeOf(page)).toHaveCount(0);
+        await knowsTheChoice(page);
+        await letTimePass(page, services);
         expect(services.countOf(Outside.TagManager)).toBe(0);
     });
 
@@ -217,19 +224,24 @@ test.describe('the notice', () => {
         page,
         services,
     }) => {
+        await page.clock.install();
         await page.goto('/');
         const other = await context.newPage();
         await other.goto('/over-ons/');
         await expect(noticeOf(other)).toBeVisible();
+        await expect
+            .poll(() => services.detailsOf('page_view').length)
+            .toBe(2);
         await press(cardOf(page), 'Weiger');
         await expect(noticeOf(page)).toHaveCount(0);
         await other.evaluate(() =>
             document.dispatchEvent(new Event('visibilitychange')),
         );
         await expect(noticeOf(other)).toHaveCount(0);
+        await letTimePass(other, services);
         services.forget();
         await followLink(other);
-        await other.waitForTimeout(SETTLED_MS);
+        await letTimePass(other, services);
         expect(services.hits).toEqual([]);
     });
 });
@@ -237,16 +249,22 @@ test.describe('the notice', () => {
 test.describe('what is loaded', () => {
     for (const { choice, name, runs } of LOADED_AFTER) {
         test(`after ${name}`, async ({ context, page, services }) => {
+            await page.clock.install();
             if (choice !== null) {
                 await chooseBefore(context, choice);
             }
             await page.goto('/over-ons/');
-            await page.waitForTimeout(2 * SETTLED_MS);
-            expect({
+            await (choice === null
+                ? expect(noticeOf(page)).toBeVisible()
+                : knowsTheChoice(page));
+            const running = () => ({
                 analytics: services.hits.length > 0,
                 clarity: services.recordings > 0,
                 tagManager: services.countOf(Outside.TagManager) > 0,
-            }).toEqual(runs);
+            });
+            await expect.poll(running).toEqual(runs);
+            await letTimePass(page, services);
+            expect(running()).toEqual(runs);
             expect(services.countOf(Outside.Clarity)).toBe(
                 runs.clarity ? 1 : 0,
             );
@@ -270,7 +288,8 @@ test.describe('what is loaded', () => {
         page,
         services,
     }) => {
-        await page.goto('/over-ons/');
+        await page.clock.install();
+        await page.goto(PRIVACY_PAGE);
         await press(cardOf(page), 'Accepteren');
         await expect.poll(() => services.recordings).toBeGreaterThan(1);
         await page.locator('[data-consent-open]').first().press('Enter');
@@ -280,7 +299,7 @@ test.describe('what is loaded', () => {
             clientId: VISITOR_NUMBER,
         });
         services.forget();
-        await page.waitForTimeout(SETTLED_MS);
+        await letTimePass(page, services);
         expect(services.hits).toEqual([]);
         expect(services.recordings).toBe(0);
         const names = await cookieNames(context);
@@ -297,26 +316,32 @@ test.describe('what is loaded', () => {
         page,
         services,
     }) => {
+        await page.clock.install();
         await page.goto('/over-ons/');
         await expect.poll(() => services.hits.length).toBeGreaterThan(0);
         await press(cardOf(page), 'Weiger');
         await expect(noticeOf(page)).toHaveCount(0);
-        await page.waitForTimeout(SETTLED_MS);
+        await letTimePass(page, services);
         services.forget();
-        const address = await followLink(page);
-        await page.waitForTimeout(SETTLED_MS);
+        await page
+            .getByRole('contentinfo')
+            .locator(`a[href="${PRIVACY_PAGE}"]`)
+            .first()
+            .click();
+        await expect(page).toHaveURL(PRIVACY_PAGE);
+        await letTimePass(page, services);
         expect(services.hits).toEqual([]);
         await page.locator('[data-consent-open]').first().press('Enter');
         await press(cardOf(page), 'Accepteren');
         await expect
             .poll(() => services.detailsOf('page_view'))
             .toHaveLength(1);
-        await page.waitForTimeout(SETTLED_MS);
+        await letTimePass(page, services);
         expect(services.detailsOf('page_view')).toHaveLength(1);
         expect(
-            services.hits.every(({ page: at }) => at.endsWith(address)),
+            services.hits.every(({ page: at }) => at.endsWith(PRIVACY_PAGE)),
         ).toBe(true);
-        expect(services.recordings).toBeGreaterThan(0);
+        await expect.poll(() => services.recordings).toBeGreaterThan(0);
     });
 
     test('Algolia hears of clicks only after a yes', async ({
@@ -364,13 +389,15 @@ test.describe('what is loaded', () => {
         page,
         services,
     }) => {
+        await page.clock.install();
         await chooseBefore(context, EVERYTHING);
         for (const address of ['/producten/?key=verzonnen', '/account/link/']) {
             const answer = await page.goto(address);
             expect(answer?.headers()['referrer-policy'], address).toBe(
                 'strict-origin',
             );
-            await page.waitForTimeout(SETTLED_MS);
+            await knowsTheChoice(page);
+            await letTimePass(page, services);
             expect(services.asked, address).toEqual([]);
             expect(services.hits, address).toEqual([]);
             await page.evaluate((next) => {
@@ -406,15 +433,17 @@ test.describe('what is loaded', () => {
                 set: () => undefined,
             });
         });
+        await page.clock.install();
         await page.goto('/over-ons/');
         await press(cardOf(page), 'Accepteren');
-        await page.waitForTimeout(SETTLED_MS);
+        await letTimePass(page, services);
         expect(services.recordings).toBe(0);
         await page.reload();
         await press(cardOf(page), 'Weiger');
         await expect(noticeOf(page)).toHaveCount(0);
+        await letTimePass(page, services);
         services.forget();
-        await page.waitForTimeout(SETTLED_MS);
+        await letTimePass(page, services);
         expect(services.hits).toEqual([]);
         await page.reload();
         await expect(noticeOf(page)).toBeVisible();
@@ -453,13 +482,15 @@ test.describe('the cookie page', () => {
     });
 
     test('3.2 a switch counts at once', async ({ context, page, services }) => {
+        await page.clock.install();
         await chooseBefore(context, EVERYTHING);
         await page.goto(COOKIE_PAGE);
         await expect.poll(() => services.hits.length).toBeGreaterThan(0);
         await page.getByRole('switch', { name: 'Statistieken' }).press('Space');
         await expect(page.getByText('Opgeslagen').first()).toBeVisible();
+        await services.hearAll(page);
         services.forget();
-        await page.waitForTimeout(SETTLED_MS);
+        await letTimePass(page, services);
         expect(services.hits).toEqual([]);
         expect(services.recordings).toBe(0);
     });
@@ -492,6 +523,7 @@ test.describe('Google customer reviews', () => {
     }) => {
         test.slow();
         const email = inventEmail();
+        await page.clock.install();
         await chooseBefore(context, { marketing: true, statistics: false });
         await orderAndPayLater(page, await menu.dish(), email);
         const questions = () =>
@@ -511,8 +543,14 @@ test.describe('Google customer reviews', () => {
             order_id: expect.stringMatching(/\d/),
         });
         expect(new URL(page.url()).search).toBe('');
+        const askedAgain = page.waitForResponse(
+            (response) =>
+                response.request().headers()['next-action'] !== undefined,
+        );
         await page.reload();
-        await page.waitForTimeout(SETTLED_MS);
+        await (await askedAgain).finished();
+        await knowsTheChoice(page);
+        await letTimePass(page, services);
         expect(questions()).toHaveLength(1);
     });
 
@@ -523,11 +561,14 @@ test.describe('Google customer reviews', () => {
         services,
     }) => {
         test.slow();
+        await page.clock.install();
         await chooseBefore(context, { marketing: false, statistics: true });
         await orderAndPayLater(page, await menu.dish(), inventEmail());
+        await letTimePass(page, services);
         services.forget();
         await page.reload();
-        await page.waitForTimeout(SETTLED_MS);
+        await knowsTheChoice(page);
+        await letTimePass(page, services);
         expect(services.asked).toEqual([]);
         expect(services.hits).toEqual([]);
     });
@@ -540,7 +581,7 @@ test('5.7 a shop that is not live loads nothing', async ({
 }) => {
     await chooseBefore(context, EVERYTHING);
     await addDish(page, await menu.dish());
-    await page.waitForTimeout(SETTLED_MS);
+    await knowsTheChoice(page);
     await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(
         0,
     );

@@ -1,4 +1,6 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, type Request, test } from '@playwright/test';
+
+import { isDrawn } from '../fixtures/ready.ts';
 
 const ARTICLES = '/kennisbank/';
 const DISHES = '/producten/';
@@ -13,6 +15,12 @@ function partsOf(page: Page) {
         count: page.getByRole('main').getByRole('status').first(),
         field: page.getByRole('searchbox', { name: 'Zoek een artikel' }),
     };
+}
+
+function topicIn(address: string): string | null {
+    return new URL(address, 'http://example.test').searchParams.get(
+        'onderwerp',
+    );
 }
 
 test.beforeEach(async ({ page }) => {
@@ -120,18 +128,36 @@ test('a list that takes too long goes back, and still comes', async ({
 test('a late answer never replaces a newer one', async ({ page }) => {
     const { choices, count } = partsOf(page);
     const newer = (await choices.nth(1).getAttribute('href')) ?? '';
+    const older = topicIn((await choices.first().getAttribute('href')) ?? '');
+    const isOlder = (request: Request): boolean =>
+        topicIn(request.url()) === older;
     await page.goto(newer);
     const wanted = await count.innerText();
     await page.goto(ARTICLES);
+    const { promise: waits, resolve: answer }: PromiseWithResolvers<void> =
+        Promise.withResolvers();
     await page.route(TOPIC, async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        if (isOlder(route.request())) {
+            await waits;
+        }
         await route.continue().catch(() => undefined);
+    });
+    const hasAnswered = new Promise<void>((resolve) => {
+        const look = (request: Request): void => {
+            if (isOlder(request)) {
+                resolve();
+            }
+        };
+        page.on('requestfinished', look);
+        page.on('requestfailed', look);
     });
     await choices.first().click();
     await choices.nth(1).click();
     await expect(page).toHaveURL(newer);
     await expect(count).toHaveText(wanted);
-    await page.waitForTimeout(2000);
+    answer();
+    await hasAnswered;
+    await isDrawn(page);
     await expect(choices.nth(1)).toHaveAttribute('aria-current', 'true');
     await expect(count).toHaveText(wanted);
 });

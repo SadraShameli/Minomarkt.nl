@@ -23,6 +23,7 @@ import {
     type SignedIn,
     signInAs,
 } from './settings-page.ts';
+import { putGroupBack, readStoredGroup } from './stored-group.ts';
 
 const CHANGED = [
     SettingGroup.Company,
@@ -177,21 +178,26 @@ test.describe('the settings of the shop', () => {
 
     test('keep a key and never show it', async () => {
         const { page } = owner;
-        await openGroup(page, SettingGroup.Keys);
-        const key = page.getByLabel('Geheim voor berichten van Lettermint');
-        await key.fill(SECRET);
-        await save(page);
-        await expectSaved(page);
-        await page.reload();
-        await expect(key).toHaveValue('');
-        await expect(key).toHaveAccessibleDescription(/Ingesteld/);
-        const answer = await page.request.get(
-            dashboard(`/admin/shop/settings/${SettingGroup.Keys}`),
-        );
-        expect(await answer.text()).not.toContain(SECRET);
-        expect(JSON.parse(await answer.text())).toMatchObject({
-            keys: { lettermintSigningSecret: 'set' },
-        });
+        const before = await readStoredGroup(SettingGroup.Keys);
+        try {
+            await openGroup(page, SettingGroup.Keys);
+            const key = page.getByLabel('Geheim voor berichten van Lettermint');
+            await key.fill(SECRET);
+            await save(page);
+            await expectSaved(page);
+            await page.reload();
+            await expect(key).toHaveValue('');
+            await expect(key).toHaveAccessibleDescription(/Ingesteld/);
+            const answer = await page.request.get(
+                dashboard(`/admin/shop/settings/${SettingGroup.Keys}`),
+            );
+            expect(await answer.text()).not.toContain(SECRET);
+            expect(JSON.parse(await answer.text())).toMatchObject({
+                keys: { lettermintSigningSecret: 'set' },
+            });
+        } finally {
+            await putGroupBack(before);
+        }
     });
 
     test('warn the second of two owners', async ({ newVisitor, request }) => {
