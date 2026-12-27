@@ -148,20 +148,26 @@ function readKind(
     now: Date,
 ): FieldValue | null {
     switch (kind) {
-        case FieldKind.Amount:
+        case FieldKind.Amount: {
             return readAmount(text);
-        case FieldKind.Day:
+        }
+        case FieldKind.Day: {
             return readDay(text, now);
-        case FieldKind.Discount:
+        }
+        case FieldKind.Discount: {
             return readDiscount(text);
-        case FieldKind.Text:
+        }
+        case FieldKind.Text: {
             return longest === undefined || [...text].length <= longest
                 ? text
                 : null;
-        case FieldKind.Time:
+        }
+        case FieldKind.Time: {
             return readTime(text);
-        case FieldKind.Whole:
+        }
+        case FieldKind.Whole: {
             return readWhole(text);
+        }
     }
 }
 

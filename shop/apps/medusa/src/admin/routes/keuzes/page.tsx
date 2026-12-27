@@ -72,9 +72,9 @@ function Groups() {
                 <GroupTable groups={data} />
             ) : (
                 <Text className="px-6 py-4" size="small">
-                    {data !== undefined
-                        ? t('groups.none')
-                        : t(isError ? 'form.failed' : 'form.wait')}
+                    {data === undefined
+                        ? t(isError ? 'form.failed' : 'form.wait')
+                        : t('groups.none')}
                 </Text>
             )}
         </Container>

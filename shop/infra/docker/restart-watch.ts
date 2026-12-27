@@ -1,10 +1,14 @@
 import { RedisClient } from 'bun';
 import { z } from 'zod';
 
-import { programSchema, RestartTurn, ShopProgram } from './restart-turn.ts';
+import {
+    programSchema,
+    RestartTurn,
+    type ShopProgram,
+} from './restart-turn.ts';
 
 const LOOK_MILLISECONDS = 10_000;
-const ANSWER_MILLISECONDS = 5_000;
+const ANSWER_MILLISECONDS = 5000;
 
 const ALIVE_PATHS: Readonly<Record<ShopProgram, string>> = {
     worker: '/health',
@@ -13,7 +17,7 @@ const ALIVE_PATHS: Readonly<Record<ShopProgram, string>> = {
 };
 
 const settingsSchema = z.object({
-    PORT: z.coerce.number().int().min(1).max(65535),
+    PORT: z.coerce.number().int().min(1).max(65_535),
     REDIS_URL: z.string().min(1),
     SHOP_PROGRAM: programSchema,
     SITE_KEY: z.string().min(1),

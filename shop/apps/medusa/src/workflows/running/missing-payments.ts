@@ -10,11 +10,11 @@ import type { PaymentsService } from '~/modules/payments/service';
 
 const MINUTES_BEFORE = 10;
 
-const WITH_MONEY: readonly string[] = [
+const WITH_MONEY: readonly string[] = new Set([
     PaymentState.Open,
     PaymentState.Paid,
     PaymentState.Pending,
-];
+]);
 
 export const PaymentToFind = z
     .object({
@@ -46,7 +46,7 @@ export function findMissing(
 ): PaymentToFind[] {
     return payments.filter(
         ({ attemptId, id, status }) =>
-            WITH_MONEY.includes(status) &&
+            WITH_MONEY.has(status) &&
             !mollieIds.has(id) &&
             (attemptId === null || !attemptIds.has(attemptId)),
     );

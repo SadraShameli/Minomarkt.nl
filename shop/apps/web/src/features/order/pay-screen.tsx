@@ -39,12 +39,12 @@ import {
 } from './pay/ways-to-pay';
 import type { ShopPages } from './shop-pages';
 
-const CLOSED_ROWS: readonly OrderRow[] = [
+const CLOSED_ROWS: readonly OrderRow[] = new Set([
     OrderRow.ExpiredTimeOver,
     OrderRow.ExpiredTimeGone,
     OrderRow.ExpiredPartsGone,
     OrderRow.ExpiredBankChecks,
-];
+]);
 
 interface PayScreenProps {
     readonly order: AskedOrder;
@@ -194,7 +194,7 @@ export function payScreen({
             </Layout>
         );
     }
-    return CLOSED_ROWS.includes(row) ? (
+    return CLOSED_ROWS.has(row) ? (
         <Layout isClosed view={view}>
             <Closed
                 buttons={usableButtons(buttons, {

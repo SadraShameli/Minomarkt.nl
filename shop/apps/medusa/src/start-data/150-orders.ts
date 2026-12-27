@@ -434,16 +434,20 @@ async function takeStep(
     const { container } = shop;
     const input = { ...ownerAct(shop, `${keyOf(order)}:${step}`), orderId };
     switch (step) {
-        case OrderState.Preparing:
+        case OrderState.Preparing: {
             await startPreparing(container).run({ input });
             return;
-        case OrderState.Ready:
+        }
+        case OrderState.Ready: {
             await makeReady(container).run({ input });
             return;
-        case OrderState.PickedUp:
+        }
+        case OrderState.PickedUp: {
             return handOver(container, input);
-        case OrderState.NotPickedUp:
+        }
+        case OrderState.NotPickedUp: {
             return notPickedUp(container, input);
+        }
     }
 }
 

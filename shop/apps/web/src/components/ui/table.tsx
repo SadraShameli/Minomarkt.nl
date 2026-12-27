@@ -18,7 +18,7 @@ function Table({
             <table
                 data-slot="table"
                 className={cn(
-                    'w-full border-separate border-spacing-0 text-[clamp(14px,3.95vw,15.5px)] tabular-nums max-desktop:table-fixed desktop:max-[1340px]:text-[16.5px] narrow:text-[16px] tablet:table-fixed tablet:text-[15px] min-[1341px]:text-[18px] large-text:block',
+                    'w-full border-separate border-spacing-0 text-[clamp(14px,3.95vw,15.5px)] tabular-nums max-desktop:table-fixed desktop:max-[1340px]:text-[16.5px] min-[1341px]:text-[18px] narrow:text-[16px] tablet:table-fixed tablet:text-[15px] large-text:block',
                     className,
                 )}
                 {...props}

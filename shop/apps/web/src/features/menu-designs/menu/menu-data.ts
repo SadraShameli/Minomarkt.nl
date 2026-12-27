@@ -3,6 +3,7 @@ import type { Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
 import type { KnownItems } from '~/features/menu-designs/design-fields';
+
 import { type Business, toBusiness } from './business';
 import { type MenuItem, toMenuItem } from './menu-item';
 

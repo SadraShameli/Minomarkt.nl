@@ -41,10 +41,10 @@ const STEPS: readonly OrderState[] = [
     OrderState.PickedUp,
 ];
 
-const GIVEN_BACK: readonly RefundState[] = [
+const GIVEN_BACK: readonly RefundState[] = new Set([
     RefundState.AtMollie,
     RefundState.Done,
-];
+]);
 
 export interface StockSeen {
     readonly held: number;
@@ -158,14 +158,17 @@ export async function orderUpTo(
     const step = () => ({ ...askedBy(staff), orderId });
     for (const state of STEPS.slice(1, STEPS.indexOf(last) + 1)) {
         switch (state) {
-            case OrderState.Preparing:
+            case OrderState.Preparing: {
                 await startPreparing(shop.scope).run({ input: step() });
                 break;
-            case OrderState.Ready:
+            }
+            case OrderState.Ready: {
                 await makeReady(shop.scope).run({ input: step() });
                 break;
-            default:
+            }
+            default: {
                 await handOver(shop.scope, step());
+            }
         }
     }
     expect(await shop.readState(orderId)).toBe(last);
@@ -218,7 +221,7 @@ export async function readGivenBack(
 ): Promise<number[]> {
     const refunds = await readRefunds(shop, orderId);
     return refunds
-        .filter(({ state }) => GIVEN_BACK.includes(state))
+        .filter(({ state }) => GIVEN_BACK.has(state))
         .map((refund) => refund.amount_cents);
 }
 

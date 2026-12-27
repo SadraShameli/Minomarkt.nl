@@ -21,10 +21,10 @@ export const Unseen = {
 
 export type Unseen = (typeof Unseen)[keyof typeof Unseen];
 
-const NOT_TO_BE_SEEN: readonly ProblemCode[] = [
+const NOT_TO_BE_SEEN: readonly ProblemCode[] = new Set([
     ProblemCode.NotAllowed,
     ProblemCode.NotFound,
-];
+]);
 
 const TEXTS: Readonly<Record<Unseen, string>> = {
     [Unseen.Hidden]:
@@ -34,7 +34,7 @@ const TEXTS: Readonly<Record<Unseen, string>> = {
 };
 
 export function unseenAfter({ code }: ShopProblem): Unseen {
-    return NOT_TO_BE_SEEN.includes(code) ? Unseen.Hidden : Unseen.OutOfReach;
+    return NOT_TO_BE_SEEN.has(code) ? Unseen.Hidden : Unseen.OutOfReach;
 }
 
 export function OrderHidden({

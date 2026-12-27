@@ -114,8 +114,8 @@ export async function countAttempt(
         return consumedPoints > LIMITS[name].number
             ? refusedFor(msBeforeNext)
             : ALLOWED;
-    } catch (fault) {
-        return answerWithoutCounter(name, fault);
+    } catch (error) {
+        return answerWithoutCounter(name, error);
     }
 }
 
@@ -130,8 +130,8 @@ export async function isReached(
         return count !== null && count.consumedPoints >= LIMITS[name].number
             ? refusedFor(count.msBeforeNext)
             : ALLOWED;
-    } catch (fault) {
-        return answerWithoutCounter(name, fault);
+    } catch (error) {
+        return answerWithoutCounter(name, error);
     }
 }
 
@@ -146,7 +146,7 @@ export async function giveBackAttempt(
         if (count !== null && count.consumedPoints > 0) {
             await counter.reward(key);
         }
-    } catch (fault) {
-        reportOncePerMinute(name, fault);
+    } catch (error) {
+        reportOncePerMinute(name, error);
     }
 }

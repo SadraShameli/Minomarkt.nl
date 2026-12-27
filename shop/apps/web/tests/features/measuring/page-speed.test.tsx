@@ -40,7 +40,7 @@ const shift = {
     name: 'CLS',
     navigationType: 'navigate',
     rating: 'good',
-    value: 0.012_345,
+    value: 0.012345,
 };
 
 function report(vital: object): void {

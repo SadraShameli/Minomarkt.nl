@@ -8,7 +8,7 @@ export const RENDER_LIMITS = {
     atTheSameTime: 1,
     filesPerBrowser: 100,
     imageSide: 12_000,
-    paperMillimetres: 5_000,
+    paperMillimetres: 5000,
 } as const;
 
 export const RenderError = {

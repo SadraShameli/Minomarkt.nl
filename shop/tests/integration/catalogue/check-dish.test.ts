@@ -170,7 +170,7 @@ describe('a dish without a VAT rate', () => {
                 name: ShopEvent.DishChanged,
             },
             pluginOptions: {},
-        } as unknown as SubscriberArgs);
+        });
         expect(await statesOf(AlertKind.DishNoVat, dish)).toHaveLength(1);
     });
 

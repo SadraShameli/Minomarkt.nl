@@ -9,7 +9,7 @@ import { Format, printAnswer } from './print-table.ts';
 
 function linesOf(block: ReportBlock): string[] {
     switch (block.kind) {
-        case ReportBlockKind.Figures:
+        case ReportBlockKind.Figures: {
             return block.figures.map(({ earlier, label, value }) =>
                 [
                     `${label}: ${valueText(value)}`,
@@ -18,6 +18,7 @@ function linesOf(block: ReportBlock): string[] {
                     ),
                 ].join(', '),
             );
+        }
         case ReportBlockKind.Table: {
             const rows = block.rows.map((cells) =>
                 Object.fromEntries(
@@ -29,12 +30,14 @@ function linesOf(block: ReportBlock): string[] {
             );
             return [printAnswer({ rows }, Format.Table)];
         }
-        case ReportBlockKind.Bars:
+        case ReportBlockKind.Bars: {
             return block.bars.map(
                 ({ label, value }) => `${label}: ${valueText(value)}`,
             );
-        case ReportBlockKind.Text:
+        }
+        case ReportBlockKind.Text: {
             return [block.text];
+        }
     }
 }
 

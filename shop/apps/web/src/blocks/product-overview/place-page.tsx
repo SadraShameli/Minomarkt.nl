@@ -96,24 +96,27 @@ export async function describePlace({
     const path = pathOfPlace(place);
     const pageNumber = askedPage(asked);
     switch (found.kind) {
-        case PlaceSort.Category:
+        case PlaceSort.Category: {
             return categoryMetadata(
                 { ...found.category, address: path },
                 facts,
                 pageNumber,
             );
-        case PlaceSort.Tag:
+        }
+        case PlaceSort.Tag: {
             return tagMetadata(
                 { address: path, name: found.name },
                 facts,
                 pageNumber,
             );
-        case PlaceSort.Term:
+        }
+        case PlaceSort.Term: {
             return termMetadata(
                 { ...found.term, address: path },
                 facts,
                 pageNumber,
             );
+        }
     }
 }
 

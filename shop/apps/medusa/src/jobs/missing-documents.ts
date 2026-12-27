@@ -195,8 +195,8 @@ export async function findMissingDocuments(
     for (const work of works) {
         try {
             await work();
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

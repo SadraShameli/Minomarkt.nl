@@ -44,12 +44,12 @@ import type { PageContent } from './types';
 const QUESTIONS = 'accordion';
 const ORDER_LIST = 'product-overview';
 
-const BLOCKS_WITHOUT_RECORDS: readonly string[] = [
+const BLOCKS_WITHOUT_RECORDS: readonly string[] = new Set([
     'account-dashboard',
     'cart',
     'checkout',
     'menu-board',
-];
+]);
 
 async function readQuestionsNode(page: Pick<PageContent, 'blocks' | 'text'>) {
     const lists = await Promise.all(
@@ -103,17 +103,21 @@ async function ownNodes(page: OpenPage, shop: ShopFacts): Promise<Thing[]> {
     const information = await informationOf(page);
     const { description } = information;
     switch (pickView(page, await readPageLinks())) {
-        case ViewName.About:
+        case ViewName.About: {
             return [restaurantNode(shop), aboutPageNode(information, shop)];
-        case ViewName.Catering:
+        }
+        case ViewName.Catering: {
             return [
                 restaurantNode(shop),
                 cateringNode(shop, { address, description, title }),
             ];
-        case ViewName.Contact:
+        }
+        case ViewName.Contact: {
             return [restaurantNode(shop), contactPageNode(information, shop)];
-        case ViewName.Store:
+        }
+        case ViewName.Store: {
             return [storeNode(shop, { address, description, photo, title })];
+        }
         default: {
             const book = menuBookOf(page);
             return book === null
@@ -129,7 +133,7 @@ export async function PageRecords({ address }: { readonly address: string }) {
         page === null ||
         page.needsPassword ||
         page.blocks.some(({ blockType }) =>
-            BLOCKS_WITHOUT_RECORDS.includes(blockType),
+            BLOCKS_WITHOUT_RECORDS.has(blockType),
         )
     ) {
         return null;

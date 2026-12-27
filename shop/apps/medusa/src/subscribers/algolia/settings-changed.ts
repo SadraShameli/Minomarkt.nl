@@ -6,7 +6,7 @@ import { sendOutsideCopy } from '~/lib/outside-copy';
 import { readSettings } from '~/modules/system/settings/read';
 import algolia, { FULL_REBUILD } from '~/outside-copies/algolia';
 
-const REBUILDING_FIELDS = ['enabled', 'appId', 'writeKey'];
+const REBUILDING_FIELDS = new Set(['enabled', 'appId', 'writeKey']);
 
 const listener = listen(
     ShopEvent.SettingsChanged,
@@ -14,7 +14,7 @@ const listener = listen(
     async ({ content: { fields, group }, scope }) => {
         if (
             group !== SettingGroup.Search ||
-            !fields.some((field) => REBUILDING_FIELDS.includes(field))
+            !fields.some((field) => REBUILDING_FIELDS.has(field))
         ) {
             return;
         }

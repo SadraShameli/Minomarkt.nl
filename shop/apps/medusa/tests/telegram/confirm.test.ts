@@ -127,7 +127,7 @@ describe('pressing yes', () => {
             refuseWith(ProblemCode.NotAllowed),
         );
         const error = await confirmWork(context, handler, SECRET).catch(
-            (reason: unknown) => reason,
+            (error: unknown) => error,
         );
         expect(readProblem(error)?.code).toBe('not_allowed');
         expect(carryOut).not.toHaveBeenCalled();
@@ -234,7 +234,7 @@ describe('pressing twice', () => {
             refuseWith(ProblemCode.NotAllowed),
         );
         const error = await confirmWork(context, handler, SECRET).catch(
-            (reason: unknown) => reason,
+            (error: unknown) => error,
         );
         expect(readProblem(error)?.code).toBe('not_allowed');
         expect(answerShort).not.toHaveBeenCalled();

@@ -193,7 +193,7 @@ export function NoticeSign({ face, previous, refusals = 0 }: NoticeSignProps) {
             <svg
                 aria-hidden
                 className={cn(
-                    'mx-auto -mb-2 block h-[clamp(26px,5svh,48px)] w-[62%] overflow-visible smallest:h-3.5 desktop:h-[94px] narrow:w-2/5',
+                    'mx-auto -mb-2 block h-[clamp(26px,5svh,48px)] w-[62%] overflow-visible desktop:h-[94px] smallest:h-3.5 narrow:w-2/5',
                     hasTurned && 'motion-safe:animate-sign-turn',
                 )}
                 preserveAspectRatio="none"

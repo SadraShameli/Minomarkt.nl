@@ -120,12 +120,15 @@ async function readUsedCoupons(
 
 function kindOf(promotion: Promotion | null): string | null {
     switch (promotion?.application_method?.type) {
-        case ApplicationMethodType.PERCENTAGE:
+        case ApplicationMethodType.PERCENTAGE: {
             return `${promotion?.application_method?.value}% korting`;
-        case ApplicationMethodType.FIXED:
+        }
+        case ApplicationMethodType.FIXED: {
             return 'Vast bedrag';
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }
 

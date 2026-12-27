@@ -171,7 +171,7 @@ describe('the way to Google', () => {
             action: 'read_menu',
             shape: z.object({}),
             url: ADDRESS,
-        }).catch((thrown: unknown) => thrown);
+        }).catch((error: unknown) => error);
         expect(readGoogleFault(error)).toEqual({
             action: 'read_menu',
             fault: name,

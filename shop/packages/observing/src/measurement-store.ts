@@ -60,7 +60,7 @@ interface Usage {
 }
 
 export function newName(now: Date): string {
-    const moment = now.toISOString().replace(/[-:]|\.\d+Z$/g, '');
+    const moment = now.toISOString().replaceAll(/[-:]|\.\d+Z$/g, '');
     return `${moment}-${randomBytes(3).toString('hex')}`;
 }
 

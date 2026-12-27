@@ -3,7 +3,6 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import * as z from 'zod';
 
 import type { OpenPage } from '~/server/content';
-
 import { anchorsOf } from '~/views/anchors';
 import { RecordValue } from '~/views/parts/block-values';
 

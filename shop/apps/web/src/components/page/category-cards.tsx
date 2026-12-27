@@ -77,7 +77,7 @@ export function CategoryCards({
     return (
         <ul
             aria-labelledby={labelledBy}
-            className="grid grid-cols-2 gap-space-10 large-text:grid-cols-1 min-[760px]:grid-cols-3 min-[1060px]:grid-cols-4 min-[1060px]:gap-space-14"
+            className="grid grid-cols-2 gap-space-10 min-[760px]:grid-cols-3 min-[1060px]:grid-cols-4 min-[1060px]:gap-space-14 large-text:grid-cols-1"
         >
             {cards.map((card) => (
                 <CardItem card={card} item={item} key={card.url} />

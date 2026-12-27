@@ -6,17 +6,23 @@ import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
 import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { cn } from '~/lib/utils';
-
 import { PART_TEXT, PART_TITLE } from '~/features/account/account-part';
-import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
+import {
+    AccountDrawing,
+    DrawingShadow,
+} from '~/features/account/frame/account-drawing';
 import {
     ACCOUNT_HEADING,
     ACCOUNT_TEXT,
     AccountFrame,
 } from '~/features/account/frame/account-frame';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out';
+import { cn } from '~/lib/utils';
+
 import { AddressCard } from './address-card';
 import { AddressForm } from './address-form';
 import { FocusOpenedTitle, OpeningLink } from './opened-title';

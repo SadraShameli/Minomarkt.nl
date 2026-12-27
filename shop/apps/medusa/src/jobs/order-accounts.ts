@@ -31,8 +31,8 @@ export async function makeForgottenAccounts(
     for (const { order_id } of records) {
         try {
             made += (await giveAskedAccount(scope, order_id)) ? 1 : 0;
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

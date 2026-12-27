@@ -7,9 +7,15 @@ import { goWithMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
+import {
+    doneMessage,
+    refusalMessages,
+} from '~/features/account/frame/refusal-message';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 
-import { doneMessage, refusalMessages } from '~/features/account/frame/refusal-message';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import { submitClaim } from './actions';
 import { claimedText, LINK_SENT } from './claim-text';
 

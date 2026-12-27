@@ -111,8 +111,9 @@ async function readRow(
             const [row] = await dishes.listDishDetails({ product_id: id });
             return row ?? dishes.createDishDetails({ product_id: id });
         }
-        case AvailabilityKind.Choice:
+        case AvailabilityKind.Choice: {
             return choices.retrieveChoice(id);
+        }
         case AvailabilityKind.ChoiceOfDish: {
             const pair = readPairId(id);
             return pair === null
@@ -149,8 +150,9 @@ async function dishesOfItem(
 ): Promise<string[]> {
     const choices = scope.resolve<ChoicesService>(CHOICES_MODULE);
     switch (kind) {
-        case AvailabilityKind.Dish:
+        case AvailabilityKind.Dish: {
             return [id];
+        }
         case AvailabilityKind.Choice: {
             const { group_id } = await choices.retrieveChoice(id);
             return dishesWithGroups(scope, [group_id]);

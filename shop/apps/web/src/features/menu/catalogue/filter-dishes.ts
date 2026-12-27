@@ -70,15 +70,19 @@ function hasAny(
 
 function belongsTo(dish: Dish, { address, kind }: CataloguePlace): boolean {
     switch (kind) {
-        case PlaceKind.Allergen:
+        case PlaceKind.Allergen: {
             return termsOf(dish, TermKind.Allergen).includes(address);
-        case PlaceKind.Diet:
+        }
+        case PlaceKind.Diet: {
             return termsOf(dish, TermKind.Diet).includes(address);
-        case PlaceKind.Tag:
+        }
+        case PlaceKind.Tag: {
             return dish.tags.some((tag) => tag.address === address);
+        }
         case PlaceKind.Category:
-        case PlaceKind.Ingredient:
+        case PlaceKind.Ingredient: {
             return true;
+        }
     }
 }
 
@@ -215,10 +219,12 @@ function ingredientOptions(
     const counts = countsOf(
         found.flatMap((dish) => termsOf(dish, TermKind.Ingredient)),
     );
-    const mostUsed = [...counts]
-        .toSorted(([, one], [, other]) => other - one)
-        .slice(0, MOST_INGREDIENTS)
-        .map(([address]) => address);
+    const mostUsed = new Set(
+        [...counts]
+            .toSorted(([, one], [, other]) => other - one)
+            .slice(0, MOST_INGREDIENTS)
+            .map(([address]) => address),
+    );
     return terms
         .filter(
             ({ address, kind }) =>
@@ -227,7 +233,7 @@ function ingredientOptions(
         )
         .map(({ address, name }) => ({
             address,
-            isFolded: !chosen.includes(address) && !mostUsed.includes(address),
+            isFolded: !chosen.includes(address) && !mostUsed.has(address),
             name,
         }))
         .toSorted((one, other) =>

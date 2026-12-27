@@ -41,16 +41,16 @@ export type PreviewChangeInput = OrderChange &
     Pick<ChangeOrderInput, 'actor'> &
     Partial<Pick<ChangeOrderInput, 'previewKey'>>;
 
-const CHANGEABLE: readonly OrderState[] = [
+const CHANGEABLE: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.Received,
     OrderState.Preparing,
-];
+]);
 
-const REFUSED_CHANGES: readonly string[] = [
+const REFUSED_CHANGES: readonly string[] = new Set([
     'refunded_coupon_without_its_code',
     'refunded_piece_cannot_be_removed',
-];
+]);
 
 const CategoryPaths = z.array(
     z.object({
@@ -147,7 +147,7 @@ export async function readChange(
 ): Promise<{ readonly order: OrderToChange; readonly plan: OrderPlan }> {
     const { orderId } = change;
     const record = await readOrderRecord(scope, orderId);
-    if (!CHANGEABLE.includes(record.state)) {
+    if (!CHANGEABLE.has(record.state)) {
         return refuseState(scope, record);
     }
     const order = await readOrderToChange(scope, orderId);
@@ -158,10 +158,7 @@ export async function readChange(
     try {
         return { order, plan: planChange(order, facts, change) };
     } catch (error) {
-        if (
-            error instanceof RangeError &&
-            REFUSED_CHANGES.includes(error.message)
-        ) {
+        if (error instanceof RangeError && REFUSED_CHANGES.has(error.message)) {
             return refuseState(scope, record);
         }
         const problem = readProblem(error);

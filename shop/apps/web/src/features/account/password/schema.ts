@@ -7,7 +7,6 @@ import {
     accountProblemText,
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-
 import { EmailField } from '~/features/account/sign-in/schema';
 
 export const LEAST_LETTERS = 8;

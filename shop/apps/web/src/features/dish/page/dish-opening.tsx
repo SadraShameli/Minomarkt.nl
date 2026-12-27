@@ -5,11 +5,11 @@ import type { DepositMode } from '@minomarkt/shared/values/order';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { TrailLink } from '~/components/page/trail';
+import { ingredientsOf } from '~/features/dish/ingredients';
+import { StockAlert } from '~/features/dish/stock-alert';
 import { DishAllergens, DishLabels, DishNotices } from '~/features/menu';
 import { countText, RatingStars, scoreText } from '~/features/reviews';
 
-import { ingredientsOf } from '~/features/dish/ingredients';
-import { StockAlert } from '~/features/dish/stock-alert';
 import { DishOrder, DishPieces, PagePrice } from './direct-order';
 import { DishBar } from './dish-bar';
 import { DishPhotos } from './dish-photos';

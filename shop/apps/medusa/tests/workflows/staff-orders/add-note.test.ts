@@ -144,7 +144,7 @@ describe('add-note', () => {
     it('refuses and logs a note for an unknown order', async () => {
         const { orderId: _orderId, ...note } = INPUT;
         const error: unknown = await writeNote(scope, '7', note).catch(
-            (thrown: unknown) => thrown,
+            (error: unknown) => error,
         );
         expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
         expect(notes).toEqual([]);

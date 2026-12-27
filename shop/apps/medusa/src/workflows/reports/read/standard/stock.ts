@@ -74,12 +74,15 @@ function choiceRows(stored: StoredSale, lowStockAt: number): StockRow[] {
 
 function fits({ lowAt, stock }: StockRow, filter: StockFilter): boolean {
     switch (filter) {
-        case StockFilter.All:
+        case StockFilter.All: {
             return true;
-        case StockFilter.Low:
+        }
+        case StockFilter.Low: {
             return stock !== null && stock > 0 && stock <= lowAt;
-        case StockFilter.SoldOut:
+        }
+        case StockFilter.SoldOut: {
             return stock === 0;
+        }
     }
 }
 

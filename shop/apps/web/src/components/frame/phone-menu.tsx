@@ -166,7 +166,7 @@ export function PhoneMenu({
             <SheetTrigger
                 className={cn(
                     buttonVariants({ size: 'nav', variant: 'dark' }),
-                    'ml-[clamp(4px,calc(20vw-49px),11px)] text-17 max-[349px]:px-[13px] large-text:ml-0 large-text:px-1.5 large-text:text-[15px] desktop:ml-3.5 desktop:px-6 desktop:text-[19px] navigation:hidden noscript:hidden',
+                    'ml-[clamp(4px,calc(20vw-49px),11px)] text-17 max-[349px]:px-[13px] desktop:ml-3.5 desktop:px-6 desktop:text-[19px] navigation:hidden noscript:hidden large-text:ml-0 large-text:px-1.5 large-text:text-[15px]',
                 )}
             >
                 {isOpen ? 'Sluiten' : 'Menu'}
@@ -200,7 +200,7 @@ export function PhoneMenu({
                             ),
                         )}
                     </Accordion>
-                    <div className="mt-[23px] grid grid-flow-col auto-cols-[minmax(0,1fr)] gap-[11px] large-text:grid-flow-row desktop:mt-6 desktop:gap-2.5">
+                    <div className="mt-[23px] grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-[11px] desktop:mt-6 desktop:gap-2.5 large-text:grid-flow-row">
                         <ButtonLink
                             className={BUTTON}
                             href="/account/"

@@ -75,8 +75,8 @@ export async function sendReport(
                     values,
                 },
             });
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

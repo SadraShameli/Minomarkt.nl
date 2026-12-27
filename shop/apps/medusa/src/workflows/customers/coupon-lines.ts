@@ -19,12 +19,15 @@ function percentText(hundredths: number): string {
 
 export function discountText(discount: CouponDiscount): string {
     switch (discount.kind) {
-        case DiscountKind.Percent:
+        case DiscountKind.Percent: {
             return percentText(discount.percentHundredths);
-        case DiscountKind.Fixed:
+        }
+        case DiscountKind.Fixed: {
             return `${amountText(discount.amountCents)} op de hele bestelling`;
-        case DiscountKind.PerProduct:
+        }
+        case DiscountKind.PerProduct: {
             return `${amountText(discount.amountCents)} per stuk`;
+        }
     }
 }
 

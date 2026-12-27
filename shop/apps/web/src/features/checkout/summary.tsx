@@ -35,7 +35,7 @@ export function Summary({
         <aside
             aria-labelledby={TITLE_ID}
             className={cn(
-                'min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 narrow:px-7 narrow:pt-7 narrow:pb-7.5 min-[1001px]:sticky min-[1001px]:top-29',
+                'min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 min-[1001px]:sticky min-[1001px]:top-29 narrow:px-7 narrow:pt-7 narrow:pb-7.5',
                 className,
             )}
             ref={summary}

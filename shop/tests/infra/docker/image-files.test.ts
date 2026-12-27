@@ -97,11 +97,9 @@ describe('every file that a program needs is in its image', () => {
 });
 
 describe('every start is one of those above', () => {
-    const known = [
-        ...[...SHOP_STARTS, ...RENDER_STARTS].map((path) =>
-            path.replace(/\.mts$/, '.mjs'),
-        ),
-    ];
+    const known = [...SHOP_STARTS, ...RENDER_STARTS].map((path) =>
+        path.replace(/\.mts$/, '.mjs'),
+    );
     const isKnown = (path: string) =>
         known.some((start) => start === path || start.endsWith(`/${path}`));
 

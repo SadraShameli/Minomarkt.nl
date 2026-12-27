@@ -6,7 +6,7 @@ import { readInput } from '~/api/read-input';
 import { askStockAlert } from '~/workflows/menu/ask-stock-alert';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<Received>,
 ): Promise<void> {
     await askStockAlert(scope).run({

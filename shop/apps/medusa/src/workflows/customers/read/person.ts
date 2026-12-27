@@ -69,9 +69,11 @@ async function readPointsOfPerson(
     const points = scope.resolve<PointsService>(POINTS_MODULE);
     const [{ balance, free, pending }, expiry] = await Promise.all([
         points.readBalance(customerId),
-        readNextExpiry(points, customerId).catch((cause: unknown) => {
+        readNextExpiry(points, customerId).catch((error: unknown) => {
             captureException(
-                new Error('The next expiry of points is unknown', { cause }),
+                new Error('The next expiry of points is unknown', {
+                    cause: error,
+                }),
             );
             return undefined;
         }),
@@ -122,17 +124,17 @@ async function readAccount(
             .resolve<PeopleService>(PEOPLE_MODULE)
             .listCustomerProfiles({ customer_id: customerId }, { take: 1 }),
     ]);
-    const ways = identities
-        .flatMap(({ provider_identities: own }) => own ?? [])
-        .flatMap(({ provider }) => WAY_OF_PROVIDER.get(provider) ?? []);
+    const ways = new Set(
+        identities
+            .flatMap(({ provider_identities: own }) => own ?? [])
+            .flatMap(({ provider }) => WAY_OF_PROVIDER.get(provider) ?? []),
+    );
     return {
         emailConfirmed:
             email !== null &&
             profile?.confirmed_email?.toLowerCase() === email.toLowerCase(),
         lastSignInAt: profile?.last_sign_in_at?.toISOString() ?? null,
-        signInWays: Object.values(SignInWay).filter((way) =>
-            ways.includes(way),
-        ),
+        signInWays: Object.values(SignInWay).filter((way) => ways.has(way)),
     };
 }
 

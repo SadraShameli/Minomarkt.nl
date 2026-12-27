@@ -23,10 +23,10 @@ import type { RequestsService } from '~/modules/requests/service';
 
 const REPEAT_HOURS = 24;
 
-const CONTACT_KINDS: readonly RequestFieldKind[] = [
+const CONTACT_KINDS: readonly RequestFieldKind[] = new Set([
     RequestFieldKind.Email,
     RequestFieldKind.Phone,
-];
+]);
 
 export type EarlierRequest = Pick<
     InferTypeOf<typeof FormRequest>,
@@ -65,7 +65,7 @@ function hasSameAnswers(
 ): boolean {
     const sent: Readonly<Record<string, unknown>> = answers;
     return RequestForms[form].fields
-        .filter(({ kind }) => !CONTACT_KINDS.includes(kind))
+        .filter(({ kind }) => !CONTACT_KINDS.has(kind))
         .every(({ name }) => textOf(sent[name]) === textOf(earlier[name]));
 }
 

@@ -117,8 +117,8 @@ async function undoWork(
     for (const { transaction, work } of done.toReversed()) {
         try {
             await holdCatalogueLonger(scope, ownerId);
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
         try {
             await WORKFLOWS[work](scope).cancel({
@@ -126,8 +126,8 @@ async function undoWork(
                 transaction,
                 transactionId: transaction.transactionId,
             });
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

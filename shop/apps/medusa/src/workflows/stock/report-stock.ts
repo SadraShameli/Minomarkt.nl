@@ -55,17 +55,20 @@ function valuesOf(
         priceCents: null,
     };
     switch (kind) {
-        case AlertKind.StockLow:
+        case AlertKind.StockLow: {
             return { dish, left: change.after };
-        case AlertKind.StockOut:
+        }
+        case AlertKind.StockOut: {
             return { dish };
-        case AlertKind.StockBelow:
+        }
+        case AlertKind.StockBelow: {
             return {
                 dish,
                 number: orderNumber,
                 orderId,
                 short: Math.abs(change.after),
             };
+        }
     }
 }
 

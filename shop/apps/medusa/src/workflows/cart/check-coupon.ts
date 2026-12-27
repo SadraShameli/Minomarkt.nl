@@ -139,7 +139,9 @@ export async function findCode(
         .graph({
             entity: 'promotion',
             fields: ['code'],
-            filters: { code: { $ilike: code.replace(/[%\\_]/g, '\\$&') } },
+            filters: {
+                code: { $ilike: code.replaceAll(/[%\\_]/g, String.raw`\$&`) },
+            },
         });
     const [found] = CodesFound.parse(data);
     return found?.code ?? throwProblem(ProblemCode.CouponUnknown, { code });

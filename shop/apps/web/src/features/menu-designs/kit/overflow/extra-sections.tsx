@@ -1,7 +1,7 @@
-import { word } from '~/features/menu-designs/words';
-
 import { DrinksBox } from '~/features/menu-designs/kit/drinks';
 import { GroupedItems, SectionTitle } from '~/features/menu-designs/kit/items';
+import { word } from '~/features/menu-designs/words';
+
 import type { ExtraColumn } from './pack-columns';
 
 interface ExtraSectionsProps {

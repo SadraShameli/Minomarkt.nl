@@ -82,11 +82,11 @@ export async function stopBeforeEveryWrite<Order extends OrderToStop>(
                         () => faults.length > 0,
                     ),
             });
-        } catch (fault) {
+        } catch (error) {
             const point = isStopped
                 ? `Stopped before write ${write}, ${name}`
                 : 'Not stopped';
-            faults.push(`${point}: ${messageOf(fault)}`);
+            faults.push(`${point}: ${messageOf(error)}`);
         }
     }
 

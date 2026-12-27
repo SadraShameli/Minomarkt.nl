@@ -444,7 +444,7 @@ function MessageStack({
             <div
                 className={cn(
                     scrolls &&
-                        'pointer-events-auto -mx-space-16 max-h-(--toast-room) no-scrollbar overflow-x-hidden overflow-y-auto overscroll-contain px-space-16',
+                        'pointer-events-auto -mx-space-16 no-scrollbar max-h-(--toast-room) overflow-x-hidden overflow-y-auto overscroll-contain px-space-16',
                 )}
                 ref={scroller}
                 style={{ '--toast-room': `${place.height}px` } as CSSProperties}

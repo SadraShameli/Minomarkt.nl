@@ -7,11 +7,15 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PanelTone } from '~/components/page/panels';
 import { ScrollArea } from '~/components/ui/scroll-area';
+import {
+    GLIDE_AREA,
+    GLIDES_FROM,
+    GLIDING_MARKER,
+} from '~/features/menu/catalogue/gliding';
+import { showInside } from '~/features/menu/show-inside';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { GLIDE_AREA, GLIDES_FROM, GLIDING_MARKER } from '~/features/menu/catalogue/gliding';
-import { showInside } from '~/features/menu/show-inside';
 import type { CardCategory } from './card-data';
 import { CALM_FADE } from './use-calm-change';
 import type { MenuGuideState } from './use-menu-guide';

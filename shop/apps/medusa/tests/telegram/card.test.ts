@@ -47,7 +47,7 @@ function orderIn(
                     text: 'Zonder ui',
                     updated_at: at('10:00'),
                     visible_to_customer: true,
-                } as never,
+                },
             ],
             record: inventRecord({ ended_at: endedAt, state }),
             ...changes,

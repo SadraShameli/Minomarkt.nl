@@ -186,18 +186,21 @@ function switchRows(
         },
     ];
     switch (state) {
-        case AvailabilityState.On:
+        case AvailabilityState.On: {
             return [
                 to(AvailabilityState.Off, 'Zet uit'),
                 to(AvailabilityState.OffUntilTomorrow, 'Uit tot morgen'),
             ];
-        case AvailabilityState.Off:
+        }
+        case AvailabilityState.Off: {
             return [to(AvailabilityState.On, 'Zet aan', 'success')];
-        case AvailabilityState.OffUntilTomorrow:
+        }
+        case AvailabilityState.OffUntilTomorrow: {
             return [
                 to(AvailabilityState.On, 'Zet aan', 'success'),
                 to(AvailabilityState.Off, 'Laat uitgeschakeld'),
             ];
+        }
     }
 }
 
@@ -259,12 +262,15 @@ async function showItem(
 
 function resultText(name: string, wanted: AvailabilityState): string {
     switch (wanted) {
-        case AvailabilityState.Off:
+        case AvailabilityState.Off: {
             return `${Sign.Off} ‘${name}’ staat nu uit op de website.`;
-        case AvailabilityState.OffUntilTomorrow:
+        }
+        case AvailabilityState.OffUntilTomorrow: {
             return `${Sign.Off} ‘${name}’ staat tot morgen uit op de website.`;
-        case AvailabilityState.On:
+        }
+        case AvailabilityState.On: {
             return `${Sign.On} ‘${name}’ is weer beschikbaar op de website.`;
+        }
     }
 }
 

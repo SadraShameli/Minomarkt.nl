@@ -73,12 +73,15 @@ function attemptsText(name: string, moment: AccountMoment): string {
     }
     const limit = Object.values(LimitName).find((known) => known === name);
     switch (limit && LIMITS[limit].text) {
-        case LimitText.AccountMail:
+        case LimitText.AccountMail: {
             return dayLimitText(moment);
-        case LimitText.SignIn:
+        }
+        case LimitText.SignIn: {
             return 'Te veel inlogpogingen. Probeer het over een paar minuten opnieuw.';
-        default:
+        }
+        default: {
             return ASK_LATER;
+        }
     }
 }
 
@@ -89,43 +92,58 @@ export function accountProblemText(
     switch (problem.code) {
         case ProblemCode.LinkExpired:
         case ProblemCode.LinkUnknown:
-        case ProblemCode.LinkUsed:
+        case ProblemCode.LinkUsed: {
             return DEAD_LINKS[moment]?.[problem.code] ?? DEAD_LINK;
-        case ProblemCode.SignInFailed:
+        }
+        case ProblemCode.SignInFailed: {
             return moment === AccountMoment.Google
                 ? 'Inloggen met Google is niet gelukt. Probeer het opnieuw of kies een andere manier.'
                 : 'Dit e-mailadres of wachtwoord klopt niet.';
-        case ProblemCode.WrongPassword:
+        }
+        case ProblemCode.WrongPassword: {
             return 'Dit wachtwoord klopt niet. Probeer het opnieuw.';
-        case ProblemCode.PasswordTooShort:
+        }
+        case ProblemCode.PasswordTooShort: {
             return `Gebruik minimaal ${problem.values.minimum} tekens.`;
-        case ProblemCode.AddressInUse:
+        }
+        case ProblemCode.AddressInUse: {
             return moment === AccountMoment.Google
                 ? 'Er is al een account met dit e-mailadres. Log in met een link per e-mail, dan koppel je Google daarna bij je gegevens.'
                 : 'Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.';
-        case ProblemCode.GoogleInUse:
+        }
+        case ProblemCode.GoogleInUse: {
             return 'Dit Google-account hoort al bij een ander account.';
-        case ProblemCode.GoogleUnconfirmed:
+        }
+        case ProblemCode.GoogleUnconfirmed: {
             return 'Google heeft geen geverifieerd e-mailadres doorgegeven.';
-        case ProblemCode.SecondStepNeeded:
+        }
+        case ProblemCode.SecondStepNeeded: {
             return 'Log in op het adres voor medewerkers.';
-        case ProblemCode.MailLimit:
+        }
+        case ProblemCode.MailLimit: {
             return problem.values.period === MailLimitPeriod.Day
                 ? dayLimitText(moment)
                 : ASK_LATER;
-        case ProblemCode.MessageOff:
+        }
+        case ProblemCode.MessageOff: {
             return moment === AccountMoment.SignIn
                 ? 'We kunnen nu geen inloglink mailen. Log in met je wachtwoord of met Google.'
                 : 'We kunnen deze e-mail nu niet versturen. Neem contact met ons op.';
-        case ProblemCode.TooManyAttempts:
+        }
+        case ProblemCode.TooManyAttempts: {
             return attemptsText(problem.values.limit, moment);
-        case ProblemCode.PostcodeInvalid:
+        }
+        case ProblemCode.PostcodeInvalid: {
             return 'Ongeldige postcode.';
-        case ProblemCode.PostcodeUnknown:
+        }
+        case ProblemCode.PostcodeUnknown: {
             return 'Adres niet gevonden.';
-        case ProblemCode.PostcodeUnavailable:
+        }
+        case ProblemCode.PostcodeUnavailable: {
             return 'Adressen zoeken werkt nu niet. Vul je straat en plaats zelf in.';
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }

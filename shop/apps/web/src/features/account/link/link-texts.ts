@@ -44,32 +44,38 @@ export function textsOfLink({
     privacyKind,
 }: LinkLook): LinkTexts | null {
     switch (kind) {
-        case LinkKind.SignIn:
+        case LinkKind.SignIn: {
             return newAccount ? NEW_ACCOUNT : SIGN_IN;
-        case LinkKind.ClaimOrders:
+        }
+        case LinkKind.ClaimOrders: {
             return {
                 button: 'Bevestigen',
                 showsPrivacy: false,
                 text: 'We voegen je eerdere bestellingen toe aan je account zodra je dit adres bevestigt:',
                 title: 'E-mailadres bevestigen',
             };
-        case LinkKind.EmailChange:
+        }
+        case LinkKind.EmailChange: {
             return {
                 button: 'Bevestigen',
                 showsPrivacy: false,
                 text: 'Dit wordt het nieuwe e-mailadres van je account:',
                 title: 'E-mailadres bevestigen',
             };
-        case LinkKind.EmailUndo:
+        }
+        case LinkKind.EmailUndo: {
             return {
                 button: 'Dit was ik niet',
                 showsPrivacy: false,
                 text: 'We zetten je oude e-mailadres terug en loggen alle apparaten uit. Daarna kies je een nieuw wachtwoord.',
                 title: 'Was jij dit niet?',
             };
-        case LinkKind.Privacy:
+        }
+        case LinkKind.Privacy: {
             return privacyKind === PrivacyKind.Erase ? ERASE : COPY;
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }

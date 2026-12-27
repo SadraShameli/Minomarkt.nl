@@ -84,7 +84,7 @@ function show(
     const { container } = render(
         <PackageCard
             dishes={dishes}
-            look={LOOK as PackageLook}
+            look={LOOK!}
             offered={{ ...OFFERED, ...offered }}
         />,
     );

@@ -174,7 +174,7 @@ test('nothing in the frame moves by itself for more than 5 seconds', async ({
                         ? [effect.target.outerHTML.slice(0, 120)]
                         : [],
                 ),
-        FRAME.join(),
+        FRAME.join(','),
     );
     expect(moving).toEqual([]);
 });

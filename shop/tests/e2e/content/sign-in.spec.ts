@@ -66,7 +66,7 @@ test('a code works once and in its own browser only', async ({
 test('a code ends after a minute', async ({ ownerPage }) => {
     test.setTimeout(150_000);
     const address = await holdCode(ownerPage);
-    await ownerPage.waitForTimeout(CODE_LIVES_MS + 2_000);
+    await ownerPage.waitForTimeout(CODE_LIVES_MS + 2000);
     expect((await ownerPage.goto(address))?.status()).toBe(401);
 });
 

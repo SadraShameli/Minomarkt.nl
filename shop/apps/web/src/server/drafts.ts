@@ -4,12 +4,12 @@ import { cache } from 'react';
 
 import { isOwner } from '~/content/sign-in/is-owner';
 
-const SHOWN_AS_DRAFT: readonly string[] = [
+const SHOWN_AS_DRAFT: readonly string[] = new Set([
     'logos',
     'menus',
     'questions',
     'quotes',
-];
+]);
 
 const readPreview = cache(() => ({ isOn: false }));
 
@@ -22,5 +22,5 @@ export async function openDrafts(): Promise<boolean> {
 }
 
 export function showsDrafts(collection: string): boolean {
-    return SHOWN_AS_DRAFT.includes(collection) && readPreview().isOn;
+    return SHOWN_AS_DRAFT.has(collection) && readPreview().isOn;
 }

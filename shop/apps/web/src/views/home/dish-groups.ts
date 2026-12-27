@@ -16,10 +16,10 @@ const MOST_DISHES = 6;
 const FAVOURITES = { address: null, key: 'favourites', name: 'Favorieten' };
 const PIZZAS = 'Pizza’s';
 
-const NOT_ON_SALE: readonly DishAvailability[] = [
+const NOT_ON_SALE: readonly DishAvailability[] = new Set([
     DishAvailability.NoPrice,
     DishAvailability.SoldOut,
-];
+]);
 
 export interface HomeDish extends DishCard {
     readonly photo: Photo;
@@ -47,7 +47,7 @@ function forHome(dishes: readonly Dish[]): HomeDish[] {
         .flatMap((dish) =>
             dish.photo === null ||
             dish.hiddenFromList ||
-            NOT_ON_SALE.includes(dish.availability)
+            NOT_ON_SALE.has(dish.availability)
                 ? []
                 : [{ ...DishCard.parse(dish), photo: dish.photo }],
         )

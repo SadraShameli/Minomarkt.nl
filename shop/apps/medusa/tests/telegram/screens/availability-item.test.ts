@@ -180,7 +180,7 @@ describe('a button', () => {
         'that was made up changes nothing: %s',
         async (subject) => {
             const error = await (async () => press(subject))().catch(
-                (reason: unknown) => reason,
+                (error: unknown) => error,
             );
             expect(readProblem(error)?.code).toBe('not_found');
             expect(startSettingAvailability).not.toHaveBeenCalled();

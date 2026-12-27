@@ -56,7 +56,7 @@ function stopCode(): string {
 }
 
 async function problemOf(work: Promise<unknown>) {
-    const error: unknown = await work.catch((thrown: unknown) => thrown);
+    const error: unknown = await work.catch((error: unknown) => error);
     return readProblem(error)?.code;
 }
 

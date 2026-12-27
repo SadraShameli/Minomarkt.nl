@@ -9,7 +9,7 @@ import type { Settings } from '../run-command.ts';
 const REFUSED = 502;
 const ARRIVAL_MS = 250;
 
-const WATCH_HTTPS = fileURLToPath(new URL('./watch-https.ts', import.meta.url));
+const WATCH_HTTPS = fileURLToPath(new URL('watch-https.ts', import.meta.url));
 
 export class Outside {
     private readonly hosts: string[] = [];

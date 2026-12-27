@@ -20,7 +20,7 @@ const WORKER_STATE_SECONDS = 3 * 60;
 const ANSWER_MILLISECONDS = 15_000;
 const PAGE_MILLISECONDS = 30_000;
 const LONGEST_ASK = 3 * 60_000;
-const TIME_BETWEEN_QUESTIONS = 3_000;
+const TIME_BETWEEN_QUESTIONS = 3000;
 const PAGES_AT_ONCE = 4;
 const PAGE_ADDRESS = /^\/(?:pakketten|product|product-category)\/[^/]+\/$/;
 
@@ -304,14 +304,18 @@ async function openPages(): Promise<void> {
 async function runCommand(words: readonly string[]): Promise<void> {
     const [command] = words;
     switch (command) {
-        case StepCommand.ChangeTables:
+        case StepCommand.ChangeTables: {
             return changeTables();
-        case StepCommand.Look:
+        }
+        case StepCommand.Look: {
             return askPrograms();
-        case StepCommand.OpenPages:
+        }
+        case StepCommand.OpenPages: {
             return openPages();
-        default:
+        }
+        default: {
             throw new StepProblem('This command does not exist');
+        }
     }
 }
 

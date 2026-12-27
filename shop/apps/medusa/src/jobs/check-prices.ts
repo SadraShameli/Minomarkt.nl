@@ -39,8 +39,8 @@ export async function comparePrices(scope: MedusaContainer): Promise<void> {
         const variantIds = StoredVariants.parse(data).map(({ id }) => id);
         try {
             await compareTogether(scope, variantIds);
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
         found = variantIds.length;
         skip += found;

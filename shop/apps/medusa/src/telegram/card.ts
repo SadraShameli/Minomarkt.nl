@@ -53,10 +53,10 @@ import {
 export const TRY_CANCEL_AGAIN = 'again';
 
 const FORGOTTEN = 'forgotten';
-const BEFORE_RECEIVED: readonly OrderState[] = [
+const BEFORE_RECEIVED: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
-];
+]);
 
 const EVENT_OF_STATE: Readonly<Partial<Record<OrderState, ChatEvent>>> = {
     [OrderState.Received]: ChatEvent.Received,
@@ -119,7 +119,7 @@ function more({ number, state }: OrderForStaff): ScreenButton[] {
 }
 
 function rowsOfCard(order: OrderForStaff, now: Date): ScreenButton[][] {
-    const main = BEFORE_RECEIVED.includes(order.state)
+    const main = BEFORE_RECEIVED.has(order.state)
         ? []
         : [...nextStepButtons(order), ...cancelAgain(order)];
     return [
@@ -177,7 +177,7 @@ function openSections(order: OrderForStaff): Section[] {
         {
             lines: [
                 ...timingLines(order),
-                ...(held !== null && BEFORE_RECEIVED.includes(order.state)
+                ...(held !== null && BEFORE_RECEIVED.has(order.state)
                     ? [heldLine(held)]
                     : []),
             ],

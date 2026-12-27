@@ -10,7 +10,7 @@ import { refuseMeasuring } from '~/workflows/measuring/refuse-measuring';
 import { refuseMessages } from '~/workflows/review-requests/refuse-messages';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<Received>,
 ): Promise<void> {
     const input = readInput(RefusalInput, body);

@@ -1,7 +1,6 @@
 import * as z from 'zod';
 
 import type { TextNode, TextView } from '~/server/content';
-
 import { anchorsOf } from '~/views/anchors';
 import { HEADING_ID } from '~/views/parts/headings';
 import type { PageContent } from '~/views/types';

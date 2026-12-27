@@ -8,15 +8,15 @@ import { type OrderAround, orderState, OrderTone } from '~/features/order';
 
 const MOST_PHOTOS = 3;
 
-const UNPAID_STATES: readonly OrderState[] = [
+const UNPAID_STATES: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
-];
+]);
 
-const FOLLOWED_STATES: readonly OrderState[] = [
+const FOLLOWED_STATES: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     ...TO_BE_PICKED_UP,
-];
+]);
 
 export function isInHand({ state }: Pick<OrderView, 'state'>): boolean {
     return TO_BE_PICKED_UP.includes(state);
@@ -33,10 +33,10 @@ export type OrderStepToTake =
     (typeof OrderStepToTake)[keyof typeof OrderStepToTake];
 
 export function stepToTake({ possible, state }: OrderView): OrderStepToTake {
-    if (UNPAID_STATES.includes(state) && possible.pay.possible) {
+    if (UNPAID_STATES.has(state) && possible.pay.possible) {
         return OrderStepToTake.Pay;
     }
-    if (FOLLOWED_STATES.includes(state)) {
+    if (FOLLOWED_STATES.has(state)) {
         return OrderStepToTake.Follow;
     }
     return possible.again.possible

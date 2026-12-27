@@ -49,7 +49,7 @@ function UnbrokenEmailWord({ text }: { text: string }) {
 function Brand({ shop }: { shop: ShopDetails }) {
     return (
         <Link
-            className="inline-block font-mail text-[24px] font-extrabold text-white no-underline"
+            className="font-mail inline-block text-[24px] font-extrabold text-white no-underline"
             href={shop.siteUrl}
         >
             {shop.logoUrl ? (
@@ -71,8 +71,8 @@ function Foot({ shop }: { shop: ShopDetails }) {
     const where = [address.street, address.city].filter(Boolean).join(', ');
 
     return (
-        <Section className="px-10 pb-5 pt-7 text-center phone:px-[22px] phone:pb-10 phone:pt-[26px]">
-            <Text className="m-0 mb-1 font-mail text-[17px] font-bold leading-[1.5] text-primary-950 dark:text-primary-50">
+        <Section className="phone:px-[22px] phone:pb-10 phone:pt-[26px] px-10 pt-7 pb-5 text-center">
+            <Text className="font-mail m-0 mb-1 text-[17px] leading-[1.5] font-bold text-primary-950 dark:text-primary-50">
                 {name}
             </Text>
             {where && <Text className={FOOT}>{where}</Text>}
@@ -126,24 +126,24 @@ export function Mail({ children, preview, shop, title }: MailProps) {
                     />
                 </Head>
                 <Body
-                    className="m-0 bg-primary-100 p-0 font-mail dark:bg-primary-950"
+                    className="font-mail m-0 bg-primary-100 p-0 dark:bg-primary-950"
                     lang="nl"
                 >
                     <div
                         dangerouslySetInnerHTML={{ __html: OUTLOOK_LETTERS }}
                     />
                     <Preview useTitleTag={false}>{preview}</Preview>
-                    <Section className="bg-primary-100 px-4 py-8 phone:p-0 dark:bg-primary-950">
+                    <Section className="phone:p-0 bg-primary-100 px-4 py-8 dark:bg-primary-950">
                         <Container className="max-w-[600px]">
-                            <Section className="rounded-t-[36px] bg-white phone:rounded-none dark:bg-primary-950">
-                                <Section className="rounded-[36px] bg-primary-950 px-10 pb-10 pt-9 phone:rounded-t-none phone:rounded-b-[32px] phone:px-[22px] phone:pb-8 phone:pt-7 dark:bg-primary-700">
+                            <Section className="phone:rounded-none rounded-t-[36px] bg-white dark:bg-primary-950">
+                                <Section className="phone:rounded-t-none phone:rounded-b-[32px] phone:px-[22px] phone:pb-8 phone:pt-7 rounded-[36px] bg-primary-950 px-10 pt-9 pb-10 dark:bg-primary-700">
                                     <Brand shop={shop} />
-                                    <Heading className="m-0 mt-[38px] break-words font-mail text-[46px] font-extrabold leading-[1.02] tracking-[-1.2px] text-white phone:text-[38px]">
+                                    <Heading className="font-mail phone:text-[38px] m-0 mt-[38px] text-[46px] leading-[1.02] font-extrabold tracking-[-1.2px] break-words text-white">
                                         <UnbrokenEmailWord text={title} />
                                     </Heading>
                                 </Section>
                             </Section>
-                            <Section className="rounded-b-[36px] bg-white px-10 pb-[34px] pt-9 phone:rounded-b-[32px] phone:px-[22px] phone:pb-[30px] phone:pt-7 dark:bg-primary-950">
+                            <Section className="phone:rounded-b-[32px] phone:px-[22px] phone:pb-[30px] phone:pt-7 rounded-b-[36px] bg-white px-10 pt-9 pb-[34px] dark:bg-primary-950">
                                 {children}
                             </Section>
                             <Foot shop={shop} />

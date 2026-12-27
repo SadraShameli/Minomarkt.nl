@@ -212,14 +212,18 @@ const euros = {
 const yesOrNo = {
     parse: (words: string): Parsed<boolean | null> => {
         switch (words.toLowerCase()) {
-            case '':
+            case '': {
                 return { found: null };
-            case YES.toLowerCase():
+            }
+            case YES.toLowerCase(): {
                 return { found: true };
-            case NO.toLowerCase():
+            }
+            case NO.toLowerCase(): {
                 return { found: false };
-            default:
+            }
+            default: {
                 return unreadable(words);
+            }
         }
     },
     show: (value: boolean | null): string => {

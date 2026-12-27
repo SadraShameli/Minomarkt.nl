@@ -1,6 +1,6 @@
 import type { LineChoice } from '../shapes/choices.ts';
 
-const PLAIN_ANSWERS: readonly string[] = ['geen', 'ja', 'nee'];
+const PLAIN_ANSWERS: readonly string[] = new Set(['geen', 'ja', 'nee']);
 
 export function choiceText({
     groupTitle,
@@ -8,5 +8,5 @@ export function choiceText({
 }: Pick<LineChoice, 'groupTitle' | 'label'>): string {
     const answer = label.trim().toLowerCase();
 
-    return PLAIN_ANSWERS.includes(answer) ? `${groupTitle}: ${answer}` : label;
+    return PLAIN_ANSWERS.has(answer) ? `${groupTitle}: ${answer}` : label;
 }

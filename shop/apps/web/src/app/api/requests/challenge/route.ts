@@ -1,8 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
-import { readChallenge } from '~/server/shop';
-
 import { NEVER_KEPT, refuse } from '~/app/api/requests/refuse';
+import { readChallenge } from '~/server/shop';
 
 export async function GET(): Promise<Response> {
     const challenge = await readChallenge();

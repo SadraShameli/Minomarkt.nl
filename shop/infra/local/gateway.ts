@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { prepareCertificate } from './certificate.ts';
 
 const HOST = 'localhost';
-const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
+const READING_METHODS: readonly string[] = new Set(['GET', 'HEAD']);
 const PHOTO = /^\/api\/media\/file\/[^/?]+(?:\?.*)?$/;
 const NOT_READY = 'Dit programma start nog. Laad de pagina zo opnieuw.';
 
@@ -94,7 +94,7 @@ function passLiveConnection(
 }
 
 function isPhoto({ method = '', url = '' }: http.IncomingMessage): boolean {
-    return READING_METHODS.includes(method) && PHOTO.test(url);
+    return READING_METHODS.has(method) && PHOTO.test(url);
 }
 
 export async function openDoor(

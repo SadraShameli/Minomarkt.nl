@@ -6,7 +6,7 @@ const DAYS =
 const MONTHS =
     'januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december';
 
-const WORD_START = '(?<![\\p{L}\\p{N}_])';
+const WORD_START = String.raw`(?<![\p{L}\p{N}_])`;
 
 const SPACES_THAT_HOLD: readonly RegExp[] = [
     /(?<=(?<![\d.,:])\d{1,4}) (?=\p{L})/gu,

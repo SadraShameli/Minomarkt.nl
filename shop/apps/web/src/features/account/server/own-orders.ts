@@ -6,9 +6,8 @@ import type {
 } from '@minomarkt/shared/shapes/account';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 
-import { readOwnOrders } from '~/server/shop';
-
 import { lastOrdersPage } from '~/features/account/orders/order-search';
+import { readOwnOrders } from '~/server/shop';
 
 interface ShownOrders {
     readonly own: OwnOrders;

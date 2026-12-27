@@ -10,7 +10,6 @@ import { ConsentOpener } from '~/features/consent';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { readPageLinks } from '~/server/content';
-
 import { Contents } from '~/views/parts/contents';
 import { markSections } from '~/views/parts/headings';
 import { NamedDrawing } from '~/views/parts/named-drawing';
@@ -18,6 +17,7 @@ import { ReadingLine } from '~/views/parts/reading-line';
 import { READING_TEXT_MARK } from '~/views/parts/reading-mark';
 import { CONTENTS_LAYOUT } from '~/views/plain/plain-view';
 import type { ViewProps } from '~/views/types';
+
 import {
     CONSENT_ANCHOR,
     consentPlace,
@@ -82,7 +82,7 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                         {introduction !== '' && (
                             <Enter
                                 beat={TEXT_BEAT}
-                                className="mt-3 max-w-[44ch] self-start text-[16px] max-desktop:col-span-full max-desktop:max-w-none smallest:mt-[11px] smallest:leading-[1.35] desktop:mt-6 desktop:text-[20px]"
+                                className="mt-3 max-w-[44ch] self-start text-[16px] max-desktop:col-span-full max-desktop:max-w-none desktop:mt-6 desktop:text-[20px] smallest:mt-[11px] smallest:leading-[1.35]"
                                 effect={EntranceEffect.Lead}
                                 render={<p />}
                             >
@@ -95,7 +95,7 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                                 effect={EntranceEffect.Lead}
                                 render={
                                     <ButtonLink
-                                        className="col-start-1 row-start-4 mt-4 justify-self-start max-[375px]:px-4 smallest:mt-3 desktop:mt-6 print:hidden"
+                                        className="col-start-1 row-start-4 mt-4 justify-self-start max-[375px]:px-4 desktop:mt-6 print:hidden smallest:mt-3"
                                         href={address}
                                         variant="dark"
                                     />

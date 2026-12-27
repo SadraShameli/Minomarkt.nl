@@ -12,7 +12,7 @@ import { sampleLine } from '../sample-cart';
 const { measureCartPage, state, store } = vi.hoisted(() => ({
     measureCartPage: vi.fn(),
     state: {
-        cart: null as unknown,
+        cart: null,
         changesDishes: false,
         count: 0,
         isChanging: false,

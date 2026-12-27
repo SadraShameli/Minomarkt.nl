@@ -61,7 +61,7 @@ const SIGN_IN_BY_NAME = '/auth/user';
 const STAFF_ACTOR = 'user';
 const CUSTOMER_ACTOR = 'customer';
 
-const READING: readonly string[] = [Method.Get, 'HEAD'];
+const READING: readonly string[] = new Set([Method.Get, 'HEAD']);
 
 const UNAVAILABLE = 503;
 const UNAVAILABLE_TEXT =
@@ -214,7 +214,7 @@ async function logRefusal(
     address: string,
     person: StaffPerson,
 ): Promise<void> {
-    if (READING.includes(method) && !isUnder(address, OWN_STAFF)) {
+    if (READING.has(method) && !isUnder(address, OWN_STAFF)) {
         return;
     }
     const details = LOG_DETAILS[LoggedAction.AddressOpen].safeParse({
@@ -301,12 +301,14 @@ async function readCaller(
             noteAdmitted(request.auth_context, person);
             return { person };
         }
-        case Access.Customer:
+        case Access.Customer: {
             await readWho(request, response, CUSTOMER_ACTOR);
             return requireCustomer(request.scope, request.auth_context);
-        case Access.GuestOrCustomer:
+        }
+        case Access.GuestOrCustomer: {
             return readGuestOrCustomer(request, response);
-        case Access.StaffSignIn:
+        }
+        case Access.StaffSignIn: {
             if (
                 !isUnder(rule.address, SIGN_IN_BY_NAME) &&
                 rule.method !== Method.Delete
@@ -314,11 +316,13 @@ async function readCaller(
                 await refuseOldSignIn(request);
             }
             return {};
+        }
         case Access.Invited:
         case Access.Machine:
         case Access.Open:
-        case Access.Site:
+        case Access.Site: {
             return {};
+        }
     }
 }
 

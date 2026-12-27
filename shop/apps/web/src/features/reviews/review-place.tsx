@@ -22,7 +22,7 @@ function useOrderKey(): string | undefined {
                 address.searchParams.delete(KEY_PARAMETER);
                 window.history.replaceState(null, '', address);
             }
-        });
+        }, 0);
         return () => {
             window.clearTimeout(afterRouter);
         };

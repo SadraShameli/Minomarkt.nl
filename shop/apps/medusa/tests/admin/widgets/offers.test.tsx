@@ -51,7 +51,7 @@ async function cellsOf(dish: string): Promise<(string | null)[]> {
     }
     return within(row)
         .getAllByRole('cell')
-        .map(({ textContent }) => textContent?.replace(/\s/g, ' ') ?? null);
+        .map(({ textContent }) => textContent?.replaceAll(/\s/g, ' ') ?? null);
 }
 
 it('shows price, offer, saving and what customers see', async () => {

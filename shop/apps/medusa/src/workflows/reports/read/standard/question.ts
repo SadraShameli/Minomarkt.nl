@@ -124,31 +124,42 @@ export function standardPeriodOf(
     const quarter = quarterStart(today);
     const year = Number(today.slice(0, LETTERS_OF_YEAR));
     switch (asked) {
-        case StandardPeriod.Today:
+        case StandardPeriod.Today: {
             return { from: today, to: today };
-        case StandardPeriod.Yesterday:
+        }
+        case StandardPeriod.Yesterday: {
             return closedPeriod(ClosedKind.Day, today);
-        case StandardPeriod.ThisWeek:
+        }
+        case StandardPeriod.ThisWeek: {
             return { from: addDays(lastWeek.to, 1), to: today };
-        case StandardPeriod.LastWeek:
+        }
+        case StandardPeriod.LastWeek: {
             return lastWeek;
-        case StandardPeriod.ThisMonth:
+        }
+        case StandardPeriod.ThisMonth: {
             return { from: monthsFrom(today, 0), to: today };
-        case StandardPeriod.LastMonth:
+        }
+        case StandardPeriod.LastMonth: {
             return closedPeriod(ClosedKind.Month, today);
-        case StandardPeriod.ThisQuarter:
+        }
+        case StandardPeriod.ThisQuarter: {
             return { from: quarter, to: today };
-        case StandardPeriod.LastQuarter:
+        }
+        case StandardPeriod.LastQuarter: {
             return {
                 from: monthsFrom(quarter, -MONTHS_IN_QUARTER),
                 to: addDays(quarter, -1),
             };
-        case StandardPeriod.ThisYear:
+        }
+        case StandardPeriod.ThisYear: {
             return { from: `${year}-01-01`, to: today };
-        case StandardPeriod.LastYear:
+        }
+        case StandardPeriod.LastYear: {
             return { from: `${year - 1}-01-01`, to: `${year - 1}-12-31` };
-        default:
+        }
+        default: {
             return { from: asked.from, to: asked.to };
+        }
     }
 }
 
@@ -167,19 +178,22 @@ export function stepOf(period: Period): Step {
 
 export function stepText(step: Step, { at, day }: DatedStep): string {
     switch (step) {
-        case Step.Hour:
+        case Step.Hour: {
             return `${timeOf(at).slice(0, 2)}:00`;
-        case Step.Day:
+        }
+        case Step.Day: {
             return shortDayText(day);
+        }
         case Step.Week: {
             const daysSinceMonday = (new Date(day).getUTCDay() + 6) % 7;
             return `Week van ${shortDayText(addDays(day, -daysSinceMonday))}`;
         }
-        case Step.Month:
+        case Step.Month: {
             return shortDayText(`${day.slice(0, LETTERS_OF_MONTH)}-01`).replace(
                 /^\d+ /,
                 '',
             );
+        }
         case Step.Quarter: {
             const month = Number(
                 day.slice(LETTERS_OF_YEAR + 1, LETTERS_OF_MONTH),
@@ -187,8 +201,9 @@ export function stepText(step: Step, { at, day }: DatedStep): string {
             const quarter = Math.ceil(month / MONTHS_IN_QUARTER);
             return `Kwartaal ${quarter} ${day.slice(0, LETTERS_OF_YEAR)}`;
         }
-        case Step.Year:
+        case Step.Year: {
             return day.slice(0, LETTERS_OF_YEAR);
+        }
     }
 }
 

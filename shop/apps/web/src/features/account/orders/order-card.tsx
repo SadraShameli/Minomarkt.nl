@@ -10,13 +10,13 @@ import { Enter } from '~/components/motion/enter';
 import { PhotoOpens } from '~/components/motion/photo-opens';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
+import { pickupDayText, pickupTimeText } from '~/features/account/dates';
+import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
+import { orderAddress } from '~/features/account/frame/sections';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
 import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
-import { pickupDayText, pickupTimeText } from '~/features/account/dates';
-import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
-import { orderAddress } from '~/features/account/frame/sections';
 import { OrderAction } from './order-action';
 import { isInHand, photosOf, piecesText, stateLabel } from './order-summary';
 

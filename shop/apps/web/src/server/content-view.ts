@@ -68,7 +68,7 @@ export const RECORD_FIELDS = {
 } as const;
 
 const PUBLISHED = 'published';
-const WITHIN_A_LINE: readonly string[] = ['autolink', 'link'];
+const WITHIN_A_LINE: readonly string[] = new Set(['autolink', 'link']);
 const KIND_OF_COLLECTION: Readonly<
     Record<string, typeof LinkKind.Article | typeof LinkKind.Page>
 > = { articles: LinkKind.Article, pages: LinkKind.Page };
@@ -199,10 +199,12 @@ async function targetOf(
                 id,
             };
         }
-        case LinkKind.OwnAddress:
+        case LinkKind.OwnAddress: {
             return { address: link.url ?? null, id: null };
-        default:
+        }
+        default: {
             return { address: null, id: null };
+        }
     }
 }
 
@@ -375,11 +377,12 @@ async function viewOfField(
 ): Promise<unknown> {
     switch (field.type) {
         case 'group':
-        case 'tab':
+        case 'tab': {
             return field.custom?.view === FieldView.Link
                 ? linkFrom(value)
                 : viewOf(field.flattenedFields, value ?? {}, fieldsOfBlock);
-        case 'array':
+        }
+        case 'array': {
             return Promise.all(
                 z
                     .array(Row)
@@ -393,6 +396,7 @@ async function viewOfField(
                         id: row.id,
                     })),
             );
+        }
         case 'blocks': {
             const rows = z.array(z.unknown()).parse(value ?? []);
             const views = await Promise.all(
@@ -400,18 +404,22 @@ async function viewOfField(
             );
             return views.filter((view) => view !== null);
         }
-        case 'richText':
+        case 'richText': {
             return textFrom(value, fieldsOfBlock);
-        case 'upload':
+        }
+        case 'upload': {
             return field.hasMany === true
                 ? eachOf(value, photoOf)
                 : photoOf(value);
-        case 'relationship':
+        }
+        case 'relationship': {
             return field.hasMany === true
                 ? eachOf(value, (one) => viewOfRelation(field.relationTo, one))
                 : viewOfRelation(field.relationTo, value);
-        default:
+        }
+        default: {
             return value ?? null;
+        }
     }
 }
 
@@ -444,5 +452,5 @@ export function plainText(node: TextNode): string {
         return node.text;
     }
     const text = (node.children ?? []).map(plainText).join('');
-    return WITHIN_A_LINE.includes(node.type) ? text : ` ${text} `;
+    return WITHIN_A_LINE.has(node.type) ? text : ` ${text} `;
 }

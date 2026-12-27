@@ -27,10 +27,10 @@ const COLORS = {
     [PrivacyState.Working]: 'blue',
 } as const satisfies Readonly<Record<PrivacyState, string>>;
 
-const RUNNING: readonly PrivacyState[] = [
+const RUNNING: readonly PrivacyState[] = new Set([
     PrivacyState.Confirmed,
     PrivacyState.Working,
-];
+]);
 
 function Sources({
     sources,
@@ -124,14 +124,14 @@ export function PrivacyRequests() {
         queryFn: () => readPrivacyRequests(page),
         queryKey: [...PRIVACY_KEY, page],
         refetchInterval: ({ state }) =>
-            state.data?.requests.some((one) => RUNNING.includes(one.state))
+            state.data?.requests.some((one) => RUNNING.has(one.state))
                 ? LOOK_AGAIN_MS
                 : false,
         ...LIVE_QUERY,
     });
     const { data, isPending, refetch } = query;
     const isWaiting =
-        data?.requests.some(({ state }) => RUNNING.includes(state)) ?? false;
+        data?.requests.some(({ state }) => RUNNING.has(state)) ?? false;
     return (
         <Block title={t('data.requests.title')}>
             {isPending && <Line>{t('loading')}</Line>}

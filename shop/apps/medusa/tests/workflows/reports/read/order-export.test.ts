@@ -123,11 +123,13 @@ function shopWith(orders: readonly PretendOrder[]) {
     };
     return pretendShop(joinTables(tablesOf(orders), more), ({ entity }) => {
         switch (entity) {
-            case 'order':
+            case 'order': {
                 return CONTACTS;
-            case 'promotion':
+            }
+            case 'promotion': {
                 return [{ id: 'promo_1', code: 'WELKOM', created_at: DAY }];
-            default:
+            }
+            default: {
                 return [
                     {
                         id: 'pizza',
@@ -135,6 +137,7 @@ function shopWith(orders: readonly PretendOrder[]) {
                     },
                     { id: 'ayran', metadata: null },
                 ];
+            }
         }
     });
 }

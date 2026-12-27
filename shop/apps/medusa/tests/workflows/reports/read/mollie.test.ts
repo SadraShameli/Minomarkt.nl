@@ -40,7 +40,7 @@ const SHOP = 'http://127.0.0.1:1';
 const JANUARY = { from: '2027-01-01', to: '2027-01-31' };
 
 const { place, readKey } = vi.hoisted(() => ({
-    place: {} as { MOLLIE_API_ENDPOINT?: string },
+    place: {},
     readKey: vi.fn(),
 }));
 

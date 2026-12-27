@@ -13,11 +13,11 @@ import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Field, FieldLabel } from '~/components/ui/field';
+import { NativeCheckbox } from '~/features/account/frame/native-checkbox';
+import { returnAddress } from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
-import { NativeCheckbox } from '~/features/account/frame/native-checkbox';
-import { returnAddress } from '~/features/account/frame/sections';
 import { submitPassword, submitSignInLink } from './actions';
 import { CardPart } from './auth-card';
 import { AUTH_FORM, AUTH_LINK } from './auth-look';

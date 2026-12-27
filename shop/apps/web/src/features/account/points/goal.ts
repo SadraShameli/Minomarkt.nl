@@ -37,12 +37,15 @@ export function discountCents(points: number, settings: PointsForSite): Cents {
     const { maximum } = readPointsRules(settings);
     const worth = worthCents(points, settings);
     switch (maximum.kind) {
-        case PointsMaximum.None:
+        case PointsMaximum.None: {
             return worth;
-        case PointsMaximum.Fixed:
+        }
+        case PointsMaximum.Fixed: {
             return Math.min(worth, maximum.amountCents);
-        case PointsMaximum.Percent:
+        }
+        case PointsMaximum.Percent: {
             return 0;
+        }
     }
 }
 

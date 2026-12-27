@@ -16,13 +16,13 @@ import {
     readRedirects,
 } from '~/server/content';
 import { readMenu, readSettings } from '~/server/shop';
-
 import { ArticleCards } from '~/views/parts/article-card';
 import { cardsOf } from '~/views/parts/article-cards';
 import { changedOn, readingTime } from '~/views/parts/article-facts';
 import { readArticleBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { ReadingLine } from '~/views/parts/reading-line';
 import type { SearchParams } from '~/views/types';
+
 import { articleDishes } from './article-dishes';
 import {
     type ArticleInvitation,

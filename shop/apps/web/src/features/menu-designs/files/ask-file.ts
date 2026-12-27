@@ -1,6 +1,9 @@
 import * as z from 'zod';
 
-import { type DownloadFault, FaultReason } from '~/features/menu-designs/board/board-state';
+import {
+    type DownloadFault,
+    FaultReason,
+} from '~/features/menu-designs/board/board-state';
 
 const PhotoFault = z.object({ photo: z.string() });
 

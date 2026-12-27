@@ -6,12 +6,12 @@ import type { CartLine } from '@minomarkt/shared/shapes/cart';
 import Link from 'next/link';
 
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
+import { useCart } from '~/features/cart/cart-provider';
 import { openWindow, WindowKind } from '~/features/dish';
 import { DishPhoto, SaveDish } from '~/features/menu';
 import { unitOf } from '~/features/order';
 import { unbroken } from '~/lib/unbroken';
 
-import { useCart } from '~/features/cart/cart-provider';
 import { LineChoices } from './line-choices';
 import { LineControls } from './line-controls';
 

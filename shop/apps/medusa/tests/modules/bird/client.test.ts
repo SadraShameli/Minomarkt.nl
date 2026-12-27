@@ -34,7 +34,7 @@ function sentKeys(): (string | null)[] {
 async function faultOf(work: Promise<unknown>) {
     const error = await work.then(
         () => null,
-        (reason: unknown) => reason,
+        (error: unknown) => error,
     );
     expect(String(error)).not.toContain(SMS.to);
     expect(String(error)).not.toContain(BIRD_KEY);
@@ -119,7 +119,12 @@ describe('sending an SMS', () => {
     });
 
     it.each([
-        ['no connection', async () => Promise.reject(new Error(SMS.to))],
+        [
+            'no connection',
+            async () => {
+                throw new Error(SMS.to);
+            },
+        ],
         ['a page', async () => new Response('<html>', { status: 502 })],
         ['a yes without a number', async () => Response.json({})],
     ])('calls %s no answer', async (_name, give) => {

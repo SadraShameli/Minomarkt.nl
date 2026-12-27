@@ -37,7 +37,7 @@ interface PackageStepsProps {
 }
 
 export function nameWithPieces({ dish, item }: PackagePart): string {
-    return `${item.pieces}×\u00a0${dish.name}`;
+    return `${item.pieces}×\u00A0${dish.name}`;
 }
 
 function allergensOf({
@@ -120,7 +120,7 @@ export function PackageSteps({ onStep, state }: PackageStepsProps) {
     return (
         <ol
             className={cn(
-                'relative -mx-(--window-pad) mt-1.5 grid scroll-px-(--window-pad) auto-cols-fr grid-flow-col gap-2 overflow-x-auto overscroll-x-contain px-(--window-pad) py-1 [--step-photo:44px] [scrollbar-width:none] has-[>:nth-child(3)]:auto-cols-[max(164px,48%)] max-[350px]:[--step-photo:36px] large-text:grid-flow-row large-text:grid-cols-[minmax(0,1fr)] desktop:mx-0 desktop:mt-space-22 desktop:grid-flow-row desktop:overflow-visible desktop:p-0 low:mt-3.5',
+                'relative -mx-(--window-pad) mt-1.5 grid scroll-px-(--window-pad) [scrollbar-width:none] auto-cols-fr grid-flow-col gap-2 overflow-x-auto overscroll-x-contain px-(--window-pad) py-1 [--step-photo:44px] has-[>:nth-child(3)]:auto-cols-[max(164px,48%)] max-[350px]:[--step-photo:36px] desktop:mx-0 desktop:mt-space-22 desktop:grid-flow-row desktop:overflow-visible desktop:p-0 low:mt-3.5 large-text:grid-flow-row large-text:grid-cols-[minmax(0,1fr)]',
                 isOnly && 'max-desktop:hidden',
             )}
             ref={row}

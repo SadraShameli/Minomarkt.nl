@@ -21,7 +21,7 @@ import { trimPaper } from './trim-paper.ts';
 const PIXELS_PER_MILLIMETRE = 96 / 25.4;
 const PRINT_SCALE = 300 / 96;
 const MOST_BROWSERS_PER_FILE = 3;
-const PROTOCOL_MILLISECONDS = RENDER_LIMITS.milliseconds + 5_000;
+const PROTOCOL_MILLISECONDS = RENDER_LIMITS.milliseconds + 5000;
 const READY = '[data-ready]:not([data-ready="false"])';
 const FAILED = '[data-failed]:not([data-failed="false"])';
 const INLINE_ADDRESS = /^(?:about|blob|data):/;

@@ -8,8 +8,10 @@ import {
     AccountMoment,
     accountProblemText,
 } from '~/components/problem-text/account';
-
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 
 export const GOOGLE_PARAMETER = 'google';
 

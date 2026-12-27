@@ -9,7 +9,7 @@ const FOLDER = resolve(import.meta.dirname, '../..');
 const IMAGE_FILE = join(import.meta.dirname, 'image.yaml');
 const STEP = 'step';
 const LONGEST_UNTIL_HEALTHY = 5 * 60_000;
-const TIME_BETWEEN_LOOKS = 3_000;
+const TIME_BETWEEN_LOOKS = 3000;
 
 export const ImageProgram = {
     Medusa: 'medusa',

@@ -11,15 +11,15 @@ import { Enter } from '~/components/motion/enter';
 import { List } from '~/components/page/list';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
-import { unbroken } from '~/lib/unbroken';
-import { readSettings, readStatus } from '~/server/shop';
-
 import { DishPhoto } from '~/features/menu/dish-photo';
 import { MeasureResults } from '~/features/menu/measure-lists';
 import { PackageTone } from '~/features/menu/package-card';
 import { PackageRow } from '~/features/menu/package-row';
 import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
 import { RowTitle } from '~/features/menu/row-title';
+import { unbroken } from '~/lib/unbroken';
+import { readSettings, readStatus } from '~/server/shop';
+
 import { CartLinkBar } from './cart-link-bar';
 import { CatalogueBar } from './catalogue-bar';
 import { CatalogueList } from './catalogue-list';
@@ -265,7 +265,7 @@ export async function CatalogueScreen({
                             <div>
                                 <RowTitle>{about.title}</RowTitle>
                                 <Enter
-                                    className="mt-4 grid max-w-[36em] gap-[11px] text-pretty desktop:mt-7 desktop:gap-4 desktop:text-[20px] [&_a]:font-bold [&_a]:link-line-always"
+                                    className="mt-4 grid max-w-[36em] gap-[11px] text-pretty desktop:mt-7 desktop:gap-4 desktop:text-[20px] [&_a]:link-line-always [&_a]:font-bold"
                                     effect={EntranceEffect.Rise}
                                 >
                                     {about.text}
@@ -296,7 +296,7 @@ export async function CatalogueScreen({
                             (label) => LABEL_PLACES[label].address,
                         ),
                     }}
-                    results={slice.dishes.map(({ id }) => id).join()}
+                    results={slice.dishes.map(({ id }) => id).join(',')}
                 />
                 <CartLinkBar />
                 <CatalogueBar

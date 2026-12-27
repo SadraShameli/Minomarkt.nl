@@ -28,7 +28,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
             <RadioPrimitive.Indicator
                 data-slot="radio-group-indicator"
                 keepMounted
-                className="size-3.5 rounded-pill bg-primary-950 duration-200 ease-soft data-unchecked:scale-0 motion-safe:transition-[scale]"
+                className="size-3.5 rounded-pill bg-primary-950 duration-200 ease-soft motion-safe:transition-[scale] data-unchecked:scale-0"
             />
         </RadioPrimitive.Root>
     );

@@ -47,7 +47,7 @@ const SOURCE_REASONS: Readonly<Record<SourceFault, string>> = {
         'Vul de gegevens van Google in bij de instellingen.',
 };
 
-const CONNECTION_FAULTS: readonly GoogleFault[] = [
+const CONNECTION_FAULTS: readonly GoogleFault[] = new Set([
     GoogleFault.ClientChanged,
     GoogleFault.ClientMissing,
     GoogleFault.ClientRefused,
@@ -56,7 +56,7 @@ const CONNECTION_FAULTS: readonly GoogleFault[] = [
     GoogleFault.PermissionMissing,
     GoogleFault.Refused,
     GoogleFault.Unreadable,
-];
+]);
 
 export function throwSourceFault(fault: SourceFault): never {
     throw Object.assign(new Error(`Google has no figures: ${fault}`), {
@@ -79,7 +79,7 @@ function reasonOf(error: unknown): string {
     if (fault === GoogleFault.HeldBack) {
         return 'Alleen de echte winkel vraagt cijfers bij Google op.';
     }
-    return fault !== undefined && CONNECTION_FAULTS.includes(fault)
+    return fault !== undefined && CONNECTION_FAULTS.has(fault)
         ? CONNECT_AGAIN
         : LATER;
 }

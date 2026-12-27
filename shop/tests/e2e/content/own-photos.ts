@@ -22,7 +22,12 @@ const EXIF_MARK = Buffer.from([0xff, 0xe1]);
 const EXIF_NAME = Buffer.from('Exif\0\0', 'latin1');
 const ENTRY_BYTES = 12;
 const HEADER_BYTES = 8;
-const Tag = { Gps: 0x8825, Latitude: 1, Make: 0x010f, Turned: 0x0112 } as const;
+const Tag = {
+    Gps: 0x88_25,
+    Latitude: 1,
+    Make: 0x01_0f,
+    Turned: 0x01_12,
+} as const;
 const Kind = { Long: 4, Short: 3, Text: 2 } as const;
 
 function entry(tag: number, kind: number, count: number, value: Buffer) {

@@ -9,9 +9,6 @@ import { SplitTitle } from '~/components/motion/split-title';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { differenceText, type OrderAround } from '~/features/order';
-import { cn } from '~/lib/utils';
-
 import { shortDateText } from '~/features/account/dates';
 import { ACCOUNT_HEADING } from '~/features/account/frame/account-frame';
 import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
@@ -22,6 +19,8 @@ import {
 } from '~/features/account/frame/sections';
 import { OrderAction } from '~/features/account/orders/order-action';
 import { photosOf, stateLabel } from '~/features/account/orders/order-summary';
+import { differenceText, type OrderAround } from '~/features/order';
+import { cn } from '~/lib/utils';
 
 const MOST_PHOTOS = 2;
 const PHOTO_SIZES = '(max-width: 50em) 66px, (max-width: 73.75em) 130px, 210px';

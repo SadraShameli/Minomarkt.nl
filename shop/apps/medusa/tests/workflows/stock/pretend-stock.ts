@@ -255,11 +255,9 @@ export class PretendStock {
             return [filters.id ?? []].flat().flatMap((id) => this.variant(id));
         }
         if (entity === 'product_variant_inventory_item') {
-            return [filters.inventory_item_id ?? []]
-                .flat()
-                .map((itemId) => ({
-                    variant_id: itemId.slice('item_'.length),
-                }));
+            return [filters.inventory_item_id ?? []].flat().map((itemId) => ({
+                variant_id: itemId.slice('item_'.length),
+            }));
         }
         const starts = filters.$or?.map(({ external_id }) =>
             external_id.$like.slice(0, -1),

@@ -199,7 +199,7 @@ export function Dishes({
                     ))}
                 </ul>
             )}
-            <Combobox<string>
+            <Combobox
                 aria-label={t('entry.add')}
                 onChange={add}
                 options={[

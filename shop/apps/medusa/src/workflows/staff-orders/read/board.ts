@@ -122,22 +122,28 @@ export function isInFilter(
         momentOf(order.pickup.day, order.pickup.start) <
             addMinutes(now, SOON_MINUTES);
     switch (filter) {
-        case BoardFilter.All:
+        case BoardFilter.All: {
             return true;
-        case BoardFilter.Now:
+        }
+        case BoardFilter.Now: {
             return (
                 group === BoardGroup.Late ||
                 group === BoardGroup.LateReady ||
                 (group === BoardGroup.Today && isSoon)
             );
-        case BoardFilter.LaterToday:
+        }
+        case BoardFilter.LaterToday: {
             return group === BoardGroup.Today && !isSoon;
-        case BoardFilter.Future:
+        }
+        case BoardFilter.Future: {
             return group === BoardGroup.Later;
-        case BoardFilter.NoTime:
+        }
+        case BoardFilter.NoTime: {
             return group === BoardGroup.NoTime;
-        case BoardFilter.Earlier:
+        }
+        case BoardFilter.Earlier: {
             return group === BoardGroup.Earlier;
+        }
     }
 }
 
@@ -287,7 +293,7 @@ async function readEachInShort(
 ): Promise<Pick<Board, 'broken'> & { orders: OrderInShort[] }> {
     try {
         return { broken: [], orders: await readInShort(scope, records) };
-    } catch (fault) {
+    } catch (error) {
         const orders: OrderInShort[] = [];
         const broken: BrokenOrder[] = [];
         for (const record of records) {
@@ -307,7 +313,7 @@ async function readEachInShort(
             }
         }
         if (orders.length === 0) {
-            throw fault;
+            throw error;
         }
         return { broken, orders };
     }

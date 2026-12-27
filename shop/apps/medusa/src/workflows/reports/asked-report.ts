@@ -128,25 +128,28 @@ export const TAX_KINDS: readonly string[] = [
     ReportName.TaxLines,
 ];
 
-const STAFF_KINDS: readonly string[] = [
+const STAFF_KINDS: readonly string[] = new Set([
     ReportName.Figures,
     ReportName.Morning,
     ReportName.Evening,
     ReportName.Deposits,
     ReportName.Preorders,
     ReportName.Reviews,
-];
+]);
 
 export function kindOf(asked: AskedReport): string {
     switch (asked.report) {
-        case ReportName.Figures:
+        case ReportName.Figures: {
             return periodAllowed(Role.Staff, asked.question)
                 ? asked.report
                 : `${asked.report}-period`;
-        case ReportName.Standard:
+        }
+        case ReportName.Standard: {
             return `${asked.report}-${asked.name}`;
-        default:
+        }
+        default: {
             return asked.report;
+        }
     }
 }
 
@@ -154,7 +157,7 @@ export function actionFor(kind: string): StaffAction {
     if (TAX_KINDS.includes(kind)) {
         return StaffAction.TaxDownload;
     }
-    return STAFF_KINDS.includes(kind)
+    return STAFF_KINDS.has(kind)
         ? StaffAction.FiguresDownload
         : StaffAction.FiguresPeriod;
 }
@@ -166,23 +169,30 @@ function lastDays(days: number, now: Date): Period {
 
 export function periodAsked(asked: AskedReport, now: Date): Period | null {
     switch (asked.report) {
-        case ReportName.Figures:
+        case ReportName.Figures: {
             return periodOf(asked.question, now);
-        case ReportName.Owner:
+        }
+        case ReportName.Owner: {
             return closedPeriod(asked.question.kind, dayOf(now));
+        }
         case ReportName.Points:
-        case ReportName.SearchWords:
+        case ReportName.SearchWords: {
             return lastDays(asked.question.days, now);
-        case ReportName.Reviews:
+        }
+        case ReportName.Reviews: {
             return asked.question.period ?? lastDays(REVIEW_DAYS, now);
-        case ReportName.Standard:
+        }
+        case ReportName.Standard: {
             return standardPeriodOf(asked.question.period, now);
+        }
         case ReportName.Orders:
         case ReportName.Tax:
-        case ReportName.TaxLines:
+        case ReportName.TaxLines: {
             return asked.question.period;
-        default:
+        }
+        default: {
             return lastDays(1, now);
+        }
     }
 }
 
@@ -192,32 +202,43 @@ async function readView(
     now: Date,
 ): Promise<ReportView> {
     switch (asked.report) {
-        case ReportName.Figures:
+        case ReportName.Figures: {
             return readStaffFigures(scope, asked.question, { now });
-        case ReportName.Morning:
+        }
+        case ReportName.Morning: {
             return readMorningReport(scope, now);
-        case ReportName.Evening:
+        }
+        case ReportName.Evening: {
             return readEveningReport(scope, now);
-        case ReportName.Owner:
+        }
+        case ReportName.Owner: {
             return readOwnerFigures(scope, asked.question.kind, now);
-        case ReportName.Points:
+        }
+        case ReportName.Points: {
             return readPointsFigures(scope, asked.question, now);
-        case ReportName.Deposits:
+        }
+        case ReportName.Deposits: {
             return readDeposits(scope, asked.question, now);
-        case ReportName.Preorders:
+        }
+        case ReportName.Preorders: {
             return readPreorders(scope, now);
-        case ReportName.Reviews:
+        }
+        case ReportName.Reviews: {
             return readReviewFigures(
                 scope,
                 asked.question.period ?? lastDays(REVIEW_DAYS, now),
                 now,
             );
-        case ReportName.SearchWords:
+        }
+        case ReportName.SearchWords: {
             return readSearchWords(scope, asked.question, now);
-        case ReportName.Standard:
+        }
+        case ReportName.Standard: {
             return readStandardReport(scope, asked.name, asked.question, now);
-        case ReportName.TaxLines:
+        }
+        case ReportName.TaxLines: {
             return readTaxLinesReport(scope, asked.question.period, now);
+        }
     }
 }
 

@@ -182,7 +182,7 @@ export function admit(
     };
 }
 
-const COUNTER_WORK: readonly string[] = [
+const COUNTER_WORK: readonly string[] = new Set([
     '/aan',
     '/bestelling',
     '/notitie',
@@ -202,16 +202,16 @@ const COUNTER_WORK: readonly string[] = [
     ActionCode.OrderNote,
     ActionCode.OrderStep,
     ActionCode.PrintAgain,
-];
+]);
 
-const COUNTER_SCREENS: readonly ScreenCode[] = [
+const COUNTER_SCREENS: readonly ScreenCode[] = new Set([
     ScreenCode.HandOver,
     ScreenCode.Notes,
     ScreenCode.Open,
     ScreenCode.Order,
     ScreenCode.OrderMore,
     ScreenCode.Today,
-];
+]);
 
 function workOf(asked: Asked): string | null {
     if (asked.kind === AskedKind.Command) {
@@ -231,7 +231,7 @@ export const limitWork: MiddlewareFn<ShopContext> = async (
     const work = workOf(asked);
     if (work !== null) {
         await requireRoom(
-            COUNTER_WORK.includes(work)
+            COUNTER_WORK.has(work)
                 ? LimitName.CounterWork
                 : LimitName.AdminInteraction,
             person,
@@ -266,7 +266,7 @@ export async function openPersonal(
     subject: string,
 ): Promise<void> {
     await requireRoom(
-        COUNTER_SCREENS.includes(screen)
+        COUNTER_SCREENS.has(screen)
             ? LimitName.CounterView
             : LimitName.AdminPersonalData,
         person,

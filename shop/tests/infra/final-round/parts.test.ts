@@ -10,7 +10,7 @@ import {
 } from '@minomarkt/infra/final-round/parts';
 import { expect, it } from 'vitest';
 
-const SPEED_AND_LOAD = [7, 8];
+const SPEED_AND_LOAD = new Set([7, 8]);
 
 it('gives every step a name of its own', () => {
     const ids = describeSteps().map(({ id }) => id);
@@ -20,7 +20,7 @@ it('gives every step a name of its own', () => {
 
 it('starts only load and speed tests that exist', () => {
     const files = describeSteps()
-        .filter(({ part }) => SPEED_AND_LOAD.includes(part))
+        .filter(({ part }) => SPEED_AND_LOAD.has(part))
         .flatMap(({ needs }) => needs ?? []);
 
     expect(files).not.toEqual([]);

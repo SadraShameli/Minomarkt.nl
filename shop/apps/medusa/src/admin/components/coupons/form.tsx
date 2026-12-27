@@ -429,7 +429,7 @@ export function CouponDrawer({
                         event.preventDefault();
                     } else if (isEdited) {
                         event.preventDefault();
-                        setTimeout(() => void leave());
+                        setTimeout(() => void leave(), 0);
                     }
                 }}
             >

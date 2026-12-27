@@ -11,9 +11,8 @@ import {
     SignInLinkInput,
 } from '@minomarkt/shared/shapes/sign-in';
 
-import { askSignInLink, signInWithPassword } from '~/server/shop';
-
 import { startSession } from '~/features/account/server/start-session';
+import { askSignInLink, signInWithPassword } from '~/server/shop';
 
 export async function submitSignInLink(
     entry: SignInLinkInput,

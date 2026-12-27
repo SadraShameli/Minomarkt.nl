@@ -84,8 +84,8 @@ async function sendDue(
     for (const { subject } of due) {
         try {
             counts[await sendOutsideCopy(scope, sender, subject)] += 1;
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     return counts;
@@ -96,8 +96,8 @@ async function serve(
     sender: OutsideSender,
 ): Promise<JobResult> {
     const faults: unknown[] = [];
-    const missing = await addMissing(scope, sender).catch((fault: unknown) => {
-        faults.push(fault);
+    const missing = await addMissing(scope, sender).catch((error: unknown) => {
+        faults.push(error);
         return 0;
     });
     const counts = await sendDue(scope, sender, faults);
@@ -129,9 +129,9 @@ export async function sendOutsideCopies(
         senders.map(async (sender) => {
             try {
                 results[sender.service] = await serve(scope, sender);
-            } catch (fault) {
-                reportFault(scope, sender.service, fault);
-                faults.push(fault);
+            } catch (error) {
+                reportFault(scope, sender.service, error);
+                faults.push(error);
             }
         }),
     );

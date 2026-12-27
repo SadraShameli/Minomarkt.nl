@@ -31,16 +31,21 @@ interface StockAlertProps {
 
 function textOfProblem({ code }: Refusal): string {
     switch (code) {
-        case ProblemCode.DetailsMissing:
+        case ProblemCode.DetailsMissing: {
             return INVALID_EMAIL;
-        case ProblemCode.NotFound:
+        }
+        case ProblemCode.NotFound: {
             return 'Dit gerecht is niet meer uitverkocht of staat niet meer op de site. Vernieuw de pagina.';
-        case ProblemCode.MessageOff:
+        }
+        case ProblemCode.MessageOff: {
             return 'Je kunt nu geen melding aanvragen.';
-        case ProblemCode.TooManyAttempts:
+        }
+        case ProblemCode.TooManyAttempts: {
             return 'Je hebt dit net al een paar keer gevraagd. Probeer het later opnieuw.';
-        default:
+        }
+        default: {
             return GENERAL_FAULT;
+        }
     }
 }
 

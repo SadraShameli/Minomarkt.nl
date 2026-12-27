@@ -3,7 +3,7 @@ import exec from 'k6/execution';
 import http from 'k6/http';
 import { Counter } from 'k6/metrics';
 
-const TIME_TO_GET_READY = 5_000;
+const TIME_TO_GET_READY = 5000;
 const FIRST_SERVER_ERROR = 500;
 const ADDRESSES_PER_BLOCK = 250;
 
@@ -105,7 +105,7 @@ export function setup() {
 export function forEachPerson(steps) {
     return ({ startAt }) => {
         if (exec.vu.iterationInScenario === 0) {
-            sleep(Math.max(0, startAt - Date.now()) / 1_000);
+            sleep(Math.max(0, startAt - Date.now()) / 1000);
         }
         steps(shop, exec.vu.idInTest);
         finishedRounds.add(1);

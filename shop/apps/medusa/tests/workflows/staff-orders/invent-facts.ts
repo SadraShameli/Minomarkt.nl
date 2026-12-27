@@ -9,7 +9,7 @@ import {
     PaymentPurpose,
     PaymentState,
     PayMethod,
-    PointsKind,
+    type PointsKind,
     PointsState,
     RefundPurpose,
     RefundSource,
@@ -20,7 +20,7 @@ import {
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
-    StaffAction,
+    type StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
 import { PointsCause } from '~/modules/points/service';

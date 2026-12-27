@@ -6,16 +6,16 @@ import {
     refreshAfterGlobal,
 } from '~/content/hooks/refresh';
 
-const NOT_ON_THE_SITE: readonly string[] = [
+const NOT_ON_THE_SITE: readonly string[] = new Set([
     'earlier-photos',
     'unknown-addresses',
     'users',
-];
+]);
 
 export const refresh: Plugin = (config) => ({
     ...config,
     collections: config.collections?.map((collection) =>
-        NOT_ON_THE_SITE.includes(collection.slug)
+        NOT_ON_THE_SITE.has(collection.slug)
             ? collection
             : {
                   ...collection,

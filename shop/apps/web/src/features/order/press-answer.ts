@@ -32,15 +32,20 @@ function stay(text: string, isUnknown = false): PressAnswer {
 
 export function afterRefusal(problem: ShopProblem): PressAnswer {
     switch (problem.code) {
-        case ProblemCode.Busy:
+        case ProblemCode.Busy: {
             return stay(GENERAL_FAULT, true);
-        case ProblemCode.OrderingOff:
+        }
+        case ProblemCode.OrderingOff: {
             return stay(orderingOffText(problem.values.reopensAt));
-        case ProblemCode.PaymentUnanswered:
+        }
+        case ProblemCode.PaymentUnanswered: {
             return stay(BANK_CHECKS);
-        case ProblemCode.TooManyAttempts:
+        }
+        case ProblemCode.TooManyAttempts: {
             return stay(cartProblemText(problem) ?? GENERAL_FAULT);
-        default:
+        }
+        default: {
             return LOOK_AGAIN;
+        }
     }
 }

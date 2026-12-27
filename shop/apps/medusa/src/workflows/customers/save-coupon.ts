@@ -160,21 +160,23 @@ export function methodOf(discount: CouponDiscount): CreateApplicationMethodDTO {
         target_type: ApplicationMethodTargetType.ITEMS,
     };
     switch (discount.kind) {
-        case DiscountKind.Percent:
+        case DiscountKind.Percent: {
             return {
                 ...shared,
                 allocation: ApplicationMethodAllocation.ACROSS,
                 type: ApplicationMethodType.PERCENTAGE,
                 value: Number(toEuros(discount.percentHundredths)),
             };
-        case DiscountKind.Fixed:
+        }
+        case DiscountKind.Fixed: {
             return {
                 ...shared,
                 allocation: ApplicationMethodAllocation.ACROSS,
                 type: ApplicationMethodType.FIXED,
                 value: Number(toEuros(discount.amountCents)),
             };
-        case DiscountKind.PerProduct:
+        }
+        case DiscountKind.PerProduct: {
             return {
                 ...shared,
                 allocation: ApplicationMethodAllocation.EACH,
@@ -182,6 +184,7 @@ export function methodOf(discount: CouponDiscount): CreateApplicationMethodDTO {
                 type: ApplicationMethodType.FIXED,
                 value: Number(toEuros(discount.amountCents)),
             };
+        }
     }
 }
 

@@ -32,11 +32,11 @@ function extraKindOf(
     { address, categoryIds }: CardDish,
     kinds: ReadonlyMap<string, CategoryKind | null>,
 ): ExtraKind | null {
-    const own = categoryIds.map((id) => kinds.get(id));
-    if (own.includes(CategoryKind.Drinks)) {
+    const own = new Set(categoryIds.map((id) => kinds.get(id)));
+    if (own.has(CategoryKind.Drinks)) {
         return drinkKind(address);
     }
-    if (!own.includes(CategoryKind.Desserts)) {
+    if (!own.has(CategoryKind.Desserts)) {
         return null;
     }
     return address.includes(ExtraKind.Baklava)

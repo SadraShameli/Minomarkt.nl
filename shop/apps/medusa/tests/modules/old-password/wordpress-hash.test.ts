@@ -51,7 +51,7 @@ describe('a password of the old shop', () => {
 describe('the ends of a password', () => {
     it.each([
         [' \t\n\r\0\vwoord twee \v\0', 'woord twee'],
-        ['\u00a0woord\u00a0', '\u00a0woord\u00a0'],
+        ['\u00A0woord\u00A0', '\u00A0woord\u00A0'],
         ['   ', ''],
         ['', ''],
     ])('%j becomes %j, as in PHP', (typed, kept) => {

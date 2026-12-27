@@ -85,7 +85,7 @@ async function ask(
         next,
     ).then(
         () => null,
-        (thrown: unknown) => thrown,
+        (error: unknown) => error,
     );
     return { error, passed: next.mock.calls.length === 1 };
 }

@@ -19,11 +19,14 @@ import {
     AlertDialogTitle,
 } from '~/components/ui/alert-dialog';
 import { Button, buttonVariants } from '~/components/ui/button';
+import { AccountPart, PartTitle } from '~/features/account/account-part';
+import {
+    followRefusal,
+    showFault,
+} from '~/features/account/details/follow-refusal';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
-import { AccountPart, PartTitle } from '~/features/account/account-part';
-import { followRefusal, showFault } from '~/features/account/details/follow-refusal';
 import { submitPrivacy } from './actions';
 import { askedText } from './asked-text';
 import { privacyWithoutScripts } from './without-scripts';

@@ -77,13 +77,17 @@ export function refusalOfOffer(
         (one) => one.fault === DetailFault.Invalid,
     );
     switch (faultNameOf(fault?.field ?? '')) {
-        case 'ends_at':
+        case 'ends_at': {
             return { key: 'end' };
-        case 'no_price':
+        }
+        case 'no_price': {
             return { key: 'noPrice' };
-        case 'too_high':
+        }
+        case 'too_high': {
             return { key: 'tooHigh' };
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }

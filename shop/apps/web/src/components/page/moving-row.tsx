@@ -127,7 +127,7 @@ export function MovingRow({
 
     return (
         <Carousel aria-label={label} className={className} setApi={setApi}>
-            <div className="flex items-center justify-between gap-4 large-text:flex-wrap desktop:gap-space-32">
+            <div className="flex items-center justify-between gap-4 desktop:gap-space-32 large-text:flex-wrap">
                 <div className="min-w-0 large-text:flex-[1_0_100%]">
                     {heading}
                 </div>
@@ -147,7 +147,7 @@ export function MovingRow({
             )}
             <CarouselContent
                 className={cn(
-                    'mt-5 short:mt-4 desktop:mt-6 desktop:gap-5',
+                    'mt-5 desktop:mt-6 desktop:gap-5 short:mt-4',
                     trackClassName,
                 )}
                 render={<ul aria-label={label} />}

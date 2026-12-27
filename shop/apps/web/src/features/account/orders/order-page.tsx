@@ -12,6 +12,17 @@ import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
+import { pickupDayText, pickupTimeText } from '~/features/account/dates';
+import {
+    AccountDrawing,
+    DrawingShadow,
+} from '~/features/account/frame/account-drawing';
+import { AccountFrame } from '~/features/account/frame/account-frame';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { SignOutOnPhone } from '~/features/account/frame/sign-out';
 import {
     OrderAmounts,
     type OrderAround,
@@ -26,12 +37,6 @@ import {
 import { OrderButtons } from '~/features/order/order-buttons';
 import { ReceiptLinks } from '~/features/receipt';
 import { dateText } from '~/lib/dutch';
-
-import { pickupDayText, pickupTimeText } from '~/features/account/dates';
-import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
-import { AccountFrame } from '~/features/account/frame/account-frame';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
-import { SignOutOnPhone } from '~/features/account/frame/sign-out';
 
 const [BACK_BEAT, TITLE_BEAT, DATE_BEAT, TEXT_BEAT, MOMENT_BEAT, STEPS_BEAT] =
     beatsOf([
@@ -49,12 +54,12 @@ const CARD =
 const CARD_TITLE =
     'mb-space-12 text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]';
 
-const POINTS_LINES: readonly OrderExtra[] = [
+const POINTS_LINES: readonly OrderExtra[] = new Set([
     OrderExtra.PointsEarned,
     OrderExtra.PointsExpected,
     OrderExtra.PointsGivenBack,
     OrderExtra.PointsTakenOff,
-];
+]);
 
 const BACK = {
     title: 'Mijn bestellingen',
@@ -274,7 +279,7 @@ interface OrderPageProps {
 export function OrderPage({ around, order, showsPoints }: OrderPageProps) {
     const state = orderState(order, around);
     const access = { key: null, number: order.number };
-    const isPoints = ({ kind }: OrderExtraLine) => POINTS_LINES.includes(kind);
+    const isPoints = ({ kind }: OrderExtraLine) => POINTS_LINES.has(kind);
 
     return (
         <AccountFrame

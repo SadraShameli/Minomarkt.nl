@@ -55,7 +55,7 @@ function guard(event: MouseEvent): void {
         if (current === press) {
             current = null;
         }
-    });
+    }, 0);
 }
 
 export function holdPress(): () => void {

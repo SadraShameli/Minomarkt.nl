@@ -33,7 +33,7 @@ async function ask(subject: string | null): Promise<string> {
         CONTENT,
         [],
         { subject },
-    ).catch((thrown: unknown) => thrown);
+    ).catch((error: unknown) => error);
     const problem = readProblem(error);
     if (problem?.code !== ProblemCode.NeedsConfirmation) {
         throw error;

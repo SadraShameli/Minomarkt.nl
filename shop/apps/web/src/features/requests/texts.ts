@@ -91,16 +91,19 @@ function textOfFault(
     typed: string,
 ): string {
     switch (fault.fault) {
-        case DetailFault.Required:
+        case DetailFault.Required: {
             return `${label} is een verplicht veld.`;
-        case DetailFault.TooLong:
+        }
+        case DetailFault.TooLong: {
             return kind === RequestFieldKind.Email
                 ? `Dit e-mailadres is te lang. Gebruik een adres van maximaal ${fault.maximum} tekens.`
                 : `Gebruik maximaal ${fault.maximum} tekens.`;
-        case DetailFault.Invalid:
+        }
+        case DetailFault.Invalid: {
             return kind === RequestFieldKind.Date && dayOfTyped(typed) !== null
                 ? DATE_TOO_EARLY
                 : INVALID_TEXTS[kind];
+        }
     }
 }
 
@@ -154,14 +157,18 @@ export function outcomeOf(
     }
     switch (answer.state) {
         case SignupState.Accepted:
-        case SignupState.Confirming:
+        case SignupState.Confirming: {
             return { kind: Outcome.Sent };
+        }
         case SignupState.Pending:
-        case SignupState.Processing:
+        case SignupState.Processing: {
             return { kind: Outcome.Waiting };
-        case SignupState.Failed:
+        }
+        case SignupState.Failed: {
             return { kind: Outcome.Refused, text: SIGNUP_FAILED };
-        case SignupState.Cancelled:
+        }
+        case SignupState.Cancelled: {
             return { kind: Outcome.Refused, text: SIGNUP_CANCELLED };
+        }
     }
 }

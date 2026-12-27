@@ -5,7 +5,6 @@ import { MENU_BOOK } from '~/blocks/menu-book/menu-settings';
 import { Panels, PanelTone } from '~/components/page/panels';
 import type { ContentBlock } from '~/server/content';
 import { readMenu } from '~/server/shop';
-
 import { anchorsOf } from '~/views/anchors';
 import { BlockBoundary } from '~/views/block-boundary';
 import { ShopItemIds } from '~/views/parts/block-values';
@@ -15,6 +14,7 @@ import { firstBlock, otherBlocks } from '~/views/parts/page-blocks';
 import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { Rest } from '~/views/parts/rest';
 import { BlockPlace, type ViewProps } from '~/views/types';
+
 import { MenuFacts } from './menu-facts';
 import { MenuOpening } from './menu-opening';
 import { MenuOrder } from './menu-order';

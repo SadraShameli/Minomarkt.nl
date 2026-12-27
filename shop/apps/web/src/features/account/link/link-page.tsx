@@ -13,9 +13,6 @@ import {
     accountProblemText,
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import { readPageLinks } from '~/server/content';
-import { lookAtLink, readSettings } from '~/server/shop';
-
 import {
     accountAddress,
     AccountSection,
@@ -24,9 +21,15 @@ import {
 import { readOwnAccount } from '~/features/account/server/own-account';
 import { AuthCard } from '~/features/account/sign-in/auth-card';
 import { AuthFrame } from '~/features/account/sign-in/auth-frame';
-import { AUTH_INTRODUCTION, AUTH_LINK } from '~/features/account/sign-in/auth-look';
+import {
+    AUTH_INTRODUCTION,
+    AUTH_LINK,
+} from '~/features/account/sign-in/auth-look';
 import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { SignInPage } from '~/features/account/sign-in/sign-in-page';
+import { readPageLinks } from '~/server/content';
+import { lookAtLink, readSettings } from '~/server/shop';
+
 import type { LinkMoment } from './link-address';
 import { LinkColumn } from './link-column';
 import { readLinkCode } from './link-cookie';

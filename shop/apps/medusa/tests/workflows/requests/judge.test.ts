@@ -253,7 +253,7 @@ describe('without a proof', () => {
 
     it('keeps no address of a visitor', async () => {
         await noteStart(VISITOR);
-        expect([...rows.keys()].join()).not.toContain(VISITOR);
+        expect([...rows.keys()].join(',')).not.toContain(VISITOR);
     });
 
     it.each([

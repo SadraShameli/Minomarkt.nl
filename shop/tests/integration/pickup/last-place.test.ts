@@ -69,7 +69,7 @@ function take(
 async function problemOf(work: Promise<unknown>) {
     const error = await work.then(
         () => null,
-        (reason: unknown) => reason,
+        (error: unknown) => error,
     );
     return readProblem(error)?.code;
 }

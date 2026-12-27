@@ -29,7 +29,7 @@ function decodePath(path: string): string | null {
 }
 
 function hasLinkOfMessage(parameters: URLSearchParams): boolean {
-    return [...parameters.keys()].some((name) => LINK_IN_MESSAGE.test(name));
+    return [...parameters.keys()].some((name) => name.startsWith('mino_'));
 }
 
 function oldNumberOf(parameters: URLSearchParams): number | null {

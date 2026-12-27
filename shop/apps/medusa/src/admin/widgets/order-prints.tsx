@@ -127,11 +127,11 @@ function Prints({
     const { t } = useTranslation('printing');
     const reasonId = useId();
     const { isBusy, work } = usePrintWork();
-    const whyNot = !mayPrint(order.state)
-        ? WhyNot.OrderNotPrintable
-        : board.settings.stationId === null
-          ? WhyNot.NoStation
-          : null;
+    const whyNot = mayPrint(order.state)
+        ? board.settings.stationId === null
+            ? WhyNot.NoStation
+            : null
+        : WhyNot.OrderNotPrintable;
     return (
         <div className="flex flex-col gap-y-4 px-6 py-4">
             {board.jobs.length === 0 && (

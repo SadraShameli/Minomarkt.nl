@@ -43,8 +43,8 @@ export async function endUnpaidOrders(
     for (const orderId of await readPassed(scope)) {
         try {
             ended += (await endUnpaid(scope, { orderId })) ? 1 : 0;
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

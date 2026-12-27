@@ -132,7 +132,7 @@ describe('the stop link', () => {
     ])('does not know %s', async (_name, input, key) => {
         emailKey = key;
         const error: unknown = await stop(input).catch(
-            (thrown: unknown) => thrown,
+            (error: unknown) => error,
         );
         expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
         expect(refusals).toEqual([]);

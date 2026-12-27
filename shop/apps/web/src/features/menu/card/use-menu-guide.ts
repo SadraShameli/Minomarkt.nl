@@ -117,7 +117,7 @@ export function useMenuGuide(
     { all, reveal, shown }: MenuAnchors,
 ): MenuGuideState {
     const lines = useIsMobile() ? PHONE : COMPUTER;
-    const contents = shown.join();
+    const contents = shown.join(',');
     const above = useSeen(
         root,
         CATEGORY_MARK,

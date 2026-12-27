@@ -97,7 +97,7 @@ export function AmountField({
             <Input
                 aria-label={label}
                 autoComplete="off"
-                className="h-full w-(--stepper-number,52px) flex-none! appearance-none rounded-none border-0 bg-transparent p-0 text-center text-20 font-bold tabular-nums outline-none [appearance:textfield] focus-visible:border-0 focus-visible:outline-none desktop:w-[calc(var(--stepper-size,var(--spacing-size-60))/2+8px)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="h-full w-(--stepper-number,52px) flex-none! [appearance:textfield] appearance-none rounded-none border-0 bg-transparent p-0 text-center text-20 font-bold tabular-nums outline-none focus-visible:border-0 focus-visible:outline-none desktop:w-[calc(var(--stepper-size,var(--spacing-size-60))/2+8px)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 inputMode="numeric"
                 max={most}
                 min={LEAST_PIECES}

@@ -14,7 +14,7 @@ import type { LocalSettings } from './settings.ts';
 
 const FOLDER = resolve(import.meta.dirname, '../..');
 const TIME_BETWEEN_QUESTIONS = 500;
-const TIME_BETWEEN_LOOKS = 5_000;
+const TIME_BETWEEN_LOOKS = 5000;
 const LONGEST_ANSWER = 30_000;
 const LONGEST_START = 5 * 60_000;
 const LONGEST_SILENCE = 30_000;

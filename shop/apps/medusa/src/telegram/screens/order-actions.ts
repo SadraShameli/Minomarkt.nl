@@ -67,12 +67,15 @@ async function takeAnyStep(
 ): Promise<void> {
     switch (to) {
         case OrderState.Preparing:
-        case OrderState.Ready:
+        case OrderState.Ready: {
             return takeStep(scope, to, input);
-        case OrderState.PickedUp:
+        }
+        case OrderState.PickedUp: {
             return handOver(scope, input);
-        case OrderState.NotPickedUp:
+        }
+        case OrderState.NotPickedUp: {
             return notPickedUp(scope, input);
+        }
     }
 }
 

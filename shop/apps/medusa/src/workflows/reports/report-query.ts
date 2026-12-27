@@ -41,13 +41,13 @@ export const StoredFileQuestion = z.object({
     id: z.string().trim().min(1).max(200),
 });
 
-const REQUESTED: readonly string[] = [
+const REQUESTED: readonly string[] = new Set([
     ReportName.Deposits,
     ReportName.Points,
     ReportName.Preorders,
     ReportName.Reviews,
     ReportName.SearchWords,
-];
+]);
 
 export function readAsked(
     query: unknown,
@@ -86,7 +86,7 @@ export function readAsked(
 
 export function readRequested(name: string | undefined): ReportName {
     const report = Object.values(ReportName).find((one) => one === name);
-    return report !== undefined && REQUESTED.includes(report)
+    return report !== undefined && REQUESTED.has(report)
         ? report
         : throwProblem(ProblemCode.NotFound, {});
 }

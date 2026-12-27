@@ -455,9 +455,7 @@ async function main(): Promise<void> {
     }
     keptFolder('final-round');
     const round = new FinalRound(await readCleanCommit(), stopping.signal);
-    if (values.done !== undefined) {
-        round.note(values.done, positionals.join(' '));
-    } else {
+    if (values.done === undefined) {
         keepComputerAwake();
         try {
             await round.run(values.failed);
@@ -467,6 +465,8 @@ async function main(): Promise<void> {
             }
             console.log('\nGestopt. Wat klaar was, is bewaard.');
         }
+    } else {
+        round.note(values.done, positionals.join(' '));
     }
     if (!round.report()) {
         process.exitCode = 1;

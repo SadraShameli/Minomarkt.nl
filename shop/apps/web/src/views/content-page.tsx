@@ -37,7 +37,10 @@ const MissingView = dynamic(
 
 const MENU_BOARD = 'menu-board';
 const KNOWLEDGE_BASE = 'knowledge-base';
-const LIST_BLOCKS: readonly string[] = [KNOWLEDGE_BASE, 'product-overview'];
+const LIST_BLOCKS: readonly string[] = new Set([
+    KNOWLEDGE_BASE,
+    'product-overview',
+]);
 
 const readShownPage = cache(
     async (address: string): Promise<PageView | null> => {
@@ -74,7 +77,7 @@ export async function describeContentPage(
     if (slugs.includes(MENU_BOARD)) {
         return menuBoardMetadata(page, words, facts);
     }
-    const pageNumber = slugs.some((slug) => LIST_BLOCKS.includes(slug))
+    const pageNumber = slugs.some((slug) => LIST_BLOCKS.has(slug))
         ? askedPage(await searchParams)
         : 1;
     const topic = slugs.includes(KNOWLEDGE_BASE)

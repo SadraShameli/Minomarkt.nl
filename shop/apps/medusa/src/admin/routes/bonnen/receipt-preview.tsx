@@ -88,7 +88,7 @@ function JobPreview({ job }: { readonly job: PrintJobView }) {
             {job.order ? (
                 <>
                     <iframe
-                        className="h-[640px] w-full rounded-md border bg-ui-bg-base"
+                        className="bg-ui-bg-base h-[640px] w-full rounded-md border"
                         key={`${job.id}:${paper}:${job.changedAt}`}
                         sandbox=""
                         src={PRINT_ADDRESSES.receipt(job.orderId, {

@@ -46,28 +46,33 @@ export async function targetValues(
     finder: Finder,
 ): Promise<Values> {
     switch (to.kind) {
-        case 'page':
+        case 'page': {
             return {
                 kind: LinkKind.Page,
                 page: await finder.record('pages', to.page),
             };
-        case 'article':
+        }
+        case 'article': {
             return {
                 article: await finder.record('articles', to.article),
                 kind: LinkKind.Article,
             };
-        case 'category':
+        }
+        case 'category': {
             return {
                 category: finder.shopItem(ShopItemKind.Category, to.category),
                 kind: LinkKind.Category,
             };
-        case 'package':
+        }
+        case 'package': {
             return {
                 kind: LinkKind.Package,
                 package: finder.shopItem(ShopItemKind.Package, to.package),
             };
-        case 'address':
+        }
+        case 'address': {
             return { kind: LinkKind.OwnAddress, url: to.address };
+        }
     }
 }
 
@@ -86,7 +91,7 @@ async function relationValues(
     finder: Finder,
 ): Promise<unknown> {
     if (typeof relationTo !== 'string') {
-        throw new Error('A key names a record of one collection only.');
+        throw new TypeError('A key names a record of one collection only.');
     }
     const ids = await Promise.all(
         Keys.parse(value).map((key) => finder.record(relationTo, key)),
@@ -127,7 +132,7 @@ async function valueFor(
     left: string[],
 ): Promise<unknown> {
     switch (field.type) {
-        case 'array':
+        case 'array': {
             return Promise.all(
                 Rows.parse(value).map((row) =>
                     valuesBelow(
@@ -138,15 +143,19 @@ async function valueFor(
                     ),
                 ),
             );
-        case 'group':
+        }
+        case 'group': {
             return isLink(field)
                 ? linkValues(value, finder)
                 : valuesBelow(field, Row.parse(value), finder, left);
+        }
         case 'relationship':
-        case 'upload':
+        case 'upload': {
             return relationValues(field, value, finder);
-        case 'richText':
+        }
+        case 'richText': {
             return textOf(...Keys.parse(value));
+        }
         case 'text': {
             const kind = Kind.safeParse(field.custom?.shopItems);
             if (!kind.success) {
@@ -164,8 +173,9 @@ async function valueFor(
             );
             return typeof named === 'object' ? named.value : value;
         }
-        default:
+        default: {
             return value;
+        }
     }
 }
 

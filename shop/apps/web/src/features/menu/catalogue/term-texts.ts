@@ -37,12 +37,15 @@ const TERM_KINDS = {
 
 function headingOfTerm({ kind, name }: Term): string {
     switch (kind) {
-        case TermKind.Allergen:
+        case TermKind.Allergen: {
             return `Gerechten met geregistreerd allergeen: ${inSentence(name)}`;
-        case TermKind.Ingredient:
+        }
+        case TermKind.Ingredient: {
             return `Gerechten met ${inSentence(name)}`;
-        case TermKind.Diet:
+        }
+        case TermKind.Diet: {
             return name;
+        }
     }
 }
 
@@ -85,12 +88,13 @@ export function placeTexts(
                 title: name,
             };
         }
-        case PlaceSort.Tag:
+        case PlaceSort.Tag: {
             return {
                 heading: found.name,
                 text: tagDescription(found.name),
                 title: found.name,
             };
+        }
         case PlaceSort.Term: {
             const { term } = found;
             return {

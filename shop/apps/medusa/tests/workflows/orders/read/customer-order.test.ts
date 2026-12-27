@@ -22,7 +22,7 @@ import { STAFF_MODULE } from '~/modules/staff/index';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
 const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(() => ({
-    money: { current: {} as Record<string, unknown> },
+    money: { current: {} },
     readRefusalToTakeAgain: vi.fn(),
     refusalOfWelcome: vi.fn(),
 }));

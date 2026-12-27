@@ -51,7 +51,7 @@ function readFolder(source: string, folder: string) {
 
 function findFiles(source: string, folder: string): Piece[] {
     return readFolder(source, folder)
-        .filter((entry) => entry.isFile() && TYPESCRIPT_FILE.test(entry.name))
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
         .map((entry) => entry.name.replace(TYPESCRIPT_FILE, ''))
         .toSorted()
         .map((name) => ({ file: `${folder}/${name}.ts`, name }));

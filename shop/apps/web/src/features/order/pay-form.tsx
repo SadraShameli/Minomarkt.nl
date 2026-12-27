@@ -101,18 +101,21 @@ export function PayForm({
             way,
         );
         switch (result.after) {
-            case AfterPaying.GoOn:
+            case AfterPaying.GoOn: {
                 window.location.assign(result.next);
                 return true;
-            case AfterPaying.LookAgain:
+            }
+            case AfterPaying.LookAgain: {
                 window.location.reload();
                 return true;
-            case AfterPaying.Stay:
+            }
+            case AfterPaying.Stay: {
                 if (!result.mayHavePaid) {
                     attempt.current = null;
                 }
                 showFault(result.text);
                 return false;
+            }
         }
     }
 
@@ -166,7 +169,7 @@ export function PayForm({
                 <p className="mt-space-24 text-17">
                     Door verder te gaan ga je akkoord met ons{' '}
                     <a
-                        className="font-bold link-line-always"
+                        className="link-line-always font-bold"
                         href={privacyUrl}
                         rel="noopener"
                         target="_blank"

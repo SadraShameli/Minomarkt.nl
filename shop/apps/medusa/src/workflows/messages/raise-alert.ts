@@ -146,14 +146,16 @@ async function readChats(
     const chats = await readOpenChats(scope);
     switch (kind) {
         case AlertKind.BotBlocked:
-        case AlertKind.BotRemoved:
+        case AlertKind.BotRemoved: {
             return chats.filter(({ last_fault }) => last_fault !== kind);
+        }
         case AlertKind.RequestNew: {
             const { form } = ALERT_VALUES[kind].parse(values).request;
             return chats.filter(({ forms }) => forms.includes(form));
         }
-        default:
+        default: {
             return chats;
+        }
     }
 }
 
@@ -177,12 +179,14 @@ export async function chatsForAudience(
     audience: ChatAudience,
 ): Promise<readonly OpenChat[]> {
     switch (audience) {
-        case ChatAudience.Everyone:
+        case ChatAudience.Everyone: {
             return chats;
-        case ChatAudience.Groups:
+        }
+        case ChatAudience.Groups: {
             return chats.filter(({ chat_id }) =>
                 chat_id.startsWith(GROUP_CHAT_PREFIX),
             );
+        }
         case ChatAudience.Owners: {
             const owners = await readOwnersChats(scope);
             return chats.filter(({ chat_id }) => owners.has(chat_id));

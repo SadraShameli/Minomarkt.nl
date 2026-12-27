@@ -7,16 +7,22 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { goWithMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { AccountMoment } from '~/components/problem-text/account';
-
-import { AddressResult, OTHER_CUSTOMER } from '~/features/account/addresses/answers';
+import {
+    AddressResult,
+    OTHER_CUSTOMER,
+} from '~/features/account/addresses/answers';
 import { readText } from '~/features/account/form-text';
 import {
     doneMessage,
     faultMessage,
     refusalMessages,
 } from '~/features/account/frame/refusal-message';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 import { PASSWORD_CHANGED } from '~/features/account/password/link-texts';
+
 import {
     type DetailsFaults,
     submitDetails,
@@ -55,19 +61,24 @@ export async function detailsWithoutScripts(
         owner: readText(data, 'owner'),
     });
     switch (answer.result) {
-        case AddressResult.Done:
+        case AddressResult.Done: {
             return goWithMessages(DETAILS, [savedMessage(answer.newEmail)]);
-        case AddressResult.Faults:
+        }
+        case AddressResult.Faults: {
             return {
                 entry: { ...entry, currentPassword: '' },
                 texts: answer.texts,
             };
-        case AddressResult.OtherCustomer:
+        }
+        case AddressResult.OtherCustomer: {
             return goWithMessages(DETAILS, [faultMessage(OTHER_CUSTOMER)]);
-        case AddressResult.Refused:
+        }
+        case AddressResult.Refused: {
             return goWithMessages(DETAILS, [faultMessage(answer.text)]);
-        case AddressResult.SignedOut:
+        }
+        case AddressResult.SignedOut: {
             return goWithMessages(DETAILS, []);
+        }
     }
 }
 

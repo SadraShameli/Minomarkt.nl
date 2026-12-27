@@ -234,7 +234,7 @@ describe('keys', () => {
         calls.askTelegram.mockResolvedValue('unknown');
         const warnings = await check(SettingGroup.Telegram, bots, typed);
         expect(warnings).toHaveLength(1);
-        expect(warnings.join()).not.toContain('invented-token');
+        expect(warnings.join(',')).not.toContain('invented-token');
     });
 
     it('refuses a secret that the shop makes itself', async () => {

@@ -112,11 +112,11 @@ async function refuse(
     const asked = action ?? AnyAction.parse(question.action);
     const isTheirs = question.person === person.id && question.action === asked;
     const isExpired = isTheirs && question.used_at === null;
-    const problem = !isTheirs
-        ? ProblemCode.NotAllowed
-        : isExpired
-          ? ProblemCode.ConfirmationExpired
-          : ProblemCode.ConfirmationUsed;
+    const problem = isTheirs
+        ? isExpired
+            ? ProblemCode.ConfirmationExpired
+            : ProblemCode.ConfirmationUsed
+        : ProblemCode.NotAllowed;
     await writeLog(scope, {
         action: asked,
         channel,

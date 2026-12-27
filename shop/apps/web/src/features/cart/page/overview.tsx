@@ -11,11 +11,11 @@ import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { orderingOffText } from '~/components/problem-text/checkout';
 import { Button } from '~/components/ui/button';
+import { closedText } from '~/features/cart/refusal-text';
+import { CHECKOUT_ADDRESS, WaitingLink } from '~/features/cart/waiting-link';
 import { useVisitor } from '~/features/menu';
 import { preorderDayText, startText } from '~/lib/dutch';
 
-import { closedText } from '~/features/cart/refusal-text';
-import { CHECKOUT_ADDRESS, WaitingLink } from '~/features/cart/waiting-link';
 import { AmountLines } from './amount-lines';
 import { CouponForm } from './coupon-form';
 import { PointsSummary } from './points-summary';

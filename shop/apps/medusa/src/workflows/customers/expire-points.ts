@@ -139,9 +139,9 @@ async function countFaults<Item>(
     for (const item of items) {
         try {
             await work(item);
-        } catch (cause) {
+        } catch (error) {
             faults += 1;
-            await onFault(item, cause);
+            await onFault(item, error);
         }
     }
     return faults;
@@ -186,8 +186,8 @@ export async function expireAllPoints(
             }
             try {
                 await alertAboutCustomer(scope, customerId, at);
-            } catch (fault) {
-                report('The alert about points was not queued', fault);
+            } catch (error) {
+                report('The alert about points was not queued', error);
             }
         },
     );

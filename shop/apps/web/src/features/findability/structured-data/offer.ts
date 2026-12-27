@@ -81,15 +81,18 @@ export function lowestPrice({
 
 export function stateOfDish(availability: DishAvailability): OfferState {
     switch (availability) {
-        case DishAvailability.Available:
+        case DishAvailability.Available: {
             return OfferState.InStock;
-        case DishAvailability.PreorderOpen:
+        }
+        case DishAvailability.PreorderOpen: {
             return OfferState.PreOrder;
+        }
         case DishAvailability.NoPrice:
         case DishAvailability.PreorderClosed:
         case DishAvailability.PreorderFull:
-        case DishAvailability.SoldOut:
+        case DishAvailability.SoldOut: {
             return OfferState.OutOfStock;
+        }
     }
 }
 
@@ -97,7 +100,7 @@ function returnPolicy(
     lines: readonly CoolingOffLine[],
 ): MerchantReturnPolicy | null {
     switch (coolingOff(lines).answer) {
-        case CoolingOff.All:
+        case CoolingOff.All: {
             return {
                 '@type': 'MerchantReturnPolicy',
                 applicableCountry: COUNTRY,
@@ -106,15 +109,18 @@ function returnPolicy(
                 returnPolicyCategory:
                     'https://schema.org/MerchantReturnFiniteReturnWindow',
             };
-        case CoolingOff.None:
+        }
+        case CoolingOff.None: {
             return {
                 '@type': 'MerchantReturnPolicy',
                 applicableCountry: COUNTRY,
                 returnPolicyCategory:
                     'https://schema.org/MerchantReturnNotPermitted',
             };
-        case CoolingOff.Part:
+        }
+        case CoolingOff.Part: {
             return null;
+        }
     }
 }
 

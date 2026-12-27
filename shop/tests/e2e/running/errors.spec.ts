@@ -70,7 +70,7 @@ test('8 an error report holds nothing of the customer', async ({ page }) => {
             throw new TypeError(
                 `Invented fault for ${typed.email}, ${typed.phone} at ${typed.link}`,
             );
-        });
+        }, 0);
     }, TYPED);
     await expect.poll(() => reports.join('\n')).toContain('TypeError');
     for (const secret of NEVER_IN_A_REPORT) {
@@ -89,7 +89,7 @@ test('without the settings of error reports nothing is sent', async ({
     await page.evaluate(() => {
         setTimeout(() => {
             throw new TypeError('Invented fault');
-        });
+        }, 0);
     });
     await page.goto('/over-ons/');
     expect(reports).toEqual([]);

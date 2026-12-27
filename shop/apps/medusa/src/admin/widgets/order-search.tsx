@@ -48,12 +48,12 @@ const ALL = 'all';
 const PER_PAGE = 20;
 const CALM_MS = 60_000;
 
-const FINISHED: readonly OrderState[] = [
+const FINISHED: readonly OrderState[] = new Set([
     OrderState.PaymentExpired,
     OrderState.PickedUp,
     OrderState.NotPickedUp,
     OrderState.Cancelled,
-];
+]);
 
 const FILTERS = [
     'words',
@@ -275,7 +275,7 @@ export default function OrderSearch() {
     });
     const { data, isError, isPending, refetch } = query;
     const orders = data?.orders ?? [];
-    const everyMs = orders.some(({ state }) => !FINISHED.includes(state))
+    const everyMs = orders.some(({ state }) => !FINISHED.has(state))
         ? LIVE_MS
         : CALM_MS;
     useLive([LiveKind.Order, LiveKind.Refund], [ORDER_KEYS.searches], everyMs);

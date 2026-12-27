@@ -18,6 +18,10 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { type Step, StepList } from '~/components/page/step-list';
 import type { TrailLink } from '~/components/page/trail';
 import {
+    type PackageToOrder,
+    packageToOrder,
+} from '~/features/dish/package-choices';
+import {
     DishAllergens,
     DishLabels,
     DishNotices,
@@ -34,7 +38,6 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { NamedDrawing } from '~/views/parts/named-drawing';
 
-import { type PackageToOrder, packageToOrder } from '~/features/dish/package-choices';
 import {
     type DrawnDishes,
     drawnDishes,

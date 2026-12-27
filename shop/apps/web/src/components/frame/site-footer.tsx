@@ -135,7 +135,7 @@ function Visit({
             </p>
             {hours && (
                 <OpeningStatus
-                    className="block py-1.5 pl-0 text-[length:inherit] leading-[1.3] font-[inherit] before:hidden desktop:py-1 desktop:text-[length:inherit] *:first:block"
+                    className="block py-1.5 pl-0 font-[inherit] text-[length:inherit] leading-[1.3] before:hidden *:first:block desktop:py-1 desktop:text-[length:inherit]"
                     {...hours}
                 />
             )}
@@ -143,7 +143,7 @@ function Visit({
                 <ArrowLink
                     className={cn(
                         CONTACT_LINK,
-                        'gap-[0.5em] text-[length:inherit] leading-[inherit] font-[inherit] desktop:mt-1 desktop:flex',
+                        'gap-[0.5em] font-[inherit] text-[length:inherit] leading-[inherit] desktop:mt-1 desktop:flex',
                     )}
                     link={{
                         opensNewTab: true,

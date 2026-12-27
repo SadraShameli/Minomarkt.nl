@@ -327,20 +327,25 @@ export default async function measure({
             console.log(`${started.name} runs until ${started.endsAt}`);
             return;
         }
-        case Words.Stop:
+        case Words.Stop: {
             console.log(
                 (await stopMeasuring(place))
                     ? 'Measuring is off. What was measured stays'
                     : 'Measuring was off already',
             );
             return;
-        case Words.State:
+        }
+        case Words.State: {
             return showState(place);
-        case Words.Report:
+        }
+        case Words.Report: {
             return showReport(container, place, command);
-        case Words.Export:
+        }
+        case Words.Export: {
             return exportFile(place, command);
-        case Words.Remove:
+        }
+        case Words.Remove: {
             return remove(place, command.name);
+        }
     }
 }

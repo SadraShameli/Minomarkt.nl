@@ -306,14 +306,14 @@ export function HeaderBar({
                 >
                     <div
                         className={cn(
-                            'flex min-h-14 w-full items-center rounded-pill bg-white pr-1.5 pl-4 shadow-float desktop:min-h-19 large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5 desktop:gap-1.5 desktop:pr-3 desktop:pl-[26px]',
+                            'flex min-h-14 w-full items-center rounded-pill bg-white pr-1.5 pl-4 shadow-float desktop:min-h-19 desktop:gap-1.5 desktop:pr-3 desktop:pl-[26px] large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5',
                             isMenuOpen && '[anchor-name:--header-bar]',
                         )}
                         ref={bar}
                     >
                         <Link
                             aria-label={`${shopName}, naar de homepage`}
-                            className="mr-auto min-w-0 tap-target large-text:pl-2"
+                            className="tap-target mr-auto min-w-0 large-text:pl-2"
                             href="/"
                         >
                             {logo}

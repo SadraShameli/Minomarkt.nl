@@ -18,9 +18,10 @@ import { OrderPageLink } from '~/components/page/order-page-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Pager } from '~/components/page/pager';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { cn } from '~/lib/utils';
-
-import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
+import {
+    AccountDrawing,
+    DrawingShadow,
+} from '~/features/account/frame/account-drawing';
 import { AccountEmpty } from '~/features/account/frame/account-empty';
 import {
     ACCOUNT_HEADING,
@@ -31,6 +32,8 @@ import { AccountListFault } from '~/features/account/frame/list-fault';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out';
 import { PointsPizza } from '~/features/account/overview/points-pizza';
+import { cn } from '~/lib/utils';
+
 import { pointsGoal, worthCents } from './goal';
 import {
     lastPage,
@@ -98,7 +101,7 @@ function PointsOpening({ balance, settings }: PointsOpeningProps) {
                 {goal !== null && (
                     <Enter
                         beat={GOAL_BEAT}
-                        className="mb-1.5 text-[24px] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance smallest:text-[18px] desktop:mb-2.5 desktop:text-[min(clamp(26px,2.6vw,38px),26px+var(--account-room)*0.04)]"
+                        className="mb-1.5 text-[24px] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance desktop:mb-2.5 desktop:text-[min(clamp(26px,2.6vw,38px),26px+var(--account-room)*0.04)] smallest:text-[18px]"
                         effect={EntranceEffect.Rise}
                         render={<p />}
                     >

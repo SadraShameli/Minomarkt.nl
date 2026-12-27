@@ -57,7 +57,7 @@ test(
         );
         const count = await versionsOf(owner).count();
         const place = await versionsOf(owner).evaluateAll((rows) =>
-            rows.findIndex((row) => /Prijs/.test(row.textContent ?? '')),
+            rows.findIndex((row) => (row.textContent ?? '').includes('Prijs')),
         );
         expect(place).toBeLessThan(count - 1);
         await versionsOf(owner)

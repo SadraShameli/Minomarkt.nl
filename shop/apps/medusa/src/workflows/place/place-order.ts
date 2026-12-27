@@ -42,10 +42,10 @@ export interface OrderOfCart extends PlacedOrder {
     readonly mustStartPayment: boolean;
 }
 
-const OPEN_STATES: readonly PaymentState[] = [
+const OPEN_STATES: readonly PaymentState[] = new Set([
     PaymentState.Open,
     PaymentState.Pending,
-];
+]);
 
 async function readOrderOfCart(
     scope: MedusaContainer,
@@ -70,7 +70,7 @@ async function readOrderOfCart(
             { order: { attempt: 'DESC' } },
         );
     const isWaiting = record.state === OrderState.WaitingForPayment;
-    const open = attempts.find(({ state }) => OPEN_STATES.includes(state));
+    const open = attempts.find(({ state }) => OPEN_STATES.has(state));
     const number = String(record.visible_number);
     return {
         orderId,

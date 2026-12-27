@@ -73,7 +73,7 @@ export function OrderWindowLayout({
                 </div>
                 <div
                     className={cn(
-                        'min-w-0 px-(--window-pad) pb-space-28 desktop:min-h-0 desktop:scroll-pt-[120px] desktop:scroll-pb-14 desktop:overflow-x-hidden desktop:overflow-y-auto desktop:overscroll-contain desktop:[scrollbar-gutter:stable_both-edges]',
+                        'min-w-0 px-(--window-pad) pb-space-28 desktop:min-h-0 desktop:scroll-pt-[120px] desktop:scroll-pb-14 desktop:[scrollbar-gutter:stable_both-edges] desktop:overflow-x-hidden desktop:overflow-y-auto desktop:overscroll-contain',
                         hasPhoto &&
                             'desktop:flex desktop:flex-col desktop:justify-center-safe desktop:*:flex-none',
                     )}
@@ -81,7 +81,7 @@ export function OrderWindowLayout({
                     {children}
                 </div>
             </div>
-            <DialogFooter className="[--stepper-size:48px] max-[380px]:[--stepper-number:28px] desktop:overflow-hidden desktop:[--stepper-size:60px] desktop:[scrollbar-gutter:stable_both-edges] narrow:[--stepper-size:52px]">
+            <DialogFooter className="[--stepper-size:48px] max-[380px]:[--stepper-number:28px] desktop:[scrollbar-gutter:stable_both-edges] desktop:overflow-hidden desktop:[--stepper-size:60px] narrow:[--stepper-size:52px]">
                 {foot}
             </DialogFooter>
         </div>

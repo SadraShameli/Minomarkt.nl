@@ -144,7 +144,7 @@ describe('the file of a receipt', () => {
     it('refuses in a clear way when the render service is down', async () => {
         ask.mockRejectedValue(new Error('offline'));
         const error = await download(FileKind.Pdf).catch(
-            (reason: unknown) => reason,
+            (error: unknown) => error,
         );
         expect(readProblem(error)).toMatchObject({
             code: ProblemCode.NotPossibleNow,
@@ -158,7 +158,7 @@ describe('the file of a receipt', () => {
             FileKind.Pdf,
             PaperLayout.A4,
             'doc_other',
-        ).catch((reason: unknown) => reason);
+        ).catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
     });
 });

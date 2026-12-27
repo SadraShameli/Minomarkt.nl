@@ -95,7 +95,7 @@ describe('the figures of the business profile', () => {
         answerWith({ CALL_CLICKS: { '2027-01-04': '1', '2027-01-06': '1' } });
         const error: unknown = await profileSource
             .readFigures(WEEK)
-            .catch((thrown: unknown) => thrown);
+            .catch((error: unknown) => error);
         expect(unavailableBlock(profileSource, error)).toMatchObject({
             text: 'Niet beschikbaar. Nog niet volledig.',
         });

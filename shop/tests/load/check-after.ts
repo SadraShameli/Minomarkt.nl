@@ -46,10 +46,10 @@ const Line = z.object({
     pieces: z.coerce.number(),
 });
 
-const ONLINE_STATES: readonly (OrderState | null)[] = [
+const ONLINE_STATES: readonly (OrderState | null)[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.Received,
-];
+]);
 
 function readAddress(): string {
     const { MEDUSA_DATABASE_URL: address, SHOP_MODE: mode } = process.env;
@@ -117,7 +117,7 @@ function faultsOfOrder(order: Order): string[] {
         [order.places === 1, `${order.places} pickup places`],
         [(order.lines_cents ?? 0) > 0, 'no amounts'],
         [
-            isOnline ? ONLINE_STATES.includes(order.state) : isReceived,
+            isOnline ? ONLINE_STATES.has(order.state) : isReceived,
             `the state ${order.state}`,
         ],
         [

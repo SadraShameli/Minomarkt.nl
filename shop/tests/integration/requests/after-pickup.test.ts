@@ -39,7 +39,7 @@ let number = 0;
 
 async function addCustomer(
     email: string,
-    { consentAt = new Date() as Date | null, hasAccount = true } = {},
+    { consentAt = new Date(), hasAccount = true } = {},
 ): Promise<string> {
     const { id } = await shop.scope.resolve(Modules.CUSTOMER).createCustomers({
         email,
@@ -58,7 +58,7 @@ async function addCustomer(
 
 async function addOrder(
     customerId: string,
-    { minutesAgo = 0, state = OrderState.PickedUp as OrderState } = {},
+    { minutesAgo = 0, state = OrderState.PickedUp } = {},
 ): Promise<string> {
     number += 1;
     const { id } = await shop.scope.resolve(Modules.ORDER).createOrders({

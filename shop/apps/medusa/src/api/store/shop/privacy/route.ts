@@ -12,7 +12,7 @@ import { requireCustomer } from '~/modules/people/access/require-customer';
 import { askPrivacy } from '~/workflows/account/privacy-request';
 
 export async function POST(
-    { auth_context, body, scope }: AuthenticatedMedusaRequest<unknown>,
+    { auth_context, body, scope }: AuthenticatedMedusaRequest,
     response: MedusaResponse<PrivacyAsked>,
 ): Promise<void> {
     const { customerId } = await requireCustomer(scope, auth_context);

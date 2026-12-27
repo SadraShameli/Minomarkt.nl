@@ -652,7 +652,12 @@ globals = { __ENV = "readonly" }
 "no-undef" = "error"
 
 [[lint.overrides]]
-files = ["apps/medusa/src/{api,jobs,lib,links,modules,outside-copies,scripts,search,start-data,subscribers,telegram,workflows}/**", "apps/medusa/tests/**", "tests/**", "infra/**"]
+files = [
+    "apps/medusa/src/{api,jobs,lib,links,modules,outside-copies,scripts,search,start-data,subscribers,telegram,workflows}/**",
+    "apps/medusa/tests/**",
+    "tests/**",
+    "infra/**",
+]
 
 [lint.overrides.rules]
 "react-hooks/rules-of-hooks" = "off"

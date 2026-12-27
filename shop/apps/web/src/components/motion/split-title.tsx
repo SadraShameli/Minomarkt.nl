@@ -23,7 +23,7 @@ export function SplitWords({ children }: { readonly children: ReactNode }) {
             {place > 0 && ' '}
             <span className="-mx-[0.06em] -mt-[0.14em] -mb-[0.22em] inline-block overflow-clip px-[0.06em] pt-[0.14em] pb-[0.22em] align-top">
                 <span
-                    className="in-entering:animate-enter-word inline-block"
+                    className="inline-block in-entering:animate-enter-word"
                     data-letters=""
                     style={lettersStyle(place)}
                 >

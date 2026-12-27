@@ -29,7 +29,7 @@ function unsubscribedIn(body: unknown): string[] {
 }
 
 export async function POST(
-    { body, query, scope }: MedusaRequest<unknown>,
+    { body, query, scope }: MedusaRequest,
     response: MedusaResponse,
 ): Promise<void> {
     const secret = await readKey(SettingGroup.Newsletter, 'webhookSecret');
@@ -46,10 +46,10 @@ export async function POST(
         if (emails.length > 0) {
             await optOut(scope).run({ input: { emails } });
         }
-    } catch (fault) {
+    } catch (error) {
         captureException(
             new Error('An opt-out from Brevo was not stored', {
-                cause: fault,
+                cause: error,
             }),
         );
         response.sendStatus(TRY_AGAIN_LATER);

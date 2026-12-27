@@ -101,16 +101,19 @@ function answerSearch(body: unknown): object {
         return {};
     }
     switch (question.dimensions[0]) {
-        case 'date':
+        case 'date': {
             return { rows: days.map((day) => searchRow([day], FEWEST, day)) };
-        case 'query':
+        }
+        case 'query': {
             return {
                 rows: WORDS.map(([word, times]) =>
                     searchRow(days, times, word),
                 ),
             };
-        default:
+        }
+        default: {
             return { rows: [searchRow(days, FEWEST)] };
+        }
     }
 }
 

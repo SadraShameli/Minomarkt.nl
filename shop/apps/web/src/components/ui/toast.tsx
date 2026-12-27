@@ -21,7 +21,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
             data-slot="toast-viewport"
             aria-label="Meldingen"
             className={cn(
-                'pointer-events-none fixed top-auto block left-auto z-50 m-0 w-[min(25rem,100vw-32px)] scroll-pb-[calc(16px+env(safe-area-inset-bottom,0px))] overflow-visible border-0 bg-transparent p-0 text-primary-950 outline-none right-4 bottom-(--messages-floor) desktop:right-6 desktop:w-[min(25rem,100vw-48px)] desktop:scroll-pb-[calc(24px+env(safe-area-inset-bottom,0px))] print:hidden',
+                'pointer-events-none fixed top-auto right-4 bottom-(--messages-floor) left-auto z-50 m-0 block w-[min(25rem,100vw-32px)] scroll-pb-[calc(16px+env(safe-area-inset-bottom,0px))] overflow-visible border-0 bg-transparent p-0 text-primary-950 outline-none desktop:right-6 desktop:w-[min(25rem,100vw-48px)] desktop:scroll-pb-[calc(24px+env(safe-area-inset-bottom,0px))] print:hidden',
                 className,
             )}
             {...props}
@@ -40,7 +40,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
                 'data-starting-style:transform-[translateY(14px)] data-starting-style:opacity-0',
                 'data-ending-style:opacity-0 data-ending-style:duration-250 data-ending-style:ease-in-out data-ending-style:not-data-swipe-direction:transform-[translateY(6px)]',
                 'data-ending-style:data-[swipe-direction=left]:transform-[translate(calc(var(--toast-swipe-movement-x)-60%),var(--stack-y,0px))] data-ending-style:data-[swipe-direction=right]:transform-[translate(calc(var(--toast-swipe-movement-x)+60%),var(--stack-y,0px))]',
-                'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-primary-600 after:opacity-(--stack-tint,0) after:inset-ring-2 after:inset-ring-primary-400 motion-safe:after:transition-opacity data-[type=error]:after:bg-primary-400',
+                'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-primary-600 after:opacity-(--stack-tint,0) after:inset-ring-2 after:inset-ring-primary-400 data-[type=error]:after:bg-primary-400 motion-safe:after:transition-opacity',
                 className,
             )}
             {...props}
@@ -110,7 +110,7 @@ function ToastClose({ className, ...props }: ToastPrimitive.Close.Props) {
             aria-label="Sluiten"
             render={<Button variant="ghost" size="icon-xs" />}
             className={cn(
-                'hover:bg-primary-800 focus-visible:-outline-offset-3 group-data-[type=error]/toast:hover:bg-primary-100 [&_svg]:size-size-20! [&_svg]:[stroke-width:2.8]',
+                'hover:bg-primary-800 group-data-[type=error]/toast:hover:bg-primary-100 focus-visible:-outline-offset-3 [&_svg]:size-size-20! [&_svg]:[stroke-width:2.8]',
                 className,
             )}
             {...props}

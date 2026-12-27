@@ -96,8 +96,8 @@ describe('the first set-up of a shop', () => {
                         providers
                             .map(({ id }) => id)
                             .toSorted()
-                            .join() ===
-                        [MOLLIE_PROVIDER_ID, 'pp_system_default'].join(),
+                            .join(',') ===
+                        [MOLLIE_PROVIDER_ID, 'pp_system_default'].join(','),
                 ),
             }),
         ]);

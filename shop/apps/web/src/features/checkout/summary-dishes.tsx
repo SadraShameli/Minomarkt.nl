@@ -137,7 +137,7 @@ export function SummaryDishes({
     };
 }) {
     return (
-        <ul className="grid gap-space-16 pt-space-10 pb-2 min-[1001px]:max-h-[clamp(280px,calc(100svh-560px),560px)] min-[1001px]:overflow-x-hidden min-[1001px]:overflow-y-auto min-[1001px]:[scrollbar-color:currentcolor_transparent] min-[1001px]:[scrollbar-width:thin]">
+        <ul className="grid gap-space-16 pt-space-10 pb-2 min-[1001px]:max-h-[clamp(280px,calc(100svh-560px),560px)] min-[1001px]:[scrollbar-width:thin] min-[1001px]:[scrollbar-color:currentcolor_transparent] min-[1001px]:overflow-x-hidden min-[1001px]:overflow-y-auto">
             {[...lines, ...packages]
                 .toSorted((one, other) => one.position - other.position)
                 .map((entry) =>

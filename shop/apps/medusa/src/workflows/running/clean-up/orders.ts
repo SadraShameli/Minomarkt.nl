@@ -53,11 +53,11 @@ const WAITING_REFUNDS: readonly RefundState[] = [
     RefundState.Waiting,
     RefundState.AtMollie,
 ];
-const WAITING_PAYMENTS: readonly PaymentState[] = [
+const WAITING_PAYMENTS: readonly PaymentState[] = new Set([
     PaymentState.Creating,
     PaymentState.Open,
     PaymentState.Pending,
-];
+]);
 const WAITING_PRIVACY: readonly PrivacyState[] = [
     PrivacyState.Confirmed,
     PrivacyState.Waiting,
@@ -136,7 +136,7 @@ async function mustWait(
         refunds.length > 0 ||
         booked.length > 0 ||
         chargebacks.length > 0 ||
-        online.some(({ state }) => WAITING_PAYMENTS.includes(state)) ||
+        online.some(({ state }) => WAITING_PAYMENTS.has(state)) ||
         hasOpenPrivacyRequest(scope, record)
     );
 }

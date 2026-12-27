@@ -84,7 +84,7 @@ const PATHS_WITHOUT_SLASH = [
     '/wp-json',
 ] as const;
 
-const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
+const READING_METHODS: readonly string[] = new Set(['GET', 'HEAD']);
 
 const FILE_NAME = /\.[^/]+$/;
 
@@ -125,7 +125,7 @@ function hasSiteKey(request: NextRequest): boolean {
 
 function needsSlash(request: NextRequest, path: string): boolean {
     return (
-        READING_METHODS.includes(request.method) &&
+        READING_METHODS.has(request.method) &&
         !path.endsWith('/') &&
         !FILE_NAME.test(path) &&
         !PATHS_WITHOUT_SLASH.some((parent) => isUnder(path, parent))
@@ -169,7 +169,7 @@ function pageShownAtHome({
     method,
     nextUrl: { searchParams },
 }: NextRequest): string | undefined {
-    if (READING_METHODS.includes(method)) {
+    if (READING_METHODS.has(method)) {
         return SHOWN_AT_HOME.find(([name]) => searchParams.has(name))?.[1];
     }
     return method === 'POST' && searchParams.has(STOP_LINK)

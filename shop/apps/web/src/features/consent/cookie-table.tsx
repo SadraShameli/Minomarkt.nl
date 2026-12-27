@@ -83,7 +83,7 @@ function StoredTable({
     return (
         <div {...PART}>
             <Table
-                className="table-fixed text-[16px] desktop:text-[16px] desktop:max-[1340px]:text-[16px] narrow:text-[16px] tablet:text-[16px] min-[1341px]:text-[16px] @max-[680px]:block"
+                className="table-fixed text-[16px] desktop:text-[16px] desktop:max-[1340px]:text-[16px] min-[1341px]:text-[16px] @max-[680px]:block narrow:text-[16px] tablet:text-[16px]"
                 variant="white"
             >
                 <TableHeader className="@max-[680px]:sr-only">

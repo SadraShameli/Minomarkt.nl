@@ -45,14 +45,14 @@ const NO_ANSWER_TEXTS: Readonly<Record<WayToPay, string>> = {
         'Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw bestelt.',
 };
 
-const TIME_CODES: readonly ProblemCode[] = [
+const TIME_CODES: readonly ProblemCode[] = new Set([
     ProblemCode.DayClosed,
     ProblemCode.NoTimeLeft,
     ProblemCode.PreorderOtherDay,
     ProblemCode.TimeFull,
     ProblemCode.TimeInvalid,
     ProblemCode.TimeNotOffered,
-];
+]);
 
 function rest(milliseconds: number): Promise<void> {
     return new Promise((resolve) => {
@@ -93,7 +93,7 @@ export function noAnswerText(way: WayToPay): string {
 }
 
 export function changesTimes({ code }: ShopProblem): boolean {
-    return TIME_CODES.includes(code);
+    return TIME_CODES.has(code);
 }
 
 function entryFieldOf(field: CheckoutField): EntryField {

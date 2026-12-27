@@ -6,7 +6,7 @@ import { readInput } from '~/api/read-input';
 import { confirmPrivacy } from '~/workflows/account/privacy-request';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<PrivacyAsked>,
 ): Promise<void> {
     const { result } = await confirmPrivacy(scope).run({

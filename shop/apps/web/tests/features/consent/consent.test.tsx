@@ -108,7 +108,7 @@ describe('saving a choice', () => {
         expect(document.cookie).not.toMatch(/_ga|_clck|mino_origin/);
         expect(document.cookie).toContain('mino_cart_count=2');
         expect(document.cookie).toContain('payload-theme=light');
-        expect(written.mock.calls.join()).not.toContain('__Host-');
+        expect(written.mock.calls.join(',')).not.toContain('__Host-');
         expect(window.sessionStorage.getItem('sentryReplaySession')).toBeNull();
         expect(window.sessionStorage.getItem('mino-checkout-draft')).toBe('{}');
         expect(

@@ -8,7 +8,7 @@ import { readInput } from '~/api/read-input';
 import { setPassword } from '~/workflows/account/passwords';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<Session>,
 ): Promise<void> {
     const input = readInput(SetPasswordInput, body);

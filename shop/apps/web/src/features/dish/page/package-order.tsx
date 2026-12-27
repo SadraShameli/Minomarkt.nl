@@ -1,9 +1,8 @@
 'use client';
 
 import { OrderPageLink } from '~/components/page/order-page-link';
-import { OrderButton, useVisitor } from '~/features/menu';
-
 import type { PackageToOrder } from '~/features/dish/package-choices';
+import { OrderButton, useVisitor } from '~/features/menu';
 
 interface PackageOrderProps {
     readonly className?: string;

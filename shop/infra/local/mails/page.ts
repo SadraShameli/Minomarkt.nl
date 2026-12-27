@@ -143,14 +143,16 @@ export function listPage(
     templates: readonly TemplateLink[],
     kept: readonly KeptLink[],
 ): string {
-    const groups = templates.length
-        ? [...Map.groupBy(templates, ({ group }) => group)]
-              .map(([group, entries]) => templateGroup(group, entries))
-              .join('')
-        : '<p>Er zijn nog geen berichten gemaakt.</p>';
-    const messages = kept.length
-        ? `<ul>${kept.map(keptRow).join('')}</ul>`
-        : '<p>De winkel op deze computer heeft nog niets bewaard.</p>';
+    const groups =
+        templates.length > 0
+            ? [...Map.groupBy(templates, ({ group }) => group)]
+                  .map(([group, entries]) => templateGroup(group, entries))
+                  .join('')
+            : '<p>Er zijn nog geen berichten gemaakt.</p>';
+    const messages =
+        kept.length > 0
+            ? `<ul>${kept.map(keptRow).join('')}</ul>`
+            : '<p>De winkel op deze computer heeft nog niets bewaard.</p>';
     return wholePage(
         'Alle berichten',
         `<h1>Alle berichten</h1>
@@ -182,8 +184,8 @@ function shownMessage(shown: Shown): string {
         const address = shown.htmlAddress;
         parts.push(
             ...Object.values(Look).map((look) => mailLook(address, look)),
+            '<h4>Gewone tekst</h4>',
         );
-        parts.push('<h4>Gewone tekst</h4>');
     }
     if (shown.channel === MessageChannel.Sms) {
         const { characters, messages, isUnicode } = smsLength(shown.text);
@@ -192,7 +194,7 @@ function shownMessage(shown: Shown): string {
         );
     }
     parts.push(`<pre>${escape(shown.text)}</pre>`);
-    if (shown.buttons.length) {
+    if (shown.buttons.length > 0) {
         parts.push(
             `<ul>${shown.buttons.map((button) => `<li>${/^https?:\/\//i.test(button.address) ? link(button.address, button.text) : `${escape(button.text)} <span class="quiet">${escape(button.address)}</span>`}</li>`).join('')}</ul>`,
         );
@@ -205,14 +207,15 @@ export function messagePage(
     about: string,
     variants: readonly Variant[],
 ): string {
-    const body = variants.length
-        ? variants
-              .map(
-                  (variant) =>
-                      `<section><h2>${escape(variant.name)}</h2>${variant.fault ? `<p><strong>Dit voorbeeld kan niet worden getoond.</strong></p><pre>${escape(variant.fault)}</pre>` : ''}${variant.shown ? shownMessage(variant.shown) : ''}</section>`,
-              )
-              .join('')
-        : '<p>Dit bericht heeft nog geen voorbeeld.</p>';
+    const body =
+        variants.length > 0
+            ? variants
+                  .map(
+                      (variant) =>
+                          `<section><h2>${escape(variant.name)}</h2>${variant.fault ? `<p><strong>Dit voorbeeld kan niet worden getoond.</strong></p><pre>${escape(variant.fault)}</pre>` : ''}${variant.shown ? shownMessage(variant.shown) : ''}</section>`,
+                  )
+                  .join('')
+            : '<p>Dit bericht heeft nog geen voorbeeld.</p>';
     return wholePage(
         title,
         `<p><a href="/">Alle berichten</a></p><h1>${escape(title)}</h1><p class="quiet">${escape(about)}</p>${body}`,

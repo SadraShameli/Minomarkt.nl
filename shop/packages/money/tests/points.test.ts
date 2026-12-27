@@ -55,8 +55,8 @@ describe('readPointsRules', () => {
 
     it('gives and takes nothing when the programme is off', () => {
         const rules = readPointsRules({ ...settings, enabled: false });
-        expect(pointsEarned(2_000, rules)).toBe(0);
-        expect(pointsDiscount(100, 2_000, rules, false)).toBe(0);
+        expect(pointsEarned(2000, rules)).toBe(0);
+        expect(pointsDiscount(100, 2000, rules, false)).toBe(0);
     });
 });
 
@@ -84,7 +84,7 @@ describe('pointsDiscount', () => {
         [200, 2200, percent, 440],
         [200, 2200, fixed, 500],
         [100, 2220, percent, 444],
-        [55, 9_999, { valueHundredths: 130 }, 71],
+        [55, 9999, { valueHundredths: 130 }, 71],
     ])('gives for %i points on %i cents', (points, goods, changes, cents) => {
         const rules = { ...RULES, ...changes };
         expect(pointsDiscount(points, goods, rules, false)).toBe(cents);

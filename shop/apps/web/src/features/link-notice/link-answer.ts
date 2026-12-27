@@ -25,16 +25,16 @@ export const NOTHING_ASKED: LinkAnswer = {
     state: LinkState.Asking,
 };
 
-const LINK_PROBLEMS: readonly ProblemCode[] = [
+const LINK_PROBLEMS: readonly ProblemCode[] = new Set([
     ProblemCode.DetailsMissing,
     ProblemCode.LinkExpired,
     ProblemCode.LinkUnknown,
     ProblemCode.LinkUsed,
     ProblemCode.NotFound,
-];
+]);
 
 export function isWrongLink({ code }: Refusal): boolean {
-    return LINK_PROBLEMS.includes(code);
+    return LINK_PROBLEMS.has(code);
 }
 
 export function answerAfter(

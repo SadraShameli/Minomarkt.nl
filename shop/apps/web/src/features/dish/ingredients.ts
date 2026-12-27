@@ -8,7 +8,7 @@ function asList(text: string): string {
         .toLocaleLowerCase('nl')
         .split(/,|\ben\b/)
         .map((part) => part.replace(LIST_END, '').trim())
-        .join();
+        .join(',');
 }
 
 export function ingredientsOf({

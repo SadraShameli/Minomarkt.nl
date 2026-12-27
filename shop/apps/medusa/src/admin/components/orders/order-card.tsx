@@ -23,11 +23,11 @@ function Money({ order }: Pick<OrderCardProps, 'order'>) {
     const { method, payState, toCollectCents, totalCents, way } = order;
     const isPaid = payState === PayState.Paid && toCollectCents === 0;
     const name =
-        method !== null
-            ? PAY_METHOD_NAMES[method]
-            : way === WayToPay.Cash
-              ? PAY_METHOD_NAMES[WayToPay.Cash]
-              : null;
+        method === null
+            ? way === WayToPay.Cash
+                ? PAY_METHOD_NAMES[WayToPay.Cash]
+                : null
+            : PAY_METHOD_NAMES[method];
     return (
         <div>
             <Text size="small">

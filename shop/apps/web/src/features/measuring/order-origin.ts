@@ -53,8 +53,8 @@ const AD_PARAMETER = 'gclid';
 const CAMPAIGN_START = 'utm_';
 const DETAIL_SEPARATOR = ' / ';
 const GOOGLE = 'google';
-const GOOGLE_BUSINESS_MEDIUMS = ['gbp', 'maps', 'local'];
-const GOOGLE_ADS_MEDIUMS = ['cpc', 'ppc', 'paid', 'ads'];
+const GOOGLE_BUSINESS_MEDIUMS = new Set(['gbp', 'maps', 'local']);
+const GOOGLE_ADS_MEDIUMS = new Set(['cpc', 'ppc', 'paid', 'ads']);
 const EMAIL_MEDIUM = 'email';
 const GOOGLE_SIGN_IN_HOST = 'accounts.google.com';
 
@@ -177,12 +177,12 @@ function detailOf(...parts: readonly string[]): string {
 function campaignSource({ kind, medium, source }: Arrival): OrderSource {
     const from = source.toLowerCase();
     const by = medium.toLowerCase();
-    if (from === GOOGLE && GOOGLE_BUSINESS_MEDIUMS.includes(by)) {
+    if (from === GOOGLE && GOOGLE_BUSINESS_MEDIUMS.has(by)) {
         return OrderSource.GoogleBusiness;
     }
     if (
         kind === ArrivalKind.Ad ||
-        (from === GOOGLE && GOOGLE_ADS_MEDIUMS.includes(by))
+        (from === GOOGLE && GOOGLE_ADS_MEDIUMS.has(by))
     ) {
         return OrderSource.GoogleAds;
     }
@@ -222,11 +222,14 @@ export function readOrderOrigin(cookies: string): OrderOrigin {
                         : detailOf(medium, campaign),
             };
         }
-        case ArrivalKind.Search:
+        case ArrivalKind.Search: {
             return { source: OrderSource.SearchEngine, detail: source };
-        case ArrivalKind.Site:
+        }
+        case ArrivalKind.Site: {
             return { source: siteSource(host), detail: host };
-        case ArrivalKind.Direct:
+        }
+        case ArrivalKind.Direct: {
             return { source: OrderSource.Direct, detail: '' };
+        }
     }
 }

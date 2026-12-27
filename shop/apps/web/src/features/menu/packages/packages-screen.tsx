@@ -11,12 +11,12 @@ import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Pager } from '~/components/page/pager';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
-import { cn } from '~/lib/utils';
-
 import { DishPhoto } from '~/features/menu/dish-photo';
 import { MeasureResults } from '~/features/menu/measure-lists';
 import { looksInList, PackageCard } from '~/features/menu/package-card';
 import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
+import { cn } from '~/lib/utils';
+
 import {
     PACKAGES_PATH,
     PackagesParameter,
@@ -101,7 +101,7 @@ export function PackagesScreen({
                             [FilterName.BundleSearch]:
                                 view.word === '' ? [] : [view.word],
                         }}
-                        results={view.packages.map(({ id }) => id).join()}
+                        results={view.packages.map(({ id }) => id).join(',')}
                     />
                     <ListResults>
                         {view.packages.length === 0 ? (

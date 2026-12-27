@@ -54,8 +54,8 @@ const showFaults: MiddlewareFn<ShopContext> = async (context, next) => {
             } else {
                 await answerShort(context, problemText(problem));
             }
-        } catch (unanswered) {
-            reportFault(unanswered, context.shop.bot);
+        } catch (error) {
+            reportFault(error, context.shop.bot);
         }
     }
 };

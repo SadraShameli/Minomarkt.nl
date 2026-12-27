@@ -88,8 +88,9 @@ function dayOfSubject(subject: string | null): string {
 
 function textOf(values: StaffLogValues): string {
     switch (values.action) {
-        case StaffAction.AvailabilitySet:
+        case StaffAction.AvailabilitySet: {
             return availabilityText(values);
+        }
         case StaffAction.CouponMake: {
             const { code, isNew } = values.details;
             return `${Sign.Coupon} Kortingscode ${code ?? ''} ${
@@ -103,16 +104,19 @@ function textOf(values: StaffLogValues): string {
             const name = values.title ? ` ${values.title}` : '';
             return `${Sign.Calendar} Bestelling${name} verzet${from}${to}`;
         }
-        case StaffAction.PickupClose:
+        case StaffAction.PickupClose: {
             return `${Sign.Locked} Afhalen gesloten${dayOfSubject(values.subject)}`;
-        case StaffAction.PickupReopen:
+        }
+        case StaffAction.PickupReopen: {
             return `${Sign.Calendar} Afhalen weer open${dayOfSubject(values.subject)}`;
+        }
         case StaffAction.PointsCorrect: {
             const { points = 0 } = values.details;
             return `${Sign.Points} Mino Punten gecorrigeerd: ${points > 0 ? '+' : ''}${points}`;
         }
-        case StaffAction.SystemRefresh:
+        case StaffAction.SystemRefresh: {
             return `${Sign.Sweep} De cache van de website is geleegd`;
+        }
     }
 }
 

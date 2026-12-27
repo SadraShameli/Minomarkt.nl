@@ -36,10 +36,10 @@ const ACTIONS: Readonly<Record<JobState, readonly JobAction[]>> = {
     [JobState.Cancelled]: [JobAction.PrintAgain],
 };
 
-const NEEDS_DEFAULT_STATION: readonly JobAction[] = [
+const NEEDS_DEFAULT_STATION: readonly JobAction[] = new Set([
     JobAction.Release,
     JobAction.PrintAgain,
-];
+]);
 
 function whyNot(
     action: JobAction,
@@ -52,7 +52,7 @@ function whyNot(
     if (order === null || !mayPrint(order.state)) {
         return WhyNot.OrderNotPrintable;
     }
-    return NEEDS_DEFAULT_STATION.includes(action) && stationId === null
+    return NEEDS_DEFAULT_STATION.has(action) && stationId === null
         ? WhyNot.NoStation
         : null;
 }

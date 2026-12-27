@@ -81,24 +81,27 @@ function requestsOf(scope: MedusaContainer): RequestsService {
 
 function contactOf({ answers, form }: RequestInput) {
     switch (form) {
-        case FormKind.Catering:
+        case FormKind.Catering: {
             return {
                 email: null,
                 name: answers.name,
                 phone: cleanPhone(answers.phone),
             };
-        case FormKind.Contact:
+        }
+        case FormKind.Contact: {
             return {
                 email: answers.email.toLowerCase(),
                 name: answers.name,
                 phone: null,
             };
-        case FormKind.Newsletter:
+        }
+        case FormKind.Newsletter: {
             return {
                 email: answers.email.toLowerCase(),
                 name: null,
                 phone: null,
             };
+        }
     }
 }
 
@@ -363,18 +366,21 @@ export const takeRequest = createWorkflow(
             transform({ taken, verdict }, (work): TakenRequest => {
                 const isJudgedReal = work.verdict.box === RequestBox.Active;
                 switch (work.taken.as) {
-                    case TakenAs.Dropped:
+                    case TakenAs.Dropped: {
                         return { isJudgedReal, requestId: null };
-                    case TakenAs.New:
+                    }
+                    case TakenAs.New: {
                         return {
                             isJudgedReal,
                             requestId: work.taken.request.id,
                         };
-                    case TakenAs.Repeat:
+                    }
+                    case TakenAs.Repeat: {
                         return {
                             isJudgedReal,
                             requestId: work.taken.requestId,
                         };
+                    }
                 }
             }),
         );

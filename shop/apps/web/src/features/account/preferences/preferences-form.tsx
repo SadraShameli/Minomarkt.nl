@@ -13,13 +13,19 @@ import {
 import { showMessage } from '~/components/messages';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
-import { answerInTime } from '~/lib/answer-in-time';
-
 import { PARTS, SaveRow } from '~/features/account/account-part';
-import { AddressResult, OTHER_CUSTOMER } from '~/features/account/addresses/answers';
+import {
+    AddressResult,
+    OTHER_CUSTOMER,
+} from '~/features/account/addresses/answers';
 import { showFault } from '~/features/account/details/follow-refusal';
 import { keepDraft, takeDraft } from '~/features/account/form-draft';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { answerInTime } from '~/lib/answer-in-time';
+
 import { submitPreferences } from './actions';
 import { Messages } from './messages';
 import { PickupTime } from './pickup-time';
@@ -89,19 +95,22 @@ export function PreferencesForm({
             return;
         }
         switch (answer.result) {
-            case AddressResult.Done:
+            case AddressResult.Done: {
                 setStored(answer.saved);
                 setChosen(answer.saved);
                 showMessage(resultMessage(answer.newsletterChange));
                 router.refresh();
                 break;
-            case AddressResult.OtherCustomer:
+            }
+            case AddressResult.OtherCustomer: {
                 showFault(OTHER_CUSTOMER);
                 router.refresh();
                 break;
-            case AddressResult.Refused:
+            }
+            case AddressResult.Refused: {
                 showFault(GENERAL_FAULT);
                 break;
+            }
             case AddressResult.SignedOut: {
                 const { pickupTime, ...messages } = changes;
                 keepDraft(draftOwner, {

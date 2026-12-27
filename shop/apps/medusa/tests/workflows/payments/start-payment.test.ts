@@ -28,7 +28,7 @@ const MINUTE = 60_000;
 const SHOP = 'http://127.0.0.1:1';
 
 const { place, readKey } = vi.hoisted(() => ({
-    place: {} as { MOLLIE_API_ENDPOINT?: string },
+    place: {},
     readKey: vi.fn(),
 }));
 

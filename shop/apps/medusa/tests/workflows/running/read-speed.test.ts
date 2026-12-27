@@ -11,8 +11,8 @@ import {
 
 const { environment, settings } = vi.hoisted(() => ({
     environment: {
-        SENTRY_ORGANIZATION: 'invented' as string | undefined,
-        SENTRY_READ_KEY: 'invented-word' as string | undefined,
+        SENTRY_ORGANIZATION: 'invented',
+        SENTRY_READ_KEY: 'invented-word',
     },
     settings: { serverDsn: 'https://a@o1.ingest.de.sentry.io/2' },
 }));

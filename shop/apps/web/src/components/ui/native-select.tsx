@@ -31,7 +31,7 @@ function NativeSelect({
                             fieldLook,
                             fieldHeight,
                             'peer flex cursor-pointer appearance-none items-center pr-space-52 pl-space-20 supports-[appearance:base-select]:[appearance:base-select] [&::picker-icon]:hidden',
-                            '[&::picker(select)]:my-2 [&::picker(select)]:max-h-88 [&::picker(select)]:rounded-corner-28 [&::picker(select)]:border-0 [&::picker(select)]:bg-white [&::picker(select)]:p-space-10 [&::picker(select)]:text-17 [&::picker(select)]:font-medium [&::picker(select)]:text-primary-950 [&::picker(select)]:shadow-popover [&::picker(select)]:[appearance:base-select]',
+                            '[&::picker(select)]:my-2 [&::picker(select)]:max-h-88 [&::picker(select)]:[appearance:base-select] [&::picker(select)]:rounded-corner-28 [&::picker(select)]:border-0 [&::picker(select)]:bg-white [&::picker(select)]:p-space-10 [&::picker(select)]:text-17 [&::picker(select)]:font-medium [&::picker(select)]:text-primary-950 [&::picker(select)]:shadow-popover',
                             className,
                         )}
                         {...props}
@@ -56,7 +56,7 @@ function NativeSelectOption({
         <option
             data-slot="native-select-option"
             className={cn(
-                'flex min-h-size-48 cursor-pointer items-center rounded-corner-16 bg-white px-space-14 py-2 text-primary-950 transition-[background-color] not-first:mt-0.5 hover:bg-primary-100 focus-visible:bg-primary-100 focus-visible:outline-2 focus-visible:-outline-offset-2 checked:bg-primary-950 checked:text-white disabled:not-checked:cursor-default disabled:not-checked:text-primary-400 [&::checkmark]:hidden',
+                'flex min-h-size-48 cursor-pointer items-center rounded-corner-16 bg-white px-space-14 py-2 text-primary-950 transition-[background-color] not-first:mt-0.5 checked:bg-primary-950 checked:text-white hover:bg-primary-100 focus-visible:bg-primary-100 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:not-checked:cursor-default disabled:not-checked:text-primary-400 [&::checkmark]:hidden',
                 className,
             )}
             {...props}

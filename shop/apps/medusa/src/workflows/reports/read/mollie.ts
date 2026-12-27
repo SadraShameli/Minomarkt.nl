@@ -101,15 +101,15 @@ export interface Compared {
     readonly returned: readonly ShopItem[];
 }
 
-const OPEN_REFUNDS: readonly RefundState[] = [
+const OPEN_REFUNDS: readonly RefundState[] = new Set([
     RefundState.Requested,
     RefundState.Waiting,
-];
+]);
 
-const NOTHING_HAPPENED: readonly ItemState[] = [
+const NOTHING_HAPPENED: readonly ItemState[] = new Set([
     ItemState.NotPaid,
     ItemState.Failed,
-];
+]);
 
 function add<Row>(rows: readonly Row[], centsOf: (row: Row) => number): number {
     return rows.reduce((total, row) => total + centsOf(row), 0);
@@ -139,8 +139,7 @@ export function compareItems(
         const mollie = theirs.get(key);
         const shop = ours.get(key);
         const happened = [mollie, shop].some(
-            (item) =>
-                item !== undefined && !NOTHING_HAPPENED.includes(item.state),
+            (item) => item !== undefined && !NOTHING_HAPPENED.has(item.state),
         );
         if (!happened) {
             continue;
@@ -327,7 +326,7 @@ async function readShop(
 }
 
 function signedCents({ cents: amount, kind, state }: MoneyItem): number {
-    if (NOTHING_HAPPENED.includes(state) || state === ItemState.Returned) {
+    if (NOTHING_HAPPENED.has(state) || state === ItemState.Returned) {
         return 0;
     }
     return kind === ItemKind.Payment ? amount : 0 - amount;
@@ -412,7 +411,7 @@ function reasonOf(money: MoneyRows): DifferenceReason | null {
     if (isByHand) {
         return DifferenceReason.ByHand;
     }
-    if (money.refunds.some(({ state }) => OPEN_REFUNDS.includes(state))) {
+    if (money.refunds.some(({ state }) => OPEN_REFUNDS.has(state))) {
         return DifferenceReason.OpenRefund;
     }
     return onlineOf(money, null) === mollieOfAllDays(money)

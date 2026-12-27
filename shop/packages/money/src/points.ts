@@ -7,7 +7,7 @@ import { WHOLE_IN_HUNDREDTHS } from './vat.ts';
 
 const HUNDREDTHS_IN_CENT = 100;
 const RATE_DECIMALS = 1;
-const TENTHS_PER_CENT_IN_POINT = 1_000;
+const TENTHS_PER_CENT_IN_POINT = 1000;
 const PERCENT_DECIMALS = 2;
 const MILLIONTHS = 1_000_000;
 
@@ -28,9 +28,10 @@ export type PointsBalance = { earned: number; spent: number };
 
 function readMaximum(settings: PointsForSite): PointsLimit {
     switch (settings.maximumKind) {
-        case PointsMaximum.None:
+        case PointsMaximum.None: {
             return { kind: PointsMaximum.None };
-        case PointsMaximum.Percent:
+        }
+        case PointsMaximum.Percent: {
             return {
                 kind: PointsMaximum.Percent,
                 percentHundredths: toWholeParts(
@@ -38,11 +39,13 @@ function readMaximum(settings: PointsForSite): PointsLimit {
                     PERCENT_DECIMALS,
                 ),
             };
-        case PointsMaximum.Fixed:
+        }
+        case PointsMaximum.Fixed: {
             return {
                 kind: PointsMaximum.Fixed,
                 amountCents: settings.maximumValue,
             };
+        }
     }
 }
 
@@ -64,17 +67,20 @@ export function worthOfPoints(points: number, valueHundredths: number): number {
 
 function maximumCents(goodsCents: number, maximum: PointsLimit): number {
     switch (maximum.kind) {
-        case PointsMaximum.None:
+        case PointsMaximum.None: {
             return goodsCents;
-        case PointsMaximum.Percent:
+        }
+        case PointsMaximum.Percent: {
             return shareOf(
                 goodsCents,
                 maximum.percentHundredths,
                 WHOLE_IN_HUNDREDTHS,
                 Rounding.Down,
             );
-        case PointsMaximum.Fixed:
+        }
+        case PointsMaximum.Fixed: {
             return maximum.amountCents;
+        }
     }
 }
 

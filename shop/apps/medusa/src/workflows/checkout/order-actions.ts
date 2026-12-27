@@ -33,10 +33,10 @@ import { startCancel } from '../refunds/cancel-order.ts';
 
 type WayBack = keyof Pick<OrderView['possible'], 'otherWay' | 'pay'>;
 
-const CANCELLED: readonly OrderState[] = [
+const CANCELLED: readonly OrderState[] = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
-];
+]);
 
 async function requireOnline(method: PayMethod): Promise<void> {
     requireWayThatIsOn(
@@ -104,7 +104,7 @@ export async function cancelOwnOrder(
     input: ActorInput & { readonly orderId: string },
 ): Promise<void> {
     const { state } = await readOrderRecord(scope, input.orderId);
-    if (!CANCELLED.includes(state)) {
+    if (!CANCELLED.has(state)) {
         await startCancel(scope, {
             ...input,
             cause: CancelCause.Customer,

@@ -317,17 +317,21 @@ const refundStraight = createStep(
             amountCents,
         });
         switch (answer.result) {
-            case MollieResult.Done:
+            case MollieResult.Done: {
                 return new StepResponse(answer.value.id);
-            case MollieResult.Waiting:
+            }
+            case MollieResult.Waiting: {
                 return throwProblem(ProblemCode.RefundWaiting, {});
-            case MollieResult.Refused:
+            }
+            case MollieResult.Refused: {
                 container
                     .resolve(ContainerRegistrationKeys.LOGGER)
                     .warn(`Refund ${key} at Mollie: ${answer.detail}`);
                 return throwProblem(ProblemCode.RefundRefused, {});
-            case MollieResult.NoAnswer:
+            }
+            case MollieResult.NoAnswer: {
                 return throwProblem(ProblemCode.PaymentUnanswered, {});
+            }
         }
     },
 );
@@ -496,15 +500,18 @@ const saveAnswer = createStep(
                 });
                 break;
             }
-            case RefundAnswer.Waiting:
+            case RefundAnswer.Waiting: {
                 await save({ state: RefundState.Waiting });
                 break;
-            case RefundAnswer.NoAnswer:
+            }
+            case RefundAnswer.NoAnswer: {
                 await save({});
                 break;
-            case RefundAnswer.Refused:
+            }
+            case RefundAnswer.Refused: {
                 await save({ state: RefundState.Failed, failed_at: now });
                 break;
+            }
         }
         return new StepResponse<null, RefundRow | null>(null, refund);
     },
@@ -571,12 +578,15 @@ const saveReturn = createWorkflow(
 
 export function answerOf(error: unknown): RefundAnswer {
     switch (readProblem(error)?.code) {
-        case ProblemCode.RefundWaiting:
+        case ProblemCode.RefundWaiting: {
             return RefundAnswer.Waiting;
-        case ProblemCode.RefundRefused:
+        }
+        case ProblemCode.RefundRefused: {
             return RefundAnswer.Refused;
-        default:
+        }
+        default: {
             return RefundAnswer.NoAnswer;
+        }
     }
 }
 

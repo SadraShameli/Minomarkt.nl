@@ -84,12 +84,15 @@ function measure(menu: MenuIndex, scale = 1): MeasuredMenu {
 
 function nameOf({ block }: PlacedBlock): string {
     switch (block.kind) {
-        case BlockKind.Heading:
+        case BlockKind.Heading: {
             return `# ${block.category.name}`;
-        case BlockKind.Dish:
+        }
+        case BlockKind.Dish: {
             return block.item.id;
-        default:
+        }
+        default: {
             return block.kind;
+        }
     }
 }
 

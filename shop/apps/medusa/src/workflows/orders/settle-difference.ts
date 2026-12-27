@@ -38,17 +38,17 @@ export interface SettledDifference {
 
 const NOTHING_TO_SETTLE: SettledDifference = { payAddress: null, refunds: [] };
 
-const STILL_TO_PAY: readonly OrderState[] = [
+const STILL_TO_PAY: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
-];
+]);
 
-const PAYMENT_CAN_FOLLOW: readonly (ProblemCode | undefined)[] = [
+const PAYMENT_CAN_FOLLOW: readonly (ProblemCode | undefined)[] = new Set([
     ProblemCode.PaymentNotPossible,
     ProblemCode.PaymentUnanswered,
-];
+]);
 
 const readChangedOrder = createStep(
     'read-changed-order',
@@ -96,7 +96,7 @@ async function payOnline(
         });
         ({ payAddress } = result);
     } catch (error) {
-        if (!PAYMENT_CAN_FOLLOW.includes(readProblem(error)?.code)) {
+        if (!PAYMENT_CAN_FOLLOW.has(readProblem(error)?.code)) {
             throw error;
         }
     }
@@ -118,7 +118,7 @@ async function mustPayOnline(
         readOrderMoney(scope, orderId),
     ]);
     return (
-        STILL_TO_PAY.includes(state) &&
+        STILL_TO_PAY.has(state) &&
         decideSettlement(state, money, way).settlement === Settlement.PayOnline
     );
 }

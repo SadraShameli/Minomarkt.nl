@@ -31,12 +31,12 @@ export async function requireLastChange(
     return change;
 }
 
-const STAFF_STEPS: readonly OrderState[] = [
+const STAFF_STEPS: readonly OrderState[] = new Set([
     OrderState.Preparing,
     OrderState.Ready,
     OrderState.PickedUp,
     OrderState.NotPickedUp,
-];
+]);
 
 type StepAction =
     typeof StaffAction.OrderCorrectStep | typeof StaffAction.OrderStep;
@@ -59,7 +59,7 @@ export function actionOfStep({
     if (CORRECT_STEPS[from].includes(to)) {
         return StaffAction.OrderCorrectStep;
     }
-    return STAFF_STEPS.includes(to) && ORDER_STEPS[from].includes(to)
+    return STAFF_STEPS.has(to) && ORDER_STEPS[from].includes(to)
         ? StaffAction.OrderStep
         : null;
 }

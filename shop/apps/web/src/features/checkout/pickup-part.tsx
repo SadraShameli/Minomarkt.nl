@@ -67,7 +67,7 @@ function ReasonOfNoTimes({
         return (
             <PickupNote icon={IconName.Clock}>
                 Er zijn nu geen afhaaltijden.{' '}
-                <a className="font-bold link-line-always" href={contactUrl}>
+                <a className="link-line-always font-bold" href={contactUrl}>
                     Neem contact met ons op.
                 </a>
             </PickupNote>

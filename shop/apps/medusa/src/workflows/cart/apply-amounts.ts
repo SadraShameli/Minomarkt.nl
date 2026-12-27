@@ -15,7 +15,7 @@ import {
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
-import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
+import { AmountPart, type DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -317,11 +317,9 @@ function missingLinks(
     { id: cartId, promotions }: ShopCart,
     coupons: readonly CheckedCoupon[],
 ): CouponLink[] {
-    const linked = promotions.map(({ id }) => id);
+    const linked = new Set(promotions.map(({ id }) => id));
     return coupons.flatMap(({ problem, promotionId }) =>
-        problem === null &&
-        promotionId !== null &&
-        !linked.includes(promotionId)
+        problem === null && promotionId !== null && !linked.has(promotionId)
             ? [{ cartId, promotionId }]
             : [],
     );

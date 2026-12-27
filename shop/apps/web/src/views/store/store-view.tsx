@@ -10,7 +10,6 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
 import { cn } from '~/lib/utils';
 import type { ContentBlock, LogoView } from '~/server/content';
-
 import { anchorsOf } from '~/views/anchors';
 import { actionOf } from '~/views/parts/actions';
 import { Words } from '~/views/parts/block-values';
@@ -33,6 +32,7 @@ import {
     VisitWords,
 } from '~/views/parts/visit';
 import type { ViewProps } from '~/views/types';
+
 import { type Department, Departments } from './departments';
 
 const DepartmentValues = z.object({ parts: PartValues, title: Words });
@@ -94,9 +94,9 @@ function Picture({
 
     return (
         drawing && (
-            <div className="flex h-[46vw] items-center justify-evenly gap-3.5 bg-primary-700 p-4 min-[560px]:max-desktop:h-[36vw] desktop:absolute desktop:inset-[44px_24px_150px] desktop:h-auto desktop:flex-col desktop:justify-center desktop:gap-8 desktop:p-0 narrow:inset-[76px_14px_150px] narrow:gap-4.5 low:inset-[24px_24px_120px] low:gap-3.5">
+            <div className="flex h-[46vw] items-center justify-evenly gap-3.5 bg-primary-700 p-4 min-[560px]:max-desktop:h-[36vw] desktop:absolute desktop:inset-[44px_24px_150px] desktop:h-auto desktop:flex-col desktop:justify-center desktop:gap-8 desktop:p-0 low:inset-[24px_24px_120px] low:gap-3.5 narrow:inset-[76px_14px_150px] narrow:gap-4.5">
                 <NamedDrawing
-                    className="h-size-120 min-[560px]:h-size-200 narrow:h-[120px] low:h-[110px] [&_svg]:h-full [&_svg]:w-auto"
+                    className="h-size-120 min-[560px]:h-size-200 low:h-[110px] narrow:h-[120px] [&_svg]:h-full [&_svg]:w-auto"
                     name={drawing}
                 />
                 {drawing === DrawingName.Parcel && (
@@ -204,7 +204,7 @@ export async function StoreView({ page, searchParams }: ViewProps) {
                     visit?.hours
                         ? [
                               <StoreStatus
-                                  className="mt-3 smallest:mt-2 max-[340px]:min-h-[2.5em] desktop:mt-5"
+                                  className="mt-3 max-[340px]:min-h-[2.5em] desktop:mt-5 smallest:mt-2"
                                   key="status"
                                   status={visit.hours}
                               />,
@@ -221,7 +221,7 @@ export async function StoreView({ page, searchParams }: ViewProps) {
                     )
                 }
                 photoCover={
-                    <span className="shutter-slats pointer-events-none absolute inset-x-0 -top-0.5 bottom-0 -translate-y-[102%] border-b-[22px] border-primary-950 [@media(scripting:enabled)]:motion-safe:animate-shutter" />
+                    <span className="pointer-events-none absolute inset-x-0 -top-0.5 bottom-0 -translate-y-[102%] border-b-[22px] border-primary-950 shutter-slats [@media(scripting:enabled)]:motion-safe:animate-shutter" />
                 }
                 text={opening.text}
                 title={opening.title}

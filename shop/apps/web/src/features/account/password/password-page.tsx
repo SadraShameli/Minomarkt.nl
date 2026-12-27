@@ -10,10 +10,10 @@ import {
     accountProblemText,
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import { lookAtLink, readSettings } from '~/server/shop';
-
 import { readLinkCode } from '~/features/account/link/link-cookie';
 import { AuthFrame } from '~/features/account/sign-in/auth-frame';
+import { lookAtLink, readSettings } from '~/server/shop';
+
 import { PasswordColumn } from './password-column';
 
 type PasswordStart = Omit<ComponentProps<typeof PasswordColumn>, 'undone'>;

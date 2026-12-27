@@ -136,10 +136,10 @@ async function noteFailure(
     await systemOf(scope).updateJobRuns({ id, error, finished_at: failedAt });
     try {
         await alertWhenBroken(scope, started, failedAt);
-    } catch (cause) {
+    } catch (error) {
         captureException(
             new Error('The alert about a failed job was not queued', {
-                cause,
+                cause: error,
             }),
             { tags: { job } },
         );
@@ -198,11 +198,11 @@ async function runAlone(
             },
             { expire: LOCK_SECONDS, timeout: LOCK_WAIT_SECONDS },
         );
-    } catch (fault) {
-        if (!hasStarted && readProblem(fault)?.code === ProblemCode.Busy) {
+    } catch (error) {
+        if (!hasStarted && readProblem(error)?.code === ProblemCode.Busy) {
             return { outcome: JobOutcome.AlreadyRan };
         }
-        throw fault;
+        throw error;
     }
 }
 

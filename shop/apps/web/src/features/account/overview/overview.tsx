@@ -4,14 +4,17 @@ import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { cn } from '~/lib/utils';
-
-import { ACCOUNT_TEXT, AccountFrame } from '~/features/account/frame/account-frame';
+import {
+    ACCOUNT_TEXT,
+    AccountFrame,
+} from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out';
 import type { KnownCustomer } from '~/features/account/frame/signed-in';
 import { aroundCustomer } from '~/features/account/orders/order-summary';
 import type { OwnLists } from '~/features/account/server/own-lists';
+import { cn } from '~/lib/utils';
+
 import { ClaimOrders } from './claim-orders';
 import { FirstOrder } from './next-pickup';
 import { RecentOrders } from './recent-orders';

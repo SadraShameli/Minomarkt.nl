@@ -246,7 +246,7 @@ export class PrintingService extends MedusaService({
             );
             const row = await this.findJobForChange(jobId, context);
             const step = claimFor(request, inHand, row);
-            if (step === null || !step.ok) {
+            if (!step?.ok) {
                 return null;
             }
             await this.saveStep(jobId, step, null, context);

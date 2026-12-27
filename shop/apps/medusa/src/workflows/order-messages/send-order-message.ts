@@ -106,7 +106,7 @@ async function contentOf(
 ): Promise<Content> {
     const sms = smsValuesOf(order);
     switch (kind) {
-        case MessageKind.OrderConfirmed:
+        case MessageKind.OrderConfirmed: {
             return {
                 kind,
                 smsValues: {
@@ -117,17 +117,20 @@ async function contentOf(
                 },
                 values: { order },
             };
-        case MessageKind.OrderReady:
+        }
+        case MessageKind.OrderReady: {
             return usable.email === null
                 ? { kind: MessageKind.OrderReadySms, values: sms }
                 : { kind, values: { order } };
-        case MessageKind.OrderCancelled:
+        }
+        case MessageKind.OrderCancelled: {
             return {
                 kind,
                 smsValues: { ...sms, unpaid: false },
                 values: { order },
             };
-        case MessageKind.OrderUnpaid:
+        }
+        case MessageKind.OrderUnpaid: {
             return {
                 kind,
                 smsValues: { ...sms, unpaid: true },
@@ -136,7 +139,8 @@ async function contentOf(
                     payAddress: order.possible.pay.possible ? payAddress : null,
                 },
             };
-        case MessageKind.PaymentLink:
+        }
+        case MessageKind.PaymentLink: {
             return {
                 kind,
                 values: {
@@ -145,10 +149,12 @@ async function contentOf(
                     payAddress,
                 },
             };
-        case MessageKind.OrderDetails:
+        }
+        case MessageKind.OrderDetails: {
             return { kind, values: { order } };
+        }
         case MessageKind.OrderPartRefunded:
-        case MessageKind.OrderRefunded:
+        case MessageKind.OrderRefunded: {
             return refund === null
                 ? throwProblem(ProblemCode.NotFound, {})
                 : {
@@ -159,13 +165,15 @@ async function contentOf(
                           order,
                       },
                   };
+        }
         case MessageKind.Receipt:
         case MessageKind.ReceiptPartRefunded:
-        case MessageKind.ReceiptRefunded:
+        case MessageKind.ReceiptRefunded: {
             return {
                 kind,
                 values: await receiptValues(scope, order, RECEIPT_KINDS[kind]),
             };
+        }
     }
 }
 

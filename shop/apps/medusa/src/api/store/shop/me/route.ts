@@ -21,7 +21,7 @@ export async function GET(
 }
 
 export async function POST(
-    { auth_context, body, scope }: AuthenticatedMedusaRequest<unknown>,
+    { auth_context, body, scope }: AuthenticatedMedusaRequest,
     response: MedusaResponse<Account>,
 ): Promise<void> {
     const { customerId } = await requireCustomer(scope, auth_context);

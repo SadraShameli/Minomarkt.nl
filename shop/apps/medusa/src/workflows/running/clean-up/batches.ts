@@ -21,8 +21,8 @@ export async function forEachRow<Found extends Row>(
         for (const row of rows) {
             try {
                 removed += (await work(row)) ? 1 : 0;
-            } catch (fault) {
-                faults.push(fault);
+            } catch (error) {
+                faults.push(error);
             }
         }
         found = rows.length;

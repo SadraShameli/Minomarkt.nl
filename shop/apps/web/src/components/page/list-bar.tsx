@@ -132,7 +132,7 @@ function useChosenInView(row: RefObject<HTMLElement | null>, active: string) {
         const hasChanged = chosen !== undefined || values.length === 0;
         if (
             hasChanged &&
-            before.join() !== values.join() &&
+            before.join(',') !== values.join(',') &&
             row.current &&
             choice instanceof HTMLElement
         ) {
@@ -196,7 +196,7 @@ function Choices({
             />
             <div
                 aria-label={label}
-                className="relative isolate no-scrollbar -mx-gutter flex scroll-px-gutter gap-1.5 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [anchor-scope:--choice] desktop:mx-0 desktop:flex-[1_1_420px] desktop:flex-wrap desktop:gap-2 desktop:overflow-visible desktop:px-0 desktop:py-1"
+                className="relative isolate -mx-gutter no-scrollbar flex scroll-px-gutter gap-1.5 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [anchor-scope:--choice] desktop:mx-0 desktop:flex-[1_1_420px] desktop:flex-wrap desktop:gap-2 desktop:overflow-visible desktop:px-0 desktop:py-1"
                 ref={row}
                 role="group"
             >
@@ -245,7 +245,6 @@ function Choices({
                             data-slot="list-choice"
                             data-value={value}
                             key={value}
-                            role="link"
                         />
                     );
                 })}

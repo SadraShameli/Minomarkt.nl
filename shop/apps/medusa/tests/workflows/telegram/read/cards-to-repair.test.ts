@@ -66,14 +66,18 @@ function fits(value: unknown, wanted: unknown): boolean {
     }
     return Object.entries(wanted).every(([sign, limit]) => {
         switch (sign) {
-            case '$gte':
+            case '$gte': {
                 return (value as Date | string) >= limit;
-            case '$lte':
+            }
+            case '$lte': {
                 return (value as Date | string) <= limit;
-            case '$ne':
+            }
+            case '$ne': {
                 return value !== limit;
-            default:
+            }
+            default: {
                 throw new Error(`The test does not know ${sign}`);
+            }
         }
     });
 }

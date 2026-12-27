@@ -66,18 +66,22 @@ function show(refusal?: Response) {
         />,
         (address: string) => {
             switch (address) {
-                case PRICE:
+                case PRICE: {
                     return {
                         dishesCents: 2000,
                         priceCents: 2000,
                         savingCents: 0,
                     };
-                case ONE:
+                }
+                case ONE: {
                     return refusal ?? { fields: [], productId: 'pack_1' };
-                case '/admin/shop/dishes':
+                }
+                case '/admin/shop/dishes': {
                     return { dishes: [dish] };
-                default:
+                }
+                default: {
                     return {};
+                }
             }
         },
     );
@@ -90,7 +94,7 @@ function field(name: string): HTMLElement {
 function amounts(): (string | undefined)[] {
     return screen
         .getAllByRole('definition')
-        .map(({ textContent }) => textContent?.replace(/\s/g, ' '));
+        .map(({ textContent }) => textContent?.replaceAll(/\s/g, ' '));
 }
 
 beforeEach(() => {

@@ -13,8 +13,11 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { Button } from '~/components/ui/button';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import {
     makeDefaultWithoutScripts,
     removeWithoutScripts,

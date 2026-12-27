@@ -11,7 +11,7 @@ import { readStatus } from '~/workflows/checkout/read-status';
 const { orderPassWorks, readSettings, saved } = vi.hoisted(() => ({
     orderPassWorks: vi.fn(),
     readSettings: vi.fn(),
-    saved: {} as Record<string, Record<string, unknown>>,
+    saved: {},
 }));
 
 vi.mock('~/modules/system/settings/read', () => ({

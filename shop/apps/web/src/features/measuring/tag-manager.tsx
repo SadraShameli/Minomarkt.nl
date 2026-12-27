@@ -64,7 +64,7 @@ export function TagManager({
         const timer = window.setTimeout(() => {
             guardPageViews();
             setIsReady(true);
-        });
+        }, 0);
         return () => {
             window.clearTimeout(timer);
             stop();

@@ -11,15 +11,15 @@ import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { type Messages, type ShopMessage, STATUS_KEY } from './read-status.ts';
 
 const ORDER = 'order';
-const SHOWN_STATES: readonly MessageState[] = [
+const SHOWN_STATES: readonly MessageState[] = new Set([
     MessageState.Open,
     MessageState.Failed,
     MessageState.NotNeeded,
-];
+]);
 
 export function MessageCounts({ counts }: Pick<Messages, 'counts'>) {
     const { t } = useTranslation('settings');
-    const shown = counts.filter(({ state }) => SHOWN_STATES.includes(state));
+    const shown = counts.filter(({ state }) => SHOWN_STATES.has(state));
     return shown.length === 0 ? (
         <Text size="small">{t('status.noMessages')}</Text>
     ) : (

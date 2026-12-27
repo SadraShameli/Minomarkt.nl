@@ -50,19 +50,22 @@ export async function sendPayment(
     }
     const { problem } = answer;
     switch (problem.code) {
-        case ProblemCode.PaymentNotPossible:
+        case ProblemCode.PaymentNotPossible: {
             return {
                 after: AfterPaying.Stay,
                 mayHavePaid: false,
                 text: checkoutProblemTexts(problem)?.[0]?.text ?? GENERAL_FAULT,
             };
-        case ProblemCode.TooManyAttempts:
+        }
+        case ProblemCode.TooManyAttempts: {
             return {
                 after: AfterPaying.Stay,
                 mayHavePaid: false,
                 text: cartProblemText(problem) ?? GENERAL_FAULT,
             };
-        default:
+        }
+        default: {
             return { after: AfterPaying.LookAgain };
+        }
     }
 }

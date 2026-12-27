@@ -27,26 +27,33 @@ function isService(subject: string | null): subject is Service {
 
 export function placeOf({ concern, subject }: Concern): string | null {
     switch (concern) {
-        case 'jobs_stopped':
+        case 'jobs_stopped': {
             return `${SETTINGS}/running`;
+        }
         case 'company_name_missing':
-        case 'vat_missing':
+        case 'vat_missing': {
             return `${SETTINGS}/company`;
-        case 'google_permission':
+        }
+        case 'google_permission': {
             return `${SETTINGS}/google`;
-        case 'bot_disconnected':
+        }
+        case 'bot_disconnected': {
             return `${SETTINGS}/telegram`;
+        }
         case 'printer_silent':
-        case 'prints_uncertain':
+        case 'prints_uncertain': {
             return '/bonnen';
+        }
         case 'key_missing':
         case 'key_refused':
-        case 'key_unreadable':
+        case 'key_unreadable': {
             return isService(subject)
                 ? `${SETTINGS}/${GROUP_OF_SERVICE[subject]}`
                 : SETTINGS;
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }
 
@@ -59,14 +66,17 @@ function useNameOf() {
         }
         switch (concern) {
             case 'job_failed':
-            case 'job_late':
+            case 'job_late': {
                 return t(`status.jobNames.${subject}`, {
                     defaultValue: subject,
                 });
-            case 'google_permission':
+            }
+            case 'google_permission': {
                 return tGoogle(`permissions.${subject}.name`);
-            default:
+            }
+            default: {
                 return isService(subject) ? SERVICE_NAMES[subject] : subject;
+            }
         }
     };
 }

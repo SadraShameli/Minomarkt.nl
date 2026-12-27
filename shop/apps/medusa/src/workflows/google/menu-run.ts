@@ -97,19 +97,26 @@ function failureText(failure: MenuFailure): string {
 
 export function menuRunText(run: MenuRun): string {
     switch (run.state) {
-        case MenuRunState.Busy:
+        case MenuRunState.Busy: {
             return 'De menukaart wordt al bijgewerkt. Probeer het later opnieuw.';
-        case MenuRunState.Failed:
+        }
+        case MenuRunState.Failed: {
             return failureText(run.failure);
-        case MenuRunState.Incomplete:
+        }
+        case MenuRunState.Incomplete: {
             return 'De menukaart gaat niet naar Google: de Google-instellingen zijn niet compleet.';
-        case MenuRunState.NotConnected:
+        }
+        case MenuRunState.NotConnected: {
             return 'De menukaart gaat niet naar Google: er is geen werkende verbinding met Google.';
-        case MenuRunState.Off:
+        }
+        case MenuRunState.Off: {
             return 'De menukaart gaat niet naar Google: de koppeling staat uit.';
-        case MenuRunState.Preview:
+        }
+        case MenuRunState.Preview: {
             return `Voorbeeld. Er is niets naar Google gestuurd: ${numbersOf(run)}.`;
-        case MenuRunState.Sent:
+        }
+        case MenuRunState.Sent: {
             return `Google heeft de menukaart geaccepteerd: ${numbersOf(run)}.`;
+        }
     }
 }

@@ -28,11 +28,11 @@ import type { ShopContext } from '../context.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';
 
-const PAST_THEIR_TIME: readonly BoardGroup[] = [
+const PAST_THEIR_TIME: readonly BoardGroup[] = new Set([
     BoardGroup.Late,
     BoardGroup.LateReady,
     BoardGroup.Earlier,
-];
+]);
 
 export interface MenuFigures {
     readonly board: Pick<Board, 'day' | 'open'>;
@@ -55,7 +55,7 @@ function hoursLine({ closed, closes, opens }: MenuFigures['today']): Line {
 
 function lateLines({ groups }: Board['open']): Line[] {
     const late = groups
-        .filter(({ group }) => PAST_THEIR_TIME.includes(group))
+        .filter(({ group }) => PAST_THEIR_TIME.has(group))
         .reduce((total, { orders }) => total + orders.length, 0);
     if (late === 0) {
         return [];

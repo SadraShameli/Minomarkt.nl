@@ -185,7 +185,7 @@ export function DishCard({
                 )}
                 <Heading
                     className={cn(
-                        'fit-words line-clamp-2 pb-[0.07em] leading-[1.08] font-extrabold tracking-[-0.02em] text-balance wrap-break-word large-text:block large-text:text-[min(20px,8.6vw)]',
+                        'line-clamp-2 pb-[0.07em] fit-words leading-[1.08] font-extrabold tracking-[-0.02em] text-balance wrap-break-word large-text:block large-text:text-[min(20px,8.6vw)]',
                         look.name,
                     )}
                     style={letters}

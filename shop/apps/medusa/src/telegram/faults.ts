@@ -15,12 +15,11 @@ function withoutContent(error: unknown): unknown {
         : error;
 }
 
-const REFUSED_STATUSES: readonly number[] = [400, 403];
+const REFUSED_STATUSES: readonly number[] = new Set([400, 403]);
 
 export function isRefused(error: unknown): error is GrammyError {
     return (
-        error instanceof GrammyError &&
-        REFUSED_STATUSES.includes(error.error_code)
+        error instanceof GrammyError && REFUSED_STATUSES.has(error.error_code)
     );
 }
 

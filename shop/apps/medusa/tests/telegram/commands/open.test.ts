@@ -5,7 +5,7 @@ import { openScreen } from '~/telegram/commands/open';
 import { todayScreen } from '~/telegram/commands/vandaag';
 import { toText } from '~/telegram/screen-text';
 import {
-    BoardFilter,
+    type BoardFilter,
     boardOfDay,
     boardOfOpen,
     BoardShown,

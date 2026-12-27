@@ -76,11 +76,11 @@ import {
 
 const ANSWER_KEPT_SECONDS = 60 * 60;
 
-const ENDED_ATTEMPTS: readonly PaymentState[] = [
+const ENDED_ATTEMPTS: readonly PaymentState[] = new Set([
     PaymentState.Canceled,
     PaymentState.Expired,
     PaymentState.Failed,
-];
+]);
 
 interface AskedToReopen {
     readonly actor: Actor;
@@ -427,7 +427,7 @@ export function isBeingPaid({
 }: Pick<OrderView, 'lastAttempt' | 'state'>): boolean {
     return (
         state === OrderState.WaitingForPayment &&
-        (lastAttempt === null || !ENDED_ATTEMPTS.includes(lastAttempt.state))
+        (lastAttempt === null || !ENDED_ATTEMPTS.has(lastAttempt.state))
     );
 }
 

@@ -5,7 +5,7 @@ import { readBody } from '~/workflows/settings/input';
 import { confirmMailbox } from '~/workflows/shop-mailbox/confirm-mailbox';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<Received>,
 ): Promise<void> {
     await confirmMailbox(scope).run({ input: readBody(CodeInput, body) });

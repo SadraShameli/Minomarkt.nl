@@ -7,12 +7,12 @@ import Link from 'next/link';
 
 import { Waiting, WaitingPart } from '~/components/page/waiting';
 import { Badge } from '~/components/ui/badge';
+import { useCart } from '~/features/cart/cart-provider';
 import { openWindow, WindowKind } from '~/features/dish';
 import { cartPackageItem } from '~/features/measuring';
 import { DishPhoto } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 
-import { useCart } from '~/features/cart/cart-provider';
 import { LineTotal } from './dish-line';
 import { ChangeButton, isOffered, LineChoices, Warnings } from './line-choices';
 import { LineControls } from './line-controls';

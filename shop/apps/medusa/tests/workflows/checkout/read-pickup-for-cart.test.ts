@@ -20,7 +20,7 @@ import { offerDays } from '~/modules/pickup/times';
 import { readPickupForCart } from '~/workflows/checkout/read-pickup-for-cart';
 
 const { saved } = vi.hoisted(() => ({
-    saved: {} as Record<string, Record<string, unknown>>,
+    saved: {},
 }));
 
 vi.mock('~/modules/system/settings/read', () => ({

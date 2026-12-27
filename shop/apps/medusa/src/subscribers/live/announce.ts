@@ -24,18 +24,22 @@ function changeOf(heard: Heard<ShownEvent>): LiveChange {
         case ShopEvent.OrderWaiting:
         case ShopEvent.OrderChanged:
         case ShopEvent.OrderPickedUp:
-        case ShopEvent.OrderEnded:
+        case ShopEvent.OrderEnded: {
             return { ids: [heard.content.orderId], kind: LiveKind.Order };
+        }
         case ShopEvent.RefundChanged: {
             const { orderId, refundId } = heard.content;
             return { ids: [orderId, refundId], kind: LiveKind.Refund };
         }
-        case ShopEvent.SettingsChanged:
+        case ShopEvent.SettingsChanged: {
             return { ids: [heard.content.group], kind: LiveKind.Settings };
-        case ShopEvent.RequestReceived:
+        }
+        case ShopEvent.RequestReceived: {
             return { ids: [heard.content.requestId], kind: LiveKind.Request };
-        case ShopEvent.ReviewReceived:
+        }
+        case ShopEvent.ReviewReceived: {
             return { ids: [heard.content.reviewId], kind: LiveKind.Review };
+        }
     }
 }
 

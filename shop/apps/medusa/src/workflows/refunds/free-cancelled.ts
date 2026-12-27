@@ -46,10 +46,10 @@ import {
 } from './cancel-open-fulfillment.ts';
 import { freePlaceAndCoupons } from './free-holds.ts';
 
-const CANCELLED: readonly OrderState[] = [
+const CANCELLED: readonly OrderState[] = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
-];
+]);
 
 async function hasOpenChange(
     scope: MedusaContainer,
@@ -119,7 +119,7 @@ const planFreeing = createStep(
     async ({ orderId }: { orderId: string }, { container }) => {
         const orders = container.resolve<OrdersService>(ORDERS_MODULE);
         const { state } = await readRecord(orders, orderId);
-        if (!CANCELLED.includes(state)) {
+        if (!CANCELLED.has(state)) {
             throwProblem(
                 ProblemCode.NotPossibleNow,
                 await readStateOfNow(

@@ -407,20 +407,20 @@ describe('openRows', () => {
     });
 
     it('takes back a whole order that was never paid', () => {
-        expect(openRows(sale, 2_500)).toEqual(oppositeRows(PATH_ORDER.rates));
+        expect(openRows(sale, 2500)).toEqual(oppositeRows(PATH_ORDER.rates));
         const cheaper = ledger(
             'change',
             'less',
             change(ordered(PATH_ORDER), cart([PATH_DISH])).rows,
         );
-        expect(netAndVat(openRows([...sale, ...cheaper], 1_950))).toEqual([
+        expect(netAndVat(openRows([...sale, ...cheaper], 1950))).toEqual([
             [-1950, -161],
         ]);
     });
 
     it('takes back an order without anything to pay', () => {
         const free = calculateAmounts(
-            cart([order('soup')], { discountsAsAdded: [amountOff(1_000)] }),
+            cart([order('soup')], { discountsAsAdded: [amountOff(1000)] }),
         );
         expect(openRows(ledger('sale', 'order', free.rates), 0)).toEqual(
             oppositeRows(free.rates),
@@ -433,20 +433,20 @@ describe('openRows', () => {
             'wine',
             pathAmounts(order('wine'), order('soup')).rates,
         );
-        const rows = openRows([...sale, ...wine], 1_000);
+        const rows = openRows([...sale, ...wine], 1000);
         expect(rows.map(({ netCents }) => netCents)).toEqual([-225, -775]);
     });
 
     it('refuses more than was sold', () => {
         const refund = ledger('refund', 'one', oppositeRows(PATH_ORDER.rates));
-        expect(() => openRows([...sale, ...refund], 3_000)).toThrow(RangeError);
+        expect(() => openRows([...sale, ...refund], 3000)).toThrow(RangeError);
     });
 });
 
 describe('any row of refunds and changes', () => {
     it('keeps every sum and never goes below zero', () => {
         const random = makeRandom(18);
-        for (const _ of times(1_000, () => null)) {
+        for (const _ of times(1000, () => null)) {
             checkRandomOrder(random);
         }
     });

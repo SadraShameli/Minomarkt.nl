@@ -14,15 +14,22 @@ import {
 } from 'react';
 
 import { MessageType, showMessage } from '~/components/messages';
-
 import type { DesignSettings } from '~/features/menu-designs/design-fields';
-import type { Design, DesignScreen, DesignSource } from '~/features/menu-designs/designs/design';
+import type {
+    Design,
+    DesignScreen,
+    DesignSource,
+} from '~/features/menu-designs/designs/design';
 import { DESIGNS } from '~/features/menu-designs/designs/registry';
 import type { FileType } from '~/features/menu-designs/format/file-type';
 import type { ScreenTheme } from '~/features/menu-designs/format/screen-format';
-import type { LoadedDesign, LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
+import type {
+    LoadedDesign,
+    LoadedDesigns,
+} from '~/features/menu-designs/menu/load-designs';
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 import { word } from '~/features/menu-designs/words';
+
 import {
     BOARD_PARSERS,
     chosenValue,

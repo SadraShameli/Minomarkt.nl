@@ -23,12 +23,12 @@ const IPP_PORT = 6310;
 const ESC_POS_PORT = 9110;
 const SLOW_TIME = 8000;
 
-const IppOperation = { PrintJob: 0x0002, PrinterAttributes: 0x000b } as const;
+const IppOperation = { PrintJob: 0x00_02, PrinterAttributes: 0x00_0b } as const;
 
 const IppStatus = {
-    Done: 0x0000,
-    BadRequest: 0x0400,
-    NotSupported: 0x0501,
+    Done: 0x00_00,
+    BadRequest: 0x04_00,
+    NotSupported: 0x05_01,
 } as const;
 type IppStatus = (typeof IppStatus)[keyof typeof IppStatus];
 
@@ -194,18 +194,22 @@ export async function startPrinter(
             attribute(IppTag.Enum, 'job-state', integer(JOB_COMPLETED)),
         ]);
         switch (receipt.behaviour) {
-            case Behaviour.Printed:
+            case Behaviour.Printed: {
                 return sendIpp(answer);
-            case Behaviour.Slow:
+            }
+            case Behaviour.Slow: {
                 await Bun.sleep(SLOW_TIME);
                 return sendIpp(answer);
-            case Behaviour.Silent:
+            }
+            case Behaviour.Silent: {
                 await new Promise((resolve) => {
                     request.signal.addEventListener('abort', resolve);
                 });
                 return sendIpp(answer);
-            case Behaviour.Halfway:
+            }
+            case Behaviour.Halfway: {
                 return sendIpp(answer.subarray(0, answer.length / 2));
+            }
         }
     }
 
@@ -218,9 +222,10 @@ export async function startPrinter(
             return sendIpp(ippAnswer(0, IppStatus.BadRequest));
         }
         switch (job.operation) {
-            case IppOperation.PrintJob:
+            case IppOperation.PrintJob: {
                 return printJob(request, job);
-            case IppOperation.PrinterAttributes:
+            }
+            case IppOperation.PrinterAttributes: {
                 return sendIpp(
                     ippAnswer(job.requestId, IppStatus.Done, [
                         Buffer.from([IppTag.Printer]),
@@ -241,10 +246,12 @@ export async function startPrinter(
                         ),
                     ]),
                 );
-            default:
+            }
+            default: {
                 return sendIpp(
                     ippAnswer(job.requestId, IppStatus.NotSupported),
                 );
+            }
         }
     }
 
@@ -322,8 +329,8 @@ export async function startPrinter(
             },
         },
     });
-    const ipp: string = `ipp://${HOST}:${server.port}${IPP_PATH}`;
-    const escPos: string = `tcp://${HOST}:${escPosPort}`;
+    const ipp = `ipp://${HOST}:${server.port}${IPP_PATH}`;
+    const escPos = `tcp://${HOST}:${escPosPort}`;
 
     return {
         page: `http://localhost:${server.port}`,

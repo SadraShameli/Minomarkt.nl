@@ -38,12 +38,12 @@ export const RESULT_TEXTS: Readonly<
     },
 };
 
-const LINK_PROBLEMS: readonly ProblemCode[] = [
+const LINK_PROBLEMS: readonly ProblemCode[] = new Set([
     ProblemCode.DetailsMissing,
     ProblemCode.LinkExpired,
     ProblemCode.LinkUnknown,
     ProblemCode.LinkUsed,
-];
+]);
 
 const TRAIL = [{ title: 'Home', url: '/' }, { title: 'Nieuwsbrief' }];
 const HOME = { title: 'Terug naar de homepagina', url: '/' };
@@ -51,18 +51,21 @@ const AGAIN = { title: 'Opnieuw aanmelden', url: `#${NEWSLETTER_ANCHOR}` };
 
 export function resultOf(answer: NewsletterAnswer | Refusal): ResultKind {
     if (isProblem(answer)) {
-        return LINK_PROBLEMS.includes(answer.code)
+        return LINK_PROBLEMS.has(answer.code)
             ? ResultKind.Failed
             : ResultKind.Waiting;
     }
     switch (answer.state) {
-        case SignupState.Accepted:
+        case SignupState.Accepted: {
             return ResultKind.Done;
+        }
         case SignupState.Cancelled:
-        case SignupState.Failed:
+        case SignupState.Failed: {
             return ResultKind.Failed;
-        default:
+        }
+        default: {
             return ResultKind.Waiting;
+        }
     }
 }
 

@@ -73,7 +73,7 @@ function convertTable({
 
     return (
         <div
-            aria-label={tableName(parent as TextNode, childIndex)}
+            aria-label={tableName(parent, childIndex)}
             className="typeset-scroll"
             role="region"
             tabIndex={0}

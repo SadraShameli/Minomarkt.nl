@@ -19,11 +19,11 @@ import {
 
 export const GOOGLE_PROVIDER = 'google';
 
-const NAMED_BY_ADDRESS: readonly string[] = [
+const NAMED_BY_ADDRESS: readonly string[] = new Set([
     PASSWORD_PROVIDER,
     OLD_PASSWORD_PROVIDER,
     SIGN_IN_LINK_PROVIDER,
-];
+]);
 const NOT_BY_LINK: readonly string[] = [
     PASSWORD_PROVIDER,
     OLD_PASSWORD_PROVIDER,
@@ -102,8 +102,7 @@ export const moveIdentities = createStep(
             (identity.provider_identities ?? [])
                 .filter(
                     ({ entity_id, provider }) =>
-                        entity_id === from &&
-                        NAMED_BY_ADDRESS.includes(provider),
+                        entity_id === from && NAMED_BY_ADDRESS.has(provider),
                 )
                 .map(({ id, provider }) => ({ id, identity, provider })),
         );

@@ -50,7 +50,7 @@ function effectsOf(order: OrderForStaff): string[] {
         .filter(({ takenBackAt }) => takenBackAt === null)
         .reduce((sum, { amountCents }) => sum + amountCents, 0);
     switch (order.state) {
-        case OrderState.PickedUp:
+        case OrderState.PickedUp: {
             return [
                 ...(cashCents > 0
                     ? [`Weer te ontvangen: ${amountText(cashCents)}.`]
@@ -59,10 +59,13 @@ function effectsOf(order: OrderForStaff): string[] {
                     ? ['De verdiende punten gaan eraf tot het afhalen.']
                     : []),
             ];
-        case OrderState.Ready:
+        }
+        case OrderState.Ready: {
             return ['De gebruikte voorraad wordt weer vastgehouden.'];
-        default:
+        }
+        default: {
             return ['Alleen de status verandert.'];
+        }
     }
 }
 

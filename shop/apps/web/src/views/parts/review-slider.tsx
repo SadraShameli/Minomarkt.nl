@@ -149,7 +149,7 @@ export function ReviewSlider({
 
     return (
         <div className="relative">
-            <div className="flex items-center justify-between gap-4 large-text:flex-wrap desktop:gap-space-32">
+            <div className="flex items-center justify-between gap-4 desktop:gap-space-32 large-text:flex-wrap">
                 <PanelTitle className="min-w-0 large-text:flex-[1_0_100%]">
                     {title}
                 </PanelTitle>

@@ -13,11 +13,11 @@ import {
     prepareWindow,
     WindowKind,
 } from '~/features/dish';
+import { LABELS } from '~/features/menu/dish-labels';
+import { useVisitor } from '~/features/menu/visitor';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { LABELS } from '~/features/menu/dish-labels';
-import { useVisitor } from '~/features/menu/visitor';
 import { type CardDish, type CardSize, CategoryLayout } from './card-data';
 
 const DISH_MARK = 'data-menu-dish';

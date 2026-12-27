@@ -2,10 +2,10 @@
 
 import { Icon, IconName } from '~/components/icons';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
-import { cn } from '~/lib/utils';
-
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { word } from '~/features/menu-designs/words';
+import { cn } from '~/lib/utils';
+
 import { useBoard } from './board-context';
 import { DownloadPhase } from './board-state';
 

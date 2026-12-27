@@ -13,7 +13,7 @@ import { CHATS, makePretend, type Pretend } from './pretend-scope.ts';
 import { pretendEnvironment, pretendSettings } from './pretend-settings.ts';
 
 const { state } = vi.hoisted(() => ({
-    state: { settings: {} as Record<string, unknown> },
+    state: { settings: {} },
 }));
 
 vi.mock('~/environment', () => ({

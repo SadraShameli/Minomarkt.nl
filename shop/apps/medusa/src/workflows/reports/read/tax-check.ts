@@ -20,20 +20,20 @@ import {
 import { CHARGEBACK_KINDS, REFUND_KINDS } from './money-facts.ts';
 import type { Period } from './period.ts';
 
-const ENDED_WITHOUT_PICKUP: readonly OrderState[] = [
+const ENDED_WITHOUT_PICKUP: readonly OrderState[] = new Set([
     OrderState.Cancelled,
     OrderState.NotPickedUp,
-];
+]);
 
-const ACCEPTED: readonly RefundState[] = [
+const ACCEPTED: readonly RefundState[] = new Set([
     RefundState.AtMollie,
     RefundState.Done,
-];
+]);
 
-const NOT_ACCEPTED_YET: readonly RefundState[] = [
+const NOT_ACCEPTED_YET: readonly RefundState[] = new Set([
     RefundState.Requested,
     RefundState.Waiting,
-];
+]);
 
 const SUMS_PER_ORDER = `
     select "order_id",
@@ -86,7 +86,7 @@ function costOf({ lines, refunds }: MoneyRows, column: 'net' | 'vat'): number {
         0,
     );
     const waiting = refunds
-        .filter(({ state }) => NOT_ACCEPTED_YET.includes(state))
+        .filter(({ state }) => NOT_ACCEPTED_YET.has(state))
         .flatMap(sharesOf)
         .reduce((total, share) => total + share[`${column}Cents`], 0);
     return left + waiting;
@@ -97,7 +97,7 @@ function promisedDifference({ refunds }: MoneyRows): number {
         .filter(
             ({ purpose, state }) =>
                 purpose === RefundPurpose.Difference &&
-                NOT_ACCEPTED_YET.includes(state),
+                NOT_ACCEPTED_YET.has(state),
         )
         .reduce((total, { amount_cents }) => total + amount_cents, 0);
 }
@@ -112,7 +112,7 @@ function acceptedRefunds({ online, refunds }: MoneyRows): number {
         .filter(
             ({ cash_payment_id, mollie_payment_id, purpose, state }) =>
                 purpose === RefundPurpose.Order &&
-                ACCEPTED.includes(state) &&
+                ACCEPTED.has(state) &&
                 (cash_payment_id !== null ||
                     booked.has(mollie_payment_id ?? '')),
         )
@@ -139,7 +139,7 @@ export function checkSources(
         0 - acceptedRefunds(money),
         sumOf(ofKinds(REFUND_KINDS), 'net_cents'),
     );
-    if (ENDED_WITHOUT_PICKUP.includes(state)) {
+    if (ENDED_WITHOUT_PICKUP.has(state)) {
         const { backCents, paidCents } = moneyForStaff(state, money);
         return [
             compare(

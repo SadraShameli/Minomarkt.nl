@@ -16,10 +16,10 @@ import {
 } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-
 import type { HomeDish } from '~/views/home/dish-groups';
+
 import { nameInLines } from './dish-steps';
-import { SlideState, useSlideMoves } from './use-slide-moves';
+import { type SlideState, useSlideMoves } from './use-slide-moves';
 
 const PHOTO_SIZES =
     '(max-width: 37.5em) max(186px, min(100vw - 98px, 100vh - 440px)), (max-width: 56.25em) max(186px, min(100vw - 138px, 100vh - 440px, 680px)), min(38vw, 580px)';
@@ -110,7 +110,7 @@ export function DishSlide({
             >
                 <h2 className={TITLE} style={letters}>
                     <Link
-                        className="tap-target pointer-events-none block justify-self-start in-data-[state=active]:pointer-events-auto noscript:pointer-events-auto"
+                        className="pointer-events-none tap-target block justify-self-start in-data-[state=active]:pointer-events-auto noscript:pointer-events-auto"
                         href={`/product/${dish.address}/`}
                         onClick={measureOpening}
                     >

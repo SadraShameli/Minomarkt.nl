@@ -43,12 +43,12 @@ const HttpStatus = {
     ServerError: 500,
 } as const;
 
-const UNSURE_STATUSES: readonly number[] = [
+const UNSURE_STATUSES: readonly number[] = new Set([
     HttpStatus.BadRequest,
     HttpStatus.RequestTimeout,
     HttpStatus.Conflict,
     HttpStatus.TooManyRequests,
-];
+]);
 
 export const MollieResult = {
     Done: 'done',
@@ -218,7 +218,7 @@ function isRefusal({ isSent, status }: Fault): boolean {
         status !== null &&
         status >= HttpStatus.BadRequest &&
         status < HttpStatus.ServerError &&
-        !UNSURE_STATUSES.includes(status)
+        !UNSURE_STATUSES.has(status)
     );
 }
 

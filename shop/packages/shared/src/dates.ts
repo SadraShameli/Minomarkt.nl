@@ -24,7 +24,7 @@ export function timeOf(moment: Date): ClockTime {
 }
 
 export function momentOf(day: Day, time: ClockTime): Date {
-    const moment = new Date(parseISO(`${day}T${time}`, inShop).getTime());
+    const moment = new Date(parseISO(`${day}T${time}`, inShop));
     const hourEarlier = subHours(moment, 1);
     const comesTwice = timeOf(hourEarlier) === timeOf(moment);
     return comesTwice ? hourEarlier : moment;

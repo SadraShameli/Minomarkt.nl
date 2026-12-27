@@ -66,8 +66,9 @@ function menuBook({ categories, ...rest }: Block<'menu-book'>): Values {
 
 function named(block: PageBlock): Values {
     switch (block.block) {
-        case 'accordion':
+        case 'accordion': {
             return accordion(block);
+        }
         case 'account-dashboard': {
             const { text, title, ...rest } = block;
             return { ...rest, heading: title, intro: text };
@@ -84,8 +85,9 @@ function named(block: PageBlock): Values {
                 })),
             };
         }
-        case 'form':
+        case 'form': {
             return form(block);
+        }
         case 'google-map': {
             const { showsTitle, ...rest } = block;
             return { ...rest, showContent: showsTitle };
@@ -104,8 +106,9 @@ function named(block: PageBlock): Values {
             const { amount, ...rest } = block;
             return { ...rest, count: amount };
         }
-        case 'menu-book':
+        case 'menu-book': {
             return menuBook(block);
+        }
         case 'product-overview': {
             const { categories, showsTitle, ...rest } = block;
             return {
@@ -133,8 +136,9 @@ function named(block: PageBlock): Values {
             const { benefits, ...rest } = block;
             return { ...rest, benefits: benefits.map((text) => ({ text })) };
         }
-        default:
+        default: {
             return { ...block };
+        }
     }
 }
 

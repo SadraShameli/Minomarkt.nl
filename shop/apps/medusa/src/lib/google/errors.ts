@@ -2,10 +2,10 @@ import * as z from 'zod';
 
 const FAULT_NAME = 'GoogleFault';
 const ENDED_TOKEN = 'invalid_grant';
-const WRONG_CLIENTS: readonly string[] = [
+const WRONG_CLIENTS: readonly string[] = new Set([
     'invalid_client',
     'unauthorized_client',
-];
+]);
 const REQUEST_TIMEOUT = 408;
 const TOO_MANY = 429;
 const FIRST_SERVER_FAULT = 500;
@@ -27,7 +27,7 @@ export const GoogleFault = {
 
 export type GoogleFault = (typeof GoogleFault)[keyof typeof GoogleFault];
 
-const WITHOUT_CONNECTION: readonly GoogleFault[] = [
+const WITHOUT_CONNECTION: readonly GoogleFault[] = new Set([
     GoogleFault.ClientChanged,
     GoogleFault.ClientMissing,
     GoogleFault.ClientRefused,
@@ -36,7 +36,7 @@ const WITHOUT_CONNECTION: readonly GoogleFault[] = [
     GoogleFault.NotConnected,
     GoogleFault.PermissionMissing,
     GoogleFault.Unreadable,
-];
+]);
 
 export const GoogleAction = {
     Connect: 'connect',
@@ -108,7 +108,7 @@ export function readGoogleFault(error: unknown): ThrownFault | null {
 export function isWithoutConnection(
     thrown: ThrownFault | null,
 ): thrown is ThrownFault {
-    return thrown !== null && WITHOUT_CONNECTION.includes(thrown.fault);
+    return thrown !== null && WITHOUT_CONNECTION.has(thrown.fault);
 }
 
 function faultOfStatus(status: number): GoogleFault {
@@ -124,7 +124,7 @@ function faultOfAnswer(data: unknown, status: number): GoogleFault {
     if (refusal.success && refusal.data.error === ENDED_TOKEN) {
         return GoogleFault.Ended;
     }
-    return refusal.success && WRONG_CLIENTS.includes(refusal.data.error)
+    return refusal.success && WRONG_CLIENTS.has(refusal.data.error)
         ? GoogleFault.ClientRefused
         : faultOfStatus(status);
 }

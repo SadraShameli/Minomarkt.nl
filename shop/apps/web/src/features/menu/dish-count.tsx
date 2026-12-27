@@ -63,7 +63,7 @@ export function DishCount({
             <Button
                 aria-label={`${dish.name} bestellen`}
                 className={cn(
-                    'relative z-1 flex-none noscript:hidden focus-visible:rounded-full',
+                    'relative z-1 flex-none focus-visible:rounded-full noscript:hidden',
                     className,
                 )}
                 onClick={() => void change(1)}
@@ -81,7 +81,7 @@ export function DishCount({
             className={cn(
                 'relative z-1 flex min-h-touch flex-1 origin-right items-center justify-between rounded-pill bg-white noscript:hidden',
                 hasPressed &&
-                    'motion-safe:animate-in motion-safe:duration-250 motion-safe:ease-soft motion-safe:fade-in motion-safe:zoom-in-75',
+                    'motion-safe:animate-in motion-safe:duration-250 motion-safe:ease-soft motion-safe:zoom-in-75 motion-safe:fade-in',
                 className,
             )}
             data-count="filled"

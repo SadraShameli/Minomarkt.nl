@@ -44,10 +44,10 @@ const BY_THE_SYSTEM: RefundReason = {
     source: RefundSource.System,
 };
 
-const UNPAID_STATES: readonly OrderState[] = [
+const UNPAID_STATES: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
-];
+]);
 
 export function mayCancel(
     { actor }: Pick<CancelOrderInput, 'actor'>,
@@ -56,7 +56,7 @@ export function mayCancel(
     return (
         actor.kind === ActorKind.Staff ||
         actor.kind === ActorKind.System ||
-        UNPAID_STATES.includes(state)
+        UNPAID_STATES.has(state)
     );
 }
 

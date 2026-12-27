@@ -111,7 +111,7 @@ describe('the visitors', () => {
         answerWith(body, status);
         const error: unknown = await analyticsSource
             .readFigures(DAY)
-            .catch((thrown: unknown) => thrown);
+            .catch((error: unknown) => error);
         expect(unavailableBlock(analyticsSource, error)).toMatchObject({
             text: `Niet beschikbaar. ${reason}`,
         });

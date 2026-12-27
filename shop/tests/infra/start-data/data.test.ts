@@ -114,10 +114,12 @@ function problemsOfLine(dishKey: string, chosen: readonly string[]): string[] {
     const groups = choiceGroups.filter((group) =>
         dishOf(dishKey).choiceGroups.includes(group.key),
     );
-    const known = groups.flatMap((group) =>
-        group.choices.map((choice): string => choice.key),
+    const known = new Set(
+        groups.flatMap((group) =>
+            group.choices.map((choice): string => choice.key),
+        ),
     );
-    const problems = chosen.filter((choice) => !known.includes(choice));
+    const problems = chosen.filter((choice) => !known.has(choice));
     problems.push(
         ...groups
             .flatMap((group) => group.choices)

@@ -109,10 +109,10 @@ export const AgainWay = {
 } as const;
 export type AgainWay = (typeof AgainWay)[keyof typeof AgainWay];
 
-const NOT_ANSWERED: readonly RefundState[] = [
+const NOT_ANSWERED: readonly RefundState[] = new Set([
     RefundState.Requested,
     RefundState.Waiting,
-];
+]);
 
 export function wayToTryAgain(
     refund: Pick<RefundRow, 'id' | 'state'>,
@@ -120,7 +120,7 @@ export function wayToTryAgain(
     state: OrderState,
     isOfReturnedPayment: boolean,
 ): AgainWay | null {
-    if (NOT_ANSWERED.includes(refund.state)) {
+    if (NOT_ANSWERED.has(refund.state)) {
         return AgainWay.Finish;
     }
     const isTried = others.some(
@@ -324,8 +324,9 @@ async function carryOut(
             await refundByHand(scope, { ...act, ...given });
             return;
         }
-        case RefundWork.Again:
+        case RefundWork.Again: {
             await tryAgain(scope, asker, stored);
+        }
     }
 }
 

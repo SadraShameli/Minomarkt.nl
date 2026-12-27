@@ -178,7 +178,7 @@ export const saveStaff = createWorkflow(
                 Boolean(given.verification?.verified_at),
             ).then(() => {
                 useKnownEmailStep(
-                    transform({ asked }, (given) => given.asked as AskedEmail),
+                    transform({ asked }, (given) => given.asked!),
                 );
             });
             return { asked, member, numbers, verification };

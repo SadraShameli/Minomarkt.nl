@@ -124,7 +124,7 @@ describe('other hours for a day', () => {
             DAY,
             { hours: HOURS, seen: null },
         );
-        const error = await work.catch((thrown: unknown) => thrown);
+        const error = await work.catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe(ProblemCode.ChangedMeanwhile);
         expect(calls.askConfirmation).not.toHaveBeenCalled();
     });

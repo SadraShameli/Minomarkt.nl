@@ -83,13 +83,13 @@ export function DrawingList({
                         {drawing && (
                             <div
                                 className={cn(
-                                    '[grid-area:1/2/3/3] h-[68px] justify-self-center',
+                                    'h-[68px] justify-self-center [grid-area:1/2/3/3]',
                                     look.drawing,
                                 )}
                                 data-drawing=""
                             >
                                 <NamedDrawing
-                                    className="h-full max-desktop:[&_svg]:max-w-[72px] [&_svg]:h-full [&_svg]:w-auto [&_svg]:max-w-size-132 narrow:[&_svg]:max-w-[96px]"
+                                    className="h-full [&_svg]:h-full [&_svg]:w-auto [&_svg]:max-w-size-132 max-desktop:[&_svg]:max-w-[72px] narrow:[&_svg]:max-w-[96px]"
                                     name={drawing}
                                 />
                             </div>

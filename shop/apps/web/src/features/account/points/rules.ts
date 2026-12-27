@@ -100,12 +100,15 @@ export function pointsSteps(settings: PointsForSite): PointsStep[] {
 function expiryText({ expiry, expiryDays }: PointsForSite): string {
     const days = `${expiryDays} ${expiryDays === 1 ? 'dag' : 'dagen'}`;
     switch (expiry) {
-        case PointsExpiry.Never:
+        case PointsExpiry.Never: {
             return 'Je punten vervallen niet.';
-        case PointsExpiry.Rolling:
+        }
+        case PointsExpiry.Rolling: {
             return `Je punten vervallen ${days} nadat je ze hebt gespaard.`;
-        case PointsExpiry.Inactivity:
+        }
+        case PointsExpiry.Inactivity: {
             return `Je punten vervallen na ${days} zonder nieuwe punten of korting.`;
+        }
     }
 }
 

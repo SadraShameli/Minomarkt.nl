@@ -6,9 +6,9 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { SplitTitle } from '~/components/motion/split-title';
 import { Button } from '~/components/ui/button';
-
 import type { DesignPurpose } from '~/features/menu-designs/designs/design';
 import { word } from '~/features/menu-designs/words';
+
 import { useBoard } from './board-context';
 import { groupName } from './board-words';
 import { DesignCard } from './design-card';
@@ -104,7 +104,7 @@ export function DesignGroups() {
                                     className="grid gap-[9px] desktop:gap-4"
                                     key={row
                                         .map(({ address }) => address)
-                                        .join()}
+                                        .join(',')}
                                     style={{
                                         gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))`,
                                     }}

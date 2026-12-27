@@ -58,7 +58,7 @@ export function inventJob(
     };
 }
 
-const SETTINGS_ARE_KEPT_MS = 5_500;
+const SETTINGS_ARE_KEPT_MS = 5500;
 
 export async function choosePrinting(
     shop: StartedShop,

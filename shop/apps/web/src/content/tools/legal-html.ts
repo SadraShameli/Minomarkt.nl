@@ -113,7 +113,7 @@ function lineOf(children: Element['children'], format = 0): TextNode[] {
                   ];
         }
         switch (child.tag) {
-            case 'a':
+            case 'a': {
                 return [
                     {
                         ...SHARED,
@@ -127,16 +127,22 @@ function lineOf(children: Element['children'], format = 0): TextNode[] {
                         version: 3,
                     },
                 ];
-            case BREAK:
+            }
+            case BREAK: {
                 return [{ type: 'linebreak', version: 1 }];
-            case 'span':
+            }
+            case 'span': {
                 return [wordsOf(child)];
-            case 'em':
+            }
+            case 'em': {
                 return lineOf(child.children, format | ITALIC);
-            case 'strong':
+            }
+            case 'strong': {
                 return lineOf(child.children, format | BOLD);
-            default:
+            }
+            default: {
                 return refuse(child);
+            }
         }
     });
 }
@@ -201,24 +207,28 @@ function nodeOf(element: Element): TextNode {
                   );
         }
         case 'h2':
-        case 'h3':
+        case 'h3': {
             return {
                 ...SHARED,
                 children: lineOf(element.children),
                 tag: element.tag,
                 type: 'heading',
             };
-        case 'p':
+        }
+        case 'p': {
             return {
                 ...SHARED,
                 children: lineOf(element.children),
                 textFormat: 0,
                 type: 'paragraph',
             };
-        case 'ul':
+        }
+        case 'ul': {
             return listOf(element);
-        default:
+        }
+        default: {
             return refuse(element);
+        }
     }
 }
 

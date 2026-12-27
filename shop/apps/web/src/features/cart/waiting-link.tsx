@@ -15,7 +15,10 @@ import { WishKind } from './cart-wishes';
 export const CART_ADDRESS = '/cart/';
 export const CHECKOUT_ADDRESS = '/afrekenen/';
 
-const WAITING_ADDRESSES: readonly string[] = [CART_ADDRESS, CHECKOUT_ADDRESS];
+const WAITING_ADDRESSES: readonly string[] = new Set([
+    CART_ADDRESS,
+    CHECKOUT_ADDRESS,
+]);
 
 function linkOf({ target }: MouseEvent): HTMLAnchorElement | null {
     return target instanceof Element
@@ -88,7 +91,7 @@ export function useWaitingLinks(store: CartStore): void {
         if (
             link === null ||
             link.origin !== window.location.origin ||
-            !WAITING_ADDRESSES.includes(link.pathname) ||
+            !WAITING_ADDRESSES.has(link.pathname) ||
             !isPlain(event, link)
         ) {
             return;

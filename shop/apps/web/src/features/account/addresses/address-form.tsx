@@ -21,11 +21,14 @@ import {
     FieldGroup,
     FieldLabel,
 } from '~/components/ui/field';
-
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 import { keepDraft, takeDraft } from '~/features/account/form-draft';
 import { NativeCheckbox } from '~/features/account/frame/native-checkbox';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+
 import {
     type AddressFormState,
     submitAddress,

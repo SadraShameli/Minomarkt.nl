@@ -8,7 +8,7 @@ import {
 import {
     createStep,
     createWorkflow,
-    StepResponse,
+    type StepResponse,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';

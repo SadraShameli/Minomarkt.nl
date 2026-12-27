@@ -13,7 +13,6 @@ import {
 } from 'nuqs/server';
 
 import type { ListChoices } from '~/components/page/list-bar';
-
 import {
     type AskedParameters,
     cleanWord,

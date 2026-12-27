@@ -15,10 +15,10 @@ import { readOrder } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Bestelgegevens' };
 
-const NOT_YOURS: readonly ProblemCode[] = [
+const NOT_YOURS: readonly ProblemCode[] = new Set([
     ProblemCode.NotAllowed,
     ProblemCode.NotFound,
-];
+]);
 
 interface OwnOrderPageProps {
     readonly params: Promise<{ readonly number: string }>;
@@ -45,7 +45,7 @@ async function OwnOrder({
             />
         );
     }
-    return NOT_YOURS.includes(order.code) ? (
+    return NOT_YOURS.has(order.code) ? (
         <OrderNotFound showsPoints={showsPoints} />
     ) : (
         <AccountOutOfReach address={orderAddress(number)} />

@@ -4,10 +4,10 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 
 const MIDNIGHT = '00:00';
 
-const ORDERABLE: readonly DishAvailability[] = [
+const ORDERABLE: readonly DishAvailability[] = new Set([
     DishAvailability.Available,
     DishAvailability.PreorderOpen,
-];
+]);
 
 export interface StateOfDish {
     readonly isOff: boolean;
@@ -54,5 +54,5 @@ export function availabilityOf(
 export function isOrderable({
     availability,
 }: Pick<Dish, 'availability'>): boolean {
-    return ORDERABLE.includes(availability);
+    return ORDERABLE.has(availability);
 }

@@ -87,7 +87,7 @@ describe('save-dish-for-customer', () => {
 
     it('refuses a dish that does not exist', async () => {
         const error: unknown = await save('invented-dish').catch(
-            (thrown: unknown) => thrown,
+            (error: unknown) => error,
         );
         expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
     });

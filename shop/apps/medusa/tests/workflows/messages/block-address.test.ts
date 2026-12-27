@@ -35,7 +35,7 @@ interface Block {
 const { raise, send, state } = vi.hoisted(() => ({
     raise: vi.fn<(options: { input: unknown }) => Promise<void>>(),
     send: vi.fn<(options: { input: unknown }) => Promise<void>>(),
-    state: { settings: {} as Record<string, unknown> },
+    state: { settings: {} },
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));

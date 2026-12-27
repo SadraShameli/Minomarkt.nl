@@ -7,7 +7,6 @@ import { PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/server/photo';
-
 import type { OpeningWords } from '~/views/parts/opening-of';
 
 const FIRST_SIZES =

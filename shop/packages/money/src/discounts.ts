@@ -199,12 +199,15 @@ function amountsOf(
     maximumParts: number | null,
 ): number[] {
     switch (discount.kind) {
-        case DiscountKind.PerProduct:
+        case DiscountKind.PerProduct: {
             return amountPerProduct(lines, discount.amountCents, maximumParts);
-        case DiscountKind.Percent:
+        }
+        case DiscountKind.Percent: {
             return percentage(lines, discount.percentHundredths, maximumParts);
-        case DiscountKind.Fixed:
+        }
+        case DiscountKind.Fixed: {
             return fixedAmount(lines, discount.amountCents);
+        }
     }
 }
 

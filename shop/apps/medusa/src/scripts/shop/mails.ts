@@ -216,16 +216,20 @@ function faultText(error: unknown): string {
         throw error;
     }
     switch (fault.name) {
-        case SendFaultName.HeldBack:
+        case SendFaultName.HeldBack: {
             return 'deze winkel is niet live en mag niet naar dit adres sturen';
+        }
         case SendFaultName.KeyMissing:
-        case SendFaultName.KeyRefused:
+        case SendFaultName.KeyRefused: {
             return 'de sleutel van Lettermint ontbreekt of werkt niet';
+        }
         case SendFaultName.ReceiverBlocked:
-        case SendFaultName.ReceiverWrong:
+        case SendFaultName.ReceiverWrong: {
             return 'Lettermint weigert dit adres';
-        default:
+        }
+        default: {
             return 'Lettermint nam de e-mail niet aan';
+        }
     }
 }
 

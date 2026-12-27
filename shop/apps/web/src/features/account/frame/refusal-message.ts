@@ -7,7 +7,6 @@ import {
     accountProblemText,
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-
 import { OTHER_CUSTOMER } from '~/features/account/addresses/answers';
 
 export function faultMessage(text: string = GENERAL_FAULT): PassedMessage {
@@ -23,13 +22,16 @@ export function refusalMessages(
     moment: AccountMoment,
 ): PassedMessage[] {
     switch (problem.code) {
-        case ProblemCode.NotAllowed:
+        case ProblemCode.NotAllowed: {
             return [];
-        case ProblemCode.ChangedMeanwhile:
+        }
+        case ProblemCode.ChangedMeanwhile: {
             return [faultMessage(OTHER_CUSTOMER)];
-        default:
+        }
+        default: {
             return [
                 faultMessage(accountProblemText(problem, moment) ?? undefined),
             ];
+        }
     }
 }

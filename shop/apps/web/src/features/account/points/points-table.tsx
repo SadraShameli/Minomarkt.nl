@@ -16,10 +16,9 @@ import {
     TableHeader,
     TableRow,
 } from '~/components/ui/table';
+import { orderAddress } from '~/features/account/frame/sections';
 import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
-
-import { orderAddress } from '~/features/account/frame/sections';
 
 type Entry = OwnPoints['entries'][number];
 

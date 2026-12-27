@@ -23,15 +23,17 @@ const NOTHING_TRIED: PasswordAnswer = { problem: null, refusals: 0 };
 
 function passwordProblemText(problem: ShopProblem): string {
     switch (problem.code) {
-        case ProblemCode.WrongPassword:
+        case ProblemCode.WrongPassword: {
             return 'Dit wachtwoord klopt niet.\nProbeer het opnieuw.';
+        }
         case ProblemCode.TooManyAttempts: {
             const minutes = Math.ceil(problem.values.waitSeconds / MINUTE);
             const wait = minutes === 1 ? '1 minuut' : `${minutes} minuten`;
             return `Je hebt dit te vaak geprobeerd.\nProbeer het over ${wait} opnieuw.`;
         }
-        default:
+        default: {
             return GENERAL_FAULT;
+        }
     }
 }
 

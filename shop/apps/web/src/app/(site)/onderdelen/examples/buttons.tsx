@@ -101,7 +101,7 @@ export function ButtonsExample() {
             <div className={ROW}>
                 <StepButtons />
                 <div
-                    className="focus-on-dark rounded-corner-28 bg-primary-800 p-space-20"
+                    className="rounded-corner-28 bg-primary-800 p-space-20 focus-on-dark"
                     data-tone="dark"
                 >
                     <StepButtons />

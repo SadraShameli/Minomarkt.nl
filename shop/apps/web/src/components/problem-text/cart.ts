@@ -27,67 +27,94 @@ function stockText(name: string, left: number): string {
 
 export function cartProblemText(problem: ShopProblem): string | null {
     switch (problem.code) {
-        case ProblemCode.DishOff:
+        case ProblemCode.DishOff: {
             return `${problem.values.dish.name} is niet beschikbaar.`;
-        case ProblemCode.ChoiceOff:
+        }
+        case ProblemCode.ChoiceOff: {
             return `Je keuze bij ${problem.values.group.name} is niet meer beschikbaar. Kies iets anders.`;
-        case ProblemCode.ChoiceRequired:
+        }
+        case ProblemCode.ChoiceRequired: {
             return `Maak nog een keuze bij ${problem.values.group.name}.`;
-        case ProblemCode.ChoiceTooFew:
+        }
+        case ProblemCode.ChoiceTooFew: {
             return `Maak minstens ${choicesText(problem.values.minimum)} bij ${problem.values.group.name}.`;
-        case ProblemCode.ChoiceTooMany:
+        }
+        case ProblemCode.ChoiceTooMany: {
             return `Je kunt hooguit ${choicesText(problem.values.maximum)} maken bij ${problem.values.group.name}.`;
-        case ProblemCode.NotEnoughStock:
+        }
+        case ProblemCode.NotEnoughStock: {
             return stockText(problem.values.item.name, problem.values.left);
+        }
         case ProblemCode.HasYourAllergen: {
             const { allergens, choice, dish } = problem.values;
             const names = allergens.map(({ name }) => name).join(', ');
             return `${(choice ?? dish).name} bevat allergenen die je wilt vermijden: ${names}.`;
         }
-        case ProblemCode.PackageIncomplete:
+        case ProblemCode.PackageIncomplete: {
             return `${problem.values.package.name} is niet beschikbaar.`;
-        case ProblemCode.DishGone:
+        }
+        case ProblemCode.DishGone: {
             return `${problem.values.dish.name} is niet meer beschikbaar.`;
-        case ProblemCode.LineGone:
+        }
+        case ProblemCode.LineGone: {
             return 'Dit gerecht zit niet meer in je winkelmandje.';
-        case ProblemCode.PackageGone:
+        }
+        case ProblemCode.PackageGone: {
             return 'Dit pakket is niet meer beschikbaar.';
-        case ProblemCode.TooManyItems:
+        }
+        case ProblemCode.TooManyItems: {
             return `Maximaal ${problem.values.maximum} producten per bestelling. Elk gerecht in een pakket telt mee.`;
-        case ProblemCode.TooManyOfDish:
+        }
+        case ProblemCode.TooManyOfDish: {
             return `Maximaal ${problem.values.maximum}× ${problem.values.dish.name} per bestelling.`;
-        case ProblemCode.TooHeavy:
+        }
+        case ProblemCode.TooHeavy: {
             return `Maximaal ${problem.values.maximumKg} kg per bestelling.`;
-        case ProblemCode.TooManyAttempts:
+        }
+        case ProblemCode.TooManyAttempts: {
             return 'Te veel aanvragen. Probeer het later opnieuw.';
-        case ProblemCode.CouponUnknown:
+        }
+        case ProblemCode.CouponUnknown: {
             return `${codeText(problem.values.code)} bestaat niet.`;
-        case ProblemCode.CouponExpired:
+        }
+        case ProblemCode.CouponExpired: {
             return `${codeText(problem.values.code)} is ${problem.values.moment === CouponMoment.Before ? 'niet geldig' : 'verlopen'}.`;
-        case ProblemCode.CouponMinimum:
+        }
+        case ProblemCode.CouponMinimum: {
             return `${codeText(problem.values.code)} geldt vanaf ${amountText(problem.values.amountCents)}.`;
-        case ProblemCode.CouponMaximum:
+        }
+        case ProblemCode.CouponMaximum: {
             return `${codeText(problem.values.code)} geldt tot en met ${amountText(problem.values.amountCents)}.`;
-        case ProblemCode.CouponUsed:
+        }
+        case ProblemCode.CouponUsed: {
             return `${codeText(problem.values.code)} is al zo vaak gebruikt als mag.`;
-        case ProblemCode.CouponStandsAlone:
+        }
+        case ProblemCode.CouponStandsAlone: {
             return `${codeText(problem.values.code)} is al toegepast en werkt niet samen met een andere kortingscode.`;
-        case ProblemCode.CouponNotForThese:
+        }
+        case ProblemCode.CouponNotForThese: {
             return `${codeText(problem.values.code)} geldt niet voor de producten in je winkelmandje.`;
-        case ProblemCode.CouponNotForAll:
+        }
+        case ProblemCode.CouponNotForAll: {
             return `${codeText(problem.values.code)} geldt niet voor alle producten in je winkelmandje.`;
-        case ProblemCode.CouponNotOnOffer:
+        }
+        case ProblemCode.CouponNotOnOffer: {
             return `${codeText(problem.values.code)} geldt niet voor producten in de aanbieding.`;
-        case ProblemCode.CouponEmail:
+        }
+        case ProblemCode.CouponEmail: {
             return `Vul bij het afrekenen een geldig e-mailadres in om kortingscode "${problem.values.code}" te gebruiken.`;
-        case ProblemCode.CouponAlreadyAdded:
+        }
+        case ProblemCode.CouponAlreadyAdded: {
             return `${codeText(problem.values.code)} is al toegepast.`;
+        }
         case ProblemCode.PointsTooFew:
         case ProblemCode.PointsMinimum:
-        case ProblemCode.PointsMaximum:
+        case ProblemCode.PointsMaximum: {
             return NO_POINTS;
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }
 
@@ -120,13 +147,17 @@ export function removedCouponText(code: string, problem: ShopProblem): string {
 
 export function removedWelcomeText(problem: ShopProblem): string {
     switch (problem.code) {
-        case ProblemCode.CouponMinimum:
+        case ProblemCode.CouponMinimum: {
             return `Je welkomstkorting geldt vanaf ${amountText(problem.values.amountCents)}. Kom je daar weer boven, dan krijg je de korting vanzelf terug.`;
-        case ProblemCode.CouponUsed:
+        }
+        case ProblemCode.CouponUsed: {
             return ONLY_FIRST_ORDER;
-        case ProblemCode.CouponStandsAlone:
+        }
+        case ProblemCode.CouponStandsAlone: {
             return `Je welkomstkorting is verwijderd: kortingscode "${problem.values.code}" werkt niet samen met een andere kortingscode.`;
-        default:
+        }
+        default: {
             return 'Je welkomstkorting is verwijderd.';
+        }
     }
 }

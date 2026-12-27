@@ -34,7 +34,7 @@ const VIEW: ReportView = {
             figure('Bestellingen', count(2), [
                 { label: 'Gisteren', value: count(1) },
             ]),
-            figure('Terugbetaald', cents(-123450)),
+            figure('Terugbetaald', cents(-123_450)),
         ]),
         tableBlock(
             'Per dag',
@@ -49,7 +49,7 @@ const VIEW: ReportView = {
 
 describe('a cell of the table file', () => {
     it.each([
-        [cents(123456), '1234,56'],
+        [cents(123_456), '1234,56'],
         [cents(-1000), '-10,00'],
         [cents(5), '0,05'],
         [count(1234), '1234'],

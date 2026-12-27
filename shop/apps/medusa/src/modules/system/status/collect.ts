@@ -115,14 +115,18 @@ function about(concern: Concern, subject: string | null = null): Attention {
 function jobsToTell(jobs: readonly JobStatus[]): Attention[] {
     return jobs.flatMap(({ health, name, times }) => {
         switch (health) {
-            case JobHealth.Failed:
+            case JobHealth.Failed: {
                 return [about(Concern.JobFailed, name)];
-            case JobHealth.Late:
+            }
+            case JobHealth.Late: {
                 return [about(Concern.JobLate, name)];
-            case JobHealth.Never:
+            }
+            case JobHealth.Never: {
                 return isDaily(times) ? [] : [about(Concern.JobLate, name)];
-            default:
+            }
+            default: {
                 return [];
+            }
         }
     });
 }

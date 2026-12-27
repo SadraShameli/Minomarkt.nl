@@ -10,14 +10,14 @@ import { PUBLIC_PAGES } from '../pages-of-the-site/page-addresses.ts';
 import { ONE_PROJECT, onSite, ownAddressOf } from './look.ts';
 
 const LONGEST_DESCRIPTION = 160;
-const NOT_FOR_SEARCH: readonly string[] = ['/?s=pizza', '/menu-tv/'];
+const NOT_FOR_SEARCH: readonly string[] = new Set(['/?s=pizza', '/menu-tv/']);
 
 const PIZZAS = categoryOf('pizzas');
 const BURGER = dishOf('burger-tractor');
 
 const FOR_SEARCH = [
     ...PUBLIC_PAGES.map(({ address }) => address).filter(
-        (address) => !NOT_FOR_SEARCH.includes(address),
+        (address) => !NOT_FOR_SEARCH.has(address),
     ),
     dishPage('burger-tractor'),
     packagePage('duo'),

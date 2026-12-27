@@ -12,12 +12,15 @@ import {
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
-import { answerInTime } from '~/lib/answer-in-time';
-
 import { DEAD_LINKS } from '~/features/account/link/link-address';
 import { CardPart } from '~/features/account/sign-in/auth-card';
-import { AUTH_FORM, AUTH_INTRODUCTION } from '~/features/account/sign-in/auth-look';
+import {
+    AUTH_FORM,
+    AUTH_INTRODUCTION,
+} from '~/features/account/sign-in/auth-look';
 import { PasswordField } from '~/features/account/sign-in/password-field';
+import { answerInTime } from '~/lib/answer-in-time';
+
 import { submitNewPassword } from './actions';
 import { LEAST_LETTERS, NewPasswordEntry } from './schema';
 import { newPasswordWithoutScripts } from './without-scripts';

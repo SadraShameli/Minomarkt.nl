@@ -16,14 +16,20 @@ import { accountProblemText } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { AuthCard } from '~/features/account/sign-in/auth-card';
+import {
+    AUTH_INTRODUCTION,
+    AUTH_LINK,
+} from '~/features/account/sign-in/auth-look';
+import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { OrderAgainMessages } from '~/features/order-again/order-again-messages';
 import { answerInTime } from '~/lib/answer-in-time';
 import { unbroken } from '~/lib/unbroken';
 
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
-import { AuthCard } from '~/features/account/sign-in/auth-card';
-import { AUTH_INTRODUCTION, AUTH_LINK } from '~/features/account/sign-in/auth-look';
-import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { submitLink } from './actions';
 import { DEAD_LINKS, momentOfKind } from './link-address';
 import type { LinkTexts } from './link-texts';
@@ -100,9 +106,7 @@ export function LinkColumn({
         <>
             <AuthTitle title={title} />
             <AuthCard>
-                {done !== null ? (
-                    <LinkDone text={done} />
-                ) : (
+                {done === null ? (
                     <>
                         {fault !== null && (
                             <Alert
@@ -144,6 +148,8 @@ export function LinkColumn({
                             </Button>
                         </NativeForm>
                     </>
+                ) : (
+                    <LinkDone text={done} />
                 )}
             </AuthCard>
         </>

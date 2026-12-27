@@ -1,3 +1,4 @@
+import type { Example } from '~/app/(site)/onderdelen/example-list';
 import { DishPizza } from '~/components/drawings/dish-pizza';
 import { DishWrap } from '~/components/drawings/dish-wrap';
 import { Fries } from '~/components/drawings/fries';
@@ -15,8 +16,6 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
 import { Words } from '~/components/page/words';
 import { Button } from '~/components/ui/button';
-
-import type { Example } from '~/app/(site)/onderdelen/example-list';
 
 const HERE = '#openings';
 
@@ -70,7 +69,7 @@ function ContactPage() {
                 after={() => (
                     <PageActions
                         actions={ACTIONS}
-                        className="mt-3.5 short:mt-[11px] desktop:col-span-full desktop:mt-5 lowest:mt-0.5"
+                        className="mt-3.5 desktop:col-span-full desktop:mt-5 short:mt-[11px] lowest:mt-0.5"
                     />
                 )}
                 className="min-h-0 desktop:min-h-0 desktop:pb-9 low:pb-6 lowest:pb-3 desktop:[&>[data-slot=opening-content]]:grid desktop:[&>[data-slot=opening-content]]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desktop:[&>[data-slot=opening-content]]:items-start desktop:[&>[data-slot=opening-content]]:gap-x-16 desktop:[&>[data-slot=opening-content]>nav]:col-span-full"

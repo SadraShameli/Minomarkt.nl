@@ -42,13 +42,13 @@ function StillRow({
                 {heading}
             </div>
             <div
-                className="no-scrollbar -mx-gutter overflow-auto px-gutter"
+                className="-mx-gutter no-scrollbar overflow-auto px-gutter"
                 data-slot="carousel-content"
             >
                 <ul
                     aria-label={label}
                     className={cn(
-                        'mt-5 flex gap-3 short:mt-4 desktop:mt-6 desktop:gap-5',
+                        'mt-5 flex gap-3 desktop:mt-6 desktop:gap-5 short:mt-4',
                         trackClassName,
                     )}
                 >

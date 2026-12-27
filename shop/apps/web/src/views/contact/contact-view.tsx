@@ -15,7 +15,6 @@ import type { TrailLink } from '~/components/page/trail';
 import { unbroken } from '~/lib/unbroken';
 import type { ContentBlock } from '~/server/content';
 import { readSettings, readStatus } from '~/server/shop';
-
 import { anchorsOf } from '~/views/anchors';
 import { actionOf } from '~/views/parts/actions';
 import { LinkValue, Words } from '~/views/parts/block-values';
@@ -39,6 +38,7 @@ import {
     VisitWords,
 } from '~/views/parts/visit';
 import type { ViewProps } from '~/views/types';
+
 import { contactOptions, otherActions } from './contact-options';
 import { OptionList } from './option-list';
 

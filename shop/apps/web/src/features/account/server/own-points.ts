@@ -6,9 +6,8 @@ import type {
 } from '@minomarkt/shared/shapes/account';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 
-import { readOwnPoints } from '~/server/shop';
-
 import { lastPage } from '~/features/account/points/points-list';
+import { readOwnPoints } from '~/server/shop';
 
 interface ShownPoints {
     readonly own: OwnPoints;

@@ -36,11 +36,11 @@ export interface UsableButton {
 
 const AS_TEXT: ButtonLook = { size: 'link', variant: 'link' };
 
-const PAYMENTS: readonly OrderAction[] = [
+const PAYMENTS: readonly OrderAction[] = new Set([
     OrderAction.ContinuePaying,
     OrderAction.OtherWay,
     OrderAction.Pay,
-];
+]);
 
 const DONE_HERE: Readonly<
     Partial<Record<OrderAction, ComponentType<DoneHereProps>>>
@@ -76,7 +76,7 @@ function OrderButtonItem({
     readonly order: AskedOrder;
 }) {
     const usualVariant = isOnDark ? 'outline' : 'dark';
-    const variant = PAYMENTS.includes(action) ? 'default' : usualVariant;
+    const variant = PAYMENTS.has(action) ? 'default' : usualVariant;
 
     if (url !== null) {
         const link = {

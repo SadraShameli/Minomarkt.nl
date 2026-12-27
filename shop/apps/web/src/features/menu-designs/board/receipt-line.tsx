@@ -1,9 +1,9 @@
 'use client';
 
 import { IconName } from '~/components/icons';
+import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { word } from '~/features/menu-designs/words';
 import { useBoard } from './board-context';
 import { progressOf } from './board-state';
 import { filesText, shareText } from './board-words';
@@ -17,7 +17,7 @@ export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
     const progress = progressOf(screens, download);
 
     return (
-        <li className="grid grid-cols-[minmax(0,1fr)_44px] items-center justify-items-center gap-x-2 gap-y-space-9 border-b-2 border-primary-300 py-space-12 last:border-b-0 motion-safe:animate-in motion-safe:duration-420 motion-safe:ease-soft motion-safe:fade-in motion-safe:slide-in-from-top-5">
+        <li className="grid grid-cols-[minmax(0,1fr)_44px] items-center justify-items-center gap-x-2 gap-y-space-9 border-b-2 border-primary-300 py-space-12 last:border-b-0 motion-safe:animate-in motion-safe:duration-420 motion-safe:ease-soft motion-safe:slide-in-from-top-5 motion-safe:fade-in">
             <div
                 className={cn(
                     'col-span-full grid grid-cols-5 gap-1.25 justify-self-stretch',

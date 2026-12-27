@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import {
-    MessageChannel,
+    type MessageChannel,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 

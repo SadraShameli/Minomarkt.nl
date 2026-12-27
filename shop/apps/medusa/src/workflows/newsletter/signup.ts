@@ -111,11 +111,11 @@ async function saveAndSend(
         });
         const { result: state } = await sendSignup(scope).run({ input: saved });
         return state;
-    } catch (fault) {
+    } catch (error) {
         captureException(
             new Error(
                 `The signup of ${requestId} waits for the job newsletter-signups`,
-                { cause: fault },
+                { cause: error },
             ),
         );
         return SignupState.Pending;

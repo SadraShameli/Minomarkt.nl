@@ -12,10 +12,10 @@ const NOT_ORDERED = 'Bestelling kon niet opnieuw worden geplaatst.';
 const NOTHING_LEFT =
     'Geen producten uit deze bestelling konden opnieuw worden toegevoegd.';
 
-const NOT_AVAILABLE: readonly ProblemCode[] = [
+const NOT_AVAILABLE: readonly ProblemCode[] = new Set([
     ProblemCode.DishGone,
     ProblemCode.DishOff,
-];
+]);
 
 type NotAdded = OrderAgain['skipped'][number];
 
@@ -42,7 +42,7 @@ function addedText({ added }: OrderAgain): string {
 }
 
 function isUnavailable({ problem }: NotAdded): boolean {
-    return NOT_AVAILABLE.includes(problem.code);
+    return NOT_AVAILABLE.has(problem.code);
 }
 
 export function againMessages(again: OrderAgain): PassedMessage[] {

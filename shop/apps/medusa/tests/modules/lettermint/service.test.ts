@@ -80,7 +80,7 @@ function sentKeys(): (string | null)[] {
 async function faultOf(work: Promise<unknown>) {
     const error = await work.then(
         () => null,
-        (reason: unknown) => reason,
+        (error: unknown) => error,
     );
     expect(String(error)).not.toContain(RECEIVER);
     expect(String(error)).not.toContain('invented-key');
@@ -216,7 +216,12 @@ describe('an answer of Lettermint', () => {
     });
 
     it.each([
-        ['no connection', async () => Promise.reject(new Error(RECEIVER))],
+        [
+            'no connection',
+            async () => {
+                throw new Error(RECEIVER);
+            },
+        ],
         ['a page', async () => new Response('<html>', { status: 502 })],
         ['an empty yes', async () => new Response('', { status: 202 })],
     ])('%s is no answer', async (_name, give) => {

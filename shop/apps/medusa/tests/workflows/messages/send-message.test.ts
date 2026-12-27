@@ -28,7 +28,7 @@ interface Raised {
 
 const { raised, state } = vi.hoisted(() => ({
     raised: [] as Raised[],
-    state: { settings: {} as Record<string, unknown> },
+    state: { settings: {} },
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));

@@ -6,7 +6,7 @@ import { giveBackMails, planMails } from '~/workflows/requests/mails';
 
 const { counts, state } = vi.hoisted(() => ({
     counts: new Map<string, number>(),
-    state: { isSilent: false, kinds: {} as Record<string, boolean> },
+    state: { isSilent: false, kinds: {} },
 }));
 
 vi.mock('~/api/limits/count', () => ({

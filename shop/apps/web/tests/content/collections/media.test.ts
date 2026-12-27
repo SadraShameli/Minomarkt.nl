@@ -181,7 +181,7 @@ describe('refusing a file', () => {
             'drawing.svg',
             'image/svg+xml',
             data,
-        ).catch((reason: unknown) => reason);
+        ).catch((error: unknown) => error);
         const answer = await refuseInDutch({
             error,
             req: { t: (key: string) => key },

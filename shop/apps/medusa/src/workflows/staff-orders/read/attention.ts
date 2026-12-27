@@ -14,10 +14,10 @@ import { moneyForStaff } from './order-money.ts';
 
 type Attention = OrderForStaff['attention'][number];
 
-const WAITING: readonly RefundState[] = [
+const WAITING: readonly RefundState[] = new Set([
     RefundState.Requested,
     RefundState.Waiting,
-];
+]);
 
 function pointOf(
     kind: AttentionKind,
@@ -121,7 +121,7 @@ export function attentionOf(facts: OrderFacts): Attention[] {
             ? [pointOf(AttentionKind.OverTheLimit)]
             : []),
         ...refunds
-            .filter(({ state }) => WAITING.includes(state))
+            .filter(({ state }) => WAITING.has(state))
             .map((refund) =>
                 pointOf(AttentionKind.RefundWaiting, {
                     amountCents: refund.amount_cents,

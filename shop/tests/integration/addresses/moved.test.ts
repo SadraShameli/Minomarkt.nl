@@ -61,7 +61,7 @@ function hear(name: string, data: object): Promise<void> {
         container: shop.scope,
         event: { data, name },
         pluginOptions: {},
-    } as unknown as SubscriberArgs);
+    });
 }
 
 async function handleOf(categoryId: string): Promise<string> {

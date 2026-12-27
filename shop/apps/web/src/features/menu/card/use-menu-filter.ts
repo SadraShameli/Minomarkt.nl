@@ -6,9 +6,9 @@ import { useQueryStates } from 'nuqs';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { measureTypedWord } from '~/features/measuring';
+import { cleanWord } from '~/features/menu/catalogue/selection';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { cleanWord } from '~/features/menu/catalogue/selection';
 import {
     type CardFilter,
     MENU_FILTER_KEYS,

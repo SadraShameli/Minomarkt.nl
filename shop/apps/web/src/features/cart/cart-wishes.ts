@@ -84,35 +84,47 @@ export function submitWish(
     sent: SentWish,
 ): Promise<CartAnswer> {
     switch (wish.kind) {
-        case WishKind.AddCoupon:
+        case WishKind.AddCoupon: {
             return submitCoupon({ code: wish.code, ...sent });
-        case WishKind.AddDish:
+        }
+        case WishKind.AddDish: {
             return submitDish({ ...wish.order, ...sent });
-        case WishKind.AddPackage:
+        }
+        case WishKind.AddPackage: {
             return submitPackage({ ...wish.order, ...sent });
-        case WishKind.ChangeLine:
+        }
+        case WishKind.ChangeLine: {
             return submitChangedLine({ ...wish.change, ...sent });
-        case WishKind.ChangePackage:
+        }
+        case WishKind.ChangePackage: {
             return submitChangedPackage({ ...wish.change, ...sent });
-        case WishKind.OpenOrder:
+        }
+        case WishKind.OpenOrder: {
             return submitOpenedOrder(sent);
-        case WishKind.RememberWelcome:
+        }
+        case WishKind.RememberWelcome: {
             return submitWelcome({ key: sent.key });
-        case WishKind.RemoveCoupon:
+        }
+        case WishKind.RemoveCoupon: {
             return submitRemovedCoupon({ code: wish.code, ...sent });
-        case WishKind.RemoveLine:
+        }
+        case WishKind.RemoveLine: {
             return submitRemovedLine({ ...sent, lineId: wish.lineId });
-        case WishKind.RemovePackage:
+        }
+        case WishKind.RemovePackage: {
             return submitRemovedPackage({
                 ...sent,
                 packageKey: wish.packageKey,
             });
-        case WishKind.Restore:
+        }
+        case WishKind.Restore: {
             return submitRestoredLine({
                 ...sent,
                 removedKey: wish.removedKey,
             });
-        case WishKind.SetPoints:
+        }
+        case WishKind.SetPoints: {
             return submitPoints({ ...sent, points: wish.points });
+        }
     }
 }

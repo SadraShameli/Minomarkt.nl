@@ -6,7 +6,7 @@ import { CONTENT_TYPES, DataFileType } from '~/workflows/customers/data-file';
 import { readCopyByLink } from '~/workflows/customers/export-person';
 
 export async function POST(
-    request: MedusaRequest<unknown>,
+    request: MedusaRequest,
     response: MedusaResponse,
 ): Promise<void> {
     const wanted = request.accepts(['html', 'json']);

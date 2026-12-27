@@ -57,7 +57,7 @@ function Card({ rows }: { rows: readonly Row[] }) {
         >
             <tbody>
                 <tr>
-                    <td className="rounded-[24px] bg-primary-200 px-[26px] pb-[22px] pt-6 phone:px-5 phone:pb-[18px] phone:pt-5 dark:bg-primary-900">
+                    <td className="phone:px-5 phone:pb-[18px] phone:pt-5 rounded-[24px] bg-primary-200 px-[26px] pt-6 pb-[22px] dark:bg-primary-900">
                         {rows.map(({ label, value }, position) => (
                             <div
                                 className={position > 0 ? 'pt-[18px]' : 'pt-0'}
@@ -69,7 +69,7 @@ function Card({ rows }: { rows: readonly Row[] }) {
                                     {label}:
                                 </p>
                                 <p
-                                    className={`m-0 font-extrabold leading-[1.25] ${
+                                    className={`m-0 leading-[1.25] font-extrabold ${
                                         position > 0
                                             ? 'text-[19px]'
                                             : 'text-[23px]'
@@ -97,7 +97,7 @@ function DishCells({ dish, shop }: { dish: DishRow; shop: ShopDetails }) {
             <tr>
                 {dish.photo && (
                     <td
-                        className={`w-[68px] py-3 pr-[14px] align-middle phone:w-[54px] phone:pr-2.5 ${LINE}`}
+                        className={`phone:w-[54px] phone:pr-2.5 w-[68px] py-3 pr-[14px] align-middle ${LINE}`}
                         rowSpan={hasChoices ? 2 : 1}
                     >
                         <DishPhoto photo={dish.photo} shop={shop} />
@@ -131,7 +131,7 @@ function DishCells({ dish, shop }: { dish: DishRow; shop: ShopDetails }) {
                 <tr>
                     <td colSpan={4}>
                         <p
-                            className={`my-[18px] text-[18px] font-bold leading-[1.5] ${LETTERS}`}
+                            className={`my-[18px] text-[18px] leading-[1.5] font-bold ${LETTERS}`}
                         >
                             {dish.mailNote}
                         </p>
@@ -150,7 +150,7 @@ function PackageCells({ row, shop }: { row: PackageRow; shop: ShopDetails }) {
                     {row.name}{' '}
                     {row.saving && (
                         <div
-                            className={`pt-0.5 text-[16px] font-normal leading-[1.25] ${QUIET}`}
+                            className={`pt-0.5 text-[16px] leading-[1.25] font-normal ${QUIET}`}
                         >
                             Je bespaart {row.saving}{' '}
                         </div>
@@ -203,14 +203,14 @@ function Dishes({
                     </th>
                     <th
                         align="right"
-                        className={`w-[62px] phone:w-[50px] ${HEAD}`}
+                        className={`phone:w-[50px] w-[62px] ${HEAD}`}
                         scope="col"
                     >
                         Aantal{' '}
                     </th>
                     <th
                         align="right"
-                        className={`w-[84px] phone:w-[68px] ${HEAD}`}
+                        className={`phone:w-[68px] w-[84px] ${HEAD}`}
                         scope="col"
                     >
                         Prijs
@@ -257,7 +257,7 @@ function Totals({ rows }: { rows: OrderContent['totals'] }) {
                             >
                                 <WasAndNow change={{ now: value, was }} />
                                 {details && (
-                                    <div className="pb-0.5 pt-[9px] text-[15px] font-normal">
+                                    <div className="pt-[9px] pb-0.5 text-[15px] font-normal">
                                         {details}
                                     </div>
                                 )}

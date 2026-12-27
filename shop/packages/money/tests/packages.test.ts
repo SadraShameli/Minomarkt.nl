@@ -115,11 +115,11 @@ describe('divideSaving', () => {
 
     it('never takes more than there is', () => {
         const random = makeRandom(15);
-        for (const _ of times(1_000, () => null)) {
+        for (const _ of times(1000, () => null)) {
             const size = random(1, 6);
             const inCopy = times(size, (i) => i === 0 || random(0, 1) === 0);
-            const basic = inCopy.map((yes) => (yes ? random(1, 2_000) : 0));
-            const left = times(size, () => random(0, 2_000));
+            const basic = inCopy.map((yes) => (yes ? random(1, 2000) : 0));
+            const left = times(size, () => random(0, 2000));
             const saving = random(1, sum(basic));
             const { taken } = divideSaving(
                 saving,

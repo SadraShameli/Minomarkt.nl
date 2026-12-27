@@ -43,7 +43,7 @@ function NavigationMenu({
                 >
                     <NavigationMenuPrimitive.Popup
                         data-slot="navigation-menu-popup"
-                        className="relative h-(--popup-height) w-(--popup-width) overflow-clip rounded-(--popup-corner) bg-primary-200 text-primary-950 outline-none transition-[clip-path,height,width] duration-550 ease-soft [--popup-corner:28px] [clip-path:inset(0_round_var(--popup-corner))] data-ending-style:[clip-path:inset(0_0_100%_round_var(--popup-corner))] data-starting-style:[clip-path:inset(0_0_100%_round_var(--popup-corner))] motion-reduce:transition-none desktop:[--popup-corner:44px]"
+                        className="relative h-(--popup-height) w-(--popup-width) overflow-clip rounded-(--popup-corner) bg-primary-200 text-primary-950 transition-[clip-path,height,width] duration-550 ease-soft outline-none [--popup-corner:28px] [clip-path:inset(0_round_var(--popup-corner))] data-ending-style:[clip-path:inset(0_0_100%_round_var(--popup-corner))] data-starting-style:[clip-path:inset(0_0_100%_round_var(--popup-corner))] motion-reduce:transition-none desktop:[--popup-corner:44px]"
                         render={<div />}
                     >
                         <NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />

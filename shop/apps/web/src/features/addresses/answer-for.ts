@@ -13,7 +13,7 @@ import { rememberUnknown } from './unknown';
 
 const LONGEST_WAIT_MS = 3000;
 const LONGEST_FIRST_WAIT_MS = 10_000;
-const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
+const READING_METHODS: readonly string[] = new Set(['GET', 'HEAD']);
 
 const MAY_CHANGE_BACK = { 'cache-control': 'no-cache' } as const;
 
@@ -71,7 +71,7 @@ async function findAnswer(
 ): Promise<NextResponse | null> {
     const { pathname, search } = new URL(request.url);
     const address = `${pathname}${search}`;
-    if (!READING_METHODS.includes(request.method) || isForOthers(address)) {
+    if (!READING_METHODS.has(request.method) || isForOthers(address)) {
         return null;
     }
     const known = await keeper.open();

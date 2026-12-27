@@ -31,7 +31,7 @@ export const KILLS_AT_ONCE = z.coerce
     .min(1)
     .max(MOST_KILLS_AT_ONCE)
     .default(1)
-    .parse(process.env['KILLS_AT_ONCE']);
+    .parse(process.env.KILLS_AT_ONCE);
 
 export const StoppedAction = {
     CancelOrder: 'cancel-order',
@@ -134,7 +134,7 @@ async function runUntil(
         new Response(program.stderr).text(),
         program.exited,
     ]);
-    const redisAddress = settings['REDIS_URL'] ?? '';
+    const redisAddress = settings.REDIS_URL ?? '';
     await (KILLS_AT_ONCE === 1
         ? freeLocks(redisAddress)
         : freeOrderLock(redisAddress, asked.input.orderId));

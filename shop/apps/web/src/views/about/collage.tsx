@@ -3,7 +3,6 @@ import { Enter } from '~/components/motion/enter';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-
 import { PanelTitle } from '~/views/parts/panel-title';
 import type { PageGallery } from '~/views/parts/photo-strip';
 

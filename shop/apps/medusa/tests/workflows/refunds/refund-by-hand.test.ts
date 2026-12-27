@@ -58,7 +58,7 @@ beforeEach(() => {
 describe('refundByHand', () => {
     it('is only for the owner, and logs a refusal', async () => {
         const error: unknown = await refundByHand(NO_SCOPE, INPUT).catch(
-            (thrown: unknown) => thrown,
+            (error: unknown) => error,
         );
         expect(readProblem(error)?.code).toBe(ProblemCode.NotAllowed);
         expect(writeRefused).toHaveBeenCalledWith(

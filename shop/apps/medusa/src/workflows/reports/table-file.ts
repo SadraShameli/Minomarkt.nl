@@ -24,17 +24,22 @@ function decimalText(value: number | string): string {
 
 export function cellText(cell: ReportCell): string {
     switch (cell?.kind) {
-        case ReportValueKind.Cents:
+        case ReportValueKind.Cents: {
             return decimalText(toEuros(cell.value));
+        }
         case ReportValueKind.Count:
-        case ReportValueKind.Percent:
+        case ReportValueKind.Percent: {
             return decimalText(cell.value);
-        case ReportValueKind.Day:
+        }
+        case ReportValueKind.Day: {
             return cell.value;
-        case ReportValueKind.Text:
+        }
+        case ReportValueKind.Text: {
             return safeText(cell.value);
-        default:
+        }
+        default: {
             return '';
+        }
     }
 }
 
@@ -58,7 +63,7 @@ export function toTable(rows: readonly (readonly string[])[]): string {
 
 function blockRows(block: ReportBlock): string[][] {
     switch (block.kind) {
-        case ReportBlockKind.Figures:
+        case ReportBlockKind.Figures: {
             return block.figures.map(({ earlier, label, value }) => [
                 safeText(label),
                 cellText(value),
@@ -67,18 +72,22 @@ function blockRows(block: ReportBlock): string[][] {
                     cellText(before.value),
                 ]),
             ]);
-        case ReportBlockKind.Table:
+        }
+        case ReportBlockKind.Table: {
             return [
                 block.columns.map(safeText),
                 ...block.rows.map((row) => row.map(cellText)),
             ];
-        case ReportBlockKind.Bars:
+        }
+        case ReportBlockKind.Bars: {
             return block.bars.map(({ label, value }) => [
                 safeText(label),
                 cellText(value),
             ]);
-        case ReportBlockKind.Text:
+        }
+        case ReportBlockKind.Text: {
             return [[safeText(block.text)]];
+        }
     }
 }
 

@@ -306,19 +306,23 @@ export class MollieStore {
             throw unprocessable('The payment is finished already');
         }
         switch (choice) {
-            case PaymentChoice.Late:
+            case PaymentChoice.Late: {
                 payment.status = PaymentStatus.Pending;
                 payment.changedAt = this.moment();
                 break;
-            case PaymentChoice.NoAnswer:
+            }
+            case PaymentChoice.NoAnswer: {
                 payment.silent = true;
                 break;
-            case PaymentChoice.Double:
+            }
+            case PaymentChoice.Double: {
                 this.finish(payment, PaymentStatus.Paid);
                 this.addMessage(id);
                 break;
-            default:
+            }
+            default: {
                 this.finish(payment, choice);
+            }
         }
         this.save();
     }

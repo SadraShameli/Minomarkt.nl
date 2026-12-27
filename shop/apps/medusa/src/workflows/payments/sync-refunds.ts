@@ -66,10 +66,10 @@ const DAYS_TO_LOOK_FOR_CHANGES = 30;
 const NO_ANSWER = 'Mollie geeft geen antwoord.';
 const NO_ANSWER_EVENT = 'no_answer';
 
-const CAN_HAVE_FAILED: readonly RefundState[] = [
+const CAN_HAVE_FAILED: readonly RefundState[] = new Set([
     RefundState.AtMollie,
     RefundState.Failed,
-];
+]);
 
 export type SyncWork = () => Promise<unknown>;
 
@@ -93,24 +93,30 @@ export function isDueAgain(
 ): boolean {
     const last = new Date(triedAt ?? requestedAt);
     switch (state) {
-        case RefundState.Requested:
+        case RefundState.Requested: {
             return addMinutes(last, AGAIN_AFTER_NO_ANSWER_MINUTES) <= now;
-        case RefundState.Waiting:
+        }
+        case RefundState.Waiting: {
             return addMinutes(last, AGAIN_AFTER_WAITING_MINUTES) <= now;
-        default:
+        }
+        default: {
             return false;
+        }
     }
 }
 
 export function endOfRefund(status: RefundStatus): RefundEnd['state'] | null {
     switch (status) {
-        case RefundStatus.Refunded:
+        case RefundStatus.Refunded: {
             return RefundState.Done;
+        }
         case RefundStatus.Failed:
-        case RefundStatus.Canceled:
+        case RefundStatus.Canceled: {
             return RefundState.Failed;
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }
 
@@ -124,7 +130,7 @@ const planEndAlert = createStep(
         if (
             state !== RefundState.Failed ||
             !refund ||
-            !CAN_HAVE_FAILED.includes(refund.state)
+            !CAN_HAVE_FAILED.has(refund.state)
         ) {
             return new StepResponse<OrderAlert[]>([]);
         }

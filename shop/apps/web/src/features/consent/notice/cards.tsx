@@ -22,12 +22,12 @@ import {
     CardHeader,
     CardTitle,
 } from '~/components/ui/card';
+import type { AskedKind, Choice } from '~/features/consent/choice';
+import { type Answers, KindChoice } from '~/features/consent/kind-choice';
 import { holdPress } from '~/lib/press-guard';
 import { useIsMobile } from '~/lib/use-mobile';
 import { cn } from '~/lib/utils';
 
-import type { AskedKind, Choice } from '~/features/consent/choice';
-import { type Answers, KindChoice } from '~/features/consent/kind-choice';
 import {
     CardDrawing,
     type CardName,
@@ -228,7 +228,7 @@ export function ConsentNotice({
                 aria-labelledby={`${id}-${card}-title`}
                 aria-modal="false"
                 className={cn(
-                    'fixed right-4 bottom-[max(calc(16px+env(safe-area-inset-bottom,0px)),var(--toast-floor,0px))] z-55 w-[min(25rem,calc(100vw-32px))] text-[16px] leading-[1.375] transition-[bottom] duration-400 ease-soft short:text-[15px] short:leading-[1.3] motion-reduce:transition-none max-desktop:[:root:has([data-slot=toast])_&]:invisible desktop:right-6 desktop:w-105 desktop:text-[17px] desktop:leading-[1.4] desktop:max-[1100px]:w-95 desktop:max-[1100px]:text-[16px] print:hidden',
+                    'fixed right-4 bottom-[max(calc(16px+env(safe-area-inset-bottom,0px)),var(--toast-floor,0px))] z-55 w-[min(25rem,calc(100vw-32px))] text-[16px] leading-[1.375] transition-[bottom] duration-400 ease-soft motion-reduce:transition-none desktop:right-6 desktop:w-105 desktop:text-[17px] desktop:leading-[1.4] desktop:max-[1100px]:w-95 desktop:max-[1100px]:text-[16px] print:hidden short:text-[15px] short:leading-[1.3] max-desktop:[:root:has([data-slot=toast])_&]:invisible',
                     isBesideOrder &&
                         'min-[1001px]:right-auto min-[1001px]:left-6',
                     !isShown && 'invisible',
@@ -243,7 +243,7 @@ export function ConsentNotice({
             >
                 <div
                     className={cn(
-                        'relative transition-[opacity,visibility] duration-250 [touch-action:pan-y_pinch-zoom]',
+                        'relative [touch-action:pan-y_pinch-zoom] transition-[opacity,visibility] duration-250',
                         isAside && 'invisible opacity-0',
                     )}
                 >
@@ -287,8 +287,8 @@ export function ConsentNotice({
                                     key={name}
                                     label={`${id}-${name}`}
                                 >
-                                    <CardHeader className="flex h-13 items-center justify-between gap-space-12 short:h-6.5 desktop:h-17 large-text:h-auto large-text:min-h-13">
-                                        <CardTitle className="text-[23px] leading-none tracking-[-0.03em] whitespace-nowrap short:text-[21px] desktop:text-[29px] desktop:max-[1100px]:text-[25px] large-text:whitespace-normal">
+                                    <CardHeader className="flex h-13 items-center justify-between gap-space-12 desktop:h-17 short:h-6.5 large-text:h-auto large-text:min-h-13">
+                                        <CardTitle className="text-[23px] leading-none tracking-[-0.03em] whitespace-nowrap desktop:text-[29px] desktop:max-[1100px]:text-[25px] short:text-[21px] large-text:whitespace-normal">
                                             <h2
                                                 className="rounded-[10px] focus-visible:outline-offset-6"
                                                 id={`${id}-${name}-title`}
@@ -314,7 +314,7 @@ export function ConsentNotice({
                                         )}
                                     </CardHeader>
                                     <CardDescription
-                                        className="mt-2 mb-4 short:mt-1.5 short:mb-2.75 desktop:mt-3 desktop:mb-5.5"
+                                        className="mt-2 mb-4 desktop:mt-3 desktop:mb-5.5 short:mt-1.5 short:mb-2.75"
                                         id={`${id}-${name}-text`}
                                     >
                                         {explanationOf(name, present)}
@@ -365,7 +365,7 @@ export function ConsentNotice({
                                             />
                                         )}
                                     </CardContent>
-                                    <CardFooter className="mt-3 min-h-touch flex-nowrap justify-between gap-space-12 text-16 font-medium short:mt-2 desktop:mt-4 desktop:min-h-12 large-text:flex-wrap">
+                                    <CardFooter className="mt-3 min-h-touch flex-nowrap justify-between gap-space-12 text-16 font-medium desktop:mt-4 desktop:min-h-12 short:mt-2 large-text:flex-wrap">
                                         {name === START ? (
                                             <>
                                                 <Button

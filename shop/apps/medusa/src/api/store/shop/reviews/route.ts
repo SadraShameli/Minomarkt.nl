@@ -11,7 +11,7 @@ import { readInput } from '~/api/read-input';
 import { personKeys } from '~/lib/person-key';
 import { sendReview, type SendReviewInput } from '~/workflows/menu/send-review';
 
-type VisitorRequest = MedusaRequest<unknown> &
+type VisitorRequest = MedusaRequest &
     Partial<Pick<AuthenticatedMedusaRequest, 'auth_context'>>;
 
 const EmptyTrap = z.object({ trap: z.literal('').optional() });

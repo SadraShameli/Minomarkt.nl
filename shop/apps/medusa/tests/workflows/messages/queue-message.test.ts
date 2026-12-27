@@ -24,7 +24,7 @@ import {
 } from './pretend-settings.ts';
 
 const { state } = vi.hoisted(() => ({
-    state: { hasKey: true, settings: {} as Record<string, unknown> },
+    state: { hasKey: true, settings: {} },
 }));
 
 vi.mock('~/environment', () => ({

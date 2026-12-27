@@ -157,7 +157,7 @@ function DirectOrder({
             />
             <AmountField
                 amount={pieces}
-                className="bg-(--stepper-color) [&_button]:hover:enabled:bg-(--stepper-hover) [&_button]:focus-visible:bg-(--stepper-hover) [&_button]:active:enabled:bg-(--stepper-hover)"
+                className="bg-(--stepper-color) [&_button]:focus-visible:bg-(--stepper-hover) [&_button]:hover:enabled:bg-(--stepper-hover) [&_button]:active:enabled:bg-(--stepper-hover)"
                 label={`Aantal ${dish.name}`}
                 most={mostPieces(dish)}
                 name={DirectOrderField.Pieces}
@@ -186,13 +186,14 @@ export function DishOrder({
     showsTotal,
 }: DishOrderProps) {
     switch (useDishAction(dish)) {
-        case DishAction.Browse:
+        case DishAction.Browse: {
             return (
                 <OrderPageLink className={buttonClassName} variant="dark">
                     Bekijk alle gerechten
                 </OrderPageLink>
             );
-        case DishAction.Direct:
+        }
+        case DishAction.Direct: {
             return (
                 <DirectOrder
                     className={className}
@@ -200,7 +201,9 @@ export function DishOrder({
                     showsTotal={showsTotal}
                 />
             );
-        case DishAction.Window:
+        }
+        case DishAction.Window: {
             return <OrderButton className={buttonClassName} dish={dish} />;
+        }
     }
 }

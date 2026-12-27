@@ -67,16 +67,21 @@ function lastDays(days: number, today: Day): Period {
 export function periodOf(question: PeriodQuestion, now: Date): Period | null {
     const today = dayOf(now);
     switch (question.choice) {
-        case PeriodChoice.Today:
+        case PeriodChoice.Today: {
             return lastDays(1, today);
-        case PeriodChoice.Days7:
+        }
+        case PeriodChoice.Days7: {
             return lastDays(7, today);
-        case PeriodChoice.Days30:
+        }
+        case PeriodChoice.Days30: {
             return lastDays(30, today);
-        case PeriodChoice.Total:
+        }
+        case PeriodChoice.Total: {
             return null;
-        case PeriodChoice.Own:
+        }
+        case PeriodChoice.Own: {
             return { from: question.from, to: question.to };
+        }
     }
 }
 
@@ -115,8 +120,9 @@ export function monthsOf({ from, to }: Period): Period[] {
 
 export function closedPeriod(kind: ClosedKind, today: Day): Period {
     switch (kind) {
-        case ClosedKind.Day:
+        case ClosedKind.Day: {
             return movePeriod({ from: today, to: today }, -1);
+        }
         case ClosedKind.Week: {
             const daysSinceMonday =
                 (new Date(today).getUTCDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
@@ -126,8 +132,9 @@ export function closedPeriod(kind: ClosedKind, today: Day): Period {
                 to: addDays(monday, -1),
             };
         }
-        case ClosedKind.Month:
+        case ClosedKind.Month: {
             return monthOf(today, 1);
+        }
     }
 }
 
@@ -136,19 +143,22 @@ export function earlierClosed(
     period: Period,
 ): readonly Period[] {
     switch (kind) {
-        case ClosedKind.Day:
+        case ClosedKind.Day: {
             return [
                 movePeriod(period, -1),
                 movePeriod(period, -DAYS_IN_WEEK),
                 yearBefore(period),
             ];
-        case ClosedKind.Week:
+        }
+        case ClosedKind.Week: {
             return [periodBefore(period), yearBefore(period)];
-        case ClosedKind.Month:
+        }
+        case ClosedKind.Month: {
             return [
                 monthOf(period.from, 1),
                 monthOf(period.from, MONTHS_IN_YEAR),
             ];
+        }
     }
 }
 

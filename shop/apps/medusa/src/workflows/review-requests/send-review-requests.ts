@@ -129,8 +129,8 @@ async function judgeEach(
                         : (SKIP_OF_STATE[state] ?? null),
                 state,
             });
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     return { faults, judged };
@@ -206,12 +206,15 @@ const prepareRequest = createStep(
 function stateAfter(answer: QueueAnswer | null): ReviewRequestState | null {
     switch (answer) {
         case null:
-        case MESSAGE_OFF:
+        case MESSAGE_OFF: {
             return null;
-        case MessageResult.NoAddress:
+        }
+        case MessageResult.NoAddress: {
             return ReviewRequestState.NoAddress;
-        default:
+        }
+        default: {
             return ReviewRequestState.Sent;
+        }
     }
 }
 
@@ -368,8 +371,8 @@ export async function sendReviewRequests(
         try {
             const state = await settle(scope, request, now);
             states[state] = (states[state] ?? 0) + 1;
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

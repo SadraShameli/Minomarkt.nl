@@ -47,8 +47,8 @@ describe('readPdfRequest', () => {
         'https://other.example.test/',
         'http://site.example.test:3000/menu/',
         '//other.example.test/',
-        '/\\other.example.test/',
-        '\\\\other.example.test/',
+        String.raw`/\other.example.test/`,
+        String.raw`\\other.example.test/`,
         'file:///etc/hosts',
         'data:text/html,hello',
         'menu/',
@@ -136,8 +136,8 @@ describe('limits', () => {
     });
 
     it('allows paper of exactly the largest height', () => {
-        expect(() => requirePaperHeight(5_000)).not.toThrow();
-        expect(() => requirePaperHeight(5_001)).toThrow(
+        expect(() => requirePaperHeight(5000)).not.toThrow();
+        expect(() => requirePaperHeight(5001)).toThrow(
             problem(RenderError.TooLarge),
         );
     });

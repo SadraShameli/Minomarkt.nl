@@ -175,7 +175,7 @@ describe('the photos of a dish', () => {
         const asked = show(DishPhotos);
         expect(await screen.findByText('Verzonnen soep')).toBeDefined();
         const [, second] = screen.getAllByRole('button', { name: 'order.up' });
-        fireEvent.click(second as HTMLElement);
+        fireEvent.click(second!);
         expect(await savedBy(asked)).toMatchObject({
             change: { photos: [{ photo_id: '2' }, { photo_id: '1' }] },
             version: 'version_1',
@@ -214,7 +214,7 @@ describe('the extras of a dish', () => {
         const buttons = await screen.findAllByRole('button', {
             name: 'order.down',
         });
-        fireEvent.click(buttons[0] as HTMLElement);
+        fireEvent.click(buttons[0]!);
         expect(await savedBy(asked)).toEqual({
             change: { details: { extras: ['prod_3', 'prod_2'] } },
             version: 'version_1',

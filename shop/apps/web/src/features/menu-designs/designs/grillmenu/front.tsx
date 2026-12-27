@@ -1,4 +1,5 @@
 import type { grillmenuSettings } from '~/content/designs/grillmenu';
+import type { DesignSource } from '~/features/menu-designs/designs/design';
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { HalalSeal } from '~/features/menu-designs/kit/halal-seal';
 import { FactValues } from '~/features/menu-designs/kit/items/index';
@@ -8,7 +9,6 @@ import { PIZZA_FACT_GROUPS } from '~/features/menu-designs/menu/fact';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { word } from '~/features/menu-designs/words';
 
-import type { DesignSource } from '~/features/menu-designs/designs/design';
 import { balanceColumns, type Section, sectionsOf } from './balance';
 import { FrontSection, RaisedSection } from './front-section';
 import { LABEL, LINE, SHEET, STRONG } from './looks';

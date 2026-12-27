@@ -135,9 +135,9 @@ async function readNext(
     try {
         const expiry = await points.nextExpiry(customerId, settings);
         return { expiry, isUnknown: false };
-    } catch (cause) {
+    } catch (error) {
         captureException(
-            new Error('The next expiry of points is unknown', { cause }),
+            new Error('The next expiry of points is unknown', { cause: error }),
         );
         return { expiry: null, isUnknown: true };
     }

@@ -80,38 +80,49 @@ export function attentionText(
     const amount =
         amountCents === null ? 'Een bedrag' : amountText(amountCents);
     switch (kind) {
-        case AttentionKind.CallCustomer:
+        case AttentionKind.CallCustomer: {
             return 'Bel de klant: een sms is niet aangekomen.';
-        case AttentionKind.Chargeback:
+        }
+        case AttentionKind.Chargeback: {
             return `${amount} is teruggehaald door de bank van de klant.`;
-        case AttentionKind.LatePayment:
+        }
+        case AttentionKind.LatePayment: {
             return late === LatePayment.Over
                 ? 'Te laat betaald: de afhaaltijd kan niet meer. Bel de klant voor een nieuwe tijd.'
                 : 'Te laat betaald: de afhaaltijd is vol. Maak de bestelling toch, of bel de klant.';
-        case AttentionKind.MoneyBack:
+        }
+        case AttentionKind.MoneyBack: {
             return `${amount} kwam terug van de bank, maar de bestelling is geannuleerd. Betaal het terug aan de klant.`;
-        case AttentionKind.OverTheLimit:
+        }
+        case AttentionKind.OverTheLimit: {
             return 'Deze bestelling staat op een volle afhaaltijd.';
-        case AttentionKind.PaidOnlineAfterAll:
+        }
+        case AttentionKind.PaidOnlineAfterAll: {
             return 'Online betaald. Laat de klant niet nog een keer betalen, ook niet als er contant op de bon staat.';
-        case AttentionKind.PaymentNotBooked:
+        }
+        case AttentionKind.PaymentNotBooked: {
             return `${amount} kwam binnen en past niet vanzelf. Controleer de betaling bij Mollie.`;
-        case AttentionKind.PointsShort:
+        }
+        case AttentionKind.PointsShort: {
             return points === null
                 ? 'De klant had te weinig punten.'
                 : `De klant kwam ${points} punten tekort.`;
+        }
         case AttentionKind.RefundFailed: {
             const reason = refunds.findLast(
                 ({ state }) => state === RefundState.Failed,
             )?.reason;
             return `${amount} terugbetalen is mislukt.${reason ? ` ${reason}` : ''}`;
         }
-        case AttentionKind.RefundWaiting:
+        case AttentionKind.RefundWaiting: {
             return `${amount} terugbetalen loopt nog.`;
-        case AttentionKind.StockShort:
+        }
+        case AttentionKind.StockShort: {
             return 'Er is te weinig voorraad voor deze bestelling.';
-        case AttentionKind.WelcomeTwice:
+        }
+        case AttentionKind.WelcomeTwice: {
             return null;
+        }
     }
 }
 
@@ -121,27 +132,38 @@ function signed(points: number): string {
 
 export function historyText(entry: KnownEntry): string {
     switch (entry.kind) {
-        case HistoryKind.Action:
+        case HistoryKind.Action: {
             return `${ACTION_TEXTS[entry.action] ?? 'Actie'} ${RESULT_TEXTS[entry.result]}`;
-        case HistoryKind.Change:
+        }
+        case HistoryKind.Change: {
             return `Gewijzigd van ${amountText(entry.oldCents)} naar ${amountText(entry.newCents)}`;
-        case HistoryKind.Chargeback:
+        }
+        case HistoryKind.Chargeback: {
             return `${amountText(entry.amountCents)} ${entry.reversed ? 'teruggekregen van' : 'teruggehaald door'} de bank`;
-        case HistoryKind.Coupon:
+        }
+        case HistoryKind.Coupon: {
             return `Kortingscode ${entry.code} ${entry.givenBack ? 'teruggegeven' : 'gebruikt'}`;
-        case HistoryKind.Move:
+        }
+        case HistoryKind.Move: {
             return `Verzet naar ${shortPickupText(entry.to)}`;
-        case HistoryKind.Note:
+        }
+        case HistoryKind.Note: {
             return entry.text;
-        case HistoryKind.Payment:
+        }
+        case HistoryKind.Payment: {
             return `${PAYMENT_TEXTS[entry.state]}: ${amountText(entry.amountCents)}`;
-        case HistoryKind.Points:
+        }
+        case HistoryKind.Points: {
             return `${POINTS_BOOKING_NAMES[entry.pointsKind]}: ${signed(entry.points)}`;
-        case HistoryKind.Print:
+        }
+        case HistoryKind.Print: {
             return PRINT_TEXTS[entry.state];
-        case HistoryKind.Refund:
+        }
+        case HistoryKind.Refund: {
             return `${REFUND_TEXTS[entry.state]}: ${amountText(entry.amountCents)}`;
-        case HistoryKind.State:
+        }
+        case HistoryKind.State: {
             return ORDER_STATE_NAMES[entry.to];
+        }
     }
 }

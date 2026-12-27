@@ -197,7 +197,7 @@ describe('withOrderLock and withCartLock', () => {
         });
         const error: unknown = await changeOrder(scope)
             .run({ input: IDS })
-            .catch((thrown: unknown) => thrown);
+            .catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe(ProblemCode.Busy);
         expect(locks.holders.get(ORDER)).toBe('somebody-else');
     });

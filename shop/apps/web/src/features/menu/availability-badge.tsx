@@ -19,15 +19,15 @@ interface BadgeProps {
 const NOON = '12:00';
 const inDutch = { in: tz(SHOP_TIME_ZONE), locale: nl };
 
-const ORDERABLE: readonly DishAvailability[] = [
+const ORDERABLE: readonly DishAvailability[] = new Set([
     DishAvailability.Available,
     DishAvailability.PreorderOpen,
-];
+]);
 
 export function canBeOrdered({
     availability,
 }: Pick<DishState, 'availability'>): boolean {
-    return ORDERABLE.includes(availability);
+    return ORDERABLE.has(availability);
 }
 
 export function preorderTitle({
@@ -39,14 +39,18 @@ export function preorderTitle({
     }
     const day = format(momentOf(preorder.day, NOON), 'EEEE d MMMM', inDutch);
     switch (availability) {
-        case DishAvailability.PreorderOpen:
+        case DishAvailability.PreorderOpen: {
             return `Voorbestelling voor ${day}`;
-        case DishAvailability.PreorderFull:
+        }
+        case DishAvailability.PreorderFull: {
             return `Volgeboekt voor ${day}`;
-        case DishAvailability.PreorderClosed:
+        }
+        case DishAvailability.PreorderClosed: {
             return 'Voorbestellen is gesloten';
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }
 

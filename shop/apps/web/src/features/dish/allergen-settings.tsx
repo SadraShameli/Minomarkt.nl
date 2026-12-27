@@ -50,7 +50,7 @@ import {
 
 const ALLERGEN = cn(
     toggleVariants(),
-    'relative mb-0 cursor-pointer noscript:hidden has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:[&>svg]:block has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-ring)',
+    'relative mb-0 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-ring) has-data-checked:bg-primary-950 has-data-checked:text-white noscript:hidden has-data-checked:[&>svg]:block',
 );
 
 interface AllergenSettingsProps {

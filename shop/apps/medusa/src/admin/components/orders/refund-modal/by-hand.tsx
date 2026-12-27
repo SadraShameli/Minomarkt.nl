@@ -27,7 +27,7 @@ function startAmount(
         failed?.amountCents ?? leftToRefundCents,
         leftToRefundCents,
     );
-    return amountText(cents).replace(/[^\d,]/g, '');
+    return amountText(cents).replaceAll(/[^\d,]/g, '');
 }
 
 export function ByHand({ onClose, onRecorded, order, refundId }: ByHandProps) {

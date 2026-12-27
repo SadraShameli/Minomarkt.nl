@@ -5,10 +5,13 @@ import { useRef, useState } from 'react';
 
 import { MessageType, showMessage } from '~/components/messages';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
 
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import { type AddressAnswer, AddressResult, OTHER_CUSTOMER } from './answers';
 
 interface AddressChange {
@@ -46,23 +49,28 @@ export function useAddressChange() {
             return null;
         }
         switch (answer.result) {
-            case AddressResult.Done:
+            case AddressResult.Done: {
                 onDone();
                 break;
-            case AddressResult.OtherCustomer:
+            }
+            case AddressResult.OtherCustomer: {
                 showFault(OTHER_CUSTOMER);
                 router.push(accountAddress(AccountSection.Addresses));
                 router.refresh();
                 break;
-            case AddressResult.Refused:
+            }
+            case AddressResult.Refused: {
                 showFault(GENERAL_FAULT);
                 break;
-            case AddressResult.SignedOut:
+            }
+            case AddressResult.SignedOut: {
                 onSignedOut?.();
                 window.location.reload();
                 break;
-            case AddressResult.Faults:
+            }
+            case AddressResult.Faults: {
                 break;
+            }
         }
         return answer;
     }

@@ -55,19 +55,23 @@ export function taxDayOf({
     paidAfterHold,
 }: TaxDayQuestion): Day {
     switch (kind) {
-        case AmountRowKind.Sale:
+        case AmountRowKind.Sale: {
             return dayOfSale === null && !paidAfterHold
                 ? dayOfOrder
                 : later(dayOfOrder, bookedOn);
-        case AmountRowKind.Change:
+        }
+        case AmountRowKind.Change: {
             return later(dayOfOrder, bookedOn);
-        case AmountRowKind.Reversed:
+        }
+        case AmountRowKind.Reversed: {
             return later(dayOfSale ?? dayOfOrder, bookedOn);
+        }
         case AmountRowKind.Refund:
         case AmountRowKind.RefundFailed:
         case AmountRowKind.Chargeback:
-        case AmountRowKind.ChargebackReversed:
+        case AmountRowKind.ChargebackReversed: {
             return bookedOn;
+        }
     }
 }
 

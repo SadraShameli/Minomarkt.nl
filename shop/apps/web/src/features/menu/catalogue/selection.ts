@@ -77,11 +77,11 @@ const PLACE_FOLDERS: Readonly<Record<PlaceKind, string>> = {
     [PlaceKind.Tag]: 'product-tag',
 };
 
-const FIXED_KINDS: readonly PlaceKind[] = [
+const FIXED_KINDS: readonly PlaceKind[] = new Set([
     PlaceKind.Allergen,
     PlaceKind.Diet,
     PlaceKind.Tag,
-];
+]);
 
 export const LABEL_PLACES: Readonly<Record<DishLabel, CataloguePlace>> = {
     [DishLabel.Vegetarian]: {
@@ -268,7 +268,7 @@ export function placeOfPath(
 }
 
 export function isFixed({ place }: Pick<Selection, 'place'>): boolean {
-    return place !== null && FIXED_KINDS.includes(place.kind);
+    return place !== null && FIXED_KINDS.has(place.kind);
 }
 
 export function isPlaceOfLabel(

@@ -6,9 +6,9 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { PanelTone } from '~/components/page/panels';
+import { MeasureResults } from '~/features/menu/measure-lists';
 import { cn } from '~/lib/utils';
 
-import { MeasureResults } from '~/features/menu/measure-lists';
 import { type CardCategory, type CardPanel, cardPanels } from './card-data';
 import { MenuCategory } from './menu-category';
 import { MENU_WORD_ID, MenuFilter, MenuResults } from './menu-filter';
@@ -141,7 +141,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
                 filters={{ [FilterName.MenuLabel]: state.labels }}
                 results={shown
                     .flatMap(({ dishes }) => dishes.map(({ id }) => id))
-                    .join()}
+                    .join(',')}
             />
             <MenuFilter
                 onSend={() => {

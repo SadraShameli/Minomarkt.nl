@@ -7,10 +7,10 @@ import type { MotionStyle } from '~/components/motion/timing';
 import { useList, WAITING_FADE } from '~/components/page/list';
 import { ScrollArea } from '~/components/ui/scroll-area';
 import { toggleVariants } from '~/components/ui/toggle';
+import { showInside } from '~/features/menu/show-inside';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { showInside } from '~/features/menu/show-inside';
 import { isStacked, showListStart, useCatalogueWish } from './catalogue-wish';
 import {
     addressesOf,
@@ -97,7 +97,7 @@ export function CategoryRows({
     rows,
 }: CategoryRowsProps) {
     const { chosen, isAsking, wished } = useCatalogueWish();
-    const place = useChosenInView(wished.categories.join());
+    const place = useChosenInView(wished.categories.join(','));
     const hidesCounts = wished.word !== '' || chosen.length > 0;
     const word = isAsking ? wished.word : '';
 
@@ -109,7 +109,7 @@ export function CategoryRows({
                 return (
                     <li
                         className={rowClassName}
-                        key={categories.join() || 'everything'}
+                        key={categories.join(',') || 'everything'}
                         style={
                             {
                                 '--row-wait': `${FIRST_ROW_MS + index * NEXT_ROW_MS}ms`,
@@ -189,7 +189,7 @@ export function CategoryList({
 export function CategoryKinds({ className }: { readonly className?: string }) {
     const { groups, isAsking, wished } = useCatalogueWish();
     const group = groupAround(wished, groups);
-    const place = useChosenInView(wished.categories.join());
+    const place = useChosenInView(wished.categories.join(','));
     if (group === null) {
         return null;
     }
@@ -215,7 +215,7 @@ export function CategoryKinds({ className }: { readonly className?: string }) {
                 {choices.map(({ categories, name }) => {
                     const isActive = isSameList(categories, wished.categories);
                     return (
-                        <li key={categories.join()}>
+                        <li key={categories.join(',')}>
                             <CategoryLink
                                 aria-current={isActive || undefined}
                                 className={cn(

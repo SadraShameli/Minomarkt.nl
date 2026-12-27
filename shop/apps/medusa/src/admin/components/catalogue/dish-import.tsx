@@ -25,7 +25,7 @@ const OLD_EXCEL = 'windows-1252';
 
 const ORDER = ['wrong', 'new', 'changed', 'unchanged'] as const;
 
-const WHOLE_FILE = ['file', 'rows'];
+const WHOLE_FILE = new Set(['file', 'rows']);
 
 const count = z.number().int();
 
@@ -172,8 +172,8 @@ function LookedRows({ rows }: Pick<ImportLook, 'rows'>) {
 function FileFaults({ wrong }: { readonly wrong: readonly WrongField[] }) {
     const { t } = useTranslation('catalogue');
     const names = wrong.map(({ name }) => name);
-    const whole = names.filter((name) => WHOLE_FILE.includes(name));
-    const columns = names.filter((name) => !WHOLE_FILE.includes(name));
+    const whole = names.filter((name) => WHOLE_FILE.has(name));
+    const columns = names.filter((name) => !WHOLE_FILE.has(name));
     return (
         <div role="alert">
             {whole.map((name) => (

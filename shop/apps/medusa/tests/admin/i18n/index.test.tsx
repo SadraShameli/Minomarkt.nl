@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const CLOSED_PARTS = [
+const CLOSED_PARTS = new Set([
     'auditLogs',
     'campaigns',
     'collections',
@@ -20,7 +20,7 @@ const CLOSED_PARTS = [
     'roles',
     'translations',
     'views',
-];
+]);
 const FORMAL = /\b(?:u|uw)\b/i;
 
 type Texts = Readonly<Record<string, unknown>>;
@@ -34,7 +34,7 @@ function formalIn(core: Texts, own: Texts, place = ''): string[] {
         const path = place + name;
         const ours = own[name];
         if (isTexts(text)) {
-            return CLOSED_PARTS.includes(path)
+            return CLOSED_PARTS.has(path)
                 ? []
                 : formalIn(text, isTexts(ours) ? ours : {}, `${path}.`);
         }

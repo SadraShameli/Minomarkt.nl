@@ -2,11 +2,11 @@ import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 
 import { Panel, PanelTone } from '~/components/page/panels';
-
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out';
 import { OwnData } from '~/features/account/privacy/own-data';
+
 import { DetailsForm } from './details-form';
 import { GoogleConnection } from './google-connection';
 import { PasswordForm } from './password-form';

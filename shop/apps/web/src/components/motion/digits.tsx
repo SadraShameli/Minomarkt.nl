@@ -20,7 +20,7 @@ export function Digits({ children }: { readonly children: string }) {
                             key={place}
                         >
                             <span
-                                className="in-entering:animate-enter-digit inline-block"
+                                className="inline-block in-entering:animate-enter-digit"
                                 style={digitStyle(place)}
                             >
                                 {digit}

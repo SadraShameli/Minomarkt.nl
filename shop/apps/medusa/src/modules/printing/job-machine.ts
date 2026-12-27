@@ -68,13 +68,13 @@ export type JobStep =
     | { readonly event: JobEvent | null; readonly job: Job; readonly ok: true }
     | { readonly ok: false; readonly refusal: JobRefusal };
 
-const PRINTABLE: readonly OrderState[] = [
+const PRINTABLE: readonly OrderState[] = new Set([
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
     OrderState.PickedUp,
     OrderState.NotPickedUp,
-];
+]);
 
 export const DONE_STATES: readonly JobState[] = [
     JobState.Submitted,
@@ -90,30 +90,30 @@ export const NEEDS_ATTENTION: readonly JobState[] = [
     JobState.Uncertain,
 ];
 
-const RELEASABLE: readonly JobState[] = [
+const RELEASABLE: readonly JobState[] = new Set([
     JobState.Held,
     JobState.Failed,
     JobState.Uncertain,
-];
+]);
 
-const CANCELLABLE: readonly JobState[] = [
+const CANCELLABLE: readonly JobState[] = new Set([
     JobState.Held,
     JobState.Queued,
     JobState.Failed,
     JobState.Cancelled,
-];
+]);
 
-const RESULTS: readonly JobState[] = [
+const RESULTS: readonly JobState[] = new Set([
     JobState.Submitted,
     JobState.Failed,
     JobState.Uncertain,
-];
+]);
 
-const WAITS_FOR_RESULT: readonly JobState[] = [
+const WAITS_FOR_RESULT: readonly JobState[] = new Set([
     JobState.Claimed,
     JobState.Submitting,
     JobState.Uncertain,
-];
+]);
 
 export const IN_HAND: readonly JobState[] = [
     JobState.Claimed,
@@ -121,7 +121,7 @@ export const IN_HAND: readonly JobState[] = [
 ];
 
 export function mayPrint(state: OrderState): boolean {
-    return PRINTABLE.includes(state);
+    return PRINTABLE.has(state);
 }
 
 export function isActive({ state }: Pick<Job, 'state'>): boolean {
@@ -185,7 +185,7 @@ export function release(
     },
 ): JobStep {
     if (
-        (!RELEASABLE.includes(job.state) &&
+        (!RELEASABLE.has(job.state) &&
             !isOutdated(job, { fingerprint, stationId })) ||
         (job.state === JobState.Uncertain && !confirmed)
     ) {
@@ -301,7 +301,7 @@ export function finish(
         readonly state: JobState;
     },
 ): JobStep {
-    if (!RESULTS.includes(state)) {
+    if (!RESULTS.has(state)) {
         return refuse(JobRefusal.Changed);
     }
     if (job.state === state && job.printerNumber === printerNumber) {
@@ -309,7 +309,7 @@ export function finish(
     }
     const wasNotSent =
         state === JobState.Submitted && job.state === JobState.Claimed;
-    return WAITS_FOR_RESULT.includes(job.state) && !wasNotSent
+    return WAITS_FOR_RESULT.has(job.state) && !wasNotSent
         ? record(job, state, now, message, { leaseUntil: null, printerNumber })
         : refuse(JobRefusal.Changed);
 }
@@ -334,7 +334,7 @@ export function cancel(
     now: Date,
     message: string = JOB_MESSAGES.cancelled,
 ): JobStep {
-    return CANCELLABLE.includes(job.state)
+    return CANCELLABLE.has(job.state)
         ? record(job, JobState.Cancelled, now, message)
         : refuse(JobRefusal.NotCancellable);
 }

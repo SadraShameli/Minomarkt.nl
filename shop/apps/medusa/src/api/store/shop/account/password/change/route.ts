@@ -13,7 +13,7 @@ import { isLongSession } from '~/workflows/account/customer-token';
 import { changePassword } from '~/workflows/account/passwords';
 
 export async function POST(
-    { auth_context, body, scope }: AuthenticatedMedusaRequest<unknown>,
+    { auth_context, body, scope }: AuthenticatedMedusaRequest,
     response: MedusaResponse<Session>,
 ): Promise<void> {
     const { customerId } = await requireCustomer(scope, auth_context);

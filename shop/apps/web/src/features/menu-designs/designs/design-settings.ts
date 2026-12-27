@@ -4,8 +4,8 @@ import { grillmenuSettings } from '~/content/designs/grillmenu';
 import { menucardSettings } from '~/content/designs/menucard';
 import { tableSettings } from '~/content/designs/table';
 import { trifoldSettings } from '~/content/designs/trifold';
-
 import type { DesignSettings } from '~/features/menu-designs/design-fields';
+
 import { DesignKey } from './design';
 
 export const DESIGN_SETTINGS = {

@@ -152,6 +152,6 @@ export default forEachPerson((shop, person) => {
     const { startTime } = exec.scenario;
     const keyOf = (name) => `druk-${startTime}-${person}-${name}`;
     const filled = fillCart(shop, person, keyOf);
-    sleep(Math.max(0, startTime + TIME_TO_FILL_CARTS - Date.now()) / 1_000);
+    sleep(Math.max(0, startTime + TIME_TO_FILL_CARTS - Date.now()) / 1000);
     placeOrder(shop, filled);
 });

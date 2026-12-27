@@ -286,7 +286,7 @@ describe('send-review', () => {
                 title: 'Verzonnen keuze',
             });
         dishId = product.id;
-        const error: unknown = await send().catch((thrown: unknown) => thrown);
+        const error: unknown = await send().catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
         expect(await reviewsOf(dishId)).toEqual([]);
     });

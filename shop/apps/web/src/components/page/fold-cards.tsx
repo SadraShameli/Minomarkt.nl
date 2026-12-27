@@ -19,12 +19,14 @@ export function FoldCards({
     const open = useRef<readonly string[]>([]);
 
     const enterOpened = (values: readonly string[]): void => {
-        const opened = values.filter((value) => !open.current.includes(value));
+        const opened = new Set(
+            values.filter((value) => !open.current.includes(value)),
+        );
         open.current = values;
         for (const fold of list.current?.querySelectorAll<HTMLElement>(
             '[data-fold]',
         ) ?? []) {
-            if (opened.includes(fold.dataset.fold ?? '')) {
+            if (opened.has(fold.dataset.fold ?? '')) {
                 enterFoldContent(fold);
             }
         }

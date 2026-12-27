@@ -11,10 +11,10 @@ import {
 import { PHOTO_SETTINGS } from './src/content/photo-settings.ts';
 import { withSourceMaps } from './src/features/error-reports/source-maps.ts';
 
-const STARTING_PHASES: readonly string[] = [
+const STARTING_PHASES: readonly string[] = new Set([
     PHASE_DEVELOPMENT_SERVER,
     PHASE_PRODUCTION_SERVER,
-];
+]);
 
 const RELOADING_HEADER = 'Critical-CH';
 
@@ -55,7 +55,7 @@ function colourHintsForAdmin(whole: NextConfig): NextConfig {
 }
 
 export default async function readConfig(phase: string): Promise<NextConfig> {
-    if (STARTING_PHASES.includes(phase)) {
+    if (STARTING_PHASES.has(phase)) {
         await import('./src/environment.ts');
     }
     const whole = colourHintsForAdmin(withPayload(config));

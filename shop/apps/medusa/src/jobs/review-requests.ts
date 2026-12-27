@@ -61,8 +61,8 @@ export async function askForReviews(
     for (const orderId of missing) {
         try {
             await planReviewRequest(scope).run({ input: { orderId } });
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     try {
@@ -70,8 +70,8 @@ export async function askForReviews(
         if (faults.length === 0) {
             return { missing: missing.length, ...states };
         }
-    } catch (fault) {
-        faults.push(fault);
+    } catch (error) {
+        faults.push(error);
     }
     throw new AggregateError(faults, 'Not every review request was handled');
 }

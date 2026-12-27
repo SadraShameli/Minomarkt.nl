@@ -127,7 +127,7 @@ describe('countAttempt', () => {
 
     it('keeps no subject in readable form', async () => {
         await countAttempt(LimitName.MagicLinkEmail, 'guest@example.test');
-        expect([...rows.keys()].join()).not.toMatch(/guest|example/);
+        expect([...rows.keys()].join(',')).not.toMatch(/guest|example/);
     });
 
     it('counts everybody together when a limit has no subject', async () => {

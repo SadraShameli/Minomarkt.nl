@@ -36,7 +36,7 @@ type FileOutcome = (typeof FileOutcome)[keyof typeof FileOutcome];
 const Started = z.object({ id: z.string() });
 const Stored = z.object({ state: z.enum(ReportFileState) });
 
-const FILE_FAULTS: readonly string[] = ['choose_pdf', 'render_failed'];
+const FILE_FAULTS: readonly string[] = new Set(['choose_pdf', 'render_failed']);
 
 function faultOf(answer: unknown): string {
     const problem = ShopProblem.safeParse(answer).data;
@@ -45,7 +45,7 @@ function faultOf(answer: unknown): string {
     }
     return problem?.code === ProblemCode.NotPossibleNow &&
         problem.values.state !== null &&
-        FILE_FAULTS.includes(problem.values.state)
+        FILE_FAULTS.has(problem.values.state)
         ? `files.${problem.values.state}`
         : 'files.failed';
 }

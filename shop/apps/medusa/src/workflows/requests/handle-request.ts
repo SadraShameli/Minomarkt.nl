@@ -189,26 +189,36 @@ function newPosition(
     now: Date,
 ): Partial<Position> {
     switch (action) {
-        case RequestAction.Read:
+        case RequestAction.Read: {
             return { read: true };
-        case RequestAction.Unread:
+        }
+        case RequestAction.Unread: {
             return { read: false };
-        case RequestAction.Spam:
+        }
+        case RequestAction.Spam: {
             return { box: RequestBox.Spam };
-        case RequestAction.Trash:
+        }
+        case RequestAction.Trash: {
             return { box: RequestBox.Trash };
-        case RequestAction.Restore:
+        }
+        case RequestAction.Restore: {
             return { box: RequestBox.Active };
-        case RequestAction.Assign:
+        }
+        case RequestAction.Assign: {
             return { assigned_to: assignTo };
-        case RequestAction.Unassign:
+        }
+        case RequestAction.Unassign: {
             return { assigned_to: null };
-        case RequestAction.Close:
+        }
+        case RequestAction.Close: {
             return { closed_at: now };
-        case RequestAction.Reopen:
+        }
+        case RequestAction.Reopen: {
             return { closed_at: null };
-        case RequestAction.Delete:
+        }
+        case RequestAction.Delete: {
             throw new Error('A deleted request has no new position');
+        }
     }
 }
 
@@ -407,11 +417,11 @@ async function carryOut(
     }
     try {
         await followNewsletter(scope, input);
-    } catch (fault) {
+    } catch (error) {
         captureException(
             new Error(
                 `The signup did not follow the request ${input.requestId}`,
-                { cause: fault },
+                { cause: error },
             ),
         );
     }

@@ -94,7 +94,7 @@ function StepPart({ avoidedIds, isBackward, onChange, step }: StepPartProps) {
                     : 'motion-safe:slide-in-from-right-9',
             )}
         >
-            <OrderWindowHead className="[--head-gap:14px] [--head-photo:0px] [--title-room:100cqi] max-desktop:relative max-desktop:min-h-0 max-desktop:pt-4 max-desktop:pr-(--window-pad) max-desktop:pb-3.5 max-desktop:after:content-none desktop:grid-cols-[var(--head-photo)_minmax(0,1fr)] desktop:gap-(--head-gap) desktop:[--head-gap:24px] desktop:[--head-photo:150px] desktop:[--title-room:calc(100cqi-var(--head-photo)-var(--head-gap))] narrow:[--head-gap:16px] narrow:[--head-photo:96px] low:[--head-gap:18px] low:[--head-photo:104px]">
+            <OrderWindowHead className="[--head-gap:14px] [--head-photo:0px] [--title-room:100cqi] max-desktop:relative max-desktop:min-h-0 max-desktop:pt-4 max-desktop:pr-(--window-pad) max-desktop:pb-3.5 max-desktop:after:content-none desktop:grid-cols-[var(--head-photo)_minmax(0,1fr)] desktop:gap-(--head-gap) desktop:[--head-gap:24px] desktop:[--head-photo:150px] desktop:[--title-room:calc(100cqi-var(--head-photo)-var(--head-gap))] low:[--head-gap:18px] low:[--head-photo:104px] narrow:[--head-gap:16px] narrow:[--head-photo:96px]">
                 <DishPhoto
                     className="rounded-corner-28 max-desktop:hidden"
                     photo={dish.photo}
@@ -346,7 +346,7 @@ export function PackageWindow({
                             />
                         </div>
                         {photo && (
-                            <div className="grid min-h-0 flex-[1_1_0] items-end justify-center [container-type:size] max-desktop:hidden">
+                            <div className="[container-type:size] grid min-h-0 flex-[1_1_0] items-end justify-center max-desktop:hidden">
                                 <DishPhoto
                                     className="w-[min(100cqw,100cqh-24px,340px)] rounded-corner-28 [@container_(max-height:143px)]:hidden"
                                     photo={photo}

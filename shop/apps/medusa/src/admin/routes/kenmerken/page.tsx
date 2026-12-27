@@ -43,7 +43,7 @@ function TermRow({
             <Text as="span" className="block" size="small" weight="plus">
                 {name}
             </Text>
-            <Text as="span" className="block text-ui-fg-subtle" size="small">
+            <Text as="span" className="text-ui-fg-subtle block" size="small">
                 {t('terms.usedBy', { choices: choiceCount, dishes: dishCount })}
             </Text>
         </button>

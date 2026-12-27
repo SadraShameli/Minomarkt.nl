@@ -30,11 +30,11 @@ type FindProducts = (
     changed: Changed,
 ) => Promise<string[]>;
 
-const CATEGORY_EVENTS: readonly string[] = [
+const CATEGORY_EVENTS: readonly string[] = new Set([
     ProductCategoryWorkflowEvents.CREATED,
     ProductCategoryWorkflowEvents.DELETED,
     ProductCategoryWorkflowEvents.UPDATED,
-];
+]);
 
 const ofProduct: FindProducts = async (_scope, { id }) => [id];
 
@@ -87,7 +87,7 @@ const listener = listen(
             scope,
             await readSubjects(scope, productIds, { withDeleted: true }),
             undefined,
-            CATEGORY_EVENTS.includes(event) ? [changed.id] : [],
+            CATEGORY_EVENTS.has(event) ? [changed.id] : [],
         );
     },
     { foundBy: FinderJob.OutsideCopies },

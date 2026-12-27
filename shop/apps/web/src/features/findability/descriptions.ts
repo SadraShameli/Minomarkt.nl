@@ -17,7 +17,7 @@ const CUT = '…';
 const ENDS_SENTENCE = /[.!?…]$/u;
 const SPACE = /\s+/u;
 const LOOSE_END = /[ ,;:]+$/u;
-const PROPER_NAMES: readonly string[] = ['Adana', 'Griekse', 'Turkse'];
+const PROPER_NAMES: readonly string[] = new Set(['Adana', 'Griekse', 'Turkse']);
 
 type Place = Pick<CompanyForSite['address'], 'city' | 'locality'>;
 
@@ -58,7 +58,7 @@ function sentenceWithin(text: string, room: number): string {
 }
 
 export function inSentence(name: string): string {
-    return PROPER_NAMES.includes(name.split(' ', 1)[0] ?? '')
+    return PROPER_NAMES.has(name.split(' ', 1)[0] ?? '')
         ? name
         : name.toLowerCase();
 }

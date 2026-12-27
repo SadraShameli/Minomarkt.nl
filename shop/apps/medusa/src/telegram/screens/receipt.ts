@@ -58,10 +58,10 @@ const SHOWN_JOBS = 4;
 const BETWEEN = ' · ';
 const UUID_PARTS = /^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/;
 
-const BEFORE_RECEIVED: readonly OrderState[] = [
+const BEFORE_RECEIVED: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
-];
+]);
 
 const FileSubject = z.tuple([
     z.string().regex(/^\d{1,9}$/),
@@ -172,7 +172,7 @@ export function receiptScreen(
         isProtected: true,
         rows: [
             print,
-            BEFORE_RECEIVED.includes(state)
+            BEFORE_RECEIVED.has(state)
                 ? []
                 : [
                       fileButton(number, FileKind.Pdf),

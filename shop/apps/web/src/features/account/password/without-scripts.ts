@@ -7,7 +7,6 @@ import { goWithMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
-
 import { readText } from '~/features/account/form-text';
 import {
     doneMessage,
@@ -20,6 +19,7 @@ import {
     PASSWORD_ADDRESS,
 } from '~/features/account/frame/sections';
 import { DEAD_LINKS } from '~/features/account/link/link-address';
+
 import { submitNewPassword, submitPasswordLink } from './actions';
 import { LINK_SENT, LINK_SENT_BEFORE, PASSWORD_CHANGED } from './link-texts';
 import { askFault, AskPasswordEntry, NewPasswordEntry } from './schema';

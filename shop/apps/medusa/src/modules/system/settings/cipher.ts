@@ -78,7 +78,7 @@ export function decryptText(
             decipher.update(Buffer.from(content, 'base64url')),
             decipher.final(),
         ]).toString('utf8');
-    } catch (cause) {
-        throw new Error('The encrypted value was changed', { cause });
+    } catch (error) {
+        throw new Error('The encrypted value was changed', { cause: error });
     }
 }

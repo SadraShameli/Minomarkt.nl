@@ -34,7 +34,7 @@ function contentsOf(items: Contents): string {
     return items
         .map(({ dishId, pieces }) => `${dishId}:${pieces}`)
         .toSorted()
-        .join();
+        .join(',');
 }
 
 export function problemOfCopy(

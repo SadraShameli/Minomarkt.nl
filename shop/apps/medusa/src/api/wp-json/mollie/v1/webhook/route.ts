@@ -52,9 +52,9 @@ export async function POST(
         }
         await saveMessage(scope).run({ input: { mollieId: message.data.id } });
         response.sendStatus(SAVED);
-    } catch (cause) {
+    } catch (error) {
         captureException(
-            new Error('A message of Mollie was not saved', { cause }),
+            new Error('A message of Mollie was not saved', { cause: error }),
         );
         response.sendStatus(SEND_AGAIN);
     }

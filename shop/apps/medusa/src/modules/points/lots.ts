@@ -86,9 +86,10 @@ export class Lots {
             throw new Error(`Points entry ${id} has the wrong sign.`);
         }
         switch (kind) {
-            case PointsKind.Restored:
+            case PointsKind.Restored: {
                 this.#putBack(points, order_id);
                 return;
+            }
             case PointsKind.Redeemed: {
                 const taken = this.#take(-points, this.#lots);
                 this.#spent.set(order_id, [
@@ -97,7 +98,7 @@ export class Lots {
                 ]);
                 return;
             }
-            case PointsKind.Reversed:
+            case PointsKind.Reversed: {
                 this.#take(-points, [
                     ...this.#lots.filter(
                         ({ earnedFor }) =>
@@ -106,13 +107,15 @@ export class Lots {
                     ...this.#lots,
                 ]);
                 return;
-            case PointsKind.Expired:
+            }
+            case PointsKind.Expired: {
                 this.#take(-points, [
                     ...this.#lots.filter((lot) => isDue(lot, created_at)),
                     ...this.#lots,
                 ]);
                 return;
-            default:
+            }
+            default: {
                 if (adds) {
                     this.#add(points, {
                         earnedFor: kind === PointsKind.Earned ? order_id : null,
@@ -121,6 +124,7 @@ export class Lots {
                     return;
                 }
                 this.#take(-points, this.#lots);
+            }
         }
     }
 

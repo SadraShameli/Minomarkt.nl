@@ -38,21 +38,25 @@ async function write(
     };
     switch (kind) {
         case MovedKind.Dish:
-        case MovedKind.Package:
+        case MovedKind.Package: {
             await products.updateProducts(id, change);
             return;
-        case MovedKind.Category:
+        }
+        case MovedKind.Category: {
             await changeCategoryMetadata(scope, id, {
                 reported_address: address,
             });
             return;
-        case MovedKind.Tag:
+        }
+        case MovedKind.Tag: {
             await products.updateProductTags(id, change);
             return;
-        case MovedKind.Term:
+        }
+        case MovedKind.Term: {
             await scope
                 .resolve<DishService>(DISH_MODULE)
                 .updateDishTerms({ id, reported_address: address });
+        }
     }
 }
 

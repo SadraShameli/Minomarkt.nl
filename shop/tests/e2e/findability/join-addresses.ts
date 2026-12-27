@@ -74,14 +74,14 @@ export function publicAddress(text: string): string | null {
         throw new Error('An address with a key or a person is in the list.');
     }
     const { pathname, searchParams } = new URL(text, ANY_SITE);
-    if (PHOTO.test(pathname)) {
+    if (pathname.startsWith('/wp-content/uploads/')) {
         return null;
     }
     if (NOT_PUBLIC.test(pathname) || LONG_NUMBER.test(pathname)) {
         throw new Error(`${pathname} is not a public page.`);
     }
     const campaign = new URLSearchParams(
-        [...searchParams].filter(([name]) => CAMPAIGN.test(name)),
+        [...searchParams].filter(([name]) => name.startsWith('utm_')),
     ).toString();
     return campaign === '' ? pathname : `${pathname}?${campaign}`;
 }
@@ -182,11 +182,11 @@ async function readSitemap(site: string, address: string): Promise<string[]> {
     const locations = locationsIn(await answer.text());
     const below = await Promise.all(
         locations
-            .filter((location) => SITEMAP.test(location))
+            .filter((location) => location.endsWith('.xml'))
             .map((location) => readSitemap(site, location)),
     );
     return [
-        ...locations.filter((location) => !SITEMAP.test(location)),
+        ...locations.filter((location) => !location.endsWith('.xml')),
         ...below.flat(),
     ];
 }

@@ -49,12 +49,12 @@ function readRows(file: string) {
         });
 }
 
-const ONLY_IN_THE_NEW_SHOP: readonly string[] = [
+const ONLY_IN_THE_NEW_SHOP: readonly string[] = new Set([
     LimitName.AdminOwnRefresh,
     LimitName.AdminPersonList,
     LimitName.ErrorReports,
     LimitName.UnknownPayment,
-];
+]);
 
 const inventory = readRows('001-nextjs-shop/inventory.md');
 const plan = readRows('004-access/plan.md');
@@ -67,7 +67,7 @@ describe.each([
     [
         'the inventory',
         inventory,
-        names.filter((name) => !ONLY_IN_THE_NEW_SHOP.includes(name)),
+        names.filter((name) => !ONLY_IN_THE_NEW_SHOP.has(name)),
     ],
     ['the plan', plan, names],
 ])('LIMITS next to %s', (_source, rows, wanted) => {

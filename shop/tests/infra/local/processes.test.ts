@@ -40,9 +40,7 @@ function work(script: string) {
 }
 
 async function problemOf(script: string): Promise<CommandProblem> {
-    const error = await runToEnd(work(script)).catch(
-        (reason: unknown) => reason,
-    );
+    const error = await runToEnd(work(script)).catch((error: unknown) => error);
     if (!(error instanceof CommandProblem)) {
         throw new Error('This work should have failed');
     }
@@ -74,7 +72,7 @@ it('keeps the log of a program that does not exist', async () => {
     const error = await runToEnd({
         ...work(''),
         command: ['dit-programma-bestaat-niet'],
-    }).catch((reason: unknown) => reason);
+    }).catch((error: unknown) => error);
 
     expect(error).toBeInstanceOf(CommandProblem);
     expect(error instanceof CommandProblem && existsSync(error.log)).toBe(true);

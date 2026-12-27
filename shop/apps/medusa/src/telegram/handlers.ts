@@ -118,9 +118,10 @@ async function press(
     { actions, screens }: Parts,
 ): Promise<Screen | null> {
     switch (button.kind) {
-        case ButtonKind.Close:
+        case ButtonKind.Close: {
             await closeMessage(context);
             return null;
+        }
         case ButtonKind.Screen: {
             const handler = screens.get(button.code);
             if (handler === undefined) {
@@ -129,8 +130,9 @@ async function press(
             await requireLowestRole(context.shop, handler.role, button.code);
             return orFailed(context, () => handler.open(context, button));
         }
-        case ButtonKind.Cancel:
+        case ButtonKind.Cancel: {
             return cancelWork(context, button.subject);
+        }
         case ButtonKind.Action:
         case ButtonKind.Confirm: {
             const handler = actions.get(button.code);

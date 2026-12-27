@@ -14,21 +14,25 @@ const RESULTS: Readonly<Record<JobOutcome, ActionResult>> = {
 
 function linesOf(name: string, answer: JobAnswer): string[] {
     switch (answer.outcome) {
-        case JobOutcome.Done:
+        case JobOutcome.Done: {
             return [
                 `${name} is klaar.`,
                 ...(answer.result === null
                     ? []
                     : [JSON.stringify(answer.result)]),
             ];
-        case JobOutcome.AlreadyRan:
+        }
+        case JobOutcome.AlreadyRan: {
             throw new Error(
                 `${name} is voor deze beurt al gelukt of is nu bezig. Er is niets gestart.`,
             );
-        case JobOutcome.Failed:
+        }
+        case JobOutcome.Failed: {
             throw new Error(`${name} is mislukt: ${answer.error}`);
-        case JobOutcome.Unknown:
+        }
+        case JobOutcome.Unknown: {
             throw new Error(`De taak "${name}" bestaat niet.`);
+        }
     }
 }
 

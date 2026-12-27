@@ -6,7 +6,7 @@ import { confirmSignup } from '~/workflows/newsletter/confirm-signup';
 import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<NewsletterAnswer>,
 ): Promise<void> {
     const { result } = await confirmSignup(scope).run({

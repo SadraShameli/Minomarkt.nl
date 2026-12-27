@@ -9,6 +9,14 @@ import {
 
 import { goWithMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
+import {
+    doneMessage,
+    faultMessage,
+} from '~/features/account/frame/refusal-message';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 import { submitAllergens } from '~/features/dish/allergen-action';
 import {
     CONSENT_MISSING,
@@ -18,9 +26,6 @@ import {
     WITHDRAWN,
 } from '~/features/dish/allergen-texts';
 import { readOwnAllergens } from '~/server/shop';
-
-import { doneMessage, faultMessage } from '~/features/account/frame/refusal-message';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 
 const PREFERENCES = accountAddress(AccountSection.Preferences);
 

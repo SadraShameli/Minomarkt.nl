@@ -6,10 +6,10 @@ import type { MolliePayment } from './models/mollie-payment.ts';
 import type { RefundRecord } from './models/refund-record.ts';
 import type { PaymentsService } from './service.ts';
 
-const MONEY_IS_BACK: readonly RefundState[] = [
+const MONEY_IS_BACK: readonly RefundState[] = new Set([
     RefundState.AtMollie,
     RefundState.Done,
-];
+]);
 
 type Payment = Pick<
     InferTypeOf<typeof CashPayment> | InferTypeOf<typeof MolliePayment>,
@@ -28,7 +28,7 @@ export function ordersRefundedInFull(
 ): Set<string> {
     const back = refunds.filter(
         ({ id, state }) =>
-            MONEY_IS_BACK.includes(state) ||
+            MONEY_IS_BACK.has(state) ||
             (id === refundBeingBooked && state !== RefundState.Failed),
     );
     const left = new Map<string, number>();

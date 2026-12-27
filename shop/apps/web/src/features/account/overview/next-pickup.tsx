@@ -11,12 +11,11 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { Parts } from '~/components/page/parts';
-import { differenceText, type OrderAround, orderState } from '~/features/order';
-import { dateText } from '~/lib/dutch';
-import { cn } from '~/lib/utils';
-
 import { pickupDayText, pickupTimeText } from '~/features/account/dates';
-import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
+import {
+    AccountDrawing,
+    DrawingShadow,
+} from '~/features/account/frame/account-drawing';
 import { titleOfOrder } from '~/features/account/frame/order-title';
 import { OrderAction } from '~/features/account/orders/order-action';
 import {
@@ -26,6 +25,10 @@ import {
     stateLabel,
     stepToTake,
 } from '~/features/account/orders/order-summary';
+import { differenceText, type OrderAround, orderState } from '~/features/order';
+import { dateText } from '~/lib/dutch';
+import { cn } from '~/lib/utils';
+
 import { OrderPhotos } from './order-photos';
 
 const CARD =

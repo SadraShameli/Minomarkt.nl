@@ -1,5 +1,5 @@
-const FILLED_LOGOS: readonly string[] = ['DHL'];
+const FILLED_LOGOS: readonly string[] = new Set(['DHL']);
 
 export function isFilledLogo(name: string): boolean {
-    return FILLED_LOGOS.includes(name);
+    return FILLED_LOGOS.has(name);
 }

@@ -257,7 +257,7 @@ describe('stock of choices', () => {
         shop.stock(CHOICE_VARIANT, 1);
         const error: unknown = await hold(shop.scope)
             .run({ input: HOLD })
-            .catch((thrown: unknown) => thrown);
+            .catch((error: unknown) => error);
         expect(readProblem(error)).toEqual({
             code: ProblemCode.NotEnoughStock,
             values: { item: { id: CHOICE, name: 'Knoflooksaus' }, left: 1 },
@@ -286,9 +286,7 @@ describe('stock of choices', () => {
             });
         await moved(2);
         expect(numbers()).toEqual({ free: -1, stocked: 1 });
-        const error: unknown = await moved(3).catch(
-            (thrown: unknown) => thrown,
-        );
+        const error: unknown = await moved(3).catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe(ProblemCode.NotEnoughStock);
         expect(numbers()).toEqual({ free: -1, stocked: 1 });
     });

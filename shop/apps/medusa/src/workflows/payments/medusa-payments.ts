@@ -69,10 +69,10 @@ interface SessionBefore {
     readonly session: SessionAtMedusa;
 }
 
-const ENDED: readonly PaymentCollectionStatus[] = [
+const ENDED: readonly PaymentCollectionStatus[] = new Set([
     PaymentCollectionStatus.CANCELED,
     PaymentCollectionStatus.COMPLETED,
-];
+]);
 
 export async function readCollections(
     scope: MedusaContainer,
@@ -119,7 +119,7 @@ export function findOpenCollection(
     return (
         collections.find(
             ({ payments, status }) =>
-                !ENDED.includes(status) &&
+                !ENDED.has(status) &&
                 !payments.some((payment) => !payment.canceled_at),
         ) ?? null
     );

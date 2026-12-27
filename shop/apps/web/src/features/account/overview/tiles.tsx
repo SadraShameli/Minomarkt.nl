@@ -10,12 +10,18 @@ import { CountUp } from '~/components/motion/count-up';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { wholeEmailWord } from '~/components/page/title-measure';
+import {
+    AccountDrawing,
+    DrawingShadow,
+} from '~/features/account/frame/account-drawing';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { pointsGoal, worthCents } from '~/features/account/points/goal';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { AccountDrawing, DrawingShadow } from '~/features/account/frame/account-drawing';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
-import { pointsGoal, worthCents } from '~/features/account/points/goal';
 import { PointsPizza } from './points-pizza';
 
 const TILE =

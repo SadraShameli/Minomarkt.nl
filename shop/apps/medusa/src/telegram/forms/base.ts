@@ -57,7 +57,7 @@ export interface Form {
     readonly title: string;
 }
 
-type Talk = Conversation<ShopContext, Context>;
+type Talk = Conversation<ShopContext>;
 
 const Heard = {
     Command: 'command',

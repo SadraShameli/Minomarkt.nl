@@ -119,7 +119,7 @@ describe('a step', () => {
         'that was made up is refused: %s',
         async (subject) => {
             const error = await (async () => step(subject))().catch(
-                (reason: unknown) => reason,
+                (error: unknown) => error,
             );
             expect(readProblem(error)?.code).toBe('not_found');
             expect(takeStep).not.toHaveBeenCalled();

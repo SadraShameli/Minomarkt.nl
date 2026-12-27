@@ -30,7 +30,7 @@ const PASSWORD_SETTINGS = {
 } as const satisfies Readonly<Record<StaffPerson, string>>;
 
 const CODE_TIME = 30_000;
-const SPARE_TIME = 1_000;
+const SPARE_TIME = 1000;
 const MOST_TRIES = 4;
 
 const tokenAnswer = z.object({ token: z.string() });

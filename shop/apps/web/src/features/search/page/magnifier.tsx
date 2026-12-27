@@ -77,7 +77,7 @@ export function Magnifier({ name, shakes }: MagnifierProps) {
     return (
         <div
             aria-hidden
-            className="relative mt-3.5 -mb-7 aspect-square w-full origin-[80%_80%] self-end drop-shadow-[0_22px_20px] drop-shadow-primary-950/34 transition-[opacity,translate,rotate] duration-1700 ease-glide starting:-translate-x-[55vw] starting:translate-y-[46px] starting:-rotate-32 starting:opacity-0 motion-reduce:transition-none smallest:-mb-4 desktop:mt-0 desktop:-mb-[46px]"
+            className="relative mt-3.5 -mb-7 aspect-square w-full origin-[80%_80%] self-end drop-shadow-[0_22px_20px] drop-shadow-primary-950/34 transition-[opacity,translate,rotate] duration-1700 ease-glide motion-reduce:transition-none desktop:mt-0 desktop:-mb-[46px] starting:-translate-x-[55vw] starting:translate-y-[46px] starting:-rotate-32 starting:opacity-0 smallest:-mb-4"
             ref={element}
         >
             <Handle className="size-full" />

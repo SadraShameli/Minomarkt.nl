@@ -2,7 +2,6 @@
 
 import { PageBar } from '~/components/frame/page-bar';
 import { ButtonLink } from '~/components/page/button-link';
-
 import { useOrderActions } from '~/features/menu/order-actions';
 
 export function CartLinkBar() {
@@ -12,7 +11,7 @@ export function CartLinkBar() {
     return count === 0 ? null : (
         <PageBar
             aria-label="Winkelmandje"
-            className="max-[1000px]:hidden in-[body:has([data-messages])]:invisible in-[body:has([data-messages])]:opacity-0"
+            className="in-[body:has([data-messages])]:invisible in-[body:has([data-messages])]:opacity-0 max-[1000px]:hidden"
             role="navigation"
         >
             <ButtonLink

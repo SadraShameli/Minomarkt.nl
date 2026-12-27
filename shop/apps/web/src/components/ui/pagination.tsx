@@ -39,7 +39,7 @@ function PaginationContent({
             {children}
             <li
                 aria-hidden="true"
-                className="absolute top-[anchor(top)] left-[anchor(left)] -z-1 hidden h-[anchor-size(height)] w-[anchor-size(width)] rounded-pill bg-primary-950 transition-[left] duration-450 ease-soft [position-anchor:--page] [position-visibility:anchors-valid] motion-reduce:transition-none supports-[anchor-scope:--page]:block"
+                className="absolute top-[anchor(top)] left-[anchor(left)] -z-1 hidden h-[anchor-size(height)] w-[anchor-size(width)] rounded-pill bg-primary-950 transition-[left] duration-450 ease-soft [position-anchor:--page] [position-visibility:anchors-valid] supports-[anchor-scope:--page]:block motion-reduce:transition-none"
             />
         </ol>
     );

@@ -7,7 +7,7 @@ import { withOfferSentence } from './offer-rules.ts';
 import { asStaff, type CatalogueAct } from './staff-work.ts';
 
 export async function asOfferWork<Result>(
-    { auth_context: auth, scope }: AuthenticatedMedusaRequest<unknown>,
+    { auth_context: auth, scope }: AuthenticatedMedusaRequest,
     subject: string | null,
     run: (act: CatalogueAct) => Promise<Result>,
 ): Promise<Result> {

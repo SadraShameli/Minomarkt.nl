@@ -202,7 +202,7 @@ describe('stock of dishes', () => {
         shop.stock(DISH_VARIANT, 1);
         const error: unknown = await hold(shop.scope)
             .run({ input: HOLD })
-            .catch((thrown: unknown) => thrown);
+            .catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe(ProblemCode.NotEnoughStock);
         expect(shop.reservations).toEqual([]);
         await hold(shop.scope).run({
@@ -285,7 +285,7 @@ describe('stock of a changed order', () => {
         shop.pieces = pieces;
         const error: unknown = await move(shop.scope)
             .run({ input: MOVE })
-            .catch((thrown: unknown) => thrown);
+            .catch((error: unknown) => error);
         return readProblem(error)?.code;
     }
 

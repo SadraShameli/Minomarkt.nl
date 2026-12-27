@@ -32,7 +32,7 @@ vi.mock('~/views/parts/read-trail', () => ({
 }));
 vi.mock('~/views/render-blocks', () => ({
     Blocks: ({ blocks }: { blocks: { blockType: string }[] }) =>
-        blocks.map(({ blockType }) => blockType).join(),
+        blocks.map(({ blockType }) => blockType).join(','),
 }));
 
 const CART = { blockType: 'cart', id: 'cart' };

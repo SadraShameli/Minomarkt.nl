@@ -90,13 +90,16 @@ function WindowOf({
         onClose();
     };
     switch (action) {
-        case OrderAction.Change:
+        case OrderAction.Change: {
             return <ToChange onClose={onClose} order={order} />;
-        case OrderAction.ChangeContact:
+        }
+        case OrderAction.ChangeContact: {
             return <ContactDrawer onClose={onClose} order={order} />;
-        case OrderAction.Move:
+        }
+        case OrderAction.Move: {
             return <MoveDrawer onClose={onClose} order={order} />;
-        case OrderAction.RecordRefund:
+        }
+        case OrderAction.RecordRefund: {
             return (
                 <ByHand
                     onClose={onClose}
@@ -105,7 +108,8 @@ function WindowOf({
                     refundId={failedRefundOf(order)}
                 />
             );
-        case OrderAction.Refund:
+        }
+        case OrderAction.Refund: {
             return (
                 <RefundModal
                     onClose={onClose}
@@ -113,8 +117,10 @@ function WindowOf({
                     order={order}
                 />
             );
-        case OrderAction.RefundAgain:
+        }
+        case OrderAction.RefundAgain: {
             return <RefundAgain onClose={onClose} order={order} />;
+        }
     }
 }
 

@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { inDatabase } from '../access/own-staff.ts';
 import {
-    AccountPage,
+    type AccountPage,
     inventEmail,
     inventPassword,
 } from '../account/account-page.ts';

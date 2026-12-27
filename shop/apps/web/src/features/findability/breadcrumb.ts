@@ -95,32 +95,40 @@ export function categoriesAbove(
 
 function crumbsOf(page: BreadcrumbPage, orderPage: Crumb): readonly Crumb[] {
     switch (page.kind) {
-        case BreadcrumbKind.Home:
+        case BreadcrumbKind.Home: {
             return [];
-        case BreadcrumbKind.CategoryGroup:
+        }
+        case BreadcrumbKind.CategoryGroup: {
             return [HOME, orderPage];
-        case BreadcrumbKind.Page:
+        }
+        case BreadcrumbKind.Page: {
             return [HOME, ...page.above, page.current];
-        case BreadcrumbKind.Category:
+        }
+        case BreadcrumbKind.Category: {
             return [HOME, orderPage, ...page.above, page.current];
+        }
         case BreadcrumbKind.Tag:
-        case BreadcrumbKind.Term:
+        case BreadcrumbKind.Term: {
             return [HOME, orderPage, page.current];
-        case BreadcrumbKind.Dish:
+        }
+        case BreadcrumbKind.Dish: {
             return [
                 HOME,
                 orderPage,
                 ...(page.firstCategory === null ? [] : [page.firstCategory]),
                 page.current,
             ];
-        case BreadcrumbKind.Package:
+        }
+        case BreadcrumbKind.Package: {
             return [HOME, page.packagesPage, page.current];
-        case BreadcrumbKind.Article:
+        }
+        case BreadcrumbKind.Article: {
             return [
                 HOME,
                 ...(page.articlesPage === null ? [] : [page.articlesPage]),
                 page.current,
             ];
+        }
     }
 }
 

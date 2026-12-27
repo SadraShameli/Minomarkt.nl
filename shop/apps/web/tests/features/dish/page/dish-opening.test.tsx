@@ -92,7 +92,7 @@ describe('the opening of a dish', () => {
     it('lets the amount change every price', () => {
         show();
         const [more] = screen.getAllByRole('button', { name: 'Verhogen' });
-        fireEvent.click(more as HTMLElement);
+        fireEvent.click(more!);
         expect(pageText()).toContain('€5,00 incl. €0,30 statiegeld');
         const bar = screen.getByRole('group', { name: 'Cola' });
         expect(within(bar).getByText(/5,00/)).toBeDefined();
@@ -105,10 +105,10 @@ describe('the opening of a dish', () => {
         show();
         const [amount] = screen.getAllByRole('spinbutton');
         const [order] = screen.getAllByRole('button', { name: /Bestellen/ });
-        fireEvent.change(amount as HTMLElement, { target: { value: '3' } });
-        fireEvent.blur(amount as HTMLElement);
+        fireEvent.change(amount!, { target: { value: '3' } });
+        fireEvent.blur(amount!);
         await act(async () => {
-            fireEvent.click(order as HTMLElement);
+            fireEvent.click(order!);
         });
         expect(addDish).toHaveBeenCalledExactlyOnceWith({
             choices: [],
@@ -120,7 +120,7 @@ describe('the opening of a dish', () => {
     it('sends dish and amount with the form itself', () => {
         show();
         const form = document.querySelector('form');
-        const sent = new FormData(form as HTMLFormElement);
+        const sent = new FormData(form!);
         expect(Object.fromEntries(sent)).toEqual({
             dishId: 'Cola',
             pieces: '1',

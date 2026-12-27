@@ -11,21 +11,21 @@ import type { OrdersService } from '~/modules/orders/service';
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
 
-const UNPAID: readonly OrderState[] = [
+const UNPAID: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
-];
+]);
 
-const CANCELLED: readonly OrderState[] = [
+const CANCELLED: readonly OrderState[] = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
-];
+]);
 
 export function givesCartBack({
     received_at: receivedAt,
     state,
 }: Pick<OrderRow, 'received_at' | 'state'>): boolean {
-    return CANCELLED.includes(state) && receivedAt === null;
+    return CANCELLED.has(state) && receivedAt === null;
 }
 
 export interface OpenOrder {
@@ -52,7 +52,7 @@ export async function readOpenOrder(
         String(record.visible_number),
         record.access_key,
     );
-    if (!UNPAID.includes(record.state) && !givesCartBack(record)) {
+    if (!UNPAID.has(record.state) && !givesCartBack(record)) {
         return throwProblem(ProblemCode.CartAlreadyOrdered, { address });
     }
     return {

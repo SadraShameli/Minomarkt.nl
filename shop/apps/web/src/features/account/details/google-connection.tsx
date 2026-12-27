@@ -11,11 +11,11 @@ import { MessageType, showMessage } from '~/components/messages';
 import { NativeForm } from '~/components/page/native-form';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
+import { AccountPart, PartTitle } from '~/features/account/account-part';
+import { submitGoogleStart } from '~/features/account/google/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
 
-import { AccountPart, PartTitle } from '~/features/account/account-part';
-import { submitGoogleStart } from '~/features/account/google/actions';
 import { submitGoogleEnd } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
 import { GOOGLE_DISCONNECTED } from './saved-text';

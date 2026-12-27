@@ -156,15 +156,15 @@ describe('refund of an amount', () => {
 
     it('refuses more than is left, and more than was paid', () => {
         const lines = ordered(PATH_ORDER);
-        const target = { what: 'amount', amountCents: 2_501 } as const;
+        const target = { what: 'amount', amountCents: 2501 } as const;
         expect(() => refundAmounts(refundOf(lines, { target }))).toThrow(
             RangeError,
         );
         expect(() =>
             refundAmounts(
                 refundOf(lines, {
-                    target: { what: 'amount', amountCents: 2_500 },
-                    paymentsNewestFirst: [paid(2_499)],
+                    target: { what: 'amount', amountCents: 2500 },
+                    paymentsNewestFirst: [paid(2499)],
                 }),
             ),
         ).toThrow(RangeError);
@@ -246,16 +246,16 @@ describe('what goes back first', () => {
 
     it('gives back no more than was paid when all goes back', () => {
         const refund = refundAmounts(
-            refundOf(lines, { paymentsNewestFirst: [paid(1_000)] }),
+            refundOf(lines, { paymentsNewestFirst: [paid(1000)] }),
         );
-        expect(refund.amountCents).toBe(1_000);
+        expect(refund.amountCents).toBe(1000);
     });
 });
 
 describe('any row of refunds', () => {
     it('adds up to the order, per rate and part', () => {
         const random = makeRandom(17);
-        for (const _ of times(1_000, () => null)) {
+        for (const _ of times(1000, () => null)) {
             const amounts = calculateAmounts(randomCart(random));
             let lines = ordered(amounts);
             let booked = [...amounts.rates];

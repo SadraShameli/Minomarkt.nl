@@ -77,12 +77,12 @@ interface Running {
 
 const READING = 'read';
 
-const DISCOUNT_WISHES: readonly WishKind[] = [
+const DISCOUNT_WISHES: readonly WishKind[] = new Set([
     WishKind.AddCoupon,
     WishKind.RememberWelcome,
     WishKind.RemoveCoupon,
     WishKind.SetPoints,
-];
+]);
 
 const NOTHING_KNOWN: CartSnapshot = {
     amounts: new Map(),
@@ -139,14 +139,18 @@ function planDish(
 
 function nameOf(wish: CartWish): string {
     switch (wish.kind) {
-        case WishKind.AddDish:
+        case WishKind.AddDish: {
             return `${wish.kind}:${wish.order.dishId}`;
-        case WishKind.RemoveLine:
+        }
+        case WishKind.RemoveLine: {
             return wish.lineId;
-        case WishKind.RemovePackage:
+        }
+        case WishKind.RemovePackage: {
             return wish.packageKey;
-        default:
+        }
+        default: {
             return wish.kind;
+        }
     }
 }
 
@@ -272,7 +276,7 @@ export class CartStore {
         return this.follow(
             {
                 ids: busyIds,
-                kind: DISCOUNT_WISHES.includes(wish.kind)
+                kind: DISCOUNT_WISHES.has(wish.kind)
                     ? RunningKind.Discounts
                     : RunningKind.Dishes,
             },

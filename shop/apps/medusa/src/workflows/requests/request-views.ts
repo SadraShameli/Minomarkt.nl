@@ -107,26 +107,36 @@ export function isPossible(
 ): boolean {
     const isInInbox = box === RequestBox.Active;
     switch (action) {
-        case RequestAction.Read:
+        case RequestAction.Read: {
             return isInInbox && !read;
-        case RequestAction.Unread:
+        }
+        case RequestAction.Unread: {
             return isInInbox && read;
-        case RequestAction.Spam:
+        }
+        case RequestAction.Spam: {
             return isInInbox || box === RequestBox.Doubtful;
-        case RequestAction.Trash:
+        }
+        case RequestAction.Trash: {
             return box !== RequestBox.Trash;
-        case RequestAction.Restore:
+        }
+        case RequestAction.Restore: {
             return !isInInbox;
-        case RequestAction.Delete:
+        }
+        case RequestAction.Delete: {
             return box === RequestBox.Trash;
-        case RequestAction.Assign:
+        }
+        case RequestAction.Assign: {
             return isInInbox;
-        case RequestAction.Unassign:
+        }
+        case RequestAction.Unassign: {
             return isInInbox && assignedTo !== null;
-        case RequestAction.Close:
+        }
+        case RequestAction.Close: {
             return isInInbox && closedAt === null;
-        case RequestAction.Reopen:
+        }
+        case RequestAction.Reopen: {
             return isInInbox && closedAt !== null;
+        }
     }
 }
 

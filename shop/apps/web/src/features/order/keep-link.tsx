@@ -30,7 +30,7 @@ export function KeepLink({ address }: { readonly address: string }) {
             >
                 {address}
             </p>
-            <div className="flex flex-wrap gap-2 noscript:hidden print:hidden">
+            <div className="flex flex-wrap gap-2 print:hidden noscript:hidden">
                 <Button onClick={() => void copy()} variant="dark">
                     {LABELS[state]}
                 </Button>

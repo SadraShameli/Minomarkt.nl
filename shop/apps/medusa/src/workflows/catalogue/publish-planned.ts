@@ -26,10 +26,10 @@ import {
     type VersionContent,
 } from './write-version.ts';
 
-const TRIES_LATER: readonly ProblemCode[] = [
+const TRIES_LATER: readonly ProblemCode[] = new Set([
     ProblemCode.Busy,
     ProblemCode.ChangedMeanwhile,
-];
+]);
 
 const PublishResult = {
     Published: 'published',
@@ -132,7 +132,7 @@ async function publishOne(
         if (problem === null) {
             throw error;
         }
-        if (TRIES_LATER.includes(problem.code)) {
+        if (TRIES_LATER.has(problem.code)) {
             return PublishResult.Waiting;
         }
         await tellRefused(scope, subject, { name, plannedAt }, problem);
@@ -153,8 +153,8 @@ export async function publishPlanned(
     for (const subject of await readDue(scope, now)) {
         try {
             counts[await publishOne(scope, subject, now)] += 1;
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

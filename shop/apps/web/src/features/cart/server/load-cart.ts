@@ -4,9 +4,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { cache } from 'react';
 
+import type { CartAnswer } from '~/features/cart/cart-answer';
 import { readCart } from '~/server/shop';
 
-import type { CartAnswer } from '~/features/cart/cart-answer';
 import { readCartAfterVisit } from './apply-visit';
 import { readCartOfVisitor } from './cart-cookie';
 
@@ -24,11 +24,14 @@ export const loadCart = cache(async (): Promise<CartAnswer> => {
         };
     }
     switch (cart.code) {
-        case ProblemCode.NotFound:
+        case ProblemCode.NotFound: {
             return { kept: null, problem: null };
-        case ProblemCode.CartAlreadyOrdered:
+        }
+        case ProblemCode.CartAlreadyOrdered: {
             return { kept: null, problem: cart };
-        default:
+        }
+        default: {
             return { kept: undefined, problem: cart };
+        }
     }
 });

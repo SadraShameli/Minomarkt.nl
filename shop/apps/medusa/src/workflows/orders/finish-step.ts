@@ -43,10 +43,10 @@ export const DAYS_TO_LOOK_BACK = 3;
 
 const ORDERS_AT_ONCE = 10;
 
-const STATES_WITH_WORK: readonly OrderState[] = [
+const STATES_WITH_WORK: readonly OrderState[] = new Set([
     OrderState.Preparing,
     OrderState.Ready,
-];
+]);
 
 const Fulfillments = z.array(
     z.object({
@@ -145,7 +145,7 @@ export async function findStoppedSteps(
             isFromThisShop(created_at, changed_at),
     );
     const unfinished = await mapInGroups(
-        last.filter(({ to_state: to }) => STATES_WITH_WORK.includes(to)),
+        last.filter(({ to_state: to }) => STATES_WITH_WORK.has(to)),
         ORDERS_AT_ONCE,
         (change) => readUnfinished(scope, change),
     );

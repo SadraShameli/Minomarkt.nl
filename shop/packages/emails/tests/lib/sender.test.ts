@@ -30,11 +30,11 @@ const ANSWERED_TO_THE_CUSTOMER: Readonly<Record<string, string>> = {
     [MessageKind.ShopOrderNew]: 'noor@example.test',
 };
 
-const DIFFERS_PER_SAMPLE: readonly string[] = [
+const DIFFERS_PER_SAMPLE: readonly string[] = new Set([
     MessageKind.ShopFormNew,
     MessageKind.ShopPasswordChanged,
     MessageKind.ShopWithdrawal,
-];
+]);
 
 function replyTo(kind: string, sample: string): string | undefined {
     const mail = mails.find((one) => one.kind === kind && one.name === sample);
@@ -50,7 +50,7 @@ describe('the sender of a mail', () => {
                 ? MailRoute.Broadcast
                 : MailRoute.Transactional,
         );
-        if (!DIFFERS_PER_SAMPLE.includes(kind)) {
+        if (!DIFFERS_PER_SAMPLE.has(kind)) {
             expect(sender.replyTo).toBe(
                 ANSWERED_TO_THE_CUSTOMER[kind] ?? shop.email,
             );

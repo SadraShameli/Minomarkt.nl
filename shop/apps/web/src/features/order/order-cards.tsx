@@ -46,13 +46,13 @@ const OWN_ORDERS = {
     url: accountAddress(AccountSection.Orders),
 };
 
-const POINTS: readonly OrderExtra[] = [
+const POINTS: readonly OrderExtra[] = new Set([
     OrderExtra.PointsEarned,
     OrderExtra.PointsExpected,
     OrderExtra.PointsGivenBack,
     OrderExtra.PointsInvitation,
     OrderExtra.PointsTakenOff,
-];
+]);
 
 const COIN = 'size-size-52 drop-shadow-[0_10px_9px] drop-shadow-primary-950/26';
 
@@ -208,9 +208,9 @@ export function OrderCards({
     state: { extras, steps },
     view,
 }: OrderCardsProps) {
-    const points = extras.filter(({ kind }) => POINTS.includes(kind));
+    const points = extras.filter(({ kind }) => POINTS.has(kind));
     const others = extras.filter(
-        ({ kind }) => kind !== OrderExtra.TimeChanged && !POINTS.includes(kind),
+        ({ kind }) => kind !== OrderExtra.TimeChanged && !POINTS.has(kind),
     );
     return (
         <Panel className={cn(GAP, 'content-start')} tone={PanelTone.Light}>

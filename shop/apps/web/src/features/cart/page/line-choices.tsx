@@ -5,24 +5,23 @@ import type { CartLine } from '@minomarkt/shared/shapes/cart';
 
 import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
+import { refusalText } from '~/features/cart/refusal-text';
 import { DishChoices } from '~/features/order';
 import { preorderDayText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { refusalText } from '~/features/cart/refusal-text';
-
-const LOST_CHOICE: readonly ProblemCode[] = [
+const LOST_CHOICE: readonly ProblemCode[] = new Set([
     ProblemCode.ChoiceOff,
     ProblemCode.ChoiceRequired,
     ProblemCode.ChoiceTooFew,
     ProblemCode.ChoiceTooMany,
-];
+]);
 
-const NOT_OFFERED: readonly ProblemCode[] = [
+const NOT_OFFERED: readonly ProblemCode[] = new Set([
     ProblemCode.DishGone,
     ProblemCode.DishOff,
-];
+]);
 
 function warningKey({ code, values }: ShopProblem): string {
     return 'group' in values ? `${code}:${values.group.id}` : code;
@@ -30,25 +29,28 @@ function warningKey({ code, values }: ShopProblem): string {
 
 function warningText(problem: ShopProblem): string {
     switch (problem.code) {
-        case ProblemCode.HasYourAllergen:
+        case ProblemCode.HasYourAllergen: {
             return 'Bevat je allergenen';
+        }
         case ProblemCode.DishOff:
-        case ProblemCode.NotEnoughStock:
+        case ProblemCode.NotEnoughStock: {
             return 'Niet op voorraad';
-        default:
+        }
+        default: {
             return refusalText(problem);
+        }
     }
 }
 
 export function isOffered({ problems }: Pick<CartLine, 'problems'>): boolean {
-    return !problems.some(({ code }) => NOT_OFFERED.includes(code));
+    return !problems.some(({ code }) => NOT_OFFERED.has(code));
 }
 
 function mayChange(line: Pick<CartLine, 'hasChoices' | 'problems'>): boolean {
     return (
         isOffered(line) &&
         (line.hasChoices ||
-            line.problems.some(({ code }) => LOST_CHOICE.includes(code)))
+            line.problems.some(({ code }) => LOST_CHOICE.has(code)))
     );
 }
 

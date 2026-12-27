@@ -28,7 +28,7 @@ import { choicesOf } from '../carts/index.ts';
 import {
     type ChoiceKey,
     DiscountKind,
-    DishKey,
+    type DishKey,
     type ExampleCart,
     type ExampleDiscount,
     type ExampleItem,
@@ -81,21 +81,25 @@ export function endsInAnOrder({
 
 function priceOf({ rule, value }: ExamplePackage): PackagePrice {
     switch (rule) {
-        case PriceRule.Sum:
+        case PriceRule.Sum: {
             return { rule };
-        case PriceRule.Percent:
+        }
+        case PriceRule.Percent: {
             return { percentHundredths: value, rule };
-        case PriceRule.FixedDiscount:
+        }
+        case PriceRule.FixedDiscount: {
             return { discountCents: value, rule };
-        case PriceRule.FixedPrice:
+        }
+        case PriceRule.FixedPrice: {
             return { priceCents: value, rule };
+        }
     }
 }
 
 export class ExampleShop {
     private readonly dishes = new Map<string, Promise<ExampleDish>>();
 
-    public constructor(private readonly shop: MoneyShop<TestMollie>) {}
+    public constructor(private readonly shop: MoneyShop) {}
 
     public async place(
         cart: ExampleCart,

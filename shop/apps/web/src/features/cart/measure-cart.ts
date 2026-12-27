@@ -13,7 +13,7 @@ import {
 
 import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
 
-const MEASURED_CHANGES: readonly WishKind[] = [
+const MEASURED_CHANGES: readonly WishKind[] = new Set([
     WishKind.AddDish,
     WishKind.AddPackage,
     WishKind.ChangeLine,
@@ -21,7 +21,7 @@ const MEASURED_CHANGES: readonly WishKind[] = [
     WishKind.RemoveLine,
     WishKind.RemovePackage,
     WishKind.Restore,
-];
+]);
 
 function isDiscount(wish: CartWish): boolean {
     return (
@@ -66,7 +66,7 @@ export function measureCartEvent({
         measure();
         return;
     }
-    if (problem !== null || !MEASURED_CHANGES.includes(wish.kind)) {
+    if (problem !== null || !MEASURED_CHANGES.has(wish.kind)) {
         return;
     }
     const former = itemsById(before);

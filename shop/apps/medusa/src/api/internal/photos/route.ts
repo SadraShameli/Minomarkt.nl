@@ -42,7 +42,7 @@ export async function GET(
 }
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<{ changed: number }>,
 ): Promise<void> {
     const { photo, userId } = readInput(ReplacedPhoto, body);

@@ -22,7 +22,9 @@ describe('a cart that Medusa finds too large for the stock', () => {
 
     it('does not ask again for another fault, or without one', async () => {
         const fault = new Error('Invented fault');
-        const broken = vi.fn(async () => Promise.reject(fault));
+        const broken = vi.fn(async () => {
+            throw fault;
+        });
         await expect(againWhenShort(broken)).rejects.toBe(fault);
         expect(broken).toHaveBeenCalledOnce();
         const change = vi.fn(async () => 'done');

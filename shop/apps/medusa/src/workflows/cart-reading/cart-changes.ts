@@ -21,9 +21,10 @@ export interface PresentCart {
 
 function changeOfLine(name: string, problem: ShopProblem): CartChange[] {
     switch (problem.code) {
-        case ProblemCode.DishGone:
+        case ProblemCode.DishGone: {
             return [{ subject: CartSubject.Dish, name, problem }];
-        case ProblemCode.ChoiceOff:
+        }
+        case ProblemCode.ChoiceOff: {
             return [
                 {
                     subject: CartSubject.Choice,
@@ -31,9 +32,10 @@ function changeOfLine(name: string, problem: ShopProblem): CartChange[] {
                     problem,
                 },
             ];
+        }
         case ProblemCode.ChoiceRequired:
         case ProblemCode.ChoiceTooFew:
-        case ProblemCode.ChoiceTooMany:
+        case ProblemCode.ChoiceTooMany: {
             return [
                 {
                     subject: CartSubject.Choice,
@@ -41,8 +43,10 @@ function changeOfLine(name: string, problem: ShopProblem): CartChange[] {
                     problem,
                 },
             ];
-        default:
+        }
+        default: {
             return [];
+        }
     }
 }
 
@@ -68,9 +72,11 @@ export function lostCodes(
     codesBefore: readonly string[],
     coupons: readonly CheckedCoupon[],
 ): string[] {
-    const staying = coupons.filter(staysOnCart).map(({ code }) => code);
+    const staying = new Set(
+        coupons.filter(staysOnCart).map(({ code }) => code),
+    );
     return codesBefore.filter(
-        (code) => code !== POINTS_DISCOUNT && !staying.includes(code),
+        (code) => code !== POINTS_DISCOUNT && !staying.has(code),
     );
 }
 

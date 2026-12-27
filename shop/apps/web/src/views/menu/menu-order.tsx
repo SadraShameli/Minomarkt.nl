@@ -8,7 +8,6 @@ import { Photo } from '~/components/photo/photo';
 import { cn } from '~/lib/utils';
 import type { ContentBlock } from '~/server/content';
 import type { PhotoView } from '~/server/photo';
-
 import { actionOf } from '~/views/parts/actions';
 import { LinkValue, TextValue, Words } from '~/views/parts/block-values';
 import { PanelText } from '~/views/parts/panel-text';

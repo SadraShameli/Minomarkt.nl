@@ -14,18 +14,24 @@ const numbers = new Intl.NumberFormat('nl-NL');
 
 export function valueText(value: ReportCell): string {
     switch (value?.kind) {
-        case ReportValueKind.Cents:
+        case ReportValueKind.Cents: {
             return amountText(value.value);
-        case ReportValueKind.Count:
+        }
+        case ReportValueKind.Count: {
             return numbers.format(value.value);
-        case ReportValueKind.Percent:
+        }
+        case ReportValueKind.Percent: {
             return `${numbers.format(value.value)}%`;
-        case ReportValueKind.Day:
+        }
+        case ReportValueKind.Day: {
             return shortDayText(value.value);
-        case ReportValueKind.Text:
+        }
+        case ReportValueKind.Text: {
             return value.value;
-        default:
+        }
+        default: {
             return NOTHING;
+        }
     }
 }
 

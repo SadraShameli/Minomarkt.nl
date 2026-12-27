@@ -14,11 +14,10 @@ import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
-import { holdPress } from '~/lib/press-guard';
-
 import { useCart } from '~/features/cart/cart-provider';
 import { type CartWish, WishKind } from '~/features/cart/cart-wishes';
 import { refusalText } from '~/features/cart/refusal-text';
+import { holdPress } from '~/lib/press-guard';
 
 const LONGEST_CODE = 100;
 const FOLDED = { height: 0, opacity: 0 };
@@ -86,7 +85,7 @@ function Discounts({
                             }}
                         >
                             <Badge
-                                className="mb-2 flex w-full gap-space-12 bg-primary-800 py-0.5 pr-0.5 pl-space-20 text-18 font-bold text-white desktop:py-0 desktop:pr-1.5 max-[359px]:grid max-[359px]:grid-cols-[minmax(0,1fr)_auto] max-[359px]:gap-x-1.5 max-[359px]:gap-y-0 max-[359px]:rounded-[19px] max-[359px]:py-2 max-[359px]:pr-1.5 max-[359px]:pl-3.5 max-[359px]:text-[15px]"
+                                className="mb-2 flex w-full gap-space-12 bg-primary-800 py-0.5 pr-0.5 pl-space-20 text-18 font-bold text-white max-[359px]:grid max-[359px]:grid-cols-[minmax(0,1fr)_auto] max-[359px]:gap-x-1.5 max-[359px]:gap-y-0 max-[359px]:rounded-[19px] max-[359px]:py-2 max-[359px]:pr-1.5 max-[359px]:pl-3.5 max-[359px]:text-[15px] desktop:py-0 desktop:pr-1.5"
                                 render={<div />}
                             >
                                 <span className="min-w-0 leading-[1.3] wrap-anywhere">

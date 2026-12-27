@@ -213,9 +213,9 @@ async function noteChat(
                 await import('~/workflows/messages/clear-blocked-chat');
             await clearBlockedChat(container).run({ input });
         }
-    } catch (cause) {
+    } catch (error) {
         captureException(
-            new Error('The state of a chat was not noted', { cause }),
+            new Error('The state of a chat was not noted', { cause: error }),
             { tags: { bot } },
         );
     }

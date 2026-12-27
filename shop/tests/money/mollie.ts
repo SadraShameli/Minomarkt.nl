@@ -155,7 +155,7 @@ export class PretendMollie implements TestMollie {
     public read(mollieId: string): Promise<SeenAtMollie> {
         return readAtMollie(
             {
-                apiEndpoint: this.settings['MOLLIE_API_ENDPOINT'],
+                apiEndpoint: this.settings.MOLLIE_API_ENDPOINT,
                 apiKey: this.key,
             },
             mollieId,

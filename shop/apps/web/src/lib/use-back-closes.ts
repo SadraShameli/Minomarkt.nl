@@ -52,7 +52,7 @@ function keepScrollPlace(): void {
     history.scrollRestoration = 'manual';
     window.setTimeout(() => {
         history.scrollRestoration = 'auto';
-    });
+    }, 0);
 }
 
 function addStep(): void {

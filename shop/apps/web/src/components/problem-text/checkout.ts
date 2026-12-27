@@ -93,12 +93,15 @@ function detailText(detail: MissingDetail): CheckoutProblemText {
     }
     const { field, label } = typed;
     switch (detail.fault) {
-        case DetailFault.Required:
+        case DetailFault.Required: {
             return atField(field, `${label} is een verplicht veld.`);
-        case DetailFault.TooLong:
+        }
+        case DetailFault.TooLong: {
             return atField(field, `Gebruik maximaal ${detail.maximum} tekens.`);
-        case DetailFault.Invalid:
+        }
+        case DetailFault.Invalid: {
             return atField(field, invalidText(field));
+        }
     }
 }
 
@@ -106,89 +109,107 @@ export function checkoutProblemTexts(
     problem: ShopProblem,
 ): readonly CheckoutProblemText[] | null {
     switch (problem.code) {
-        case ProblemCode.OrderingOff:
+        case ProblemCode.OrderingOff: {
             return [asMessage(orderingOffText(problem.values.reopensAt))];
-        case ProblemCode.TotalChanged:
+        }
+        case ProblemCode.TotalChanged: {
             return [
                 {
                     place: ProblemPlace.Window,
                     text: 'Je bestelling is gewijzigd',
                 },
             ];
-        case ProblemCode.CartEmpty:
+        }
+        case ProblemCode.CartEmpty: {
             return [onPage('Je winkelmandje is leeg')];
-        case ProblemCode.CartAlreadyOrdered:
+        }
+        case ProblemCode.CartAlreadyOrdered: {
             return [onPage('Je hebt deze bestelling al geplaatst.')];
-        case ProblemCode.DetailsMissing:
+        }
+        case ProblemCode.DetailsMissing: {
             return problem.values.fields.map(detailText);
-        case ProblemCode.InvalidPhone:
+        }
+        case ProblemCode.InvalidPhone: {
             return [atField(CheckoutField.Phone, INVALID_PHONE)];
-        case ProblemCode.InvalidEmail:
+        }
+        case ProblemCode.InvalidEmail: {
             return [atField(CheckoutField.Email, INVALID_EMAIL)];
-        case ProblemCode.PickupNotConfirmed:
+        }
+        case ProblemCode.PickupNotConfirmed: {
             return [
                 atField(
                     CheckoutField.PickupConfirmed,
                     'Bevestig dat je begrijpt dat dit een afhaalbestelling is voordat je doorgaat.',
                 ),
             ];
-        case ProblemCode.TimeMissing:
+        }
+        case ProblemCode.TimeMissing: {
             return [
                 atField(
                     CheckoutField.Time,
                     'Kies een afhaalmoment om af te ronden.',
                 ),
             ];
-        case ProblemCode.TimeFull:
+        }
+        case ProblemCode.TimeFull: {
             return [
                 atField(
                     CheckoutField.Time,
                     'Dit afhaalmoment is helaas net volgeboekt. Kies een ander tijdstip.',
                 ),
             ];
+        }
         case ProblemCode.TimeInvalid:
         case ProblemCode.TimeNotOffered:
-        case ProblemCode.DayClosed:
+        case ProblemCode.DayClosed: {
             return [atField(CheckoutField.Time, TIME_NOT_AVAILABLE)];
-        case ProblemCode.PreorderOtherDay:
+        }
+        case ProblemCode.PreorderOtherDay: {
             return [
                 atField(
                     CheckoutField.Pickup,
                     'Je winkelmandje bevat voorbestellingen voor verschillende afhaaldagen. Plaats per afhaaldag een aparte bestelling.',
                 ),
             ];
-        case ProblemCode.PreorderTooLate:
+        }
+        case ProblemCode.PreorderTooLate: {
             return [
                 asMessage(
                     `Voorbestellen van ${problem.values.dish.name} is gesloten.`,
                 ),
             ];
-        case ProblemCode.NoTimeLeft:
+        }
+        case ProblemCode.NoTimeLeft: {
             return [
                 atField(
                     CheckoutField.Pickup,
                     'Er zijn nu geen afhaaltijden. Neem contact met ons op.',
                 ),
             ];
-        case ProblemCode.PaymentNotPossible:
+        }
+        case ProblemCode.PaymentNotPossible: {
             return [
                 onPage(
                     'Het is niet gelukt om de betaling te starten. Probeer het opnieuw of kies een andere betaalmethode. Neem contact met ons op als het probleem blijft.',
                 ),
             ];
-        case ProblemCode.PaymentUnanswered:
+        }
+        case ProblemCode.PaymentUnanswered: {
             return [
                 onPage(
                     'We maken je betaling klaar. Dit duurt een paar seconden.',
                 ),
             ];
-        case ProblemCode.Busy:
+        }
+        case ProblemCode.Busy: {
             return [
                 asMessage(
                     'Het is erg druk. Probeer het over een paar seconden opnieuw.',
                 ),
             ];
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }

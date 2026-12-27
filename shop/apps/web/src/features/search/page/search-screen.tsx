@@ -15,6 +15,12 @@ import { ListBar, type ListChoice } from '~/components/page/list-bar';
 import { PanelTone } from '~/components/page/panels';
 import { dishesInOrder, listedDishes, MeasureResults } from '~/features/menu';
 import {
+    readFavourites,
+    readSearchCategories,
+    readSearchData,
+} from '~/features/search/search-data';
+import { countSearchWord, searchSite } from '~/features/search/server';
+import {
     type ArticleSummary,
     readArticles,
     readSearchPages,
@@ -22,12 +28,6 @@ import {
 import { readMenu, readSettings } from '~/server/shop';
 import { cardsOf } from '~/views/parts/article-cards';
 
-import {
-    readFavourites,
-    readSearchCategories,
-    readSearchData,
-} from '~/features/search/search-data';
-import { countSearchWord, searchSite } from '~/features/search/server';
 import { drawingOfDish, mostDrawn } from './dish-drawing';
 import {
     type AskedSearch,

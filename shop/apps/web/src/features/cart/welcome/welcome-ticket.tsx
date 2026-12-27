@@ -10,13 +10,13 @@ import { Enter } from '~/components/motion/enter';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
+import { useCart } from '~/features/cart/cart-provider';
+import { CART_ADDRESS } from '~/features/cart/waiting-link';
 import { useVisitor } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 import { CopyState, useCopy } from '~/lib/use-copy';
 import { cn } from '~/lib/utils';
 
-import { useCart } from '~/features/cart/cart-provider';
-import { CART_ADDRESS } from '~/features/cart/waiting-link';
 import { hasOrderedBefore } from './ordered-before';
 import {
     conditionsOf,
@@ -125,7 +125,7 @@ function LinkOfState({
     readonly state: WelcomeState;
 }): ReactNode {
     switch (state) {
-        case WelcomeState.Applied:
+        case WelcomeState.Applied: {
             return (
                 <ArrowLink
                     link={{
@@ -135,10 +135,13 @@ function LinkOfState({
                     prefetch={false}
                 />
             );
-        case WelcomeState.Used:
+        }
+        case WelcomeState.Used: {
             return <ArrowLink link={order} />;
-        case WelcomeState.Available:
+        }
+        case WelcomeState.Available: {
             return null;
+        }
     }
 }
 

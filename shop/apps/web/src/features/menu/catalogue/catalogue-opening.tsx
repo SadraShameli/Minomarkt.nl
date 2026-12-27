@@ -80,7 +80,7 @@ export function CatalogueOpening({
                 </Enter>
             )}
             className={cn(
-                'min-h-0 pb-[26px] desktop:min-h-0 desktop:pb-space-60 low:pb-12 min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:pl-(--side-room)',
+                'min-h-0 pb-[26px] desktop:min-h-0 desktop:pb-space-60 min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:pl-(--side-room) low:pb-12',
                 BAG_ROOM,
                 !hasIntro &&
                     'max-desktop:[&_h1]:max-w-[calc(100%-var(--bag-width)-8px)] max-desktop:[&_h1]:[--title-inset:calc(2*var(--spacing-gutter)+var(--bag-width)+8px)]',

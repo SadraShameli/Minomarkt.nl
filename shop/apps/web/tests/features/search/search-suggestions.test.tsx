@@ -193,7 +193,7 @@ describe('the field with suggestions', () => {
             listName: 'site_v3',
         });
         const [dish] = screen.getAllByRole('option');
-        fireEvent.click(dish as HTMLElement);
+        fireEvent.click(dish!);
         expect(noteClicked).toHaveBeenCalledWith({
             id: 'dish_1',
             isDish: true,

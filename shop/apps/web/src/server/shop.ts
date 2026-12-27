@@ -134,7 +134,7 @@ const CUSTOMER = '/store/customers/me';
 
 const NO_ADDRESS_PART = /^\.{0,2}$/;
 
-const NOT_ALLOWED_STATUS: readonly number[] = [401, 403];
+const NOT_ALLOWED_STATUS: readonly number[] = new Set([401, 403]);
 
 const PDF = ['application/pdf'] as const;
 export const OwnDataKind = {
@@ -242,7 +242,7 @@ async function readRefusal(
     if (response.status === 404) {
         return NOT_FOUND;
     }
-    if (NOT_ALLOWED_STATUS.includes(response.status)) {
+    if (NOT_ALLOWED_STATUS.has(response.status)) {
         return NOT_ALLOWED;
     }
     report(question, `status ${response.status}`);

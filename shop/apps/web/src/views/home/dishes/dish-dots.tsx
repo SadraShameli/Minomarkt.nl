@@ -1,6 +1,5 @@
 import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
-
 import type { HomeDish } from '~/views/home/dish-groups';
 
 const DOT =

@@ -212,7 +212,7 @@ describe('deposit', () => {
 describe('any cart', () => {
     it('has lines, rates and a total that agree', () => {
         const random = makeRandom(16);
-        for (const _ of times(3_000, () => null)) {
+        for (const _ of times(3000, () => null)) {
             const amounts = calculateAmounts(randomCart(random));
 
             expect(Amounts.safeParse(amounts).success).toBe(true);

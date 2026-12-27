@@ -68,13 +68,13 @@ export async function handleMessage(
                 paymentId: attempt.id,
             });
         }
-    } catch (fault) {
+    } catch (error) {
         await payments.updateMollieMessages({
             id: messageId,
             attempts,
-            error: describeError(fault),
+            error: describeError(error),
         });
-        throw fault;
+        throw error;
     }
     await payments.updateMollieMessages({
         id: messageId,

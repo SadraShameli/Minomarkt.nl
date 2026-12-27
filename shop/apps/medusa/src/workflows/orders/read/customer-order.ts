@@ -89,10 +89,10 @@ type RefundRow = InferTypeOf<typeof RefundRecord>;
 type ChargebackRow = InferTypeOf<typeof Chargeback>;
 type EntryRow = InferTypeOf<typeof PointsEntry>;
 
-const ACCEPTED: readonly RefundState[] = [
+const ACCEPTED: readonly RefundState[] = new Set([
     RefundState.AtMollie,
     RefundState.Done,
-];
+]);
 
 const text = z.string().nullish();
 
@@ -476,8 +476,7 @@ function sentBackOf(
         refunds
             .filter(
                 (refund) =>
-                    ACCEPTED.includes(refund.state) &&
-                    isSentBack(refund, payments),
+                    ACCEPTED.has(refund.state) && isSentBack(refund, payments),
             )
             .map(({ amount_cents }) => amount_cents),
     );

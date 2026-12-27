@@ -44,18 +44,25 @@ const INPUTS: Readonly<
     postal_code: { autoComplete: 'postal-code' },
 };
 
-const SEARCHED_BY: readonly AddressText[] = ['address_2', 'postal_code'];
+const SEARCHED_BY: readonly AddressText[] = new Set([
+    'address_2',
+    'postal_code',
+]);
 
 function searchFault({ code }: Refusal): string {
     switch (code) {
-        case ProblemCode.PostcodeInvalid:
+        case ProblemCode.PostcodeInvalid: {
             return 'Ongeldige postcode.';
-        case ProblemCode.DetailsMissing:
+        }
+        case ProblemCode.DetailsMissing: {
             return 'Huisnummer ontbreekt.';
-        case ProblemCode.PostcodeUnknown:
+        }
+        case ProblemCode.PostcodeUnknown: {
             return 'Adres niet gevonden.';
-        default:
+        }
+        default: {
             return NO_SEARCH;
+        }
     }
 }
 
@@ -184,14 +191,14 @@ export function AddressFields({
                     id={`${id}-${name}`}
                     onChange={(event) => {
                         void field.onChange(event);
-                        if (SEARCHED_BY.includes(name)) {
+                        if (SEARCHED_BY.has(name)) {
                             searchSoon();
                         }
                         if (
                             name === 'address_1' &&
                             !isTyped(event.nativeEvent)
                         ) {
-                            window.setTimeout(moveNumber);
+                            window.setTimeout(moveNumber, 0);
                         }
                     }}
                 />

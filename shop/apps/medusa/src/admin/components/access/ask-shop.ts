@@ -4,7 +4,7 @@ export type ShopAnswer =
     | { readonly answer: unknown; readonly isDone: true }
     | { readonly isDone: false; readonly problem: ShopProblem | null };
 
-const NO_SHOP_BEHIND: readonly number[] = [502, 503, 504];
+const NO_SHOP_BEHIND: readonly number[] = new Set([502, 503, 504]);
 
 function readAnswer(text: string): unknown {
     try {
@@ -43,7 +43,7 @@ export async function askShop(
         return { answer, isDone: true };
     }
     const problem = ShopProblem.safeParse(answer).data ?? null;
-    if (problem === null && NO_SHOP_BEHIND.includes(response.status)) {
+    if (problem === null && NO_SHOP_BEHIND.has(response.status)) {
         throw new Error('The shop gave no answer');
     }
     return { isDone: false, problem };

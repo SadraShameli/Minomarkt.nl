@@ -247,14 +247,15 @@ export async function requirePossible(
     });
     const isChosen = promotionId === before.promotionId;
     switch (change.work) {
-        case CouponWork.Change:
+        case CouponWork.Change: {
             refuseOtherState(savedStateOf(before), change.seen);
             if (isChosen && enabled && !change.coupon.isWelcome) {
                 refuseFields('isWelcome');
             }
             await requireGoodFields(scope, change.coupon, before);
             return before;
-        case CouponWork.Stop:
+        }
+        case CouponWork.Stop: {
             if (!before.isOn) {
                 throwProblem(ProblemCode.AlreadyDone, {
                     at: null,
@@ -263,9 +264,11 @@ export async function requirePossible(
                 });
             }
             return isChosen && enabled ? refuseNow() : before;
-        case CouponWork.Delete:
+        }
+        case CouponWork.Delete: {
             return isChosen || (await wasCouponUsed(scope, before.promotionId))
                 ? refuseNow()
                 : before;
+        }
     }
 }

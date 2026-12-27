@@ -26,15 +26,18 @@ export function taxPeriodOf(
 ): Period {
     const [year = 0, month = 1] = day.split('-').map(Number);
     switch (kind) {
-        case TaxPeriod.Day:
+        case TaxPeriod.Day: {
             return { from: day, to: day };
-        case TaxPeriod.Month:
+        }
+        case TaxPeriod.Month: {
             return monthsFrom(year, month - 1, 1);
-        case TaxPeriod.Quarter:
+        }
+        case TaxPeriod.Quarter: {
             return monthsFrom(
                 year,
                 month - 1 - ((month - 1) % MONTHS_IN_QUARTER),
                 MONTHS_IN_QUARTER,
             );
+        }
     }
 }

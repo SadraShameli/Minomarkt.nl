@@ -44,7 +44,7 @@ function Result({
     return (
         <li>
             <button
-                className="hover:bg-ui-bg-base-hover focus-visible:bg-ui-bg-base-hover flex w-full flex-col items-start gap-y-1 px-6 py-4 text-left outline-none focus-visible:shadow-borders-focus"
+                className="hover:bg-ui-bg-base-hover focus-visible:bg-ui-bg-base-hover focus-visible:shadow-borders-focus flex w-full flex-col items-start gap-y-1 px-6 py-4 text-left outline-none"
                 onClick={() => onOpen(person)}
                 type="button"
             >

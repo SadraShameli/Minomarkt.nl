@@ -108,23 +108,27 @@ async function linesOf(
     const member = await requireMember(scope, change.staffId);
     const { email, name } = member;
     switch (change.work) {
-        case StaffWork.InviteAgain:
+        case StaffWork.InviteAgain: {
             return [
                 `${name} krijgt een nieuwe link op ${email}. De oude link stopt.`,
             ];
-        case StaffWork.PasswordLink:
+        }
+        case StaffWork.PasswordLink: {
             return [
                 `${name} krijgt een link voor een nieuw wachtwoord op ${email}.`,
             ];
-        case StaffWork.Remove:
+        }
+        case StaffWork.Remove: {
             return [
                 `${name} kan niet meer inloggen en niets meer doen in Telegram.`,
                 'Aanvragen van deze persoon zijn dan van niemand.',
             ];
-        case StaffWork.SecondStep:
+        }
+        case StaffWork.SecondStep: {
             return [
                 `${name} wordt uitgelogd en stelt bij het inloggen een nieuwe tweede stap in.`,
             ];
+        }
         case StaffWork.Save: {
             requireSeenMember(member, change.seen);
             const lines = linesOfSave(member, change.changes);
@@ -168,15 +172,17 @@ async function carryOut(
             });
             return { ...DONE, waitsForEmail: result.waitsForEmail };
         }
-        case StaffWork.PasswordLink:
+        case StaffWork.PasswordLink: {
             await sendPasswordLink(scope, { ...act, staffId: change.staffId });
             return DONE;
-        case StaffWork.Remove:
+        }
+        case StaffWork.Remove: {
             await removeStaff(scope).run({
                 input: { ...act, staffId: change.staffId },
             });
             return DONE;
-        case StaffWork.SecondStep:
+        }
+        case StaffWork.SecondStep: {
             await resetSecondStep(scope).run({
                 input: {
                     ...act,
@@ -185,6 +191,7 @@ async function carryOut(
                 },
             });
             return DONE;
+        }
     }
 }
 

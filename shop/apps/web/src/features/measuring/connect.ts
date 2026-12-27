@@ -42,7 +42,7 @@ function shopPushes(
 export function pushesOf(event: BrowserEvent): readonly Push[] {
     switch (event.name) {
         case BrowserEventName.ViewItemList:
-        case BrowserEventName.SelectItem:
+        case BrowserEventName.SelectItem: {
             return shopPushes(event.name, {
                 item_list_name: event.listName,
                 items: event.items.map((item) => ({
@@ -51,26 +51,30 @@ export function pushesOf(event: BrowserEvent): readonly Push[] {
                     item_list_name: event.listName,
                 })),
             });
-        case BrowserEventName.AddPaymentInfo:
+        }
+        case BrowserEventName.AddPaymentInfo: {
             return shopPushes(event.name, {
                 items: event.items.map(itemOf),
                 payment_type: event.paymentType,
                 value: eurosOf(event.valueCents),
             });
+        }
         case BrowserEventName.AddToCart:
         case BrowserEventName.AddToWishlist:
         case BrowserEventName.BeginCheckout:
         case BrowserEventName.RemoveFromCart:
         case BrowserEventName.RemoveFromWishlist:
         case BrowserEventName.ViewCart:
-        case BrowserEventName.ViewItem:
+        case BrowserEventName.ViewItem: {
             return shopPushes(event.name, {
                 items: event.items.map(itemOf),
                 value: eurosOf(event.valueCents),
             });
-        case BrowserEventName.CheckoutRejected:
+        }
+        case BrowserEventName.CheckoutRejected: {
             return [{ event: event.name, reason: event.reason }];
-        case BrowserEventName.FilterMenu:
+        }
+        case BrowserEventName.FilterMenu: {
             return [
                 {
                     event: event.name,
@@ -78,10 +82,12 @@ export function pushesOf(event: BrowserEvent): readonly Push[] {
                     facet_value: event.filterValue,
                 },
             ];
-        case BrowserEventName.Search:
+        }
+        case BrowserEventName.Search: {
             return [{ event: event.name, search_term: event.searchTerm }];
+        }
         case BrowserEventName.GenerateLead:
-        case BrowserEventName.FormError:
+        case BrowserEventName.FormError: {
             return [
                 {
                     event: event.name,
@@ -89,9 +95,11 @@ export function pushesOf(event: BrowserEvent): readonly Push[] {
                     form_name: event.formName,
                 },
             ];
-        case BrowserEventName.DeliveryClick:
+        }
+        case BrowserEventName.DeliveryClick: {
             return [{ event: event.name, placement: event.placement }];
-        case BrowserEventName.WebVital:
+        }
+        case BrowserEventName.WebVital: {
             return [
                 {
                     device_type: event.deviceType,
@@ -105,13 +113,15 @@ export function pushesOf(event: BrowserEvent): readonly Push[] {
                     page_type: event.pageType,
                 },
             ];
+        }
         case BrowserEventName.CouponApplied:
         case BrowserEventName.CouponRejected:
         case BrowserEventName.Login:
         case BrowserEventName.ReviewSubmit:
         case BrowserEventName.SelectPickupSlot:
-        case BrowserEventName.SignUp:
+        case BrowserEventName.SignUp: {
             return [{ event: event.name }];
+        }
     }
 }
 

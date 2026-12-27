@@ -147,7 +147,7 @@ export async function planDishChoices(
     const newVariantFor = stock
         .map(({ choiceId }) => choiceId)
         .filter((choiceId) => !storedOf(choiceId)?.variant_id);
-    const keptVariantIds = rows.map(({ variant_id }) => variant_id);
+    const keptVariantIds = new Set(rows.map(({ variant_id }) => variant_id));
     const kept = onlyOwnValues(rows);
     const choiceIds = new Set([
         ...before.choices.map(({ choice_id }) => choice_id),
@@ -171,7 +171,7 @@ export async function planDishChoices(
                 wanted.group_ids.indexOf(groupId),
         ),
         droppedVariantIds: before.choices.flatMap(({ variant_id }) =>
-            variant_id === null || keptVariantIds.includes(variant_id)
+            variant_id === null || keptVariantIds.has(variant_id)
                 ? []
                 : [variant_id],
         ),

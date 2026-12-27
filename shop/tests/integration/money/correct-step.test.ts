@@ -85,7 +85,7 @@ describe('correct-step', () => {
             openCents: order.totalCents,
             state: OrderState.Ready,
         });
-        expect(ready.notes.map(({ text }) => text).join()).toContain(REASON);
+        expect(ready.notes.map(({ text }) => text).join(',')).toContain(REASON);
         expect(
             ready.history.filter(({ kind }) => kind === HistoryKind.State),
         ).toHaveLength(5);

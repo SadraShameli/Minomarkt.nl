@@ -22,10 +22,10 @@ import {
     InputGroupInput,
 } from '~/components/ui/input-group';
 import { Toggle } from '~/components/ui/toggle';
+import { LABELS } from '~/features/menu/dish-labels';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { LABELS } from '~/features/menu/dish-labels';
 import type { CardResult } from './menu-filter-state';
 import type { MenuFilterState } from './use-menu-filter';
 
@@ -62,7 +62,7 @@ export function MenuFilter({
                 }}
                 role="search"
             >
-                <InputGroup className="h-12 rounded-pill border-0 bg-white px-0.5 has-[>[data-align=inline-end]]:[&>input]:pr-0 has-[>[data-align=inline-start]]:[&>input]:pl-0 desktop:h-14 desktop:px-1.5">
+                <InputGroup className="h-12 rounded-pill border-0 bg-white px-0.5 desktop:h-14 desktop:px-1.5 has-[>[data-align=inline-end]]:[&>input]:pr-0 has-[>[data-align=inline-start]]:[&>input]:pl-0">
                     <InputGroupAddon className="p-0 has-[>button]:pl-0">
                         <InputGroupButton
                             aria-label="Zoeken"

@@ -99,13 +99,16 @@ export function answered(
 ): SignupProgress {
     const answer = status === null ? 'no answer' : String(status);
     switch (result) {
-        case BrevoResult.Accepted:
+        case BrevoResult.Accepted: {
             return ended(claim, SignupState.Accepted, answer);
-        case BrevoResult.Invited:
+        }
+        case BrevoResult.Invited: {
             return ended(claim, SignupState.Confirming, answer);
-        case BrevoResult.Refused:
+        }
+        case BrevoResult.Refused: {
             return ended(claim, SignupState.Failed, answer);
-        case BrevoResult.TryAgain:
+        }
+        case BrevoResult.TryAgain: {
             return claim.attempts >= MOST_ATTEMPTS
                 ? ended(claim, SignupState.Failed, answer)
                 : {
@@ -117,5 +120,6 @@ export function answered(
                       ]),
                       state: SignupState.Pending,
                   };
+        }
     }
 }

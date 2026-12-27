@@ -9,25 +9,24 @@ interface ShownPage {
     readonly name: string;
 }
 
-const SCREENS_OF_A_VISITOR: readonly string[] = [
+const SCREENS_OF_A_VISITOR: readonly string[] = new Set([
     '/account/',
     '/afrekenen/',
     '/cart/',
-];
+]);
 
 function isPublic({ password, state }: Page): boolean {
     return state.kind === 'published' && password === null;
 }
 
 export const PAGES_OF_VISITORS: readonly ShownPage[] = pages
-    .filter(({ address }) => SCREENS_OF_A_VISITOR.includes(address))
+    .filter(({ address }) => SCREENS_OF_A_VISITOR.has(address))
     .map(({ address, title }) => ({ address, name: title }));
 
 export const PUBLIC_PAGES: readonly ShownPage[] = [
     ...pages
         .filter(
-            (page) =>
-                isPublic(page) && !SCREENS_OF_A_VISITOR.includes(page.address),
+            (page) => isPublic(page) && !SCREENS_OF_A_VISITOR.has(page.address),
         )
         .map(({ address, title }) => ({ address, name: title })),
     ...articles

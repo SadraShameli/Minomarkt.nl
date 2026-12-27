@@ -63,18 +63,22 @@ export function Block({
 }: TableChoices & { readonly block: ReportBlock }) {
     const content = ((): ReactNode => {
         switch (block.kind) {
-            case ReportBlockKind.Figures:
+            case ReportBlockKind.Figures: {
                 return <FigureList figures={block.figures} />;
-            case ReportBlockKind.Table:
+            }
+            case ReportBlockKind.Table: {
                 return <ReportTable block={block} {...choices} />;
-            case ReportBlockKind.Bars:
+            }
+            case ReportBlockKind.Bars: {
                 return <Chart block={block} />;
-            case ReportBlockKind.Text:
+            }
+            case ReportBlockKind.Text: {
                 return (
                     <Text className="px-6 py-4" size="small">
                         {block.text}
                     </Text>
                 );
+            }
         }
     })();
     return (

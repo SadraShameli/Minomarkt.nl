@@ -18,7 +18,7 @@ import { findCartOfAccount, joinCarts } from '~/workflows/cart/join-carts';
 import { readNotes } from '~/workflows/cart/write-notes';
 
 export async function POST(
-    request: AuthenticatedMedusaRequest<unknown>,
+    request: AuthenticatedMedusaRequest,
     response: MedusaResponse<CartAnswer | Refusal>,
 ): Promise<void> {
     const { auth_context, body, scope } = request;

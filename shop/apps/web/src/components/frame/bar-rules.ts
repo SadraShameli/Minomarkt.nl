@@ -50,13 +50,13 @@ const TOP = 1;
 const COMING_BACK = 1;
 const ROOM_AHEAD = 0.5;
 
-const CATALOGUE_PAGES: readonly string[] = [
+const CATALOGUE_PAGES: readonly string[] = new Set([
     'allergen',
     'diet',
     'ingredient',
     'product-category',
     'product-tag',
-];
+]);
 
 export function footerRegion(top: number, screenHeight: number): Region {
     return { from: top - (screenHeight - FOOTER_EDGE), to: Infinity };
@@ -169,7 +169,7 @@ export function placeOfBar(pathname: string, pages: BarPages): DeliveryPlace {
     if (isAt(pages.menu)) {
         return DeliveryPlace.Menu;
     }
-    return CATALOGUE_PAGES.includes(first)
+    return CATALOGUE_PAGES.has(first)
         ? DeliveryPlace.Catalogue
         : DeliveryPlace.OrderBar;
 }

@@ -39,7 +39,7 @@ function DishToCopy({
     const { data = [], isError } = useDishes();
     return (
         <>
-            <Combobox<string>
+            <Combobox
                 aria-label={t('newDish.which')}
                 onChange={(chosen) => onChange(chosen ?? '')}
                 options={data.map(({ id, name }) => ({

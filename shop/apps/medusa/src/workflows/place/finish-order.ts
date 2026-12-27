@@ -187,9 +187,11 @@ const emptyNotes = createStep(
             await container
                 .resolve(Modules.ORDER)
                 .updateOrders(orderId, { metadata: null });
-        } catch (cause) {
+        } catch (error) {
             captureException(
-                new Error('The notes of an order were not emptied', { cause }),
+                new Error('The notes of an order were not emptied', {
+                    cause: error,
+                }),
             );
         }
         return new StepResponse(undefined);

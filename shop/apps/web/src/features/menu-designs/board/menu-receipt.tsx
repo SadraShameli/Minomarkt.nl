@@ -9,9 +9,9 @@ import {
     CollapsibleTrigger,
 } from '~/components/ui/collapsible';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
+import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { word } from '~/features/menu-designs/words';
 import { useBoard } from './board-context';
 import { PRINT_KINDS } from './board-state';
 import { fileKindName, hintText } from './board-words';

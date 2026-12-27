@@ -132,15 +132,20 @@ function isTestReceiver(receiver: string): boolean {
 export function mayLeave(service: OutsideService, receiver = ''): boolean {
     const permission = PERMISSIONS[service][readMode()];
     switch (permission) {
-        case Permission.Never:
+        case Permission.Never: {
             return false;
-        case Permission.Always:
+        }
+        case Permission.Always: {
             return true;
-        case Permission.TestKey:
+        }
+        case Permission.TestKey: {
             return receiver.startsWith(TEST_KEY_PREFIX);
-        case Permission.TestReceiver:
+        }
+        case Permission.TestReceiver: {
             return isTestReceiver(receiver);
-        case Permission.TestIndex:
+        }
+        case Permission.TestIndex: {
             return receiver.startsWith(TEST_INDEX_PREFIX);
+        }
     }
 }

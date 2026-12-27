@@ -5,9 +5,9 @@ import type { ComponentProps } from 'react';
 import { Icon, IconName } from '~/components/icons';
 import { Button } from '~/components/ui/button';
 import { Progress } from '~/components/ui/progress';
+import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { word } from '~/features/menu-designs/words';
 import { useBoard } from './board-context';
 import { DownloadPhase, ScreenProgress } from './board-state';
 import { downloadTexts, faultText } from './board-words';
@@ -74,7 +74,7 @@ function FailedAction() {
                     {word('download_failed')}
                 </strong>
                 {download.faults.map((fault) => (
-                    <span key={fault.screens.map(({ id }) => id).join()}>
+                    <span key={fault.screens.map(({ id }) => id).join(',')}>
                         {faultText(fault)}
                     </span>
                 ))}

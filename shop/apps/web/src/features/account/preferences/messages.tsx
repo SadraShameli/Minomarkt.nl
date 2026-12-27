@@ -8,7 +8,6 @@ import {
     FieldLabel,
 } from '~/components/ui/field';
 import { Switch } from '~/components/ui/switch';
-
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 import { NativeCheckbox } from '~/features/account/frame/native-checkbox';
 

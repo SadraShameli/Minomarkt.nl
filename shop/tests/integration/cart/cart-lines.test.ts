@@ -525,7 +525,7 @@ describe('whose cart it is', () => {
         });
         await visitor.change('coupon', { code: alone.code });
         await visitor.signIn(customerId);
-        const joined = await visitor.join();
+        const joined = await visitor.join(',');
         expect(visitor.cartId).toBe(account.cartId);
         expect(namesOf(joined)).toEqual(['Toast', 'Kapsalon']);
         expect(joined.lines.map(({ pieces }) => pieces)).toEqual([3, 1]);
@@ -544,7 +544,7 @@ describe('whose cart it is', () => {
         await visitor.order(toast.productId);
         const before = visitor.cartId;
         await visitor.signIn(await accountsOf(shop).makeAccount(newAddress()));
-        const joined = await visitor.join();
+        const joined = await visitor.join(',');
         expect(visitor.cartId).toBe(before);
         expect(joined).toMatchObject({ count: 1, points: { signedIn: true } });
     });

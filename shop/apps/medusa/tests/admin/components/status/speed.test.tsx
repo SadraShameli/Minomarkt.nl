@@ -14,7 +14,7 @@ import { Speed } from '~/admin/components/status/speed';
 
 const ask = vi.fn();
 const MEASURED: SpeedMeasurement = {
-    bytes: 2_000,
+    bytes: 2000,
     endsAt: '2030-01-09T12:15:00.000Z',
     files: 3,
     kind: 'job',

@@ -26,21 +26,28 @@ export function placeOf(
     { googleUrl, order, pages }: OrderPlaces,
 ): string | null {
     switch (action) {
-        case OrderAction.Contact:
+        case OrderAction.Contact: {
             return pages.contactUrl;
-        case OrderAction.ContinuePaying:
+        }
+        case OrderAction.ContinuePaying: {
             return address === null ? null : trustedPayAddress(address);
+        }
         case OrderAction.OtherWay:
-        case OrderAction.Pay:
+        case OrderAction.Pay: {
             return payPageAddress(order);
-        case OrderAction.Refresh:
+        }
+        case OrderAction.Refresh: {
             return privateAddress(order);
-        case OrderAction.Review:
+        }
+        case OrderAction.Review: {
             return googleUrl || null;
-        case OrderAction.SignIn:
+        }
+        case OrderAction.SignIn: {
             return accountAddress(AccountSection.Overview);
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }
 

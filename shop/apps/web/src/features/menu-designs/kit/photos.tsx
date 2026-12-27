@@ -1,11 +1,10 @@
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import Image from 'next/image';
 
-import { cn } from '~/lib/utils';
-
 import type { Business } from '~/features/menu-designs/menu/business';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { word } from '~/features/menu-designs/words';
+import { cn } from '~/lib/utils';
 
 const PHOTO_SIZES = '640px';
 const LOGO_SIZES = '256px';
@@ -125,7 +124,7 @@ export function DishPhoto({ hasName = false, item, ...frame }: DishPhotoProps) {
 export function FillingPhoto({ item }: { readonly item: MenuItem | null }) {
     return (
         item && (
-            <div className="min-h-0 flex-[1_1_0%] overflow-hidden [container-type:size]">
+            <div className="[container-type:size] min-h-0 flex-[1_1_0%] overflow-hidden">
                 <DishPhoto
                     captionPlace={CaptionPlace.Inside}
                     className="mx-[calc(10*var(--kit-unit))] mt-[calc(16*var(--kit-unit))] h-[calc(100%-34*var(--kit-unit))] w-[calc(100%-20*var(--kit-unit))] [--kit-photo-tilt:2deg] [@container_(max-height:90px)]:hidden [@container_(min-aspect-ratio:3/1)]:hidden"

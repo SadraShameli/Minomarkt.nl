@@ -47,13 +47,16 @@ interface ChangedState {
 
 export function idOfActor(actor: Actor): string | null {
     switch (actor.kind) {
-        case ActorKind.Staff:
+        case ActorKind.Staff: {
             return actor.staffId;
-        case ActorKind.Customer:
+        }
+        case ActorKind.Customer: {
             return actor.customerId;
+        }
         case ActorKind.Guest:
-        case ActorKind.System:
+        case ActorKind.System: {
             return null;
+        }
     }
 }
 

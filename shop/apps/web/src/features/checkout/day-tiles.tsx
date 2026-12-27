@@ -39,7 +39,7 @@ export function DayTiles({
                     'gap-2',
                     days.length === 1
                         ? 'grid-cols-[minmax(0,var(--spacing-size-160))]'
-                        : 'grid-cols-4 large-text:grid-cols-2 desktop:grid-cols-[repeat(auto-fit,minmax(56px,1fr))]',
+                        : 'grid-cols-4 desktop:grid-cols-[repeat(auto-fit,minmax(56px,1fr))] large-text:grid-cols-2',
                 )}
                 onValueChange={(day: Day | null) => {
                     if (day !== null) {

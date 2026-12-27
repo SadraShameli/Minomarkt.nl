@@ -7,7 +7,7 @@ import { readInput } from '~/api/read-input';
 import { useAccountLink } from '~/workflows/account/use-sign-in-link';
 
 export async function POST(
-    request: MedusaRequest<unknown>,
+    request: MedusaRequest,
     response: MedusaResponse<SignedInByLink>,
 ): Promise<void> {
     const { code } = readInput(CodeInput, request.body);

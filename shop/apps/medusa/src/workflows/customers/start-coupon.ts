@@ -71,7 +71,7 @@ async function describe(
 ): Promise<string[]> {
     switch (change.work) {
         case CouponWork.Make:
-        case CouponWork.Change:
+        case CouponWork.Change: {
             return [
                 ...couponLines(
                     change.coupon,
@@ -83,16 +83,19 @@ async function describe(
                     ? ['De code gaat weer aan.']
                     : []),
             ];
-        case CouponWork.Stop:
+        }
+        case CouponWork.Stop: {
             return [
                 `Code: ${before?.code}.`,
                 'Klanten kunnen deze code daarna niet meer gebruiken. Geplaatste bestellingen houden hun korting.',
             ];
-        case CouponWork.Delete:
+        }
+        case CouponWork.Delete: {
             return [
                 `Code: ${before?.code}.`,
                 'Deze code is nog nooit gebruikt en wordt helemaal gewist.',
             ];
+        }
     }
 }
 

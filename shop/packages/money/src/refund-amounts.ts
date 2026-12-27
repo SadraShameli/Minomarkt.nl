@@ -306,11 +306,12 @@ function readTarget(
     left: readonly LineAmounts[],
 ): { owedDifferenceCents: number; lines: LineAmounts[] } {
     switch (target.what) {
-        case RefundWhat.Lines:
+        case RefundWhat.Lines: {
             return {
                 owedDifferenceCents: owedCents,
                 lines: takePieces(left, target.lines),
             };
+        }
         case RefundWhat.Amount: {
             const owedDifferenceCents = Math.min(owedCents, target.amountCents);
             return {

@@ -26,7 +26,7 @@ const TURN = 1000;
 const PROFILE_ID = 'pfl_pretend';
 const HAL = 'application/hal+json';
 const NO_IMAGE = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
-const OWN_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+const OWN_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const METHOD_NAMES = {
     [PaymentMethod.Ideal]: 'iDEAL',
     [PaymentMethod.Card]: 'Card',
@@ -68,7 +68,7 @@ const amount = z
 const address = z.url({ protocol: /^https?$/ });
 
 const ownAddress = address.refine(
-    (value) => OWN_HOSTS.includes(new URL(value).hostname),
+    (value) => OWN_HOSTS.has(new URL(value).hostname),
     'The pretend Mollie sends messages to this computer only',
 );
 
@@ -524,24 +524,42 @@ export function startMollie(settings: Settings): PretendMollie {
 
     function act(id: string, form: z.output<typeof paymentForm>): void {
         switch (form.action) {
-            case PageAction.Silence:
-                return store.setPaymentSilent(id, true);
-            case PageAction.Speak:
-                return store.setPaymentSilent(id, false);
-            case PageAction.RefundAnswer:
-                return store.setRefundAnswer(id, form.answer);
-            case PageAction.Refund:
-                return store.refundInMollie(id, form.amount);
-            case PageAction.FinishRefund:
-                return store.finishRefund(form.id, RefundStatus.Refunded);
-            case PageAction.FailRefund:
-                return store.finishRefund(form.id, RefundStatus.Failed);
-            case PageAction.ChargeBack:
-                return store.chargeBack(id, form.amount);
-            case PageAction.ReverseChargeback:
-                return store.reverseChargeback(form.id);
-            case PageAction.RepeatMessage:
-                return store.repeatMessage(id);
+            case PageAction.Silence: {
+                store.setPaymentSilent(id, true);
+                return;
+            }
+            case PageAction.Speak: {
+                store.setPaymentSilent(id, false);
+                return;
+            }
+            case PageAction.RefundAnswer: {
+                store.setRefundAnswer(id, form.answer);
+                return;
+            }
+            case PageAction.Refund: {
+                store.refundInMollie(id, form.amount);
+                return;
+            }
+            case PageAction.FinishRefund: {
+                store.finishRefund(form.id, RefundStatus.Refunded);
+                return;
+            }
+            case PageAction.FailRefund: {
+                store.finishRefund(form.id, RefundStatus.Failed);
+                return;
+            }
+            case PageAction.ChargeBack: {
+                store.chargeBack(id, form.amount);
+                return;
+            }
+            case PageAction.ReverseChargeback: {
+                store.reverseChargeback(form.id);
+                return;
+            }
+            case PageAction.RepeatMessage: {
+                store.repeatMessage(id);
+                return;
+            }
         }
     }
 

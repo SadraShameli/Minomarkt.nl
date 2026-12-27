@@ -77,7 +77,7 @@ describe('mails about an account', () => {
         for (const address of [
             'https://other.example.test/',
             '//other.example.test/',
-            '/\\other.example.test/',
+            String.raw`/\other.example.test/`,
         ]) {
             const wrong = { ...(link as object), address };
             expect(values.safeParse(wrong).success).toBe(false);

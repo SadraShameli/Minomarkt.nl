@@ -71,14 +71,16 @@ export function fittingPackages(
             : chosenIds.flatMap(
                   (id) => packages.find((one) => one.id === id) ?? [],
               );
-    const wanted = categories
-        .filter(({ address }) => selection.categories.includes(address))
-        .map(({ id }) => id);
+    const wanted = new Set(
+        categories
+            .filter(({ address }) => selection.categories.includes(address))
+            .map(({ id }) => id),
+    );
     const fitting = offered.filter(({ items }) =>
         items.some(({ dishId }) =>
             dishes
                 .find(({ id }) => id === dishId)
-                ?.categoryIds.some((id) => wanted.includes(id)),
+                ?.categoryIds.some((id) => wanted.has(id)),
         ),
     );
     return (fitting.length > 0 ? fitting : offered).slice(0, MOST_PACKAGES);

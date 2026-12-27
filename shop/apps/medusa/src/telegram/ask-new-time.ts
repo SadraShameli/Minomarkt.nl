@@ -52,7 +52,7 @@ export async function readMovable(
     number: string,
 ): Promise<MovableOrder | null> {
     const [order] = await readInShort(scope, [await findRecord(scope, number)]);
-    return order && order.pickup && TO_BE_PICKED_UP.includes(order.state)
+    return order?.pickup && TO_BE_PICKED_UP.includes(order.state)
         ? order
         : null;
 }

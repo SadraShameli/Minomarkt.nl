@@ -109,10 +109,10 @@ export async function cleanUp(
     for (const [name, cleanUpKind] of KINDS) {
         try {
             counts[name] = await cleanUpKind(scope);
-        } catch (fault) {
-            faults.push(fault);
-            await reportFailure(scope, name, fault).catch((cause: unknown) =>
-                faults.push(cause),
+        } catch (error) {
+            faults.push(error);
+            await reportFailure(scope, name, error).catch((error: unknown) =>
+                faults.push(error),
             );
         }
     }

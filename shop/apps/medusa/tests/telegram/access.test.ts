@@ -300,7 +300,7 @@ describe('a screen with a role', () => {
             shop,
             Role.Owner,
             ScreenCode.Admin,
-        ).catch((reason: unknown) => reason);
+        ).catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe('not_allowed');
         expect(writeRefused).toHaveBeenCalledExactlyOnceWith(
             scope,

@@ -9,7 +9,7 @@ type NamedDish = Pick<Dish, 'address' | 'name'>;
 const NUMBERED = 'ol';
 const LIST = 'list';
 const LIST_ITEM = 'listitem';
-const LINKS: readonly string[] = ['autolink', 'link'];
+const LINKS: readonly string[] = new Set(['autolink', 'link']);
 const SPACES = /\s+/gu;
 const PATTERN_SIGN = /[.*+?^${}()|[\]\\]/g;
 
@@ -35,7 +35,7 @@ function readNames(dishes: readonly NamedDish[]): DishNames | null {
     }
     const names = [...addresses.keys()]
         .toSorted((one, other) => other.length - one.length)
-        .map((name) => name.replaceAll(PATTERN_SIGN, '\\$&'));
+        .map((name) => name.replaceAll(PATTERN_SIGN, String.raw`\$&`));
     return {
         addresses,
         pattern: new RegExp(
@@ -70,10 +70,7 @@ function linkIn(
     names: DishNames,
     isInItem: boolean,
 ): TextNode[] {
-    if (
-        LINKS.includes(node.type) ||
-        (node.type === LIST && node.tag === NUMBERED)
-    ) {
+    if (LINKS.has(node.type) || (node.type === LIST && node.tag === NUMBERED)) {
         return [node];
     }
     if (typeof node.text === 'string') {

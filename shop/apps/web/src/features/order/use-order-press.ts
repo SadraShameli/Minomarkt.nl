@@ -42,17 +42,20 @@ export function useOrderPress(
             return;
         }
         switch (answer.after) {
-            case AfterPress.LookAgain:
+            case AfterPress.LookAgain: {
                 window.location.reload();
                 return;
-            case AfterPress.Stay:
+            }
+            case AfterPress.Stay: {
                 if (!answer.isUnknown) {
                     key.current = null;
                 }
                 stay(answer.text);
                 return;
-            case AfterPress.ToCart:
+            }
+            case AfterPress.ToCart: {
                 window.location.assign(CART);
+            }
         }
     }
 

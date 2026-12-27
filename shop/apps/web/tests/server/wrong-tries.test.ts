@@ -85,7 +85,7 @@ it('leaves no counter without an end when the time ran out meanwhile', async () 
 
 it('keeps no address of a visitor', async () => {
     await tryOnce();
-    expect([...kept.keys()].join()).not.toContain('192.0.2.1');
+    expect([...kept.keys()].join(',')).not.toContain('192.0.2.1');
 });
 
 it('refuses without the counter', async () => {

@@ -9,14 +9,18 @@ const { Desserts, Drinks, Salads } = CategoryKind;
 
 function companionsOf(kind: CategoryKind): readonly CategoryKind[] {
     switch (kind) {
-        case Drinks:
+        case Drinks: {
             return [];
-        case Desserts:
+        }
+        case Desserts: {
             return [Drinks];
-        case Salads:
+        }
+        case Salads: {
             return [Drinks, Desserts];
-        default:
+        }
+        default: {
             return [Drinks, Salads, Desserts];
+        }
     }
 }
 

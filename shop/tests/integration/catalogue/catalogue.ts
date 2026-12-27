@@ -5,7 +5,7 @@ import {
     ContainerRegistrationKeys,
     generateJwtToken,
     Modules,
-    ProductStatus,
+    type ProductStatus,
 } from '@medusajs/framework/utils';
 import { createProductsWorkflow } from '@medusajs/medusa/core-flows';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
@@ -150,7 +150,7 @@ export async function makeGroup(
 export async function problemOf(work: Promise<unknown>) {
     const error: unknown = await work.then(
         () => null,
-        (thrown: unknown) => thrown,
+        (error: unknown) => error,
     );
     return readProblem(error);
 }

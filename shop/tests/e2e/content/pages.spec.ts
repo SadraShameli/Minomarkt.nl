@@ -68,7 +68,7 @@ test('a planned page goes live by itself', async ({ content, newVisitor }) => {
     ).toBeHidden();
     await expect
         .poll(statusForVisitor, {
-            intervals: [5_000],
+            intervals: [5000],
             timeout: PLANNED_WITHIN_MS,
         })
         .toBe(200);

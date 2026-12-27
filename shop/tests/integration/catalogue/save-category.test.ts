@@ -79,7 +79,7 @@ function hearCreated(id: string): Promise<void> {
         container: shop.scope,
         event: { data: { id }, name: 'product-category.created' },
         pluginOptions: {},
-    } as unknown as SubscriberArgs);
+    });
 }
 
 beforeAll(async () => {

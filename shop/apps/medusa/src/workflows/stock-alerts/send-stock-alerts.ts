@@ -169,8 +169,8 @@ export async function sendStockAlerts(
                 }),
             );
             sent += result ? 1 : 0;
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

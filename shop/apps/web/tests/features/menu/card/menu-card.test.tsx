@@ -247,11 +247,11 @@ describe('searching on the card', () => {
 
     it('clears the filter for a category that is hidden', async () => {
         show('?_menu_labels=spicy');
-        expect(document.getElementById('menu-drinken')).toBeNull();
+        expect(document.querySelector('#menu-drinken')).toBeNull();
         window.history.replaceState(null, '', '/menu/#menu-drinken');
         window.dispatchEvent(new HashChangeEvent('hashchange'));
         await waitFor(() => {
-            expect(document.getElementById('menu-drinken')).not.toBeNull();
+            expect(document.querySelector('#menu-drinken')).not.toBeNull();
         });
     });
 });

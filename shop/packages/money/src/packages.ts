@@ -43,19 +43,23 @@ export function packageSaving(
     price: PackagePrice,
 ): number {
     switch (price.rule) {
-        case PriceRule.Sum:
+        case PriceRule.Sum: {
             return 0;
-        case PriceRule.Percent:
+        }
+        case PriceRule.Percent: {
             return shareOf(
                 dishesCents,
                 price.percentHundredths,
                 WHOLE_IN_HUNDREDTHS,
                 Rounding.HalfUp,
             );
-        case PriceRule.FixedDiscount:
+        }
+        case PriceRule.FixedDiscount: {
             return Math.min(dishesCents, price.discountCents);
-        case PriceRule.FixedPrice:
+        }
+        case PriceRule.FixedPrice: {
             return Math.max(0, dishesCents - price.priceCents);
+        }
     }
 }
 

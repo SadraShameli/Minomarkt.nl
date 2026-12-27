@@ -189,7 +189,7 @@ function Dots() {
         >
             {DOTS.map((dot) => (
                 <span
-                    className="size-[0.25em] rounded-pill bg-current motion-safe:animate-waiting-dot nth-2:[animation-delay:180ms] nth-3:[animation-delay:360ms]"
+                    className="size-[0.25em] rounded-pill bg-current nth-2:[animation-delay:180ms] nth-3:[animation-delay:360ms] motion-safe:animate-waiting-dot"
                     key={dot}
                 />
             ))}

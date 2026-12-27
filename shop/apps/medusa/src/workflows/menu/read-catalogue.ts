@@ -362,14 +362,18 @@ function toDish(
 
 export function toPackagePrice(rule: PriceRule, value: number): PackagePrice {
     switch (rule) {
-        case PriceRule.Sum:
+        case PriceRule.Sum: {
             return { rule };
-        case PriceRule.Percent:
+        }
+        case PriceRule.Percent: {
             return { rule, percentHundredths: value };
-        case PriceRule.FixedDiscount:
+        }
+        case PriceRule.FixedDiscount: {
             return { rule, discountCents: value };
-        case PriceRule.FixedPrice:
+        }
+        case PriceRule.FixedPrice: {
             return { rule, priceCents: value };
+        }
     }
 }
 

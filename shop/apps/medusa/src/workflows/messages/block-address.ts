@@ -303,14 +303,16 @@ async function handleReport(
             }
             return;
         }
-        case ReportKind.Suppressed:
+        case ReportKind.Suppressed: {
             await handleSuppressed(scope, about, at);
             return;
-        case ReportKind.Unsubscribed:
+        }
+        case ReportKind.Unsubscribed: {
             if (recipient) {
                 await refuseReviews(scope, recipient, at);
             }
             return;
+        }
     }
 }
 

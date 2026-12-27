@@ -6,9 +6,12 @@ import type { PrivacyKind } from '@minomarkt/shared/values/people';
 import { goWithMessages } from '~/components/messages/pass-messages';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
-
 import { refusalMessages } from '~/features/account/frame/refusal-message';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+
 import { submitPrivacy } from './actions';
 import { askedText } from './asked-text';
 

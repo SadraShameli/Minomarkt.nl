@@ -7,6 +7,13 @@ import { EmailUndoResult } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
 import * as z from 'zod';
 
+import { returnAddress } from '~/features/account/frame/sections';
+import { claimedText } from '~/features/account/overview/claim-text';
+import {
+    PASSWORD_ADDRESS_AFTER_CONFIRMING,
+    passwordAddressAfterUndo,
+} from '~/features/account/password/undone';
+import { startSession } from '~/features/account/server/start-session';
 import { clearSession } from '~/server/session';
 import {
     confirmEmailChange,
@@ -15,13 +22,6 @@ import {
     undoEmailChange,
 } from '~/server/shop';
 
-import { returnAddress } from '~/features/account/frame/sections';
-import { claimedText } from '~/features/account/overview/claim-text';
-import {
-    PASSWORD_ADDRESS_AFTER_CONFIRMING,
-    passwordAddressAfterUndo,
-} from '~/features/account/password/undone';
-import { startSession } from '~/features/account/server/start-session';
 import { clearLinkCode, readLinkCode, writeLinkCode } from './link-cookie';
 
 export type LinkAnswer =
@@ -111,16 +111,21 @@ export async function submitLink(kind: LinkKind): Promise<LinkAnswer> {
     if (code !== null) {
         switch (asked.data) {
             case LinkKind.ClaimOrders:
-            case LinkKind.SignIn:
+            case LinkKind.SignIn: {
                 return signIn(code);
-            case LinkKind.EmailChange:
+            }
+            case LinkKind.EmailChange: {
                 return confirmEmail(code);
-            case LinkKind.EmailUndo:
+            }
+            case LinkKind.EmailUndo: {
                 return undoEmail(code);
-            case LinkKind.Privacy:
+            }
+            case LinkKind.Privacy: {
                 return confirmRequest(code);
-            default:
+            }
+            default: {
                 break;
+            }
         }
     }
     return { code: ProblemCode.LinkUnknown, values: {} };

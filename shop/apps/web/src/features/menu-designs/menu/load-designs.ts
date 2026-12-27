@@ -5,9 +5,6 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import { cleanName } from '~/content/fields/address';
 import { environment } from '~/environment';
-import { type MenuDesignView, readMenuDesigns } from '~/server/content';
-import { readMenu, readSettings } from '~/server/shop';
-
 import {
     type DesignSettings,
     type DesignValues,
@@ -16,6 +13,9 @@ import {
 } from '~/features/menu-designs/design-fields';
 import type { DesignKey } from '~/features/menu-designs/designs/design';
 import { DESIGN_SETTINGS } from '~/features/menu-designs/designs/design-settings';
+import { type MenuDesignView, readMenuDesigns } from '~/server/content';
+import { readMenu, readSettings } from '~/server/shop';
+
 import { knownItems, type MenuData, toMenuData } from './menu-data';
 
 export interface LoadedDesign {

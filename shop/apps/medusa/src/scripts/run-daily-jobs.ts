@@ -14,14 +14,18 @@ const DAILY_JOBS = [
 
 function textOf(answer: JobAnswer): string {
     switch (answer.outcome) {
-        case JobOutcome.Done:
+        case JobOutcome.Done: {
             return 'ran';
-        case JobOutcome.AlreadyRan:
+        }
+        case JobOutcome.AlreadyRan: {
             return 'ran already today, or is running';
-        case JobOutcome.Failed:
+        }
+        case JobOutcome.Failed: {
             return `failed: ${answer.error}`;
-        case JobOutcome.Unknown:
+        }
+        case JobOutcome.Unknown: {
             return 'is not there yet';
+        }
     }
 }
 

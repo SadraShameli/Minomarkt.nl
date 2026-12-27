@@ -132,7 +132,7 @@ describe('the link in the mail', () => {
         await requests.updateFormRequests({ box: RequestBox.Trash, id });
         expect(await confirm(code)).toBe(SignupState.Cancelled);
         const error: unknown = await confirm('unknown').catch(
-            (thrown: unknown) => thrown,
+            (error: unknown) => error,
         );
         expect(readProblem(error)?.code).toBe(ProblemCode.LinkUnknown);
     });

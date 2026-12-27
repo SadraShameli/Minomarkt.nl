@@ -48,7 +48,7 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                                     ophalen. Wij bezorgen niet. Door je
                                     bestelling te plaatsen ga je akkoord met ons{' '}
                                     <a
-                                        className="font-bold link-line-always"
+                                        className="link-line-always font-bold"
                                         href={privacyUrl}
                                         rel="noopener"
                                         target="_blank"

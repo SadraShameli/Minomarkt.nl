@@ -15,11 +15,11 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import { readRefundedInFull } from '~/modules/payments/refunded-in-full';
 import type { PaymentsService } from '~/modules/payments/service';
 
-const FREED_ALREADY: readonly OrderState[] = [
+const FREED_ALREADY: readonly OrderState[] = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
     OrderState.PaymentExpired,
-];
+]);
 
 export interface BookedRefund {
     readonly orderId: string;
@@ -39,7 +39,7 @@ async function wantedState(
         scope.resolve<OrdersService>(ORDERS_MODULE),
         orderId,
     );
-    if (FREED_ALREADY.includes(state)) {
+    if (FREED_ALREADY.has(state)) {
         return null;
     }
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);

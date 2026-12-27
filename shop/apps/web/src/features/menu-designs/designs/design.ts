@@ -1,8 +1,10 @@
 import type { ComponentType, ReactNode } from 'react';
 
 import type { MenuDesignKind } from '~/content/collections/menu-designs';
-
-import type { DesignSettings, DesignValues } from '~/features/menu-designs/design-fields';
+import type {
+    DesignSettings,
+    DesignValues,
+} from '~/features/menu-designs/design-fields';
 import type { ScreenFormat } from '~/features/menu-designs/format/screen-format';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import type { Word } from '~/features/menu-designs/words';

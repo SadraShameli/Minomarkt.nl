@@ -15,17 +15,20 @@ export function coolingOffText({
     dishes,
 }: CoolingOffAnswer): CoolingOffText {
     switch (answer) {
-        case CoolingOff.None:
+        case CoolingOff.None: {
             return { hasPeriod: false, text: FRESH };
-        case CoolingOff.Part:
+        }
+        case CoolingOff.Part: {
             return {
                 hasPeriod: true,
                 text: `${FRESH} Voor ${names.format(new Set(dishes))} heb je na het afhalen 14 dagen bedenktijd.`,
             };
-        case CoolingOff.All:
+        }
+        case CoolingOff.All: {
             return {
                 hasPeriod: true,
                 text: 'Je hebt na het afhalen 14 dagen bedenktijd.',
             };
+        }
     }
 }

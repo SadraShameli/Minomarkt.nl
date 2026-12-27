@@ -43,11 +43,11 @@ const FIRST_STATES: readonly OrderState[] = [
     OrderState.Received,
 ];
 
-const FINAL_STATES: readonly OrderState[] = [
+const FINAL_STATES: readonly OrderState[] = new Set([
     OrderState.PickedUp,
     OrderState.NotPickedUp,
     OrderState.Cancelled,
-];
+]);
 
 function possibleSteps(
     from: OrderState | null,
@@ -95,7 +95,7 @@ export function columnsAfterStep(
                 ? (record.received_at ?? at)
                 : record.received_at,
         picked_up_at: to === OrderState.PickedUp ? at : null,
-        ended_at: FINAL_STATES.includes(to) ? at : null,
+        ended_at: FINAL_STATES.has(to) ? at : null,
     };
 }
 

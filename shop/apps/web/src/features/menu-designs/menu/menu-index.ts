@@ -1,6 +1,7 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
 import { word } from '~/features/menu-designs/words';
+
 import type { Business } from './business';
 import type { Fact, KnownGroup } from './fact';
 import type { MenuCategory, MenuData } from './menu-data';

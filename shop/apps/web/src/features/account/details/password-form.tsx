@@ -16,9 +16,12 @@ import {
 } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { FieldGroup } from '~/components/ui/field';
-import { answerInTime } from '~/lib/answer-in-time';
-
-import { AccountPart, PARTS, PartTitle, SaveRow } from '~/features/account/account-part';
+import {
+    AccountPart,
+    PARTS,
+    PartTitle,
+    SaveRow,
+} from '~/features/account/account-part';
 import { submitPasswordLink } from '~/features/account/password/actions';
 import {
     LINK_SENT,
@@ -28,6 +31,8 @@ import {
 import { LEAST_LETTERS } from '~/features/account/password/schema';
 import { passwordLinkWithoutScripts } from '~/features/account/password/without-scripts';
 import { PasswordField } from '~/features/account/sign-in/password-field';
+import { answerInTime } from '~/lib/answer-in-time';
+
 import { submitPasswordChange } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
 import { PasswordChange } from './schema';
@@ -108,23 +113,26 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
     function showProblem(problem: Refusal): void {
         const message = accountProblemText(problem, AccountMoment.SignIn);
         switch (problem.code) {
-            case ProblemCode.PasswordTooShort:
+            case ProblemCode.PasswordTooShort: {
                 setError(
                     'password',
                     { message: message ?? undefined },
                     { shouldFocus: true },
                 );
                 break;
+            }
             case ProblemCode.TooManyAttempts:
-            case ProblemCode.WrongPassword:
+            case ProblemCode.WrongPassword: {
                 setError(
                     'currentPassword',
                     { message: message ?? undefined },
                     { shouldFocus: true },
                 );
                 break;
-            default:
+            }
+            default: {
                 followRefusal(problem, AccountMoment.SetPassword);
+            }
         }
     }
 

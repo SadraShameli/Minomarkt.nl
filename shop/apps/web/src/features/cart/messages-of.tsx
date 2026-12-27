@@ -160,17 +160,21 @@ function confirmationOf(
                 facts,
             );
         }
-        case WishKind.RemoveLine:
+        case WishKind.RemoveLine: {
             return removed(lineIn(before, wish.lineId), carts, facts);
-        case WishKind.RemovePackage:
+        }
+        case WishKind.RemovePackage: {
             return removed(packageIn(before, wish.packageKey), carts, facts);
-        case WishKind.Restore:
+        }
+        case WishKind.Restore: {
             return restored(wish.removedKey, carts, facts);
-        case WishKind.AddCoupon:
+        }
+        case WishKind.AddCoupon: {
             return isWelcome(after, wish.code)
                 ? []
                 : [confirm(`Kortingscode "${wish.code}" is toegepast.`)];
-        case WishKind.RemoveCoupon:
+        }
+        case WishKind.RemoveCoupon: {
             return [
                 confirm(
                     isWelcome(before, wish.code)
@@ -178,14 +182,17 @@ function confirmationOf(
                         : `Kortingscode "${wish.code.toUpperCase()}" is verwijderd.`,
                 ),
             ];
-        case WishKind.SetPoints:
+        }
+        case WishKind.SetPoints: {
             return [
                 confirm(
                     `Je Mino Punten-korting is ${wish.points > 0 ? 'toegepast' : 'verwijderd'}.`,
                 ),
             ];
-        default:
+        }
+        default: {
             return [];
+        }
     }
 }
 

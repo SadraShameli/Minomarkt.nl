@@ -9,12 +9,12 @@ import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Trail } from '~/components/page/trail';
-
 import { FieldLook } from '~/features/search/field-look';
 import type { SearchData } from '~/features/search/search-data';
 import { SearchField } from '~/features/search/search-field';
 import type { SuggestedAnswer } from '~/features/search/search-suggestions';
 import { EMPTY_TEXT } from '~/features/search/site-search-form';
+
 import { mostDrawn } from './dish-drawing';
 import { Magnifier } from './magnifier';
 import { searchAddress } from './search-address';
@@ -112,7 +112,7 @@ export function SearchOpening({
                         startWord={word}
                     />
                 </form>
-                <div className="@container mt-5 pb-[37px] smallest:mt-3 smallest:pb-[26px] desktop:mt-9 desktop:pb-0 low:mt-6">
+                <div className="@container mt-5 pb-[37px] desktop:mt-9 desktop:pb-0 smallest:mt-3 smallest:pb-[26px] low:mt-6">
                     <Enter
                         className="line-clamp-3 text-[length:max(14px,min(22px,100cqi/(0.56*max(1,var(--letters)))))] leading-[1.15] font-bold tracking-[-0.02em] text-balance wrap-anywhere desktop:text-[length:max(20px,min(clamp(26px,2.2vw,32px),100cqi/(0.56*max(1,var(--letters)))))]"
                         effect={EntranceEffect.Rise}
@@ -126,7 +126,7 @@ export function SearchOpening({
                     {word === '' && (
                         <ul
                             aria-label="Probeer een zoekwoord"
-                            className="mt-4 flex flex-wrap gap-2 smallest:mt-[11px] desktop:mt-6 desktop:gap-2.5"
+                            className="mt-4 flex flex-wrap gap-2 desktop:mt-6 desktop:gap-2.5 smallest:mt-[11px]"
                         >
                             {CHOICES.map((choice) => (
                                 <Enter

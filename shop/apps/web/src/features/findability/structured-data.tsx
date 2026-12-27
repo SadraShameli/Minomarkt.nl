@@ -19,7 +19,10 @@ export function StructuredData({ address, nodes }: StructuredDataProps) {
     return (
         <script
             dangerouslySetInnerHTML={{
-                __html: JSON.stringify(graph).replaceAll('<', '\\u003c'),
+                __html: JSON.stringify(graph).replaceAll(
+                    '<',
+                    String.raw`\u003c`,
+                ),
             }}
             type="application/ld+json"
         />

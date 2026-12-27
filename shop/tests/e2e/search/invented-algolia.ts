@@ -14,7 +14,7 @@ const NO_LIST = '"list":null';
 const OPEN_TO_ALL = { 'access-control-allow-origin': '*' } as const;
 
 function inPage(text: string): string {
-    return text.replaceAll('"', '\\"');
+    return text.replaceAll('"', String.raw`\"`);
 }
 
 function withList(text: string): string {

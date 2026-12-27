@@ -48,7 +48,7 @@ function changedValues(
     if (name === FilterName.MenuLabel) {
         return chosen.filter((value) => !before.includes(value));
     }
-    return before.join() === chosen.join() ? [] : chosen;
+    return before.join(',') === chosen.join(',') ? [] : chosen;
 }
 
 export function MeasureResults({ filters, results }: MeasureResultsProps) {

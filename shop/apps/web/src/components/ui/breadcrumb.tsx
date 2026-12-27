@@ -55,7 +55,7 @@ function BreadcrumbLink({
         props: mergeProps<'a'>(
             {
                 className: cn(
-                    'flex min-h-8 items-center tap-target',
+                    'tap-target flex min-h-8 items-center',
                     className,
                 ),
                 children: <span className="link-line">{children}</span>,

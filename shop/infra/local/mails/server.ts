@@ -103,13 +103,14 @@ async function write(
             );
             return { subject, html, text, buttons: [] };
         }
-        case MessageChannel.Sms:
+        case MessageChannel.Sms: {
             return {
                 subject: '',
                 html: null,
                 text: message.write(values, shop),
                 buttons: [],
             };
+        }
         case MessageChannel.Telegram: {
             const { text, buttons } = message.write(values, shop);
             return {
@@ -328,23 +329,29 @@ export async function answer(
 ): Promise<Response> {
     const address = new URL(request.url);
     switch (address.pathname) {
-        case '/':
+        case '/': {
             return page(
                 listPage(
                     templatesOf(contents).map(templateLink),
                     (await readKept(contents.kept)).map(keptView),
                 ),
             );
-        case '/sjabloon':
+        }
+        case '/sjabloon': {
             return templatePage(contents, address);
-        case '/sjabloon/e-mail':
+        }
+        case '/sjabloon/e-mail': {
             return templateMail(contents, address);
-        case '/bewaard':
+        }
+        case '/bewaard': {
             return keptPage(contents.kept, address);
-        case '/bewaard/e-mail':
+        }
+        case '/bewaard/e-mail': {
             return keptMail(contents.kept, address);
-        default:
+        }
+        default: {
             return notFound();
+        }
     }
 }
 

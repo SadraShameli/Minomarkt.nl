@@ -9,7 +9,7 @@ const SECOND = 1000;
 
 it('gives the moment during the work, and lets time go on', async () => {
     const [made, now] = await atMoment(LONG_AGO, async () => [
-        new Date().getTime(),
+        Date.now(),
         Date.now(),
     ]);
 

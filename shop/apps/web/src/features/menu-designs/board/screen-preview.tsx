@@ -5,9 +5,9 @@ import { useLayoutEffect, useRef } from 'react';
 import { Icon, IconName } from '~/components/icons';
 import { Skeleton } from '~/components/ui/skeleton';
 import { Spinner } from '~/components/ui/spinner';
+import { Surface } from '~/features/menu-designs/kit/surface';
 import { cn } from '~/lib/utils';
 
-import { Surface } from '~/features/menu-designs/kit/surface';
 import { useBoard } from './board-context';
 import { ScreenProgress } from './board-state';
 import type { BoardScreen } from './screens';

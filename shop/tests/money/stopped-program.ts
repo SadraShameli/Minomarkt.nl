@@ -37,7 +37,7 @@ function watchCall(
     const service = scope.resolve<Record<string, unknown>>(name);
     const real = service[call];
     if (typeof real !== 'function') {
-        throw new Error(`Module ${name} has no function ${call}.`);
+        throw new TypeError(`Module ${name} has no function ${call}.`);
     }
     service[call] = (...given: unknown[]) => {
         work();
@@ -67,30 +67,38 @@ async function carryOut(
     asked: ActionToStop,
 ): Promise<void> {
     switch (asked.action) {
-        case StoppedAction.CancelOrder:
+        case StoppedAction.CancelOrder: {
             await startCancel(scope, asked.input);
             break;
-        case StoppedAction.ChangeContact:
+        }
+        case StoppedAction.ChangeContact: {
             await changeContact(scope, asked.input);
             break;
-        case StoppedAction.ChangeOrder:
+        }
+        case StoppedAction.ChangeOrder: {
             await changeOrder(scope, asked.input);
             break;
-        case StoppedAction.CorrectStep:
+        }
+        case StoppedAction.CorrectStep: {
             await correctStep(scope).run({ input: asked.input });
             break;
-        case StoppedAction.DelayOrder:
+        }
+        case StoppedAction.DelayOrder: {
             await delayOrder(scope).run({ input: asked.input });
             break;
-        case StoppedAction.MakeReady:
+        }
+        case StoppedAction.MakeReady: {
             await makeReady(scope).run({ input: asked.input });
             break;
-        case StoppedAction.MoveOrder:
+        }
+        case StoppedAction.MoveOrder: {
             await moveOrder(scope).run({ input: asked.input });
             break;
-        case StoppedAction.RefundByHand:
+        }
+        case StoppedAction.RefundByHand: {
             await refundByHand(scope, asked.input);
             break;
+        }
     }
 }
 

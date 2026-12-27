@@ -29,15 +29,15 @@ import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Alert, AlertContent, AlertTitle } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
-import { OrderAgainMessages } from '~/features/order-again';
-import { unbroken } from '~/lib/unbroken';
-import { cn } from '~/lib/utils';
-
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { type Cart, useCart } from '~/features/cart/cart-provider';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
 import { closedText } from '~/features/cart/refusal-text';
+import { OrderAgainMessages } from '~/features/order-again';
+import { unbroken } from '~/lib/unbroken';
+import { cn } from '~/lib/utils';
+
 import { CartBar } from './cart-bar';
 import { CartExtras, CartFavourites } from './cart-extras';
 import { CartNotices } from './cart-notices';

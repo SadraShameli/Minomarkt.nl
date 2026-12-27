@@ -57,8 +57,8 @@ async function sendAll(
     ) {
         try {
             await sendMessage(scope).run({ input: { messageId } });
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
 }

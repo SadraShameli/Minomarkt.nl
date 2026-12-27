@@ -66,14 +66,17 @@ function webhookSecretsOf({
     group,
 }: Pick<AfterSettingsInput, 'after' | 'group'>): string[] {
     switch (group) {
-        case SettingGroup.Newsletter:
+        case SettingGroup.Newsletter: {
             return ['webhookSecret'];
-        case SettingGroup.Telegram:
+        }
+        case SettingGroup.Telegram: {
             return TelegramSettings.parse(after).bots.map(({ id }) =>
                 botKeyName(id, BotKey.WebhookSecret),
             );
-        default:
+        }
+        default: {
             return [];
+        }
     }
 }
 

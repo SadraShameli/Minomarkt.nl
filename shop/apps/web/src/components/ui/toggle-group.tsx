@@ -26,7 +26,7 @@ function ToggleGroup({
         <ToggleGroupPrimitive
             data-slot="toggle-group"
             className={cn(
-                'flex flex-wrap gap-2 data-vertical:flex-col data-vertical:items-start desktop:gap-2.5',
+                'flex flex-wrap gap-2 desktop:gap-2.5 data-vertical:flex-col data-vertical:items-start',
                 className,
             )}
             {...props}

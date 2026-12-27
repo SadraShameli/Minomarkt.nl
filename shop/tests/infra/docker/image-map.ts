@@ -29,7 +29,7 @@ interface Stage {
 function linesOf(text: string): readonly string[] {
     return text
         .replaceAll(/^\s*#.*\n/gm, '')
-        .replaceAll(/\\\n/g, ' ')
+        .replaceAll('\\\n', ' ')
         .split('\n')
         .map((line) => line.trim())
         .filter((line) => line !== '');

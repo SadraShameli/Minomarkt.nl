@@ -83,8 +83,8 @@ export async function sendWaitingSignups(
     for (const requestId of missing) {
         try {
             await signup(scope).run({ input: { requestId } });
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     const states: Record<string, number> = {};
@@ -94,8 +94,8 @@ export async function sendWaitingSignups(
                 input: { signupId: id },
             });
             states[state] = (states[state] ?? 0) + 1;
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

@@ -11,18 +11,18 @@ import { readAsked } from '~/workflows/reports/report-query';
 
 import { answerReport } from './answer.ts';
 
-const SHOWN_HERE: readonly string[] = [
+const SHOWN_HERE: readonly string[] = new Set([
     ReportName.Figures,
     ReportName.Morning,
     ReportName.Evening,
-];
+]);
 
 export async function GET(
     request: AuthenticatedMedusaRequest,
     response: MedusaResponse<ReportView>,
 ): Promise<void> {
     const asked = readAsked(request.query);
-    if (!SHOWN_HERE.includes(asked.report)) {
+    if (!SHOWN_HERE.has(asked.report)) {
         throwProblem(ProblemCode.NotFound, {});
     }
     await answerReport(request, response, asked);

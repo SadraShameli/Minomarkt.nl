@@ -1,9 +1,13 @@
 import type { trifoldSettings } from '~/content/designs/trifold';
+import {
+    defineDesign,
+    DesignKey,
+    DesignPurpose,
+} from '~/features/menu-designs/designs/design';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
 import { extraScreens } from '~/features/menu-designs/kit/overflow/index';
 import { word } from '~/features/menu-designs/words';
 
-import { defineDesign, DesignKey, DesignPurpose } from '~/features/menu-designs/designs/design';
 import { insideLayout } from './inside-layout';
 import { TrifoldInside } from './trifold-inside';
 import { TrifoldOutside } from './trifold-outside';

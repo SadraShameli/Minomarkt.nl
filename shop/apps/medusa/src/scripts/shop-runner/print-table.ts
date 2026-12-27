@@ -50,14 +50,17 @@ export function printAnswer(answer: CommandAnswer, format: Format): string {
     }
     const { rows } = answer;
     switch (format) {
-        case Format.Csv:
+        case Format.Csv: {
             return json2csv(
                 rows.map((row) => ({ ...row })),
                 { emptyFieldValue: '', preventCsvInjection: true },
             );
-        case Format.Json:
+        }
+        case Format.Json: {
             return JSON.stringify(rows, null, 4);
-        case Format.Table:
+        }
+        case Format.Table: {
             return rows.length === 0 ? NOTHING : printTable(rows);
+        }
     }
 }

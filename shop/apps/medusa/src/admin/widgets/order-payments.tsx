@@ -76,20 +76,24 @@ function useRefundText() {
     const { t } = useTranslation('orders');
     return ({ at, state, triedAgainAt, way }: Refund): string => {
         switch (state) {
-            case RefundState.Requested:
+            case RefundState.Requested: {
                 return now.getTime() - Date.parse(at) > NO_ANSWER_AFTER_MS
                     ? t('refundStates.requestedLong')
                     : t('refundStates.requested');
-            case RefundState.Waiting:
+            }
+            case RefundState.Waiting: {
                 return t('refundStates.waiting', {
                     time: momentText(triedAgainAt ?? at),
                 });
-            case RefundState.Done:
+            }
+            case RefundState.Done: {
                 return way === RefundWay.ByHand
                     ? t('refundStates.byHand')
                     : t('refundStates.done');
-            default:
+            }
+            default: {
                 return t(`refundStates.${state}`);
+            }
         }
     };
 }

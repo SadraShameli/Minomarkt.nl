@@ -52,18 +52,18 @@ interface WantedPayment {
     readonly purpose: PaymentPurpose;
 }
 
-const PAYABLE_STATES: readonly OrderState[] = [
+const PAYABLE_STATES: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
-];
+]);
 
-const STARTED_STATES: readonly PaymentState[] = [
+const STARTED_STATES: readonly PaymentState[] = new Set([
     PaymentState.Open,
     PaymentState.Pending,
     PaymentState.Paid,
-];
+]);
 
 export function isWanted(
     attempt: Pick<AttemptRow, 'amount_cents' | 'method' | 'state'>,
@@ -73,7 +73,7 @@ export function isWanted(
         return true;
     }
     return (
-        STARTED_STATES.includes(attempt.state) &&
+        STARTED_STATES.has(attempt.state) &&
         attempt.amount_cents === amountCents &&
         (method === null || attempt.method === method)
     );
@@ -125,7 +125,7 @@ const openAttemptStep = createStep(
             readOrderMoney(container, orderId),
             readAttempts(container, orderId),
         ]);
-        if (!PAYABLE_STATES.includes(record.state) || money.openCents <= 0) {
+        if (!PAYABLE_STATES.has(record.state) || money.openCents <= 0) {
             throwProblem(
                 ProblemCode.NotPossibleNow,
                 await readStateOfNow(
@@ -163,7 +163,7 @@ const requireStarted = createStep(
         if (state === PaymentState.Creating) {
             throwProblem(ProblemCode.PaymentUnanswered, {});
         }
-        if (!STARTED_STATES.includes(state)) {
+        if (!STARTED_STATES.has(state)) {
             throwProblem(ProblemCode.PaymentNotPossible, {});
         }
         return new StepResponse(state);

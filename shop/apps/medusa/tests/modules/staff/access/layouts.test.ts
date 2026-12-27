@@ -88,17 +88,15 @@ describe('the menu', () => {
         const items = [...code.matchAll(/to: "(\/settings\/[\w-]+)"/g)].map(
             ([, address]) => `core:settings-nav:${address}`,
         );
-        const notInstalled = [
+        const notInstalled = new Set([
             'core:settings-nav:/settings/audit-logs',
             'core:settings-nav:/settings/policies',
             'core:settings-nav:/settings/property-labels',
             'core:settings-nav:/settings/roles',
-        ];
+        ]);
         const hidden = hiddenFor('settings.sidebar', Role.Staff);
         expect(
-            items.filter(
-                (id) => !hidden.includes(id) && !notInstalled.includes(id),
-            ),
+            items.filter((id) => !hidden.includes(id) && !notInstalled.has(id)),
         ).toEqual(['core:settings-nav:/settings/profile']);
     });
 });

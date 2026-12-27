@@ -109,16 +109,15 @@ async function readWaitingMailbox(
     return isOpen ? link.target : null;
 }
 
-const ABOUT_SMS: readonly string[] = [
+const ABOUT_SMS: readonly string[] = new Set([
     AlertKind.SmsFailed,
     MessageKind.ShopSmsFailed,
-];
+]);
 
 async function readSwitches() {
     const alerts: readonly string[] = Object.values(AlertKind);
     const hasSms = await isSmsOn({ fresh: true });
-    const isShown = (kind: string): boolean =>
-        hasSms || !ABOUT_SMS.includes(kind);
+    const isShown = (kind: string): boolean => hasSms || !ABOUT_SMS.has(kind);
     return {
         alertSwitches: CHAT_MESSAGES.entries
             .filter(

@@ -103,8 +103,8 @@ export async function expireHolds(scope: MedusaContainer): Promise<JobResult> {
     for (const one of work) {
         try {
             await one();
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
         }
     }
     if (faults.length > 0) {

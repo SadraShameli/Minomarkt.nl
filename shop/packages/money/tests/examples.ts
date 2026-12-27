@@ -128,7 +128,7 @@ export function randomCart(random: Random): AmountsInput {
     const lines = [...made.flatMap((one) => one.lines), ...loose];
     const discounts = [
         percentOff(random(1, 100) * 100, lines),
-        amountOff(random(1, 6_000)),
+        amountOff(random(1, 6000)),
         pointsOff(random(50, 600)),
         {
             code: 'per-product',

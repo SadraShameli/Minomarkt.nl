@@ -10,9 +10,9 @@ import {
     EmptyTitle,
 } from '~/components/ui/empty';
 import { Skeleton } from '~/components/ui/skeleton';
-
 import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
 import { word } from '~/features/menu-designs/words';
+
 import { BoardPanel } from './board-panel';
 
 const WAITING_CARDS = [1, 2] as const;
@@ -28,7 +28,7 @@ function WaitingBoard() {
             </p>
             <div
                 aria-hidden
-                className="grid noscript:hidden gap-space-16 desktop:grid-cols-2 desktop:pt-13"
+                className="grid gap-space-16 desktop:grid-cols-2 desktop:pt-13 noscript:hidden"
             >
                 {WAITING_CARDS.map((card) => (
                     <div

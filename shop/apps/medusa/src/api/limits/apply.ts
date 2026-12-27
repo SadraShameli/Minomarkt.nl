@@ -37,7 +37,7 @@ const SHOP_ADDRESS = '/admin/shop/';
 
 const ORDER_SEARCH = '/admin/shop/orders/search';
 
-const COUNTER_ACTIONS: readonly StaffAction[] = [
+const COUNTER_ACTIONS: readonly StaffAction[] = new Set([
     StaffAction.AvailabilitySet,
     StaffAction.OrderCancel,
     StaffAction.OrderCancelMany,
@@ -50,15 +50,15 @@ const COUNTER_ACTIONS: readonly StaffAction[] = [
     StaffAction.OrderStepMany,
     StaffAction.PrintAgain,
     StaffAction.PrintJob,
-];
+]);
 
-const COUNTER_ADDRESSES: readonly string[] = [
+const COUNTER_ADDRESSES: readonly string[] = new Set([
     '/admin/shop/board',
     '/admin/shop/confirmations/cancel',
     '/admin/shop/orders/:id',
     '/admin/shop/pickup/days/:day',
     '/admin/shop/printing/board',
-];
+]);
 
 const STAFF_PASSWORD_LINK = '/auth/user/emailpass/reset-password';
 const OWN_REFRESH = '1';
@@ -102,12 +102,15 @@ function join(...parts: readonly (string | null | undefined)[]): string | null {
 
 function readProof(request: MedusaRequest, proof: Proof): string | null {
     switch (proof.place) {
-        case ProofPlace.Body:
+        case ProofPlace.Body: {
             return readText(request.body, proof.name);
-        case ProofPlace.Header:
+        }
+        case ProofPlace.Header: {
             return request.get(proof.name) ?? null;
-        case ProofPlace.Query:
+        }
+        case ProofPlace.Query: {
             return readText(request.query, proof.name);
+        }
     }
 }
 
@@ -160,33 +163,42 @@ async function subjectOf(
     const { subject } = LIMITS[name];
     const isCustomer = rule.role === Access.Customer;
     switch (subject) {
-        case LimitSubject.Visitor:
+        case LimitSubject.Visitor: {
             return visitorSubject(call);
-        case LimitSubject.VisitorAndForm:
+        }
+        case LimitSubject.VisitorAndForm: {
             return join(visitorSubject(call), formOf(call));
-        case LimitSubject.AccountName:
+        }
+        case LimitSubject.AccountName: {
             return isCustomer ? ownAddress(call) : typedAddress(call);
-        case LimitSubject.Email:
+        }
+        case LimitSubject.Email: {
             return isCustomer && !rule.limit?.includes(LimitName.EmailChange)
                 ? ownAddress(call)
                 : typedAddress(call);
-        case LimitSubject.Customer:
+        }
+        case LimitSubject.Customer: {
             return customerId ?? null;
-        case LimitSubject.OrderAgain:
+        }
+        case LimitSubject.OrderAgain: {
             return orderAgainSubject(call);
-        case LimitSubject.StaffAction:
+        }
+        case LimitSubject.StaffAction: {
             return join(
                 staffId,
                 Channel.Dashboard,
                 ('action' in rule ? rule.action : undefined) ?? rule.address,
             );
-        case LimitSubject.StaffScreen:
+        }
+        case LimitSubject.StaffScreen: {
             return join(staffId, Channel.Dashboard, rule.address);
+        }
         case LimitSubject.Everybody:
-        case LimitSubject.StaffMember:
+        case LimitSubject.StaffMember: {
             throw new Error(
                 `${name} counts in the work of its part, not in the rule of ${rule.address}`,
             );
+        }
     }
 }
 
@@ -198,10 +210,10 @@ export function limitsOf({
         return rule.limit;
     }
     const isAtCounter =
-        COUNTER_ADDRESSES.includes(rule.address) ||
+        COUNTER_ADDRESSES.has(rule.address) ||
         ('action' in rule &&
             rule.action !== undefined &&
-            COUNTER_ACTIONS.includes(rule.action));
+            COUNTER_ACTIONS.has(rule.action));
     if ('view' in rule && rule.view) {
         if (isAtCounter) {
             return [LimitName.CounterView];
@@ -302,8 +314,8 @@ function keepFirstAnswer(call: LimitedCall, key: string): void {
                 tags: [FIRST_ANSWER_TAG],
                 ttl: Math.max(1, seconds - passed),
             })
-            .catch((fault: unknown) =>
-                answerWithoutCounter(LimitName.ReorderClick, fault),
+            .catch((error: unknown) =>
+                answerWithoutCounter(LimitName.ReorderClick, error),
             );
         return answer(body);
     };

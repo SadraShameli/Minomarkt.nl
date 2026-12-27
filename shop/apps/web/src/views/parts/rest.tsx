@@ -1,6 +1,5 @@
 import { Panel, type PanelTone } from '~/components/page/panels';
 import type { ContentBlock } from '~/server/content';
-
 import { Blocks } from '~/views/render-blocks';
 import type { BlockProps } from '~/views/types';
 

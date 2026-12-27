@@ -20,6 +20,7 @@ import {
 import type { Block, RichTextField } from 'payload';
 
 import { wordsInText } from '~/content/words-in-text';
+
 import { ownAddress } from './link';
 import { adminOf, type FieldSettings } from './settings';
 

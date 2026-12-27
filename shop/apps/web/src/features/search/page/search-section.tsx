@@ -15,7 +15,7 @@ import type { ReactNode } from 'react';
 
 import { ListResults } from '~/components/page/list';
 import { Pager } from '~/components/page/pager';
-import { Panel, PanelTone } from '~/components/page/panels';
+import { Panel, type PanelTone } from '~/components/page/panels';
 import { DishCard, PackageRow, RowTitle } from '~/features/menu';
 import { cn } from '~/lib/utils';
 import {
@@ -114,7 +114,7 @@ function contentsOf({
                 ),
             };
         }
-        case ListGroup.Packages:
+        case ListGroup.Packages: {
             return {
                 body: (
                     <PackageRow
@@ -127,11 +127,13 @@ function contentsOf({
                 page: 1,
                 pages: 1,
             };
-        case ListGroup.Articles:
+        }
+        case ListGroup.Articles: {
             return {
                 ...found.articles,
                 body: <ArticleCards articles={found.articles.shown} />,
             };
+        }
         case ListGroup.Pages: {
             const pages = pageOf(found.pages, page, TEXTS_PER_PAGE);
             return { ...pages, body: <SearchPages pages={pages.shown} /> };

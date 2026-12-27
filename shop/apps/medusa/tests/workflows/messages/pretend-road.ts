@@ -54,7 +54,7 @@ export function makeRow(values: Partial<MessageRow>): MessageRow {
         updated_at: now,
         values: null,
         ...values,
-    } as MessageRow;
+    };
 }
 
 export function makeRoad() {

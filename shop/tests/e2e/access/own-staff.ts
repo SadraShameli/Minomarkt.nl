@@ -9,7 +9,7 @@ import { readSetting } from '../fixtures/settings.ts';
 import { expect } from '../fixtures/shop.ts';
 
 const CODE_TIME = 30_000;
-const SPARE_TIME = 1_000;
+const SPARE_TIME = 1000;
 
 const Token = z.object({ token: z.string() });
 

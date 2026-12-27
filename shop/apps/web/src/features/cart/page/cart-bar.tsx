@@ -6,10 +6,9 @@ import type { Cents } from '@minomarkt/shared/shapes/basics';
 import { PageBar } from '~/components/frame/page-bar';
 import { ButtonLink } from '~/components/page/button-link';
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
-import { useVisitor } from '~/features/menu';
-
 import { useCart } from '~/features/cart/cart-provider';
 import { CHECKOUT_ADDRESS, WaitingLink } from '~/features/cart/waiting-link';
+import { useVisitor } from '~/features/menu';
 
 export function CartBar({
     canCheckOut,

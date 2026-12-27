@@ -189,12 +189,12 @@ async function findJob(scope: MedusaContainer, id: string): Promise<JobRow> {
     return job ?? throwProblem(ProblemCode.NotFound, {});
 }
 
-const BEEN_RELEASED: readonly JobState[] = [
+const BEEN_RELEASED: readonly JobState[] = new Set([
     JobState.Queued,
     JobState.Claimed,
     JobState.Submitting,
     JobState.Submitted,
-];
+]);
 
 async function refuseSecond(
     scope: MedusaContainer,
@@ -223,7 +223,7 @@ async function readRelease(
     if (work === JobWork.Cancel) {
         return { content: null, stationId: null };
     }
-    if (BEEN_RELEASED.includes(job.state)) {
+    if (BEEN_RELEASED.has(job.state)) {
         return refuseSecond(scope, job);
     }
     const content = await readPrintContent(scope, job.order_id);

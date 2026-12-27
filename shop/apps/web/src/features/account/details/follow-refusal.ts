@@ -7,7 +7,6 @@ import {
     accountProblemText,
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-
 import { OTHER_CUSTOMER } from '~/features/account/addresses/answers';
 
 export function showFault(text: string): void {
@@ -16,13 +15,16 @@ export function showFault(text: string): void {
 
 export function followRefusal(problem: Refusal, moment: AccountMoment): void {
     switch (problem.code) {
-        case ProblemCode.NotAllowed:
+        case ProblemCode.NotAllowed: {
             window.location.reload();
             break;
-        case ProblemCode.ChangedMeanwhile:
+        }
+        case ProblemCode.ChangedMeanwhile: {
             showFault(OTHER_CUSTOMER);
             break;
-        default:
+        }
+        default: {
             showFault(accountProblemText(problem, moment) ?? GENERAL_FAULT);
+        }
     }
 }

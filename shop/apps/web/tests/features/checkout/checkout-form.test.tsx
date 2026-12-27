@@ -28,7 +28,7 @@ const { lostCoupons, replaceMessages, saveDetails, snapshot, submitOrder } =
         lostCoupons: vi.fn(),
         replaceMessages: vi.fn(),
         saveDetails: vi.fn(),
-        snapshot: { current: {} as Record<string, unknown> },
+        snapshot: { current: {} },
         submitOrder: vi.fn(),
     }));
 

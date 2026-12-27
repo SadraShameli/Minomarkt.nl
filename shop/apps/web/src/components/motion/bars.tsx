@@ -22,7 +22,7 @@ export function Bars({ filled, total }: BarsProps) {
                 >
                     {place < filled && (
                         <span
-                            className="in-entering:animate-enter-bar block h-full rounded-pill bg-primary-300"
+                            className="block h-full rounded-pill bg-primary-300 in-entering:animate-enter-bar"
                             style={barStyle(place)}
                         />
                     )}

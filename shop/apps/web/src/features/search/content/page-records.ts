@@ -17,7 +17,7 @@ const PRIVATE_BLOCKS: readonly string[] = [
     'cart',
     'checkout',
 ];
-const BLOCKS_WITHOUT_OWN_TEXT: readonly string[] = [
+const BLOCKS_WITHOUT_OWN_TEXT: readonly string[] = new Set([
     ...PRIVATE_BLOCKS,
     'bundle',
     'company-details',
@@ -33,7 +33,7 @@ const BLOCKS_WITHOUT_OWN_TEXT: readonly string[] = [
     'product-overview',
     'product-selection',
     'slider-quote',
-];
+]);
 const ANCHOR = 'anchor';
 
 const KINDS = {
@@ -133,7 +133,7 @@ function wordsOfText(value: unknown, fieldsOf: FieldsOf): string {
 
 function wordsOfBlock(value: unknown, fieldsOf: FieldsOf): string {
     const block = Block.parse(value);
-    const fields = BLOCKS_WITHOUT_OWN_TEXT.includes(block.blockType)
+    const fields = BLOCKS_WITHOUT_OWN_TEXT.has(block.blockType)
         ? undefined
         : fieldsOf(block.blockType);
     return fields === undefined ? '' : wordsOfFields(fields, block, fieldsOf);
@@ -158,35 +158,42 @@ function wordsOfField(
 ): string {
     switch (field.type) {
         case 'text':
-        case 'textarea':
+        case 'textarea': {
             return typeof value === 'string' &&
                 field.name !== ANCHOR &&
                 field.custom?.shopItems === undefined
                 ? value
                 : '';
-        case 'richText':
+        }
+        case 'richText': {
             return wordsOfText(value, fieldsOf);
+        }
         case 'group':
-        case 'tab':
+        case 'tab': {
             return field.custom?.view === FieldView.Link
                 ? (Link.parse(value)?.text ?? '')
                 : wordsOfFields(field.flattenedFields, value ?? {}, fieldsOf);
-        case 'array':
+        }
+        case 'array': {
             return Rows.parse(value)
                 .map((row) =>
                     wordsOfFields(field.flattenedFields, row, fieldsOf),
                 )
                 .join(' ');
-        case 'blocks':
+        }
+        case 'blocks': {
             return Rows.parse(value)
                 .map((row) => wordsOfBlock(row, fieldsOf))
                 .join(' ');
-        case 'relationship':
+        }
+        case 'relationship': {
             return field.relationTo === 'questions'
                 ? wordsOfQuestions(value, fieldsOf)
                 : '';
-        default:
+        }
+        default: {
             return '';
+        }
     }
 }
 

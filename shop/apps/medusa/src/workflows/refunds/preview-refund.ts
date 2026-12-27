@@ -41,30 +41,33 @@ import { equalRefundWaitsUntil } from './send-refund.ts';
 
 type StockQuestion = RefundPreview['stockQuestions'][number];
 
-const COOKED_STATES: readonly OrderState[] = [
+const COOKED_STATES: readonly OrderState[] = new Set([
     OrderState.Ready,
     OrderState.PickedUp,
     OrderState.NotPickedUp,
-];
+]);
 
 function piecesOf(
     target: RefundTarget,
     lines: readonly OrderedLine[],
 ): Map<string, number> {
     switch (target.what) {
-        case RefundWhat.Amount:
+        case RefundWhat.Amount: {
             return new Map();
-        case RefundWhat.Lines:
+        }
+        case RefundWhat.Lines: {
             return new Map(
                 target.lines.map(({ lineId, pieces }) => [lineId, pieces]),
             );
-        case RefundWhat.All:
+        }
+        case RefundWhat.All: {
             return new Map(
                 lines.map(({ lineId, pieces, refundedPieces }) => [
                     lineId,
                     pieces - refundedPieces,
                 ]),
             );
+        }
     }
 }
 
@@ -263,7 +266,7 @@ export async function previewRefund(
         lines: refund.lines,
         rates: refund.rates,
         ...(await readPointsChange(scope, orderId, orderCents, cancelsOrder)),
-        stockQuestions: COOKED_STATES.includes(record.state)
+        stockQuestions: COOKED_STATES.has(record.state)
             ? await readStockQuestions(
                   scope,
                   orderId,

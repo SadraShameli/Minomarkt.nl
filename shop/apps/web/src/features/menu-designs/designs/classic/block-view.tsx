@@ -128,11 +128,13 @@ function Dish({ columns, item, values }: DishProps) {
 
 function BlockContent({ block, values }: Omit<BlockViewProps, 'gap'>) {
     switch (block.kind) {
-        case BlockKind.Heading:
+        case BlockKind.Heading: {
             return <Heading category={block.category} values={values} />;
-        case BlockKind.Sizes:
+        }
+        case BlockKind.Sizes: {
             return <Sizes columns={block.columns} />;
-        case BlockKind.Continued:
+        }
+        case BlockKind.Continued: {
             return (
                 <div className="flex flex-col gap-[calc(12*var(--kit-unit))]">
                     <span className="text-[length:calc(20*var(--kit-unit))] leading-[calc(31.2*var(--kit-unit))] font-bold text-kit-quiet">
@@ -141,7 +143,8 @@ function BlockContent({ block, values }: Omit<BlockViewProps, 'gap'>) {
                     <Sizes columns={block.columns} />
                 </div>
             );
-        case BlockKind.Dish:
+        }
+        case BlockKind.Dish: {
             return (
                 <Dish
                     columns={block.columns}
@@ -149,6 +152,7 @@ function BlockContent({ block, values }: Omit<BlockViewProps, 'gap'>) {
                     values={values}
                 />
             );
+        }
     }
 }
 

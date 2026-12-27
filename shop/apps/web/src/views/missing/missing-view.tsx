@@ -8,8 +8,8 @@ import { SiteSearchField } from '~/features/search';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import { readGlobal } from '~/server/content';
-
 import { Words } from '~/views/parts/block-values';
+
 import { MissingCategories } from './missing-categories';
 import { SlicedDish } from './sliced-dish';
 
@@ -34,7 +34,7 @@ export async function MissingView() {
         <Panels>
             <Panel className={PANEL} isTall tone={PanelTone.Sand}>
                 <SlicedDish />
-                <div className="relative z-3 grid grid-cols-[minmax(0,1fr)] gap-x-space-64 gap-y-space-22 max-desktop:[@media(max-height:639px)]:gap-y-3 desktop:grid-cols-[minmax(0,1fr)_minmax(0,min(580px,42%))] desktop:items-center narrow:grid-cols-2 narrow:gap-x-8">
+                <div className="relative z-3 grid grid-cols-[minmax(0,1fr)] gap-x-space-64 gap-y-space-22 desktop:grid-cols-[minmax(0,1fr)_minmax(0,min(580px,42%))] desktop:items-center narrow:grid-cols-2 narrow:gap-x-8 max-desktop:[@media(max-height:639px)]:gap-y-3">
                     <div className="@container [--title-inset:0px]">
                         <PageTitle beat={6} title={notFoundTitle} />
                         <p

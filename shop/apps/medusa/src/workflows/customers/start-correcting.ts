@@ -268,14 +268,18 @@ async function describe(
     }
     requireAccount(person);
     switch (correction.work) {
-        case CorrectionWork.Details:
+        case CorrectionWork.Details: {
             return describeDetails(person, correction);
-        case CorrectionWork.Email:
+        }
+        case CorrectionWork.Email: {
             return describeEmail(scope, person, correction);
-        case CorrectionWork.Google:
+        }
+        case CorrectionWork.Google: {
             return describeGoogle(person, correction, customerId);
-        case CorrectionWork.Address:
+        }
+        case CorrectionWork.Address: {
             return describeAddress(scope, customerId, correction);
+        }
         case CorrectionWork.RemoveAddress: {
             const old = requireSeenAddress(
                 await readAddresses(scope, customerId),
@@ -287,13 +291,15 @@ async function describe(
                 'Geplaatste bestellingen houden het adres.',
             ];
         }
-        case CorrectionWork.PasswordLink:
+        case CorrectionWork.PasswordLink: {
             await requirePasswordLink(customerId);
             return [
                 `Er gaat een link om een wachtwoord te kiezen naar ${person.contact.email}. De link werkt 24 uur.`,
             ];
-        case CorrectionWork.SignOut:
+        }
+        case CorrectionWork.SignOut: {
             return ['De klant wordt op alle apparaten uitgelogd.'];
+        }
     }
 }
 
@@ -420,8 +426,9 @@ async function carryOut(
                 });
                 return result;
             }
-            case CorrectionWork.Google:
+            case CorrectionWork.Google: {
                 return runGoogle(scope, base, account, correction);
+            }
             case CorrectionWork.Address: {
                 const { result } = await correctAddress(scope).run({
                     input: {

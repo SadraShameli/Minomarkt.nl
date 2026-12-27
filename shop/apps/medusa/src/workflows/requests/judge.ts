@@ -169,10 +169,10 @@ export async function judgeRequest({
                 ? { box: RequestBox.Active, usedProof: null }
                 : DOUBTFUL;
         });
-    } catch (fault) {
+    } catch (error) {
         captureException(
             new Error('The spam check could not reach Redis', {
-                cause: fault,
+                cause: error,
             }),
         );
         return DOUBTFUL;

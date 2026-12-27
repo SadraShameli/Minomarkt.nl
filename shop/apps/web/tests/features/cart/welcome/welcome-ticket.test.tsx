@@ -10,7 +10,7 @@ import { WelcomeTicket } from '~/features/cart/welcome/welcome-ticket';
 
 const { hasOrderedBefore, page } = vi.hoisted(() => ({
     hasOrderedBefore: vi.fn(),
-    page: { cart: null as unknown, isSignedIn: false },
+    page: { cart: null, isSignedIn: false },
 }));
 
 vi.mock('~/features/cart/cart-provider', () => ({

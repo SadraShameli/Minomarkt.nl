@@ -12,14 +12,18 @@ import * as z from 'zod';
 
 function technicalPage(values: TechnicalValues, shop: ShopDetails): string {
     switch (values.alert) {
-        case AlertKind.ChoiceStockWrong:
+        case AlertKind.ChoiceStockWrong: {
             return inDashboard(DashboardPage.Dishes, shop, values.dishId);
-        case AlertKind.EraseFailed:
+        }
+        case AlertKind.EraseFailed: {
             return inDashboard(DashboardPage.PersonalData, shop);
-        case AlertKind.FiguresDiffer:
+        }
+        case AlertKind.FiguresDiffer: {
             return inDashboard(DashboardPage.Figures, shop);
-        default:
+        }
+        default: {
             return inDashboard(DashboardPage.Status, shop);
+        }
     }
 }
 

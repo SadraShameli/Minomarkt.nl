@@ -120,7 +120,7 @@ export class MollieProvider extends AbstractPaymentProvider {
         const answer = await refundPayment({
             paymentId,
             key,
-            amountCents: toCents(MathBN.convert(amount).toFixed()),
+            amountCents: toCents(MathBN.convert(amount).toFixed(0)),
         });
         if (answer.result === MollieResult.Done) {
             return {
@@ -134,12 +134,15 @@ export class MollieProvider extends AbstractPaymentProvider {
             `Refund ${key} at Mollie: ${answer.result}, ${answer.detail}`,
         );
         switch (answer.result) {
-            case MollieResult.Waiting:
+            case MollieResult.Waiting: {
                 return throwProblem(ProblemCode.RefundWaiting, {});
-            case MollieResult.Refused:
+            }
+            case MollieResult.Refused: {
                 return throwProblem(ProblemCode.RefundRefused, {});
-            case MollieResult.NoAnswer:
+            }
+            case MollieResult.NoAnswer: {
                 return throwProblem(ProblemCode.PaymentUnanswered, {});
+            }
         }
     }
 

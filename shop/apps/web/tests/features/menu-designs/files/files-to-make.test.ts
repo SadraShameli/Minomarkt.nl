@@ -21,7 +21,7 @@ function filesOf(request: Partial<DownloadRequest>) {
     }).map(({ address, name, screens }) => ({
         address,
         name,
-        pages: screens.map(({ key }) => key).join(),
+        pages: screens.map(({ key }) => key).join(','),
     }));
 }
 

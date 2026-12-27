@@ -275,7 +275,7 @@ export function askedBy(actor: Actor) {
 export async function problemOf(work: Promise<unknown>) {
     const error = await work.then(
         () => null,
-        (reason: unknown) => reason,
+        (error: unknown) => error,
     );
     const problem = readProblem(error);
     if (error !== null && problem === null) {

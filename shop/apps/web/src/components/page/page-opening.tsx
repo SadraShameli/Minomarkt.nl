@@ -199,7 +199,7 @@ export function PageOpening({
                 />
                 <div
                     className={cn(
-                        'mt-3 smallest:mt-[9px] desktop:mt-6',
+                        'mt-3 desktop:mt-6 smallest:mt-[9px]',
                         look.introduction,
                         short.introduction,
                     )}
@@ -209,7 +209,7 @@ export function PageOpening({
                         <Enter
                             beat={beats.text}
                             className={cn(
-                                'max-w-[34em] text-pretty smallest:leading-[1.35] desktop:text-[20px]',
+                                'max-w-[34em] text-pretty desktop:text-[20px] smallest:leading-[1.35]',
                                 look.text,
                                 short.text,
                             )}
@@ -257,7 +257,7 @@ export function PageOpening({
             {hasFrame && (
                 <div
                     className={cn(
-                        'relative mt-4 aspect-square min-h-0 flex-[0_1_calc(100vw-2*var(--spacing-gutter))] self-start beside:mt-0 beside:self-center desktop:mt-0 desktop:w-[min(100svh-260px,47vw,640px)] low:w-[min(100svh-248px,47vw,640px)]',
+                        'relative mt-4 aspect-square min-h-0 flex-[0_1_calc(100vw-2*var(--spacing-gutter))] self-start desktop:mt-0 desktop:w-[min(100svh-260px,47vw,640px)] beside:mt-0 beside:self-center low:w-[min(100svh-248px,47vw,640px)]',
                         hasActions &&
                             'max-desktop:basis-[66vw] short:col-start-1 short:mt-3.5 short:w-full',
                     )}
@@ -292,7 +292,7 @@ export function PhotoCollage({
             <Enter
                 beat={0}
                 className={cn(
-                    'max-desktop:w-[clamp(84px,26vw,105px)] max-desktop:[grid-area:2/2] short:w-[clamp(80px,27vw,110px)] desktop:grid desktop:w-full desktop:max-w-[calc((100svh-240px)*1.52)] desktop:grid-cols-[calc((200%-14px)/3)_minmax(0,1fr)] desktop:gap-3.5 desktop:justify-self-end',
+                    'max-desktop:w-[clamp(84px,26vw,105px)] max-desktop:[grid-area:2/2] desktop:grid desktop:w-full desktop:max-w-[calc((100svh-240px)*1.52)] desktop:grid-cols-[calc((200%-14px)/3)_minmax(0,1fr)] desktop:gap-3.5 desktop:justify-self-end short:w-[clamp(80px,27vw,110px)]',
                     others.length === 0 &&
                         'desktop:max-w-[calc(100svh-240px)] desktop:grid-cols-[minmax(0,1fr)]',
                 )}

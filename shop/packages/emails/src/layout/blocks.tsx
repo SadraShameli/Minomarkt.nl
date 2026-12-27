@@ -79,7 +79,7 @@ export function Title({ children, line }: Children & { line?: ReactNode }) {
         <>
             <Heading
                 as="h2"
-                className={`m-0 mt-[34px] text-[28px] font-extrabold leading-[1.15] tracking-[-0.5px] ${line ? '' : 'mb-3.5'} ${LETTERS}`}
+                className={`m-0 mt-[34px] text-[28px] leading-[1.15] font-extrabold tracking-[-0.5px] ${line ? '' : 'mb-3.5'} ${LETTERS}`}
             >
                 {children}
             </Heading>
@@ -98,7 +98,7 @@ export function Subheading({ children }: Children) {
     return (
         <Heading
             as="h3"
-            className={`m-0 mb-1.5 mt-[30px] text-[20px] font-extrabold leading-[1.2] ${LETTERS}`}
+            className={`m-0 mt-[30px] mb-1.5 text-[20px] leading-[1.2] font-extrabold ${LETTERS}`}
         >
             {children}
         </Heading>
@@ -118,9 +118,9 @@ export function TextLink({ children, href }: Target) {
 
 export function Action({ children, href }: Target) {
     return (
-        <Section className="mb-[26px] mt-1.5">
+        <Section className="mt-1.5 mb-[26px]">
             <Button
-                className="rounded-[99px] bg-primary-950 px-[30px] py-[18px] text-center font-mail text-[19px] font-bold text-white dark:bg-primary-50 dark:text-primary-950"
+                className="font-mail rounded-[99px] bg-primary-950 px-[30px] py-[18px] text-center text-[19px] font-bold text-white dark:bg-primary-50 dark:text-primary-950"
                 href={href}
             >
                 {children}
@@ -146,7 +146,7 @@ export function Quote({
                 </Text>
             )}
             <Text
-                className={`m-0 text-[20px] font-bold leading-[1.4] ${LETTERS}`}
+                className={`m-0 text-[20px] leading-[1.4] font-bold ${LETTERS}`}
             >
                 <Lines text={children} />
             </Text>
@@ -176,12 +176,12 @@ export function Facts({
                 {rows.map(({ href, label, value }, position) => (
                     <tr key={position}>
                         <td
-                            className={`w-[46%] py-[11px] pr-3 align-top text-[17px] leading-[1.35] phone:w-[36%] ${QUIET} ${LINE}`}
+                            className={`phone:w-[36%] w-[46%] py-[11px] pr-3 align-top text-[17px] leading-[1.35] ${QUIET} ${LINE}`}
                         >
                             {hasColons ? `${label}:` : label}{' '}
                         </td>
                         <td
-                            className={`py-[11px] align-top text-[17px] font-bold leading-[1.35] ${LETTERS} ${LINE}`}
+                            className={`py-[11px] align-top text-[17px] leading-[1.35] font-bold ${LETTERS} ${LINE}`}
                         >
                             {href ? (
                                 <TextLink href={href}>{value}</TextLink>
@@ -206,7 +206,7 @@ export function DishPhoto({
     return (
         <Img
             alt=""
-            className="block rounded-[16px] bg-primary-200 phone:h-[54px] phone:w-[54px] dark:bg-primary-900"
+            className="phone:h-[54px] phone:w-[54px] block rounded-[16px] bg-primary-200 dark:bg-primary-900"
             height="68"
             src={photoAddress(photo, shop)}
             width="68"
@@ -221,13 +221,13 @@ export function Dish({ dish, shop }: { dish: MailDish; shop: ShopDetails }) {
         <Section className="mb-6 rounded-[24px] bg-primary-200 px-6 py-5 dark:bg-primary-900">
             <Row>
                 {dish.photo && (
-                    <Column className="w-[68px] pr-4 align-middle phone:w-[54px]">
+                    <Column className="phone:w-[54px] w-[68px] pr-4 align-middle">
                         <DishPhoto photo={dish.photo} shop={shop} />
                     </Column>
                 )}
                 <Column className="align-middle">
                     <Text
-                        className={`m-0 text-[20px] font-extrabold leading-[1.25] ${card}`}
+                        className={`m-0 text-[20px] leading-[1.25] font-extrabold ${card}`}
                     >
                         {dish.name}
                     </Text>
@@ -241,7 +241,7 @@ export function Dish({ dish, shop }: { dish: MailDish; shop: ShopDetails }) {
                     ))}
                     {dish.priceCents !== null && (
                         <Text
-                            className={`m-0 mt-1 text-[18px] font-bold leading-[1.3] ${card}`}
+                            className={`m-0 mt-1 text-[18px] leading-[1.3] font-bold ${card}`}
                         >
                             {amountText(dish.priceCents)}
                         </Text>
@@ -265,13 +265,13 @@ export function DishLinks({
                 <Row key={href}>
                     {photo && (
                         <Column
-                            className={`w-[68px] py-3 pr-[14px] align-middle phone:w-[54px] phone:pr-2.5 ${LINE}`}
+                            className={`phone:w-[54px] phone:pr-2.5 w-[68px] py-3 pr-[14px] align-middle ${LINE}`}
                         >
                             <DishPhoto photo={photo} shop={shop} />
                         </Column>
                     )}
                     <Column
-                        className={`py-3 align-middle font-mail text-[18px] leading-[1.3] ${LINE}`}
+                        className={`font-mail py-3 align-middle text-[18px] leading-[1.3] ${LINE}`}
                     >
                         <TextLink href={href}>{text}</TextLink>
                     </Column>

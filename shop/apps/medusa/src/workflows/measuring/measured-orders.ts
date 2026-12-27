@@ -144,24 +144,28 @@ export async function toSentCopy(
     result: EventResult,
 ): Promise<SentCopy | null> {
     switch (result.answer) {
-        case EventAnswer.Sent:
+        case EventAnswer.Sent: {
             return { fingerprint: result.fingerprint };
-        case EventAnswer.Later:
+        }
+        case EventAnswer.Later: {
             return null;
+        }
         case EventAnswer.Never: {
             const row = await readOutsideCopy(scope, copy);
             return row !== null && row.sent_at === null
                 ? { fingerprint: null }
                 : null;
         }
-        case EventAnswer.TryAgain:
+        case EventAnswer.TryAgain: {
             throw Object.assign(new Error('An order event was not taken'), {
                 status: result.status,
             });
-        case EventAnswer.Wrong:
+        }
+        case EventAnswer.Wrong: {
             captureException(new Error('An order event was refused'), {
                 tags: { service: copy.service, status: result.status },
             });
             return { fingerprint: null };
+        }
     }
 }

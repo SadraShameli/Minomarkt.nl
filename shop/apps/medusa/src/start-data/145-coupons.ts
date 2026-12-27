@@ -61,21 +61,24 @@ async function readCategoryIds(
 
 function describeDiscount({ discount }: Coupon): CouponDiscount {
     switch (discount.kind) {
-        case CouponKind.Percent:
+        case CouponKind.Percent: {
             return {
                 kind: DiscountKind.Percent,
                 percentHundredths: discount.percent * HUNDREDTHS,
             };
-        case CouponKind.Amount:
+        }
+        case CouponKind.Amount: {
             return {
                 amountCents: discount.amountCents,
                 kind: DiscountKind.Fixed,
             };
-        case CouponKind.AmountPerDish:
+        }
+        case CouponKind.AmountPerDish: {
             return {
                 amountCents: discount.amountCents,
                 kind: DiscountKind.PerProduct,
             };
+        }
     }
 }
 

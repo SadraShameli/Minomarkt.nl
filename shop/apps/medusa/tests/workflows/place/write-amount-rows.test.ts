@@ -28,7 +28,7 @@ import {
     AmountRowKind,
     OrderState,
     PaymentOutcome,
-    RefundPurpose,
+    type RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';

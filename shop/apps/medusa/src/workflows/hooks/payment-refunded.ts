@@ -28,16 +28,16 @@ const RefundsOfPayment = z.object({
     ),
 });
 
-const OPEN_STATES: readonly RefundState[] = [
+const OPEN_STATES: readonly RefundState[] = new Set([
     RefundState.Requested,
     RefundState.Waiting,
-];
+]);
 
 async function isToBook(
     scope: MedusaContainer,
     refund: RefundRow,
 ): Promise<boolean> {
-    if (OPEN_STATES.includes(refund.state)) {
+    if (OPEN_STATES.has(refund.state)) {
         return true;
     }
     if (

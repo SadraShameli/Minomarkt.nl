@@ -1,7 +1,7 @@
 import { environment } from '~/environment';
 
-const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
-const OWN_PLACES: readonly (string | null)[] = ['same-origin', 'none'];
+const READING_METHODS: readonly string[] = new Set(['GET', 'HEAD']);
+const OWN_PLACES: readonly (string | null)[] = new Set(['same-origin', 'none']);
 
 function isLinkFromElsewhere(headers: Headers): boolean {
     return (
@@ -16,11 +16,11 @@ export function comesFromOwnSite(headers: Headers, method?: string): boolean {
     if (origin !== null) {
         return origin === new URL(environment.SITE_ADDRESS).origin;
     }
-    if (method !== undefined && !READING_METHODS.includes(method)) {
+    if (method !== undefined && !READING_METHODS.has(method)) {
         return false;
     }
     return (
-        OWN_PLACES.includes(headers.get('sec-fetch-site')) ||
+        OWN_PLACES.has(headers.get('sec-fetch-site')) ||
         isLinkFromElsewhere(headers)
     );
 }

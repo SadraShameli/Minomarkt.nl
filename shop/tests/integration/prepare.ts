@@ -48,7 +48,7 @@ function makeKeys(): ShopKeys {
 async function prepareShop(place: DatabasePlace): Promise<PreparedShop> {
     await startDatabases(place);
     const keys = makeKeys();
-    if (process.env['FILES_ARE_MADE'] !== 'yes') {
+    if (process.env.FILES_ARE_MADE !== 'yes') {
         await runCommand('bun', ['run', 'make-files'], MEDUSA_FOLDER, {});
     }
     await runCommand(

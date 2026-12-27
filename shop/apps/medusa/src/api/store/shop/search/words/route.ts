@@ -7,7 +7,7 @@ import { countSearchWord } from '~/workflows/search/count-search-word';
 const RECEIVED: Received = { received: true };
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<Received>,
 ): Promise<void> {
     const input = SearchWordInput.safeParse(body);

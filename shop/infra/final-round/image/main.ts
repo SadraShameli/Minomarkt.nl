@@ -8,7 +8,7 @@ import { readCommit } from '../commit.ts';
 
 const LONGEST_ANSWER = 10_000;
 const LONGEST_SILENCE = 90_000;
-const TIME_BETWEEN_LOOKS = 5_000;
+const TIME_BETWEEN_LOOKS = 5000;
 const WORKER_STATE = 'state:worker';
 
 const settings = z

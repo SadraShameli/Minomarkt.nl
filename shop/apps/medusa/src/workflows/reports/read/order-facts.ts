@@ -30,12 +30,12 @@ import { ReportDate } from './report-date.ts';
 const ORDERS_AT_ONCE = 500;
 const OLDEST_FIRST = { placed_at: 'ASC', id: 'ASC' } as const;
 
-const MAYBE_NEVER_RECEIVED: readonly OrderState[] = [
+const MAYBE_NEVER_RECEIVED: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
     OrderState.CancelRequested,
     OrderState.Cancelled,
-];
+]);
 
 export { ReportDate };
 
@@ -248,7 +248,7 @@ async function readTurn<Row extends FigureRecord>(
                 (pickup !== null && isIn(pickup.day, period));
             const isReceived =
                 record.received_at !== null ||
-                !MAYBE_NEVER_RECEIVED.includes(record.state) ||
+                !MAYBE_NEVER_RECEIVED.has(record.state) ||
                 date === ReportDate.BookedDay;
             const isInTime =
                 placedBefore === null || record.placed_at < placedBefore;

@@ -70,14 +70,18 @@ export interface SavedPackage {
 
 function storedValueOf(price: PackagePrice): number {
     switch (price.rule) {
-        case PriceRule.Sum:
+        case PriceRule.Sum: {
             return 0;
-        case PriceRule.Percent:
+        }
+        case PriceRule.Percent: {
             return price.percentHundredths;
-        case PriceRule.FixedDiscount:
+        }
+        case PriceRule.FixedDiscount: {
             return price.discountCents;
-        case PriceRule.FixedPrice:
+        }
+        case PriceRule.FixedPrice: {
             return price.priceCents;
+        }
     }
 }
 

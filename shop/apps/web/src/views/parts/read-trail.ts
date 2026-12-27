@@ -13,8 +13,8 @@ import {
     readPageLinks,
     type RecordView,
 } from '~/server/content';
-
 import type { PageContent } from '~/views/types';
+
 import { openingOf } from './opening-of';
 import { firstBlock } from './page-blocks';
 

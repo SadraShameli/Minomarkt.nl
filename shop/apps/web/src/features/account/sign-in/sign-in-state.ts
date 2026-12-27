@@ -16,10 +16,10 @@ export const SignInWay = {
     ShowPassword: 'show-password',
 } as const;
 
-const NO_LINK_TODAY: readonly ProblemCode[] = [
+const NO_LINK_TODAY: readonly ProblemCode[] = new Set([
     ProblemCode.MailLimit,
     ProblemCode.MessageOff,
-];
+]);
 
 export interface SignInFault {
     readonly field: 'email' | 'password';
@@ -52,5 +52,5 @@ export function signInFault(problem: Refusal): SignInFault {
 }
 
 export function needsPassword({ code }: Refusal): boolean {
-    return NO_LINK_TODAY.includes(code);
+    return NO_LINK_TODAY.has(code);
 }

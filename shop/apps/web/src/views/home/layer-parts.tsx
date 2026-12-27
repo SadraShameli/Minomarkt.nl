@@ -3,8 +3,8 @@ import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import type { PhotoView } from '~/server/photo';
-
 import { type Fact, Facts } from '~/views/parts/facts';
+
 import { LayerReveal } from './layer-reveal';
 
 const HALF_PAGE_SIZES = '(max-width: 50em) 100vw, 50vw';

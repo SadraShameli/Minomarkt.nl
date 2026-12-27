@@ -97,9 +97,9 @@ export function showReceipts(
 export function showText(receipt: Receipt, bytes: Buffer): Response {
     const text = iconv
         .decode(bytes, 'cp858')
-        .replaceAll('\x1b@', '')
-        .replaceAll(/\x1bt[\s\S]/g, '')
-        .replaceAll(/\x1dV[\s\S]/g, '--- afgesneden ---');
+        .replaceAll('\x1B@', '')
+        .replaceAll(/\x1Bt[\s\S]/g, '')
+        .replaceAll(/\x1DV[\s\S]/g, '--- afgesneden ---');
     return showPage(
         `Bon ${receipt.id}`,
         WARNING,

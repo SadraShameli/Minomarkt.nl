@@ -48,16 +48,20 @@ function rowLine({ cells, table: { columns } }: Row): Line {
 
 function linesOf(block: ReportBlock): readonly Line[] {
     switch (block.kind) {
-        case ReportBlockKind.Figures:
+        case ReportBlockKind.Figures: {
             return block.figures.map(figureLine);
-        case ReportBlockKind.Bars:
+        }
+        case ReportBlockKind.Bars: {
             return block.bars.map(
                 ({ label, value }) => `${label}: ${valueText(value)}`,
             );
-        case ReportBlockKind.Text:
+        }
+        case ReportBlockKind.Text: {
             return [block.text];
-        case ReportBlockKind.Table:
+        }
+        case ReportBlockKind.Table: {
             return block.rows.length === 0 ? [NOTHING_FOUND] : [];
+        }
     }
 }
 

@@ -33,7 +33,7 @@ async function faultOf(work: Promise<unknown>) {
     return readSendFault(
         await work.then(
             () => null,
-            (reason: unknown) => reason,
+            (error: unknown) => error,
         ),
     );
 }

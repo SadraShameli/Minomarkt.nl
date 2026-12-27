@@ -23,7 +23,7 @@ function shortAt(itemId: string): MedusaError {
 function answerTo(stock: PretendStock, error: Error): Promise<unknown> {
     return nameShortStock(stock.scope, async () => {
         throw error;
-    }).catch((refusal: unknown) => refusal);
+    }).catch((error: unknown) => error);
 }
 
 describe('stock that Medusa finds too short', () => {

@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import { Fragment } from 'react';
 
+import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { cn } from '~/lib/utils';
 
-import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { Box } from './boxes';
 import { PriceText, SectionTitle } from './items';
 

@@ -48,7 +48,7 @@ const EXPECTED: Readonly<
     ],
 };
 
-const OF_OTHER_PARTS = ['/orders/:id/again', '/orders/:id/receipt'];
+const OF_OTHER_PARTS = new Set(['/orders/:id/again', '/orders/:id/receipt']);
 
 const FOLDERS = [
     'cart/[id]/details',
@@ -68,7 +68,7 @@ const routes = files.flatMap((file) => {
         .map((part) => part.replace(/^\[(\w+)\]$/, ':$1'))
         .join('/');
     const code = readFileSync(join(file.parentPath, file.name), 'utf8');
-    return OF_OTHER_PARTS.includes(`/${path}`)
+    return OF_OTHER_PARTS.has(`/${path}`)
         ? []
         : [...code.matchAll(HANDLER)].map(
               ([, method]) => `${method} /store/shop/${path}`,

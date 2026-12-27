@@ -20,9 +20,9 @@ const EMAIL_HYPHEN = /(?<=\be)-(?=mail)/gi;
 export function said(text: string): RegExp {
     return new RegExp(
         text
-            .replaceAll(SPECIAL_LETTERS, '\\$&')
+            .replaceAll(SPECIAL_LETTERS, String.raw`\$&`)
             .replaceAll(EMAIL_HYPHEN, '[-\u2011]')
-            .replaceAll(' ', '\\s+'),
+            .replaceAll(' ', String.raw`\s+`),
     );
 }
 

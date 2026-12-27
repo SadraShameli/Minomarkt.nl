@@ -129,7 +129,7 @@ export function DishPhotos({ dish, isLong }: DishPhotosProps) {
             {hasChoices && (
                 <Enter
                     beat={CHOICES_BEAT}
-                    className="justify-center gap-space-10 short:group-has-[[data-slot=notices]>:nth-child(2)]/opening:hidden desktop:gap-space-10"
+                    className="justify-center gap-space-10 desktop:gap-space-10 short:group-has-[[data-slot=notices]>:nth-child(2)]/opening:hidden"
                     effect={EntranceEffect.Rise}
                     render={
                         <ToggleGroup

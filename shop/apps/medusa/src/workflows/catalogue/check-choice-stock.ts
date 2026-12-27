@@ -134,12 +134,15 @@ function wantedPieces(lines: readonly StockLine[]): Map<string, number> {
 function isRight(phase: ChoicePhase, hold: ChoiceHold, pieces: number) {
     const open = Math.max(0, pieces - givenBackPieces(hold));
     switch (phase) {
-        case ChoicePhase.Held:
+        case ChoicePhase.Held: {
             return hold.used === 0 && hold.held === open;
-        case ChoicePhase.Used:
+        }
+        case ChoicePhase.Used: {
             return hold.held === 0 && hold.used === open;
-        case ChoicePhase.Free:
+        }
+        case ChoicePhase.Free: {
             return hold.held === 0 && hold.used === 0;
+        }
     }
 }
 
@@ -440,12 +443,14 @@ async function checkOrder(
     try {
         const { result } = await repairChoiceStock(scope).run({ input: order });
         return result.length > 0 ? 'repaired' : 'right';
-    } catch (cause) {
-        if (readProblem(cause)?.code === ProblemCode.Busy) {
+    } catch (error) {
+        if (readProblem(error)?.code === ProblemCode.Busy) {
             return 'right';
         }
         captureException(
-            new Error('The stock of a choice was not repaired', { cause }),
+            new Error('The stock of a choice was not repaired', {
+                cause: error,
+            }),
         );
         await tellWrongOrder(scope, order.orderId, first);
         return 'wrong';

@@ -117,7 +117,7 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
                             : `Toon alle ${options.length} ingrediënten`}
                     </span>
                     <Icon
-                        className="size-size-18 transition-[rotate] duration-300 ease-soft [stroke-width:2.8] group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
+                        className="size-size-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none"
                         name={IconName.Chevron}
                     />
                 </button>

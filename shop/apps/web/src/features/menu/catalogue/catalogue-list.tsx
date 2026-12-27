@@ -11,10 +11,10 @@ import { ListEmpty } from '~/components/page/list-empty';
 import { ListStatus } from '~/components/page/list-status';
 import { Pager } from '~/components/page/pager';
 import { Panel } from '~/components/page/panels';
-import { cn } from '~/lib/utils';
-
 import { DishCard } from '~/features/menu/dish-card';
 import { LabelPlace } from '~/features/menu/dish-labels';
+import { cn } from '~/lib/utils';
+
 import { showListStart } from './catalogue-wish';
 import { CategoryKinds } from './category-list';
 import { ChosenFilters } from './chosen-filters';
@@ -92,7 +92,7 @@ export function CatalogueList({
                         <ListEmpty heading={<h2 />} {...notice} />
                     </div>
                 ) : (
-                    <ul className="grid grid-cols-2 gap-space-10 min-[600px]:grid-cols-3 min-[600px]:gap-space-14 large-text:grid-cols-1 min-[1001px]:gap-4 min-[1181px]:grid-cols-4">
+                    <ul className="grid grid-cols-2 gap-space-10 min-[600px]:grid-cols-3 min-[600px]:gap-space-14 min-[1001px]:gap-4 min-[1181px]:grid-cols-4 large-text:grid-cols-1">
                         {dishes.map(({ category, dish }, index) => (
                             <li key={dish.id}>
                                 <DishCard

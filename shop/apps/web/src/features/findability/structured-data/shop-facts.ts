@@ -28,12 +28,12 @@ const OTHER_NAMES = [
 
 const MAPS_SEARCH = 'https://www.google.com/maps/search/';
 
-const MESSAGING_HOSTS: readonly string[] = [
+const MESSAGING_HOSTS: readonly string[] = new Set([
     'api.whatsapp.com',
     'wa.me',
     'whatsapp.com',
     'www.whatsapp.com',
-];
+]);
 
 export interface ShopFacts {
     readonly icon: PhotoView | null;
@@ -87,7 +87,7 @@ export function profiles(facts: ShopFacts): readonly string[] {
     ];
     return [...new Set(addresses)].filter((address) => {
         const host = URL.parse(address)?.hostname;
-        return host !== undefined && !MESSAGING_HOSTS.includes(host);
+        return host !== undefined && !MESSAGING_HOSTS.has(host);
     });
 }
 

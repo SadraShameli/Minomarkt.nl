@@ -40,10 +40,12 @@ function isPossible(kind: RequestFieldKind, typed: string): boolean {
             const day = dayOfTyped(typed);
             return day !== null && day >= firstRequestDay();
         }
-        case RequestFieldKind.Phone:
+        case RequestFieldKind.Phone: {
             return cleanPhone(typed) !== null;
-        default:
+        }
+        default: {
             return true;
+        }
     }
 }
 

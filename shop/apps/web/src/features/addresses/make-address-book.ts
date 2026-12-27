@@ -68,10 +68,12 @@ function withoutOwnSite(address: string): string {
 
 function addressOfGoal(goal: RedirectGoal, places: Places): string | null {
     switch (goal.type) {
-        case 'address':
+        case 'address': {
             return withoutOwnSite(goal.address);
-        case 'gone':
+        }
+        case 'gone': {
             return null;
+        }
         case 'content': {
             const address = goal.record?.address;
             if (!address) {
@@ -81,11 +83,12 @@ function addressOfGoal(goal: RedirectGoal, places: Places): string | null {
                 ? `${ARTICLES_PAGE}?${new URLSearchParams({ _kb_category: address }).toString()}`
                 : address;
         }
-        case 'shop':
+        case 'shop': {
             return (
                 places[goal.kind].find(({ id }) => id === goal.id)?.address ??
                 null
             );
+        }
     }
 }
 

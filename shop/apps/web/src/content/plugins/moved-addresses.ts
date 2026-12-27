@@ -76,12 +76,15 @@ const REFUSALS = {
 
 function fullAddress(collection: MovedCollection, address: string): string {
     switch (collection) {
-        case MovedCollection.Pages:
+        case MovedCollection.Pages: {
             return addressOf(LinkKind.Page, address);
-        case MovedCollection.Articles:
+        }
+        case MovedCollection.Articles: {
             return addressOf(LinkKind.Article, address);
-        case MovedCollection.Topics:
+        }
+        case MovedCollection.Topics: {
             return `/kennisbank-onderwerp/${address}/`;
+        }
     }
 }
 
@@ -230,11 +233,11 @@ async function isLive(req: PayloadRequest, path: string): Promise<boolean> {
     const article = ARTICLE_FOLDER.exec(path)?.[1];
     const topic = TOPIC_FOLDER.exec(path)?.[1];
     const [collection, address] =
-        article !== undefined
-            ? [MovedCollection.Articles, article]
-            : topic !== undefined
-              ? [MovedCollection.Topics, topic]
-              : [MovedCollection.Pages, path.replaceAll(/^\/|\/$/g, '')];
+        article === undefined
+            ? topic === undefined
+                ? [MovedCollection.Pages, path.replaceAll(/^\/|\/$/g, '')]
+                : [MovedCollection.Topics, topic]
+            : [MovedCollection.Articles, article];
     const { totalDocs } = await req.payload.count({
         collection,
         req,

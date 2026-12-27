@@ -6,7 +6,7 @@ import { readOrderPass } from '~/modules/system/order-pass';
 import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<OrderPassState>,
 ): Promise<void> {
     const { code } = readBody(CodeInput, body);

@@ -48,10 +48,10 @@ const AT_MOLLIE: readonly PaymentState[] = [
     PaymentState.Pending,
 ];
 
-const STAYS_REPLACED: readonly PaymentState[] = [
+const STAYS_REPLACED: readonly PaymentState[] = new Set([
     ...AT_MOLLIE,
     PaymentState.Paid,
-];
+]);
 
 function dateOf(moment: string | null): Date | null {
     return moment === null ? null : new Date(moment);
@@ -86,7 +86,7 @@ export function saveAnswerOfMollie(
 ): Promise<AttemptRow> {
     const isReplaced =
         attempt.state === PaymentState.Replaced &&
-        STAYS_REPLACED.includes(payment.status);
+        STAYS_REPLACED.has(payment.status);
     return serviceOf(scope).updateMolliePayments({
         id: attempt.id,
         mollie_id: payment.id,
@@ -179,12 +179,15 @@ export async function sendNewAttempt(
 ): Promise<AttemptRow> {
     const answer = await askForPayment(attempt, order, cardToken);
     switch (answer.result) {
-        case MollieResult.Done:
+        case MollieResult.Done: {
             return saveAnswerOfMollie(scope, attempt, answer.value);
-        case MollieResult.Refused:
+        }
+        case MollieResult.Refused: {
             return endAttempt(scope, attempt, PaymentState.Failed);
-        case MollieResult.NoAnswer:
+        }
+        case MollieResult.NoAnswer: {
             return attempt;
+        }
     }
 }
 
@@ -201,12 +204,15 @@ export async function repeatAttempt(
     }
     const answer = await askForPayment(attempt, order, null);
     switch (answer.result) {
-        case MollieResult.Done:
+        case MollieResult.Done: {
             return saveAnswerOfMollie(scope, attempt, answer.value);
-        case MollieResult.Refused:
+        }
+        case MollieResult.Refused: {
             return lookUpAttempt(scope, attempt);
-        case MollieResult.NoAnswer:
+        }
+        case MollieResult.NoAnswer: {
             return attempt;
+        }
     }
 }
 
@@ -232,13 +238,16 @@ export async function closeOneAttempt(
             ? closed
             : await readPayment(known.mollie_id);
     switch (answer.result) {
-        case MollieResult.Done:
+        case MollieResult.Done: {
             return AT_MOLLIE.includes(answer.value.status)
                 ? endAttempt(scope, known, PaymentState.Replaced)
                 : saveAnswerOfMollie(scope, known, answer.value);
-        case MollieResult.NoAnswer:
+        }
+        case MollieResult.NoAnswer: {
             return endAttempt(scope, known, PaymentState.Replaced);
-        case MollieResult.NotFound:
+        }
+        case MollieResult.NotFound: {
             return endAttempt(scope, known, PaymentState.Canceled);
+        }
     }
 }

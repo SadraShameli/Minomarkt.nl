@@ -89,14 +89,18 @@ function lineId(index: number): string {
 
 function priceOf({ rule, value }: ExamplePackage): PackagePrice {
     switch (rule) {
-        case PriceRule.Sum:
+        case PriceRule.Sum: {
             return { rule };
-        case PriceRule.Percent:
+        }
+        case PriceRule.Percent: {
             return { rule, percentHundredths: value };
-        case PriceRule.FixedDiscount:
+        }
+        case PriceRule.FixedDiscount: {
             return { rule, discountCents: value };
-        case PriceRule.FixedPrice:
+        }
+        case PriceRule.FixedPrice: {
             return { rule, priceCents: value };
+        }
     }
 }
 
@@ -105,13 +109,14 @@ function toMoneyDiscount(
     lineIds: string[],
 ): Discount | SpentPoints {
     switch (discount.kind) {
-        case DiscountKind.Points:
+        case DiscountKind.Points: {
             return {
                 kind: POINTS_DISCOUNT,
                 points: discount.points,
                 isOnOrder: false,
             };
-        case DiscountKind.PerProduct:
+        }
+        case DiscountKind.PerProduct: {
             return {
                 kind: MoneyDiscount.PerProduct,
                 code: discount.code,
@@ -119,7 +124,8 @@ function toMoneyDiscount(
                 lineIds,
                 maximumPieces: null,
             };
-        case DiscountKind.Percent:
+        }
+        case DiscountKind.Percent: {
             return {
                 kind: MoneyDiscount.Percent,
                 code: discount.code,
@@ -127,12 +133,14 @@ function toMoneyDiscount(
                 lineIds,
                 maximumPieces: null,
             };
-        case DiscountKind.Amount:
+        }
+        case DiscountKind.Amount: {
             return {
                 kind: MoneyDiscount.Fixed,
                 code: discount.code,
                 amountCents: discount.value,
             };
+        }
     }
 }
 
@@ -475,7 +483,7 @@ function idsAfterChange(before: Basket, after: Basket): Map<string, string> {
             const place = free.findIndex(
                 (one) =>
                     one.line.dish === line.dish &&
-                    choicesOf(one.line).join() === choicesOf(line).join(),
+                    choicesOf(one.line).join(',') === choicesOf(line).join(','),
             );
             const [same] = place === -1 ? [] : free.splice(place, 1);
             return [lineId(index), same?.id ?? `removed-${index + 1}`];

@@ -7,7 +7,7 @@ import { readKey } from '~/modules/system/settings/read';
 import { TelegramChatService } from '~/modules/telegram-chat/service';
 
 const { answer, clear, place, report } = vi.hoisted(() => ({
-    place: {} as { TELEGRAM_API_ROOT?: string },
+    place: {},
     clear: vi.fn(),
     answer: vi.fn<(url: string, init: { body: string }) => Promise<Response>>(),
     report: vi.fn(),
@@ -96,7 +96,7 @@ function payloads(): Record<string, unknown>[] {
 async function faultOf(work: Promise<unknown>) {
     const error = await work.then(
         () => null,
-        (reason: unknown) => reason,
+        (error: unknown) => error,
     );
     expect(String(error)).not.toContain(CHAT);
     expect(String(error)).not.toContain(TOKEN);

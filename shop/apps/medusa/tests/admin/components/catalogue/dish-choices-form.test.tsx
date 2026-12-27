@@ -12,7 +12,7 @@ interface ComboboxDouble {
     readonly options: readonly { label: string; value: string }[];
 }
 
-const combobox = vi.hoisted(() => ({ props: null as unknown }));
+const combobox = vi.hoisted(() => ({ props: null }));
 
 vi.mock('@medusajs/dashboard/components', () => ({
     Combobox: (props: unknown) => {
@@ -36,17 +36,20 @@ const EXTRA = {
 function show(saved: () => unknown = () => ({ choiceIds: [], groupIds: [] })) {
     return showWithShop(<DishChoicesForm dish={DISH} />, (address) => {
         switch (address) {
-            case '/admin/shop/choice-groups':
+            case '/admin/shop/choice-groups': {
                 return {
                     groups: [
                         { id: 'sauce', staffName: 'Saus bij pizza' },
                         { id: 'extra', staffName: EXTRA.staff_name },
                     ],
                 };
-            case '/admin/shop/choice-groups/extra':
+            }
+            case '/admin/shop/choice-groups/extra': {
                 return EXTRA;
-            default:
+            }
+            default: {
                 return saved();
+            }
         }
     });
 }

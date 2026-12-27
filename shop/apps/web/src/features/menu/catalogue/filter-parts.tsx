@@ -42,12 +42,15 @@ export function chosenIn(
     parameter: FilterParameter,
 ): string[] {
     switch (parameter) {
-        case CatalogueParameter.Categories:
+        case CatalogueParameter.Categories: {
             return [...selection.categories];
-        case CatalogueParameter.Ingredients:
+        }
+        case CatalogueParameter.Ingredients: {
             return [...selection.ingredients];
-        case CatalogueParameter.Labels:
+        }
+        case CatalogueParameter.Labels: {
             return selection.labels.map((label) => LABEL_PLACES[label].address);
+        }
     }
 }
 
@@ -61,15 +64,18 @@ export function pressOption(
         ? before.filter((one) => one !== address)
         : [...before, address];
     switch (parameter) {
-        case CatalogueParameter.Categories:
+        case CatalogueParameter.Categories: {
             return { ...selection, categories: after };
-        case CatalogueParameter.Ingredients:
+        }
+        case CatalogueParameter.Ingredients: {
             return { ...selection, ingredients: after };
-        case CatalogueParameter.Labels:
+        }
+        case CatalogueParameter.Labels: {
             return {
                 ...selection,
                 labels: after.flatMap((one) => labelAt(one) ?? []),
             };
+        }
     }
 }
 

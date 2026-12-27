@@ -16,6 +16,8 @@ import {
     accountProblemText,
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { AddressResult } from '~/features/account/addresses/answers';
+import { keepSession } from '~/features/account/server/start-session';
 import {
     addAddress,
     askEmailChange,
@@ -27,8 +29,6 @@ import {
     saveDetails,
 } from '~/server/shop';
 
-import { AddressResult } from '~/features/account/addresses/answers';
-import { keepSession } from '~/features/account/server/start-session';
 import {
     checkedDetails,
     DetailsEntry,
@@ -74,30 +74,36 @@ function faultsOf(error: z.ZodError): DetailsFaults {
 function answerAboutEmail(problem: Refusal): DetailsAnswer {
     const text = accountProblemText(problem, AccountMoment.EmailChange);
     switch (problem.code) {
-        case ProblemCode.NotAllowed:
+        case ProblemCode.NotAllowed: {
             return { result: AddressResult.SignedOut };
-        case ProblemCode.DetailsMissing:
+        }
+        case ProblemCode.DetailsMissing: {
             return {
                 result: AddressResult.Faults,
                 texts: { currentPassword: PASSWORD_FOR_EMAIL },
             };
-        case ProblemCode.InvalidEmail:
+        }
+        case ProblemCode.InvalidEmail: {
             return {
                 result: AddressResult.Faults,
                 texts: { email: 'Vul een geldig e-mailadres in.' },
             };
-        case ProblemCode.AddressInUse:
+        }
+        case ProblemCode.AddressInUse: {
             return {
                 result: AddressResult.Faults,
                 texts: { email: text ?? NO_CONFIRMATION },
             };
-        case ProblemCode.WrongPassword:
+        }
+        case ProblemCode.WrongPassword: {
             return {
                 result: AddressResult.Faults,
                 texts: { currentPassword: text ?? PASSWORD_FOR_EMAIL },
             };
-        default:
+        }
+        default: {
             return refused(text ?? NO_CONFIRMATION);
+        }
     }
 }
 

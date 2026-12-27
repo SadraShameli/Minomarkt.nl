@@ -247,7 +247,7 @@ function ComboboxChip({
         <ComboboxPrimitive.Chip
             data-slot="combobox-chip"
             className={cn(
-                'flex h-touch items-center gap-1 rounded-pill bg-primary-200 pl-space-18 text-[16px] font-bold whitespace-nowrap desktop:text-[18px] has-disabled:opacity-45 not-has-data-[slot=combobox-chip-remove]:pr-space-18',
+                'flex h-touch items-center gap-1 rounded-pill bg-primary-200 pl-space-18 text-[16px] font-bold whitespace-nowrap not-has-data-[slot=combobox-chip-remove]:pr-space-18 has-disabled:opacity-45 desktop:text-[18px]',
                 className,
             )}
             {...props}

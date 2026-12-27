@@ -9,7 +9,7 @@ import { requireRoomForMail } from '~/workflows/account/allow-mail';
 import { askPasswordLink } from '~/workflows/account/passwords';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<Received>,
 ): Promise<void> {
     const { email } = readInput(PasswordLinkInput, body);

@@ -82,7 +82,9 @@ export class MolliePage {
             port !== '' &&
             port === pretendPort;
         await this.page.waitForURL(
-            (address) => isPretend(address) || REAL_PAGE.test(address.href),
+            (address) =>
+                isPretend(address) ||
+                address.href.startsWith('https://www.mollie.com/checkout/'),
             { timeout: PAY_TIME },
         );
         return isPretend(new URL(this.page.url()));

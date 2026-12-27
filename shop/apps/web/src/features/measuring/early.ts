@@ -96,6 +96,6 @@ function startEarly(settings: EarlySettings): void {
 }
 
 export function earlyScript(settings: EarlySettings): string {
-    const given = JSON.stringify(settings).replaceAll('<', '\\u003c');
+    const given = JSON.stringify(settings).replaceAll('<', String.raw`\u003c`);
     return `(${startEarly.toString()})(${given});`;
 }

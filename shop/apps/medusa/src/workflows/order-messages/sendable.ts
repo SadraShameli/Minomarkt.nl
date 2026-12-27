@@ -25,12 +25,14 @@ function kindsOfState({
     way,
 }: OrderToTellAbout): SendableKind[] {
     switch (state) {
-        case OrderState.WaitingForPayment:
+        case OrderState.WaitingForPayment: {
             return [MessageKind.PaymentLink];
-        case OrderState.PaymentExpired:
+        }
+        case OrderState.PaymentExpired: {
             return [MessageKind.OrderUnpaid];
+        }
         case OrderState.Received:
-        case OrderState.Preparing:
+        case OrderState.Preparing: {
             return [
                 MessageKind.OrderConfirmed,
                 MessageKind.OrderDetails,
@@ -38,19 +40,24 @@ function kindsOfState({
                     ? [MessageKind.PaymentLink]
                     : []),
             ];
-        case OrderState.Ready:
+        }
+        case OrderState.Ready: {
             return [MessageKind.OrderReady, MessageKind.OrderDetails];
+        }
         case OrderState.PickedUp:
-        case OrderState.NotPickedUp:
+        case OrderState.NotPickedUp: {
             return [MessageKind.OrderDetails];
-        case OrderState.CancelRequested:
+        }
+        case OrderState.CancelRequested: {
             return [];
-        case OrderState.Cancelled:
+        }
+        case OrderState.Cancelled: {
             return [
                 receivedAt === null
                     ? MessageKind.OrderUnpaid
                     : MessageKind.OrderCancelled,
             ];
+        }
     }
 }
 

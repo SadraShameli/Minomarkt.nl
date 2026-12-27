@@ -47,12 +47,15 @@ export interface PaymentFacts {
 function decideBooking(state: OrderState): PaymentDecision {
     switch (state) {
         case OrderState.WaitingForPayment:
-        case OrderState.PaymentExpired:
+        case OrderState.PaymentExpired: {
             return PaymentDecision.Receive;
-        case OrderState.CancelRequested:
+        }
+        case OrderState.CancelRequested: {
             return PaymentDecision.BookForCancel;
-        default:
+        }
+        default: {
             return PaymentDecision.Book;
+        }
     }
 }
 
@@ -99,18 +102,22 @@ function decideUnfinished({
     }
     switch (orderState) {
         case OrderState.WaitingForPayment:
-        case OrderState.PaymentExpired:
+        case OrderState.PaymentExpired: {
             return PaymentDecision.Receive;
-        case OrderState.CancelRequested:
+        }
+        case OrderState.CancelRequested: {
             return hasSale
                 ? PaymentDecision.Nothing
                 : PaymentDecision.BookForCancel;
-        case OrderState.NotPickedUp:
+        }
+        case OrderState.NotPickedUp: {
             return reversedCents > 0 && openCents + reversedCents === 0
                 ? PaymentDecision.SellAgain
                 : PaymentDecision.Nothing;
-        default:
+        }
+        default: {
             return PaymentDecision.Nothing;
+        }
     }
 }
 
@@ -122,18 +129,23 @@ export function decidePayment(facts: PaymentFacts): PaymentDecision {
         return PaymentDecision.Nothing;
     }
     switch (facts.payment.status) {
-        case PaymentState.Paid:
+        case PaymentState.Paid: {
             return decidePaid(facts);
-        case PaymentState.Pending:
+        }
+        case PaymentState.Pending: {
             return facts.orderState === OrderState.WaitingForPayment
                 ? PaymentDecision.Wait
                 : PaymentDecision.Nothing;
-        case PaymentState.Failed:
+        }
+        case PaymentState.Failed: {
             return PaymentDecision.Failed;
+        }
         case PaymentState.Canceled:
-        case PaymentState.Expired:
+        case PaymentState.Expired: {
             return PaymentDecision.Ended;
-        default:
+        }
+        default: {
             return PaymentDecision.Nothing;
+        }
     }
 }

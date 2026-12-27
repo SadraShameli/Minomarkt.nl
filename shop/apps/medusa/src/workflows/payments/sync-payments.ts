@@ -244,8 +244,8 @@ export async function syncPayments(
         }
         try {
             return await work();
-        } catch (fault) {
-            faults.push(fault);
+        } catch (error) {
+            faults.push(error);
             return null;
         }
     };

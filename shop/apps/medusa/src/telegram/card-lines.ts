@@ -130,11 +130,11 @@ export function moneyLine({
         return [total, 'Nog niet betaald'];
     }
     const name =
-        method !== null
-            ? PAY_METHOD_NAMES[method]
-            : way === WayToPay.Cash
-              ? 'contant'
-              : 'online';
+        method === null
+            ? way === WayToPay.Cash
+                ? 'contant'
+                : 'online'
+            : PAY_METHOD_NAMES[method];
     return [total, `Betaald via ${name}`];
 }
 
@@ -191,12 +191,15 @@ function messageName(
 
 export function historyText(entry: HistoryEntry): string {
     switch (entry.kind) {
-        case HistoryKind.Message:
+        case HistoryKind.Message: {
             return `Bericht: ${messageName(entry)}`;
-        case HistoryKind.Note:
+        }
+        case HistoryKind.Note: {
             return shorten(entry.text);
-        default:
+        }
+        default: {
             return textOfEntry(entry);
+        }
     }
 }
 

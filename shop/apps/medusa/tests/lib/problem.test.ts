@@ -62,7 +62,7 @@ describe('readProblem', () => {
     ])('reads the same problem after %s', async (_name, workflow) => {
         const error: unknown = await workflow(createMedusaContainer())
             .run({ input: {} })
-            .catch((thrown: unknown) => thrown);
+            .catch((error: unknown) => error);
         expect(readProblem(error)).toEqual(PROBLEM);
     });
 

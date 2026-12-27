@@ -40,7 +40,7 @@ const EACH_DISH_MS = 110;
 export function OrderBag({ dishes }: { readonly dishes: readonly BagDish[] }) {
     const bag = useRef<HTMLDivElement>(null);
     const whole = useRef<HTMLDivElement>(null);
-    const names = dishes.map(({ name }) => name).join();
+    const names = dishes.map(({ name }) => name).join(',');
     const isStill = useReducedMotion();
     const [firstNames] = useState(names);
     const shown = useRef(names);

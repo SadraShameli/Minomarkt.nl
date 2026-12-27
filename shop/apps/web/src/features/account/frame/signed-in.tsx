@@ -7,11 +7,11 @@ import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import type { ReactNode } from 'react';
 
+import { readOwnAccount } from '~/features/account/server/own-account';
 import { SignInPage } from '~/features/account/sign-in/sign-in-page';
 import { readSession } from '~/server/session';
 import { readSettings } from '~/server/shop';
 
-import { readOwnAccount } from '~/features/account/server/own-account';
 import { AccountOutOfReach } from './out-of-reach';
 
 const SESSION_ENDED =

@@ -23,9 +23,12 @@ interface RequestStartProps {
 
 const { fields: CATERING_FIELDS } = RequestForms[FormKind.Catering];
 const [FIRST_FIELD] = CATERING_FIELDS;
-const START_NAMES: readonly (keyof CateringAnswers)[] = ['date', 'people'];
+const START_NAMES: readonly (keyof CateringAnswers)[] = new Set([
+    'date',
+    'people',
+]);
 const START_FIELDS = CATERING_FIELDS.filter(({ name }) =>
-    START_NAMES.includes(name),
+    START_NAMES.has(name),
 );
 
 const MOUSE = '(hover: hover) and (pointer: fine)';

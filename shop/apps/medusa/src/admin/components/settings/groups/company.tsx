@@ -7,7 +7,7 @@ import { Notice, useSettingValue } from '../notice.tsx';
 import { PhotoField } from '../photo-field.tsx';
 import { Block, SettingsForm } from '../settings-form.tsx';
 
-const COORDINATE_STEP = 0.000_001;
+const COORDINATE_STEP = 0.000001;
 
 function CompanyBlock() {
     const legalName = useSettingValue('legalName');

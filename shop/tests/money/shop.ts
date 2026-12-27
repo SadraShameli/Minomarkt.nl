@@ -151,14 +151,18 @@ export interface TestOrder {
 
 function valueOf(price: PackagePrice): number {
     switch (price.rule) {
-        case PriceRule.Sum:
+        case PriceRule.Sum: {
             return 0;
-        case PriceRule.Percent:
+        }
+        case PriceRule.Percent: {
             return price.percentHundredths;
-        case PriceRule.FixedDiscount:
+        }
+        case PriceRule.FixedDiscount: {
             return price.discountCents;
-        case PriceRule.FixedPrice:
+        }
+        case PriceRule.FixedPrice: {
             return price.priceCents;
+        }
     }
 }
 
@@ -560,7 +564,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
             mollie_payment_id: online.map(({ id }) => id),
             reversed_on: null,
         });
-        const booked = [...online, ...cash].map(({ id }) => id);
+        const booked = new Set([...online, ...cash].map(({ id }) => id));
         const ledgerCents = sumOf(standingRows(rows), (row) => row.net_cents);
         const paidCents = sumOf(
             [...online, ...cash],
@@ -569,7 +573,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
         const backCents =
             sumOf(
                 refunds.filter((refund) =>
-                    booked.includes(
+                    booked.has(
                         refund.mollie_payment_id ??
                             refund.cash_payment_id ??
                             '',

@@ -28,13 +28,13 @@ export interface DraftPackage {
 
 export type DraftLine = DraftDish | DraftPackage;
 
-const CAN_BE_ORDERED: readonly DishAvailability[] = [
+const CAN_BE_ORDERED: readonly DishAvailability[] = new Set([
     DishAvailability.Available,
     DishAvailability.PreorderOpen,
-];
+]);
 
 export function canBeOrdered({ availability }: Dish): boolean {
-    return CAN_BE_ORDERED.includes(availability);
+    return CAN_BE_ORDERED.has(availability);
 }
 
 export function startAnswers({

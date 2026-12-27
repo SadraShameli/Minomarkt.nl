@@ -59,7 +59,7 @@ function makeContext(update: object): ShopContext {
         ) as never;
     });
     const context = new Context(
-        { update_id: 7, ...update } as never,
+        { update_id: 7, ...update },
         api,
         {} as never,
     ) as ShopContext;

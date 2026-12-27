@@ -33,7 +33,7 @@ async function hear(name: string, id: string) {
             container: shop.scope,
             event: { data: { id }, name },
             pluginOptions: {},
-        } as unknown as SubscriberArgs);
+        });
         return emit.mock.calls.map(([message]) => {
             const { data } = [message].flat()[0] ?? {};
             return SHOP_EVENT_CONTENT[ShopEvent.DishChanged].parse(data);

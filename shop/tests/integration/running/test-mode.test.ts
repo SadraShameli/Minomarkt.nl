@@ -264,7 +264,7 @@ function notification(
         },
         template: 'invented',
         to,
-    } as unknown as ProviderSendNotificationDTO;
+    };
 }
 
 function mailTo(address: string): ProviderSendNotificationDTO {

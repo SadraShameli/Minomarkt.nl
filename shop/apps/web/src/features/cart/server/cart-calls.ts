@@ -5,6 +5,7 @@ import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 
+import type { CartAnswer } from '~/features/cart/cart-answer';
 import {
     keepCartLonger,
     makeCart,
@@ -13,7 +14,6 @@ import {
     type ShopAnswer,
 } from '~/server/shop';
 
-import type { CartAnswer } from '~/features/cart/cart-answer';
 import { settleVisit } from './apply-visit';
 import {
     type CartOfVisitor,

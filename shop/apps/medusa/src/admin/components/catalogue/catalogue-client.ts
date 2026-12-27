@@ -293,11 +293,13 @@ export function useCatalogueSave() {
 
     function namesOf(problem: ShopProblem): string {
         switch (problem.code) {
-            case ProblemCode.StillUsed:
+            case ProblemCode.StillUsed: {
                 return problem.values.by.map(({ name }) => name).join(', ');
-            case ProblemCode.ConditionCircle:
+            }
+            case ProblemCode.ConditionCircle: {
                 return problem.values.groups.map(({ name }) => name).join(', ');
-            case ProblemCode.DetailsMissing:
+            }
+            case ProblemCode.DetailsMissing: {
                 return [
                     ...new Set(
                         wrongFieldsOf(problem).map(({ name }) =>
@@ -307,13 +309,17 @@ export function useCatalogueSave() {
                         ),
                     ),
                 ].join(', ');
-            case ProblemCode.StockChanged:
+            }
+            case ProblemCode.StockChanged: {
                 return problem.values.name;
+            }
             case ProblemCode.DishGone:
-            case ProblemCode.DishOff:
+            case ProblemCode.DishOff: {
                 return problem.values.dish.name;
-            default:
+            }
+            default: {
                 return '';
+            }
         }
     }
 

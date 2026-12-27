@@ -246,30 +246,36 @@ export class PretendTelegram {
 
     async act(action: PageAction): Promise<void> {
         switch (action.action) {
-            case 'mode':
+            case 'mode': {
                 this.mode = action.mode;
                 return;
-            case 'removeTopics':
+            }
+            case 'removeTopics': {
                 for (const [id, { chatId: chat }] of this.topics) {
                     if (chat === action.chatId) {
                         this.topics.delete(id);
                     }
                 }
                 return;
-            case 'removeBot':
+            }
+            case 'removeBot': {
                 this.leftChats.add(action.chatId);
                 this.changeMembership(action.chatId, 'member', 'kicked');
                 break;
-            case 'addBot':
+            }
+            case 'addBot': {
                 this.leftChats.delete(action.chatId);
                 this.changeMembership(action.chatId, 'left', 'administrator');
                 break;
-            case 'tap':
+            }
+            case 'tap': {
                 this.tap(action);
                 break;
-            case 'type':
+            }
+            case 'type': {
                 this.type(action);
                 break;
+            }
         }
         await this.sendWaiting();
     }
@@ -491,22 +497,25 @@ export class PretendTelegram {
 
     private answer(bot: string, method: string, payload: unknown): unknown {
         switch (method) {
-            case 'getMe':
+            case 'getMe': {
                 return {
                     first_name: 'Nep-Mino',
                     id: Number(bot),
                     is_bot: true,
                     username: 'nep_mino_bot',
                 };
-            case 'setWebhook':
+            }
+            case 'setWebhook': {
                 this.webhooks.set(bot, read(Payload.webhook, payload));
                 return true;
-            case 'getWebhookInfo':
+            }
+            case 'getWebhookInfo': {
                 return {
                     has_custom_certificate: false,
                     pending_update_count: this.waiting.length,
                     url: this.webhooks.get(bot)?.url ?? '',
                 };
+            }
             case 'setMyCommands':
             case 'deleteMyCommands': {
                 const { commands = [], scope } = read(
@@ -519,44 +528,57 @@ export class PretendTelegram {
                 this.commands.set(JSON.stringify(scope ?? 'all'), commands);
                 return true;
             }
-            case 'setChatMenuButton':
+            case 'setChatMenuButton': {
                 return true;
-            case 'getChat':
+            }
+            case 'getChat': {
                 return this.chat(read(Payload.chat, payload).chat_id);
-            case 'getChatMember':
+            }
+            case 'getChatMember': {
                 return { can_manage_topics: true, status: 'administrator' };
-            case 'createForumTopic':
+            }
+            case 'createForumTopic': {
                 return this.makeTopic(payload);
-            case 'editForumTopic':
+            }
+            case 'editForumTopic': {
                 this.topicName(read(Payload.topic, payload).message_thread_id);
                 return true;
+            }
             case 'sendMessage':
-            case 'sendDocument':
+            case 'sendDocument': {
                 return this.send(bot, payload);
+            }
             case 'editMessageText':
-            case 'editMessageReplyMarkup':
+            case 'editMessageReplyMarkup': {
                 return this.edit(
                     read(Payload.message, payload).message_id,
                     payload,
                 );
-            case 'editEphemeralMessageText':
+            }
+            case 'editEphemeralMessageText': {
                 this.edit(
                     read(Payload.privateMessage, payload).ephemeral_message_id,
                     payload,
                 );
                 return true;
-            case 'editMessageMedia':
+            }
+            case 'editMessageMedia': {
                 return this.replaceFile(payload);
-            case 'deleteMessage':
+            }
+            case 'deleteMessage': {
                 return this.remove(read(Payload.message, payload).message_id);
-            case 'deleteEphemeralMessage':
+            }
+            case 'deleteEphemeralMessage': {
                 return this.remove(
                     read(Payload.privateMessage, payload).ephemeral_message_id,
                 );
-            case 'answerCallbackQuery':
+            }
+            case 'answerCallbackQuery': {
                 return this.answerTap(payload);
-            default:
+            }
+            default: {
                 throw new Refusal(404, `Not Found: ${method}`);
+            }
         }
     }
 

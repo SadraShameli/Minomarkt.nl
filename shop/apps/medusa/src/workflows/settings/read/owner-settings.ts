@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
+import { SettingKeys, type Settings } from '@minomarkt/shared/settings/groups';
 import {
     BotKey,
     botKeyName,

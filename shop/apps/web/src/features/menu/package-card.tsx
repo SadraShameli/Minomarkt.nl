@@ -142,7 +142,7 @@ function bodyRoom({ isFlipped, isInRow, isWide }: PackageLook): string {
         isWide && 'desktop:p-11 narrow:px-5 narrow:pt-6 narrow:pb-7',
         isFlipped && 'narrow:pl-[26px]',
         isInRow &&
-            'short:pt-3 desktop:pt-6 desktop:[@media(max-height:960px)]:pt-space-16',
+            'desktop:pt-6 short:pt-3 desktop:[@media(max-height:960px)]:pt-space-16',
     );
 }
 
@@ -224,7 +224,7 @@ export function PackageCard({
                 className={cn(
                     'block p-[9px] pb-0 desktop:p-3.5 desktop:pb-0',
                     isWide &&
-                        "desktop:grid desktop:self-stretch desktop:pr-0 desktop:pb-3.5 desktop:before:[grid-area:1/1] desktop:before:pt-[calc(100%/1.5)] desktop:before:content-['']",
+                        "desktop:grid desktop:self-stretch desktop:pr-0 desktop:pb-3.5 desktop:before:pt-[calc(100%/1.5)] desktop:before:content-[''] desktop:before:[grid-area:1/1]",
                     isFlipped && 'desktop:order-2 desktop:pr-3.5 desktop:pl-0',
                     isAlone && 'desktop:before:pt-[100%]',
                 )}

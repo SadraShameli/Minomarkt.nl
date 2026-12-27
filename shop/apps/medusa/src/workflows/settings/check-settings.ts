@@ -102,15 +102,18 @@ async function warnIfSilent(
     service: string,
 ): Promise<string[]> {
     switch (await answer) {
-        case ServiceAnswer.Refused:
+        case ServiceAnswer.Refused: {
             return refuse(DetailFault.Invalid, field);
-        case ServiceAnswer.Unknown:
+        }
+        case ServiceAnswer.Unknown: {
             return [
                 `${service} gaf geen duidelijk antwoord. We weten dus niet of dit werkt.`,
             ];
+        }
         case ServiceAnswer.Good:
-        case ServiceAnswer.NotAsked:
+        case ServiceAnswer.NotAsked: {
             return [];
+        }
     }
 }
 

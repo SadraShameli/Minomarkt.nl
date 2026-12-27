@@ -4,7 +4,7 @@ import { readSendFault } from '~/lib/sending';
 import { connectWith } from '~/telegram/connection';
 
 const place = vi.hoisted(() => ({
-    settings: {} as { TELEGRAM_API_ROOT?: string },
+    settings: {},
 }));
 
 vi.mock('~/environment', () => ({
@@ -26,7 +26,7 @@ afterEach(() => {
 async function faultOf(work: Promise<unknown>): Promise<string | undefined> {
     const error = await work.then(
         () => null,
-        (reason: unknown) => reason,
+        (error: unknown) => error,
     );
     return readSendFault(error)?.name;
 }

@@ -8,10 +8,10 @@ const MOST_DISHES = 4;
 const ANY_SITE = 'https://shop.example.test';
 const DISH_LINK = /\/product\/([^/]+)\/?$/;
 const CATEGORY_LINK = /\/product-category\/(?:[^/]+\/)*?([^/]+)\/?$/;
-const NOT_THERE: readonly DishAvailability[] = [
+const NOT_THERE: readonly DishAvailability[] = new Set([
     DishAvailability.NoPrice,
     DishAvailability.SoldOut,
-];
+]);
 
 type LinkedKind = typeof ShopItemKind.Category | typeof ShopItemKind.Dish;
 
@@ -98,7 +98,7 @@ export function articleDishes(
         .flatMap((id) => dishes.filter((dish) => dish.id === id))
         .filter(
             ({ availability, hiddenFromList }) =>
-                !hiddenFromList && !NOT_THERE.includes(availability),
+                !hiddenFromList && !NOT_THERE.has(availability),
         )
         .slice(0, MOST_DISHES)
         .map((dish) => DishCard.parse(dish));

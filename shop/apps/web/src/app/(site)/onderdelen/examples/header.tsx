@@ -1,10 +1,9 @@
+import type { Example } from '~/app/(site)/onderdelen/example-list';
 import { HeaderBar } from '~/components/frame/header-bar';
 import type {
     NavigationItem,
     NavigationLink,
 } from '~/components/frame/navigation';
-
-import type { Example } from '~/app/(site)/onderdelen/example-list';
 
 const HERE = '/onderdelen/';
 

@@ -1,7 +1,6 @@
-import { cn } from '~/lib/utils';
-
 import type { OpeningGroup } from '~/features/menu-designs/menu/business';
 import { word } from '~/features/menu-designs/words';
+import { cn } from '~/lib/utils';
 
 const LETTERS =
     'text-[length:max(var(--kit-letter-min),calc(27*var(--kit-unit)))]';

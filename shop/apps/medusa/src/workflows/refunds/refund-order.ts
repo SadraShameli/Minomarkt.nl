@@ -41,10 +41,10 @@ import { previewRefund } from './preview-refund.ts';
 import { saveRefundRecords } from './save-refund-records.ts';
 import { sendSavedRefunds, type SentRefund } from './send-refund.ts';
 
-const DONE_BEFORE: readonly ProblemCode[] = [
+const DONE_BEFORE: readonly ProblemCode[] = new Set([
     ProblemCode.AlreadyDone,
     ProblemCode.RefundTooMuch,
-];
+]);
 
 export interface RefundedOrder {
     readonly cancelsOrder: boolean;
@@ -211,7 +211,7 @@ export async function refundOrder(
     } catch (error) {
         const problem = readProblem(error);
         if (problem) {
-            const isDoneBefore = DONE_BEFORE.includes(problem.code);
+            const isDoneBefore = DONE_BEFORE.has(problem.code);
             await writeRefused(scope, input.actor, {
                 action: StaffAction.OrderRefund,
                 channel: input.channel,

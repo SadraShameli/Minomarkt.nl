@@ -56,12 +56,12 @@ describe('before a choice', () => {
         const [statistics] = screen.getAllByRole('button', { name: 'Aan' });
         const [, marketing] = screen.getAllByRole('button', { name: 'Uit' });
         const save = screen.getByRole('button', { name: 'Keuze bewaren' });
-        fireEvent.click(statistics as HTMLElement);
+        fireEvent.click(statistics!);
         fireEvent.click(save);
         expect(saveChoice).not.toHaveBeenCalled();
         expect(screen.getAllByRole('alert')).toHaveLength(1);
 
-        fireEvent.click(marketing as HTMLElement);
+        fireEvent.click(marketing!);
         fireEvent.click(save);
         expect(saveChoice).toHaveBeenCalledExactlyOnceWith({
             marketing: false,

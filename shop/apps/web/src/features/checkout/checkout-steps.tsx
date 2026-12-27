@@ -121,7 +121,7 @@ export function CheckoutSteps() {
     return (
         <motion.nav
             aria-label="Stappen"
-            className="relative isolate flex large-text:flex-wrap large-text:justify-end desktop:gap-1 [body:not(:has([data-checkout-part]))_&]:hidden"
+            className="relative isolate flex desktop:gap-1 large-text:flex-wrap large-text:justify-end [body:not(:has([data-checkout-part]))_&]:hidden"
             layoutRoot
         >
             {CHECKOUT_STEPS.map(({ label, part }) => {

@@ -1,5 +1,5 @@
 import { LimitName } from '@minomarkt/shared/limits';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { type ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { describe, expect, it } from 'vitest';
 

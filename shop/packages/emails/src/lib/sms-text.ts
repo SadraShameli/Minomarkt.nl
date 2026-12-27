@@ -29,7 +29,7 @@ export function simpleLetters(text: string): string {
     return [...text.normalize('NFC')]
         .map((letter) => {
             const replaced = REPLACED.get(letter) ?? letter;
-            const bare = replaced.normalize('NFD').replace(/\p{M}/gu, '');
+            const bare = replaced.normalize('NFD').replaceAll(/\p{M}/gu, '');
             return isSimple(replaced) || !isSimple(bare) ? replaced : bare;
         })
         .join('');

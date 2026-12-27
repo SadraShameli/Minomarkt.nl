@@ -12,11 +12,11 @@ const HEADERS = {
     'x-robots-tag': 'noindex',
 } as const;
 
-const UNKNOWN: readonly ProblemCode[] = [
+const UNKNOWN: readonly ProblemCode[] = new Set([
     ProblemCode.DetailsMissing,
     ProblemCode.NotAllowed,
     ProblemCode.NotFound,
-];
+]);
 
 const NOT_RECEIVED = 'not_received';
 
@@ -51,7 +51,7 @@ export async function GET(
         const isWaiting =
             receipt.code === ProblemCode.NotPossibleNow &&
             receipt.values.state === NOT_RECEIVED;
-        return isWaiting || UNKNOWN.includes(receipt.code)
+        return isWaiting || UNKNOWN.has(receipt.code)
             ? tell('We kunnen deze bon niet vinden.', 404)
             : tell(
                   'De bon kan nu niet worden gemaakt. Probeer het zo nog eens.',

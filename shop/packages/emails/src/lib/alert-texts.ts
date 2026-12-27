@@ -91,7 +91,7 @@ export function dueText({
 
 export function paymentCheckText(values: PaymentCheckValues): AlertText {
     switch (values.alert) {
-        case AlertKind.PaidOnlineAfterAll:
+        case AlertKind.PaidOnlineAfterAll: {
             return {
                 title: `Bestelling #${values.number} is online betaald`,
                 paragraphs: [
@@ -99,7 +99,8 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
                     'Laat de klant niet nog een keer betalen, ook niet als er contant op de bon staat.',
                 ],
             };
-        case AlertKind.PaymentSentBack:
+        }
+        case AlertKind.PaymentSentBack: {
             return {
                 title: `Betaling van bestelling #${values.number} teruggestuurd`,
                 paragraphs: [
@@ -111,7 +112,8 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
                     'De klant krijgt hierover bericht. Je hoeft niets te doen.',
                 ],
             };
-        case AlertKind.PaymentCheck:
+        }
+        case AlertKind.PaymentCheck: {
             return {
                 title: `Controleer de betaling van bestelling #${values.number}`,
                 paragraphs: [
@@ -123,6 +125,7 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
                         : 'De afhaaltijd blijft bezet tot er antwoord is. Controleer de betaling bij Mollie.',
                 ],
             };
+        }
     }
 }
 
@@ -140,7 +143,7 @@ export function settingsOfService(service: KeyedService): SettingGroup {
 
 export function setupText(values: SetupValues): AlertText {
     switch (values.alert) {
-        case AlertKind.DishNoVat:
+        case AlertKind.DishNoVat: {
             return {
                 title: 'Gerecht zonder btw-tarief',
                 paragraphs: [
@@ -148,7 +151,8 @@ export function setupText(values: SetupValues): AlertText {
                     'Vul het tarief in bij het gerecht.',
                 ],
             };
-        case AlertKind.PreorderNoLimit:
+        }
+        case AlertKind.PreorderNoLimit: {
             return {
                 title: 'Pre-order zonder maximum',
                 paragraphs: [
@@ -156,7 +160,8 @@ export function setupText(values: SetupValues): AlertText {
                     'Vul bij het gerecht in hoeveel je er kunt maken.',
                 ],
             };
-        case AlertKind.OrderingStillOff:
+        }
+        case AlertKind.OrderingStillOff: {
             return {
                 title: 'Online bestellen staat nog uit',
                 paragraphs: [
@@ -164,7 +169,8 @@ export function setupText(values: SetupValues): AlertText {
                     'Zet bestellen weer aan bij de instellingen.',
                 ],
             };
-        case AlertKind.PublishRefused:
+        }
+        case AlertKind.PublishRefused: {
             return {
                 title: 'Niet online gezet',
                 paragraphs: [
@@ -172,7 +178,8 @@ export function setupText(values: SetupValues): AlertText {
                     'Los het op, dan komt het binnen een kwartier vanzelf online.',
                 ],
             };
-        case AlertKind.KeysUnreadable:
+        }
+        case AlertKind.KeysUnreadable: {
             return {
                 title: `${SERVICE_NAMES[values.service]} werkt niet`,
                 paragraphs: [
@@ -183,12 +190,13 @@ export function setupText(values: SetupValues): AlertText {
                         : 'Controleer de koppeling bij de instellingen.',
                 ],
             };
+        }
     }
 }
 
 export function telegramText(values: TelegramValues): AlertText {
     switch (values.alert) {
-        case AlertKind.BotRemoved:
+        case AlertKind.BotRemoved: {
             return {
                 title: 'Telegram-bot verwijderd',
                 paragraphs: [
@@ -196,7 +204,8 @@ export function telegramText(values: TelegramValues): AlertText {
                     'Voeg de bot opnieuw toe als dit niet de bedoeling was.',
                 ],
             };
-        case AlertKind.BotBlocked:
+        }
+        case AlertKind.BotBlocked: {
             return {
                 title: 'Telegram-bot geblokkeerd',
                 paragraphs: [
@@ -204,26 +213,29 @@ export function telegramText(values: TelegramValues): AlertText {
                     'Hef de blokkade op in Telegram.',
                 ],
             };
-        case AlertKind.BotPromoted:
+        }
+        case AlertKind.BotPromoted: {
             return {
                 title: 'Telegram-bot is beheerder',
                 paragraphs: [
                     `De bot is beheerder van ${values.chat}. De onderwerpen worden nu gemaakt.`,
                 ],
             };
-        case AlertKind.ChatRenumbered:
+        }
+        case AlertKind.ChatRenumbered: {
             return {
                 title: 'Telegram-groep heeft een nieuw nummer',
                 paragraphs: [
                     `${values.chat} heeft een nieuw nummer gekregen. Dat is vanzelf aangepast, je hoeft niets te doen.`,
                 ],
             };
+        }
     }
 }
 
 export function technicalText(values: TechnicalValues): AlertText {
     switch (values.alert) {
-        case AlertKind.ChoiceStockWrong:
+        case AlertKind.ChoiceStockWrong: {
             return {
                 title: 'Voorraad van een keuze klopt niet',
                 paragraphs: [
@@ -235,7 +247,8 @@ export function technicalText(values: TechnicalValues): AlertText {
                     'Controleer het aantal bij het gerecht.',
                 ],
             };
-        case AlertKind.SearchRefreshRefused:
+        }
+        case AlertKind.SearchRefreshRefused: {
             return {
                 title: 'Zoeklijst niet vernieuwd',
                 paragraphs: [
@@ -243,7 +256,8 @@ export function technicalText(values: TechnicalValues): AlertText {
                     'Controleer of alle gerechten en pagina’s er nog zijn.',
                 ],
             };
-        case AlertKind.GoogleFailed:
+        }
+        case AlertKind.GoogleFailed: {
             return {
                 title: 'Google niet bijgewerkt',
                 paragraphs: [
@@ -251,7 +265,8 @@ export function technicalText(values: TechnicalValues): AlertText {
                     'We proberen het vanzelf opnieuw. Controleer de koppeling met Google als dit blijft gebeuren.',
                 ],
             };
-        case AlertKind.FiguresDiffer:
+        }
+        case AlertKind.FiguresDiffer: {
             return {
                 title: 'Cijfers kloppen niet',
                 paragraphs: [
@@ -259,7 +274,8 @@ export function technicalText(values: TechnicalValues): AlertText {
                     'Gebruik deze cijfers nog niet voor de aangifte.',
                 ],
             };
-        case AlertKind.EraseFailed:
+        }
+        case AlertKind.EraseFailed: {
             return {
                 title: 'Gegevens nog niet gewist',
                 paragraphs: [
@@ -267,7 +283,8 @@ export function technicalText(values: TechnicalValues): AlertText {
                     'Bekijk het verzoek en probeer het opnieuw.',
                 ],
             };
-        case AlertKind.JobFailed:
+        }
+        case AlertKind.JobFailed: {
             return {
                 title: 'Taak mislukt',
                 paragraphs: [
@@ -277,6 +294,7 @@ export function technicalText(values: TechnicalValues): AlertText {
                     'Bekijk de status van de taken.',
                 ],
             };
+        }
     }
 }
 

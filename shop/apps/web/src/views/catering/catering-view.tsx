@@ -13,7 +13,6 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { RequestStart } from '~/features/requests';
 import type { ContentBlock } from '~/server/content';
 import { readSettings } from '~/server/shop';
-
 import { anchorsOf } from '~/views/anchors';
 import { actionOf } from '~/views/parts/actions';
 import { LinkValue, Words } from '~/views/parts/block-values';
@@ -32,6 +31,7 @@ import { readPageBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { Rest } from '~/views/parts/rest';
 import { ReviewSlider } from '~/views/parts/review-slider';
 import type { ViewProps } from '~/views/types';
+
 import { Amounts } from './amounts';
 import { CateringBar } from './catering-bar';
 import { RequestPanel, UNNAMED } from './request-panel';

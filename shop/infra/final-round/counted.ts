@@ -39,7 +39,7 @@ const VitestReport = z.object({
     ),
 });
 
-const VITEST_RAN: readonly string[] = ['failed', 'passed'];
+const VITEST_RAN: readonly string[] = new Set(['failed', 'passed']);
 
 function ranIn({ specs, suites = [] }: PlaywrightSuite): number {
     const own = specs
@@ -69,9 +69,8 @@ export function countRan(counter: Counter, report: unknown): RanPerFile {
         VitestReport.parse(report).testResults.map(
             ({ assertionResults, name }) => [
                 isAbsolute(name) ? relative(SHOP_FOLDER, name) : name,
-                assertionResults.filter(({ status }) =>
-                    VITEST_RAN.includes(status),
-                ).length,
+                assertionResults.filter(({ status }) => VITEST_RAN.has(status))
+                    .length,
             ],
         ),
     );

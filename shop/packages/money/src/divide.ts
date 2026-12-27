@@ -16,14 +16,18 @@ export function toSafeNumber(value: bigint): number {
 
 function goesUp(rest: bigint, whole: bigint, rounding: Rounding): boolean {
     switch (rounding) {
-        case Rounding.Down:
+        case Rounding.Down: {
             return false;
-        case Rounding.HalfDown:
+        }
+        case Rounding.HalfDown: {
             return rest * 2n > whole;
-        case Rounding.HalfUp:
+        }
+        case Rounding.HalfUp: {
             return rest * 2n >= whole;
-        case Rounding.Up:
+        }
+        case Rounding.Up: {
             return rest > 0n;
+        }
     }
 }
 

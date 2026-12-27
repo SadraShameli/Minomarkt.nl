@@ -143,27 +143,31 @@ export function OrderActions({ onOpen, order }: OrderActionsProps) {
             return;
         }
         switch (action) {
-            case OrderAction.Delay:
+            case OrderAction.Delay: {
                 if (pickup !== null) {
                     await delay(
                         momentOf(pickup.day, pickup.start).toISOString(),
                     );
                 }
                 return;
+            }
             case OrderAction.Cancel:
-            case OrderAction.CancelAgain:
+            case OrderAction.CancelAgain: {
                 await cancel();
                 return;
-            case OrderAction.CorrectStep:
+            }
+            case OrderAction.CorrectStep: {
                 setIsCorrecting(true);
                 return;
+            }
             case OrderAction.Change:
             case OrderAction.ChangeContact:
             case OrderAction.Move:
             case OrderAction.RecordRefund:
             case OrderAction.Refund:
-            case OrderAction.RefundAgain:
+            case OrderAction.RefundAgain: {
                 onOpen(action);
+            }
         }
     }
 

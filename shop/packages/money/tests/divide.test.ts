@@ -48,10 +48,10 @@ describe('divideAmount', () => {
 
     it('always gives back exactly the amount', () => {
         const random = makeRandom(14);
-        for (const _ of times(2_000, () => null)) {
+        for (const _ of times(2000, () => null)) {
             const amount = random(-20_000, 20_000);
             const weights = times(random(1, 9), () =>
-                random(0, 3) === 0 ? 0 : random(0, 9_999),
+                random(0, 3) === 0 ? 0 : random(0, 9999),
             );
             expect(sum(divideAmount(amount, weights))).toBe(amount);
         }

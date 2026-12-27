@@ -6,7 +6,7 @@ import { readInput } from '~/api/read-input';
 import { confirmEmailChange } from '~/workflows/account/email-change';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<EmailChanged>,
 ): Promise<void> {
     const { code } = readInput(CodeInput, body);

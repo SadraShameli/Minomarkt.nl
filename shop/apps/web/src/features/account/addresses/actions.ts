@@ -14,6 +14,15 @@ import * as z from 'zod';
 
 import { goWithMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
+import { readText } from '~/features/account/form-text';
+import {
+    doneMessage,
+    faultMessage,
+} from '~/features/account/frame/refusal-message';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 import {
     addAddress,
     changeAddress,
@@ -22,9 +31,6 @@ import {
     removeAddress,
 } from '~/server/shop';
 
-import { readText } from '~/features/account/form-text';
-import { doneMessage, faultMessage } from '~/features/account/frame/refusal-message';
-import { accountAddress, AccountSection } from '~/features/account/frame/sections';
 import {
     ADDRESS_REMOVED,
     ADDRESS_SAVED,
@@ -169,14 +175,18 @@ function messagesOf(
     doneText: string,
 ): PassedMessage[] {
     switch (result) {
-        case AddressResult.Done:
+        case AddressResult.Done: {
             return [doneMessage(doneText)];
-        case AddressResult.OtherCustomer:
+        }
+        case AddressResult.OtherCustomer: {
             return [faultMessage(OTHER_CUSTOMER)];
-        case AddressResult.SignedOut:
+        }
+        case AddressResult.SignedOut: {
             return [];
-        default:
+        }
+        default: {
             return [faultMessage()];
+        }
     }
 }
 

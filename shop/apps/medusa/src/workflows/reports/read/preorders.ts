@@ -23,10 +23,10 @@ import {
     textBlock,
 } from './view.ts';
 
-const TO_PREPARE: readonly OrderState[] = [
+const TO_PREPARE: readonly OrderState[] = new Set([
     OrderState.Received,
     OrderState.Preparing,
-];
+]);
 
 const COLUMNS = [
     'Gerecht',
@@ -135,7 +135,7 @@ async function countPieces(
                 const key = keyOf(order.pickup.day, dishId);
                 const left = Math.max(0, line.amount - line.refunded_amount);
                 const before = pieces.get(key);
-                const isWaiting = TO_PREPARE.includes(order.record.state);
+                const isWaiting = TO_PREPARE.has(order.record.state);
                 pieces.set(key, {
                     ordered: (before?.ordered ?? 0) + left,
                     toPrepare:

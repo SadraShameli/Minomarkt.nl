@@ -17,18 +17,18 @@ interface AskedOrderId {
     readonly orderId: string;
 }
 
-const RECEIVED: readonly OrderState[] = [
+const RECEIVED: readonly OrderState[] = new Set([
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
     OrderState.PickedUp,
-];
+]);
 
 export function mayAskForReview({
     google_review_asked_at: askedAt,
     state,
 }: Pick<OrderRow, 'google_review_asked_at' | 'state'>): boolean {
-    return askedAt === null && RECEIVED.includes(state);
+    return askedAt === null && RECEIVED.has(state);
 }
 
 const claimQuestion = createStep(

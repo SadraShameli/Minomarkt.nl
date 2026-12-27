@@ -5,8 +5,11 @@ import {
     NativeSelect,
     NativeSelectOption,
 } from '~/components/ui/native-select';
-
-import { AccountPart, PART_TEXT, PartTitle } from '~/features/account/account-part';
+import {
+    AccountPart,
+    PART_TEXT,
+    PartTitle,
+} from '~/features/account/account-part';
 
 const NO_PREFERENCE = '';
 

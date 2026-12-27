@@ -596,7 +596,7 @@ describe('a step that stops before its log line', () => {
                 action: StaffAction.OrderStep,
                 subject: orderId,
             });
-        return lines.filter(({ details }) => details?.['to'] === to);
+        return lines.filter(({ details }) => details?.to === to);
     }
 
     it.each([

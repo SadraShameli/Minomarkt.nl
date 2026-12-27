@@ -192,10 +192,10 @@ const ATTEMPTS_FAILED: readonly PaymentState[] = [
     PaymentState.Expired,
 ];
 
-const ATTEMPTS_BEING_MADE: readonly PaymentState[] = [
+const ATTEMPTS_BEING_MADE: readonly PaymentState[] = new Set([
     PaymentState.Creating,
     PaymentState.Replaced,
-];
+]);
 
 const POINTS = 'je punten zijn';
 const COUPON = 'je kortingscode is';
@@ -250,10 +250,7 @@ function isToPayInShop({ openCents, payState, way }: OrderView): boolean {
 }
 
 function rowOfWaiting({ lastAttempt }: OrderView): OrderRow {
-    if (
-        lastAttempt === null ||
-        ATTEMPTS_BEING_MADE.includes(lastAttempt.state)
-    ) {
+    if (lastAttempt === null || ATTEMPTS_BEING_MADE.has(lastAttempt.state)) {
         return OrderRow.PaymentBeingMade;
     }
     return ATTEMPTS_FAILED.includes(lastAttempt.state)

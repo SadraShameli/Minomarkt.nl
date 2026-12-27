@@ -214,9 +214,7 @@ describe('order-received', () => {
         await receive();
         const messages = await readKeys();
         expect(messages.length).toBeGreaterThan(0);
-        const error: unknown = await receive().catch(
-            (thrown: unknown) => thrown,
-        );
+        const error: unknown = await receive().catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe(ProblemCode.AlreadyDone);
         expect(await readKeys()).toHaveLength(messages.length);
         expect(await readOrderMoney(shop.scope, orderId)).toMatchObject({

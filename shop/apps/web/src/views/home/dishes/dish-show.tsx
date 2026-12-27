@@ -19,9 +19,9 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { StepButtons } from '~/components/page/step-buttons';
 import { cn } from '~/lib/utils';
+import type { DishGroup, HomeDish } from '~/views/home/dish-groups';
 import { followFinger, isSwiped } from '~/views/parts/swipe';
 
-import type { DishGroup, HomeDish } from '~/views/home/dish-groups';
 import { type CategoryChoice, DishCategories } from './dish-categories';
 import { DishDots } from './dish-dots';
 import { DishSlide } from './dish-slide';
@@ -345,7 +345,7 @@ export function DishShow({
                             );
                         }}
                     />
-                    <div className="pointer-events-none absolute inset-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] pt-(--copy-top) pl-(--copy-left) [@media(max-width:900px),(max-height:500px)]:grid-rows-[auto] [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:grid-rows-[minmax(0,1fr)] [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-stretch [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:pb-(--bar-room) noscript:pointer-events-auto noscript:block noscript:p-0">
+                    <div className="pointer-events-none absolute inset-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] pt-(--copy-top) pl-(--copy-left) noscript:pointer-events-auto noscript:block noscript:p-0 [@media(max-width:900px),(max-height:500px)]:grid-rows-[auto] [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:grid-rows-[minmax(0,1fr)] [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-stretch [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:pb-(--bar-room)">
                         <div
                             className="contents noscript:flex noscript:h-full noscript:snap-x noscript:snap-mandatory noscript:overflow-x-auto"
                             onFocusCapture={showFocused}
@@ -373,7 +373,7 @@ export function DishShow({
                         </div>
                     </div>
                     <StepButtons
-                        className="absolute top-(--steps-top) left-(--steps-left) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:right-gutter [@media(min-width:901px)_and_(min-height:501px)]:left-auto [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2 [&_[data-slot=button]]:size-(--step-size)"
+                        className="absolute top-(--steps-top) left-(--steps-left) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [&_[data-slot=button]]:size-(--step-size) [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:right-gutter [@media(min-width:901px)_and_(min-height:501px)]:left-auto [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2"
                         hasNext={place < slides.length - 1}
                         hasPrevious={place > 0}
                         isVertical

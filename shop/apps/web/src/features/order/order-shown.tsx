@@ -50,28 +50,28 @@ export interface ShownOrder {
 
 const MILLISECONDS = 1000;
 
-const NOT_SETTLED: readonly PaymentState[] = [
+const NOT_SETTLED: readonly PaymentState[] = new Set([
     PaymentState.Creating,
     PaymentState.Open,
     PaymentState.Pending,
-];
+]);
 
-const BELOW_THE_STEPS: readonly OrderAction[] = [
+const BELOW_THE_STEPS: readonly OrderAction[] = new Set([
     OrderAction.Again,
     OrderAction.Contact,
-];
+]);
 
-const ALWAYS_BELOW: readonly OrderAction[] = [
+const ALWAYS_BELOW: readonly OrderAction[] = new Set([
     OrderAction.Review,
     OrderAction.Withdraw,
-];
+]);
 
 export async function readReturned(order: AskedOrder) {
     const view = await readOrder(order);
     if (
         isProblem(view) ||
         view.lastAttempt === null ||
-        !NOT_SETTLED.includes(view.lastAttempt.state)
+        !NOT_SETTLED.has(view.lastAttempt.state)
     ) {
         return view;
     }
@@ -90,8 +90,7 @@ function withLaterText(state: OrderStateView): OrderStateView {
 
 function isBelow({ action }: OrderButton, hasSteps: boolean): boolean {
     return (
-        ALWAYS_BELOW.includes(action) ||
-        (hasSteps && BELOW_THE_STEPS.includes(action))
+        ALWAYS_BELOW.has(action) || (hasSteps && BELOW_THE_STEPS.has(action))
     );
 }
 

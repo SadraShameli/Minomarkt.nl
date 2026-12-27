@@ -27,7 +27,9 @@ export function readFreeShare(platform: string, answer: string): number {
         Number(new RegExp(`^${name}:\\s+(\\d+) kB$`, 'm').exec(answer)?.[1]);
     const share = numberOf('MemAvailable') / numberOf('MemTotal');
     if (Number.isNaN(share)) {
-        throw new Error('This computer does not say how much memory is free.');
+        throw new TypeError(
+            'This computer does not say how much memory is free.',
+        );
     }
     return share;
 }

@@ -88,8 +88,8 @@ export async function OrderPage({
     const overview = firstOf(page, 'product-overview');
     const packages = firstOf(page, 'bundle');
     const facts = firstOf(page, 'split-icon');
-    const placed = [hero, overview, packages, facts];
-    const rest = page.blocks.filter((block) => !placed.includes(block));
+    const placed = new Set([hero, overview, packages, facts]);
+    const rest = page.blocks.filter((block) => !placed.has(block));
     const anchors = anchorsOf(page);
     const { about, firstCategoryIds } = overviewOf(overview);
     const offered = packages && Packages.parse(packages);

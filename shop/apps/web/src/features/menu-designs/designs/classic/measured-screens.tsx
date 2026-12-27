@@ -4,13 +4,13 @@ import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import type { classicSettings } from '~/content/designs/classic';
+import type { MeasuredScreensProps } from '~/features/menu-designs/designs/design';
 import {
     SCREEN_FORMATS,
     ScreenTheme,
 } from '~/features/menu-designs/format/screen-format';
 import { Surface } from '~/features/menu-designs/kit/surface';
 
-import type { MeasuredScreensProps } from '~/features/menu-designs/designs/design';
 import { BlockView } from './block-view';
 import {
     ClassicScreen,

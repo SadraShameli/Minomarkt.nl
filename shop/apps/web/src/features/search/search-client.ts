@@ -46,7 +46,7 @@ function markedTitle(title: string, query: string): string {
     const words = query.match(LETTERS_AND_NUMBERS) ?? [];
     return words.length === 0
         ? title
-        : title.replace(
+        : title.replaceAll(
               new RegExp(`(?:${words.join('|')})`, 'giu'),
               (found) => `${MARK_START}${found}${MARK_END}`,
           );

@@ -10,7 +10,6 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 
 import { PanelTone } from '~/components/page/panels';
-
 import { canBeOrdered } from '~/features/menu/availability-badge';
 import { priceNow } from '~/features/menu/dish-price';
 

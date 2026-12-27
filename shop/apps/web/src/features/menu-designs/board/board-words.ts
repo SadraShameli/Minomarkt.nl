@@ -1,6 +1,7 @@
 import { DesignPurpose } from '~/features/menu-designs/designs/design';
 import { FileType } from '~/features/menu-designs/format/file-type';
 import { countWord, type Word, word } from '~/features/menu-designs/words';
+
 import { type DownloadFault, FaultReason } from './board-state';
 import {
     type Board,
@@ -140,16 +141,20 @@ function reasonText({
     reason,
 }: Pick<DownloadFault, 'photo' | 'reason'>): string {
     switch (reason) {
-        case FaultReason.Limit:
+        case FaultReason.Limit: {
             return word('failed_limit');
-        case FaultReason.Offline:
+        }
+        case FaultReason.Offline: {
             return word('failed_offline');
-        case FaultReason.Other:
+        }
+        case FaultReason.Other: {
             return word('failed_other');
-        case FaultReason.Photo:
+        }
+        case FaultReason.Photo: {
             return photo
                 ? word('failed_photo_of', photo)
                 : word('failed_photo');
+        }
     }
 }
 

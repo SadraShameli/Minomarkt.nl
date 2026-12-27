@@ -110,12 +110,15 @@ const OUTCOMES: Partial<Record<PaymentDecision, PaymentOutcome>> = {
 async function readAtMollie(mollieId: string): Promise<PaymentAtMollie> {
     const answer = await readPayment(mollieId);
     switch (answer.result) {
-        case MollieResult.Done:
+        case MollieResult.Done: {
             return answer.value;
-        case MollieResult.NotFound:
+        }
+        case MollieResult.NotFound: {
             return throwProblem(ProblemCode.NotFound, {});
-        case MollieResult.NoAnswer:
+        }
+        case MollieResult.NoAnswer: {
             return throwProblem(ProblemCode.PaymentUnanswered, {});
+        }
     }
 }
 

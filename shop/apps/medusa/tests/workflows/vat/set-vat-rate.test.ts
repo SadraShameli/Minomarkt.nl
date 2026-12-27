@@ -56,7 +56,7 @@ function start(changes: Partial<SetVatRateInput> = {}) {
 
 async function problemOf(changes: Partial<SetVatRateInput>) {
     const error: unknown = await start(changes).catch(
-        (thrown: unknown) => thrown,
+        (error: unknown) => error,
     );
     return readProblem(error)?.code;
 }

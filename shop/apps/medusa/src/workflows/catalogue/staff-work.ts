@@ -6,7 +6,7 @@ import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
-    StaffAction,
+    type StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '~/lib/problem';

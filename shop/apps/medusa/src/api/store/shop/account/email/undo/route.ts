@@ -6,7 +6,7 @@ import { readInput } from '~/api/read-input';
 import { undoEmailChange } from '~/workflows/account/email-undo';
 
 export async function POST(
-    { body, scope }: MedusaRequest<unknown>,
+    { body, scope }: MedusaRequest,
     response: MedusaResponse<EmailUndone>,
 ): Promise<void> {
     const { code } = readInput(CodeInput, body);

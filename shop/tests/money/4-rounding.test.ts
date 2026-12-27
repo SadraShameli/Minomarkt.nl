@@ -85,16 +85,16 @@ async function rowsOf(
     const rows = await readRowsOf(orderId, kind);
     return rows
         .flatMap((row) =>
-            !leftOut.has(row.sourceId)
-                ? [
+            leftOut.has(row.sourceId)
+                ? []
+                : [
                       {
                           kind,
                           part: row.part,
                           vatRate: row.vatRate,
                           ...columnsOf(row),
                       },
-                  ]
-                : [],
+                  ],
         )
         .toSorted(
             (a, b) => b.part.localeCompare(a.part) || a.vatRate - b.vatRate,

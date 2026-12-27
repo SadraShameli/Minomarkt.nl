@@ -17,7 +17,6 @@ import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { SplitTitle } from '~/components/motion/split-title';
 import { FoldCard, FoldCards } from '~/components/page/fold-cards';
 import { unbroken } from '~/lib/unbroken';
-
 import { type AdaptConverters, SiteText } from '~/views/parts/site-text';
 import { Blocks } from '~/views/render-blocks';
 import type { PageContent, SearchParams } from '~/views/types';

@@ -112,7 +112,7 @@ export function ReportTable({ block, hidden, sorting }: ReportTableProps) {
     );
     if (block.rows.length === 0) {
         return (
-            <Text className="px-6 py-4 text-ui-fg-subtle" size="small">
+            <Text className="text-ui-fg-subtle px-6 py-4" size="small">
                 {t('nothing')}
             </Text>
         );

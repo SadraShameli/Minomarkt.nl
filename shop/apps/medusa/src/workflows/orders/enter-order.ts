@@ -44,10 +44,10 @@ import { placeOrder } from '../place/place-order.ts';
 import { removeCarts } from '../running/clean-up/carts.ts';
 import { queuePaymentLink } from './queue-payment-link.ts';
 
-const PAYMENT_CAN_FOLLOW: readonly (ProblemCode | undefined)[] = [
+const PAYMENT_CAN_FOLLOW: readonly (ProblemCode | undefined)[] = new Set([
     ProblemCode.PaymentNotPossible,
     ProblemCode.PaymentUnanswered,
-];
+]);
 
 export type OrderToPreview = Omit<EnterOrderInput, 'expectedTotalCents'>;
 
@@ -260,7 +260,7 @@ async function startByLink(
         });
         return result.payAddress;
     } catch (error) {
-        if (!PAYMENT_CAN_FOLLOW.includes(readProblem(error)?.code)) {
+        if (!PAYMENT_CAN_FOLLOW.has(readProblem(error)?.code)) {
             throw error;
         }
         return null;

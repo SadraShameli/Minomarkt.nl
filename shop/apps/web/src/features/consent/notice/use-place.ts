@@ -1,9 +1,9 @@
 import { PageType } from '@minomarkt/shared/shapes/measuring';
 import { type RefObject, useEffect, useState } from 'react';
 
+import { readCookie } from '~/features/consent/choice';
 import { currentPageType } from '~/features/measuring';
 
-import { readCookie } from '~/features/consent/choice';
 import { CONSENT_OPENER_MARK } from './opener-mark';
 
 const GAP = 12;
@@ -53,13 +53,16 @@ export function overlaps(one: Edges, other: Edges, gap = 0): boolean {
 export function standsBesideOrder(page: PageType, cookies: string): boolean {
     switch (page) {
         case PageType.Product:
-        case PageType.Bundle:
+        case PageType.Bundle: {
             return true;
+        }
         case PageType.Cart:
-        case PageType.Checkout:
+        case PageType.Checkout: {
             return FILLED_CART.test(readCookie(cookies, CART_COOKIE) ?? '');
-        default:
+        }
+        default: {
             return false;
+        }
     }
 }
 

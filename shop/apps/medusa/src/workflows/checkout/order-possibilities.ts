@@ -79,15 +79,15 @@ interface WantedVariant {
     readonly variantId: string;
 }
 
-const UNPAID: readonly OrderState[] = [
+const UNPAID: readonly OrderState[] = new Set([
     OrderState.WaitingForPayment,
     OrderState.PaymentExpired,
-];
+]);
 
-const CANCELLED: readonly OrderState[] = [
+const CANCELLED: readonly OrderState[] = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
-];
+]);
 
 const YES = { possible: true } as const;
 
@@ -112,7 +112,7 @@ function payOnline({
     refusal,
     state,
 }: PossibilityFacts): Possibility {
-    const isOpen = UNPAID.includes(state) || TO_BE_PICKED_UP.includes(state);
+    const isOpen = UNPAID.has(state) || TO_BE_PICKED_UP.includes(state);
     if (!isOpen || openCents <= 0) {
         return no(notNow(state));
     }
@@ -131,7 +131,7 @@ function payInShop({
     refusal,
     state,
 }: PossibilityFacts): Possibility {
-    if (!UNPAID.includes(state)) {
+    if (!UNPAID.has(state)) {
         return no(notNow(state));
     }
     if (refusal !== null) {
@@ -162,15 +162,15 @@ function withdraw({
     return when(
         ordering.withdrawalEnabled &&
             coolingOff !== CoolingOff.None &&
-            !UNPAID.includes(state) &&
-            !CANCELLED.includes(state),
+            !UNPAID.has(state) &&
+            !CANCELLED.has(state),
         notNow(state),
     );
 }
 
 export function orderPossibilities(facts: PossibilityFacts): Possibilities {
     const { state } = facts;
-    const isUnpaid = UNPAID.includes(state);
+    const isUnpaid = UNPAID.has(state);
     return {
         pay: payOnline(facts),
         otherWay: payInShop(facts),

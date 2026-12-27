@@ -157,9 +157,11 @@ export async function readDishContent(
             ),
             readVatClasses(scope, [productId]),
         ]);
-    const variantsOfChoices = ownChoices.map(({ variant_id }) => variant_id);
+    const variantsOfChoices = new Set(
+        ownChoices.map(({ variant_id }) => variant_id),
+    );
     const variant = product.variants.find(
-        ({ id }) => !variantsOfChoices.includes(id),
+        ({ id }) => !variantsOfChoices.has(id),
     );
     const prices = await readMedusaPrices(
         scope,

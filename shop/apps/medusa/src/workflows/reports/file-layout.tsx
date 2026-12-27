@@ -142,14 +142,18 @@ function Bars({ bars }: Pick<Block<typeof ReportBlockKind.Bars>, 'bars'>) {
 
 function contentOf(block: ReportBlock): ReactNode {
     switch (block.kind) {
-        case ReportBlockKind.Figures:
+        case ReportBlockKind.Figures: {
             return <Figures figures={block.figures} />;
-        case ReportBlockKind.Table:
+        }
+        case ReportBlockKind.Table: {
             return <Rows columns={block.columns} rows={block.rows} />;
-        case ReportBlockKind.Bars:
+        }
+        case ReportBlockKind.Bars: {
             return <Bars bars={block.bars} />;
-        case ReportBlockKind.Text:
+        }
+        case ReportBlockKind.Text: {
             return <p>{block.text}</p>;
+        }
     }
 }
 
@@ -194,7 +198,7 @@ export function reportPage(view: ReportView, frame: FileFrame): string {
                 <meta charSet="utf-8" />
                 <title>{view.title}</title>
             </head>
-            <body className="m-0 bg-white p-[14mm] font-sheet text-[10pt]/[1.4] text-black print:p-0">
+            <body className="font-sheet m-0 bg-white p-[14mm] text-[10pt]/[1.4] text-black print:p-0">
                 <ReportSheet view={view} {...frame} />
             </body>
         </html>,

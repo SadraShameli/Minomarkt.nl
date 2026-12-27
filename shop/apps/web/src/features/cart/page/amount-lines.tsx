@@ -6,9 +6,8 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
-import { AmountRow, TotalRow, vatLabel, vatPerRate } from '~/features/order';
-
 import { useCart } from '~/features/cart/cart-provider';
+import { AmountRow, TotalRow, vatLabel, vatPerRate } from '~/features/order';
 
 function couponLabel({ code, pieces }: CartView['coupons'][number]): string {
     const label = `Kortingscode ${code.toUpperCase()}`;

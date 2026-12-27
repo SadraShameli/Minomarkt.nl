@@ -108,27 +108,37 @@ function drinkOf(address: string): KindName {
 
 function kindIn(kind: CategoryKind, address: string): KindName | null {
     switch (kind) {
-        case CategoryKind.TurkishPizza:
+        case CategoryKind.TurkishPizza: {
             return 'turkishPizza';
-        case CategoryKind.Pizza:
+        }
+        case CategoryKind.Pizza: {
             return 'pizza';
-        case CategoryKind.Kapsalon:
+        }
+        case CategoryKind.Kapsalon: {
             return address.startsWith('kapsalon') ? 'kapsalon' : null;
-        case CategoryKind.Platters:
+        }
+        case CategoryKind.Platters: {
             return address.includes('schotel') ? 'platter' : null;
-        case CategoryKind.Salads:
+        }
+        case CategoryKind.Salads: {
             return 'salad';
-        case CategoryKind.Wraps:
+        }
+        case CategoryKind.Wraps: {
             return address.startsWith('wrap') ? 'wrap' : 'sandwich';
-        case CategoryKind.Desserts:
+        }
+        case CategoryKind.Desserts: {
             return address.includes('baklava') ? 'baklava' : null;
-        case CategoryKind.Burgers:
+        }
+        case CategoryKind.Burgers: {
             return snackOf(address);
-        case CategoryKind.Drinks:
+        }
+        case CategoryKind.Drinks: {
             return drinkOf(address);
+        }
         case CategoryKind.Calzone:
-        case CategoryKind.Kumpir:
+        case CategoryKind.Kumpir: {
             return null;
+        }
     }
 }
 

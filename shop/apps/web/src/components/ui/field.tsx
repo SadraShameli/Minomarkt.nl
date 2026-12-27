@@ -42,7 +42,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="field-group"
             className={cn(
-                'grid w-full grid-cols-1 gap-space-20 desktop:grid-cols-2 max-desktop:min-[350px]:has-data-[width=paired]:grid-cols-2 max-desktop:min-[350px]:has-data-[width=paired]:[&>:not([data-width=paired])]:col-span-full',
+                'grid w-full grid-cols-1 gap-space-20 max-desktop:min-[350px]:has-data-[width=paired]:grid-cols-2 desktop:grid-cols-2 max-desktop:min-[350px]:has-data-[width=paired]:[&>:not([data-width=paired])]:col-span-full',
                 className,
             )}
             {...props}
@@ -134,7 +134,7 @@ function FieldChoice({ className, ...props }: React.ComponentProps<'label'>) {
         <label
             data-slot="field-choice"
             className={cn(
-                'group/field-choice grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-space-14 rounded-corner-22 border-2 border-transparent bg-primary-100 px-space-18 py-space-14 leading-[1.35] transition-[background-color,border-color] hover:bg-primary-200 has-data-checked:border-primary-700 has-data-checked:bg-primary-100 has-data-checked:hover:bg-primary-100 has-focus-visible:field-focus',
+                'group/field-choice grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-space-14 rounded-corner-22 border-2 border-transparent bg-primary-100 px-space-18 py-space-14 leading-[1.35] transition-[background-color,border-color] hover:bg-primary-200 has-focus-visible:field-focus has-data-checked:border-primary-700 has-data-checked:bg-primary-100 has-data-checked:hover:bg-primary-100',
                 className,
             )}
             {...props}

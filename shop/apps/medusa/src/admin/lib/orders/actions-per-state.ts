@@ -43,10 +43,10 @@ const ACTION_OF_STEP: Readonly<Partial<Record<OrderState, OrderAction>>> = {
     [OrderState.NotPickedUp]: OrderAction.NotPickedUp,
 };
 
-const DELAYED_IN: readonly OrderState[] = [
+const DELAYED_IN: readonly OrderState[] = new Set([
     OrderState.Received,
     OrderState.Preparing,
-];
+]);
 
 const OWNER_ACTIONS: readonly (readonly [
     OrderAction,
@@ -94,7 +94,7 @@ function stepsOf(state: OrderState): OrderAction[] {
 function staffActions(state: OrderState): OrderAction[] {
     return [
         ...stepsOf(state),
-        ...(DELAYED_IN.includes(state) ? [OrderAction.Delay] : []),
+        ...(DELAYED_IN.has(state) ? [OrderAction.Delay] : []),
         ...(ORDER_STEPS[state].includes(OrderState.CancelRequested)
             ? [OrderAction.Cancel]
             : []),
@@ -145,14 +145,16 @@ export function whyNotNow(
     now: Date,
 ): ActionReason | null {
     switch (action) {
-        case OrderAction.NotPickedUp:
+        case OrderAction.NotPickedUp: {
             return pickup !== null && now < momentOf(pickup.day, pickup.end)
                 ? { key: 'notNow.after', values: { time: pickup.end } }
                 : null;
+        }
         case OrderAction.Delay:
-        case OrderAction.Move:
+        case OrderAction.Move: {
             return pickup === null ? { key: 'notNow.noTime' } : null;
-        case OrderAction.Refund:
+        }
+        case OrderAction.Refund: {
             if (leftToRefundCents !== 0) {
                 return null;
             }
@@ -162,7 +164,9 @@ export function whyNotNow(
                         ? 'notNow.notPaid'
                         : 'notNow.nothingToRefund',
             };
-        default:
+        }
+        default: {
             return null;
+        }
     }
 }

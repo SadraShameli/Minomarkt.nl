@@ -53,8 +53,8 @@ function changesOf(
     member: StaffMember,
 ): Partial<Checked> {
     const isSameList =
-        telegramNumbers.toSorted().join() ===
-        member.telegramNumbers.toSorted().join();
+        telegramNumbers.toSorted().join(',') ===
+        member.telegramNumbers.toSorted().join(',');
     return {
         ...(email !== member.email && { email }),
         ...(name !== member.name && { name }),

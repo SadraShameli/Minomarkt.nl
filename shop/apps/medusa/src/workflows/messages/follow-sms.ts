@@ -29,10 +29,11 @@ async function followOne(
     const system = scope.resolve<SystemService>(SYSTEM_MODULE);
     const state = await readSmsState(row.service_number, row.receiver);
     switch (state) {
-        case SmsState.Delivered:
+        case SmsState.Delivered: {
             await system.updateMessages({ id: row.id, result: state });
             return;
-        case SmsState.Failed:
+        }
+        case SmsState.Failed: {
             await raiseSmsFailed(scope, row, SmsFault.NotDelivered);
             await system.updateMessages({
                 id: row.id,
@@ -40,8 +41,10 @@ async function followOne(
                 state: MessageState.Failed,
             });
             return;
-        case SmsState.Underway:
+        }
+        case SmsState.Underway: {
             return;
+        }
     }
 }
 

@@ -1,8 +1,8 @@
 import { StepList } from '~/components/page/step-list';
 import { Words } from '~/components/page/words';
 import type { ArticleSummary } from '~/server/content';
-
 import { ArticleRow } from '~/views/parts/article-row';
+
 import type { HomeSteps } from './home-data';
 import { LayerReveal } from './layer-reveal';
 import { Layer } from './layers';

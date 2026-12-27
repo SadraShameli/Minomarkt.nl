@@ -46,7 +46,7 @@ function fieldAt(fields: readonly Field[], path: string): Named {
     for (const field of fields) {
         if ('name' in field && field.name === name) {
             return rest.length === 0
-                ? (field as Named)
+                ? field
                 : fieldAt((field as Named).fields ?? [], rest.join('.'));
         }
         if (!('name' in field) && 'fields' in field) {

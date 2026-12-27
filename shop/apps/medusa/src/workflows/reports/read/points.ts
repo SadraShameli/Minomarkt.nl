@@ -160,10 +160,12 @@ function expiriesOf(
             if (next !== null && next.at < until) {
                 coming.push({ ...next, customerId });
             }
-        } catch (cause) {
+        } catch (error) {
             unknown += 1;
             captureException(
-                new Error('The next expiry of points is unknown', { cause }),
+                new Error('The next expiry of points is unknown', {
+                    cause: error,
+                }),
             );
         }
     }

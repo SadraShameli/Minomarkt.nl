@@ -16,14 +16,16 @@ export const saveNumbersStep = createStep(
         await refuseUsedNumbers(container, telegramNumbers, staffId);
         const { accounts } = await requireMember(container, staffId);
         const staff = staffOf(container);
-        const kept = accounts.map(({ telegram_user_id }) => telegram_user_id);
+        const kept = new Set(
+            accounts.map(({ telegram_user_id }) => telegram_user_id),
+        );
         const gone = accounts.filter(
             ({ telegram_user_id }) =>
                 !telegramNumbers.includes(telegram_user_id),
         );
         const added = await staff.createStaffAccounts(
             telegramNumbers
-                .filter((number) => !kept.includes(number))
+                .filter((number) => !kept.has(number))
                 .map((number) => ({
                     staff_member_id: staffId,
                     telegram_user_id: number,

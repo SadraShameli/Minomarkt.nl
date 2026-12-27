@@ -1,4 +1,4 @@
-const CONNECT_MILLISECONDS = 5_000;
+const CONNECT_MILLISECONDS = 5000;
 
 export async function withRedis<T>(
     address: string,

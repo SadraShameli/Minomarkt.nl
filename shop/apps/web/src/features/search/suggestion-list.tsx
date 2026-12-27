@@ -244,7 +244,7 @@ export function SuggestionList({
             className={cn(
                 '@container',
                 look === SuggestionLook.Field &&
-                    'max-h-[calc(min(560px,var(--available-height))-var(--list-cut,0px))] overflow-x-hidden overflow-y-auto overscroll-contain p-[11px] [scrollbar-color:var(--color-primary-300)_transparent] [scrollbar-gutter:stable_both-edges] [scrollbar-width:thin] desktop:p-[18px]',
+                    'max-h-[calc(min(560px,var(--available-height))-var(--list-cut,0px))] [scrollbar-width:thin] [scrollbar-color:var(--color-primary-300)_transparent] [scrollbar-gutter:stable_both-edges] overflow-x-hidden overflow-y-auto overscroll-contain p-[11px] desktop:p-[18px]',
             )}
             ref={ownScroller}
         >

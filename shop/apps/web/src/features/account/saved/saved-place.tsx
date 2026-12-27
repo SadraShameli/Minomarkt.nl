@@ -48,7 +48,7 @@ function useFreshList(shownIds: readonly Id[]): void {
     const router = useRouter();
     const { isSignedIn, savedDishIds } = useVisitor();
     const refreshWhenOther = useEffectEvent(() => {
-        if (isSignedIn && savedDishIds.join() !== shownIds.join()) {
+        if (isSignedIn && savedDishIds.join(',') !== shownIds.join(',')) {
             router.refresh();
         }
     });

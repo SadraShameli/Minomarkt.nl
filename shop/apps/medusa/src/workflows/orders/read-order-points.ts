@@ -19,10 +19,10 @@ import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
 import { readRows, standingRows } from '../place/write-amount-rows.ts';
 import type { OrderPointsInput } from './order-points.ts';
 
-const REFUND_KINDS: readonly AmountRowKind[] = [
+const REFUND_KINDS: readonly AmountRowKind[] = new Set([
     AmountRowKind.Refund,
     AmountRowKind.RefundFailed,
-];
+]);
 
 export async function readCustomerOf(
     scope: MedusaContainer,
@@ -69,7 +69,7 @@ export async function readOrderPoints(
         isPaidOnline: booked.length > 0,
         totalCents: total((line) => line.net_cents),
         refundedCents: -standingRows(ledger)
-            .filter(({ kind }) => REFUND_KINDS.includes(kind))
+            .filter(({ kind }) => REFUND_KINDS.has(kind))
             .reduce((sum, row) => sum + row.net_cents, 0),
         depositCents: depositOf(lines),
         pointsDiscountCents: total((line) => line.points_cents),

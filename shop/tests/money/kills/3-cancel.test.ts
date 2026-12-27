@@ -31,10 +31,10 @@ import {
 
 const REASON = 'Klant is ziek';
 
-const REQUESTED: readonly OrderState[] = [
+const REQUESTED: readonly OrderState[] = new Set([
     OrderState.CancelRequested,
     OrderState.Cancelled,
-];
+]);
 
 interface OrderToCancel {
     readonly isPaid: boolean;
@@ -100,7 +100,7 @@ describe('a cancel that stops before any write', () => {
                 check: async ({ orderId, readStock }, { runJob }) => {
                     const reached = await shop.readState(orderId);
                     await runJob();
-                    if (!REQUESTED.includes(reached)) {
+                    if (!REQUESTED.has(reached)) {
                         await startCancel(shop.scope, cancellation(orderId));
                     }
                     if (isRefused) {

@@ -130,29 +130,33 @@ function explain(problem: ShopProblem): Pick<OrderRefusal, 'key' | 'values'> {
                 values,
             };
         }
-        case ProblemCode.RefundTooMuch:
+        case ProblemCode.RefundTooMuch: {
             return {
                 key: 'problems.refund_too_much',
                 values: { amount: amountText(problem.values.maximumCents) },
             };
+        }
         case ProblemCode.TimeFull:
-        case ProblemCode.TimeNotOffered:
+        case ProblemCode.TimeNotOffered: {
             return {
                 key: `problems.${problem.code}`,
                 values: { start: problem.values.start },
             };
-        case ProblemCode.TooManyAttempts:
+        }
+        case ProblemCode.TooManyAttempts: {
             return {
                 key: 'problems.too_many_attempts',
                 values: { seconds: problem.values.waitSeconds },
             };
-        default:
+        }
+        default: {
             return {
                 key: hasText(problem.code)
                     ? `problems.${problem.code}`
                     : 'problems.general',
                 values: {},
             };
+        }
     }
 }
 

@@ -83,13 +83,16 @@ export function toggle(label: string, start: boolean): ToggleSetting {
 function fieldOf(name: string, setting: DesignSetting): Field {
     const { label } = setting;
     switch (setting.kind) {
-        case SettingKind.Categories:
+        case SettingKind.Categories: {
             return shopItems({ kind: ShopItemKind.Category, label, name });
-        case SettingKind.Products:
+        }
+        case SettingKind.Products: {
             return shopItems({ kind: ShopItemKind.Dish, label, name });
-        case SettingKind.Image:
+        }
+        case SettingKind.Image: {
             return photo({ label, name });
-        case SettingKind.Text:
+        }
+        case SettingKind.Text: {
             return {
                 admin: { placeholder: setting.start },
                 defaultValue: setting.start,
@@ -97,13 +100,15 @@ function fieldOf(name: string, setting: DesignSetting): Field {
                 name,
                 type: 'text',
             };
-        case SettingKind.Toggle:
+        }
+        case SettingKind.Toggle: {
             return {
                 defaultValue: setting.start,
                 label,
                 name,
                 type: 'checkbox',
             };
+        }
     }
 }
 
@@ -137,22 +142,27 @@ function shapeOf(
     { categoryIds, dishIds }: KnownItems,
 ): z.ZodType<Id[] | Photo | boolean | string | null> {
     switch (setting.kind) {
-        case SettingKind.Categories:
+        case SettingKind.Categories: {
             return knownIds(categoryIds);
-        case SettingKind.Products:
+        }
+        case SettingKind.Products: {
             return knownIds(dishIds);
-        case SettingKind.Image:
+        }
+        case SettingKind.Image: {
             return Photo.nullish().transform((shown) => shown ?? null);
-        case SettingKind.Text:
+        }
+        case SettingKind.Text: {
             return z
                 .string()
                 .nullish()
                 .transform((words) => words?.trim() || setting.start);
-        case SettingKind.Toggle:
+        }
+        case SettingKind.Toggle: {
             return z
                 .boolean()
                 .nullish()
                 .transform((isOn) => isOn ?? setting.start);
+        }
     }
 }
 

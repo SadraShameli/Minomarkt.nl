@@ -94,7 +94,7 @@ function know(changes: object = {}, email: string | null = 'a@example.test') {
 
 async function problemOf(input: SendOrderMessageInput) {
     const error: unknown = await sendOrderMessage(scope, input).catch(
-        (thrown: unknown) => thrown,
+        (error: unknown) => error,
     );
     return readProblem(error)?.code;
 }

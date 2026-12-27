@@ -84,20 +84,24 @@ export async function lookAtAccountLink(
         }
         case LinkKind.ClaimOrders:
         case LinkKind.EmailChange:
-        case LinkKind.SetPassword:
+        case LinkKind.SetPassword: {
             return view;
-        case LinkKind.EmailUndo:
+        }
+        case LinkKind.EmailUndo: {
             return { ...view, email: null };
-        case LinkKind.Privacy:
+        }
+        case LinkKind.Privacy: {
             return {
                 ...view,
                 email: null,
                 privacyKind: await readPrivacyKind(scope, subject),
             };
+        }
         case LinkKind.Newsletter:
         case LinkKind.ShopMailbox:
-        case LinkKind.StockAlert:
+        case LinkKind.StockAlert: {
             return throwProblem(ProblemCode.LinkUnknown, {});
+        }
     }
 }
 
