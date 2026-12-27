@@ -10,12 +10,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     addDish,
+    askReviewQuestion,
+    askWithdrawal,
     cancelOrder,
     changeLine,
     changeWayOfPaying,
     checkOrderPass,
     findAddress,
     makeCart,
+    orderAgain,
     placeOrder,
     readCart,
     readCustomerOfSession,
@@ -414,6 +417,17 @@ describe('no good answer', () => {
         ],
         ['cancel', () => cancelOrder(OWN_ORDER, ACTION)],
         ['returned', () => settlePayment(OWN_ORDER)],
+        ['withdraw', () => askWithdrawal(OWN_ORDER, ACTION)],
+        ['review-question', () => askReviewQuestion(OWN_ORDER)],
+        [
+            'again',
+            () =>
+                orderAgain(OWN_ORDER, {
+                    ...ACTION,
+                    cartId: null,
+                    fromLink: false,
+                }),
+        ],
     ])('waits 45 seconds for %s', async (address, tell) => {
         const timeout = vi.spyOn(AbortSignal, 'timeout');
         ask.mockResolvedValue(new Response(null, { status: 404 }));
