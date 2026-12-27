@@ -127,10 +127,10 @@ async function readOrders(
     if (orderIds.length === 0) {
         return new Map();
     }
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords({ order_id: [...orderIds] });
-    const [moneyOf, names, bookings] = await Promise.all([
+    const [records, moneyOf, names, bookings] = await Promise.all([
+        scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderRecords({ order_id: [...orderIds] }),
         readMoneyRows(scope, orderIds),
         readNames(scope, orderIds),
         scope
