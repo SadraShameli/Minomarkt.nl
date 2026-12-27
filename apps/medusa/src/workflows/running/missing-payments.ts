@@ -5,6 +5,7 @@ import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
 import { MollieResult, readRowsSince } from '~/modules/mollie/client';
+import { ListAtMollie } from '~/modules/mollie/schemas';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
@@ -82,7 +83,7 @@ export async function readMissingPayments(
     const answer = await readRowsSince(
         PaymentToFind,
         (mollie, part) => mollie.payments.list(part),
-        (page) => page.result.embedded.payments,
+        ListAtMollie.Payments,
         subMinutes(restoredAt, MINUTES_BEFORE),
     );
     if (answer.result !== MollieResult.Done) {

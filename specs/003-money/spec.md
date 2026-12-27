@@ -128,11 +128,11 @@ This part is the ground under all others. It has no page of its own.
 | Subject | Agreement |
 | --- | --- |
 | Time | The client stops each request after 10 seconds (`timeoutMs`) and never repeats one by itself (`retryConfig`). After that the result is `no_answer`, never "failed", because the request may still have arrived |
-| Answers | The client checks every answer with its own shape. An accepted payment or refund that it does not recognise is read again with ours, from the text of the answer, so its number is kept. Only when that fails too the result is `no_answer` |
+| Answers | The client checks every answer with its own shape. An accepted payment, refund or page of a list that it does not recognise is read again with ours, from the text of the answer. So a number is kept, and one odd old row does not hide a whole list. Only when that fails too the result is `no_answer`. Lists are asked page by page, and only the start of the next page is taken from Mollie's link |
 | Keys | `mino-pay:<attempt id>`, `mino-refund:<refund record id>`, `mino-return:<attempt id>:<number of the try>` |
 | Finding back | Each payment and refund has its key in Mollie's `metadata`. Mollie forgets a key after an hour. So before a refund is sent, the provider reads the refunds of that payment and takes the one with the same key. For a payment that stays `creating` longer than 50 minutes the job looks in Mollie's list the same way. A card payment without an answer is never sent again, because its token works once and is not stored: the job looks in the list at once, and when our key is not there the attempt is `failed` |
 | Refund number | The provider adds `{ key: number }` to `refunds` in the data it returns. Medusa stores that as `payment.data`. `sendRefund` reads it from there and fills `refund_record` |
-| Closing | Our step `close-attempt` closes at Mollie itself and writes `canceled` or `replaced`. Medusa throws away what a provider answers to `deletePayment`, so the provider's own closing is only a second safety |
+| Closing | Our step `close-attempt` closes at Mollie itself and writes `canceled` or `replaced`. Medusa throws away what a provider answers to `deletePayment`, so the provider closes nothing itself. A payment that Mollie cannot close and that is paid after all follows M3 |
 | Where it may go | `mayLeave` of P01: pretend Mollie in `local`, only a `test_` key in `test` |
 
 **Refund that got no answer.** Medusa blocks the same key for 15 minutes while its row is `pending` (`PENDING_REFUND_RECOVERY_MS`). The job tries again after that. The order shows "requested" in the meantime, without an alert in the first 20 minutes.

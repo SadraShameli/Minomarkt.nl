@@ -19,6 +19,7 @@ import {
     readChargeback,
     readChargebacksSince,
     readPayment,
+    readPaymentsSince,
     readRefund,
     readRefundsSince,
     refundPayment,
@@ -548,6 +549,129 @@ describe('an accepted answer that the client of Mollie does not know', () => {
         });
 
         expect(valueOf(answer).id).toBe('re_made');
+        await server.stop();
+    });
+});
+
+describe('a page that the client of Mollie does not know', () => {
+    const refund = {
+        id: 're_odd',
+        paymentId: 'tr_1',
+        status: 'refunded',
+        amount: { currency: 'EUR', value: '1.00' },
+        createdAt: '2027-01-09T12:00:00+00:00',
+    };
+
+    function page(name: string, rows: readonly object[], next?: string) {
+        return hal({
+            count: rows.length,
+            _embedded: { [name]: rows },
+            _links: {
+                self: LINK,
+                previous: null,
+                next: next === undefined ? null : { href: next, type: HAL },
+                documentation: LINK,
+            },
+        });
+    }
+
+    it('with a refund without metadata does not stop a refund', async () => {
+        const server = answerWith(({ method }) =>
+            method === 'POST'
+                ? hal(
+                      {
+                          ...refund,
+                          id: 're_new',
+                          metadata: { key: refundKey('1') },
+                      },
+                      201,
+                  )
+                : page('refunds', [refund]),
+        );
+
+        expect(valueOf(await readRefundsSince(LONG_AGO))).toMatchObject([
+            { id: 're_odd', key: null, amountCents: 100 },
+        ]);
+        const answer = await refundPayment({
+            paymentId: 'tr_1',
+            key: refundKey('1'),
+            amountCents: 100,
+        });
+        expect(valueOf(answer).id).toBe('re_new');
+        await server.stop();
+    });
+
+    it('with a payment without an address keeps its rows', async () => {
+        const server = answerWith(() =>
+            page('payments', [
+                {
+                    resource: 'payment',
+                    id: 'tr_old',
+                    mode: 'test',
+                    description: 'Bestelling 1',
+                    profileId: 'pfl_invented',
+                    sequenceType: 'oneoff',
+                    billingAddress: null,
+                    status: 'open',
+                    amount: { currency: 'EUR', value: '12.45' },
+                    method: 'ideal',
+                    metadata: null,
+                    createdAt: '2027-01-09T12:00:00+00:00',
+                    _links: { self: LINK, dashboard: LINK, checkout: LINK },
+                },
+            ]),
+        );
+
+        expect(valueOf(await readPaymentsSince(LONG_AGO))).toMatchObject([
+            { id: 'tr_old', amountCents: 1245, payAddress: LINK.href },
+        ]);
+        await server.stop();
+    });
+
+    it('is followed by the next page, until an older row', async () => {
+        const server = answerWith(({ url }) =>
+            new URL(url).searchParams.has('from')
+                ? page('refunds', [{ ...refund, id: 're_last' }])
+                : page(
+                      'refunds',
+                      [refund],
+                      'https://mollie.example.test/v2/refunds?from=re_last',
+                  ),
+        );
+
+        expect(
+            valueOf(await readRefundsSince(LONG_AGO)).map(({ id }) => id),
+        ).toEqual(['re_odd', 're_last']);
+        expect(
+            server.requests.map(({ url }) =>
+                new URL(url).searchParams.get('from'),
+            ),
+        ).toEqual([null, 're_last']);
+
+        server.requests.length = 0;
+        expect(
+            valueOf(await readRefundsSince(new Date('2027-01-10T00:00:00Z'))),
+        ).toEqual([]);
+        expect(server.requests).toHaveLength(1);
+        await server.stop();
+    });
+
+    it.each([
+        ['without its list', () => page('unheard', [refund])],
+        [
+            'with a row that we cannot read',
+            () => page('refunds', [{ ...refund, amount: null }]),
+        ],
+        [
+            'with a next page without a place to start',
+            () => page('refunds', [refund], 'https://mollie.example.test/'),
+        ],
+    ])('is no answer %s', async (_name, make) => {
+        const server = answerWith(make);
+
+        expect(await readRefundsSince(LONG_AGO)).toMatchObject({
+            result: MollieResult.NoAnswer,
+        });
         await server.stop();
     });
 });
