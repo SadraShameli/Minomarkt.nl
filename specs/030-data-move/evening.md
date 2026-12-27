@@ -594,7 +594,7 @@ Planned 01:00 | at most 5 min | ready by 07:30 | measured: – | decides: lead
 1. In Dokploy, tab "Environment": `SHOP_MODE` gets `live`. Save. All programs read it from there.
 2. Open the tab again and read the line back. `MEDUSA_PUBLISHABLE_KEY` stays as it is: the new database has this key already, from `write/.env-evening`.
 
-- **Good:** the line says exactly `live`, in small letters and without a space. Another word stops `migrate` and with it the deploy of step 13, and names `SHOP_MODE`. **`test` and `local` do not stop anything**: with `test` the shop looks good and sends no mail, and with `local` the staff address also asks no second step. So step 13 reads it from the program itself. No program runs, so nothing can start in the wrong mode; the new value counts from step 13.
+- **Good:** the line says exactly `live`, in small letters and without a space. Another word stops `migrate` and with it the deploy of step 13, and names `SHOP_MODE`. **`test` does not stop anything**: the shop looks good and sends no mail. So step 13 reads it from the program itself. No program runs, so nothing can start in the wrong mode; the new value counts from step 13.
 - **When it fails:** set it again.
 
 ### 13. The first release
