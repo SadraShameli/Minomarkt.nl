@@ -35,8 +35,6 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/medusa/src/workflows/documents/render-document.ts': OWN_PROGRAM,
     'apps/medusa/src/workflows/measuring/send-algolia-order.ts':
         OutsideService.Statistics,
-    'apps/medusa/src/workflows/running/read-speed.ts':
-        OutsideService.ErrorReports,
     'apps/medusa/src/workflows/search/page-documents.ts': OWN_PROGRAM,
     'apps/medusa/src/workflows/settings/ask-service.ts':
         OutsideService.KeyCheck,

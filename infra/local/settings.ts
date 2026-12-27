@@ -114,7 +114,6 @@ export async function prepareSettings(file = FILE) {
         ),
         WORKER_MODE: 'server',
         MEDUSA_DISABLE_TELEMETRY: 'true',
-        MEASUREMENTS_FOLDER: keptFolder('measurements'),
         PHOTOS_FOLDER: keptFolder('photos'),
     };
     await keepSettings(settings, file);

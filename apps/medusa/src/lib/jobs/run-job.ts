@@ -2,7 +2,6 @@ import path from 'node:path';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { measureJob } from '@minomarkt/observing/measuring';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -171,7 +170,7 @@ async function runTurn(
     }
     let result: JobResult | null;
     try {
-        result = await measureJob(job, async () => (await work(scope)) ?? null);
+        result = (await work(scope)) ?? null;
     } catch (error) {
         const text = await noteFailure(scope, { id, job, times, turn }, error);
         return { outcome: JobOutcome.Failed, error: text };

@@ -59,7 +59,7 @@ COPY --from=build --exclude=**/node_modules /shop/packages ./packages
 COPY --from=build /shop/apps/medusa/.medusa/server ./apps/medusa/.medusa/server
 COPY --from=build --exclude=**/node_modules --exclude=**/.next /shop/apps/web ./apps/web
 COPY --from=build --chown=bun:bun /shop/apps/web/.next ./apps/web/.next
-RUN install --directory --owner=bun --group=bun /measurements /photos
+RUN install --directory --owner=bun --group=bun /photos
 USER bun
 EXPOSE 3000 9000
 HEALTHCHECK --interval=30s --timeout=60s --start-period=3m --start-interval=2s --retries=3 \

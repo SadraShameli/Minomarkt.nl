@@ -27,7 +27,6 @@ const MAY_BE_EMPTY = [
     'CERTIFICATE_RESOLVER',
     'SENTRY_ORGANIZATION',
     'SENTRY_PROJECT',
-    'SENTRY_READ_KEY',
     'TEST_RECEIVERS',
 ];
 const COMPLETED = { condition: 'service_completed_successfully' };

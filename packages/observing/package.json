@@ -3,12 +3,10 @@
     "version": "0.1.0",
     "private": true,
     "type": "module",
-    "description": "Error reports without personal data, and measuring slow pages.",
+    "description": "Error reports without personal data.",
     "exports": {
         ".": "./src/index.ts",
         "./clean": "./src/clean.ts",
-        "./measuring": "./src/measuring.ts",
-        "./profile": "./src/profile.ts",
         "./redis": "./src/redis.ts",
         "./report-options": "./src/report-options.ts",
         "./sentry": "./src/sentry.ts",
@@ -19,8 +17,7 @@
     },
     "dependencies": {
         "@minomarkt/shared": "workspace:*",
-        "@sentry/bun": "catalog:",
-        "zod": "catalog:"
+        "@sentry/bun": "catalog:"
     },
     "devDependencies": {
         "@types/bun": "catalog:",
