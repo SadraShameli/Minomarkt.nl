@@ -312,15 +312,18 @@ describe('a screen with a role', () => {
         );
     });
 
-    it('is counted and written down when it is personal', async () => {
-        await openPersonal(shop, ScreenCode.Order, 'order_1');
-        expect(countAttempt).toHaveBeenCalledWith(
-            'admin_personal_data',
-            'staff_1|telegram|oc',
+    it.each([
+        ['counter_view', ScreenCode.Order, 'oc'],
+        ['admin_personal_data', ScreenCode.Customer, 'cu'],
+    ])('is counted as %s and written down', async (limit, code, screen) => {
+        await openPersonal(shop, code, 'subject_1');
+        expect(countAttempt).toHaveBeenCalledExactlyOnceWith(
+            limit,
+            `staff_1|telegram|${screen}`,
         );
-        expect(logView).toHaveBeenCalledWith(
+        expect(logView).toHaveBeenCalledExactlyOnceWith(
             scope,
-            expect.objectContaining({ screen: 'oc', subject: 'order_1' }),
+            expect.objectContaining({ screen, subject: 'subject_1' }),
         );
     });
 });

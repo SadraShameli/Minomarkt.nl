@@ -75,7 +75,7 @@ describe("Medusa's own workflows for a line", () => {
         scope = createMedusaContainer();
         scope.register({
             [ContainerRegistrationKeys.QUERY]: asValue({
-                graph: async () => ({ data: cart }),
+                graph: async () => ({ data: [cart] }),
             }),
             [Modules.LOCKING]: asValue({
                 acquire: async () => {},

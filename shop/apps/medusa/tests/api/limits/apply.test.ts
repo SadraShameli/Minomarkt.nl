@@ -175,6 +175,7 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ['POST', `${CART}/lines/one/remove`, [LimitName.AjaxCart]],
     ['POST', `${CART}/lines/one/restore`, [LimitName.AjaxCart]],
     ['POST', `${CART}/points`, [LimitName.AjaxCart]],
+    ['POST', `${CART}/visit`, [LimitName.AjaxCart]],
     ['POST', `${CART}/details`, [LimitName.AjaxCart]],
     ['GET', '/store/shop/me/dishes', [LimitName.AjaxCart]],
     ['POST', '/store/shop/me/dishes', [LimitName.AjaxCart]],
@@ -227,7 +228,7 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     [
         'POST',
         `${ACCOUNT}/email`,
-        [LimitName.EmailChange, LimitName.MagicLinkEmail],
+        [LimitName.EmailChange, LimitName.LoginUser, LimitName.MagicLinkEmail],
     ],
     [
         'POST',
@@ -249,6 +250,10 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ['POST', '/admin/shop/people/find', [LimitName.AdminPersonalData]],
     ['POST', '/admin/shop/people/export', [LimitName.AdminPersonalData]],
     ['POST', '/admin/shop/requests/one/read', [LimitName.AdminPersonalData]],
+    ['GET', '/admin/customer-groups', [LimitName.AdminPersonList]],
+    ['GET', '/admin/customer-groups/one', [LimitName.AdminPersonList]],
+    ['GET', '/admin/customers', [LimitName.AdminPersonList]],
+    ['GET', '/admin/orders', [LimitName.AdminPersonList]],
 ];
 
 const ONLY_LOOKING = [

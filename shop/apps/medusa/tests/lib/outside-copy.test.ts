@@ -187,8 +187,17 @@ describe('sending', () => {
         });
     });
 
+    it('leaves nothing of a copy that never had to be sent', async () => {
+        const scope = makeScope();
+        await noteFailed(scope, makeSender(), copy.subject, new Error());
+        const nothing = makeSender({ send: async () => null });
+        await sendOutsideCopy(scope, nothing, copy.subject);
+        expect(await readOutsideCopy(scope, copy)).toBeNull();
+    });
+
     it('stops asking when there is nothing to send', async () => {
         const scope = makeScope();
+        await noteSent(scope, { ...copy, fingerprint: 'old' });
         await noteFailed(scope, makeSender(), copy.subject, new Error());
         const nothing = makeSender({ send: async () => null });
         await sendOutsideCopy(scope, nothing, copy.subject);

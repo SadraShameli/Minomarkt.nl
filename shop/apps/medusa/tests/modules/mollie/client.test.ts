@@ -212,8 +212,10 @@ describe('a payment', () => {
 describe('what is sent', () => {
     it('holds no more than the plan allows', async () => {
         const bodies: Promise<unknown>[] = [];
+        const keys: (string | null)[] = [];
         const server = answerWith((request) => {
             bodies.push(request.json());
+            keys.push(request.headers.get('idempotency-key'));
             return new Response(null, { status: 422 });
         });
         await createPayment({
@@ -226,9 +228,7 @@ describe('what is sent', () => {
             cardToken: 'tkn_invented',
         });
 
-        expect(server.requests[0]?.headers.get('idempotency-key')).toBe(
-            'mino-pay:molpay_1',
-        );
+        expect(keys).toEqual(['mino-pay:molpay_1']);
         expect(await bodies[0]).toEqual({
             amount: { currency: 'EUR', value: '12.45' },
             cardToken: 'tkn_invented',

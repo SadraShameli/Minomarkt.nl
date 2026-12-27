@@ -68,14 +68,14 @@ describe('signing in with a password of the old shop', () => {
         verify.mockRestore();
     });
 
-    it('makes no account and has no way back from another site', async () => {
+    it('makes no account and has no way back from another site', () => {
         const request = { body: { email: EMAIL, password: 'geheim-woord' } };
-        await expect(provider.register(request, identities)).rejects.toThrow(
+        expect(() => provider.register(request, identities)).toThrow(
             'not implemented',
         );
-        await expect(
-            provider.validateCallback(request, identities),
-        ).rejects.toThrow('not implemented');
+        expect(() => provider.validateCallback(request, identities)).toThrow(
+            'not implemented',
+        );
         expect(identities.create).not.toHaveBeenCalled();
     });
 });

@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -41,6 +42,9 @@ vi.mock('~/workflows/messages/raise-alert', () => ({
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 const { Brevo, Merchant } = OutsideCopyService;
 const logger = { error: vi.fn() };
+const locking = {
+    execute: <Result>(_key: string, work: () => Promise<Result>) => work(),
+};
 
 let rows: Row[];
 let scope: MedusaContainer;
@@ -128,9 +132,12 @@ beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
     logger.error.mockReset();
     rows = [];
-    const system = makeSystem();
+    const services = new Map<string, unknown>([
+        [SYSTEM_MODULE, makeSystem()],
+        [Modules.LOCKING, locking],
+    ]);
     scope = {
-        resolve: (name: string) => (name === SYSTEM_MODULE ? system : logger),
+        resolve: (name: string) => services.get(name) ?? logger,
     } as unknown as MedusaContainer;
 });
 

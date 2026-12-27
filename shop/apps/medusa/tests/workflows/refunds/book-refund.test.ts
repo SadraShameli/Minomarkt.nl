@@ -1,5 +1,10 @@
 import { refundAmounts, type RefundPart } from '@minomarkt/money';
-import { ordered, paid, PATH_ORDER } from '@minomarkt/money/tests/orders';
+import {
+    afterRefund,
+    ordered,
+    paid,
+    PATH_ORDER,
+} from '@minomarkt/money/tests/orders';
 import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { RefundTarget } from '@minomarkt/shared/shapes/refund';
 import {
@@ -37,9 +42,13 @@ const SOUP: RefundTarget = {
     lines: [{ lineId: 'soup', pieces: 1 }],
 };
 
-function partOf(target: RefundTarget, owedCents = 0): RefundPart {
+function partOf(
+    target: RefundTarget,
+    owedCents = 0,
+    lines = LINES,
+): RefundPart {
     const { parts } = refundAmounts({
-        lines: LINES,
+        lines,
         target,
         owedCents,
         paymentsNewestFirst: [paid(2500)],
@@ -125,10 +134,15 @@ function netAndVat(rows: readonly RateAmounts[]) {
 
 describe('rowsOfRefund', () => {
     it('books a refund once, with another one in between (21)', () => {
-        const first = refundOf('a', partOf(SOUP));
+        const soup = partOf(SOUP);
+        const first = refundOf('a', soup);
         const second = refundOf(
             'b',
-            partOf({ what: 'amount', amountCents: 300 }),
+            partOf(
+                { what: 'amount', amountCents: 300 },
+                0,
+                afterRefund(LINES, soup),
+            ),
         );
         const booked = rowsOfRefund(second, true, SALE);
         expect(netAndVat(booked.rows)).toEqual([[-300, -25]]);
