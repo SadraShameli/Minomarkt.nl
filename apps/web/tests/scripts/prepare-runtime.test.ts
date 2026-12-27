@@ -41,6 +41,14 @@ it('keeps subclasses of the replaced clock apart from plain dates', () => {
     expect(new Date(5) instanceof ZonedDate).toBe(false);
 });
 
+it('names every function of a date, as a library for time zones asks', () => {
+    expect(Object.getOwnPropertyNames(Date.prototype)).toEqual(
+        expect.arrayContaining(
+            Object.getOwnPropertyNames(NativeDate.prototype),
+        ),
+    );
+});
+
 it('lets zod write no code while the site runs', () => {
     expect(config().jitless).toBe(true);
 });
