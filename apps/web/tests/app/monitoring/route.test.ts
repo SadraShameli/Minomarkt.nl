@@ -282,6 +282,13 @@ describe('nothing goes to Sentry', () => {
         expect((await report(undefined, bytes)).status).toBe(status);
     });
 
+    it('of more than 200 kB that is no recording', async () => {
+        startServerReports(OWN);
+        const long = envelope(OWN, 'event', { message: 'a'.repeat(200_000) });
+
+        expect((await report(long)).status).toBe(413);
+    });
+
     it('when it cannot be read', async () => {
         startServerReports(OWN);
         const broken = `${JSON.stringify({ dsn: OWN })}\n{"type":"event"}\n{`;

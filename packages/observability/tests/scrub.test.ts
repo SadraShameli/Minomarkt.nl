@@ -374,8 +374,8 @@ describe('a text', () => {
         );
     });
 
-    it('is never longer than 1,000 characters', () => {
-        expect(cleanText('ab '.repeat(5000))).toHaveLength(1000);
+    it('is never longer than 500 characters', () => {
+        expect(cleanText('ab '.repeat(5000))).toHaveLength(500);
     });
 });
 

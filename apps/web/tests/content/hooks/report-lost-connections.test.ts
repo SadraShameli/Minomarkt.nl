@@ -1,5 +1,3 @@
-import { EventEmitter } from 'node:events';
-
 import type { Payload } from 'payload';
 import { expect, it, vi } from 'vitest';
 
@@ -14,10 +12,12 @@ vi.mock('@minomarkt/observability/caller', () => ({ forNobody }));
 vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 
 it('reports a connection that broke while nobody used it', () => {
-    const pool = new EventEmitter();
+    const on = vi.fn<(event: string, hear: (error: Error) => void) => void>();
     const lost = new Error('terminating connection');
-    reportLostConnections({ db: { pool } } as unknown as Payload);
-    pool.emit('error', lost);
+    reportLostConnections({ db: { pool: { on } } } as unknown as Payload);
+    const [event, hear] = on.mock.lastCall ?? [];
+    hear?.(lost);
+    expect(event).toBe('error');
     expect(captureError).toHaveBeenCalledExactlyOnceWith(lost, {
         tag: 'content-database',
     });

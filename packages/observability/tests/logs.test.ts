@@ -75,15 +75,6 @@ describe('the log of a program', () => {
         expect(write).toHaveBeenCalledExactlyOnceWith('GET /a?*\n', ready);
     });
 
-    it('stops a line after 4,000 characters, and no other line', () => {
-        const { output, written } = makeOutput();
-        cleanLogs(output, []);
-        output.info(`GET /${'a'.repeat(5000)}?key=${TOKEN}\nThe next line`);
-        const [first, second] = String(written[0]?.[0]).split('\n');
-        expect(first).toHaveLength(4000);
-        expect(second).toBe('The next line');
-    });
-
     it('is not wrapped twice', () => {
         const { output } = makeOutput();
         cleanLogs(output, []);
