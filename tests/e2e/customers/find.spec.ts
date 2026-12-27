@@ -24,7 +24,9 @@ test('scenario 1: staff find a guest by a part of the phone number', async ({
     const digits = guest.phone.slice(-8);
 
     const asked: string[] = [];
-    page.on('request', (sent) => asked.push(sent.url()));
+    page.on('request', (sent) => {
+        asked.push(sent.url());
+    });
     await page.goto(dashboard('/app/klantgegevens'));
     await page.getByLabel(FIELD).fill(digits);
     await page.getByLabel(FIELD).press('Enter');

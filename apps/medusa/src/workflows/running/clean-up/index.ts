@@ -113,9 +113,9 @@ export async function cleanUp(
             counts[name] = await cleanUpKind(scope);
         } catch (error) {
             faults.push(error);
-            await reportFailure(scope, name, error).catch((error: unknown) =>
-                faults.push(error),
-            );
+            await reportFailure(scope, name, error).catch((error: unknown) => {
+                faults.push(error);
+            });
         }
     }
     if (faults.length > 0) {

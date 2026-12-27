@@ -93,7 +93,10 @@ beforeEach(() => {
         },
         [Modules.USER]: { listUsers: async () => users },
         [STAFF_MODULE]: {
-            addLogRow: async (row: NewLogRow) => rows.push(row) > 0,
+            addLogRow: async (row: NewLogRow) => {
+                rows.push(row);
+                return true;
+            },
             listStaffMembers,
             updateStaffMembers,
         },
