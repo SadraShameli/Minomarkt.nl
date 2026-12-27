@@ -1,20 +1,12 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
-import {
-    Button,
-    Container,
-    createDataTableColumnHelper,
-    DataTable,
-    Heading,
-    Select,
-    Text,
-    useDataTable,
-} from '@medusajs/ui';
+import { DataTable } from '@medusajs/dashboard/components';
+import { Container, createDataTableColumnHelper, Text } from '@medusajs/ui';
 import { dateText, dayText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import { CouponState } from '~/workflows/customers/coupon-state';
 
@@ -26,12 +18,16 @@ import {
     readCoupons,
 } from '../components/coupons/read-coupons.ts';
 import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
+import { Choice } from '../components/filters.tsx';
 import { NotRead } from '../components/not-read.tsx';
-
-const ALL = 'all';
-const PER_PAGE = 20;
+import { useQuestion } from '../components/reports/use-question.ts';
+import { askedOf, FIRST_PAGE, PER_PAGE } from '../lib/list-question.ts';
 
 const column = createDataTableColumnHelper<CouponForStaff>();
+
+function pageOf(id: string): string {
+    return `/promotions/${encodeURIComponent(id)}`;
+}
 
 function useColumns() {
     const { t } = useTranslation('coupons');
@@ -108,112 +104,57 @@ function useColumns() {
 function Coupons() {
     const { t } = useTranslation('coupons');
     const navigate = useNavigate();
-    const [question, setQuestion] = useSearchParams();
+    const { asked, change, valueOf } = useQuestion();
     const [isMaking, setIsMaking] = useState(false);
-    const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
+    const columns = useColumns();
+    const question = askedOf(asked);
     const query = useQuery({
         placeholderData: keepPreviousData,
         queryFn: () => readCoupons(question),
         queryKey: [...COUPONS_KEY, 'list', question.toString()],
     });
     const { data, isError, isPending } = query;
-
-    function change(name: 'page' | 'state' | 'words', value: string): void {
-        const next = new URLSearchParams(question);
-        if (value === '') {
-            next.delete(name);
-        } else {
-            next.set(name, value);
-        }
-        if (name !== 'page') {
-            next.delete('page');
-        }
-        setQuestion(next, { replace: true });
-    }
-
-    function open(id: string): void {
-        void navigate(`/promotions/${encodeURIComponent(id)}`);
-    }
-
-    const instance = useDataTable({
-        autoResetPageIndex: false,
-        columns: useColumns(),
-        data: data?.coupons ?? [],
-        getRowId: ({ id }) => id,
-        isLoading: isPending,
-        onRowClick: (_event, { id }) => open(id),
-        pagination: {
-            onPaginationChange: ({ pageIndex }) =>
-                change('page', String(pageIndex + 1)),
-            state: { pageIndex: page - 1, pageSize: PER_PAGE },
-        },
-        rowCount: data?.total ?? 0,
-        search: {
-            onSearchChange: (words) => change('words', words),
-            state: question.get('words') ?? '',
-        },
-    });
+    const empty = isError
+        ? { custom: <NotRead className="px-6 py-4" query={query} /> }
+        : { heading: t('empty') };
 
     return (
         <Container className="p-0">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-                <Heading>{t('title')}</Heading>
-                <Button onClick={() => setIsMaking(true)} size="small">
-                    {t('actions.make')}
-                </Button>
-            </div>
-            {isError ? (
-                <NotRead className="px-6 py-4" query={query} />
-            ) : (
-                <DataTable instance={instance}>
-                    <DataTable.Toolbar className="flex flex-col items-start justify-between gap-2 md:flex-row md:items-center">
-                        <div className="w-56">
-                            <Select
-                                onValueChange={(state) =>
-                                    change('state', state === ALL ? '' : state)
-                                }
-                                size="small"
-                                value={question.get('state') ?? ALL}
-                            >
-                                <Select.Trigger aria-label={t('filters.state')}>
-                                    <Select.Value />
-                                </Select.Trigger>
-                                <Select.Content>
-                                    <Select.Item value={ALL}>
-                                        {t('filters.all')}
-                                    </Select.Item>
-                                    {Object.values(CouponState).map((state) => (
-                                        <Select.Item key={state} value={state}>
-                                            {t(`filters.states.${state}`)}
-                                        </Select.Item>
-                                    ))}
-                                </Select.Content>
-                            </Select>
-                        </div>
-                        <DataTable.Search placeholder={t('filters.search')} />
-                    </DataTable.Toolbar>
-                    <DataTable.Table
-                        emptyState={{
-                            empty: { heading: t('empty') },
-                            filtered: { heading: t('empty') },
-                        }}
+            <DataTable
+                action={{
+                    label: t('actions.make'),
+                    onClick: () => setIsMaking(true),
+                }}
+                columns={columns}
+                data={data?.coupons}
+                emptyState={{ empty, filtered: empty }}
+                filterBarContent={
+                    <Choice
+                        all={t('filters.all')}
+                        choices={Object.values(CouponState).map((state) => [
+                            state,
+                            t(`filters.states.${state}`),
+                        ])}
+                        hidesLabel
+                        label={t('filters.state')}
+                        onChange={(state) =>
+                            change({ ...FIRST_PAGE, state })
+                        }
+                        value={valueOf('state')}
                     />
-                    <DataTable.Pagination
-                        translations={{
-                            next: t('pages.next'),
-                            of: t('pages.of'),
-                            pages: t('pages.pages'),
-                            prev: t('pages.prev'),
-                            results: t('pages.results'),
-                        }}
-                    />
-                </DataTable>
-            )}
+                }
+                getRowId={({ id }) => id}
+                heading={t('title')}
+                isLoading={isPending}
+                pageSize={PER_PAGE}
+                rowCount={data?.total}
+                rowHref={({ id }) => pageOf(id)}
+            />
             <CouponDrawer
                 coupon={null}
                 isOpen={isMaking}
                 onClose={() => setIsMaking(false)}
-                onSaved={open}
+                onSaved={(id) => void navigate(pageOf(id))}
             />
         </Container>
     );

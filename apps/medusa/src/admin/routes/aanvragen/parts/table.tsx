@@ -1,17 +1,17 @@
+import { DataTable } from '@medusajs/dashboard/components';
 import {
     Checkbox,
     CommandBar,
     createDataTableColumnHelper,
-    DataTable,
     type DataTableRowSelectionState,
     Text,
-    useDataTable,
 } from '@medusajs/ui';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import type { RequestAction } from '@minomarkt/shared/values/requests';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { PER_PAGE } from '~/admin/lib/list-question';
 import { momentText } from '~/admin/lib/moment-text';
 import {
     MANY_ACTIONS,
@@ -20,8 +20,6 @@ import {
 
 import { previewOf, senderOf } from './read.ts';
 import { RequestStatus } from './status.tsx';
-
-const PER_PAGE = 20;
 
 const SHORTCUTS: Readonly<Partial<Record<RequestAction, string>>> = {
     delete: 'd',
@@ -42,14 +40,9 @@ interface RequestsTableProps {
         action: RequestAction,
         requests: readonly RequestForStaff[],
     ) => Promise<void>;
-    readonly onOpen: (id: string) => void;
-    readonly onPage: (page: number) => void;
-    readonly onWords: (words: string) => void;
-    readonly page: number;
     readonly requests: readonly RequestForStaff[];
     readonly total: number;
     readonly view: RequestView;
-    readonly words: string;
 }
 
 function useColumns(isOwner: boolean) {
@@ -138,14 +131,9 @@ export function RequestsTable({
     isLoading,
     isOwner,
     onHandle,
-    onOpen,
-    onPage,
-    onWords,
-    page,
     requests,
     total,
     view,
-    words,
 }: RequestsTableProps) {
     const { t } = useTranslation('requests');
     const [selection, setSelection] = useState<DataTableRowSelectionState>({});
@@ -157,44 +145,25 @@ export function RequestsTable({
         setSelection({});
     }
 
-    const instance = useDataTable({
-        autoResetPageIndex: false,
-        columns: useColumns(isOwner),
-        data: [...requests],
-        getRowId: ({ id }) => id,
-        isLoading,
-        onRowClick: (_event, { id }) => onOpen(id),
-        pagination: {
-            onPaginationChange: ({ pageIndex }) => onPage(pageIndex + 1),
-            state: { pageIndex: page - 1, pageSize: PER_PAGE },
-        },
-        rowCount: total,
-        rowSelection: {
-            onRowSelectionChange: setSelection,
-            state: Object.fromEntries(chosen.map(({ id }) => [id, true])),
-        },
-        search: { onSearchChange: onWords, state: words },
-    });
+    const empty = { heading: t('empty') };
 
     return (
-        <DataTable instance={instance}>
-            <DataTable.Toolbar className="flex flex-col items-start justify-between gap-2 md:flex-row md:items-center">
-                <div className="flex flex-wrap gap-2">{filters}</div>
-                <DataTable.Search placeholder={t('filters.search')} />
-            </DataTable.Toolbar>
-            <DataTable.Table
-                emptyState={{
-                    empty: { heading: t('empty') },
-                    filtered: { heading: t('empty') },
-                }}
-            />
-            <DataTable.Pagination
-                translations={{
-                    next: t('pages.next'),
-                    of: t('pages.of'),
-                    pages: t('pages.pages'),
-                    prev: t('pages.prev'),
-                    results: t('pages.results'),
+        <>
+            <DataTable
+                columns={useColumns(isOwner)}
+                data={[...requests]}
+                emptyState={{ empty, filtered: empty }}
+                filterBarContent={filters}
+                getRowId={({ id }) => id}
+                isLoading={isLoading}
+                pageSize={PER_PAGE}
+                rowCount={total}
+                rowHref={({ id }) => `/aanvragen/${encodeURIComponent(id)}`}
+                rowSelection={{
+                    onRowSelectionChange: setSelection,
+                    state: Object.fromEntries(
+                        chosen.map(({ id }) => [id, true]),
+                    ),
                 }}
             />
             <CommandBar open={chosen.length > 0}>
@@ -212,6 +181,6 @@ export function RequestsTable({
                     ))}
                 </CommandBar.Bar>
             </CommandBar>
-        </DataTable>
+        </>
     );
 }

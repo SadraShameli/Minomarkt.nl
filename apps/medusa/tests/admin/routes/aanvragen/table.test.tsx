@@ -2,6 +2,7 @@ import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders
 import { pretendResizeObserver } from '@minomarkt/medusa/tests/admin/pretend-resize-observer';
 import { FormKind, SignupState } from '@minomarkt/shared/values/requests';
 import { fireEvent, screen } from '@testing-library/react';
+import { useLocation } from 'react-router-dom';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -14,7 +15,13 @@ import { MANY_ACTIONS, RequestView } from '~/workflows/requests/request-views';
 
 import { inventRequest } from './invent-request.ts';
 
-const onOpen = vi.fn();
+vi.mock('@medusajs/dashboard/components', () =>
+    import('@minomarkt/medusa/tests/admin/pretend-data-table'),
+);
+
+function Place() {
+    return <p data-testid="place">{useLocation().pathname}</p>;
+}
 
 beforeAll(() => {
     pretendResizeObserver();
@@ -26,20 +33,18 @@ function show(
     requests = [inventRequest()],
 ) {
     showInDashboard(
-        <RequestsTable
-            filters={null}
-            isLoading={false}
-            isOwner={isOwner}
-            onHandle={async () => undefined}
-            onOpen={onOpen}
-            onPage={() => undefined}
-            onWords={() => undefined}
-            page={1}
-            requests={requests}
-            total={requests.length}
-            view={view}
-            words=""
-        />,
+        <>
+            <RequestsTable
+                filters={null}
+                isLoading={false}
+                isOwner={isOwner}
+                onHandle={async () => undefined}
+                requests={requests}
+                total={requests.length}
+                view={view}
+            />
+            <Place />
+        </>,
     );
 }
 
@@ -69,7 +74,9 @@ describe('the table of requests', () => {
         show(RequestView.Inbox, false);
         expect(screen.getByText(/unreadMark/)).toBeDefined();
         fireEvent.click(screen.getByText(/Verzonnen Gast/));
-        expect(onOpen).toHaveBeenCalledWith('formreq_1');
+        expect(screen.getByTestId('place').textContent).toBe(
+            '/aanvragen/formreq_1',
+        );
     });
 
     it('says when a view is empty', () => {
