@@ -52,7 +52,8 @@ afterEach(() => {
 describe('readStaff', () => {
     it('gives the person and asks with the key of the site', async () => {
         await expect(readStaff(headersOf(), 'GET')).resolves.toEqual(PERSON);
-        const [address, options] = ask.mock.calls[0] ?? [];
+        const address = ask.mock.calls[0]?.[0];
+        const options = ask.mock.calls[0]?.[1];
         expect(String(address)).toBe(
             'http://medusa.example.test:9000/internal/staff/check',
         );

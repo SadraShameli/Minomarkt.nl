@@ -12,10 +12,13 @@ const { raise } = vi.hoisted(() => ({ raise: vi.fn() }));
 
 vi.mock('~/workflows/messages/raise-alert', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
-    const step = sdk.createStep('raise-alert', async (input: unknown) => {
-        raise(input);
-        return new sdk.StepResponse(undefined);
-    });
+    const step = sdk.createStep(
+        'raise-alert',
+        async (input: Record<string, unknown>) => {
+            raise(input);
+            return new sdk.StepResponse(undefined);
+        },
+    );
     return {
         raiseAlert: (kind: unknown, subject: unknown, values: unknown) =>
             step({ kind, subject, values }),

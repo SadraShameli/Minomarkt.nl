@@ -39,7 +39,8 @@ function answer(status: number, body: object = {}, headers = {}): Response {
 }
 
 function sent(call = 0): { body: unknown; method: string; url: URL } {
-    const [input, init] = send.mock.calls[call] ?? [];
+    const input = send.mock.calls[call]?.[0];
+    const init = send.mock.calls[call]?.[1];
     return {
         body: init?.body ? JSON.parse(String(init.body)) : null,
         method: init?.method ?? 'GET',
