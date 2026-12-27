@@ -96,6 +96,7 @@ vi.mock('../../src/modules/staff/access/require-staff.ts', async (load) => ({
 interface Asked {
     readonly auth?: AuthContext;
     readonly key?: string;
+    readonly query?: object;
     readonly session?: { auth_context?: AuthContext };
 }
 
@@ -117,6 +118,7 @@ async function ask(method: string, url: string, asked: Asked = {}) {
         headers: {},
         method,
         path,
+        query: asked.query ?? {},
         scope: {
             resolve: () => ({ projectConfig: { http: { jwtSecret: 'x' } } }),
         },
@@ -515,4 +517,36 @@ describe('a refused sign-in', () => {
             expect.objectContaining({ message: dutch }),
         );
     });
+});
+
+describe('a list of people', () => {
+    it.each(['/admin/customers', '/admin/orders'])(
+        'gives at most 100 at %s, and is logged',
+        async (path) => {
+            for (const [limit, passes] of [
+                [undefined, true],
+                ['100', true],
+                ['101', false],
+                [['1', '5000'], false],
+            ] as const) {
+                const { passed } = await ask('GET', path, {
+                    auth: STAFF,
+                    query: { limit },
+                });
+                expect(passed, String(limit)).toBe(passes);
+            }
+            expect(doubles.logView).toHaveBeenCalledTimes(2);
+        },
+    );
+
+    it.each(['changes', 'line-items', 'preview'])(
+        'logs who looks at the %s of an order',
+        async (part) => {
+            await ask('GET', `/admin/orders/order_1/${part}`, { auth: STAFF });
+            expect(doubles.logView).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({ subject: 'order_1' }),
+            );
+        },
+    );
 });

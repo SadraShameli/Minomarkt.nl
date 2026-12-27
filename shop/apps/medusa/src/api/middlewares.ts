@@ -16,7 +16,7 @@ import {
     MedusaError,
 } from '@medusajs/framework/utils';
 import { sendsPersonalData } from '@minomarkt/observing/sentry';
-import { ProblemCode } from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import {
@@ -25,6 +25,7 @@ import {
     setUser,
     withIsolationScope,
 } from '@sentry/bun';
+import { z } from 'zod';
 
 import { readProblem, throwProblem } from '../lib/problem.ts';
 import { throwUnauthorized } from '../lib/session.ts';
@@ -331,6 +332,23 @@ function needsSiteKey(address: string, { role }: Rule): boolean {
     );
 }
 
+function refuseTooManyRows({ query }: Call, rule: Rule): void {
+    if (!('mostRows' in rule) || rule.mostRows === undefined) {
+        return;
+    }
+    const wanted = z.coerce
+        .number()
+        .int()
+        .max(rule.mostRows)
+        .optional()
+        .safeParse(query.limit);
+    if (!wanted.success) {
+        throwProblem(ProblemCode.DetailsMissing, {
+            fields: [{ fault: DetailFault.Invalid, field: 'limit' }],
+        });
+    }
+}
+
 function subjectOfView(address: string, rule: Rule): string | undefined {
     const place = rule.address
         .split('/')
@@ -380,6 +398,7 @@ async function mayPass(
     }
     const caller = await readCaller(request, response, address, rule);
     nameInReports(caller);
+    refuseTooManyRows(request, rule);
     const { customerId, person } = caller;
     const isWithinLimits = await applyLimits({
         customerId,
