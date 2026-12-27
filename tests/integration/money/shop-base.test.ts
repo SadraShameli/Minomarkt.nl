@@ -123,7 +123,7 @@ describe('the first set-up of a shop', () => {
         expect(rates).toHaveLength(2);
         expect(rates).toEqual(
             expect.arrayContaining(
-                Object.values(VatClass).map((code) =>
+                Object.values(VatClass).map((code): unknown =>
                     expect.objectContaining({
                         code,
                         is_default: false,

@@ -57,7 +57,7 @@ let shop: Pretend;
 
 function inputOf(kind: AlertKind, more: Partial<AlertInput> = {}): AlertInput {
     const values = alertSamples[kind][0]?.values;
-    if (typeof values !== 'object') {
+    if (values === undefined) {
         throw new Error(`No sample for ${kind}`);
     }
     const { alert: _alert, ...rest } = values as Record<string, unknown>;

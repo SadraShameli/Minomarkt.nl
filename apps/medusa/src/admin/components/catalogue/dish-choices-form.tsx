@@ -170,7 +170,7 @@ function ChoiceGroups({
             <Combobox
                 aria-label={t('dishChoices.add')}
                 disabled={isAdding}
-                onChange={(id) => {
+                onChange={(id?: string) => {
                     if (id) {
                         void add(id);
                     }

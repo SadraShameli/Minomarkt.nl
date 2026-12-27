@@ -158,9 +158,11 @@ describe('a step back that stops before any write', () => {
                         const cash = await readCash(orderId);
                         expect(cash).toHaveLength(1);
                         expect(cash[0]).toMatchObject({
-                            taken_back_at: expect.any(Date),
+                            taken_back_at: expect.any(Date) as unknown,
                             taken_back_by: owner.staffId,
-                            taken_back_reason: expect.stringContaining(REASON),
+                            taken_back_reason: expect.stringContaining(
+                                REASON,
+                            ) as unknown,
                         });
                         expect(await readPlaces(shop, orderId)).toEqual([
                             BookingState.Active,
