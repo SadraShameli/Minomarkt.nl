@@ -96,8 +96,8 @@ function freeRoom(): { bottom: number; top: number } {
 }
 
 export function useLayers(
-    root: RefObject<HTMLElement | null>,
-    backdrop: RefObject<HTMLElement | null>,
+    rootRef: RefObject<HTMLElement | null>,
+    backdropRef: RefObject<HTMLElement | null>,
 ): LayerStack {
     const isStill = useReducedMotion();
     const { scrollY } = useScroll();
@@ -108,16 +108,16 @@ export function useLayers(
     const rest = useRef(0);
 
     const naturalTop = ({ element, panel }: Layer): number => {
-        if (element !== panel || !root.current) {
+        if (element !== panel || !rootRef.current) {
             return element.getBoundingClientRect().top;
         }
         const margin = pixelsOf(getComputedStyle(element).marginTop) || 0;
 
-        return root.current.getBoundingClientRect().bottom + margin;
+        return rootRef.current.getBoundingClientRect().bottom + margin;
     };
 
     const paint = (): void => {
-        const { current: behind } = backdrop;
+        const behind = backdropRef.current;
         if (!behind || layers.current.length === 0) {
             return;
         }
@@ -207,10 +207,10 @@ export function useLayers(
     };
 
     const refresh = useEffectEvent((): void => {
-        if (!root.current) {
+        if (!rootRef.current) {
             return;
         }
-        layers.current = readLayers(root.current);
+        layers.current = readLayers(rootRef.current);
         paint();
         measureParts();
         revealParts();
@@ -223,7 +223,7 @@ export function useLayers(
         const layer = layers.current
             .slice(1)
             .find(({ element }) => element.contains(target));
-        if (!layer || !backdrop.current) {
+        if (!layer || !backdropRef.current) {
             return;
         }
         const { element, panel } = layer;
@@ -237,7 +237,7 @@ export function useLayers(
             origin: panel.getBoundingClientRect().top,
             release: end - panel.offsetHeight,
             resting:
-                naturalTop(layer) + scrolled + backdrop.current.offsetHeight,
+                naturalTop(layer) + scrolled + backdropRef.current.offsetHeight,
             scrolled,
             target: target.getBoundingClientRect(),
         });
@@ -262,7 +262,7 @@ export function useLayers(
     });
 
     useEffect(() => {
-        const { current: element } = root;
+        const element = rootRef.current;
         if (isStill || !element) {
             return undefined;
         }
@@ -288,7 +288,7 @@ export function useLayers(
             }
             layers.current = [];
         };
-    }, [isStill, root]);
+    }, [isStill, rootRef]);
 
     const watch = useCallback<WatchPart>((element, part) => {
         parts.current.set(element, part);
@@ -311,11 +311,11 @@ export function useLayers(
     }, []);
 
     const heldHeight = useCallback((): number => {
-        const layer = root.current?.querySelector<HTMLElement>(LAYER);
+        const layer = rootRef.current?.querySelector<HTMLElement>(LAYER);
         const panel = layer?.querySelector<HTMLElement>(PANEL);
 
         return layer && panel ? layer.offsetHeight - panel.offsetHeight : 0;
-    }, [root]);
+    }, [rootRef]);
 
     return { footerTop, heldHeight, watch: isStill ? null : watch };
 }
