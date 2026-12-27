@@ -101,7 +101,7 @@ function listed(words: string): string[] {
 }
 
 describe('the extra words of a name', () => {
-    it.each(NAMES)('gives %s the words of the current shop', (name, words) => {
+    it.each(NAMES)('gives %s its words', (name, words) => {
         expect(allOf(wordsOfName(name))).toEqual(listed(words));
     });
 
@@ -134,7 +134,7 @@ describe('the extra words of a name', () => {
 
 describe('the extra words of a text', () => {
     it.each(TEXTS)(
-        'gives "%s" the words of the current shop',
+        'gives "%s" its words',
         (text, words) => {
             expect(allOf(wordsOfText(text))).toEqual(listed(words));
         },

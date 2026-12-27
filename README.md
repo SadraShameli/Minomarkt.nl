@@ -92,7 +92,7 @@ Before the round, on the Mac:
 2. Install k6 (`brew install k6`), `wp`, and the browsers: `bunx --bun --no-install playwright install chromium webkit`.
 3. Give Docker 8 GB of memory: Docker Desktop, Settings, Resources.
 4. Put `CURRENT_SHOP_FOLDER` in `.env.local`, the folder of the current shop on this computer, and start that shop with its database.
-5. Make `.env.release` with `MOLLIE_TEST_KEY`, for the money checks at Mollie itself. Today's shop keeps that key in the option `mollie-payments-for-woocommerce_test_api_key`: read only that name with `wp option get`, straight into the file, and never show it. Do not search on a part of the name, because that also finds the live key. These checks need internet, and refuse a key that does not start with `test_`. The round hands the key only to the step that needs it, also on the PC, and writes it nowhere.
+5. Make `.env.release` with `MOLLIE_TEST_KEY`, for the money checks at Mollie itself. It stands at Mollie, under Developers, API keys. Put it straight into the file, and never show it. These checks need internet, and refuse a key that does not start with `test_`. The round hands the key only to the step that needs it, also on the PC, and writes it nowhere.
 6. Close what uses much memory, and start between 06:00 and 17:00.
 
 Once on the PC, with Debian:

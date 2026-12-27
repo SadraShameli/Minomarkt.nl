@@ -250,10 +250,10 @@ describe('what the jobs read every few minutes', () => {
         expect(known).toHaveLength(1);
     });
 
-    it('leaves out moved, finished and cancelled orders', async () => {
+    it('leaves out finished and cancelled orders', async () => {
         const unfinished = await makeOrder({ placing: { way: 'cash' } });
         const cancelled = await makeOrder({ placing: { way: 'cash' } });
-        await makeOrder({ old_id: 600_123 });
+        await makeOrder({ note: 'invented' });
         await makeOrder(null);
         await database()('order')
             .where({ id: cancelled })

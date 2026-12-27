@@ -900,22 +900,6 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamptz",
@@ -1003,15 +987,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_newsletter_signup_state_next_attempt_at\" ON \"newsletter_signup\" (\"state\", \"next_attempt_at\") WHERE deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_newsletter_signup_old_id_unique",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_newsletter_signup_old_id_unique\" ON \"newsletter_signup\" (\"old_id\") WHERE old_id IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "newsletter_signup_pkey",

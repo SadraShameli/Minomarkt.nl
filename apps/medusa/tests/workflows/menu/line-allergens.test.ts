@@ -100,7 +100,7 @@ it('says when nobody checked the dish', async () => {
 
 it.each([
     ['dish', line('gone')],
-    ['dish of the old shop', line(null)],
+    ['dish without a link', line(null)],
 ])('never calls a %s that is unknown checked', async (_, unknown) => {
     await expect(read(unknown)).resolves.toEqual([[[], false]]);
 });

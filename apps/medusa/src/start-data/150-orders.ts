@@ -603,14 +603,14 @@ async function bringToState(shop: Shop, made: MadeOrder): Promise<void> {
     }
 }
 
-async function keepOldNumber(
+async function giveNumber(
     { container }: Shop,
     orderId: string,
-    oldNumber: number,
+    givenNumber: number,
 ): Promise<void> {
     const orders = container.resolve<OrdersService>(ORDERS_MODULE);
     const { id } = await readRecord(orders, orderId);
-    await orders.updateOrderRecords({ id, visible_number: oldNumber });
+    await orders.updateOrderRecords({ id, visible_number: givenNumber });
 }
 
 async function ensureOrders(shop: Shop): Promise<void> {
@@ -629,8 +629,8 @@ async function ensureOrders(shop: Shop): Promise<void> {
                 ? enterByOwner(shop, order, pickup)
                 : placeOnSite(shop, order, pickup),
         );
-        if (order.oldNumber !== null) {
-            await keepOldNumber(shop, orderId, order.oldNumber);
+        if (order.givenNumber !== null) {
+            await giveNumber(shop, orderId, order.givenNumber);
         }
         await bringToState(shop, { order, orderId, placedAt });
     }

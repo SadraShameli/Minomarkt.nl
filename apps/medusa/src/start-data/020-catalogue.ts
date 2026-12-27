@@ -134,7 +134,7 @@ async function readSalesChannel(container: Container): Promise<string> {
     return id;
 }
 
-const FIRST_OLD_NUMBER = 1001;
+const FIRST_GOOGLE_ID = 1001;
 
 function describeProduct(dish: (typeof dishes)[number], places: Places) {
     return {
@@ -142,7 +142,7 @@ function describeProduct(dish: (typeof dishes)[number], places: Places) {
         description: dish.text,
         handle: dish.address,
         metadata: {
-            google_id: String(FIRST_OLD_NUMBER + dishes.indexOf(dish)),
+            google_id: String(FIRST_GOOGLE_ID + dishes.indexOf(dish)),
         },
         options: [{ title: ONLY_OPTION, values: [ONLY_VALUE] }],
         sales_channels: [{ id: places.salesChannelId }],

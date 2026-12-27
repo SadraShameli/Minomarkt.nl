@@ -66,7 +66,7 @@ export type OrderRefund = {
 
 export type Order = {
     key: string;
-    oldNumber: number | null;
+    givenNumber: number | null;
     buyer: { customer: CustomerKey } | { guest: Contact };
     channel: typeof Channel.Site | typeof Channel.Dashboard;
     source: OrderSource;
@@ -86,7 +86,7 @@ export type Order = {
 };
 
 const plain = {
-    oldNumber: null,
+    givenNumber: null,
     channel: Channel.Site,
     source: OrderSource.Direct,
     packages: [],
@@ -487,12 +487,12 @@ export const orders: readonly Order[] = [
     },
     {
         ...plain,
-        key: 'uit-de-oude-winkel',
-        oldNumber: 90_417,
+        key: 'met-eigen-nummer',
+        givenNumber: 90_417,
         buyer: {
             guest: {
                 firstName: 'Otto',
-                lastName: 'Oudewinkel',
+                lastName: 'Verzonnen',
                 email: 'otto@example.test',
                 phone: '+31200000013',
             },

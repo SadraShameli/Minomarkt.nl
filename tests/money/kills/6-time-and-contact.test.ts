@@ -320,7 +320,7 @@ it('never writes a line for an order that nobody moved here', async () => {
     expect(booking?.last_move).toBeNull();
     await shop.scope
         .resolve(Modules.ORDER)
-        .updateOrders(orderId, { metadata: { old_id: 600_123 } });
+        .updateOrders(orderId, { metadata: { note: 'invented' } });
     const { contacts, moves } = await readUnfollowed(shop.scope, orderId);
     expect([...contacts, ...moves]).toEqual([]);
 });

@@ -13,13 +13,13 @@ const BURGERS = categoryOf('burgers').address;
 const ROLLS = categoryOf('rollen').address;
 const PLATTERS = categoryOf('schalen').address;
 
-interface OldAddress {
+interface FilterAddress {
     readonly asked: string;
     readonly names: readonly string[];
     readonly right: string;
 }
 
-const OLD_ADDRESSES: readonly OldAddress[] = [
+const ADDRESSES: readonly FilterAddress[] = [
     {
         asked: `${ORDER_PAGE}?_product_category=${BURGERS}`,
         names: namesIn('burgers'),
@@ -72,7 +72,7 @@ const OLD_ADDRESSES: readonly OldAddress[] = [
     },
 ];
 
-for (const { asked, names, right } of OLD_ADDRESSES) {
+for (const { asked, names, right } of ADDRESSES) {
     test(`${asked} shows the same dishes`, async ({ page }) => {
         const steps = new CatalogueSteps(page);
         await page.goto(asked);
@@ -101,7 +101,7 @@ test('a filter that never existed is left out', async ({ page }) => {
     await expect(page).toHaveURL(ORDER_PAGE);
 });
 
-test('the old filters of the menu card and packages still work', async ({
+test('the filters of the menu card and packages stand in the address', async ({
     page,
 }) => {
     await page.goto('/menu/?_menu_labels=vegetarian');

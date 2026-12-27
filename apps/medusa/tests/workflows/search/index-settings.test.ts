@@ -12,7 +12,7 @@ function partsOf(wanted: string): string[] | undefined {
 }
 
 describe('the settings of the list at Algolia', () => {
-    it('are those of the current shop, plus the splitting of words', () => {
+    it('are the ones of the owner, plus the splitting of words', () => {
         expect(ALGOLIA_OPTIONS.settings).toEqual({
             searchableAttributes: [
                 'dishName',

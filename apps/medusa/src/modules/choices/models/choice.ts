@@ -15,7 +15,6 @@ export const Choice = model
         off_until: model.dateTime().nullable(),
         off_by: model.text().nullable(),
         position: model.number().default(0),
-        old_short_name: model.text().nullable(),
         dishes: model.hasMany(() => DishChoice, { mappedBy: 'choice' }),
     })
     .cascades({ delete: ['dishes'] })

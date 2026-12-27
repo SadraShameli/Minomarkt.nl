@@ -228,7 +228,6 @@ describe('a dish', () => {
                     description: null,
                     position: 0,
                     reported_address: null,
-                    old_id: null,
                 },
             ],
         });
@@ -276,7 +275,6 @@ describe('the choices of a dish', () => {
         shown_when_group_id: null,
         shown_when_choice_ids: [],
         position: 0,
-        old_id: null,
         choices: [],
         dishes: [],
     };
@@ -293,7 +291,6 @@ describe('the choices of a dish', () => {
         off_until: null,
         off_by: null,
         position: 0,
-        old_short_name: null,
         dishes: [],
     };
     const own: StoredCatalogue['dishChoices'][number] = {
@@ -480,7 +477,6 @@ describe('the last change', () => {
         description: null,
         position: 0,
         reported_address: null,
-        old_id: null,
     };
     const link = {
         ...ROW,

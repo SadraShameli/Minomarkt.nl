@@ -234,22 +234,6 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamptz",
@@ -355,15 +339,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_review_email_key\" ON \"review\" (\"email_key\") WHERE email_key IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_review_old_id_unique",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_review_old_id_unique\" ON \"review\" (\"old_id\") WHERE old_id IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "review_pkey",

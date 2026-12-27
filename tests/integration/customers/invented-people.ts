@@ -11,7 +11,6 @@ export interface InventedOrder {
     readonly email?: string;
     readonly firstName?: string;
     readonly lastName?: string;
-    readonly oldId?: string;
     readonly phone?: string;
     readonly placedAt?: Date;
     readonly state?: OrderState;
@@ -26,7 +25,6 @@ export async function makeOrder(
         email,
         firstName = 'Noor',
         lastName = 'Verzonnen',
-        oldId,
         phone = '',
         placedAt = new Date(),
         state = OrderState.PickedUp,
@@ -37,7 +35,6 @@ export async function makeOrder(
         currency_code: 'eur',
         customer_id: customerId,
         email,
-        ...(oldId && { metadata: { old_id: oldId } }),
         shipping_address: {
             country_code: 'nl',
             first_name: firstName,

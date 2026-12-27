@@ -185,22 +185,6 @@ describe('erasing a person', () => {
     );
 
     it(
-        'keeps the number an order had in the old shop',
-        async () => {
-            const phone = newPhone();
-            const oldId = '4321';
-            const orderId = await makeOrder(shop.scope, { oldId, phone });
-            const id = await ask(phone);
-            await runErasing(shop.scope, id);
-            const order = await shop.scope
-                .resolve(Modules.ORDER)
-                .retrieveOrder(orderId, { select: ['id', 'metadata'] });
-            expect(order.metadata).toEqual({ old_id: oldId });
-        },
-        LONG,
-    );
-
-    it(
         'keeps the address until the mail is gone',
         async () => {
             const email = 'noor.mail@example.test';

@@ -60,7 +60,7 @@ x-medusa-settings: &medusa-settings
     JWT_SECRET: ${JWT_SECRET:?set a random secret of at least 32 characters}
     MEDUSA_DATABASE_URL: postgres://shop:${DATABASE_PASSWORD}@database:5432/medusa
     MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?set a random secret of at least 32 characters}
-    PERSON_KEY: ${PERSON_KEY:?set the key of the old shop}
+    PERSON_KEY: ${PERSON_KEY:?set the key for the hashes of people}
     SETTINGS_KEY: ${SETTINGS_KEY:?set a random secret of at least 32 characters}
 
 services:

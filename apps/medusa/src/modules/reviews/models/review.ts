@@ -17,7 +17,6 @@ export const Review = model
         received_at: model.dateTime(),
         decided_at: model.dateTime().nullable(),
         answered_at: model.dateTime().nullable(),
-        old_id: model.text().nullable(),
     })
     .indexes([
         { on: ['dish_id', 'state'] },
@@ -29,6 +28,5 @@ export const Review = model
         },
         { on: ['customer_id'] },
         { on: ['email_key'], where: 'email_key IS NOT NULL' },
-        { on: ['old_id'], unique: true, where: 'old_id IS NOT NULL' },
     ])
     .checks([(columns) => `${columns.stars} BETWEEN 1 AND 5`]);
