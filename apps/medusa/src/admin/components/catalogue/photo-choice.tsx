@@ -197,7 +197,7 @@ interface PhotoChoiceProps {
 export function PhotoChoice({ id, onChange, photos }: PhotoChoiceProps) {
     const onSite = useSiteAddress();
     const { t } = useTranslation('catalogue');
-    const nameOf = ({ alternativeText }: ChosenPhoto): string =>
+    const nameOf = ({ alternativeText = '' }: ChosenPhoto): string =>
         alternativeText || t('photos.noText');
 
     function add(photo: Photo): void {

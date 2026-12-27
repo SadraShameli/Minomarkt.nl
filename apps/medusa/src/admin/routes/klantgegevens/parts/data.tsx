@@ -9,7 +9,7 @@ import {
     toast,
 } from '@medusajs/ui';
 import { useQuery } from '@tanstack/react-query';
-import { type FormEvent, useId, useState } from 'react';
+import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Fault, Line } from '~/admin/components/customers/block';
@@ -256,7 +256,7 @@ export function PersonDataTab() {
     const found = usePersonData(contact);
     const { data, isFetching, setLeaveOut } = found;
 
-    function search(event: FormEvent): void {
+    function search(event: SubmitEvent): void {
         event.preventDefault();
         setLeaveOut([]);
         setContact(typed.trim());

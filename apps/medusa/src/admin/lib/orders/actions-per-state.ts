@@ -165,7 +165,17 @@ export function whyNotNow(
                         : 'notNow.nothingToRefund',
             };
         }
-        default: {
+        case OrderAction.Prepare:
+        case OrderAction.MakeReady:
+        case OrderAction.HandOver:
+        case OrderAction.HandOverAfterAll:
+        case OrderAction.Cancel:
+        case OrderAction.CancelAgain:
+        case OrderAction.Change:
+        case OrderAction.ChangeContact:
+        case OrderAction.CorrectStep:
+        case OrderAction.RefundAgain:
+        case OrderAction.RecordRefund: {
             return null;
         }
     }

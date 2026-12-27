@@ -233,7 +233,7 @@ function presentOf(
     return {
         customer: {
             name: `${contact.firstName} ${contact.lastName}`.trim(),
-            phone: collector?.phone || contact.phone,
+            phone: (collector?.phone ?? '') || contact.phone,
         },
         pickup,
         way,

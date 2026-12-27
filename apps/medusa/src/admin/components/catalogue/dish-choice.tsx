@@ -51,7 +51,7 @@ export function DishChoice({
                           </div>
                       )}
             </OrderList>
-            <Combobox
+            <Combobox<string>
                 aria-label={t('dishes.add')}
                 onChange={(id) => {
                     if (id) {

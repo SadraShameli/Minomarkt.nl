@@ -1,7 +1,6 @@
 import { tz } from '@date-fns/tz';
 import {
     addDays as addDaysToMoment,
-    addMinutes,
     format,
     parseISO,
     subHours,
@@ -13,7 +12,7 @@ export const SHOP_TIME_ZONE = 'Europe/Amsterdam';
 
 const inShop = { in: tz(SHOP_TIME_ZONE) };
 
-export { addMinutes };
+export { addMinutes } from 'date-fns';
 
 export function dayOf(moment: Date): Day {
     return format(moment, 'yyyy-MM-dd', inShop);

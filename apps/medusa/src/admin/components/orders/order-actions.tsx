@@ -45,17 +45,21 @@ interface OrderActionsProps {
     readonly order: OrderToAct;
 }
 
-const STEP_OF_ACTION: Readonly<Partial<Record<OrderAction, OrderState>>> = {
+const STEP_OF_ACTION = {
     [OrderAction.Prepare]: OrderState.Preparing,
     [OrderAction.MakeReady]: OrderState.Ready,
     [OrderAction.HandOver]: OrderState.PickedUp,
     [OrderAction.HandOverAfterAll]: OrderState.PickedUp,
     [OrderAction.NotPickedUp]: OrderState.NotPickedUp,
-};
+} as const satisfies Partial<Record<OrderAction, OrderState>>;
+
+function isStep(action: OrderAction): action is keyof typeof STEP_OF_ACTION {
+    return Object.hasOwn(STEP_OF_ACTION, action);
+}
 
 function isOnCard(action: OrderAction): boolean {
     return (
-        STEP_OF_ACTION[action] !== undefined ||
+        isStep(action) ||
         action === OrderAction.Delay ||
         action === OrderAction.CancelAgain
     );
@@ -137,9 +141,10 @@ export function OrderActions({ onOpen, order }: OrderActionsProps) {
     }
 
     async function work(action: OrderAction): Promise<void> {
-        const to = STEP_OF_ACTION[action];
-        if (to !== undefined) {
-            await send(ORDER_ADDRESSES.step(id), { to });
+        if (isStep(action)) {
+            await send(ORDER_ADDRESSES.step(id), {
+                to: STEP_OF_ACTION[action],
+            });
             return;
         }
         switch (action) {

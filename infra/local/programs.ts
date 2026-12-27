@@ -1,4 +1,4 @@
-import { join, resolve } from 'node:path';
+import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
 import { ImageProgram, type ReleaseImage } from './image.ts';
@@ -12,7 +12,7 @@ import {
 } from './processes.ts';
 import type { LocalSettings } from './settings.ts';
 
-const FOLDER = resolve(import.meta.dirname, '../..');
+const FOLDER = path.resolve(import.meta.dirname, '../..');
 const TIME_BETWEEN_QUESTIONS = 500;
 const TIME_BETWEEN_LOOKS = 5000;
 const LONGEST_ANSWER = 30_000;
@@ -91,7 +91,7 @@ export function describePrograms(
             shownName: 'Medusa',
             work: {
                 command: medusa(settings.MEDUSA_PORT),
-                folder: join(FOLDER, 'apps/medusa'),
+                folder: path.join(FOLDER, 'apps/medusa'),
                 name: ImageProgram.Medusa,
                 settings: shared,
             },
@@ -102,7 +102,7 @@ export function describePrograms(
             shownName: 'Worker',
             work: {
                 command: medusa(settings.WORKER_PORT, '--no-types'),
-                folder: join(FOLDER, 'apps/medusa'),
+                folder: path.join(FOLDER, 'apps/medusa'),
                 name: ImageProgram.Worker,
                 settings: { ...shared, WORKER_MODE: 'worker' },
             },
@@ -113,7 +113,7 @@ export function describePrograms(
             shownName: 'Render',
             work: {
                 command: ['bun', 'run', 'dev'],
-                folder: join(FOLDER, 'apps/render'),
+                folder: path.join(FOLDER, 'apps/render'),
                 name: ImageProgram.Render,
                 settings: shared,
             },
@@ -132,7 +132,7 @@ export function describePrograms(
                     '--port',
                     settings.SITE_PORT,
                 ],
-                folder: join(FOLDER, 'apps/web'),
+                folder: path.join(FOLDER, 'apps/web'),
                 name: ImageProgram.Site,
                 settings: shared,
             },

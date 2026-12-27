@@ -9,7 +9,7 @@ import {
     toast,
 } from '@medusajs/ui';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import { type FormEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
@@ -74,7 +74,7 @@ function TermList({ kind, onOpen, terms }: TermListProps) {
         name.toLocaleLowerCase('nl').includes(sought),
     );
 
-    async function saveOrder(event: FormEvent): Promise<void> {
+    async function saveOrder(event: SubmitEvent): Promise<void> {
         event.preventDefault();
         const { isSaved } = await save({
             address: '/admin/shop/catalogue-order',

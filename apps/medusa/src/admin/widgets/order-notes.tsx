@@ -3,7 +3,7 @@ import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { Button, Label, Text, Textarea } from '@medusajs/ui';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import { type FormEvent, useId, useRef, useState } from 'react';
+import { type SubmitEvent, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { OrderSection } from '../components/orders/order-section.tsx';
@@ -19,7 +19,7 @@ function AddNote({ orderId }: { readonly orderId: string }) {
     const { show, take } = useOrderAnswer();
     const { t } = useTranslation('orders');
 
-    async function add(event: FormEvent): Promise<void> {
+    async function add(event: SubmitEvent): Promise<void> {
         event.preventDefault();
         setIsRunning(true);
         const asked = await askOrders(

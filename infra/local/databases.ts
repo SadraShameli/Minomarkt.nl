@@ -1,13 +1,13 @@
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import path from 'node:path';
 
 import { PUBLISHABLE_KEY_QUESTION } from '../release/publishable-key.ts';
 import { runToEnd } from './processes.ts';
 import { chooseSubnet } from './project.ts';
 import type { LocalSettings } from './settings.ts';
 
-const FOLDER = resolve(import.meta.dirname, '../..');
-const COMPOSE_FILE = join(import.meta.dirname, 'compose.yaml');
+const FOLDER = path.resolve(import.meta.dirname, '../..');
+const COMPOSE_FILE = path.join(import.meta.dirname, 'compose.yaml');
 
 const LAST_DATABASE =
     "SELECT 'complete' FROM pg_database WHERE datname = 'payload'";

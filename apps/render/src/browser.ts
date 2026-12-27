@@ -6,6 +6,7 @@ import puppeteer, {
     type Page,
 } from 'puppeteer-core';
 
+import { readBrowserVariables } from './environment.ts';
 import {
     type ImageRequest,
     type PageSource,
@@ -143,13 +144,16 @@ export class PageBrowser {
             signal.throwIfAborted();
             const context = await browser.createBrowserContext();
             const close = closeOnce(browser, context);
-            signal.addEventListener('abort', close, { once: true });
+            const onAbort = (): void => {
+                void close();
+            };
+            signal.addEventListener('abort', onAbort, { once: true });
             try {
                 signal.throwIfAborted();
                 const page = await context.newPage();
                 return await this.#draw(page, source, look, work);
             } finally {
-                signal.removeEventListener('abort', close);
+                signal.removeEventListener('abort', onAbort);
                 await close();
             }
         } finally {
@@ -270,9 +274,7 @@ export class PageBrowser {
                     : []),
             ],
             env: {
-                HOME: process.env.HOME,
-                PATH: process.env.PATH,
-                TMPDIR: process.env.TMPDIR,
+                ...readBrowserVariables(),
                 TZ: 'Europe/Amsterdam',
             },
             handleSIGHUP: false,

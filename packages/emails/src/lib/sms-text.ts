@@ -1,6 +1,6 @@
 const SIMPLE =
     '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà';
-const COUNTS_TWICE = '^{}\\[~]|€';
+const COUNTS_TWICE = '^{}[~]|€\\';
 const REPLACED = new Map([
     ['‘', "'"],
     ['’', "'"],
@@ -20,13 +20,13 @@ const LONGEST_NAME = 40;
 export const MOST_PARTS = 3;
 
 function isSimple(text: string): boolean {
-    return [...text].every(
+    return Array.from(text).every(
         (letter) => SIMPLE.includes(letter) || COUNTS_TWICE.includes(letter),
     );
 }
 
 export function simpleLetters(text: string): string {
-    return [...text.normalize('NFC')]
+    return Array.from(text.normalize('NFC'))
         .map((letter) => {
             const replaced = REPLACED.get(letter) ?? letter;
             const bare = replaced.normalize('NFD').replaceAll(/\p{M}/gu, '');
@@ -39,7 +39,7 @@ export function countParts(text: string): number {
     const simple = isSimple(text);
     const sizes = simple ? SIMPLE_SIZES : OTHER_SIZES;
     const length = simple
-        ? [...text].reduce(
+        ? Array.from(text).reduce(
               (sum, letter) => sum + (COUNTS_TWICE.includes(letter) ? 2 : 1),
               0,
           )
@@ -65,7 +65,7 @@ function shortenToFit(
         return whole;
     }
 
-    const letters = [...text];
+    const letters = Array.from(text);
     while (
         letters.length > 0 &&
         countParts(write(letters.join(''), true)) > MOST_PARTS

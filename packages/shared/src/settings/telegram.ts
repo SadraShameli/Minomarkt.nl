@@ -34,9 +34,7 @@ export const TelegramSettings = z.object({
 export type TelegramSettings = z.infer<typeof TelegramSettings>;
 
 export function botsOn({ bots }: TelegramSettings) {
-    return bots.filter(
-        ({ enabled, type }) => enabled && type === ChatService.Telegram,
-    );
+    return bots.filter(({ enabled }) => enabled);
 }
 
 export const TelegramKeys = z.record(

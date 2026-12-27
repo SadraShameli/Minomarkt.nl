@@ -1,11 +1,11 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { basename, resolve } from 'node:path';
+import path from 'node:path';
 import { promisify } from 'node:util';
 
 import { z } from 'zod';
 
-const worktree = resolve(import.meta.dirname, '../../..');
+const worktree = path.resolve(import.meta.dirname, '../../..');
 
 const RANGE_START = '10.213';
 const RANGE_BITS = 28;
@@ -31,7 +31,7 @@ export function projectName(): string {
     if (chosen) {
         return chosen;
     }
-    return `shop-${basename(worktree)
+    return `shop-${path.basename(worktree)
         .toLowerCase()
         .replaceAll(/[^a-z0-9_-]+/g, '-')}`;
 }

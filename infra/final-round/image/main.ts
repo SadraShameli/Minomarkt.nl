@@ -64,10 +64,10 @@ async function askWorker(): Promise<unknown> {
 
 async function findFaults(
     wanted: string,
-    question: Promise<unknown>,
+    ask: () => Promise<unknown>,
 ): Promise<readonly string[]> {
     try {
-        const state = stateSchema.parse(await question);
+        const state = stateSchema.parse(await ask());
         return [
             ...(state.commit === wanted
                 ? []
@@ -83,15 +83,15 @@ async function findFaults(
 
 const commit = await readCommit();
 const programs = {
-    Site: askProgram(settings.SITE_URL),
-    Medusa: askProgram(settings.MEDUSA_URL),
-    Worker: askWorker(),
-    Render: askProgram(settings.RENDER_URL),
+    Site: () => askProgram(settings.SITE_URL),
+    Medusa: () => askProgram(settings.MEDUSA_URL),
+    Worker: askWorker,
+    Render: () => askProgram(settings.RENDER_URL),
 };
 
 const faults = await Promise.all(
-    Object.entries(programs).map(async ([name, question]) => {
-        const found = await findFaults(commit, question);
+    Object.entries(programs).map(async ([name, ask]) => {
+        const found = await findFaults(commit, ask);
         return found.map((fault) => `${name}: ${fault}`);
     }),
 );

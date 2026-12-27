@@ -320,7 +320,10 @@ export class MollieStore {
                 this.addMessage(id);
                 break;
             }
-            default: {
+            case PaymentChoice.Paid:
+            case PaymentChoice.Failed:
+            case PaymentChoice.Expired:
+            case PaymentChoice.Canceled: {
                 this.finish(payment, choice);
             }
         }

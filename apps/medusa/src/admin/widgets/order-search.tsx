@@ -21,7 +21,7 @@ import {
     useQuery,
     useQueryClient,
 } from '@tanstack/react-query';
-import { type FormEvent, type ReactNode, useId, useState } from 'react';
+import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
@@ -85,7 +85,7 @@ function TypedField({ name, onChange, value }: FieldProps) {
         setTyped(value);
     }
 
-    function search(event?: FormEvent): void {
+    function search(event?: SubmitEvent): void {
         event?.preventDefault();
         if (typed.trim() !== value) {
             onChange(name, typed.trim());

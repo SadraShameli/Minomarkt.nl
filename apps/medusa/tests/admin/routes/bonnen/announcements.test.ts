@@ -29,6 +29,7 @@ class PretendAudio {
 
     createOscillator() {
         return {
+            addEventListener: vi.fn(),
             connect: (next: unknown) => next,
             disconnect: vi.fn(),
             frequency: tone,

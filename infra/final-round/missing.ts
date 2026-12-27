@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import path from 'node:path';
 
 import {
     type Flow,
@@ -8,7 +8,7 @@ import {
     FlowTag,
 } from '@minomarkt/tests/flows';
 
-export const SHOP_FOLDER = resolve(import.meta.dirname, '../..');
+export const SHOP_FOLDER = path.resolve(import.meta.dirname, '../..');
 export const BROWSER_TESTS = 'tests/e2e';
 
 const BROWSER_TEST = '.spec.ts';
@@ -32,11 +32,11 @@ const HOMES_WITHOUT_A_FLOW: readonly FlowHome[] = [
 
 export function findTests(folder: string, shop = SHOP_FOLDER): string[] {
     const ending = folder.startsWith(BROWSER_TESTS) ? BROWSER_TEST : TEST;
-    const path = join(shop, folder);
-    return existsSync(path)
-        ? readdirSync(path, { encoding: 'utf8', recursive: true })
+    const place = path.join(shop, folder);
+    return existsSync(place)
+        ? readdirSync(place, { encoding: 'utf8', recursive: true })
               .filter((file) => file.endsWith(ending))
-              .map((file) => join(folder, file))
+              .map((file) => path.join(folder, file))
               .toSorted()
         : [];
 }
@@ -55,7 +55,7 @@ function hasFlow({ tag }: Flow, { folder }: FlowHome, shop: string): boolean {
     const name = Object.entries(FlowTag).find(([, value]) => value === tag);
     const used = new RegExp(`\\bFlowTag\\.${name?.[0]}\\b`);
     return findTests(folder, shop).some((file) =>
-        used.test(readFileSync(join(shop, file), 'utf8')),
+        used.test(readFileSync(path.join(shop, file), 'utf8')),
     );
 }
 

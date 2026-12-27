@@ -43,7 +43,10 @@ function isPossible(kind: RequestFieldKind, typed: string): boolean {
         case RequestFieldKind.Phone: {
             return cleanPhone(typed) !== null;
         }
-        default: {
+        case RequestFieldKind.Email:
+        case RequestFieldKind.Number:
+        case RequestFieldKind.Text:
+        case RequestFieldKind.Textarea: {
             return true;
         }
     }

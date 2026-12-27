@@ -2,7 +2,7 @@ import { Badge, Button, Input, Label, Text, Textarea } from '@medusajs/ui';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
-import { type FormEvent, useId, useState } from 'react';
+import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -46,7 +46,7 @@ function Search({
         queryKey: [...CUSTOMERS_KEY, 'find', words],
     });
 
-    function search(event: FormEvent): void {
+    function search(event: SubmitEvent): void {
         event.preventDefault();
         setWords(typed.trim());
     }

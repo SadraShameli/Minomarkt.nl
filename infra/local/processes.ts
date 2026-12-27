@@ -7,7 +7,7 @@ import {
     renameSync,
 } from 'node:fs';
 import { readdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
 
@@ -15,7 +15,7 @@ import { z } from 'zod';
 
 import { KEPT_FOLDER, keptFolder } from './kept.ts';
 
-const SHOP_FOLDER = `${dirname(KEPT_FOLDER)}/`;
+const SHOP_FOLDER = `${path.dirname(KEPT_FOLDER)}/`;
 const LONGEST_STOP = 20_000;
 const TIME_BETWEEN_LOOKS = 100;
 const SHOWN_LINES = 8;
@@ -23,7 +23,7 @@ export const ALIVE_PATH = '/internal/alive';
 const NOISE = new RegExp(
     `^\\s*$|^\\s+at |^\\s*(?:info|http):|\\bts-node\\b|${ALIVE_PATH}`,
 );
-const FILE = join(KEPT_FOLDER, 'processes.json');
+const FILE = path.join(KEPT_FOLDER, 'processes.json');
 const FAILED_LOG = /-mislukt-\d+\.log$/;
 
 const rememberedSchema = z.array(
@@ -102,13 +102,16 @@ async function removeFailedLogs(): Promise<void> {
     await Promise.all(
         names
             .filter((name) => FAILED_LOG.test(name))
-            .map((name) => rm(join(folder, name), { force: true })),
+            .map((name) => rm(path.join(folder, name), { force: true })),
     );
 }
 
 function failedWork(name: string, log: string): CommandProblem {
     failures += 1;
-    const kept = join(keptFolder('logs'), `${name}-mislukt-${failures}.log`);
+    const kept = path.join(
+        keptFolder('logs'),
+        `${name}-mislukt-${failures}.log`,
+    );
     renameSync(log, kept);
     return new CommandProblem(name, kept);
 }
@@ -154,7 +157,7 @@ export async function startProcess({
     name,
     settings,
 }: Work): Promise<StartedProcess> {
-    const log = join(keptFolder('logs'), `${name}.log`);
+    const log = path.join(keptFolder('logs'), `${name}.log`);
     const output = openSync(log, 'w', 0o600);
     let started: ChildProcess;
     try {

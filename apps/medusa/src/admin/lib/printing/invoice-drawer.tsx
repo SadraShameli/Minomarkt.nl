@@ -1,6 +1,6 @@
 import { Button, Drawer, Input, Label, Text, toast } from '@medusajs/ui';
 import { Buyer } from '@minomarkt/shared/shapes/receipt';
-import { type FormEvent, useId, useState } from 'react';
+import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { makeInvoice } from './api.ts';
@@ -23,7 +23,8 @@ function readBuyer(form: HTMLFormElement) {
     return Buyer.safeParse(
         Object.fromEntries(
             FIELDS.map(({ isRequired, name }) => {
-                const text = String(typed.get(name) ?? '').trim();
+                const given = typed.get(name);
+                const text = typeof given === 'string' ? given.trim() : '';
                 return [name, text === '' && !isRequired ? null : text];
             }),
         ),
@@ -43,7 +44,7 @@ export function InvoiceDrawer({
     const [isBusy, setIsBusy] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
 
-    async function make(event: FormEvent<HTMLFormElement>): Promise<void> {
+    async function make(event: SubmitEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
         const buyer = readBuyer(event.currentTarget);
         if (!buyer.success) {

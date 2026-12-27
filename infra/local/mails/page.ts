@@ -67,7 +67,7 @@ export function smsLength(text: string): {
     messages: number;
     isUnicode: boolean;
 } {
-    const letters = [...text];
+    const letters = Array.from(text);
     const isUnicode = letters.some(
         (letter) =>
             !GSM_CHARACTERS.has(letter) && !GSM_DOUBLE_CHARACTERS.has(letter),

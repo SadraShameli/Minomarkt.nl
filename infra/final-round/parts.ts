@@ -1,4 +1,4 @@
-import { basename } from 'node:path';
+import path from 'node:path';
 
 import { Counter } from './counted.ts';
 import { readLines } from './lines.ts';
@@ -341,7 +341,7 @@ function killsJob(shop: string): Job {
         memoryGb: 6,
         phase: Phase.Running,
         steps: findTests(MONEY_KILLS, shop).map((file) => {
-            const id = `${job}-${basename(file, '.test.ts')}`;
+            const id = `${job}-${path.basename(file, '.test.ts')}`;
             return vitestStep(
                 job,
                 {

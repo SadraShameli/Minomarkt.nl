@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import path from 'node:path';
 
 import { ShopMode } from '@minomarkt/shared/mode';
 
@@ -36,7 +36,8 @@ interface Loading {
     readonly tellSite?: (settings: Settings) => Promise<boolean>;
 }
 
-const SHOP_FOLDER = resolve(import.meta.dirname, '../..');
+const SHOP_FOLDER = path.resolve(import.meta.dirname, '../..');
+const LOADER_DIGITS = 3;
 const LOADER_FILE = /^\d{3}-[a-z0-9-]+\.ts$/;
 const SKIPPED = /Overgeslagen: (.+)$/gm;
 const STAFF_LOADER = '040-staff';
@@ -82,9 +83,13 @@ const EXPECTED = {
     ],
 } as const satisfies Record<App, readonly string[]>;
 
+function numberOf({ name }: Loader): number {
+    return Number(name.slice(0, LOADER_DIGITS));
+}
+
 function byNumber(one: Loader, other: Loader): number {
     return (
-        Number.parseInt(one.name, 10) - Number.parseInt(other.name, 10) ||
+        numberOf(one) - numberOf(other) ||
         one.app.localeCompare(other.app) ||
         one.name.localeCompare(other.name)
     );
@@ -94,14 +99,14 @@ function readNames(folder: string): readonly string[] {
     return existsSync(folder)
         ? readdirSync(folder)
               .filter((file) => LOADER_FILE.test(file))
-              .map((file) => basename(file, '.ts'))
+              .map((file) => path.basename(file, '.ts'))
         : [];
 }
 
 export function findLoaders(shop = SHOP_FOLDER): FoundLoaders {
     const perApp = Object.values(App).map((app) => {
         const names = readNames(
-            join(shop, APP_FOLDERS[app], LOADER_FOLDERS[app]),
+            path.join(shop, APP_FOLDERS[app], LOADER_FOLDERS[app]),
         );
         return {
             missing: EXPECTED[app]
@@ -159,7 +164,7 @@ export async function loadStartData({
                         ...COMMANDS[app],
                         `./${LOADER_FOLDERS[app]}/${name}.ts`,
                     ],
-                    folder: join(shop, APP_FOLDERS[app]),
+                    folder: path.join(shop, APP_FOLDERS[app]),
                     name: `${app}-${name}`,
                     settings,
                 },

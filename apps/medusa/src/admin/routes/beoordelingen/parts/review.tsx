@@ -88,7 +88,8 @@ export function Review({ onDone, review }: ReviewProps) {
                 {text ?? t('reviews.erased')}
             </Text>
             <Text className="text-ui-fg-subtle" size="small">
-                {name || t('reviews.noName')} · {momentText(review.receivedAt)}
+                {(name ?? '') || t('reviews.noName')} ·{' '}
+                {momentText(review.receivedAt)}
                 {decidedAt &&
                     decidedBy &&
                     ` · ${t(`reviews.decided.${review.state}`, {

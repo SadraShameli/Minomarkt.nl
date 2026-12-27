@@ -135,7 +135,7 @@ export function Report({
         );
     }
     if (data === undefined) {
-        const fault = error === null ? ReportFault.Failed : faultOf(error);
+        const fault = faultOf(error);
         return (
             <Alert variant="warning">
                 {t(`faults.${fault}`)}

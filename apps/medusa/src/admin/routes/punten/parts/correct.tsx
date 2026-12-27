@@ -2,7 +2,7 @@ import { Button, Drawer, Input, Label, Text, toast } from '@medusajs/ui';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
 import { useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useId, useState } from 'react';
+import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -42,7 +42,7 @@ function CorrectPointsForm({
         ? Number(values.points)
         : 0;
 
-    async function correct(event: FormEvent): Promise<void> {
+    async function correct(event: SubmitEvent): Promise<void> {
         event.preventDefault();
         const missing = [
             ...(points === 0 ? ['points'] : []),

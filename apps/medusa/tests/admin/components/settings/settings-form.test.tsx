@@ -247,6 +247,8 @@ describe('an earlier version', () => {
                     phone: '1',
                 },
             ),
-        ).toEqual([{ now: 'Nieuw 1', path: 'address.street', then: 'Oud 1' }]);
+        ).toEqual([
+            { before: 'Oud 1', now: 'Nieuw 1', path: 'address.street' },
+        ]);
     });
 });

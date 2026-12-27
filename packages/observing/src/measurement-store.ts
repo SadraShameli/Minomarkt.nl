@@ -8,7 +8,7 @@ import {
     stat,
     writeFile,
 } from 'node:fs/promises';
-import { join } from 'node:path';
+import path from 'node:path';
 import { promisify } from 'node:util';
 import { gunzip, gzip } from 'node:zlib';
 
@@ -76,9 +76,11 @@ export class MeasurementStore {
     }
 
     async open(measuring: Measuring): Promise<void> {
-        await mkdir(join(this.#folder, measuring.name), { recursive: true });
+        await mkdir(path.join(this.#folder, measuring.name), {
+            recursive: true,
+        });
         await this.#write(
-            join(measuring.name, ABOUT),
+            path.join(measuring.name, ABOUT),
             JSON.stringify(measuring),
         );
     }
@@ -87,7 +89,7 @@ export class MeasurementStore {
         const about = await this.#readAbout(name);
         if (about !== null && about.endsAt > now.toISOString()) {
             await this.#write(
-                join(name, ABOUT),
+                path.join(name, ABOUT),
                 JSON.stringify({ ...about, endsAt: now.toISOString() }),
             );
         }
@@ -95,7 +97,10 @@ export class MeasurementStore {
 
     async add(name: string, piece: Piece): Promise<void> {
         const file = `${randomBytes(8).toString('hex')}${PIECE}`;
-        await this.#write(join(name, file), await pack(JSON.stringify(piece)));
+        await this.#write(
+            path.join(name, file),
+            await pack(JSON.stringify(piece)),
+        );
     }
 
     async isFull(): Promise<boolean> {
@@ -129,7 +134,7 @@ export class MeasurementStore {
         }
         const pieces: Piece[] = [];
         for (const file of files) {
-            const packed = await readFile(join(this.#folder, name, file));
+            const packed = await readFile(path.join(this.#folder, name, file));
             pieces.push(
                 Piece.parse(JSON.parse((await unpack(packed)).toString())),
             );
@@ -141,7 +146,7 @@ export class MeasurementStore {
         if (!NAME.test(name) || !(await this.#names()).includes(name)) {
             return false;
         }
-        await rm(join(this.#folder, name), { recursive: true });
+        await rm(path.join(this.#folder, name), { recursive: true });
         return true;
     }
 
@@ -169,7 +174,7 @@ export class MeasurementStore {
 
     async #files(name: string): Promise<readonly string[] | null> {
         try {
-            const files = await readdir(join(this.#folder, name));
+            const files = await readdir(path.join(this.#folder, name));
             return files.filter((file) => file.endsWith(PIECE));
         } catch (error) {
             if (isMissing(error)) {
@@ -184,7 +189,7 @@ export class MeasurementStore {
         const sizes = await Promise.all(
             files.map(
                 async (file) =>
-                    (await stat(join(this.#folder, name, file))).size,
+                    (await stat(path.join(this.#folder, name, file))).size,
             ),
         );
         return {
@@ -196,7 +201,7 @@ export class MeasurementStore {
     async #readAbout(name: string): Promise<Measuring | null> {
         try {
             const text = await readFile(
-                join(this.#folder, name, ABOUT),
+                path.join(this.#folder, name, ABOUT),
                 'utf8',
             );
             return Measuring.parse(JSON.parse(text));
@@ -209,9 +214,9 @@ export class MeasurementStore {
     }
 
     async #write(file: string, content: string | Uint8Array): Promise<void> {
-        const path = join(this.#folder, file);
-        const partial = `${path}.${randomBytes(4).toString('hex')}.partial`;
+        const place = path.join(this.#folder, file);
+        const partial = `${place}.${randomBytes(4).toString('hex')}.partial`;
         await writeFile(partial, content);
-        await rename(partial, path);
+        await rename(partial, place);
     }
 }

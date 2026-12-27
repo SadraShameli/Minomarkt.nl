@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import path from 'node:path';
 
 import { SHOP_FOLDER } from './missing.ts';
 
-const LOCK = resolve(SHOP_FOLDER, '../.claude/final-round');
+const LOCK = path.resolve(SHOP_FOLDER, '../.claude/final-round');
 
 export class RoundProblem extends Error {}
 

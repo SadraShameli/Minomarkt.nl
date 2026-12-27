@@ -1,6 +1,6 @@
 import { Button, Label, Text, Textarea } from '@medusajs/ui';
 import { LONGEST_REVIEW } from '@minomarkt/shared/shapes/people';
-import { type FormEvent, useId, useState } from 'react';
+import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
@@ -33,7 +33,7 @@ export function Answer({ onDone, review }: AnswerProps) {
         await onDone();
     }
 
-    function send(event: FormEvent): void {
+    function send(event: SubmitEvent): void {
         event.preventDefault();
         if (text.trim() !== '') {
             void save(text.trim());

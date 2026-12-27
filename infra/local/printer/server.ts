@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import net from 'node:net';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { BunRequest } from 'bun';
 import { z } from 'zod';
@@ -144,7 +144,7 @@ function sendIpp(answer: Buffer): Response {
 export async function startPrinter(
     settings: Settings,
 ): Promise<PretendPrinter> {
-    const list = join(settings.folder, 'receipts.json');
+    const list = path.join(settings.folder, 'receipts.json');
     const receipts: Receipt[] = existsSync(list)
         ? z.array(receiptSchema).parse(JSON.parse(readFileSync(list, 'utf8')))
         : [];
@@ -152,7 +152,7 @@ export async function startPrinter(
 
     function fileOf({ id, protocol }: Receipt): string {
         const ending = protocol === Protocol.Ipp ? 'pdf' : 'bin';
-        return join(settings.folder, `${id}.${ending}`);
+        return path.join(settings.folder, `${id}.${ending}`);
     }
 
     function keep(
@@ -297,7 +297,8 @@ export async function startPrinter(
         routes: {
             [IPP_PATH]: { POST: answerIpp },
             '/': {
-                GET: () => showReceipts(receipts, behaviour, [ipp, escPos]),
+                GET: (): Response =>
+                    showReceipts(receipts, behaviour, [ipp, escPos]),
                 POST: async (request: Request) => {
                     const form = behaviourForm.safeParse(
                         Object.fromEntries(

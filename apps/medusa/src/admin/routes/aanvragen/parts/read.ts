@@ -65,7 +65,7 @@ export function senderOf({
     name,
     phone,
 }: Pick<RequestForStaff, 'email' | 'name' | 'phone'>): string | null {
-    return name || email || phone;
+    return name || (email ?? '') || phone;
 }
 
 export function previewOf({

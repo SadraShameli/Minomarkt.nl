@@ -91,7 +91,8 @@ function useRefundText() {
                     ? t('refundStates.byHand')
                     : t('refundStates.done');
             }
-            default: {
+            case RefundState.AtMollie:
+            case RefundState.Failed: {
                 return t(`refundStates.${state}`);
             }
         }

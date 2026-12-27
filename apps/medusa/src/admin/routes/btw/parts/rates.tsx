@@ -13,7 +13,7 @@ import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { Day, VatRate } from '@minomarkt/shared/shapes/basics';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useId, useState } from 'react';
+import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -107,7 +107,7 @@ function ChangeRate({ onDone }: { readonly onDone: () => Promise<unknown> }) {
         Day.safeParse(validFrom).success &&
         validFrom >= tomorrow;
 
-    async function change(event: FormEvent): Promise<void> {
+    async function change(event: SubmitEvent): Promise<void> {
         event.preventDefault();
         const { isDone } = await run({
             address: ADDRESS,

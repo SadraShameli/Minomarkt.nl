@@ -17,10 +17,10 @@ function playTone(context: AudioContext): void {
     tone.frequency.value = FREQUENCY_HZ;
     volume.gain.value = VOLUME;
     tone.connect(volume).connect(context.destination);
-    tone.onended = () => {
+    tone.addEventListener('ended', () => {
         tone.disconnect();
         volume.disconnect();
-    };
+    });
     tone.start(context.currentTime);
     tone.stop(context.currentTime + DURATION_SECONDS);
 }

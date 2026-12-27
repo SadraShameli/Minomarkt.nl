@@ -5,21 +5,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLive } from '~/admin/lib/live';
 import { LiveKind } from '~/lib/live-change';
 
-class PretendSource {
+class PretendSource extends EventTarget {
     static readonly CLOSED = 2;
     static opened: PretendSource[] = [];
-    onerror: (() => void) | null = null;
-    onmessage: ((message: { data: string }) => void) | null = null;
-    onopen: (() => void) | null = null;
     readyState = 1;
     readonly close = vi.fn();
 
     constructor(readonly address: string) {
+        super();
         PretendSource.opened.push(this);
     }
 
     say(data: string): void {
-        this.onmessage?.({ data });
+        this.dispatchEvent(new MessageEvent('message', { data }));
     }
 }
 
@@ -100,12 +98,16 @@ describe('useLive', () => {
     it('says whether it is connected and connects again', () => {
         const page = show(LiveKind.Order);
         const [first] = PretendSource.opened;
-        act(() => first?.onopen?.());
+        act(() => {
+            first?.dispatchEvent(new Event('open'));
+        });
         expect(screen.getByText('connected')).toBeTruthy();
         if (first) {
             first.readyState = PretendSource.CLOSED;
         }
-        act(() => first?.onerror?.());
+        act(() => {
+            first?.dispatchEvent(new Event('error'));
+        });
         expect(screen.getByText('alone')).toBeTruthy();
         act(() => vi.advanceTimersByTime(10_000));
         expect(PretendSource.opened).toHaveLength(2);

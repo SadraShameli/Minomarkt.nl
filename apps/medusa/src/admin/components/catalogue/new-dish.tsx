@@ -7,7 +7,7 @@ import {
     RadioGroup,
     Text,
 } from '@medusajs/ui';
-import { type FormEvent, useId, useState } from 'react';
+import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -71,7 +71,7 @@ function NewDishForm({ onMade }: { readonly onMade: (id: string) => void }) {
     const isCopy = start === Start.Copy;
     const isReady = isCopy ? dishId !== '' : name.trim() !== '';
 
-    async function make(event: FormEvent): Promise<void> {
+    async function make(event: SubmitEvent): Promise<void> {
         event.preventDefault();
         if (!isReady) {
             setIsWrong(true);

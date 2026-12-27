@@ -43,22 +43,22 @@ function disconnect(): void {
 function connect(): void {
     disconnect();
     const opened = new EventSource(LIVE_ADDRESS, { withCredentials: true });
-    opened.onopen = () => setConnected(true);
-    opened.onmessage = ({ data }) => {
+    opened.addEventListener('open', () => setConnected(true));
+    opened.addEventListener('message', ({ data }) => {
         const change = readChange(String(data));
         if (change) {
             for (const hear of pages) {
                 hear(change);
             }
         }
-    };
-    opened.onerror = () => {
+    });
+    opened.addEventListener('error', () => {
         setConnected(false);
         if (opened.readyState === EventSource.CLOSED) {
             clearTimeout(retry);
             retry = setTimeout(connect, CONNECT_AGAIN_MS);
         }
-    };
+    });
     source = opened;
 }
 

@@ -247,8 +247,14 @@ function factRows(order: MailOrder): Row[] {
 
     return [
         { label: 'Ontvangst', value: 'Afhalen in winkel' },
-        { label: 'Naam afhaler', value: collector?.name || fullName(contact) },
-        { label: 'Contacttelefoon', value: collector?.phone || contact.phone },
+        {
+            label: 'Naam afhaler',
+            value: (collector?.name ?? '') || fullName(contact),
+        },
+        {
+            label: 'Contacttelefoon',
+            value: (collector?.phone ?? '') || contact.phone,
+        },
         { label: 'Geplaatst op', value: momentText(order.placedAt) },
         {
             label: 'Bestelstatus',
