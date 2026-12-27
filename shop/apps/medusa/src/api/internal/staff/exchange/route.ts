@@ -1,7 +1,7 @@
-import { zodValidator } from '@medusajs/framework';
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import * as z from 'zod';
 
+import { readExactBody } from '~/api/read-exact-body';
 import { exchangeContentCode } from '~/modules/staff/access/content-code';
 
 const ExchangeInput = z.strictObject({
@@ -13,6 +13,6 @@ export async function POST(
     request: MedusaRequest,
     response: MedusaResponse<{ handle: string }>,
 ): Promise<void> {
-    const input = await zodValidator(ExchangeInput, request.body);
+    const input = await readExactBody(ExchangeInput, request.body);
     response.json({ handle: await exchangeContentCode(request, input) });
 }
