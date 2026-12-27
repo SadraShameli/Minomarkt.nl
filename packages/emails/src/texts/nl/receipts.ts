@@ -9,7 +9,7 @@ export const receipts = {
     },
     receipt: {
         subject: 'Bon van bestelling {number}',
-        text: 'Dit heb je bij ons "gekocht": ',
+        text: 'Dit heb je bij ons gekocht:',
         title: 'Je bon',
     },
     refunded: {

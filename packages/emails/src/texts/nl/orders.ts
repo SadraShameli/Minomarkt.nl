@@ -29,7 +29,7 @@ export const orders = {
     },
     note: {
         subject: 'Er is een opmerking toegevoegd aan je bestelling {shop}',
-        text: 'Er is een notitie toegevoegd aan je "bestelling": ',
+        text: 'Er is een notitie toegevoegd aan je bestelling:',
         title: 'Een notitie is toegevoegd aan je bestelling',
     },
     ready: {
