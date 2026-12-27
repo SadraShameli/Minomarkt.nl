@@ -56,6 +56,9 @@ export function replaceMessages(
     source: MessageSource,
     wanted: readonly Omit<ScreenMessage, 'source'>[],
 ): void {
+    if (wanted.length === 0 && !shownMessages.isAsked()) {
+        return;
+    }
     void inTurn((messages) => {
         messages.replaceMessages(source, wanted);
     });

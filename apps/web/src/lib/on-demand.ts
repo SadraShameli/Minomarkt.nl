@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 export interface OnDemand<Part> {
     readonly follow: (tell: () => void) => () => void;
+    readonly isAsked: () => boolean;
     readonly load: () => Promise<Part>;
     readonly read: () => Part | null;
 }
@@ -31,6 +32,7 @@ export function onDemand<Part>(ask: () => Promise<Part>): OnDemand<Part> {
                 listeners.delete(tell);
             };
         },
+        isAsked: () => loading !== null,
         load: () => {
             loading ??= take();
             return loading;
