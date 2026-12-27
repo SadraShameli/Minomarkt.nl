@@ -15,7 +15,6 @@ export const paymentFailed = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Betaling mislukt',
-    startsOn: true,
     values: OrderValues.extend({ payAddress: LinkAddress }),
     subject: (_, shop) => `Je bestelling op ${shop.name} is mislukt`,
     body: ({ order, payAddress }, shop) => (

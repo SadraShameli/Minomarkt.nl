@@ -12,7 +12,6 @@ export const newsletterConfirm = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Nieuwsbrief: aanmelding bevestigen',
-    startsOn: true,
     values: z.object({ link: z.string().min(1) }),
     subject: () => 'Bevestig je aanmelding voor onze nieuwsbrief',
     body: ({ link }, shop) => (

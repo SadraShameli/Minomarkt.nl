@@ -37,7 +37,6 @@ function isStillDue(values: DueValues, present: PresentState): boolean {
 export const shopOrderDue = defineAlertMail({
     kind: MessageKind.ShopOrderDue,
     label: 'Bestelling bijna of te laat',
-    startsOn: false,
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.OrderDue],
         ALERT_VALUES[AlertKind.OrderOverdue],
@@ -56,7 +55,6 @@ export const shopOrderDue = defineAlertMail({
 export const shopRefundFailed = defineAlertMail({
     kind: MessageKind.ShopRefundFailed,
     label: 'Terugbetaling mislukt',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.RefundFailed],
     content: (
         { amountCents, cancelRequested, number, orderId, reason },
@@ -85,7 +83,6 @@ export const shopRefundFailed = defineAlertMail({
 export const shopPaymentOutside = defineAlertMail({
     kind: MessageKind.ShopPaymentOutside,
     label: 'Geld teruggehaald of terugbetaald buiten het dashboard',
-    startsOn: true,
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.Chargeback],
         ALERT_VALUES[AlertKind.OutsideRefund],
@@ -133,7 +130,6 @@ export const shopPaymentOutside = defineAlertMail({
 export const shopPaymentLate = defineAlertMail({
     kind: MessageKind.ShopPaymentLate,
     label: 'Betaling te laat binnen',
-    startsOn: false,
     values: ALERT_VALUES[AlertKind.LatePayment],
     content: ({ amountCents, late, number, orderId }, shop) => ({
         button: {
@@ -155,7 +151,6 @@ export const shopPaymentLate = defineAlertMail({
 export const shopPaymentCheck = defineAlertMail({
     kind: MessageKind.ShopPaymentCheck,
     label: 'Betaling controleren',
-    startsOn: false,
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.PaidOnlineAfterAll],
         ALERT_VALUES[AlertKind.PaymentSentBack],
@@ -174,7 +169,6 @@ export const shopPaymentCheck = defineAlertMail({
 export const shopPointsFailed = defineAlertMail({
     kind: MessageKind.ShopPointsFailed,
     label: 'Mino Punten-boeking mislukt',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.PointsFailed],
     content: (values, shop) => ({
         facts: [
@@ -220,7 +214,6 @@ export const shopPointsFailed = defineAlertMail({
 export const shopPointsSkipped = defineAlertMail({
     kind: MessageKind.ShopPointsSkipped,
     label: 'Mino Punten-boeking overgeslagen',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.PointsSkipped],
     content: ({ booking, number, orderId }, shop) => ({
         button: {
@@ -240,7 +233,6 @@ export const shopPointsSkipped = defineAlertMail({
 export const shopPointsShort = defineAlertMail({
     kind: MessageKind.ShopPointsShort,
     label: 'Mino Punten-saldo onvoldoende',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.PointsShort],
     content: ({ available, needed, number, orderId }, shop) => ({
         button: {
@@ -265,7 +257,6 @@ export const shopPointsShort = defineAlertMail({
 export const shopPointsNegative = defineAlertMail({
     kind: MessageKind.ShopPointsNegative,
     label: 'Negatief Mino Punten-saldo',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.PointsNegative],
     content: ({ balance, customerId, name, orderNumber }, shop) => ({
         button: {
@@ -291,7 +282,6 @@ export const shopPointsNegative = defineAlertMail({
 export const shopWelcomeTwice = defineAlertMail({
     kind: MessageKind.ShopWelcomeTwice,
     label: 'Welkomstkorting een tweede keer gebruikt',
-    startsOn: false,
     values: ALERT_VALUES[AlertKind.WelcomeTwice],
     content: ({ earlierNumber, number, orderId }, shop) => ({
         button: {
@@ -310,7 +300,6 @@ export const shopWelcomeTwice = defineAlertMail({
 export const shopEmailByHand = defineAlertMail({
     kind: MessageKind.ShopEmailByHand,
     label: 'E-mailadres handmatig terugzetten',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.EmailByHand],
     content: ({ customerId, name, oldEmail }, shop) => ({
         button: {
@@ -333,7 +322,6 @@ export const shopEmailByHand = defineAlertMail({
 export const shopOptOutFailed = defineAlertMail({
     kind: MessageKind.ShopOptOutFailed,
     label: 'Nieuwsbrief-afmelding verwerken',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.OptOutFailed],
     content: ({ customerId, email, isGivenUp }, shop) => ({
         button: {
@@ -360,7 +348,6 @@ export const shopOptOutFailed = defineAlertMail({
 export const shopSmsFailed = defineAlertMail({
     kind: MessageKind.ShopSmsFailed,
     label: 'Sms niet verstuurd',
-    startsOn: false,
     values: ALERT_VALUES[AlertKind.SmsFailed],
     content: ({ fault, message, number, orderId, phone }, shop) => ({
         button: {
@@ -383,7 +370,6 @@ export const shopSmsFailed = defineAlertMail({
 export const shopPaymentWayOn = defineAlertMail({
     kind: MessageKind.ShopPaymentWayOn,
     label: 'Betaalmethode ingeschakeld',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.PaymentWayOn],
     content: ({ way }, shop) => ({
         button: {
@@ -405,7 +391,6 @@ export const shopPaymentWayOn = defineAlertMail({
 export const shopTelegram = defineAlertMail({
     kind: MessageKind.ShopTelegram,
     label: 'Telegram-bot of -groep veranderd',
-    startsOn: true,
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.BotRemoved],
         ALERT_VALUES[AlertKind.BotBlocked],
@@ -442,7 +427,6 @@ function setupPage(values: SetupValues, shop: ShopDetails): string {
 export const shopSetupProblem = defineAlertMail({
     kind: MessageKind.ShopSetupProblem,
     label: 'Gerecht, koppeling of bestellen niet goed ingesteld',
-    startsOn: true,
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.DishNoVat],
         ALERT_VALUES[AlertKind.PreorderNoLimit],

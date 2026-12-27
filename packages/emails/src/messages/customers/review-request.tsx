@@ -30,7 +30,6 @@ export const reviewRequest = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Beoordeling vragen',
-    startsOn: true,
     values: PersonValues.extend({
         againAddress: LinkAddress,
         dishes: z

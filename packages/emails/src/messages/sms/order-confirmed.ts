@@ -18,7 +18,6 @@ export const orderConfirmedSms = defineMessage({
     channel: MessageChannel.Sms,
     group: MessageGroup.Sms,
     label: 'Bevestiging zonder e-mailadres',
-    startsOn: true,
     values: SmsValues.extend({
         address: LinkAddress,
         late: z.enum(LatePayment).nullable(),

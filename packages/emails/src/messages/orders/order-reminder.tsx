@@ -13,7 +13,6 @@ export const orderReminder = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Afhaalherinnering',
-    startsOn: true,
     values: OrderValues,
     subject: ({ order }, shop) =>
         withShopName(

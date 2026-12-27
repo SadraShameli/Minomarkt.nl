@@ -48,7 +48,6 @@ export const stockAlertConfirm = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Voorraadmelding bevestigen',
-    startsOn: false,
     values: LinkValues.extend({ dish: MailDish }),
     subject: ({ dish }, shop) =>
         withShopName(`Bevestig je voorraadmelding: ${dish.name}`, shop),
@@ -83,7 +82,6 @@ export const stockAlertConfirmed = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Voorraadmelding bevestigd',
-    startsOn: false,
     values: StopValues,
     subject: ({ dish }, shop) =>
         withShopName(`Je voorraadmelding staat aan: ${dish.name}`, shop),
@@ -108,7 +106,6 @@ export const stockAlertBack = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Weer op voorraad',
-    startsOn: false,
     values: StopValues.extend({ dishAddress: LinkAddress }),
     subject: ({ dish }, shop) =>
         withShopName(`Weer te bestellen: ${dish.name}`, shop),

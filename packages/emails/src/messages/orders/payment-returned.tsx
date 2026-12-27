@@ -17,7 +17,6 @@ export const paymentReturned = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Dubbele betaling terugbetaald',
-    startsOn: true,
     values: PersonValues.extend({ amountCents: Cents, number: z.string() }),
     subject: ({ amountCents }, shop) =>
         withShopName(

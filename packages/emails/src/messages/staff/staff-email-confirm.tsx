@@ -14,7 +14,6 @@ export const staffEmailConfirm = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'E-mailadres van een medewerker bevestigen',
-    startsOn: true,
     values: LinkValues,
     subject: (_, shop) => withShopName('Bevestig je e-mailadres', shop),
     body: ({ address }, shop) => (

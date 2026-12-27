@@ -15,7 +15,6 @@ export const shopOrderNew = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Shop,
     label: 'Nieuwe bestelling',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.OrderNew],
     subject: ({ order }, shop) =>
         `[${shop.name}]: Je hebt een nieuwe bestelling: #${order.number}`,
@@ -35,7 +34,6 @@ export const shopOrderCancelled = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Shop,
     label: 'Bestelling geannuleerd',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.OrderCancelled],
     subject: ({ order }, shop) =>
         `[${shop.name}]: bestelling #${order.number} is geannuleerd`,
@@ -55,7 +53,6 @@ export const shopOrderFailed = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Shop,
     label: 'Bestelling mislukt',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.OrderFailed],
     subject: ({ order }, shop) =>
         `[${shop.name}]: bestelling #${order.number} is mislukt`,

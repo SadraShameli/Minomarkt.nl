@@ -15,7 +15,6 @@ export const orderNote = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Notitie bij bestelling',
-    startsOn: true,
     values: OrderValues.extend({
         note: z.string().min(1).max(LONGEST_NOTE),
     }),

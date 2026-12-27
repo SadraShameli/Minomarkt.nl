@@ -14,7 +14,6 @@ export const orderCancelledSms = defineMessage({
     channel: MessageChannel.Sms,
     group: MessageGroup.Sms,
     label: 'Geannuleerd, zonder e-mailadres',
-    startsOn: true,
     values: SmsValues.extend({ unpaid: z.boolean() }),
     text: ({ name, number, unpaid }, shop) =>
         unpaid

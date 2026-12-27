@@ -18,7 +18,6 @@ export const staffInvite = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Uitnodiging voor het dashboard',
-    startsOn: true,
     values: PersonalLinkValues,
     subject: (_, shop) => withShopName('Uitnodiging voor het dashboard', shop),
     body: ({ address, firstName }, shop) => (

@@ -12,7 +12,6 @@ export const receiptPartRefunded = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Kassabon, gedeeltelijk terugbetaald',
-    startsOn: false,
     values: ReceiptValues,
     subject: ({ order }, shop) =>
         `Je bestelling bij ${shop.name} met nr. ${order.number} is gedeeltelijk terugbetaald`,

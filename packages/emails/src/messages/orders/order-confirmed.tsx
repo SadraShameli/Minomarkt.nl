@@ -37,7 +37,6 @@ export const orderConfirmed = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Afhaalbevestiging',
-    startsOn: true,
     values: OrderValues,
     subject: ({ order }, shop) => withShopName(subjectOf(order), shop),
     body: ({ order }, shop) => (

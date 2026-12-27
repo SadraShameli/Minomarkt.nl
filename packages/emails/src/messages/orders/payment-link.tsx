@@ -17,7 +17,6 @@ export const paymentLink = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Betaallink',
-    startsOn: true,
     values: OrderValues.extend({
         changed: z.boolean(),
         payAddress: LinkAddress,

@@ -16,7 +16,6 @@ export const accountCreatedSetPassword = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Nieuw account, wachtwoord instellen',
-    startsOn: true,
     values: PersonalLinkValues,
     subject: (_, shop) => `Je account bij ${shop.name} is aangemaakt!`,
     body: ({ address, firstName }, shop) => (

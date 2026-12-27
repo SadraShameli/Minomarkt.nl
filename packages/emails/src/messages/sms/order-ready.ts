@@ -13,7 +13,6 @@ export const orderReadySms = defineMessage({
     channel: MessageChannel.Sms,
     group: MessageGroup.Sms,
     label: 'Klaar om op te halen',
-    startsOn: true,
     values: SmsValues,
     text: ({ name, number }, shop) =>
         `${greeting(name)} Je bestelling ${number} bij ${simpleLetters(shop.name)} staat klaar om opgehaald te worden.`,

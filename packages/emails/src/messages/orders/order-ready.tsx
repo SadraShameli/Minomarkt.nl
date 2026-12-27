@@ -15,7 +15,6 @@ export const orderReady = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Klaar om op te halen',
-    startsOn: true,
     values: OrderValues,
     subject: ({ order }, shop) =>
         withShopName(`Bestelling #${order.number} klaar om op te halen`, shop),

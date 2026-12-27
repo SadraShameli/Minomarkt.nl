@@ -8,7 +8,6 @@ import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 export const shopMailboxConfirm = defineAlertMail({
     kind: MessageKind.ShopMailboxConfirm,
     label: 'Nieuw beheeradres bevestigen',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.MailboxConfirm],
     content: ({ address, expiresAt }, shop) => ({
         button: { href: onSite(address, shop), text: 'Bevestigen' },

@@ -16,7 +16,6 @@ export const emailConfirm = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'E-mailadres bevestigen',
-    startsOn: true,
     values: PersonalLinkValues.extend({
         email: z.email().max(LONGEST_EMAIL),
     }),

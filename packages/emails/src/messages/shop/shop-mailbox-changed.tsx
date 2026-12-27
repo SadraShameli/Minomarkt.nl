@@ -8,7 +8,6 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 export const shopMailboxChanged = defineAlertMail({
     kind: MessageKind.ShopMailboxChanged,
     label: 'Beheeradres gewijzigd',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.MailboxChanged],
     content: ({ newEmail }, shop) => ({
         button: {

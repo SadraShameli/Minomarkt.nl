@@ -89,6 +89,5 @@ describe('alerts about customers', () => {
     it('tells of a new account only after the owner switched it on', () => {
         const { chatAlerts } = MessagesSettings.parse({});
         expect(chatAlerts[AlertKind.AccountNew]).toBe(false);
-        expect(CHAT_MESSAGES.find(AlertKind.AccountNew).startsOn).toBe(false);
     });
 });

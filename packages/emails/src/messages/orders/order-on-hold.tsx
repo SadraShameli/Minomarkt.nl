@@ -14,7 +14,6 @@ export const orderOnHold = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'In de wacht',
-    startsOn: true,
     values: OrderValues,
     subject: (_, shop) => `Je bestelling bij ${shop.name} is ontvangen!`,
     body: ({ order }, shop) => (

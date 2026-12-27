@@ -71,7 +71,6 @@ type Write<Values, Result> = (values: Values, shop: ShopDetails) => Result;
 interface About<Kind> {
     kind: Kind;
     label: string;
-    startsOn: boolean;
 }
 
 interface Checked<Schema extends z.ZodType> {
@@ -161,7 +160,6 @@ export function defineMessage<Schema extends z.ZodType>(
         kind: input.kind,
         group: input.group,
         label: input.label,
-        startsOn: input.startsOn,
         ...checked(input),
     };
 
@@ -196,7 +194,6 @@ export function defineChatMessage<Schema extends z.ZodType>(
         kind: input.kind,
         channel: MessageChannel.Telegram,
         label: input.label,
-        startsOn: input.startsOn,
         topic: input.topic,
         audience: input.audience,
         isSilent: input.isSilent,

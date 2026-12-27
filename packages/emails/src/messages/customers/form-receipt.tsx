@@ -13,7 +13,6 @@ export const formReceipt = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Bevestiging aan de afzender',
-    startsOn: true,
     values: z.object({}),
     subject: () => 'We hebben je bericht ontvangen',
     body: (_, shop) => (

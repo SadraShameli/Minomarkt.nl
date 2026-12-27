@@ -67,13 +67,6 @@ export const LimitCounts = {
 
 export type LimitCounts = (typeof LimitCounts)[keyof typeof LimitCounts];
 
-export const LimitPlace = {
-    Address: 'address',
-    Work: 'work',
-} as const;
-
-export type LimitPlace = (typeof LimitPlace)[keyof typeof LimitPlace];
-
 export const LimitSubject = {
     AccountName: 'account_name',
     Customer: 'customer',
@@ -101,7 +94,6 @@ export type LimitText = (typeof LimitText)[keyof typeof LimitText];
 export interface Limit {
     readonly counts: LimitCounts;
     readonly number: number;
-    readonly places: readonly LimitPlace[];
     readonly seconds: number;
     readonly subject: LimitSubject;
     readonly text: LimitText;
@@ -112,7 +104,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.CartStart]: {
         counts: LimitCounts.Every,
         number: 120,
-        places: [LimitPlace.Address],
         seconds: 10 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -121,7 +112,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.CartPackage]: {
         counts: LimitCounts.Every,
         number: 60,
-        places: [LimitPlace.Address],
         seconds: 10 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -130,7 +120,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.CartCoupon]: {
         counts: LimitCounts.Every,
         number: 30,
-        places: [LimitPlace.Address],
         seconds: 10 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -139,7 +128,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.CartChange]: {
         counts: LimitCounts.Every,
         number: 300,
-        places: [LimitPlace.Address],
         seconds: 10 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -148,7 +136,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.CheckoutSubmit]: {
         counts: LimitCounts.Accepted,
         number: 5,
-        places: [LimitPlace.Address],
         seconds: 30 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -157,7 +144,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.ProductReview]: {
         counts: LimitCounts.Every,
         number: 5,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.Review,
@@ -166,7 +152,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.SiteForm]: {
         counts: LimitCounts.Every,
         number: 5,
-        places: [LimitPlace.Address],
         seconds: 15 * MINUTE,
         subject: LimitSubject.VisitorAndForm,
         text: LimitText.Form,
@@ -175,7 +160,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.FormStart]: {
         counts: LimitCounts.Every,
         number: 120,
-        places: [LimitPlace.Address],
         seconds: 10 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -184,7 +168,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.FormMailTotal]: {
         counts: LimitCounts.Every,
         number: 30,
-        places: [LimitPlace.Work],
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.General,
@@ -193,7 +176,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.DoubtfulFormMail]: {
         counts: LimitCounts.Every,
         number: 10,
-        places: [LimitPlace.Work],
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.General,
@@ -202,7 +184,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.DoubtfulNewsletterEntry]: {
         counts: LimitCounts.Every,
         number: 20,
-        places: [LimitPlace.Work],
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.General,
@@ -211,7 +192,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.FormReceipt]: {
         counts: LimitCounts.Every,
         number: 1,
-        places: [LimitPlace.Work],
         seconds: DAY,
         subject: LimitSubject.Email,
         text: LimitText.General,
@@ -220,7 +200,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.LoginIp]: {
         counts: LimitCounts.Wrong,
         number: 20,
-        places: [LimitPlace.Address],
         seconds: 15 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.SignIn,
@@ -229,7 +208,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.LoginUser]: {
         counts: LimitCounts.Wrong,
         number: 5,
-        places: [LimitPlace.Address],
         seconds: 15 * MINUTE,
         subject: LimitSubject.AccountName,
         text: LimitText.SignIn,
@@ -238,7 +216,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.LostPasswordIp]: {
         counts: LimitCounts.Every,
         number: 5,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -247,7 +224,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.LostPasswordIdentifier]: {
         counts: LimitCounts.Every,
         number: 5,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.AccountName,
         text: LimitText.General,
@@ -256,7 +232,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.RegisterIp]: {
         counts: LimitCounts.Every,
         number: 10,
-        places: [LimitPlace.Address, LimitPlace.Work],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -265,7 +240,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.GoogleSignInIp]: {
         counts: LimitCounts.Every,
         number: 20,
-        places: [LimitPlace.Address],
         seconds: 15 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -274,7 +248,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.Reorder]: {
         counts: LimitCounts.Every,
         number: 30,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -283,7 +256,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.MagicLinkIp]: {
         counts: LimitCounts.Every,
         number: 10,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -292,7 +264,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.MagicLinkEmail]: {
         counts: LimitCounts.Every,
         number: 5,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Email,
         text: LimitText.General,
@@ -301,7 +272,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.EmailChange]: {
         counts: LimitCounts.Every,
         number: 5,
-        places: [LimitPlace.Address],
         seconds: DAY,
         subject: LimitSubject.Customer,
         text: LimitText.General,
@@ -310,7 +280,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.MagicLinkIpDay]: {
         counts: LimitCounts.Every,
         number: 10,
-        places: [LimitPlace.Address],
         seconds: DAY,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -319,7 +288,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.AccountMailTotal]: {
         counts: LimitCounts.Every,
         number: 30,
-        places: [LimitPlace.Work],
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.AccountMail,
@@ -328,7 +296,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.StaffPasswordMail]: {
         counts: LimitCounts.Every,
         number: 5,
-        places: [LimitPlace.Work],
         seconds: DAY,
         subject: LimitSubject.StaffMember,
         text: LimitText.General,
@@ -337,7 +304,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.ChatWebhookVolume]: {
         counts: LimitCounts.Every,
         number: 120,
-        places: [LimitPlace.Address],
         seconds: MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -346,7 +312,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.ChatWebhookAuthFail]: {
         counts: LimitCounts.Wrong,
         number: 10,
-        places: [LimitPlace.Address],
         seconds: 5 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -355,7 +320,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.ProductOptions]: {
         counts: LimitCounts.Every,
         number: 300,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -364,7 +328,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.Postcode]: {
         counts: LimitCounts.Every,
         number: 30,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -373,7 +336,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.NewsletterWebhook]: {
         counts: LimitCounts.Every,
         number: 60,
-        places: [LimitPlace.Address],
         seconds: MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -382,7 +344,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.NewsletterInvite]: {
         counts: LimitCounts.Every,
         number: 3,
-        places: [LimitPlace.Work],
         seconds: DAY,
         subject: LimitSubject.Email,
         text: LimitText.General,
@@ -391,7 +352,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.NewsletterInviteTotal]: {
         counts: LimitCounts.Every,
         number: 100,
-        places: [LimitPlace.Work],
         seconds: DAY,
         subject: LimitSubject.Everybody,
         text: LimitText.General,
@@ -400,7 +360,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.PickupSlots]: {
         counts: LimitCounts.Every,
         number: 120,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -409,7 +368,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.AdminInteraction]: {
         counts: LimitCounts.Every,
         number: 10,
-        places: [LimitPlace.Address, LimitPlace.Work],
         seconds: MINUTE,
         subject: LimitSubject.StaffAction,
         text: LimitText.General,
@@ -418,7 +376,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.AdminPersonalData]: {
         counts: LimitCounts.Every,
         number: 20,
-        places: [LimitPlace.Address, LimitPlace.Work],
         seconds: MINUTE,
         subject: LimitSubject.StaffScreen,
         text: LimitText.General,
@@ -427,7 +384,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.CounterWork]: {
         counts: LimitCounts.Every,
         number: 300,
-        places: [LimitPlace.Address, LimitPlace.Work],
         seconds: MINUTE,
         subject: LimitSubject.StaffAction,
         text: LimitText.General,
@@ -436,7 +392,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.CounterView]: {
         counts: LimitCounts.Every,
         number: 300,
-        places: [LimitPlace.Address, LimitPlace.Work],
         seconds: MINUTE,
         subject: LimitSubject.StaffScreen,
         text: LimitText.General,
@@ -445,7 +400,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.AdminPersonList]: {
         counts: LimitCounts.Every,
         number: 60,
-        places: [LimitPlace.Address],
         seconds: MINUTE,
         subject: LimitSubject.StaffScreen,
         text: LimitText.General,
@@ -454,7 +408,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.AdminOwnRefresh]: {
         counts: LimitCounts.Every,
         number: 120,
-        places: [LimitPlace.Address],
         seconds: MINUTE,
         subject: LimitSubject.StaffScreen,
         text: LimitText.General,
@@ -463,7 +416,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.UnknownPayment]: {
         counts: LimitCounts.Every,
         number: 60,
-        places: [LimitPlace.Work],
         seconds: MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -472,7 +424,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.MeasuringRefusal]: {
         counts: LimitCounts.Every,
         number: 30,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -481,7 +432,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.OwnSearch]: {
         counts: LimitCounts.Every,
         number: 300,
-        places: [LimitPlace.Address],
         seconds: HOUR,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -490,7 +440,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.PagePassword]: {
         counts: LimitCounts.Wrong,
         number: 10,
-        places: [LimitPlace.Work],
         seconds: 15 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,
@@ -499,7 +448,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.ErrorReports]: {
         counts: LimitCounts.Every,
         number: 200,
-        places: [LimitPlace.Work],
         seconds: 10 * MINUTE,
         subject: LimitSubject.Visitor,
         text: LimitText.General,

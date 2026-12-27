@@ -13,7 +13,6 @@ export const orderDelayedSms = defineMessage({
     channel: MessageChannel.Sms,
     group: MessageGroup.Sms,
     label: 'Iets later klaar',
-    startsOn: true,
     values: SmsValues.extend({ start: ClockTime }),
     text: ({ name, number, start }, shop) =>
         `${greeting(name)} Je bestelling ${number} bij ${simpleLetters(shop.name)} is iets later klaar. Nieuwe afhaaltijd: ${start}. Sorry voor het wachten!`,

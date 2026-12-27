@@ -6,6 +6,7 @@ import { renderMail } from '@minomarkt/emails/render';
 import { samples } from '@minomarkt/emails/samples/index';
 import { shop } from '@minomarkt/emails/tests/shop';
 import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
+import { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import {
     AlertKind,
     MessageChannel,
@@ -24,6 +25,8 @@ const OFF: ReadonlySet<string> = new Set([
     MessageKind.ShopWithdrawal,
 ]);
 
+const start = MessagesSettings.parse({}).kinds;
+
 const shopKinds = messages
     .filter(({ group }) => group === MessageGroup.Shop)
     .map(({ kind }) => kind);
@@ -34,7 +37,7 @@ const everySample = shopKinds.flatMap((kind) =>
 
 describe('mails to the shop', () => {
     it.each(shopKinds)('%s starts as the contract says', (kind) => {
-        expect(MESSAGES.find(kind).startsOn).toBe(!OFF.has(kind));
+        expect(start[kind]).toBe(!OFF.has(kind));
     });
 
     it('has a mail for every alert except a new request', () => {

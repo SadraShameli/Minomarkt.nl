@@ -7,7 +7,6 @@ import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 export const shopStockLow = defineAlertMail({
     kind: MessageKind.ShopStockLow,
     label: 'Lage voorraad',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.StockLow],
     content: ({ dish, left }, shop) => ({
         button: {
@@ -24,7 +23,6 @@ export const shopStockLow = defineAlertMail({
 export const shopStockOut = defineAlertMail({
     kind: MessageKind.ShopStockOut,
     label: 'Uitverkocht',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.StockOut],
     content: ({ dish }, shop) => ({
         button: {
@@ -44,7 +42,6 @@ export const shopStockOut = defineAlertMail({
 export const shopStockBelow = defineAlertMail({
     kind: MessageKind.ShopStockBelow,
     label: 'Nabestelling',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.StockBelow],
     content: ({ dish, number, short }, shop) => ({
         button: {

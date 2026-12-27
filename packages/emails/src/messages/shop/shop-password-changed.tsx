@@ -9,7 +9,6 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 export const shopPasswordChanged = defineAlertMail({
     kind: MessageKind.ShopPasswordChanged,
     label: 'Wachtwoord gewijzigd',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.PasswordChanged],
     content: ({ account, accountId, changedAt, email, name }, shop) => ({
         button:

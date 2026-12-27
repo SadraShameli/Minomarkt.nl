@@ -3,7 +3,6 @@ import { chatMessages } from '@minomarkt/emails/chat/index';
 import { LONGEST_TEXT } from '@minomarkt/emails/chat/markup';
 import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
 import { chatSamples } from '@minomarkt/emails/samples/index';
-import { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import {
     AlertKind,
     ChatTopic,
@@ -15,7 +14,6 @@ import { describe, expect, it } from 'vitest';
 
 import { shop } from '../shop.ts';
 
-const start = MessagesSettings.parse({}).chatAlerts;
 const alerts = Object.values(AlertKind);
 
 const everySample = chatMessages.flatMap((message) =>
@@ -43,8 +41,7 @@ describe('the list of messages for a chat', () => {
         );
     });
 
-    it.each(alerts)('%s starts as the settings say, with a sample', (kind) => {
-        expect(CHAT_MESSAGES.find(kind).startsOn).toBe(start[kind]);
+    it.each(alerts)('%s has a sample', (kind) => {
         expect(chatSamples[kind]?.length).toBeGreaterThan(0);
     });
 

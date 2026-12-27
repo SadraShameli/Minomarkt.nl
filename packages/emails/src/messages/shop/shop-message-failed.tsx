@@ -10,7 +10,6 @@ import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 export const shopMessageFailed = defineAlertMail({
     kind: MessageKind.ShopMessageFailed,
     label: 'Bericht blijft mislukken',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.MessageFailed],
     content: (values, shop) => ({
         ...messageFailedText(values),

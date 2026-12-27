@@ -13,7 +13,6 @@ export const receipt = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Kassabon',
-    startsOn: false,
     values: ReceiptValues,
     subject: ({ order }, shop) =>
         withShopName(`Bon van bestelling #${order.number}`, shop),

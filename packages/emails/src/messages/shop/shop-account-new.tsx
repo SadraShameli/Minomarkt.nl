@@ -8,7 +8,6 @@ import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 export const shopAccountNew = defineAlertMail({
     kind: MessageKind.ShopAccountNew,
     label: 'Nieuw account',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.AccountNew],
     content: ({ customerId, email, name, registeredAt }, shop) => ({
         button: {

@@ -19,7 +19,6 @@ export const signInLink = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Inloglink',
-    startsOn: true,
     values: LinkValues,
     subject: () => 'Je inloglink',
     body: ({ address }, shop) => (
@@ -40,7 +39,6 @@ export const signInLinkCheckout = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Inloglink na afrekenen',
-    startsOn: true,
     values: LinkValues,
     subject: () => 'Je inloglink',
     body: ({ address }, shop) => (
@@ -61,7 +59,6 @@ export const signInLinkNew = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Maak je account aan',
-    startsOn: true,
     values: LinkValues,
     subject: () => 'Maak je account aan',
     body: ({ address }, shop) => (
@@ -90,7 +87,6 @@ export const signInLinkStaff = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Inloggen op je account',
-    startsOn: true,
     values: z.object({}),
     subject: () => 'Inloggen op je account',
     body: (_, shop) => (

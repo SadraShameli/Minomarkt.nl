@@ -13,7 +13,6 @@ export const orderNoteSms = defineMessage({
     channel: MessageChannel.Sms,
     group: MessageGroup.Sms,
     label: 'Notitie, zonder e-mailadres',
-    startsOn: true,
     values: z.object({
         note: z.string().min(1).max(LONGEST_NOTE),
         number: z.string(),

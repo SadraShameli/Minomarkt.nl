@@ -20,7 +20,6 @@ export const orderUnpaid = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Geannuleerd, niet betaald',
-    startsOn: true,
     values: OrderValues.extend({
         payAddress: LinkAddress.nullable(),
     }),

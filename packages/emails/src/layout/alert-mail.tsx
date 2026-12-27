@@ -45,7 +45,6 @@ interface AlertMailInput<Schema extends z.ZodType> {
     isStillUseful: (values: z.output<Schema>, present: PresentState) => boolean;
     kind: MailOrSmsKind;
     label: string;
-    startsOn: boolean;
     values: Schema;
 }
 

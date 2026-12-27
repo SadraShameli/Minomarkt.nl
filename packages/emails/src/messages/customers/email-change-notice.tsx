@@ -17,7 +17,6 @@ export const emailChangeNotice = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'E-mailadres wijzigen: melding aan het oude adres',
-    startsOn: true,
     values: LinkValues.extend({
         newEmail: z.email().max(LONGEST_EMAIL),
     }),

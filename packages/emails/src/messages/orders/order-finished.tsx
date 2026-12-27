@@ -15,7 +15,6 @@ export const orderFinished = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Bestelling afgerond',
-    startsOn: false,
     values: OrderValues,
     subject: ({ order }, shop) =>
         withShopName(`Je bestelling #${order.number} is nu afgerond`, shop),

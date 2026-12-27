@@ -18,7 +18,6 @@ export const privacyCopyReady = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Gegevens klaar',
-    startsOn: true,
     values: LinkValues,
     subject: (_, shop) => withShopName('Je gegevens staan klaar', shop),
     body: ({ address }, shop) => (

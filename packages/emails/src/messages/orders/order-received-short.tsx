@@ -14,7 +14,6 @@ export const orderReceivedShort = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Bestelling ontvangen',
-    startsOn: false,
     values: OrderValues,
     subject: (_, shop) => `Je bestelling bij ${shop.name} is ontvangen!`,
     body: ({ order }, shop) => (

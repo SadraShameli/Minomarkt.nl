@@ -13,7 +13,6 @@ export const orderCancelledShort = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Geannuleerd, standaard',
-    startsOn: false,
     values: OrderValues,
     subject: ({ order }, shop) =>
         `[${shop.name}]: Je bestelling met nr. ${order.number} is geannuleerd`,

@@ -15,7 +15,6 @@ export const emailChangeConfirm = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Nieuw e-mailadres bevestigen',
-    startsOn: true,
     values: LinkValues,
     subject: () => 'Bevestig je nieuwe e-mailadres',
     body: ({ address }, shop) => (

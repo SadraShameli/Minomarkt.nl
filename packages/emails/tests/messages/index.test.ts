@@ -3,7 +3,6 @@ import { messages } from '@minomarkt/emails/messages/index';
 import { MESSAGES } from '@minomarkt/emails/registry';
 import { samples } from '@minomarkt/emails/samples/index';
 import { alertSamples } from '@minomarkt/emails/samples/shop';
-import { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import {
     AlertKind,
     MessageChannel,
@@ -16,7 +15,6 @@ import { shop } from '../shop.ts';
 const kinds = Object.values(MessageKind).filter(
     (kind) => kind !== MessageKind.StaffLog,
 );
-const start = MessagesSettings.parse({}).kinds;
 
 const everySample = messages.flatMap((message) =>
     (samples[message.kind] ?? []).map(({ name, values }) => ({
@@ -34,8 +32,7 @@ describe('the list of messages', () => {
         );
     });
 
-    it.each(kinds)('%s starts as the settings say and has a sample', (kind) => {
-        expect(MESSAGES.find(kind).startsOn).toBe(start[kind]);
+    it.each(kinds)('%s has a sample', (kind) => {
         expect(samples[kind]?.length).toBeGreaterThan(0);
     });
 });

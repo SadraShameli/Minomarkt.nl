@@ -14,7 +14,6 @@ export const accountCreated = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Nieuw account, eigen wachtwoord',
-    startsOn: true,
     values: PersonValues,
     subject: (_, shop) => `Je account bij ${shop.name} is aangemaakt!`,
     body: ({ firstName }, shop) => (

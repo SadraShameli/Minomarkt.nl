@@ -13,7 +13,6 @@ export const orderRefunded = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Terugbetaald',
-    startsOn: true,
     values: OrderValues,
     subject: ({ order }, shop) =>
         `Je bestelling #${order.number} bij ${shop.name} is terugbetaald`,

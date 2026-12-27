@@ -1,4 +1,3 @@
-import { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import {
     type AlertKind,
     ChatTopic,
@@ -26,8 +25,6 @@ type AlertSchemas = {
 };
 
 const SCHEMAS: AlertSchemas = ALERT_VALUES;
-
-const STARTS_ON = MessagesSettings.parse({}).chatAlerts;
 
 const LinkText = {
     Customer: 'Bekijk klant',
@@ -134,7 +131,6 @@ export function defineAlert<const Kind extends AlertKind>(
         isStillUseful,
         kind,
         label,
-        startsOn: STARTS_ON[kind],
         text: (values) => {
             const { paragraphs, sign = Sign.Warning, title } = tell(values);
             return writeHtml([

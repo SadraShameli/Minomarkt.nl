@@ -32,7 +32,6 @@ function technicalPage(values: TechnicalValues, shop: ShopDetails): string {
 export const shopTechnical = defineAlertMail({
     kind: MessageKind.ShopTechnical,
     label: 'Technisch probleem',
-    startsOn: true,
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.ChoiceStockWrong],
         ALERT_VALUES[AlertKind.SearchRefreshRefused],

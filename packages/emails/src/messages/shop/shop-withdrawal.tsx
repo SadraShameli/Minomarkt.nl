@@ -8,7 +8,6 @@ import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 export const shopWithdrawal = defineAlertMail({
     kind: MessageKind.ShopWithdrawal,
     label: 'Annulering aangevraagd',
-    startsOn: false,
     values: ALERT_VALUES[AlertKind.Withdrawal],
     content: (
         { askedAt, email, name, number, orderId, periodOver, placedAt },

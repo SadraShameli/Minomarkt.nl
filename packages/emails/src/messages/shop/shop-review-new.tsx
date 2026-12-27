@@ -7,7 +7,6 @@ import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 export const shopReviewNew = defineAlertMail({
     kind: MessageKind.ShopReviewNew,
     label: 'Nieuwe beoordeling',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.ReviewNew],
     content: ({ dish, name, realBuyer, stars, text }, shop) => ({
         button: {

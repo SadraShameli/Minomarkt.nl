@@ -15,7 +15,6 @@ export const privacyConfirmCopy = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Gegevens opvragen bevestigen',
-    startsOn: true,
     values: LinkValues,
     subject: (_, shop) => withShopName('Bevestig je verzoek', shop),
     body: ({ address }, shop) => (
@@ -36,7 +35,6 @@ export const privacyConfirmErase = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Gegevens wissen bevestigen',
-    startsOn: true,
     values: LinkValues,
     subject: (_, shop) => withShopName('Bevestig je verzoek', shop),
     body: ({ address }, shop) => (

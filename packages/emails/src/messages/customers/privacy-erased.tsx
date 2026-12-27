@@ -14,7 +14,6 @@ export const privacyErased = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Gegevens gewist',
-    startsOn: true,
     values: z.object({}),
     subject: (_, shop) => withShopName('Je gegevens zijn gewist', shop),
     body: (_, shop) => (

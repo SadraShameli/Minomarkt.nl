@@ -19,7 +19,6 @@ export const withdrawalReceived = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Annulering aangevraagd',
-    startsOn: false,
     values: PersonValues.extend({
         askedAt: Moment,
         number: z.string(),

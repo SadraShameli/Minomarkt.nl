@@ -16,7 +16,6 @@ export const orderPartRefunded = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Gedeeltelijk terugbetaald',
-    startsOn: true,
     values: OrderValues.extend({
         amountCents: Cents,
         changed: z.boolean(),

@@ -9,7 +9,6 @@ import { PrivacyKind } from '@minomarkt/shared/values/people';
 export const shopPrivacyRequest = defineAlertMail({
     kind: MessageKind.ShopPrivacyRequest,
     label: 'Gegevensverzoek bevestigd',
-    startsOn: true,
     values: ALERT_VALUES[AlertKind.PrivacyRequest],
     content: ({ confirmedAt, request }, shop) => ({
         button: {

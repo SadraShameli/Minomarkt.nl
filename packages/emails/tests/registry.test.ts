@@ -40,7 +40,6 @@ const cancelledMail = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Geannuleerd',
-    startsOn: true,
     values,
     subject: ({ number }, { name }) => `[${name}] Bestelling #${number}`,
     body: ({ number }) =>
@@ -54,7 +53,6 @@ const readySms = defineMessage({
     channel: MessageChannel.Sms,
     group: MessageGroup.Sms,
     label: 'Klaar om op te halen',
-    startsOn: true,
     values,
     text: ({ number }, { name }) => `Bestelling ${number} bij ${name}`,
     isStillUseful: () => true,
@@ -63,7 +61,6 @@ const readySms = defineMessage({
 const cancelledAlert = defineChatMessage({
     kind: AlertKind.OrderCancelled,
     label: 'Bestelling geannuleerd',
-    startsOn: true,
     topic: ChatTopic.Orders,
     audience: ChatAudience.Everyone,
     isSilent: false,

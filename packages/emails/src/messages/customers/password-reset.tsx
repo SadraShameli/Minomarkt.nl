@@ -15,7 +15,6 @@ export const passwordReset = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Nieuw wachtwoord',
-    startsOn: true,
     values: PersonalLinkValues,
     subject: (_, shop) => `Reset je wachtwoord voor ${shop.name}`,
     body: ({ address, firstName }, shop) => (

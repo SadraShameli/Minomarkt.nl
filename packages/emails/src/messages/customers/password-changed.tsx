@@ -14,7 +14,6 @@ export const passwordChanged = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'Wachtwoord gewijzigd',
-    startsOn: true,
     values: PersonValues,
     subject: (_, shop) => withShopName('Je wachtwoord is gewijzigd', shop),
     body: ({ firstName }, shop) => (

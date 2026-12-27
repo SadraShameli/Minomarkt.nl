@@ -14,7 +14,6 @@ export const emailChanged = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Account,
     label: 'E-mailadres gewijzigd',
-    startsOn: true,
     values: PersonValues,
     subject: (_, shop) => withShopName('Je e-mailadres is gewijzigd', shop),
     body: ({ firstName }, shop) => (
