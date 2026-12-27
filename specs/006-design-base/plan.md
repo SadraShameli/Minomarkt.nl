@@ -52,7 +52,6 @@ apps/web/
     ├── app/(site)/layout.tsx   joins the frame to the data
     ├── app/(site)/slots.tsx    the places other parts fill (after this part: the lead)
     ├── components/frame/page-base.tsx   what the site and the checkout share: language, fonts, early script, providers, messages, cookie notice
-    ├── app/(site)/onderdelen/page.tsx   all parts on one page, never in the mode `live`
     ├── lib/utils.ts            cn
     ├── lib/measure.ts          the one door for events, connected by P26
     ├── content/globals/footer.ts

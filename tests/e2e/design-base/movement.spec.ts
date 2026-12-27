@@ -1,11 +1,9 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-const PARTS_PAGE = '/onderdelen/';
+const PAGE = '/contact/';
 
 function entrancesOf(page: Page): Locator {
-    return page
-        .getByRole('region', { exact: true, name: 'Binnenkomen' })
-        .locator('[data-enter]');
+    return page.getByRole('main').locator('[data-enter]');
 }
 
 async function expectAllVisible(page: Page): Promise<void> {
@@ -20,7 +18,7 @@ test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 
     test('everything stands there', async ({ page }) => {
-        await page.goto(PARTS_PAGE);
+        await page.goto(PAGE);
         await expectAllVisible(page);
     });
 });
@@ -29,7 +27,7 @@ test.describe('with reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
     test('everything stands there and nothing moves', async ({ page }) => {
-        await page.goto(PARTS_PAGE);
+        await page.goto(PAGE);
         await expectAllVisible(page);
         const moving = await entrancesOf(page).evaluateAll(
             (parts) =>
@@ -41,19 +39,19 @@ test.describe('with reduced motion', () => {
 });
 
 test('focus shows a waiting part at once', async ({ page }) => {
-    await page.goto(PARTS_PAGE);
+    await page.goto(PAGE);
     const map = entrancesOf(page).and(page.locator('[data-enter="map"]'));
     await expect(map).toHaveAttribute('data-entered', 'waiting');
     await expect(map).toHaveCSS('opacity', '0');
     await map
-        .getByRole('link', { name: 'Route' })
+        .getByRole('link', { name: 'Routebeschrijving' })
         .evaluate((link: HTMLElement) => link.focus({ preventScroll: true }));
     await expect(map).toHaveAttribute('data-entered', 'shown');
     await expect(map).toHaveCSS('opacity', '1');
 });
 
 test('a part that left below the screen waits again', async ({ page }) => {
-    await page.goto(PARTS_PAGE);
+    await page.goto(PAGE);
     const form = entrancesOf(page).and(page.locator('[data-enter="form"]'));
     await expect(form).toHaveAttribute('data-entered', 'waiting');
     await form.evaluate((part) =>

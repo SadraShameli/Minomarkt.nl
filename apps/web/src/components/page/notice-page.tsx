@@ -13,7 +13,6 @@ import { Icon, IconName } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
-import { cn } from '~/lib/utils';
 
 import { Panel, Panels, PanelTone } from './panels';
 import { Trail, type TrailLink } from './trail';
@@ -109,24 +108,17 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
 
 export interface NoticePageProps {
     readonly children: ReactNode;
-    readonly className?: string;
     readonly isAnswer?: boolean;
     readonly trail: readonly TrailLink[];
 }
 
 export function NoticePage({
     children,
-    className,
     isAnswer = false,
     trail,
 }: NoticePageProps) {
     return (
-        <Panels
-            className={cn(
-                '[--sign-overhang:36px] desktop:[--sign-overhang:54px] low:[--sign-overhang:40px]',
-                className,
-            )}
-        >
+        <Panels className="[--sign-overhang:36px] desktop:[--sign-overhang:54px] low:[--sign-overhang:40px]">
             <Panel
                 className="flow-root pb-0 desktop:first:pt-[104px]"
                 tone={PanelTone.Sand}

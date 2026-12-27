@@ -2,7 +2,7 @@
 
 **Purpose**: What a program cannot judge for SC-013. The rest stands in `tests/e2e/design-base/accessibility.spec.ts` and runs by itself. | **Feature**: [../spec.md](../spec.md)
 
-Walk with VoiceOver in Safari on a Mac and an iPhone, and with NVDA in Firefox on Windows, over `/onderdelen/` and then over each of the 14 flows. Write each fault down with page, part and screen reader.
+Walk with VoiceOver in Safari on a Mac and an iPhone, and with NVDA in Firefox on Windows, over each of the 14 flows. Write each fault down with page, part and screen reader.
 
 - [ ] HAND001 Names, roles and states are read out in Dutch and in a sensible order [plan, Names]
 - [ ] HAND002 A message is read out once when it comes, and does not take the focus [spec, story 4]

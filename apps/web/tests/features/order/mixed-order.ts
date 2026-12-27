@@ -10,7 +10,8 @@ import {
     RefundWay,
 } from '@minomarkt/shared/values/order';
 
-import { ORDER_EXAMPLES } from '~/features/order/order-examples';
+import { ORDER_EXAMPLES } from './order-examples';
+
 
 const PRICE = { percentHundredths: 1000, rule: PriceRule.Percent } as const;
 

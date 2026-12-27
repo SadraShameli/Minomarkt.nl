@@ -40,7 +40,6 @@ const SHOP_ADDRESSES: ReadonlySet<string> = new Set([
     'mijn-gegevens',
     'monitoring',
     'nieuwsbrief',
-    'onderdelen',
     'pakketten',
     'print',
     'product',

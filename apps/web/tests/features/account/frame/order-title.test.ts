@@ -1,10 +1,10 @@
+import { ORDER_EXAMPLES } from '@minomarkt/web/tests/features/order/order-examples';
 import { describe, expect, it } from 'vitest';
 
 import {
     titleOfNames,
     titleOfOrder,
 } from '~/features/account/frame/order-title';
-import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 
 describe('the title of an order', () => {
     it('joins the names', () => {

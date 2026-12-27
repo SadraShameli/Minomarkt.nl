@@ -14,7 +14,7 @@ export const ADDRESS_WORDS: ReadonlySet<string> = new Set(
         'lost-password loyaliteit mail-events mailbox me measuring media menu',
         'menu-bestanden menu-book menu-designs menu-tv messages mfa',
         'mijn-gegevens mino mollie monitoring move moved newsletter nieuwsbrief',
-        'notes offers onderdelen open opnieuw order-pass order-pay order-received',
+        'notes offers open opnieuw order-pass order-pay order-received',
         'ordering orders over-ons packages pakketten password password-link pay',
         'payment-collections pdf people photos pickup place points postcode',
         'preview price print printing privacy privacybeleid product',

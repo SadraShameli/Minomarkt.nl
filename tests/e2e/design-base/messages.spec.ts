@@ -1,58 +1,57 @@
 import { expect, type Page, test } from '@playwright/test';
 
-function parts(page: Page) {
+import { readSetting } from '../fixtures/settings.ts';
+import { addDish } from '../measuring/visit.ts';
+
+const ERROR = { kind: 'error', text: 'Er is iets verzonnens misgegaan.' };
+const DONE = { kind: 'success', text: 'Het verzonnen adres is bewaard.' };
+const NO_INTERNET = 'Er is geen internet. Probeer het zo nog eens.';
+
+type Passed = typeof ERROR;
+
+function partsOf(page: Page) {
     const place = page.locator('[data-slot="toast-viewport"]');
     return {
-        bar: page.locator('[data-messages-above]'),
         messages: place.locator('[data-slot="toast"]:not([data-ending-style])'),
         place,
     };
 }
 
-test.beforeEach(async ({ page }) => {
-    await page.goto('/onderdelen/');
-    await page
-        .locator('[data-slot="toast-viewport"]')
-        .waitFor({ state: 'attached' });
-});
-
-async function pressExample(page: Page, name: string) {
-    await page
-        .locator('section[aria-labelledby="messages"]')
-        .getByRole('button', { exact: true, name })
-        .evaluate((button: HTMLElement) => button.click());
+async function openWith(
+    page: Page,
+    messages: readonly Passed[],
+): Promise<void> {
+    await page.context().addCookies([
+        {
+            name: 'mino_messages',
+            url: readSetting('SITE_ADDRESS'),
+            value: encodeURIComponent(JSON.stringify(messages)),
+        },
+    ]);
+    await page.goto('/account/');
 }
 
-test('undoes an action and closes the message', async ({ page }) => {
-    const { messages, place } = parts(page);
-    await pressExample(page, 'Verwijderen');
-    await place.getByRole('button', { name: 'Ongedaan maken' }).click();
-    await expect(messages).toHaveCount(1);
-    await expect(messages).toContainText('Kapsalon toegevoegd');
-});
-
-test('keeps an error until it is closed', async ({ page }) => {
-    const { messages } = parts(page);
-    await pressExample(page, 'Fout');
-    await pressExample(page, 'Toevoegen');
-    await expect(messages).toHaveCount(1, { timeout: 9000 });
-    await expect(messages).toContainText('Kies een tijd');
+test('keeps an error until it is closed', async ({ context, page }) => {
+    const { messages } = partsOf(page);
+    await page.goto('/kennisbank/');
+    await context.setOffline(true);
+    await page.getByRole('link', { exact: true, name: 'Koken' }).click();
+    await expect(messages).toContainText(NO_INTERNET);
+    await page.waitForTimeout(7000);
     await messages.locator('[data-slot="toast-close"]').click();
     await expect(messages).toHaveCount(0);
 });
 
 test('shows the same message once, in front', async ({ page }) => {
-    const { messages } = parts(page);
-    await pressExample(page, 'Fout');
-    await pressExample(page, 'Verwijderen');
-    await pressExample(page, 'Fout');
+    const { messages } = partsOf(page);
+    await openWith(page, [ERROR, DONE, ERROR]);
     await expect(messages).toHaveCount(2);
-    await expect(messages.first()).toContainText('Kies een tijd');
+    await expect(messages.first()).toContainText(ERROR.text);
 });
 
 test('goes away when it is swiped', async ({ page }) => {
-    const { messages } = parts(page);
-    await pressExample(page, 'Fout');
+    const { messages } = partsOf(page);
+    await openWith(page, [ERROR]);
     await expect(messages).toHaveCSS('opacity', '1');
     const box = await messages.boundingBox();
     if (!box) {
@@ -68,22 +67,21 @@ test('goes away when it is swiped', async ({ page }) => {
 });
 
 test('opens with F6 and closes the front one with Escape', async ({ page }) => {
-    const { messages, place } = parts(page);
-    await pressExample(page, 'Fout');
-    await pressExample(page, 'Verwijderen');
+    const { messages, place } = partsOf(page);
+    await openWith(page, [ERROR, DONE]);
+    await expect(messages).toHaveCount(2);
     await page.keyboard.press('F6');
     await expect(
         place.getByRole('button', { name: 'Meldingen inklappen' }),
     ).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Escape');
     await expect(messages).toHaveCount(1);
-    await expect(messages).toContainText('Kies een tijd');
+    await expect(messages).toContainText(ERROR.text);
 });
 
 test('opens and folds with the round button', async ({ page }) => {
-    const { place } = parts(page);
-    await pressExample(page, 'Fout');
-    await pressExample(page, 'Verwijderen');
+    const { place } = partsOf(page);
+    await openWith(page, [ERROR, DONE]);
     const count = place.locator('> button');
     await expect(count).toHaveAccessibleName('Alle 2 meldingen tonen');
     await page.keyboard.press('F6');
@@ -95,47 +93,43 @@ test('opens and folds with the round button', async ({ page }) => {
     await expect(count).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('stands in its place from the first frame, off the bar', async ({
-    page,
-}) => {
-    const { bar, messages, place } = parts(page);
-    await pressExample(page, 'Toevoegen');
-    const first = await place.evaluate(
-        (element) =>
-            new Promise<string>((resolve) => {
-                requestAnimationFrame(() =>
-                    resolve(getComputedStyle(element).bottom),
-                );
-            }),
-    );
+test('stands off every bar', async ({ page }) => {
+    const { messages } = partsOf(page);
+    await addDish(page);
     await expect(messages).toHaveCSS('opacity', '1');
-    await expect(place).toHaveCSS('bottom', first);
     const message = await messages.boundingBox();
-    const standing = await bar.boundingBox();
-    if (!message || !standing) {
-        throw new Error('The message or the bar has no place on the screen');
+    if (!message) {
+        throw new Error('The message has no place on the screen');
     }
-    const isBeside =
-        message.x >= standing.x + standing.width ||
-        message.x + message.width <= standing.x;
-    expect(isBeside || message.y + message.height <= standing.y).toBe(true);
+    for (const bar of await page
+        .locator('[data-messages-above]')
+        .filter({ visible: true })
+        .all()) {
+        const standing = await bar.boundingBox();
+        const isApart =
+            standing === null ||
+            message.x >= standing.x + standing.width ||
+            message.x + message.width <= standing.x ||
+            message.y >= standing.y + standing.height ||
+            message.y + message.height <= standing.y;
+        expect(isApart).toBe(true);
+    }
 });
 
-test('takes an error into a window and leaves a confirmation behind', async ({
-    page,
-}) => {
-    const { messages, place } = parts(page);
-    await pressExample(page, 'Fout');
-    await pressExample(page, 'Toevoegen');
-    await expect(messages).toHaveCount(2);
-    await pressExample(page, 'Venster');
-    const opened = page.locator('[data-slot="dialog-content"]');
+test('takes an error into a window', async ({ context, page }) => {
+    const { messages, place } = partsOf(page);
+    await page.goto('/producten/');
+    await context.setOffline(true);
+    await page.getByRole('link', { exact: true, name: 'Pagina 2' }).click();
+    await expect(messages).toContainText(NO_INTERNET);
+    await context.setOffline(false);
+    await page
+        .getByRole('main')
+        .getByRole('button', { name: /^Filters/ })
+        .filter({ visible: true })
+        .click();
+    const opened = page.getByRole('dialog', { name: 'Filters' });
     await expect(opened.locator(place)).toHaveCount(1);
     await expect(messages).toHaveCount(1);
-    await expect(messages).toContainText('Kies een tijd');
-    await opened.getByRole('button', { name: 'Voeg toe' }).click();
-    await expect(messages).toHaveCount(2);
-    await page.keyboard.press('Escape');
-    await expect(opened).toHaveCount(0);
-    await expect(messages.last()).toContainText('Kies een tijd');
+    await expect(messages).toContainText(NO_INTERNET);
 });

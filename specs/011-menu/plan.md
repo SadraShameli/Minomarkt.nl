@@ -61,7 +61,7 @@ Nothing here was run. Facts about today's shop come from its code, facts about M
 | `screen-viewer.tsx`, `design-card.tsx`, `receipt-line.tsx` | A picture of a menu screen that opens, and the zoom number |
 | `sliced-dish.tsx` | The whole drawn dish on the page "not found" |
 
-Next to these, `content/admin/leave.tsx` stands in Payload's own admin and wears its class, and the page `onderdelen` shows examples to the builders only.
+Next to these, `content/admin/leave.tsx` stands in Payload's own admin and wears its class.
 
 Movements of this part, each with the values of P05: cards and rows come in (`card`, `row`, `dish`), the window comes from below or in the middle and its steps slide, the marker of the categories and of the guide glides, a list fades out and in, the dishes in the drawn bag change with the category, the counter opens from the plus, a small photo changes the large one, the total glides to its new width.
 

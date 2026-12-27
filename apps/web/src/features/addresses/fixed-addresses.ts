@@ -18,7 +18,6 @@ const OWN_PATHS = [
     '/menu-bestanden',
     '/mijn-gegevens',
     '/nieuwsbrief',
-    '/onderdelen',
     '/print',
     SITEMAP,
     '/staff',

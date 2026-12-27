@@ -5,9 +5,7 @@ const WIDE = { height: 800, width: 1081 };
 test.use({ viewport: WIDE });
 
 function partsOf(page: Page) {
-    const header = page.getByRole('group', {
-        name: 'Voorbeeld van de bovenbalk',
-    });
+    const header = page.getByRole('banner');
     return {
         header,
         item: (name: string) =>
@@ -21,10 +19,7 @@ function partsOf(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto('/onderdelen/');
-    await partsOf(page).header.evaluate((bar) => {
-        bar.scrollIntoView({ behavior: 'instant', block: 'start' });
-    });
+    await page.goto('/contact/');
 });
 
 test('the page has one banner', async ({ page }) => {
@@ -33,14 +28,14 @@ test('the page has one banner', async ({ page }) => {
 
 test('a click opens the panel, pointing does not', async ({ page }) => {
     const { item, panel } = partsOf(page);
-    await item('Bestellen').hover();
+    await item('Eten bestellen').hover();
     await page.waitForTimeout(400);
     await expect(panel).toHaveCount(0);
-    await item('Bestellen').click();
-    await expect(panel.getByRole('link', { name: 'Kapsalon' })).toBeVisible();
+    await item('Eten bestellen').click();
+    await expect(panel.getByRole('link', { name: 'Rollen' })).toBeVisible();
     await item('Pakketten').click();
     await expect(
-        panel.getByRole('link', { name: 'Feestpakket' }),
+        panel.getByRole('link', { name: 'Pakket Keukentafel' }),
     ).toBeVisible();
     await item('Pakketten').click();
     await expect(panel).toHaveCount(0);
@@ -49,7 +44,7 @@ test('a click opens the panel, pointing does not', async ({ page }) => {
 for (const way of ['Escape', 'beside'] as const) {
     test(`closes by ${way} and gives the focus back`, async ({ page }) => {
         const { item, panel } = partsOf(page);
-        await item('Menu').click();
+        await item('Pakketten').click();
         await expect(panel).toBeVisible();
         if (way === 'Escape') {
             await page.keyboard.press('Escape');
@@ -57,7 +52,7 @@ for (const way of ['Escape', 'beside'] as const) {
             await page.mouse.click(5, WIDE.height - 5);
         }
         await expect(panel).toHaveCount(0);
-        await expect(item('Menu')).toBeFocused();
+        await expect(item('Pakketten')).toBeFocused();
     });
 }
 
@@ -66,32 +61,28 @@ test('Tab goes through the panel and then to the next item', async ({
     page,
 }) => {
     test.skip(browserName === 'webkit', 'Safari skips links with Tab');
-    const { item, panel } = partsOf(page);
+    const { header, item, panel } = partsOf(page);
     await item('Pakketten').focus();
     await page.keyboard.press('Enter');
-    for (const name of [
-        'Feestpakket',
-        'Familiepakket',
-        'Lunchpakket',
-        'Bekijk alles',
-    ]) {
+    await expect(panel.getByRole('link').last()).toBeVisible();
+    for (const link of await panel.getByRole('link').all()) {
         await page.keyboard.press('Tab');
-        await expect(panel.getByRole('link', { name })).toBeFocused();
+        await expect(link).toBeFocused();
     }
     await page.keyboard.press('Tab');
-    await expect(item('Menu')).toBeFocused();
+    await expect(
+        header.getByRole('link', { exact: true, name: 'Catering' }),
+    ).toBeFocused();
 });
 
 test('the picture follows the link', async ({ page }) => {
     const { item, panel } = partsOf(page);
-    await item('Bestellen').click();
-    await panel.getByRole('link', { name: 'Kapsalon' }).hover();
-    await expect(
-        panel.locator('[data-picture="voorbeeld-Kapsalon"]'),
-    ).toBeVisible();
-    await expect(
-        panel.locator('[data-picture="voorbeeld-Pizza"]'),
-    ).toBeHidden();
+    await item('Pakketten').click();
+    const pictures = panel.locator('[data-picture]');
+    await expect(pictures.first()).toBeVisible();
+    await panel.locator('ul').getByRole('link').last().hover();
+    await expect(pictures.last()).toBeVisible();
+    await expect(pictures.first()).toBeHidden();
 });
 
 test('an item without lower items is a link', async ({ page }) => {
@@ -105,7 +96,7 @@ test('the script turns the link into a button, without a jump', async ({
     page,
 }) => {
     const { item } = partsOf(page);
-    await expect(item('Menu')).toHaveAttribute('aria-expanded', 'false');
+    await expect(item('Pakketten')).toHaveAttribute('aria-expanded', 'false');
     const plain = await browser.newPage({
         javaScriptEnabled: false,
         viewport: WIDE,
@@ -113,10 +104,10 @@ test('the script turns the link into a button, without a jump', async ({
     await plain.goto(page.url());
     const link = partsOf(plain)
         .header.getByRole('navigation', { name: 'Hoofdnavigatie' })
-        .getByRole('link', { exact: true, name: 'Menu' });
+        .getByRole('link', { exact: true, name: 'Pakketten' });
     const [before, after] = await Promise.all([
         link.boundingBox(),
-        item('Menu').boundingBox(),
+        item('Pakketten').boundingBox(),
     ]);
     expect(after?.width).toBeCloseTo(before?.width ?? 0, 1);
     expect(after?.height).toBeCloseTo(before?.height ?? 0, 1);
@@ -143,11 +134,11 @@ test.describe('without scripts', () => {
         const { header, item } = partsOf(page);
         const link = header
             .getByRole('navigation', { name: 'Hoofdnavigatie' })
-            .getByRole('link', { exact: true, name: 'Menu' });
-        await expect(link).toHaveAttribute('href', '/menu/');
+            .getByRole('link', { exact: true, name: 'Pakketten' });
+        await expect(link).toHaveAttribute('href', '/pakketten/');
         await expect(link).not.toHaveAttribute('aria-expanded');
-        await expect(item('Menu')).toHaveCount(0);
+        await expect(item('Pakketten')).toHaveCount(0);
         await link.click();
-        await expect(page).toHaveURL(/\/menu\/$/);
+        await expect(page).toHaveURL(/\/pakketten\/$/);
     });
 });

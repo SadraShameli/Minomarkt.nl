@@ -239,12 +239,6 @@
     }
 }
 
-@keyframes draw-line {
-    from {
-        scale: 0 1;
-    }
-}
-
 @keyframes waiting-dot {
     0%,
     45%,
@@ -334,7 +328,6 @@
         calc(var(--enter-wait) + 450ms + var(--bar-order) * 380ms) backwards;
     --animate-enter-mark: enter-dot 500ms var(--ease-spring)
         calc(var(--enter-wait) + 700ms) backwards;
-    --animate-draw-line: draw-line 1200ms var(--ease-soft) backwards;
     --animate-shutter: store-shutter 1.9s ease-out 0.25s both;
     --animate-late: entrance-late 0.3s 3s backwards;
     --animate-reveal-drawing: reveal-drawing var(--drawing-time, 700ms)

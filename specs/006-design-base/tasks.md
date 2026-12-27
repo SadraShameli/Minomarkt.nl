@@ -4,20 +4,20 @@
 
 Every task waits for P01-T003 and P01-T006. "Waits for" names what comes on top of that, as in [roadmap.md](../001-nextjs-shop/roadmap.md), "Exact waits".
 
-Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with the other `[P]` tasks whose "waits for" is done. The page `/onderdelen` (T031) shows each part as soon as its task is merged, because each task has its own example file.
+Tests are written with the code and not run (C6, C7). `[P]`: can run side by side with the other `[P]` tasks whose "waits for" is done.
 
 ## Order
 
 | Group | Tasks |
 | --- | --- |
-| First, side by side | T001, T013, T031, T034 |
-| After T031, side by side | T011, T012 |
+| First, side by side | T001, T013, T034 |
+| Then, side by side | T011, T012 |
 | After T001, side by side | T002, T003 |
-| After T001 to T003 and T031 | T004 |
+| After T001 to T003 | T004 |
 | After T010 | T035, then T037 |
 | After T004 | T036 |
 | After T004, side by side | T005, T006, T007, T008, T009 |
-| After T003, T013 and T031 | T014, then T015 to T018 side by side; T016 to T018 also after T012 |
+| After T003 and T013 | T014, then T015 to T018 side by side; T016 to T018 also after T012 |
 | Page parts, side by side after T005 to T009, T011 and T014 | T019, T020, T021, T022, T030 |
 | After T019 and T022 | T023 |
 | Side by side | T010 after T005, T009 and T011; T024 after T020; T026 after T013; T027 after T015 and T022 |
@@ -55,40 +55,40 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Files: `apps/web/components.json`, `apps/web/src/app/globals.css`, `apps/web/src/lib/utils.ts`, `apps/web/src/components/ui/`, `apps/web/src/lib/use-back-closes.ts`, `apps/web/src/lib/press-guard.ts`, `apps/web/src/lib/unbroken.ts`, `apps/web/src/components/page/short-text.tsx`
   - Does: shadcn set up with style `base-nova` and lucide, all parts of the plan's list installed by name with `bunx shadcn@4.24.1 add`, and `cn` with our own names. The four small parts that no library has, by the table "Own code, and why" of the plan: `useBackCloses`, the guard against a second press, `unbroken` and `ShortText`. The list of packages that came along goes to the lead for exact versions
   - Lines: `SC-013`
-  - Waits for: P05-T001, P05-T002, P05-T003, P05-T031
+  - Waits for: P05-T001, P05-T002, P05-T003
   - Done when: each part of the list stands in `components/ui` as the command made it, and the theme colours are on it
   - Tests: `apps/web/src/lib/utils.test.ts`: two sizes, two corners and two text sizes of our own names never stay together; `press-guard.test.ts`: same button, same spot, another button, after half a second; `unbroken.test.ts`: number with word, two times, price; `short-text.test.ts`: ends after an ingredient, at a word, a loose "met", a text that fits; `use-back-closes.test.ts`: back, closing with the cross leaves no step, an address that changes in between, one window over another
 
 - [x] **P05-T005 [P] Look of buttons and marks**
-  - Files: `apps/web/src/components/ui/button.tsx`, `button-group.tsx`, `badge.tsx`, `toggle.tsx`, `toggle-group.tsx`, `kbd.tsx`, `spinner.tsx`, `avatar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/buttons.tsx`
+  - Files: `apps/web/src/components/ui/button.tsx`, `button-group.tsx`, `badge.tsx`, `toggle.tsx`, `toggle-group.tsx`, `kbd.tsx`, `spinner.tsx`, `avatar.tsx`
   - Does: the look of `assets/styles/layout/_action.scss`, `_choice-chips.scss`, `shared/_step-buttons.scss` and `components/_product-labels.scss` as variants; removing is neutral, without change on hover
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: every current button has one variant with the same height, corner, letters and hover
 
 - [x] **P05-T006 [P] Look of fields**
-  - Files: `apps/web/src/components/ui/field.tsx`, `input.tsx`, `input-group.tsx`, `input-otp.tsx`, `textarea.tsx`, `label.tsx`, `select.tsx`, `native-select.tsx`, `combobox.tsx`, `checkbox.tsx`, `radio-group.tsx`, `switch.tsx`, `slider.tsx`, `calendar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/fields.tsx`
+  - Files: `apps/web/src/components/ui/field.tsx`, `input.tsx`, `input-group.tsx`, `input-otp.tsx`, `textarea.tsx`, `label.tsx`, `select.tsx`, `native-select.tsx`, `combobox.tsx`, `checkbox.tsx`, `radio-group.tsx`, `switch.tsx`, `slider.tsx`, `calendar.tsx`
   - Does: the look of `layout/_field.scss`, `_field-grid.scss`, `_checkbox.scss`, `_choice-list.scss`, `_calendar.scss`; letters of at least 16 pixels in a field, error in 700 with a mark and tied to the field, calendar in Dutch from Monday
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: a form with each field looks as today in rest, focus, filled, wrong and off
 
 - [x] **P05-T007 [P] Look of windows**
-  - Files: `apps/web/src/components/ui/dialog.tsx`, `alert-dialog.tsx`, `drawer.tsx`, `sheet.tsx`, `popover.tsx`, `tooltip.tsx`, `hover-card.tsx`, `dropdown-menu.tsx`, `context-menu.tsx`, `menubar.tsx`, `command.tsx`, `apps/web/src/app/(site)/onderdelen/examples/windows.tsx`
+  - Files: `apps/web/src/components/ui/dialog.tsx`, `alert-dialog.tsx`, `drawer.tsx`, `sheet.tsx`, `popover.tsx`, `tooltip.tsx`, `hover-card.tsx`, `dropdown-menu.tsx`, `context-menu.tsx`, `menubar.tsx`, `command.tsx`
   - Does: the look of `layout/_window.scss`: window in the middle on a computer, from below on a phone, dimmed page, round close button "Sluiten", foot that stays in view; the closing words in Dutch
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: opening, closing, Escape and focus work with Base UI alone, without own focus code, and the back button closes each window through `useBackCloses` of T004
 
 - [x] **P05-T008 [P] Look of navigation and folding**
-  - Files: `apps/web/src/components/ui/navigation-menu.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `tabs.tsx`, `accordion.tsx`, `collapsible.tsx`, `sidebar.tsx`, `scroll-area.tsx`, `carousel.tsx`, `resizable.tsx`, `apps/web/src/app/(site)/onderdelen/examples/navigation.tsx`
+  - Files: `apps/web/src/components/ui/navigation-menu.tsx`, `breadcrumb.tsx`, `pagination.tsx`, `tabs.tsx`, `accordion.tsx`, `collapsible.tsx`, `sidebar.tsx`, `scroll-area.tsx`, `carousel.tsx`, `resizable.tsx`
   - Does: the look of `shared/_trail.scss`, `_pager.scss`, `_questions.scss`, `_moving-row.scss`; Dutch names on arrows and pages. Of a group of questions one is open; it folds in 0.32 seconds, and the question that was clicked keeps its place on the screen while another one above it closes
   - Lines: `SC-013`
   - Waits for: P05-T004
   - Done when: each part looks as its current one and can be used with the keyboard
 
 - [x] **P05-T009 [P] Look of cards, tables and signs**
-  - Files: `apps/web/src/components/ui/card.tsx`, `item.tsx`, `table.tsx`, `separator.tsx`, `aspect-ratio.tsx`, `alert.tsx`, `empty.tsx`, `progress.tsx`, `skeleton.tsx`, `chart.tsx`, `apps/web/src/app/(site)/onderdelen/examples/cards.tsx`
+  - Files: `apps/web/src/components/ui/card.tsx`, `item.tsx`, `table.tsx`, `separator.tsx`, `aspect-ratio.tsx`, `alert.tsx`, `empty.tsx`, `progress.tsx`, `skeleton.tsx`, `chart.tsx`
   - Does: the look of cards, `shared/_opening-hours.scss`, `vendor/woocommerce/_notices.scss` and the warnings; alert without red
   - Lines: `SC-013`
   - Waits for: P05-T004
@@ -97,27 +97,27 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 ## Messages
 
 - [x] **P05-T010 [P] Messages on screen**
-  - Files: `apps/web/src/components/ui/toast.tsx`, `apps/web/src/components/messages/messages.ts`, `message-place.tsx`, `index.ts`, `apps/web/src/app/(site)/onderdelen/examples/messages.tsx`
+  - Files: `apps/web/src/components/ui/toast.tsx`, `apps/web/src/components/messages/messages.ts`, `message-place.tsx`, `index.ts`
   - Does: `showMessage`, `replaceMessages`, `showMissingPart` and the place, by the table "Messages" of the plan: kinds, time, same message once, at most 4, undo, photo, link, tilted stack, count button, reading out, place above bar, window, field and keyboard, texts through `unbroken`, and the message for a part that could not be loaded
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T009, P05-T011
-  - Done when: all five scenarios of story 4 can be seen on `/onderdelen`; no message covers the order bar at 390 pixels
+  - Done when: all five scenarios of story 4 can be seen on the site; no message covers the order bar at 390 pixels
   - Tests: `messages.test.ts`: id of a message, which one leaves as fifth, time per kind and screen, a missing part twice on one page; `tests/e2e/design-base/messages.spec.ts`: undo, error stays, swipe, F6, count button, in its place from the first frame, never on the bar, a window that opens and closes under a confirmation and under an error
 
 ## Icons, drawings and movement
 
 - [x] **P05-T011 [P] Icons**
-  - Files: `apps/web/src/components/icons/index.ts`, `icon.tsx`, `brands.tsx`, `apps/web/src/app/(site)/onderdelen/examples/icons.tsx`
+  - Files: `apps/web/src/components/icons/index.ts`, `icon.tsx`, `brands.tsx`
   - Does: the list of the plan from lucide with line 2.2 and 2.8; the 13 brand icons of `simple-icons`, each imported by name; and the three own SVG files linkedin, twitter and `google-colors`
   - Lines: `SC-013`
-  - Waits for: P05-T031
+  - Waits for: nothing more
   - Done when: every file of `assets/icons/line` and every brand icon of `assets/icons` has its name here, looked at side by side
 
 - [x] **P05-T012 [P] All drawings**
-  - Files: `apps/web/src/components/drawings/*.tsx`, `index.ts`, `drawing.tsx`, `motions/index.ts`, `apps/web/src/app/(site)/onderdelen/examples/drawings.tsx`
+  - Files: `apps/web/src/components/drawings/*.tsx`, `index.ts`, `drawing.tsx`, `motions/index.ts`
   - Does: the 69 drawings of the plan (41, 10, 15 and 3) with theme colours and a name on each moving part; `index.ts` gives the list with Dutch names for the choice in the content admin; `motions/index.ts` names the 38 movements, each with a file that does nothing at the start
   - Lines: `SC-013`
-  - Waits for: P05-T031
+  - Waits for: nothing more
   - Done when: each drawing next to its current SVG shows no difference
   - Tests: `index.test.ts`: every name has a drawing, and every part a movement names exists in it
 
@@ -130,15 +130,15 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `timing.test.ts`: order and waiting time of parts
 
 - [x] **P05-T014 Entrances**
-  - Files: `apps/web/src/components/motion/enter.tsx`, `effects.ts`, `split-title.tsx`, `apps/web/src/app/(site)/onderdelen/examples/entrances.tsx`
+  - Files: `apps/web/src/components/motion/enter.tsx`, `effects.ts`, `split-title.tsx`
   - Does: the 19 effects of the plan, the first screen from the server with CSS alone, focus shows a waiting part at once, a part that left below the screen waits again
   - Lines: `SC-013`
-  - Waits for: P05-T003, P05-T013, P05-T031
-  - Done when: each effect on `/onderdelen` looks as on the current site; without scripts and with reduced motion everything stands there
+  - Waits for: P05-T003, P05-T013
+  - Done when: each effect looks as on the current site; without scripts and with reduced motion everything stands there
   - Tests: `effects.test.ts`: every effect has its time and step; `tests/e2e/design-base/movement.spec.ts`: without scripts, with reduced motion, and with focus on a waiting part
 
 - [x] **P05-T015 [P] Details inside an entrance**
-  - Files: `apps/web/src/components/motion/details.ts`, `count-up.tsx`, `digits.tsx`, `bars.tsx`, `photo-opens.tsx`, `reveal.tsx`, `apps/web/src/app/(site)/onderdelen/examples/details.tsx`
+  - Files: `apps/web/src/components/motion/details.ts`, `count-up.tsx`, `digits.tsx`, `bars.tsx`, `photo-opens.tsx`, `reveal.tsx`
   - Does: photos that open, numbers that count (a screen reader hears the end number once), digits that roll, bars that fill, marks that pop, lines that draw themselves, and `Reveal` for the 14 shared keyframes
   - Lines: `SC-013`
   - Waits for: P05-T014
@@ -146,21 +146,21 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `count-up.test.ts`: Dutch thousands, zero, text around the number
 
 - [x] **P05-T016 [P] Movements of food drawings**
-  - Files: `apps/web/src/components/drawings/motions/` for burger, stacked-burger, pizza, cut-pizza, heart-pizza, points-pizza, wrap, wheat, plate, platter, round-dish, served-dish, dinner, cloche, grill, butcher, `apps/web/src/app/(site)/onderdelen/examples/food-drawings.tsx`
+  - Files: `apps/web/src/components/drawings/motions/` for burger, stacked-burger, pizza, cut-pizza, heart-pizza, points-pizza, wrap, wheat, plate, platter, round-dish, served-dish, dinner, cloche, grill, butcher
   - Does: `enter` and `hover` of each, with the values of `assets/scripts/motion/drawings`
   - Lines: `SC-013`
   - Waits for: P05-T012, P05-T014
   - Done when: each looks as today on entering and on hover; a repeating one stops within 5 seconds
 
 - [x] **P05-T017 [P] Movements of order drawings**
-  - Files: `apps/web/src/components/drawings/motions/` for bag, takeaway, parcel, groceries, coin, coins, card, clock, calendar, cookie, menu-screen, `apps/web/src/app/(site)/onderdelen/examples/order-drawings.tsx`
+  - Files: `apps/web/src/components/drawings/motions/` for bag, takeaway, parcel, groceries, coin, coins, card, clock, calendar, cookie, menu-screen
   - Does: the same
   - Lines: `SC-013`
   - Waits for: P05-T012, P05-T014
   - Done when: as T016
 
 - [x] **P05-T018 [P] Movements of drawings of people and contact**
-  - Files: `apps/web/src/components/drawings/motions/` for envelope, phone, receiver, chat, route, lock, house, heart, birthday, gathering, review, `apps/web/src/app/(site)/onderdelen/examples/people-drawings.tsx`
+  - Files: `apps/web/src/components/drawings/motions/` for envelope, phone, receiver, chat, route, lock, house, heart, birthday, gathering, review
   - Does: the same
   - Lines: `SC-013`
   - Waits for: P05-T012, P05-T014
@@ -169,7 +169,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 ## Page parts
 
 - [x] **P05-T019 [P] Panels, title and opening**
-  - Files: `apps/web/src/components/page/panels.tsx`, `page-title.tsx`, `words.tsx`, `page-opening.tsx`, `trail.tsx`, `arrow-link.tsx`, `page-actions.tsx`, `parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/openings.tsx`
+  - Files: `apps/web/src/components/page/panels.tsx`, `page-title.tsx`, `words.tsx`, `page-opening.tsx`, `trail.tsx`, `arrow-link.tsx`, `page-actions.tsx`, `parts.tsx`
   - Does: panels with their tones, order and the colour of the last panel under the footer; the title that fits by its longest word and its number of letters, in which "e-mail" never breaks at its hyphen; the opening in four layouts with its places; breadcrumb, links and actions
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T008, P05-T011, P05-T014
@@ -177,7 +177,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `page-title.test.ts`: longest word, size step, amount at the end, words with a hyphen
 
 - [x] **P05-T020 [P] Rows and steps**
-  - Files: `apps/web/src/components/page/moving-row.tsx`, `step-buttons.tsx`, `step-list.tsx`, `category-cards.tsx`, `apps/web/src/app/(site)/onderdelen/examples/rows.tsx`
+  - Files: `apps/web/src/components/page/moving-row.tsx`, `step-buttons.tsx`, `step-list.tsx`, `category-cards.tsx`
   - Does: a row on Embla that starts and stops at a card, hides its buttons when all fits and brings a focused card into view; the list of steps; the category cards, with the photo given as a ready element
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T008, P05-T009, P05-T014
@@ -185,7 +185,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `tests/e2e/design-base/moving-row.spec.ts`: buttons at both ends, focus on a card out of view
 
 - [x] **P05-T021 [P] Lists**
-  - Files: `apps/web/src/components/page/list-bar.tsx`, `list-status.tsx`, `list-empty.tsx`, `pager.tsx`, `apps/web/src/app/(site)/onderdelen/examples/lists.tsx`
+  - Files: `apps/web/src/components/page/list-bar.tsx`, `list-status.tsx`, `list-empty.tsx`, `pager.tsx`
   - Does: the bar with search word and choices as a normal GET form that also works without scripts, the number found as a status, "Wis filters", the empty state, and pages with room for a phone, all by the table "Lists" of the plan; a choice that leads to nothing is grey and cannot be chosen
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T006, P05-T008, P05-T009
@@ -193,7 +193,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `pager.test.ts`: which numbers and gaps show for 1, 7 and 30 pages on both screens; `tests/e2e/design-base/lists.spec.ts`: every row of the table "Lists"
 
 - [x] **P05-T022 [P] Hours and contact**
-  - Files: `apps/web/src/components/page/opening-hours.tsx`, `opening-status.tsx`, `opening-text.ts`, `contact-details.tsx`, `apps/web/src/app/(site)/onderdelen/examples/hours.tsx`
+  - Files: `apps/web/src/components/page/opening-hours.tsx`, `opening-status.tsx`, `opening-text.ts`, `contact-details.tsx`
   - Does: the table with equal days joined and today marked, the status that follows the clock each minute with days that differ, its text through `unbroken`, and the list of contact details with the phone number in groups of 3, 3 and 4 numbers; all from typed values
   - Lines: `SC-013`
   - Waits for: P05-T009, P05-T011, P05-T014
@@ -201,7 +201,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `opening-text.test.ts`: before opening, open, after closing, closed day, day with other hours, tomorrow closed, both clock changes
 
 - [x] **P05-T023 [P] Notice page**
-  - Files: `apps/web/src/components/page/notice-page.tsx`, `notice-sign.tsx`, `apps/web/src/app/(site)/onderdelen/examples/notice.tsx`
+  - Files: `apps/web/src/components/page/notice-page.tsx`, `notice-sign.tsx`
   - Does: the page with the hanging sign (`views/notice`): drawing, title, text and one action; the sign turns to its other side after an answer and shakes softly after a refusal; below it "Verder op de site" with menu, shop and contact
   - Lines: `SC-013`
   - Waits for: P05-T019, P05-T022
@@ -211,7 +211,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 ## Frame
 
 - [x] **P05-T024 [P] Header**
-  - Files: `apps/web/src/components/frame/site-header.tsx`, `header-panel.tsx`, `panel-pictures.tsx`, `skip-link.tsx`, `navigation.ts`, `apps/web/src/app/(site)/onderdelen/examples/header.tsx`
+  - Files: `apps/web/src/components/frame/site-header.tsx`, `header-panel.tsx`, `panel-pictures.tsx`, `skip-link.tsx`, `navigation.ts`
   - Does: bar, logo from `company.logo`, account and cart that stay when ordering is off, navigation with four panel layouts, picture that follows the link, dim layer, search, account and cart as links with their place, and `navigation.ts` that turns the main menu, packages, categories and menu sections into panels
   - Lines: `SC-013`
   - Waits for: P05-T004, P05-T008, P05-T011, P05-T020
@@ -219,7 +219,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `navigation.test.ts`: each switch of a menu item, categories that no link names, item without lower items; `tests/e2e/design-base/header.spec.ts`: open, Escape, click beside, Tab order
 
 - [x] **P05-T025 Menu on a phone**
-  - Files: `apps/web/src/components/frame/phone-menu.tsx`, `apps/web/src/app/(site)/onderdelen/examples/phone-menu.tsx`
+  - Files: `apps/web/src/components/frame/phone-menu.tsx`
   - Does: the panel with folding groups, small photos, overview links, account and contact; the browser's back button closes it
   - Lines: `SC-013`
   - Waits for: P05-T007, P05-T024
@@ -227,7 +227,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `tests/e2e/design-base/phone-menu.spec.ts`: one group open, back button, link to the current page
 
 - [x] **P05-T026 [P] Order bar**
-  - Files: `apps/web/src/components/frame/order-bar.tsx`, `use-bar-room.ts`, `bar-rules.ts`, `page-bar.tsx`, `apps/web/src/app/(site)/onderdelen/examples/order-bar.tsx`
+  - Files: `apps/web/src/components/frame/order-bar.tsx`, `use-bar-room.ts`, `bar-rules.ts`, `page-bar.tsx`
   - Does: the bar with its two links or with what a page brings, and the rules when it hides. When ordering is off it leaves out "Bestel online". `PageBar` and `NoOrderBar` let a page replace or drop the bar, by the rule of the plan. It writes its height for the messages. The click on Thuisbezorgd carries the place where it stood, for measuring (P26)
   - Lines: `SC-013`
   - Waits for: P05-T005, P05-T011, P05-T013
@@ -235,7 +235,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `bar-rules.test.ts`: form in view, footer, short stay, reading down, scrolling up, low screen, ordering off with and without a Thuisbezorgd link; `tests/e2e/design-base/order-bar.spec.ts`: no focus in a hidden bar, never a change without scrolling, right at every place along a dish, a package, the cart and five reading pages, away at the footer after an order by keyboard, away on a lying phone, and there after 3 seconds when the scripts do not come
 
 - [x] **P05-T027 [P] Footer**
-  - Files: `apps/web/src/components/frame/site-footer.tsx`, `footer-parts.tsx`, `apps/web/src/app/(site)/onderdelen/examples/footer.tsx`
+  - Files: `apps/web/src/components/frame/site-footer.tsx`, `footer-parts.tsx`
   - Does: all parts of the plan's table: links in two columns, address with hours and route, phone, WhatsApp and email, social links, partner logos (DHL on its yellow ground), line that draws itself, newsletter with its place, legal links, year and name, large logo from `company.logo`; each group comes in on scroll
   - Lines: `Footer: Footer`, `Footer: Logos`, `Footer: Nieuwsbrief`, `Footer: Nieuwsbrief titel`, `Footer: Nieuwsbrief beschrijving`, `Footer: Nieuwsbriefformulier tonen`, `Footer: Show Logo`, `Footer: Show Logos`, `Footer: Show Socials`
   - Waits for: P05-T005, P05-T011, P05-T015, P05-T022
@@ -258,21 +258,13 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
   - Tests: `frame-data.test.ts`: menus missing, no settings and so no logo, no hours, no Thuisbezorgd link
 
 - [x] **P05-T030 [P] Waiting**
-  - Files: `apps/web/src/components/page/waiting.tsx`, `apps/web/src/app/(site)/onderdelen/examples/waiting.tsx`
+  - Files: `apps/web/src/components/page/waiting.tsx`
   - Does: one look for waiting, by the table "Waiting" of the plan: the old content fades and stays in its place, or soft grey-brown shapes of the same size; at least 0.4 seconds once shown, one beat for all, a number that glides to its new width, never a jump; "Even geduld" for a screen reader
   - Lines: `SC-013`
   - Waits for: P05-T009, P05-T013
   - Done when: menu, articles and cart parts can wait with the same component
 
 ## Looking and checking
-
-- [x] **P05-T031 [P] Page with all parts**
-  - Files: `apps/web/src/app/(site)/onderdelen/page.tsx`, `example-list.ts`
-  - Does: the page that shows the examples in a fixed order, by the names of the 23 example files that stand in the other tasks. Each file starts empty here and belongs to its own task, which shows its part in all states with invented content. It answers 404 in the mode `live` (`SHOP_MODE` of P01). Kept out of Google and the sitemap
-  - Lines: `SC-013`
-  - Waits for: nothing more
-  - Done when: a filled example shows by itself; the live shop answers 404
-  - Tests: `tests/e2e/design-base/parts-page.spec.ts`: 404 in the mode `live`
 
 - [x] **P05-T032 Tool for the accessibility check**
   - Files: `tests/e2e/fixtures/accessibility.ts`
@@ -284,9 +276,9 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [x] **P05-T033 Check of the frame**
   - Files: `tests/e2e/design-base/accessibility.spec.ts`
-  - Does: the tool on `/onderdelen` and on the frame, on phone and computer, with panel, phone menu, message and window open, at 200% letters, 320 pixels wide and with reduced motion
+  - Does: the tool on the frame, on phone and computer, with panel, phone menu, message and window open, at 200% letters, 320 pixels wide and with reduced motion
   - Lines: `SC-013`
-  - Waits for: P05-T023, P05-T030, P05-T031, P05-T032, P05-T036, P05-T037
+  - Waits for: P05-T023, P05-T030, P05-T032, P05-T036, P05-T037
   - Done when: each rule of the plan's table "Reachable for everyone" has a check here or a line in the list for looking by hand (screen reader VoiceOver and NVDA)
   - Tests: itself
 

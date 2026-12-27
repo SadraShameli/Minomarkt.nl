@@ -1,12 +1,10 @@
 'use client';
 
-import { useRender } from '@base-ui/react/use-render';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
     type ComponentProps,
     type MouseEvent,
-    type ReactElement,
     type ReactNode,
     useEffect,
     useRef,
@@ -35,11 +33,9 @@ import { PhoneMenu } from './phone-menu';
 export interface HeaderBarProps {
     readonly account: ReactNode;
     readonly cartCount: ReactNode;
-    readonly className?: string;
     readonly contactUrl: string;
     readonly items: readonly NavigationItem[];
     readonly logo: ReactNode;
-    readonly render?: ReactElement;
     readonly search: ReactNode;
     readonly shopName: string;
     readonly visit: ShopVisit | null;
@@ -59,8 +55,8 @@ const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
 const SEARCH_PAGE = '/?s=';
 const STANDS_STILL = ['overflow-hidden', '[scrollbar-gutter:stable]'] as const;
 
-const SIDES =
-    'right-3 left-3 desktop:right-[max(16px,calc((100vw-1400px)/2))] desktop:left-[max(16px,calc((100vw-1400px)/2))]';
+const BAR =
+    'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden right-3 left-3 desktop:right-[max(16px,calc((100vw-1400px)/2))] desktop:left-[max(16px,calc((100vw-1400px)/2))]';
 
 const ROUND_BUTTON =
     'relative grid size-touch flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full aria-expanded:bg-primary-950 aria-expanded:text-white desktop:size-13 [&_svg]:size-size-24';
@@ -153,27 +149,6 @@ function MainItem({
     );
 }
 
-function BarPlace({
-    children,
-    className,
-    render,
-}: Pick<HeaderBarProps, 'className' | 'render'> & {
-    readonly children: ReactNode;
-}) {
-    return useRender({
-        defaultTagName: 'header',
-        props: {
-            children,
-            className: cn(
-                'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden',
-                SIDES,
-                className,
-            ),
-        },
-        render,
-    });
-}
-
 function SearchPlace({ children }: { readonly children: ReactNode }) {
     const place = useRef<HTMLDivElement>(null);
 
@@ -230,11 +205,9 @@ function SearchButton({ search }: { readonly search: ReactNode }) {
 export function HeaderBar({
     account,
     cartCount,
-    className,
     contactUrl,
     items,
     logo,
-    render,
     search,
     shopName,
     visit,
@@ -293,7 +266,7 @@ export function HeaderBar({
                 data-slot="header-dim"
                 onMouseDown={(event) => event.preventDefault()}
             />
-            <BarPlace className={className} render={render}>
+            <header className={BAR}>
                 <NavigationMenu
                     anchor={bar}
                     className="max-w-none"
@@ -365,7 +338,7 @@ export function HeaderBar({
                         </div>
                     </div>
                 </NavigationMenu>
-            </BarPlace>
+            </header>
         </>
     );
 }
