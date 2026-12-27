@@ -9,9 +9,11 @@ import { askStockAlert } from '../../../src/workflows/menu/ask-stock-alert.ts';
 import { makeDish } from './examples.ts';
 
 const calls = vi.hoisted(() => ({
+    countAttempt: vi.fn(),
     createStockAlerts: vi.fn(),
     deleteOneTimeLinks: vi.fn(),
     deleteStockAlerts: vi.fn(),
+    giveBackAttempt: vi.fn(),
     listStockAlerts: vi.fn(),
     makeLink: vi.fn(),
     queueMessage: vi.fn(),
@@ -20,6 +22,10 @@ const calls = vi.hoisted(() => ({
     updateStockAlerts: vi.fn(),
 }));
 
+vi.mock('../../../src/api/limits/count.ts', () => ({
+    countAttempt: calls.countAttempt,
+    giveBackAttempt: calls.giveBackAttempt,
+}));
 vi.mock('../../../src/lib/person-key.ts', () => ({
     personKeys: () => ({ emailKey: 'invented-key' }),
 }));
@@ -64,6 +70,7 @@ beforeEach(() => {
         Modules.LOCKING,
         asValue({ execute: (_: string, work: () => unknown) => work() }),
     );
+    calls.countAttempt.mockResolvedValue({ allowed: true, waitSeconds: 0 });
     calls.readSettings.mockResolvedValue({
         kinds: { stock_alert_confirm: true },
     });
@@ -111,6 +118,19 @@ it('sends nothing for a wish that is confirmed', async () => {
         { ...KNOWN, confirmed_at: MOMENT },
     ]);
     await ask();
+    expect(calls.countAttempt).not.toHaveBeenCalled();
+    expect(calls.makeLink).not.toHaveBeenCalled();
+    expect(calls.queueMessage).not.toHaveBeenCalled();
+});
+
+it('mails one address at most as often as the newsletter does', async () => {
+    calls.countAttempt.mockResolvedValue({ allowed: false, waitSeconds: 60 });
+    await ask();
+    expect(calls.countAttempt).toHaveBeenCalledExactlyOnceWith(
+        'newsletter_invite',
+        `stock_alert|${EMAIL}`,
+    );
+    expect(calls.createStockAlerts).toHaveBeenCalledOnce();
     expect(calls.makeLink).not.toHaveBeenCalled();
     expect(calls.queueMessage).not.toHaveBeenCalled();
 });
@@ -129,6 +149,10 @@ it('leaves nothing behind when the mail cannot be queued', async () => {
     await expect(ask()).rejects.toThrow();
     expect(calls.deleteOneTimeLinks).toHaveBeenCalledWith('link');
     expect(calls.deleteStockAlerts).toHaveBeenCalledWith('alert');
+    expect(calls.giveBackAttempt).toHaveBeenCalledExactlyOnceWith(
+        'newsletter_invite',
+        `stock_alert|${EMAIL}`,
+    );
 });
 
 it('refuses while its mail is off', async () => {

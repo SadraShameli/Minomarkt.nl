@@ -7,6 +7,7 @@ import {
     when,
     type WorkflowData,
 } from '@medusajs/framework/workflows-sdk';
+import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StockAlertInput } from '@minomarkt/shared/shapes/own-dishes';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
@@ -14,6 +15,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { countAttempt, giveBackAttempt } from '../../api/limits/count.ts';
 import { SmallLock, underSmallLock } from '../../lib/locks.ts';
 import { personKeys } from '../../lib/person-key.ts';
 import { throwProblem } from '../../lib/problem.ts';
@@ -26,6 +28,7 @@ import { mailDishOf } from '../stock-alerts/alert-dish.ts';
 import { readMenu } from './read-menu.ts';
 
 const CONFIRM_PAGE = '/voorraadmelding/';
+const COUNTED_APART = 'stock_alert|';
 
 type Moments = Pick<
     InferTypeOf<typeof StockAlert>,
@@ -128,6 +131,32 @@ const saveAlertStep = createStep(
     },
 );
 
+const countMailStep = createStep(
+    'count-stock-alert-mail',
+    async ({
+        email,
+        isConfirmed,
+    }: {
+        readonly email: string;
+        readonly isConfirmed: boolean;
+    }) => {
+        if (isConfirmed) {
+            return new StepResponse(false);
+        }
+        const subject = `${COUNTED_APART}${email}`;
+        const { allowed } = await countAttempt(
+            LimitName.NewsletterInvite,
+            subject,
+        );
+        return new StepResponse(allowed, allowed ? subject : null);
+    },
+    async (subject) => {
+        if (subject) {
+            await giveBackAttempt(LimitName.NewsletterInvite, subject);
+        }
+    },
+);
+
 const makeLinkStep = createStep(
     'make-stock-alert-link',
     async ({ alertId, email }: AskedLink, { container }) => {
@@ -161,7 +190,11 @@ export const askStockAlert = createWorkflow(
         }));
         const dish = checkDishStep(wish.dishId);
         const alert = saveAlertStep(wish);
-        when({ alert }, ({ alert: { isConfirmed } }) => !isConfirmed).then(
+        const mayMail = countMailStep({
+            email: wish.email,
+            isConfirmed: alert.isConfirmed,
+        });
+        when({ mayMail }, (given) => given.mayMail).then(
             () => {
                 const link = makeLinkStep({
                     alertId: alert.id,

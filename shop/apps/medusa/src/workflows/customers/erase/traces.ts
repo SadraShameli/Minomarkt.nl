@@ -26,16 +26,16 @@ const Changed = z.object({ rowCount: z.number().nullable() });
 
 function mentions(
     columns: string,
-    { customerIds, ownEmails, ownPhones }: PersonData,
+    { customerIds, emails, orderIds, phones }: PersonData,
 ): { readonly sql: string; readonly values: readonly string[][] } {
     return {
         sql: `(${columns} ilike any(?)
             or regexp_replace(${columns}, '[^0-9]', '', 'g') like any(?))`,
         values: [
-            [...ownEmails, ...customerIds].map(
+            [...emails, ...customerIds, ...orderIds].map(
                 (text) => `%${likeExactly(text)}%`,
             ),
-            ownPhones.flatMap((phone) => {
+            phones.flatMap((phone) => {
                 const digits = phoneDigitsOf(phone);
                 return digits === null ? [] : [`%${digits}%`];
             }),

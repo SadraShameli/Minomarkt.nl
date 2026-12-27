@@ -106,31 +106,7 @@ beforeEach(() => {
 });
 
 describe('the choice of messages', () => {
-    it.each([
-        ['mail', { email_key: emailKey, phone_key: null }],
-        ['SMS', { email_key: null, phone_key: phoneKey }],
-    ])('shows a stop link in an %s as off', async (_, keys) => {
-        rows = [{ ...keys, id: 'refusal_1', kind: RefusalKind.Review }];
-        expect(await readMessages(scope, 'cus_1')).toEqual({
-            newsletter: false,
-            reminder: true,
-            reviewRequest: false,
-        });
-    });
-
-    it('switches off for address and phone, once', async () => {
-        await save({ reminder: false });
-        await save({ reminder: false });
-        expect(rows).toEqual([
-            expect.objectContaining({
-                email_key: emailKey,
-                kind: RefusalKind.Reminder,
-                phone_key: phoneKey,
-            }),
-        ]);
-    });
-
-    it('switches on again after a stop link by mail and SMS', async () => {
+    it('shows a stop link in a mail as off', async () => {
         rows = [
             {
                 email_key: emailKey,
@@ -138,9 +114,46 @@ describe('the choice of messages', () => {
                 kind: RefusalKind.Review,
                 phone_key: null,
             },
+        ];
+        expect(await readMessages(scope, 'cus_1')).toEqual({
+            newsletter: false,
+            reminder: true,
+            reviewRequest: false,
+        });
+    });
+
+    it('leaves what belongs only to the phone number alone', async () => {
+        const ofSomebodyElse = {
+            email_key: 'key-of-somebody-else',
+            id: 'refusal_1',
+            kind: RefusalKind.Review,
+            phone_key: phoneKey,
+        };
+        rows = [ofSomebodyElse];
+        expect(await readMessages(scope, 'cus_1')).toMatchObject({
+            reviewRequest: true,
+        });
+        await save({});
+        expect(rows).toEqual([ofSomebodyElse]);
+    });
+
+    it('switches off for the address, once', async () => {
+        await save({ reminder: false });
+        await save({ reminder: false });
+        expect(rows).toEqual([
+            expect.objectContaining({
+                email_key: emailKey,
+                kind: RefusalKind.Reminder,
+            }),
+        ]);
+        expect(rows[0]?.phone_key ?? null).toBeNull();
+    });
+
+    it('switches on again after a stop link', async () => {
+        rows = [
             {
-                email_key: null,
-                id: 'refusal_2',
+                email_key: emailKey,
+                id: 'refusal_1',
                 kind: RefusalKind.Review,
                 phone_key: phoneKey,
             },

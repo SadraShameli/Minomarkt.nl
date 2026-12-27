@@ -14,6 +14,7 @@ Most limits count by address: they stand in the row of `api/rules/<part>.ts`, an
 | `FormReceipt` | P22, `workflows/requests/mails.ts` | Email address of the sender | Before `form_receipt` is queued, before `FormMailTotal` |
 | `NewsletterInvite` | P22, `workflows/newsletter/send-signup.ts` | Email address | Before Brevo is asked for a confirmation mail, before `NewsletterInviteTotal` |
 | `NewsletterInviteTotal` | P22, `workflows/newsletter/send-signup.ts` | Everybody together | Before Brevo is asked for a confirmation mail |
+| `NewsletterInvite` | P11, `workflows/menu/ask-stock-alert.ts` | `stock_alert\|<email address>`, so it counts apart from the newsletter | Before the mail that asks to confirm a stock alert. Reached: the wish stays, no mail goes out, and the page says the same |
 | `AccountMailTotal` | P14 | Everybody together | Before a mail about an account is queued. Never for a mail about an order |
 | `RegisterIp` | P14, `finish-sign-in` | Visitor, from `readVisitor(request, rule address)` | Before `createCustomerAccountWorkflow`, whichever way the account is made. For staff it counts by address |
 | `StaffPasswordMail` | P28, `workflows/staff/may-send-password-link.ts` | Id of the staff member | Before a password link is queued for them |

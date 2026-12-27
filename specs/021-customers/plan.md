@@ -141,7 +141,7 @@ The address book uses Medusa's three address workflows, with the schema of P14, 
 | requests | `eraseRequestsOfPerson` of P22, and what is left of the signups |
 | measuring | `forgetMeasuring(scope, orderIds)` of P26: the visitor token at Algolia, and then the measuring values of the orders. Not done while Algolia does not answer; the values stay for the next start, so no other source empties them |
 | telegram | `forget-card` of P17 with these orders |
-| messages | `forgetReceiver` of P04, per address and per phone number. Nothing is asked of Lettermint: it has no call for it, and its own 28 days count ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p04)) |
+| messages | `forgetReceiver` of P04, per address and per phone number that is proven. An address or number that was only typed at an account or order counts only for the messages about the person's own orders, because it can be somebody else's. Nothing is asked of Lettermint: it has no call for it, and its own 28 days count ([between-parts.md](../001-nextjs-shop/contracts/between-parts.md#from-p04)) |
 | documents | `forgetPerson` of [P18](../018-printing/plan.md) for receipts and prints |
 | points | The entries of one customer go together to one made-up number, because the column may not be empty; the typed reason is emptied |
 | reviews | Found by customer and by `email_key`. Name, text, answer and `email_key` emptied, state `refused`; the dish gets fresh stars |
@@ -150,7 +150,7 @@ The address book uses Medusa's three address workflows, with the schema of P14, 
 | order_extras | Notes deleted; typed reasons of refunds and cash emptied; planned review requests stopped; `email_key` and `phone_key` of `order_record` emptied, so a new account with the same address does not get the old orders |
 | orders | Directly in the tables, because `updateOrderWorkflow` refuses a cancelled order (read in `update-order.d.ts`). The contact stands in more places than the order: its addresses, the address of the fulfilment, Medusa's history of changes (`order_change_action.details`), `payment_session.context`, the note of a refund, and the cart it was made from. The country stays, for VAT |
 | account | Sessions, every sign-in identity, customer with and without an account, addresses, payer at a payment service. **`deleteCustomersWorkflow` only hides the rows**, so they are deleted after it. An identity that is also of a staff member only loses the customer |
-| traces | `confirmation`, `telegram_update`, `telegram_session`, `workflow_execution` and `search_word` that name the person, and every finished `report_file` |
+| traces | `confirmation`, `telegram_update`, `telegram_session`, `workflow_execution` and `search_word` that name the person by proven address or number, customer or order, and every finished `report_file` |
 | carts | Open carts, under their lock, with `removeCarts` of P29. **Never a cart that became an order**: `removeCarts` also deletes its payments. Such a cart is emptied by "orders" |
 | loose_addresses | Last of all, `removeLooseAddresses(scope, new Date())` of P29: Medusa makes a new address at every change of an order or cart and leaves the old row with name and phone number |
 

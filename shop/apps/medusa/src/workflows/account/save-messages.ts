@@ -42,7 +42,6 @@ export interface SaveMessagesInput {
 
 interface Refusals {
     readonly emailKey: string | null;
-    readonly phoneKey: string | null;
     readonly rows: readonly Refusal[];
 }
 
@@ -54,33 +53,18 @@ async function readRefusals(
     scope: MedusaContainer,
     customerId: string,
 ): Promise<Refusals> {
-    const { email, phone } = await scope
+    const { email } = await scope
         .resolve(Modules.CUSTOMER)
-        .retrieveCustomer(customerId, { select: ['id', 'email', 'phone'] });
-    const { emailKey, phoneKey } = personKeys({ email, phone });
-    const people = peopleOf(scope);
-    const [byEmail, byPhone] = await Promise.all([
-        emailKey
-            ? people.listMessageRefusals({
+        .retrieveCustomer(customerId, { select: ['id', 'email'] });
+    const { emailKey = null } = personKeys({ email });
+    const rows =
+        emailKey === null
+            ? []
+            : await peopleOf(scope).listMessageRefusals({
                   email_key: emailKey,
                   kind: [...OWN_KINDS],
-              })
-            : [],
-        phoneKey
-            ? people.listMessageRefusals({
-                  kind: [...OWN_KINDS],
-                  phone_key: phoneKey,
-              })
-            : [],
-    ]);
-    const rows = new Map(
-        [...byEmail, ...byPhone].map((row) => [row.id, row] as const),
-    );
-    return {
-        emailKey: emailKey ?? null,
-        phoneKey: phoneKey ?? null,
-        rows: [...rows.values()],
-    };
+              });
+    return { emailKey, rows };
 }
 
 async function hasNewsletter(
@@ -118,7 +102,7 @@ const saveRefusalsStep = createStep(
         { container },
     ) => {
         const people = peopleOf(container);
-        const { emailKey, phoneKey, rows } = await readRefusals(
+        const { emailKey, rows } = await readRefusals(
             container,
             customerId,
         );
@@ -135,7 +119,6 @@ const saveRefusalsStep = createStep(
             refused.map((kind) => ({
                 email_key: emailKey,
                 kind,
-                phone_key: phoneKey,
                 time: new Date(),
             })),
         );
