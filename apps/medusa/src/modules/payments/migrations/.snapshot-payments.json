@@ -705,22 +705,6 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "payment_session_id": {
-          "name": "payment_session_id",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
         "payment_id": {
           "name": "payment_id",
           "type": "text",
@@ -834,22 +818,6 @@
             "difference"
           ],
           "mappedType": "enum"
-        },
-        "key": {
-          "name": "key",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
         },
         "pay_address": {
           "name": "pay_address",
@@ -998,15 +966,6 @@
           "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mollie_payment_mollie_id_unique\" ON \"mollie_payment\" (\"mollie_id\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_mollie_payment_key_unique",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mollie_payment_key_unique\" ON \"mollie_payment\" (\"key\") WHERE deleted_at IS NULL"
-        },
-        {
           "keyName": "IDX_mollie_payment_deleted_at",
           "columnNames": [],
           "composite": false,
@@ -1023,15 +982,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_payment_order_id_attempt\" ON \"mollie_payment\" (\"order_id\", \"attempt\") WHERE deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_mollie_payment_payment_session_id",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_payment_payment_session_id\" ON \"mollie_payment\" (\"payment_session_id\") WHERE payment_session_id IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "IDX_mollie_payment_payment_id",

@@ -274,7 +274,6 @@ describe('a refund receipt', () => {
         const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
         const payment = await payments.createMolliePayments({
             amount_cents: SOUP_CENTS,
-            key: randomUUID(),
             order_id: orderId,
             outcome: PaymentOutcome.PaidBack,
             state: PaymentState.Paid,

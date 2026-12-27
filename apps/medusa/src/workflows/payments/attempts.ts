@@ -17,7 +17,7 @@ import {
     MollieResult,
     readPayment,
 } from '~/modules/mollie/client';
-import { payKey, type PaymentAtMollie } from '~/modules/mollie/schemas';
+import type { PaymentAtMollie } from '~/modules/mollie/schemas';
 import type { OrderRow } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
@@ -135,7 +135,6 @@ export async function makeAttempt(
         method,
         amount_cents: amountCents,
         purpose,
-        key: payKey(id),
     });
 }
 

@@ -74,7 +74,6 @@ async function makeOrder(
         PAYMENTS_MODULE,
     ).createMolliePayments({
         amount_cents: 550,
-        key: `pay-${orderId}`,
         order_id: orderId,
         outcome: PaymentOutcome.Booked,
         state: PaymentState.Paid,

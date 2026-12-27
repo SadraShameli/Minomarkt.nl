@@ -67,8 +67,6 @@ export interface AttemptOnSession {
 }
 
 interface SessionBefore {
-    readonly attemptId: string;
-    readonly attemptSessionId: string | null;
     readonly currency: string;
     readonly session: SessionAtMedusa;
 }
@@ -172,7 +170,7 @@ const findSession = createStep(
 
 async function restoreSession(
     scope: MedusaContainer,
-    { attemptId, attemptSessionId, currency, session }: SessionBefore,
+    { currency, session }: SessionBefore,
 ): Promise<void> {
     await scope.resolve(Modules.PAYMENT).updatePaymentSession({
         id: session.id,
@@ -180,10 +178,6 @@ async function restoreSession(
         currency_code: currency,
         data: session.data ?? {},
         status: session.status,
-    });
-    await scope.resolve<PaymentsService>(PAYMENTS_MODULE).updateMolliePayments({
-        id: attemptId,
-        payment_session_id: attemptSessionId,
     });
 }
 
@@ -210,8 +204,6 @@ const saveSession = createStep(
             throw new Error(`Attempt ${attemptId} has no session at Medusa.`);
         }
         const before: SessionBefore = {
-            attemptId,
-            attemptSessionId: attempt.payment_session_id,
             currency: collection.currency_code,
             session,
         };
@@ -226,10 +218,6 @@ const saveSession = createStep(
                 mollieId: attempt.mollie_id,
             },
             status: PaymentSessionStatus.PENDING_AUTHORIZATION,
-        });
-        await payments.updateMolliePayments({
-            id: attemptId,
-            payment_session_id: session.id,
         });
         return new StepResponse({ amount, sessionId: session.id }, before);
     },

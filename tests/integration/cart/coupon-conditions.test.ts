@@ -115,7 +115,6 @@ async function payOrderOf(email: string): Promise<void> {
         .resolve<PaymentsService>(PAYMENTS_MODULE)
         .createMolliePayments({
             amount_cents: 2000,
-            key: randomUUID(),
             order_id: orderId,
             outcome: PaymentOutcome.Booked,
             state: PaymentState.Paid,

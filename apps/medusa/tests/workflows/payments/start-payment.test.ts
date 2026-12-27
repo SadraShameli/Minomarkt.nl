@@ -93,7 +93,6 @@ describe('openAttempt', () => {
             state: PaymentState.Open,
             amount_cents: 2500,
             attempt: 1,
-            key: `mino-pay:${attempt.id}`,
         });
         expect(attempt.mollie_id).toMatch(/^tr_/);
         expect(attempt.pay_address).toContain('/pay/');

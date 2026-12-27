@@ -145,7 +145,6 @@ async function place(given: Invented): Promise<void> {
             .resolve<PaymentsService>(PAYMENTS_MODULE)
             .createMolliePayments({
                 amount_cents: 500,
-                key: `mino-${given.number}`,
                 method: PayMethod.Ideal,
                 order_id: order.id,
                 outcome: PaymentOutcome.Booked,

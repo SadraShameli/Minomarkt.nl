@@ -313,7 +313,6 @@ describe('after a refund', () => {
             });
         const payment = await payments.createMolliePayments({
             amount_cents: PAID_CENTS,
-            key: randomUUID(),
             order_id: orderId,
             outcome: PaymentOutcome.Booked,
             state: PaymentState.Paid,
