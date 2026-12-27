@@ -1,7 +1,5 @@
 import { APIError, type CollectionBeforeDeleteHook } from 'payload';
 
-import { media } from '~/content/collections/media';
-
 function countWith(count: number, one: string, more: string): string[] {
     if (count === 0) {
         return [];
@@ -16,7 +14,7 @@ export const onlyEmpty: CollectionBeforeDeleteHook = async ({
 }) => {
     const where = { folder: { equals: id } };
     const photos = await req.payload.count({
-        collection: media.slug,
+        collection: 'media',
         req,
         where,
     });

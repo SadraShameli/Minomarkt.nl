@@ -1,9 +1,13 @@
 import { Role } from '@minomarkt/shared/values/people';
-import type { AuthStrategy, Payload } from 'payload';
+import type { AuthStrategy, Payload, PayloadRequest } from 'payload';
 
 import { readStaff } from './medusa-staff';
 
 export const STAFF_STRATEGY = 'medusa-staff';
+
+export function strategyOf(user: PayloadRequest['user']): unknown {
+    return user && '_strategy' in user ? user._strategy : undefined;
+}
 
 async function findUser(payload: Payload, medusaId: string) {
     const { docs } = await payload.find({

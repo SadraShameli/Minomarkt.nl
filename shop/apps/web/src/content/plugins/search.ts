@@ -1,5 +1,5 @@
 import { searchPlugin } from '@payloadcms/plugin-search';
-import type { SkipSyncFunction } from '@payloadcms/plugin-search/types';
+import type { SearchPluginConfig } from '@payloadcms/plugin-search/types';
 import { type Field, flattenAllFields } from 'payload';
 import * as z from 'zod';
 
@@ -12,6 +12,8 @@ import {
     pageRecord,
     SEARCHED_COLLECTIONS,
 } from '~/features/search/content/page-records';
+
+type SkipSync = NonNullable<SearchPluginConfig['skipSync']>;
 
 const Collection = z.enum(SEARCHED_COLLECTIONS);
 const Changed = z.object({ id: z.number(), updatedAt: z.string() });
@@ -41,11 +43,7 @@ async function readFieldsOf(): Promise<FieldsOf> {
     };
 }
 
-const removeWhatIsClosed: SkipSyncFunction = async ({
-    collectionSlug,
-    doc,
-    req,
-}) => {
+const removeWhatIsClosed: SkipSync = async ({ collectionSlug, doc, req }) => {
     if (!isPublished(doc) || mayBeFound(doc)) {
         return false;
     }

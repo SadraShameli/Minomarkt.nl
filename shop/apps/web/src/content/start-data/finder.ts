@@ -13,7 +13,7 @@ import {
 } from '@minomarkt/infra/start-data/data/pages';
 import { photos } from '@minomarkt/infra/start-data/data/photos';
 import { Menu } from '@minomarkt/shared/shapes/catalogue';
-import type { Payload } from 'payload';
+import type { CollectionSlug, Payload } from 'payload';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
@@ -25,7 +25,10 @@ const LONGEST_ANSWER_MS = 30_000;
 class NotThereYet extends Error {}
 
 export interface Finder {
-    readonly record: (collection: string, key: string) => Promise<number>;
+    readonly record: (
+        collection: CollectionSlug,
+        key: string,
+    ) => Promise<number>;
     readonly shopItem: (kind: ShopItemKind, key: string) => string;
 }
 
