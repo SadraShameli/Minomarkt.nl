@@ -5,6 +5,7 @@ import {
     MedusaContext,
     MedusaService,
 } from '@medusajs/framework/utils';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { ReviewState } from '@minomarkt/shared/values/people';
 
 import { Review } from './models/review.ts';
@@ -15,6 +16,12 @@ export interface ReviewDecision {
     readonly person: string;
     readonly seen: ReviewState;
     readonly state: ReviewState;
+}
+
+export interface ReviewAnswer {
+    readonly answer: string | null;
+    readonly id: string;
+    readonly seen: Moment | null;
 }
 
 export class ReviewsService extends MedusaService({
@@ -57,5 +64,24 @@ export class ReviewsService extends MedusaService({
             ],
         );
         return decided?.length === 1;
+    }
+
+    @InjectTransactionManager()
+    async answer(
+        { answer, id, seen }: ReviewAnswer,
+        @MedusaContext() context: Context<EntityManager> = {},
+    ): Promise<boolean> {
+        const now = new Date();
+        const answered = await context.transactionManager?.execute<
+            { id: string }[]
+        >(
+            `update "review"
+            set "answer" = ?, "answered_at" = ?, "updated_at" = ?
+            where "id" = ? and "deleted_at" is null
+                and "answered_at" is not distinct from ?::timestamptz
+            returning "id"`,
+            [answer, answer === null ? null : now, now, id, seen],
+        );
+        return answered?.length === 1;
     }
 }

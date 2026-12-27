@@ -114,8 +114,26 @@ describe('one review', () => {
         );
         await waitFor(() => {
             expect(run).toHaveBeenCalledWith(
-                expect.objectContaining({ body: { answer: 'Dank je wel!' } }),
+                expect.objectContaining({
+                    body: { answer: 'Dank je wel!', seen: null },
+                }),
             );
         });
+    });
+
+    it('removes only the answer that was seen, and refreshes', async () => {
+        run.mockResolvedValue({ isDone: false, problem: null });
+        show({ answer: 'Dank!', answeredAt: '2027-01-09T13:00:00.000Z' });
+        fireEvent.click(
+            screen.getByRole('button', { name: 'reviews.answer.remove' }),
+        );
+        await waitFor(() => {
+            expect(onDone).toHaveBeenCalled();
+        });
+        expect(run).toHaveBeenCalledWith(
+            expect.objectContaining({
+                body: { answer: null, seen: '2027-01-09T13:00:00.000Z' },
+            }),
+        );
     });
 });

@@ -9,7 +9,7 @@ import { type ReviewForStaff, REVIEWS } from './read.ts';
 
 interface AnswerProps {
     readonly onDone: () => Promise<unknown>;
-    readonly review: Pick<ReviewForStaff, 'answer' | 'id' | 'state'>;
+    readonly review: Pick<ReviewForStaff, 'answer' | 'answeredAt' | 'id'>;
 }
 
 export function Answer({ onDone, review }: AnswerProps) {
@@ -22,14 +22,14 @@ export function Answer({ onDone, review }: AnswerProps) {
     async function save(answer: string | null): Promise<void> {
         const outcome = await run({
             address: `${REVIEWS}/${encodeURIComponent(review.id)}`,
-            body: { answer },
+            body: { answer, seen: review.answeredAt },
             title: t('reviews.answer.title'),
         });
         if (outcome.isDone) {
             setIsWriting(false);
             setText(answer ?? '');
-            await onDone();
         }
+        await onDone();
     }
 
     function send(event: FormEvent): void {

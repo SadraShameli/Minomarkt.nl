@@ -8,6 +8,8 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { Moment } from '@minomarkt/shared/shapes/basics';
 import { LONGEST_REVIEW } from '@minomarkt/shared/shapes/people';
 import {
     ActionResult,
@@ -15,6 +17,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { throwProblem } from '~/lib/problem';
 import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
 import type { ReviewsService } from '../../modules/reviews/service.ts';
 import { actorOf } from '../../modules/staff/access/log.ts';
@@ -24,6 +27,7 @@ import type { StaffAct } from './staff-act.ts';
 
 export const ReviewAnswerInput = z.strictObject({
     answer: z.string().trim().min(1).max(LONGEST_REVIEW).nullable(),
+    seen: Moment.nullable(),
 });
 
 export type ReviewAnswerInput = z.infer<typeof ReviewAnswerInput>;
@@ -35,15 +39,19 @@ interface AnswerReviewInput extends StaffAct, ReviewAnswerInput {
 
 const answerStep = createStep(
     'save-review-answer',
-    async ({ answer, reviewId }: AnswerReviewInput, { container }) => {
+    async ({ answer, reviewId, seen }: AnswerReviewInput, { container }) => {
         const before = await requireReview(container, reviewId);
-        await container
+        const isAnswered = await container
             .resolve<ReviewsService>(REVIEWS_MODULE)
-            .updateReviews({
-                answer,
-                answered_at: answer === null ? null : new Date(),
-                id: reviewId,
+            .answer({ answer, id: reviewId, seen });
+        if (!isAnswered) {
+            throwProblem(ProblemCode.ChangedMeanwhile, {
+                at: null,
+                person: null,
+                start: null,
+                state: null,
             });
+        }
         return new StepResponse(eventOfReview(before), {
             answer: before.answer,
             answeredAt: before.answered_at?.toISOString() ?? null,
