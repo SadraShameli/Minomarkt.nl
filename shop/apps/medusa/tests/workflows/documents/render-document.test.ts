@@ -120,7 +120,8 @@ describe('the file of a receipt', () => {
         expect(file.name).toBe(
             `minomarkt-bon-2027-01-09-bestelling-1234-${end}`,
         );
-        const [address, request] = ask.mock.calls[0] ?? [];
+        const address = ask.mock.calls[0]?.[0];
+        const request = ask.mock.calls[0]?.[1];
         expect(String(address)).toBe(`http://render.example.test${path}`);
         const body = JSON.parse(String(request?.body));
         expect(body.html).toContain('<style>@page{margin:0}</style></head>');

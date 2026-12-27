@@ -57,7 +57,8 @@ afterEach(() => {
 describe('an address by postcode', () => {
     it('is asked with key and secret, and kept 30 days', async () => {
         expect(await find({ addition: 'A/1' })).toEqual(FOUND);
-        const [url, init] = answer.mock.calls[0] ?? [];
+        const url = answer.mock.calls[0]?.[0];
+        const init = answer.mock.calls[0]?.[1];
         expect(url).toBe(
             'https://api.postcode.eu/nl/v1/addresses/postcode/1234AB/12/A%2F1',
         );

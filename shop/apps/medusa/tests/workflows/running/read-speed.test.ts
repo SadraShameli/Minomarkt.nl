@@ -90,7 +90,7 @@ describe('the figures of Sentry', () => {
 
     it('are asked in the region of the project, for the chosen part', async () => {
         await readAddressFigures(PERIOD, '/me"nu*');
-        const [address] = ask.mock.calls[0] ?? [];
+        const address = ask.mock.calls[0]?.[0];
         expect(address?.hostname).toBe('de.sentry.io');
         expect(address?.searchParams.get('query')).toBe(
             'is_transaction:true transaction:"*/menu*"',

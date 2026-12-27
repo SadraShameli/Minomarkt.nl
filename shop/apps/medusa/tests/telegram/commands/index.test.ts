@@ -72,7 +72,7 @@ async function answer(asked: ShopContext['shop']['asked']): Promise<string> {
     } as ShopContext;
     const work = new Composer<ShopContext>(...workOfParts(parts));
     await work.middleware()(context, async () => {});
-    const [, shown] = vi.mocked(deliver).mock.calls.at(-1) ?? [];
+    const shown = vi.mocked(deliver).mock.calls.at(-1)?.[1];
     return shown ? toText(shown) : '';
 }
 
