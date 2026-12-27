@@ -22,42 +22,45 @@ Tests, lint, format, type check and test builds are blocked by the hook until th
 
 ## The final round
 
-Only after every line of the whole project is written, refactored and merged, and after the owner's word. `bun run final-round` starts everything side by side where it can and gives one report. A fault stops nothing: every step has a longest time, and the report names all faults at once. A step in which no test ran is red. After fixes only the failed parts run again (`--failed`), then the whole round once more. What a person checks is ticked with `--done <step> "what you saw"`; until then the round is not green.
+Only after every line of the whole project is written, refactored and merged, and after the owner's word. It runs on the owner's PC and Mac, never on the server (C50), and no image comes from GitHub (C51). `bun run final-round` does the types first, then lint and format, then the unit tests, then the images, then everything that needs a running shop, and gives one report. The Mac does one thing at a time, at most 7 GB; the PC does as many next to each other as its memory allows. With `FINAL_ROUND_MACHINES=mac` everything runs on the Mac alone. A fault stops nothing: every step has a longest time, and the report names all faults at once. A step in which no test ran is red. After fixes only the failed parts run again (`--failed`), then the whole round once more. What a person checks is ticked with `--done <step> "what you saw"`; until then the round is not green.
 
-**Which shop is tested.** GitHub builds the images of the commit. The round starts its own shop from them, with the settings of the local start: `SHOP_MODE=local`, the pretend Mollie, kept messages and the gateway on `localhost`. It has its own compose project and a new database with the invented data, and is removed afterwards. Parts 1, 6, 8 to 12 and 14 run against it. Only the money checks at Mollie itself (2) and part 7 need Mollie's real test mode and take their settings from `shop/.env.release`. What the computer needs stands in the [README](../../shop/README.md#checks-and-the-final-round), and `bun infra/final-round/ready.ts` looks at it. For part 7 those are the addresses of a shop in the mode `test`, from the same image.
+**Which shop is tested.** The round builds the images of the commit on each computer that takes part, from the same two Dockerfiles as Dokploy. It starts its own shop from them, with the settings of the local start: `SHOP_MODE=local`, the pretend Mollie, kept messages and the gateway on `localhost`. It has its own compose project and a new database with the invented data, and is removed afterwards. Parts 1, 6 to 12 and 14 run against it. Only the money checks at Mollie itself (2) need Mollie's real test mode; its test key stands in `shop/.env.release`. What the computers need stands in the [README](../../shop/README.md#checks-and-the-final-round), and `bun infra/final-round/ready.ts` looks at it.
 
 | # | Part | Passes when |
 | --- | --- | --- |
-| 1 | Release image, built once by GitHub | The four programs start from it, answer, and say the commit of the round. This image goes live |
+| 1 | The images, built from the Dockerfiles that Dokploy uses | The four programs start from them, answer, and say the commit of the round. Dokploy builds the same commit again for the live shop |
 | 2 | Money checks of [technical-direction.md](technical-direction.md). **At Mollie itself, in test mode** (`tests/money/real`): paying, failing, cancelling, expiring and paying again; three messages of one payment; paying after the hold ended; an odd amount with a coupon; a part refund and then a cancel; a refund made at Mollie; the difference of a dearer and a cheaper change; paying online for an order that would be paid in the shop. The amounts are read back at Mollie. **With the pretend Mollie** what test mode cannot do on command: no answer, a refund that is refused, waits or fails later, a chargeback and its reversal, a payment that stays under way; and what Mollie decides nothing about: a worker that is killed, 50 people at once | All as described there |
 | 3 | The 112 example carts (SC-002) | Every amount equals the current shop to the cent, except the VAT of carts 84 and 85. The owner approves the three cases of [differences.md](differences.md) in writing; the other two cases are in none of the 112 carts |
 | 4 | Bun's own type check, lint and format, Stylelint, Knip | No finding |
 | 5 | Unit tests, and tests of modules and workflows against a started Medusa with an empty database, all with Vitest | All green |
 | 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit. If WebKit does not start on Bun: the same flows by hand in Safari on an iPhone and a Mac | All green, or every flow walked through and written down |
 | 7 | 50 people ordering at once (SC-006) | No lost or double order, no overbooked time, no server error |
-| 8 | Speed (SC-004, SC-005). `infra/final-round/page-speed/` visits the home page, `/producten/`, `/menu/`, a dish and the empty cart five times, first and repeated, as a phone. The round first measures today's shop, then the new one, on the same computer, and compares the middle visits. On a computer with another processor than the server the images are emulated: a time that is good counts, one that is too high is measured again on the server. The round has invented dishes, so the pages are measured again at the rehearsals with `MOVED_SHOP_ADDRESS` | Cart and checkout twice as fast; page measures good; no page slower than today beyond the noise of today's readings |
+| 8 | Speed (SC-004, SC-005). `infra/final-round/page-speed/` visits the home page, `/producten/`, `/menu/`, a dish and the empty cart five times, first and repeated, as a phone. The round first measures today's shop, then the new one, on the same computer, and compares the middle visits. The PC measures when it takes part. The round has invented dishes, so the pages are measured again at the rehearsals with `MOVED_SHOP_ADDRESS` | Cart and checkout twice as fast; page measures good; no page slower than today beyond the noise of today's readings |
 | 9 | Keyboard, screen reader, WCAG 2.2 AA with `@axe-core/playwright` (SC-013) | No finding |
 | 10 | Every old address (SC-008), also the 22 redirects and what Search Console knows. The round has invented dishes, so the whole list is opened at the rehearsals: `old-addresses.spec.ts` with `MOVED_SHOP_ADDRESS` against the shop with the moved data | Right page, at most one redirect |
 | 11 | Structured data per page type | No errors at Google's check |
 | 12 | Everything closed that must be closed: addresses of Medusa, `/static` and the rest on the staff address, other people's orders, roles, limits | Refused, and written down |
-| 13 | On the server: a bad version, a backup of Dokploy that is made and put back (C47), a day under load within the memory limits; the first release with the change from `test` to `live`, with invented data and the keys of test accounts; the worker that stops before the new one starts; the restart button; a photo of 19 MB through the site | Within the limits of FR-083 and FR-085, no restart that nobody asked for, steady memory. After the first release every program says `live`, pages lose their `noindex`, and a new job runs at its first turn |
+| 13 | At Dokploy, on the owner's word and with no test program on the server: a bad version, a backup of Dokploy that is made and put back (C47), the first release with the change from `test` to `live`, with invented data and the keys of test accounts; the worker that stops before the new one starts; the restart button; a photo of 19 MB through the site. On the PC, never on the server: a day under load within the memory limits | Within the limits of FR-083 and FR-085, no restart that nobody asked for, steady memory. After the first release every program says `live`, pages lose their `noindex`, and a new job runs at its first turn |
 | 14 | The unchanged print connector with a pretend printer: once, uncertain, changed order, two connectors, wrong key | As in [machine-addresses.md](contracts/machine-addresses.md) |
+| 15 | The lines of [lines.md](../../shop/infra/final-round/lines.md): what the agents could only prove by reading | Every line seen by a person and ticked |
 
 ### Who runs what
 
-The round is split over at most 20 agents side by side. The money checks start first, because their faults take longest to repair. Agents share the computer or the server, so what measures speed or load runs alone, after everything else.
+Only the lead starts the round, with one command. Agents start nothing: they get the log of a red part, repair it and commit.
 
-| Order | Agents | Parts of the table |
-| --- | --- | --- |
-| First | 1 | 1: the image, then everything else uses it |
-| At once after it | 4 | 2 and 3: money checks 1 and 2, 3 and 4, 5 and 6, 7 and 8 with the example carts. Each with its own database and its own test payments |
-| Next to them | 3 | 4: types; lint with format and Stylelint; Knip |
-| Next to them | 4 | 5: unit tests, and the tests against a started Medusa in three groups |
-| Next to them | 6 | 6 and 9: browser tests by part, with the check for WCAG in each |
-| Next to them | 2 | 10, 11, 12 and 14 |
-| Alone, one after the other | 1 | 7, 8 and 13: load, speed and the server |
+| Order | Parts of the table | PC | Mac |
+| --- | --- | --- | --- |
+| 1 | 4: types | Yes | When it is alone |
+| 2 | 4: lint, format, Stylelint, Knip | Next to each other | One at a time |
+| 3 | 5: unit tests, in four pieces | Next to each other | One at a time |
+| 4 | 1: the images | Yes | Yes, for its own processor |
+| 5 | 3: the example carts | | Yes, next to the current shop |
+| 5 | 2 and 5: money, and the tests against a started Medusa in six pieces, each with its own database | Next to each other | One at a time |
+| 5 | 6, 9 to 12 and 14: the browsers, each part with a shop of its own | One shop at a time | One at a time |
+| 5 | 7 and 8: speed, then 50 people at once | Alone | Only when the PC does not take part |
+| 6 | What a person ticks: the rest of 8 to 11, 13 and 15 | | |
 
-The tasks and their order are in [tasks.md](tasks.md). A finding goes to the agent of that part. After the fixes the failed parts run again, then the whole round once more.
+A computer that is free takes the next part that may run there. The tasks and their order are in [tasks.md](tasks.md). A finding goes to the agent of that part. After the fixes only the failed parts run again, then the whole round once more.
 
 ### Flows the browser tests follow
 

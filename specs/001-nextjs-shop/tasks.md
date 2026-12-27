@@ -114,52 +114,52 @@ These tasks come back at every merge.
 
 ## The one test round
 
-Starts on the owner's word, after every line is written, refactored and merged (C6). At most 20 agents side by side, as in [quickstart.md](quickstart.md). `bun run final-round` keeps the result per part. The number in brackets is the row in quickstart.md.
+Starts on the owner's word, after every line is written, refactored and merged (C6). It runs on the owner's PC and Mac, never on the server (C50), and builds its own images (C51). The lead starts it with `bun run final-round`, which does L022 to L029 in the right order, keeps the result per part and goes on after a fault. The number in brackets is the row in [quickstart.md](quickstart.md#the-final-round).
 
 - [ ] **L021** Open the round
-  - Does: Makes the file `.claude/final-round`, which opens the hook and the command. Removes `.claude/building`, which must never reach `release`: it would block the checks of the current shop too
+  - Does: Fills `shop/infra/final-round/lines.md` with the lines from all reports. Prepares both computers as in the [README](../../shop/README.md#checks-and-the-final-round), chooses them with `FINAL_ROUND_MACHINES`, and stops every other program. Makes the file `.claude/final-round`, which opens the hook and the command. Removes `.claude/building`, which must never reach `release`: it would block the checks of the current shop too
   - Waits for: L019, L020, L006, L014
-  - Done when: The checks may run, and only on this branch
-- [ ] **L022** Build the release image once (1)
-  - Does: Through P01-T023. This image goes live. The image is made again only when a fault is fixed
+  - Done when: `bun infra/final-round/ready.ts` has nothing to say, and the checks may run only on this branch
+- [ ] **L025** Types, then lint, format, Stylelint, Knip (4)
+  - Does: The types alone first, because their faults explain others
   - Waits for: L021
-  - Done when: It starts and is healthy
+  - Done when: No finding
+- [ ] **L026** Unit tests, and later the tests of modules and workflows (5)
+  - Does: The unit tests in four pieces. The tests against a started Medusa in six pieces, each with its own empty database and one shop at a time, after L022
+  - Waits for: L025
+  - Done when: All green
+- [ ] **L022** Build the images (1)
+  - Does: On each computer that takes part, from the Dockerfiles that Dokploy uses, by a builder with a limit of memory. A commit is built once per computer
+  - Waits for: L026, its unit tests
+  - Done when: The four programs start from them and are healthy
 - [ ] **L023** Money checks 1 to 8 (2)
-  - Does: Four agents, two checks each, in Mollie's test mode. First of all, because a fault here takes longest
+  - Does: With the pretend Mollie, and at Mollie itself in test mode, each with its own database
   - Waits for: L022
   - Done when: All as in technical-direction.md
 - [ ] **L024** The example carts (3)
-  - Does: All 112, next to the current shop
+  - Does: All 112, on the Mac, next to the current shop
   - Waits for: L022
   - Done when: Equal to the cent, except the differences the owner approved in writing (carts 84 and 85)
-- [ ] **L025** Types, lint, format, Stylelint, Knip (4)
-  - Does: Three agents
-  - Waits for: L021
-  - Done when: No finding
-- [ ] **L026** Unit, module and workflow tests (5)
-  - Does: Four agents, each with an own empty database
-  - Waits for: L021
-  - Done when: All green
 - [ ] **L027** Browser tests with the check for WCAG (6, 9)
-  - Does: Six agents, by part; Chromium and WebKit, phone and computer; the 14 flows; keyboard and screen reader. When Playwright's WebKit does not start on Bun, the lead walks through the same 14 flows by hand in Safari, on an iPhone and on a Mac, and writes the result per flow in the report
+  - Does: Chromium and WebKit, phone and computer, each with a shop of its own; the 14 flows; keyboard and screen reader. When Playwright's WebKit does not start on Bun, the lead walks through the same 14 flows by hand in Safari, on an iPhone and on a Mac, and writes the result per flow in the report
   - Waits for: L022
   - Done when: All green and no finding, in both kinds of browser
 - [ ] **L028** Old addresses, structured data, closed addresses, print connector (10, 11, 12, 14)
-  - Does: Two agents
+  - Does: In the shops of L027
   - Waits for: L022
   - Done when: As in quickstart.md
-- [ ] **L029** Load, speed and the server (7, 8, 13)
-  - Does: One after the other, with nothing else running: 50 people at once, SC-004 and SC-005, a bad version, a restore, a day under load; the first release with the change from `test` to `live`, with invented data and the keys of the test accounts; the worker that stops first; the restart button; a photo of 19 MB; the closed paths of the staff address. The steps on the server on the owner's word
-  - Waits for: L023, L024, L025, L026, L027, L028
+- [ ] **L029** Load, speed and Dokploy (7, 8, 13, 15)
+  - Does: SC-004, SC-005 and then 50 people at once, with nothing else on that computer, on the PC when it takes part; a day under load on the PC. By a person, on the owner's word and with no test program on the server: a bad version, a restore, the first release with the change from `test` to `live`, with invented data and the keys of the test accounts; the worker that stops first; the restart button; a photo of 19 MB; the closed paths of the staff address. Then the lines of `lines.md`, each ticked with `--done`
+  - Waits for: L023, L024, L026, L027, L028
   - Done when: As in quickstart.md, with the final memory limits written down
 - [ ] **L030** Fix every finding, also the smallest
-  - Does: By the agent of that part. After each set the failed parts run again
+  - Does: By the agent of that part, who gets the log and starts nothing. After each set the lead runs only what failed: `bun run final-round --failed`
   - Waits for: L023, L024, L025, L026, L027, L028, L029
   - Done when: Nothing is red
 - [ ] **L031** The whole round once more
-  - Does: On the new image, from the beginning
+  - Does: From the beginning, with new images of the last commit
   - Waits for: L030
-  - Done when: Fully green in one go. The number of the image is written down
+  - Done when: Fully green in one go. The commit is written down, and Dokploy builds that commit
 - [ ] **L032** Looked at by people
   - Does: Every mail on a real phone, light and dark; a day of test orders by staff (SC-009); signing in once with a real Google account; Tag Manager in preview; Safari on a real iPhone and Mac; a real receipt from the shop's printer
   - Waits for: L031
@@ -267,7 +267,7 @@ After day 8 and on the owner's word. The git history stays (C32).
 | At once after the go | L001, then L003 and L006 side by side |
 | At every merge | L007 to L014; L051 after P02-T062 |
 | After the last merge | L015 and L017, then L016, L018, then L019 and L020 |
-| The round | L021, L022, then L023 to L028 side by side, then L029, L030, L031, L032 |
+| The round | L021, L025, the unit tests of L026, L022, then L023, L024, L026, L027 and L028, then L029, L030, L031, L032 |
 | As soon as the tables are fixed | L033 |
 | After the round | L034, L035, L036 |
 | The evening | L037, L038, L052, L039, L053, L040, one after the other |
