@@ -33,6 +33,10 @@ import { describe, expect, it } from 'vitest';
 
 import { PointsCause } from '~/modules/points/service';
 import { orderedLineOf } from '~/workflows/place/save-line-amounts';
+import {
+    ledgerRowOf,
+    rowsToSellAgain,
+} from '~/workflows/place/write-amount-rows';
 import type { OrderFacts } from '~/workflows/staff-orders/read/order-facts';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 
@@ -431,6 +435,26 @@ describe('the money of an order', () => {
         };
         const record = inventRecord({ state: OrderState.NotPickedUp });
         expect(read({ money, record }).toCollectCents).toBe(cents);
+    });
+
+    it('asks what is sold again after a later VAT correction', () => {
+        const corrected = { source_id: 'refrec_one' };
+        const ledger = [
+            ledgerRow(AmountRowKind.Sale, 1090),
+            ledgerRow(AmountRowKind.Refund, -300),
+            ledgerRow(AmountRowKind.Reversed, -500),
+            ledgerRow(AmountRowKind.RefundFailed, 300),
+            { ...ledgerRow(AmountRowKind.Reversed, -300), ...corrected },
+            { ...ledgerRow(AmountRowKind.Sale, 300), ...corrected },
+        ];
+        const online = [inventPayment({ amount_cents: 590 })];
+        const record = inventRecord({ state: OrderState.NotPickedUp });
+        expect(read({ money: { ledger, online }, record }).toCollectCents).toBe(
+            500,
+        );
+        expect(rowsToSellAgain(ledger.map(ledgerRowOf))).toMatchObject([
+            { netCents: 500 },
+        ]);
     });
 
     it('counts cash that was taken back as still to receive', () => {

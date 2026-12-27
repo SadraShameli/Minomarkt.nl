@@ -3,6 +3,7 @@ import { sumOf } from '@minomarkt/money';
 import { AmountRowKind } from '@minomarkt/shared/values/order';
 
 import {
+    openReversals,
     standingRows,
     type StoredRow,
 } from '~/workflows/place/write-amount-rows';
@@ -79,23 +80,17 @@ export function splitRows<Row extends CountedRow>(
     rows: readonly Row[],
 ): SplitRows<Row> {
     const standing = standingRows(rows);
-    const lastSale = standing.findLastIndex(
-        ({ kind }) => kind === AmountRowKind.Sale,
-    );
+    const dropped = openReversals(standing);
     const ofKinds = (kinds: readonly AmountRowKind[]): Row[] =>
         standing.filter(({ kind }) => kinds.includes(kind));
-    const isMoved = ({ kind }: Row, place: number): boolean =>
-        kind === AmountRowKind.Reversed && place < lastSale;
     return {
         chargebacks: ofKinds(CHARGEBACK_KINDS),
-        dropped: standing.filter(
-            (row, place) =>
-                row.kind === AmountRowKind.Reversed && !isMoved(row, place),
-        ),
+        dropped,
         refunds: ofKinds(REFUND_KINDS),
         sales: standing.filter(
-            (row, place) =>
-                SALE_KINDS.includes(row.kind) || isMoved(row, place),
+            (row) =>
+                SALE_KINDS.includes(row.kind) ||
+                (row.kind === AmountRowKind.Reversed && !dropped.includes(row)),
         ),
     };
 }
