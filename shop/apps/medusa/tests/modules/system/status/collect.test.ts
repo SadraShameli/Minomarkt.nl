@@ -117,7 +117,8 @@ describe('the status of the shop', () => {
     });
 
     it.each([
-        ['birdKey', 'missing', { concern: 'key_missing', subject: 'bird' }],
+        ['birdKey', 'unreadable', { concern: 'key_unreadable', subject: 'bird' }],
+        ['mollieKey', 'missing', { concern: 'key_missing', subject: 'mollie' }],
         [
             'brevoKey',
             'unreadable',
@@ -126,6 +127,21 @@ describe('the status of the shop', () => {
     ])('tells that %s is %s', async (name, reason, told) => {
         keyIs(name, reason);
         expect((await readStatus(scope)).attention).toContainEqual(told);
+    });
+
+    it.each([
+        ['birdKey', 'bird'],
+        ['postcodeKey', 'postcode'],
+    ])('calls a service without %s off, and asks nothing', async (key, name) => {
+        keyIs(key, 'missing');
+        const { attention, connections } = await readStatus(scope);
+        expect(attention.map(({ subject }) => subject)).not.toContain(name);
+        expect(
+            connections.isRead &&
+                connections.content.services.find(
+                    ({ service }) => service === name,
+                )?.isOn,
+        ).toBe(false);
     });
 
     it('waits 3 seconds for a service that does not answer', async () => {
