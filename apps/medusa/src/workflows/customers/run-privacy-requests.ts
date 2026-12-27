@@ -1,10 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
@@ -22,26 +16,6 @@ interface OpenRequest {
     readonly id: string;
     readonly kind: PrivacyKind;
 }
-
-const findWaitingStep = createStep(
-    'find-waiting-privacy-requests',
-    async (_: Record<string, never>, { container }) => {
-        const waiting = await container
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .listPrivacyRequests(
-                { kind: PrivacyKind.Erase, state: PrivacyState.Waiting },
-                { order: { created_at: 'ASC' }, select: ['id', 'kind'] },
-            );
-        return new StepResponse<OpenRequest[]>(
-            waiting.map(({ id, kind }) => ({ id, kind })),
-        );
-    },
-);
-
-const findWaiting = createWorkflow(
-    'release-waiting-requests',
-    () => new WorkflowResponse(findWaitingStep({})),
-);
 
 export async function runRequest(
     scope: MedusaContainer,
@@ -73,13 +47,6 @@ async function runEach(
         }
     }
     return failed;
-}
-
-export async function releaseWaitingRequests(
-    scope: MedusaContainer,
-): Promise<void> {
-    const { result } = await findWaiting(scope).run({ input: {} });
-    await runEach(scope, result);
 }
 
 export async function runForgottenRequests(

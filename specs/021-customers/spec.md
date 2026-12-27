@@ -228,7 +228,7 @@ A person with an account and guest orders: both are found by the address and the
 8. **Given** a coupon that is used, **When** the owner opens it, **Then** code and discount are locked and the reason is shown.
 9. **Given** a review of someone who picked up that dish, **When** the owner approves it, **Then** it shows "echte koper" on the site within a minute.
 10. **Given** a staff member, **When** they press "Goedkeuren" through an address by hand, **Then** it is refused and written down.
-11. **Given** a request to erase with an order for tomorrow, **When** the order is picked up, **Then** the erasing runs by itself and staff see it finished.
+11. **Given** a request to erase with an order for tomorrow, **When** the order is picked up, **Then** the erasing runs by itself within 15 minutes and staff see it finished.
 12. **Given** Brevo does not answer while erasing, **When** the rest is done, **Then** the page shows "nog niet gelukt" for Brevo, tries again by itself, and names the address nowhere else.
 13. **Given** a changed email address by the owner, **When** the customer signs in with the old one, **Then** it is refused, and the new one works with the same password.
 14. **Given** an erased person, **When** staff open an old order, **Then** it shows "Verwijderde klant" with all amounts, and the tax report is the same as before.

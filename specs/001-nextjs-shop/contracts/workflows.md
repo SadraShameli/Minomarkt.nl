@@ -266,7 +266,6 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `approve-review`, `answer-review` | Owner | Approved, refused or back to waiting; saves or removes the answer | P21 |
 | `ask-to-erase-person` | Staff, with confirmation | Saves the request and sends `shop.privacy.confirmed`, so erasing by staff takes the same way as a customer's own request | P21 |
 | `erase-person`, `export-person` | Staff; `shop.privacy.confirmed` | Waits for open orders. Removes every sign-in identity, because Medusa's own workflow removes only the first | P21 |
-| `release-waiting-requests` | `shop.order.picked_up`, `shop.order.ended`, `shop.refund.changed`, job | Starts privacy requests that waited for an open order | P21 |
 | `refuse-measuring` | Site, through `/refusals` | Removes the measuring values of every order with that visitor number | P26 |
 
 **About `make-account-from-order`.** Today's shop has this moment (`GuestCheckout.php`: an order becomes paid and has the mark `_mino_account_opt_in`), but no screen of today sets the mark. So the function and its mail exist and nothing starts them, as now. Moved orders lose the mark, so nobody gets an account or a mail they do not expect.
