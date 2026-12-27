@@ -10,15 +10,13 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { BookingState, OrderState } from '@minomarkt/shared/values/order';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '~/lib/problem';
-import { readLastChange, readRecord } from '~/modules/orders/history';
+import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
@@ -30,7 +28,7 @@ import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
-import { readActorOfChange, readStateOfNow } from '../place/change-state.ts';
+import { readActorOfChange, refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { freeChoiceStock } from '../stock/choice-stock.ts';
 import { cancelOpenFulfillment } from './cancel-open-fulfillment.ts';
@@ -86,17 +84,12 @@ async function lineOfCancel(
 const planFreeing = createStep(
     'plan-freeing',
     async ({ orderId }: { orderId: string }, { container }) => {
-        const orders = container.resolve<OrdersService>(ORDERS_MODULE);
-        const { state } = await readRecord(orders, orderId);
+        const { state } = await readRecord(
+            container.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
         if (!CANCELLED.has(state)) {
-            throwProblem(
-                ProblemCode.NotPossibleNow,
-                await readStateOfNow(
-                    container,
-                    state,
-                    await readLastChange(orders, orderId),
-                ),
-            );
+            return refuseOrder(container, orderId);
         }
         const [hasPlace, line, points] = await Promise.all([
             holdsPlace(container, orderId),

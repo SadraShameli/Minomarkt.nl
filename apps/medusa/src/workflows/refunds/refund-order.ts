@@ -27,8 +27,8 @@ import type { StockBack } from '~/modules/payments/stock-back';
 import { writeRefused } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
-import { refuseAsChanged } from '../orders/refuse-as-changed.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { giveBackStock } from '../stock/dish-stock.ts';
 import { startCancel } from './cancel-order.ts';
 import { previewRefund } from './preview-refund.ts';
@@ -91,7 +91,7 @@ async function readAgreedPreview(
 ): Promise<RefundPreview> {
     const preview = await previewRefund(scope, { orderId, target });
     if (preview.key !== previewKey) {
-        return refuseAsChanged(scope, orderId);
+        return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
     }
     return preview;
 }
@@ -187,7 +187,11 @@ export async function refundOrder(
                 subject: input.orderId,
             });
             if (isDoneBefore) {
-                return refuseAsChanged(scope, input.orderId);
+                return refuseOrder(
+                    scope,
+                    input.orderId,
+                    ProblemCode.ChangedMeanwhile,
+                );
             }
         }
         throw error;

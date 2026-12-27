@@ -19,6 +19,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 
 import { withWholeOrder } from '../orders/whole-order.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { orderWaiting } from '../place/order-received.ts';
 import { askMollie } from './settle-payment.ts';
 import { startPayment } from './start-payment.ts';
@@ -29,7 +30,6 @@ import {
     isUnpaid,
     readNewHoldEnd,
     readOrderRecord,
-    refuseState,
     requireWelcomeOffer,
 } from './unpaid-order.ts';
 
@@ -46,7 +46,7 @@ const planRetry = createStep(
     async ({ orderId }: RetryInput, { container }) => {
         const record = await readOrderRecord(container, orderId);
         if (!isUnpaid(record.state)) {
-            return refuseState(container, record);
+            return refuseOrder(container, record.order_id);
         }
         await requireWelcomeOffer(container, record);
         const plan: RetryPlan = {

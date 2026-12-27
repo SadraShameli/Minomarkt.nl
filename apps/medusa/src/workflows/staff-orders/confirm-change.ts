@@ -24,12 +24,12 @@ import { changeOrder } from '../orders/change-order.ts';
 import { previewChange } from '../orders/preview-change.ts';
 import { orRefuse } from '../orders/staff-step.ts';
 import { finishStoppedChange } from '../orders/stopped-change.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import {
     changeMoneyText,
     lostPackageTexts,
     needsNewLink,
 } from './change-text.ts';
-import { refuseNow } from './confirm-refund.ts';
 import {
     type Asker,
     Confirmed,
@@ -114,10 +114,10 @@ async function linesOf(
     await finishStoppedChange(scope, orderId);
     const { state } = await findRecord(scope, orderId);
     if (state === OrderState.Cancelled) {
-        return refuseNow(scope, orderId, ProblemCode.NotPossibleNow);
+        return refuseOrder(scope, orderId);
     }
     if (state !== change.seenState) {
-        return refuseNow(scope, orderId, ProblemCode.ChangedMeanwhile);
+        return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
     }
     if (change.work === ChangeWork.Contact) {
         const { email, firstName, lastName, phone } = change.contact;
@@ -140,7 +140,7 @@ async function linesOf(
         previewKey: change.previewKey,
     });
     if (preview.key !== change.previewKey) {
-        return refuseNow(scope, orderId, ProblemCode.ChangedMeanwhile);
+        return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
     }
     if (change.tellCustomer || needsNewLink(preview, state)) {
         requireEmail((await readOrder(scope, orderId)).contact.email);

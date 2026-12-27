@@ -15,19 +15,15 @@ import { OrderState, RefundSource } from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem, throwProblem } from '~/lib/problem';
-import { readLastChange, readRecord, StepKind } from '~/modules/orders/history';
+import { readProblem } from '~/lib/problem';
+import { readRecord, StepKind } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { writeRefused } from '~/modules/staff/access/log';
 
 import { withMoneyFirst } from '../orders/whole-order.ts';
 import { askMollie } from '../payments/settle-payment.ts';
-import {
-    changeState,
-    checkState,
-    readStateOfNow,
-} from '../place/change-state.ts';
+import { changeState, checkState, refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { finishCancel } from './finish-cancel.ts';
 import { freeCancelled } from './free-cancelled.ts';
@@ -64,17 +60,12 @@ const checkCanceller = createStep(
     'check-canceller',
     async (input: CancelOrderInput, { container }) => {
         const { orderId } = input;
-        const orders = container.resolve<OrdersService>(ORDERS_MODULE);
-        const { state } = await readRecord(orders, orderId);
+        const { state } = await readRecord(
+            container.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
         if (!mayCancel(input, state)) {
-            throwProblem(
-                ProblemCode.NotPossibleNow,
-                await readStateOfNow(
-                    container,
-                    state,
-                    await readLastChange(orders, orderId),
-                ),
-            );
+            return refuseOrder(container, orderId);
         }
         return new StepResponse(state);
     },

@@ -11,16 +11,12 @@ import {
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { ShopEvent } from '@minomarkt/shared/events';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CorrectStepInput } from '@minomarkt/shared/shapes/order';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import { CORRECT_STEPS } from '@minomarkt/shared/values/order-steps';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '~/lib/problem';
-import { readLastChange, StepKind } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
+import { StepKind } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
@@ -28,7 +24,7 @@ import { logAction } from '../access/log-action.ts';
 import {
     changeState,
     readAllowedStep,
-    readStateOfNow,
+    refuseOrder,
 } from '../place/change-state.ts';
 import { readLineOfStep } from './log-step.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
@@ -40,16 +36,9 @@ export async function readStepBack(
     scope: MedusaContainer,
     { orderId, seenState }: Pick<CorrectStepInput, 'orderId' | 'seenState'>,
 ): Promise<OrderState> {
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const last = await readLastChange(orders, orderId);
-    const refuse = async (): Promise<never> =>
-        throwProblem(
-            ProblemCode.NotPossibleNow,
-            await readStateOfNow(scope, last?.to_state ?? null, last),
-        );
     const [to] = CORRECT_STEPS[seenState];
     if (to === undefined) {
-        return refuse();
+        return refuseOrder(scope, orderId);
     }
     await readAllowedStep(scope, {
         kind: StepKind.Correction,
@@ -69,7 +58,7 @@ export async function readStepBack(
                 { take: 1 },
             );
         if (givenBack.length > 0) {
-            return refuse();
+            return refuseOrder(scope, orderId);
         }
     }
     return to;

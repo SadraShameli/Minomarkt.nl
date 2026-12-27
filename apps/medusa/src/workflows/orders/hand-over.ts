@@ -18,7 +18,7 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/problems';
 import type {
     HandOverInput,
     OrderStepInput,
@@ -32,8 +32,8 @@ import {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '~/lib/problem';
-import { readLastChange, readRecord } from '~/modules/orders/history';
+import { readProblem } from '~/lib/problem';
+import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PointsCause } from '~/modules/points/service';
@@ -41,7 +41,7 @@ import { writeLog } from '~/modules/staff/access/log';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { rowsToSellAgain } from '../place/sell-again.ts';
 import {
     type NewAmountRows,
@@ -127,20 +127,12 @@ export async function requireReadyForToday(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const [{ state }, booking] = await Promise.all([
-        readRecord(orders, orderId),
+        readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
         readActiveBooking(scope, orderId),
     ]);
     if (state !== OrderState.Ready || booking?.day !== dayOf(new Date())) {
-        throwProblem(
-            ProblemCode.NotPossibleNow,
-            await readStateOfNow(
-                scope,
-                state,
-                await readLastChange(orders, orderId),
-            ),
-        );
+        await refuseOrder(scope, orderId);
     }
 }
 

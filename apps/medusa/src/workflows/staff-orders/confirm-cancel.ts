@@ -28,9 +28,6 @@ import { z } from 'zod';
 
 import { pointsText } from '~/lib/count-text';
 import { readProblem, throwProblem } from '~/lib/problem';
-import { readLastChange } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
@@ -38,7 +35,7 @@ import { isSmsOn } from '~/modules/system/settings/services-on';
 
 import { orRefuse } from '../orders/staff-step.ts';
 import { finishStoppedChange } from '../orders/stopped-change.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { continueCancel, startCancel } from '../refunds/cancel-order.ts';
 import { previewRefund, readPointsChange } from '../refunds/preview-refund.ts';
@@ -125,7 +122,6 @@ async function requireCancellable(
     orderId: string,
     seen: OrderState | undefined,
 ): Promise<OrderState> {
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     await finishStoppedChange(scope, orderId);
     const { state } = await findRecord(scope, orderId);
     const isPossible =
@@ -134,18 +130,14 @@ async function requireCancellable(
     if (isPossible && (seen === undefined || seen === state)) {
         return state;
     }
-    const code = isPossible
-        ? ProblemCode.ChangedMeanwhile
-        : state === OrderState.Cancelled
-          ? ProblemCode.AlreadyDone
-          : ProblemCode.NotPossibleNow;
-    return throwProblem(
-        code,
-        await readStateOfNow(
-            scope,
-            state,
-            await readLastChange(orders, orderId),
-        ),
+    return refuseOrder(
+        scope,
+        orderId,
+        isPossible
+            ? ProblemCode.ChangedMeanwhile
+            : state === OrderState.Cancelled
+              ? ProblemCode.AlreadyDone
+              : ProblemCode.NotPossibleNow,
     );
 }
 

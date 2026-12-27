@@ -24,7 +24,6 @@ import {
 import { readProblem, throwProblem } from '~/lib/problem';
 import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type { DocumentsService } from '~/modules/documents/service';
-import { readLastChange } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { type StaffActor, writeRefused } from '~/modules/staff/access/log';
@@ -39,7 +38,7 @@ import {
 import { smsValuesOf } from '../orders/order-messages.ts';
 import type { CustomerOrder } from '../orders/read/customer-order.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { noteIdOf } from '../staff-orders/add-note.ts';
 import { findRecord } from '../staff-orders/read/find-record.ts';
 import { type OrderFacts, readOrderFacts } from './order-facts.ts';
@@ -62,21 +61,6 @@ const RECEIPT_KINDS = {
     [MessageKind.ReceiptPartRefunded]: DocumentKind.RefundReceipt,
     [MessageKind.ReceiptRefunded]: DocumentKind.RefundReceipt,
 } as const;
-
-async function refuseNow(
-    scope: MedusaContainer,
-    orderId: string,
-    { state }: CustomerOrder,
-): Promise<never> {
-    const last = await readLastChange(
-        scope.resolve<OrdersService>(ORDERS_MODULE),
-        orderId,
-    );
-    return throwProblem(
-        ProblemCode.NotPossibleNow,
-        await readStateOfNow(scope, state, last),
-    );
-}
 
 async function receiptValues(
     scope: MedusaContainer,
@@ -204,7 +188,7 @@ const prepareOrderMessage = createStep(
         if ('note' in input) {
             const { note } = input;
             if (wayOf(MessageKind.OrderNote, usable, smsEnabled) === null) {
-                return refuseNow(container, orderId, order);
+                return refuseOrder(container, orderId);
             }
             const noteId = noteIdOf(orderId, key);
             return new StepResponse({
@@ -222,7 +206,7 @@ const prepareOrderMessage = createStep(
             input.kind,
         );
         if (!isSendable || wayOf(input.kind, usable, smsEnabled) === null) {
-            return refuseNow(container, orderId, order);
+            return refuseOrder(container, orderId);
         }
         const content = await contentOf(container, input.kind, facts);
         return new StepResponse({
@@ -282,7 +266,7 @@ const requireQueued = createStep(
     ) => {
         if (typeof answer === 'string') {
             const { order } = await readOrderFacts(container, orderId);
-            return refuseNow(container, orderId, order);
+            return refuseOrder(container, orderId);
         }
         return new StepResponse(answer.id);
     },

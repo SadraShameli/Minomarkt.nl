@@ -23,14 +23,11 @@ import {
 
 import { throwProblem } from '~/lib/problem';
 import { refundKey, returnKey } from '~/modules/mollie/schemas';
-import { readLastChange } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import type { StockBack } from '~/modules/payments/stock-back';
 
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { type OrderMoney, readOrderMoney } from '../place/read-order-money.ts';
 import { readCodedLines } from './coded-lines.ts';
 import {
@@ -169,14 +166,7 @@ async function checkRetry(
             tried === retryOf && state !== RefundState.Failed,
     );
     if (old.state !== RefundState.Failed || isTried) {
-        const last = await readLastChange(
-            scope.resolve<OrdersService>(ORDERS_MODULE),
-            orderId,
-        );
-        throwProblem(
-            ProblemCode.AlreadyDone,
-            await readStateOfNow(scope, last?.to_state ?? null, last),
-        );
+        await refuseOrder(scope, orderId, ProblemCode.AlreadyDone);
     }
     const maximumCents = stillOwedOf(old, refunds, lines, owedDifferenceCents);
     if (amountCents > maximumCents) {

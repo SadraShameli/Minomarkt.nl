@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { type CancelCause, OrderState } from '@minomarkt/shared/values/order';
@@ -76,6 +77,24 @@ export async function readStateOfNow(
         at: change?.changed_at.toISOString() ?? null,
         start: null,
     };
+}
+
+export async function refuseOrder(
+    scope: MedusaContainer,
+    orderId: string,
+    code:
+        | typeof ProblemCode.AlreadyDone
+        | typeof ProblemCode.ChangedMeanwhile
+        | typeof ProblemCode.NotPossibleNow = ProblemCode.NotPossibleNow,
+): Promise<never> {
+    const last = await readLastChange(
+        scope.resolve<OrdersService>(ORDERS_MODULE),
+        orderId,
+    );
+    return throwProblem(
+        code,
+        await readStateOfNow(scope, last?.to_state ?? null, last),
+    );
 }
 
 export async function readActorOfChange(

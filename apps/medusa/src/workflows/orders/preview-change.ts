@@ -25,7 +25,8 @@ import {
     readStoredCatalogue,
     type StoredCatalogue,
 } from '../menu/stored-catalogue.ts';
-import { readOrderRecord, refuseState } from '../payments/unpaid-order.ts';
+import { readOrderRecord } from '../payments/unpaid-order.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { type OrderToChange, readOrderToChange } from './order-to-change.ts';
 import {
     keyOfOrder,
@@ -35,7 +36,6 @@ import {
     type SaleForChange,
     withOwnStock,
 } from './plan-change.ts';
-import { refuseAsChanged } from './refuse-as-changed.ts';
 
 export type PreviewChangeInput = OrderChange &
     Pick<ChangeOrderInput, 'actor'> &
@@ -148,18 +148,18 @@ export async function readChange(
     const { orderId } = change;
     const record = await readOrderRecord(scope, orderId);
     if (!CHANGEABLE.has(record.state)) {
-        return refuseState(scope, record);
+        return refuseOrder(scope, orderId);
     }
     const order = await readOrderToChange(scope, orderId);
     if (previewKey !== undefined && !previewKey.startsWith(keyOfOrder(order))) {
-        return refuseAsChanged(scope, orderId);
+        return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
     }
     const facts = await readSaleForChange(scope, order, change);
     try {
         return { order, plan: planChange(order, facts, change) };
     } catch (error) {
         if (error instanceof RangeError && REFUSED_CHANGES.has(error.message)) {
-            return refuseState(scope, record);
+            return refuseOrder(scope, orderId);
         }
         const problem = readProblem(error);
         if (problem !== null) {

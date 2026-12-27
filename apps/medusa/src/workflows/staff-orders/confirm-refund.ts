@@ -25,9 +25,6 @@ import {
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
-import { readLastChange } from '~/modules/orders/history';
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { RefundRecord } from '~/modules/payments/models/refund-record';
 import type { PaymentsService } from '~/modules/payments/service';
@@ -36,7 +33,7 @@ import { actorOf, writeLog } from '~/modules/staff/access/log';
 
 import { orRefuse } from '../orders/staff-step.ts';
 import { finishStoppedChange } from '../orders/stopped-change.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { previewRefund } from '../refunds/preview-refund.ts';
 import { refundByHand } from '../refunds/refund-by-hand.ts';
@@ -136,20 +133,6 @@ export function wayToTryAgain(
     return state === OrderState.CancelRequested ? null : AgainWay.New;
 }
 
-export async function refuseNow(
-    scope: MedusaContainer,
-    orderId: string,
-    code:
-        typeof ProblemCode.ChangedMeanwhile | typeof ProblemCode.NotPossibleNow,
-): Promise<never> {
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const last = await readLastChange(orders, orderId);
-    return throwProblem(
-        code,
-        await readStateOfNow(scope, last?.to_state ?? null, last),
-    );
-}
-
 export function requireStockAnswers(
     { stockQuestions }: Pick<RefundPreview, 'stockQuestions'>,
     answers: z.infer<typeof Refund>['stock'],
@@ -195,7 +178,7 @@ async function readTryAgain(
         payment?.outcome === PaymentOutcome.PaidBack,
     );
     return way === null
-        ? refuseNow(scope, orderId, ProblemCode.NotPossibleNow)
+        ? refuseOrder(scope, orderId)
         : { refund, way };
 }
 
@@ -211,7 +194,7 @@ async function linesOf(
                 target: work.target,
             });
             if (preview.key !== work.previewKey) {
-                return refuseNow(scope, orderId, ProblemCode.ChangedMeanwhile);
+                return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
             }
             requireStockAnswers(preview, work.stock);
             return [

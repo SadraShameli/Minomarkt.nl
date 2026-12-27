@@ -14,7 +14,6 @@ import {
 import { refundPaymentWorkflow } from '@medusajs/medusa/core-flows';
 import { toEuros } from '@minomarkt/money';
 import { dayOf } from '@minomarkt/shared/dates';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { RefundByHandInput } from '@minomarkt/shared/shapes/refund';
 import {
@@ -29,8 +28,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { throwProblem } from '~/lib/problem';
-import { readLastChange, readRecord } from '~/modules/orders/history';
+import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -39,7 +37,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { logAction } from '../access/log-action.ts';
 import { orRefuse } from '../orders/staff-step.ts';
 import { withMoneyFirst } from '../orders/whole-order.ts';
-import { readStateOfNow } from '../place/change-state.ts';
+import { refuseOrder } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund, takeBookingsBack } from './book-refund.ts';
 import { continueCancel } from './cancel-order.ts';
@@ -65,17 +63,12 @@ export function isPossibleDay(day: Day, placedOn: Day, today: Day): boolean {
 const checkDay = createStep(
     'check-day-of-refund',
     async ({ day, orderId }: RefundByHandInput, { container }) => {
-        const orders = container.resolve<OrdersService>(ORDERS_MODULE);
-        const record = await readRecord(orders, orderId);
-        if (!isPossibleDay(day, dayOf(record.placed_at), dayOf(new Date()))) {
-            throwProblem(
-                ProblemCode.NotPossibleNow,
-                await readStateOfNow(
-                    container,
-                    record.state,
-                    await readLastChange(orders, orderId),
-                ),
-            );
+        const { placed_at: placedAt } = await readRecord(
+            container.resolve<OrdersService>(ORDERS_MODULE),
+            orderId,
+        );
+        if (!isPossibleDay(day, dayOf(placedAt), dayOf(new Date()))) {
+            return refuseOrder(container, orderId);
         }
         return new StepResponse(day);
     },
