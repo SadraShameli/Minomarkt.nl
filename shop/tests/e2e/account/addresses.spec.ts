@@ -81,7 +81,9 @@ async function addAddress(
     await account.open(`${ADDRESSES}?add=1`);
     await fillIn(page, address);
     if (isDefault) {
-        await field(page, 'Gebruik als standaardadres').click();
+        await page
+            .getByRole('checkbox', { name: 'Gebruik als standaardadres' })
+            .click();
     }
     await account.button('Adres opslaan').click();
     await expect(page.getByText('Adres opgeslagen.').first()).toBeVisible();
