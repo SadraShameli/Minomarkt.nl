@@ -24,14 +24,9 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { toCents } from '@minomarkt/money';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 
 import { withCatalogueLock } from '~/lib/locks';
 
-import { logAction } from '../access/log-action.ts';
 import {
     type OfferList,
     type OfferPrice,
@@ -41,7 +36,11 @@ import {
     type StoredOffer,
 } from './offer-rows.ts';
 import { readDishesOfVariants, requireOffer } from './offer-rules.ts';
-import { type CatalogueAct, CatalogueWork } from './staff-work.ts';
+import {
+    type CatalogueAct,
+    CatalogueWork,
+    logCatalogue,
+} from './staff-work.ts';
 import { refuseOtherState } from './state-of.ts';
 import { writePriceChange } from './write-price-change.ts';
 
@@ -305,21 +304,13 @@ export const setOffer = createWorkflow('set-offer', (input: SetOfferInput) =>
                 })),
             );
         });
-        logAction(
-            transform({ input, listId, plan }, (data) => ({
-                action: StaffAction.CatalogueEdit,
-                channel: data.input.channel,
-                details: {
-                    fields: Object.keys(data.input.list),
-                    items: data.plan.dishIds,
-                    work: CatalogueWork.SetOffer,
-                },
-                key: data.input.key,
-                person: data.input.actor,
-                result: ActionResult.Done,
-                subject: data.listId,
-            })),
-        );
+        logCatalogue(CatalogueWork.SetOffer, input, {
+            fields: transform({ input }, (data) =>
+                Object.keys(data.input.list),
+            ),
+            items: plan.dishIds,
+            subject: listId,
+        });
         return new WorkflowResponse(
             transform({ listId, written }, (data): OfferWritten => ({
                 createdPriceIds: (data.written?.created ?? []).map(

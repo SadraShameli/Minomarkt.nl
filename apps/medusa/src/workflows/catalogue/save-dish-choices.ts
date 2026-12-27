@@ -24,7 +24,7 @@ import { dropVariants } from './drop-variants.ts';
 import { planDishChoices, withNewVariants } from './plan-dish-choices.ts';
 import { stateOfChoices } from './read/read-dish-choices.ts';
 import { DishChoicesInput } from './schemas.ts';
-import { asStaff, type CatalogueAct, staffIdOf } from './staff-work.ts';
+import { type CatalogueAct, runAsStaff, staffIdOf } from './staff-work.ts';
 import { refuseOtherState } from './state-of.ts';
 import { writeVariantStock } from './variant-stock.ts';
 import { readDishChoiceRows, writeDishChoices } from './write-dish-choices.ts';
@@ -148,15 +148,13 @@ export function startSavingDishChoices(
     productId: string,
     { state, ...wanted }: SaveDishChoicesBody,
 ): Promise<SavedDishChoices> {
-    return asStaff(
+    return runAsStaff(
         scope,
         person,
         { action: StaffAction.DishChoice, subject: productId },
-        async (act) => {
-            const { result } = await saveDishChoices(scope).run({
+        (act) =>
+            saveDishChoices(scope).run({
                 input: { ...act, productId, state, wanted },
-            });
-            return result;
-        },
+            }),
     );
 }

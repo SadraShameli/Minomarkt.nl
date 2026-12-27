@@ -13,10 +13,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { Channel } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
@@ -28,7 +25,6 @@ import {
     useConfirmation,
 } from '~/modules/staff/access/confirm';
 
-import { logAction } from '../access/log-action.ts';
 import { readDishVariantId, requireSubject } from './dish-variant.ts';
 import {
     findEndingOffers,
@@ -46,9 +42,10 @@ import {
     ReadVersion,
 } from './schemas.ts';
 import {
-    asStaff,
     type CatalogueAct,
     CatalogueWork,
+    logCatalogue,
+    runAsStaff,
     staffIdOf,
 } from './staff-work.ts';
 import { readSubjects } from './subjects.ts';
@@ -219,21 +216,11 @@ export const saveDish = createWorkflow('save-dish', (input: SaveDishInput) =>
             (data) =>
                 data.input.productId === null || data.plan.fields.length > 0,
         ).then(() => {
-            logAction(
-                transform({ input, madeIds, plan, productId }, (data) => ({
-                    action: StaffAction.CatalogueEdit,
-                    channel: data.input.channel,
-                    details: {
-                        fields: [...data.plan.fields],
-                        versionId: data.madeIds[0],
-                        work: CatalogueWork.SaveDish,
-                    },
-                    key: data.input.key,
-                    person: data.input.actor,
-                    result: ActionResult.Done,
-                    subject: data.productId,
-                })),
-            );
+            logCatalogue(CatalogueWork.SaveDish, input, {
+                fields: plan.fields,
+                subject: productId,
+                versionIds: madeIds,
+            });
         });
         return new WorkflowResponse(
             transform(
@@ -330,21 +317,13 @@ export async function startSavingDish(
     body: SaveDishBody,
 ): Promise<SavedDish> {
     const question = await readQuestion(scope, person, productId, body);
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: productId },
-        async (act) => {
-            await requireSubject(scope, productId, VersionSubject.Dish);
-            if (!('confirmation' in body)) {
-                await askFirst(scope, person, question);
-            }
-            const { result } = await saveDish(scope).run({
-                input: { ...act, ...question },
-            });
-            return result;
-        },
-    );
+    return runAsStaff(scope, person, { subject: productId }, async (act) => {
+        await requireSubject(scope, productId, VersionSubject.Dish);
+        if (!('confirmation' in body)) {
+            await askFirst(scope, person, question);
+        }
+        return saveDish(scope).run({ input: { ...act, ...question } });
+    });
 }
 
 export function startMakingDish(
@@ -352,15 +331,9 @@ export function startMakingDish(
     person: StaffPerson,
     change: NewDish,
 ): Promise<SavedDish> {
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: null },
-        async (act) => {
-            const { result } = await saveDish(scope).run({
-                input: { ...act, change, productId: null, version: null },
-            });
-            return result;
-        },
+    return runAsStaff(scope, person, { subject: null }, (act) =>
+        saveDish(scope).run({
+            input: { ...act, change, productId: null, version: null },
+        }),
     );
 }

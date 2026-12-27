@@ -22,7 +22,7 @@ import { readDishVariantId, requireSubject } from './dish-variant.ts';
 import { requireSameVersion } from './read-version.ts';
 import { withChange } from './save-dish.ts';
 import { ReadVersion } from './schemas.ts';
-import { asStaff, type CatalogueAct, staffIdOf } from './staff-work.ts';
+import { type CatalogueAct, runAsStaff, staffIdOf } from './staff-work.ts';
 import {
     countedStock,
     readVariantStock,
@@ -193,15 +193,13 @@ export function startSettingDishStock(
     productId: string,
     stock: DishStockBody,
 ): Promise<SavedDishStock> {
-    return asStaff(
+    return runAsStaff(
         scope,
         person,
         { action: StaffAction.DishStock, subject: productId },
-        async (act) => {
-            const { result } = await setDishStock(scope).run({
+        (act) =>
+            setDishStock(scope).run({
                 input: { ...act, productId, stock },
-            });
-            return result;
-        },
+            }),
     );
 }

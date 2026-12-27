@@ -10,25 +10,21 @@ import {
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { withCatalogueLock } from '~/lib/locks';
 
-import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { makeProduct } from './make-product.ts';
 import { refuseField } from './product-fields.ts';
 import { requireSameVersion } from './read-version.ts';
 import { PackageChange, ReadVersion } from './schemas.ts';
 import {
-    asStaff,
     type CatalogueAct,
     CatalogueWork,
+    logCatalogue,
+    runAsStaff,
     staffIdOf,
 } from './staff-work.ts';
 import { readSubjects } from './subjects.ts';
@@ -195,21 +191,11 @@ export const savePackage = createWorkflow(
                     data.input.productId === null ||
                     data.plan.fields.length > 0,
             ).then(() => {
-                logAction(
-                    transform({ input, madeIds, plan, productId }, (data) => ({
-                        action: StaffAction.CatalogueEdit,
-                        channel: data.input.channel,
-                        details: {
-                            fields: [...data.plan.fields],
-                            versionId: data.madeIds[0],
-                            work: CatalogueWork.SavePackage,
-                        },
-                        key: data.input.key,
-                        person: data.input.actor,
-                        result: ActionResult.Done,
-                        subject: data.productId,
-                    })),
-                );
+                logCatalogue(CatalogueWork.SavePackage, input, {
+                    fields: plan.fields,
+                    subject: productId,
+                    versionIds: madeIds,
+                });
             });
             return new WorkflowResponse(
                 transform({ plan, productId }, (data): SavedPackage => ({
@@ -225,16 +211,10 @@ function startSaving(
     person: StaffPerson,
     question: Pick<SavePackageInput, 'change' | 'productId' | 'version'>,
 ): Promise<SavedPackage> {
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: question.productId },
-        async (act) => {
-            const { result } = await savePackage(scope).run({
-                input: { ...act, ...question },
-            });
-            return result;
-        },
+    return runAsStaff(scope, person, { subject: question.productId }, (act) =>
+        savePackage(scope).run({
+            input: { ...act, ...question },
+        }),
     );
 }
 

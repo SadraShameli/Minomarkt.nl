@@ -1,17 +1,19 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { transform } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
-    type StaffAction,
+    StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
 import { readProblem } from '~/lib/problem';
 import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
 
+import { logAction } from '../access/log-action.ts';
 import type { GonePart } from './gone-parts.ts';
 
 export const CatalogueWork = {
@@ -45,6 +47,13 @@ export interface CatalogueAct {
     readonly actor: Actor;
     readonly channel: Channel;
     readonly key: string;
+}
+
+interface CatalogueLine {
+    readonly fields?: readonly string[];
+    readonly items?: readonly string[];
+    readonly subject: string | null;
+    readonly versionIds?: readonly string[];
 }
 
 export interface RestorePart {
@@ -106,4 +115,47 @@ export async function asStaff<Result>(
             : writeRefused(scope, act.actor, entry));
         throw error;
     }
+}
+
+export function runAsStaff<Result>(
+    scope: MedusaContainer,
+    person: StaffPerson,
+    about: {
+        readonly action?: CatalogueAction;
+        readonly subject: string | null;
+    },
+    run: (act: CatalogueAct) => Promise<{ readonly result: Result }>,
+): Promise<Result> {
+    return asStaff(
+        scope,
+        person,
+        { action: StaffAction.CatalogueEdit, ...about },
+        async (act) => (await run(act)).result,
+    );
+}
+
+export function logCatalogue(
+    work: CatalogueWork,
+    input: CatalogueAct,
+    line: CatalogueLine,
+): void {
+    logAction(
+        transform({ input, line }, (data) => {
+            const { fields, items, subject, versionIds } = data.line;
+            return {
+                action: StaffAction.CatalogueEdit,
+                channel: data.input.channel,
+                details: {
+                    ...(fields && { fields: [...fields] }),
+                    ...(items && { items: [...items] }),
+                    ...(versionIds && { versionId: versionIds[0] }),
+                    work,
+                },
+                key: data.input.key,
+                person: data.input.actor,
+                result: ActionResult.Done,
+                subject,
+            };
+        }),
+    );
 }

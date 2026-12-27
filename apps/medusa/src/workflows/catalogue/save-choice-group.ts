@@ -14,10 +14,6 @@ import {
     updateProductVariantsWorkflow,
 } from '@medusajs/medusa/core-flows';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
@@ -26,7 +22,6 @@ import type { Choice } from '~/modules/choices/models/choice';
 import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
 import type { ChoicesService } from '~/modules/choices/service';
 
-import { logAction } from '../access/log-action.ts';
 import { dishesWithGroups } from './affected-dishes.ts';
 import { dropVariants } from './drop-variants.ts';
 import {
@@ -36,9 +31,10 @@ import {
 } from './plan-choice-group.ts';
 import { ChoiceGroupInput } from './schemas.ts';
 import {
-    asStaff,
     type CatalogueAct,
     CatalogueWork,
+    logCatalogue,
+    runAsStaff,
     staffIdOf,
 } from './staff-work.ts';
 import { tellDishesChanged } from './subjects.ts';
@@ -260,20 +256,10 @@ export const saveChoiceGroup = createWorkflow(
                 { plan },
                 (data) => data.plan.fields.length > 0,
             ).then(() => {
-                logAction(
-                    transform({ input, plan }, (data) => ({
-                        action: StaffAction.CatalogueEdit,
-                        channel: data.input.channel,
-                        details: {
-                            fields: [...data.plan.fields],
-                            work: CatalogueWork.SaveGroup,
-                        },
-                        key: data.input.key,
-                        person: data.input.actor,
-                        result: ActionResult.Done,
-                        subject: data.plan.group.id,
-                    })),
-                );
+                logCatalogue(CatalogueWork.SaveGroup, input, {
+                    fields: plan.fields,
+                    subject: plan.group.id,
+                });
             });
             return new WorkflowResponse(
                 transform({ plan }, (data): SavedChoiceGroup => ({
@@ -293,15 +279,9 @@ export function startSavingGroup(
         wanted,
     }: Pick<SaveChoiceGroupInput, 'groupId' | 'state' | 'wanted'>,
 ): Promise<SavedChoiceGroup> {
-    return asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: groupId },
-        async (act) => {
-            const { result } = await saveChoiceGroup(scope).run({
-                input: { ...act, groupId, state, wanted },
-            });
-            return result;
-        },
+    return runAsStaff(scope, person, { subject: groupId }, (act) =>
+        saveChoiceGroup(scope).run({
+            input: { ...act, groupId, state, wanted },
+        }),
     );
 }

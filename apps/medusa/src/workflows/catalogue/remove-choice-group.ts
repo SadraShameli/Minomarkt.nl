@@ -3,22 +3,16 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
-    transform,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 
 import { withCatalogueLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 
-import { logAction } from '../access/log-action.ts';
 import { checkRemovedChoices } from './choice-group-rules.ts';
 import { dropVariants } from './drop-variants.ts';
 import { ownVariantsOfChoices } from './plan-choice-group.ts';
@@ -27,7 +21,12 @@ import {
     readKnownGroups,
     readStoredGroup,
 } from './read/read-choice-groups.ts';
-import { asStaff, type CatalogueAct, CatalogueWork } from './staff-work.ts';
+import {
+    type CatalogueAct,
+    CatalogueWork,
+    logCatalogue,
+    runAsStaff,
+} from './staff-work.ts';
 
 export interface RemoveChoiceGroupInput extends CatalogueAct {
     readonly groupId: string;
@@ -79,17 +78,9 @@ export const removeChoiceGroup = createWorkflow(
             const unused = checkUnused({ groupId: input.groupId });
             softDeleteGroup({ groupId: input.groupId });
             dropVariants(unused);
-            logAction(
-                transform({ input }, (data) => ({
-                    action: StaffAction.CatalogueEdit,
-                    channel: data.input.channel,
-                    details: { work: CatalogueWork.RemoveGroup },
-                    key: data.input.key,
-                    person: data.input.actor,
-                    result: ActionResult.Done,
-                    subject: data.input.groupId,
-                })),
-            );
+            logCatalogue(CatalogueWork.RemoveGroup, input, {
+                subject: input.groupId,
+            });
             return new WorkflowResponse(null);
         }),
 );
@@ -99,10 +90,7 @@ export async function startRemovingGroup(
     person: StaffPerson,
     groupId: string,
 ): Promise<void> {
-    await asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: groupId },
-        (act) => removeChoiceGroup(scope).run({ input: { ...act, groupId } }),
+    await runAsStaff(scope, person, { subject: groupId }, (act) =>
+        removeChoiceGroup(scope).run({ input: { ...act, groupId } }),
     );
 }

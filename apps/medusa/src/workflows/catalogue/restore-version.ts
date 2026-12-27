@@ -9,10 +9,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { Channel } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { withCatalogueLock } from '~/lib/locks';
@@ -22,7 +19,6 @@ import {
     useConfirmation,
 } from '~/modules/staff/access/confirm';
 
-import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { findGoneOfDish, withoutGone } from './gone-parts.ts';
 import { asksAboutAllergens, UNCHECKED_ALLERGENS } from './may-publish.ts';
@@ -34,6 +30,7 @@ import {
     asStaff,
     type CatalogueAct,
     CatalogueWork,
+    logCatalogue,
     type RestoredParts,
     type RestorePart,
     staffIdOf,
@@ -85,21 +82,11 @@ export const restoreVersion = createWorkflow(
                     productId: data.input.productId,
                 }),
             );
-            logAction(
-                transform({ input, madeIds, result }, (data) => ({
-                    action: StaffAction.CatalogueEdit,
-                    channel: data.input.channel,
-                    details: {
-                        fields: [...data.result.fields],
-                        versionId: data.madeIds[0],
-                        work: CatalogueWork.RestoreVersion,
-                    },
-                    key: data.input.key,
-                    person: data.input.actor,
-                    result: ActionResult.Done,
-                    subject: data.input.productId,
-                })),
-            );
+            logCatalogue(CatalogueWork.RestoreVersion, input, {
+                fields: result.fields,
+                subject: input.productId,
+                versionIds: madeIds,
+            });
             return new WorkflowResponse(result);
         }),
 );

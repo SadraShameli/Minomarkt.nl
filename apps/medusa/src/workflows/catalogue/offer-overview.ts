@@ -31,7 +31,7 @@ import {
     OfferState,
 } from './offer-shapes.ts';
 import { NO_PRICES, setOffer } from './set-offer.ts';
-import { asStaff } from './staff-work.ts';
+import { asStaff, runAsStaff } from './staff-work.ts';
 import {
     inWrittenOrder,
     priceAt,
@@ -349,13 +349,8 @@ export async function startEndingOffer(
     person: StaffPerson,
     priceId: string,
 ): Promise<{ readonly id: string }> {
-    await asStaff(
-        scope,
-        person,
-        { action: StaffAction.CatalogueEdit, subject: priceId },
-        async (act) => {
-            await endOffer(scope).run({ input: { ...act, priceId } });
-        },
+    await runAsStaff(scope, person, { subject: priceId }, (act) =>
+        endOffer(scope).run({ input: { ...act, priceId } }),
     );
     return { id: priceId };
 }
