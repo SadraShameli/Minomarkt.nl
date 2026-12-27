@@ -11,7 +11,7 @@ import {
     onSite,
     pageOnSite,
 } from '../lib/addresses.ts';
-import type { MailTheme } from './mail-theme';
+import type { MailTheme } from './mail-theme.ts';
 
 export interface FrameDetails {
     readonly locale: Locale;
