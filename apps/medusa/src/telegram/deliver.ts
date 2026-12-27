@@ -30,10 +30,9 @@ function sourceOf({ callbackQuery }: ShopContext) {
 type Source = NonNullable<ReturnType<typeof sourceOf>>;
 
 function ephemeralIdOf(source: Source): number | null {
-    return (
-        ('ephemeral_message_id' in source && source.ephemeral_message_id) ||
-        null
-    );
+    return 'ephemeral_message_id' in source
+        ? (source.ephemeral_message_id ?? null)
+        : null;
 }
 
 async function isPosted(
@@ -262,15 +261,13 @@ export async function answerShort(
     context: ShopContext,
     text: string,
 ): Promise<void> {
-    if (
-        context.callbackQuery &&
+    const fitsInAlert =
+        context.callbackQuery !== undefined &&
         !answeredFirst.has(context) &&
-        text.length <= LONGEST_ALERT
-    ) {
-        await context.answerCallbackQuery({ show_alert: true, text });
-    } else {
-        await deliver(context, textScreen(text));
-    }
+        text.length <= LONGEST_ALERT;
+    await (fitsInAlert
+        ? context.answerCallbackQuery({ show_alert: true, text })
+        : deliver(context, textScreen(text)));
 }
 
 export async function deliverFile(

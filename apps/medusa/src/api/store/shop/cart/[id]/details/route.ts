@@ -16,6 +16,7 @@ import {
     fieldsOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
+import { emailOf } from '~/lib/email-of';
 import { readCartView } from '~/workflows/cart-reading/read-cart-view';
 import { setDetails } from '~/workflows/cart/set-details';
 import { readNotes } from '~/workflows/cart/write-notes';
@@ -24,10 +25,10 @@ async function readAccountEmail(
     scope: MedusaContainer,
     customerId: string,
 ): Promise<string> {
-    const { email } = await scope
+    const customer = await scope
         .resolve(Modules.CUSTOMER)
         .retrieveCustomer(customerId, { select: ['email'] });
-    return email ?? '';
+    return emailOf(customer) ?? '';
 }
 
 export async function POST(

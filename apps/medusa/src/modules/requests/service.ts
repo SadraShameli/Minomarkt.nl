@@ -1,8 +1,8 @@
-import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
 import type { Context, DAL } from '@medusajs/framework/types';
 import { MedusaService } from '@medusajs/framework/utils';
 import type { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 
+import { inTransaction } from '~/lib/in-transaction';
 import { databaseLockedTransaction } from '~/lib/locked-transaction';
 import type { SmallLock } from '~/lib/locks';
 
@@ -107,29 +107,27 @@ export class RequestsService extends MedusaService({
         { skip, take }: { readonly skip: number; readonly take: number },
     ): Promise<{ readonly ids: readonly string[]; readonly total: number }> {
         const { text, values } = conditionsOf(search);
-        return this.baseRepository_.transaction<SqlEntityManager>(
-            async (manager) => {
-                const [count] = await manager.execute<{ total: number }[]>(
-                    `select count(*)::int as "total"
+        return inTransaction(this.baseRepository_, async (manager) => {
+            const [count] = await manager.execute<{ total: number }[]>(
+                `select count(*)::int as "total"
                     from "form_request" where ${text}`,
-                    values,
-                );
-                const found = await manager.execute<{ id: string }[]>(
-                    `select "id" from "form_request" where ${text}
+                values,
+            );
+            const found = await manager.execute<{ id: string }[]>(
+                `select "id" from "form_request" where ${text}
                     order by "created_at" desc, "id" desc
                     limit ? offset ?`,
-                    [...values, take, skip],
-                );
-                return {
-                    ids: found.map(({ id }) => id),
-                    total: count?.total ?? 0,
-                };
-            },
-        );
+                [...values, take, skip],
+            );
+            return {
+                ids: found.map(({ id }) => id),
+                total: count?.total ?? 0,
+            };
+        });
     }
 
     countBoxes(): Promise<readonly BoxCount[]> {
-        return this.baseRepository_.transaction<SqlEntityManager>((manager) =>
+        return inTransaction(this.baseRepository_, (manager) =>
             manager.execute<BoxCount[]>(COUNT_BOXES),
         );
     }

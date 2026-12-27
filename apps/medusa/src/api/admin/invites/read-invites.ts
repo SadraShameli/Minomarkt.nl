@@ -15,10 +15,19 @@ interface InvitesQuestion {
     readonly pagination?: Readonly<Record<string, unknown>>;
 }
 
+interface FoundInvites {
+    readonly data: readonly unknown[];
+    readonly metadata?: {
+        readonly count: number;
+        readonly skip: number;
+        readonly take: number;
+    };
+}
+
 export function readInvites(
     scope: MedusaContainer,
     { filters, pagination }: InvitesQuestion,
-) {
+): Promise<FoundInvites> {
     return scope.resolve(ContainerRegistrationKeys.QUERY).graph({
         entity: 'invite',
         fields: SHOWN,

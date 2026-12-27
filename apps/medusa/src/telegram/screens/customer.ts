@@ -71,14 +71,14 @@ const SCREEN_SUBJECT = 'customers';
 const NO_POINTS: PointsLine[] = [];
 
 function shorten(text: string): string {
-    const signs = [...text];
+    const signs = Array.from(text);
     return signs.length > LONGEST_NAME
         ? `${signs.slice(0, LONGEST_NAME - 1).join('')}…`
         : text;
 }
 
 function join(...parts: readonly (string | null)[]): string {
-    return parts.filter((part) => part).join(BETWEEN);
+    return parts.filter(Boolean).join(BETWEEN);
 }
 
 function idOf({
@@ -90,7 +90,9 @@ function idOf({
 }
 
 function nameOf({ contact }: Pick<FoundPerson, 'contact'>): string {
-    return shorten(fullName(contact) || contact.email || 'Zonder naam');
+    return shorten(
+        [fullName(contact), contact.email].find(Boolean) ?? 'Zonder naam',
+    );
 }
 
 function sinceText(since: string | null): string | null {

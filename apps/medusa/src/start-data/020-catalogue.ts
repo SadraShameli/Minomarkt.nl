@@ -24,6 +24,7 @@ import {
 import { toEuros } from '@minomarkt/money';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { VatClass } from '@minomarkt/shared/values/order';
+import { z } from 'zod';
 
 import { DISH_MODULE } from '../modules/dish';
 import type { DishService } from '../modules/dish/service';
@@ -39,6 +40,13 @@ const PRODUCT_STATES = {
     [PublishState.Draft]: ProductStatus.DRAFT,
     [PublishState.Published]: ProductStatus.PUBLISHED,
 } as const satisfies Record<PublishState, ProductStatus>;
+
+const ProductsFound = z.array(
+    z.object({
+        id: z.string(),
+        shipping_profile: z.object({ id: z.string() }).nullish(),
+    }),
+);
 
 interface Places {
     readonly categoryIds: ReadonlyMap<CategoryKey, string>;
@@ -289,7 +297,7 @@ async function ensureShippingProfile(
             fields: ['id', 'shipping_profile.id'],
             filters: { handle: dishes.map(({ address }) => address) },
         });
-    const missing = products.filter(
+    const missing = ProductsFound.parse(products).filter(
         ({ shipping_profile: profile }) => !profile,
     );
     if (missing.length > 0) {

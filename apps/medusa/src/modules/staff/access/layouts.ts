@@ -22,12 +22,11 @@ export function layoutFor(
     zone: string,
     role: Role,
 ): HttpTypes.AdminLayoutConfigurationResponse {
-    const widgets = Object.assign(
-        {},
-        ...layouts
+    const widgets = Object.fromEntries(
+        layouts
             .filter((layout) => layout.zone === zone)
             .filter(({ roles }) => roles.includes(role))
-            .map((layout) => layout.widgets),
+            .flatMap((layout) => Object.entries(layout.widgets)),
     );
     return {
         active_scope: 'default',

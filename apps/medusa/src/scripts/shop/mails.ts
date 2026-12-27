@@ -1,6 +1,6 @@
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 import { setTimeout as waitFor } from 'node:timers/promises';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
@@ -68,10 +68,10 @@ type SendInput = z.infer<typeof SendInput>;
 
 const SmsInput = z.strictObject({
     only: z.string().trim().default(MessageKind.OrderReadySms),
-    to: z.string().transform((typed, { addIssue }) => {
+    to: z.string().transform((typed, context) => {
         const phone = cleanPhone(typed);
         if (phone === null) {
-            addIssue({ code: 'custom' });
+            context.addIssue({ code: 'custom' });
             return z.NEVER;
         }
         return phone;
@@ -227,7 +227,12 @@ function faultText(error: unknown): string {
         case SendFaultName.ReceiverWrong: {
             return 'Lettermint weigert dit adres';
         }
-        default: {
+        case SendFaultName.Busy:
+        case SendFaultName.KeyReused:
+        case SendFaultName.NoAnswer:
+        case SendFaultName.NoCredit:
+        case SendFaultName.Rejected:
+        case SendFaultName.TooMany: {
             return 'Lettermint nam de e-mail niet aan';
         }
     }
@@ -267,7 +272,7 @@ async function writeFiles(
     shop: ShopDetails,
 ): Promise<void> {
     const file = (end: string): string =>
-        join(folder, `${number}-${message.kind}.${end}`);
+        path.join(folder, `${number}-${message.kind}.${end}`);
     if (message.channel === MessageChannel.Sms) {
         await writeFile(file('txt'), message.write(values, shop));
         return;
@@ -289,7 +294,7 @@ export default defineCommand({
             input: NoInput,
             run: async () => {
                 const shop = await readShopDetails();
-                const folder = await mkdtemp(join(tmpdir(), 'mails-'));
+                const folder = await mkdtemp(path.join(tmpdir(), 'mails-'));
                 const all = listAll();
                 for (const entry of all) {
                     await writeFiles(folder, entry, shop);

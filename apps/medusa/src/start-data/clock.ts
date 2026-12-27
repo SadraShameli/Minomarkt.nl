@@ -1,5 +1,16 @@
 const RealDate = Date;
 
+interface Reflecting {
+    readonly construct: (
+        target: DateConstructor,
+        values: readonly unknown[],
+        made: Parameters<typeof Reflect.construct>[2],
+    ) => object;
+    readonly get: (target: DateConstructor, name: string | symbol) => unknown;
+}
+
+const reflecting: Reflecting = Reflect;
+
 export async function atMoment<Result>(
     moment: Date,
     work: () => Promise<Result>,
@@ -8,13 +19,13 @@ export async function atMoment<Result>(
     const now = (): number => RealDate.now() + shift;
     globalThis.Date = new Proxy(RealDate, {
         construct: (target, values, made) =>
-            Reflect.construct(
+            reflecting.construct(
                 target,
                 values.length === 0 ? [now()] : values,
                 made,
             ),
         get: (target, name) =>
-            name === 'now' ? now : Reflect.get(target, name, target),
+            name === 'now' ? now : reflecting.get(target, name),
     });
     try {
         return await work();

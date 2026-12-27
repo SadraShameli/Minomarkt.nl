@@ -1,5 +1,6 @@
 import { readMode } from '@minomarkt/shared/mode';
 
+import { readCommit } from '../environment';
 import { withRedis } from '../lib/redis';
 import { writeErrorSettings } from '../workflows/running/write-error-settings';
 
@@ -14,7 +15,7 @@ export const config = {
 
 export default async function writeWorkerState(): Promise<void> {
     const state = JSON.stringify({
-        commit: process.env.SHOP_COMMIT || null,
+        commit: readCommit(),
         mode: readMode(),
     });
     await withRedis((redis) =>

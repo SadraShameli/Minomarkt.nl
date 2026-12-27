@@ -269,7 +269,7 @@ async function readOriginals(
     const documents = scope.resolve<DocumentsService>(DOCUMENTS_MODULE);
     const found = await Promise.all(
         [DocumentKind.Receipt, DocumentKind.Invoice].map((kind) =>
-            documents.findLast({ kind, orderId, refundId: null }),
+            documents.findNewest({ kind, orderId, refundId: null }),
         ),
     );
     return found.filter((document) => document !== null);

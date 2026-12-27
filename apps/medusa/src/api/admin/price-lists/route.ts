@@ -2,7 +2,6 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import type { HttpTypes } from '@medusajs/framework/types';
 import { fetchPriceList } from '@medusajs/medusa/api/admin/price-lists/helpers';
 import type { AdminCreatePriceListType } from '@medusajs/medusa/api/admin/price-lists/validators';
 
@@ -11,7 +10,7 @@ import { NO_PRICES, setOffer } from '~/workflows/catalogue/set-offer';
 
 export async function POST(
     request: AuthenticatedMedusaRequest<AdminCreatePriceListType>,
-    response: MedusaResponse<HttpTypes.AdminPriceListResponse>,
+    response: MedusaResponse<{ price_list: unknown }>,
 ): Promise<void> {
     const { queryConfig, scope, validatedBody } = request;
     const { prices = [], ...list } = validatedBody;
@@ -26,7 +25,10 @@ export async function POST(
         });
         return result;
     });
-    response.json({
-        price_list: await fetchPriceList(listId, scope, queryConfig.fields),
-    });
+    const priceList: unknown = await fetchPriceList(
+        listId,
+        scope,
+        queryConfig.fields,
+    );
+    response.json({ price_list: priceList });
 }

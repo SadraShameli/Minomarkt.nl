@@ -124,7 +124,8 @@ function jobsToTell(jobs: readonly JobStatus[]): Attention[] {
             case JobHealth.Never: {
                 return isDaily(times) ? [] : [about(Concern.JobLate, name)];
             }
-            default: {
+            case JobHealth.Good:
+            case JobHealth.Stopped: {
                 return [];
             }
         }

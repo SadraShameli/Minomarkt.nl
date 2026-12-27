@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type { ExecArgs, MedusaContainer } from '@medusajs/framework/types';
 import {
@@ -284,7 +284,7 @@ async function exportFile(
     if (content === null) {
         throw new Error(`The measurement ${name} is not there`);
     }
-    const file = values.to ?? join(tmpdir(), `${name}.cpuprofile`);
+    const file = values.to ?? path.join(tmpdir(), `${name}.cpuprofile`);
     await writeFile(file, content);
     console.log(
         `${file} opens in Chrome (DevTools, Performance) or speedscope`,

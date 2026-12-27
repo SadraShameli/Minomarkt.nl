@@ -74,6 +74,28 @@ describe('ask before leaving', () => {
         expect(countFindings(use('grammy', 'Bot'), question, newBot)).toBe(0);
     });
 
+    it('accepts the question that throws', () => {
+        expect(
+            countFindings(
+                use('grammy', 'Bot'),
+                call(name('requireLeave')),
+                newBot,
+            ),
+        ).toBe(0);
+    });
+
+    it.each([
+        ['grammy', 'InputFile'],
+        ['lettermint', 'Webhook'],
+    ])('leaves what sends nothing alone: %s %s', (source, imported) => {
+        expect(
+            countFindings(
+                use(source, imported),
+                call(name(imported), 'NewExpression'),
+            ),
+        ).toBe(0);
+    });
+
     it('leaves types and unused names alone', () => {
         expect(countFindings(use('grammy', 'Bot', 'type'))).toBe(0);
         expect(countFindings(use('grammy', 'GrammyError'))).toBe(0);

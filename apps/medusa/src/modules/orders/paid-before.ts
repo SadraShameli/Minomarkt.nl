@@ -1,12 +1,15 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { PaymentOutcome } from '@minomarkt/shared/values/order';
+import { z } from 'zod';
 
 import { PAYMENTS_MODULE } from '../payments/index.ts';
 import { readRefundedInFull } from '../payments/refunded-in-full.ts';
 import type { PaymentsService } from '../payments/service.ts';
 import { ORDERS_MODULE } from './index.ts';
 import type { OrdersService } from './service.ts';
+
+const OrdersFound = z.array(z.object({ id: z.string() }));
 
 export interface EarlierPerson {
     readonly customerId: string | null;
@@ -31,7 +34,7 @@ async function readOrdersOfCustomer(
             fields: ['id'],
             filters: { customer_id: customerId },
         });
-    return data.map(({ id }) => id);
+    return OrdersFound.parse(data).map(({ id }) => id);
 }
 
 export async function findPaidBefore(

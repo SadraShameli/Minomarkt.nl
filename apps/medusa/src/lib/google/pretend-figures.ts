@@ -65,7 +65,7 @@ function answerAnalytics(body: unknown): object {
         metricValues: [{ value: String(busyIn(days, times)) }],
     }));
     const sessions = VISITS.reduce(
-        (total, [, , , times]) => total + busyIn(days, times),
+        (total, visit) => total + busyIn(days, visit[3]),
         0,
     );
     return {
@@ -100,7 +100,8 @@ function answerSearch(body: unknown): object {
     if (days.length === 0) {
         return {};
     }
-    switch (question.dimensions[0]) {
+    const [dimension = ''] = question.dimensions;
+    switch (dimension) {
         case 'date': {
             return { rows: days.map((day) => searchRow([day], FEWEST, day)) };
         }

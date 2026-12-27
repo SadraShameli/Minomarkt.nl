@@ -67,8 +67,7 @@ export function claimFor(
     const isBusy = jobsOfStation.some(({ state }) => IN_HAND.includes(state));
     if (
         isBusy ||
-        row === undefined ||
-        row.station_id !== stationId ||
+        row?.station_id !== stationId ||
         row.state !== JobState.Queued
     ) {
         return null;

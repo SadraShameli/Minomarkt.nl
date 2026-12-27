@@ -6,7 +6,7 @@ import {
 } from '@minomarkt/shared/values/requests';
 import { subDays, subMinutes } from 'date-fns';
 
-import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
+import { defineJob } from '../lib/jobs/run-job.ts';
 import { PEOPLE_MODULE } from '../modules/people/index.ts';
 import type { PeopleService } from '../modules/people/service.ts';
 import { REQUESTS_MODULE } from '../modules/requests/index.ts';
@@ -77,7 +77,7 @@ export async function findDueSignups(
 
 export async function sendWaitingSignups(
     scope: MedusaContainer,
-): Promise<JobResult> {
+): Promise<Readonly<Record<string, number>>> {
     const faults: unknown[] = [];
     const missing = await findRequestsWithoutSignup(scope);
     for (const requestId of missing) {

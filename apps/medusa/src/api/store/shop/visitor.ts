@@ -21,7 +21,8 @@ export function fieldsOf(body: unknown): Record<string, unknown> {
 }
 
 export function customerIdOf({ auth_context }: SignIn): string | null {
-    return auth_context?.actor_id || null;
+    const customerId = auth_context?.actor_id ?? '';
+    return customerId === '' ? null : customerId;
 }
 
 export function actorOf(request: SignIn): Actor {

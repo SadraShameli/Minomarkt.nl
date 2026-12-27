@@ -1,9 +1,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import path from 'node:path';
 
 import type { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 
-const KEPT_FOLDER = resolve(__dirname, '../../../../.local/messages');
+const KEPT_FOLDER = path.resolve(__dirname, '../../../../.local/messages');
 
 export interface KeptMessage {
     readonly buttons: readonly {
@@ -24,7 +24,7 @@ export async function keepMessage(
 ): Promise<void> {
     await mkdir(KEPT_FOLDER, { mode: 0o700, recursive: true });
     await writeFile(
-        join(KEPT_FOLDER, `${id}.json`),
+        path.join(KEPT_FOLDER, `${id}.json`),
         JSON.stringify(
             { ...message, keptAt: new Date().toISOString() },
             null,

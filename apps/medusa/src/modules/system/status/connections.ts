@@ -171,14 +171,8 @@ export async function readConnections(
     const sentryKey =
         errors.serverDsn === '' ? KeyHealth.Missing : KeyHealth.Set;
     const base = { answer: null, isOn: true, isTest: false, ...NO_TRAFFIC };
-    const services = await Promise.all([
-        {
-            ...base,
-            isTest: mollie.value.startsWith(TEST_KEY_PREFIX),
-            key: mollie.key,
-            service: Service.Mollie,
-        },
-        (async () => ({
+    const looks: readonly (() => Promise<ServiceStatus>)[] = [
+        async () => ({
             ...base,
             ...(await readSending(system, Channel.Email)),
             answer: await askIfSet(lettermint, () =>
@@ -186,24 +180,24 @@ export async function readConnections(
             ),
             key: lettermint.key,
             service: Service.Lettermint,
-        }))(),
-        (async () => ({
+        }),
+        async () => ({
             ...base,
             ...(await readSending(system, Channel.Sms)),
             answer: await askIfSet(bird, () => askBird(bird.value)),
             isOn: keys.smsEnabled && bird.key !== KeyHealth.Missing,
             key: bird.key,
             service: Service.Bird,
-        }))(),
-        (async () => ({
+        }),
+        async () => ({
             ...base,
             ...(await readCopies(system, [OutsideCopyService.Brevo])),
             answer: await askIfSet(brevo, () => askBrevoKey(brevo.value)),
             isOn: newsletter.enabled,
             key: brevo.key,
             service: Service.Brevo,
-        }))(),
-        (async () => ({
+        }),
+        async () => ({
             ...base,
             ...(await readCopies(system, [
                 OutsideCopyService.Algolia,
@@ -218,8 +212,8 @@ export async function readConnections(
             isOn: search.enabled,
             key: hasSearchKey ? algolia.key : KeyHealth.Missing,
             service: Service.Algolia,
-        }))(),
-        (async () => ({
+        }),
+        async () => ({
             ...base,
             ...(await readCopies(system, [
                 OutsideCopyService.BusinessProfile,
@@ -229,8 +223,8 @@ export async function readConnections(
             isOn: google.menuEnabled,
             key: connection.hasClient ? KeyHealth.Set : KeyHealth.Missing,
             service: Service.Google,
-        }))(),
-        (async () => ({
+        }),
+        async () => ({
             ...base,
             answer: await askIfSet(addressKey, () =>
                 askPostcode(postcode.value, secret.value),
@@ -238,13 +232,23 @@ export async function readConnections(
             isOn: addressKey.key !== KeyHealth.Missing,
             key: addressKey.key,
             service: Service.Postcode,
-        }))(),
+        }),
+    ];
+    const asked = await Promise.all(looks.map((look) => look()));
+    const services: readonly ServiceStatus[] = [
+        {
+            ...base,
+            isTest: mollie.value.startsWith(TEST_KEY_PREFIX),
+            key: mollie.key,
+            service: Service.Mollie,
+        },
+        ...asked,
         {
             ...base,
             isOn: errors.enabled,
             key: sentryKey,
             service: Service.Sentry,
         },
-    ]);
+    ];
     return { google: connection, services };
 }

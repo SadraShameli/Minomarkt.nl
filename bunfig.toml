@@ -407,7 +407,11 @@ files = ["apps/*/src/**", "packages/*/src/**"]
 
 [[lint.overrides]]
 files = ["apps/*/src/**"]
-excludeFiles = ["apps/*/src/environment.ts", "apps/web/src/instrumentation*.ts"]
+excludeFiles = [
+    "apps/*/src/environment.ts",
+    "apps/medusa/src/start-data/sign-in.ts",
+    "apps/web/src/instrumentation*.ts",
+]
 
 [lint.overrides.rules]
 "no-process-env" = "error"
@@ -591,6 +595,7 @@ files = [
     "apps/medusa/src/admin/routes/**/page.tsx",
     "apps/medusa/src/admin/widgets/**",
     "apps/medusa/src/admin/i18n/index.ts",
+    "apps/medusa/src/telegram/{commands,screens}/**",
     "apps/web/src/app/**",
     "apps/web/src/content/start-data/**",
 ]
@@ -732,3 +737,37 @@ files = ["apps/medusa/src/workflows/catalogue/product-status.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-unsafe-enum-assignment" = "off"
+
+[[lint.overrides]]
+files = ["apps/medusa/src/**"]
+excludeFiles = ["apps/medusa/src/admin/**"]
+
+[lint.overrides.rules]
+"unicorn/prefer-module" = "off"
+"unicorn/prefer-top-level-await" = "off"
+
+[[lint.overrides]]
+files = [
+    "apps/medusa/src/modules/*/models/**",
+    "apps/medusa/src/modules/system/settings/{read,report-unreadable}.ts",
+    "apps/medusa/src/workflows/messages/{open-chats,raise-alert,shop-details}.ts",
+    "apps/medusa/src/workflows/settings/report-unreadable-key.ts",
+]
+
+[lint.overrides.rules]
+"import/no-cycle" = "off"
+
+[[lint.overrides]]
+files = ["apps/medusa/src/modules/mollie/client.ts"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-deprecated" = "off"
+
+[[lint.overrides]]
+files = [
+    "apps/medusa/src/modules/bird/client.ts",
+    "apps/medusa/src/telegram/{bot,read-as-text}.ts",
+]
+
+[lint.overrides.rules]
+"shop/ask-before-leaving" = "off"

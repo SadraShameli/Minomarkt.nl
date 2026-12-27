@@ -21,6 +21,8 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { emailOf } from '~/lib/email-of';
+
 import { Access, Method, ProofPlace } from '../rules/types.ts';
 import type { Proof, Rule } from '../rules/types.ts';
 import {
@@ -143,15 +145,17 @@ async function ownAddress({
     const customer = await request.scope
         .resolve(Modules.CUSTOMER)
         .retrieveCustomer(customerId, { select: ['email'] });
-    return customer.email?.toLowerCase() ?? null;
+    return emailOf(customer)?.toLowerCase() ?? null;
 }
 
 function orderAgainSubject({ request }: LimitedCall): string | null {
     const [address = ''] = request.originalUrl.split('?', 1);
+    const signedIn = request.auth_context?.actor_id ?? '';
     const person =
-        request.auth_context?.actor_id ||
-        readText(request.body, 'cartId') ||
-        readText(request.body, 'key');
+        signedIn === ''
+            ? (readText(request.body, 'cartId') ??
+              readText(request.body, 'key'))
+            : signedIn;
     return join(person, address);
 }
 

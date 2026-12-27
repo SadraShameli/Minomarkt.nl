@@ -1,4 +1,3 @@
-import { zodValidator } from '@medusajs/framework';
 import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
@@ -6,6 +5,7 @@ import type {
 import { Channel } from '@minomarkt/shared/values/people';
 import * as z from 'zod';
 
+import { readExactBody } from '~/api/read-exact-body';
 import { cancelConfirmation } from '~/modules/staff/access/confirm';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 
@@ -16,7 +16,7 @@ export async function POST(
     response: MedusaResponse<{ success: true }>,
 ): Promise<void> {
     const person = await requireStaff(request.scope, request.auth_context);
-    const { code } = await zodValidator(CancelInput, request.body);
+    const { code } = await readExactBody(CancelInput, request.body);
     await cancelConfirmation(request.scope, person, code, Channel.Dashboard);
     response.json({ success: true });
 }

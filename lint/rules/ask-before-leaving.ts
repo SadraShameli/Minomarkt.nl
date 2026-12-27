@@ -8,7 +8,7 @@ import {
     textOf,
 } from '../rule.ts';
 
-const QUESTION = 'mayLeave';
+const QUESTIONS: ReadonlySet<string> = new Set(['mayLeave', 'requireLeave']);
 const FETCH = 'fetch';
 const WHOLE_PACKAGE = 'ImportNamespaceSpecifier';
 
@@ -34,7 +34,7 @@ export const askBeforeLeaving: Rule = {
         const readCall = (node: LintNode): void => {
             const { callee } = node;
             const name = nameOf(callee);
-            if (name === QUESTION) {
+            if (name !== undefined && QUESTIONS.has(name)) {
                 asks = true;
             } else if (name === FETCH) {
                 fetching.push(node);

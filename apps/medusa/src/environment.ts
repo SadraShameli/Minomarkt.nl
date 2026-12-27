@@ -51,6 +51,11 @@ const environmentSchema = z.object({
 
 export type Environment = z.infer<typeof environmentSchema>;
 
+export function readCommit(): string | null {
+    const { SHOP_COMMIT: commit = '' } = process.env;
+    return commit === '' ? null : commit;
+}
+
 export function readEnvironment(
     source: Readonly<Record<string, string | undefined>> = process.env,
 ): Environment {

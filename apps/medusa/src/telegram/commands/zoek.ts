@@ -51,7 +51,7 @@ export interface SearchResult {
 }
 
 function shorten(words: string): string {
-    const signs = [...words];
+    const signs = Array.from(words);
     return signs.length > LONGEST_SHOWN
         ? `${signs.slice(0, LONGEST_SHOWN - 1).join('')}…`
         : words;
@@ -65,7 +65,7 @@ function customerSections(people: readonly FoundPerson[]): Section[] {
                   heading: 'Klanten (eigenaar)',
                   lines: people.map(
                       ({ contact, orders }) =>
-                          `${Sign.Customer} ${fullName(contact) || contact.email || 'Zonder naam'} · ${countText(orders)}`,
+                          `${Sign.Customer} ${[fullName(contact), contact.email].find(Boolean) ?? 'Zonder naam'} · ${countText(orders)}`,
                   ),
               },
           ];

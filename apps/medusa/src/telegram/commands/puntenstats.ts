@@ -50,7 +50,7 @@ function shortName(
     { names }: Pick<PointsFacts, 'names'>,
     customerId: string,
 ): string {
-    const signs = [...nameOf(names, customerId)];
+    const signs = Array.from(nameOf(names, customerId));
     return signs.length > LONGEST_NAME
         ? `${signs.slice(0, LONGEST_NAME - 1).join('')}…`
         : signs.join('');
