@@ -1,5 +1,7 @@
 import type { PayloadRequest } from 'payload';
 
+import { strategyOf } from '~/content/sign-in/strategy';
+
 import { ownerOnly } from './owner';
 
 interface Change {
@@ -18,6 +20,6 @@ function changesOnlyStatus(data: unknown): boolean {
 
 export function ownerOrPlannedJob({ data, req }: Change): boolean {
     const isPlannedJob =
-        req.user?.collection === 'users' && req.user._strategy === undefined;
+        req.user?.collection === 'users' && strategyOf(req.user) === undefined;
     return ownerOnly({ req }) || (isPlannedJob && changesOnlyStatus(data));
 }

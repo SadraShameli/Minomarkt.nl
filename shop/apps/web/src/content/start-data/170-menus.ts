@@ -66,7 +66,7 @@ await load(async (payload) => {
             context: NO_REFRESH,
             data: { _status: 'published', items: rows, place },
             depth: 0,
-        };
+        } as const;
         if (known === undefined) {
             await payload.create(settings);
         } else if (countLinks(known.items) < countLinks(rows)) {

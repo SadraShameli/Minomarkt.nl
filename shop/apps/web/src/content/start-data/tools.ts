@@ -1,7 +1,12 @@
 import type { Moment } from '@minomarkt/infra/start-data/data/moment';
 import type { ContentState } from '@minomarkt/infra/start-data/data/pages';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
-import { getPayload, type Payload, type Where } from 'payload';
+import {
+    type CollectionSlug,
+    getPayload,
+    type Payload,
+    type Where,
+} from 'payload';
 
 import { NO_REFRESH } from '~/content/hooks/refresh';
 import config from '~/payload.config';
@@ -58,9 +63,9 @@ export function textOf(...paragraphs: readonly string[]) {
     };
 }
 
-export async function findOne(
+export async function findOne<Slug extends CollectionSlug>(
     payload: Payload,
-    collection: string,
+    collection: Slug,
     where: Where,
 ) {
     const { docs } = await payload.find({
@@ -75,7 +80,7 @@ export async function findOne(
 
 export async function ensure(
     payload: Payload,
-    collection: string,
+    collection: CollectionSlug,
     where: Where,
     data: Values,
 ): Promise<number> {
@@ -93,7 +98,7 @@ export async function ensure(
 
 export async function ensureInState(
     payload: Payload,
-    collection: string,
+    collection: CollectionSlug,
     where: Where,
     data: Values,
     state: ContentState,
@@ -103,21 +108,29 @@ export async function ensureInState(
         return Number(known.id);
     }
     const isLive = state.kind === 'published';
+    const record: Values = {
+        ...data,
+        _status: isLive ? 'published' : 'draft',
+    };
     const { id } = await payload.create({
         collection,
         context: NO_REFRESH,
-        data: { ...data, _status: isLive ? 'published' : 'draft' },
+        data: record,
         depth: 0,
         draft: !isLive,
     });
     if (state.kind === 'planned') {
-        await payload.jobs.queue({
-            input: {
-                doc: { relationTo: collection, value: String(id) },
-                type: 'publish',
+        await payload.create({
+            collection: 'payload-jobs',
+            data: {
+                input: {
+                    doc: { relationTo: collection, value: String(id) },
+                    type: 'publish',
+                },
+                taskSlug: 'schedulePublish',
+                waitUntil: dateOf(state.publishAt).toISOString(),
             },
-            task: 'schedulePublish',
-            waitUntil: dateOf(state.publishAt),
+            depth: 0,
         });
     }
     return Number(id);

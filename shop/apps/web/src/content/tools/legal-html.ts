@@ -9,6 +9,11 @@ interface Element {
     readonly tag: string;
 }
 
+interface LegalNode extends TextNode {
+    readonly children?: LegalNode[];
+    readonly version: number;
+}
+
 const BREAK = 'br';
 const FOLD = 'details';
 const FOLD_TITLE = 'summary';
@@ -83,7 +88,7 @@ function refuse({ tag }: Element): never {
     throw new Error(`<${tag}> has no place in a legal text.`);
 }
 
-function wordsOf(element: Element): TextNode {
+function wordsOf(element: Element): LegalNode {
     const slug = element.attributes['data-block'];
     return wordsInText.some((words) => words.slug === slug)
         ? {
@@ -94,8 +99,8 @@ function wordsOf(element: Element): TextNode {
         : refuse(element);
 }
 
-function lineOf(children: Element['children'], format = 0): TextNode[] {
-    return children.flatMap((child): TextNode[] => {
+function lineOf(children: Element['children'], format = 0): LegalNode[] {
+    return children.flatMap((child): LegalNode[] => {
         if (typeof child === 'string') {
             const text = child.replaceAll(/\s*\n\s*/g, ' ');
             return text === ''
@@ -150,7 +155,7 @@ function elementsIn({ children, tag }: Element): Element[] {
     }) as Element[];
 }
 
-function block(blockType: string, values: object = {}): TextNode {
+function block(blockType: string, values: object = {}): LegalNode {
     return {
         fields: { blockName: '', blockType, id: randomUUID(), ...values },
         format: '',
@@ -159,7 +164,7 @@ function block(blockType: string, values: object = {}): TextNode {
     };
 }
 
-function listOf(list: Element): TextNode {
+function listOf(list: Element): LegalNode {
     return {
         ...SHARED,
         children: elementsIn(list).map((item, index) => ({
@@ -187,7 +192,7 @@ function foldOf(fold: Element) {
     };
 }
 
-function nodeOf(element: Element): TextNode {
+function nodeOf(element: Element): LegalNode {
     switch (element.tag) {
         case 'div': {
             const slug = element.attributes['data-block'];
@@ -223,7 +228,7 @@ function nodeOf(element: Element): TextNode {
 }
 
 function textFrom(elements: readonly Element[]) {
-    const children: TextNode[] = [];
+    const children: LegalNode[] = [];
     let folds: ReturnType<typeof foldOf>[] = [];
     const closeFolds = () => {
         if (folds.length > 0) {

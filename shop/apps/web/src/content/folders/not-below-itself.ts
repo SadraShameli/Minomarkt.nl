@@ -7,16 +7,17 @@ import { extractID } from 'payload/shared';
 
 type FolderId = number | string;
 
+const FOLDERS = 'payload-folders';
+
 const BELOW_ITSELF =
     'Een map kan niet in zichzelf staan, en ook niet in een map die eronder staat. Kies een andere map.';
 
 async function readParent(
-    slug: string,
     id: FolderId,
     req: PayloadRequest,
 ): Promise<FolderId | null> {
     const { folder } = await req.payload.findByID({
-        collection: slug,
+        collection: FOLDERS,
         depth: 0,
         id,
         req,
@@ -25,7 +26,6 @@ async function readParent(
 }
 
 export const notBelowItself: CollectionBeforeValidateHook = async ({
-    collection,
     data,
     originalDoc,
     req,
@@ -41,6 +41,6 @@ export const notBelowItself: CollectionBeforeValidateHook = async ({
             throw new APIError(BELOW_ITSELF, 400, undefined, true);
         }
         seen.add(String(above));
-        above = await readParent(collection.slug, above, req);
+        above = await readParent(above, req);
     }
 };

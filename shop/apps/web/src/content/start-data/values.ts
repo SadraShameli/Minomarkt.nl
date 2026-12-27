@@ -17,6 +17,15 @@ import { textOf } from './tools';
 
 type Values = Record<string, unknown>;
 
+interface TargetValues {
+    readonly article?: number;
+    readonly category?: string;
+    readonly kind: LinkKind;
+    readonly package?: string;
+    readonly page?: number;
+    readonly url?: string;
+}
+
 interface Filled {
     readonly left: readonly string[];
     readonly values: Values;
@@ -44,7 +53,7 @@ const Button = z.object({
 export async function targetValues(
     to: ContentLink,
     finder: Finder,
-): Promise<Values> {
+): Promise<TargetValues> {
     switch (to.kind) {
         case 'page':
             return {

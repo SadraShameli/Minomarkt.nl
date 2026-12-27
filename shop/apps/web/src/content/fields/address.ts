@@ -1,4 +1,5 @@
 import {
+    type CollectionSlug,
     type FieldHook,
     type PayloadRequest,
     type TextField,
@@ -62,6 +63,7 @@ const SCREEN_BLOCKS: Readonly<Record<string, string>> = {
 };
 
 const Blocks = z.array(z.looseObject({ blockType: z.string() })).catch([]);
+const OwnerValues = z.record(z.string(), z.unknown());
 
 function cleanPart(part: string): string {
     return part
@@ -109,7 +111,7 @@ export function findRefusal(address: string, blocks: unknown): string | null {
 
 async function findOwner(
     req: PayloadRequest,
-    collection: string,
+    collection: CollectionSlug,
     address: string,
     ownId?: number | string,
 ) {
@@ -138,7 +140,8 @@ const refuseTakenAddress: FieldHook = async ({
         return value;
     }
     const owner = await findOwner(req, collection.slug, value, originalDoc?.id);
-    const name: unknown = owner?.[collection.admin.useAsTitle ?? 'id'];
+    const name =
+        owner && OwnerValues.parse(owner)[collection.admin.useAsTitle ?? 'id'];
     const refusal =
         owner === undefined
             ? collection.slug === 'pages'
