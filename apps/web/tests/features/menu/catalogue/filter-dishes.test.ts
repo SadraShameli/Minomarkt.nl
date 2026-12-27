@@ -1,5 +1,9 @@
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
-import { DishLabel, TermKind } from '@minomarkt/shared/values/catalogue';
+import {
+    CategoryKind,
+    DishLabel,
+    TermKind,
+} from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -275,6 +279,29 @@ describe('the groups', () => {
             'dish-baklava',
         ]);
         expect(drawn(['seizoen'])).toEqual(['dish-platter']);
+    });
+
+    it.each([
+        [CategoryKind.Pizza, ['dish-pizza']],
+        [CategoryKind.Calzone, ['calzone']],
+        [CategoryKind.Kumpir, ['kumpir']],
+        [CategoryKind.TurkishPizza, ['turkish-pizza']],
+        [CategoryKind.Wraps, ['dish-wrap']],
+        [CategoryKind.Kapsalon, ['kapsalon']],
+        [CategoryKind.Platters, ['dish-platter']],
+        [CategoryKind.Burgers, ['burger']],
+        [CategoryKind.Salads, ['salad']],
+        [CategoryKind.Drinks, ['can', 'ayran']],
+        [CategoryKind.Desserts, ['dish-baklava']],
+    ])('draw the bag of %s', (kind, drawings) => {
+        const [example] = MENU.categories;
+        expect(
+            bagDrawings(
+                select({ categories: ['soort'] }),
+                [],
+                example ? [{ ...example, address: 'soort', kind }] : [],
+            ),
+        ).toEqual(drawings);
     });
 });
 
