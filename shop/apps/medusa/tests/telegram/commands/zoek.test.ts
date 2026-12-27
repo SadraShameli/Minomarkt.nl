@@ -8,6 +8,7 @@ import { throwProblem } from '~/lib/problem';
 import bestelling, {
     chooseScreen,
 } from '~/telegram/commands/bestelling';
+import notities from '~/telegram/commands/notities';
 import zoek from '~/telegram/commands/zoek';
 import type { ShopContext } from '~/telegram/context';
 import { toText } from '~/telegram/screen-text';
@@ -128,15 +129,38 @@ describe('/bestelling', () => {
     });
 });
 
+describe('/notities', () => {
+    it('reads the page that is shown', async () => {
+        const list = notities.screens?.find(
+            ({ code }) => code === ScreenCode.Notes,
+        );
+        const screen = await list?.open(contextOf('notities', ''), {
+            page: 3,
+            subject: '',
+        });
+        expect(screen?.items).toHaveLength(8);
+        expect(screen?.pages).toMatchObject({ page: 3, total: 3 });
+        expect(findOrders).toHaveBeenCalledExactlyOnceWith(
+            scope,
+            expect.objectContaining({ page: 3 }),
+            8,
+        );
+    });
+});
+
 describe('/zoek', () => {
     const open = (words: string, role?: Role) =>
         zoek.command?.open(contextOf('zoek', words, role));
 
-    it('shows at most 24 orders, 8 per page, from one search', async () => {
+    it('shows at most 24 orders, 8 per page, reading only what it shows', async () => {
         const screen = await open('');
         expect(screen?.items).toHaveLength(8);
         expect(screen?.pages).toMatchObject({ page: 1, total: 3 });
-        expect(findOrders).toHaveBeenCalledOnce();
+        expect(findOrders).toHaveBeenCalledExactlyOnceWith(
+            scope,
+            expect.objectContaining({ page: 1, words: '' }),
+            8,
+        );
         expect(JSON.stringify(screen?.rows)).toContain('2:s:st:all:');
     });
 

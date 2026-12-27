@@ -80,6 +80,7 @@ async function signIn(address: string) {
     const { status } = await accounts.post('account/sign-in', {
         email: address,
         password: PASSWORD,
+        staySignedIn: false,
     });
     return status;
 }

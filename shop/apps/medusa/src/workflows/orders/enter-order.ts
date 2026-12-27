@@ -1,5 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
+import {
+    ContainerRegistrationKeys,
+    Modules,
+} from '@medusajs/framework/utils';
 import { momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
@@ -183,21 +186,33 @@ export async function previewEnteredOrder(
     }
 }
 
+export async function findEnteredCart(
+    scope: MedusaContainer,
+    key: string,
+): Promise<string | null> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'cart',
+            fields: ['id'],
+            filters: { metadata: { entered: key } },
+            pagination: { take: 1 },
+        });
+    return data[0]?.id ?? null;
+}
+
 async function findOrMakeCart(
     scope: MedusaContainer,
     input: EnterOrderInput,
 ): Promise<string> {
-    const service = scope.resolve(Modules.CART);
-    const entered = { entered: input.key };
-    const [known] = await service.listCarts(
-        { metadata: entered },
-        { select: ['id'], take: 1 },
-    );
-    if (known) {
-        return known.id;
+    const known = await findEnteredCart(scope, input.key);
+    if (known !== null) {
+        return known;
     }
     const cartId = await makeCartFor(scope, input);
-    await service.updateCarts(cartId, { metadata: entered });
+    await scope
+        .resolve(Modules.CART)
+        .updateCarts(cartId, { metadata: { entered: input.key } });
     return cartId;
 }
 

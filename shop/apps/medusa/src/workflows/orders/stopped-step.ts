@@ -4,10 +4,8 @@ import { subDays } from 'date-fns';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import type { StoppedWork } from '../payments/stopped-work.ts';
-import { readStoppedStep, STATES_TO_FINISH } from './finish-step.ts';
+import { DAYS_TO_LOOK_BACK, findStoppedSteps } from './finish-step.ts';
 import { finishStoppedWork } from './whole-order.ts';
-
-const DAYS_TO_LOOK_BACK = 3;
 
 async function find(
     scope: MedusaContainer,
@@ -17,25 +15,25 @@ async function find(
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
             {
-                state: [...STATES_TO_FINISH],
                 updated_at: {
                     $gte: subDays(new Date(), DAYS_TO_LOOK_BACK),
                     $lte: settled,
                 },
             },
-            { select: ['id', 'order_id'] },
+            { select: ['id', 'order_id'], take: null },
         );
-    const stopped = await Promise.all(
-        records.map((record) => readStoppedStep(scope, record.order_id)),
+    const stopped = await findStoppedSteps(
+        scope,
+        records.map((record) => record.order_id),
     );
-    return stopped.flatMap((found) => (found === null ? [] : [found.orderId]));
+    return stopped.map(({ orderId }) => orderId);
 }
 
 async function finish(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    if ((await readStoppedStep(scope, orderId)) !== null) {
+    if ((await findStoppedSteps(scope, [orderId])).length > 0) {
         await finishStoppedWork(scope).run({ input: { orderId } });
     }
 }

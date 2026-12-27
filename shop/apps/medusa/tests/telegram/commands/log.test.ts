@@ -108,6 +108,14 @@ describe('/log', () => {
         );
     });
 
+    it('says that it does not know a filter', async () => {
+        expect(await open('gisteren')).toContain(
+            'Ik ken het filter ‘gisteren’ niet. Je ziet alle acties.',
+        );
+        expect(await open('')).not.toContain('Je ziet');
+        expect(await open('geweigerd')).not.toContain('Je ziet');
+    });
+
     it('shows who did what, when and to which order', async () => {
         const text = await open('');
         expect(text).toContain('Beheerlog · 17 acties');

@@ -248,19 +248,22 @@ export function orderScreen(
     };
 }
 
+export interface ForgottenOrder
+    extends Pick<OrderForStaff, 'number' | 'state'> {
+    readonly totalCents: number;
+}
+
 export function forgottenCard({
-    amounts,
     number,
     state,
-}: Pick<OrderForStaff, 'amounts' | 'number' | 'state'>): Screen {
+    totalCents,
+}: ForgottenOrder): Screen {
     return {
         isPrivate: false,
         isProtected: true,
         sections: [
             {
-                lines: [
-                    `${Sign.Money} ${amountText(amounts.total.netCents)}`,
-                ],
+                lines: [`${Sign.Money} ${amountText(totalCents)}`],
             },
         ],
         sign: STATE_SIGNS[state],

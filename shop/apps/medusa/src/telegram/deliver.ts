@@ -15,6 +15,7 @@ const LONGEST_ALERT = 200;
 const NOT_CHANGED = /message is not modified/i;
 
 const answeredFirst = new WeakSet<ShopContext>();
+const tapsOnScreens = new WeakMap<ShopContext, boolean>();
 
 export interface FileToSend {
     readonly bytes: Uint8Array;
@@ -65,10 +66,15 @@ async function isScreen(
     context: ShopContext,
     source: Source,
 ): Promise<boolean> {
-    return (
+    const known = tapsOnScreens.get(context);
+    if (known !== undefined) {
+        return known;
+    }
+    const found =
         ephemeralIdOf(source) !== null ||
-        (isOwnChat(context) && !(await isPosted(context, source)))
-    );
+        (isOwnChat(context) && !(await isPosted(context, source)));
+    tapsOnScreens.set(context, found);
+    return found;
 }
 
 export async function isOnScreen(context: ShopContext): Promise<boolean> {

@@ -10,13 +10,14 @@ import {
     PeriodChoice,
     type PeriodQuestion,
 } from '~/workflows/reports/read/period';
+import { withNotice } from '../answer.ts';
 import { openForm } from '../forms/base.ts';
 import { periodForm } from '../forms/period.ts';
 import { readDay } from '../forms/values.ts';
 import { toScreen, wordsOf } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen } from '../screen.ts';
-import { FILL_IN_DAYS, showFigures } from '../screens/figures.ts';
+import { FILL_IN_DAYS, ONLY_TODAY, showFigures } from '../screens/figures.ts';
 
 const BETWEEN_DAYS = /\s+(?:(?:t\/m|tot)\s+)?/i;
 
@@ -66,10 +67,16 @@ const part: TelegramPart = {
         name: 'cijfers',
         open: async (context) => {
             const now = new Date();
-            const question =
-                context.shop.person.role === Role.Owner
-                    ? questionOf(wordsOf(context), now)
-                    : questionOf('', now);
+            const words = wordsOf(context);
+            if (context.shop.person.role !== Role.Owner) {
+                return withNotice(
+                    await showFigures(context, {
+                        choice: PeriodChoice.Today,
+                    }),
+                    words === '' ? null : ONLY_TODAY,
+                );
+            }
+            const question = questionOf(words, now);
             return question === null
                 ? explainDays(now)
                 : showFigures(context, question);
