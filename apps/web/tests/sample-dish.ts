@@ -112,6 +112,7 @@ export function samplePackage(changes: Partial<Package> = {}): Package {
         price: { rule: PriceRule.Sum },
         priceCents: 3000,
         salesRank: null,
+        requiredCents: 0,
         savingCents: 0,
         searchDescription: '',
         searchTitle: '',

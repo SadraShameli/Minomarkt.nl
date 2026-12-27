@@ -35,7 +35,7 @@ export function PriceBadge({
 }: PriceBadgeProps) {
     const t = useTranslations('menuSheets.price');
     const label = labelOf(item, hasName, t);
-    const [cheapest] = sizesOf(item);
+    const hasSizes = sizesOf(item).length > 0;
 
     return (
         <span
@@ -50,7 +50,7 @@ export function PriceBadge({
                 </span>
             )}
             <span className="mt-[calc(6*var(--kit-unit))] text-[length:max(var(--kit-letter-min),calc(50*var(--kit-unit)))] font-bold tracking-[-0.02em]">
-                {cheapest?.price ?? <PriceText price={item.price} />}
+                {hasSizes ? item.price.now : <PriceText price={item.price} />}
             </span>
         </span>
     );

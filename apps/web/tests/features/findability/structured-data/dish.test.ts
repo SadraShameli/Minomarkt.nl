@@ -240,6 +240,7 @@ describe('a package for search engines', () => {
         price: { discountCents: 300, rule: PriceRule.FixedDiscount },
         priceCents: 1600,
         salesRank: null,
+        requiredCents: 0,
         savingCents: 300,
         searchDescription: '',
         searchTitle: '',
@@ -278,8 +279,8 @@ describe('a package for search engines', () => {
         });
     });
 
-    it('adds required choices for each piece to both prices', () => {
-        expect(packageOf({}, [{ ...dish, requiredCents: 100 }])).toMatchObject({
+    it('adds required choices to both prices', () => {
+        expect(packageOf({ requiredCents: 200 })).toMatchObject({
             offers: { price: '18.00', priceSpecification: { price: '21.00' } },
         });
     });

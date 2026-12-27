@@ -65,6 +65,7 @@ const OFFERED: Package = {
     price: { rule: PriceRule.FixedPrice, priceCents: 2200 },
     priceCents: 2200,
     salesRank: null,
+    requiredCents: 0,
     savingCents: 300,
     searchDescription: '',
     titleLanguages: [],
@@ -108,6 +109,13 @@ describe('PackageCard', () => {
         expect(text).toContain('Je bespaart €3,00');
         expect(text).toContain('€22,00');
         expect(text).toContain('Oorspronkelijke prijs: €25,00');
+    });
+
+    it('counts required choices that cost money in both prices', () => {
+        const text = show({ requiredCents: 100 });
+        expect(text).toContain('Je bespaart €3,00');
+        expect(text).toContain('€23,00');
+        expect(text).toContain('Oorspronkelijke prijs: €26,00');
     });
 
     it('shows no struck price without a saving', () => {

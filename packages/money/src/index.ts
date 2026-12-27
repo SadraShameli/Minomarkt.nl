@@ -14,7 +14,12 @@ export { roundToCents, toCents, toEuros } from './cents.ts';
 export { oppositeRows, sumColumns, sumPerRate } from './columns.ts';
 export { type Discount, DiscountKind } from './discounts.ts';
 export { divideAmount, sumOf } from './divide.ts';
-export { lowestPrice, requiredChoicesCents } from './lowest-price.ts';
+export {
+    lowestPackagePrice,
+    lowestPrice,
+    requiredChoicesCents,
+    surchargeOf,
+} from './lowest-price.ts';
 export { giveBackRefund, moveAmounts } from './move-amounts.ts';
 export { packageSaving } from './packages.ts';
 export { centsForPieces, pricesOfPieces } from './pieces.ts';

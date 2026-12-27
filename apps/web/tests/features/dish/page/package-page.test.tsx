@@ -86,18 +86,19 @@ const OFFERED = samplePackage({
     ],
     name: 'Avond thuis',
     priceCents: 1300,
+    requiredCents: 0,
     savingCents: 200,
     unavailableDishIds: ['cola'],
 });
 
-function show(dishes = [PIZZA, COLA]): void {
+function show(dishes = [PIZZA, COLA], offered = OFFERED): void {
     render(
         <OrderActionsContext value={actions}>
             <PackagePage
                 categories={[]}
                 dishes={dishes}
                 more={[]}
-                offered={OFFERED}
+                offered={offered}
                 settings={settings}
                 trail={[{ title: 'Home', url: '/' }]}
             />
@@ -136,6 +137,23 @@ it('adds up the package as the shop does', () => {
     expect(receipt).toContain('Los besteld€15,00');
     expect(receipt).toContain('Pakketvoordeel−€2,00');
     expect(receipt).toContain('Pakketprijs€13,00');
+});
+
+it('adds up a package whose required choice costs money', () => {
+    show([{ ...PIZZA, requiredCents: 100 }, COLA], {
+        ...OFFERED,
+        requiredCents: 100,
+    });
+    const receipt = textOf(
+        screen.getByRole('complementary', { name: 'Prijsoverzicht' }),
+    );
+    expect(receipt).toContain('1× Pizza€11,00');
+    expect(receipt).toContain('Los besteld€16,00');
+    expect(receipt).toContain('Pakketvoordeel−€2,00');
+    expect(receipt).toContain('Pakketprijs€14,00');
+    expect(
+        textOf(screen.getByRole('group', { name: OFFERED.name })),
+    ).toContain('€14,00');
 });
 
 it('starts pickup with choosing only when there is something to choose', () => {

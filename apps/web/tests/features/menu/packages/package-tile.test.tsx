@@ -34,6 +34,7 @@ const OFFERED = samplePackage({
     ],
     name: 'Avond thuis',
     priceCents: 1980,
+    requiredCents: 0,
     savingCents: 220,
 });
 

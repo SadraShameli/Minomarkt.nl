@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { toEuros } from '@minomarkt/money';
+import { pricesOfPieces, sumOf, toEuros } from '@minomarkt/money';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import type { AlgoliaClick } from '@minomarkt/shared/shapes/algolia-click';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
@@ -27,7 +27,7 @@ import {
     readRecord,
     wasSent,
 } from './measured-orders';
-import { centsPerPiece, type PaidLine, readPaidOrder } from './order-items';
+import { type PaidLine, readPaidOrder } from './order-items';
 
 const PURCHASE = {
     eventName: 'Order Completed',
@@ -53,9 +53,11 @@ const RefusedByAlgolia = z.object({ status: z.number() });
 
 type AlgoliaEvent = PurchasedObjectIDsAfterSearch;
 
-type ClickedLine = {
-    readonly line: PaidLine;
+type ClickedPieces = {
+    readonly cents: number;
+    readonly dishId: string;
     readonly listName: string;
+    readonly pieces: number;
     readonly queryNumber: string | null;
 };
 
@@ -85,23 +87,26 @@ function centsWithoutVat({ netCents, vatCents }: PaidLine): number {
     return netCents - vatCents;
 }
 
-function clickedLines(
+function clickedPieces(
     lines: readonly PaidLine[],
     clicks: readonly AlgoliaClick[],
     listInUse: string,
-): ClickedLine[] {
-    return lines.map((line) => {
+): ClickedPieces[] {
+    return lines.flatMap((line) => {
         const click = clicks.find(
             ({ dishId, listName, queryNumber }) =>
                 dishId === line.dishId &&
                 listName !== '' &&
                 QUERY_NUMBER.test(queryNumber),
         );
-        return {
-            line,
-            listName: click?.listName ?? listInUse,
-            queryNumber: click?.queryNumber ?? null,
-        };
+        return pricesOfPieces(centsWithoutVat(line), line.pieces).map(
+            (equal) => ({
+                ...equal,
+                dishId: line.dishId,
+                listName: click?.listName ?? listInUse,
+                queryNumber: click?.queryNumber ?? null,
+            }),
+        );
     });
 }
 
@@ -127,7 +132,7 @@ export function algoliaEvents(
     },
 ): AlgoliaEvent[] {
     const perList = Map.groupBy(
-        clickedLines(lines, clicks, listInUse),
+        clickedPieces(lines, clicks, listInUse),
         ({ listName }) => listName,
     );
     return [...perList].flatMap(([index, entries]) =>
@@ -136,19 +141,14 @@ export function algoliaEvents(
             index,
             userToken: token,
             timestamp: moment.getTime(),
-            objectIDs: part.map(({ line }) => line.dishId),
-            objectData: part.map(({ line, queryNumber }) => ({
-                price: eurosOf(
-                    centsPerPiece(centsWithoutVat(line), line.pieces),
-                ),
-                quantity: line.pieces,
+            objectIDs: part.map(({ dishId }) => dishId),
+            objectData: part.map(({ cents, pieces, queryNumber }) => ({
+                price: eurosOf(cents),
+                quantity: pieces,
                 ...(queryNumber && { queryID: queryNumber }),
             })),
             value: eurosOf(
-                part.reduce(
-                    (total, { line }) => total + centsWithoutVat(line),
-                    0,
-                ),
+                sumOf(part, ({ cents, pieces }) => cents * pieces),
             ),
         })),
     );

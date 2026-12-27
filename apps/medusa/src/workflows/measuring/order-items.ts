@@ -1,6 +1,6 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { pricesOfPieces, roundToCents, sumOf } from '@minomarkt/money';
+import { pricesOfPieces, sumOf } from '@minomarkt/money';
 import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
 import { AmountPart } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
@@ -10,7 +10,6 @@ import type { OrderLineAmount } from '~/modules/orders/models/order-line-amount'
 import type { OrdersService } from '~/modules/orders/service';
 
 const PACKAGE_START = 'bundle_';
-const CENTS_IN_EURO = 100;
 
 const KeptPackage = z.object({
     key: z.string(),
@@ -59,10 +58,6 @@ export interface PaidOrder {
 }
 
 type GoogleIds = ReadonlyMap<string, string>;
-
-export function centsPerPiece(cents: number, pieces: number): number {
-    return roundToCents(cents / (pieces * CENTS_IN_EURO));
-}
 
 function paidOnLines(lines: readonly PaidLine[]): number {
     return sumOf(

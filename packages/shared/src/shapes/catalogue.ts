@@ -161,6 +161,7 @@ export const Package = z.object({
     priceCents: Cents.nullable(),
     dishesCents: Cents.nullable(),
     savingCents: Cents,
+    requiredCents: Cents.default(0),
     available: z.boolean(),
     unavailableDishIds: z.array(Id),
     position: z.int(),

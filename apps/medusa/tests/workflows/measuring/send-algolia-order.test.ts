@@ -66,7 +66,7 @@ afterEach(() => {
 });
 
 describe('an order for Algolia', () => {
-    it('is sent without VAT, once', async () => {
+    it('is sent without VAT, once, and loses no cent', async () => {
         expect(await send()).toBe(SendResult.Done);
         await send();
         expect(pushEvents).toHaveBeenCalledExactlyOnceWith({
@@ -78,8 +78,11 @@ describe('an order for Algolia', () => {
                     index: 'site_2',
                     userToken: 'anonymous-invented',
                     timestamp: hoursAgo(1).getTime(),
-                    objectIDs: ['prod_1'],
-                    objectData: [{ price: 9.87, quantity: 2 }],
+                    objectIDs: ['prod_1', 'prod_1'],
+                    objectData: [
+                        { price: 9.87, quantity: 1 },
+                        { price: 9.86, quantity: 1 },
+                    ],
                     currency: 'EUR',
                     value: 19.73,
                 },
@@ -101,10 +104,10 @@ describe('an order for Algolia', () => {
             events: [
                 {
                     index: 'site_1',
-                    objectIDs: ['prod_1'],
-                    objectData: [{ queryID: QUERY }],
+                    objectIDs: ['prod_1', 'prod_1'],
+                    objectData: [{ queryID: QUERY }, { queryID: QUERY }],
                 },
-                { index: 'site_2', objectIDs: ['prod_2'] },
+                { index: 'site_2', objectIDs: ['prod_2', 'prod_2'] },
             ],
         });
     });

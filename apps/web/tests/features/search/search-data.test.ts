@@ -62,8 +62,10 @@ beforeEach(() => {
         packages: [
             {
                 id: 'feest',
+                dishesCents: 4500,
                 photo: null,
                 priceCents: 4500,
+                requiredCents: 0,
                 squarePhoto: PHOTO,
             },
         ],
