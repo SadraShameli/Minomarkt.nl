@@ -20,7 +20,7 @@ export const findability: Translated<typeof source> = {
         menu: 'Speisekarte von {shop}',
         parking: 'Kostenlos parken',
         summary:
-            '{shop} {town}: Halal-Pizzen, Burger und Kapsalon zum Abholen, dazu ein türkischer und persischer Supermarkt mit Halal-Metzger.',
+            '{shop} {town}: halal Pizzen, Burger und Kapsalons zum Abholen, dazu ein türkischer und persischer Supermarkt mit Halal-Metzger.',
     },
     titles: {
         missing: 'Seite nicht gefunden',
