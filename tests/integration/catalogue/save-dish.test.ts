@@ -9,7 +9,8 @@ import {
 } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
 import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { DishUnit, TermKind } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';

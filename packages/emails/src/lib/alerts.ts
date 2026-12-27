@@ -2,11 +2,11 @@ import {
     Cents,
     Day,
     Id,
-    LONGEST_EMAIL,
     Moment,
     Pieces,
 } from '@minomarkt/shared/shapes/basics';
-import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
+import { LONGEST_EMAIL } from '@minomarkt/shared/values/lengths';
 import {
     AlertKind,
     MessageChannel,

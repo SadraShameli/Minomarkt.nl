@@ -1,27 +1,17 @@
 import * as z from 'zod';
 
-import { LinkKind, PrivacyKind } from '../values/people.ts';
-import { CodeInput } from './answers.ts';
-import { LONGEST_EMAIL, Moment } from './basics.ts';
+import { LONGEST_EMAIL } from '../values/lengths.ts';
+import {
+    AccountPlace,
+    GooglePurpose,
+    LinkKind,
+    PrivacyKind,
+} from '../values/people.ts';
+import { CodeInput, Moment } from './basics.ts';
 
 const LONGEST_PASSWORD = 4096;
 const email = z.string().trim().max(LONGEST_EMAIL).pipe(z.email());
 const password = z.string().min(1).max(LONGEST_PASSWORD);
-
-export const AccountPlace = {
-    Dashboard: 'dashboard',
-    Checkout: 'checkout',
-    Addresses: 'adressen',
-    Preferences: 'voorkeuren',
-    Details: 'gegevens',
-} as const;
-export type AccountPlace = (typeof AccountPlace)[keyof typeof AccountPlace];
-
-export const GooglePurpose = {
-    SignIn: 'sign_in',
-    Connect: 'connect',
-} as const;
-export type GooglePurpose = (typeof GooglePurpose)[keyof typeof GooglePurpose];
 
 export const EmailUndoResult = {
     PutBack: 'put_back',

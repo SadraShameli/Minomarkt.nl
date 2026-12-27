@@ -13,11 +13,8 @@ import {
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    ActionKey,
-    type Id,
-    LONGEST_NOTE,
-} from '@minomarkt/shared/shapes/basics';
+import { ActionKey, type Id } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import type { Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,

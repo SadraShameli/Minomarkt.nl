@@ -385,3 +385,5 @@ export const CouponState = {
 } as const;
 
 export type CouponState = (typeof CouponState)[keyof typeof CouponState];
+
+export const POINTS_DISCOUNT = 'points';

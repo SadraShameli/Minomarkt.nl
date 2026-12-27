@@ -1,4 +1,4 @@
-import { DeviceType, PageType } from '@minomarkt/shared/shapes/measuring';
+import { DeviceType, PageType } from '@minomarkt/shared/values/measuring';
 import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

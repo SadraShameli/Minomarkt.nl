@@ -5,13 +5,12 @@ import type {
     ClaimedOrders,
     DetailsInput,
 } from '@minomarkt/shared/shapes/account';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import {
     ActionInput,
-    isProblem,
+    Id,
     type Received,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
-import { Id } from '@minomarkt/shared/shapes/basics';
+} from '@minomarkt/shared/shapes/basics';
 import {
     type OwnAllergens,
     SaveAllergensInput,

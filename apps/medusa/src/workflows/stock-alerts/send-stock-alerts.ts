@@ -11,7 +11,8 @@ import {
 import type { MailDish } from '@minomarkt/emails/lib/values';
 import { shownAddress } from '@minomarkt/shared/placed';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
-import { type Locale, StoredLocale } from '@minomarkt/shared/values/locale';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageKind,
     MessageResult,

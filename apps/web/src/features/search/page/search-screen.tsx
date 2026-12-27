@@ -1,8 +1,9 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
-import { FilterName } from '@minomarkt/shared/shapes/measuring';
-import { ListGroup, type SearchPage } from '@minomarkt/shared/shapes/search';
+import type { SearchPage } from '@minomarkt/shared/shapes/search';
+import { FilterName } from '@minomarkt/shared/values/measuring';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { getTranslations } from 'next-intl/server';
 import { after } from 'next/server';
 

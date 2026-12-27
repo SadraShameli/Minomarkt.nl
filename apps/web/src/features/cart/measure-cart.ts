@@ -11,7 +11,8 @@ import {
     measureViewCart,
 } from '~/features/measuring';
 
-import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
+import type { CartEvent, CartWish } from './cart-wishes';
+import { WishKind } from './wish-kind';
 
 const MEASURED_CHANGES: ReadonlySet<WishKind> = new Set([
     WishKind.AddDish,

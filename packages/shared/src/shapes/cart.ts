@@ -1,29 +1,18 @@
 import * as z from 'zod';
 
-import { ShopProblem } from '../problems.ts';
 import { DishUnit } from '../values/catalogue.ts';
+import { LONGEST_AMOUNT, LONGEST_NOTE } from '../values/lengths.ts';
 import { Locale } from '../values/locale.ts';
 import { CartSubject, PayMethod, WayToPay } from '../values/order.ts';
 import { MeasuringChoice } from '../values/people.ts';
 import { Amounts } from './amounts.ts';
-import {
-    ActionKey,
-    Cents,
-    Id,
-    LONGEST_EMAIL,
-    LONGEST_NAME,
-    LONGEST_NOTE,
-    Moment,
-    Pieces,
-} from './basics.ts';
+import { ActionKey, Cents, Id, Moment, Pieces } from './basics.ts';
+import { ChosenTime } from './cart-details.ts';
 import { DishCard, PackageLine, Photo, Preorder } from './catalogue.ts';
 import { ChoiceAnswers, LineChoices } from './choices.ts';
 import { Contact } from './people.ts';
-import { ChosenTime } from './pickup.ts';
+import { ShopProblem } from './problem.ts';
 import { ActorInput } from './staff.ts';
-
-export const LONGEST_AMOUNT = 99;
-export const POINTS_DISCOUNT = 'points';
 
 export const RemovedLine = z.object({
     key: Id,
@@ -48,7 +37,7 @@ export const HandledAction = z.object({ key: ActionKey, answer: Id });
 export type HandledAction = z.infer<typeof HandledAction>;
 
 export const CartNotes = z.object({
-    pickup: ChosenTime.nullable(),
+    pickup: z.nullable(ChosenTime),
     way: z.enum(WayToPay).nullable(),
     method: z.enum(PayMethod).nullable(),
     pointsWanted: z.int().nonnegative(),
@@ -147,8 +136,8 @@ export const CartView = z.object({
     note: z.string(),
     way: z.enum(WayToPay).nullable(),
     method: z.enum(PayMethod).nullable(),
-    pickup: ChosenTime.nullable(),
-    firstPickup: ChosenTime.nullable(),
+    pickup: z.nullable(ChosenTime),
+    firstPickup: z.nullable(ChosenTime),
     preorder: Preorder.nullable(),
     points: z
         .object({
@@ -257,20 +246,6 @@ export const JoinCartsInput = ActorInput.extend({
     customerId: Id,
 });
 export type JoinCartsInput = z.infer<typeof JoinCartsInput>;
-
-export const CartDetails = z
-    .object({
-        firstName: z.string().trim().max(LONGEST_NAME),
-        lastName: z.string().trim().max(LONGEST_NAME),
-        phone: z.string().trim().max(50),
-        email: z.string().trim().max(LONGEST_EMAIL),
-        note: z.string().trim().max(LONGEST_NOTE),
-        pickup: ChosenTime,
-        way: z.enum(WayToPay),
-        method: z.enum(PayMethod).nullable(),
-    })
-    .partial();
-export type CartDetails = z.infer<typeof CartDetails>;
 
 export const SetDetailsInput = CartInput.extend({ details: CartDetails });
 export type SetDetailsInput = z.infer<typeof SetDetailsInput>;

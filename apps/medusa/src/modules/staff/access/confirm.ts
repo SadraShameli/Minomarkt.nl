@@ -1,7 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ProblemCode, type ProblemValues } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ProblemValues } from '@minomarkt/shared/shapes/problem';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import type { Channel } from '@minomarkt/shared/values/people';
 import {

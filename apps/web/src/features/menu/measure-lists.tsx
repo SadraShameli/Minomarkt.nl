@@ -1,7 +1,7 @@
 'use client';
 
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
-import { FilterName } from '@minomarkt/shared/shapes/measuring';
+import { FilterName } from '@minomarkt/shared/values/measuring';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import {

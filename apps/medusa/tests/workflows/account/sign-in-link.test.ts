@@ -1,4 +1,4 @@
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { AccountPlace } from '@minomarkt/shared/values/people';
 import { describe, expect, it } from 'vitest';
 
 import { readTarget, writeTarget } from '~/workflows/account/ask-sign-in-link';

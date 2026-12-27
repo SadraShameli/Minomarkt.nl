@@ -1,119 +1,113 @@
 'use client';
 
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
-import { FormKind } from '@minomarkt/shared/values/requests';
-import { ExclamationMark } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useId } from 'react';
-import { Controller } from 'react-hook-form';
+import { NEWSLETTER_FIELD } from '@minomarkt/shared/newsletter-field';
+import dynamic from 'next/dynamic';
+import {
+    type ComponentType,
+    useActionState,
+    useEffect,
+    useEffectEvent,
+    useRef,
+    useState,
+} from 'react';
 
-import { Alert, AlertContent } from '~/components/ui/alert';
-import { Button } from '~/components/ui/button';
-import { Spinner } from '~/components/ui/spinner';
-import { cn } from '~/lib/utils';
+import { showMissingPart } from '~/components/messages';
 
-import { HiddenFields, StartWithoutScripts } from './hidden-parts';
-import { RequestField } from './request-field';
-import { RequestThanks } from './request-thanks';
-import { SpamCheck } from './spam-check';
-import { NEWSLETTER_ANCHOR, Outcome } from './texts';
-import { useRequestForm } from './use-request-form';
+import { NEWSLETTER_ANCHOR, NOTHING_SENT, TRAP_FIELD } from './form-names';
+import { StartWithoutScripts } from './hidden-parts';
+import { NewsletterLine } from './newsletter-line';
+import type { NewsletterStart } from './newsletter-sending';
+import { submitWithoutScripts } from './send-request';
 
-const MEASURED_NAME = 'newsletter';
+interface Loaded {
+    readonly Sending: ComponentType<{ readonly start: NewsletterStart }>;
+    readonly start: NewsletterStart;
+}
 
-const LINE =
-    'relative isolate grid grid-cols-[minmax(0,1fr)_auto] p-[5px] large-text:grid-cols-[minmax(0,1fr)] large-text:gap-3.5';
-
-const EDGE =
-    'before:absolute before:inset-x-0 before:top-0 before:-z-1 before:h-[calc(var(--spacing-size-44-50)+10px)] before:rounded-pill before:border-2 before:border-primary-700 before:bg-white before:transition-[border-color] has-[[data-slot=input]:hover]:before:border-primary-800 has-[[data-slot=input]:focus-visible]:before:field-focus has-[[data-slot=input][aria-invalid=true]]:before:border-3 has-[[data-slot=input][aria-invalid=true]]:before:border-primary-700';
-
-const INPUT =
-    '[&_[data-slot=field]]:contents [&_[data-slot=input]]:h-size-44-50 [&_[data-slot=input]]:rounded-pill [&_[data-slot=input]]:border-2 [&_[data-slot=input]]:border-transparent [&_[data-slot=input]]:outline-none';
-
-const FAULT =
-    '[&_[data-slot=field-error]]:col-span-full [&_[data-slot=field-error]]:mt-0 [&_[data-slot=field-error]]:items-center [&_[data-slot=field-error]]:gap-space-9-10 [&_[data-slot=field-error]]:pt-space-17-19 [&_[data-slot=field-error]]:text-16-17 [&_[data-slot=field-error]]:text-primary-800';
+const SentWithoutScripts = dynamic(
+    async () => (await import('./newsletter-sending')).NewsletterSending,
+);
 
 export function NewsletterForm() {
-    const t = useTranslations('requests');
-    const id = useId();
-    const {
-        control,
-        errorOf,
-        firstEarlierFault,
-        isSending,
-        keepElement,
-        outcome,
-        spamCheck,
-        startCheck,
-        submit,
-        submitAction,
-        trap,
-    } = useRequestForm({
-        anchor: NEWSLETTER_ANCHOR,
-        form: FormKind.Newsletter,
-        title: MEASURED_NAME,
-    });
+    const [earlier, submitAction] = useActionState(
+        submitWithoutScripts,
+        NOTHING_SENT,
+        `#${NEWSLETTER_ANCHOR}`,
+    );
+    const line = useRef<HTMLFormElement>(null);
+    const isLoading = useRef(false);
+    const isSent = useRef(false);
+    const [email, setEmail] = useState('');
+    const [isWaiting, setIsWaiting] = useState(false);
+    const [loaded, setLoaded] = useState<Loaded | null>(null);
 
-    if (outcome?.kind === Outcome.Sent || outcome?.kind === Outcome.Waiting) {
-        return (
-            <RequestThanks
-                form={FormKind.Newsletter}
-                isWaiting={outcome.kind === Outcome.Waiting}
-            />
-        );
+    function readField(name: string): HTMLInputElement | null {
+        const field = line.current?.elements.namedItem(name);
+        return field instanceof HTMLInputElement ? field : null;
+    }
+
+    async function load(): Promise<void> {
+        if (isLoading.current) {
+            return;
+        }
+        isLoading.current = true;
+        try {
+            const { NewsletterSending } = await import('./newsletter-sending');
+            const field = readField(NEWSLETTER_FIELD.name);
+            setLoaded({
+                Sending: NewsletterSending,
+                start: {
+                    email: field?.value ?? '',
+                    hasFocus:
+                        field !== null && document.activeElement === field,
+                    isSent: isSent.current,
+                    trap: readField(TRAP_FIELD)?.value ?? '',
+                },
+            });
+        } catch {
+            isLoading.current = false;
+            isSent.current = false;
+            setIsWaiting(false);
+            showMissingPart();
+        }
+    }
+
+    const followFocus = useEffectEvent(() => {
+        const field = readField(NEWSLETTER_FIELD.name);
+        if (field !== null && document.activeElement === field) {
+            void load();
+        }
+    });
+    useEffect(() => followFocus(), []);
+
+    if (earlier.answer !== null) {
+        return <SentWithoutScripts />;
+    }
+    if (loaded !== null) {
+        const { Sending, start } = loaded;
+        return <Sending start={start} />;
     }
 
     return (
         <>
-            {outcome?.kind === Outcome.Refused && (
-                <Alert className="mb-space-12-14" variant="destructive">
-                    <ExclamationMark />
-                    <AlertContent>{outcome.text}</AlertContent>
-                </Alert>
-            )}
-            <form
+            <NewsletterLine
                 action={submitAction}
-                aria-busy={isSending}
-                className={cn(LINE, EDGE, INPUT, FAULT)}
-                noValidate
-                onFocus={startCheck}
+                fieldRef={() => undefined}
+                hasFocus={false}
+                isSending={isWaiting}
+                onChange={setEmail}
+                onFocus={() => void load()}
+                onPointerEnter={() => void load()}
                 onSubmit={(event) => {
-                    void submit(event);
+                    event.preventDefault();
+                    isSent.current = true;
+                    setIsWaiting(true);
+                    void load();
                 }}
-            >
-                <HiddenFields form={FormKind.Newsletter} trap={trap} />
-                {RequestForms[FormKind.Newsletter].fields.map((field) => (
-                    <Controller
-                        control={control}
-                        key={field.name}
-                        name={field.name}
-                        render={({ field: { onBlur, onChange, value } }) => (
-                            <RequestField
-                                error={errorOf(field.name)}
-                                field={field}
-                                fieldRef={(element) => {
-                                    keepElement(field.name, element);
-                                }}
-                                hasFocus={firstEarlierFault === field.name}
-                                id={`${id}-${field.name}`}
-                                onBlur={onBlur}
-                                onChange={onChange}
-                                value={value}
-                            />
-                        )}
-                    />
-                ))}
-                <Button
-                    aria-disabled={isSending}
-                    className="col-start-2 row-start-1 h-size-44-50 px-space-20-24 text-16-17 max-[350px]:px-2.5 large-text:col-auto large-text:row-auto large-text:-mx-[5px]"
-                    type="submit"
-                    variant="dark"
-                >
-                    {isSending && <Spinner className="size-[1em] border-2" />}
-                    {t('send.newsletter')}
-                </Button>
-            </form>
-            <SpamCheck ref={spamCheck} />
+                ref={line}
+                trap={null}
+                value={email}
+            />
             <StartWithoutScripts />
         </>
     );

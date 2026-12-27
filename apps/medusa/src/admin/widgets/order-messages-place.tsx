@@ -14,7 +14,7 @@ import {
 } from '@medusajs/ui';
 import { fitsSms } from '@minomarkt/emails/lib/sms-text';
 import { momentText } from '@minomarkt/shared/format';
-import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';

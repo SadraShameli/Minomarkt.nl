@@ -1,4 +1,5 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 import { PROBLEM_TEXTS, type ProblemTexts } from '../lib/problem-texts.ts';
 import { Notice } from './texts.ts';

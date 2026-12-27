@@ -1,6 +1,6 @@
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Sign } from '@minomarkt/emails/chat/texts';
-import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import { Channel } from '@minomarkt/shared/values/people';
 
 import { actorOf } from '~/modules/staff/access/log';

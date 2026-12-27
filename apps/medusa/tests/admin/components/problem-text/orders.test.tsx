@@ -1,5 +1,6 @@
 import { problemText } from '@minomarkt/emails/chat/problems';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { render } from '@testing-library/react';
 import { useTranslation } from 'react-i18next';
 import { describe, expect, it, vi } from 'vitest';

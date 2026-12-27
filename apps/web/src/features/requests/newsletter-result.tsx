@@ -14,7 +14,7 @@ import { ActionButton } from '~/components/page/page-actions';
 import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
 
-import { NEWSLETTER_ANCHOR } from './texts';
+import { NEWSLETTER_ANCHOR } from './form-names';
 
 export const ResultKind = {
     Done: 'done',

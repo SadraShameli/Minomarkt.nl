@@ -1,14 +1,9 @@
 import * as z from 'zod';
 
+import { LONGEST_NAME } from '../values/lengths.ts';
 import { PointsKind } from '../values/order.ts';
-import {
-    ClockTime,
-    Day,
-    Id,
-    LONGEST_NAME,
-    Moment,
-    SignedCents,
-} from './basics.ts';
+import { NewsletterChange } from '../values/people.ts';
+import { ClockTime, Day, Id, Moment, SignedCents } from './basics.ts';
 import { OrderView } from './order.ts';
 
 const MOST_LAST_ORDERS = 3;
@@ -23,15 +18,6 @@ export const OwnOrderKind = {
     Cancelled: 'cancelled',
 } as const;
 export type OwnOrderKind = (typeof OwnOrderKind)[keyof typeof OwnOrderKind];
-
-export const NewsletterChange = {
-    On: 'on',
-    Invited: 'invited',
-    Busy: 'busy',
-    Failed: 'failed',
-} as const;
-export type NewsletterChange =
-    (typeof NewsletterChange)[keyof typeof NewsletterChange];
 
 export const MessageChoices = z.object({
     newsletter: z.boolean(),

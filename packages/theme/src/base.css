@@ -120,4 +120,25 @@
     :where(a, button, summary):focus-visible {
         border-radius: var(--radius-corner-10-12);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after,
+        ::backdrop {
+            transition-delay: 0s !important;
+            transition-duration: 0s !important;
+        }
+
+        [class*='transition'] {
+            transition-duration: 0.01ms !important;
+        }
+
+        :not([data-slot='spinner']),
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
+    }
 }

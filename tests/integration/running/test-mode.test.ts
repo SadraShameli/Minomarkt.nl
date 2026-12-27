@@ -67,8 +67,8 @@ import {
     ShopMode,
 } from '@minomarkt/shared/mode';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
-import { PaymentType } from '@minomarkt/shared/shapes/measuring';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { PaymentType } from '@minomarkt/shared/values/measuring';
 import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { NextRequest } from '@minomarkt/web/node_modules/next/server';

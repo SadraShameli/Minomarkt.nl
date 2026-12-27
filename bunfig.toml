@@ -136,6 +136,7 @@ typeAware = true
 "@typescript-eslint/no-for-in-array" = "error"
 "@typescript-eslint/no-generated-empty-object-type" = "error"
 "@typescript-eslint/no-implied-eval" = "error"
+"@typescript-eslint/no-import-type-side-effects" = "error"
 "@typescript-eslint/no-inferrable-types" = "error"
 "@typescript-eslint/no-invalid-void-type" = "error"
 "@typescript-eslint/no-meaningless-void-operator" = "error"
@@ -1004,6 +1005,7 @@ files = [
     "apps/medusa/src/admin/i18n/index.ts",
     "apps/medusa/src/telegram/{commands,screens}/**",
     "apps/web/src/app/**",
+    "apps/web/src/fonts/woff2.d.ts",
 ]
 
 [lint.overrides.rules]

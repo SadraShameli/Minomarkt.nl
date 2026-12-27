@@ -1,5 +1,5 @@
 import { splitLocale } from '@minomarkt/shared/locale-path';
-import { DeviceType, PageType } from '@minomarkt/shared/shapes/measuring';
+import { DeviceType, PageType } from '@minomarkt/shared/values/measuring';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { folders, routes } from '~/lib/routes';

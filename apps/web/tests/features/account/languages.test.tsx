@@ -1,5 +1,5 @@
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
+import { AccountPlace } from '@minomarkt/shared/values/people';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { fireEvent, render, screen } from '@testing-library/react';

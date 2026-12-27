@@ -64,7 +64,7 @@ export function OrderWindowLayout({
         <div
             aria-busy={isWaiting}
             className={cn(
-                'flex min-h-0 flex-auto flex-col [--window-pad:16px] [--window-thumb:clamp(62px,21.5vw,96px)] motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in max-[350px]:[--window-thumb:56px] desktop:grid desktop:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] desktop:grid-rows-[minmax(0,1fr)_auto] desktop:[--window-pad:36px] narrow:[--window-pad:24px]',
+                'flex min-h-0 flex-auto flex-col [--window-pad:16px] [--window-thumb:clamp(62px,21.5vw,96px)] animate-in duration-200 fade-in max-[350px]:[--window-thumb:56px] desktop:grid desktop:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] desktop:grid-rows-[minmax(0,1fr)_auto] desktop:[--window-pad:36px] narrow:[--window-pad:24px]',
                 alsoFits.length > 0 && 'max-desktop:h-dvh',
             )}
         >

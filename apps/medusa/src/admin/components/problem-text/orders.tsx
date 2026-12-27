@@ -4,7 +4,8 @@ import {
     saleProblemText,
 } from '@minomarkt/emails/lib/sale-problems';
 import { amountText } from '@minomarkt/shared/amounts';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { useTranslation } from 'react-i18next';
 
 import { type OrderRefusal, refusalOf } from '~/admin/lib/orders/api';

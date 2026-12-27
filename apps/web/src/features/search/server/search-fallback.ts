@@ -1,12 +1,9 @@
 import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import {
-    FoundKind,
-    ListGroup,
-    type SearchPage,
-} from '@minomarkt/shared/shapes/search';
+import { FoundKind, type SearchPage } from '@minomarkt/shared/shapes/search';
 import type { Locale } from '@minomarkt/shared/values/locale';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { getLocale } from 'next-intl/server';
 
 import { readSearchPages } from '~/server/content/search-pages';

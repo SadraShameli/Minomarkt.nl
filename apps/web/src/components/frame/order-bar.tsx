@@ -85,7 +85,7 @@ export function OrderBar({
                 >
                     {text}
                     {isDelivery && (
-                        <ArrowUpRight className="duration-450 ease-soft motion-safe:transition-[translate] motion-safe:group-hover/button:translate-x-[calc(0.14em*var(--forward))] motion-safe:group-hover/button:-translate-y-[0.14em]" />
+                        <ArrowUpRight className="duration-450 ease-soft transition-[translate] motion-safe:group-hover/button:translate-x-[calc(0.14em*var(--forward))] motion-safe:group-hover/button:-translate-y-[0.14em]" />
                     )}
                 </ButtonLink>
             ))}

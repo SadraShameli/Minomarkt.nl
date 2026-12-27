@@ -1,6 +1,6 @@
 'use client';
 
-import { ListName } from '@minomarkt/shared/shapes/measuring';
+import { ListName } from '@minomarkt/shared/values/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { useInView } from 'motion/react';
 import { useTranslations } from 'next-intl';

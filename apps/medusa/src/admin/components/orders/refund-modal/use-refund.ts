@@ -1,7 +1,7 @@
-import type { ProblemValues } from '@minomarkt/shared/problems';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Reason } from '@minomarkt/shared/shapes/basics';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import type { ProblemValues } from '@minomarkt/shared/shapes/problem';
 import {
     RefundPreview,
     type RefundTarget,

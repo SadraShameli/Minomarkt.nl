@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { toEuros } from '@minomarkt/money';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
-import type { AlgoliaClick } from '@minomarkt/shared/shapes/measuring';
-import { StoredLocale } from '@minomarkt/shared/values/locale';
+import type { AlgoliaClick } from '@minomarkt/shared/shapes/algolia-click';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import {
     OutsideCopyService,

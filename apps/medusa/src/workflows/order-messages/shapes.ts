@@ -1,4 +1,5 @@
-import { ActionKey, LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
+import { ActionKey } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
 import {
     MessageChannel,
     MessageKind,

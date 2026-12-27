@@ -1,10 +1,8 @@
-import {
-    LONGEST_ORIGIN_DETAIL,
-    type OrderOrigin,
-} from '@minomarkt/shared/shapes/measuring';
+import type { OrderOrigin } from '@minomarkt/shared/shapes/measuring';
+import { LONGEST_ORIGIN_DETAIL } from '@minomarkt/shared/values/measuring';
 import { OrderSource } from '@minomarkt/shared/values/order';
 import { ConsentKind } from '@minomarkt/shared/values/people';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import {
     readConsent,
@@ -28,7 +26,7 @@ const ArrivalKind = {
     Direct: 'direct',
 } as const;
 
-const part = z.string().max(LONGEST_ORIGIN_DETAIL);
+const part = z.string().check(z.maxLength(LONGEST_ORIGIN_DETAIL));
 
 const Arrival = z.object({
     kind: z.enum(ArrivalKind),

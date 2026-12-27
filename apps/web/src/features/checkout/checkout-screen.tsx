@@ -1,9 +1,10 @@
 import 'server-only';
 
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { ExclamationMark } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';

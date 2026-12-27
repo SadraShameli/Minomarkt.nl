@@ -1,4 +1,4 @@
-import { RequestForms } from '@minomarkt/shared/shapes/requests';
+import { RequestForms } from '@minomarkt/shared/request-forms';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';

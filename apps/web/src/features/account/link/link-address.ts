@@ -1,5 +1,4 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { AccountMoment } from '~/components/problem-text/account';
@@ -7,7 +6,7 @@ import { routes } from '~/lib/routes';
 
 export const MOMENT_PARAMETER = 'soort';
 
-const LINKS_IN_MAILS = [
+export const LINKS_IN_MAILS = [
     { moment: AccountMoment.SignIn, word: 'inloggen' },
     { moment: AccountMoment.EmailChange, word: 'adres' },
     { moment: AccountMoment.EmailUndo, word: 'herstel' },
@@ -15,21 +14,6 @@ const LINKS_IN_MAILS = [
 ] as const;
 
 export type LinkMoment = (typeof LINKS_IN_MAILS)[number]['moment'];
-
-export interface MailLink {
-    readonly code: string;
-    readonly moment: LinkMoment;
-}
-
-export function readMailLink(parameters: URLSearchParams): MailLink | null {
-    for (const { moment, word } of LINKS_IN_MAILS) {
-        const link = CodeInput.safeParse({ code: parameters.get(word) });
-        if (link.success) {
-            return { code: link.data.code, moment };
-        }
-    }
-    return null;
-}
 
 const MOMENTS: Readonly<Partial<Record<LinkKind, AccountMoment>>> = {
     [LinkKind.ClaimOrders]: AccountMoment.ClaimOrders,

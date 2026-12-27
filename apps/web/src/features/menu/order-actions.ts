@@ -1,6 +1,5 @@
 'use client';
 
-import type { ShopProblem } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type {
     CartLine,
@@ -10,6 +9,7 @@ import type {
     DishOrder,
     PackageOrder,
 } from '@minomarkt/shared/shapes/cart';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { createContext, useContext } from 'react';
 
 export type DishChange = Pick<ChangeLineInput, 'lineId' | 'pieces' | 'choices'>;

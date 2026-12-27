@@ -1,5 +1,5 @@
 import type { SearchParams } from 'nuqs/server';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import { routes } from '~/lib/routes';
 
@@ -8,8 +8,10 @@ const LONGEST_KEY = 200;
 export const KEY_IN_ADDRESS = 'key';
 
 export const AskedOrder = z.object({
-    key: z.string().min(1).max(LONGEST_KEY).nullable(),
-    number: z.string().regex(/^\d{1,12}$/),
+    key: z.nullable(
+        z.string().check(z.minLength(1), z.maxLength(LONGEST_KEY)),
+    ),
+    number: z.string().check(z.regex(/^\d{1,12}$/)),
 });
 export type AskedOrder = z.infer<typeof AskedOrder>;
 

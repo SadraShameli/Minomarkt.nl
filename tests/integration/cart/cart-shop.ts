@@ -20,9 +20,9 @@ import {
 } from '@minomarkt/medusa/src/workflows/customers/coupon-input';
 import { startMakingCoupon } from '@minomarkt/medusa/src/workflows/customers/start-coupon';
 import { DiscountKind } from '@minomarkt/money';
-import { ShopProblem } from '@minomarkt/shared/problems';
 import { CartAnswer, CartView } from '@minomarkt/shared/shapes/cart';
 import type { CouponConditions } from '@minomarkt/shared/shapes/coupon';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';

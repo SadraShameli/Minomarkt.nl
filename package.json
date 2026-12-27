@@ -59,6 +59,7 @@
         "lint:fix": "bun run lint --fix",
         "make-files": "bun run --filter @minomarkt/theme make-files && bun run --filter @minomarkt/print make-files",
         "ncu": "bun update --interactive --latest --recursive",
+        "page-weight": "bun run --cwd=apps/web page-weight",
         "print:connector": "bun apps/print-connector/src/main.ts",
         "print:pair": "bun apps/print-connector/src/main.ts --pair",
         "profile": "bun tests/load/pages.ts",

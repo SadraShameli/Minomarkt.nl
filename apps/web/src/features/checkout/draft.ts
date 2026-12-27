@@ -1,9 +1,10 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';
-import { CartDetails, type CartView } from '@minomarkt/shared/shapes/cart';
-import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { CartDetails, ChosenTime } from '@minomarkt/shared/shapes/cart-details';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import type { CartAnswer, KeptCart } from '~/features/cart/cart-answer';
 
@@ -13,18 +14,18 @@ const DRAFT = 'mino-checkout-draft';
 const REST_AFTER_CHOICE_MS = 500;
 const MOST_TRIES = 3;
 
-const Draft = z
-    .object({
+const Draft = z.partial(
+    z.object({
         email: z.string(),
         firstName: z.string(),
         lastName: z.string(),
-        method: z.enum(PayMethod).nullable(),
+        method: z.nullable(z.enum(PayMethod)),
         note: z.string(),
         phone: z.string(),
         pickup: ChosenTime,
         way: z.enum(WayToPay),
-    })
-    .partial();
+    }),
+);
 export type Draft = z.infer<typeof Draft>;
 
 interface SentDetails {

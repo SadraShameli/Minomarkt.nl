@@ -8,12 +8,11 @@ import {
     saveAllergens,
 } from '@minomarkt/medusa/src/workflows/menu/save-allergens';
 import {
-    AllergenConsent,
     type OwnAllergens,
     SaveAllergensInput,
 } from '@minomarkt/shared/shapes/own-dishes';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import { ActorKind } from '@minomarkt/shared/values/people';
+import { ActorKind, AllergenConsent } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';

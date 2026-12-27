@@ -1,5 +1,6 @@
 import { Button, Text, toast } from '@medusajs/ui';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import {
     ReportFileState,
     ReportFileType,

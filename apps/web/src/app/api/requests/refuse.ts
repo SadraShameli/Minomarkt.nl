@@ -1,4 +1,5 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 const TOO_MANY = 429;
 const UNAVAILABLE = 503;

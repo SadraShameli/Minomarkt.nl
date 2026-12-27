@@ -204,7 +204,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 
 ### Letters
 
-Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Ukrainian, and Baloo Bhaijaan 2 Arabic and Persian (the owner's choice between eight fonts, 27 December 2026), both under the same free licence and as round as Gabarito. A browser loads them only on a page with those letters.
+Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Ukrainian, and Baloo Bhaijaan 2 Arabic and Persian (the owner's choice between eight fonts, 27 December 2026), both under the same free licence and as round as Gabarito. A page loads ahead the letters of its own language, beside the Latin ones that prices and names need everywhere. The others come only when a page shows one.
 
 ### Not translated, and why
 

@@ -17,7 +17,7 @@ const STATUS =
     'grid min-w-0 gap-0.5 text-15-16 min-[1001px]:mb-2 min-[1001px]:self-stretch';
 const STATUS_TITLE = 'text-16-18 font-extrabold';
 const BAR =
-    'max-[1000px]:col-span-full max-[1000px]:row-start-2 min-[1001px]:mb-space-9-10 min-[1001px]:self-stretch [&_[data-slot=progress-indicator]]:bg-primary-700 motion-safe:[&_[data-slot=progress-indicator]]:duration-500 motion-safe:[&_[data-slot=progress-indicator]]:ease-soft [&_[data-slot=progress-track]]:h-1.5 [&_[data-slot=progress-track]]:bg-white';
+    'max-[1000px]:col-span-full max-[1000px]:row-start-2 min-[1001px]:mb-space-9-10 min-[1001px]:self-stretch [&_[data-slot=progress-indicator]]:bg-primary-700 [&_[data-slot=progress-indicator]]:duration-500 [&_[data-slot=progress-indicator]]:ease-soft [&_[data-slot=progress-track]]:h-1.5 [&_[data-slot=progress-track]]:bg-white';
 
 function MainButton({ className, ...props }: ComponentProps<typeof Button>) {
     return (

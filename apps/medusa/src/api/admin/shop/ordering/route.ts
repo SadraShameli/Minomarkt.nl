@@ -4,7 +4,8 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import { LONGEST_SHORT_REASON, Moment } from '@minomarkt/shared/shapes/basics';
+import { Moment } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_SHORT_REASON } from '@minomarkt/shared/values/lengths';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';

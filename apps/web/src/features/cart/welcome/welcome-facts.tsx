@@ -1,4 +1,4 @@
-import { DeliveryPlace } from '@minomarkt/shared/shapes/measuring';
+import { DeliveryPlace } from '@minomarkt/shared/values/measuring';
 
 import {
     DELIVERY_SERVICE,

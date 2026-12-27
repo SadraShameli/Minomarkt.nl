@@ -1,7 +1,7 @@
 import 'server-only';
 
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
-import { StoredLocale } from '@minomarkt/shared/values/locale';
 import { cookies } from 'next/headers';
 import * as z from 'zod';
 

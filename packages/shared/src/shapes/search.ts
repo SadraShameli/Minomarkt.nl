@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { ListGroup } from '../values/search.ts';
 import { Id } from './basics.ts';
 
 const count = z.int().nonnegative();
@@ -24,21 +25,6 @@ export const SearchWordInput = z.object({
     results: count,
 });
 export type SearchWordInput = z.infer<typeof SearchWordInput>;
-
-export const ListGroup = {
-    Dishes: 'products',
-    Packages: 'bundles',
-    Articles: 'articles',
-    Pages: 'pages',
-} as const;
-export type ListGroup = (typeof ListGroup)[keyof typeof ListGroup];
-
-export const GROUP_TITLES: Readonly<Record<ListGroup, string>> = {
-    [ListGroup.Dishes]: 'Gerechten',
-    [ListGroup.Packages]: 'Pakketten',
-    [ListGroup.Articles]: 'Kennisbank',
-    [ListGroup.Pages]: 'Pagina’s',
-};
 
 export const SearchPage = z.object({
     id: Id,

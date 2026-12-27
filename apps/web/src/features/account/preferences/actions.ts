@@ -1,13 +1,17 @@
 'use server';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { NewsletterChange } from '@minomarkt/shared/shapes/account';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { Id } from '@minomarkt/shared/shapes/basics';
+import type { NewsletterChange } from '@minomarkt/shared/values/people';
+import * as z from 'zod';
 
 import { readAccountOf } from '~/features/account/server/own';
 import { saveMessages, savePickupTime } from '~/server/shop';
 
-import { type Preferences, preferencesOf, SentPreferences } from './schema';
+import { type Preferences, PreferencesDraft, preferencesOf } from './schema';
+
+const SentPreferences = z.object({ changes: PreferencesDraft, owner: Id });
 
 interface SavedPreferences {
     readonly newsletterChange: NewsletterChange | null;
@@ -15,7 +19,7 @@ interface SavedPreferences {
 }
 
 export async function submitPreferences(
-    sent: SentPreferences,
+    sent: z.infer<typeof SentPreferences>,
 ): Promise<Refusal | SavedPreferences> {
     const parsed = SentPreferences.safeParse(sent);
     if (!parsed.success) {

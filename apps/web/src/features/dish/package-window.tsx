@@ -1,9 +1,10 @@
 'use client';
 
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartPackage } from '@minomarkt/shared/shapes/cart';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { ArrowLeft } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -101,10 +102,10 @@ function StepPart({ avoidedIds, isBackward, onChange, step }: StepPartProps) {
         <section
             aria-label={dish.name}
             className={cn(
-                'motion-safe:animate-in motion-safe:duration-450 motion-safe:ease-soft motion-safe:fade-in',
+                'animate-in duration-450 ease-soft fade-in',
                 isBackward
-                    ? 'motion-safe:slide-in-from-left-9 motion-safe:rtl:slide-in-from-right-9'
-                    : 'motion-safe:slide-in-from-right-9 motion-safe:rtl:slide-in-from-left-9',
+                    ? 'slide-in-from-left-9 rtl:slide-in-from-right-9'
+                    : 'slide-in-from-right-9 rtl:slide-in-from-left-9',
             )}
         >
             <OrderWindowHead className="[--head-gap:14px] [--head-photo:0px] [--title-room:100cqi] max-desktop:relative max-desktop:min-h-0 max-desktop:pe-(--window-pad) max-desktop:pt-4 max-desktop:pb-3.5 max-desktop:after:content-none desktop:grid-cols-[var(--head-photo)_minmax(0,1fr)] desktop:gap-(--head-gap) desktop:[--head-gap:24px] desktop:[--head-photo:150px] desktop:[--title-room:calc(100cqi-var(--head-photo)-var(--head-gap))] low:[--head-gap:18px] low:[--head-photo:104px] narrow:[--head-gap:16px] narrow:[--head-photo:96px]">

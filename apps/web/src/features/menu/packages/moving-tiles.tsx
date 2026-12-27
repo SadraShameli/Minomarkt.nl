@@ -121,7 +121,7 @@ function Tile({
     return (
         <li
             className={cn(
-                'transition-opacity duration-600 ease-soft motion-reduce:transition-none',
+                'transition-opacity duration-600 ease-soft',
                 className,
                 isLeaving && 'opacity-0',
             )}

@@ -5,15 +5,12 @@ import { getLocale } from 'next-intl/server';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
-import {
-    linkPageOf,
-    type MailLink,
-    readMailLink,
-} from '~/features/account/link/link-address';
+import { linkPageOf } from '~/features/account/link/link-address';
 import {
     clearLinkCode,
     writeLinkCode,
 } from '~/features/account/link/link-cookie';
+import { type MailLink, readMailLink } from '~/features/account/link/mail-link';
 import { PRIVATE_HEADERS } from '~/lib/requests';
 import { routes } from '~/lib/routes';
 import { lookAtLink } from '~/server/shop';

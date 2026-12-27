@@ -52,7 +52,7 @@ export function StartedMap({
     return (
         <div
             className={cn(
-                'absolute inset-0 transition-opacity duration-400 motion-reduce:transition-none',
+                'absolute inset-0 transition-opacity duration-400',
                 !isDrawn && 'pointer-events-none opacity-0',
             )}
             inert={!isDrawn}

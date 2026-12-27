@@ -1,6 +1,6 @@
 'use client';
 
-import { FilterName } from '@minomarkt/shared/shapes/measuring';
+import { FilterName } from '@minomarkt/shared/values/measuring';
 import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 

@@ -3,7 +3,7 @@ import { generateEntityId } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { localizedPath } from '@minomarkt/shared/locale-path';
-import { StoredLocale } from '@minomarkt/shared/values/locale';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import {
     PaymentOutcome,
     type PaymentPurpose,

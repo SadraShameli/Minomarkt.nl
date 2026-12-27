@@ -1,11 +1,11 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
+import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import {
     type PlacedOrder,
     PlaceOrderInput,
 } from '@minomarkt/shared/shapes/order';
-import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 
 import { readInput } from '~/api/read-input';
 import {

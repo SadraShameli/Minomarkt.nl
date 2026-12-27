@@ -1,6 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     act,
     fireEvent,

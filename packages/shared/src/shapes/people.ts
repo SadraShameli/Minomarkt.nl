@@ -1,7 +1,13 @@
 import * as z from 'zod';
 
+import {
+    LONGEST_EMAIL,
+    LONGEST_NAME,
+    LONGEST_REVIEW,
+    LONGEST_REVIEWER_NAME,
+} from '../values/lengths.ts';
 import { ActorKind, BlockReason, SignInWay } from '../values/people.ts';
-import { Day, Id, LONGEST_EMAIL, LONGEST_NAME, Moment } from './basics.ts';
+import { Day, Id, Moment } from './basics.ts';
 
 export const Contact = z.object({
     firstName: z.string(),
@@ -47,8 +53,6 @@ export const PersonForStaff = z.object({
 export type PersonForStaff = z.infer<typeof PersonForStaff>;
 
 const MOST_STARS = 5;
-export const LONGEST_REVIEW = 2000;
-export const LONGEST_REVIEWER_NAME = 245;
 
 export const CustomerReview = z.object({
     dishId: Id,

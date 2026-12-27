@@ -2,14 +2,17 @@ import { createHash } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
+import { CartView } from '@minomarkt/shared/shapes/cart';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type {
     CheckoutCart,
     PickupForCart,
 } from '@minomarkt/shared/shapes/checkout';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
-import { PickupTimeState } from '@minomarkt/shared/values/order';
+import {
+    PickupTimeState,
+    POINTS_DISCOUNT,
+} from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { takeTurns, type Turn } from '~/lib/do-each';

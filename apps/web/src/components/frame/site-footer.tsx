@@ -223,7 +223,7 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
                 {socials.map(({ icon, name, url }) => (
                     <a
                         aria-label={name}
-                        className="group/social grid size-size-44-48 place-items-center rounded-pill bg-primary-950 text-white transition-[background-color] duration-250 hover:bg-primary-700 focus-visible:rounded-pill [&>svg]:size-size-20-22 [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:[&>svg]:transition-[rotate,scale] motion-safe:hover:[&>svg]:scale-120 motion-safe:hover:[&>svg]:-rotate-10"
+                        className="group/social grid size-size-44-48 place-items-center rounded-pill bg-primary-950 text-white transition-[background-color] duration-250 hover:bg-primary-700 focus-visible:rounded-pill [&>svg]:size-size-20-22 [&>svg]:duration-450 [&>svg]:ease-soft [&>svg]:transition-[rotate,scale] motion-safe:hover:[&>svg]:scale-120 motion-safe:hover:[&>svg]:-rotate-10"
                         href={url}
                         key={url}
                         {...NEW_TAB}
@@ -257,7 +257,7 @@ function Partners({ partners }: Pick<SiteFooterProps, 'partners'>) {
                             className={cn(
                                 'block w-auto max-w-none',
                                 isFilled ? 'h-size-44-48' : 'h-size-20-22',
-                                'duration-450 ease-soft motion-safe:transition-[scale] motion-safe:group-hover/partner:scale-108',
+                                'duration-450 ease-soft transition-[scale] motion-safe:group-hover/partner:scale-108',
                             )}
                             photo={{ ...picture, alternativeText: name }}
                             sizes="160px"

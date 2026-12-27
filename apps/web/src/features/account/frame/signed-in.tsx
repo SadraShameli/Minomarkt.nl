@@ -3,8 +3,8 @@ import 'server-only';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import { AccountPlace } from '@minomarkt/shared/values/people';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 

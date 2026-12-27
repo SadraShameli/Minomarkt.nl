@@ -1,5 +1,5 @@
 import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
-import { FilterName } from '@minomarkt/shared/shapes/measuring';
+import { FilterName } from '@minomarkt/shared/values/measuring';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { DRAWINGS } from '~/components/drawings';

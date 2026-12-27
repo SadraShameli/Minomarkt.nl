@@ -1,6 +1,6 @@
 'use client';
 
-import type { ListName } from '@minomarkt/shared/shapes/measuring';
+import type { ListName } from '@minomarkt/shared/values/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';

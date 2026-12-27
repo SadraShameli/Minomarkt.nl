@@ -3,11 +3,11 @@ import type {
     LineAmounts,
     RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import {
     AmountPart,
     AmountRowKind,
     DepositMode,
+    POINTS_DISCOUNT,
 } from '@minomarkt/shared/values/order';
 
 import {

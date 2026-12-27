@@ -1,6 +1,6 @@
 'use client';
 
-import { DeliveryPlace } from '@minomarkt/shared/shapes/measuring';
+import { DeliveryPlace } from '@minomarkt/shared/values/measuring';
 import { useEffect } from 'react';
 
 import { measureDeliveryClick } from './events';

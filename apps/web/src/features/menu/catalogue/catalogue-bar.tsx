@@ -129,7 +129,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                 </div>
                 {isSearching && (
                     <BarSearch
-                        className="absolute inset-0 p-1.5 transition-[clip-path] duration-320 ease-soft [clip-path:inset(0)] motion-reduce:transition-none starting:[clip-path:inset(0_0_0_100%)] rtl:starting:[clip-path:inset(0_100%_0_0)]"
+                        className="absolute inset-0 p-1.5 transition-[clip-path] duration-320 ease-soft [clip-path:inset(0)] starting:[clip-path:inset(0_0_0_100%)] rtl:starting:[clip-path:inset(0_100%_0_0)]"
                         onClose={(isByKeyboard) => {
                             owesFocus.current = isByKeyboard;
                             setPressed(false);

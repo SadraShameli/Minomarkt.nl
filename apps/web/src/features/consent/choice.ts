@@ -1,5 +1,5 @@
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 export const CHOICE_COOKIE = 'mino_cookies';
 export const CHOICE_REVISION = 1;
@@ -15,11 +15,13 @@ export type Consent = Readonly<
     Record<AskedKind, MeasuringChoice> & { map: boolean }
 >;
 
-const moment = z.string().refine((text) => !Number.isNaN(Date.parse(text)));
+const moment = z
+    .string()
+    .check(z.refine((text) => !Number.isNaN(Date.parse(text))));
 
 const SavedChoice = z.object({
     categories: z.array(z.string()),
-    consentId: z.string().min(1),
+    consentId: z.string().check(z.minLength(1)),
     consentTimestamp: moment,
     lastConsentTimestamp: moment,
     revision: z.literal(CHOICE_REVISION),

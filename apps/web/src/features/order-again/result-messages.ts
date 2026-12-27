@@ -1,6 +1,7 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import type { OrderAgain } from '@minomarkt/shared/shapes/order';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { cartProblemText } from '~/components/problem-text/cart';

@@ -8,10 +8,13 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { LimitName } from '@minomarkt/shared/limits';
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
+import {
+    AccountPlace,
+    ActorKind,
+    LinkKind,
+} from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
 import { isReached } from '~/api/limits/count';

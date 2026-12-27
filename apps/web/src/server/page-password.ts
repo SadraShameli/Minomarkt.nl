@@ -3,8 +3,9 @@ import 'server-only';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 import { LimitName } from '@minomarkt/shared/limits';
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { cookies } from 'next/headers';
 
 import { environment } from '~/environment';

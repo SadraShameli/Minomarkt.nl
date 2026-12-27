@@ -16,10 +16,11 @@ import { reopenCart } from '@minomarkt/medusa/src/workflows/checkout/reopen-cart
 import { expireHold } from '@minomarkt/medusa/src/workflows/payments/expire-hold';
 import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
 import { addMinutes } from '@minomarkt/shared/dates';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
 import { ReviewQuestion } from '@minomarkt/shared/shapes/checkout';
 import { OrderView, PlacedOrder } from '@minomarkt/shared/shapes/order';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import {
     BookingState,

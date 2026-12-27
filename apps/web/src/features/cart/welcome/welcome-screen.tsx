@@ -1,4 +1,4 @@
-import { ListName } from '@minomarkt/shared/shapes/measuring';
+import { ListName } from '@minomarkt/shared/values/measuring';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { EntranceEffect } from '~/components/motion/effects';

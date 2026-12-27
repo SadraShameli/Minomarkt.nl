@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { logger } from '@minomarkt/observability/logger';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     Account,
     ClaimedOrders,
@@ -22,14 +22,13 @@ import {
     type PostcodeQuestion,
     RemovedAddress,
 } from '@minomarkt/shared/shapes/addresses';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import {
     type ActionInput,
     type CodeInput,
-    isProblem,
+    type Id,
     Received,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
-import type { Id } from '@minomarkt/shared/shapes/basics';
+} from '@minomarkt/shared/shapes/basics';
 import {
     type AddCouponInput,
     type AddDishInput,
@@ -82,6 +81,7 @@ import {
     PrivacyAsked,
     type PrivacyInput,
 } from '@minomarkt/shared/shapes/privacy';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { RefusalInput } from '@minomarkt/shared/shapes/refusals';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
 import {

@@ -1,9 +1,9 @@
 import { keptTogether } from '@minomarkt/shared/amounts';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
-import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_NAME } from '@minomarkt/shared/values/lengths';
 import type { Locale } from '@minomarkt/shared/values/locale';
-import * as z from 'zod';
+import * as z from 'zod/mini';
 
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { wholeEmailWord } from '~/components/page/title-measure';
@@ -37,19 +37,22 @@ function requiredName(
     { account, signIn }: AddressTexts,
     name: 'displayName' | 'firstName' | 'lastName',
 ) {
-    return z
-        .string()
-        .trim()
-        .min(
+    return z.string().check(
+        z.trim(),
+        z.minLength(
             1,
             signIn('errors.required', {
                 field: account(`details.names.${name}`),
             }),
-        )
-        .max(LONGEST_NAME, signIn('errors.tooLong', { maximum: LONGEST_NAME }));
+        ),
+        z.maxLength(
+            LONGEST_NAME,
+            signIn('errors.tooLong', { maximum: LONGEST_NAME }),
+        ),
+    );
 }
 
-export const DetailsEntry = AddressEntry.extend({
+export const DetailsEntry = z.extend(AddressEntry, {
     currentPassword: z.string(),
     displayName: z.string(),
     email: z.string(),
@@ -58,7 +61,7 @@ export const DetailsEntry = AddressEntry.extend({
 });
 export type DetailsEntry = z.infer<typeof DetailsEntry>;
 
-export const DetailsDraft = DetailsEntry.partial();
+export const DetailsDraft = z.partial(DetailsEntry);
 
 export function isSameEmail(one: string, other: string): boolean {
     return one.trim().toLowerCase() === other.trim().toLowerCase();
@@ -68,28 +71,32 @@ export function checkedDetails(
     texts: AddressTexts & SignInTexts,
     { email: stored, hasPassword }: Pick<Account, 'email' | 'hasPassword'>,
 ) {
-    return DetailsEntry.extend({
-        address_1: optional(texts),
-        address_2: optional(texts),
-        city: optional(texts),
-        company: optional(texts),
-        displayName: requiredName(texts, 'displayName'),
-        email: emailField(texts),
-        firstName: requiredName(texts, 'firstName'),
-        lastName: requiredName(texts, 'lastName'),
-        phone: phoneOrNothing(texts),
-        postal_code: postcodeOrNothing(texts),
-    }).refine(
-        ({ currentPassword, email }) =>
-            !hasPassword ||
-            currentPassword !== '' ||
-            isSameEmail(email, stored),
-        {
-            error: texts.account('details.passwordForEmail'),
-            path: ['currentPassword'],
-            when: ({ value }) => DetailsEntry.safeParse(value).success,
-        },
-    );
+    return z
+        .extend(DetailsEntry, {
+            address_1: optional(texts),
+            address_2: optional(texts),
+            city: optional(texts),
+            company: optional(texts),
+            displayName: requiredName(texts, 'displayName'),
+            email: emailField(texts),
+            firstName: requiredName(texts, 'firstName'),
+            lastName: requiredName(texts, 'lastName'),
+            phone: phoneOrNothing(texts),
+            postal_code: postcodeOrNothing(texts),
+        })
+        .check(
+            z.refine(
+                ({ currentPassword, email }) =>
+                    !hasPassword ||
+                    currentPassword !== '' ||
+                    isSameEmail(email, stored),
+                {
+                    error: texts.account('details.passwordForEmail'),
+                    path: ['currentPassword'],
+                    when: ({ value }) => DetailsEntry.safeParse(value).success,
+                },
+            ),
+        );
 }
 
 export function detailsOf(
@@ -110,7 +117,9 @@ export function passwordChange(t: SignInWords) {
     return z.intersection(
         newPasswordEntry(t),
         z.object({
-            currentPassword: z.string().min(1, t('errors.currentPassword')),
+            currentPassword: z
+                .string()
+                .check(z.minLength(1, t('errors.currentPassword'))),
         }),
     );
 }

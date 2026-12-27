@@ -12,11 +12,11 @@ import {
 import { updateOrdersStep } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
-import { type Locale, StoredLocale } from '@minomarkt/shared/values/locale';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { CANCELLED_STATES } from '@minomarkt/shared/values/order-steps';
-import { LinkKind } from '@minomarkt/shared/values/people';
+import { AccountPlace, LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 

@@ -1,8 +1,5 @@
-import {
-    DetailFault,
-    ProblemCode,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';

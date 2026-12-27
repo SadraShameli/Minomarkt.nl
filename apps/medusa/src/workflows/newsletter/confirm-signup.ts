@@ -6,7 +6,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import type { CodeInput } from '@minomarkt/shared/shapes/answers';
+import type { CodeInput } from '@minomarkt/shared/shapes/basics';
 import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { RequestBox, SignupState } from '@minomarkt/shared/values/requests';

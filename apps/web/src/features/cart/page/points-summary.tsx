@@ -15,7 +15,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { useCart } from '~/features/cart/cart-provider';
-import { WishKind } from '~/features/cart/cart-wishes';
+import { WishKind } from '~/features/cart/wish-kind';
 import { holdPress } from '~/lib/press-guard';
 
 type Points = NonNullable<CartView['points']>;

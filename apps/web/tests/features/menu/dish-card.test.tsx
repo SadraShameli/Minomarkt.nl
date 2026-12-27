@@ -1,6 +1,6 @@
 import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
-import { ListName } from '@minomarkt/shared/shapes/measuring';
 import { DishAvailability, DishUnit } from '@minomarkt/shared/values/catalogue';
+import { ListName } from '@minomarkt/shared/values/measuring';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';

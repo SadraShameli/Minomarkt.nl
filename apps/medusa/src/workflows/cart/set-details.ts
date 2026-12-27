@@ -8,12 +8,9 @@ import {
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderingSettings } from '@minomarkt/shared/settings/ordering';
-import {
-    type CartDetails,
-    POINTS_DISCOUNT,
-    type SetDetailsInput,
-} from '@minomarkt/shared/shapes/cart';
-import { VatDay } from '@minomarkt/shared/values/order';
+import type { SetDetailsInput } from '@minomarkt/shared/shapes/cart';
+import type { CartDetails } from '@minomarkt/shared/shapes/cart-details';
+import { POINTS_DISCOUNT, VatDay } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';

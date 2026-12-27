@@ -12,11 +12,8 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { PRIVACY_FILE_MINUTES } from '@minomarkt/shared/link-validity';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    DEFAULT_LOCALE,
-    type Locale,
-    StoredLocale,
-} from '@minomarkt/shared/values/locale';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     LinkKind,

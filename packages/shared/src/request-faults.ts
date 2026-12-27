@@ -1,17 +1,14 @@
 import type * as z from 'zod';
 
-import {
-    DetailFault,
-    type ProblemCode,
-    type ProblemValues,
-} from './problems.ts';
+import type { RequestField } from './newsletter-field.ts';
+import { DetailFault, type ProblemCode } from './problems.ts';
 import { dayOfTyped, firstRequestDay } from './request-days.ts';
+import { RequestForms } from './request-forms.ts';
+import type { ProblemValues } from './shapes/problem.ts';
 import {
     CateringAnswers,
     ContactAnswers,
     NewsletterAnswers,
-    type RequestField,
-    RequestForms,
 } from './shapes/requests.ts';
 import { FormKind, RequestFieldKind } from './values/requests.ts';
 

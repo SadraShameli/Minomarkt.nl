@@ -1,9 +1,7 @@
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { Term } from '@minomarkt/shared/shapes/choices';
-import {
-    AllergenConsent,
-    type OwnAllergens,
-} from '@minomarkt/shared/shapes/own-dishes';
+import type { OwnAllergens } from '@minomarkt/shared/shapes/own-dishes';
+import { AllergenConsent } from '@minomarkt/shared/values/people';
 
 import { Panel, PanelTone } from '~/components/page/panels';
 import { PartMessages } from '~/components/part-messages';

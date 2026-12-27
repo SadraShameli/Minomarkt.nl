@@ -1,0 +1,58 @@
+import path from 'node:path';
+
+import {
+    browserCode,
+    browserStarts,
+    sitePages,
+} from '@minomarkt/web/tests/followed-imports';
+import { describe, expect, it } from 'vitest';
+
+const LATE_OR_ON_THE_SERVER =
+    /^(?:@payloadcms\/(?!live-preview-react$)|algoliasearch|altcha|libphonenumber-js|payload$|react-day-picker|react-instantsearch|sharp|svgo|vanilla-cookieconsent|zod$)/;
+
+const PAGES_WITH_PHONE = new Set(['[locale]/(site)/account/bewerken']);
+
+const SHOWN_AT_ONCE = [
+    'features/account/sign-in/sign-in-column.tsx',
+    'features/cart/page/cart-screen.tsx',
+    'features/checkout/checkout-form.tsx',
+    'features/menu/card/menu-card.tsx',
+    'features/menu/catalogue/browser-parts.ts',
+    'views/home/dishes/dish-show.tsx',
+];
+
+const pages = sitePages();
+
+describe('the code that a page loads at once', () => {
+    it.each(pages)('has no heavy package on $name', ({ name, starts }) => {
+        const { files, packages } = browserCode(browserStarts(starts), {
+            withLate: false,
+        });
+        const heavy = [...packages]
+            .filter(
+                ([address]) =>
+                    LATE_OR_ON_THE_SERVER.test(address) &&
+                    !(
+                        address.startsWith('libphonenumber-js') &&
+                        PAGES_WITH_PHONE.has(name)
+                    ),
+            )
+            .map(([address, way]) => `${way} > ${address}`);
+        expect(heavy).toEqual([]);
+        expect(files.size).toBeGreaterThan(1);
+    });
+
+    it.each(SHOWN_AT_ONCE)('has no zod in %s, which shows at once', (file) => {
+        const { packages } = browserCode(
+            [path.join(import.meta.dirname, '../../src', file)],
+            { withLate: false },
+        );
+        expect(packages.get('zod')).toBeUndefined();
+    });
+
+    it('is looked at for every page', () => {
+        expect(pages.map(({ name }) => name)).toContain(
+            '[locale]/(checkout)/afrekenen',
+        );
+    });
+});

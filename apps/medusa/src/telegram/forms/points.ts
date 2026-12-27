@@ -1,5 +1,5 @@
 import { ActionCode } from '@minomarkt/emails/chat/buttons';
-import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
+import { LONGEST_SHORT_REASON } from '@minomarkt/shared/values/lengths';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 

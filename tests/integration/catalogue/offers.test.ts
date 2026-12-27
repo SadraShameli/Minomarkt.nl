@@ -14,7 +14,8 @@ import {
 } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
 import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

@@ -10,10 +10,10 @@ import { cache } from 'react';
 import type { TrailLink } from '~/components/page/trail';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
-import {
-    type breadcrumbOf,
-    type Crumb,
-    type MetadataFacts,
+import type {
+    breadcrumbOf,
+    Crumb,
+    MetadataFacts,
 } from '~/features/findability';
 import { readInLanguage } from '~/features/findability/read-in-language';
 import type { RecordView } from '~/server/content-view';

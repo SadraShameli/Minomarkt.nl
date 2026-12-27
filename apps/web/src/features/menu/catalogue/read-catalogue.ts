@@ -4,7 +4,7 @@ import 'server-only';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
-import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 

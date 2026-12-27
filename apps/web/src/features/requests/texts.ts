@@ -1,20 +1,12 @@
-import {
-    DetailFault,
-    ProblemCode,
-    type ShopProblem,
-} from '@minomarkt/shared/problems';
+import type { RequestField } from '@minomarkt/shared/newsletter-field';
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { dayOfTyped } from '@minomarkt/shared/request-days';
 import type { RequestFault } from '@minomarkt/shared/request-faults';
-import {
-    isProblem,
-    type Received,
-    type Refusal,
-} from '@minomarkt/shared/shapes/answers';
+import { RequestForms } from '@minomarkt/shared/request-forms';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import type { Received } from '@minomarkt/shared/shapes/basics';
 import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
-import {
-    type RequestField,
-    RequestForms,
-} from '@minomarkt/shared/shapes/requests';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import {
     FormKind,
     RequestFieldKind,
@@ -22,10 +14,6 @@ import {
 } from '@minomarkt/shared/values/requests';
 
 import type { Translator } from '~/lib/i18n/translator';
-
-export const FORM_FIELD = 'form';
-export const TRAP_FIELD = 'mino_website';
-export const NEWSLETTER_ANCHOR = 'footer-newsletter';
 
 export type RequestEntry = Record<string, string>;
 

@@ -1,7 +1,8 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { type CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
-import { CartSubject } from '@minomarkt/shared/values/order';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { CartSubject, POINTS_DISCOUNT } from '@minomarkt/shared/values/order';
 
 import { MessageType, type ScreenMessage } from '~/components/messages';
 import {
@@ -14,7 +15,8 @@ import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
 import { routes } from '~/lib/routes';
 
 import { addedText, refusalText } from './cart-texts';
-import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
+import type { CartEvent, CartWish } from './cart-wishes';
+import { WishKind } from './wish-kind';
 
 export interface MessageFacts {
     readonly isCartPage: boolean;

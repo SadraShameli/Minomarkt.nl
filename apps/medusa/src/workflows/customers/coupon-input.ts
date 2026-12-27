@@ -1,7 +1,8 @@
 import { DiscountKind } from '@minomarkt/money';
-import { Day, LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
+import { Day } from '@minomarkt/shared/shapes/basics';
 import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
+import { LONGEST_NOTE } from '@minomarkt/shared/values/lengths';
+import { POINTS_DISCOUNT } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 const WHOLE_IN_HUNDREDTHS = 10_000;

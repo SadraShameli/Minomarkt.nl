@@ -3,8 +3,8 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText, keptTogether } from '@minomarkt/shared/amounts';
 import { dayText } from '@minomarkt/shared/format';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 

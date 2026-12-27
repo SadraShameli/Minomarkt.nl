@@ -1,9 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    DEFAULT_LOCALE,
-    type Locale,
-    StoredLocale,
-} from '@minomarkt/shared/values/locale';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';

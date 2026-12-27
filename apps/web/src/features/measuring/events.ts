@@ -1,12 +1,14 @@
-import type { ShopProblem } from '@minomarkt/shared/problems';
 import type {
     BrowserEvent,
-    DeliveryPlace,
-    FilterName,
-    ListName,
     MeasuredItem,
 } from '@minomarkt/shared/shapes/measuring';
-import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import {
+    BrowserEventName,
+    type DeliveryPlace,
+    type FilterName,
+    type ListName,
+} from '@minomarkt/shared/values/measuring';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 

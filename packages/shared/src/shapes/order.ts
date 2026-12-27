@@ -1,8 +1,7 @@
 import * as z from 'zod';
 
-import { ShopProblem } from '../problems.ts';
 import { DishUnit } from '../values/catalogue.ts';
-import { StoredLocale } from '../values/locale.ts';
+import { LONGEST_NOTE } from '../values/lengths.ts';
 import {
     AlertKind,
     MessageChannel,
@@ -36,18 +35,19 @@ import {
     Cents,
     Day,
     Id,
-    LONGEST_NOTE,
     Moment,
     Pieces,
     Reason,
     SignedCents,
 } from './basics.ts';
+import { ChosenTime } from './cart-details.ts';
 import { DishOrder, PackageOrder } from './cart.ts';
 import { OrderedPackage, Photo } from './catalogue.ts';
 import { ChoiceAnswers, OrderedChoices, Term } from './choices.ts';
+import { StoredLocale } from './locale.ts';
 import { MeasuredItem, OrderMeasuring, OrderOrigin } from './measuring.ts';
 import { Contact, ContactInput } from './people.ts';
-import { ChosenTime } from './pickup.ts';
+import { ShopProblem } from './problem.ts';
 import { ActorInput, NamedPerson } from './staff.ts';
 
 export const OrderLine = z.object({
@@ -101,7 +101,7 @@ const shared = {
     method: z.enum(PayMethod).nullable(),
     lines: z.array(OrderLine),
     amounts: Amounts,
-    pickup: ChosenTime.nullable(),
+    pickup: z.nullable(ChosenTime),
     contact: Contact,
     collector: z.object({ name: z.string(), phone: z.string() }).nullable(),
     placedAt: Moment,
@@ -180,7 +180,7 @@ export const HistoryEntry = z.discriminatedUnion('kind', [
     z.object({
         kind: z.literal(HistoryKind.Move),
         ...happened,
-        from: ChosenTime.nullable(),
+        from: z.nullable(ChosenTime),
         to: ChosenTime,
     }),
     z.object({
@@ -327,7 +327,7 @@ export const OrderInShort = z.object({
     payState: z.enum(PayState),
     way: z.enum(WayToPay),
     method: z.enum(PayMethod).nullable(),
-    pickup: ChosenTime.nullable(),
+    pickup: z.nullable(ChosenTime),
     placedAt: Moment,
     name: z.string(),
     phone: z.string(),

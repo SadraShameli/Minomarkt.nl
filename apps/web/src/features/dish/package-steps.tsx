@@ -98,7 +98,7 @@ function StepWords({
                 <span
                     aria-hidden
                     className={cn(
-                        'absolute -end-1 -top-1 grid size-size-24-26 place-items-center rounded-full bg-primary-700 text-white transition-[scale] duration-350 ease-soft motion-reduce:transition-none desktop:-end-2.5',
+                        'absolute -end-1 -top-1 grid size-size-24-26 place-items-center rounded-full bg-primary-700 text-white transition-[scale] duration-350 ease-soft desktop:-end-2.5',
                         !isDone && 'scale-0',
                     )}
                 >

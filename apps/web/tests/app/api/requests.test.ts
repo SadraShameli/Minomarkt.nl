@@ -1,4 +1,5 @@
-import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET as challenge } from '~/app/api/requests/challenge/route';

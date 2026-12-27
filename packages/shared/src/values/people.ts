@@ -114,3 +114,39 @@ export const SignInWay = {
 } as const;
 
 export type SignInWay = (typeof SignInWay)[keyof typeof SignInWay];
+
+export const AccountPlace = {
+    Dashboard: 'dashboard',
+    Checkout: 'checkout',
+    Addresses: 'adressen',
+    Preferences: 'voorkeuren',
+    Details: 'gegevens',
+} as const;
+
+export type AccountPlace = (typeof AccountPlace)[keyof typeof AccountPlace];
+
+export const GooglePurpose = {
+    SignIn: 'sign_in',
+    Connect: 'connect',
+} as const;
+
+export type GooglePurpose = (typeof GooglePurpose)[keyof typeof GooglePurpose];
+
+export const AllergenConsent = {
+    None: 'none',
+    Given: 'given',
+    ToAsk: 'to_ask',
+} as const;
+
+export type AllergenConsent =
+    (typeof AllergenConsent)[keyof typeof AllergenConsent];
+
+export const NewsletterChange = {
+    On: 'on',
+    Invited: 'invited',
+    Busy: 'busy',
+    Failed: 'failed',
+} as const;
+
+export type NewsletterChange =
+    (typeof NewsletterChange)[keyof typeof NewsletterChange];

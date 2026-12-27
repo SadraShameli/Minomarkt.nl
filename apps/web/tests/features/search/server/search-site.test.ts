@@ -1,6 +1,6 @@
 import { logger } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { ListGroup } from '@minomarkt/shared/values/search';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { searchSite } from '~/features/search/server';

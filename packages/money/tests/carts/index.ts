@@ -18,7 +18,6 @@ import type {
     LineAmounts,
     RateAmounts,
 } from '@minomarkt/shared/shapes/amounts';
-import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import type { RefundTarget } from '@minomarkt/shared/shapes/refund';
@@ -27,6 +26,7 @@ import {
     AmountPart,
     AmountRowKind,
     DepositMode,
+    POINTS_DISCOUNT,
     PointsExpiry,
 } from '@minomarkt/shared/values/order';
 

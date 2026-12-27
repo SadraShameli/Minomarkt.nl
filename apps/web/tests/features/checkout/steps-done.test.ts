@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { filledParts } from '~/features/checkout/filled-parts';
 import {
     CheckoutPart,
-    filledParts,
     NO_PART,
     partInView,
     partsDone,

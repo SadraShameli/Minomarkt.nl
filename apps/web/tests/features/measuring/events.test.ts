@@ -1,13 +1,13 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { BrowserEvent } from '@minomarkt/shared/shapes/measuring';
 import {
-    BrowserEvent,
     BrowserEventName,
     DeliveryPlace,
     FilterName,
     ListName,
     PaymentType,
     RejectReason,
-} from '@minomarkt/shared/shapes/measuring';
+} from '@minomarkt/shared/values/measuring';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { choiceCookie } from '@minomarkt/web/tests/cookies';

@@ -5,8 +5,8 @@ import type {
     Menu,
     Package,
 } from '@minomarkt/shared/shapes/catalogue';
-import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
+import { ListGroup } from '@minomarkt/shared/values/search';
 
 import { type ExtraWords, wordsOfName, wordsOfText } from './dish-words';
 import { GROUP_TITLES_IN } from './group-titles';

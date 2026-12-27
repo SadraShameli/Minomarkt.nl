@@ -10,11 +10,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import {
-    type CartNotes,
-    POINTS_DISCOUNT,
-    type ReopenedCart,
-} from '@minomarkt/shared/shapes/cart';
+import type { CartNotes, ReopenedCart } from '@minomarkt/shared/shapes/cart';
 import type {
     ChangedOrder,
     ReopenCartInput,
@@ -26,6 +22,7 @@ import {
     CancelCause,
     OrderState,
     PaymentState,
+    POINTS_DISCOUNT,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';

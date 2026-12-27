@@ -1,5 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { PaymentType, RejectReason } from '@minomarkt/shared/shapes/measuring';
+import { PaymentType, RejectReason } from '@minomarkt/shared/values/measuring';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 

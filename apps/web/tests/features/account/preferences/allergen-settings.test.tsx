@@ -1,10 +1,8 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Term } from '@minomarkt/shared/shapes/choices';
-import {
-    AllergenConsent,
-    type OwnAllergens,
-} from '@minomarkt/shared/shapes/own-dishes';
+import type { OwnAllergens } from '@minomarkt/shared/shapes/own-dishes';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { AllergenConsent } from '@minomarkt/shared/values/people';
 import {
     act,
     cleanup,

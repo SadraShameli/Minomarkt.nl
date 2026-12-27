@@ -8,8 +8,8 @@ import {
     CouponAddress,
     CouponMoment,
     ProblemCode,
-    type ShopProblem,
 } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { z } from 'zod';
 
 import { personKeys } from '~/lib/person-key';

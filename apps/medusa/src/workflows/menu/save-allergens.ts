@@ -6,13 +6,15 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import {
-    AllergenConsent,
-    type OwnAllergens,
-    type SaveAllergensInput,
+import type {
+    OwnAllergens,
+    SaveAllergensInput,
 } from '@minomarkt/shared/shapes/own-dishes';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import type { ActorKind } from '@minomarkt/shared/values/people';
+import {
+    type ActorKind,
+    AllergenConsent,
+} from '@minomarkt/shared/values/people';
 
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';

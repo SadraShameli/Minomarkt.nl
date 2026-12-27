@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import { AccountPlace } from '@minomarkt/shared/values/people';
 import { getLocale } from 'next-intl/server';
 import type { SearchParams } from 'nuqs/server';
 

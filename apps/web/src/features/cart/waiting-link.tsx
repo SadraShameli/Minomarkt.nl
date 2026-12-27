@@ -12,7 +12,7 @@ import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
 
 import type { CartStore } from './cart-store';
-import { WishKind } from './cart-wishes';
+import { WishKind } from './wish-kind';
 
 const WAITING_ADDRESSES: ReadonlySet<string> = new Set([
     routes.cart,

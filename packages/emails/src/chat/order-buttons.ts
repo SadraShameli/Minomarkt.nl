@@ -1,5 +1,5 @@
 import { momentOf } from '@minomarkt/shared/dates';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ORDER_STEPS } from '@minomarkt/shared/values/order-steps';
 

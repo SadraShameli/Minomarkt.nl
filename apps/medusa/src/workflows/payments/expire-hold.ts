@@ -15,8 +15,8 @@ import {
 import { addMinutes, momentOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { ExpireHoldInput } from '@minomarkt/shared/shapes/order';
-import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     OrderState,

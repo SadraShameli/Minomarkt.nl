@@ -1,6 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { AllergenConsent } from '@minomarkt/shared/shapes/own-dishes';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { AllergenConsent } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { readVisitorLists } from '~/features/menu/actions';

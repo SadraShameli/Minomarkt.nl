@@ -4,7 +4,7 @@ import type { CartDays } from '@minomarkt/shared/cart-days';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useCart } from '~/features/cart/cart-provider';
-import { WishKind } from '~/features/cart/cart-wishes';
+import { WishKind } from '~/features/cart/wish-kind';
 import { readCookie, writeCookie } from '~/features/consent/choice';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
