@@ -49,7 +49,7 @@ const config: NextConfig = {
         ]),
     outputFileTracingRoot: workspace,
     poweredByHeader: false,
-    reactCompiler: true,
+    reactCompiler: isProduction,
     skipTrailingSlashRedirect: true,
     turbopack: { root: workspace },
 };

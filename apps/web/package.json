@@ -11,7 +11,7 @@
         "build": "bun --bun next build",
         "content:photos": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts photos",
         "content:upgrade": "bun --bun payload run --disable-transpile ./src/content/tools/command.ts upgrade",
-        "dev": "bun --bun next dev",
+        "dev": "next dev",
         "start": "bun --bun next start",
         "typecheck": "bun --bun payload generate:types --disable-transpile && bun --bun next typegen && bun check --no-script --no-pretty"
     },
