@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
     drawnDishes,
     packedDishes,
-    sentencesOf,
+    textAfterContents,
 } from '~/features/dish/page/package-contents';
 
 import { sampleDish, samplePackage } from '../../../sample-dish';
@@ -93,13 +93,12 @@ describe('the contents of a package', () => {
         ]);
     });
 
-    it('divides the text after its first sentence', () => {
+    it('leaves out the first sentence, which names the dishes', () => {
         expect(
-            sentencesOf({ description: 'Twee pizza’s. Voor thuis! Lekker.' }),
-        ).toEqual({ first: 'Twee pizza’s.', rest: 'Voor thuis! Lekker.' });
-        expect(sentencesOf({ description: '' })).toEqual({
-            first: '',
-            rest: '',
-        });
+            textAfterContents({
+                description: 'Twee pizza’s. Voor thuis! Lekker.',
+            }),
+        ).toBe('Voor thuis! Lekker.');
+        expect(textAfterContents({ description: '' })).toBe('');
     });
 });

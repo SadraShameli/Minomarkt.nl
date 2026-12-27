@@ -24,7 +24,7 @@
 | Dangerous SVG | Payload refuses scripts, foreign content and `javascript:` in an SVG (read: `uploads/validateSvg.js`) | Cleaning before that check, with svgo |
 | All sizes, AVIF and WebP | `next/image` | The widths and one component |
 | Redirects | `@payloadcms/plugin-redirects`, which has Dutch texts | A target inside Medusa, see P25 |
-| Search title and description | `@payloadcms/plugin-seo`, which has Dutch texts | Nothing |
+| Search title and description of pages, articles and topics | `@payloadcms/plugin-seo`, which has Dutch texts | The checkbox "Niet in Google" (`meta.outOfGoogle`): `noindex`, and out of the sitemap and llms.txt |
 | Rich text | `@payloadcms/richtext-lexical` | The list of allowed parts |
 | Reading in the same process | Payload's Local API | One door, `server/content.ts` |
 | Caching | Next.js' cache with tags | The names of content.md |
@@ -149,7 +149,7 @@ Payload moves the child up when a folder is moved into a folder below it, and le
 | `menus` | place (main, footer, legal), items | One per place |
 | `menu-designs` | name, design, on, the settings of that design | Order by hand is the order on the menu board |
 | `media` | alternative text, only decoration, folder, focus point, old address | |
-| `redirects` | from, target (content, shop, own address), kind, made by, on | See P25 |
+| `redirects` | from, target (content, shop, own address, gone for good), lasting or temporary (308 or 307, empty when gone), made by, on | See P25 |
 | `unknown-addresses` | address, times, first seen, last seen | Read and delete only; a button makes a redirect of it |
 | `users` | Medusa id, name | Hidden |
 
@@ -181,7 +181,7 @@ A block stores Medusa ids only. The field `shopItems` (kind: dish, category or p
 
 ### Refreshing
 
-One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name, { expire: 0 })`, so the next visitor gets the new page at once (read: Next.js docs, `revalidateTag`). Two senders use it: the one subscriber in Medusa for `shop.dish.changed` and `shop.settings.changed` (no other part refreshes the site for these), and one hook for all Payload collections and globals. Payload also uses the address and not the function, because its planned job runs outside a request, where Next.js cannot clear a cache. Every cached read also ends after 60 seconds. While two versions of the site run during a release, the one that missed the message is at most those 60 seconds behind.
+One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name, { expire: 0 })`, so the next visitor gets the new page at once (read: Next.js docs, `revalidateTag`). Two senders use it: the one subscriber in Medusa for `shop.dish.changed` and `shop.settings.changed` (no other part refreshes the site for these), and one hook for all Payload collections and globals. Payload also uses the address and not the function, because its planned job runs outside a request, where Next.js cannot clear a cache. After 60 seconds a cached read counts as old. Next.js still gives that old answer once, to the next visitor, and renews it behind it (read: `unstable-cache.js`). So 60 seconds alone never bring a page that was missing: whoever fills the databases outside the programs tells the site. The start data does that itself at its end (`infra/start-data/run.ts`), and on the server `web` always starts after the data is in.
 
 ### Planning
 

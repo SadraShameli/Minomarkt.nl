@@ -28,6 +28,7 @@ export const DISH = {
 const ORDER_PAGE = /\/afrekenen\/order-received\/(\d+)\//;
 const PLACE_TIME = 30_000;
 const MESSAGE_TIME = 90_000;
+const TIMES_FOR_DELAYS = 3;
 
 const Order = z.object({
     pickup: ChosenTime,
@@ -58,7 +59,7 @@ async function chooseTime(page: Page): Promise<void> {
     const free = times.locator('option:enabled');
     await expect(free).not.toHaveCount(0);
     const value = await free
-        .nth(randomInt(await free.count()))
+        .nth(randomInt(Math.max(1, (await free.count()) - TIMES_FOR_DELAYS)))
         .getAttribute('value');
     await times.selectOption(value);
 }

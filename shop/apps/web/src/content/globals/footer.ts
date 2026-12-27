@@ -1,6 +1,7 @@
 import type { Field, GlobalConfig } from 'payload';
 
 import { GLOBAL_ACCESS } from '~/content/access/global';
+import { photo } from '~/content/fields/photo';
 import { GLOBAL_VERSIONS } from '~/content/versions';
 
 function switchField(
@@ -79,6 +80,12 @@ export const footer: GlobalConfig = {
             name: 'settings',
             type: 'group',
         },
+        photo({
+            description:
+                'Staat linksonder in de footer als Groot logo tonen aan staat. Leeg: het logo dat ook bovenaan de site staat.',
+            label: 'Groot logo',
+            name: 'largeLogo',
+        }),
     ],
     label: 'Footer',
     slug: 'footer',

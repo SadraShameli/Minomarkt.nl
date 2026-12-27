@@ -56,7 +56,7 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 | `shop.review.received`: alert | `privacy-requests`: waiting reviews without `review_new` | P21 |
 | `order_placed`, `purchase`, orders to Algolia | `outside-copies`, `findMissing` over 72 hours | P26 |
 | Brevo's contact after a pickup | `outside-copies`, `findMissing` | P22 |
-| `shop.dish.changed`: site, search lists, Merchant Center, checks of the dish | The site keeps nothing longer than 60 seconds; `outside-copies` rebuilds a part of the Algolia list, `refresh-search` all of it; the first step of `google-menu`; the job `offers` for `dish_no_vat` and `preorder_no_limit` | P06, P15, P27, P10 |
+| `shop.dish.changed`: site, search lists, Merchant Center, checks of the dish | The site keeps nothing longer than 60 seconds; `outside-copies` repairs both search lists every 5 minutes and makes a missing one again, `refresh-search` makes both again every night; the first step of `google-menu`; the job `offers` for `dish_no_vat` and `preorder_no_limit` | P06, P15, P27, P10 |
 | Medusa's events for products, variants, categories, tags, price lists and stock levels: sending `shop.dish.changed` | The same nets as the row above: 60 seconds at the site, `outside-copies` and `refresh-search`, `google-menu`, `offers` | P10 |
 | `shop.address.changed`, renamed addresses | `moved-addresses` | P25 |
 | `shop.settings.changed`: site, search, error reports | 60 seconds; `refresh-search`; `backup-check` writes the group `errors` in Redis again | P06, P15, P29 |

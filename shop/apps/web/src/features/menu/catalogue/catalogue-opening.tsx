@@ -57,7 +57,6 @@ export function CatalogueOpening({
                 >
                     <PickupStatus
                         className="min-[1001px]:max-[1140px]:min-h-[2lh]"
-                        hasClock
                         status={status}
                     />
                     {deliveryUrl !== '' && (

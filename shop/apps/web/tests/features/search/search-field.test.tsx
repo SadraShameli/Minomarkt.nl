@@ -65,6 +65,15 @@ it('keeps word and focus when the suggestions take over', async () => {
     ).resolves.toBeDefined();
 });
 
+it('has a button that clears a word, before the suggestions are there', async () => {
+    render(<SearchField {...usual} startWord="pizza" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Zoekterm wissen' }));
+    expect(screen.queryByRole('button')).toBeNull();
+    await expect(
+        screen.findByText('with focus', { exact: false }),
+    ).resolves.toBeDefined();
+});
+
 it('says so when the suggestions cannot be loaded, and stays', async () => {
     suggestions.fails = true;
     render(<SearchField {...usual} />);

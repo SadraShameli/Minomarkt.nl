@@ -35,7 +35,7 @@ export async function generateMetadata(
     props: ConfirmedPageProps,
 ): Promise<Metadata> {
     return {
-        referrer: 'no-referrer',
+        referrer: 'strict-origin',
         robots: { follow: false, index: false },
         title: RESULT_TEXTS[await readResult(props)].title,
     };

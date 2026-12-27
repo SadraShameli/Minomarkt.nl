@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { DownloadButton } from './download-button';
 
 export const metadata: Metadata = {
-    referrer: 'no-referrer',
+    referrer: 'strict-origin',
     robots: { follow: false, index: false },
     title: 'Mijn gegevens',
 };

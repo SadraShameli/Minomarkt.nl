@@ -35,7 +35,7 @@ Only after every line of the whole project is written, refactored and merged, an
 | 5 | Unit tests, and tests of modules and workflows against a started Medusa with an empty database, all with Vitest | All green |
 | 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit. If WebKit does not start on Bun: the same flows by hand in Safari on an iPhone and a Mac | All green, or every flow walked through and written down |
 | 7 | 50 people ordering at once (SC-006) | No lost or double order, no overbooked time, no server error |
-| 8 | Speed (SC-004, SC-005) | Cart and checkout twice as fast; page measures good |
+| 8 | Speed (SC-004, SC-005). `infra/final-round/page-speed/` visits the home page, `/producten/`, `/menu/`, a dish and the empty cart five times, first and repeated, as a phone, and compares the middle visit with the readings of today's shop in `today.json`. Both are measured on the same computer: on another one, first `bun infra/final-round/page-speed/main.ts today`. The round has invented dishes, so it is measured again at the rehearsals with `MOVED_SHOP_ADDRESS` | Cart and checkout twice as fast; page measures good; no page slower than today beyond the noise of today's readings |
 | 9 | Keyboard, screen reader, WCAG 2.2 AA with `@axe-core/playwright` (SC-013) | No finding |
 | 10 | Every old address (SC-008), also the 22 redirects and what Search Console knows. The round has invented dishes, so the whole list is opened at the rehearsals: `old-addresses.spec.ts` with `MOVED_SHOP_ADDRESS` against the shop with the moved data | Right page, at most one redirect |
 | 11 | Structured data per page type | No errors at Google's check |

@@ -11,7 +11,7 @@ import { checkOrderPass } from '~/server/shop';
 import type { SearchParams } from '~/views/types';
 
 export const metadata: Metadata = {
-    referrer: 'no-referrer',
+    referrer: 'strict-origin',
     robots: { follow: false, index: false },
     title: 'Testbestelling',
 };

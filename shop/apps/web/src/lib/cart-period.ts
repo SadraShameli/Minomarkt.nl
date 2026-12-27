@@ -3,7 +3,7 @@ export interface CartDays {
     readonly cartDaysAccount: number;
 }
 
-function daysText(days: number): string {
+export function daysText(days: number): string {
     return days === 1 ? '1 dag' : `${days} dagen`;
 }
 

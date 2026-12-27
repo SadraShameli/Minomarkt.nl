@@ -13,11 +13,15 @@ vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ store }),
 }));
 
+const VISIT = '__Host-mino_welcome';
+const CART = { ...EXAMPLE_CART, openOrder: null };
+
+let cookies: string;
 let visibility: DocumentVisibilityState;
 
 async function open(): Promise<void> {
     await act(async () => {
-        render(<RememberOffer />);
+        render(<RememberOffer daysKept={2} />);
         await Promise.resolve();
     });
 }
@@ -34,8 +38,13 @@ beforeEach(() => {
     vi.spyOn(document, 'visibilityState', 'get').mockImplementation(
         () => visibility,
     );
+    cookies = '';
+    vi.spyOn(document, 'cookie', 'get').mockImplementation(() => cookies);
+    vi.spyOn(document, 'cookie', 'set').mockImplementation((cookie) => {
+        cookies = cookie;
+    });
     store.settled.mockResolvedValue(true);
-    store.read.mockReturnValue({ cart: null });
+    store.read.mockReturnValue({ cart: CART });
 });
 
 afterEach(() => {
@@ -59,6 +68,7 @@ it('waits until a page that was loaded ahead is shown', async () => {
     });
     await open();
     expect(store.change).not.toHaveBeenCalled();
+    expect(cookies).toBe('');
 
     Reflect.deleteProperty(document, 'prerendering');
     await tell('prerenderingchange');
@@ -74,13 +84,23 @@ it('waits in a tab in the background', async () => {
     expect(store.change).toHaveBeenCalledOnce();
 });
 
-it('asks nothing when the cart knows the offer already', async () => {
-    store.read.mockReturnValue({
-        cart: {
-            ...EXAMPLE_CART,
-            welcome: { applied: false, missingCents: 0, remembered: true },
-        },
-    });
+it('keeps the visit at once, also without a cart', async () => {
+    store.settled.mockReturnValue(new Promise(() => undefined));
+    await open();
+    expect(cookies).toMatch(
+        /^__Host-mino_welcome=[\da-f-]{36}; Max-Age=172800; Path=\//,
+    );
+    expect(store.change).not.toHaveBeenCalled();
+});
+
+it('leaves the visit that the server kept as it is', async () => {
+    cookies = `${VISIT}=visit-0001`;
+    await open();
+    expect(cookies).toBe(`${VISIT}=visit-0001`);
+});
+
+it('changes nothing while there is no cart', async () => {
+    store.read.mockReturnValue({ cart: null });
     await open();
     expect(store.change).not.toHaveBeenCalled();
 });

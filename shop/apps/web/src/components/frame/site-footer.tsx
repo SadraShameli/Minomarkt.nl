@@ -1,5 +1,6 @@
-import type {
-    CompanyForSite,
+import type { Photo as PhotoShape } from '@minomarkt/shared/shapes/catalogue';
+import {
+    type CompanyForSite,
     SocialIcon,
 } from '@minomarkt/shared/shapes/site-settings';
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
@@ -33,6 +34,7 @@ export interface SiteFooterProps {
         ComponentProps<typeof OpeningStatus>,
         'days' | 'now' | 'otherDays'
     >;
+    readonly largeLogo: null | PhotoShape;
     readonly legalLinks: readonly LinkView[];
     readonly links: readonly LinkView[];
     readonly newsletter: FooterNewsletter | null;
@@ -40,7 +42,6 @@ export interface SiteFooterProps {
     readonly partners: readonly LogoView[];
     readonly routeAddress: null | string;
     readonly shopName: string;
-    readonly showsLogo: boolean;
     readonly showsSocials: boolean;
     readonly year: string;
 }
@@ -49,7 +50,6 @@ interface FooterStyle extends CSSProperties {
     readonly '--footer-rows': number;
 }
 
-const WHATSAPP: SocialIcon = 'whatsapp';
 const AS_LAYER =
     'in-[body:has([data-footer-layer])]:mt-0 in-[body:has([data-footer-layer])]:pt-[97px] in-[body:has([data-footer-layer])]:before:hidden desktop:in-[body:has([data-footer-layer])]:flex desktop:in-[body:has([data-footer-layer])]:mt-0 desktop:in-[body:has([data-footer-layer])]:flex-col desktop:in-[body:has([data-footer-layer])]:overflow-clip desktop:in-[body:has([data-footer-layer])]:pt-[120px] desktop:in-[body:has([data-footer-layer])]:pb-0 low:in-[body:has([data-footer-layer])]:pt-[112px] upright:in-[body:has([data-footer-layer])]:pt-[100px] upright:in-[body:has([data-footer-layer])]:pb-14';
 const LAST_OF_STACK =
@@ -159,7 +159,7 @@ function Visit({
 
 function Contact({ company }: { readonly company: CompanyForSite }) {
     const { email, phone, socials } = company;
-    const whatsapp = socials.find(({ icon }) => icon === WHATSAPP);
+    const whatsapp = socials.find(({ icon }) => icon === SocialIcon.WhatsApp);
 
     return (
         <FooterGroup className={ADDRESS} render={<address />}>
@@ -183,6 +183,17 @@ function Contact({ company }: { readonly company: CompanyForSite }) {
     );
 }
 
+function SocialSign({ icon }: { readonly icon: null | SocialIcon }) {
+    if (icon === null) {
+        return <Icon name={IconName.Outward} />;
+    }
+    return icon === SocialIcon.Map ? (
+        <Icon name={IconName.Pin} />
+    ) : (
+        <BrandIcon name={icon} />
+    );
+}
+
 function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
     if (socials.length === 0) {
         return null;
@@ -202,11 +213,7 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
                         key={url}
                         {...NEW_TAB}
                     >
-                        {icon ? (
-                            <BrandIcon name={icon} />
-                        ) : (
-                            <Icon name={IconName.Outward} />
-                        )}
+                        <SocialSign icon={icon} />
                     </a>
                 ))}
             </div>
@@ -314,6 +321,7 @@ function Legal({
 export function SiteFooter({
     company,
     hours,
+    largeLogo,
     legalLinks,
     links,
     newsletter,
@@ -321,7 +329,6 @@ export function SiteFooter({
     partners,
     routeAddress,
     shopName,
-    showsLogo,
     showsSocials,
     year,
 }: SiteFooterProps) {
@@ -371,12 +378,12 @@ export function SiteFooter({
                             shopName={shopName}
                             year={year}
                         />
-                        {showsLogo && company?.logo && (
+                        {largeLogo && (
                             <FooterLogo className="relative aspect-[420/181] h-[90px] desktop:col-start-1 desktop:row-start-1 desktop:h-auto desktop:w-[min(366px,calc(var(--footer-column)-36px))] desktop:max-[900px]:w-60">
                                 <Photo
                                     className="object-contain! object-left!"
                                     photo={{
-                                        ...company.logo,
+                                        ...largeLogo,
                                         alternativeText: shopName,
                                     }}
                                     sizes="(min-width: 801px) 366px, 209px"

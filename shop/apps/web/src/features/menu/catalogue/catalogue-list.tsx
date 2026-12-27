@@ -92,7 +92,7 @@ export function CatalogueList({
                         <ListEmpty heading={<h2 />} {...notice} />
                     </div>
                 ) : (
-                    <ul className="grid grid-cols-1 gap-[11px] desktop:grid-cols-3 desktop:gap-4 min-[1181px]:grid-cols-4">
+                    <ul className="grid grid-cols-2 gap-space-10 min-[600px]:grid-cols-3 min-[600px]:gap-space-14 large-text:grid-cols-1 min-[1001px]:gap-4 min-[1181px]:grid-cols-4">
                         {dishes.map(({ category, dish }, index) => (
                             <li key={dish.id}>
                                 <DishCard

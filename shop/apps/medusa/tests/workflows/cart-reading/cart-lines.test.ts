@@ -295,6 +295,25 @@ describe('a package', () => {
         ]);
     });
 
+    it('has choices only when one of its dishes requires one', () => {
+        const withGroup = (required: boolean) => [
+            makeDish('toast', {
+                choiceGroups: [makeGroup('sauce', { required })],
+                hasChoices: true,
+            }),
+            makeDish('fries'),
+        ];
+        const answers = [true, false].map(
+            (required) =>
+                toCartPackages(
+                    factsFor(copyRows('first', 0), withGroup(required), {
+                        packages: [LUNCH],
+                    }),
+                )[0]?.hasChoices,
+        );
+        expect(answers).toEqual([true, false]);
+    });
+
     it('is named when it left the menu or got other dishes', () => {
         const codesWith = (packages: readonly Package[]) =>
             toCartPackages(factsFor(rows, undefined, { packages })).flatMap(

@@ -65,6 +65,7 @@ interface AskedAccount {
 }
 
 interface Judged extends AskedAccount {
+    readonly getsLink: boolean;
     readonly isAsked: boolean;
     readonly isNew: boolean;
 }
@@ -126,7 +127,13 @@ const judgeAskedAccount = createStep(
             isUsable(asked.email) &&
             z.email().safeParse(asked.email).success &&
             (await findCustomerId(container, asked.email)) === null;
-        const judged: Judged = { ...asked, isAsked, isNew };
+        const { kinds } = await readSettings(SettingGroup.Messages);
+        const judged: Judged = {
+            ...asked,
+            getsLink: isNew && kinds[MessageKind.SignInLinkCheckout],
+            isAsked,
+            isNew,
+        };
         return new StepResponse(judged);
     },
 );
@@ -164,11 +171,17 @@ export const makeAccountFromOrder = createWorkflow(
                 dropMark(orderId);
             });
             when(
+                'the-new-account-gets-a-mail',
+                { found },
+                (given) => given.found.getsLink,
+            ).then(() => {
+                allowAccountMail(MessageKind.SignInLinkCheckout);
+            });
+            const newId = when(
                 'the-asked-account-is-new',
                 { found },
                 (given) => given.found.isNew,
             ).then(() => {
-                allowAccountMail(MessageKind.SignInLinkCheckout);
                 const authIdentityId = findLinkIdentity(found.email);
                 const customerId = makeAccount(
                     transform({ authIdentityId, found }, (given) => ({
@@ -191,6 +204,17 @@ export const makeAccountFromOrder = createWorkflow(
                     })),
                 );
                 settleOrderPoints(readPointsStep(orderId));
+                return customerId;
+            });
+            when(
+                'the-new-account-gets-a-link',
+                { found },
+                (given) => given.found.getsLink,
+            ).then(() => {
+                const customerId = transform(
+                    { newId },
+                    (given): string => given.newId ?? '',
+                );
                 const link = makeOneTimeLink(
                     transform({ customerId, found }, (given) => ({
                         kind: LinkKind.SignIn,
@@ -230,10 +254,6 @@ export async function giveAskedAccount(
     orderId: Id,
 ): Promise<boolean> {
     if (!(await isStillAsked(scope, orderId))) {
-        return false;
-    }
-    const { kinds } = await readSettings(SettingGroup.Messages);
-    if (!kinds[MessageKind.SignInLinkCheckout]) {
         return false;
     }
     const { email } = await readAskedAccount(scope, orderId);

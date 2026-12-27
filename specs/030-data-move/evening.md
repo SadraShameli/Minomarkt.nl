@@ -15,7 +15,9 @@ Real values stand only in `evening/evening-private.md` of the private folder. It
 
 | Name | Holds |
 | --- | --- |
-| `MOVE` | The private folder of the move |
+| `PRIVATE` | The private folder of the move, with the scripts and the invented shop |
+| `MOVE` | The encrypted place that `real.sh open` makes, with the same scripts and the real copy. Everything made from customer data stays in it |
+| `OLD_BACKUPS` | The folder with the backups on the old server |
 | `REPO`, `SHOP` | A clean checkout of exactly `COMMIT`, and its folder `shop` |
 | `COMMIT` | The whole commit that passed the final round |
 | `GITHUB_REPO` | The repository at GitHub, as `owner/name` |
@@ -48,6 +50,41 @@ ask() { inside postgres "gosu postgres psql --set=ON_ERROR_STOP=1 --tuples-only 
 4. The times "at most" and "ready by" stop the evening, not the wish to finish.
 5. Write down of every step when it started, when it ended and what was seen, in `reports/evening.md` of the private folder.
 
+## The copy of the live shop
+
+For the early run, both rehearsals and the evening it is the same. **OWNER says yes before each first command**, because it reads the live shop. On the old server it only reads: nothing is written, left behind, started or closed there.
+
+```bash
+bash "$PRIVATE/real.sh" open
+cd "$MOVE"
+bash real.sh fetch
+```
+
+| Part of `fetch` | What it does on the old server | What comes here |
+| --- | --- | --- |
+| `database` | `wp db export -` with `--single-transaction`: no table is locked, and no file is made there | `copy/real/old-shop.sql.gz`, and the moment at which it began in `copy/real/moment` |
+| `keys` | `wp config list` of the eight keys and salts and the start of the table names. Its database password and other keys are not read | `copy/real/keys.json` |
+| `site` | `rsync` reads the program: WordPress, plugins, theme, languages. Never `wp-config.php` | `copy/site` |
+| `photos` | `rsync` reads `uploads`, without smaller copies and logs | `copy/site/wp-content/uploads` |
+| `older` | `rsync` reads the backups | Only the prices of dishes and choices, in `copy/older-real`. The backups themselves are thrown away at once |
+
+- **On the way** everything goes through SSH. **Here** it stands in one encrypted image (AES-256) that only this account can open; its key is in the keychain and in no file. It is left out of Time Machine and of the search of this computer. The databases of the move run only on `127.0.0.1`.
+- **The loader** `bun copy/shop.ts load` puts the copy in a database of its own, with the keys of the old shop, and stops when a locked key does not open. In that copy no mail, no call to the outside and no job can start: the program runs in a sandbox that reaches this computer only. The one exception is the question to Mollie, only reading, and only with `MOVE_ASK_MOLLIE=1`.
+- **After work** `bash "$PRIVATE/real.sh" close`. The databases stop and the image is locked. `open` brings everything back.
+- **After use** `bash "$PRIVATE/real.sh" throw-away`: the image, its key, the databases and their volumes, in one command. It ends with "Nothing is left". After the early run and after each rehearsal, as soon as the report is read; the copy of the evening when the switch is final, on day 8, and never later.
+- `bash "$PRIVATE/real.sh" look` says what still exists.
+
+**One command from copy to comparison**, with the time of each step. It stops at the first fault and names it without values of customers; everything that was said stands inside the encrypted place:
+
+```bash
+export MOVE_SHOP_FOLDER="$SHOP" MOVE_REOPENS_AT="$OPENS_UTC" MOVE_ASK_MOLLIE=1 MOVE_PREPARED=yes
+bun rehearse.ts
+```
+
+`MOVE_PREPARED=none` only in the very first run, when there is no prepared shop. `--from=<step>` goes on after a repair: `databases`, `load`, `every field is known`, `export`, `mollie`, `move`, `compare`, `addresses`.
+
+**Prices of 30 days.** The backups on the old server go back about two weeks, and a "was" price needs 30 days. `bash "$PRIVATE/real.sh" prices` keeps the prices of one day, without anything of a customer. From the owner's yes on it runs once a day; `open` takes them along.
+
 ## Before the evening
 
 All of "Before the evening" in switch-plan.md is done. In particular these, because a step below depends on them:
@@ -56,10 +93,10 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | --- | --- | --- |
 | **The keys of the move are those of the new server.** In `write/.env-evening`: `SETTINGS_KEY`, `MFA_ENCRYPTION_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `ALTCHA_SECRET` and `PAYLOAD_SECRET` as in Dokploy. Made keys of the script itself make every taken-over key and second step unreadable | The query at the end of step 9 is good in the rehearsal | Lead |
 | **`PERSON_KEY` in Dokploy is the key of the old shop**, as export 01 gives it (`data.environment`). Without it no refusal counts any more | The hash of a known refusal is equal in both shops (`compare 12`) | Lead |
-| `write/.env-evening` names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The templates are made from `COMMIT`: `MOVE_SIDE=evening bun write/databases.ts up`, then `templates` | The last line of Payload says that all migrations were carried out, and both templates are there | Lead |
+| `write/.env-evening`, inside the encrypted place, names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The templates are made from `COMMIT`: `MOVE_SIDE=evening bun write/databases.ts up`, then `templates` | The last line of Payload says that all migrations were carried out, and both templates are there | Lead |
 | The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted | Read days before, with P30-T029. No rehearsal changes them | Lead |
 | All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos` | A run copies only new ones | Lead |
-| Copies of the old database of the last 30 days stand in one folder, each with its day in the name | The oldest is more than 30 days old | Lead |
+| Prices of the last 30 days are kept: from the backups (`fetch older`) and each day (`real.sh prices`) | The oldest in `copy/older-real` is more than 30 days old, or `write/decisions.json` says why not | Lead |
 | Images of `COMMIT` exist | The release looks at it itself, in step 13 | Lead |
 | `SHOP_LIVE` is `false`, and the description of `step` in Dokploy holds no `live` | Read at GitHub and in Dokploy | Lead |
 | Staff know: nobody works in the old dashboard after 20:45, and all tabs of it are closed | Said | **OWNER** |
@@ -73,7 +110,7 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 Planned 20:30 | at most 15 min | ready by 20:45 | measured: – | decides: **OWNER**
 
 ```bash
-mkdir -p "$MOVE/evening/out" "$MOVE/copy/real"
+bash "$PRIVATE/real.sh" open
 git -C "$REPO" fetch origin
 git -C "$REPO" log --oneline 156c3785..origin/release
 gh variable list --repo "$GITHUB_REPO"
@@ -102,13 +139,13 @@ Read how the server's list of jobs starts WP-CLI (`ssh -n "$OLD" 'crontab -l'`, 
 Planned 20:45 | at most 10 min | ready by 20:55 | measured: – | decides: **OWNER**
 
 ```bash
-git -C "$REPO" worktree add -b evening-no-push "$MOVE/evening/no-push" origin/release
+git -C "$REPO" worktree add -b evening-no-push "$PRIVATE/evening/no-push" origin/release
 ```
 
 In `.github/workflows/deploy-theme.yml` of that folder, take out `push:` with everything below it, up to `concurrency:`. `workflow_dispatch:` stays. Then:
 
 ```bash
-cd "$MOVE/evening/no-push"
+cd "$PRIVATE/evening/no-push"
 git diff --stat
 git add .github/workflows/deploy-theme.yml
 git commit --message 'ci: start the old deploy only by hand'
@@ -183,7 +220,7 @@ The question needs the list of unpaid orders, and that comes from the copy. So *
 ```bash
 cd "$MOVE"
 export MOVE_SIDE=evening MOVE_ASK_MOLLIE=1
-export MOVE_NOW="$(TZ=Europe/Amsterdam date +%Y-%m-%dT%H:%M:%S%z | sed 's/..$/:&/')"
+export MOVE_NOW="$(cat copy/real/moment)"
 export MOVE_REOPENS_AT="$OPENS_UTC" MOVE_OLDER_FOLDER="$MOVE/copy/older-real"
 export MOVE_UPLOADS_FOLDER="$MOVE/copy/site/wp-content/uploads" MOVE_PREPARED=yes
 rm -rf export/out
@@ -211,26 +248,24 @@ The database, at once after step 5:
 
 ```bash
 cd "$MOVE"
-ssh -n "$OLD" "php -d disable_functions= /usr/local/bin/wp-cli-2.12.0.phar --path='$OLD_SITE' db export - --single-transaction --quick --add-drop-table | gzip" > copy/real/old-shop.sql.gz
-gzip -dc copy/real/old-shop.sql.gz | tail -n 5 | grep 'Dump completed'
+bash real.sh fetch database keys site
+bun copy/shop.ts load
 ```
-
-`WAITS` P30-T026: loading this copy. Today `copy/shop.ts load` knows only the invented shop. For a real one it must take `copy/real/`, keep the invented copy apart, and have the keys and salts of the old shop's own `wp-config.php`, or no key can be read. The command comes here.
 
 Then step 6, and the photos that are new since yesterday:
 
 ```bash
-rsync -a --delete --exclude 'mino-avif/' --stats "$OLD:$OLD_SITE/wp-content/uploads/" "$MOVE_UPLOADS_FOLDER/"
+bash real.sh fetch photos older
 ```
 
 Compare the copy with the old shop:
 
 ```bash
 ssh "$OLD" "MINO_MOVE=1 wp --path='$OLD_SITE' eval-file -" < evening/newest.php
-bun copy/shop.ts wp eval-file "$MOVE/evening/newest.php"
+bun copy/shop.ts wp eval-file evening/newest.php
 ```
 
-- **Good:** `Dump completed`, and both commands print the same line: number of orders, newest order and number of customers.
+- **Good:** `Loaded the real copy`, with all locked keys open, and both commands print the same line: number of orders, newest order and number of customers.
 - **When it fails:** copy again, once. Still wrong at 22:25: open the old shop, another evening.
 
 ### 8. New databases, and what was prepared
@@ -273,9 +308,9 @@ bun write/run.ts
 bun compare/run.ts 01 14
 ```
 
-`WAITS` P30-T026: the last writer, `links`, is not there yet. Without it `write/run.ts` refuses to start.
+Steps 8 to 10 without the server are also one command, `bun rehearse.ts --from=databases`, with the time of each step.
 
-The exports run again as a whole, because all files must be of one copy and one moment; `write/run.ts` refuses files of another copy or moment, and a missing file. Keep the same `MOVE_NOW`. `17` has no export, so it is not in the list.
+The last writer is `old-dates`: it gives dishes, packages, categories, terms, choices, versions and prices their old dates. The exports run again as a whole, because all files must be of one copy and one moment; `write/run.ts` refuses files of another copy or moment, and a missing file. Keep the same `MOVE_NOW`. `17` has no export, so it is not in the list.
 
 - **Good:** `00` names no unknown table, option or field. Every export ends without `STOP`. The last line of the move is `MOVE ready in ...s`. In each report `written` plus `skipped` is `read`, and each reason is known from the rehearsals. The comparison of 01 and 14 is `GREEN`: each prepared member of staff, second step, key and permission is there once.
 - **OWNER**, only when the move stops at something a person must decide: two customers with one address in two spellings, or an order that does not add up. The answer goes in `export/decisions.json` or `write/decisions.json`.
@@ -690,8 +725,6 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 
 | Step | Waits for | What comes here |
 | --- | --- | --- |
-| 7 | P30-T026 | Loading a real copy, with the salts of the old shop |
-| 9 | P30-T026 | The last writer, `links`, that gives rows their old dates |
 | 9, 10 | P30-T022 | The whole comparison |
 | 16 | P30-T029 | The exact commands for the address records, after reading them |
 | Way back 2, part 8, and way back 3 | P30-T023 | The commands, their times and their report |
