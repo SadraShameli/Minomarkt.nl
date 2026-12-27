@@ -10,12 +10,15 @@
     "dependencies": {
         "@minomarkt/shared": "workspace:*",
         "@napi-rs/keyring": "2.1.3",
+        "@point-of-sale/receipt-printer-encoder": "4.0.1",
         "iconv-lite": "catalog:",
+        "pngjs": "7.0.0",
         "puppeteer-core": "catalog:",
         "zod": "catalog:"
     },
     "devDependencies": {
         "@types/bun": "catalog:",
+        "@types/pngjs": "6.0.5",
         "typescript": "catalog:"
     }
 }

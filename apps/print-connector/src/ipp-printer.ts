@@ -6,21 +6,21 @@ import type {
     PrinterAdapter,
     PrinterSubmission,
 } from './printer-adapter.ts';
-import type { ReceiptPdf } from './receipt-pdf.ts';
+import type { ReceiptDrawing } from './receipt-drawing.ts';
 
 export class IppPrinter implements PrinterAdapter {
     public constructor(
         private readonly ipp: IppClient,
-        private readonly pdf: ReceiptPdf,
+        private readonly drawing: ReceiptDrawing,
     ) {}
 
     public async preflight(): Promise<void> {
-        this.pdf.requireBrowser();
+        this.drawing.requireBrowser();
         await this.ipp.requireReady();
     }
 
     public async prepare(job: ClaimedJob): Promise<PreparedPrint> {
-        return { bytes: await this.pdf.render(job), job };
+        return { bytes: await this.drawing.pdf(job), job };
     }
 
     public async submit({

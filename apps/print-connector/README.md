@@ -6,16 +6,28 @@ De namen, adressen en stationcodes hieronder zijn voorbeelden.
 
 ## Wat je nodig hebt
 
-| Wat                                                  | Waarvoor                                                                     |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [Bun](https://bun.sh) en deze map, met `bun install` | Het programma zelf                                                           |
-| Een printer in het netwerk                           | Zie de tabel hieronder. Een printer met alleen usb werkt niet                |
-| Chrome of Edge, versie 111 of nieuwer                | Alleen voor een printer met `ipp`. Een oudere versie tekent de bon niet goed |
+| Wat                                                  | Waarvoor                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [Bun](https://bun.sh) en deze map, met `bun install` | Het programma zelf                                                                                      |
+| Een printer in het netwerk                           | Zie de tabel hieronder. Een printer met alleen usb werkt niet                                           |
+| Chrome of Edge, versie 111 of nieuwer                | Voor elke printer: het tekent de bon. Een oudere versie doet dat niet goed. Op Windows staat Edge er al |
 
 | Adres van de printer                                | Soort                                                                         |
 | --------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `ipp://printer.example.test/ipp/print` of `ipps://` | Een printer die PDF aanneemt, op 80 mm of A4                                  |
 | `tcp://printer.example.test:9100`                   | Een bonprinter met ESC/POS, 48 tekens breed. Met `--cut` snijdt hij de bon af |
+
+### Letters die de printer niet kent
+
+Een klant kan zijn naam of opmerking in het Arabisch, Perzisch, Oekraïens, Pools of Turks schrijven. Er valt nooit stil een letter weg.
+
+| Soort printer                              | Wat hij afdrukt                                                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `ipp` of `ipps`                            | Altijd de getekende bon, met elke letter                                                                                              |
+| `tcp`, elke letter past in codetabel 858   | De bon als tekst: snel en scherp. Hierin passen Nederlands, Duits, Engels en het euroteken                                            |
+| `tcp`, één letter of emoji past er niet in | De hele bon als tekening, 576 punten breed. De connector vertaalt of raadt niets. Een emoji wordt een klein plaatje in grijze puntjes |
+
+Een getekende bon op een `tcp`-printer is voor papier van 80 mm. Is hij langer dan ongeveer een meter, dan drukt de printer hem niet af en zegt de pagina "Bonnen" waarom. De letters komen van de computer zelf. Windows en macOS hebben ze al.
 
 ## Een computer koppelen
 
@@ -51,7 +63,7 @@ try {
 De sleutel staat daarna in de sleutelhanger van macOS of in Referentiebeheer van Windows, vast aan het adres van de winkel en de stationcode. Zet hem nooit in een snelkoppeling, taak of bestand. Geef elke computer een eigen station.
 
 5. Sluit het venster met de sleutel en kies het station als standaard bij "Printerinstellingen".
-6. Druk één bon af en kijk of hij goed uit de printer komt. Zet pas daarna het automatisch vrijgeven aan.
+6. Druk één bon af en kijk of hij goed uit de printer komt. Druk bij een `tcp`-printer ook een bon af met een opmerking in het Arabisch. Zet pas daarna het automatisch vrijgeven aan.
 
 ## Starten
 
@@ -112,23 +124,26 @@ Zet hem aan met `launchctl bootstrap gui/$(id -u) PAD-VAN-HET-BESTAND`.
 
 Een computer blijft gekoppeld zolang het adres van de winkel, de stationcode en de sleutel gelijk blijven. Een ouder programma vraagt op een adres dat niet meer bestaat, en drukt dan niets af. Werk daarom elke computer bij:
 
-1. Haal de nieuwste versie op en voer daar `bun install` uit.
-2. Stop de taak of LaunchAgent.
-3. Kijk of het pad van het programma en de werkmap kloppen met hierboven. Laat `--site`, `--station` en `--printer` precies zoals ze waren.
-4. Start de taak en kijk of de pagina "Bonnen" binnen 45 seconden "Printer verbonden" zegt.
+1. Kijk of Chrome of Edge erop staat, ook bij een `tcp`-printer. Zonder een van de twee vraagt het programma niet om bonnen.
+2. Haal de nieuwste versie op en voer daar `bun install` uit.
+3. Stop de taak of LaunchAgent.
+4. Kijk of het pad van het programma en de werkmap kloppen met hierboven. Laat `--site`, `--station` en `--printer` precies zoals ze waren.
+5. Start de taak en kijk of de pagina "Bonnen" binnen 45 seconden "Printer verbonden" zegt.
 
 Opnieuw koppelen is niet nodig. Laat het lijstje van het programma staan, in `~/Library/Application Support/MinoPrintConnector/` of `%LOCALAPPDATA%\MinoPrintConnector\`.
 
 ## Als er iets misgaat
 
-| Wat je ziet                                      | Wat je doet                                                                                                                 |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| "Connector offline"                              | Kijk of de computer aan staat, is aangemeld en internet heeft. Start de taak opnieuw                                        |
-| "De printer reageert niet."                      | Kijk naar stroom, papier, netwerk en het adres van de printer                                                               |
-| "Printserver heeft de aanvraag geweigerd (401)." | Het station is ingetrokken of de sleutel klopt niet. Koppel een nieuw station                                               |
-| "Mislukt"                                        | De bon is zeker niet afgedrukt. Kies "Opnieuw proberen"                                                                     |
-| "Kijk of de bon eruit kwam"                      | De bon is misschien wel afgedrukt. Kijk eerst bij de printer. Ligt hij er niet, kies dan "Opnieuw proberen" en bevestig het |
-| "Bestelling gewijzigd"                           | Annuleer de taak en kies "Nieuwe afdrukopdracht"                                                                            |
-| "De bon kon niet als PDF worden voorbereid."     | Werk Chrome of Edge bij, of geef het pad op met `--browser`                                                                 |
+| Wat je ziet                                        | Wat je doet                                                                                                                 |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| "Connector offline"                                | Kijk of de computer aan staat, is aangemeld en internet heeft. Start de taak opnieuw                                        |
+| "De printer reageert niet."                        | Kijk naar stroom, papier, netwerk en het adres van de printer                                                               |
+| "Printserver heeft de aanvraag geweigerd (401)."   | Het station is ingetrokken of de sleutel klopt niet. Koppel een nieuw station                                               |
+| "Mislukt"                                          | De bon is zeker niet afgedrukt. Kies "Opnieuw proberen"                                                                     |
+| "Kijk of de bon eruit kwam"                        | De bon is misschien wel afgedrukt. Kijk eerst bij de printer. Ligt hij er niet, kies dan "Opnieuw proberen" en bevestig het |
+| "Bestelling gewijzigd"                             | Annuleer de taak en kies "Nieuwe afdrukopdracht"                                                                            |
+| "De bon kon niet worden getekend."                 | Werk Chrome of Edge bij, of geef het pad op met `--browser`                                                                 |
+| "Installeer Chrome of Edge"                        | Zet een van de twee op de computer, of geef het pad op met `--browser`. Tot dan drukt het station niets af                  |
+| "De bon is te lang om als tekening af te drukken." | Lees de bestelling op het scherm                                                                                            |
 
 Verwijder nooit het lijstje van het programma om een bon nog eens te laten afdrukken: het voorkomt dubbele bonnen. "Verzonden" betekent dat de printer de bon heeft gekregen, niet dat er papier uit kwam.
