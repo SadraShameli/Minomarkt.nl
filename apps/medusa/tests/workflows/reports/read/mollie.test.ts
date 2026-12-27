@@ -234,6 +234,31 @@ describe('compareWithMollie', () => {
         ).toEqual([reason]);
     });
 
+    it('says that money the bank returned must still go back', async () => {
+        const id = await paid('molpay_1');
+        const returned: PretendOrder = {
+            ...SOLD,
+            chargebacks: [{ cents: 1090, reversedOn: '2027-01-20' }],
+            rows: [
+                saleOf(1090),
+                { kind: AmountRowKind.Chargeback, cents: -1090 },
+                { kind: AmountRowKind.ChargebackReversed, cents: 1090 },
+                {
+                    kind: AmountRowKind.Change,
+                    cents: -300,
+                    source: 'chargeb_1001_0',
+                },
+            ],
+        };
+        const report = await compareWithMollie(
+            shopWith([returned], [id]),
+            JANUARY,
+        );
+        expect(rowsOf(report, 'Verschil per bestelling')).toEqual([
+            ['#1001', 790, 1090, 'Nog terug te betalen'],
+        ]);
+    });
+
     it('adds two parts of one refund together', async () => {
         const id = await paid('molpay_1');
         const answer = await refundPayment({

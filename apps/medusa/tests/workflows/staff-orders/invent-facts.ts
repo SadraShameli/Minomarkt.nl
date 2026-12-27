@@ -31,6 +31,7 @@ import type {
 } from '~/workflows/staff-orders/read/order-facts';
 import type {
     CashRow,
+    ChargebackRow,
     OnlinePayment,
     RefundRow,
 } from '~/workflows/staff-orders/read/order-money';
@@ -109,6 +110,22 @@ export function inventPayment(
         made_at: at('10:01'),
         paid_at: at('10:02'),
         ended_at: at('10:02'),
+        ...values,
+    };
+}
+
+export function inventChargeback(
+    values: Partial<ChargebackRow> = {},
+): ChargebackRow {
+    return {
+        ...stored,
+        id: 'chargeb_one',
+        mollie_id: 'chb_invented',
+        mollie_payment_id: 'molpay_one',
+        amount_cents: 1090,
+        charged_back_on: '2027-01-12',
+        reversed_on: null,
+        lines: null,
         ...values,
     };
 }

@@ -34,6 +34,7 @@ export {
 export {
     centsLeftOn,
     centsOfPieces,
+    leftOfLines,
     lineAmountsOf,
     NOTHING_CHARGED_BACK,
     type OrderedLine,

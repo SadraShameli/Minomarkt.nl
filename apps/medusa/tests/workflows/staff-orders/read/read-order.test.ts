@@ -2,6 +2,7 @@ import {
     at,
     inventBooking,
     inventCash,
+    inventChargeback,
     inventFacts,
     inventLine,
     inventPayment,
@@ -399,6 +400,39 @@ describe('the money of an order', () => {
         });
     });
 
+    it.each([
+        ['while the bank has the money', null, [], 500],
+        [
+            'after the bank gave more back than the order costs',
+            '2027-01-20',
+            [
+                ledgerRow(AmountRowKind.ChargebackReversed, 2300),
+                ledgerRow(AmountRowKind.Change, -1210),
+            ],
+            0,
+        ],
+    ])('collects what is sold again %s', (_when, reversedOn, rows, cents) => {
+        const money = {
+            chargebacks: [
+                inventChargeback({
+                    amount_cents: 2300,
+                    reversed_on: reversedOn,
+                }),
+            ],
+            ledger: [
+                ledgerRow(AmountRowKind.Sale, 2300),
+                ledgerRow(AmountRowKind.Chargeback, -2300),
+                ledgerRow(AmountRowKind.Change, 500),
+                ledgerRow(AmountRowKind.Reversed, -500),
+                ...rows,
+            ],
+            lines: [inventLine({ net_cents: 1590 })],
+            online: [inventPayment({ amount_cents: 2300 })],
+        };
+        const record = inventRecord({ state: OrderState.NotPickedUp });
+        expect(read({ money, record }).toCollectCents).toBe(cents);
+    });
+
     it('counts cash that was taken back as still to receive', () => {
         const cash = [
             inventCash({
@@ -555,20 +589,7 @@ describe('what needs attention', () => {
     it('is a waiting refund, a chargeback and money that is not booked', () => {
         const order = read({
             money: {
-                chargebacks: [
-                    {
-                        amount_cents: 1090,
-                        charged_back_on: '2027-01-12',
-                        created_at: at('10:00'),
-                        deleted_at: null,
-                        id: 'chargeb_one',
-                        lines: null,
-                        mollie_id: 'chb_invented',
-                        mollie_payment_id: 'molpay_one',
-                        reversed_on: null,
-                        updated_at: at('10:00'),
-                    },
-                ],
+                chargebacks: [inventChargeback()],
                 online: [
                     inventPayment(),
                     inventPayment({

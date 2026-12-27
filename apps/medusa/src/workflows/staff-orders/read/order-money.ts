@@ -124,12 +124,17 @@ export function moneyForStaff(
         chargebacks: rows.chargebacks,
     };
     const money = addUpMoney(facts);
+    const lastSale = standing.findLastIndex(
+        ({ kind }) => kind === AmountRowKind.Sale,
+    );
     const reversedCents = -netOf(
-        standing.filter(({ kind }) => kind === AmountRowKind.Reversed),
+        standing
+            .slice(lastSale + 1)
+            .filter(({ kind }) => kind === AmountRowKind.Reversed),
     );
     const owedAfterAll =
         state === OrderState.NotPickedUp && reversedCents > 0
-            ? facts.totalCents - money.paidCents + money.differenceBackCents
+            ? money.openCents + reversedCents
             : 0;
     return {
         ...money,

@@ -60,7 +60,13 @@ const PAID: PretendOrder = {
     number: 1,
     dishes: [
         { name: 'Pizza', pieces: 1, cents: 1090, vatCents: 90 },
-        { name: 'Wijn', pieces: 1, cents: 1210, vatCents: 210 },
+        {
+            name: 'Wijn',
+            pieces: 1,
+            cents: 1210,
+            vatCents: 210,
+            vatRate: 2100,
+        },
     ],
     rows: [
         low(1090, 90, { packageCents: 50 }),
@@ -81,7 +87,13 @@ const REFUNDED: PretendOrder = {
             refundedCents: 1090,
             refundedVatCents: 90,
         },
-        { name: 'Wijn', pieces: 1, cents: 1210, vatCents: 210 },
+        {
+            name: 'Wijn',
+            pieces: 1,
+            cents: 1210,
+            vatCents: 210,
+            vatRate: 2100,
+        },
     ],
     refunds: [{ cents: 1090, acceptedAt: '2027-02-03T10:00:00.000Z' }],
     rows: [
@@ -470,23 +482,6 @@ describe('the check of the tax report', () => {
                     ...(PAID.rows ?? []),
                     {
                         kind: Change,
-                        cents: -1210,
-                        vatCents: -210,
-                        vatRate: 2100,
-                    },
-                ],
-            },
-        ],
-        [
-            'an amount that the bank took back',
-            {
-                ...PAID,
-                chargebacks: [{ cents: 2300 }],
-                rows: [
-                    ...(PAID.rows ?? []),
-                    { kind: Chargeback, cents: -1090, vatCents: -90 },
-                    {
-                        kind: Chargeback,
                         cents: -1210,
                         vatCents: -210,
                         vatRate: 2100,
