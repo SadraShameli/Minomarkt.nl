@@ -1,9 +1,13 @@
+'use client';
+
 import { Panel, Panels } from '~/components/page/panels';
 import { Skeleton } from '~/components/ui/skeleton';
 import {
     ACCOUNT_OPENING,
     ACCOUNT_ROOM,
 } from '~/features/account/frame/account-frame';
+import { AccountNavigation } from '~/features/account/frame/account-navigation';
+import { useKnownVisitor } from '~/features/account/frame/known-visitor';
 import { NeedsScripts } from '~/features/account/frame/needs-scripts';
 import { SECTION_LOOKS } from '~/features/account/frame/section-looks';
 import type { AccountSection } from '~/features/account/frame/sections';
@@ -19,6 +23,8 @@ export function AccountWaiting({
 }: {
     readonly section: AccountSection;
 }) {
+    const { isSignedIn, showsPoints } = useKnownVisitor();
+
     return (
         <Panels aria-busy className={ACCOUNT_ROOM}>
             <Panel
@@ -29,11 +35,13 @@ export function AccountWaiting({
                 <span className="sr-only" role="status">
                     Even geduld
                 </span>
-                <div aria-hidden className={cn('noscript:hidden', FADES)}>
-                    <Skeleton className="h-12 w-full max-w-[720px] rounded-pill" />
-                    <Skeleton className="mt-8 h-size-48-56 w-[62%] max-w-[460px]" />
-                    <Skeleton className="mt-space-14-16 h-6 w-[84%] max-w-[380px] rounded-corner-10-12" />
-                </div>
+                {isSignedIn && (
+                    <AccountNavigation
+                        section={section}
+                        showsPoints={showsPoints}
+                    />
+                )}
+                <div aria-hidden className="h-size-104-120" />
             </Panel>
             <Panel>
                 <div

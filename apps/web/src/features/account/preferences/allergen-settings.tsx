@@ -23,7 +23,6 @@ import { Checkbox } from '~/components/ui/checkbox';
 import {
     Field,
     FieldContent,
-    FieldDescription,
     FieldError,
     FieldLabel,
 } from '~/components/ui/field';
@@ -41,7 +40,6 @@ import { cn } from '~/lib/utils';
 
 import {
     CONSENT_MISSING,
-    CONSENT_NOTE,
     CONSENT_QUESTION,
     refusalText,
     SAVED,
@@ -50,7 +48,7 @@ import {
 
 const ALLERGEN = cn(
     toggleVariants(),
-    'relative mb-0 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-ring) has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:[&>svg]:block',
+    'relative mb-0 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-ring) has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 has-data-checked:[&>svg]:block',
 );
 
 interface AllergenSettingsProps {
@@ -114,7 +112,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
         send({
             allergenIds: [...chosenIds],
             consent: true,
-            consentText: `${CONSENT_QUESTION} ${CONSENT_NOTE}`,
+            consentText: CONSENT_QUESTION,
         });
     }
 
@@ -161,7 +159,6 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                         />
                         <FieldContent>
                             <FieldLabel>{CONSENT_QUESTION}</FieldLabel>
-                            <FieldDescription>{CONSENT_NOTE}</FieldDescription>
                             {isConsentMissing && (
                                 <FieldError>{CONSENT_MISSING}</FieldError>
                             )}

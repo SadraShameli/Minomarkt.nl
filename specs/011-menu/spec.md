@@ -50,7 +50,6 @@ Texts of the consent, all new:
 | Part                   | Text                                                                                                                                   |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Box, not ticked        | "Ja, bewaar mijn allergenen. Dit zijn gezondheidsgegevens. We gebruiken ze alleen om je te waarschuwen bij gerechten en bestellingen." |
-| Below it               | "Je kunt dit altijd intrekken. Dan verwijderen we je lijst meteen."                                                                    |
 | Saving without the box | "Geef eerst toestemming, anders mogen we je allergenen niet bewaren."                                                                  |
 | Withdrawing            | Button "Toestemming intrekken"; after it "Je allergenen zijn verwijderd. We waarschuwen je niet meer."                                 |
 
