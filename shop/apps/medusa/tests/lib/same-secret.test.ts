@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isSameSecret } from '../../src/lib/same-secret.ts';
+import { isSameSecret } from '~/lib/same-secret';
 
 describe('isSameSecret', () => {
     it('accepts only the secret itself', () => {

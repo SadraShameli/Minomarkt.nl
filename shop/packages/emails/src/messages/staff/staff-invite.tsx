@@ -7,12 +7,12 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { LinkMail } from '../../layout/link-mail.tsx';
-import { onDashboard } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
-import { untilExpired } from '../../lib/useful.ts';
-import { PersonalLinkValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { LinkMail } from '@minomarkt/emails/layout/link-mail';
+import { onDashboard } from '@minomarkt/emails/lib/addresses';
+import { withShopName } from '@minomarkt/emails/lib/subject';
+import { untilExpired } from '@minomarkt/emails/lib/useful';
+import { PersonalLinkValues } from '@minomarkt/emails/lib/values';
 
 export const staffInvite = defineMessage({
     kind: MessageKind.StaffInvite,

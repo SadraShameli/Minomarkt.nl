@@ -2,8 +2,8 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
 
-import { confirmSignup } from '../../../../../workflows/newsletter/confirm-signup.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+import { confirmSignup } from '~/workflows/newsletter/confirm-signup';
+import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
     { body, scope }: MedusaRequest<unknown>,

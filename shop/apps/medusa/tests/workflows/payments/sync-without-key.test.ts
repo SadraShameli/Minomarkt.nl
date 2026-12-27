@@ -2,32 +2,32 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import { isMollieOff } from '../../../src/modules/mollie/client.ts';
+import { throwProblem } from '~/lib/problem';
+import { isMollieOff } from '~/modules/mollie/client';
 import {
     planChargebacks,
     planOutsideRefunds,
-} from '../../../src/workflows/payments/sync-outside.ts';
-import { syncPayments } from '../../../src/workflows/payments/sync-payments.ts';
+} from '~/workflows/payments/sync-outside';
+import { syncPayments } from '~/workflows/payments/sync-payments';
 
-vi.mock('../../../src/modules/mollie/client.ts', () => ({
+vi.mock('~/modules/mollie/client', () => ({
     isMollieOff: vi.fn(),
 }));
-vi.mock('../../../src/workflows/payments/attempts.ts', () => ({
+vi.mock('~/workflows/payments/attempts', () => ({
     OPEN_ATTEMPTS: [],
 }));
-vi.mock('../../../src/workflows/payments/handle-message.ts', () => ({
+vi.mock('~/workflows/payments/handle-message', () => ({
     handleMessage: vi.fn(),
 }));
-vi.mock('../../../src/workflows/payments/settle-payment.ts', () => ({
+vi.mock('~/workflows/payments/settle-payment', () => ({
     askMollie: vi.fn(),
 }));
-vi.mock('../../../src/workflows/payments/sync-outside.ts', () => ({
+vi.mock('~/workflows/payments/sync-outside', () => ({
     planChargebacks: vi.fn(),
     planOpenChargebacks: async () => [],
     planOutsideRefunds: vi.fn(),
 }));
-vi.mock('../../../src/workflows/payments/sync-refunds.ts', () => ({
+vi.mock('~/workflows/payments/sync-refunds', () => ({
     planDifferences: async () => [],
     planFailedRefunds: async () => [],
     planRefunds: async () => [],
@@ -35,7 +35,7 @@ vi.mock('../../../src/workflows/payments/sync-refunds.ts', () => ({
     planReturns: async () => [],
     planUntoldRefunds: async () => [],
 }));
-vi.mock('../../../src/workflows/payments/stopped-work.ts', () => ({
+vi.mock('~/workflows/payments/stopped-work', () => ({
     planStoppedWork: async () => [],
 }));
 

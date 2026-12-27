@@ -9,8 +9,8 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { staffOrders } from '../../../apps/medusa/src/api/rules/staff-orders.ts';
-import { Access } from '../../../apps/medusa/src/api/rules/types.ts';
+import { staffOrders } from '@minomarkt/medusa/src/api/rules/staff-orders';
+import { Access } from '@minomarkt/medusa/src/api/rules/types';
 import { dashboard, readLog } from '../access/own-staff.ts';
 import { signInAs } from '../settings/settings-page.ts';
 import { forgetSharedLimits } from '../requests/requests.ts';

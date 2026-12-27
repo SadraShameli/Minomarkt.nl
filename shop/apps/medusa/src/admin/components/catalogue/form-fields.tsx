@@ -3,7 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { fromLocal, toLocal } from '../../lib/local-moment.ts';
+import { fromLocal, toLocal } from '~/admin/lib/local-moment';
 import {
     CALM_WHEN_WRONG,
     type ControlProps,

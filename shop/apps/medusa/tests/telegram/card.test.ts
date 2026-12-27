@@ -10,9 +10,9 @@ import {
     orderScreen,
     readMark,
     writeMark,
-} from '../../src/telegram/card.ts';
-import { toText } from '../../src/telegram/screen-text.ts';
-import { assembleOrder } from '../../src/workflows/staff-orders/read/read-order.ts';
+} from '~/telegram/card';
+import { toText } from '~/telegram/screen-text';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 import {
     at,
     inventBooking,

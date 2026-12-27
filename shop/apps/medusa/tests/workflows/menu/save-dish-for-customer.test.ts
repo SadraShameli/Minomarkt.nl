@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { roomAt } from '../../../src/workflows/menu/save-dish-for-customer.ts';
+import { roomAt } from '~/workflows/menu/save-dish-for-customer';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 

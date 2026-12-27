@@ -5,10 +5,10 @@ import {
     judgeCopy,
     judgePhotos,
     judgeRestoreTest,
-} from '../../../src/workflows/running/read-backup-state.ts';
+} from '~/workflows/running/read-backup-state';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/modules/system/index.ts', () => ({
+vi.mock('~/modules/system/index', () => ({
     SYSTEM_MODULE: 'system',
 }));
 

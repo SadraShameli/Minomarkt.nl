@@ -22,8 +22,8 @@ import type {
 } from '@minomarkt/shared/shapes/cart';
 import { z } from 'zod';
 
-import { withCartLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { withCartLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
 import { CHECKED_LINES } from '../hooks/cart-lines.ts';
 import { CHECKED_COUPONS } from './check-coupon.ts';
 import { type AcceptedLine, isSameDish } from './check-line.ts';

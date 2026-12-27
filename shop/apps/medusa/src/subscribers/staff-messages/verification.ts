@@ -4,9 +4,9 @@ import { AuthWorkflowEvents } from '@medusajs/framework/utils';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
-import { listen } from '../../lib/listen.ts';
-import { findStaff } from '../../workflows/staff-messages/find-staff.ts';
-import { queueStaffMessage } from '../../workflows/staff-messages/queue-staff-message.ts';
+import { listen } from '~/lib/listen';
+import { findStaff } from '~/workflows/staff-messages/find-staff';
+import { queueStaffMessage } from '~/workflows/staff-messages/queue-staff-message';
 
 const EMAIL_ENTITY = 'email';
 

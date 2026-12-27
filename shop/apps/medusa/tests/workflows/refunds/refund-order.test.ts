@@ -3,20 +3,20 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { describe, expect, it, vi } from 'vitest';
 
-import { isCancel } from '../../../src/workflows/refunds/preview-refund.ts';
+import { isCancel } from '~/workflows/refunds/preview-refund';
 import {
     refundToSave,
     stockToGiveBack,
-} from '../../../src/workflows/refunds/refund-order.ts';
+} from '~/workflows/refunds/refund-order';
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
 }));
-vi.mock('../../../src/workflows/refunds/cancel-order.ts', () => ({
+vi.mock('~/workflows/refunds/cancel-order', () => ({
     startCancel: vi.fn(),
 }));
 

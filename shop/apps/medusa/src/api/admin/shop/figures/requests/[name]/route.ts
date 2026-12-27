@@ -7,8 +7,8 @@ import type { ReportView } from '@minomarkt/shared/shapes/report';
 import {
     readAsked,
     readRequested,
-} from '../../../../../../workflows/reports/report-query.ts';
-import { answerReport } from '../../answer.ts';
+} from '~/workflows/reports/report-query';
+import { answerReport } from '~/api/admin/shop/figures/answer';
 
 export async function GET(
     request: AuthenticatedMedusaRequest,

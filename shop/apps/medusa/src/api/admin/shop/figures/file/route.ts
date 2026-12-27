@@ -5,23 +5,23 @@ import type {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Channel } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../../../../lib/problem.ts';
-import { actorOf } from '../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { throwProblem } from '~/lib/problem';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     kindOf,
     TAX_KINDS,
-} from '../../../../../workflows/reports/asked-report.ts';
-import { noteStoredDownload } from '../../../../../workflows/reports/make-report.ts';
+} from '~/workflows/reports/asked-report';
+import { noteStoredDownload } from '~/workflows/reports/make-report';
 import {
     readAsked,
     StoredFileQuestion,
-} from '../../../../../workflows/reports/report-query.ts';
+} from '~/workflows/reports/report-query';
 import {
     openStoredFile,
     readFileState,
-} from '../../../../../workflows/reports/stored-file.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+} from '~/workflows/reports/stored-file';
+import { readBody } from '~/workflows/settings/input';
 import { answerFile, sendReportFile } from '../answer.ts';
 
 async function answerStored(

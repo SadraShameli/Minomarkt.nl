@@ -3,11 +3,11 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineAlertMail } from '../../layout/alert-mail.tsx';
-import { onSite } from '../../lib/addresses.ts';
-import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { momentText } from '../../lib/dutch.ts';
-import { untilExpired } from '../../lib/useful.ts';
+import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
+import { onSite } from '@minomarkt/emails/lib/addresses';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { momentText } from '@minomarkt/emails/lib/dutch';
+import { untilExpired } from '@minomarkt/emails/lib/useful';
 
 export const shopMailboxConfirm = defineAlertMail({
     kind: MessageKind.ShopMailboxConfirm,

@@ -11,11 +11,11 @@ import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import type { OrderRow } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
 import { bookingOfNow } from './order-facts.ts';
 import { readInShort } from './order-in-short.ts';
 

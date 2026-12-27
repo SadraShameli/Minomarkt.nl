@@ -1,11 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
-import { eraseSignups } from '../../newsletter/end-signups.ts';
+import { eraseSignups } from '~/workflows/newsletter/end-signups';
 import {
     eraseRequestsOfPerson,
     findRequestsOfPerson,
     type RequestPerson,
-} from '../../requests/person-requests.ts';
+} from '~/workflows/requests/person-requests';
 import { keysOf } from './people.ts';
 import {
     done,

@@ -5,13 +5,13 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { config, findOrderAlerts } from '../../jobs/order-alerts.ts';
+import { config, findOrderAlerts } from '~/jobs/order-alerts';
 import {
     findReminders,
     type OnlyOrder,
     sendReminders,
-} from '../../workflows/order-messages/send-reminders.ts';
-import { findRecord } from '../../workflows/staff-orders/read/find-record.ts';
+} from '~/workflows/order-messages/send-reminders';
+import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import {
     defineCommand,
     defineWork,

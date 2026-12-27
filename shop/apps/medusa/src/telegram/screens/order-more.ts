@@ -21,11 +21,11 @@ import {
 import { ORDER_STEPS } from '@minomarkt/shared/values/order-steps';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readProblem } from '../../lib/problem.ts';
-import { mayPrint } from '../../modules/printing/job-machine.ts';
-import { readShopDetails } from '../../workflows/messages/shop-details.ts';
-import { NOT_PICKED_UP_YET } from '../../workflows/orders/move-order.ts';
-import { readOrder } from '../../workflows/staff-orders/read/read-order.ts';
+import { readProblem } from '~/lib/problem';
+import { mayPrint } from '~/modules/printing/job-machine';
+import { readShopDetails } from '~/workflows/messages/shop-details';
+import { NOT_PICKED_UP_YET } from '~/workflows/orders/move-order';
+import { readOrder } from '~/workflows/staff-orders/read/read-order';
 import { openPersonal } from '../access.ts';
 import { toTimes } from '../ask-new-time.ts';
 import { isFinished } from '../card.ts';

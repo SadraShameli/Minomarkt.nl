@@ -24,30 +24,30 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
     ChangeWork,
     type OrderMenu,
-} from '../../../../workflows/staff-orders/shapes.ts';
-import { OwnerOnly } from '../../../components/access/owner-only.tsx';
-import { useConfirmedAction } from '../../../components/access/use-confirmed-action.tsx';
-import { ChangeCompare } from '../../../components/orders/change-compare.tsx';
-import { Choices } from '../../../components/orders/order-form/choices.tsx';
+} from '~/workflows/staff-orders/shapes';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { ChangeCompare } from '~/admin/components/orders/change-compare';
+import { Choices } from '~/admin/components/orders/order-form/choices';
 import {
     Dishes,
     LineFrame,
-} from '../../../components/orders/order-form/dishes.tsx';
+} from '~/admin/components/orders/order-form/dishes';
 import {
     answersFromOrder,
     type DraftLine,
     toOrder,
-} from '../../../components/orders/order-form/draft.ts';
-import { WayChoice } from '../../../components/orders/order-form/payment.tsx';
+} from '~/admin/components/orders/order-form/draft';
+import { WayChoice } from '~/admin/components/orders/order-form/payment';
 import {
     Problem,
     type Refused,
-} from '../../../components/orders/order-form/problem.tsx';
-import { useMenu } from '../../../components/orders/order-form/use-menu.ts';
-import { askOrders, ORDER_ADDRESSES } from '../../../lib/orders/api.ts';
-import { useLatest } from '../../../lib/orders/use-latest.ts';
-import { useOrder } from '../../../lib/orders/use-order.ts';
-import { useOrderAnswer } from '../../../lib/orders/use-order-answer.ts';
+} from '~/admin/components/orders/order-form/problem';
+import { useMenu } from '~/admin/components/orders/order-form/use-menu';
+import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { useLatest } from '~/admin/lib/orders/use-latest';
+import { useOrder } from '~/admin/lib/orders/use-order';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 interface ChangedLine {
     readonly choices?: ChoiceAnswers;

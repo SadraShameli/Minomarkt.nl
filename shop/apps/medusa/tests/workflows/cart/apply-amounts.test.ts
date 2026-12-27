@@ -18,9 +18,9 @@ import {
     discountOrderOf,
     undoAmounts,
     type WrittenAmounts,
-} from '../../../src/workflows/cart/apply-amounts.ts';
-import type { CheckedCoupon } from '../../../src/workflows/cart/check-coupon.ts';
-import { NEW_NOTES } from '../../../src/workflows/cart/read-cart.ts';
+} from '~/workflows/cart/apply-amounts';
+import type { CheckedCoupon } from '~/workflows/cart/check-coupon';
+import { NEW_NOTES } from '~/workflows/cart/read-cart';
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const SETTINGS: AmountSettings = {

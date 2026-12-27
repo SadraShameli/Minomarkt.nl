@@ -16,7 +16,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
+import { withCatalogueLock } from '~/lib/locks';
 import { logAction } from '../access/log-action.ts';
 import { requireSubject } from './dish-variant.ts';
 import { dropVariants } from './drop-variants.ts';

@@ -6,23 +6,23 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type OpenedCoupon,
     readCoupon,
-} from '../../../../../workflows/customers/read/coupons.ts';
-import type { SavedCoupon } from '../../../../../workflows/customers/save-coupon.ts';
+} from '~/workflows/customers/read/coupons';
+import type { SavedCoupon } from '~/workflows/customers/save-coupon';
 import {
     NothingElse,
     PageQuestion,
     readAct,
-} from '../../../../../workflows/customers/staff-act.ts';
+} from '~/workflows/customers/staff-act';
 import {
     ChangeCouponInput,
     startChangingCoupon,
     startDeletingCoupon,
-} from '../../../../../workflows/customers/start-coupon.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+} from '~/workflows/customers/start-coupon';
+import { readBody } from '~/workflows/settings/input';
 
 export async function GET(
     { auth_context: auth, params, query, scope }: AuthenticatedMedusaRequest,

@@ -5,7 +5,7 @@ import { updateCartPromotionsWorkflow } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { checkWithRemembered } from '../cart/apply-remembered.ts';
 import { SHOP_COUPONS } from '../cart/check-coupon.ts';
 import { readCart } from '../cart/read-cart.ts';

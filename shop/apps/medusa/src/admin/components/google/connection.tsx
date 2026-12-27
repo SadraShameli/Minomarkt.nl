@@ -20,7 +20,7 @@ import {
     ConnectionOutcome,
     GoogleConnectionState,
     PermissionState,
-} from '../../../lib/google/permissions.ts';
+} from '~/lib/google/permissions';
 import { askShop } from '../access/ask-shop.ts';
 
 const CONNECT = '/admin/shop/google/connect';

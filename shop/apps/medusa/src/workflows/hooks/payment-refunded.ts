@@ -12,8 +12,8 @@ import {
 } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 import { readRows, rowsOfSource } from '../place/write-amount-rows.ts';
 import { bookRefund } from '../refunds/book-refund.ts';
 import type { RefundRow } from '../refunds/refund-shares.ts';

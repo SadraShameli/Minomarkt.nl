@@ -16,13 +16,13 @@ import {
     BoardFilter,
     BoardShown,
     readBoard,
-} from '../../workflows/staff-orders/read/board.ts';
-import type { SeveralAnswer } from '../../workflows/staff-orders/shapes.ts';
+} from '~/workflows/staff-orders/read/board';
+import type { SeveralAnswer } from '~/workflows/staff-orders/shapes';
 import {
     askToHandOver,
     carryOutHandOver,
     MOST_ORDERS,
-} from '../../workflows/staff-orders/step-many.ts';
+} from '~/workflows/staff-orders/step-many';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import { orQuestion } from '../confirm.ts';

@@ -11,18 +11,18 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../../../../lib/problem.ts';
-import { LEDGER_MODULE } from '../../../../../modules/ledger/index.ts';
-import type { LedgerService } from '../../../../../modules/ledger/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import type { LedgerService } from '~/modules/ledger/service';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../../../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { shortDayText } from '../../../../../workflows/reports/read/view.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
-import { setVatRate } from '../../../../../workflows/vat/set-vat-rate.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { shortDayText } from '~/workflows/reports/read/view';
+import { readBody } from '~/workflows/settings/input';
+import { setVatRate } from '~/workflows/vat/set-vat-rate';
 
 const RATE_PARTS = 100;
 

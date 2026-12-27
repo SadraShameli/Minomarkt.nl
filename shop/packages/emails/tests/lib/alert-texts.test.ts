@@ -2,8 +2,8 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { describe, expect, it } from 'vitest';
 
-import { settingsOfService, setupText } from '../../src/lib/alert-texts.ts';
-import { KeyedService, KeyFault } from '../../src/lib/alerts.ts';
+import { settingsOfService, setupText } from '@minomarkt/emails/lib/alert-texts';
+import { KeyedService, KeyFault } from '@minomarkt/emails/lib/alerts';
 
 function textsOf(service: KeyedService, fault: KeyFault): readonly string[] {
     return setupText({ alert: AlertKind.KeysUnreadable, fault, service })

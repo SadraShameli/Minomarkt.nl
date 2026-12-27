@@ -12,13 +12,13 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { ReviewRequestState } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { REVIEWS_MODULE } from '../../modules/reviews/index.ts';
-import type { ReviewsService } from '../../modules/reviews/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { withOrderLock } from '~/lib/locks';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { ReviewsService } from '~/modules/reviews/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 
 const MINUTES_PER_HOUR = 60;

@@ -5,17 +5,17 @@ import { JobState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { findMissingDocuments } from '../../../apps/medusa/src/jobs/missing-documents.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
+import { findMissingDocuments } from '@minomarkt/medusa/src/jobs/missing-documents';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import {
     handleJob,
     JobWork,
-} from '../../../apps/medusa/src/workflows/printing/handle-print-job.ts';
-import { printFirst } from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
+} from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
+import { printFirst } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import { inventDish, type InventedDish } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {

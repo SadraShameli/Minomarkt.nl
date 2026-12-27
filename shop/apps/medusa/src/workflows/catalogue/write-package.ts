@@ -3,8 +3,8 @@ import { ProductStatus } from '@medusajs/framework/utils';
 import type { WorkflowData } from '@medusajs/framework/workflows-sdk';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 
-import { PACKAGES_MODULE } from '../../modules/packages/index.ts';
-import type { PackagesService } from '../../modules/packages/service.ts';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import type { PackagesService } from '~/modules/packages/service';
 import { requirePublishablePackage } from './may-publish.ts';
 import {
     planProduct,

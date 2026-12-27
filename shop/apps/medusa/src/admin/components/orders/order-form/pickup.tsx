@@ -6,10 +6,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { DayAnswer } from '../../../lib/orders/answers.ts';
-import { ORDER_ADDRESSES } from '../../../lib/orders/api.ts';
-import { ORDER_KEYS } from '../../../lib/orders/query-keys.ts';
-import { readOrders } from '../../../lib/orders/read.ts';
+import { DayAnswer } from '~/admin/lib/orders/answers';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { readOrders } from '~/admin/lib/orders/read';
 
 interface PickupProps {
     readonly chosen: ChosenTime | null;

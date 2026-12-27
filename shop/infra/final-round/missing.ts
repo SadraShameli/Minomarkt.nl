@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { type Flow, type FlowHome, FLOWS, FlowTag } from '../../tests/flows.ts';
+import { type Flow, type FlowHome, FLOWS, FlowTag } from '@minomarkt/tests/flows';
 
 export const SHOP_FOLDER = resolve(import.meta.dirname, '../..');
 export const BROWSER_TESTS = 'tests/e2e';

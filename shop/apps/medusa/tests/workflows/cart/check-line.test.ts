@@ -8,13 +8,13 @@ import type {
 } from '@minomarkt/shared/shapes/choices';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     addingLines,
     nextPosition,
     rememberAction,
-} from '../../../src/workflows/cart/change-cart.ts';
-import { requireLooseLine } from '../../../src/workflows/cart/change-line.ts';
+} from '~/workflows/cart/change-cart';
+import { requireLooseLine } from '~/workflows/cart/change-line';
 import {
     answersFrom,
     checkLines,
@@ -22,13 +22,13 @@ import {
     type LineChange,
     type SaleNow,
     type WantedLine,
-} from '../../../src/workflows/cart/check-line.ts';
+} from '~/workflows/cart/check-line';
 import {
     type CartRow,
     NEW_NOTES,
-} from '../../../src/workflows/cart/read-cart.ts';
-import { rememberRemoved } from '../../../src/workflows/cart/remove-line.ts';
-import { notesAfterRestoring } from '../../../src/workflows/cart/restore-line.ts';
+} from '~/workflows/cart/read-cart';
+import { rememberRemoved } from '~/workflows/cart/remove-line';
+import { notesAfterRestoring } from '~/workflows/cart/restore-line';
 import { cartWith, rowOf } from './shop-cart.ts';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');

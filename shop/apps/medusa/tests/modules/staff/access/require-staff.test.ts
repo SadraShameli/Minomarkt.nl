@@ -6,13 +6,13 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     requireStaff,
     requireStaffSettingUp,
-} from '../../../../src/modules/staff/access/require-staff.ts';
-import { STAFF_MODULE } from '../../../../src/modules/staff/index.ts';
-import type { NewLogRow } from '../../../../src/modules/staff/service.ts';
+} from '~/modules/staff/access/require-staff';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { NewLogRow } from '~/modules/staff/service';
 
 const ROLE_CHANGED_AT = new Date('2027-01-09T12:00:00.400Z');
 const SECOND_OF_CHANGE = Math.floor(ROLE_CHANGED_AT.getTime() / 1000);

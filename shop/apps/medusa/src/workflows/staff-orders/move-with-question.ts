@@ -12,11 +12,11 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { chosenTimeOf } from '../../modules/pickup/times.ts';
-import { askConfirmation } from '../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { chosenTimeOf } from '~/modules/pickup/times';
+import { askConfirmation } from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
+import { readSettings } from '~/modules/system/settings/read';
 import { readMovableOrder } from '../orders/move-booking.ts';
 import { moveOrder, NOT_PICKED_UP_YET } from '../orders/move-order.ts';
 import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';

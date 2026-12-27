@@ -4,9 +4,9 @@ import { Modules } from '@medusajs/framework/utils';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { orderAgain } from '../../../apps/medusa/src/workflows/account/order-again.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { orderAgain } from '@minomarkt/medusa/src/workflows/account/order-again';
 import { makeDish, Visitor } from '../cart/cart-shop.ts';
 import { inputFor, newCart, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';

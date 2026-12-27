@@ -13,9 +13,9 @@ import {
     PaymentState,
 } from '@minomarkt/shared/values/order';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
 import { readAttempts } from '../payments/attempts.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
 import { settlePayment } from '../payments/settle-payment.ts';

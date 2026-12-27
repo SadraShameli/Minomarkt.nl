@@ -11,13 +11,13 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { correctStep } from '../../../apps/medusa/src/workflows/orders/correct-step.ts';
-import { handOver } from '../../../apps/medusa/src/workflows/orders/hand-over.ts';
-import { readOrderMoney } from '../../../apps/medusa/src/workflows/place/read-order-money.ts';
-import { startCancel } from '../../../apps/medusa/src/workflows/refunds/cancel-order.ts';
-import { readOrder } from '../../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
+import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
+import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { type StartedShop, startShop } from '../start.ts';
 import { askedBy, inventStaff, problemOf } from './invented-order.ts';
 import {

@@ -16,7 +16,7 @@ import { ActorKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readSettings } from '~/modules/system/settings/read';
 import { NEW_NOTES } from './read-cart.ts';
 
 const COUNTRY = 'nl';

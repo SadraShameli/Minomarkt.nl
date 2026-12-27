@@ -5,13 +5,13 @@ import type {
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     SaveDishChoicesBody,
     type SavedDishChoices,
     startSavingDishChoices,
-} from '../../../../../../workflows/catalogue/save-dish-choices.ts';
-import { readInput } from '../../../../../read-input.ts';
+} from '~/workflows/catalogue/save-dish-choices';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

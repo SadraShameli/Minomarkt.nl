@@ -9,12 +9,12 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem } from '../../lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     actorOf,
     writeLog,
     writeRefused,
-} from '../../modules/staff/access/log.ts';
+} from '~/modules/staff/access/log';
 import type { GonePart } from './gone-parts.ts';
 
 export const CatalogueWork = {

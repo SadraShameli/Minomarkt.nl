@@ -14,30 +14,30 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import {
     type CorrectStepBody,
     startCorrecting,
-} from '../../../apps/medusa/src/workflows/staff-orders/confirm-correct-step.ts';
+} from '@minomarkt/medusa/src/workflows/staff-orders/confirm-correct-step';
 import {
     type MoveBody,
     moveWithQuestion,
-} from '../../../apps/medusa/src/workflows/staff-orders/move-with-question.ts';
-import { takeStep } from '../../../apps/medusa/src/workflows/staff-orders/staff-steps.ts';
+} from '@minomarkt/medusa/src/workflows/staff-orders/move-with-question';
+import { takeStep } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import {
     type HandOverBody,
     handOverMany,
     stepMany,
     type StepManyBody,
-} from '../../../apps/medusa/src/workflows/staff-orders/step-many.ts';
+} from '@minomarkt/medusa/src/workflows/staff-orders/step-many';
 import {
     inventDish,
     type InventedDish,

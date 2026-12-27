@@ -18,9 +18,9 @@ import { createPaymentSessionsWorkflow } from '@medusajs/medusa/core-flows';
 import { toEuros } from '@minomarkt/money';
 import { z } from 'zod';
 
-import { MOLLIE_PROVIDER_ID } from '../../modules/mollie/index.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
+import { MOLLIE_PROVIDER_ID } from '~/modules/mollie/index';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
 
 const Data = z.record(z.string(), z.unknown()).nullish();
 

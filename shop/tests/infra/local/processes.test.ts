@@ -9,7 +9,7 @@ import {
     runToEnd,
     takeOver,
     tellLastLines,
-} from '../../../infra/local/processes.ts';
+} from '@minomarkt/infra/local/processes';
 
 const { folder } = await vi.hoisted(async () => {
     const { mkdtempSync } = await import('node:fs');
@@ -18,7 +18,7 @@ const { folder } = await vi.hoisted(async () => {
     return { folder: mkdtempSync(path.join(tmpdir(), 'shop-processes-')) };
 });
 
-vi.mock('../../../infra/local/kept.ts', async () => {
+vi.mock('@minomarkt/infra/local/kept', async () => {
     const { mkdirSync } = await import('node:fs');
     const path = await import('node:path');
     return {

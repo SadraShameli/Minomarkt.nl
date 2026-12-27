@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { GoogleDiet, SPICY } from '../../../workflows/google/menu-labels.ts';
+import { GoogleDiet, SPICY } from '~/workflows/google/menu-labels';
 import { askShop } from '../access/ask-shop.ts';
 
 const MENU = '/admin/shop/google/menu';

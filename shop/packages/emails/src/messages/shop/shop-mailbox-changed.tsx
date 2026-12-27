@@ -4,10 +4,10 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { defineAlertMail } from '../../layout/alert-mail.tsx';
-import { DashboardPage, inDashboard } from '../../lib/addresses.ts';
-import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { always } from '../../lib/useful.ts';
+import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
+import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { always } from '@minomarkt/emails/lib/useful';
 
 export const shopMailboxChanged = defineAlertMail({
     kind: MessageKind.ShopMailboxChanged,

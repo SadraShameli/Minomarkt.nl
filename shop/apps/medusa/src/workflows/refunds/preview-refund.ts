@@ -16,18 +16,18 @@ import { OrderState, RefundWay } from '@minomarkt/shared/values/order';
 import { ORDER_STEPS } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
+import { throwProblem } from '~/lib/problem';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { POINTS_MODULE } from '~/modules/points/index';
 import {
     PointsCause,
     type PointsService,
-} from '../../modules/points/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/points/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { readPosition, readTarget } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
 import {

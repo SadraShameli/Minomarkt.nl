@@ -5,15 +5,15 @@ import {
     findMissing,
     PaymentToFind,
     readMissingPayments,
-} from '../../../src/workflows/running/missing-payments.ts';
+} from '~/workflows/running/missing-payments';
 
 const { readRowsSince } = vi.hoisted(() => ({ readRowsSince: vi.fn() }));
 
-vi.mock('../../../src/modules/mollie/client.ts', () => ({
+vi.mock('~/modules/mollie/client', () => ({
     MollieResult: { Done: 'done' },
     readRowsSince,
 }));
-vi.mock('../../../src/modules/payments/index.ts', () => ({
+vi.mock('~/modules/payments/index', () => ({
     PAYMENTS_MODULE: 'payments',
 }));
 

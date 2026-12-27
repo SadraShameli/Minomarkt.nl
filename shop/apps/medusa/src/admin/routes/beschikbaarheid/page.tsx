@@ -4,15 +4,15 @@ import { Container, Heading, Text } from '@medusajs/ui';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { LiveKind } from '../../../lib/live-change.ts';
-import { AvailabilitySearch } from '../../components/catalogue/availability-search.tsx';
+import { LiveKind } from '~/lib/live-change';
+import { AvailabilitySearch } from '~/admin/components/catalogue/availability-search';
 import {
     AVAILABILITY_KEY,
     DeliveryReminder,
     useAvailability,
-} from '../../components/catalogue/availability-switch.tsx';
-import { OffList } from '../../components/catalogue/off-list.tsx';
-import { useLive } from '../../lib/live.ts';
+} from '~/admin/components/catalogue/availability-switch';
+import { OffList } from '~/admin/components/catalogue/off-list';
+import { useLive } from '~/admin/lib/live';
 
 export default function AvailabilityPage() {
     const { t } = useTranslation('catalogue');

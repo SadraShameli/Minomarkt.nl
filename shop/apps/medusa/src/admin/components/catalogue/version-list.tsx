@@ -2,7 +2,7 @@ import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { momentText } from '../../lib/moment-text.ts';
+import { momentText } from '~/admin/lib/moment-text';
 import {
     Restored,
     useCatalogueSave,

@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
-import type { StoredRow } from '../../../place/write-amount-rows.ts';
+import type { StoredRow } from '~/workflows/place/write-amount-rows';
 import { daysOf, isIn, type Period } from '../period.ts';
 import { cents, count, day as dayValue, text } from '../view.ts';
 import {

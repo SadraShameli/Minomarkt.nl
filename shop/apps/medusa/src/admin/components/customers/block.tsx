@@ -6,7 +6,7 @@ import {
     type PersonPage,
     type PersonPages,
     usePerson,
-} from '../../lib/customers/api.ts';
+} from '~/admin/lib/customers/api';
 
 interface BlockProps {
     readonly children: ReactNode;

@@ -15,7 +15,7 @@ import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { orderProblemText } from '../../problem-text/orders.ts';
+import { orderProblemText } from '~/admin/components/problem-text/orders';
 
 const NO_CHOICE = 'none';
 

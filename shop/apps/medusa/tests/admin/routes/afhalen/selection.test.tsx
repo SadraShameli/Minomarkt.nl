@@ -3,16 +3,16 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Open } from '../../../../src/admin/routes/afhalen/board/open.tsx';
-import { inventShort } from '../../../telegram/invent-short.ts';
-import { showInDashboard } from '../../components/orders/pretend-dashboard.tsx';
+import { Open } from '~/admin/routes/afhalen/board/open';
+import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 
 const { live, prompt } = vi.hoisted(() => ({
     live: { refresh: (): void => undefined },
     prompt: vi.fn(),
 }));
 
-vi.mock('../../../../src/admin/components/access/ask-question.tsx', () => ({
+vi.mock('~/admin/components/access/ask-question', () => ({
     askQuestion: prompt,
 }));
 
@@ -22,11 +22,11 @@ vi.mock('react-i18next', () => {
     return { useTranslation: () => ({ t }) };
 });
 
-vi.mock('../../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => ({ person: { role: 'staff' } }),
 }));
 
-vi.mock('../../../../src/admin/lib/live.ts', async () => {
+vi.mock('~/admin/lib/live', async () => {
     const { useQueryClient } = await import('@tanstack/react-query');
     return {
         useLive: (_kinds: unknown, [queryKey]: readonly string[][]) => {

@@ -1,6 +1,6 @@
 import { cn } from '~/lib/utils';
 
-import { PhotoFrame, ShopLogo } from '../../kit/photos';
+import { PhotoFrame, ShopLogo } from '~/features/menu-designs/kit/photos';
 import { MenuColumn } from './menu-column';
 import { OrderPanel } from './order-panel';
 import {

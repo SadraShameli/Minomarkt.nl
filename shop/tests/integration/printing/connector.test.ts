@@ -2,18 +2,18 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { JobState, OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import {
     handleJob,
     JobWork,
-} from '../../../apps/medusa/src/workflows/printing/handle-print-job.ts';
-import { printFirst } from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
+} from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
+import { printFirst } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import {
     type ClaimedJob,
     claimSchema,
     okSchema,
-} from '../../../packages/print/src/printing/contracts.ts';
+} from '@minomarkt/print/src/printing/contracts';
 import { inventDish, type InventedDish } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {

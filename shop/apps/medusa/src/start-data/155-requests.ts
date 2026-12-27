@@ -13,11 +13,11 @@ import {
 import {
     staff,
     type StaffKey,
-} from '../../../../infra/start-data/data/customers.ts';
+} from '@minomarkt/infra/start-data/data/customers';
 import {
     type FormRequest,
     requests,
-} from '../../../../infra/start-data/data/requests.ts';
+} from '@minomarkt/infra/start-data/data/requests';
 import { personKeys } from '../lib/person-key';
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';

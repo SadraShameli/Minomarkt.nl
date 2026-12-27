@@ -5,8 +5,8 @@ import {
     fieldOf,
     readForm,
     valuesOf,
-} from '../../../../src/admin/components/coupons/form-values.ts';
-import { coupons } from '../../../../src/admin/i18n/coupons.ts';
+} from '~/admin/components/coupons/form-values';
+import { coupons } from '~/admin/i18n/coupons';
 import { ERASED, inventStored } from './invent-coupon.ts';
 
 function faultsOf(changes: Partial<CouponFormValues>) {

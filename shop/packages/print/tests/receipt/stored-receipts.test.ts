@@ -6,12 +6,12 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { receiptPage } from '../../src/layout/render.tsx';
+import { receiptPage } from '@minomarkt/print/layout/render';
 import {
     finishReceipt,
     forgetPersonOf,
     withPresent,
-} from '../../src/receipt/build-receipt.ts';
+} from '@minomarkt/print/receipt/build-receipt';
 import { DRINK, inventOrder, SOUP } from '../samples.ts';
 import stored from './stored-receipts.json';
 

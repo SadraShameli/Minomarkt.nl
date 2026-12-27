@@ -5,10 +5,10 @@ import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import type { TermKind } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
-import { throwProblem } from '../../../lib/problem.ts';
-import { DISH_MODULE } from '../../../modules/dish/index.ts';
-import type { DishTerm } from '../../../modules/dish/models/dish-term.ts';
-import type { DishService } from '../../../modules/dish/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishTerm } from '~/modules/dish/models/dish-term';
+import type { DishService } from '~/modules/dish/service';
 import { stateOf } from '../state-of.ts';
 
 export interface StoredTerm {

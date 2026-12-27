@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { CartScreen } from '~/features/cart/page/cart-screen';
 
-import { EXAMPLE_CART } from '../../checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { sampleLine } from '../sample-cart';
 
 const { measureCartPage, state, store } = vi.hoisted(() => ({

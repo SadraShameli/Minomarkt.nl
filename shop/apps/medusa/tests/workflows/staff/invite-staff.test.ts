@@ -1,10 +1,10 @@
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { linkLostInvitations } from '../../../src/jobs/invitations.ts';
-import { inviteStaffAgain } from '../../../src/workflows/staff/invite-staff-again.ts';
-import { inviteStaff } from '../../../src/workflows/staff/invite-staff.ts';
-import { linkInvitedStaff } from '../../../src/workflows/staff/link-invited-staff.ts';
+import { linkLostInvitations } from '~/jobs/invitations';
+import { inviteStaffAgain } from '~/workflows/staff/invite-staff-again';
+import { inviteStaff } from '~/workflows/staff/invite-staff';
+import { linkInvitedStaff } from '~/workflows/staff/link-invited-staff';
 import { flows } from './pretend-flows.ts';
 import {
     ACT,
@@ -18,13 +18,13 @@ vi.mock(
     '@medusajs/medusa/core-flows',
     async () => (await import('./pretend-flows.ts')).coreFlows,
 );
-vi.mock('../../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: () => ({ config: {} }),
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => ({
+vi.mock('~/workflows/access/log-action', async () => ({
     logAction: (await import('./pretend-flows.ts')).logAction,
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => ({
+vi.mock('~/workflows/messages/queue-message', async () => ({
     queueMessage: (await import('./pretend-flows.ts')).queueMessage,
 }));
 

@@ -5,7 +5,7 @@ import {
     ACTION_LABELS,
     RequestView,
     SIGNUP_LABELS,
-} from '../../workflows/requests/request-views.ts';
+} from '~/workflows/requests/request-views';
 
 export const requests = {
     menu: 'Aanvragen',

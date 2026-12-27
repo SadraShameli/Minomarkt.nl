@@ -7,12 +7,12 @@ import { fetchPriceList } from '@medusajs/medusa/api/admin/price-lists/helpers';
 import type { AdminUpdatePriceListType } from '@medusajs/medusa/api/admin/price-lists/validators';
 import { Id } from '@minomarkt/shared/shapes/basics';
 
-import { endOffer } from '../../../../workflows/catalogue/end-offer.ts';
-import { asOfferWork } from '../../../../workflows/catalogue/price-list-work.ts';
+import { endOffer } from '~/workflows/catalogue/end-offer';
+import { asOfferWork } from '~/workflows/catalogue/price-list-work';
 import {
     NO_PRICES,
     setOffer,
-} from '../../../../workflows/catalogue/set-offer.ts';
+} from '~/workflows/catalogue/set-offer';
 
 export async function POST(
     request: AuthenticatedMedusaRequest<AdminUpdatePriceListType>,

@@ -8,14 +8,14 @@ import { cleanPhone } from '@minomarkt/shared/phone';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { keepMessage } from '../../lib/kept-message.ts';
+import { keepMessage } from '~/lib/kept-message';
 import {
     faultNamed,
     requireKey,
     requireLeave,
     SendFaultName,
     throwSendFault,
-} from '../../lib/sending.ts';
+} from '~/lib/sending';
 import { readSettings } from '../system/settings/read.ts';
 import { getSmsStatus, postSms } from './client.ts';
 import { SmsNotification, SmsStatus } from './schemas.ts';

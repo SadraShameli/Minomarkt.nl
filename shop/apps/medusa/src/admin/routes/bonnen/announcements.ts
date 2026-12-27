@@ -1,5 +1,5 @@
-import { isActive } from '../../../modules/printing/job-machine.ts';
-import type { PrintJobView } from '../../../workflows/printing/read/board-shape.ts';
+import { isActive } from '~/modules/printing/job-machine';
+import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 
 const FREQUENCY_HZ = 880;
 const VOLUME = 0.15;

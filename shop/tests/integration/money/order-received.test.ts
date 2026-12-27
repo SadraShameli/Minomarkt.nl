@@ -26,22 +26,22 @@ import {
     it,
 } from 'vitest';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { LEDGER_MODULE } from '../../../apps/medusa/src/modules/ledger/index.ts';
-import type { LedgerService } from '../../../apps/medusa/src/modules/ledger/service.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
+import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     orderReceived,
     orderWaiting,
-} from '../../../apps/medusa/src/workflows/place/order-received.ts';
-import { readOrderMoney } from '../../../apps/medusa/src/workflows/place/read-order-money.ts';
-import { saveLineAmounts } from '../../../apps/medusa/src/workflows/place/save-line-amounts.ts';
-import { saveOrderRecord } from '../../../apps/medusa/src/workflows/place/save-order-record.ts';
+} from '@minomarkt/medusa/src/workflows/place/order-received';
+import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
+import { saveLineAmounts } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
+import { saveOrderRecord } from '@minomarkt/medusa/src/workflows/place/save-order-record';
 import { type StartedShop, startShop } from '../start.ts';
 
 const HOLD_END = new Date('2099-01-01T12:00:00Z');

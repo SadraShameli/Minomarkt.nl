@@ -7,10 +7,10 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
-import { raiseAlertAlone } from '../../workflows/messages/raise-alert.ts';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { readSettings } from '~/modules/system/settings/read';
+import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 import { describeError } from '../describe-error.ts';
 import { loadFolder } from '../load-folder.ts';
 import { dueTurn, scheduleOf, turnByHand } from './dutch-clock.ts';

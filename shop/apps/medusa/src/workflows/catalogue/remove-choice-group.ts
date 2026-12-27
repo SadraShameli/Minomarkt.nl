@@ -13,10 +13,10 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
+import { withCatalogueLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
 import { logAction } from '../access/log-action.ts';
 import { checkRemovedChoices } from './choice-group-rules.ts';
 import { dropVariants } from './drop-variants.ts';

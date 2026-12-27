@@ -8,11 +8,11 @@ import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { type ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
-import { throwProblem } from '../../../lib/problem.ts';
-import { CHOICES_MODULE } from '../../../modules/choices/index.ts';
-import type { ChoiceGroup } from '../../../modules/choices/models/choice-group.ts';
-import type { Choice } from '../../../modules/choices/models/choice.ts';
-import type { ChoicesService } from '../../../modules/choices/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
+import type { Choice } from '~/modules/choices/models/choice';
+import type { ChoicesService } from '~/modules/choices/service';
 import type { KnownGroup } from '../choice-group-rules.ts';
 import { stateOf } from '../state-of.ts';
 import {

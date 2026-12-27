@@ -10,7 +10,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { throwProblem } from '../../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { STAFF_MODULE } from '../index.ts';
 import type { StaffService } from '../service.ts';
 import { actorOf, writeLog, writeRefused } from './log.ts';

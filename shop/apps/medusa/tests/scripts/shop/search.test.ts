@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import search from '../../../src/scripts/shop/search.ts';
+import search from '~/scripts/shop/search';
 import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
@@ -15,42 +15,42 @@ const calls = vi.hoisted(() => ({
     writeLog: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/staff/access/log.ts')
+        typeof import('~/modules/staff/access/log')
     >()),
     writeLog: calls.writeLog,
 }));
-vi.mock('../../../src/lib/outside-copy.ts', () => ({
+vi.mock('~/lib/outside-copy', () => ({
     SendResult: { Closed: 'closed', Done: 'done', Waiting: 'waiting' },
     sendOutsideCopy: calls.sendOutsideCopy,
 }));
-vi.mock('../../../src/outside-copies/algolia.ts', () => ({
+vi.mock('~/outside-copies/algolia', () => ({
     CHANGED_DOCUMENTS: 'site',
     default: { service: 'algolia' },
 }));
-vi.mock('../../../src/workflows/search/compounds.ts', () => ({
+vi.mock('~/workflows/search/compounds', () => ({
     countCompounds: calls.countCompounds,
     forgetCompounds: calls.forgetCompounds,
 }));
-vi.mock('../../../src/workflows/search/count-sales-rank.ts', () => ({
+vi.mock('~/workflows/search/count-sales-rank', () => ({
     countSalesRank: () => ({ run: async () => ({ result: { changed: 3 } }) }),
     readRankChanges: async () => ({ changed: 3 }),
 }));
-vi.mock('../../../src/workflows/search/fill-list.ts', () => ({
+vi.mock('~/workflows/search/fill-list', () => ({
     fillList: calls.fillList,
     SearchList: { Dishes: 'dishes', Site: 'site' },
 }));
-vi.mock('../../../src/workflows/search/index-settings.ts', () => ({
+vi.mock('~/workflows/search/index-settings', () => ({
     ALGOLIA_OPTIONS: { compounds: [1, 2], settings: {}, synonyms: [1] },
 }));
-vi.mock('../../../src/workflows/search/put-search-settings.ts', () => ({
+vi.mock('~/workflows/search/put-search-settings', () => ({
     putSearchSettings: calls.putSearchSettings,
 }));
-vi.mock('../../../src/workflows/search/read-search-list.ts', () => ({
+vi.mock('~/workflows/search/read-search-list', () => ({
     readSearchList: calls.readSearchList,
 }));
-vi.mock('../../../src/workflows/search/refresh-search.ts', () => ({
+vi.mock('~/workflows/search/refresh-search', () => ({
     refreshSearch: () => ({ run: calls.refresh }),
 }));
 

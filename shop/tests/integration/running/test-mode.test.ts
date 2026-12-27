@@ -21,49 +21,49 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { NextRequest } from 'next/server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { openBrevo } from '../../../apps/medusa/src/lib/brevo/client.ts';
-import { pretendBrevo } from '../../../apps/medusa/src/lib/brevo/pretend.ts';
+import { openBrevo } from '@minomarkt/medusa/src/lib/brevo/client';
+import { pretendBrevo } from '@minomarkt/medusa/src/lib/brevo/pretend';
 import {
     googleClient,
     requireLeave,
-} from '../../../apps/medusa/src/lib/google/client.ts';
+} from '@minomarkt/medusa/src/lib/google/client';
 import {
     GoogleAction,
     GoogleFault,
     readGoogleFault,
-} from '../../../apps/medusa/src/lib/google/errors.ts';
-import { reportGoodTurn } from '../../../apps/medusa/src/lib/jobs/heartbeat.ts';
-import { loadJobs } from '../../../apps/medusa/src/lib/jobs/run-job.ts';
-import { findAddress } from '../../../apps/medusa/src/lib/postcode/client.ts';
+} from '@minomarkt/medusa/src/lib/google/errors';
+import { reportGoodTurn } from '@minomarkt/medusa/src/lib/jobs/heartbeat';
+import { loadJobs } from '@minomarkt/medusa/src/lib/jobs/run-job';
+import { findAddress } from '@minomarkt/medusa/src/lib/postcode/client';
 import {
     readSendFault,
     SendFaultName,
-} from '../../../apps/medusa/src/lib/sending.ts';
-import { openAlgolia } from '../../../apps/medusa/src/modules/algolia/client.ts';
+} from '@minomarkt/medusa/src/lib/sending';
+import { openAlgolia } from '@minomarkt/medusa/src/modules/algolia/client';
 import {
     BirdService,
     readSmsState,
-} from '../../../apps/medusa/src/modules/bird/service.ts';
+} from '@minomarkt/medusa/src/modules/bird/service';
 import {
     AdConsent,
     OrderEventName,
-} from '../../../apps/medusa/src/modules/google-analytics/schemas.ts';
-import { GoogleAnalyticsProvider } from '../../../apps/medusa/src/modules/google-analytics/service.ts';
+} from '@minomarkt/medusa/src/modules/google-analytics/schemas';
+import { GoogleAnalyticsProvider } from '@minomarkt/medusa/src/modules/google-analytics/service';
 import {
     LettermintService,
     releaseAtLettermint,
     ReleaseResult,
-} from '../../../apps/medusa/src/modules/lettermint/service.ts';
+} from '@minomarkt/medusa/src/modules/lettermint/service';
 import {
     MollieResult,
     readMethods,
     readPayment,
-} from '../../../apps/medusa/src/modules/mollie/client.ts';
-import { encryptKeys } from '../../../apps/medusa/src/modules/system/settings/change.ts';
-import { TelegramChatService } from '../../../apps/medusa/src/modules/telegram-chat/service.ts';
-import { connectBot } from '../../../apps/medusa/src/telegram/connection.ts';
-import { pushAlgoliaOrder } from '../../../apps/medusa/src/workflows/measuring/send-algolia-order.ts';
-import { readAddressFigures } from '../../../apps/medusa/src/workflows/running/read-speed.ts';
+} from '@minomarkt/medusa/src/modules/mollie/client';
+import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
+import { TelegramChatService } from '@minomarkt/medusa/src/modules/telegram-chat/service';
+import { connectBot } from '@minomarkt/medusa/src/telegram/connection';
+import { pushAlgoliaOrder } from '@minomarkt/medusa/src/workflows/measuring/send-algolia-order';
+import { readAddressFigures } from '@minomarkt/medusa/src/workflows/running/read-speed';
 import {
     askAlgoliaSearchKey,
     askAlgoliaWriteKey,
@@ -75,11 +75,11 @@ import {
     askPostcode,
     askTelegram,
     ServiceAnswer,
-} from '../../../apps/medusa/src/workflows/settings/ask-service.ts';
-import { readOwnerSettings } from '../../../apps/medusa/src/workflows/settings/read/owner-settings.ts';
-import { saveSettings } from '../../../apps/medusa/src/workflows/settings/save-settings.ts';
-import { proxy } from '../../../apps/web/src/proxy.ts';
-import { startReports } from '../../../packages/observing/src/sentry.ts';
+} from '@minomarkt/medusa/src/workflows/settings/ask-service';
+import { readOwnerSettings } from '@minomarkt/medusa/src/workflows/settings/read/owner-settings';
+import { saveSettings } from '@minomarkt/medusa/src/workflows/settings/save-settings';
+import { proxy } from '@minomarkt/web/src/proxy';
+import { startReports } from '@minomarkt/observing/sentry';
 import { makeStaff } from '../customers/invented-owner.ts';
 import { MEDUSA_FOLDER } from '../places.ts';
 import { type StartedShop, startShop } from '../start.ts';

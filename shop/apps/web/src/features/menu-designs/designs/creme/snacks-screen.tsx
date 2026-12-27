@@ -1,5 +1,5 @@
-import { ItemBox } from '../../kit/boxes';
-import { ItemList, Legend, SectionTitle } from '../../kit/items';
+import { ItemBox } from '~/features/menu-designs/kit/boxes';
+import { ItemList, Legend, SectionTitle } from '~/features/menu-designs/kit/items/index';
 import { CremeBody, CremeColumn, CremeSheet } from './creme-sheet';
 import { PhotoPair } from './photo-pair';
 import type { ScreenProps } from './placement';

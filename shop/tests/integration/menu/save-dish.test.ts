@@ -3,13 +3,13 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import {
     readSavedDishes,
     saveDishForCustomer,
-} from '../../../apps/medusa/src/workflows/menu/save-dish-for-customer.ts';
-import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
-import type { DishService } from '../../../apps/medusa/src/modules/dish/service.ts';
+} from '@minomarkt/medusa/src/workflows/menu/save-dish-for-customer';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

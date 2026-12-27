@@ -6,13 +6,13 @@ import {
     RESTART_WANTED as WATCHED_MARK,
     ShopProgram,
     startedKey,
-} from '../../../../../infra/docker/restart-turn.ts';
+} from '@minomarkt/infra/docker/restart-turn';
 import {
     readRestart,
     restart,
     RESTART_ORDER,
     RESTART_WANTED,
-} from '../../../src/workflows/system/restart.ts';
+} from '~/workflows/system/restart';
 
 const redis = vi.hoisted(() => ({
     isAway: false,
@@ -21,7 +21,7 @@ const redis = vi.hoisted(() => ({
 }));
 const logged = vi.hoisted(() => vi.fn());
 
-vi.mock('../../../src/lib/redis.ts', () => ({
+vi.mock('~/lib/redis', () => ({
     withRedis: async (work: (client: unknown) => unknown) => {
         if (redis.isAway) {
             throw new Error('Redis is away');
@@ -42,7 +42,7 @@ vi.mock('../../../src/lib/redis.ts', () => ({
         });
     },
 }));
-vi.mock('../../../src/workflows/access/log-action.ts', async () => {
+vi.mock('~/workflows/access/log-action', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         logAction: sdk.createStep('log-action', async (line: unknown) => {

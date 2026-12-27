@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ordersText, pointsText } from '../../src/lib/count-text.ts';
+import { ordersText, pointsText } from '~/lib/count-text';
 
 describe('a number with its word', () => {
     it('knows one, more and below zero', () => {

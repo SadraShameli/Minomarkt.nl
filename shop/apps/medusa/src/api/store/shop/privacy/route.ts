@@ -7,9 +7,9 @@ import {
     PrivacyInput,
 } from '@minomarkt/shared/shapes/privacy';
 
-import { requireCustomer } from '../../../../modules/people/access/require-customer.ts';
-import { askPrivacy } from '../../../../workflows/account/privacy-request.ts';
-import { readInput } from '../../../read-input.ts';
+import { requireCustomer } from '~/modules/people/access/require-customer';
+import { askPrivacy } from '~/workflows/account/privacy-request';
+import { readInput } from '~/api/read-input';
 
 export async function POST(
     { auth_context, body, scope }: AuthenticatedMedusaRequest<unknown>,

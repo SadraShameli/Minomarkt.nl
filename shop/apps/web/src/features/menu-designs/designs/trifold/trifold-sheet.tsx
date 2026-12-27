@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import { Sheet } from '../../kit/sheet';
-import type { MenuIndex } from '../../menu/menu-index';
+import { Sheet } from '~/features/menu-designs/kit/sheet';
+import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import type { InsideLayout, TrifoldValues } from './inside-layout';
 
 export const PANEL =

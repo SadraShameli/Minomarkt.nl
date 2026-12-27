@@ -10,14 +10,14 @@ import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { vi } from 'vitest';
 
-import { ORDERS_MODULE } from '../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../apps/medusa/src/modules/orders/service.ts';
-import { STAFF_MODULE } from '../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../apps/medusa/src/modules/staff/service.ts';
-import { readKey } from '../../apps/medusa/src/modules/system/settings/read.ts';
-import { TELEGRAM_MODULE } from '../../apps/medusa/src/modules/telegram/index.ts';
-import type { TelegramService } from '../../apps/medusa/src/modules/telegram/service.ts';
-import { startSaving } from '../../apps/medusa/src/workflows/settings/change-settings.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { readKey } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
+import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
+import { startSaving } from '@minomarkt/medusa/src/workflows/settings/change-settings';
 import {
     inventDish,
     inventOrder,

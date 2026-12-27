@@ -5,15 +5,15 @@ import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 import { subHours, subYears } from 'date-fns';
 import { describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     chooseRepeat,
     type EarlierRequest,
     findRepeat,
     senderKeyOf,
-} from '../../../src/workflows/requests/repeat.ts';
+} from '~/workflows/requests/repeat';
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         PERSON_KEY: 'invented-person-key-with-enough-characters',
     }),

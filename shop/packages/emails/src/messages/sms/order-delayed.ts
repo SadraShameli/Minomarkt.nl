@@ -4,10 +4,10 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { greeting, simpleLetters } from '../../lib/sms-text.ts';
-import { IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
-import { SmsValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { greeting, simpleLetters } from '@minomarkt/emails/lib/sms-text';
+import { IN_THE_KITCHEN, whileOrderIs } from '@minomarkt/emails/lib/useful';
+import { SmsValues } from '@minomarkt/emails/lib/values';
 
 export const orderDelayedSms = defineMessage({
     kind: MessageKind.OrderDelayedSms,

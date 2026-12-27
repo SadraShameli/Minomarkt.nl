@@ -6,7 +6,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { useTranslation } from 'react-i18next';
 
-import { refusalOf } from '../../lib/orders/api.ts';
+import { refusalOf } from '~/admin/lib/orders/api';
 
 type Translate = ReturnType<typeof useTranslation<'orders'>>['t'];
 

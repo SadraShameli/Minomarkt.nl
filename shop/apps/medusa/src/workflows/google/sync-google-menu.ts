@@ -16,24 +16,24 @@ import {
 import type { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
-import { askGoogle, googleClient } from '../../lib/google/client.ts';
+import { readEnvironment } from '~/environment';
+import { askGoogle, googleClient } from '~/lib/google/client';
 import {
     GoogleAction,
     GoogleFault,
     isWithoutConnection,
     readGoogleFault,
     throwGoogleFault,
-} from '../../lib/google/errors.ts';
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
+} from '~/lib/google/errors';
+import { SmallLock, underSmallLock } from '~/lib/locks';
 import {
     defineOutsideCopy,
     fingerprintOf,
     readOutsideCopy,
     sendOutsideCopy,
-} from '../../lib/outside-copy.ts';
-import { readProblem } from '../../lib/problem.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/lib/outside-copy';
+import { readProblem } from '~/lib/problem';
+import { readSettings } from '~/modules/system/settings/read';
 import { readCatalogue } from '../menu/read-catalogue.ts';
 import { raiseAlertAlone } from '../messages/raise-alert.ts';
 import { buildMenu, countItems, type GoogleMenu } from './build-menu.ts';

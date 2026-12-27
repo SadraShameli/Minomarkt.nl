@@ -2,7 +2,7 @@ import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { startMakingCoupon } from '../../workflows/customers/start-coupon.ts';
+import { startMakingCoupon } from '~/workflows/customers/start-coupon';
 import { resultScreen } from '../confirm.ts';
 import { openForm } from '../forms/base.ts';
 import { couponForm } from '../forms/coupon.ts';

@@ -10,13 +10,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     type ListDocument,
     menuDocuments,
-} from '../../../src/workflows/search/dish-document.ts';
+} from '~/workflows/search/dish-document';
 import {
     fillList,
     followDishes,
     type ListChange,
     SearchList,
-} from '../../../src/workflows/search/fill-list.ts';
+} from '~/workflows/search/fill-list';
 import { makeDish } from '../menu/examples.ts';
 import { makeCategory, makeMenu, makePackage } from './examples.ts';
 
@@ -25,12 +25,12 @@ const { readCatalogue, readPageDocuments } = vi.hoisted(() => ({
     readPageDocuments: vi.fn(),
 }));
 
-vi.mock('../../../src/workflows/menu/read-catalogue.ts', () => ({
+vi.mock('~/workflows/menu/read-catalogue', () => ({
     readCatalogue,
 }));
 
 vi.mock(
-    '../../../src/workflows/search/page-documents.ts',
+    '~/workflows/search/page-documents',
     async (importOriginal) => ({
         ...(await importOriginal<object>()),
         readPageDocuments,

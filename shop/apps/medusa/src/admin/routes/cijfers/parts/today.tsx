@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
-import { LiveKind } from '../../../../lib/live-change.ts';
-import { Downloads } from '../../../components/reports/downloads.tsx';
-import { Choice } from '../../../components/reports/fields.tsx';
-import { REPORTS_KEY } from '../../../components/reports/read-report.ts';
-import { Report } from '../../../components/reports/report.tsx';
-import { useQuestion } from '../../../components/reports/use-question.ts';
-import { useLive } from '../../../lib/live.ts';
+import { LiveKind } from '~/lib/live-change';
+import { Downloads } from '~/admin/components/reports/downloads';
+import { Choice } from '~/admin/components/reports/fields';
+import { REPORTS_KEY } from '~/admin/components/reports/read-report';
+import { Report } from '~/admin/components/reports/report';
+import { useQuestion } from '~/admin/components/reports/use-question';
+import { useLive } from '~/admin/lib/live';
 
 const FIGURES = 'figures';
 const REPORTS = [FIGURES, 'morning', 'evening'] as const;

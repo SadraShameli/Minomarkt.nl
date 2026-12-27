@@ -5,15 +5,15 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { STAFF_MODULE } from '../../../modules/staff/index.ts';
-import type { StaffService } from '../../../modules/staff/service.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     readStoredCatalogue,
     type StoredCatalogue,
     variantOf,
-} from '../../menu/stored-catalogue.ts';
-import { readPeople } from '../../settings/read/owner-settings.ts';
+} from '~/workflows/menu/stored-catalogue';
+import { readPeople } from '~/workflows/settings/read/owner-settings';
 import {
     type Availability,
     type AvailabilityItem,

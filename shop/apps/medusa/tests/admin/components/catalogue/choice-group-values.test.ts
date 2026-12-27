@@ -5,8 +5,8 @@ import {
     newChoice,
     toInput,
     toValues,
-} from '../../../../src/admin/components/catalogue/choice-group-values.ts';
-import { ChoiceGroupInput } from '../../../../src/workflows/catalogue/schemas.ts';
+} from '~/admin/components/catalogue/choice-group-values';
+import { ChoiceGroupInput } from '~/workflows/catalogue/schemas';
 import { group } from './invent-group.ts';
 
 describe('what the form of a choice group sends', () => {

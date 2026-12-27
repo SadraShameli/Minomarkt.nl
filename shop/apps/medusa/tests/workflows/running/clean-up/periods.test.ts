@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     firstDayOfBooks,
     startOfBooks,
-} from '../../../../src/workflows/running/clean-up/periods.ts';
+} from '~/workflows/running/clean-up/periods';
 
 describe('the 7 years of the books', () => {
     it('count from the end of the year', () => {

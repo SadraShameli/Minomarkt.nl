@@ -6,13 +6,13 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { Api } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { connectBot } from '../../../src/telegram/connection.ts';
-import { readOpenChats } from '../../../src/workflows/messages/open-chats.ts';
+import { connectBot } from '~/telegram/connection';
+import { readOpenChats } from '~/workflows/messages/open-chats';
 import {
     assembleOrder,
     readOrder,
-} from '../../../src/workflows/staff-orders/read/read-order.ts';
-import { syncCards } from '../../../src/workflows/telegram/sync-card.ts';
+} from '~/workflows/staff-orders/read/read-order';
+import { syncCards } from '~/workflows/telegram/sync-card';
 import {
     at,
     inventChange,
@@ -28,26 +28,26 @@ const { clear, move, report } = vi.hoisted(() => ({
 }));
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/workflows/telegram/move-chat.ts', () => ({
+vi.mock('~/workflows/telegram/move-chat', () => ({
     moveChat: () => ({ run: move }),
 }));
-vi.mock('../../../src/telegram/connection.ts', () => ({
+vi.mock('~/telegram/connection', () => ({
     connectBot: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/open-chats.ts', () => ({
+vi.mock('~/workflows/messages/open-chats', () => ({
     readOpenChats: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/clear-blocked-chat.ts', () => ({
+vi.mock('~/workflows/messages/clear-blocked-chat', () => ({
     clearBlockedChat: () => ({ run: clear }),
 }));
-vi.mock('../../../src/workflows/messages/report-blocked-chat.ts', () => ({
+vi.mock('~/workflows/messages/report-blocked-chat', () => ({
     reportBlockedChat: () => ({ run: report }),
 }));
 vi.mock(
-    '../../../src/workflows/staff-orders/read/read-order.ts',
+    '~/workflows/staff-orders/read/read-order',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/workflows/staff-orders/read/read-order.ts')
+            typeof import('~/workflows/staff-orders/read/read-order')
         >()),
         readOrder: vi.fn(),
     }),

@@ -13,15 +13,15 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import {
     type EarlierPerson,
     findPaidBefore,
     paidBefore,
-} from '../../../apps/medusa/src/modules/orders/paid-before.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
+} from '@minomarkt/medusa/src/modules/orders/paid-before';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

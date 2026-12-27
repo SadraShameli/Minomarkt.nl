@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { findRule, makeFinder } from '../../../src/api/rules/index.ts';
-import { Access, Method } from '../../../src/api/rules/types.ts';
+import { findRule, makeFinder } from '~/api/rules/index';
+import { Access, Method } from '~/api/rules/types';
 import type {
     Address,
     ClosedAddress,
     Rule,
-} from '../../../src/api/rules/types.ts';
+} from '~/api/rules/types';
 
 function open(method: Method, address: Address): Rule {
     return { address, method, role: Access.Owner };

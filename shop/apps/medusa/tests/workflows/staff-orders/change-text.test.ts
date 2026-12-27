@@ -6,7 +6,7 @@ import {
     changeMoneyText,
     lostPackageTexts,
     type MoneyOfChange,
-} from '../../../src/workflows/staff-orders/change-text.ts';
+} from '~/workflows/staff-orders/change-text';
 
 function amounts(netCents: number): Amounts {
     return {

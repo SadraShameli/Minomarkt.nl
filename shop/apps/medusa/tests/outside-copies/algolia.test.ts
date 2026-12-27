@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import algolia, {
     CHANGED_DOCUMENTS,
     FULL_REBUILD,
-} from '../../src/outside-copies/algolia.ts';
+} from '~/outside-copies/algolia';
 
 const { raise, readOutsideCopy, refresh } = vi.hoisted(() => ({
     raise: vi.fn(),
@@ -14,18 +14,18 @@ const { raise, readOutsideCopy, refresh } = vi.hoisted(() => ({
     refresh: vi.fn(),
 }));
 
-vi.mock('../../src/lib/outside-copy.ts', async (importOriginal) => ({
+vi.mock('~/lib/outside-copy', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     readOutsideCopy,
 }));
 
-vi.mock('../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: () => ({ run: raise }),
 }));
 
 vi.mock(
-    '../../src/workflows/search/refresh-search.ts',
+    '~/workflows/search/refresh-search',
     async (importOriginal) => ({
         ...(await importOriginal<object>()),
         refreshSearch: () => ({ run: refresh }),

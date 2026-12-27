@@ -1,7 +1,7 @@
 import type {
     DishChoiceForOwner,
     DishChoicesForOwner,
-} from '../../../../src/workflows/catalogue/read/read-dish-choices.ts';
+} from '~/workflows/catalogue/read/read-dish-choices';
 
 const EMPTY = {
     available: null,

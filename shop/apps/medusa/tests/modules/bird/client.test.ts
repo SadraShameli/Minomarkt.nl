@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readSendFault } from '../../../src/lib/sending.ts';
-import { getSmsStatus, postSms } from '../../../src/modules/bird/client.ts';
+import { readSendFault } from '~/lib/sending';
+import { getSmsStatus, postSms } from '~/modules/bird/client';
 
 const BIRD_KEY = 'bk_eu1_invented';
 const SMS = {

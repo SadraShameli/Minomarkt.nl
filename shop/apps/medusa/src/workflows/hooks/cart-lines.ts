@@ -9,7 +9,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 
 const SHOP_CURRENCY = 'eur';
 const SHOP_COUNTRY = 'nl';

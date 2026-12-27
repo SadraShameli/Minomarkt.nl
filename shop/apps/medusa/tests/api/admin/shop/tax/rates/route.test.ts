@@ -10,9 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     GET,
     POST,
-} from '../../../../../../src/api/admin/shop/tax/rates/route.ts';
-import { findRule } from '../../../../../../src/api/rules/index.ts';
-import { readProblem } from '../../../../../../src/lib/problem.ts';
+} from '~/api/admin/shop/tax/rates/route';
+import { findRule } from '~/api/rules/index';
+import { readProblem } from '~/lib/problem';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -22,14 +22,14 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock(
-    '../../../../../../src/modules/staff/access/require-staff.ts',
+    '~/modules/staff/access/require-staff',
     () => ({ requireStaff: calls.requireStaff }),
 );
-vi.mock('../../../../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: calls.useConfirmation,
 }));
-vi.mock('../../../../../../src/workflows/vat/set-vat-rate.ts', () => ({
+vi.mock('~/workflows/vat/set-vat-rate', () => ({
     setVatRate: () => ({ run: calls.run }),
 }));
 

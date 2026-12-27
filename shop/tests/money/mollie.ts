@@ -7,12 +7,12 @@ import { ShopMode, TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
 import { createMollieClient } from '@mollie/api-client';
 import { type Browser, chromium } from '@playwright/test';
 
-import { PageAction } from '../../infra/local/mollie/page.ts';
-import { startMollie } from '../../infra/local/mollie/server.ts';
+import { PageAction } from '@minomarkt/infra/local/mollie/page';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
 import type {
     PaymentChoice,
     RefundAnswer,
-} from '../../infra/local/mollie/store.ts';
+} from '@minomarkt/infra/local/mollie/store';
 import { MolliePage } from '../e2e/fixtures/mollie.ts';
 import { findFreePort } from '../integration/places.ts';
 import type { Settings } from '../integration/run-command.ts';

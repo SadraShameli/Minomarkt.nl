@@ -6,41 +6,41 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
+import { throwProblem } from '~/lib/problem';
+import type { ShopContext } from '~/telegram/context';
 import {
     answerFirst,
     answerShort,
     isOnScreen,
-} from '../../../src/telegram/deliver.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
-import freeTimes from '../../../src/telegram/screens/free-times.ts';
-import cancel from '../../../src/telegram/screens/order-cancel.ts';
-import { orderMoreScreen } from '../../../src/telegram/screens/order-more.ts';
+} from '~/telegram/deliver';
+import { toText } from '~/telegram/screen-text';
+import freeTimes from '~/telegram/screens/free-times';
+import cancel from '~/telegram/screens/order-cancel';
+import { orderMoreScreen } from '~/telegram/screens/order-more';
 import {
     startCancelling,
     tryCancellingAgain,
-} from '../../../src/workflows/staff-orders/confirm-cancel.ts';
-import { assembleOrder } from '../../../src/workflows/staff-orders/read/read-order.ts';
+} from '~/workflows/staff-orders/confirm-cancel';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 import {
     at,
     inventFacts,
     inventRecord,
     ORDER,
-} from '../../workflows/staff-orders/invent-facts.ts';
+} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/deliver.ts', () => ({
+vi.mock('~/telegram/deliver', () => ({
     answerFirst: vi.fn(),
     answerShort: vi.fn(),
     deliverFile: vi.fn(),
     isOnScreen: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/confirm-cancel.ts', () => ({
+vi.mock('~/workflows/staff-orders/confirm-cancel', () => ({
     startCancelling: vi.fn(),
     tryCancellingAgain: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_invented' }),
 }));
 

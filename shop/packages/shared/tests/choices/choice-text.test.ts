@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { choiceText } from '../../src/choices/choice-text.ts';
+import { choiceText } from '@minomarkt/shared/choices/choice-text';
 
 describe('choiceText', () => {
     it('writes an answer alone', () => {

@@ -3,11 +3,11 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { ReceiptMail } from '../../layout/receipt-mail.tsx';
-import { ReceiptValues } from '../../lib/receipt-values.ts';
-import { withShopName } from '../../lib/subject.ts';
-import { always } from '../../lib/useful.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { ReceiptMail } from '@minomarkt/emails/layout/receipt-mail';
+import { ReceiptValues } from '@minomarkt/emails/lib/receipt-values';
+import { withShopName } from '@minomarkt/emails/lib/subject';
+import { always } from '@minomarkt/emails/lib/useful';
 
 export const receipt = defineMessage({
     kind: MessageKind.Receipt,

@@ -4,10 +4,10 @@ import type { HoursSettings } from '@minomarkt/shared/settings/hours';
 import type { DayHours, ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { orderPassWorks } from '../../modules/system/order-pass.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { orderPassWorks } from '~/modules/system/order-pass';
+import { readSettings } from '~/modules/system/settings/read';
 
 function hoursOf(
     { groups }: HoursSettings,

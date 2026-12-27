@@ -1,9 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 
-import { CHOICES_MODULE } from '../../../modules/choices/index.ts';
-import type { ChoicesService } from '../../../modules/choices/service.ts';
-import { readCatalogue } from '../../menu/read-catalogue.ts';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
+import { readCatalogue } from '~/workflows/menu/read-catalogue';
 import { stateOf } from '../state-of.ts';
 import {
     countedStock,

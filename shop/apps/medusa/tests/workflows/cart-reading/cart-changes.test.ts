@@ -2,13 +2,13 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { CartSubject } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import type { CheckedCoupon } from '../../../src/workflows/cart/check-coupon.ts';
-import { NEW_NOTES } from '../../../src/workflows/cart/read-cart.ts';
+import type { CheckedCoupon } from '~/workflows/cart/check-coupon';
+import { NEW_NOTES } from '~/workflows/cart/read-cart';
 import {
     changesOf,
     lostCodes,
     missingPoints,
-} from '../../../src/workflows/cart-reading/cart-changes.ts';
+} from '~/workflows/cart-reading/cart-changes';
 
 const dish = { id: 'toast', name: 'Toast' };
 const group = { id: 'sauce', name: 'Saus' };
