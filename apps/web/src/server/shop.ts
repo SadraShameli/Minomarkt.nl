@@ -423,11 +423,15 @@ export const readMenu = cache(async () =>
     ),
 );
 
-export const readSettings = cache(() =>
-    askForEverybody({ address: `${OWN}/settings` }, SiteSettings, [
-        CacheName.Settings,
-        CacheName.Hours,
-    ]),
+export const readSettings = cache(async () =>
+    askForEverybody(
+        {
+            address: `${OWN}/settings`,
+            query: { locale: await getLocale() },
+        },
+        SiteSettings,
+        [CacheName.Settings, CacheName.Hours],
+    ),
 );
 
 export const readDish = cache(
