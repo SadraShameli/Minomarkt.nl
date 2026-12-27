@@ -53,7 +53,7 @@ function ReviewItem({
                 lang={DEFAULT_LOCALE}
                 className="mb-space-11-12 text-[16px] leading-[1.36] font-medium text-pretty desktop:text-[19px] low:mb-2 low:text-[16px] low:leading-[1.3] upright:text-[21px]"
             >
-                {unbroken(text)}
+                <bdi>{unbroken(text)}</bdi>
             </blockquote>
             <cite className="block pe-[calc(var(--review-drawing)*0.8)] text-18-20 font-extrabold not-italic low:text-[17px]">
                 {name}
