@@ -38,7 +38,7 @@ export interface Visitor extends KnownVisitor {
 interface VisitorProviderProps {
     readonly children: ReactNode;
     readonly isOrderingOn: boolean;
-    readonly readOrdering?: () => Promise<boolean>;
+    readonly readOrdering?: (() => Promise<boolean>) | undefined;
 }
 
 type KnownChange = (before: KnownVisitor) => KnownVisitor;

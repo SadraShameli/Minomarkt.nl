@@ -3,6 +3,7 @@
         "allowImportingTsExtensions": true,
         "emitDecoratorMetadata": true,
         "esModuleInterop": true,
+        "exactOptionalPropertyTypes": true,
         "experimentalDecorators": true,
         "forceConsistentCasingInFileNames": true,
         "isolatedModules": true,
@@ -16,6 +17,7 @@
         "noImplicitOverride": true,
         "noImplicitReturns": true,
         "noUncheckedIndexedAccess": true,
+        "noUncheckedSideEffectImports": true,
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "paths": {
@@ -40,6 +42,6 @@
         "types": ["bun"],
         "verbatimModuleSyntax": true
     },
-    "include": ["*.ts", "tests"],
+    "include": ["*.ts"],
     "exclude": ["node_modules"]
 }

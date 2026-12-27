@@ -15,10 +15,10 @@ export function cleanRecording(event: Event): Event {
     const urls = Array.isArray(addresses)
         ? addresses.map((address) => cleanAddress(String(address)))
         : [];
-    return Object.assign(
-        { ...event, request: undefined, user: undefined },
-        { urls },
-    );
+    const cleaned = { ...event, urls };
+    delete cleaned.request;
+    delete cleaned.user;
+    return cleaned;
 }
 
 export function makeReplay(): ReturnType<typeof replayIntegration> {

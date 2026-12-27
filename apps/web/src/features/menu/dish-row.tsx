@@ -18,7 +18,7 @@ interface DishRowProps extends Pick<
     readonly dishes: readonly ShownDish[];
     readonly link?: PageLink;
     readonly listName: ListName;
-    readonly text?: string;
+    readonly text?: string | undefined;
     readonly title: string;
 }
 

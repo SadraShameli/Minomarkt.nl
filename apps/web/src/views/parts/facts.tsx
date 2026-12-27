@@ -68,7 +68,7 @@ export function Facts({
     facts,
     item = <li />,
 }: {
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly facts: readonly Fact[];
     readonly item?: ReactElement;
 }) {

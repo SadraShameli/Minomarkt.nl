@@ -31,7 +31,7 @@ export const ACCOUNT_OPENING =
 
 export interface AccountFrameProps {
     readonly children: ReactNode;
-    readonly drawing?: DrawingName;
+    readonly drawing?: DrawingName | undefined;
     readonly opening?: ReactNode;
     readonly section: AccountSection;
     readonly showsPoints: boolean;

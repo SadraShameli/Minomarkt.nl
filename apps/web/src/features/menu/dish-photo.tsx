@@ -8,10 +8,10 @@ import { cn } from '~/lib/utils';
 interface DishPhotoProps {
     readonly className?: string;
     readonly isEarly?: boolean;
-    readonly isFirst?: boolean;
+    readonly isFirst?: boolean | undefined;
     readonly order?: number;
     readonly photo: PhotoShape | null;
-    readonly shape?: number;
+    readonly shape?: number | undefined;
     readonly sizes: string;
 }
 

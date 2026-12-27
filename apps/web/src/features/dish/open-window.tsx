@@ -29,19 +29,19 @@ export type WindowKind = (typeof WindowKind)[keyof typeof WindowKind];
 export interface DishRequest {
     readonly again?: RefusedDish;
     readonly address: string;
-    readonly change?: CartLine;
+    readonly change?: CartLine | undefined;
     readonly kind: typeof WindowKind.Dish;
     readonly opener: HTMLElement | null;
-    readonly startChoiceId?: Id;
+    readonly startChoiceId?: Id | undefined;
 }
 
 export interface PackageRequest {
     readonly again?: RefusedPackage;
     readonly address: string;
-    readonly change?: CartPackage;
+    readonly change?: CartPackage | undefined;
     readonly kind: typeof WindowKind.Package;
     readonly opener: HTMLElement | null;
-    readonly picture?: ReactNode;
+    readonly picture?: ReactNode | undefined;
 }
 
 export type WindowRequest = DishRequest | PackageRequest;

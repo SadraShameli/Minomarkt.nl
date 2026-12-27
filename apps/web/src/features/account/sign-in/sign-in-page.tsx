@@ -15,9 +15,9 @@ import { SignInColumn } from './on-demand';
 
 interface SignInPageProps {
     readonly address?: string;
-    readonly heading?: string;
-    readonly intro?: string;
-    readonly notice?: string;
+    readonly heading?: string | undefined;
+    readonly intro?: string | undefined;
+    readonly notice?: string | undefined;
     readonly returnTo: AccountPlace;
 }
 

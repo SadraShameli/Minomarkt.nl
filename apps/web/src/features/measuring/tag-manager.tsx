@@ -16,7 +16,7 @@ export type TagManagerProps = {
     readonly containerId: string;
     readonly mayLeave: boolean;
     readonly measurementId: string;
-    readonly nonce?: string;
+    readonly nonce?: string | undefined;
 };
 
 let hasStarted = false;
@@ -36,7 +36,9 @@ function Started({
         hasStarted = true;
     }, []);
 
-    return <GoogleTagManager gtmId={containerId} nonce={nonce} />;
+    return (
+        <GoogleTagManager gtmId={containerId} {...(nonce && { nonce })} />
+    );
 }
 
 export function TagManager({

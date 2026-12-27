@@ -86,7 +86,7 @@ function Field({
     width = 'half',
     ...props
 }: Omit<FieldPrimitive.Root.Props, 'className'> &
-    VariantProps<typeof fieldVariants> & { className?: string }) {
+    VariantProps<typeof fieldVariants> & { className?: string | undefined }) {
     return (
         <FieldPrimitive.Root
             data-slot="field"

@@ -8,6 +8,13 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
 
+const {
+    NEXT_DEPLOYMENT_ID: version,
+    SENTRY_AUTH_TOKEN: authToken,
+    SENTRY_ORG: org,
+    SENTRY_PROJECT: project,
+} = process.env;
+
 const isAotBuild = process.env.SITE_AOT === '1';
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -34,7 +41,11 @@ const imageCache = fileURLToPath(
 );
 
 const config: NextConfig = {
-    cacheHandler: isAotBuild ? imageCache : undefined,
+    ...(isAotBuild && {
+        cacheHandler: imageCache,
+        output: 'standalone' as const,
+    }),
+    ...(!isProduction && { logging: { browserToTerminal: true } }),
     cacheMaxMemorySize: BYTES_OF_KEPT_PAGES,
     devIndicators: false,
     experimental: {
@@ -52,7 +63,6 @@ const config: NextConfig = {
         turbopackRustReactCompiler: true,
     },
     images: { ...PHOTO_SETTINGS, customCacheHandler: isAotBuild },
-    logging: isProduction ? undefined : { browserToTerminal: true },
     headers: () =>
         Promise.resolve([
             {
@@ -75,7 +85,6 @@ const config: NextConfig = {
                 source: '/staff/:rest*',
             },
         ]),
-    output: isAotBuild ? 'standalone' : undefined,
     outputFileTracingRoot: workspace,
     poweredByHeader: false,
     reactCompiler: true,
@@ -98,11 +107,11 @@ function colourHintsForAdmin(whole: NextConfig): NextConfig {
 const siteConfig = colourHintsForAdmin(withPayload(withNextIntl(config)));
 
 export default withSentryConfig(siteConfig, {
-    authToken: process.env.SENTRY_AUTH_TOKEN,
+    ...(authToken && { authToken }),
+    ...(org && { org }),
+    ...(project && { project }),
     buildTimeInstrumentation: false,
-    org: process.env.SENTRY_ORG,
-    project: process.env.SENTRY_PROJECT,
-    release: { name: process.env.NEXT_DEPLOYMENT_ID, setCommits: false },
+    release: { ...(version && { name: version }), setCommits: false },
     sourcemaps: { delete: true },
     telemetry: false,
 });

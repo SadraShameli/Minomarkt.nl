@@ -1,8 +1,8 @@
 import type { Condition } from 'payload';
 
 export interface FieldSettings {
-    readonly condition?: Condition;
-    readonly description?: string;
+    readonly condition?: Condition | undefined;
+    readonly description?: string | undefined;
     readonly label: string;
     readonly name: string;
     readonly required?: boolean;

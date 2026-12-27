@@ -112,7 +112,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
             case ProblemCode.PasswordTooShort: {
                 setError(
                     'password',
-                    { message: message ?? undefined },
+                    message === null ? {} : { message },
                     { shouldFocus: true },
                 );
                 break;
@@ -121,7 +121,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
             case ProblemCode.WrongPassword: {
                 setError(
                     'currentPassword',
-                    { message: message ?? undefined },
+                    message === null ? {} : { message },
                     { shouldFocus: true },
                 );
                 break;

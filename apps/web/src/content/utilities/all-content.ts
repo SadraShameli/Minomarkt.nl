@@ -123,7 +123,7 @@ export async function readAllContent(
             depth: 0,
             draft,
             pagination: false,
-            req,
+            ...(req && { req }),
         });
         for (const data of docs) {
             const name = valueOf(data, admin.useAsTitle ?? 'id');
@@ -140,7 +140,12 @@ export async function readAllContent(
     }
     for (const { fields, label, slug } of globals) {
         places.push({
-            data: await payload.findGlobal({ depth: 0, draft, req, slug }),
+            data: await payload.findGlobal({
+                depth: 0,
+                draft,
+                ...(req && { req }),
+                slug,
+            }),
             fields,
             link: `${routes.admin}/globals/${slug}`,
             name: typeof label === 'string' ? label : slug,

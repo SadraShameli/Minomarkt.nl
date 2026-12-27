@@ -77,7 +77,7 @@ interface PackageWindowProps extends PackageForWindow {
     readonly change?: CartPackage | undefined;
     readonly onDone: () => void;
     readonly onRefused: (refused: RefusedPackage) => void;
-    readonly picture?: ReactNode;
+    readonly picture?: ReactNode | undefined;
     readonly startAt: RefObject<HTMLElement | null>;
 }
 

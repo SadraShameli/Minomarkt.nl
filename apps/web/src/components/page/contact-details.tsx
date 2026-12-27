@@ -87,7 +87,7 @@ export function ContactDetails({
     company,
     parts = USUAL_PARTS,
 }: {
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly company: Company;
     readonly parts?: readonly ContactPart[];
 }) {

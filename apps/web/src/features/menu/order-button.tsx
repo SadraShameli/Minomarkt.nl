@@ -53,7 +53,7 @@ interface OpeningButtonProps extends ButtonLook {
     readonly id: Id;
     readonly kind: WindowKind;
     readonly onOrder: (() => Promise<unknown>) | null;
-    readonly picture?: ReactNode;
+    readonly picture?: ReactNode | undefined;
     readonly startChoiceId?: Id | undefined;
 }
 

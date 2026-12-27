@@ -48,9 +48,9 @@ interface ChosenPieces {
 }
 
 interface DirectOrderProps {
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly dish: PageDish;
-    readonly showsTotal?: boolean;
+    readonly showsTotal?: boolean | undefined;
 }
 
 interface DishOrderProps extends DirectOrderProps {

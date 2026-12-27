@@ -22,7 +22,7 @@ const KEPT_FIELD = `${TYPED_FIELD}, form iframe`;
 
 interface SessionWatchProps {
     readonly customerId: Id;
-    readonly signIn?: ScreenMessage['link'];
+    readonly signIn?: ScreenMessage['link'] | undefined;
     readonly text: string;
 }
 

@@ -125,7 +125,7 @@ function holdsPassword(form: HTMLFormElement | null): boolean {
 export interface SignInCardProps {
     readonly address?: string;
     readonly googleButton?: ReactNode;
-    readonly notice?: string;
+    readonly notice?: string | undefined;
     readonly onLinkSent: () => void;
     readonly returnTo: AccountPlace;
 }

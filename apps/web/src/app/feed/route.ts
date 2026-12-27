@@ -79,7 +79,7 @@ export async function GET(): Promise<Response> {
         description: `Artikelen van ${SHOP_NAME}`,
         feed: fullAddress(routes.feed),
         generator: false,
-        image: icon ? fullAddress(icon.address) : undefined,
+        ...(icon && { image: fullAddress(icon.address) }),
         language: 'nl-NL',
         link: fullAddress(routes.home),
         title: SHOP_NAME,

@@ -143,7 +143,7 @@ function joinBeat({ animationName, target }: AnimationEvent): void {
 
 export interface WaitingProps extends useRender.ComponentProps<'div'> {
     readonly isWaiting: boolean;
-    readonly longest?: WaitingLimit;
+    readonly longest?: WaitingLimit | undefined;
     readonly look?: WaitingLook;
 }
 

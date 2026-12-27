@@ -20,12 +20,12 @@ import { cn } from '~/lib/utils';
 
 interface FieldTexts {
     readonly error: string | null | undefined;
-    readonly errorProps?: ComponentProps<typeof FieldError>;
-    readonly hint?: ReactNode;
+    readonly errorProps?: ComponentProps<typeof FieldError> | undefined;
+    readonly hint?: ReactNode | undefined;
     readonly isRequired?: boolean;
     readonly label: ReactNode;
-    readonly note?: ReactNode;
-    readonly width?: ComponentProps<typeof Field>['width'];
+    readonly note?: ReactNode | undefined;
+    readonly width?: ComponentProps<typeof Field>['width'] | undefined;
 }
 
 interface FormFieldProps extends FieldTexts {

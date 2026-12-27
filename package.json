@@ -70,7 +70,7 @@
         "test:integration": "vitest run --project integration tests/integration tests/telegram",
         "test:load": "k6 run",
         "test:money": "vitest run --project integration tests/money",
-        "typecheck": "bun run make-files && bun check --no-script --no-pretty && bun run --parallel --no-exit-on-error --filter '*' typecheck",
+        "typecheck": "bun run make-files && bun check --no-script --no-pretty && bun check --no-script --no-pretty --project tests && bun run --parallel --no-exit-on-error --filter '*' typecheck",
         "verify": "bun run fix && bun run check:rest",
         "weight": "bun run --cwd=apps/web weight",
         "weight:save": "bun run --cwd=apps/web weight:save"

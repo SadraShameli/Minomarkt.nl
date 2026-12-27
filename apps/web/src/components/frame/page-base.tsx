@@ -28,7 +28,7 @@ export async function PageBase({
     nonce,
 }: {
     children: ReactNode;
-    nonce?: string;
+    nonce?: string | undefined;
 }) {
     const locale = await getLocale();
     const direction = directionOf(locale);

@@ -13,7 +13,7 @@ const MOST_PHOTOS = 4;
 const PHOTO_SIZES = '64px';
 
 interface DrinksBoxProps {
-    readonly className?: string;
+    readonly className?: string | undefined;
     readonly items: readonly MenuItem[];
     readonly title: string;
 }
