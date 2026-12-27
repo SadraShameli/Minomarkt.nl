@@ -75,6 +75,41 @@ for (const [way, close] of Object.entries(WAYS_TO_CLOSE)) {
     });
 }
 
+test('ordering takes the step of the window away, and no other', async ({
+    own,
+    page,
+}) => {
+    const steps = new OrderSteps(page);
+    await page.goto('/');
+    await steps.open(dishPage(own.otherPizza));
+    await steps.submit.click();
+    await steps.isGone();
+    await steps.cartHolds(1);
+    await expect(page).toHaveURL(dishPage(own.otherPizza));
+    await page.goBack();
+    await expect(page).toHaveURL('/');
+});
+
+test('the link in the window opens the page of the dish', async ({
+    menu,
+    page,
+}) => {
+    const steps = new OrderSteps(page);
+    const { dish } = await menu.dishWithChoice();
+    const address = searchPage(dish);
+    await page.goto(address);
+    await page
+        .getByRole('button', { name: `Bestellen ${dish.name}` })
+        .filter({ visible: true })
+        .click();
+    await steps.isReady();
+    await steps.window.locator(`a[href="${dishPage(dish)}"]`).first().click();
+    await expect(page).toHaveURL(dishPage(dish));
+    await steps.isGone();
+    await page.goBack();
+    await expect(page).toHaveURL(address);
+});
+
 test('opens again after going back and forward', async ({ own, page }) => {
     const steps = new OrderSteps(page);
     await page.goto('/');
