@@ -6,13 +6,18 @@ import * as z from 'zod';
 
 import { ButtonLook } from '~/content/fields/button';
 import { FieldView, LinkKind } from '~/content/fields/link';
-import { CART_PERIOD } from '~/content/words-in-text';
+import {
+    CART_PERIOD,
+    ONLY_WITH_ADDRESS_SEARCH,
+    ONLY_WITH_SMS,
+} from '~/content/words-in-text';
 import { cartPeriod } from '~/lib/cart-period';
 
 import { readCartDays } from './cart-days';
 import { addressOf } from './content-address';
 import { showsDrafts } from './drafts';
 import { type PhotoView, photoFromMedia } from './photo';
+import { readServicesOn } from './services-on';
 import { readMenu } from './shop';
 
 export type ContentValues = Readonly<Record<string, unknown>>;
@@ -116,6 +121,15 @@ const Node: z.ZodType<TextNode> = z.looseObject({
 const Text = z.object({ root: Node });
 
 const WordsFromSettings = z.object({ blockType: z.literal(CART_PERIOD) });
+
+const OnlyWithService = z.object({
+    blockType: z.enum([ONLY_WITH_ADDRESS_SEARCH, ONLY_WITH_SMS]),
+});
+
+const SERVICE_OF = {
+    [ONLY_WITH_ADDRESS_SEARCH]: 'addressSearch',
+    [ONLY_WITH_SMS]: 'sms',
+} as const;
 
 export function recordFrom(
     collection: string,
@@ -250,6 +264,18 @@ async function wordsFromSettings({ fields }: TextNode): Promise<TextNode[]> {
         : [];
 }
 
+async function isLeftOut(children: readonly TextNode[]): Promise<boolean> {
+    const needed = children.flatMap(({ fields }) => {
+        const mark = OnlyWithService.safeParse(fields);
+        return mark.success ? [SERVICE_OF[mark.data.blockType]] : [];
+    });
+    if (needed.length === 0) {
+        return false;
+    }
+    const services = await readServicesOn();
+    return needed.some((name) => !services[name]);
+}
+
 async function viewOfNode(
     node: TextNode,
     fieldsOfBlock: FieldsOfBlock,
@@ -267,6 +293,9 @@ async function viewOfNode(
     }
     if (node.children === undefined) {
         return [node];
+    }
+    if (await isLeftOut(node.children)) {
+        return [];
     }
     const children = await viewOfNodes(node.children, fieldsOfBlock);
     return node.type === 'link' || node.type === 'autolink'

@@ -20,7 +20,7 @@ export const orders = {
     },
     answers: {
         callCustomer:
-            'De klant krijgt geen sms. Bel de klant om de nieuwe tijd door te geven.',
+            'De klant krijgt geen bericht. Bel de klant om de nieuwe tijd door te geven.',
         cancelled: 'De bestelling is geannuleerd.',
         cancelRunning:
             'Annuleren loopt. De terugbetaling is nog niet rond; kijk bij de bestelling wat je kunt doen.',
@@ -163,6 +163,8 @@ export const orders = {
         getsLink:
             'De klant krijgt eerst een betaallink per e-mail, en na het betalen een bevestiging.',
         getsMail: 'De klant krijgt een bevestiging per e-mail.',
+        getsNothing:
+            'De klant krijgt geen bevestiging. Geef het bestelnummer en de afhaaltijd zelf door.',
         getsSms: 'De klant krijgt een bevestiging per sms.',
         guest: 'Verder als gast',
         holdsNothing:
@@ -281,6 +283,8 @@ export const orders = {
         },
         mollieNumber: 'Mollie {{number}}',
         noEmail: 'Geen e-mailadres',
+        noMessages:
+            'Deze klant krijgt geen berichten. Bel zelf als de bestelling later klaar is of niet doorgaat.',
         noPayments: 'Er is nog niets betaald.',
         note: 'Notitie',
         noteHint: 'Alleen het team ziet deze notitie.',

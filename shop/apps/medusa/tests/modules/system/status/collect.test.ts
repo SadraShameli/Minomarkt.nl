@@ -94,7 +94,9 @@ beforeEach(() => {
                   ? { appId: 'APP', searchKey: 'key' }
                   : group === 'errors'
                     ? { serverDsn: 'https://errors.example.test/1' }
-                    : {},
+                    : group === 'keys'
+                      ? { smsEnabled: true }
+                      : {},
         ),
     );
     calls.readTelegramStatus.mockResolvedValue({ bots: [], chats: [] });
@@ -117,7 +119,16 @@ describe('the status of the shop', () => {
     });
 
     it.each([
-        ['birdKey', 'missing', { concern: 'key_missing', subject: 'bird' }],
+        [
+            'lettermintKey',
+            'missing',
+            { concern: 'key_missing', subject: 'lettermint' },
+        ],
+        [
+            'birdKey',
+            'unreadable',
+            { concern: 'key_unreadable', subject: 'bird' },
+        ],
         [
             'brevoKey',
             'unreadable',
@@ -126,6 +137,22 @@ describe('the status of the shop', () => {
     ])('tells that %s is %s', async (name, reason, told) => {
         keyIs(name, reason);
         expect((await readStatus(scope)).attention).toContainEqual(told);
+    });
+
+    it.each([
+        ['birdKey', 'bird'],
+        ['postcodeKey', 'postcode'],
+        ['postcodeSecret', 'postcode'],
+    ])('is quiet without %s: that part is off', async (name, wanted) => {
+        keyIs(name, 'missing');
+        const { attention, connections } = await readStatus(scope);
+        expect(attention.map(({ subject }) => subject)).not.toContain(wanted);
+        expect(
+            connections.isRead &&
+                connections.content.services.find(
+                    ({ service }) => service === wanted,
+                )?.isOn,
+        ).toBe(false);
     });
 
     it('waits 3 seconds for a service that does not answer', async () => {

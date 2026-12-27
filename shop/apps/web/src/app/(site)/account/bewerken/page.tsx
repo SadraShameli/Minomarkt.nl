@@ -32,6 +32,7 @@ async function OwnDetails({ account, settings }: KnownCustomer) {
                     ({ is_default_shipping: isDefault }) => isDefault,
                 ) ?? null
             }
+            hasSearch={settings.services.addressSearch}
             isGoogleOn={settings.google.customerClientId !== ''}
         />
     );

@@ -1,10 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { isSmsOn } from '../../modules/system/settings/services-on.ts';
 import type { Usable } from '../messages/channels.ts';
 import { readUsable } from '../messages/person-message.ts';
 import { orderAddresses } from '../orders/order-addresses.ts';
@@ -53,10 +52,10 @@ export async function readOrderFacts(
         scope.resolve<OrdersService>(ORDERS_MODULE),
         orderId,
     );
-    const [order, refund, { smsEnabled }] = await Promise.all([
+    const [order, refund, smsEnabled] = await Promise.all([
         readCustomerOrder(scope, orderId),
         readLastRefund(scope, orderId),
-        readSettings(SettingGroup.Keys),
+        isSmsOn(),
     ]);
     return {
         order,

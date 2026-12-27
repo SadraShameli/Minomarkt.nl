@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { SwitchField, TextField } from '../fields.tsx';
 import { KeyField } from '../key-field.tsx';
-import { Notice, useHasKey, useSettingValue } from '../notice.tsx';
+import { Notice, useHasKey } from '../notice.tsx';
 import type { Facts } from '../read-settings.ts';
 import { useSettingsPlace } from '../settings-context.ts';
 import { Block, SettingsForm } from '../settings-form.tsx';
@@ -48,13 +48,25 @@ function MailBlock() {
 
 function SmsBlock() {
     const hasKey = useHasKey('birdKey');
-    const isOn = useSettingValue('smsEnabled') === true;
     return (
         <Block name="keys.sms">
-            <Notice isWarning name="birdMissing" when={isOn && !hasKey} />
+            <Notice name="birdMissing" when={!hasKey} />
             <SwitchField name="smsEnabled" />
             <KeyField name="birdKey" />
             <TextField name="birdSender" />
+        </Block>
+    );
+}
+
+function AddressesBlock() {
+    const hasKey = useHasKey('postcodeKey');
+    const hasSecret = useHasKey('postcodeSecret');
+    return (
+        <Block name="keys.addresses">
+            <Notice name="postcodeOff" when={!hasKey && !hasSecret} />
+            <Notice name="postcodeBoth" when={hasKey !== hasSecret} />
+            <KeyField name="postcodeKey" />
+            <KeyField name="postcodeSecret" />
         </Block>
     );
 }
@@ -70,11 +82,7 @@ export function KeysGroup() {
                 <TextField name="googleMapsPlaceId" />
                 <TextField name="googleMapsPlaceName" />
             </Block>
-            <Block name="keys.addresses">
-                <Notice name="postcodeBoth" />
-                <KeyField name="postcodeKey" />
-                <KeyField name="postcodeSecret" />
-            </Block>
+            <AddressesBlock />
         </SettingsForm>
     );
 }

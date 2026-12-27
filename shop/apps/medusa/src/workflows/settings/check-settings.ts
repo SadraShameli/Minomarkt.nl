@@ -492,7 +492,7 @@ const checkKeysOfServices: Check<typeof SettingGroup.Keys> = async ({
               ]),
     ]);
     return after.smsEnabled && !before.smsEnabled && hasNoBird
-        ? [...answers, 'Zonder Bird-sleutel krijgt geen klant een sms.']
+        ? [...answers, 'Sms blijft uit tot je ook de Bird-sleutel invult.']
         : answers;
 };
 

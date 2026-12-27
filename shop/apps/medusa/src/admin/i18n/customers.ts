@@ -136,7 +136,7 @@ export const customers = {
             refusals:
                 'Afmeldingen en gebruikte kortingscodes, zonder naam of adres.',
             services:
-                'Wat Mollie, Bird en Google zelf bewaren, voor zolang zij dat doen. Lettermint wist onze berichten vanzelf na 28 dagen.',
+                'Wat diensten als Mollie en Google zelf bewaren, voor zolang zij dat doen. Lettermint wist onze berichten vanzelf na 28 dagen.',
             title: 'Dit blijft bewaard',
         },
         title: 'Gegevens',

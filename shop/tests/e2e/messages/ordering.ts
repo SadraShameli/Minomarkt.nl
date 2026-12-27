@@ -31,6 +31,7 @@ const MESSAGE_TIME = 90_000;
 const TIMES_FOR_DELAYS = 3;
 
 const Order = z.object({
+    id: z.string(),
     pickup: ChosenTime,
     state: z.enum(OrderState),
 });

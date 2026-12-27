@@ -6,12 +6,11 @@ import {
     MessageResult,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { personKeys } from '../../lib/person-key.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { isSmsOn } from '../../modules/system/settings/services-on.ts';
 import { hasSmsKind, keyForKind, SMS_WITHOUT_ADDRESS } from './channels.ts';
 import { raiseSmsFailed } from './message-alerts.ts';
 import type { MessageRow } from './message-row.ts';
@@ -24,13 +23,14 @@ async function smsFor(
     if (!hasSmsKind(kind)) {
         return null;
     }
-    const { smsEnabled } = await readSettings(SettingGroup.Keys);
     const smsKind = SMS_WITHOUT_ADDRESS[kind];
     const smsKey = keyForKind(key, kind, smsKind);
     const [existing] = await scope
         .resolve<SystemService>(SYSTEM_MODULE)
         .listMessages({ key: smsKey }, { select: ['id'], take: 1 });
-    return smsEnabled && !existing ? { key: smsKey, kind: smsKind } : null;
+    return !existing && (await isSmsOn())
+        ? { key: smsKey, kind: smsKind }
+        : null;
 }
 
 export async function switchToSms(

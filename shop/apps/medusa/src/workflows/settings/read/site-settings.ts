@@ -20,6 +20,11 @@ import {
     readKey,
     readSettings,
 } from '../../../modules/system/settings/read.ts';
+import {
+    isAddressSearchOn,
+    isSmsOn,
+    readConfirmationWays,
+} from '../../../modules/system/settings/services-on.ts';
 import { readSearchList } from '../../search/read-search-list.ts';
 
 const NO_OFFER = { enabled: false } as const;
@@ -119,6 +124,9 @@ export async function readSiteSettings(
         keys,
         mapsKey,
         mollieKey,
+        addressSearch,
+        sms,
+        confirmation,
     ] = await Promise.all([
         readSettings(SettingGroup.Company, now),
         readSettings(SettingGroup.Hours, now),
@@ -136,6 +144,9 @@ export async function readSiteSettings(
         readSettings(SettingGroup.Keys, now),
         readKey(SettingGroup.Keys, 'googleMapsKey'),
         readKey(SettingGroup.Keys, 'mollieKey'),
+        isAddressSearchOn(),
+        isSmsOn(now),
+        readConfirmationWays(now),
     ]);
     const [offer, listName] = await Promise.all([
         readWelcome(scope, welcome),
@@ -152,6 +163,7 @@ export async function readSiteSettings(
         reviews,
         newsletter,
         messages: {
+            ...confirmation,
             stockAlertConfirm: messages.kinds[MessageKind.StockAlertConfirm],
         },
         google,
@@ -168,5 +180,6 @@ export async function readSiteSettings(
             mollieTestMode:
                 mollieKey.ok && mollieKey.value.startsWith(TEST_KEY_PREFIX),
         },
+        services: { addressSearch, sms },
     });
 }

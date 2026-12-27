@@ -22,6 +22,7 @@ import { makeRoad, makeRow, type Road } from './pretend-road.ts';
 import {
     KEY,
     pretendEnvironment,
+    pretendKey,
     pretendSettings,
 } from './pretend-settings.ts';
 
@@ -41,7 +42,7 @@ vi.mock('../../../src/environment.ts', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
 vi.mock('../../../src/modules/system/settings/read.ts', () => ({
-    readKey: async () => ({ ok: false }),
+    readKey: async () => pretendKey(),
     readSettings: async (group: string) => state.settings[group],
 }));
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({

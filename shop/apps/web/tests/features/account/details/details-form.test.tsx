@@ -52,7 +52,7 @@ function save(): void {
 }
 
 function show(): void {
-    render(<DetailsForm account={ACCOUNT} address={null} />);
+    render(<DetailsForm account={ACCOUNT} address={null} hasSearch={false} />);
 }
 
 beforeEach(() => {

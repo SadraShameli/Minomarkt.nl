@@ -298,6 +298,7 @@ export function inventFacts({
         coupons: [],
         customerId: null,
         documents: [],
+        getsMessages: true,
         logs: [],
         messages: [],
         notes: [],

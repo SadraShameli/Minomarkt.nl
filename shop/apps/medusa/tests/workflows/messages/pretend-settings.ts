@@ -28,6 +28,12 @@ const telegram = {
     ],
 };
 
+export function pretendKey(hasKey = true) {
+    return hasKey
+        ? { ok: true, value: 'bk_eu1_invented' }
+        : { ok: false, reason: 'missing' };
+}
+
 export function pretendSettings(messages: object = {}, smsEnabled = true) {
     return {
         company,

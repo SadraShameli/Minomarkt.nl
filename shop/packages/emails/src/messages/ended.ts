@@ -47,7 +47,7 @@ export const ENDED_MESSAGES: readonly EndedMessage[] = [
     {
         name: 'Verzending gewijzigd',
         instead:
-            'De winkel verstuurt niets. Wordt een bestelling later klaar, dan krijgt de klant een sms.',
+            'De winkel verstuurt niets. Wordt een bestelling later klaar, dan krijgt de klant een sms als sms aan staat. Anders bel je de klant.',
     },
     { name: 'Verzending verwijderd', instead: PICKUP_ONLY },
 ];

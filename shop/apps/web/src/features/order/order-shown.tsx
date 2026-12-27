@@ -3,24 +3,29 @@ import 'server-only';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
-import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import type {
+    ConfirmationWays,
+    SiteSettings,
+} from '@minomarkt/shared/shapes/site-settings';
 import { PaymentState } from '@minomarkt/shared/values/order';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { phoneInGroups } from '~/components/page/contact-details';
 import { Panels } from '~/components/page/panels';
+import { environment } from '~/environment';
 import type { CustomerReviews } from '~/features/measuring';
 import { pickupText } from '~/lib/dutch';
 import { readSession } from '~/server/session';
 import { readOrder, readSettings, settlePayment } from '~/server/shop';
 
 import { type Following, followingOf } from './following';
-import type { AskedOrder } from './order-address';
+import { type AskedOrder, privateAddress } from './order-address';
 import { usableButtons } from './order-buttons';
 import { OrderCards } from './order-cards';
 import { Unseen, unseenAfter } from './order-hidden';
 import { OrderOpening } from './order-opening';
 import {
+    isConfirmed,
     OrderAction,
     type OrderButton,
     OrderExtra,
@@ -125,6 +130,16 @@ function reviewOf(
           };
 }
 
+function linkToKeep(
+    order: AskedOrder,
+    view: OrderView,
+    ways: ConfirmationWays,
+): string | null {
+    return order.key !== null && !isConfirmed(view, ways)
+        ? new URL(privateAddress(order), environment.SITE_ADDRESS).href
+        : null;
+}
+
 export function showOrder({
     isSignedIn,
     order,
@@ -138,12 +153,13 @@ export function showOrder({
     readonly settings: SiteSettings;
     readonly view: OrderView;
 }): ShownOrder {
-    const { company, points, reviews } = settings;
+    const { company, messages, points, reviews } = settings;
     const state = withLaterText(
         orderState(view, {
             isSignedIn,
             phone: phoneInGroups(company.phone),
             pointsAreOn: points.enabled,
+            ways: messages,
         }),
     );
     const { buttons, row, steps } = state;
@@ -164,6 +180,7 @@ export function showOrder({
                     buttons={usableButtons(below, places)}
                     company={company}
                     isSignedIn={isSignedIn}
+                    linkToKeep={linkToKeep(order, view, messages)}
                     places={places}
                     state={state}
                     view={view}

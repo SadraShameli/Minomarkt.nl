@@ -1,4 +1,5 @@
 type OutsideService = {
+    condition?: string;
     name: string;
     data: string;
     purpose: string;
@@ -29,6 +30,7 @@ export const outsideServices = [
     },
     {
         name: 'Bird',
+        condition: 'Alleen als sms aan staat: de sleutel is ingevuld',
         data: 'Je telefoonnummer en de tekst van de sms',
         purpose: 'Sms-berichten over je bestelling versturen',
         period: '6 maanden, in sommige landen tot 2 jaar',
@@ -155,6 +157,7 @@ export const outsideServices = [
     },
     {
         name: 'Postcode.eu',
+        condition: 'Alleen als adressen zoeken aan staat: de sleutel is ingevuld',
         data: 'De postcode en het huisnummer die je invult, zonder je naam. Je IP-adres gaat niet mee',
         purpose: 'Straat en plaats invullen bij een adres in je account',
         period: 'Hooguit 2 jaar na het einde van ons abonnement, na 6 maanden anoniem',

@@ -14,6 +14,7 @@ const around = {
     isSignedIn: true,
     phone: '020 000 1042',
     pointsAreOn: true,
+    ways: { confirmsByMail: true, confirmsBySms: false },
 };
 
 function exampleOf(row: OrderRow): OrderView {

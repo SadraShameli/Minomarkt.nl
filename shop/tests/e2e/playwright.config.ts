@@ -11,6 +11,7 @@ const WHOLE_SHOP_PROJECT = 'whole shop';
 const WHOLE_SHOP_TESTS = [
     '**/checkout/test-order.spec.ts',
     '**/google/*.spec.ts',
+    '**/messages/sms.spec.ts',
     '**/reports/*.spec.ts',
     '**/settings/*.spec.ts',
 ];

@@ -39,7 +39,7 @@ const BREVO: ServiceStatus = {
 const STATUS = {
     attention: [
         { concern: 'jobs_stopped', subject: null },
-        { concern: 'key_missing', subject: 'bird' },
+        { concern: 'key_missing', subject: 'lettermint' },
     ],
     backup: { content: null, isRead: true },
     connections: {
@@ -138,7 +138,10 @@ describe('the page Status', () => {
 
 describe('where to solve it', () => {
     it.each([
-        [{ concern: 'key_missing', subject: 'bird' }, '/settings/winkel/keys'],
+        [
+            { concern: 'key_missing', subject: 'lettermint' },
+            '/settings/winkel/keys',
+        ],
         [
             { concern: 'key_refused', subject: 'algolia' },
             '/settings/winkel/search',

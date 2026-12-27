@@ -26,6 +26,7 @@ import type {
     SystemService,
 } from '../../modules/system/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
+import { isSmsOn } from '../../modules/system/settings/services-on.ts';
 import {
     chooseChannel,
     type Contact,
@@ -165,18 +166,20 @@ async function prepareForPerson(
     const isOn = (wanted: MailOrSmsKind): boolean =>
         byHand === true || kinds[wanted];
     const message = MESSAGES.find(kind);
-    const { smsEnabled } = await readSettings(SettingGroup.Keys);
     const smsKind = hasSmsKind(kind) ? SMS_WITHOUT_ADDRESS[kind] : null;
+    const maySms =
+        (smsKind !== null || message.channel === MessageChannel.Sms) &&
+        (await isSmsOn());
     const smsMessage = smsKind ? MESSAGES.find(smsKind) : null;
     const sms =
         smsMessage?.channel === MessageChannel.Sms &&
-        smsEnabled &&
+        maySms &&
         isOn(smsMessage.kind)
             ? smsMessage
             : null;
     if (
         (!isOn(kind) && sms === null) ||
-        (message.channel === MessageChannel.Sms && !smsEnabled)
+        (message.channel === MessageChannel.Sms && !maySms)
     ) {
         return null;
     }

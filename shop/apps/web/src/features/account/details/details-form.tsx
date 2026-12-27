@@ -67,9 +67,14 @@ const IN_ORDER = [
 interface DetailsFormProps {
     readonly account: Account;
     readonly address: MedusaAddress | null;
+    readonly hasSearch: boolean;
 }
 
-export function DetailsForm({ account, address }: DetailsFormProps) {
+export function DetailsForm({
+    account,
+    address,
+    hasSearch,
+}: DetailsFormProps) {
     const id = useId();
     const router = useRouter();
     const [earlier, action] = useActionState(detailsWithoutScripts, null);
@@ -266,6 +271,7 @@ export function DetailsForm({ account, address }: DetailsFormProps) {
                     <FieldGroup>
                         <AddressFields
                             faults={earlierFaults}
+                            hasSearch={hasSearch}
                             names={ADDRESS_NAMES}
                         />
                     </FieldGroup>

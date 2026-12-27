@@ -155,7 +155,7 @@ function Layout({
 export function payScreen({
     order,
     pages,
-    settings: { company, keys, ordering, points, reviews },
+    settings: { company, keys, messages, ordering, points, reviews },
     view,
 }: PayScreenProps): ReactNode {
     const { coolingOff, openCents, pickup, possible } = view;
@@ -163,6 +163,7 @@ export function payScreen({
         isSignedIn: false,
         phone: phoneInGroups(company.phone),
         pointsAreOn: points.enabled,
+        ways: messages,
     });
     if (possible.pay.possible || possible.otherWay.possible) {
         const ways = waysFor(view, ordering);

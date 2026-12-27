@@ -16,6 +16,7 @@ import { ReceiptLinks } from '~/features/receipt';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
+import { KeepLink } from './keep-link';
 import { OrderAmounts } from './order-amounts';
 import {
     OrderButtonItems,
@@ -61,6 +62,7 @@ interface OrderCardsProps {
     readonly buttons: readonly UsableButton[];
     readonly company: Pick<CompanyForSite, 'address' | 'email' | 'phone'>;
     readonly isSignedIn: boolean;
+    readonly linkToKeep: string | null;
     readonly places: OrderPlaces;
     readonly state: OrderStateView;
     readonly view: OrderView;
@@ -203,6 +205,7 @@ export function OrderCards({
     buttons,
     company,
     isSignedIn,
+    linkToKeep,
     places,
     state: { extras, steps },
     view,
@@ -214,6 +217,11 @@ export function OrderCards({
     );
     return (
         <Panel className={cn(GAP, 'content-start')} tone={PanelTone.Light}>
+            {linkToKeep !== null && (
+                <PageCard title="Bewaar je link">
+                    <KeepLink address={linkToKeep} />
+                </PageCard>
+            )}
             {others.map((extra) => (
                 <ExtraCard extra={extra} key={extra.kind} places={places} />
             ))}

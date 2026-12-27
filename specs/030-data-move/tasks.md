@@ -31,7 +31,7 @@ Each task makes one export and one writer.
 
 - [x] **P30-T004** [P] Settings, opening hours, closed days (row 1).
   - Files: private `export/01`, `write/01`
-  - Holds: also, from the prepared shop, `google.refreshToken`, `google.permissions`, `google.measurementSecret`, the new keys of Lettermint, Bird and Postcode.eu and the VAT number, read and written with the same `SETTINGS_KEY`; Mollie's live key, stored and not used in `test`; `running.jobsStopped` on, `ordering.enabled` off and `ordering.reopensAt`
+  - Holds: also, from the prepared shop, `google.refreshToken`, `google.permissions`, `google.measurementSecret`, the new key of Lettermint and the VAT number (and the keys of Bird and Postcode.eu, if there ever are any, C45), read and written with the same `SETTINGS_KEY`; Mollie's live key, stored and not used in `test`; `running.jobsStopped` on, `ordering.enabled` off and `ordering.reopensAt`
   - Lines: Closed days, days with other hours, all settings
   - Waits for: P30-T002, P03-T023
   - Done when: each setting of the inventory, also the ones under "Also in use, missing above" and the fields of data-model.md "Settings", is written or named as "not used any more"; the chosen pages stand in Payload's `page-links`; the values equal "Live values"; and every key and permission of the prepared shop can be read back

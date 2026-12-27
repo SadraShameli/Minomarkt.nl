@@ -31,6 +31,7 @@ type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 interface AddressBookProps {
     readonly asked: SearchParams;
     readonly customer: MedusaCustomer;
+    readonly hasSearch: boolean;
     readonly showsPoints: boolean;
 }
 
@@ -140,6 +141,7 @@ function Addresses({
 export function AddressBook({
     asked,
     customer,
+    hasSearch,
     showsPoints,
 }: AddressBookProps) {
     const { addresses, id: owner } = customer;
@@ -167,6 +169,7 @@ export function AddressBook({
                 {hasForm ? (
                     <AddressForm
                         address={edited}
+                        hasSearch={hasSearch}
                         key={edited?.id ?? 'new'}
                         owner={owner}
                     />

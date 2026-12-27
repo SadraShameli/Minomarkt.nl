@@ -11,6 +11,7 @@ import mails from '../../../src/scripts/shop/mails.ts';
 import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
+    key: vi.fn(),
     order: vi.fn(),
     record: vi.fn(),
     send: vi.fn(),
@@ -48,6 +49,7 @@ vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
     writeLog: calls.writeLog,
 }));
 vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+    readKey: calls.key,
     readSettings: calls.settings,
 }));
 vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
@@ -113,6 +115,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('SHOP_MODE', 'live');
     calls.send.mockResolvedValue({ id: 'mail_1' });
+    calls.key.mockResolvedValue({ ok: true, value: 'invented' });
     calls.settings.mockResolvedValue({ smsEnabled: true });
     calls.shop.mockResolvedValue(SHOP);
     calls.sms.mockResolvedValue({ id: 'sms_1' });
@@ -246,6 +249,11 @@ describe('mails sms', () => {
         calls.settings.mockResolvedValue({ smsEnabled: false });
         await expect(sms?.run(owner, { to: TYPED })).rejects.toThrow(
             'staat uit',
+        );
+        calls.settings.mockResolvedValue({ smsEnabled: true });
+        calls.key.mockResolvedValue({ ok: false, reason: 'missing' });
+        await expect(sms?.run(owner, { to: TYPED })).rejects.toThrow(
+            'Bird-sleutel ontbreekt',
         );
     });
 

@@ -321,7 +321,7 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 
 ### SMS
 
-Start: on, as the switch is today. They go out as soon as the owner has given Bird's key (C35). The number of the customer is needed at every order (FR-017). An SMS follows its own switch only, never the one of the mail beside it, and the other way round.
+Start: on, as the switch is today. They go out as soon as there is a key of Bird; until then SMS is off (C45). The number of the customer is needed at every order (FR-017). An SMS follows its own switch only, never the one of the mail beside it, and the other way round.
 
 | Kind | Line in coverage.md | For | Moment | Key | Text |
 | --- | --- | --- | --- | --- | --- |

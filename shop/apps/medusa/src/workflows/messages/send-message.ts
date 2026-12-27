@@ -13,7 +13,6 @@ import {
     MessageResult,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 import { addMinutes } from 'date-fns';
 
@@ -25,7 +24,7 @@ import {
 } from '../../lib/sending.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { isSmsOn } from '../../modules/system/settings/services-on.ts';
 import { LAST_ATTEMPT, mayComeTwice, nextAttemptAt } from './backoff.ts';
 import { makeChatMessage, makeMail, makeSms } from './make-sending.ts';
 import {
@@ -242,8 +241,7 @@ async function makeForPerson(
     const { content, row } = attempt;
     const message = messageOf(row);
     if (message.channel === MessageChannel.Sms) {
-        const { smsEnabled } = await readSettings(SettingGroup.Keys);
-        if (!smsEnabled || row.receiver === null) {
+        if (row.receiver === null || !(await isSmsOn())) {
             await closeNotNeeded(scope, attempt, NotNeeded.SmsIsOff);
             return null;
         }

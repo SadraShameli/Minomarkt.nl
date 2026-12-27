@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import {
     act,
     fireEvent,
@@ -32,9 +33,11 @@ const HOME: SavedAddress = {
 function Part({
     accountEmail = null,
     addresses = [],
+    waysToConfirm = { confirmsByMail: true, confirmsBySms: false },
 }: {
     accountEmail?: string | null;
     addresses?: SavedAddress[];
+    waysToConfirm?: ConfirmationWays;
 }) {
     const form = useForm<CheckoutEntry>({
         defaultValues: {
@@ -57,6 +60,7 @@ function Part({
                 addresses={addresses}
                 mayAskReview
                 saver={saver}
+                waysToConfirm={waysToConfirm}
             />
         </FormProvider>
     );
@@ -74,6 +78,19 @@ describe('DetailsPart', () => {
         const email = screen.getByLabelText<HTMLInputElement>(/E-mailadres/);
         expect([phone.type, phone.autocomplete]).toEqual(['tel', 'tel']);
         expect([email.type, email.autocomplete]).toEqual(['email', 'email']);
+    });
+
+    it.each([
+        [true, false, /^Voor je bevestiging\..*geen berichten.*de link/],
+        [true, true, /^Voor je bevestiging\..*dan krijg je een sms/],
+        [false, true, /^Voor berichten over je bestelling\..*een sms/],
+    ])('promises only what goes out: %s, %s', (byMail, bySms, words) => {
+        const waysToConfirm = {
+            confirmsByMail: byMail,
+            confirmsBySms: bySms,
+        };
+        render(<Part waysToConfirm={waysToConfirm} />);
+        expect(screen.getByText(words)).toBeTruthy();
     });
 
     it('keeps a letter at once and saves when the field is left', async () => {

@@ -42,6 +42,27 @@ const TEXTS = {
     [AttentionKind.WelcomeTwice]: /order\.welcomeTwice/,
 } as const satisfies Readonly<Record<AttentionKind, RegExp>>;
 
+describe('the customer of an order', () => {
+    const NOBODY = 'order.noMessages';
+
+    it('who gets no messages must be called, while it is open', async () => {
+        showOrder([OrderCustomer], { getsMessages: false });
+        expect(await screen.findByText(NOBODY)).toBeTruthy();
+    });
+
+    it.each([
+        ['gets messages', { getsMessages: true }],
+        [
+            'has a finished order',
+            { endedAt: '2027-01-09T18:00:00.000Z', getsMessages: false },
+        ],
+    ])('says nothing about it when somebody %s', async (_, changes) => {
+        showOrder([OrderCustomer], changes);
+        expect(await screen.findByText('order.guest')).toBeTruthy();
+        expect(screen.queryByText(NOBODY)).toBeNull();
+    });
+});
+
 describe('the status of an order', () => {
     it.each(Object.values(AttentionKind))('tells about %s', async (kind) => {
         showOrder([OrderStatus], {

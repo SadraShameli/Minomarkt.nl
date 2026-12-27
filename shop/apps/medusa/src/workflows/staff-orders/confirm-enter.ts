@@ -19,8 +19,8 @@ import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { askConfirmation } from '../../modules/staff/access/confirm.ts';
 import { actorOf } from '../../modules/staff/access/log.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
+import { readConfirmationWays } from '../../modules/system/settings/services-on.ts';
 import {
-    type EnteredOrderPreview,
     enterOrder,
     previewEnteredOrder,
 } from '../orders/enter-order.ts';
@@ -31,6 +31,7 @@ import {
     readConfirmed,
     requireEmail,
 } from './confirmation.ts';
+import type { EnteredPreview } from './shapes.ts';
 
 const { shape } = EnterOrderInput;
 
@@ -186,9 +187,9 @@ export async function startEntryPreview(
     scope: MedusaContainer,
     asker: Asker,
     asked: AskedOrder,
-): Promise<EnteredOrderPreview> {
+): Promise<EnteredPreview> {
     requireLinkAddress(asked);
-    return previewEnteredOrder(
+    const { lines, ...preview } = await previewEnteredOrder(
         scope,
         inputOf(asker, {
             ...asked,
@@ -197,4 +198,9 @@ export async function startEntryPreview(
             overTheLimit: false,
         }),
     );
+    return {
+        ...preview,
+        ...(await readConfirmationWays()),
+        lines: [...lines],
+    };
 }

@@ -225,7 +225,7 @@ Not in it: notes of staff about others, keys, and anything of another person. No
 | Algolia | Holds no names; the measuring number of the customer is removed |
 | Action log | Holds no personal data; the erasing itself is one line |
 | Open carts | Gone |
-| Mollie, Bird and Google | What they hold stays for the period of that service: Mollie must keep payments, Bird a list of sent texts, Google Analytics numbers without a name. The page names them, the same as the privacy page |
+| Mollie, Google, and Bird when SMS is on | What they hold stays for the period of that service: Mollie must keep payments, Bird a list of sent texts, Google Analytics numbers without a name. The page names them, the same as the privacy page |
 | Sentry | Holds no personal data: P29 takes it out before sending |
 | Backups | Go by themselves after 35 days; the page says so |
 | The kept copy of the old shop (FR-080) | The page reminds the owner to erase the names there too, with the numbers of the orders that came from the old shop |

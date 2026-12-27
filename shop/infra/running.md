@@ -78,7 +78,7 @@ bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/<name>.j
 | --- | --- | --- |
 | `shop` | Everything the dashboard can do. Without words it lists its commands. A change needs who does it and `confirm` | `jobs run name=refresh-search person=<email address of the owner> confirm` |
 | `shop` | One test mail with invented data, only to the address of a staff member | `mails send to=<email address> only=order_ready` |
-| `shop` | One test SMS with invented data. `mails list` shows the kinds, `test` instead of `confirm` sends nothing | `mails sms to=<phone number> only=order_ready_sms person=<email address of the owner> confirm` |
+| `shop` | One test SMS with invented data, only when SMS is on (the key of Bird is filled in). `mails list` shows the kinds, `test` instead of `confirm` sends nothing | `mails sms to=<phone number> only=order_ready_sms person=<email address of the owner> confirm` |
 | `after-restore` | The steps after a restore, below | `restored=2027-01-09T21:30:00+01:00 confirm` |
 | `measure` | Measuring slow pages. Without words it lists its commands | `start minutes=15` |
 
@@ -246,7 +246,7 @@ The second server also holds the copies of the shop. When it is lost: give the s
 
 Always: save first with `save-before-release`, change the value in Dokploy **and** in the owner's store, deploy the programs named here, and look at "Status".
 
-Keys of outside services, such as Mollie, Lettermint and Bird, are changed in the dashboard and count at once. Only a new address of Sentry and the customers' sign-in with Google need the restart button.
+Keys of outside services, such as Mollie and Lettermint, are changed in the dashboard and count at once. The keys of Bird (SMS) and Postcode.eu (address search) may stay empty (C45): then both parts are off, "Status" says "uit", nothing warns, and no text on the site names them. With a key the part works at once (SMS also has its own switch, which starts off), and the site and the privacy text follow within a minute. Only a new address of Sentry and the customers' sign-in with Google need the restart button.
 
 | Key | Deploy | What people notice |
 | --- | --- | --- |
@@ -292,7 +292,8 @@ The shop cleans its own data every night at 04:00. Elsewhere:
 | --- | --- | --- |
 | Google Analytics | 14 months | In its administration, "Data retention": both choices on 14 months. **Has to be set by hand** |
 | Sentry | At most 90 days | Belongs to the plan. Look again when the plan changes |
-| Lettermint, Bird, Clarity, Algolia, Postcode.eu, Mollie | As in `legal/services.ts` | Fixed by the service |
+| Lettermint, Clarity, Algolia, Mollie | As in `legal/services.ts` | Fixed by the service |
+| Bird, Postcode.eu | As in `legal/services.ts`, only when their key is filled in | Fixed by the service |
 | Brevo | Until somebody unsubscribes | The shop takes the address off the list |
 | Telegram | Until 90 days after the order | The shop makes its cards anonymous |
 | The shop's mailbox | Until it is deleted | By hand, by the owner |

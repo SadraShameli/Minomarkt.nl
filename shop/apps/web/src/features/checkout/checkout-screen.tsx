@@ -84,7 +84,7 @@ async function readFormStart(
     if (isProblem(pickup)) {
         return pickup;
     }
-    const { company, keys, ordering } = settings;
+    const { company, keys, messages, ordering } = settings;
     const addresses = savedAddressesOf(account?.addresses ?? []);
     const { firstName = '', lastName = '', phone = '' } = cart.contact;
     return {
@@ -105,6 +105,7 @@ async function readFormStart(
         privacyUrl,
         seller: company,
         ways: ordering,
+        waysToConfirm: messages,
     };
 }
 

@@ -134,7 +134,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `countAttempt`, `isReached` | `api/limits/count.ts` | `(limit, subject) => Promise<{ allowed, waitSeconds }>` |
 | `useConfirmedAction`, `useStaff`, `OwnerOnly` | `admin/components/access/` | For dashboard screens |
 
-`readSettings` and `readKey` need no container. They read with one small connection of their own, because a provider (Mollie, Lettermint, Bird, Algolia, statistics) lives in the container of its module and cannot reach our module `system` (read in `tax-provider.js` and `search/dist/loaders/providers.js`).
+`isSmsOn`, `isAddressSearchOn` and `readConfirmationWays` (mail and SMS of the confirmation) in `modules/system/settings/services-on.ts` are the only way to ask whether SMS and the address search work: a missing key counts as off, a key that cannot be read as on, with its alert (C45). `readSettings` and `readKey` need no container. They read with one small connection of their own, because a provider (Mollie, Lettermint, Bird, Algolia, statistics) lives in the container of its module and cannot reach our module `system` (read in `tax-provider.js` and `search/dist/loaders/providers.js`).
 
 ### From P04
 

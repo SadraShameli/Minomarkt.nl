@@ -149,7 +149,11 @@ describe('what leaves through the address of the site', () => {
             ],
             reviews: ['googleUrl'],
             newsletter: ['enabled'],
-            messages: ['stockAlertConfirm'],
+            messages: [
+                'confirmsByMail',
+                'confirmsBySms',
+                'stockAlertConfirm',
+            ],
             google: [
                 'customerClientId',
                 'measurementId',
@@ -171,6 +175,7 @@ describe('what leaves through the address of the site', () => {
                 'mollieProfileId',
                 'mollieTestMode',
             ],
+            services: ['addressSearch', 'sms'],
         });
     });
 
@@ -204,6 +209,20 @@ describe('what leaves through the address of the site', () => {
         const settings = await readSiteSettings(makeScope());
         expect(settings.keys.mollieTestMode).toBe(isTest);
         expect(JSON.stringify(settings)).not.toContain(key);
+    });
+
+    it('says which parts have their key, and nothing more', async () => {
+        const services = async () =>
+            (await readSiteSettings(makeScope())).services;
+        expect(await services()).toEqual({ addressSearch: false, sms: false });
+        answerKeys({
+            birdKey: 'closed-bird',
+            postcodeKey: 'closed-one',
+            postcodeSecret: 'closed-two',
+        });
+        expect(await services()).toEqual({ addressSearch: true, sms: false });
+        saved.keys = { smsEnabled: true };
+        expect(await services()).toEqual({ addressSearch: true, sms: true });
     });
 
     it('uses the address of the server when the browser has none', async () => {

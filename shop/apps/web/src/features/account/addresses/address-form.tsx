@@ -67,10 +67,11 @@ const REQUIRED: readonly AddressText[] = [
 
 interface AddressFormProps {
     readonly address: MedusaAddress | null;
+    readonly hasSearch: boolean;
     readonly owner: Id;
 }
 
-export function AddressForm({ address, owner }: AddressFormProps) {
+export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
     const router = useRouter();
     const [earlier, submitAction] = useActionState(
         submitAddressWithoutScripts,
@@ -173,6 +174,7 @@ export function AddressForm({ address, owner }: AddressFormProps) {
                         )}
                         <AddressFields
                             faults={earlierFaults}
+                            hasSearch={hasSearch}
                             names={NAMES}
                             requiredNames={REQUIRED}
                         />

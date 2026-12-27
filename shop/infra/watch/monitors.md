@@ -59,7 +59,7 @@ Every job reports after each good turn. Silence gives the alert. A job that runs
 
 | Name | Job | Every | What to do |
 | --- | --- | --- | --- |
-| Taak: berichten versturen | `messages` | 300 | Mail, sms en Telegram blijven liggen. Bel klanten met een bestelling die klaar is |
+| Taak: berichten versturen | `messages` | 300 | Mail en Telegram blijven liggen, en sms als die aan staat. Bel klanten met een bestelling die klaar is |
 | Taak: bestellingen herstellen | `repair-orders` | 300 | Vergelijk de lijst met bestellingen met Mollie |
 | Taak: vastgehouden tijden vrijgeven | `expire-holds` | 300 | Sluit oude onbetaalde bestellingen met de hand, anders houden ze een afhaaltijd bezet |
 | Taak: seintjes bij bestellingen | `order-alerts` | 300 | Kijk zelf op het bord Afhalen welke bestelling bijna moet |

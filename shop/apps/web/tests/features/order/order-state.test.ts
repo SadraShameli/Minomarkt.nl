@@ -24,6 +24,7 @@ const around: OrderAround = {
     isSignedIn: false,
     phone: PHONE,
     pointsAreOn: false,
+    ways: { confirmsByMail: true, confirmsBySms: false },
 };
 
 const BY_MAIL =
@@ -212,7 +213,12 @@ describe('the examples', () => {
         const kindsWith = (withdrawalAskedAt: string | null) =>
             orderState(
                 { ...example.view, withdrawalAskedAt },
-                { isSignedIn: false, phone: '', pointsAreOn: false },
+                {
+                    isSignedIn: false,
+                    phone: '',
+                    pointsAreOn: false,
+                    ways: { confirmsByMail: true, confirmsBySms: false },
+                },
             ).extras.map(({ kind }) => kind);
         expect(kindsWith('2027-01-10T12:00:00.000Z')).toContain(
             OrderExtra.WithdrawalAsked,
@@ -580,11 +586,29 @@ describe('next to the state', () => {
         expect(labelsOf(view)).toContain('Nu online betalen');
     });
 
-    it('sends a text message without an email address', () => {
-        expect(orderState(named('Zonder e-mailadres'), around).text).toBe(
-            'We hebben je bestelling ontvangen en gaan ermee aan de slag. Je ontvangt een sms met een link naar deze pagina.',
-        );
-    });
+    const MAIL = 'Je ontvangt een bevestiging per e-mail.';
+    const SMS = 'Je ontvangt een sms met een link naar deze pagina.';
+    const NOTHING =
+        'Je krijgt hiervan geen bevestiging per e-mail of sms. Deze pagina is je bewijs, dus bewaar de link.';
+
+    it.each([
+        ['gast@example.test', true, false, MAIL],
+        ['gast@example.test', false, true, NOTHING],
+        [null, true, true, SMS],
+        [null, true, false, NOTHING],
+    ])(
+        'names only what goes out: %s, mail %s, SMS %s',
+        (email, confirmsByMail, confirmsBySms, words) => {
+            const view = named('Zonder e-mailadres');
+            const { text } = orderState(
+                { ...view, contact: { ...view.contact, email } },
+                { ...around, ways: { confirmsByMail, confirmsBySms } },
+            );
+            expect(text).toBe(
+                `We hebben je bestelling ontvangen en gaan ermee aan de slag. ${words}`,
+            );
+        },
+    );
 
     it('asks a difference without changing the state', () => {
         expect(extrasOf(named('Verschil na een wijziging'))).toEqual([

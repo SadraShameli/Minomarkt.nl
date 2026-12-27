@@ -94,7 +94,7 @@ The page has its own header with the logo and three steps, without navigation. A
 | | Voornaam | Needed. "Voornaam is een verplicht veld." |
 | | Achternaam | May stay empty |
 | | Telefoon | Needed, checked as now with Dutch and foreign numbers. "Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken." |
-| | E-mailadres (new) | May stay empty: "Voor je bevestiging. Laat je dit leeg, dan krijg je een sms." Wrong: "Vul een geldig e-mailadres in." For a signed-in customer a line instead of a field: "Je bevestiging gaat naar `<adres>`." |
+| | E-mailadres (new) | May stay empty: "Voor je bevestiging. Laat je dit leeg, dan krijg je geen berichten van ons. Bewaar dan na het bestellen de link naar je bestelling." With SMS on (C45): "Voor je bevestiging. Laat je dit leeg, dan krijg je een sms." Wrong: "Vul een geldig e-mailadres in." For a signed-in customer a line instead of a field: "Je bevestiging gaat naar `<adres>`." |
 | | Notice of the review request (new) | Only with an email address: "Na het afhalen vragen we je per e-mail één keer om een beoordeling.", with the box "Liever niet", not ticked. Not shown to somebody who refused before |
 | Afhalen | Datum | Tiles with day and date |
 | | Tijdstip | List. Full: "18:00 - 18:15 (vol)" |
@@ -199,7 +199,7 @@ One function decides this for the private page, the pay page, the account (P14) 
 
 | # | State and situation | Title | Text | Can do |
 | --- | --- | --- | --- | --- |
-| 9 | `received`, paid | Bestelling geplaatst! | With email: "We hebben je bestelling ontvangen en gaan ermee aan de slag. Je ontvangt een bevestiging per e-mail." Without: "... Je ontvangt een sms met een link naar deze pagina." (new) | Again |
+| 9 | `received`, paid | Bestelling geplaatst! | With email: "We hebben je bestelling ontvangen en gaan ermee aan de slag. Je ontvangt een bevestiging per e-mail." Without: "... Je krijgt geen e-mail of sms van ons. Deze pagina is je bewijs, dus bewaar de link.", with a card "Bewaar je link" that shows, copies and prints the private link; with SMS on (C45) "... Je ontvangt een sms met een link naar deze pagina." and no card (new) | Again |
 | 10 | `received`, nothing to pay | Same | Same | Again |
 | 11 | `received`, to be paid in the shop | Same | Same, and "Je betaalt `<bedrag>` als je je bestelling ophaalt." (new) | "Nu online betalen" (new), again |
 | 12 | `received` or `preparing`, paid after the pickup time had begun | Betaling ontvangen | "Je betaling is binnen, maar je afhaalmoment was toen al voorbij. Bel ons op `<telefoon>`, dan spreken we een nieuw moment af." | Again |

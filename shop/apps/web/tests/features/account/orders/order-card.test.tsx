@@ -12,7 +12,12 @@ vi.mock('~/features/order-again', () => ({
     ),
 }));
 
-const around = { isSignedIn: true, phone: '020 000 1042', pointsAreOn: true };
+const around = {
+    isSignedIn: true,
+    phone: '020 000 1042',
+    pointsAreOn: true,
+    ways: { confirmsByMail: true, confirmsBySms: false },
+};
 
 function show(row: OrderRow, name?: string): void {
     const example = ORDER_EXAMPLES.find(

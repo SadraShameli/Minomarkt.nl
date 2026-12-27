@@ -64,7 +64,7 @@ The tasks and their order are in [tasks.md](tasks.md). A finding goes to the age
 Each is one story of [spec.md](spec.md), with its scenarios:
 
 1. Order a dish with a required choice and a paid extra; pay online; the order page says paid.
-2. The same with paying in the shop, without an email address: the SMS is queued.
+2. The same with paying in the shop, without an email address: the order page says that no message comes and gives the link to keep, and staff read that they must call. With a key of Bird the SMS is queued instead.
 3. A payment that fails, is paid again, and is paid after the hold ended. The dishes stay in the cart, and "Bestelling wijzigen" opens them again.
 4. Two people take the last place, and the last portion.
 5. A package, a coupon with each of its conditions, points and the welcome offer; each refusal with its text.

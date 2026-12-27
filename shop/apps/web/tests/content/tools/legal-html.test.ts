@@ -56,6 +56,23 @@ describe('a legal text', () => {
         expect(() => nodesOf('<p><span>Los</span></p>')).toThrow('<span>');
     });
 
+    it('marks every line about a service that may be off', () => {
+        const file = new URL(
+            '../../../../../infra/legal/privacybeleid.html',
+            import.meta.url,
+        );
+        const html = readFileSync(fileURLToPath(file), 'utf8');
+        const lines = html
+            .split('\n')
+            .filter((line) => /\bsms\b|Bird|Postcode\.eu/i.test(line));
+        expect(lines).toHaveLength(3);
+        for (const line of lines) {
+            expect(line).toMatch(
+                /^<(li|p)><span data-block="only-with-(sms|address-search)">/,
+            );
+        }
+    });
+
     it('puts folds in a row in one accordion', () => {
         const fold = (name: string) =>
             `<details>\n<summary>${name}</summary>\n<ul><li>Naam</li></ul>\n</details>\n`;

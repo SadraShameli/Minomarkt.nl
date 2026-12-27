@@ -114,7 +114,7 @@ Checked before writing and again after the contracts.
 | C32 | The branch is added to the existing history |
 | C33 | `settle-payment`, M3 |
 | C34 | Start values of `setting` |
-| C35 | SMS provider for Bird; the key goes in `setting`, before the final round |
+| C35, C45 | SMS provider for Bird, and the address search of Postcode.eu. Both are off until their key is in `setting`; nothing depends on them |
 
 ## Folder
 
@@ -304,7 +304,7 @@ Asked once, together (L005). Nothing else is a question to the owner.
 | --- | --- | --- |
 | 5 | The bookkeeper's three answers: the date for VAT, VAT on deposits, receipt or invoice | The money part is finished, if possible. Until then today's rules count |
 | 6 | The shop's VAT number | The first rehearsal, because every receipt shows it |
-| 7 | The Bird account and key, and the Postcode.eu key | The final round |
+| 7 | Nothing: no accounts at Bird and Postcode.eu (C45). Both parts are off without a key | |
 | 8 | Google connected once more, with the extra permission for Merchant Center, and the new return address added at Google | The first rehearsal. The evening takes the connection over |
 | 9 | The word for working on the server and with DNS, for a copy of the live data, for the date of the switch, for the one real order on the evening, and for every deploy | Each of these steps |
 

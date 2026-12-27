@@ -1,5 +1,6 @@
 'use client';
 
+import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { type ComponentProps, useEffect, useEffectEvent } from 'react';
 import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 
@@ -22,6 +23,10 @@ import { type CheckoutEntry, EmailEntry } from './schema';
 import type { Collector, SavedAddress } from './start-contact';
 import { CheckoutPart } from './steps-done';
 
+const SMS_INSTEAD = 'Laat je dit leeg, dan krijg je een sms.';
+const NO_MESSAGES =
+    'Laat je dit leeg, dan krijg je geen berichten van ons. Bewaar dan na het bestellen de link naar je bestelling.';
+
 type TypedField = 'email' | 'firstName' | 'lastName' | 'phone';
 
 interface DetailsPartProps {
@@ -30,6 +35,14 @@ interface DetailsPartProps {
     readonly className?: string;
     readonly mayAskReview: boolean;
     readonly saver: Pick<DetailsSaver, 'choose' | 'saveNow' | 'type'>;
+    readonly waysToConfirm: ConfirmationWays;
+}
+
+function emailHint({ confirmsByMail, confirmsBySms }: ConfirmationWays): string {
+    const purpose = confirmsByMail
+        ? 'Voor je bevestiging.'
+        : 'Voor berichten over je bestelling.';
+    return `${purpose} ${confirmsBySms ? SMS_INSTEAD : NO_MESSAGES}`;
 }
 
 interface DetailFieldProps extends ComponentProps<typeof Input> {
@@ -90,6 +103,7 @@ export function DetailsPart({
     className,
     mayAskReview,
     saver,
+    waysToConfirm,
 }: DetailsPartProps) {
     const { control, setValue } = useFormContext<CheckoutEntry>();
     const [email, firstName, lastName, phone, isReviewRefused] = useWatch({
@@ -169,7 +183,7 @@ export function DetailsPart({
                         autoCapitalize="none"
                         autoComplete="email"
                         field={CheckoutField.Email}
-                        hint="Voor je bevestiging. Laat je dit leeg, dan krijg je een sms."
+                        hint={emailHint(waysToConfirm)}
                         label="E-mailadres"
                         onLeave={save}
                         onType={(value) => saver.type({ email: value })}
@@ -177,7 +191,9 @@ export function DetailsPart({
                     />
                 ) : (
                     <p className="col-span-full wrap-anywhere">
-                        Je bevestiging gaat naar{' '}
+                        {waysToConfirm.confirmsByMail
+                            ? 'Je bevestiging gaat naar'
+                            : 'Berichten over je bestelling gaan naar'}{' '}
                         <strong className="font-bold">{accountEmail}</strong>.
                     </p>
                 )}

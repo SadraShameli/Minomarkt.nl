@@ -63,7 +63,7 @@ async function saveChange(page: Page): Promise<void> {
 test(
     'scenario 21: an order by phone is received at once',
     { tag: FlowTag.RefundAndChange },
-    async ({ desk, messages, ownerPage }) => {
+    async ({ desk, ownerPage }) => {
         const customer = inventCustomer(false);
         const { pickup } = await desk.store.fillCart();
         await open(ownerPage, '/afhalen');
@@ -86,7 +86,7 @@ test(
             .click();
         await check.click();
         await expect(
-            ownerPage.getByText('De klant krijgt een bevestiging per sms.'),
+            ownerPage.getByText(/^De klant krijgt geen bevestiging\./),
         ).toBeVisible();
         await expect(ownerPage.getByText('Btw 9%')).toBeVisible();
         await expectAccessible(ownerPage, { within: 'main' });
@@ -108,9 +108,6 @@ test(
             pickup,
             state: OrderState.Received,
         });
-        await new Inbox(messages, customer).oneSms(
-            MessageKind.OrderConfirmedSms,
-        );
         await expect
             .poll(async () => {
                 const jobs = await inDatabase(
