@@ -13,7 +13,7 @@ import { NO_PRICES, setOffer } from '~/workflows/catalogue/set-offer';
 
 export async function POST(
     request: AuthenticatedMedusaRequest<AdminUpdatePriceListType>,
-    response: MedusaResponse<HttpTypes.AdminPriceListResponse>,
+    response: MedusaResponse<{ price_list: unknown }>,
 ): Promise<void> {
     const { params, queryConfig, scope, validatedBody: list } = request;
     const listId = Id.parse(params.id);
@@ -22,9 +22,12 @@ export async function POST(
             input: { ...act, list, listId, prices: NO_PRICES },
         });
     });
-    response.json({
-        price_list: await fetchPriceList(listId, scope, queryConfig.fields),
-    });
+    const priceList: unknown = await fetchPriceList(
+        listId,
+        scope,
+        queryConfig.fields,
+    );
+    response.json({ price_list: priceList });
 }
 
 export async function DELETE(
