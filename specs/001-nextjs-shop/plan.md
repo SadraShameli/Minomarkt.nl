@@ -46,7 +46,7 @@ tests/          integration, money, telegram, e2e and load
 docs/           deployment, testing, measuring
 ```
 
-`packages/*` use no app. The site never reads Medusa's database and Medusa never Payload's. A feature uses another feature only through its `index.ts`. Modules in Medusa know no other module; workflows join them.
+`packages/*` use no app. The site never reads Medusa's database and Medusa never Payload's. A feature uses another feature through its `index.ts`, or by its own path when the index would load server code in the browser or a whole screen on every page. Modules in Medusa know no other module; workflows join them.
 
 ## Contracts
 

@@ -73,4 +73,4 @@ One folder per block in `apps/web/src/blocks/<name>/`, with the fields (`config.
 
 The texts of the privacy and cookie page are written by P29, the cookie notice and the cookie list by P26. All say "je".
 
-Payload's migrations are made once by the lead, when all fields are merged. Locally Payload changes the tables itself.
+Payload never changes a table by itself (`push` is off), also not locally. After every change of a field: `payload migrate:create <name>` in `apps/web`, and commit its files.

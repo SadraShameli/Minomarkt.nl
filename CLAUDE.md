@@ -13,7 +13,7 @@ Every decision of the owner stands in [owner-constraints.md](specs/001-nextjs-sh
 5. **Nothing runs by itself** on a commit or a push: no git hooks, no checks at GitHub, no gitleaks.
 6. **Same design as today, in Tailwind.** Page texts stand in Payload, never in the code.
 7. **Bun only**: never `node`, `npm`, `npx`, `pnpm` or `yarn`.
-8. **This repository is public**: no customer data, secrets, server addresses, private names or sales figures. Invented data only, with addresses that end in `example.test`.
+8. **This repository is public**: no customer data, secrets, server addresses, private names or sales figures. Invented data only, with addresses that end in `example.test` and phone numbers as `06 000000xx` and `020 000 xxxx`.
 9. **On the owner's word only**: deploys, real orders, messages to customers, prices, paid services, deleting data.
 
 ## 2. Code
@@ -43,7 +43,7 @@ Every decision of the owner stands in [owner-constraints.md](specs/001-nextjs-sh
 - `packages/*` use no app. Nothing secret is in `packages/shared`, because the browser loads it.
 - The site never reads Medusa's database, Medusa never Payload's. The browser talks only to the site.
 - `apps/web/src/server/shop.ts` (Medusa) and `content.ts` (Payload) are the only doors to data. Only `session.ts` touches the cookie of a signed-in customer.
-- A feature uses another feature only through its `index.ts`. A Medusa module knows no other module: workflows and `links/` join them.
+- A feature uses another feature through its `index.ts`. By its own path only when the index would load server code in the browser, or a whole screen on every page. A Medusa module knows no other module: workflows and `links/` join them.
 - Every call to an outside service first asks `mayLeave(service, receiver?)` of `packages/shared/src/mode.ts`. Without `SHOP_MODE` the shop is `test`: [what may leave the shop](specs/002-base/spec.md#what-may-leave-the-shop).
 - Settings of a place (keys, addresses, mode) are read when a program starts, in `src/environment.ts`. No `NEXT_PUBLIC_` value depends on a place. Keys the owner can change are read with `readKey` at each use, and never logged.
 - A contract changes in the document first, and everywhere in the same merge.
@@ -68,7 +68,7 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 
 ## 5. Site: `apps/web/src/`
 
-- **Page** `app/(site)/<dutch-address>/page.tsx`: thin, a Server Component unless it needs the browser. **Feature** `features/<name>/`: components, `server/` with its Server Actions, `index.ts` with only what others may use. **Block** `blocks/<name>/`: `config.ts` with Payload's fields and `<name>.tsx`. **View** `views/<name>/`: the own design of a known page. **Content** `content/`: Payload, one file per collection, global or design.
+- **Page** `app/(site)/<dutch-address>/page.tsx`: thin, a Server Component unless it needs the browser. **Feature** `features/<name>/`: components, `server/` with its Server Actions, `index.ts` with only what others may use. **Block** `blocks/<name>/`: `config.ts` with Payload's fields and `<name>.tsx`. **View** `views/<name>/`: the own design of a known page. **Content** `content/`: Payload, one file per collection, global or design. After every change of a field: `payload migrate:create <name>` in `apps/web`, and commit its files; nothing makes those tables by itself.
 - `components/ui/` holds only shadcn parts, `components/<name>/` what more than one feature uses.
 - A Server Action checks its input with the shared schema, calls one address, and returns the view or a `ShopProblem`.
 - A cached part never holds anything of one visitor. Cache names: [content.md](specs/001-nextjs-shop/contracts/content.md#reading). How long: [store-api.md](specs/001-nextjs-shop/contracts/store-api.md#fresh-data). A new cookie or browser storage goes in [its table](specs/001-nextjs-shop/contracts/store-api.md#cookies-and-storage) first.
@@ -84,7 +84,7 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 
 ## 7. Money, time, people and texts
 
-- Amounts are whole cents: fields end in `Cents`, columns in `_cents`. Medusa keeps euros; only `packages/money` converts, divides and rounds. The server calculates every amount; one from the browser is only compared. The rules M1 to M19: [money-rules.md](specs/001-nextjs-shop/money-rules.md).
+- Amounts are whole cents: fields end in `Cents`, columns in `_cents`. Medusa keeps euros; only `packages/money` converts, divides and rounds. The server calculates every amount; one from the browser is only compared. A price is shown only through `amountText` of `@minomarkt/shared/amounts`: "€16,00". The rules M1 to M19: [money-rules.md](specs/001-nextjs-shop/money-rules.md).
 - Moments are UTC. A day is text, `2027-01-09`, in Europe/Amsterdam, through `packages/shared/src/dates.ts`.
 - Log and send to Sentry no name, address, phone number, key or token, and never the message of a problem: it holds its values.
 - All visible text is Dutch with "je", short and plain. Food first. Code, names and tests are English. Mail, SMS and Telegram texts live in `packages/emails`.

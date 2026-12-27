@@ -7,9 +7,14 @@ Only what is still to do. What is done stands in the git history. Nothing here i
 - [ ] The shop's VAT number. Every receipt shows it.
 - [ ] The bookkeeper's three answers: which day counts for the VAT, the VAT on deposits, receipt or invoice. Until then today's rules count.
 - [ ] Approve the privacy page, the cookie page, and the lines that came into [differences.md](differences.md) after 26 December 2026.
-- [ ] Look at every page on a phone and a computer, next to today's page (SC-007).
+- [ ] Look at every page on a phone and a computer, next to today's page, after a rehearsal so both show the same dishes (SC-007): home, order page, category, diet, ingredient, allergen and tag, dish, packages, package, menu, shop, catering, about us, contact, articles, article, search, privacy, cookies, cookie notice, a plain page, a page behind a password, not found, a page with a fault, cart, checkout, order placed, pay again, account signed out and signed in, the pages behind a link in a mail, menu board, welcome page. Everything that differs and is not in [differences.md](differences.md) is a fault.
 - [ ] Look at the six menu designs on paper: one print of each held in the hand and measured with a ruler, the tri-fold also folded; one TV file of Klassiek and of Crème on the TV in the shop (C43).
 - [ ] The date of the switch.
+
+## Before the test round
+
+- [ ] Take out the code that only served a way back (C60): writing the old cookie `mino_consent` and its line in the cookie list (reading it once stays); `old_customer_number` of `privacy_request` in `erase-person.ts`, the model and the migration; the sentence in `admin/i18n/customers.ts` that sends the owner to a kept copy of the old shop, with what fills it; the command `search forget-compounds`.
+- [ ] Lay the privacy page next to what the code really calls: every service, period and country, "je" everywhere.
 
 ## The test round
 
@@ -28,7 +33,8 @@ On the owner's word, on the Windows VPS, never on the server (C50, C54). In turn
 
 - [ ] Every mail on a real phone, light and dark; a day of test orders by staff (SC-009); one sign-in with a real Google account; Tag Manager in preview; a real receipt from the shop's printer.
 - [ ] The lines marked "look" in [inventory-check.md](../030-data-move/inventory-check.md).
-- [ ] The files of the menu designs, made by the render service from the menu of the shop itself.
+- [ ] The files of the menu designs, made by the render service from the menu of the shop itself. Every file opens under its own name on Windows, a Mac and an iPhone, and downloading everything on a phone does not close the page.
+- [ ] The menu board `/menu-tv/`: swiping with a finger on an iPhone and an Android phone goes one screen at a time, and every text of all six designs can be read in dark.
 - [ ] On the server, with invented data: a first release from `test` to `live`, a version that does not start, a restore, a photo of 19 MB, the closed paths of the staff address.
 - [ ] With a screen reader:
   - Names, roles and states are read out in Dutch and in a sensible order.
