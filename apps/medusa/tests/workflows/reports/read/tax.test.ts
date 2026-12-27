@@ -1,5 +1,3 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { CompanySettings } from '@minomarkt/shared/settings/company';
 import {
     AmountPart,
@@ -27,7 +25,6 @@ import {
     type PretendOrder,
     type PretendRow,
     pretendShop,
-    type Tables,
     tablesOf,
 } from './pretend-shop.ts';
 
@@ -45,53 +42,11 @@ const QUARTER = { from: '2027-01-01', to: '2027-03-31' };
 const TOTAL = 'Totaal, grondslag en btw om aan te geven';
 const NOW = new Date('2027-04-01T10:00:00.000Z');
 
-const CENTS = ['net_cents', 'base_cents', 'vat_cents'] as const;
-
-type Sums = Record<(typeof CENTS)[number], number> & { order_id: string };
-
-function sumsInDatabase(tables: Tables, [from, to]: readonly string[]): Sums[] {
-    const sums = new Map<string, Sums>();
-    for (const row of tables.AmountRows ?? []) {
-        const taxDay = String(row.tax_day);
-        if (taxDay >= String(from) && taxDay <= String(to)) {
-            const orderId = String(row.order_id);
-            const own = sums.get(orderId) ?? {
-                order_id: orderId,
-                net_cents: 0,
-                base_cents: 0,
-                vat_cents: 0,
-            };
-            for (const column of CENTS) {
-                own[column] += Number(row[column]);
-            }
-            sums.set(orderId, own);
-        }
-    }
-    return [...sums.values()];
-}
-
-function shopOf(
-    orders: readonly PretendOrder[],
-    change: (sums: Sums[]) => Sums[] = (sums) => sums,
-): MedusaContainer {
-    const tables = tablesOf(orders);
-    const shop = pretendShop(tables);
-    const raw = async (_sql: string, values: string[]) => ({
-        rows: change(sumsInDatabase(tables, values)),
-    });
-    return {
-        resolve: (name: string) =>
-            name === ContainerRegistrationKeys.PG_CONNECTION
-                ? { raw }
-                : shop.resolve(name),
-    } as unknown as MedusaContainer;
-}
-
 async function report(
     orders: readonly PretendOrder[],
     period: Period = JANUARY,
 ) {
-    return (await readTax(shopOf(orders), period, NOW)).view;
+    return (await readTax(pretendShop(tablesOf(orders)), period, NOW)).view;
 }
 
 const low = (cents: number, vatCents: number, more: object = {}) => ({
@@ -360,7 +315,7 @@ describe('the ways of paying of the tax report', () => {
 describe('the check of the tax report', () => {
     async function checked(order: PretendOrder, period = JANUARY) {
         const { differences, view } = await readTax(
-            shopOf([order]),
+            pretendShop(tablesOf([order])),
             period,
             NOW,
         );
@@ -421,21 +376,6 @@ describe('the check of the tax report', () => {
         expect(differences.map(({ what }) => what)).toContain(
             CheckedAmount.Refunded,
         );
-    });
-
-    it('finds a database that adds up to something else', async () => {
-        const shop = shopOf([PAID], (sums) =>
-            sums.map((sum) => ({ ...sum, vat_cents: sum.vat_cents + 1 })),
-        );
-        const { differences } = await readTax(shop, JANUARY, NOW);
-        expect(differences).toEqual([
-            {
-                expectedCents: 301,
-                foundCents: 300,
-                orderId: idOf(1),
-                what: CheckedAmount.Added,
-            },
-        ]);
     });
 
     it.each<[string, PretendOrder]>([

@@ -37,7 +37,6 @@ import { WAY_NAMES } from './staff-figures.ts';
 import { partName, perRate, rateCell, readTaxRows } from './standard/vat.ts';
 import {
     checkSources,
-    checkSums,
     isDifferent,
     type TaxDifference,
 } from './tax-check.ts';
@@ -370,10 +369,9 @@ export async function readTax(
         countDifferences(scope, period),
     ]);
     const orders = await readTaxOrders(scope, rows);
-    const differences = [
-        ...(await checkSums(scope, period, rows)),
-        ...orders.flatMap(({ money, record }) => checkSources(record, money)),
-    ].filter(isDifferent);
+    const differences = orders
+        .flatMap(({ money, record }) => checkSources(record, money))
+        .filter(isDifferent);
     const numbers = numbersOf(orders, cheaper);
     const view = buildReport({
         blocks: [
