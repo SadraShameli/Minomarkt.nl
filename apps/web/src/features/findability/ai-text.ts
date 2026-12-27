@@ -1,15 +1,13 @@
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
-import type { DayHours } from '@minomarkt/shared/shapes/pickup';
-import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 
-import { hoursRows } from '~/components/page/opening-text';
-import { payOptions, wayInSentence, wayOf } from '~/features/order';
-import { pickupWindowText } from '~/features/pickup-status/order-hint';
+import {
+    type FactSettings,
+    orderingFacts,
+} from '~/blocks/ordering-facts/facts-from-settings';
 import { addressOf } from '~/server/content-address';
 
 const MOST_ARTICLES = 50;
-const DAYS_IN_WEEK = 7;
 
 interface NamedAddress {
     readonly address: string;
@@ -27,73 +25,12 @@ export interface AiTextFacts {
     readonly articlesPage: NamedAddress | null;
     readonly menu: Pick<Menu, 'categories' | 'dishes'>;
     readonly menuAddress: string;
-    readonly pickupHours: readonly DayHours[];
-    readonly settings: Pick<
-        SiteSettings,
-        'company' | 'ordering' | 'pickup' | 'restaurant'
-    >;
+    readonly settings: FactSettings;
     readonly siteAddress: string;
 }
 
 function oneLine(text: string): string {
     return text.replaceAll(/\s+/gu, ' ').trim();
-}
-
-function withCapital(text: string): string {
-    return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function hoursText(days: readonly DayHours[]): string {
-    const open = days.filter(
-        ({ closed, closes, opens }) => !closed && opens && closes,
-    );
-    const rows = hoursRows(days, days).filter(({ weekdays }) =>
-        open.some(({ weekday }) => weekdays.includes(weekday)),
-    );
-    const [first] = open;
-    if (
-        first &&
-        rows.length === 1 &&
-        rows[0]?.weekdays.length === DAYS_IN_WEEK
-    ) {
-        return `Dagelijks van ${first.opens} tot ${first.closes}`;
-    }
-    return rows.map(({ label, pickup }) => `${label} ${pickup}`).join(', ');
-}
-
-function paymentText(ordering: SiteSettings['ordering']): string {
-    const ways = payOptions(ordering).map((option) =>
-        wayInSentence(wayOf(option)),
-    );
-    const last = ways.pop() ?? '';
-    return withCapital(
-        ways.length === 0 ? last : `${ways.join(', ')}, of ${last}`,
-    );
-}
-
-function practicalFacts({
-    pickupHours,
-    settings: { company, ordering, pickup, restaurant },
-}: AiTextFacts): readonly (readonly [string, string])[] {
-    const { city, locality, postcode, street } = company.address;
-    const place = locality === '' ? city : locality;
-    const location = `${place}, ${street}, ${postcode} ${city}`;
-    const delivery =
-        restaurant.deliveryUrl === ''
-            ? ''
-            : ' Liever laten bezorgen? Kijk dan op Thuisbezorgd of jouw adres in het bezorggebied ligt.';
-    return [
-        ['Adres', withCapital(location)],
-        ['Telefoon', company.phone],
-        ['Eten afhalen', hoursText(pickupHours)],
-        ['Bestellen', pickupWindowText(pickup)],
-        ['Betalen', paymentText(ordering)],
-        ['Parkeren', `Parkeren is gratis bij ${place}.`],
-        [
-            'Bezorgen',
-            `${SHOP_NAME} bezorgt niet zelf. Je bestelt online en haalt je eten op in ${location}.${delivery}`,
-        ],
-    ];
 }
 
 export function aiText(facts: AiTextFacts): string {
@@ -126,9 +63,9 @@ export function aiText(facts: AiTextFacts): string {
         '',
         '## Praktisch',
         '',
-        ...practicalFacts(facts)
-            .filter(([, value]) => value !== '')
-            .map(([label, value]) => `- ${label}: ${value}`),
+        ...orderingFacts(settings).map(
+            ({ label, text }) => `- ${label}: ${oneLine(text)}`,
+        ),
         '',
         '## Menu',
         '',
