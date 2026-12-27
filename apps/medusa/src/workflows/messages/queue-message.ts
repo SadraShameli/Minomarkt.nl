@@ -243,7 +243,8 @@ async function prepareForChat(
     { dueAt, key, kind, place, subject, values }: ForChat,
     settings: MessagesSettings,
 ): Promise<Prepared | null> {
-    if (kind === MessageKind.StaffLog && !settings.kinds[kind]) {
+    const isLogOn = settings.kinds[MessageKind.StaffLog];
+    if (kind === MessageKind.StaffLog && !isLogOn) {
         return null;
     }
     if (!(await isChatOn(scope, place))) {

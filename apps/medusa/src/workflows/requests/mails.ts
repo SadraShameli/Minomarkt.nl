@@ -86,7 +86,8 @@ export async function planMails(request: MailedRequest): Promise<MailPlan> {
     }
 
     for (const { kind, limits } of wantedMails(request)) {
-        if (kinds[kind]) {
+        const isMailOn = kinds[kind];
+        if (isMailOn) {
             ((await isWithin(limits)) ? queued : skipped).push(kind);
         }
     }

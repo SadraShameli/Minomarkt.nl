@@ -316,7 +316,9 @@ const checkMessages: Check<typeof SettingGroup.Messages> = ({
     }
     return MESSAGES.entries.flatMap(({ kind, label }) => {
         const effect = WHAT_STOPS[kind];
-        return effect !== undefined && before.kinds[kind] && !after.kinds[kind]
+        const wasOn = before.kinds[kind];
+        const isOn = after.kinds[kind];
+        return effect !== undefined && wasOn && !isOn
             ? [`"${label}" gaat uit. ${effect}`]
             : [];
     });

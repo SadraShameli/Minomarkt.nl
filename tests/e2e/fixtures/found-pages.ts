@@ -109,9 +109,10 @@ export class FoundPages {
 
     public async chosen(link: PageLink): Promise<FoundPage> {
         const links = await this.read('/globals/page-links', PageLinks);
+        const chosenId = links[link];
         const usual = `/${PAGE_LINKS[link].usualAddress}/`;
         const found = (await this.open()).find(({ address, id }) =>
-            links[link] ? id === links[link] : address === usual,
+            chosenId ? id === chosenId : address === usual,
         );
         if (found === undefined) {
             throw new Error(`No page is chosen for ${link}.`);

@@ -102,11 +102,10 @@ const saveRefusalsStep = createStep(
             ({ kind }) =>
                 kind !== RefusalKind.Newsletter && choices[CHOICE_OF[kind]],
         );
-        const refused = OWN_KINDS.filter(
-            (wanted) =>
-                !choices[CHOICE_OF[wanted]] &&
-                !rows.some(({ kind }) => kind === wanted),
-        );
+        const refused = OWN_KINDS.filter((wanted) => {
+            const isAllowed = choices[CHOICE_OF[wanted]];
+            return !isAllowed && !rows.some(({ kind }) => kind === wanted);
+        });
         const added = await people.createMessageRefusals(
             refused.map((kind) => ({
                 email_key: emailKey,

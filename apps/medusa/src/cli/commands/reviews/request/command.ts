@@ -50,7 +50,8 @@ async function requireMail(): Promise<void> {
     const { kinds } = await readSettings(SettingGroup.Messages, {
         fresh: true,
     });
-    if (!kinds[MessageKind.ReviewRequest]) {
+    const isMailOn = kinds[MessageKind.ReviewRequest];
+    if (!isMailOn) {
         throw new Error(
             'De mail met de vraag om een beoordeling staat uit bij de instellingen.',
         );

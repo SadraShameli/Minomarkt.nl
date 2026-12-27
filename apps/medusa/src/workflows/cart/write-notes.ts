@@ -44,7 +44,9 @@ export async function changeNotes(
         cartId,
         notes: PartOfNotes.parse(
             Object.fromEntries(
-                Object.entries(current).filter(([name]) => name in notes),
+                Object.entries(current).filter(([name]) =>
+                    Object.hasOwn(notes, name),
+                ),
             ),
         ),
     };
