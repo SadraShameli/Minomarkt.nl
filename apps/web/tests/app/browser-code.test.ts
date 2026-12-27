@@ -130,6 +130,20 @@ describe('the code that a page loads at once', () => {
         ).toEqual([]);
     });
 
+    it('has the windows of Base UI on no page that shows none', () => {
+        const home = pages.find(({ name }) => name === '[locale]/(site)');
+        const { files, packages } = browserCode(
+            browserStarts(home?.starts ?? []),
+            { withLate: false },
+        );
+        const names = [...files].map(shortName);
+        expect(names).toContain('src/components/frame/phone-menu.tsx');
+        expect(names).not.toContain(
+            'src/components/frame/phone-menu-window.tsx',
+        );
+        expect([...packages.keys()]).not.toContain('@base-ui/react/dialog');
+    });
+
     it('has no large part of one design on a page of Payload', () => {
         const page = pages.find(({ name }) => name === PAGE_OF_PAYLOAD);
         const { files } = browserCode(browserStarts(page?.starts ?? []), {
