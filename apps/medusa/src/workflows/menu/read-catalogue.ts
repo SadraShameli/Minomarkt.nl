@@ -36,6 +36,7 @@ import { offerNow } from './dish-price';
 import { availabilityOf, isOrderable, preorderOf } from './dish-state';
 import { namesOfIngredients } from './dish-text';
 import { storedInLanguage } from './in-language';
+import { readEveryAddress } from './local-addresses';
 import {
     type PhotoFacts,
     readStoredCatalogue,
@@ -96,6 +97,20 @@ export function toTerm(term: StoredSale['terms'][number]): Term {
         text: term.description ?? '',
         position: term.position,
     };
+}
+
+function localAddressOf(
+    { id }: { readonly id: string },
+    { ownAddresses }: Pick<StoredSale, 'ownAddresses'>,
+): Pick<Dish, 'localAddress'> {
+    return { localAddress: ownAddresses?.get(id) };
+}
+
+function termsOf(stored: StoredSale): Term[] {
+    return stored.terms.map((term) => ({
+        ...toTerm(term),
+        ...localAddressOf(term, stored),
+    }));
 }
 
 function toPhoto(
@@ -268,6 +283,7 @@ function toSaleDish(
         id,
         name: value,
         address,
+        ...localAddressOf({ id }, stored),
     }));
     const isVegetarian = terms.some(
         ({ address, kind }) =>
@@ -278,6 +294,7 @@ function toSaleDish(
         id: product.id,
         googleId: product.metadata?.google_id ?? product.id,
         address: product.handle,
+        ...localAddressOf(product, stored),
         name: product.title,
         text:
             textOrNull(product.subtitle?.trim()) ??
@@ -442,7 +459,7 @@ function itemsOf(
 
 function toSalePackage(
     product: StoredProduct,
-    stored: StoredPackages,
+    stored: Pick<StoredSale, 'ownAddresses'> & StoredPackages,
     dishes: ReadonlyMap<string, SaleDish>,
 ): SalePackage {
     const details = stored.packageDetails.find(
@@ -462,6 +479,7 @@ function toSalePackage(
         id: product.id,
         googleId: product.metadata?.google_id ?? product.id,
         address: product.handle,
+        ...localAddressOf(product, stored),
         name: product.title,
         subtitle: details?.subtitle ?? '',
         description: product.description ?? '',
@@ -534,6 +552,7 @@ function toCategory(
         id,
         parentId: parent_category_id,
         address: handle,
+        ...localAddressOf(category, stored),
         name,
         shortName: fieldsOfCategory(metadata ?? null, name).home_name ?? name,
         kind: metadata?.kind ?? null,
@@ -556,7 +575,7 @@ function toCategory(
 }
 
 export function assembleSale(stored: StoredSale, now: Date): SaleDish[] {
-    const terms = stored.terms.map(toTerm);
+    const terms = termsOf(stored);
     return stored.dishes
         .map((product) => toSaleDish(product, stored, terms, now))
         .toSorted(inOrder);
@@ -583,7 +602,7 @@ export function assembleCards(
 
 export function assemblePackages(
     dishes: readonly SaleDish[],
-    stored: StoredPackages & Pick<StoredSale, 'packages'>,
+    stored: Pick<StoredSale, 'ownAddresses' | 'packages'> & StoredPackages,
 ): SalePackage[] {
     const dishesById = new Map(dishes.map((dish) => [dish.id, dish]));
     return stored.packages
@@ -592,7 +611,7 @@ export function assemblePackages(
 }
 
 export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
-    const terms = stored.terms.map(toTerm);
+    const terms = termsOf(stored);
     const dishes = stored.dishes
         .map((product) => toDish(product, stored, terms, now))
         .toSorted(inOrder);
@@ -615,9 +634,15 @@ export async function readCatalogue(
     language: Locale = DEFAULT_LOCALE,
 ): Promise<Menu> {
     const now = new Date();
-    const stored = await readStoredCatalogue(scope, draftId, now);
-    return assembleCatalogue(
-        await storedInLanguage(scope, language, stored),
-        now,
-    );
+    const [addresses, stored] = await Promise.all([
+        readEveryAddress(scope),
+        readStoredCatalogue(scope, draftId, now),
+    ]);
+    return {
+        ...assembleCatalogue(
+            await storedInLanguage(scope, language, stored),
+            now,
+        ),
+        addresses,
+    };
 }

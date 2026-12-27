@@ -6,10 +6,12 @@ import type { WorkflowData } from '@medusajs/framework/workflows-sdk';
 import { transform, when } from '@medusajs/framework/workflows-sdk';
 import { updateProductsWorkflow } from '@medusajs/medusa/core-flows';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import { AddressKind } from '@minomarkt/shared/values/catalogue';
 
 import { throwProblem } from '~/lib/problem';
 import { VERSION_FOLLOWS } from '~/workflows/hooks/products';
 
+import { isLocalAddressTaken } from './read/read-local-addresses';
 import type { DishVersion } from './write-version';
 
 type Shown = Pick<
@@ -53,7 +55,15 @@ export async function requireFreeHandle(
             { handle, id: { $ne: productId } },
             { select: ['id'], take: 1 },
         );
-    if (other) {
+    if (
+        other ||
+        (await isLocalAddressTaken(
+            scope,
+            [AddressKind.Dish, AddressKind.Package],
+            handle,
+            productId,
+        ))
+    ) {
         refuseField('handle');
     }
 }

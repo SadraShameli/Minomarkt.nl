@@ -9,6 +9,7 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { LineWords } from '~/workflows/cart/read-cart';
 import { inLanguage } from '~/workflows/menu/in-language';
+import { readOwnAddresses } from '~/workflows/menu/local-addresses';
 import { linesInLanguage, withWords } from '~/workflows/menu/names-in-language';
 import { termsInLanguage } from '~/workflows/menu/terms-in-language';
 import { languageOfOrder } from '~/workflows/messages/language-of';
@@ -100,7 +101,8 @@ export async function asCustomerRead<
         return order;
     }
     const { lines }: { readonly lines: readonly OrderLine[] } = order;
-    const [words, notes, allergens] = await Promise.all([
+    const [addresses, words, notes, allergens] = await Promise.all([
+        readOwnAddresses(scope, language),
         readWords(scope, orderId, language, lines),
         readMailNotes(scope, language, lines),
         termsInLanguage(
@@ -119,6 +121,7 @@ export async function asCustomerRead<
                 allergens: line.allergens.map(
                     (term) => terms.get(term.id) ?? term,
                 ),
+                localAddress: addresses.get(line.dishId ?? ''),
                 mailNote: notes.get(line.dishId ?? '') ?? line.mailNote,
             };
         }),

@@ -8,6 +8,7 @@ export const Term = z.object({
     kind: z.enum(TermKind),
     name: z.string(),
     address: z.string(),
+    localAddress: z.string().optional(),
     text: z.string(),
     position: z.int(),
 });

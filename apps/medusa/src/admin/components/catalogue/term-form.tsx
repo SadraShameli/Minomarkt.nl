@@ -24,6 +24,7 @@ import type { TermForOwner } from '~/workflows/catalogue/read/read-terms';
 
 import { CATALOGUE_KEY, useCatalogueSave, useTerms } from './catalogue-client';
 import { FormSection } from './form-section';
+import { LocalAddresses } from './local-addresses';
 
 const TERMS_ADDRESS = '/admin/shop/terms';
 
@@ -308,6 +309,7 @@ function KnownTerm({
             >
                 <TermFields />
             </FormSection>
+            <LocalAddresses id={term.id} kind={term.kind} />
             <TermUse term={term} />
             <JoinTerm term={term} />
             <div>

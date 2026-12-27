@@ -31,6 +31,7 @@ import {
     queueMessage,
     type QueueMessageInput,
 } from '~/workflows/messages/queue-message';
+import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 import { readOrderRecord } from '~/workflows/place/change-state';
 
@@ -79,10 +80,11 @@ function finalStateOf(skip: ReviewSkip): ReviewRequestState | null {
 }
 
 async function readFacts(scope: MedusaContainer, record: OrderRow, now: Date) {
-    const [order, settings] = await Promise.all([
+    const [dutch, settings] = await Promise.all([
         readCustomerOrder(scope, record.order_id),
         readSettings(SettingGroup.Reviews),
     ]);
+    const order = await asCustomerRead(scope, record.order_id, dutch);
     return { now, order, record, settings };
 }
 

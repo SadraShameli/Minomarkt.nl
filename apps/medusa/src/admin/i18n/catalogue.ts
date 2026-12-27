@@ -183,6 +183,36 @@ export const catalogue = {
             hint: 'Alleen kleine letters, cijfers en streepjes.',
             label: 'Webadres',
         },
+        addresses: {
+            ar: {
+                fault: '$t(catalogue:fields.handle.fault)',
+                label: 'Arabisch',
+            },
+            de: {
+                fault: '$t(catalogue:fields.handle.fault)',
+                label: 'Duits',
+            },
+            en: {
+                fault: '$t(catalogue:fields.handle.fault)',
+                label: 'Engels',
+            },
+            fa: {
+                fault: '$t(catalogue:fields.handle.fault)',
+                label: 'Perzisch',
+            },
+            pl: {
+                fault: '$t(catalogue:fields.handle.fault)',
+                label: 'Pools',
+            },
+            tr: {
+                fault: '$t(catalogue:fields.handle.fault)',
+                label: 'Turks',
+            },
+            uk: {
+                fault: '$t(catalogue:fields.handle.fault)',
+                label: 'Oekraïens',
+            },
+        },
         allow_backorder: {
             fault: 'Dit kan niet bij een voorbestelling.',
             hint: 'Klanten kunnen dan blijven bestellen als het aantal op nul staat.',
@@ -408,6 +438,11 @@ export const catalogue = {
         title: { label: 'Naam' },
         vat_class: { label: 'Btw-tarief' },
         weight: { label: 'Gewicht' },
+    },
+    localAddresses: {
+        explanation:
+            'Het laatste deel van het adres in elke taal, in gewone letters zonder accenten. Leeg: het Nederlandse adres. Een oud adres blijft werken.',
+        title: 'Webadres in andere talen',
     },
     form: {
         failed: 'Dit is nu niet bereikbaar. Ververs de pagina.',

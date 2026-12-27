@@ -1,6 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 
+import { DISH_MODULE } from '~/modules/dish/index';
+
 export type InventedWords = Readonly<
     Record<string, Readonly<Record<string, string>>>
 >;
@@ -33,6 +35,7 @@ export function translatedScope(
     });
     const known: Readonly<Record<string, unknown>> = {
         [ContainerRegistrationKeys.QUERY]: { graph },
+        [DISH_MODULE]: { listLocalAddresses: async () => [] },
         ...parts,
     };
     return {

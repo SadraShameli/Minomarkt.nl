@@ -15,6 +15,16 @@ import { ChoiceGroup, Term } from './choices.ts';
 import { ActorInput } from './staff.ts';
 
 const TitleLanguages = z.array(z.enum(Locale)).default([]);
+const LocalAddress = z.string().optional();
+
+export const LocalAddresses = z.partialRecord(z.enum(Locale), z.string());
+export type LocalAddresses = z.infer<typeof LocalAddresses>;
+
+export const AddressBookOfMenu = z.object({
+    current: z.record(Id, LocalAddresses),
+    former: z.array(z.object({ address: z.string(), id: Id })),
+});
+export type AddressBookOfMenu = z.infer<typeof AddressBookOfMenu>;
 
 export const Photo = z.object({
     id: Id,
@@ -51,6 +61,7 @@ export const DishCard = z.object({
     id: Id,
     googleId: Id,
     address: z.string(),
+    localAddress: LocalAddress,
     name: z.string(),
     text: z.string(),
     photo: Photo.nullable(),
@@ -89,6 +100,7 @@ export const Dish = DishCard.extend({
             id: Id,
             name: z.string(),
             address: z.string(),
+            localAddress: LocalAddress,
             titleLanguages: TitleLanguages,
         }),
     ),
@@ -136,6 +148,7 @@ export const Package = z.object({
     id: Id,
     googleId: Id,
     address: z.string(),
+    localAddress: LocalAddress,
     name: z.string(),
     subtitle: z.string(),
     description: z.string(),
@@ -184,6 +197,7 @@ export const Category = z.object({
     id: Id,
     parentId: Id.nullable(),
     address: z.string(),
+    localAddress: LocalAddress,
     name: z.string(),
     shortName: z.string(),
     kind: z.enum(CategoryKind).nullable(),
@@ -205,6 +219,7 @@ export const Menu = z.object({
     packages: z.array(Package),
     categories: z.array(Category),
     terms: z.array(Term),
+    addresses: AddressBookOfMenu.optional(),
 });
 export type Menu = z.infer<typeof Menu>;
 

@@ -22,6 +22,16 @@ export const TermKind = {
 
 export type TermKind = (typeof TermKind)[keyof typeof TermKind];
 
+export const AddressKind = {
+    ...TermKind,
+    Category: 'category',
+    Dish: 'dish',
+    Package: 'package',
+    Tag: 'tag',
+} as const;
+
+export type AddressKind = (typeof AddressKind)[keyof typeof AddressKind];
+
 export const DishUnit = {
     Piece: 'piece',
     Kilo: 'kilo',

@@ -137,6 +137,32 @@ const moveAvoidedAllergen = createStep(
     },
 );
 
+const moveLocalAddresses = createStep(
+    'move-local-addresses',
+    async ({ goneId, termId }: JoinTermsInput, { container }) => {
+        const dishes = container.resolve<DishService>(DISH_MODULE);
+        const rows = await dishes.listLocalAddresses({ thing_id: goneId });
+        const before = rows.map(({ id, is_current, thing_id }) => ({
+            id,
+            is_current,
+            thing_id,
+        }));
+        await dishes.updateLocalAddresses(
+            before.map(({ id }) => ({
+                id,
+                is_current: false,
+                thing_id: termId,
+            })),
+        );
+        return new StepResponse(null, before);
+    },
+    async (before, { container }) => {
+        await container
+            .resolve<DishService>(DISH_MODULE)
+            .updateLocalAddresses(before ?? []);
+    },
+);
+
 export const softDeleteTerm = createStep(
     'soft-delete-term',
     async ({ termId }: { termId: string }, { container }) => {
@@ -160,6 +186,7 @@ export const joinTerms = createWorkflow('join-terms', (input: JoinTermsInput) =>
         createRemoteLinkStep(plan.added);
         dismissRemoteLinkStep(plan.removed);
         moveAvoidedAllergen(input);
+        moveLocalAddresses(input);
         softDeleteTerm({ termId: input.goneId });
         writeVersion(
             transform({ input, plan }, (data) => ({
