@@ -14,7 +14,7 @@ import {
 } from '~/blocks/accordion/questions-of';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { FOLD_PART_MARK } from '~/components/motion/fold-content';
+import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { SplitTitle } from '~/components/motion/split-title';
 import { FoldCard, FoldCards } from '~/components/page/fold-cards';
 import { unbroken } from '~/lib/unbroken';

@@ -8,10 +8,8 @@ import { Icon, IconName } from '~/components/icons';
 import { showMessage } from '~/components/messages/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import {
-    enterFoldContent,
-    FOLD_PART_MARK,
-} from '~/components/motion/fold-content';
+import { enterFoldContent } from '~/components/motion/fold-content';
+import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Button } from '~/components/ui/button';
 import {

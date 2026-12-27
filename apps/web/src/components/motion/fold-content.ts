@@ -1,7 +1,6 @@
 import { play } from '~/components/motion/effects';
+import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { hasReducedMotion } from '~/components/motion/reduced';
-
-export const FOLD_PART_MARK = 'data-fold-part';
 
 const FIRST_PART = 60;
 const PART_STEP = 60;

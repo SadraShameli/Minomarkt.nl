@@ -36,7 +36,10 @@ vi.mock('~/components/page/notice-sign', () => ({
 }));
 
 function pageWith(parameters: Record<string, string>) {
-    return { searchParams: Promise.resolve(parameters) };
+    return {
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve(parameters),
+    };
 }
 
 beforeEach(() => {
