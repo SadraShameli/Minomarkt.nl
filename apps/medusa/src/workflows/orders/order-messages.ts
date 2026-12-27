@@ -20,7 +20,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { MESSAGE_OFF, queueMessage } from '~/workflows/messages/queue-message';
-import { readOrder } from '~/workflows/staff-orders/read/read-order';
+import { readOrderToTell } from '~/workflows/staff-orders/read/read-order';
 
 import { type OrderAddresses, orderAddresses } from './order-addresses';
 import { asCustomerRead } from './read/as-customer-read';
@@ -83,7 +83,7 @@ export async function readMessageOrder(
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const [{ access_key: accessKey }, read] = await Promise.all([
         readRecord(orders, orderId),
-        readOrder(scope, orderId),
+        readOrderToTell(scope, orderId),
     ]);
     const order = { ...read, state: state ?? read.state };
     const addresses = orderAddresses(order.number, accessKey);

@@ -5,9 +5,13 @@ import {
     PaymentOutcome,
     type PayState,
     RefundPurpose,
-    RefundState,
+    type RefundState,
 } from '@minomarkt/shared/values/order';
-import { OPEN_REFUNDS, payState } from '@minomarkt/shared/values/order-steps';
+import {
+    OPEN_REFUNDS,
+    payState,
+    REFUNDS_GONE_BACK,
+} from '@minomarkt/shared/values/order-steps';
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { CashPayment } from '~/modules/payments/models/cash-payment';
@@ -79,11 +83,6 @@ export interface OrderMoney {
     readonly paymentsNewestFirst: readonly PaymentMoney[];
 }
 
-const BACK_STATES: readonly RefundState[] = [
-    RefundState.AtMollie,
-    RefundState.Done,
-];
-
 function sumOf<Row>(
     rows: readonly Row[],
     centsOf: (row: Row) => number,
@@ -104,7 +103,7 @@ function moneyOfPayment(
             refunds.filter(({ state }) => states.includes(state)),
             (row) => row.amount_cents,
         );
-    const refundedCents = refunded(BACK_STATES);
+    const refundedCents = refunded(REFUNDS_GONE_BACK);
     const onTheWayCents = refunded(OPEN_REFUNDS);
     const chargedBackCents = sumOf(
         chargebacks.filter((row) => row.reversed_on === null),
@@ -222,7 +221,7 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
     const differenceBackCents = sumOf(
         differences.filter(
             ({ cash_payment_id: cashId, mollie_payment_id: onlineId, state }) =>
-                BACK_STATES.includes(state) &&
+                REFUNDS_GONE_BACK.includes(state) &&
                 paymentIds.has(onlineId ?? cashId ?? ''),
         ),
         (row) => row.amount_cents,

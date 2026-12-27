@@ -59,6 +59,7 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 - A name with special letters makes an SMS longer. The text is written to fit one part with an ordinary name and may be two parts, never more than three.
 - A refund that is divided over two payments gives one mail.
 - **A mail about money names large the one amount it is about**, in the card under its first sentence: this refund, the difference after a change, what is still to pay after a change, or the payment that was sent back. A refund from before stands only in the rows, as "Eerder terugbetaald".
+- A mail counts a refund once Mollie accepted it, in its rows, its total and its VAT, as the receipt and the site do. A second refund that still waits is not in it.
 - A difference after a change has its own subject and title, also with its receipt, and never says "gedeeltelijk terugbetaald". It keeps the kinds `order_part_refunded` and `receipt_part_refunded`, so the switch of the owner stays the same; `changed` tells them apart.
 - A link in a mail works until it expires, and then says what to do.
 - A customer refuses review requests or reminders, or stops a stock alert, after the mail was planned or queued: nothing goes out. The refusal is read again just before sending, because a mail can wait for room in the month.

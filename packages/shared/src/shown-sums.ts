@@ -1,6 +1,7 @@
 import type { Cents } from './shapes/basics.ts';
 import type { OrderView } from './shapes/order.ts';
-import { AmountPart, type RefundPurpose, RefundState } from './values/order.ts';
+import { AmountPart, RefundPurpose, RefundState } from './values/order.ts';
+import { OPEN_REFUNDS, REFUNDS_GONE_BACK } from './values/order-steps.ts';
 
 export type OrderToShow = Pick<
     OrderView,
@@ -48,21 +49,39 @@ export function shownSums({
     };
 }
 
-type ShownRefund = Pick<
+type RefundToShow = Pick<
     OrderView['refunds'][number],
     'amountCents' | 'purpose' | 'state'
 > & { readonly ofReturnedPayment?: boolean };
 
-export function paidBack(
-    refunds: readonly ShownRefund[],
-    wanted: RefundPurpose,
-): Cents {
-    return refunds
-        .filter(
-            ({ ofReturnedPayment, purpose, state }) =>
-                ofReturnedPayment !== true &&
-                purpose === wanted &&
-                state === RefundState.Done,
-        )
-        .reduce((sum, { amountCents }) => sum + amountCents, 0);
+export interface ShownRefunds {
+    readonly differenceBackCents: Cents;
+    readonly differenceOnItsWayCents: Cents;
+    readonly refundedCents: Cents;
+    readonly refundOnItsWayCents: Cents;
+}
+
+export function shownRefunds(refunds: readonly RefundToShow[]): ShownRefunds {
+    const sumOf = (
+        wanted: RefundPurpose,
+        ...states: readonly RefundState[]
+    ): Cents =>
+        refunds
+            .filter(
+                ({ ofReturnedPayment, purpose, state }) =>
+                    ofReturnedPayment !== true &&
+                    purpose === wanted &&
+                    states.includes(state),
+            )
+            .reduce((sum, { amountCents }) => sum + amountCents, 0);
+    return {
+        differenceBackCents: sumOf(RefundPurpose.Difference, RefundState.Done),
+        differenceOnItsWayCents: sumOf(
+            RefundPurpose.Difference,
+            ...OPEN_REFUNDS,
+            RefundState.AtMollie,
+        ),
+        refundedCents: sumOf(RefundPurpose.Order, ...REFUNDS_GONE_BACK),
+        refundOnItsWayCents: sumOf(RefundPurpose.Order, ...OPEN_REFUNDS),
+    };
 }

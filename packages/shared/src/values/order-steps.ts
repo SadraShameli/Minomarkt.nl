@@ -59,6 +59,11 @@ export const OPEN_REFUNDS: readonly RefundState[] = [
     RefundState.Waiting,
 ];
 
+export const REFUNDS_GONE_BACK: readonly RefundState[] = [
+    RefundState.AtMollie,
+    RefundState.Done,
+];
+
 export function countsAsOrder(state: OrderState, isRefunded: boolean): boolean {
     return (
         state !== OrderState.Cancelled &&

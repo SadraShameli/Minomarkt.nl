@@ -81,18 +81,28 @@ export function settledRows(
     }
     return [
         {
-            cents: openCents > 0 ? paidCents : 0,
+            cents: paidCents,
+            isShown: openCents > 0 && paidCents > 0,
             label: texts.alreadyPaid,
         },
-        { cents: refundedCents, label: texts.payStates.refunded },
         {
-            cents: refundedCents > 0 ? total.netCents - refundedCents : 0,
+            cents: refundedCents,
+            isShown: refundedCents > 0,
+            label: texts.payStates.refunded,
+        },
+        {
+            cents: total.netCents - refundedCents,
+            isShown: refundedCents > 0,
             label: texts.totalAfterRefund,
         },
-        { cents: 0 - openCents, label: texts.refundOnItsWay },
-        { cents: openCents, label: texts.toPay },
+        {
+            cents: -openCents,
+            isShown: openCents < 0,
+            label: texts.refundOnItsWay,
+        },
+        { cents: openCents, isShown: openCents > 0, label: texts.toPay },
     ]
-        .filter(({ cents }) => cents > 0)
+        .filter(({ isShown }) => isShown)
         .map(({ cents, label }) => ({
             label,
             value: amountText(cents, { locale }),

@@ -6,13 +6,12 @@ import type {
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
-import { paidBack, shownSums } from '@minomarkt/shared/shown-sums';
+import { shownRefunds, shownSums } from '@minomarkt/shared/shown-sums';
 import {
     AmountPart,
     DocumentKind,
     PayState,
     POINTS_DISCOUNT,
-    RefundPurpose,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
@@ -255,7 +254,7 @@ function presentOf(
         payState: shownPayState(order),
         paidCents: Math.min(paidCents, amounts.total.netCents - openCents),
         openCents,
-        refundedCents: paidBack(refunds, RefundPurpose.Order),
+        refundedCents: shownRefunds(refunds).refundedCents,
         note: note.trim(),
     };
 }

@@ -98,7 +98,7 @@ describe('the amounts', () => {
             'waarvan 9% btw',
             'waarvan 21% btw',
             'Terugbetaald',
-            'Terugbetaling onderweg',
+            'Totaal na terugbetaling',
         ]);
         const amounts = [...container.querySelectorAll('dd')].map(
             ({ textContent }) => textContent.replaceAll('\u00A0', ' '),
@@ -110,7 +110,7 @@ describe('the amounts', () => {
             '-€5,00',
             '€30,36',
         ]);
-        expect(amounts.slice(-2)).toEqual(['€5,00', '€2,50']);
+        expect(amounts.slice(-2)).toEqual(['€7,50', '€22,86']);
     });
 });
 

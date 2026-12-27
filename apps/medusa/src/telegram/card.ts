@@ -18,12 +18,11 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { momentOf } from '@minomarkt/shared/dates';
 import { shortMomentText } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import { paidBack } from '@minomarkt/shared/shown-sums';
+import { shownRefunds } from '@minomarkt/shared/shown-sums';
 import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import {
     HistoryKind,
     OrderState,
-    RefundPurpose,
 } from '@minomarkt/shared/values/order';
 import {
     ORDER_STEPS,
@@ -137,18 +136,21 @@ export function isFinished({
 }
 
 function refundedLines({ amounts, refunds }: OrderForStaff): Line[] {
-    const refunded = paidBack(refunds, RefundPurpose.Order);
-    const difference = paidBack(refunds, RefundPurpose.Difference);
-    const left = amounts.total.netCents - refunded;
+    const { differenceBackCents, differenceOnItsWayCents, refundedCents } =
+        shownRefunds(refunds);
+    const left = amounts.total.netCents - refundedCents;
     return [
-        refunded > 0
+        refundedCents > 0
             ? [
-                  `${amountText(refunded)} terugbetaald`,
+                  `${amountText(refundedCents)} terugbetaald`,
                   `${amountText(left)} blijft over`,
               ].join(', ')
             : null,
-        difference > 0
-            ? `${amountText(difference)} terugbetaald na een wijziging`
+        differenceBackCents > 0
+            ? `${amountText(differenceBackCents)} terugbetaald na een wijziging`
+            : null,
+        differenceOnItsWayCents > 0
+            ? `${amountText(differenceOnItsWayCents)} onderweg naar de klant na een wijziging`
             : null,
     ].flatMap((text) => (text === null ? [] : [`${Sign.Money} ${text}`]));
 }

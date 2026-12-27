@@ -1,6 +1,9 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
-import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
+import {
+    OPEN_REFUNDS,
+    REFUNDS_GONE_BACK,
+} from '@minomarkt/shared/values/order-steps';
 
 import type { RefundRow } from '~/workflows/refunds/refund-shares';
 
@@ -29,7 +32,7 @@ function sumOf(refunds: readonly SavedRefund[]): number {
 }
 
 function isAccepted({ state }: SavedRefund): boolean {
-    return state !== RefundState.Failed && !OPEN_REFUNDS.includes(state);
+    return REFUNDS_GONE_BACK.includes(state);
 }
 
 function refundedBefore(
