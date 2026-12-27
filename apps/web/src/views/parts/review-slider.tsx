@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
@@ -14,6 +13,7 @@ import { Photo } from '~/components/photo/photo';
 import { followFinger, isSwiped } from '~/lib/swipe';
 import { unbroken } from '~/lib/unbroken';
 import { useIsMobile } from '~/lib/use-mobile';
+import { usePan } from '~/lib/use-pan';
 import { cn } from '~/lib/utils';
 
 import { PanelTitle } from './panel-title';
@@ -144,6 +144,24 @@ export function ReviewSlider({
     const follows = ({ pointerType }: PointerEvent) =>
         hasSteps && !isPhone && pointerType !== 'mouse';
 
+    usePan(list, {
+        onEnd: (event, pan) => {
+            setDrag(null);
+            if (
+                follows(event) &&
+                event.type !== 'pointercancel' &&
+                isSwiped(pan, list.current?.offsetWidth ?? 0)
+            ) {
+                show(current - Math.sign(pan.offset.x));
+            }
+        },
+        onMove: (event, { offset }) => {
+            if (follows(event)) {
+                setDrag(followFinger(offset.x));
+            }
+        },
+    });
+
     return (
         <div className="relative">
             <div className="flex items-center justify-between gap-4 desktop:gap-space-26-32 large-text:flex-wrap">
@@ -169,24 +187,9 @@ export function ReviewSlider({
                 effect={EntranceEffect.Rise}
                 ref={list}
                 render={
-                    <motion.ul
+                    <ul
                         aria-live="polite"
                         data-dragged={drag === null ? undefined : ''}
-                        onPan={(event, { offset }) => {
-                            if (follows(event)) {
-                                setDrag(followFinger(offset.x));
-                            }
-                        }}
-                        onPanEnd={(event, pan) => {
-                            setDrag(null);
-                            if (
-                                follows(event) &&
-                                event.type !== 'pointercancel' &&
-                                isSwiped(pan, list.current?.offsetWidth ?? 0)
-                            ) {
-                                show(current - Math.sign(pan.offset.x));
-                            }
-                        }}
                         style={dragged}
                     />
                 }
