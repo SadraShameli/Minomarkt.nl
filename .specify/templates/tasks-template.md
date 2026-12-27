@@ -8,7 +8,7 @@ description: "Task list template for feature implementation"
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md and applicable contracts/
 
-**Rules**: Read `CLAUDE.md` and `.specify/memory/constitution.md`. This template never overrides them.
+**Rules**: Read `AGENTS.md` and `.specify/memory/constitution.md`. This template never overrides them.
 
 **Tests**: Tasks write new unit tests for own code and browser tests for each flow, next to the code. Nothing is run before the final phase: no test, lint, format or type check (constitution VIII). Do not test what a library already tests.
 
@@ -83,7 +83,7 @@ A part's task list has no test round. The one round is a task in the overall tas
 
 - [ ] TXXX Rewire every caller and remove obsolete names, aliases, fallback dispatch and old-format readers
 - [ ] TXXX [P] Update the affected current docs, rules and skill references in [exact paths]; preserve dated evidence as dated evidence
-- [ ] TXXX Review the complete diff against the constitution and `CLAUDE.md`
+- [ ] TXXX Review the complete diff against the constitution and `AGENTS.md`
 - [ ] TXXX Validate quickstart commands within the task's authorization and record what was tested, looked at by hand and not verified
 
 **Release boundary**: Agents never deploy, place real orders, message customers or delete data without the owner's word. Name every check that did not run.

@@ -55,7 +55,7 @@ When the codebase already satisfies everything, the command leaves `tasks.md`
 byte-for-byte unchanged (no empty Convergence header) and reports a clean result.
 
 **Constitution Authority**: The project constitution (`.specify/memory/constitution.md`) is
-**non-negotiable**, and it defers to `CLAUDE.md` and the rules, which win where they differ. Code that violates a MUST principle is the highest-severity finding and
+**non-negotiable**, and it defers to `AGENTS.md` and the rules, which win where they differ. Code that violates a MUST principle is the highest-severity finding and
 produces a corresponding remediation task. If the constitution is an unfilled template,
 skip constitution checks gracefully rather than failing.
 

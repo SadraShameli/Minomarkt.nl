@@ -27,7 +27,7 @@ Consider the user input before proceeding, since it can change what the command 
 
 1. **Setup**: Run `python3 .specify/scripts/python/setup_plan.py --json` from repo root and parse JSON for FEATURE_SPEC, IMPL_PLAN, FEATURE_DIR, BRANCH. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
 
-2. **Load context:** read FEATURE_SPEC, `CLAUDE.md`, the applicable rules and `.specify/memory/constitution.md`. Read the prefilled IMPL_PLAN template.
+2. **Load context:** read FEATURE_SPEC, `AGENTS.md`, the applicable rules and `.specify/memory/constitution.md`. Read the prefilled IMPL_PLAN template.
 
 3. **Execute plan workflow**: Follow the structure in IMPL_PLAN template to:
    - Fill Technical Context (mark unknowns as "NEEDS CLARIFICATION")

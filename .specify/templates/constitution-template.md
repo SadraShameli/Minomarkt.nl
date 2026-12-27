@@ -41,7 +41,7 @@
 <!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
 
 ## Governance
-Read `CLAUDE.md` first. This constitution cannot override it.
+Read `AGENTS.md` first. This constitution cannot override it.
 
 [GOVERNANCE_RULES]
 <!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
