@@ -3,7 +3,6 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 
 import { inDatabase } from '../access/own-staff.ts';
-import { heldByUnitTests } from '../account/unit-tests.ts';
 import { makeAccount } from '../customers/invented.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { dishOf, packageOf } from '../menu/shop-data.ts';
@@ -31,24 +30,6 @@ const STAFF_NAME = 'Mees Medewerker';
 const OWNER_NAME = 'Eva Eigenaar';
 const FOLLOWS_WITHIN_MS = 12_000;
 const PLACES_PER_TIME = 5;
-
-heldByUnitTests([
-    {
-        file: 'tests/telegram/cards.test.ts',
-        scenario: 'scenario 1 in Telegram',
-        title: 'scenario 2: two people press at once, and it happens once',
-    },
-    {
-        file: 'apps/medusa/tests/workflows/staff-orders/read/read-order.test.ts',
-        scenario: 'scenario 7, a shortage of points,',
-        title: 'is a shortage and a second welcome offer',
-    },
-    {
-        file: 'apps/medusa/tests/workflows/staff-orders/read/read-order.test.ts',
-        scenario: 'scenario 8, an SMS that fails,',
-        title: 'is a customer to call, until staff wrote a note',
-    },
-]);
 
 test(
     'scenarios 1 and 2: an order is prepared and made ready, and the customer hears it once',

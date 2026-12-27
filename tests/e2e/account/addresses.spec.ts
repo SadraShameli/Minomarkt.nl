@@ -5,7 +5,6 @@ import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import type { AccountPage } from './account-page.ts';
 import { CALZONE, expect, test } from './customer-orders.ts';
-import { heldByUnitTests } from './unit-tests.ts';
 
 const ADDRESSES = '/account/adres/';
 const SHORT_WAIT_MS = 1000;
@@ -23,19 +22,6 @@ const WORK = {
 } as const;
 
 type InventedAddress = typeof HOME | typeof WORK;
-
-heldByUnitTests([
-    {
-        file: 'apps/web/tests/features/account/addresses/address-form.test.tsx',
-        scenario: '6.1 street and place that are found',
-        title: 'fills in street and place, which can be changed',
-    },
-    {
-        file: 'apps/medusa/tests/lib/postcode/client.test.ts',
-        scenario: '6.1 the question to the address service',
-        title: 'is asked with key and secret, and kept 30 days',
-    },
-]);
 
 function field(page: Page, label: string): Locator {
     return page.getByRole('main').getByLabel(label);

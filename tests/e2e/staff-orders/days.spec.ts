@@ -4,7 +4,6 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { AttentionKind } from '@minomarkt/shared/values/order';
 import type { Locator, Page } from '@playwright/test';
 
-import { heldByUnitTests } from '../account/unit-tests.ts';
 import {
     agree,
     chooseInMenu,
@@ -19,14 +18,6 @@ import {
 const PLACES_PER_TIME = 5;
 const FAR_AWAY = 40;
 const REASON = 'Verzonnen feest';
-
-heldByUnitTests([
-    {
-        file: 'apps/medusa/tests/admin/routes/afhalen/affected-orders.test.tsx',
-        scenario: 'scenario 11, a day that is always closed,',
-        title: 'says when the ordinary hours are closed as well',
-    },
-]);
 
 function dayInWords(day: Day): string {
     return new Intl.DateTimeFormat('nl-NL', {

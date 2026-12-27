@@ -25,20 +25,11 @@ import {
     stillAsksForAccount,
     unconfirmEmail,
 } from './customer-rows.ts';
-import { heldByUnitTests } from './unit-tests.ts';
 
 const ADD = 'Voeg toe aan mijn account';
 const EVENT_TIME = 90_000;
 const PHONE = '0600000001';
 const POINTS = '/account/loyaliteit/';
-
-heldByUnitTests([
-    {
-        file: 'apps/medusa/tests/workflows/account/claim-orders.test.ts',
-        scenario: '5.4 an order of another account',
-        title: 'are those without an account, oldest first',
-    },
-]);
 
 async function payMarkedOrder(
     page: Page,

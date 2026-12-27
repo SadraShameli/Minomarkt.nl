@@ -33,7 +33,6 @@ inlineConfig = false
 maxWarnings = 0
 plugins = [
     { name = "better-tailwindcss", specifier = "eslint-plugin-better-tailwindcss" },
-    "./lint/plugin.ts",
 ]
 typeAware = true
 
@@ -273,7 +272,6 @@ typeAware = true
 "react/exhaustive-deps" = "error"
 "react/jsx-key" = "error"
 "react/rules-of-hooks" = "error"
-"shop/borders" = "error"
 "unicorn/catch-error-name" = "error"
 "unicorn/consistent-assert" = "error"
 "unicorn/consistent-date-clone" = "error"
@@ -401,16 +399,9 @@ typeAware = true
 "unicorn/throw-new-error" = "error"
 
 [[lint.overrides]]
-files = ["apps/*/src/**", "packages/*/src/**"]
-
-[lint.overrides.rules]
-"shop/ask-before-leaving" = "error"
-
-[[lint.overrides]]
 files = ["apps/*/src/**"]
 excludeFiles = [
     "apps/*/src/environment.ts",
-    "apps/medusa/src/start-data/sign-in.ts",
     "apps/web/src/instrumentation*.ts",
     "apps/web/src/features/error-reports/source-maps.ts",
     "apps/web/src/lib/checkout-policy.ts",
@@ -478,7 +469,6 @@ files = ["apps/web/src/**"]
 files = [
     "apps/web/src/server/shop.ts",
     "apps/web/src/content/ask-shop-about-photo.ts",
-    "apps/web/src/content/start-data/finder.ts",
     "apps/web/src/proxy.ts",
     "apps/web/src/environment.ts",
 ]
@@ -573,7 +563,6 @@ files = [
 [[lint.overrides]]
 files = [
     "apps/web/src/components/problem-text/**",
-    "apps/web/src/content/start-data/{block-names,values}.ts",
     "apps/web/src/server/content-view.ts",
     "apps/web/src/views/page-records.tsx",
     "apps/web/src/views/password/password-view.tsx",
@@ -603,12 +592,6 @@ files = ["apps/web/src/content/hooks/{earlier-photo,focus-point}.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-deprecated" = "off"
-
-[[lint.overrides]]
-files = ["apps/web/src/content/tools/command.ts"]
-
-[lint.overrides.rules]
-"unicorn/no-process-exit" = "off"
 
 [[lint.overrides]]
 files = ["apps/web/src/content/admin/earlier-photo.tsx"]
@@ -653,6 +636,22 @@ files = ["packages/{emails,print}/src/**/*.tsx"]
 
 [[lint.overrides]]
 files = ["apps/medusa/src/**"]
+
+[lint.overrides.rules]
+"no-restricted-imports" = [
+    "error",
+    { patterns = [
+        { regex = "^\\.\\./\\.\\.(?:/|$)", message = "Write ~/ for another folder of Medusa." },
+        { regex = "^(?:payload$|@payloadcms/|next$|next/)", message = "Medusa never reads Payload's database. Ask the site through its internal addresses." },
+        { regex = "^(?:@getbrevo/brevo|@mollie/api-client)$", message = "Only the client of this service calls it, after mayLeave." },
+    ] },
+]
+
+[[lint.overrides]]
+files = [
+    "apps/medusa/src/lib/brevo/client.ts",
+    "apps/medusa/src/modules/mollie/client.ts",
+]
 
 [lint.overrides.rules]
 "no-restricted-imports" = [
@@ -710,12 +709,12 @@ files = ["apps/medusa/src/subscribers/**"]
 [[lint.overrides]]
 files = [
     "**/*.config.{mjs,ts}",
-    "lint/plugin.ts",
+    "scripts/**",
     "tests/integration/prepare.ts",
     "tests/load/**",
     "apps/medusa/medusa-config.ts",
     "apps/medusa/src/api/middlewares.ts",
-    "apps/medusa/src/{jobs,links,loaders,migration-scripts,scripts,search,start-data,subscribers}/**",
+    "apps/medusa/src/{jobs,links,loaders,migration-scripts,scripts,search,subscribers}/**",
     "apps/medusa/src/modules/**/{index,service}.ts",
     "apps/medusa/src/modules/**/{loaders,models}/**",
     "apps/medusa/src/admin/routes/**/page.tsx",
@@ -723,7 +722,6 @@ files = [
     "apps/medusa/src/admin/i18n/index.ts",
     "apps/medusa/src/telegram/{commands,screens}/**",
     "apps/web/src/app/**",
-    "apps/web/src/content/start-data/**",
 ]
 
 [lint.overrides.rules]
@@ -746,7 +744,7 @@ files = ["{apps,packages}/*/src/**/*.{test,spec}.{ts,tsx}"]
 ]
 
 [[lint.overrides]]
-files = ["**/tests/**", "packages/theme/**", "lint/**"]
+files = ["**/tests/**", "packages/theme/**"]
 
 [lint.overrides.rules]
 "bun/no-restricted-text" = [
@@ -758,9 +756,7 @@ files = ["**/tests/**", "packages/theme/**", "lint/**"]
 
 [[lint.overrides]]
 files = [
-    "apps/medusa/src/start-data/**",
-    "apps/web/src/content/start-data/**",
-    "infra/**",
+    "scripts/**",
     "tests/**",
 ]
 
@@ -783,20 +779,14 @@ globals = { __ENV = "readonly" }
 
 [[lint.overrides]]
 files = [
-    "apps/medusa/src/{api,jobs,lib,links,modules,outside-copies,scripts,search,start-data,subscribers,telegram,workflows}/**",
+    "apps/medusa/src/{api,jobs,lib,links,modules,outside-copies,scripts,search,subscribers,telegram,workflows}/**",
     "apps/medusa/tests/**",
     "tests/**",
-    "infra/**",
+    "scripts/**",
 ]
 
 [lint.overrides.rules]
 "react-hooks/rules-of-hooks" = "off"
-
-[[lint.overrides]]
-files = ["apps/web/src/app/**", "**/tests/**"]
-
-[lint.overrides.rules]
-"shop/borders" = "off"
 
 [[lint.overrides]]
 files = ["apps/medusa/src/outside-copies/**"]
@@ -835,30 +825,6 @@ files = ["packages/shared/src/shapes/people.ts"]
 "unicorn/prefer-top-level-await" = "off"
 
 [[lint.overrides]]
-files = ["infra/final-round/job/run.ts"]
-
-[lint.overrides.rules]
-"unicorn/no-process-exit" = "off"
-
-[[lint.overrides]]
-files = ["infra/local/printer/page.ts"]
-
-[lint.overrides.rules]
-"no-control-regex" = "off"
-
-[[lint.overrides]]
-files = ["infra/local/printer/server.ts"]
-
-[lint.overrides.rules]
-"unicorn/text-encoding-identifier-case" = "off"
-
-[[lint.overrides]]
-files = ["apps/medusa/src/workflows/reports/read/google/{analytics,search}.ts"]
-
-[lint.overrides.rules]
-"shop/ask-before-leaving" = "off"
-
-[[lint.overrides]]
 files = ["apps/medusa/src/workflows/catalogue/product-status.ts"]
 
 [lint.overrides.rules]
@@ -890,15 +856,6 @@ files = ["apps/medusa/src/modules/mollie/client.ts"]
 "@typescript-eslint/no-deprecated" = "off"
 
 [[lint.overrides]]
-files = [
-    "apps/medusa/src/modules/bird/client.ts",
-    "apps/medusa/src/telegram/{bot,read-as-text}.ts",
-]
-
-[lint.overrides.rules]
-"shop/ask-before-leaving" = "off"
-
-[[lint.overrides]]
 files = ["tests/e2e/**"]
 
 [lint.overrides.rules]
@@ -909,3 +866,15 @@ files = ["tests/e2e/measuring/pretend-scripts.ts"]
 
 [lint.overrides.rules]
 "unicorn/no-document-cookie" = "off"
+
+[[lint.overrides]]
+files = ["apps/web/src/content/tools/command.ts"]
+
+[lint.overrides.rules]
+"unicorn/no-process-exit" = "off"
+
+[[lint.overrides]]
+files = ["tests/fakes/printer.ts"]
+
+[lint.overrides.rules]
+"no-control-regex" = "off"

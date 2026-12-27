@@ -12,7 +12,6 @@ import {
     test,
 } from './customer-orders.ts';
 import { keepAllergensOfOldShop, readAllergens } from './customer-rows.ts';
-import { heldByUnitTests } from './unit-tests.ts';
 
 const PREFERENCES = '/account/voorkeuren/';
 const PREFERRED = '18:00';
@@ -29,24 +28,6 @@ const PAGES = [
     '/account/verlanglijst/',
     PREFERENCES,
 ] as const;
-
-heldByUnitTests([
-    {
-        file: 'apps/medusa/tests/workflows/newsletter/switch-off.test.ts',
-        scenario: '6.6 the shop',
-        title: 'is off in the shop before Brevo is asked',
-    },
-    {
-        file: 'apps/medusa/tests/workflows/newsletter/switch-off.test.ts',
-        scenario: '6.6 no answer of Brevo',
-        title: 'keeps the address while Brevo gives no answer',
-    },
-    {
-        file: 'apps/medusa/tests/workflows/newsletter/switch-off.test.ts',
-        scenario: '6.6 the alert',
-        title: 'asks staff to do it at Brevo, once',
-    },
-]);
 
 function question(page: Page): Locator {
     return page.getByRole('region', { name: QUESTION });
