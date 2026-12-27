@@ -36,6 +36,7 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 
@@ -43,12 +44,7 @@ import { logAction } from '../access/log-action.ts';
 import { findOwnOrder } from './find-own-order.ts';
 import { toFoundPerson } from './read/find-people.ts';
 import { readPersonRow } from './read/person-rows.ts';
-import {
-    type Confirmed,
-    isConfirmed,
-    logFault,
-    type StaffAct,
-} from './staff-act.ts';
+import { type Confirmed, isConfirmed } from './staff-act.ts';
 import { takePointsBack } from './take-points-back.ts';
 
 const MOST_POINTS = 100_000;

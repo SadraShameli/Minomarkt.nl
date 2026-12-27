@@ -1,17 +1,4 @@
-import { randomUUID } from 'node:crypto';
-
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import type { Channel } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    type StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
-
-import { readProblem } from '~/lib/problem';
-import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
 
 import { readBody } from '../settings/input.ts';
 
@@ -27,11 +14,6 @@ export const PageQuestion = z.object({
 
 export const NothingElse = z.strictObject({});
 
-export interface StaffAct {
-    readonly channel: Channel;
-    readonly person: StaffPerson;
-}
-
 export function readAct<Schema extends z.ZodType>(
     schema: Schema,
     body: unknown,
@@ -41,35 +23,4 @@ export function readAct<Schema extends z.ZodType>(
 
 export function isConfirmed(body: Confirmed | object): body is Confirmed {
     return 'confirmation' in body;
-}
-
-export async function logFault<Result>(
-    scope: MedusaContainer,
-    { channel, person }: StaffAct,
-    {
-        action,
-        subject,
-    }: {
-        readonly action: StaffAction;
-        readonly subject: string | null;
-    },
-    work: () => Promise<Result>,
-): Promise<Result> {
-    try {
-        return await work();
-    } catch (error) {
-        const problem = readProblem(error)?.code;
-        const entry = { action, channel, details: { problem }, subject };
-        if (problem === undefined) {
-            await writeLog(scope, {
-                ...entry,
-                key: randomUUID(),
-                person: actorOf(person),
-                result: ActionResult.Failed,
-            });
-        } else if (problem !== ProblemCode.NeedsConfirmation) {
-            await writeRefused(scope, actorOf(person), entry);
-        }
-        throw error;
-    }
 }

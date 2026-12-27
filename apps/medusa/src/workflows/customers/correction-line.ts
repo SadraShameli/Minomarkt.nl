@@ -7,11 +7,11 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
 import type { CorrectionWork } from './correction-input.ts';
-import type { StaffAct } from './staff-act.ts';
 
 export interface CorrectionBase extends StaffAct {
     readonly customerId: string;

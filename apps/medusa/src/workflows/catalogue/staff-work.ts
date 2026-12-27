@@ -1,16 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    type StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import type { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { readProblem } from '~/lib/problem';
-import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
+import { logFault } from '~/modules/staff/access/log-fault';
+import { actorOf } from '~/modules/staff/access/log';
 
 import type { GonePart } from './gone-parts.ts';
 
@@ -62,7 +58,7 @@ export function staffIdOf(actor: Actor): string | null {
     return actor.kind === ActorKind.Staff ? actor.staffId : null;
 }
 
-export async function asStaff<Result>(
+export function asStaff<Result>(
     scope: MedusaContainer,
     person: StaffPerson,
     {
@@ -78,32 +74,8 @@ export async function asStaff<Result>(
     },
     run: (act: CatalogueAct) => Promise<Result>,
 ): Promise<Result> {
-    const act = {
-        actor: actorOf(person),
-        channel,
-        key,
-    };
-    try {
-        return await run(act);
-    } catch (error) {
-        const problem = readProblem(error)?.code;
-        if (problem === ProblemCode.NeedsConfirmation) {
-            throw error;
-        }
-        const entry = {
-            action,
-            channel: act.channel,
-            details: { problem },
-            subject,
-        } as const;
-        await (problem === undefined
-            ? writeLog(scope, {
-                  ...entry,
-                  key: act.key,
-                  person: act.actor,
-                  result: ActionResult.Failed,
-              })
-            : writeRefused(scope, act.actor, entry));
-        throw error;
-    }
+    const act = { actor: actorOf(person), channel, key };
+    return logFault(scope, { channel, person }, { action, key, subject }, () =>
+        run(act),
+    );
 }

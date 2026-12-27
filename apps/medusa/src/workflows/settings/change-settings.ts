@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -7,18 +5,17 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel } from '@minomarkt/shared/values/people';
 import {
-    ActionResult,
     SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '~/lib/problem';
+import { throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
-import { actorOf, writeLog, writeRefused } from '~/modules/staff/access/log';
+import { logFault } from '~/modules/staff/access/log-fault';
 import { SettingOutcome } from '~/modules/system/service';
 import {
     checkContent,
@@ -109,31 +106,6 @@ async function runChange(
     return result;
 }
 
-async function writeFault(
-    scope: MedusaContainer,
-    person: StaffPerson,
-    group: SettingGroup,
-    error: unknown,
-): Promise<void> {
-    const problem = readProblem(error)?.code;
-    const entry = {
-        action: StaffAction.SettingsChange,
-        channel: Channel.Dashboard,
-        details: { problem },
-        subject: group,
-    } as const;
-    if (problem !== undefined) {
-        await writeRefused(scope, actorOf(person), entry);
-        return;
-    }
-    await writeLog(scope, {
-        ...entry,
-        key: randomUUID(),
-        person: actorOf(person),
-        result: ActionResult.Failed,
-    });
-}
-
 async function followUp(
     scope: MedusaContainer,
     group: SettingGroup,
@@ -160,13 +132,12 @@ async function carryOut(
     change: PreparedChange,
 ): Promise<SettingsAnswer> {
     const { group, mailbox } = change;
-    let result: SaveSettingsResult;
-    try {
-        result = await runChange(scope, person, change);
-    } catch (error) {
-        await writeFault(scope, person, group, error);
-        throw error;
-    }
+    const result = await logFault(
+        scope,
+        { channel: Channel.Dashboard, person },
+        { action: StaffAction.SettingsChange, subject: group },
+        () => runChange(scope, person, change),
+    );
     const works: (() => Promise<unknown>)[] = [];
     if (mailbox !== null) {
         works.push(() =>

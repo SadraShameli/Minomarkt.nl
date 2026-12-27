@@ -3,6 +3,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { logFault } from '~/modules/staff/access/log-fault';
 import { couponOf } from '~/telegram/forms/coupon';
 import {
     type AskedField,
@@ -26,7 +27,6 @@ import {
     CouponQuestion,
     readCoupons,
 } from '~/workflows/customers/read/coupons';
-import { logFault } from '~/workflows/customers/staff-act';
 import { carryOut } from '~/workflows/customers/start-coupon';
 
 import {

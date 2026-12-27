@@ -29,6 +29,7 @@ import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 
@@ -44,7 +45,6 @@ import type { PersonData } from './erase/source.ts';
 import { AskedPerson, questionOf } from './privacy-question.ts';
 import { findCheckedPerson } from './read/data-preview.ts';
 import { findPersonData } from './read/person-data.ts';
-import { logFault, type StaffAct } from './staff-act.ts';
 
 const FILE_PAGE = '/mijn-gegevens/';
 const MINUTES_FOR_ONE_TURN = 15;

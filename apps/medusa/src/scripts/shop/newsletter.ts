@@ -25,7 +25,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { REQUESTS_MODULE } from '~/modules/requests/index';
 import type { RequestsService } from '~/modules/requests/service';
-import { logFault } from '~/workflows/customers/staff-act';
+import { logFault } from '~/modules/staff/access/log-fault';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 import { prepareTemplate } from '~/workflows/newsletter/prepare-template';
 import { sendSignup } from '~/workflows/newsletter/send-signup';

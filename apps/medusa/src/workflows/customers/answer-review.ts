@@ -20,11 +20,11 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 
 import { logAction } from '../access/log-action.ts';
 import { eventOfReview, requireReview } from './approve-review.ts';
-import type { StaffAct } from './staff-act.ts';
 
 export const ReviewAnswerInput = z.strictObject({
     answer: z.string().trim().min(1).max(LONGEST_REVIEW).nullable(),

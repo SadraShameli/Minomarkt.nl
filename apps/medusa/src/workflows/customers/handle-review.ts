@@ -4,9 +4,10 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
+
 import { answerReview, ReviewAnswerInput } from './answer-review.ts';
 import { approveReview, ReviewDecisionInput } from './approve-review.ts';
-import { logFault, type StaffAct } from './staff-act.ts';
 
 export const HandleReviewInput = z.union([
     ReviewDecisionInput,

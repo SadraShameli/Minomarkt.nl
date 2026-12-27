@@ -17,6 +17,7 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { readSettings } from '~/modules/system/settings/read';
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 
@@ -50,12 +51,7 @@ import {
 import { type OpenedPerson, readPerson } from './read/person.ts';
 import { requirePasswordMail, sendPasswordLink } from './send-password-link.ts';
 import { signOutEverywhere } from './sign-out-everywhere.ts';
-import {
-    type Confirmed,
-    isConfirmed,
-    logFault,
-    type StaffAct,
-} from './staff-act.ts';
+import { type Confirmed, isConfirmed } from './staff-act.ts';
 
 const NOTHING = 'leeg';
 

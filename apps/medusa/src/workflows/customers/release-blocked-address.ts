@@ -12,16 +12,12 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 
 import { releaseAddress } from '../messages/release-address.ts';
 import { readPerson } from './read/person.ts';
-import {
-    type Confirmed,
-    isConfirmed,
-    logFault,
-    type StaffAct,
-} from './staff-act.ts';
+import { type Confirmed, isConfirmed } from './staff-act.ts';
 
 const Prepared = z.object({ customerId: Id });
 

@@ -17,6 +17,7 @@ import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import type { StaffAct } from '../modules/staff/access/log-fault';
 import { CouponWork } from '../workflows/customers/check-coupon-change';
 import {
     type CouponDiscount,
@@ -27,7 +28,6 @@ import {
     readCouponRows,
 } from '../workflows/customers/read/coupon-rows';
 import { runSaveCoupon } from '../workflows/customers/save-coupon';
-import type { StaffAct } from '../workflows/customers/staff-act';
 import { startSaving } from '../workflows/settings/change-settings';
 import { readOwnerSettings } from '../workflows/settings/read/owner-settings';
 import { dateOf, pick, readDishIds, readOwner } from './example-shop';

@@ -47,6 +47,7 @@ import {
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponRule } from '~/modules/coupons/models/coupon-rule';
 import type { CouponsService } from '~/modules/coupons/service';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 import { encryptText } from '~/modules/system/settings/cipher';
 
@@ -60,7 +61,6 @@ import {
 } from './check-coupon-change.ts';
 import type { CouponDiscount, CouponInput } from './coupon-input.ts';
 import type { CouponRow } from './read/coupon-rows.ts';
-import type { StaffAct } from './staff-act.ts';
 
 const CURRENCY = 'eur';
 const EVERY_PIECE = 1_000_000;

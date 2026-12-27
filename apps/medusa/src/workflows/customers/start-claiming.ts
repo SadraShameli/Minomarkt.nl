@@ -12,6 +12,7 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
 
 import {
@@ -22,12 +23,7 @@ import {
 import { readContact } from '../account/contact.ts';
 import { readCustomerOf } from '../orders/read-order-points.ts';
 import { findKnown } from './find-own-order.ts';
-import {
-    type Confirmed,
-    isConfirmed,
-    logFault,
-    type StaffAct,
-} from './staff-act.ts';
+import { type Confirmed, isConfirmed } from './staff-act.ts';
 
 export const ClaimOrderInput = z.strictObject({
     order: z.string().trim().min(1).max(200),

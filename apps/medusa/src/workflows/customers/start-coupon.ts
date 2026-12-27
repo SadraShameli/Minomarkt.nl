@@ -10,6 +10,7 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 
 import {
     type CouponChange,
@@ -21,12 +22,7 @@ import { CouponInput } from './coupon-input.ts';
 import { couponLines } from './coupon-lines.ts';
 import type { CouponRow } from './read/coupon-rows.ts';
 import { runSaveCoupon, type SavedCoupon } from './save-coupon.ts';
-import {
-    type Confirmed,
-    isConfirmed,
-    logFault,
-    type StaffAct,
-} from './staff-act.ts';
+import { type Confirmed, isConfirmed } from './staff-act.ts';
 
 export const ChangeCouponInput = z.strictObject({
     coupon: CouponInput,
