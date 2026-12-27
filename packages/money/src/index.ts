@@ -10,6 +10,7 @@ export {
     type LedgerRow,
     openRows,
 } from './change-amounts.ts';
+export { isExactChange, type RefundsAtBank } from './exact-change.ts';
 export { roundToCents, toCents, toEuros } from './cents.ts';
 export { oppositeRows, sumColumns, sumPerRate } from './columns.ts';
 export { type Discount, DiscountKind } from './discounts.ts';

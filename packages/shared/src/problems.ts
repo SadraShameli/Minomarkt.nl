@@ -49,6 +49,7 @@ export const ProblemCode = {
     RefundTooMuch: 'refund_too_much',
     RefundWaiting: 'refund_waiting',
     RefundRefused: 'refund_refused',
+    ChangeNotExact: 'change_not_exact',
     NotAllowed: 'not_allowed',
     NeedsConfirmation: 'needs_confirmation',
     ConfirmationUsed: 'confirmation_used',

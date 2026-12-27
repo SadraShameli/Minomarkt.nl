@@ -329,6 +329,8 @@ export const orders = {
         already_done: 'Dit is al gedaan.',
         already_done_by: 'Al gedaan door {{person}} om {{time}}.',
         busy: 'Deze bestelling wordt net bijgewerkt. Probeer het zo opnieuw.',
+        change_not_exact:
+            'Deze wijziging kan niet, omdat er geld is terugbetaald terwijl de bank de betaling had teruggehaald. Annuleer de bestelling en voer haar opnieuw in.',
         changed_meanwhile:
             'De bestelling is intussen gewijzigd. Je ziet nu de nieuwe gegevens.',
         changed_meanwhile_start:

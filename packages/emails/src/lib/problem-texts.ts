@@ -71,6 +71,8 @@ export const PROBLEM_TEXTS: ProblemTexts = {
         'Er loopt al een terugbetaling. Wacht tot die klaar is.',
     [ProblemCode.RefundRefused]: () =>
         'Mollie heeft de terugbetaling geweigerd. Controleer de betaling bij Mollie.',
+    [ProblemCode.ChangeNotExact]: () =>
+        'Deze wijziging kan niet, omdat er geld is terugbetaald terwijl de bank de betaling had teruggehaald. Annuleer de bestelling en voer haar opnieuw in.',
     [ProblemCode.NotAllowed]: () => 'Je hebt geen rechten voor deze actie.',
     [ProblemCode.NeedsConfirmation]: ({ expiresAt }) =>
         `Bevestig deze actie eerst. Dat kan tot ${timeOf(parseISO(expiresAt))}.`,

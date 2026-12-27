@@ -17,6 +17,7 @@ import {
     sumPerRate,
 } from '../src/columns.ts';
 import { sum } from '../src/divide.ts';
+import { isExactChange } from '../src/exact-change.ts';
 import { moveAmounts } from '../src/move-amounts.ts';
 import {
     centsLeftOn,
@@ -355,6 +356,104 @@ export function checkReturnedOrder(random: Random): void {
         'the bank changes nothing in the end',
         { current, without },
     );
+}
+
+function refundSame(
+    [current, without]: readonly [RandomOrder, RandomOrder],
+    random: Random,
+): { orders: [RandomOrder, RandomOrder]; shares: LineAmounts[] } | null {
+    const open = without.lines.filter(
+        ({ part, pieces, refundedPieces }) =>
+            part === 'goods' && pieces > refundedPieces,
+    );
+    const chosen = open[random(0, open.length)];
+    const target =
+        chosen === undefined
+            ? ({ what: 'amount', amountCents: random(1, 900) } as const)
+            : {
+                  what: 'lines' as const,
+                  lines: [{ lineId: chosen.lineId, pieces: 1 }],
+              };
+    const refund = (before: RandomOrder) => {
+        const { lines, parts } = refundAmounts(
+            refundOf(before.lines, { target }),
+        );
+        return {
+            order: {
+                ...before,
+                lines: afterRefund(before.lines, { lines }),
+                ledger: subtractRows(
+                    [...before.ledger, ...parts.flatMap(({ rows }) => rows)],
+                    [],
+                ),
+            },
+            shares: lines,
+        };
+    };
+    try {
+        const { order: refunded, shares } = refund(current);
+        return { orders: [refunded, refund(without).order], shares };
+    } catch (error) {
+        if (error instanceof RangeError) {
+            return null;
+        }
+        throw error;
+    }
+}
+
+function keptIn({ lines }: RandomOrder): number {
+    return centsLeftOn(withChargedBack(lines, []));
+}
+
+export function checkRefundedOrder(random: Random): number {
+    let without = refundSome(placeSome(random), random);
+    let current = without;
+    let isChangedSince = false;
+    let refused = 0;
+    const refunds: LineAmounts[][] = [];
+    for (const round of [1, 2, 3]) {
+        current = chargeBackSome(current, random);
+        if (random(0, 3) === 0) {
+            current = move(current);
+            without = move(without);
+        }
+        const refunded =
+            random(0, 1) === 0 ? refundSame([current, without], random) : null;
+        if (refunded !== null) {
+            [current, without] = refunded.orders;
+            if (refunds.length > 0 || current.chargebacks.length > 0) {
+                refunds.push(refunded.shares);
+            }
+            checkOrder(current);
+        }
+        const wish = wishFor(current, random, `new-${round}`);
+        const isExact =
+            refunds.length === 0 ||
+            isExactChange(
+                {
+                    lines: current.lines,
+                    newOrder: wish.input,
+                    packages: current.amounts.packages,
+                },
+                { isChangedSince, refunds },
+            );
+        if (isExact) {
+            current = change(current, wish);
+            without = change(without, wish);
+            isChangedSince = refunds.length > 0;
+            checkOrder(current);
+            check(
+                keptIn(current) === keptIn(without),
+                'a change that is allowed is exact',
+                { current, without },
+            );
+        } else {
+            refused += 1;
+        }
+        current = giveBackSome(current, random);
+        checkOrder(current);
+    }
+    return refused;
 }
 
 export function checkRandomOrder(random: Random): void {

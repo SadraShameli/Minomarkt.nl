@@ -72,6 +72,7 @@ describe('refusalOf', () => {
         { code: ProblemCode.DayClosed, values: { day: TIME.day } },
         { code: ProblemCode.RefundWaiting, values: {} },
         { code: ProblemCode.RefundRefused, values: {} },
+        { code: ProblemCode.ChangeNotExact, values: {} },
         { code: ProblemCode.PaymentUnanswered, values: {} },
         { code: ProblemCode.ConfirmationUsed, values: {} },
         { code: ProblemCode.ConfirmationExpired, values: {} },

@@ -128,6 +128,7 @@ export const ShopProblem = z.discriminatedUnion('code', [
     problem(ProblemCode.RefundTooMuch, { maximumCents: Cents }),
     problem(ProblemCode.RefundWaiting, {}),
     problem(ProblemCode.RefundRefused, {}),
+    problem(ProblemCode.ChangeNotExact, {}),
     problem(ProblemCode.NotAllowed, {}),
     problem(ProblemCode.NeedsConfirmation, {
         code: z.string(),
