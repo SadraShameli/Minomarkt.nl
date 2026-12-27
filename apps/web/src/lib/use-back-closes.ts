@@ -43,22 +43,8 @@ function unmarked(state: unknown): object {
     return { ...asObject(state), [WINDOW_MARK]: undefined };
 }
 
-function isMarked(state: unknown): boolean {
-    return Reflect.get(asObject(state), WINDOW_MARK) === true;
-}
-
 function isAtWindow(): boolean {
-    return isMarked(window.history.state);
-}
-
-function dropCopiedMark(): void {
-    if (isAtWindow()) {
-        write({
-            change: AddressChange.Replace,
-            state: unmarked(window.history.state),
-            url: window.location.href,
-        });
-    }
+    return Reflect.get(asObject(window.history.state), WINDOW_MARK) === true;
 }
 
 function isGoingBack(): boolean {
@@ -98,7 +84,6 @@ function leaveEmptyStep(): void {
 function settle(): void {
     const address = changed;
     changed = null;
-    dropCopiedMark();
     if (window.location.href !== opened) {
         return;
     }
@@ -110,7 +95,10 @@ function settle(): void {
 }
 
 function arrive(event: PopStateEvent): void {
-    if (isReturning) {
+    if (isAtWindow()) {
+        isReturning = false;
+        leaveEmptyStep();
+    } else if (isReturning) {
         isReturning = false;
         settle();
         if (openWindows.length > 0) {
@@ -123,8 +111,6 @@ function arrive(event: PopStateEvent): void {
             addStep();
         }
         front?.close();
-    } else if (isAtWindow()) {
-        leaveEmptyStep();
     } else {
         return;
     }
@@ -140,11 +126,7 @@ function changeAddress(
     url?: string | URL | null,
 ): void {
     if (openWindows.length === 0 && !isReturning) {
-        writers?.[change](
-            isMarked(state) ? unmarked(state) : state,
-            title,
-            url,
-        );
+        writers?.[change](state, title, url);
         return;
     }
     const { href } = window.location;
@@ -165,7 +147,10 @@ function changeAddress(
     });
 }
 
-function watch(): void {
+export function watchBack(): void {
+    if (writers !== null) {
+        return;
+    }
     const { history } = window;
     writers = {
         [AddressChange.Push]: history.pushState.bind(history),
@@ -213,7 +198,7 @@ function release(held: OpenWindow): void {
 }
 
 if (typeof window !== 'undefined') {
-    watch();
+    watchBack();
 }
 
 export function useBackCloses(isOpen: boolean, close: () => void): void {

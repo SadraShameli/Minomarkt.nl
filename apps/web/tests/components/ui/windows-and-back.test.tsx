@@ -77,6 +77,17 @@ function Opened({ name }: { readonly name: string }) {
                 >
                     Verder
                 </button>
+                <button
+                    onClick={() => {
+                        close();
+                        window.setTimeout(() => {
+                            window.history.pushState({}, '', NEXT);
+                        }, 0);
+                    }}
+                    type="button"
+                >
+                    Eerst dicht
+                </button>
             </Window>
         )
     );
@@ -101,6 +112,7 @@ const WAYS_TO_CLOSE: Readonly<Record<string, () => void>> = {
 };
 
 const back = vi.fn<() => void>();
+const router = vi.fn<() => void>();
 
 beforeEach(() => {
     window.history.pushState({ page: 'before' }, '', '/');
@@ -108,11 +120,14 @@ beforeEach(() => {
     const goBack = window.history.back.bind(window.history);
     back.mockReset().mockImplementation(goBack);
     vi.spyOn(window.history, 'back').mockImplementation(back);
+    router.mockReset();
+    window.addEventListener('popstate', router);
 });
 
 afterEach(async () => {
     cleanup();
     await waitFor(() => expect(isAtWindow()).toBe(false));
+    window.removeEventListener('popstate', router);
     vi.restoreAllMocks();
 });
 
@@ -125,6 +140,7 @@ describe.each(Object.keys(WINDOWS))('the history after a %s', (name) => {
             close();
             await waitFor(() => expect(isAtWindow()).toBe(false));
             expect(back).toHaveBeenCalledOnce();
+            expect(router).not.toHaveBeenCalled();
             expect(window.location.pathname).toBe(PAGE);
         },
     );
@@ -136,6 +152,21 @@ describe.each(Object.keys(WINDOWS))('the history after a %s', (name) => {
         });
         await waitFor(() => expect(isAtWindow()).toBe(false));
         expect(back).not.toHaveBeenCalled();
+        expect(router).not.toHaveBeenCalled();
+        expect(window.location.pathname).toBe(PAGE);
+    });
+
+    it('is not told to the router when a link closes the window first', async () => {
+        render(<Opened name={name} />);
+        press('Eerst dicht');
+        await waitFor(() => expect(window.location.pathname).toBe(NEXT));
+        await waitFor(() => expect(isAtWindow()).toBe(false));
+        expect(back).toHaveBeenCalledOnce();
+        expect(router).not.toHaveBeenCalled();
+        await act(async () => {
+            window.history.go(-1);
+        });
+        expect(router).toHaveBeenCalledOnce();
         expect(window.location.pathname).toBe(PAGE);
     });
 

@@ -62,6 +62,22 @@ test.describe('on a phone', () => {
         await expect(open).toBeFocused();
     });
 
+    test('a link in it opens its page, and Back returns', async ({ page }) => {
+        await page.goto('/');
+        const { menu, open } = partsOf(page);
+        await open.click();
+        await menu
+            .locator(`a[href="${PAGE}"]`)
+            .filter({ visible: true })
+            .first()
+            .click();
+        await expect(page).toHaveURL(new RegExp(`${PAGE}$`));
+        await expect(menu).toHaveCount(0);
+        await page.goBack();
+        await expect(page).toHaveURL((address) => address.pathname === '/');
+        await expect(menu).toHaveCount(0);
+    });
+
     test('Escape and "Sluiten" close it', async ({ page }) => {
         await page.goto(PAGE);
         const { menu, open } = partsOf(page);

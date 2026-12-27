@@ -90,6 +90,26 @@ test('ordering takes the step of the window away, and no other', async ({
     await expect(page).toHaveURL('/');
 });
 
+test('the link in the window opens the page of the dish', async ({
+    menu,
+    page,
+}) => {
+    const steps = new OrderSteps(page);
+    const { dish } = await menu.dishWithChoice();
+    const address = searchPage(dish);
+    await page.goto(address);
+    await page
+        .getByRole('button', { name: `Bestellen ${dish.name}` })
+        .filter({ visible: true })
+        .click();
+    await steps.isReady();
+    await steps.window.locator(`a[href="${dishPage(dish)}"]`).first().click();
+    await expect(page).toHaveURL(dishPage(dish));
+    await steps.isGone();
+    await page.goBack();
+    await expect(page).toHaveURL(address);
+});
+
 test('opens again after going back and forward', async ({ own, page }) => {
     const steps = new OrderSteps(page);
     await page.goto('/');

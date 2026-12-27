@@ -22,15 +22,6 @@ async function goBack(): Promise<void> {
     });
 }
 
-function markPageBelow(): void {
-    History.prototype.replaceState.call(
-        window.history,
-        { minoWindow: true, page: 'menu' },
-        '',
-        PAGE,
-    );
-}
-
 afterEach(() => {
     vi.restoreAllMocks();
 });
@@ -73,37 +64,6 @@ describe('the back button', () => {
         await goBack();
         expect(closeBehind).toHaveBeenCalledTimes(1);
         expect(address()).toBe(PAGE);
-    });
-});
-
-describe('a page that carries the mark of a window by mistake', () => {
-    it('is not left as well when the window closes', async () => {
-        const back = vi.spyOn(window.history, 'back');
-        markPageBelow();
-        const { rerender } = open();
-        rerender({ isOpen: false });
-        await waitFor(() => expect(isAtWindow()).toBe(false));
-        expect(back).toHaveBeenCalledOnce();
-        expect(address()).toBe(PAGE);
-    });
-
-    it('is not left as well by the back button', async () => {
-        const close = vi.fn();
-        const back = vi.spyOn(window.history, 'back');
-        markPageBelow();
-        open(close);
-        await act(async () => {
-            window.history.go(-1);
-        });
-        expect(close).toHaveBeenCalledOnce();
-        expect(back).not.toHaveBeenCalled();
-        expect(address()).toBe(PAGE);
-        expect(isAtWindow()).toBe(false);
-    });
-
-    it('never gets it from a state that is written again', () => {
-        window.history.replaceState({ minoWindow: true }, '', PAGE);
-        expect(isAtWindow()).toBe(false);
     });
 });
 

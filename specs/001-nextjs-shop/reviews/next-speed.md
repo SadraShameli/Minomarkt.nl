@@ -177,8 +177,9 @@ Three ways to give the pages their data:
 | 9. `partialPrefetching` | On, with our own 80 ms of rest for every link. A public page should come whole, also a list that is made per visit, because all its data is kept: to be measured. A page of one visitor brings only its waiting look: Next.js stops at the first question to Medusa. Its answer is `no-store`. The default of Next.js would load that for every link in view, so `lib/i18n/link.tsx` says `false` until the rest. The other side: a short tap on a link of the account has nothing loaded yet, so the old page stays until the server answers |
 | 10. `when-made.test.ts` | Replaced |
 | 11. Left pages | `template.tsx` empties a left page, so the searches below find nothing. The bar of a page and the footer of the home page take their mark away in the same moment. Emptying comes a moment after hiding, so what searches the page while it changes skips what is hidden: `isWindowOpen` for the cookie notice and `features/dish/order-window-place.tsx`. Another query in the same address hides nothing: the page stays the same one |
-| 12. Reports of a fault | `captureRepeated` and the log read the time from `performance`. `Date.now()` stops a page that is being made, and just then Medusa is silent |
-| 13. Typed text that asks before it is lost | Nothing to do: React cleans the effects of a hidden page, so its question, `beforeunload` and the hold on Back are gone. The same for the count of waiting buttons |
+| 12. The back button and windows | Cache Components puts the frame in an `<Activity>`, which React brings to life after the router. Our listener for Back then came second. `instrumentation-client.ts` now starts it first ([own code](../../006-design-base/spec.md)) |
+| 13. Reports of a fault | `captureRepeated` and the log read the time from `performance`. `Date.now()` stops a page that is being made, and just then Medusa is silent |
+| 14. Typed text that asks before it is lost | Nothing to do: React cleans the effects of a hidden page, so its question, `beforeunload` and the hold on Back are gone. The same for the count of waiting buttons |
 
 ### Styles and searches that reach a left page
 
