@@ -5,10 +5,9 @@ import { PageBase } from '~/components/frame/page-base';
 import { SiteFrame } from '~/components/frame/site-frame';
 import { environment } from '~/environment';
 import { siteMetadata } from '~/features/findability';
-import { buildOnlyLocale } from '~/lib/build-only';
 import { readSite } from '~/server/content/site';
 
-export const generateStaticParams = buildOnlyLocale;
+export { buildOnlyLocale as generateStaticParams } from '~/lib/build-only';
 export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -4,10 +4,9 @@ import { connection } from 'next/server';
 
 import { PageBase } from '~/components/frame/page-base';
 import { SiteFrame } from '~/components/frame/site-frame';
-import { buildOnlyLocale } from '~/lib/build-only';
 import { openDrafts } from '~/server/drafts';
 
-export const generateStaticParams = buildOnlyLocale;
+export { buildOnlyLocale as generateStaticParams } from '~/lib/build-only';
 export const instant = false;
 
 export default async function PreviewLayout({

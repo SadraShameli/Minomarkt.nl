@@ -17,7 +17,7 @@ const IN_ACTION_OR_HANDLER = /inside a (?:Route Handler|Server Action)/;
 
 async function presentLocale(): Promise<Locale> {
     try {
-        const locale = await localeInAddress();
+        const locale: unknown = await localeInAddress();
         if (locale === BUILD_ONLY) {
             await connection();
         }

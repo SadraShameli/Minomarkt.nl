@@ -27,7 +27,7 @@ describe('when a page is made', () => {
         'menu-scherm/[locale]/layout.tsx',
     ])('is after the build, below %s', (file) => {
         const source = sourceOf(file);
-        expect(source).toContain('generateStaticParams = buildOnlyLocale;');
+        expect(source).toContain('{ buildOnlyLocale as generateStaticParams }');
         expect(source).toContain('instant = false;');
     });
 
