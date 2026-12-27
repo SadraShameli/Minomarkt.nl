@@ -13,6 +13,9 @@ import { findability } from './findability';
 import { frame } from './frame';
 import { link } from './link';
 import { menu } from './menu';
+import { menuBoard } from './menu-board';
+import { menuSheets } from './menu-sheets';
+import { menuStarts } from './menu-starts';
 import { opening } from './opening';
 import { order } from './order';
 import { pages } from './pages';
@@ -33,6 +36,9 @@ export const polishMessages: Translated<typeof dutchMessages> = {
     frame,
     link,
     menu,
+    menuBoard,
+    menuSheets,
+    menuStarts,
     opening,
     order,
     pages,

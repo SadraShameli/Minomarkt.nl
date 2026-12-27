@@ -1,0 +1,56 @@
+import type { Translated } from '@minomarkt/shared/translated';
+
+import type { menuStarts as source } from '~/lib/i18n/messages/nl/menu-starts';
+
+export const menuStarts: Translated<typeof source> = {
+    addressNote: 'viele kostenlose Parkplätze',
+    burgerIntro: 'Mino Burger: hausgemachter Rindfleischburger mit 120 Gramm',
+    catering: 'Catering',
+    cateringText:
+        'Für kleine und große Gruppen, täglich 12:00 bis 21:00 Uhr. Ab 5 Personen am besten vorbestellen.',
+    coverIntro:
+        'Pizza, Döner, Kapsalon und Tellergerichte. Jeden Tag frisch zubereitet mit 100 % halal Fleisch und Hähnchen.',
+    coverTitle: 'Frisch vom Grill.',
+    deliveryNote: 'Such nach Mino Grill & Toast',
+    donerBox: 'Dönerbox',
+    everyDay: 'Jeden Tag',
+    everyDayAccent: 'frisch.',
+    foldedPizza:
+        'Gefaltet und knusprig gebacken, mit schwarzem und weißem Sesam.',
+    freshDaily: 'Täglich frisch',
+    fries: 'Pommes',
+    grillAndKapsalon: 'Grill und Kapsalon',
+    grillHalal: 'Vom Grill · 100 % halal',
+    halal: '100 % halal',
+    halalMeat: '100 % halal Fleisch',
+    halalMeatDaily: '100 % halal Fleisch · täglich frisch zubereitet',
+    halalPromise: '100 % halal zertifiziertes Fleisch',
+    howToOrder: 'So bestellst du',
+    howToOrderTitle: 'So bestellst du.',
+    menuCard: 'Speisekarte · Abholung und Lieferung',
+    onlineMenu: 'Die ganze Karte steht auf minomarkt.nl',
+    oven: 'Aus dem Ofen',
+    ovenHalal: 'Aus dem Ofen · 100 % halal',
+    parcelPoint: 'DHL- und Mondial-Relay-Punkt',
+    pickupNote: 'Bestell online und wähl deine Abholzeit',
+    pizzas: 'Pizzen',
+    preparedDaily: 'Täglich frisch zubereitet',
+    preparedDailyIntro:
+        'Jeden Tag frisch zubereitet mit 100 % halal Fleisch und Hähnchen.',
+    preparedSince: 'Täglich frisch zubereitet, seit 2019',
+    qrLabel: 'QR · Thuisbezorgd',
+    qrTitle: 'Lass liefern über Thuisbezorgd',
+    quick: 'Schnell und lecker',
+    services: 'Abholung · Lieferung · Catering',
+    servicesInTown: 'Abholung, Lieferung und Catering in Alkmaar.',
+    slogan: 'Pizza · Döner · Kapsalon · Teller · 100 % halal',
+    smallOrLarge: 'Klein oder groß',
+    spareribs: 'Spareribs',
+    tableTitle: 'Vom',
+    tableTitleAccent: 'Grill.',
+    turkishPizza: 'Dünne türkische Pizza (Lahmacun)',
+    withFries: 'Mit Pommes, Salat und Soße nach Wahl',
+    withFriesAndSalad: 'Mit Pommes und Salat',
+    withRiceOrFries: 'Mit Reis oder Pommes, Salat und Soße',
+    withSalad: 'Mit Salat und Soße nach Wahl',
+};
