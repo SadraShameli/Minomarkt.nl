@@ -77,6 +77,15 @@ describe('how long a cart lives', () => {
         expect(await hoursLeft(elsewhere)).toBe(168);
     });
 
+    it('is not made longer by the same press twice', async () => {
+        const visitor = await filledCart();
+        const key = randomUUID();
+        await visitor.change('visit', {}, key);
+        await passHours(shop.scope, visitor.cartId, 5);
+        await visitor.change('visit', {}, key);
+        expect(await hoursLeft(visitor)).toBe(43);
+    });
+
     it('keeps its promise when the owner chooses fewer days', async () => {
         const visitor = await filledCart();
         await saveSetting(shop.scope, SettingGroup.Ordering, { cartDays: 1 });
@@ -84,14 +93,5 @@ describe('how long a cart lives', () => {
         expect(await hoursLeft(visitor)).toBe(8);
         await cleanUpAfter(visitor, 10);
         expect(await isGone(visitor)).toBe(true);
-    });
-
-    it('is not made longer by the same press twice', async () => {
-        const visitor = await filledCart();
-        const key = randomUUID();
-        await visitor.change('visit', {}, key);
-        await passHours(shop.scope, visitor.cartId, 5);
-        await visitor.change('visit', {}, key);
-        expect(await hoursLeft(visitor)).toBeLessThan(48);
     });
 });
