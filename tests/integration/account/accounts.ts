@@ -49,7 +49,8 @@ export function accountsOf(shop: StartedShop) {
                 },
                 method: 'POST',
             });
-            return { answer: await response.json(), status: response.status };
+            const answer: unknown = await response.json();
+    return { answer, status: response.status };
         },
         async isSignedIn(token: string) {
             const response = await shop.ask('/store/customers/me', {
