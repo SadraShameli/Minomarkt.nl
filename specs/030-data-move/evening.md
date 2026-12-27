@@ -503,7 +503,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
 | SMS | "Status" | Says "niet ingesteld". The shop has no account for text messages (C45), so nobody gets one and nothing waits for it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
-| Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is missing or unreadable |
+| Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is unreadable, and none is missing except those of text messages and addresses (C45) |
 
 - **When it fails:** a setting: repair it, and press "Deploy" at that program. A fault in the program: way back 1.
 
@@ -688,7 +688,7 @@ The second reader ticks each line, and keeps the list all evening.
 | --- | --- | --- | --- | --- | --- |
 | Taking orders | 4 | 20 for one order, 22 for everybody | Old on | Old on | New off in 1, old on in 6 |
 | Jobs | 5 | 21 once, 22 for good | Old on; new were never on | Same | New off in 2, old on in 6 |
-| Mail and SMS | 5 | 14 to the owner, 20 for one order, 22 | Old on | Same | New off in 5, old on in 6 |
+| Mail | 5 | 14 to the owner, 20 for one order, 22 | Old on | Same | New off in 5, old on in 6 |
 | Mollie's messages | 4 (503) | 16, because the address leads there | Old on: Mollie repeats them | With the address | With the address |
 | Telegram | 5; its secret ends in 17 | 17 | Nothing changed | Old secret again | Old secret again |
 | Merchant Center | 17 | 17 | Nothing changed | Connected again | Connected again |
