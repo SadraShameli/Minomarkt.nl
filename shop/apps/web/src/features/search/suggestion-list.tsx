@@ -172,7 +172,7 @@ function edgesOf(element: Element) {
 
 function keyboardIsOpen(): boolean {
     const view = window.visualViewport;
-    return view !== null && window.innerHeight - view.height * view.scale > 1;
+    return view ? window.innerHeight - view.height * view.scale > 1 : false;
 }
 
 function fitWholeRows(scroller: HTMLElement): void {

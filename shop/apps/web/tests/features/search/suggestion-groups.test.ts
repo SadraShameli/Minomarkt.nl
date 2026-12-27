@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
     cutOfList,
@@ -6,6 +6,8 @@ import {
     namePartsOf,
     suggestionsFrom,
 } from '~/features/search/suggestion-groups';
+
+vi.mock('~/features/search/fallback-action', () => ({ askFallback: vi.fn() }));
 
 function hit(objectID: string, group: string, title = objectID) {
     return { group, objectID, title, url: `/${objectID}/` };

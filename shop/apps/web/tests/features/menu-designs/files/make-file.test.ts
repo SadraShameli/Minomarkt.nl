@@ -1,4 +1,5 @@
 import { rm } from 'node:fs/promises';
+import { setTimeout as pause } from 'node:timers/promises';
 
 import {
     afterAll,
@@ -50,6 +51,7 @@ const FILE: MenuFile = {
     theme: ScreenTheme.Light,
     type: FileType.Pdf,
 };
+const LONGER_THAN_READING_MS = 50;
 const render = vi.fn<typeof fetch>();
 
 function loadedWith(dish: string): LoadedDesigns {
@@ -192,18 +194,17 @@ describe('a menu file', () => {
         render.mockReturnValueOnce(first.promise);
         render.mockResolvedValueOnce(new Response('png'));
         const loaded = loadedWith('bundle');
-        const both = [
-            makeMenuFile(FILE, loaded),
-            makeMenuFile(
-                { ...FILE, address: 'tv-creme', type: FileType.Png },
-                loaded,
-            ),
-        ];
+        const failing = makeMenuFile(FILE, loaded);
         await vi.waitFor(() => expect(render).toHaveBeenCalledOnce());
+        const waiting = makeMenuFile(
+            { ...FILE, address: 'tv-creme', type: FileType.Png },
+            loaded,
+        );
+        await pause(LONGER_THAN_READING_MS);
+        expect(render).toHaveBeenCalledOnce();
         first.resolve(refusal(422, 'photo:Kip'));
-        const [failed, made] = await Promise.all(both);
-        expect(failed?.fault?.photo).toBe('Kip');
-        expect(made?.fault).toBeNull();
+        expect((await failing).fault?.photo).toBe('Kip');
+        expect((await waiting).fault).toBeNull();
         expect(render).toHaveBeenCalledTimes(2);
     });
 

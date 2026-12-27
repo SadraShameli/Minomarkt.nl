@@ -186,7 +186,10 @@ describe('the metadata of a public page', () => {
         expect(dishMetadata(dish, facts)).toMatchObject({
             description:
                 'Pizza Test. Bestel online bij Mino Grill & Toast in winkelcentrum Voorbeeld, Voorbeeldstad en haal je eten op.',
-            title: { absolute: 'Pizza Test bestellen in Voorbeeldstad' },
+            title: {
+                absolute:
+                    'Pizza Test bestellen in Voorbeeldstad | Mino Grill & Toast',
+            },
         });
     });
 

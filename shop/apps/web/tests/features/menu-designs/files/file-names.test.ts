@@ -27,7 +27,11 @@ const DESIGNS: readonly KnownDesign[] = [
         isPrinted: true,
         screens: ['buitenkant', 'binnenkant', 'meer-1'],
     },
-    { address: 'tri-fold', isPrinted: true, screens: ['a4', 'binnenkant'] },
+    {
+        address: 'tri-fold',
+        isPrinted: true,
+        screens: ['buitenkant', 'binnenkant'],
+    },
 ];
 
 function find(

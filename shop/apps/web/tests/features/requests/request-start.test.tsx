@@ -46,14 +46,14 @@ function Request() {
     );
 }
 
-function start(date: string, people: string): void {
+async function start(date: string, people: string): Promise<void> {
     render(
         <>
             <RequestStart anchor="aanvragen" title="Vraag catering aan" />
             <Request />
         </>,
     );
-    fireEvent.change(screen.getByLabelText('Datum'), {
+    fireEvent.change(await screen.findByLabelText('Datum'), {
         target: { value: date },
     });
     fireEvent.change(screen.getByLabelText('Aantal personen'), {
@@ -77,17 +77,17 @@ afterEach(() => {
 });
 
 describe('RequestStart', () => {
-    it('fills both fields and goes to the first field', () => {
-        start('09/01/2027', '25');
+    it('fills both fields and goes to the first field', async () => {
+        await start('09/01/2027', '25');
 
         expect(request().getByRole('status').textContent).toBe('09/01/2027 25');
         expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
         expect(document.activeElement).toBe(request().getByLabelText('name'));
     });
 
-    it('opens no keyboard on a phone', () => {
+    it('opens no keyboard on a phone', async () => {
         hasMouse = false;
-        start('', '25');
+        await start('', '25');
 
         expect(request().getByRole('status').textContent).toBe(' 25');
         expect(document.activeElement).not.toBe(
@@ -95,9 +95,9 @@ describe('RequestStart', () => {
         );
     });
 
-    it('moves at once for who asked for less movement', () => {
+    it('moves at once for who asked for less movement', async () => {
         hasReducedMotion.mockReturnValue(true);
-        start('', '');
+        await start('', '');
 
         expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant' });
     });

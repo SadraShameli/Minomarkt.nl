@@ -44,7 +44,7 @@ function renderVisitor(
 }
 
 function markSignedIn(isSignedIn: boolean): void {
-    document.cookie = `mino_signed_in=1; Path=/${isSignedIn ? '' : '; Max-Age=0'}`;
+    document.cookie = `mino_signed_in=1; Path=/${isSignedIn ? '' : '; Max-Age=-1'}`;
 }
 
 function comeBack(): void {

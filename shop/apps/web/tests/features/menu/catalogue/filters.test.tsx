@@ -130,12 +130,12 @@ describe('the filter window', () => {
     it('makes one step back for all changes together', async () => {
         show({ word: 'kip' }, true);
         const sheet = within(await screen.findByRole('dialog'));
-        fireEvent.click(sheet.getByRole('checkbox', { name: 'Pittig' }));
+        fireEvent.click(sheet.getByText('Pittig'));
         expect(lastMove()).toEqual([
             '/producten/?_product_search=kip&_product_labels=pittig',
             'new',
         ]);
-        fireEvent.click(sheet.getByRole('checkbox', { name: 'kip' }));
+        fireEvent.click(sheet.getByText('kip'));
         expect(lastMove()[1]).toBe('same');
     });
 
@@ -155,7 +155,7 @@ describe('the filter window', () => {
                 .getByRole('checkbox', { name: 'Pittig' })
                 .getAttribute('aria-checked'),
         ).toBe('true');
-        fireEvent.click(sheet.getByRole('checkbox', { name: 'kaas' }));
+        fireEvent.click(sheet.getByText('kaas'));
         expect(lastMove()[0]).toBe(
             '/product-category/pizza/?_product_ingredients=kaas&_product_labels=pittig',
         );
