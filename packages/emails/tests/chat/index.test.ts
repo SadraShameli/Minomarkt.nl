@@ -2,7 +2,6 @@ import { readButton } from '@minomarkt/emails/chat/buttons';
 import { chatMessages } from '@minomarkt/emails/chat/index';
 import { LONGEST_TEXT } from '@minomarkt/emails/chat/markup';
 import { CHAT_MESSAGES } from '@minomarkt/emails/registry';
-import { chatSamples } from '@minomarkt/emails/samples/index';
 import {
     AlertKind,
     ChatTopic,
@@ -13,6 +12,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import { shop } from '../shop.ts';
+import { chatSamples } from './samples.ts';
 
 const alerts = Object.values(AlertKind);
 

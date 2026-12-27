@@ -1,9 +1,9 @@
 import * as z from 'zod';
 
 import type { CustomerOrder } from '../lib/values.ts';
-import type { Sample } from './index.ts';
+import type { Sample } from './sample.ts';
 
-export type OrderedDishes = Pick<
+type OrderedDishes = Pick<
     CustomerOrder,
     'amounts' | 'lines' | 'openCents' | 'paidCents'
 >;

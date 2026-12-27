@@ -1,4 +1,4 @@
-import { chatSamples } from '@minomarkt/emails/samples/index';
+import { alertSamples } from '@minomarkt/emails/samples/shop';
 import { sendDueMessages } from '@minomarkt/medusa/src/jobs/messages';
 import { watchOrders } from '@minomarkt/medusa/src/jobs/order-alerts';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
@@ -58,7 +58,7 @@ describe('alerts and cards', () => {
             orderId: order.id,
             seenState: OrderState.Received,
         });
-        const [sample] = chatSamples[AlertKind.StockOut] ?? [];
+        const [sample] = alertSamples[AlertKind.StockOut];
         await raiseAlertAlone(shop.scope).run({
             input: {
                 kind: AlertKind.StockOut,

@@ -1,22 +1,18 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 import type { MailOrSmsKind } from '../define.ts';
-import type { Samples } from './index.ts';
+import { PHOTO } from './orders.ts';
+import { named, type Samples, usual } from './sample.ts';
 
 const person = { firstName: 'Noor' };
 const expiresAt = '2027-01-09T12:00:00.000Z';
 const link = { address: '/account/link/open?code=voorbeeld', expiresAt };
 const personalLink = { ...person, ...link };
 
-const photo = {
-    id: 'foto_1',
-    address: '/api/media/file/voorbeeld-pizza.jpg',
-    alternativeText: 'Pizza',
-};
 const dish = {
     id: 'prod_pizza',
     name: 'Pizza Voorbeeld',
-    photo,
+    photo: PHOTO,
     choices: ['Dikke bodem'],
     priceCents: 1150,
 };
@@ -29,119 +25,84 @@ const review = {
     stopAtOnceAddress: '/api/afmelden?key=voorbeeld',
 };
 const reviewed = [
-    { address: '/product/pizza/#reviews', name: 'Pizza Voorbeeld', photo },
+    {
+        address: '/product/pizza/#reviews',
+        name: 'Pizza Voorbeeld',
+        photo: PHOTO,
+    },
     { address: '/product/cola/#reviews', name: 'Cola Voorbeeld', photo: null },
 ];
 const googleUrl = 'https://google.example.test/review';
 
 export const customerSamples: Samples<MailOrSmsKind> = {
     [MessageKind.ReviewRequest]: [
-        {
-            name: 'Gerechten en Google',
-            values: { ...review, dishes: reviewed, googleUrl },
-        },
-        {
-            name: 'Alleen gerechten',
-            values: { ...review, dishes: reviewed, googleUrl: null },
-        },
-        {
-            name: 'Alleen Google',
-            values: { ...review, dishes: [], googleUrl },
-        },
+        named('Gerechten en Google', {
+            ...review,
+            dishes: reviewed,
+            googleUrl,
+        }),
+        named('Alleen gerechten', {
+            ...review,
+            dishes: reviewed,
+            googleUrl: null,
+        }),
+        named('Alleen Google', { ...review, dishes: [], googleUrl }),
     ],
-    [MessageKind.SignInLink]: [{ name: 'Gewoon', values: link }],
-    [MessageKind.SignInLinkNew]: [{ name: 'Gewoon', values: link }],
-    [MessageKind.SignInLinkCheckout]: [{ name: 'Gewoon', values: link }],
-    [MessageKind.SignInLinkStaff]: [{ name: 'Gewoon', values: {} }],
-    [MessageKind.PasswordReset]: [{ name: 'Gewoon', values: personalLink }],
-    [MessageKind.EmailConfirm]: [
-        {
-            name: 'Gewoon',
-            values: { ...personalLink, email: 'noor@example.test' },
-        },
-    ],
-    [MessageKind.EmailChangeConfirm]: [{ name: 'Gewoon', values: link }],
-    [MessageKind.EmailChangeNotice]: [
-        {
-            name: 'Gewoon',
-            values: { ...link, newEmail: 'nieuw@example.test' },
-        },
-    ],
-    [MessageKind.AccountCreated]: [{ name: 'Gewoon', values: person }],
-    [MessageKind.AccountCreatedSetPassword]: [
-        { name: 'Gewoon', values: personalLink },
-    ],
+    [MessageKind.SignInLink]: usual(link),
+    [MessageKind.SignInLinkNew]: usual(link),
+    [MessageKind.SignInLinkCheckout]: usual(link),
+    [MessageKind.SignInLinkStaff]: usual({}),
+    [MessageKind.PasswordReset]: usual(personalLink),
+    [MessageKind.EmailConfirm]: usual({
+        ...personalLink,
+        email: 'noor@example.test',
+    }),
+    [MessageKind.EmailChangeConfirm]: usual(link),
+    [MessageKind.EmailChangeNotice]: usual({
+        ...link,
+        newEmail: 'nieuw@example.test',
+    }),
+    [MessageKind.AccountCreated]: usual(person),
+    [MessageKind.AccountCreatedSetPassword]: usual(personalLink),
     [MessageKind.PasswordChanged]: [
-        { name: 'Gewoon', values: person },
-        { name: 'Zonder voornaam', values: { firstName: '' } },
+        named('Gewoon', person),
+        named('Zonder voornaam', { firstName: '' }),
     ],
-    [MessageKind.EmailChanged]: [{ name: 'Gewoon', values: person }],
-    [MessageKind.PrivacyConfirmCopy]: [{ name: 'Gewoon', values: link }],
-    [MessageKind.PrivacyConfirmErase]: [{ name: 'Gewoon', values: link }],
-    [MessageKind.PrivacyCopyReady]: [
-        {
-            name: 'Gewoon',
-            values: { address: '/mijn-gegevens/?code=voorbeeld', expiresAt },
-        },
-    ],
-    [MessageKind.PrivacyErased]: [{ name: 'Gewoon', values: {} }],
-    [MessageKind.StockAlertConfirm]: [
-        {
-            name: 'Gewoon',
-            values: {
-                address: '/voorraadmelding/?code=voorbeeld',
-                dish,
-                expiresAt,
-            },
-        },
-    ],
-    [MessageKind.StockAlertConfirmed]: [
-        {
-            name: 'Gewoon',
-            values: { dish, stopAddress },
-        },
-    ],
-    [MessageKind.StockAlertBack]: [
-        {
-            name: 'Gewoon',
-            values: {
-                dish,
-                dishAddress: '/product/pizza/',
-                stopAddress,
-            },
-        },
-    ],
-    [MessageKind.NewsletterConfirm]: [
-        {
-            name: 'Gewoon',
-            values: { link: 'https://nieuwsbrief.example.test/bevestig' },
-        },
-    ],
-    [MessageKind.FormReceipt]: [{ name: 'Gewoon', values: {} }],
-    [MessageKind.StaffInvite]: [
-        {
-            name: 'Gewoon',
-            values: {
-                ...person,
-                address: '/invite?token=voorbeeld',
-                expiresAt,
-            },
-        },
-    ],
-    [MessageKind.StaffPasswordReset]: [
-        {
-            name: 'Gewoon',
-            values: {
-                ...person,
-                address: '/reset-password?token=voorbeeld',
-                expiresAt,
-            },
-        },
-    ],
-    [MessageKind.StaffEmailConfirm]: [
-        {
-            name: 'Gewoon',
-            values: { address: '/verify?code=voorbeeld', expiresAt },
-        },
-    ],
+    [MessageKind.EmailChanged]: usual(person),
+    [MessageKind.PrivacyConfirmCopy]: usual(link),
+    [MessageKind.PrivacyConfirmErase]: usual(link),
+    [MessageKind.PrivacyCopyReady]: usual({
+        address: '/mijn-gegevens/?code=voorbeeld',
+        expiresAt,
+    }),
+    [MessageKind.PrivacyErased]: usual({}),
+    [MessageKind.StockAlertConfirm]: usual({
+        address: '/voorraadmelding/?code=voorbeeld',
+        dish,
+        expiresAt,
+    }),
+    [MessageKind.StockAlertConfirmed]: usual({ dish, stopAddress }),
+    [MessageKind.StockAlertBack]: usual({
+        dish,
+        dishAddress: '/product/pizza/',
+        stopAddress,
+    }),
+    [MessageKind.NewsletterConfirm]: usual({
+        link: 'https://nieuwsbrief.example.test/bevestig',
+    }),
+    [MessageKind.FormReceipt]: usual({}),
+    [MessageKind.StaffInvite]: usual({
+        ...person,
+        address: '/invite?token=voorbeeld',
+        expiresAt,
+    }),
+    [MessageKind.StaffPasswordReset]: usual({
+        ...person,
+        address: '/reset-password?token=voorbeeld',
+        expiresAt,
+    }),
+    [MessageKind.StaffEmailConfirm]: usual({
+        address: '/verify?code=voorbeeld',
+        expiresAt,
+    }),
 };
