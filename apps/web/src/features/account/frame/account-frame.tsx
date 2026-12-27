@@ -5,7 +5,7 @@ import {
     NamedDrawing,
 } from '~/components/drawings/named-drawing';
 import type { DrawingName } from '~/components/drawings/names';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
+import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, type PanelTone } from '~/components/page/panels';
@@ -27,13 +27,6 @@ export const ACCOUNT_TEXT =
 
 export const ACCOUNT_OPENING =
     'pb-[calc(21px+var(--account-room)*0.076)] [--account-marker-ink:var(--color-white)] [--account-marker:var(--color-primary-950)] first:pt-[calc(81px+var(--account-room)*0.024)] data-[tone=dark]:[--account-marker-ink:var(--color-primary-950)] data-[tone=dark]:[--account-marker:var(--color-white)] desktop:pb-[calc(28px+var(--account-room)*0.2)] desktop:first:pt-[calc(106px+var(--account-room)*0.047)]';
-
-const [TITLE_BEAT, TEXT_BEAT, TABS_BEAT, DRAWING_BEAT] = beatsOf([
-    EntranceEffect.Title,
-    EntranceEffect.Rise,
-    EntranceEffect.Rise,
-    EntranceEffect.Rise,
-]);
 
 export interface AccountFrameProps {
     readonly children: ReactNode;
@@ -75,10 +68,9 @@ export function AccountFrame({
                 />
                 {opening ?? (
                     <>
-                        <PageTitle beat={TITLE_BEAT} title={look.title} />
+                        <PageTitle title={look.title} />
                         {text && (
                             <Enter
-                                beat={TEXT_BEAT}
                                 className={ACCOUNT_TEXT}
                                 effect={EntranceEffect.Rise}
                                 render={<p />}
@@ -88,12 +80,9 @@ export function AccountFrame({
                         )}
                     </>
                 )}
-                {hasTabs(section) && (
-                    <AccountTabs beat={TABS_BEAT} section={section} />
-                )}
+                {hasTabs(section) && <AccountTabs section={section} />}
                 {picture && (
                     <Enter
-                        beat={DRAWING_BEAT}
                         className="absolute right-gutter -bottom-[30px] h-[82px] desktop:-bottom-[60px] desktop:h-[clamp(130px,22vw-50px,240px)]"
                         effect={EntranceEffect.Rise}
                     >

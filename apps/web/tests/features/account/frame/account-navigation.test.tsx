@@ -36,7 +36,7 @@ describe('the navigation of the account', () => {
     });
 
     it('marks the tab of the page', () => {
-        render(<AccountTabs beat={0} section={AccountSection.Addresses} />);
+        render(<AccountTabs section={AccountSection.Addresses} />);
         expect(
             screen
                 .getByRole('link', { name: 'Adressen' })

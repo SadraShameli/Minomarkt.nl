@@ -144,16 +144,10 @@ export function hasTabs(section: AccountSection): boolean {
     return TABS.some((tab) => tab.section === section);
 }
 
-interface AccountTabsProps {
-    readonly beat: number | undefined;
-    readonly section: AccountSection;
-}
-
-export function AccountTabs({ beat, section }: AccountTabsProps) {
+export function AccountTabs({ section }: { readonly section: AccountSection }) {
     return (
         <Enter
             aria-label="Mijn gegevens"
-            beat={beat}
             className="relative isolate mt-4 grid max-w-[620px] grid-cols-[1.4fr_1fr_1.15fr] gap-1 rounded-pill bg-white p-[5px] desktop:mt-10 desktop:grid-cols-3 narrow:max-w-[min(620px,100%-212px)]"
             effect={EntranceEffect.Rise}
             render={<nav />}

@@ -1,6 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
+import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
@@ -22,12 +22,6 @@ import { Tiles } from './tiles';
 
 const GREETING = 'account-greeting';
 const MISSING_PAGE = 'Deze pagina bestaat niet. Hier is je overzicht.';
-
-const [TITLE_BEAT, TEXT_BEAT, CARD_BEAT] = beatsOf([
-    EntranceEffect.Title,
-    EntranceEffect.Rise,
-    EntranceEffect.Card,
-]);
 
 interface OverviewProps extends KnownCustomer {
     readonly isInsteadOfMissingPage?: boolean;
@@ -55,7 +49,6 @@ export async function Overview({
             opening={
                 <>
                     <PageTitle
-                        beat={TITLE_BEAT}
                         className="wrap-anywhere outline-none"
                         id={GREETING}
                         tabIndex={-1}
@@ -63,7 +56,6 @@ export async function Overview({
                     />
                     {isInsteadOfMissingPage && (
                         <Enter
-                            beat={TEXT_BEAT}
                             className={ACCOUNT_TEXT}
                             effect={EntranceEffect.Rise}
                             render={<p />}
@@ -74,7 +66,6 @@ export async function Overview({
                     )}
                     {text && !isInsteadOfMissingPage && (
                         <Enter
-                            beat={TEXT_BEAT}
                             className={cn(ACCOUNT_TEXT, 'whitespace-pre-line')}
                             effect={EntranceEffect.Rise}
                             render={<p />}
@@ -82,11 +73,7 @@ export async function Overview({
                             {text}
                         </Enter>
                     )}
-                    <FirstOrder
-                        account={account}
-                        around={around}
-                        beat={CARD_BEAT}
-                    />
+                    <FirstOrder account={account} around={around} beat={0} />
                 </>
             }
             section={AccountSection.Overview}

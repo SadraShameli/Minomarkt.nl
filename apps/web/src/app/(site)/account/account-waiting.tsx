@@ -1,64 +1,110 @@
-'use client';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import type { ReactNode } from 'react';
 
+import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels } from '~/components/page/panels';
 import { Skeleton } from '~/components/ui/skeleton';
 import {
     ACCOUNT_OPENING,
     ACCOUNT_ROOM,
+    AccountFrame,
 } from '~/features/account/frame/account-frame';
-import { AccountNavigation } from '~/features/account/frame/account-navigation';
-import { useKnownVisitor } from '~/features/account/frame/known-visitor';
 import { NeedsScripts } from '~/features/account/frame/needs-scripts';
 import { SECTION_LOOKS } from '~/features/account/frame/section-looks';
-import type { AccountSection } from '~/features/account/frame/sections';
-import { cn } from '~/lib/utils';
+import { AccountSection } from '~/features/account/frame/sections';
+import { Unknown } from '~/features/account/frame/unknown';
+import { BackLink } from '~/features/account/orders/order-page';
+import { PointsOpening } from '~/features/account/points/points-opening';
+import { readSession } from '~/server/session';
+import { readSettings } from '~/server/shop';
 
 const CARDS = [0, 1, 2] as const;
 
-const FADES =
-    'motion-safe:animate-in motion-safe:duration-380 motion-safe:fade-in';
+function openingOf(
+    section: AccountSection,
+    settings: SiteSettings | null,
+): ReactNode {
+    switch (section) {
+        case AccountSection.Overview: {
+            return (
+                <PageTitle title="Hallo,">
+                    Hallo, <Unknown className="w-[3em]" />
+                </PageTitle>
+            );
+        }
+        case AccountSection.Order: {
+            return (
+                <>
+                    <BackLink />
+                    <PageTitle title={SECTION_LOOKS[section].title}>
+                        <Unknown className="w-[5em]" />
+                    </PageTitle>
+                </>
+            );
+        }
+        case AccountSection.Points: {
+            return settings?.points.enabled ? (
+                <PointsOpening balance={null} settings={settings.points} />
+            ) : undefined;
+        }
+        case AccountSection.Addresses:
+        case AccountSection.Details:
+        case AccountSection.Orders:
+        case AccountSection.Preferences:
+        case AccountSection.Saved: {
+            return undefined;
+        }
+    }
+}
 
-export function AccountWaiting({
+export async function AccountWaiting({
     section,
 }: {
     readonly section: AccountSection;
 }) {
-    const { isSignedIn, showsPoints } = useKnownVisitor();
+    const [session, answer] = await Promise.all([
+        readSession(),
+        readSettings(),
+    ]);
+    const settings = isProblem(answer) ? null : answer;
 
     return (
-        <Panels aria-busy className={ACCOUNT_ROOM}>
-            <Panel
-                className={ACCOUNT_OPENING}
-                tone={SECTION_LOOKS[section].tone}
-            >
-                <NeedsScripts />
-                <span className="sr-only" role="status">
-                    Even geduld
-                </span>
-                {isSignedIn && (
-                    <AccountNavigation
-                        section={section}
-                        showsPoints={showsPoints}
-                    />
-                )}
-                <div aria-hidden className="h-size-104-120" />
-            </Panel>
-            <Panel>
-                <div
-                    aria-hidden
-                    className={cn(
-                        'grid gap-space-11-12 noscript:hidden',
-                        FADES,
-                    )}
+        <div aria-busy>
+            <span className="sr-only" role="status">
+                Even geduld
+            </span>
+            {session === null ? (
+                <Panels className={ACCOUNT_ROOM}>
+                    <Panel
+                        className={ACCOUNT_OPENING}
+                        tone={SECTION_LOOKS[section].tone}
+                    >
+                        <NeedsScripts />
+                        <div className="h-svh" />
+                    </Panel>
+                </Panels>
+            ) : (
+                <AccountFrame
+                    opening={openingOf(section, settings)}
+                    section={section}
+                    showsPoints={settings?.points.enabled ?? false}
                 >
-                    {CARDS.map((card) => (
-                        <Skeleton
-                            className="h-size-104-120 rounded-[24px] desktop:h-size-146-170 desktop:rounded-[32px]"
-                            key={card}
-                        />
-                    ))}
-                </div>
-            </Panel>
-        </Panels>
+                    <Panel>
+                        <div
+                            aria-hidden
+                            className="grid gap-space-11-12 noscript:hidden"
+                        >
+                            {CARDS.map((card) => (
+                                <Skeleton
+                                    className="h-size-104-120 rounded-[24px] desktop:h-size-146-170 desktop:rounded-[32px]"
+                                    key={card}
+                                />
+                            ))}
+                        </div>
+                    </Panel>
+                </AccountFrame>
+            )}
+        </div>
     );
 }
