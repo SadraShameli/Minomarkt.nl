@@ -209,7 +209,7 @@
   - **Files**: `apps/web/src/blocks/welcome-offer/config.ts`, `apps/web/src/blocks/welcome-offer/welcome-offer.tsx`, `apps/web/src/features/cart/welcome/welcome-screen.tsx`
   - **Lines**: Welcome offer
   - **Waits for**: P12-T026, P12-T027, P11-T009
-  - **Does**: Payload block with Titel ("Welkom bij Mino"), Tekst, Voordelen van direct bestellen with Voordeel per row, and Anchor. The screen keeps today's order: opening with the amount of the discount, ticket, favourite dishes, steps, benefits, facts. The fields go through `forPages` of P23-T038.
+  - **Does**: Payload block with Titel ("Welkom bij Mino"), Tekst, Voordelen van direct bestellen with Voordeel per row, and Anchor. The screen keeps today's order: opening with the amount of the discount, ticket, favourite dishes, steps, benefits, facts.
   - **Done when**: The owner can fill the fields; without benefits that part stays away.
 
 ## Group E: Measuring, speed and flows

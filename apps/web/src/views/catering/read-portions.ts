@@ -17,7 +17,7 @@ const Values = z.object({
     title: Words,
 });
 
-export interface Portion {
+interface Portion {
     readonly advice: string;
     readonly dishId: string;
     readonly name: string;

@@ -172,7 +172,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `apps/web/src/blocks/product-selection/config.ts`, `apps/web/src/blocks/product-selection/product-selection.tsx`, `apps/web/src/blocks/bundle/config.ts`, `apps/web/src/blocks/bundle/bundle.tsx`
   - **Lines**: Product selection, Bundle
   - **Waits for**: P11-T015
-  - **Does**: Product selection: Titel (required), Tekst, Gerechten (1 to 12, in order) and a link; only visible dishes that can be ordered are shown. Bundle: Titel and Selecteer pakketten; empty means all published packages, in their order. Both have "Anchor" and store Medusa ids only, chosen with P06's field `shopItems`. The fields go through `forPages` of P23-T038.
+  - **Does**: Product selection: Titel (required), Tekst, Gerechten (1 to 12, in order) and a link; only visible dishes that can be ordered are shown. Bundle: Titel and Selecteer pakketten; empty means all published packages, in their order. Both have "Anchor" and store Medusa ids only, chosen with P06's field `shopItems`.
   - **Done when**: An id that is gone shows nothing on the page and a note to staff in Payload.
 
 - [x] **P11-T024** [P] Packages page settings

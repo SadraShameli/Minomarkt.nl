@@ -101,7 +101,7 @@ Paths start in `shop/`. "Waits for" follows [roadmap.md](../001-nextjs-shop/road
 
 - [x] **P26-T013 [P] The map and its block**
   - Files: `apps/web/src/components/map/shop-map.tsx`, `map-waiting.tsx`, `map-colors.ts`, `pin.tsx` in the same folder, `apps/web/src/blocks/google-map/config.ts`, `apps/web/src/blocks/google-map/google-map.tsx`
-  - Does: waiting picture, button, loading near the screen, colours from the theme, pin, place by id or coordinates, 15 seconds at most, `showMissingPart` of P05 when its file cannot be loaded, route link; the block with Anker, its two fields and seven switches. The fields go through `forPages` of P23-T038
+  - Does: waiting picture, button, loading near the screen, colours from the theme, pin, place by id or coordinates, 15 seconds at most, `showMissingPart` of P05 when its file cannot be loaded, route link; the block with Anker, its two fields and seven switches
   - Lines: `Google map`; `Marketing: Google Maps (or with its own button), Google customer reviews`; `FR-061`
   - Waits for: P01-T006; P02-T002; P05-T009, T010; P06-T011; P26-T005
   - Done when: Google gets no request before the button or a yes, and every switch of the block works

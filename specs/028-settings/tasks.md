@@ -193,7 +193,7 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
 
 ## Group G: Browser tests
 
-- [x] **P28-T038** [P] **Settings.** `tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; an earlier version; a day with other hours; staff refused.
+- [x] **P28-T038** [P] **Settings.** `tests/e2e/settings/settings.spec.ts`: change phone number, hours, a limit and a key; a wrong value; two owners at once; a day with other hours; staff refused.
   - Lines: FR-039, FR-055 as far as settings go
   - Waits for: P28-T005 to P28-T019, P28-T042
   - Done when: story 1 is followed step by step

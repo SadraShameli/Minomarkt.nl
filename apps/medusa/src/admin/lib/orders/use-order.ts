@@ -8,10 +8,7 @@ import { readOrders } from './read.ts';
 
 const FRESH_FOR_MS = 5000;
 
-export function useOrder(
-    orderId: string,
-    asking: typeof ASKS_AGAIN | undefined = undefined,
-) {
+export function useOrder(orderId: string, asking?: typeof ASKS_AGAIN) {
     const client = useQueryClient();
     const queryKey = ORDER_KEYS.order(orderId);
     return useQuery({

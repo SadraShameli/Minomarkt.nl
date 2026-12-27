@@ -22,7 +22,7 @@ export const PartValues = z.array(
     }),
 );
 
-export type DrawnPart = z.output<typeof PartValues>[number];
+type DrawnPart = z.output<typeof PartValues>[number];
 
 interface ListLook {
     readonly drawing: string;

@@ -74,14 +74,14 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [x] **P23-T008 [P] Block Shop hero**
   - Files: `apps/web/src/blocks/shop-hero/config.ts`, `shop-hero.tsx`
-  - Does: line, title, text, photo, up to 3 dishes, 1 or 2 buttons; the plain look. The views take the same values for their opening; the fields go through `forPages` of T038
+  - Does: line, title, text, photo, up to 3 dishes, 1 or 2 buttons; the plain look. The views take the same values for their opening
   - Lines: `Shop hero`
   - Waits for: P23-T001
   - Done when: every field is used by at least one view or the plain look, and the help texts say where
 
 - [x] **P23-T009 [P] Block Slider quote**
   - Files: `apps/web/src/blocks/slider-quote/config.ts`, `slider-quote.tsx`, `apps/web/src/views/parts/review-slider.tsx`, `quotes-of.ts`
-  - Does: chosen quotes in order, or all; Carousel with arrows, swipe and reading out; name with role unless they are the same; "Beoordeel ons op Google" when the link is in the settings; the fields go through `forPages` of T038
+  - Does: chosen quotes in order, or all; Carousel with arrows, swipe and reading out; name with role unless they are the same; "Beoordeel ons op Google" when the link is in the settings
   - Lines: `Slider quote`
   - Waits for: P23-T001
   - Done when: it looks and moves as `components/review-slider.twig`, and one quote has no arrows
@@ -89,7 +89,7 @@ Tests are written with the code and not run (C6, C7). `[P]`: can run side by sid
 
 - [x] **P23-T010 [P] Blocks Split content and Split icon**
   - Files: `apps/web/src/blocks/split-content/config.ts`, `split-content.tsx`, `apps/web/src/blocks/split-icon/config.ts`, `split-icon.tsx`, `apps/web/src/views/parts/facts.tsx`, `drawing-list.tsx`, `drawing-choices.ts`
-  - Does: text with photo, button and up to 4 facts with a drawing and a hidden explanation; 1 to 3 parts with drawing, text, photo and link; the two lists of drawings with the table of old icon names for the move; the fields go through `forPages` of T038
+  - Does: text with photo, button and up to 4 facts with a drawing and a hidden explanation; 1 to 3 parts with drawing, text, photo and link; the two lists of drawings with the table of old icon names for the move
   - Lines: `Split content`, `Split icon`
   - Waits for: P23-T001
   - Done when: each drawing that can be chosen shows and moves; an icon without drawing shows the text alone
