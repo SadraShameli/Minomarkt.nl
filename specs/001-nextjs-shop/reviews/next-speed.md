@@ -305,7 +305,7 @@ The second round of 27 December:
 | The window of the phone menu loads on a narrow screen only, after the start | 23 kB less on most pages, 7 to 16 where folding parts stay. A computer never gets it, a phone gets it later |
 | The window that asks for a yes or no loads after the page that can open it | 14 to 17 kB less on the details of the account, on paying an order and on most account pages |
 | The library for phone numbers loads at the first focus, or when a number is filled in. Every check waits for it | 29 kB less on the details of the account; in the checkout it was a late part that shows at once |
-| The sign-in card glides without Motion | 44 kB less, a late part that shows at once |
+| The sign-in card glides without Motion | 44 kB less on the pages for a sign-in link and a forgotten password. On the other pages that ask to sign in it was a late part that shows at once |
 
 What `bun run weight` should show, in kB. "Expected" is the measured weight less the counted difference:
 
@@ -319,15 +319,18 @@ What `bun run weight` should show, in kB. "Expected" is the measured weight less
 | Search | 544 | 431 |
 | Packages | 520 | 405 |
 | Checkout | 449 | 323 |
-| Paying an order | 499 | 392 |
+| Paying an order | 499 | 348 |
 | Account | 520 | 405 |
 | Details of the account | 582 | 438 |
+| Sign-in link | 554 | 398 |
+| Forgotten password | 571 | 415 |
 | `/_not-found` | 280 | 184 |
 | Menu screen | 353 | 265 |
 
 Left:
 
 - The menu of the computer, 33 to 41 kB. The search in the header of a phone uses the same part of Base UI. Its buttons work only inside that part, so loading it later means replacing the links of the header while somebody reads or tabs through them, or an own menu.
+- Dates, 10 kB: the opening hours in the footer and the state of the shop are shown with them at once.
 - zod, at most 20 kB: the cookie choice, the speed of the page and the origin of an order are read with it at once.
 - The sliding row on a dish (9 kB) is on the page anyway. Google's script loader (7 kB) decides when measuring starts.
 

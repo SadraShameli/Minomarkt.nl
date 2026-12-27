@@ -10,7 +10,8 @@ const { file, showMissingPart } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/components/messages', () => ({ showMissingPart }));
-vi.mock('~/components/frame/phone-menu-window', () => {
+
+function openFile() {
     file.isAsked = true;
     if (file.isGone) {
         throw new Error('Offline');
@@ -23,7 +24,7 @@ vi.mock('~/components/frame/phone-menu-window', () => {
                 </div>
             ) : null,
     };
-});
+}
 
 let isNarrow = true;
 
@@ -54,6 +55,7 @@ const settle = () => act(() => vi.dynamicImportSettled());
 
 beforeEach(() => {
     vi.resetModules();
+    vi.doMock('~/components/frame/phone-menu-window', openFile);
     file.isAsked = false;
     file.isGone = false;
     isNarrow = true;

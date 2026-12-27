@@ -92,6 +92,7 @@ export function useCardGlide(place: RefObject<HTMLElement | null>): void {
             before = after;
         });
         sizes.observe(card);
+        sizes.observe(document.body);
         window.addEventListener('resize', followScreen);
         return () => {
             sizes.disconnect();

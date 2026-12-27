@@ -7,7 +7,8 @@ const { file, showMissingPart } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/components/messages', () => ({ showMissingPart }));
-vi.mock('~/components/confirm-dialog', () => {
+
+function openFile() {
     if (file.isGone) {
         throw new Error('Offline');
     }
@@ -15,7 +16,7 @@ vi.mock('~/components/confirm-dialog', () => {
         ConfirmDialog: ({ open, title }: { open: boolean; title: string }) =>
             open ? <div aria-label={title} role="alertdialog" /> : null,
     };
-});
+}
 
 const onClose = vi.fn();
 const settle = () => act(() => vi.dynamicImportSettled());
@@ -39,6 +40,7 @@ async function show(isOpen: boolean): Promise<void> {
 
 beforeEach(() => {
     vi.resetModules();
+    vi.doMock('~/components/confirm-dialog', openFile);
     file.isGone = false;
     vi.stubGlobal('reportError', vi.fn());
 });
