@@ -11,18 +11,22 @@ import type { SearchParams } from '~/views/types';
 
 const ADDRESS = '/afrekenen/';
 
-export async function generateMetadata(): Promise<Metadata> {
+interface CheckoutPageProps {
+    readonly searchParams: SearchParams;
+}
+
+export async function generateMetadata({
+    searchParams,
+}: CheckoutPageProps): Promise<Metadata> {
     return {
-        ...(await describeContentPage(ADDRESS)),
+        ...(await describeContentPage(ADDRESS, searchParams)),
         robots: { follow: false, index: false },
     };
 }
 
 export default async function CheckoutPage({
     searchParams,
-}: {
-    readonly searchParams: SearchParams;
-}) {
+}: CheckoutPageProps) {
     await connection();
     const page = await readPage(ADDRESS);
     if (page === null || page.needsPassword) {

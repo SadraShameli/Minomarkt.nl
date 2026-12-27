@@ -1,3 +1,4 @@
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
@@ -21,11 +22,11 @@ interface StockAlertPageProps {
 export default async function StockAlertPage({
     searchParams,
 }: StockAlertPageProps) {
-    const [{ messages }, given] = await Promise.all([
+    const [settings, given] = await Promise.all([
         readSettings(),
         searchParams,
     ]);
-    if (!messages.stockAlertConfirm) {
+    if (!isProblem(settings) && !settings.messages.stockAlertConfirm) {
         notFound();
     }
     const link = AlertLink.safeParse(given);
