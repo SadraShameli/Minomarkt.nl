@@ -158,7 +158,10 @@ describe('a page that gets another address', () => {
 
     it('waits until the draft goes live, also when that was planned', async () => {
         await publish('een');
-        await save(MovedCollection.Pages, PAGE, { _status: 'draft', address: 'twee' });
+        await save(MovedCollection.Pages, PAGE, {
+            _status: 'draft',
+            address: 'twee',
+        });
         expect(redirects()).toEqual([]);
         await save(
             MovedCollection.Pages,
@@ -195,7 +198,10 @@ describe('articles and topics', () => {
     it('use their own folder', async () => {
         const live = { _status: 'published' };
         await save(MovedCollection.Articles, 5, { ...live, address: 'deeg' });
-        await save(MovedCollection.Articles, 5, { ...live, address: 'pizzadeeg' });
+        await save(MovedCollection.Articles, 5, {
+            ...live,
+            address: 'pizzadeeg',
+        });
         await save(MovedCollection.Topics, 6, { address: 'tips' });
         await save(MovedCollection.Topics, 6, { address: 'raad' });
         expect(redirects()).toEqual([

@@ -30,10 +30,13 @@ function price(now: string) {
 }
 
 describe('boxes', () => {
-    it.each([GlazePanel, ItemBox, SideTitleBox])('show nothing when empty', (Shown) => {
-        const { container } = render(<Shown items={[]} title="Dönerbox" />);
-        expect(container.childElementCount).toBe(0);
-    });
+    it.each([GlazePanel, ItemBox, SideTitleBox])(
+        'show nothing when empty',
+        (Shown) => {
+            const { container } = render(<Shown items={[]} title="Dönerbox" />);
+            expect(container.childElementCount).toBe(0);
+        },
+    );
 
     it('has the sizes beside the title', () => {
         render(

@@ -98,7 +98,7 @@ export function phone({ settings }: ShopFacts): string {
     return cleanPhone(settings.company.phone) ?? '';
 }
 
-export function postalAddress({ settings }: ShopFacts): PostalAddress | null {
+function postalAddress({ settings }: ShopFacts): PostalAddress | null {
     const { city, postcode, street } = settings.company.address;
     return street === '' || city === ''
         ? null
@@ -112,7 +112,7 @@ export function postalAddress({ settings }: ShopFacts): PostalAddress | null {
           });
 }
 
-export function placeOnMap({ settings }: ShopFacts): GeoCoordinates | null {
+function placeOnMap({ settings }: ShopFacts): GeoCoordinates | null {
     const { latitude, longitude } = settings.company.address;
     return latitude === null || longitude === null
         ? null
