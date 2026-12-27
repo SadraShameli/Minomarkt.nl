@@ -27,7 +27,6 @@ const ALWAYS_MET = [
     '_clck',
     '_clsk',
     'mino_cart_count',
-    'mino_consent',
     'mino_cookies',
     'mino_map',
     'mino_origin',

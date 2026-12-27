@@ -164,7 +164,11 @@ describe('Brevo after a pickup', () => {
         ];
         await Promise.all(orders.map(send));
         expect(updatesOf('samen@example.test')).toEqual([
-            { attributes: expect.objectContaining({ ORDER_COUNT: 3 }) },
+            {
+                attributes: expect.objectContaining({
+                    ORDER_COUNT: 3,
+                }) as unknown,
+            },
         ]);
     });
 

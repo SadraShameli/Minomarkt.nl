@@ -24,8 +24,6 @@ import {
     MAP_COOKIE,
     NOTHING_CHOSEN,
     OLD_CHOICE_COOKIE,
-    OLD_CHOICE_SEPARATOR,
-    OLD_CHOICE_VERSION,
     readCookie,
     readOldChoice,
     runsUntilRefused,
@@ -103,6 +101,7 @@ function takeOverOldChoice(): void {
     if (readCookie(document.cookie, CHOICE_COOKIE) === null && old) {
         acceptCategory(allowedKinds(old));
     }
+    eraseCookies(OLD_CHOICE_COOKIE);
 }
 
 function isBlockedStorage(error: unknown): boolean {
@@ -199,13 +198,7 @@ export function saveChoice(choice: Choice): void {
     if (!choice.statistics) {
         stopStatistics();
     }
-    const kinds = allowedKinds(choice);
-    acceptCategory(kinds);
-    writeCookie(
-        OLD_CHOICE_COOKIE,
-        [OLD_CHOICE_VERSION, ...kinds].join(OLD_CHOICE_SEPARATOR),
-        SECONDS_KEPT,
-    );
+    acceptCategory(allowedKinds(choice));
     const consent = consentOf(choice, false);
     eraseCookies([MAP_COOKIE, COOKIES_OF_TOOL_BEFORE]);
     keep(consent);

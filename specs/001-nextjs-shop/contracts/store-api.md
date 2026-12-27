@@ -258,7 +258,6 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `mino_messages` | What changed in the cart at signing in (a coupon that fell away), and the answer to a form that was sent without scripts, so the next page can say it. Never in an address | Until shown, at most 10 minutes; without scripts 5 seconds | Yes | Functional | P14 |
 | `mino_page_<page id>` | Opens a page behind a password | 10 days | No | Functional | P06 |
 | `mino_cookies` | The cookie choice | 1 year | Yes | Functional | P26 |
-| `mino_consent` | The choice a visitor made in the old shop. Only read, to take it over once | 1 year | Yes | Functional | P26 |
 | `mino_map` | Allows the map | 1 year | Yes | Marketing | P26 |
 | `mino_analytics_flash` | Counts a sign-in, new account, review or order again after a new page | 2 minutes | Yes | Statistics | P26 |
 | `mino_origin` | Where a visit came from | Session | Yes | Statistics | P26 |
@@ -266,6 +265,8 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `_clck`, `_clsk` | Clarity | 1 year, 1 day | Yes | Statistics | P26 |
 | `_ALGOLIA` | Visitor token of Algolia | 6 months | Yes | Statistics | P26 |
 | `mino_algolia_attribution` | The last 20 clicked dishes with their search | 14 days | Yes | Statistics | P26 |
+
+`mino_consent` is not in the list, because the shop never writes it. It holds the choice a visitor made in the old shop. The first visit takes that choice over in `mino_cookies` and removes `mino_consent`.
 
 ### Only for staff
 

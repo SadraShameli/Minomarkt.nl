@@ -9,7 +9,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
 
-import { EraseResult, SourceStates } from '../erase-person.ts';
+import { SourceStates } from '../erase-person.ts';
 import { questionOf } from '../privacy-question.ts';
 import { readOpenOrderIds } from './data-preview.ts';
 import { findPersonData } from './person-data.ts';
@@ -25,7 +25,6 @@ export interface PrivacyRequestForStaff {
     readonly doneAt: Moment | null;
     readonly id: string;
     readonly kind: PrivacyKind;
-    readonly oldOrders: readonly string[];
     readonly person: NamedPerson | null;
     readonly sources: readonly {
         readonly erased: number;
@@ -92,8 +91,6 @@ export async function readPrivacyRequests(
                 doneAt: row.done_at?.toISOString() ?? null,
                 id: row.id,
                 kind: row.kind,
-                oldOrders:
-                    EraseResult.safeParse(row.result).data?.oldOrders ?? [],
                 person:
                     row.person === null
                         ? null

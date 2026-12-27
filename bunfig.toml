@@ -403,7 +403,7 @@ files = ["apps/*/src/**"]
 excludeFiles = [
     "apps/*/src/environment.ts",
     "apps/web/src/instrumentation*.ts",
-    "apps/web/src/features/error-reports/source-maps.ts",
+    "apps/web/src/features/error-reports/**",
     "apps/web/src/lib/checkout-policy.ts",
 ]
 
@@ -802,6 +802,15 @@ files = ["packages/emails/src/**/*.tsx"]
 "better-tailwindcss/no-unknown-classes" = [
     "error",
     { entryPoint = "packages/theme/src/index.css", ignore = ["^font-mail$", "^phone:"] },
+]
+
+[[lint.overrides]]
+files = ["packages/print/src/report/page.tsx"]
+
+[lint.overrides.rules]
+"better-tailwindcss/no-unknown-classes" = [
+    "error",
+    { entryPoint = "packages/print/src/styles/report.css" },
 ]
 
 [[lint.overrides]]

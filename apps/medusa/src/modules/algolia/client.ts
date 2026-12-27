@@ -4,9 +4,7 @@ import { type Algoliasearch, algoliasearch } from 'algoliasearch';
 
 import { readKey, readSettings } from '../system/settings/read.ts';
 
-export async function openAlgolia(
-    list?: string,
-): Promise<Algoliasearch | null> {
+export async function openAlgolia(list: string): Promise<Algoliasearch | null> {
     if (!mayLeave(OutsideService.Algolia, list)) {
         return null;
     }

@@ -9,7 +9,6 @@ import { z } from 'zod';
 
 import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
 import algolia, { CHANGED_DOCUMENTS } from '~/outside-copies/algolia';
-import { countCompounds, forgetCompounds } from '~/workflows/search/compounds';
 import {
     countSalesRank,
     readRankChanges,
@@ -34,7 +33,6 @@ const SETTINGS = 'search-settings';
 const RANKING = 'search-ranking';
 const REBUILD = 'search-rebuild';
 const SYNC = 'search-sync';
-const COMPOUNDS = 'search-forget-compounds';
 
 const LIST_NAMES = {
     [SearchList.Dishes]: 'Eigen zoeklijst',
@@ -136,28 +134,6 @@ function refreshText({ failed, rebuilt, refused }: SearchRefresh): string {
 export default defineCommand({
     summary: 'Zoeken',
     works: {
-        'forget-compounds': defineWork({
-            action: StaffAction.JobRun,
-            changes: true,
-            input: NoInput,
-            run: async (context) => {
-                const count = await logWork(context, COMPOUNDS, async () =>
-                    requireOn(await forgetCompounds()),
-                );
-                return {
-                    lines: [
-                        `${count} samengestelde woorden zijn uit Algolia gehaald.`,
-                    ],
-                };
-            },
-            summary:
-                'Haalt onze samengestelde woorden uit Algolia, alleen voor de weg terug',
-            test: async () => ({
-                lines: [
-                    `${requireOn(await countCompounds())} samengestelde woorden zouden uit Algolia gaan.`,
-                ],
-            }),
-        }),
         ranking: defineWork({
             action: StaffAction.JobRun,
             changes: true,
