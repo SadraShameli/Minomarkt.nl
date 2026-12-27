@@ -5,6 +5,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { type FoundMenu, searchWordOf } from '../fixtures/found-menu.ts';
 import { expect } from '../fixtures/shop.ts';
+import { OWN_ADDRESS } from '../fixtures/store.ts';
 
 export const ORDER_PAGE = '/producten/';
 const STACKED_BELOW = 1001;
@@ -112,6 +113,9 @@ export class CatalogueSteps {
     public async shownNames(): Promise<string[]> {
         const names = await this.list
             .locator('[data-slot=card] h2')
+            .filter({
+                hasNot: this.page.locator(`a[href*="/${OWN_ADDRESS}"]`),
+            })
             .allInnerTexts();
         return names
             .map((name) => name.replaceAll(/\s+/g, ' ').trim())

@@ -1,11 +1,29 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test } from '../fixtures/shop.ts';
+import { expect, ownName, test as base } from '../content/content-test.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 
-const ADDRESS = '/besloten/';
-const PASSWORD = 'proefwoord';
-const SECRET = 'Je kent het proefwoord';
 const TRIES = 10;
+
+interface ClosedPage {
+    readonly address: string;
+    readonly password: string;
+    readonly secret: string;
+}
+
+const test = base.extend<{ closed: ClosedPage }>({
+    closed: async ({ content }, use) => {
+        const password = ownName('woord').replace(' ', '-');
+        const secret = ownName('Alleen voor wie het weet');
+        const { address } = await content.make('pages', {
+            _status: 'published',
+            blocks: [{ blockType: 'ordering-facts', title: secret }],
+            password,
+            title: ownName('Besloten'),
+        });
+        await use({ address: `/${String(address)}/`, password, secret });
+    },
+});
 
 async function send(page: Page, password: string): Promise<void> {
     await page.getByLabel('Wachtwoord').fill(password);
@@ -16,22 +34,26 @@ async function send(page: Page, password: string): Promise<void> {
     await answer;
 }
 
-function collectAnswers(page: Page): Promise<string>[] {
+function collectAnswers(page: Page, address: string): Promise<string>[] {
     const answers: Promise<string>[] = [];
     page.on('response', (response) => {
-        if (new URL(response.url()).pathname === ADDRESS) {
+        if (new URL(response.url()).pathname === address) {
             answers.push(response.text().catch(() => ''));
         }
     });
     return answers;
 }
 
-test('refuses a wrong word and gives nothing away', async ({ page }) => {
-    const answers = collectAnswers(page);
-    await page.goto(ADDRESS);
+test('refuses a wrong word and gives nothing away', async ({
+    closed,
+    page,
+}) => {
+    const answers = collectAnswers(page, closed.address);
+    await page.goto(closed.address);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'Deze pagina is beveiligd',
     );
+    await expectAccessible(page);
 
     await send(page, 'verkeerd');
     await expect(page.getByRole('alert')).toContainText(
@@ -55,28 +77,28 @@ test('refuses a wrong word and gives nothing away', async ({ page }) => {
     const texts = await Promise.all(answers);
     expect(texts.length).toBeGreaterThan(1);
     for (const text of texts) {
-        expect(text).not.toContain(SECRET);
-        expect(text).not.toContain(PASSWORD);
+        expect(text).not.toContain(closed.secret);
+        expect(text).not.toContain(closed.password);
     }
 });
 
-test('opens with the right word and stays open', async ({ page }) => {
-    await page.goto(ADDRESS);
+test('opens with the right word and stays open', async ({ closed, page }) => {
+    await page.goto(closed.address);
     await send(page, 'verkeerd');
-    await send(page, PASSWORD);
-    await expect(page.getByText(SECRET)).toBeVisible();
+    await send(page, closed.password);
+    await expect(page.getByText(closed.secret)).toBeVisible();
     await page.reload();
-    await expect(page.getByText(SECRET)).toBeVisible();
+    await expect(page.getByText(closed.secret)).toBeVisible();
 });
 
-test('says how long to wait after too many tries', async ({ page }) => {
-    await page.goto(ADDRESS);
+test('says how long to wait after too many tries', async ({ closed, page }) => {
+    await page.goto(closed.address);
     for (let count = 0; count < TRIES; count += 1) {
         await send(page, `verkeerd ${count}`);
     }
-    await send(page, PASSWORD);
+    await send(page, closed.password);
     await expect(page.getByRole('alert')).toContainText(
         /Je hebt dit te vaak geprobeerd\.\s+Probeer het over \d+ minu(?:ut|ten) opnieuw\./,
     );
-    await expect(page.getByText(SECRET)).toHaveCount(0);
+    await expect(page.getByText(closed.secret)).toHaveCount(0);
 });

@@ -25,13 +25,14 @@ function bar(page: Page) {
 
 test('date and number of the opening arrive in the request', async ({
     page,
+    pages,
     viewport,
 }) => {
     test.skip(
         (viewport?.width ?? 0) < PHONE_WIDTH,
         'On a phone the opening has only the button, as today.',
     );
-    await page.goto('/catering/');
+    await page.goto((await pages.withBlock('catering')).address);
     const people = startForm(page).locator('input[name="people"]');
     await people.fill('24');
     await startForm(page).getByRole('button').last().click();
@@ -42,8 +43,9 @@ test('date and number of the opening arrive in the request', async ({
 
 test('the own bar replaces the order bar and goes away at the request', async ({
     page,
+    pages,
 }) => {
-    await page.goto('/catering/');
+    await page.goto((await pages.withBlock('catering')).address);
     await expect(
         page.getByRole('navigation', { name: 'Bestellen' }),
     ).toBeHidden();
@@ -65,10 +67,13 @@ test('the own bar replaces the order bar and goes away at the request', async ({
     ).toHaveAttribute('href', /^tel:/);
 });
 
-test('without scripts the start leads to the request', async ({ browser }) => {
+test('without scripts the start leads to the request', async ({
+    browser,
+    pages,
+}) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/catering/');
+    await page.goto((await pages.withBlock('catering')).address);
     const anchor = await startForm(page).getAttribute('action');
     expect(anchor).toMatch(/^#.+/);
     await expect(page.locator(anchor ?? '')).toHaveCount(1);

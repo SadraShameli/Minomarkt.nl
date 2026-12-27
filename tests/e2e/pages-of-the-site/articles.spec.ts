@@ -1,39 +1,66 @@
-import { articles, topics } from '@minomarkt/scripts/seed/pages';
 import type { Page } from '@playwright/test';
 
+import type { FoundPages } from '../fixtures/found-pages.ts';
 import { expect, test } from '../fixtures/shop.ts';
 
 const ADDRESS = '/kennisbank/';
-const live = articles.filter(({ state }) => state.kind === 'published');
-const [topic] = topics;
-const ofTopic = live.filter((article) => article.topic === topic.key);
 
 function cardsOn(page: Page) {
     return page.locator('[data-slot=list-results]').getByRole('article');
 }
 
+function linksOn(page: Page): Promise<(string | null)[]> {
+    return cardsOn(page)
+        .locator('h2 a, h3 a')
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+}
+
+async function findTopic(pages: FoundPages) {
+    const live = (await pages.articles()).filter(
+        ({ isPublished }) => isPublished,
+    );
+    for (const topic of await pages.topics()) {
+        const articles = live.filter((article) => article.topic === topic.id);
+        if (articles.length > 0) {
+            return {
+                addresses: articles.map(({ address }) => address),
+                topic,
+            };
+        }
+    }
+    throw new Error('No topic has a published article.');
+}
+
 test('a topic shows its articles, and the back button all of them', async ({
     page,
+    pages,
 }) => {
+    const { addresses, topic } = await findTopic(pages);
     await page.goto(ADDRESS);
-    await expect(cardsOn(page)).toHaveCount(live.length);
+    const before = await linksOn(page);
+    expect(before).not.toHaveLength(0);
     await page.getByRole('link', { exact: true, name: topic.name }).click();
     await expect(page).toHaveURL(`${ADDRESS}?_kb_category=${topic.address}`);
-    await expect(cardsOn(page)).toHaveCount(ofTopic.length);
+    await expect
+        .poll(async () =>
+            (await linksOn(page)).every((link) =>
+                addresses.includes(link ?? ''),
+            ),
+        )
+        .toBe(true);
+    expect(await linksOn(page)).not.toHaveLength(0);
     await page.goBack();
-    await expect(cardsOn(page)).toHaveCount(live.length);
+    await expect.poll(() => linksOn(page)).toEqual(before);
 });
 
 test('an article opens from the list with its trail', async ({ page }) => {
-    const [article] = ofTopic;
     await page.goto(ADDRESS);
-    await cardsOn(page)
-        .getByRole('link', { name: article?.title ?? '' })
-        .click();
-    await expect(page).toHaveURL(`${ADDRESS}${article?.address ?? ''}/`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        article?.title ?? '',
-    );
+    const link = cardsOn(page).first().locator('h2 a, h3 a').first();
+    const title = (await link.innerText()).replaceAll(/\s+/g, ' ').trim();
+    const address = (await link.getAttribute('href')) ?? '';
+    await link.click();
+    await expect(page).toHaveURL(address);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(page.getByRole('main')).toHaveCount(1);
 });
 
@@ -42,12 +69,14 @@ test.describe('without scripts', () => {
 
     test('a topic is a normal link and the word a normal form', async ({
         page,
+        pages,
     }) => {
+        const { topic } = await findTopic(pages);
         await page.goto(`${ADDRESS}?_kb_category=${topic.address}`);
-        await expect(cardsOn(page)).toHaveCount(ofTopic.length);
+        await expect(cardsOn(page)).not.toHaveCount(0);
         await page.goto(ADDRESS);
-        await page.getByRole('searchbox').fill('aardappel');
+        await page.getByRole('searchbox').fill('pizza');
         await page.getByRole('searchbox').press('Enter');
-        await expect(page).toHaveURL(/_kb_search=aardappel/);
+        await expect(page).toHaveURL(/_kb_search=pizza/);
     });
 });

@@ -1,3 +1,4 @@
+import { PageLink } from '@minomarkt/web/src/content/page-link-list';
 import type { Locator } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
@@ -18,12 +19,13 @@ test.describe('on a computer', () => {
 
     test('has one department open and moves the focus to its name', async ({
         page,
+        pages,
     }) => {
-        await page.goto('/winkel/');
+        await page.goto((await pages.chosen(PageLink.Shop)).address);
         const main = page.getByRole('main');
         const departments = departmentsOf(main);
         const open = main.locator('li[data-open]');
-        await expect(departments).toHaveCount(3);
+        expect(await departments.count()).toBeGreaterThan(1);
         await expect(open).toHaveCount(1);
 
         const last = departments.last();
@@ -36,8 +38,8 @@ test.describe('on a computer', () => {
         );
     });
 
-    test('opens a department with the keyboard', async ({ page }) => {
-        await page.goto('/winkel/');
+    test('opens a department with the keyboard', async ({ page, pages }) => {
+        await page.goto((await pages.chosen(PageLink.Shop)).address);
         const second = departmentsOf(page.getByRole('main')).nth(1);
         await second.getByRole('button').focus();
         await page.keyboard.press('Enter');
@@ -46,14 +48,16 @@ test.describe('on a computer', () => {
     });
 });
 
-test('shows every text on a phone', async ({ page }) => {
+test('shows every text on a phone', async ({ page, pages }) => {
     await page.setViewportSize({ height: 844, width: 390 });
-    await page.goto('/winkel/');
+    await page.goto((await pages.chosen(PageLink.Shop)).address);
     const main = page.getByRole('main');
     await expect(main.getByRole('button', { name: /^Meer over/ })).toHaveCount(
         0,
     );
-    for (const text of ['Vers vlees', 'Elke dag vers', 'Haal je pakket op']) {
-        await expect(main.getByText(text)).toBeVisible();
+    const names = main.locator('li').getByRole('heading', { level: 3 });
+    expect(await names.count()).toBeGreaterThan(1);
+    for (const name of await names.all()) {
+        await expect(name).toBeVisible();
     }
 });

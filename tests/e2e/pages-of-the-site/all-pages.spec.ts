@@ -3,19 +3,11 @@ import type { Page } from '@playwright/test';
 import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { chooseBefore, NOTHING } from '../measuring/visit.ts';
-import {
-    PAGES_OF_VISITORS,
-    PAGES_WITH_OTHER_ANSWER,
-    PUBLIC_PAGES,
-} from './page-addresses.ts';
+import { readAllPages, readPublicPages } from './page-addresses.ts';
 
 const FAILED_LOAD = 'Failed to load resource';
 
-const ALL = [
-    ...PUBLIC_PAGES.map((page) => ({ ...page, status: 200 })),
-    ...PAGES_OF_VISITORS.map((page) => ({ ...page, status: 200 })),
-    ...PAGES_WITH_OTHER_ANSWER,
-];
+const LONGEST_MS = 900_000;
 
 function collectFaults(page: Page): string[] {
     const faults: string[] = [];
@@ -66,46 +58,60 @@ const PRESSABLE =
 const WATCHED_MS = 2000;
 const MOST_MOVEMENT = 3;
 
-for (const { address, name } of PUBLIC_PAGES) {
-    test(`${name} lets nothing that can be pressed slide in at the start`, async ({
-        page,
-    }) => {
-        await page.addInitScript(
-            ({ pressable, watched }) => {
-                const tops = new Map<Element, number[]>();
-                const start = performance.now();
-                const look = (): void => {
-                    for (const part of document.querySelectorAll(pressable)) {
-                        const { height, top } = part.getBoundingClientRect();
-                        if (height > 0 && top < innerHeight) {
-                            tops.set(part, [...(tops.get(part) ?? []), top]);
-                        }
+async function followPressables(page: Page): Promise<void> {
+    await page.addInitScript(
+        ({ pressable, watched }) => {
+            const tops = new Map<Element, number[]>();
+            const start = performance.now();
+            const look = (): void => {
+                for (const part of document.querySelectorAll(pressable)) {
+                    const { height, top } = part.getBoundingClientRect();
+                    if (height > 0 && top < innerHeight) {
+                        tops.set(part, [...(tops.get(part) ?? []), top]);
                     }
-                    if (performance.now() - start < watched) {
-                        requestAnimationFrame(look);
-                    }
-                };
-                requestAnimationFrame(look);
-                window.topsOfPressables = tops;
-            },
-            { pressable: PRESSABLE, watched: WATCHED_MS },
-        );
-        await page.goto(address, { waitUntil: 'commit' });
-        await page.waitForTimeout(WATCHED_MS);
-        const sliding = await page.evaluate((most) => {
-            const tops = window.topsOfPressables;
-            return tops === undefined
-                ? ['nothing was watched']
-                : [...tops].flatMap(([part, places]) =>
-                      part.isConnected &&
-                      Math.max(...places) - Math.min(...places) > most
-                          ? [part.outerHTML.slice(0, 200)]
-                          : [],
-                  );
-        }, MOST_MOVEMENT);
-        expect(sliding).toEqual([]);
-    });
+                }
+                if (performance.now() - start < watched) {
+                    requestAnimationFrame(look);
+                }
+            };
+            requestAnimationFrame(look);
+            window.topsOfPressables = tops;
+        },
+        { pressable: PRESSABLE, watched: WATCHED_MS },
+    );
 }
+
+function slidingParts(page: Page): Promise<string[]> {
+    return page.evaluate((most) => {
+        const tops = window.topsOfPressables;
+        return tops === undefined
+            ? ['nothing was watched']
+            : [...tops].flatMap(([part, places]) =>
+                  part.isConnected &&
+                  Math.max(...places) - Math.min(...places) > most
+                      ? [part.outerHTML.slice(0, 200)]
+                      : [],
+              );
+    }, MOST_MOVEMENT);
+}
+
+test.beforeEach(() => {
+    test.setTimeout(LONGEST_MS);
+});
+
+test('nothing that can be pressed slides in at the start', async ({
+    page,
+    pages,
+}) => {
+    await followPressables(page);
+    for (const { address, name } of await readPublicPages(pages)) {
+        await test.step(name, async () => {
+            await page.goto(address, { waitUntil: 'commit' });
+            await page.waitForTimeout(WATCHED_MS);
+            expect.soft(await slidingParts(page), name).toEqual([]);
+        });
+    }
+});
 
 test.describe('without scripts and without style', () => {
     test.use({
@@ -113,65 +119,86 @@ test.describe('without scripts and without style', () => {
         viewport: { height: 844, width: 390 },
     });
 
-    for (const { address, name } of PUBLIC_PAGES) {
-        test(`${name} has no drawing wider than the screen`, async ({
-            page,
-        }) => {
-            await page.route(/\.css(?:\?|$)/, (route) => route.abort());
-            await page.goto(address);
-            const widths = await page
-                .locator('svg')
-                .evaluateAll((drawings) =>
-                    drawings.map(
-                        (drawing) => drawing.getBoundingClientRect().right,
-                    ),
-                );
-            expect(Math.max(0, ...widths)).toBeLessThanOrEqual(390);
+    test('no drawing is wider than the screen', async ({ page, pages }) => {
+        await page.route(/\.css(?:\?|$)/, (route) => route.abort());
+        for (const { address, name } of await readPublicPages(pages)) {
+            await test.step(name, async () => {
+                await page.goto(address);
+                const widths = await page
+                    .locator('svg')
+                    .evaluateAll((drawings) =>
+                        drawings.map(
+                            (drawing) => drawing.getBoundingClientRect().right,
+                        ),
+                    );
+                expect
+                    .soft(Math.max(0, ...widths), name)
+                    .toBeLessThanOrEqual(390);
+            });
+        }
+    });
+});
+
+test('a page of every kind opens whole and without faults', async ({
+    page,
+    pages,
+}) => {
+    const faults = collectFaults(page);
+    for (const { address, name, status } of await readAllPages(pages)) {
+        await test.step(name, async () => {
+            const answer = await page.goto(address);
+            expect.soft(answer?.status(), name).toBe(status);
+            await expect
+                .soft(page.getByRole('heading', { level: 1 }), name)
+                .toHaveCount(1);
+            await scrollDown(page);
+            const extra = await page.evaluate(
+                () => document.documentElement.scrollWidth - innerWidth,
+            );
+            expect.soft(extra, `${name} fits`).toBeLessThanOrEqual(0);
+            expect.soft(faults.splice(0), name).toEqual([]);
         });
     }
 });
 
-for (const { address, name, status } of ALL) {
-    test(`${name} opens whole and without faults`, async ({ page }) => {
-        const faults = collectFaults(page);
-        const answer = await page.goto(address);
-        expect(answer?.status()).toBe(status);
-        await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-        await scrollDown(page);
-        expect(
-            await page.evaluate(
-                () => document.documentElement.scrollWidth - innerWidth,
-            ),
-            'nothing is wider than the screen',
-        ).toBeLessThanOrEqual(0);
-        expect(faults).toEqual([]);
+test.describe('for everybody', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+    test('a page of every kind has no accessibility faults', async ({
+        page,
+        pages,
+    }) => {
+        for (const { address, name } of await readAllPages(pages)) {
+            await test.step(name, async () => {
+                await page.goto(address);
+                await scrollDown(page);
+                await expectAccessible(page);
+            });
+        }
     });
 
-    test.describe('for everybody', () => {
-        test.use({ contextOptions: { reducedMotion: 'reduce' } });
-
-        test(`${name} has no accessibility faults`, async ({ page }) => {
-            await page.goto(address);
-            await scrollDown(page);
-            await expectAccessible(page);
-        });
-
-        test(`${name} can be walked with Tab`, async ({
-            context,
-            page,
-        }) => {
-            test.slow();
-            await chooseBefore(context, NOTHING);
-            await page.goto(address);
-            await walkWithTab(page);
-        });
+    test('a page of every kind can be walked with Tab', async ({
+        context,
+        page,
+        pages,
+    }) => {
+        await chooseBefore(context, NOTHING);
+        for (const { address, name } of await readAllPages(pages)) {
+            await test.step(name, async () => {
+                await page.goto(address);
+                await walkWithTab(page);
+            });
+        }
     });
-}
+});
 
-test('every link inside the shop works', async ({ page, request }) => {
-    test.setTimeout(240_000);
+test('every link inside the shop works', async ({
+    page,
+    pages,
+    request,
+}) => {
     const found = new Map<string, string>();
-    for (const { address } of PUBLIC_PAGES) {
+    for (const { address } of await readPublicPages(pages)) {
         await page.goto(address);
         const links = await page.locator('a[href]').evaluateAll((parts) =>
             parts

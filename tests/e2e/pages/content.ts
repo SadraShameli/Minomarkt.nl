@@ -111,7 +111,7 @@ export class ContentAdmin {
         const answer = await this.ask('GET', `/${collection}?${query}`);
         const [record] = Found.parse(await answer.json()).docs;
         if (record === undefined) {
-            throw new Error(`The invented data has no ${value}.`);
+            throw new Error(`No ${collection} has ${value} as ${field}.`);
         }
         return record;
     }
