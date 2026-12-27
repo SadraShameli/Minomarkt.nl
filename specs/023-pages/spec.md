@@ -60,7 +60,7 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 | Case                                                                    | What happens                                                                                          |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | A block without its needed content (no questions, no quotes, no photos) | The part is left out, also its title                                                                  |
-| Home page misses a needed block                                         | The page shows its blocks in the plain way and the error goes to Sentry                               |
+| Home page without its block "Homepage"                                  | Payload does not save it and says why                                                                 |
 | A favourite dish is off, gone or has no photo                           | It is skipped. No favourites left: that group is left out                                             |
 | Two blocks of the same kind on a page                                   | The first one takes its place in the design, the next ones stand below in order                       |
 | A block on the home page that its design does not use                   | Not shown, as today; the owner reads so in the preview                                                |

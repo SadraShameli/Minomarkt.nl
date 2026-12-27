@@ -11,11 +11,10 @@ import { FormTextField } from '~/components/form-fields';
 import { FieldDescription } from '~/components/ui/field';
 
 import { searchAddress } from './actions';
+import { cleanPostcode, isPostcode } from './postcode';
 import {
     type AddressEntry,
     type AddressText,
-    cleanPostcode,
-    isPostcode,
     isTyped,
     splitNumber,
     splitStreet,

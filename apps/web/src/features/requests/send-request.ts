@@ -1,5 +1,6 @@
 'use server';
 
+import { cleanPhone } from '@minomarkt/shared/phone';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { requestFaults } from '@minomarkt/shared/request-faults';
 import { RequestForms, RequestInput } from '@minomarkt/shared/shapes/requests';
@@ -47,7 +48,11 @@ export async function submitRequest(sent: SentForm): Promise<RequestAnswer> {
     if (!parsed.success) {
         return refuse('form');
     }
-    const faults = requestFaults(parsed.data.form, parsed.data.answers);
+    const faults = requestFaults(
+        parsed.data.form,
+        parsed.data.answers,
+        cleanPhone,
+    );
     if (faults.length > 0) {
         return {
             code: ProblemCode.DetailsMissing,

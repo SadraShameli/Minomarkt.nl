@@ -27,7 +27,7 @@ The owner wants the languages that are really used a lot in the Netherlands for 
 
 The figures by origin are of 2025, from allecijfers.nl on data of CBS. Russian is left out for now: no figure was found for it. A browser in Russian gets its next language, or Dutch.
 
-**Adding a language** is its code and its line in `packages/shared/src/values/locale.ts`, its names of days and months in `format.ts`, its folder of texts in the site and in the mails, a migration of Payload, its list in `workflows/search/search-lists.ts`, and a new script in `migration-scripts/` that runs `shop-languages.ts` again. The type check names every place that is missing. **Removing one** is the same backwards; its code in a stored order then reads as Dutch.
+**Adding a language** is its code and its line in `packages/shared/src/values/locale.ts`, its names of days and months in `date-words.ts`, its folder of texts in the site and in the mails, a migration of Payload, its list in `workflows/search/search-lists.ts`, and a new script in `migration-scripts/` that runs `shop-languages.ts` again. The type check names every place that is missing. **Removing one** is the same backwards; its code in a stored order then reads as Dutch.
 
 ## Followed
 
@@ -49,6 +49,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 | No `generateStaticParams` yet                                                    | A build has no Medusa and no database. The addresses are ready for it: see [How a language reaches the code](#how-a-language-reaches-the-code)                                                                                                         |
 | The list of languages stands in `packages/shared`                                | Medusa and the mails need it too                                                                                                                                                                                                                       |
 | Dutch is the default and the source of the types                                 | sadra.nl has English                                                                                                                                                                                                                                   |
+| The language picker is a list of links in the browser's own `popover`            | sadra.nl has the menu of shadcn. Here that was 19 kB on every page, for this one list                                                                                                                                                                  |
 
 ## Decisions
 
@@ -70,7 +71,7 @@ Step 2 is only for a person who opens a page. It never happens to a search robot
 
 The cookie is written only when the choice differs from what the browser asks for, so most visitors have none. It is functional: the visitor asked for it.
 
-The language menu stands in the header, in the phone menu and in the footer. It names each language in that language, without flags. It opens the same page with the same filters. The links work without scripts.
+The language menu stands in the header, in the phone menu and in the footer. It names each language in that language, without flags. It opens the same page with the same filters. The links work without scripts. In the header it is a list of links in the browser's own `popover`: Tab goes through it, Escape and a press beside it close it. CSS anchors keep it under its button; a browser without them gets the place measured when it opens.
 
 ### How a language reaches the code
 
@@ -162,6 +163,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 - Arabic uses the digits 0 to 9, as in Morocco (`ar-MA`), and an amount is kept together from left to right.
 - Persian uses the same digits and the Gregorian calendar (`fa-IR-u-ca-gregory-nu-latn`): without that, a browser shows the Iranian year.
 - Times are 24 hours in every language. A date is a day in Europe/Amsterdam.
+- The names of months and days are own words, in `packages/shared/src/date-words.ts`: date-fns only has whole languages, and those of all eight would be 17 kB on every page. Not the names of the browser (`Intl`): two engines write some differently, so the server and the browser would show another text.
 - A word is never put in capitals or cut by code: Turkish has İ and ı, and Arabic has no capitals. A plural is always ICU, never "s" behind a word: Polish and Ukrainian have four forms, Arabic six. Inside it stands `{count}`, never `#`, which some browsers write with other digits in Arabic.
 
 ### Right to left

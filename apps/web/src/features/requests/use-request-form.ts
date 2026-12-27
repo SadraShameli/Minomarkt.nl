@@ -1,7 +1,10 @@
 'use client';
 
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
-import type { FormKind } from '@minomarkt/shared/values/requests';
+import {
+    type FormKind,
+    RequestFieldKind,
+} from '@minomarkt/shared/values/requests';
 import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useActionState, useRef, useState } from 'react';
 import { type FieldErrors, useForm } from 'react-hook-form';
@@ -41,8 +44,20 @@ interface RequestFormInput {
     readonly title: string;
 }
 
-function loadFaultCheck() {
-    return import('@minomarkt/shared/request-faults').catch(() => null);
+async function loadFaultCheck(form: FormKind) {
+    const asksPhone = RequestForms[form].fields.some(
+        ({ kind }) => kind === RequestFieldKind.Phone,
+    );
+    try {
+        const [{ requestFaults }, phone] = await Promise.all([
+            import('@minomarkt/shared/request-faults'),
+            asksPhone ? import('@minomarkt/shared/phone') : null,
+        ]);
+        return (answers: RequestEntry) =>
+            requestFaults(form, answers, phone?.cleanPhone ?? (() => null));
+    } catch {
+        return null;
+    }
 }
 
 function firstWith(form: FormKind, texts: FaultTexts): string | undefined {
@@ -79,11 +94,11 @@ export function useRequestForm({
                 ]),
             ),
             resolver: async (answers) => {
-                const check = await loadFaultCheck();
+                const readFaults = await loadFaultCheck(form);
                 const texts = faultTexts(
                     form,
                     answers,
-                    check?.requestFaults(form, answers) ?? [],
+                    readFaults?.(answers) ?? [],
                     t,
                 );
                 const names = Object.entries(texts);
@@ -210,7 +225,7 @@ export function useRequestForm({
         spamCheck,
         startCheck: () => {
             spamCheck.current?.start();
-            void loadFaultCheck();
+            void loadFaultCheck(form);
         },
         submit,
         submitAction,

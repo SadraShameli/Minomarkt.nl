@@ -56,6 +56,41 @@ describe('the links to other languages', () => {
     });
 });
 
+describe('the language menu in the header', () => {
+    const list = () => screen.getByRole('list', { hidden: true });
+
+    function toggle(newState: 'closed' | 'open'): void {
+        const event = new Event('beforetoggle');
+        fireEvent(list(), Object.assign(event, { newState }));
+    }
+
+    it('marks the present language and says if it is open', () => {
+        render(withMessages('ar', <LanguagePicker />));
+        const button = screen.getByRole('button');
+        expect(button.getAttribute('popovertarget')).toBe(list().id);
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+        toggle('open');
+        expect(button.getAttribute('aria-expanded')).toBe('true');
+        toggle('closed');
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+        expect(linkTo('ar').getAttribute('aria-current')).toBe('true');
+        expect(linkTo('nl').hasAttribute('aria-current')).toBe(false);
+    });
+
+    it.each(['nl', 'tr'] as const)('closes after choosing %s', (option) => {
+        render(withMessages('nl', <LanguagePicker />));
+        const hidePopover = vi.fn();
+        Object.assign(list(), { hidePopover });
+        fireEvent.click(linkTo(option));
+        expect(hidePopover).toHaveBeenCalledOnce();
+        expect(switchLanguage).toHaveBeenCalledExactlyOnceWith(
+            'nl',
+            option,
+            expect.any(URL),
+        );
+    });
+});
+
 describe('the parts around a page', () => {
     it.each(LOCALES)('are written in %s', (locale) => {
         const { consent, frame, opening } = messagesIn(locale);

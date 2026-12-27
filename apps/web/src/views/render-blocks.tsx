@@ -9,6 +9,7 @@ import { BlockBoundary } from './block-boundary';
 import { blockViews } from './block-views';
 import { BlockNode } from './parts/block-values';
 import { SiteText } from './parts/site-text';
+import { ScreenBlock } from './screen-block';
 import {
     BlockPlace,
     type BlockProps,
@@ -107,15 +108,13 @@ export function ScreenView({ page, searchParams }: ViewProps) {
     if (block === undefined) {
         throw new Error(`The page ${page.address} has no screen block.`);
     }
-    const anchor = anchorsOf(page).get(block.id);
-    const view = (
-        <BlockView
+
+    return (
+        <ScreenBlock
             block={block}
             page={page}
-            place={BlockPlace.Whole}
             searchParams={searchParams}
+            View={BlockView}
         />
     );
-
-    return anchor === undefined ? view : <div id={anchor}>{view}</div>;
 }

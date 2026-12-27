@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
-import { ContentPage, describeContentPage } from '~/views/content-page';
+import { ContentPage } from '~/views/content-page';
+import { describeContentPage } from '~/views/describe-content-page';
 
 type Path = Promise<{ readonly path: readonly string[] }>;
 

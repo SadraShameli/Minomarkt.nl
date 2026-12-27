@@ -10,6 +10,7 @@ import { showMissingPart } from '~/components/messages';
 import type { Choice, Consent } from '~/features/consent/choice';
 import { choiceWords } from '~/features/consent/choice-words';
 import {
+    prepareChoice,
     saveChoice,
     startConsent,
     useConsent,
@@ -28,7 +29,11 @@ import { CONSENT_OPENER_MARK } from './texts';
 
 const ConsentNotice = lazy(async () => {
     try {
-        return { default: (await import('./cards')).ConsentNotice };
+        const [{ ConsentNotice: Notice }] = await Promise.all([
+            import('./cards'),
+            prepareChoice(),
+        ]);
+        return { default: Notice };
     } catch (error) {
         showMissingPart();
         throw error;

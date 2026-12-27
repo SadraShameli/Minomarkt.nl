@@ -4,7 +4,7 @@ import type { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
-import { GoogleColors } from '~/components/icons';
+import { GoogleColors } from '~/components/icons/google-colors';
 import { Button } from '~/components/ui/button';
 
 import { useGoogle } from './use-google';

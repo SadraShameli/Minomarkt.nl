@@ -21,8 +21,23 @@ export function FocusOpenedTitle({ titleId }: { readonly titleId: string }) {
     return null;
 }
 
+function loadForm(): void {
+    import('./address-form').catch(() => undefined);
+}
+
 export function OpeningLink(
-    props: Omit<ComponentProps<typeof Link>, 'onNavigate' | 'scroll'>,
+    props: Omit<
+        ComponentProps<typeof Link>,
+        'onFocus' | 'onNavigate' | 'onPointerEnter' | 'scroll'
+    >,
 ) {
-    return <Link {...props} onNavigate={expectFocus} scroll={false} />;
+    return (
+        <Link
+            {...props}
+            onFocus={loadForm}
+            onNavigate={expectFocus}
+            onPointerEnter={loadForm}
+            scroll={false}
+        />
+    );
 }

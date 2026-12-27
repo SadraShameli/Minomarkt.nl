@@ -27,7 +27,7 @@ import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import { cn } from '~/lib/utils';
 
 import { AddressCard } from './address-card';
-import { AddressForm } from './address-form';
+import { AddressForm } from './on-demand';
 import { FocusOpenedTitle, OpeningLink } from './opened-title';
 
 const TITLE_ID = 'addresses-title';

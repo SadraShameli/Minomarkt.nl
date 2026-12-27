@@ -21,10 +21,16 @@ function clearBrowser(): void {
     Reflect.deleteProperty(window, '_ccRun');
 }
 
-async function loadConsent() {
+async function loadWithoutLibrary() {
     const consent = await import('~/features/consent/consent');
     const choice = await import('~/features/consent/choice');
     return { ...consent, ...choice };
+}
+
+async function loadConsent() {
+    const consent = await loadWithoutLibrary();
+    await consent.prepareChoice();
+    return consent;
 }
 
 beforeEach(() => {
@@ -145,6 +151,32 @@ describe('saving a choice', () => {
     });
 });
 
+describe('a choice before the library is there', () => {
+    it('stops statistics at once, and is saved after that', async () => {
+        setCookies(choiceCookie([Statistics, Marketing]), '_ga=GA1.1.1.1');
+        const {
+            beforeStatisticsStop,
+            readChoice,
+            runsUntilRefused,
+            saveChoice,
+        } = await loadWithoutLibrary();
+        const stopped = vi.fn();
+        beforeStatisticsStop(stopped);
+        saveChoice({ statistics: false, marketing: false });
+        expect(stopped).toHaveBeenCalledOnce();
+        expect(connectMeasure).toHaveBeenCalledWith(null);
+        expect(runsUntilRefused(Statistics)).toBe(false);
+
+        await vi.waitFor(() => {
+            expect(readChoice(document.cookie)).toEqual({
+                statistics: false,
+                marketing: false,
+            });
+        });
+        expect(document.cookie).not.toContain('_ga=');
+    });
+});
+
 describe('the map', () => {
     it('opens alone, and leaves marketing off', async () => {
         const { allowMap, currentConsent } = await loadConsent();
@@ -212,6 +244,13 @@ describe('who follows the choice', () => {
         document.dispatchEvent(new Event('visibilitychange'));
         expect(stopped).toHaveBeenCalledOnce();
         expect(changed).toHaveBeenCalledOnce();
-        expect(document.cookie).not.toContain('_ga=');
+        await vi.waitFor(() => {
+            expect(document.cookie).not.toContain('_ga=');
+        });
+        consent.saveChoice({ statistics: false, marketing: true });
+        expect(consent.readChoice(document.cookie)).toEqual({
+            statistics: false,
+            marketing: true,
+        });
     });
 });

@@ -1,14 +1,8 @@
 import { tz } from '@date-fns/tz';
 import { format, type Locale as DateLocale } from 'date-fns';
-import { arMA } from 'date-fns/locale/ar-MA';
-import { de } from 'date-fns/locale/de';
-import { enGB } from 'date-fns/locale/en-GB';
-import { faIR } from 'date-fns/locale/fa-IR';
-import { nl } from 'date-fns/locale/nl';
-import { pl } from 'date-fns/locale/pl';
-import { tr } from 'date-fns/locale/tr';
-import { uk } from 'date-fns/locale/uk';
+import { enUS } from 'date-fns/locale/en-US';
 
+import { DATE_WORDS } from './date-words.ts';
 import { SHOP_TIME_ZONE } from './dates.ts';
 import { DEFAULT_LOCALE, LANGUAGES, type Locale } from './values/locale.ts';
 
@@ -16,48 +10,45 @@ const HUNDREDTHS_IN_WHOLE = 10_000;
 const PERCENT_DECIMALS = 2;
 const FIRST_DAY = /^d(?= )/;
 
-interface Dates {
+interface DateOrder {
     readonly day?: string;
-    readonly names: DateLocale;
-    readonly shortWeekday?: string;
     readonly withWeekday?: (date: string) => string;
-}
-
-const DUTCH_NAMES: DateLocale = {
-    ...nl,
-    localize: {
-        ...nl.localize,
-        month: (...input) => nl.localize.month(...input).replace(/\.$/, ''),
-    },
-};
-
-function withWholeMonths(names: DateLocale): DateLocale {
-    return {
-        ...names,
-        localize: {
-            ...names.localize,
-            month: (month, options) =>
-                names.localize.month(month, { ...options, width: 'wide' }),
-        },
-    };
 }
 
 const afterComma = (date: string): string => `EEEE, ${date}`;
 
-const DATES: Readonly<Record<Locale, Dates>> = {
-    nl: { names: DUTCH_NAMES },
-    en: { names: enGB, shortWeekday: 'EEE' },
-    de: { day: 'd.', names: de, withWeekday: afterComma },
-    tr: {
-        names: tr,
-        shortWeekday: 'EEE',
-        withWeekday: (date) => `${date} EEEE`,
-    },
-    ar: { names: withWholeMonths(arMA) },
-    fa: { names: withWholeMonths(faIR), shortWeekday: 'EEEEE' },
-    pl: { names: pl, shortWeekday: 'EEE', withWeekday: afterComma },
-    uk: { names: uk, withWeekday: afterComma },
+const DATE_ORDERS: Readonly<Partial<Record<Locale, DateOrder>>> = {
+    de: { day: 'd.', withWeekday: afterComma },
+    tr: { withWeekday: (date) => `${date} EEEE` },
+    pl: { withWeekday: afterComma },
+    uk: { withWeekday: afterComma },
 };
+
+function namesIn(locale: Locale): DateLocale {
+    const {
+        months,
+        shortMonths = months,
+        shortMonthsAlone = shortMonths,
+        shortWeekdays,
+        weekdays,
+    } = DATE_WORDS[locale];
+    return {
+        ...enUS,
+        localize: {
+            ...enUS.localize,
+            day: (day, options) =>
+                (options?.width === 'wide' ? weekdays : shortWeekdays)[day],
+            month: (month, options) => {
+                if (options?.width === 'wide') {
+                    return months[month];
+                }
+                return options?.context === 'standalone'
+                    ? shortMonthsAlone[month]
+                    : shortMonths[month];
+            },
+        },
+    };
+}
 
 const inShop = tz(SHOP_TIME_ZONE);
 
@@ -69,13 +60,12 @@ function dateIn(pattern: string, hasWeekday = false) {
     return (value: Date | string, locale: Locale = DEFAULT_LOCALE): string => {
         const {
             day = 'd',
-            names,
             withWeekday = (date: string) => `EEEE ${date}`,
-        } = DATES[locale];
+        } = DATE_ORDERS[locale] ?? {};
         const date = pattern.replace(FIRST_DAY, day);
         return format(value, hasWeekday ? withWeekday(date) : date, {
             in: inShop,
-            locale: names,
+            locale: namesIn(locale),
         });
     };
 }
@@ -89,15 +79,8 @@ export const monthText = dateIn('LLL yyyy');
 export const shortDayText = dateIn('d MMM yyyy');
 export const shortDayMonthText = dateIn('d MMM');
 export const shortMomentText = dateIn('d MMM yyyy HH:mm');
+export const shortWeekdayText = dateIn('EEE');
 export const weekdayText = dateIn('EEEE');
-
-export function shortWeekdayText(
-    value: Date | string,
-    locale: Locale = DEFAULT_LOCALE,
-): string {
-    const { shortWeekday = 'EEEEEE' } = DATES[locale];
-    return dateIn(shortWeekday)(value, locale);
-}
 
 export function numberText(
     value: number,

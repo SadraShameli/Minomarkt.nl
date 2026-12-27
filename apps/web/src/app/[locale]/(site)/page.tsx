@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 
 import { routes } from '~/lib/routes';
-import { ContentPage, describeContentPage } from '~/views/content-page';
+import { describeContentPage } from '~/views/describe-content-page';
+import { HomeView } from '~/views/home/home-view';
+import { PageFrame } from '~/views/page-frame';
 
 export async function generateMetadata({
     searchParams,
@@ -15,5 +17,9 @@ export default async function HomePage({
     searchParams,
 }: PageProps<'/[locale]'>) {
     await connection();
-    return <ContentPage address={routes.home} searchParams={searchParams} />;
+    return (
+        <PageFrame address={routes.home}>
+            {(page) => <HomeView page={page} searchParams={searchParams} />}
+        </PageFrame>
+    );
 }
