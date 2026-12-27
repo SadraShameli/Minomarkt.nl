@@ -134,7 +134,7 @@ A code is shown as the customer typed it, otherwise in capitals. A person is onl
 
 | What | Handling |
 | --- | --- |
-| Ajax nonce 120 for making a cart, Ajax cart 300, Ajax bundle 60, Ajax coupon 30, each in 10 minutes | On the routes through `api/rules/cart.ts` |
+| Cart start 120 for making a cart, Cart change 300, Cart package 60, Cart coupon 30, each in 10 minutes | On the routes through `api/rules/cart.ts` |
 | Medusa gives no answer | Message, the cart on the screen stays, reading again before the next change |
 | Two tabs or two devices | P02's lock per cart; the last answer wins on the screen |
 | The cart changes while a page is read | The provider compares the mark in the cookie and reads again |

@@ -190,7 +190,7 @@ describe('without Redis', () => {
     });
 
     it.each([
-        [LimitName.AjaxCart, true],
+        [LimitName.CartChange, true],
         [LimitName.LoginIp, false],
     ])('answers for %s by its column: %s', async (name, allowed) => {
         expect((await countAttempt(name, VISITOR)).allowed).toBe(allowed);

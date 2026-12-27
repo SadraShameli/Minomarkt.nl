@@ -12,7 +12,7 @@ Nothing. The ten commands that were missing are built with P28-T032 (`e6ff1716`)
 | --- | --- | --- |
 | The list of cookies per service | Algolia's own library keeps `AlgoliaObjectQueryCache` in the browser after a click on a result. It was not in the list, and a refusal of statistics left it there. Now it is listed and removed | `a74077aa` |
 | The list of cookies per service | Four values that Medusa's dashboard keeps in the browser of staff were not in the list | `272d07e9` |
-| Ajax bundle, Ajax cart | Changing and removing a package counted as "Ajax bundle" (60). Today only adding does; the other two count as "Ajax cart" (300) | `d6ce49b9` |
+| Cart package, Cart change | Changing and removing a package counted as "Cart package" (60). Today only adding does; the other two count as "Cart change" (300) | `d6ce49b9` |
 | Page password | A try given back just after its time ran out left a counter without an end, which could shut a visitor out for good | `88561363` |
 
 ## Cookies and services
@@ -89,10 +89,10 @@ Compared with every place that writes a cookie or browser storage, and with the 
 
 | Line | Today and new | Counted in | Result |
 | --- | --- | --- | --- |
-| Ajax nonce | 120 in 10 minutes | `apps/medusa/src/api/rules/cart.ts`, making a cart | built |
-| Ajax bundle | 60 in 10 minutes | `apps/medusa/src/api/rules/cart.ts`, adding a package | built, `d6ce49b9` |
-| Ajax coupon | 30 in 10 minutes | `apps/medusa/src/api/rules/cart.ts` | built |
-| Ajax cart | 300 in 10 minutes | `apps/medusa/src/api/rules/cart.ts`, `checkout.ts`, `menu.ts` | built, `d6ce49b9` |
+| Cart start | 120 in 10 minutes | `apps/medusa/src/api/rules/cart.ts`, making a cart | built |
+| Cart package | 60 in 10 minutes | `apps/medusa/src/api/rules/cart.ts`, adding a package | built, `d6ce49b9` |
+| Cart coupon | 30 in 10 minutes | `apps/medusa/src/api/rules/cart.ts` | built |
+| Cart change | 300 in 10 minutes | `apps/medusa/src/api/rules/cart.ts`, `checkout.ts`, `menu.ts` | built, `d6ce49b9` |
 | Checkout submit | 5 in 30 minutes | `apps/medusa/src/api/rules/checkout.ts`; a refused order is given back | built |
 | Product review | 5 in 1 hour | `apps/medusa/src/api/rules/menu.ts` | built |
 | Site form | 5 in 15 minutes, per form | `apps/medusa/src/api/rules/requests.ts` and the other forms | built |

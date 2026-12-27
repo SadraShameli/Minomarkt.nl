@@ -178,10 +178,10 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 
 | Limit | Number | Without counter | Subject | Where it counts |
 | --- | --- | --- | --- | --- |
-| Ajax nonce | 120 in 10 minutes | Let through | Visitor | By address: `POST /store/shop/cart`. Today it guards the call that gives a page its proof; in the new shop starting a cart is that first call |
-| Ajax bundle | 60 in 10 minutes | Let through | Visitor | By address: adding a package to a cart |
-| Ajax coupon | 30 in 10 minutes | Let through | Visitor | By address: `coupon`, `coupon/remove`, `welcome` |
-| Ajax cart | 300 in 10 minutes | Let through | Visitor | By address: lines, points and details of a cart, changing and removing a package; `me/dishes`, `me/allergens` |
+| Cart start | 120 in 10 minutes | Let through | Visitor | By address: `POST /store/shop/cart`. Today it guards the call that gives a page its proof; in the new shop starting a cart is that first call |
+| Cart package | 60 in 10 minutes | Let through | Visitor | By address: adding a package to a cart |
+| Cart coupon | 30 in 10 minutes | Let through | Visitor | By address: `coupon`, `coupon/remove`, `welcome` |
+| Cart change | 300 in 10 minutes | Let through | Visitor | By address: lines, points and details of a cart, changing and removing a package; `me/dishes`, `me/allergens` |
 | Checkout submit | 5 in 30 minutes | Let through | Visitor | By address: `place` |
 | Product review | 5 in 1 hour | Let through | Visitor | By address: `reviews` |
 | Site form | 5 in 15 minutes | Let through | Visitor and form | By address: `requests`, `newsletter`, `stock-alerts` with `confirm` and `stop`, `privacy` with `confirm`, and `withdraw` of an order |

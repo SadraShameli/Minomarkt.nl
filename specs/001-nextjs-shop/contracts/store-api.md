@@ -45,15 +45,15 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 
 | Address | Does | Part | Used by | Limit |
 | --- | --- | --- | --- | --- |
-| `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Ajax nonce |
+| `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Cart start |
 | `GET /cart/:id` | `CartView`. When its order is not paid yet, or ended before the shop received it, the same `CartView` with `openOrder`; when its order was received, `cart_already_ordered` with the private address | P12 | P12, P13 | |
-| `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
-| `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle for adding, Ajax cart for changing and removing |
-| `POST /cart/:id/visit` | Keeps the cart longer: the visitor looked at it on its last day | P12 | P12, P13 | Ajax cart |
-| `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Ajax coupon |
-| `POST /cart/:id/points` | Points | P12 | P12, P13 | Ajax cart |
+| `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Cart change |
+| `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Cart package for adding, Cart change for changing and removing |
+| `POST /cart/:id/visit` | Keeps the cart longer: the visitor looked at it on its last day | P12 | P12, P13 | Cart change |
+| `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Cart coupon |
+| `POST /cart/:id/points` | Points | P12 | P12, P13 | Cart change |
 | `POST /cart/:id/join` | At sign-in | P12 | P14 | |
-| `POST /cart/:id/details` | Contact, time, note, way and method of paying | P13 | P13 | Ajax cart |
+| `POST /cart/:id/details` | Contact, time, note, way and method of paying | P13 | P13 | Cart change |
 | `POST /cart/:id/place` | `place-order`, then `start-payment`. Input: expected total, agreed changes, key of the page, the owner's pass when there is one, `PayMethod`, for a card Mollie's card token, `OrderOrigin` and `OrderMeasuring`, both read from the cookies by the site's server. Returns the order's private address and, for online, Mollie's pay address | P13 | P13 | Checkout submit |
 | `GET /pickup` | Days and times for this cart | P13 | P13 | Pickup slots |
 
@@ -113,7 +113,7 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 | `GET /me`, `POST /me`, `GET /me/orders`, `GET /me/points` | Account, name to show, orders, points | P14 | |
 | `POST /me/messages`, `/me/pickup-time` | Message choices, preferred time | P14 | |
 | `POST /me/claim` | Adds earlier guest orders. With an address that is not confirmed it sends the link first | P14 | Magic link email |
-| `GET` and `POST /me/dishes`, `GET` and `POST /me/allergens` | Saved dishes; allergens to avoid with consent | P11 | Ajax cart |
+| `GET` and `POST /me/dishes`, `GET` and `POST /me/allergens` | Saved dishes; allergens to avoid with consent | P11 | Cart change |
 | `GET /postcode` | Address by postcode | P14 | Postcode |
 | `POST /privacy`, `/privacy/confirm` | Asks a copy or erasing; confirms it with the code of the mail | P14 | Site form |
 | `POST /privacy/file` | The file with the own data, with the code of the mail, for 7 days | P21 | Site form |

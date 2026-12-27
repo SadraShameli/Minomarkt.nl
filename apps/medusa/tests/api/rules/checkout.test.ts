@@ -18,7 +18,7 @@ const EXPECTED: Readonly<
     'GET /store/shop/status': [Access.Site, []],
     'POST /store/shop/cart/:id/details': [
         Access.GuestOrCustomer,
-        [LimitName.AjaxCart],
+        [LimitName.CartChange],
     ],
     'POST /store/shop/cart/:id/place': [
         Access.GuestOrCustomer,
