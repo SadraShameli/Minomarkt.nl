@@ -341,14 +341,14 @@ const noteUnsentMail = createStep(
     'note-unsent-request-mail',
     async ({ answer, note, requestId }: UnsentMail, { container }) => {
         if (answer !== NO_MAIL_ROOM) {
-            return new StepResponse<undefined, string | null>(undefined, null);
+            return new StepResponse(null);
         }
         const { id } = await requestsOf(container).createFormRequestEvents({
             action: note,
             request_id: requestId,
             time: new Date(),
         });
-        return new StepResponse<undefined, string | null>(undefined, id);
+        return new StepResponse(id);
     },
     async (id, { container }) => {
         if (id) {
