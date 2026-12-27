@@ -161,7 +161,7 @@ Nothing of them stays behind. A member of staff who also has something as a cust
 
 ### Old dates stay
 
-The sitemap and the menu give Google `updatedAt` of each dish, package and category. It is the newest of the dates below, so one row with the day of the move makes everything look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
+The sitemap and the menu give Google `updatedAt` of each dish, package and category. Of a dish or package it is the later of `product.updated_at` and its last version, of a category the newest of its own and those of its dishes, so one row with the day of the move makes them look changed. Every program that saves a row also sets its date. So these dates are written as the very last step, with one plain SQL statement per table, after photos, links, prices and choice groups:
 
 | Date in the new shop | Filled with |
 | --- | --- |

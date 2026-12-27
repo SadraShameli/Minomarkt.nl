@@ -889,7 +889,7 @@ files = ["apps/medusa/src/workflows/reports/read/google/{analytics,search}.ts"]
 "shop/ask-before-leaving" = "off"
 
 [[lint.overrides]]
-files = ["apps/medusa/src/workflows/catalogue/product-status.ts"]
+files = ["apps/medusa/src/workflows/catalogue/schemas.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-unsafe-enum-assignment" = "off"
