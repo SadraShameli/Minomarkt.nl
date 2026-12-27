@@ -35,7 +35,6 @@ import { decryptText } from '~/modules/system/settings/cipher';
 import type { CartRow, ShopCart } from './read-cart.ts';
 
 export const SHOP_COUPONS = 'shop_coupons';
-export const CHECKED_COUPONS = { shop_checked_coupons: true } as const;
 
 type Rule = InferTypeOf<typeof CouponRule>;
 

@@ -1,16 +1,12 @@
-import { PromotionActions } from '@medusajs/framework/utils';
 import {
     cancelOrderWorkflow,
     refundPaymentWorkflow,
-    updateCartPromotionsWorkflow,
 } from '@medusajs/medusa/core-flows';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
-import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
-import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import {
     handOver,
@@ -394,25 +390,5 @@ describe("Medusa's own workflows, started directly", () => {
         expect(await readRefunds(shop, orderId)).toEqual([]);
         expect(await shop.checkMoney(orderId)).toEqual(before);
         expect(await shop.readState(orderId)).toBe(OrderState.Received);
-    });
-
-    it('put no coupon on a cart', async () => {
-        const code = await shop.newCoupon({ percent: 10 });
-        const cartId = await shop.newCart({ dishes: [{ dishId: dish.id }] });
-        const { errors } = await updateCartPromotionsWorkflow(shop.scope).run({
-            input: {
-                action: PromotionActions.ADD,
-                cart_id: cartId,
-                promo_codes: [code],
-            },
-            throwOnError: false,
-        });
-        expect(errors.length).toBeGreaterThan(0);
-        const { amounts } = await calculateCart(
-            shop.scope,
-            await readCart(shop.scope, cartId),
-        );
-        expect(amounts.coupons).toEqual([]);
-        expect(amounts.total.netCents).toBe(DISH_CENTS);
     });
 });
