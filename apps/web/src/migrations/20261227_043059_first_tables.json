@@ -7469,12 +7469,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "meta_title": {
           "name": "meta_title",
           "type": "varchar",
@@ -7553,21 +7547,6 @@
           "columns": [
             {
               "expression": "address",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "pages_old_id_idx": {
-          "name": "pages_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -7764,14 +7743,14 @@
           "primaryKey": false,
           "notNull": false
         },
-        "media_id": {
-          "name": "media_id",
+        "quotes_id": {
+          "name": "quotes_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
-        "quotes_id": {
-          "name": "quotes_id",
+        "media_id": {
+          "name": "media_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -7853,11 +7832,11 @@
           "method": "btree",
           "with": {}
         },
-        "pages_rels_media_id_idx": {
-          "name": "pages_rels_media_id_idx",
+        "pages_rels_quotes_id_idx": {
+          "name": "pages_rels_quotes_id_idx",
           "columns": [
             {
-              "expression": "media_id",
+              "expression": "quotes_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -7868,11 +7847,11 @@
           "method": "btree",
           "with": {}
         },
-        "pages_rels_quotes_id_idx": {
-          "name": "pages_rels_quotes_id_idx",
+        "pages_rels_media_id_idx": {
+          "name": "pages_rels_media_id_idx",
           "columns": [
             {
-              "expression": "quotes_id",
+              "expression": "media_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -7924,12 +7903,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "pages_rels_media_fk": {
-          "name": "pages_rels_media_fk",
+        "pages_rels_quotes_fk": {
+          "name": "pages_rels_quotes_fk",
           "tableFrom": "pages_rels",
-          "tableTo": "media",
+          "tableTo": "quotes",
           "columnsFrom": [
-            "media_id"
+            "quotes_id"
           ],
           "columnsTo": [
             "id"
@@ -7937,12 +7916,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "pages_rels_quotes_fk": {
-          "name": "pages_rels_quotes_fk",
+        "pages_rels_media_fk": {
+          "name": "pages_rels_media_fk",
           "tableFrom": "pages_rels",
-          "tableTo": "quotes",
+          "tableTo": "media",
           "columnsFrom": [
-            "quotes_id"
+            "media_id"
           ],
           "columnsTo": [
             "id"
@@ -15688,12 +15667,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_meta_title": {
           "name": "version_meta_title",
           "type": "varchar",
@@ -15805,21 +15778,6 @@
           "columns": [
             {
               "expression": "version_address",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_pages_v_version_version_old_id_idx": {
-          "name": "_pages_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -16074,14 +16032,14 @@
           "primaryKey": false,
           "notNull": false
         },
-        "media_id": {
-          "name": "media_id",
+        "quotes_id": {
+          "name": "quotes_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
-        "quotes_id": {
-          "name": "quotes_id",
+        "media_id": {
+          "name": "media_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -16163,11 +16121,11 @@
           "method": "btree",
           "with": {}
         },
-        "_pages_v_rels_media_id_idx": {
-          "name": "_pages_v_rels_media_id_idx",
+        "_pages_v_rels_quotes_id_idx": {
+          "name": "_pages_v_rels_quotes_id_idx",
           "columns": [
             {
-              "expression": "media_id",
+              "expression": "quotes_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -16178,11 +16136,11 @@
           "method": "btree",
           "with": {}
         },
-        "_pages_v_rels_quotes_id_idx": {
-          "name": "_pages_v_rels_quotes_id_idx",
+        "_pages_v_rels_media_id_idx": {
+          "name": "_pages_v_rels_media_id_idx",
           "columns": [
             {
-              "expression": "quotes_id",
+              "expression": "media_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -16234,12 +16192,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "_pages_v_rels_media_fk": {
-          "name": "_pages_v_rels_media_fk",
+        "_pages_v_rels_quotes_fk": {
+          "name": "_pages_v_rels_quotes_fk",
           "tableFrom": "_pages_v_rels",
-          "tableTo": "media",
+          "tableTo": "quotes",
           "columnsFrom": [
-            "media_id"
+            "quotes_id"
           ],
           "columnsTo": [
             "id"
@@ -16247,12 +16205,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "_pages_v_rels_quotes_fk": {
-          "name": "_pages_v_rels_quotes_fk",
+        "_pages_v_rels_media_fk": {
+          "name": "_pages_v_rels_media_fk",
           "tableFrom": "_pages_v_rels",
-          "tableTo": "quotes",
+          "tableTo": "media",
           "columnsFrom": [
-            "quotes_id"
+            "media_id"
           ],
           "columnsTo": [
             "id"
@@ -16316,12 +16274,6 @@
         "date": {
           "name": "date",
           "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
           "primaryKey": false,
           "notNull": false
         },
@@ -16409,21 +16361,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "articles_old_id_idx": {
-          "name": "articles_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -16566,12 +16503,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_meta_title": {
           "name": "version_meta_title",
           "type": "varchar",
@@ -16683,21 +16614,6 @@
           "columns": [
             {
               "expression": "version_topic_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_articles_v_version_version_old_id_idx": {
-          "name": "_articles_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -16874,12 +16790,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "meta_title": {
           "name": "meta_title",
           "type": "varchar",
@@ -16935,21 +16845,6 @@
           "columns": [
             {
               "expression": "address",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "topics_old_id_idx": {
-          "name": "topics_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -17032,12 +16927,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -17088,21 +16977,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "questions_old_id_idx": {
-          "name": "questions_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -17214,12 +17088,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -17297,21 +17165,6 @@
           "columns": [
             {
               "expression": "version_group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_questions_v_version_version_old_id_idx": {
-          "name": "_questions_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -17469,12 +17322,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -17502,21 +17349,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "question_groups_old_id_idx": {
-          "name": "question_groups_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -17599,12 +17431,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -17655,21 +17481,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "quotes_old_id_idx": {
-          "name": "quotes_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -17787,12 +17598,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -17870,21 +17675,6 @@
           "columns": [
             {
               "expression": "version_photo_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_quotes_v_version_version_old_id_idx": {
-          "name": "_quotes_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -18098,12 +17888,6 @@
           "notNull": false,
           "default": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -18184,21 +17968,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "logos_old_id_idx": {
-          "name": "logos_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -18380,12 +18149,6 @@
           "notNull": false,
           "default": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -18493,21 +18256,6 @@
           "columns": [
             {
               "expression": "version_link_article_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_logos_v_version_version_old_id_idx": {
-          "name": "_logos_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -19163,12 +18911,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -19198,21 +18940,6 @@
           "columns": [
             {
               "expression": "place",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "menus_old_id_idx": {
-          "name": "menus_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -19788,12 +19515,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_updated_at": {
           "name": "version_updated_at",
           "type": "timestamp(3) with time zone",
@@ -19856,21 +19577,6 @@
           "columns": [
             {
               "expression": "version_place",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_menus_v_version_version_old_id_idx": {
-          "name": "_menus_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -20231,188 +19937,6 @@
           "notNull": false,
           "default": "'100% halal'"
         },
-        "grillmenu_grillmenu_front_eyebrow": {
-          "name": "grillmenu_grillmenu_front_eyebrow",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Menukaart · Afhalen en bezorgen'"
-        },
-        "grillmenu_grillmenu_front_title": {
-          "name": "grillmenu_grillmenu_front_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "''"
-        },
-        "grillmenu_grillmenu_front_intro": {
-          "name": "grillmenu_grillmenu_front_intro",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Elke dag vers bereid met 100% halal vlees en kip.'"
-        },
-        "grillmenu_grillmenu_tagline": {
-          "name": "grillmenu_grillmenu_tagline",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'100% halal vlees · dagelijks vers bereid'"
-        },
-        "menucard_menucard_cover_title": {
-          "name": "menucard_menucard_cover_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Vers van de grill.'"
-        },
-        "menucard_menucard_cover_intro": {
-          "name": "menucard_menucard_cover_intro",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.'"
-        },
-        "menucard_menucard_cover_services": {
-          "name": "menucard_menucard_cover_services",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Afhalen · Bezorgen · Catering'"
-        },
-        "menucard_menucard_pizza_title": {
-          "name": "menucard_menucard_pizza_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Pizza’s'"
-        },
-        "menucard_menucard_grill_title": {
-          "name": "menucard_menucard_grill_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Grill en kapsalon'"
-        },
-        "menucard_menucard_halal_title": {
-          "name": "menucard_menucard_halal_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'100% halal vlees'"
-        },
-        "menucard_menucard_halal_note": {
-          "name": "menucard_menucard_halal_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Dagelijks vers bereid'"
-        },
-        "menucard_menucard_promise_title": {
-          "name": "menucard_menucard_promise_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'100% halal gecertificeerd vlees'"
-        },
-        "menucard_menucard_promise_note": {
-          "name": "menucard_menucard_promise_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Dagelijks vers bereid, sinds 2019'"
-        },
-        "menucard_menucard_order_title": {
-          "name": "menucard_menucard_order_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Zo bestel je'"
-        },
-        "menucard_menucard_pickup_note": {
-          "name": "menucard_menucard_pickup_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Bestel online en kies je afhaalmoment'"
-        },
-        "menucard_menucard_delivery_note": {
-          "name": "menucard_menucard_delivery_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Zoek op Mino Grill & Toast'"
-        },
-        "menucard_menucard_address_note": {
-          "name": "menucard_menucard_address_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'ruim gratis parkeren'"
-        },
-        "menucard_menucard_catering_title": {
-          "name": "menucard_menucard_catering_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Catering'"
-        },
-        "menucard_menucard_catering_text": {
-          "name": "menucard_menucard_catering_text",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen.'"
-        },
-        "menucard_menucard_extra_note": {
-          "name": "menucard_menucard_extra_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'DHL- en Mondial Relay-punt'"
-        },
-        "table_table_grill_title": {
-          "name": "table_table_grill_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Van de'"
-        },
-        "table_table_grill_accent": {
-          "name": "table_table_grill_accent",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'grill.'"
-        },
-        "table_table_grill_aside": {
-          "name": "table_table_grill_aside",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'100% halal vlees'"
-        },
-        "table_table_kapsalon_eyebrow": {
-          "name": "table_table_kapsalon_eyebrow",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Klein of groot'"
-        },
-        "table_table_kapsalon_title": {
-          "name": "table_table_kapsalon_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "''"
-        },
-        "table_table_kapsalon_box_title": {
-          "name": "table_table_kapsalon_box_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Dönerbox'"
-        },
         "trifold_trifold_flap_eyebrow": {
           "name": "trifold_trifold_flap_eyebrow",
           "type": "varchar",
@@ -20560,11 +20084,187 @@
           "notNull": false,
           "default": "'Dönerbox'"
         },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
+        "table_table_grill_title": {
+          "name": "table_table_grill_title",
+          "type": "varchar",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "default": "'Van de'"
+        },
+        "table_table_grill_accent": {
+          "name": "table_table_grill_accent",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'grill.'"
+        },
+        "table_table_grill_aside": {
+          "name": "table_table_grill_aside",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'100% halal vlees'"
+        },
+        "table_table_kapsalon_eyebrow": {
+          "name": "table_table_kapsalon_eyebrow",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Klein of groot'"
+        },
+        "table_table_kapsalon_title": {
+          "name": "table_table_kapsalon_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "''"
+        },
+        "table_table_kapsalon_box_title": {
+          "name": "table_table_kapsalon_box_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Dönerbox'"
+        },
+        "grillmenu_grillmenu_front_eyebrow": {
+          "name": "grillmenu_grillmenu_front_eyebrow",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Menukaart · Afhalen en bezorgen'"
+        },
+        "grillmenu_grillmenu_front_title": {
+          "name": "grillmenu_grillmenu_front_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "''"
+        },
+        "grillmenu_grillmenu_front_intro": {
+          "name": "grillmenu_grillmenu_front_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Elke dag vers bereid met 100% halal vlees en kip.'"
+        },
+        "grillmenu_grillmenu_tagline": {
+          "name": "grillmenu_grillmenu_tagline",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'100% halal vlees · dagelijks vers bereid'"
+        },
+        "menucard_menucard_cover_title": {
+          "name": "menucard_menucard_cover_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Vers van de grill.'"
+        },
+        "menucard_menucard_cover_intro": {
+          "name": "menucard_menucard_cover_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.'"
+        },
+        "menucard_menucard_cover_services": {
+          "name": "menucard_menucard_cover_services",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Afhalen · Bezorgen · Catering'"
+        },
+        "menucard_menucard_pizza_title": {
+          "name": "menucard_menucard_pizza_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Pizza’s'"
+        },
+        "menucard_menucard_grill_title": {
+          "name": "menucard_menucard_grill_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Grill en kapsalon'"
+        },
+        "menucard_menucard_halal_title": {
+          "name": "menucard_menucard_halal_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'100% halal vlees'"
+        },
+        "menucard_menucard_halal_note": {
+          "name": "menucard_menucard_halal_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Dagelijks vers bereid'"
+        },
+        "menucard_menucard_promise_title": {
+          "name": "menucard_menucard_promise_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'100% halal gecertificeerd vlees'"
+        },
+        "menucard_menucard_promise_note": {
+          "name": "menucard_menucard_promise_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Dagelijks vers bereid, sinds 2019'"
+        },
+        "menucard_menucard_order_title": {
+          "name": "menucard_menucard_order_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Zo bestel je'"
+        },
+        "menucard_menucard_pickup_note": {
+          "name": "menucard_menucard_pickup_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Bestel online en kies je afhaalmoment'"
+        },
+        "menucard_menucard_delivery_note": {
+          "name": "menucard_menucard_delivery_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Zoek op Mino Grill & Toast'"
+        },
+        "menucard_menucard_address_note": {
+          "name": "menucard_menucard_address_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'ruim gratis parkeren'"
+        },
+        "menucard_menucard_catering_title": {
+          "name": "menucard_menucard_catering_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Catering'"
+        },
+        "menucard_menucard_catering_text": {
+          "name": "menucard_menucard_catering_text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen.'"
+        },
+        "menucard_menucard_extra_note": {
+          "name": "menucard_menucard_extra_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'DHL- en Mondial Relay-punt'"
         },
         "updated_at": {
           "name": "updated_at",
@@ -20616,21 +20316,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "menu_designs_old_id_idx": {
-          "name": "menu_designs_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -21025,188 +20710,6 @@
           "notNull": false,
           "default": "'100% halal'"
         },
-        "version_grillmenu_grillmenu_front_eyebrow": {
-          "name": "version_grillmenu_grillmenu_front_eyebrow",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Menukaart · Afhalen en bezorgen'"
-        },
-        "version_grillmenu_grillmenu_front_title": {
-          "name": "version_grillmenu_grillmenu_front_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "''"
-        },
-        "version_grillmenu_grillmenu_front_intro": {
-          "name": "version_grillmenu_grillmenu_front_intro",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Elke dag vers bereid met 100% halal vlees en kip.'"
-        },
-        "version_grillmenu_grillmenu_tagline": {
-          "name": "version_grillmenu_grillmenu_tagline",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'100% halal vlees · dagelijks vers bereid'"
-        },
-        "version_menucard_menucard_cover_title": {
-          "name": "version_menucard_menucard_cover_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Vers van de grill.'"
-        },
-        "version_menucard_menucard_cover_intro": {
-          "name": "version_menucard_menucard_cover_intro",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.'"
-        },
-        "version_menucard_menucard_cover_services": {
-          "name": "version_menucard_menucard_cover_services",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Afhalen · Bezorgen · Catering'"
-        },
-        "version_menucard_menucard_pizza_title": {
-          "name": "version_menucard_menucard_pizza_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Pizza’s'"
-        },
-        "version_menucard_menucard_grill_title": {
-          "name": "version_menucard_menucard_grill_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Grill en kapsalon'"
-        },
-        "version_menucard_menucard_halal_title": {
-          "name": "version_menucard_menucard_halal_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'100% halal vlees'"
-        },
-        "version_menucard_menucard_halal_note": {
-          "name": "version_menucard_menucard_halal_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Dagelijks vers bereid'"
-        },
-        "version_menucard_menucard_promise_title": {
-          "name": "version_menucard_menucard_promise_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'100% halal gecertificeerd vlees'"
-        },
-        "version_menucard_menucard_promise_note": {
-          "name": "version_menucard_menucard_promise_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Dagelijks vers bereid, sinds 2019'"
-        },
-        "version_menucard_menucard_order_title": {
-          "name": "version_menucard_menucard_order_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Zo bestel je'"
-        },
-        "version_menucard_menucard_pickup_note": {
-          "name": "version_menucard_menucard_pickup_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Bestel online en kies je afhaalmoment'"
-        },
-        "version_menucard_menucard_delivery_note": {
-          "name": "version_menucard_menucard_delivery_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Zoek op Mino Grill & Toast'"
-        },
-        "version_menucard_menucard_address_note": {
-          "name": "version_menucard_menucard_address_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'ruim gratis parkeren'"
-        },
-        "version_menucard_menucard_catering_title": {
-          "name": "version_menucard_menucard_catering_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Catering'"
-        },
-        "version_menucard_menucard_catering_text": {
-          "name": "version_menucard_menucard_catering_text",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen.'"
-        },
-        "version_menucard_menucard_extra_note": {
-          "name": "version_menucard_menucard_extra_note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'DHL- en Mondial Relay-punt'"
-        },
-        "version_table_table_grill_title": {
-          "name": "version_table_table_grill_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Van de'"
-        },
-        "version_table_table_grill_accent": {
-          "name": "version_table_table_grill_accent",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'grill.'"
-        },
-        "version_table_table_grill_aside": {
-          "name": "version_table_table_grill_aside",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'100% halal vlees'"
-        },
-        "version_table_table_kapsalon_eyebrow": {
-          "name": "version_table_table_kapsalon_eyebrow",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Klein of groot'"
-        },
-        "version_table_table_kapsalon_title": {
-          "name": "version_table_table_kapsalon_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "''"
-        },
-        "version_table_table_kapsalon_box_title": {
-          "name": "version_table_table_kapsalon_box_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'Dönerbox'"
-        },
         "version_trifold_trifold_flap_eyebrow": {
           "name": "version_trifold_trifold_flap_eyebrow",
           "type": "varchar",
@@ -21354,11 +20857,187 @@
           "notNull": false,
           "default": "'Dönerbox'"
         },
-        "version_old_id": {
-          "name": "version_old_id",
-          "type": "numeric",
+        "version_table_table_grill_title": {
+          "name": "version_table_table_grill_title",
+          "type": "varchar",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "default": "'Van de'"
+        },
+        "version_table_table_grill_accent": {
+          "name": "version_table_table_grill_accent",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'grill.'"
+        },
+        "version_table_table_grill_aside": {
+          "name": "version_table_table_grill_aside",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'100% halal vlees'"
+        },
+        "version_table_table_kapsalon_eyebrow": {
+          "name": "version_table_table_kapsalon_eyebrow",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Klein of groot'"
+        },
+        "version_table_table_kapsalon_title": {
+          "name": "version_table_table_kapsalon_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "''"
+        },
+        "version_table_table_kapsalon_box_title": {
+          "name": "version_table_table_kapsalon_box_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Dönerbox'"
+        },
+        "version_grillmenu_grillmenu_front_eyebrow": {
+          "name": "version_grillmenu_grillmenu_front_eyebrow",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Menukaart · Afhalen en bezorgen'"
+        },
+        "version_grillmenu_grillmenu_front_title": {
+          "name": "version_grillmenu_grillmenu_front_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "''"
+        },
+        "version_grillmenu_grillmenu_front_intro": {
+          "name": "version_grillmenu_grillmenu_front_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Elke dag vers bereid met 100% halal vlees en kip.'"
+        },
+        "version_grillmenu_grillmenu_tagline": {
+          "name": "version_grillmenu_grillmenu_tagline",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'100% halal vlees · dagelijks vers bereid'"
+        },
+        "version_menucard_menucard_cover_title": {
+          "name": "version_menucard_menucard_cover_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Vers van de grill.'"
+        },
+        "version_menucard_menucard_cover_intro": {
+          "name": "version_menucard_menucard_cover_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.'"
+        },
+        "version_menucard_menucard_cover_services": {
+          "name": "version_menucard_menucard_cover_services",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Afhalen · Bezorgen · Catering'"
+        },
+        "version_menucard_menucard_pizza_title": {
+          "name": "version_menucard_menucard_pizza_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Pizza’s'"
+        },
+        "version_menucard_menucard_grill_title": {
+          "name": "version_menucard_menucard_grill_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Grill en kapsalon'"
+        },
+        "version_menucard_menucard_halal_title": {
+          "name": "version_menucard_menucard_halal_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'100% halal vlees'"
+        },
+        "version_menucard_menucard_halal_note": {
+          "name": "version_menucard_menucard_halal_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Dagelijks vers bereid'"
+        },
+        "version_menucard_menucard_promise_title": {
+          "name": "version_menucard_menucard_promise_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'100% halal gecertificeerd vlees'"
+        },
+        "version_menucard_menucard_promise_note": {
+          "name": "version_menucard_menucard_promise_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Dagelijks vers bereid, sinds 2019'"
+        },
+        "version_menucard_menucard_order_title": {
+          "name": "version_menucard_menucard_order_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Zo bestel je'"
+        },
+        "version_menucard_menucard_pickup_note": {
+          "name": "version_menucard_menucard_pickup_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Bestel online en kies je afhaalmoment'"
+        },
+        "version_menucard_menucard_delivery_note": {
+          "name": "version_menucard_menucard_delivery_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Zoek op Mino Grill & Toast'"
+        },
+        "version_menucard_menucard_address_note": {
+          "name": "version_menucard_menucard_address_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'ruim gratis parkeren'"
+        },
+        "version_menucard_menucard_catering_title": {
+          "name": "version_menucard_menucard_catering_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Catering'"
+        },
+        "version_menucard_menucard_catering_text": {
+          "name": "version_menucard_menucard_catering_text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen.'"
+        },
+        "version_menucard_menucard_extra_note": {
+          "name": "version_menucard_menucard_extra_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'DHL- en Mondial Relay-punt'"
         },
         "version_updated_at": {
           "name": "version_updated_at",
@@ -21437,21 +21116,6 @@
           "columns": [
             {
               "expression": "version_classic_classic_background_image_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_menu_designs_v_version_version_old_id_idx": {
-          "name": "_menu_designs_v_version_version_old_id_idx",
-          "columns": [
-            {
-              "expression": "version_old_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -21702,18 +21366,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "old_address": {
-          "name": "old_address",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "old_id": {
-          "name": "old_id",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
         "folder_id": {
           "name": "folder_id",
           "type": "integer",
@@ -21790,36 +21442,6 @@
         }
       },
       "indexes": {
-        "media_old_address_idx": {
-          "name": "media_old_address_idx",
-          "columns": [
-            {
-              "expression": "old_address",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "media_old_id_idx": {
-          "name": "media_old_id_idx",
-          "columns": [
-            {
-              "expression": "old_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "media_folder_idx": {
           "name": "media_folder_idx",
           "columns": [
@@ -22485,283 +22107,6 @@
           "tableTo": "topics",
           "columnsFrom": [
             "topics_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.search": {
-      "name": "search",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "title": {
-          "name": "title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "priority": {
-          "name": "priority",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "address": {
-          "name": "address",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "summary": {
-          "name": "summary",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "text": {
-          "name": "text",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "topic": {
-          "name": "topic",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "image": {
-          "name": "image",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "changed_at": {
-          "name": "changed_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "search_updated_at_idx": {
-          "name": "search_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "search_created_at_idx": {
-          "name": "search_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.search_rels": {
-      "name": "search_rels",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "path": {
-          "name": "path",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "pages_id": {
-          "name": "pages_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "articles_id": {
-          "name": "articles_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "search_rels_order_idx": {
-          "name": "search_rels_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "search_rels_parent_idx": {
-          "name": "search_rels_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "search_rels_path_idx": {
-          "name": "search_rels_path_idx",
-          "columns": [
-            {
-              "expression": "path",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "search_rels_pages_id_idx": {
-          "name": "search_rels_pages_id_idx",
-          "columns": [
-            {
-              "expression": "pages_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "search_rels_articles_id_idx": {
-          "name": "search_rels_articles_id_idx",
-          "columns": [
-            {
-              "expression": "articles_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "search_rels_parent_fk": {
-          "name": "search_rels_parent_fk",
-          "tableFrom": "search_rels",
-          "tableTo": "search",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "search_rels_pages_fk": {
-          "name": "search_rels_pages_fk",
-          "tableFrom": "search_rels",
-          "tableTo": "pages",
-          "columnsFrom": [
-            "pages_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "search_rels_articles_fk": {
-          "name": "search_rels_articles_fk",
-          "tableFrom": "search_rels",
-          "tableTo": "articles",
-          "columnsFrom": [
-            "articles_id"
           ],
           "columnsTo": [
             "id"
@@ -23488,12 +22833,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "search_id": {
-          "name": "search_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "payload_folders_id": {
           "name": "payload_folders_id",
           "type": "integer",
@@ -23742,21 +23081,6 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_search_id_idx": {
-          "name": "payload_locked_documents_rels_search_id_idx",
-          "columns": [
-            {
-              "expression": "search_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "payload_locked_documents_rels_payload_folders_id_idx": {
           "name": "payload_locked_documents_rels_payload_folders_id_idx",
           "columns": [
@@ -23949,19 +23273,6 @@
           "tableTo": "redirects",
           "columnsFrom": [
             "redirects_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_search_fk": {
-          "name": "payload_locked_documents_rels_search_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "search",
-          "columnsFrom": [
-            "search_id"
           ],
           "columnsTo": [
             "id"
@@ -26228,36 +25539,6 @@
         "link"
       ]
     },
-    "public.enum_pages_blocks_form_form": {
-      "name": "enum_pages_blocks_form_form",
-      "schema": "public",
-      "values": [
-        "catering",
-        "contact",
-        "newsletter"
-      ]
-    },
-    "public.menu_selection_mode": {
-      "name": "menu_selection_mode",
-      "schema": "public",
-      "values": [
-        "automatic",
-        "manual"
-      ]
-    },
-    "public.fact_drawing": {
-      "name": "fact_drawing",
-      "schema": "public",
-      "values": [
-        "grill",
-        "butcher",
-        "groceries",
-        "parcel",
-        "birthday",
-        "gathering",
-        "dinner"
-      ]
-    },
     "public.part_drawing": {
       "name": "part_drawing",
       "schema": "public",
@@ -26273,6 +25554,36 @@
         "wheat",
         "cloche",
         "clock"
+      ]
+    },
+    "public.enum_pages_blocks_form_form": {
+      "name": "enum_pages_blocks_form_form",
+      "schema": "public",
+      "values": [
+        "catering",
+        "contact",
+        "newsletter"
+      ]
+    },
+    "public.fact_drawing": {
+      "name": "fact_drawing",
+      "schema": "public",
+      "values": [
+        "grill",
+        "butcher",
+        "groceries",
+        "parcel",
+        "birthday",
+        "gathering",
+        "dinner"
+      ]
+    },
+    "public.menu_selection_mode": {
+      "name": "menu_selection_mode",
+      "schema": "public",
+      "values": [
+        "automatic",
+        "manual"
       ]
     },
     "public.enum_pages_status": {
@@ -26472,8 +25783,7 @@
       "schema": "public",
       "values": [
         "owner",
-        "itself",
-        "move"
+        "itself"
       ]
     },
     "public.enum_payload_jobs_log_task_slug": {
@@ -26527,6 +25837,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "e3f29e2d-9be7-4f49-b05f-0945b67ddecb",
+  "id": "dfb86307-a45e-49f5-9a77-bffd4208ae98",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

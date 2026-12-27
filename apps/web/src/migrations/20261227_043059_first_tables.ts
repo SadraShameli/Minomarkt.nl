@@ -1,17 +1,13 @@
-import {
-    type MigrateDownArgs,
-    type MigrateUpArgs,
-    sql,
-} from '@payloadcms/db-postgres';
+import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-export async function up({ db }: MigrateUpArgs): Promise<void> {
+export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."link_kind" AS ENUM('page', 'article', 'dish', 'category', 'package', 'own_address');
   CREATE TYPE "public"."button_look" AS ENUM('primary', 'link');
-  CREATE TYPE "public"."enum_pages_blocks_form_form" AS ENUM('catering', 'contact', 'newsletter');
-  CREATE TYPE "public"."menu_selection_mode" AS ENUM('automatic', 'manual');
-  CREATE TYPE "public"."fact_drawing" AS ENUM('grill', 'butcher', 'groceries', 'parcel', 'birthday', 'gathering', 'dinner');
   CREATE TYPE "public"."part_drawing" AS ENUM('grill', 'butcher', 'groceries', 'parcel', 'birthday', 'gathering', 'dinner', 'bag', 'wheat', 'cloche', 'clock');
+  CREATE TYPE "public"."enum_pages_blocks_form_form" AS ENUM('catering', 'contact', 'newsletter');
+  CREATE TYPE "public"."fact_drawing" AS ENUM('grill', 'butcher', 'groceries', 'parcel', 'birthday', 'gathering', 'dinner');
+  CREATE TYPE "public"."menu_selection_mode" AS ENUM('automatic', 'manual');
   CREATE TYPE "public"."enum_pages_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__pages_v_blocks_form_form" AS ENUM('catering', 'contact', 'newsletter');
   CREATE TYPE "public"."enum__pages_v_version_status" AS ENUM('draft', 'published');
@@ -34,7 +30,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."redirect_target" AS ENUM('reference', 'shop', 'custom', 'gone');
   CREATE TYPE "public"."redirect_shop_kind" AS ENUM('dish', 'category', 'package', 'tag', 'term');
   CREATE TYPE "public"."enum_redirects_type" AS ENUM('308', '307');
-  CREATE TYPE "public"."enum_redirects_made_by" AS ENUM('owner', 'itself', 'move');
+  CREATE TYPE "public"."enum_redirects_made_by" AS ENUM('owner', 'itself');
   CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
   CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'schedulePublish');
@@ -703,7 +699,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"photo_id" integer,
   	"address" varchar,
   	"password" varchar,
-  	"old_id" numeric,
   	"meta_title" varchar,
   	"meta_description" varchar,
   	"meta_out_of_google" boolean DEFAULT false,
@@ -727,8 +722,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"path" varchar NOT NULL,
   	"question_groups_id" integer,
   	"questions_id" integer,
-  	"media_id" integer,
-  	"quotes_id" integer
+  	"quotes_id" integer,
+  	"media_id" integer
   );
   
   CREATE TABLE "_pages_v_blocks_accordion_items" (
@@ -1438,7 +1433,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_photo_id" integer,
   	"version_address" varchar,
   	"version_password" varchar,
-  	"version_old_id" numeric,
   	"version_meta_title" varchar,
   	"version_meta_description" varchar,
   	"version_meta_out_of_google" boolean DEFAULT false,
@@ -1465,8 +1459,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"path" varchar NOT NULL,
   	"question_groups_id" integer,
   	"questions_id" integer,
-  	"media_id" integer,
-  	"quotes_id" integer
+  	"quotes_id" integer,
+  	"media_id" integer
   );
   
   CREATE TABLE "articles" (
@@ -1478,7 +1472,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"address" varchar,
   	"topic_id" integer,
   	"date" timestamp(3) with time zone,
-  	"old_id" numeric,
   	"meta_title" varchar,
   	"meta_description" varchar,
   	"meta_out_of_google" boolean DEFAULT false,
@@ -1497,7 +1490,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_address" varchar,
   	"version_topic_id" integer,
   	"version_date" timestamp(3) with time zone,
-  	"version_old_id" numeric,
   	"version_meta_title" varchar,
   	"version_meta_description" varchar,
   	"version_meta_out_of_google" boolean DEFAULT false,
@@ -1514,7 +1506,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"_order" varchar,
   	"name" varchar NOT NULL,
   	"address" varchar,
-  	"old_id" numeric,
   	"meta_title" varchar,
   	"meta_description" varchar,
   	"meta_out_of_google" boolean DEFAULT false,
@@ -1528,7 +1519,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"question" varchar,
   	"answer" jsonb,
   	"group_id" integer,
-  	"old_id" numeric,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_questions_status" DEFAULT 'draft'
@@ -1541,7 +1531,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_question" varchar,
   	"version_answer" jsonb,
   	"version_group_id" integer,
-  	"version_old_id" numeric,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"version__status" "enum__questions_v_version_status" DEFAULT 'draft',
@@ -1554,7 +1543,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"_order" varchar,
   	"name" varchar NOT NULL,
-  	"old_id" numeric,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -1566,7 +1554,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"role" varchar,
   	"text" varchar,
   	"photo_id" integer,
-  	"old_id" numeric,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_quotes_status" DEFAULT 'draft'
@@ -1580,7 +1567,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_role" varchar,
   	"version_text" varchar,
   	"version_photo_id" integer,
-  	"version_old_id" numeric,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"version__status" "enum__quotes_v_version_status" DEFAULT 'draft',
@@ -1602,7 +1588,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"link_package" varchar,
   	"link_url" varchar,
   	"link_new_tab" boolean DEFAULT false,
-  	"old_id" numeric,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_logos_status" DEFAULT 'draft'
@@ -1622,7 +1607,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_link_package" varchar,
   	"version_link_url" varchar,
   	"version_link_new_tab" boolean DEFAULT false,
-  	"version_old_id" numeric,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"version__status" "enum__logos_v_version_status" DEFAULT 'draft',
@@ -1671,7 +1655,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"title" varchar,
   	"place" "enum_menus_place",
-  	"old_id" numeric,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_menus_status" DEFAULT 'draft'
@@ -1720,7 +1703,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"parent_id" integer,
   	"version_title" varchar,
   	"version_place" "enum__menus_v_version_place",
-  	"version_old_id" numeric,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"version__status" "enum__menus_v_version_status" DEFAULT 'draft',
@@ -1764,32 +1746,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"creme_creme_snacks_middle_intro" varchar DEFAULT 'Dunne Turkse pizza (lahmacun)',
   	"creme_creme_snacks_right_intro" varchar DEFAULT 'Mino burger: huisgemaakte runderburger van 120 gram',
   	"creme_creme_extra_eyebrow" varchar DEFAULT '100% halal',
-  	"grillmenu_grillmenu_front_eyebrow" varchar DEFAULT 'Menukaart · Afhalen en bezorgen',
-  	"grillmenu_grillmenu_front_title" varchar DEFAULT '',
-  	"grillmenu_grillmenu_front_intro" varchar DEFAULT 'Elke dag vers bereid met 100% halal vlees en kip.',
-  	"grillmenu_grillmenu_tagline" varchar DEFAULT '100% halal vlees · dagelijks vers bereid',
-  	"menucard_menucard_cover_title" varchar DEFAULT 'Vers van de grill.',
-  	"menucard_menucard_cover_intro" varchar DEFAULT 'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.',
-  	"menucard_menucard_cover_services" varchar DEFAULT 'Afhalen · Bezorgen · Catering',
-  	"menucard_menucard_pizza_title" varchar DEFAULT 'Pizza’s',
-  	"menucard_menucard_grill_title" varchar DEFAULT 'Grill en kapsalon',
-  	"menucard_menucard_halal_title" varchar DEFAULT '100% halal vlees',
-  	"menucard_menucard_halal_note" varchar DEFAULT 'Dagelijks vers bereid',
-  	"menucard_menucard_promise_title" varchar DEFAULT '100% halal gecertificeerd vlees',
-  	"menucard_menucard_promise_note" varchar DEFAULT 'Dagelijks vers bereid, sinds 2019',
-  	"menucard_menucard_order_title" varchar DEFAULT 'Zo bestel je',
-  	"menucard_menucard_pickup_note" varchar DEFAULT 'Bestel online en kies je afhaalmoment',
-  	"menucard_menucard_delivery_note" varchar DEFAULT 'Zoek op Mino Grill & Toast',
-  	"menucard_menucard_address_note" varchar DEFAULT 'ruim gratis parkeren',
-  	"menucard_menucard_catering_title" varchar DEFAULT 'Catering',
-  	"menucard_menucard_catering_text" varchar DEFAULT 'Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen.',
-  	"menucard_menucard_extra_note" varchar DEFAULT 'DHL- en Mondial Relay-punt',
-  	"table_table_grill_title" varchar DEFAULT 'Van de',
-  	"table_table_grill_accent" varchar DEFAULT 'grill.',
-  	"table_table_grill_aside" varchar DEFAULT '100% halal vlees',
-  	"table_table_kapsalon_eyebrow" varchar DEFAULT 'Klein of groot',
-  	"table_table_kapsalon_title" varchar DEFAULT '',
-  	"table_table_kapsalon_box_title" varchar DEFAULT 'Dönerbox',
   	"trifold_trifold_flap_eyebrow" varchar DEFAULT 'Snel en lekker',
   	"trifold_trifold_flap_title" varchar DEFAULT '',
   	"trifold_trifold_order_title" varchar DEFAULT 'Zo bestel je.',
@@ -1811,7 +1767,32 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"trifold_trifold_right_eyebrow" varchar DEFAULT 'Dagelijks vers',
   	"trifold_trifold_right_title" varchar DEFAULT '',
   	"trifold_trifold_right_box_title" varchar DEFAULT 'Dönerbox',
-  	"old_id" numeric,
+  	"table_table_grill_title" varchar DEFAULT 'Van de',
+  	"table_table_grill_accent" varchar DEFAULT 'grill.',
+  	"table_table_grill_aside" varchar DEFAULT '100% halal vlees',
+  	"table_table_kapsalon_eyebrow" varchar DEFAULT 'Klein of groot',
+  	"table_table_kapsalon_title" varchar DEFAULT '',
+  	"table_table_kapsalon_box_title" varchar DEFAULT 'Dönerbox',
+  	"grillmenu_grillmenu_front_eyebrow" varchar DEFAULT 'Menukaart · Afhalen en bezorgen',
+  	"grillmenu_grillmenu_front_title" varchar DEFAULT '',
+  	"grillmenu_grillmenu_front_intro" varchar DEFAULT 'Elke dag vers bereid met 100% halal vlees en kip.',
+  	"grillmenu_grillmenu_tagline" varchar DEFAULT '100% halal vlees · dagelijks vers bereid',
+  	"menucard_menucard_cover_title" varchar DEFAULT 'Vers van de grill.',
+  	"menucard_menucard_cover_intro" varchar DEFAULT 'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.',
+  	"menucard_menucard_cover_services" varchar DEFAULT 'Afhalen · Bezorgen · Catering',
+  	"menucard_menucard_pizza_title" varchar DEFAULT 'Pizza’s',
+  	"menucard_menucard_grill_title" varchar DEFAULT 'Grill en kapsalon',
+  	"menucard_menucard_halal_title" varchar DEFAULT '100% halal vlees',
+  	"menucard_menucard_halal_note" varchar DEFAULT 'Dagelijks vers bereid',
+  	"menucard_menucard_promise_title" varchar DEFAULT '100% halal gecertificeerd vlees',
+  	"menucard_menucard_promise_note" varchar DEFAULT 'Dagelijks vers bereid, sinds 2019',
+  	"menucard_menucard_order_title" varchar DEFAULT 'Zo bestel je',
+  	"menucard_menucard_pickup_note" varchar DEFAULT 'Bestel online en kies je afhaalmoment',
+  	"menucard_menucard_delivery_note" varchar DEFAULT 'Zoek op Mino Grill & Toast',
+  	"menucard_menucard_address_note" varchar DEFAULT 'ruim gratis parkeren',
+  	"menucard_menucard_catering_title" varchar DEFAULT 'Catering',
+  	"menucard_menucard_catering_text" varchar DEFAULT 'Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen.',
+  	"menucard_menucard_extra_note" varchar DEFAULT 'DHL- en Mondial Relay-punt',
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_menu_designs_status" DEFAULT 'draft'
@@ -1861,32 +1842,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_creme_creme_snacks_middle_intro" varchar DEFAULT 'Dunne Turkse pizza (lahmacun)',
   	"version_creme_creme_snacks_right_intro" varchar DEFAULT 'Mino burger: huisgemaakte runderburger van 120 gram',
   	"version_creme_creme_extra_eyebrow" varchar DEFAULT '100% halal',
-  	"version_grillmenu_grillmenu_front_eyebrow" varchar DEFAULT 'Menukaart · Afhalen en bezorgen',
-  	"version_grillmenu_grillmenu_front_title" varchar DEFAULT '',
-  	"version_grillmenu_grillmenu_front_intro" varchar DEFAULT 'Elke dag vers bereid met 100% halal vlees en kip.',
-  	"version_grillmenu_grillmenu_tagline" varchar DEFAULT '100% halal vlees · dagelijks vers bereid',
-  	"version_menucard_menucard_cover_title" varchar DEFAULT 'Vers van de grill.',
-  	"version_menucard_menucard_cover_intro" varchar DEFAULT 'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.',
-  	"version_menucard_menucard_cover_services" varchar DEFAULT 'Afhalen · Bezorgen · Catering',
-  	"version_menucard_menucard_pizza_title" varchar DEFAULT 'Pizza’s',
-  	"version_menucard_menucard_grill_title" varchar DEFAULT 'Grill en kapsalon',
-  	"version_menucard_menucard_halal_title" varchar DEFAULT '100% halal vlees',
-  	"version_menucard_menucard_halal_note" varchar DEFAULT 'Dagelijks vers bereid',
-  	"version_menucard_menucard_promise_title" varchar DEFAULT '100% halal gecertificeerd vlees',
-  	"version_menucard_menucard_promise_note" varchar DEFAULT 'Dagelijks vers bereid, sinds 2019',
-  	"version_menucard_menucard_order_title" varchar DEFAULT 'Zo bestel je',
-  	"version_menucard_menucard_pickup_note" varchar DEFAULT 'Bestel online en kies je afhaalmoment',
-  	"version_menucard_menucard_delivery_note" varchar DEFAULT 'Zoek op Mino Grill & Toast',
-  	"version_menucard_menucard_address_note" varchar DEFAULT 'ruim gratis parkeren',
-  	"version_menucard_menucard_catering_title" varchar DEFAULT 'Catering',
-  	"version_menucard_menucard_catering_text" varchar DEFAULT 'Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen.',
-  	"version_menucard_menucard_extra_note" varchar DEFAULT 'DHL- en Mondial Relay-punt',
-  	"version_table_table_grill_title" varchar DEFAULT 'Van de',
-  	"version_table_table_grill_accent" varchar DEFAULT 'grill.',
-  	"version_table_table_grill_aside" varchar DEFAULT '100% halal vlees',
-  	"version_table_table_kapsalon_eyebrow" varchar DEFAULT 'Klein of groot',
-  	"version_table_table_kapsalon_title" varchar DEFAULT '',
-  	"version_table_table_kapsalon_box_title" varchar DEFAULT 'Dönerbox',
   	"version_trifold_trifold_flap_eyebrow" varchar DEFAULT 'Snel en lekker',
   	"version_trifold_trifold_flap_title" varchar DEFAULT '',
   	"version_trifold_trifold_order_title" varchar DEFAULT 'Zo bestel je.',
@@ -1908,7 +1863,32 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"version_trifold_trifold_right_eyebrow" varchar DEFAULT 'Dagelijks vers',
   	"version_trifold_trifold_right_title" varchar DEFAULT '',
   	"version_trifold_trifold_right_box_title" varchar DEFAULT 'Dönerbox',
-  	"version_old_id" numeric,
+  	"version_table_table_grill_title" varchar DEFAULT 'Van de',
+  	"version_table_table_grill_accent" varchar DEFAULT 'grill.',
+  	"version_table_table_grill_aside" varchar DEFAULT '100% halal vlees',
+  	"version_table_table_kapsalon_eyebrow" varchar DEFAULT 'Klein of groot',
+  	"version_table_table_kapsalon_title" varchar DEFAULT '',
+  	"version_table_table_kapsalon_box_title" varchar DEFAULT 'Dönerbox',
+  	"version_grillmenu_grillmenu_front_eyebrow" varchar DEFAULT 'Menukaart · Afhalen en bezorgen',
+  	"version_grillmenu_grillmenu_front_title" varchar DEFAULT '',
+  	"version_grillmenu_grillmenu_front_intro" varchar DEFAULT 'Elke dag vers bereid met 100% halal vlees en kip.',
+  	"version_grillmenu_grillmenu_tagline" varchar DEFAULT '100% halal vlees · dagelijks vers bereid',
+  	"version_menucard_menucard_cover_title" varchar DEFAULT 'Vers van de grill.',
+  	"version_menucard_menucard_cover_intro" varchar DEFAULT 'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.',
+  	"version_menucard_menucard_cover_services" varchar DEFAULT 'Afhalen · Bezorgen · Catering',
+  	"version_menucard_menucard_pizza_title" varchar DEFAULT 'Pizza’s',
+  	"version_menucard_menucard_grill_title" varchar DEFAULT 'Grill en kapsalon',
+  	"version_menucard_menucard_halal_title" varchar DEFAULT '100% halal vlees',
+  	"version_menucard_menucard_halal_note" varchar DEFAULT 'Dagelijks vers bereid',
+  	"version_menucard_menucard_promise_title" varchar DEFAULT '100% halal gecertificeerd vlees',
+  	"version_menucard_menucard_promise_note" varchar DEFAULT 'Dagelijks vers bereid, sinds 2019',
+  	"version_menucard_menucard_order_title" varchar DEFAULT 'Zo bestel je',
+  	"version_menucard_menucard_pickup_note" varchar DEFAULT 'Bestel online en kies je afhaalmoment',
+  	"version_menucard_menucard_delivery_note" varchar DEFAULT 'Zoek op Mino Grill & Toast',
+  	"version_menucard_menucard_address_note" varchar DEFAULT 'ruim gratis parkeren',
+  	"version_menucard_menucard_catering_title" varchar DEFAULT 'Catering',
+  	"version_menucard_menucard_catering_text" varchar DEFAULT 'Voor kleine en grote groepen, dagelijks 12:00 tot 21:00. Vanaf 5 personen vooraf bestellen aanbevolen.',
+  	"version_menucard_menucard_extra_note" varchar DEFAULT 'DHL- en Mondial Relay-punt',
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"version__status" "enum__menu_designs_v_version_status" DEFAULT 'draft',
@@ -1931,8 +1911,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"only_decoration" boolean DEFAULT false,
   	"waits_for_shop" boolean DEFAULT false,
   	"changed_by" varchar,
-  	"old_address" varchar,
-  	"old_id" numeric,
   	"folder_id" integer,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -1991,29 +1969,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"pages_id" integer,
   	"articles_id" integer,
   	"topics_id" integer
-  );
-  
-  CREATE TABLE "search" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"title" varchar,
-  	"priority" numeric,
-  	"address" varchar,
-  	"summary" varchar,
-  	"text" varchar,
-  	"topic" varchar,
-  	"image" varchar,
-  	"changed_at" timestamp(3) with time zone,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "search_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" integer NOT NULL,
-  	"path" varchar NOT NULL,
-  	"pages_id" integer,
-  	"articles_id" integer
   );
   
   CREATE TABLE "payload_kv" (
@@ -2084,7 +2039,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"unknown_addresses_id" integer,
   	"users_id" integer,
   	"redirects_id" integer,
-  	"search_id" integer,
   	"payload_folders_id" integer
   );
   
@@ -2343,8 +2297,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_question_groups_fk" FOREIGN KEY ("question_groups_id") REFERENCES "public"."question_groups"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_questions_fk" FOREIGN KEY ("questions_id") REFERENCES "public"."questions"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_quotes_fk" FOREIGN KEY ("quotes_id") REFERENCES "public"."quotes"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_accordion_items" ADD CONSTRAINT "_pages_v_blocks_accordion_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_accordion"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_accordion" ADD CONSTRAINT "_pages_v_blocks_accordion_button_page_id_pages_id_fk" FOREIGN KEY ("button_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_accordion" ADD CONSTRAINT "_pages_v_blocks_accordion_button_article_id_articles_id_fk" FOREIGN KEY ("button_article_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
@@ -2438,8 +2392,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_question_groups_fk" FOREIGN KEY ("question_groups_id") REFERENCES "public"."question_groups"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_questions_fk" FOREIGN KEY ("questions_id") REFERENCES "public"."questions"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_quotes_fk" FOREIGN KEY ("quotes_id") REFERENCES "public"."quotes"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "articles" ADD CONSTRAINT "articles_photo_id_media_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "articles" ADD CONSTRAINT "articles_topic_id_topics_id_fk" FOREIGN KEY ("topic_id") REFERENCES "public"."topics"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_articles_v" ADD CONSTRAINT "_articles_v_parent_id_articles_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."articles"("id") ON DELETE set null ON UPDATE no action;
@@ -2485,9 +2439,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_articles_fk" FOREIGN KEY ("articles_id") REFERENCES "public"."articles"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_topics_fk" FOREIGN KEY ("topics_id") REFERENCES "public"."topics"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."search"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_articles_fk" FOREIGN KEY ("articles_id") REFERENCES "public"."articles"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_jobs_log" ADD CONSTRAINT "payload_jobs_log_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payload_jobs"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_folders" ADD CONSTRAINT "payload_folders_folder_id_payload_folders_id_fk" FOREIGN KEY ("folder_id") REFERENCES "public"."payload_folders"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_locked_documents"("id") ON DELETE cascade ON UPDATE no action;
@@ -2504,7 +2455,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_unknown_addresses_fk" FOREIGN KEY ("unknown_addresses_id") REFERENCES "public"."unknown_addresses"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_redirects_fk" FOREIGN KEY ("redirects_id") REFERENCES "public"."redirects"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_search_fk" FOREIGN KEY ("search_id") REFERENCES "public"."search"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payload_folders_fk" FOREIGN KEY ("payload_folders_id") REFERENCES "public"."payload_folders"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
@@ -2700,7 +2650,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages__order_idx" ON "pages" USING btree ("_order");
   CREATE INDEX "pages_photo_idx" ON "pages" USING btree ("photo_id");
   CREATE UNIQUE INDEX "pages_address_idx" ON "pages" USING btree ("address");
-  CREATE UNIQUE INDEX "pages_old_id_idx" ON "pages" USING btree ("old_id");
   CREATE INDEX "pages_updated_at_idx" ON "pages" USING btree ("updated_at");
   CREATE INDEX "pages_created_at_idx" ON "pages" USING btree ("created_at");
   CREATE INDEX "pages__status_idx" ON "pages" USING btree ("_status");
@@ -2710,8 +2659,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_rels_path_idx" ON "pages_rels" USING btree ("path");
   CREATE INDEX "pages_rels_question_groups_id_idx" ON "pages_rels" USING btree ("question_groups_id");
   CREATE INDEX "pages_rels_questions_id_idx" ON "pages_rels" USING btree ("questions_id");
-  CREATE INDEX "pages_rels_media_id_idx" ON "pages_rels" USING btree ("media_id");
   CREATE INDEX "pages_rels_quotes_id_idx" ON "pages_rels" USING btree ("quotes_id");
+  CREATE INDEX "pages_rels_media_id_idx" ON "pages_rels" USING btree ("media_id");
   CREATE INDEX "_pages_v_blocks_accordion_items_order_idx" ON "_pages_v_blocks_accordion_items" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_accordion_items_parent_id_idx" ON "_pages_v_blocks_accordion_items" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_accordion_order_idx" ON "_pages_v_blocks_accordion" USING btree ("_order");
@@ -2875,7 +2824,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_version_version__order_idx" ON "_pages_v" USING btree ("version__order");
   CREATE INDEX "_pages_v_version_version_photo_idx" ON "_pages_v" USING btree ("version_photo_id");
   CREATE INDEX "_pages_v_version_version_address_idx" ON "_pages_v" USING btree ("version_address");
-  CREATE INDEX "_pages_v_version_version_old_id_idx" ON "_pages_v" USING btree ("version_old_id");
   CREATE INDEX "_pages_v_version_version_updated_at_idx" ON "_pages_v" USING btree ("version_updated_at");
   CREATE INDEX "_pages_v_version_version_created_at_idx" ON "_pages_v" USING btree ("version_created_at");
   CREATE INDEX "_pages_v_version_version__status_idx" ON "_pages_v" USING btree ("version__status");
@@ -2888,12 +2836,11 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_rels_path_idx" ON "_pages_v_rels" USING btree ("path");
   CREATE INDEX "_pages_v_rels_question_groups_id_idx" ON "_pages_v_rels" USING btree ("question_groups_id");
   CREATE INDEX "_pages_v_rels_questions_id_idx" ON "_pages_v_rels" USING btree ("questions_id");
-  CREATE INDEX "_pages_v_rels_media_id_idx" ON "_pages_v_rels" USING btree ("media_id");
   CREATE INDEX "_pages_v_rels_quotes_id_idx" ON "_pages_v_rels" USING btree ("quotes_id");
+  CREATE INDEX "_pages_v_rels_media_id_idx" ON "_pages_v_rels" USING btree ("media_id");
   CREATE INDEX "articles_photo_idx" ON "articles" USING btree ("photo_id");
   CREATE UNIQUE INDEX "articles_address_idx" ON "articles" USING btree ("address");
   CREATE INDEX "articles_topic_idx" ON "articles" USING btree ("topic_id");
-  CREATE UNIQUE INDEX "articles_old_id_idx" ON "articles" USING btree ("old_id");
   CREATE INDEX "articles_updated_at_idx" ON "articles" USING btree ("updated_at");
   CREATE INDEX "articles_created_at_idx" ON "articles" USING btree ("created_at");
   CREATE INDEX "articles__status_idx" ON "articles" USING btree ("_status");
@@ -2901,7 +2848,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_articles_v_version_version_photo_idx" ON "_articles_v" USING btree ("version_photo_id");
   CREATE INDEX "_articles_v_version_version_address_idx" ON "_articles_v" USING btree ("version_address");
   CREATE INDEX "_articles_v_version_version_topic_idx" ON "_articles_v" USING btree ("version_topic_id");
-  CREATE INDEX "_articles_v_version_version_old_id_idx" ON "_articles_v" USING btree ("version_old_id");
   CREATE INDEX "_articles_v_version_version_updated_at_idx" ON "_articles_v" USING btree ("version_updated_at");
   CREATE INDEX "_articles_v_version_version_created_at_idx" ON "_articles_v" USING btree ("version_created_at");
   CREATE INDEX "_articles_v_version_version__status_idx" ON "_articles_v" USING btree ("version__status");
@@ -2910,19 +2856,16 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_articles_v_latest_idx" ON "_articles_v" USING btree ("latest");
   CREATE INDEX "topics__order_idx" ON "topics" USING btree ("_order");
   CREATE UNIQUE INDEX "topics_address_idx" ON "topics" USING btree ("address");
-  CREATE UNIQUE INDEX "topics_old_id_idx" ON "topics" USING btree ("old_id");
   CREATE INDEX "topics_updated_at_idx" ON "topics" USING btree ("updated_at");
   CREATE INDEX "topics_created_at_idx" ON "topics" USING btree ("created_at");
   CREATE INDEX "questions__order_idx" ON "questions" USING btree ("_order");
   CREATE INDEX "questions_group_idx" ON "questions" USING btree ("group_id");
-  CREATE UNIQUE INDEX "questions_old_id_idx" ON "questions" USING btree ("old_id");
   CREATE INDEX "questions_updated_at_idx" ON "questions" USING btree ("updated_at");
   CREATE INDEX "questions_created_at_idx" ON "questions" USING btree ("created_at");
   CREATE INDEX "questions__status_idx" ON "questions" USING btree ("_status");
   CREATE INDEX "_questions_v_parent_idx" ON "_questions_v" USING btree ("parent_id");
   CREATE INDEX "_questions_v_version_version__order_idx" ON "_questions_v" USING btree ("version__order");
   CREATE INDEX "_questions_v_version_version_group_idx" ON "_questions_v" USING btree ("version_group_id");
-  CREATE INDEX "_questions_v_version_version_old_id_idx" ON "_questions_v" USING btree ("version_old_id");
   CREATE INDEX "_questions_v_version_version_updated_at_idx" ON "_questions_v" USING btree ("version_updated_at");
   CREATE INDEX "_questions_v_version_version_created_at_idx" ON "_questions_v" USING btree ("version_created_at");
   CREATE INDEX "_questions_v_version_version__status_idx" ON "_questions_v" USING btree ("version__status");
@@ -2930,19 +2873,16 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_questions_v_updated_at_idx" ON "_questions_v" USING btree ("updated_at");
   CREATE INDEX "_questions_v_latest_idx" ON "_questions_v" USING btree ("latest");
   CREATE INDEX "question_groups__order_idx" ON "question_groups" USING btree ("_order");
-  CREATE UNIQUE INDEX "question_groups_old_id_idx" ON "question_groups" USING btree ("old_id");
   CREATE INDEX "question_groups_updated_at_idx" ON "question_groups" USING btree ("updated_at");
   CREATE INDEX "question_groups_created_at_idx" ON "question_groups" USING btree ("created_at");
   CREATE INDEX "quotes__order_idx" ON "quotes" USING btree ("_order");
   CREATE INDEX "quotes_photo_idx" ON "quotes" USING btree ("photo_id");
-  CREATE UNIQUE INDEX "quotes_old_id_idx" ON "quotes" USING btree ("old_id");
   CREATE INDEX "quotes_updated_at_idx" ON "quotes" USING btree ("updated_at");
   CREATE INDEX "quotes_created_at_idx" ON "quotes" USING btree ("created_at");
   CREATE INDEX "quotes__status_idx" ON "quotes" USING btree ("_status");
   CREATE INDEX "_quotes_v_parent_idx" ON "_quotes_v" USING btree ("parent_id");
   CREATE INDEX "_quotes_v_version_version__order_idx" ON "_quotes_v" USING btree ("version__order");
   CREATE INDEX "_quotes_v_version_version_photo_idx" ON "_quotes_v" USING btree ("version_photo_id");
-  CREATE INDEX "_quotes_v_version_version_old_id_idx" ON "_quotes_v" USING btree ("version_old_id");
   CREATE INDEX "_quotes_v_version_version_updated_at_idx" ON "_quotes_v" USING btree ("version_updated_at");
   CREATE INDEX "_quotes_v_version_version_created_at_idx" ON "_quotes_v" USING btree ("version_created_at");
   CREATE INDEX "_quotes_v_version_version__status_idx" ON "_quotes_v" USING btree ("version__status");
@@ -2953,7 +2893,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "logos_picture_idx" ON "logos" USING btree ("picture_id");
   CREATE INDEX "logos_link_link_page_idx" ON "logos" USING btree ("link_page_id");
   CREATE INDEX "logos_link_link_article_idx" ON "logos" USING btree ("link_article_id");
-  CREATE UNIQUE INDEX "logos_old_id_idx" ON "logos" USING btree ("old_id");
   CREATE INDEX "logos_updated_at_idx" ON "logos" USING btree ("updated_at");
   CREATE INDEX "logos_created_at_idx" ON "logos" USING btree ("created_at");
   CREATE INDEX "logos__status_idx" ON "logos" USING btree ("_status");
@@ -2962,7 +2901,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_logos_v_version_version_picture_idx" ON "_logos_v" USING btree ("version_picture_id");
   CREATE INDEX "_logos_v_version_link_version_link_page_idx" ON "_logos_v" USING btree ("version_link_page_id");
   CREATE INDEX "_logos_v_version_link_version_link_article_idx" ON "_logos_v" USING btree ("version_link_article_id");
-  CREATE INDEX "_logos_v_version_version_old_id_idx" ON "_logos_v" USING btree ("version_old_id");
   CREATE INDEX "_logos_v_version_version_updated_at_idx" ON "_logos_v" USING btree ("version_updated_at");
   CREATE INDEX "_logos_v_version_version_created_at_idx" ON "_logos_v" USING btree ("version_created_at");
   CREATE INDEX "_logos_v_version_version__status_idx" ON "_logos_v" USING btree ("version__status");
@@ -2980,7 +2918,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "menus_items_article_idx" ON "menus_items" USING btree ("article_id");
   CREATE INDEX "menus_items_photo_idx" ON "menus_items" USING btree ("photo_id");
   CREATE UNIQUE INDEX "menus_place_idx" ON "menus" USING btree ("place");
-  CREATE UNIQUE INDEX "menus_old_id_idx" ON "menus" USING btree ("old_id");
   CREATE INDEX "menus_updated_at_idx" ON "menus" USING btree ("updated_at");
   CREATE INDEX "menus_created_at_idx" ON "menus" USING btree ("created_at");
   CREATE INDEX "menus__status_idx" ON "menus" USING btree ("_status");
@@ -2996,7 +2933,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_menus_v_version_items_photo_idx" ON "_menus_v_version_items" USING btree ("photo_id");
   CREATE INDEX "_menus_v_parent_idx" ON "_menus_v" USING btree ("parent_id");
   CREATE INDEX "_menus_v_version_version_place_idx" ON "_menus_v" USING btree ("version_place");
-  CREATE INDEX "_menus_v_version_version_old_id_idx" ON "_menus_v" USING btree ("version_old_id");
   CREATE INDEX "_menus_v_version_version_updated_at_idx" ON "_menus_v" USING btree ("version_updated_at");
   CREATE INDEX "_menus_v_version_version_created_at_idx" ON "_menus_v" USING btree ("version_created_at");
   CREATE INDEX "_menus_v_version_version__status_idx" ON "_menus_v" USING btree ("version__status");
@@ -3005,7 +2941,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_menus_v_latest_idx" ON "_menus_v" USING btree ("latest");
   CREATE INDEX "menu_designs__order_idx" ON "menu_designs" USING btree ("_order");
   CREATE INDEX "menu_designs_classic_classic_classic_background_image_idx" ON "menu_designs" USING btree ("classic_classic_background_image_id");
-  CREATE UNIQUE INDEX "menu_designs_old_id_idx" ON "menu_designs" USING btree ("old_id");
   CREATE INDEX "menu_designs_updated_at_idx" ON "menu_designs" USING btree ("updated_at");
   CREATE INDEX "menu_designs_created_at_idx" ON "menu_designs" USING btree ("created_at");
   CREATE INDEX "menu_designs__status_idx" ON "menu_designs" USING btree ("_status");
@@ -3013,7 +2948,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_menu_designs_v_parent_idx" ON "_menu_designs_v" USING btree ("parent_id");
   CREATE INDEX "_menu_designs_v_version_version__order_idx" ON "_menu_designs_v" USING btree ("version__order");
   CREATE INDEX "_menu_designs_v_version_classic_version_classic_classic__idx" ON "_menu_designs_v" USING btree ("version_classic_classic_background_image_id");
-  CREATE INDEX "_menu_designs_v_version_version_old_id_idx" ON "_menu_designs_v" USING btree ("version_old_id");
   CREATE INDEX "_menu_designs_v_version_version_updated_at_idx" ON "_menu_designs_v" USING btree ("version_updated_at");
   CREATE INDEX "_menu_designs_v_version_version_created_at_idx" ON "_menu_designs_v" USING btree ("version_created_at");
   CREATE INDEX "_menu_designs_v_version_version__status_idx" ON "_menu_designs_v" USING btree ("version__status");
@@ -3021,8 +2955,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_menu_designs_v_updated_at_idx" ON "_menu_designs_v" USING btree ("updated_at");
   CREATE INDEX "_menu_designs_v_latest_idx" ON "_menu_designs_v" USING btree ("latest");
   CREATE INDEX "_menu_designs_v_texts_order_parent" ON "_menu_designs_v_texts" USING btree ("order","parent_id");
-  CREATE UNIQUE INDEX "media_old_address_idx" ON "media" USING btree ("old_address");
-  CREATE UNIQUE INDEX "media_old_id_idx" ON "media" USING btree ("old_id");
   CREATE INDEX "media_folder_idx" ON "media" USING btree ("folder_id");
   CREATE INDEX "media_updated_at_idx" ON "media" USING btree ("updated_at");
   CREATE INDEX "media_created_at_idx" ON "media" USING btree ("created_at");
@@ -3045,13 +2977,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "redirects_rels_pages_id_idx" ON "redirects_rels" USING btree ("pages_id");
   CREATE INDEX "redirects_rels_articles_id_idx" ON "redirects_rels" USING btree ("articles_id");
   CREATE INDEX "redirects_rels_topics_id_idx" ON "redirects_rels" USING btree ("topics_id");
-  CREATE INDEX "search_updated_at_idx" ON "search" USING btree ("updated_at");
-  CREATE INDEX "search_created_at_idx" ON "search" USING btree ("created_at");
-  CREATE INDEX "search_rels_order_idx" ON "search_rels" USING btree ("order");
-  CREATE INDEX "search_rels_parent_idx" ON "search_rels" USING btree ("parent_id");
-  CREATE INDEX "search_rels_path_idx" ON "search_rels" USING btree ("path");
-  CREATE INDEX "search_rels_pages_id_idx" ON "search_rels" USING btree ("pages_id");
-  CREATE INDEX "search_rels_articles_id_idx" ON "search_rels" USING btree ("articles_id");
   CREATE UNIQUE INDEX "payload_kv_key_idx" ON "payload_kv" USING btree ("key");
   CREATE INDEX "payload_jobs_log_order_idx" ON "payload_jobs_log" USING btree ("_order");
   CREATE INDEX "payload_jobs_log_parent_id_idx" ON "payload_jobs_log" USING btree ("_parent_id");
@@ -3087,7 +3012,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_unknown_addresses_id_idx" ON "payload_locked_documents_rels" USING btree ("unknown_addresses_id");
   CREATE INDEX "payload_locked_documents_rels_users_id_idx" ON "payload_locked_documents_rels" USING btree ("users_id");
   CREATE INDEX "payload_locked_documents_rels_redirects_id_idx" ON "payload_locked_documents_rels" USING btree ("redirects_id");
-  CREATE INDEX "payload_locked_documents_rels_search_id_idx" ON "payload_locked_documents_rels" USING btree ("search_id");
   CREATE INDEX "payload_locked_documents_rels_payload_folders_id_idx" ON "payload_locked_documents_rels" USING btree ("payload_folders_id");
   CREATE INDEX "payload_preferences_key_idx" ON "payload_preferences" USING btree ("key");
   CREATE INDEX "payload_preferences_updated_at_idx" ON "payload_preferences" USING btree ("updated_at");
@@ -3144,10 +3068,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_site_v_version_version_icon_idx" ON "_site_v" USING btree ("version_icon_id");
   CREATE INDEX "_site_v_version_version_social_photo_idx" ON "_site_v" USING btree ("version_social_photo_id");
   CREATE INDEX "_site_v_created_at_idx" ON "_site_v" USING btree ("created_at");
-  CREATE INDEX "_site_v_updated_at_idx" ON "_site_v" USING btree ("updated_at");`);
+  CREATE INDEX "_site_v_updated_at_idx" ON "_site_v" USING btree ("updated_at");`)
 }
 
-export async function down({ db }: MigrateDownArgs): Promise<void> {
+export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    DROP TABLE "pages_blocks_accordion_items" CASCADE;
   DROP TABLE "pages_blocks_accordion" CASCADE;
@@ -3266,8 +3190,6 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "users" CASCADE;
   DROP TABLE "redirects" CASCADE;
   DROP TABLE "redirects_rels" CASCADE;
-  DROP TABLE "search" CASCADE;
-  DROP TABLE "search_rels" CASCADE;
   DROP TABLE "payload_kv" CASCADE;
   DROP TABLE "payload_jobs_log" CASCADE;
   DROP TABLE "payload_jobs" CASCADE;
@@ -3291,10 +3213,10 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TABLE "_site_v" CASCADE;
   DROP TYPE "public"."link_kind";
   DROP TYPE "public"."button_look";
-  DROP TYPE "public"."enum_pages_blocks_form_form";
-  DROP TYPE "public"."menu_selection_mode";
-  DROP TYPE "public"."fact_drawing";
   DROP TYPE "public"."part_drawing";
+  DROP TYPE "public"."enum_pages_blocks_form_form";
+  DROP TYPE "public"."fact_drawing";
+  DROP TYPE "public"."menu_selection_mode";
   DROP TYPE "public"."enum_pages_status";
   DROP TYPE "public"."enum__pages_v_blocks_form_form";
   DROP TYPE "public"."enum__pages_v_version_status";
@@ -3322,5 +3244,5 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   DROP TYPE "public"."enum_payload_jobs_log_state";
   DROP TYPE "public"."enum_payload_jobs_task_slug";
   DROP TYPE "public"."enum_footer_status";
-  DROP TYPE "public"."enum__footer_v_version_status";`);
+  DROP TYPE "public"."enum__footer_v_version_status";`)
 }
