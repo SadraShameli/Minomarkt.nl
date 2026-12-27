@@ -1,0 +1,46 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { readMenuForExtras } from '~/workflows/cart-reading/menu-for-extras';
+
+const { readStoredSale } = vi.hoisted(() => ({ readStoredSale: vi.fn() }));
+
+vi.mock('~/workflows/menu/menu-history', () => ({ readRatings: vi.fn() }));
+vi.mock('~/workflows/menu/read-catalogue', () => ({
+    assembleCards: () => [],
+    assembleSale: () => [],
+}));
+vi.mock('~/workflows/menu/stored-catalogue', () => ({
+    readCategories: () => Promise.resolve([]),
+    readStoredSale,
+}));
+
+const scope = {} as MedusaContainer;
+
+beforeEach(() => {
+    vi.useFakeTimers();
+});
+
+afterEach(() => {
+    vi.advanceTimersByTime(60_000);
+    vi.useRealTimers();
+    vi.resetAllMocks();
+});
+
+it('reads the menu once a minute for all carts', async () => {
+    readStoredSale.mockResolvedValue({});
+    await Promise.all([readMenuForExtras(scope), readMenuForExtras(scope)]);
+    vi.advanceTimersByTime(59_999);
+    await readMenuForExtras(scope);
+    expect(readStoredSale).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(1);
+    await readMenuForExtras(scope);
+    expect(readStoredSale).toHaveBeenCalledTimes(2);
+});
+
+it('does not keep a menu that could not be read', async () => {
+    readStoredSale.mockRejectedValueOnce(new Error('No database'));
+    readStoredSale.mockResolvedValue({});
+    await expect(readMenuForExtras(scope)).rejects.toThrow('No database');
+    await expect(readMenuForExtras(scope)).resolves.toBeDefined();
+});
