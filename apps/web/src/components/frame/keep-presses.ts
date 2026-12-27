@@ -26,6 +26,7 @@ export function keepPresses({
     const LONGEST_WAIT = 20_000;
     const LONGEST_SENDING = 30_000;
     const UNTIL_CLICK = 100;
+    const REFUSED = 400;
     const HARMLESS = 'pointercancel';
     const ASK_AGAIN = 50;
 
@@ -219,7 +220,10 @@ export function keepPresses({
 
     const hasFailed = (script: HTMLScriptElement): boolean =>
         entriesOf(script).some(
-            (entry) => 'responseStatus' in entry && entry.responseStatus === 0,
+            (entry) =>
+                'responseStatus' in entry &&
+                typeof entry.responseStatus === 'number' &&
+                (entry.responseStatus === 0 || entry.responseStatus >= REFUSED),
         );
 
     const hasNeverCome = (script: HTMLScriptElement): boolean =>

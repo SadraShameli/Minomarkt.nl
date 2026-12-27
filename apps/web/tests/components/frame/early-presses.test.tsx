@@ -267,6 +267,7 @@ it('fetches again what failed before anybody listened', () => {
     const states: Record<string, object[]> = {
         '/_next/cached.js': [{ decodedBodySize: 0, responseStatus: 200 }],
         '/_next/failed.js': [{ decodedBodySize: 0, responseStatus: 0 }],
+        '/_next/replaced.js': [{ responseStatus: 502 }],
         '/_next/safari-cached.js': [{ decodedBodySize: 0 }],
         '/_next/safari-failed.js': [],
     };
@@ -277,9 +278,10 @@ it('fetches again what failed before anybody listened', () => {
         (name) => states[new URL(name).pathname] as PerformanceEntry[],
     );
     keepPresses(START);
-    expect(fetched).toEqual(['/_next/failed.js']);
+    const atOnce = ['/_next/failed.js', '/_next/replaced.js'];
+    expect(fetched).toEqual(atOnce);
     window.dispatchEvent(new Event('load'));
-    expect(fetched).toEqual(['/_next/failed.js', '/_next/safari-failed.js']);
+    expect(fetched).toEqual([...atOnce, '/_next/safari-failed.js']);
 });
 
 it('says it at the first press when nobody pressed before', () => {
