@@ -6,111 +6,124 @@ import {
 } from '@minomarkt/shared/problems';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 
-export const NO_POINTS =
-    'Je Mino Punten kunnen op dit moment niet worden ingewisseld.';
-const ONLY_FIRST_ORDER =
-    'De welkomstkorting geldt alleen voor je eerste online bestelling. We hebben de code verwijderd; controleer het nieuwe totaal en bestel opnieuw.';
+import { nameList } from '~/lib/name-list';
 
-function codeText(code: string): string {
-    return `Kortingscode "${code}"`;
-}
+import type { ShopWords } from './shop-words';
 
-function choicesText(count: number): string {
-    return `${count} ${count === 1 ? 'keuze' : 'keuzes'}`;
-}
-
-function stockText(name: string, left: number): string {
-    return left === 0
-        ? `${name} is niet op voorraad.`
-        : `Er is nog maar ${left}× ${name} op voorraad.`;
-}
-
-export function cartProblemText(problem: ShopProblem): string | null {
+export function cartProblemText(
+    problem: ShopProblem,
+    { locale, shop }: ShopWords,
+): string | null {
     switch (problem.code) {
         case ProblemCode.DishOff: {
-            return `${problem.values.dish.name} is niet beschikbaar.`;
+            return shop('off', { name: problem.values.dish.name });
         }
         case ProblemCode.ChoiceOff: {
-            return `Je keuze bij ${problem.values.group.name} is niet meer beschikbaar. Kies iets anders.`;
+            return shop('choiceOff', { group: problem.values.group.name });
         }
         case ProblemCode.ChoiceRequired: {
-            return `Maak nog een keuze bij ${problem.values.group.name}.`;
+            return shop('choiceRequired', { group: problem.values.group.name });
         }
         case ProblemCode.ChoiceTooFew: {
-            return `Maak minstens ${choicesText(problem.values.minimum)} bij ${problem.values.group.name}.`;
+            const { group, minimum } = problem.values;
+            return shop('choiceTooFew', { group: group.name, minimum });
         }
         case ProblemCode.ChoiceTooMany: {
-            return `Je kunt hooguit ${choicesText(problem.values.maximum)} maken bij ${problem.values.group.name}.`;
+            const { group, maximum } = problem.values;
+            return shop('choiceTooMany', { group: group.name, maximum });
         }
         case ProblemCode.NotEnoughStock: {
-            return stockText(problem.values.item.name, problem.values.left);
+            const {
+                item: { name },
+                left,
+            } = problem.values;
+            return left === 0
+                ? shop('stockGone', { name })
+                : shop('stockLow', { left, name });
         }
         case ProblemCode.HasYourAllergen: {
             const { allergens, choice, dish } = problem.values;
-            const names = allergens.map(({ name }) => name).join(', ');
-            return `${(choice ?? dish).name} bevat allergenen die je wilt vermijden: ${names}.`;
+            return shop('allergens', {
+                item: (choice ?? dish).name,
+                names: nameList(
+                    allergens.map(({ name }) => name),
+                    locale,
+                ),
+            });
         }
         case ProblemCode.PackageIncomplete: {
-            return `${problem.values.package.name} is niet beschikbaar.`;
+            return shop('off', { name: problem.values.package.name });
         }
         case ProblemCode.DishGone: {
-            return `${problem.values.dish.name} is niet meer beschikbaar.`;
+            return shop('gone', { name: problem.values.dish.name });
         }
         case ProblemCode.LineGone: {
-            return 'Dit gerecht zit niet meer in je winkelmandje.';
+            return shop('lineGone');
         }
         case ProblemCode.PackageGone: {
-            return 'Dit pakket is niet meer beschikbaar.';
+            return shop('packageGone');
         }
         case ProblemCode.TooManyItems: {
-            return `Maximaal ${problem.values.maximum} producten per bestelling. Elk gerecht in een pakket telt mee.`;
+            return shop('itemsMaximum', { maximum: problem.values.maximum });
         }
         case ProblemCode.TooManyOfDish: {
-            return `Maximaal ${problem.values.maximum}× ${problem.values.dish.name} per bestelling.`;
+            const { dish, maximum } = problem.values;
+            return shop('dishMaximum', { maximum, name: dish.name });
         }
         case ProblemCode.TooHeavy: {
-            return `Maximaal ${problem.values.maximumKg} kg per bestelling.`;
+            return shop('weightMaximum', { maximum: problem.values.maximumKg });
         }
         case ProblemCode.TooManyAttempts: {
-            return 'Te veel aanvragen. Probeer het later opnieuw.';
+            return shop('tooMany');
         }
         case ProblemCode.CouponUnknown: {
-            return `${codeText(problem.values.code)} bestaat niet.`;
+            return shop('coupon.unknown', { code: problem.values.code });
         }
         case ProblemCode.CouponExpired: {
-            return `${codeText(problem.values.code)} is ${problem.values.moment === CouponMoment.Before ? 'niet geldig' : 'verlopen'}.`;
+            const { code, moment } = problem.values;
+            return moment === CouponMoment.Before
+                ? shop('coupon.notYet', { code })
+                : shop('coupon.expired', { code });
         }
         case ProblemCode.CouponMinimum: {
-            return `${codeText(problem.values.code)} geldt vanaf ${amountText(problem.values.amountCents)}.`;
+            const { amountCents, code } = problem.values;
+            return shop('coupon.minimum', {
+                amount: amountText(amountCents, { locale }),
+                code,
+            });
         }
         case ProblemCode.CouponMaximum: {
-            return `${codeText(problem.values.code)} geldt tot en met ${amountText(problem.values.amountCents)}.`;
+            const { amountCents, code } = problem.values;
+            return shop('coupon.maximum', {
+                amount: amountText(amountCents, { locale }),
+                code,
+            });
         }
         case ProblemCode.CouponUsed: {
-            return `${codeText(problem.values.code)} is al zo vaak gebruikt als mag.`;
+            return shop('coupon.used', { code: problem.values.code });
         }
         case ProblemCode.CouponStandsAlone: {
-            return `${codeText(problem.values.code)} is al toegepast en werkt niet samen met een andere kortingscode.`;
+            return shop('coupon.standsAlone', { code: problem.values.code });
         }
         case ProblemCode.CouponNotForThese: {
-            return `${codeText(problem.values.code)} geldt niet voor de producten in je winkelmandje.`;
+            return shop('coupon.notForThese', { code: problem.values.code });
         }
         case ProblemCode.CouponNotForAll: {
-            return `${codeText(problem.values.code)} geldt niet voor alle producten in je winkelmandje.`;
+            return shop('coupon.notForAll', { code: problem.values.code });
         }
         case ProblemCode.CouponNotOnOffer: {
-            return `${codeText(problem.values.code)} geldt niet voor producten in de aanbieding.`;
+            return shop('coupon.notOnOffer', { code: problem.values.code });
         }
         case ProblemCode.CouponEmail: {
-            return `Vul bij het afrekenen een geldig e-mailadres in om kortingscode "${problem.values.code}" te gebruiken.`;
+            return shop('coupon.email', { code: problem.values.code });
         }
         case ProblemCode.CouponAlreadyAdded: {
-            return `${codeText(problem.values.code)} is al toegepast.`;
+            return shop('coupon.alreadyAdded', { code: problem.values.code });
         }
         case ProblemCode.PointsTooFew:
         case ProblemCode.PointsMinimum:
         case ProblemCode.PointsMaximum: {
-            return NO_POINTS;
+            return shop('points');
         }
         default: {
             return null;
@@ -122,42 +135,58 @@ export function shownCode(name: string): string {
     return name === POINTS_DISCOUNT ? name : name.toUpperCase();
 }
 
-function standsAloneText(gone: string, alone: string): string {
+function standsAloneText(
+    gone: string,
+    alone: string,
+    { shop }: ShopWords,
+): string {
     if (gone === POINTS_DISCOUNT) {
-        return `Je Mino Punten-korting is verwijderd: kortingscode "${alone}" werkt niet samen met Mino Punten.`;
+        return shop('couponGone.points', { code: alone });
     }
-    const reason =
-        gone.toUpperCase() === alone.toUpperCase()
-            ? 'deze code'
-            : `kortingscode "${alone}"`;
-    return `${codeText(gone)} is uit je winkelmandje gehaald: ${reason} werkt niet samen met een andere kortingscode.`;
+    return gone.toUpperCase() === alone.toUpperCase()
+        ? shop('couponGone.sameCode', { code: gone })
+        : shop('couponGone.otherCode', { code: gone, other: alone });
 }
 
-export function removedCouponText(code: string, problem: ShopProblem): string {
+export function removedCouponText(
+    code: string,
+    problem: ShopProblem,
+    words: ShopWords,
+): string {
+    const { locale, shop } = words;
     if (problem.code === ProblemCode.CouponMinimum) {
-        return `${codeText(code)} geldt vanaf ${amountText(problem.values.amountCents)} en is uit je bestelling gehaald.`;
+        return shop('couponGone.minimum', {
+            amount: amountText(problem.values.amountCents, { locale }),
+            code,
+        });
     }
     if (problem.code === ProblemCode.CouponStandsAlone) {
-        return standsAloneText(code, problem.values.code);
+        return standsAloneText(code, problem.values.code, words);
     }
-    const gone = `${codeText(code)} is uit je winkelmandje gehaald`;
-    const reason = cartProblemText(problem);
-    return reason === null ? `${gone}.` : `${gone}: ${reason}`;
+    const reason = cartProblemText(problem, words);
+    return reason === null
+        ? shop('couponGone.gone', { code })
+        : shop('couponGone.reason', { code, reason });
 }
 
-export function removedWelcomeText(problem: ShopProblem): string {
+export function removedWelcomeText(
+    problem: ShopProblem,
+    { locale, shop }: ShopWords,
+): string {
     switch (problem.code) {
         case ProblemCode.CouponMinimum: {
-            return `Je welkomstkorting geldt vanaf ${amountText(problem.values.amountCents)}. Kom je daar weer boven, dan krijg je de korting vanzelf terug.`;
+            return shop('welcome.minimum', {
+                amount: amountText(problem.values.amountCents, { locale }),
+            });
         }
         case ProblemCode.CouponUsed: {
-            return ONLY_FIRST_ORDER;
+            return shop('welcome.firstOrder');
         }
         case ProblemCode.CouponStandsAlone: {
-            return `Je welkomstkorting is verwijderd: kortingscode "${problem.values.code}" werkt niet samen met een andere kortingscode.`;
+            return shop('welcome.standsAlone', { code: problem.values.code });
         }
         default: {
-            return 'Je welkomstkorting is verwijderd.';
+            return shop('welcome.removed');
         }
     }
 }

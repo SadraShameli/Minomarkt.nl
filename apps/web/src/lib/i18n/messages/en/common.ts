@@ -29,6 +29,25 @@ export const common: Translated<typeof source> = {
         label: 'carousel',
         slide: 'slide',
     },
+    cart: {
+        added: '{name} added to your cart',
+        addedPieces: '{pieces}× {name} added to your cart',
+        couponAdded: 'Discount code “{code}” has been applied.',
+        couponRemoved: 'Discount code “{code}” has been removed.',
+        pointsAdded: 'Your Mino Points discount has been applied.',
+        pointsRemoved: 'Your Mino Points discount has been removed.',
+        removed: '{name} removed from your cart',
+        unpaid: {
+            cancel: 'Cancel and change',
+            description: 'Do you want to cancel it and change your cart?',
+            pay: 'Continue to payment',
+            title: 'You have an order you haven’t paid for yet.',
+        },
+        view: 'View cart',
+        welcomeAdded: 'Your welcome discount has been applied.',
+        welcomeAddedAmount:
+            'Your welcome discount of {amount} has been applied.',
+    },
     clearFilters: 'Clear filters',
     clearSearch: 'Clear search',
     clearWord: 'Clear search',
@@ -79,6 +98,7 @@ export const common: Translated<typeof source> = {
             'This is taking too long. Check your internet connection and try again.',
     },
     loading: 'Loading…',
+    messages: 'Messages',
     name: 'Name',
     notice: {
         shop: 'Our shop',
@@ -90,6 +110,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {{count} in your cart} other {{count} in your cart}}',
     },
+    orderAgain: 'Order again',
     package: {
         add: 'Add to cart',
         addWhole: 'Add the whole deal to cart',
@@ -108,6 +129,12 @@ export const common: Translated<typeof source> = {
         previous: 'Previous',
         previousPage: 'Previous page',
     },
+    period: {
+        both: '{days, plural, one {{days} day} other {{days} days}}, or {accountDays, plural, one {{accountDays} day} other {{accountDays} days}} with an account',
+        same: '{days, plural, one {{days} day} other {{days} days}}',
+    },
+    pickupWindow:
+        'At checkout you pick a pickup time in slots of {slot, plural, one {{slot} minute} other {{slot} minutes}}, at least {lead, plural, one {{lead} minute} other {{lead} minutes}} after your order and up to {days, plural, one {{days} day} other {{days} days}} ahead.',
     preorder: {
         closed: 'Pre-orders are closed',
         full: 'Fully booked for {day}',

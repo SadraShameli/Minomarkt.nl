@@ -29,6 +29,26 @@ export const common: Translated<typeof source> = {
         label: 'Karussell',
         slide: 'Bild',
     },
+    cart: {
+        added: '{name} liegt im Warenkorb',
+        addedPieces: '{pieces}× {name} im Warenkorb',
+        couponAdded: 'Der Rabattcode „{code}“ ist eingelöst.',
+        couponRemoved: 'Der Rabattcode „{code}“ wurde entfernt.',
+        pointsAdded: 'Dein Rabatt mit Mino Punkten ist eingelöst.',
+        pointsRemoved: 'Dein Rabatt mit Mino Punkten wurde entfernt.',
+        removed: '{name} aus dem Warenkorb entfernt',
+        unpaid: {
+            cancel: 'Stornieren und ändern',
+            description:
+                'Möchtest du sie stornieren und deinen Warenkorb ändern?',
+            pay: 'Weiter zur Zahlung',
+            title: 'Du hast eine Bestellung, die noch nicht bezahlt ist.',
+        },
+        view: 'Warenkorb ansehen',
+        welcomeAdded: 'Dein Willkommensrabatt ist eingelöst.',
+        welcomeAddedAmount:
+            'Dein Willkommensrabatt von {amount} ist eingelöst.',
+    },
     clearFilters: 'Filter löschen',
     clearSearch: 'Suche löschen',
     clearWord: 'Suche löschen',
@@ -80,6 +100,7 @@ export const common: Translated<typeof source> = {
             'Das dauert zu lange. Prüf deine Internetverbindung und versuch es noch einmal.',
     },
     loading: 'Lädt…',
+    messages: 'Hinweise',
     name: 'Name',
     notice: {
         shop: 'Unser Laden',
@@ -91,6 +112,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {{count} in deinem Warenkorb} other {{count} in deinem Warenkorb}}',
     },
+    orderAgain: 'Noch einmal bestellen',
     package: {
         add: 'In den Warenkorb',
         addWhole: 'Ganzes Paket in den Warenkorb',
@@ -109,6 +131,12 @@ export const common: Translated<typeof source> = {
         previous: 'Zurück',
         previousPage: 'Vorherige Seite',
     },
+    period: {
+        both: '{days, plural, one {{days} Tag} other {{days} Tage}}, mit Konto {accountDays, plural, one {{accountDays} Tag} other {{accountDays} Tage}}',
+        same: '{days, plural, one {{days} Tag} other {{days} Tage}}',
+    },
+    pickupWindow:
+        'An der Kasse wählst du deine Abholzeit. Zeitfenster: {slot, plural, one {{slot} Minute} other {{slot} Minuten}}, frühestens {lead, plural, one {{lead} Minute} other {{lead} Minuten}} nach der Bestellung, bis zu {days, plural, one {{days} Tag} other {{days} Tage}} im Voraus.',
     preorder: {
         closed: 'Vorbestellen ist nicht mehr möglich',
         full: 'Ausgebucht für {day}',

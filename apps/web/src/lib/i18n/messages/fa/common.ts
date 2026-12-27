@@ -29,6 +29,25 @@ export const common: Translated<typeof source> = {
         label: 'نمایش اسلایدی',
         slide: 'اسلاید',
     },
+    cart: {
+        added: '{name} به سبد خرید اضافه شد',
+        addedPieces: '{pieces}× {name} به سبد خرید اضافه شد',
+        couponAdded: 'کد تخفیف «{code}» اعمال شد.',
+        couponRemoved: 'کد تخفیف «{code}» برداشته شد.',
+        pointsAdded: 'تخفیف امتیاز Mino اعمال شد.',
+        pointsRemoved: 'تخفیف امتیاز Mino برداشته شد.',
+        removed: '{name} از سبد خرید حذف شد',
+        unpaid: {
+            cancel: 'لغو و تغییر',
+            description:
+                'می‌خواهید آن را لغو کنید و سبد خریدتان را تغییر دهید؟',
+            pay: 'ادامه پرداخت',
+            title: 'سفارشی دارید که هنوز پرداخت نکرده‌اید.',
+        },
+        view: 'مشاهده سبد خرید',
+        welcomeAdded: 'تخفیف خوش‌آمد اعمال شد.',
+        welcomeAddedAmount: '{amount} تخفیف خوش‌آمد اعمال شد.',
+    },
     clearFilters: 'پاک کردن فیلترها',
     clearSearch: 'پاک کردن جستجو',
     clearWord: 'پاک کردن جستجو',
@@ -78,6 +97,7 @@ export const common: Translated<typeof source> = {
             'خیلی طول کشید. اینترنت خود را بررسی کنید و دوباره امتحان کنید.',
     },
     loading: 'در حال بارگذاری…',
+    messages: 'پیام‌ها',
     name: 'نام',
     notice: {
         shop: 'فروشگاه ما',
@@ -89,6 +109,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {{count} عدد در سبد خرید شما} other {{count} عدد در سبد خرید شما}}',
     },
+    orderAgain: 'سفارش دوباره',
     package: {
         add: 'افزودن به سبد',
         addWhole: 'افزودن کل پک به سبد خرید',
@@ -107,6 +128,12 @@ export const common: Translated<typeof source> = {
         previous: 'قبلی',
         previousPage: 'صفحه قبلی',
     },
+    period: {
+        both: '{days, plural, one {{days} روز} other {{days} روز}}، با حساب کاربری {accountDays, plural, one {{accountDays} روز} other {{accountDays} روز}}',
+        same: '{days, plural, one {{days} روز} other {{days} روز}}',
+    },
+    pickupWindow:
+        'هنگام ثبت سفارش، زمان تحویل را در بازه‌های {slot, plural, one {{slot} دقیقه} other {{slot} دقیقه}}‌ای انتخاب می‌کنید؛ زودترین زمان {lead, plural, one {{lead} دقیقه} other {{lead} دقیقه}} پس از سفارش و حداکثر تا {days, plural, one {{days} روز} other {{days} روز}} بعد.',
     preorder: {
         closed: 'پیش‌سفارش بسته شده است',
         full: 'ظرفیت {day} پر شده است',
