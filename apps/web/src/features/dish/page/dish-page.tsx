@@ -1,3 +1,4 @@
+import { keptTogether } from '@minomarkt/shared/amounts';
 import {
     type Dish,
     DishCard,
@@ -8,7 +9,7 @@ import {
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -66,6 +67,7 @@ function DishUsage({
     usage,
 }: Pick<Dish, 'productNumber' | 'usage'>) {
     const t = useTranslations('dish');
+    const locale = useLocale();
     const text = usage.trim();
 
     return (
@@ -88,7 +90,9 @@ function DishUsage({
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    {t('productNumber', { number: productNumber })}
+                    {t('productNumber', {
+                        number: keptTogether(productNumber, locale),
+                    })}
                 </Enter>
             )}
         </Panel>

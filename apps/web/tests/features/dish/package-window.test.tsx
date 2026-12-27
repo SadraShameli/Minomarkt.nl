@@ -22,6 +22,7 @@ vi.mock('~/features/measuring', () => ({
     dishItem: vi.fn(),
     measureViewItem: vi.fn(),
 }));
+vi.mock('~/features/menu/save-dish', () => ({ SaveDish: () => null }));
 vi.mock('~/features/menu/visitor', () => ({
     useVisitor: () => ({
         allergens: [],
