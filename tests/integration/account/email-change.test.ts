@@ -4,7 +4,11 @@ import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
-import { EmailChanged, EmailUndone } from '@minomarkt/shared/shapes/sign-in';
+import {
+    EmailChanged,
+    EmailUndone,
+    LinkView,
+} from '@minomarkt/shared/shapes/sign-in';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
@@ -39,8 +43,12 @@ async function ask(currentPassword: string | null, email = newEmail) {
     );
 }
 
-function confirm(code: string) {
-    return accounts.post('account/email/confirm', { code });
+async function confirm(code: string, signedInId = customerId) {
+    return accounts.post(
+        'account/email/confirm',
+        { code },
+        await accounts.tokenOf(signedInId),
+    );
 }
 
 function undo(code: string) {
@@ -153,6 +161,32 @@ describe('confirming another address', () => {
         expect(await confirm(code)).toMatchObject({
             answer: { code: 'link_used' },
         });
+    });
+
+    it('needs the browser of that same account, and says so before', async () => {
+        const otherId = await accounts.makeAccount(newAddress());
+        const code = await makeCode(LinkKind.EmailChange, newEmail);
+        const refused = {
+            answer: { code: 'not_allowed', values: {} },
+            status: 403,
+        };
+        expect(await accounts.post('account/email/confirm', { code })).toEqual(
+            refused,
+        );
+        expect(await confirm(code, otherId)).toEqual(refused);
+        expect(await addressOfAccount()).toBe(oldEmail);
+
+        const needsSignIn = async (token?: string) =>
+            LinkView.parse(
+                (await accounts.post('account/link/look', { code }, token))
+                    .answer,
+            ).needsSignIn;
+        expect(await needsSignIn()).toBe(true);
+        expect(await needsSignIn(await accounts.tokenOf(otherId))).toBe(true);
+        expect(await needsSignIn(await accounts.tokenOf(customerId))).toBe(
+            false,
+        );
+        expect((await confirm(code)).status).toBe(200);
     });
 
     it('ends every way of an account that was never confirmed', async () => {

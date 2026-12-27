@@ -195,6 +195,7 @@ describe('the link', () => {
             expect(await view.json()).toEqual({
                 email,
                 kind: 'sign_in',
+                needsSignIn: false,
                 newAccount: false,
                 privacyKind: null,
             });

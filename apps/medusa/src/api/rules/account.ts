@@ -60,7 +60,7 @@ export const account: PartRules = {
         {
             address: '/store/shop/account/link/look',
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/account/link/use',
@@ -135,7 +135,7 @@ export const account: PartRules = {
         {
             address: '/store/shop/account/email/confirm',
             method: Method.Post,
-            role: Access.Site,
+            role: Access.GuestOrCustomer,
         },
         {
             address: '/store/shop/account/email/undo',

@@ -1,7 +1,7 @@
 export const account = {
     changeConfirm: {
         expiry: 'Deze link verloopt over {period} en werkt eenmalig.',
-        text: 'Klik op de knop hieronder om dit e-mailadres te gebruiken voor je account bij {shop}. Tot die tijd blijft je oude adres gelden.',
+        text: 'Klik op de knop hieronder om dit e-mailadres te gebruiken voor je account bij {shop}. Doe dit op het apparaat waarop je bent ingelogd. Tot die tijd blijft je oude adres gelden.',
         title: 'Bevestig je nieuwe e-mailadres',
     },
     changed: {

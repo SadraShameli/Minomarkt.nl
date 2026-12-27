@@ -111,6 +111,18 @@ it('says at once what changed in the cart', async () => {
     );
 });
 
+it('opens the page again when the session ended meanwhile', async () => {
+    const reload = vi
+        .spyOn(window.location, 'reload')
+        .mockImplementation(() => undefined);
+    submitLink.mockResolvedValue({ code: ProblemCode.NotAllowed, values: {} });
+    show(LinkKind.EmailChange);
+    fireEvent.click(screen.getByRole('button', { name: 'Bevestigen' }));
+    await waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    expect(screen.queryByRole('alert')).toBeNull();
+    reload.mockRestore();
+});
+
 it('says why an address is refused', async () => {
     submitLink.mockResolvedValue({
         code: ProblemCode.AddressInUse,

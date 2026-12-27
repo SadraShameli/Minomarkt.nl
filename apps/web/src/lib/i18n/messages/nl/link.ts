@@ -64,6 +64,10 @@ export const link = {
     },
     privacy:
         'Lees in ons <link>privacybeleid</link> wat we met je gegevens doen.',
+    signInFirst: {
+        text: 'Je kunt je nieuwe e-mailadres alleen bevestigen als je bent ingelogd op het account waarvoor je het hebt aangevraagd. Open deze link op het apparaat waarop je al bent ingelogd. Of log hier in met het e-mailadres dat je tot nu toe gebruikte, en klik daarna nog een keer op de link in de mail. Heb je niets aangevraagd? Dan hoef je niets te doen: er verandert niets.',
+        title: 'Log eerst in',
+    },
     signingIn: 'Je wordt ingelogd',
     signingInAs: 'Je wordt ingelogd als <strong>{email}</strong>',
     toAccount: 'Naar je account',
