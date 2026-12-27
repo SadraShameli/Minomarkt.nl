@@ -180,6 +180,39 @@ describe('CheckoutForm', () => {
         ]);
     });
 
+    it('shows and saves nothing that another customer typed', async () => {
+        window.sessionStorage.setItem(
+            'mino-checkout-draft',
+            JSON.stringify({
+                firstName: 'Sam',
+                method: null,
+                note: 'Zonder ui',
+                owner: 'cus_2',
+                phone: '0600000042',
+                way: WayToPay.Cash,
+            }),
+        );
+        openCheckout();
+        await act(async () => undefined);
+        expect(
+            screen
+                .getByRole('radio', { name: /Contant/ })
+                .getAttribute('aria-checked'),
+        ).toBe('false');
+        expect(
+            screen.getByLabelText<HTMLTextAreaElement>('Opmerkingen').value,
+        ).toBe('');
+        expect(screen.getByDisplayValue('Noor')).toBeDefined();
+        expect(screen.queryByDisplayValue('Sam')).toBeNull();
+        expect(screen.queryByDisplayValue('0600000042')).toBeNull();
+        fireEvent.click(box());
+        await press();
+        await waitFor(() => expect(submitOrder).toHaveBeenCalledOnce());
+        expect(JSON.stringify(saveDetails.mock.calls)).not.toMatch(
+            /Sam|Zonder ui|0600000042/,
+        );
+    });
+
     it('starts with the way to pay of the draft, and keeps a later choice', async () => {
         window.sessionStorage.setItem(
             'mino-checkout-draft',

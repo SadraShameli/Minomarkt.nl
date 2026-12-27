@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { endSession } from '~/features/account/server/actions';
 
 const calls = vi.hoisted(() => ({
+    clearLinkCode: vi.fn(),
     clearSession: vi.fn(),
     endCustomerSession: vi.fn(),
     forgetCart: vi.fn(),
@@ -16,6 +17,9 @@ vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 vi.mock('~/components/messages/pass-messages', () => ({
     PassedFor: { NextVisit: 600 },
     passMessages: calls.passMessages,
+}));
+vi.mock('~/features/account/link/link-cookie', () => ({
+    clearLinkCode: calls.clearLinkCode,
 }));
 vi.mock('~/features/account/server/start-session', () => ({
     keepSession: vi.fn(),
@@ -44,6 +48,13 @@ it('ends the session at the shop before the cookie goes', async () => {
     const [cleared = 0] = calls.clearSession.mock.invocationCallOrder;
     expect(ended).toBeGreaterThan(0);
     expect(ended).toBeLessThan(cleared);
+});
+
+it('leaves no cart and no code of a mail for the next person', async () => {
+    calls.readSession.mockResolvedValue('token');
+    await endSession('cus_1');
+    expect(calls.forgetCart).toHaveBeenCalledOnce();
+    expect(calls.clearLinkCode).toHaveBeenCalledOnce();
 });
 
 it('only empties the cookies of who was not signed in', async () => {

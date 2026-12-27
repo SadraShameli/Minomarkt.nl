@@ -2,7 +2,7 @@ import 'server-only';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { AccountPlace } from '@minomarkt/shared/values/people';
@@ -46,9 +46,12 @@ import { savedAddressesOf, startCollector } from './start-contact';
 
 type FormStart = Omit<CheckoutFormProps, 'firstCart' | 'loaded'>;
 
-async function readAccount(): Promise<MedusaCustomer | null> {
+async function readAccount(): Promise<MedusaCustomer | null | Refusal> {
     const answer = await readOwnCustomer();
-    return isProblem(answer) ? null : answer.customer;
+    if (!isProblem(answer)) {
+        return answer.customer;
+    }
+    return answer.code === ProblemCode.NotAllowed ? null : answer;
 }
 
 async function addressOf(link: PageLink): Promise<string> {
@@ -91,6 +94,9 @@ function formStartOf(
     }
     if (isProblem(settings)) {
         return settings;
+    }
+    if (account !== null && isProblem(account)) {
+        return account;
     }
     const { keys, messages, ordering } = settings;
     const addresses = savedAddressesOf(account?.addresses ?? []);
@@ -254,6 +260,7 @@ export async function CheckoutScreen({
                     <CheckoutForm
                         {...start}
                         firstCart={kept.cart}
+                        key={start.customerId}
                         loaded={loaded}
                     />
                 </>
