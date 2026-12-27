@@ -1,7 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { ownerOnly } from '~/content/access/owner';
-import { ownerOrPublishedFile } from '~/content/access/published-file';
+import { ownerOnly, ownerOrPublishedFile } from '~/content/access';
 import { checkPhoto, PHOTO_KINDS } from '~/content/hooks/check-photo';
 import { cleanSvg } from '~/content/hooks/clean-svg';
 import {

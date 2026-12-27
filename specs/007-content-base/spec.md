@@ -90,7 +90,6 @@ At the build Next.js tries each page without a part in brackets once, to see whe
 | Own code | Searched | Why not ready |
 | --- | --- | --- |
 | Sign-in strategy | Payload's auth plugins; `payload-totp` (170 stars, refused) | Payload's custom strategy is the official way; the meaning is ours |
-| `make-lists.ts` | Payload docs, "plugin", "blocks", Next.js docs | Nothing reads folders in a config that two programs load |
 | Two folder checks | Payload's `folders/hooks` | Payload allows both |
 | Cleaning SVG in a hook | svgo (22,894 stars, 230 million downloads a month, MIT) does the cleaning; the hook only calls it | Payload refuses but does not clean |
 | `shopItems` field | Payload's relationship field | It only knows Payload's own collections |

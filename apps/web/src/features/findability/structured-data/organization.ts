@@ -1,9 +1,10 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { OrganizationLeaf } from 'schema-dts';
 
-import { nodeId, NodeName } from './ids';
 import {
     fullAddress,
+    nodeId,
+    NodeName,
     otherNames,
     phone,
     pictureNode,
@@ -11,8 +12,8 @@ import {
     type ShopFacts,
     STORE_NAME,
     summary,
+    withoutEmpty,
 } from './shop-facts';
-import { withoutEmpty } from './without-empty';
 
 const KVK_SCHEME = '0106';
 

@@ -7,15 +7,15 @@ import { searchSite } from '~/features/search/server';
 const {
     countSearchWord,
     liteClient,
+    readSearchPages,
     readSettings,
-    searchContent,
     searchForHits,
     searchShop,
 } = vi.hoisted(() => ({
     countSearchWord: vi.fn(),
     liteClient: vi.fn(),
+    readSearchPages: vi.fn(),
     readSettings: vi.fn(),
-    searchContent: vi.fn(),
     searchForHits:
         vi.fn<
             (asked: {
@@ -29,7 +29,7 @@ vi.mock('algoliasearch/lite', () => ({ liteClient }));
 vi.mock('next/cache', () => ({
     unstable_cache: (read: () => Promise<unknown>) => read,
 }));
-vi.mock('~/server/content', () => ({ searchContent }));
+vi.mock('~/server/content', () => ({ readSearchPages }));
 vi.mock('~/server/shop', () => ({
     countSearchWord,
     readSettings,
@@ -49,6 +49,20 @@ const THEIRS = {
     packageIds: ['pack_1'],
     pageIds: ['3'],
 };
+
+function pageOf(id: string, title: string, values: object = {}): object {
+    return {
+        address: '/invented/',
+        group: id.split('-')[0],
+        id,
+        image: null,
+        summary: '',
+        text: '',
+        title,
+        topics: [],
+        ...values,
+    };
+}
 
 function setSearch(values: object = {}): void {
     readSettings.mockResolvedValue({
@@ -83,10 +97,12 @@ beforeEach(() => {
     searchShop
         .mockReset()
         .mockResolvedValue({ dishIds: ['dish_own'], packageIds: ['pack_own'] });
-    searchContent.mockReset().mockResolvedValue([
-        { collection: 'pages', id: '3' },
-        { collection: 'articles', id: '7' },
-    ]);
+    readSearchPages
+        .mockReset()
+        .mockResolvedValue([
+            pageOf('pages-3', 'Over kip'),
+            pageOf('articles-7', 'Kip bewaren'),
+        ]);
 });
 
 afterEach(() => {
@@ -173,7 +189,7 @@ describe('our own search takes over', () => {
             searchSite('kip', [ListGroup.Dishes]),
         ).resolves.toMatchObject({ dishIds: ['dish_own'], pageIds: [] });
         expect(searchShop).toHaveBeenCalledWith({ kind: 'dish', word: 'kip' });
-        expect(searchContent).not.toHaveBeenCalled();
+        expect(readSearchPages).not.toHaveBeenCalled();
     });
 
     it.each(['a'.repeat(101), 'b'.repeat(31)])(
@@ -186,6 +202,40 @@ describe('our own search takes over', () => {
             expect(searchShop).not.toHaveBeenCalled();
         },
     );
+});
+
+describe('our own search in pages and articles', () => {
+    beforeEach(() => {
+        setSearch({ enabled: false });
+        readSearchPages.mockResolvedValue([
+            pageOf('pages-1', 'Halal grill', { text: 'Döner van kip.' }),
+            pageOf('pages-2', 'Catering', { summary: 'KIPSCHOTEL en meer' }),
+            pageOf('articles-3', 'Zo bak je kip', { topics: ['Halal'] }),
+            pageOf('articles-4', 'Alles over kip'),
+            pageOf('articles-5', 'Pizzadeeg'),
+        ]);
+    });
+
+    it.each([
+        ['kip', ['4', '3'], ['2', '1']],
+        ['kip halal', ['3'], ['1']],
+        ['DÖNER', [], ['1']],
+        ['doner', [], []],
+    ])(
+        'finds every word of "%s", in any part and by title',
+        async (word, articleIds, pageIds) => {
+            await expect(searchSite(word)).resolves.toMatchObject({
+                articleIds,
+                pageIds,
+            });
+        },
+    );
+
+    it('gives only the wanted kind', async () => {
+        await expect(
+            searchSite('kip', [ListGroup.Articles]),
+        ).resolves.toMatchObject({ articleIds: ['4', '3'], pageIds: [] });
+    });
 });
 
 it('gives no answer when both fail', async () => {

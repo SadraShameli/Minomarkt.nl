@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { CONTENT_ACCESS } from '~/content/access/content';
+import { CONTENT_ACCESS } from '~/content/access';
 
 export const questionGroups: CollectionConfig = {
     access: CONTENT_ACCESS,

@@ -1,11 +1,13 @@
 import { Weekday } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { cateringNode } from '~/features/findability/structured-data/catering';
 import { organizationNode } from '~/features/findability/structured-data/organization';
+import {
+    cateringNode,
+    websiteNode,
+} from '~/features/findability/structured-data/pages';
 import { restaurantNode } from '~/features/findability/structured-data/restaurant';
 import { storeNode } from '~/features/findability/structured-data/store';
-import { websiteNode } from '~/features/findability/structured-data/website';
 
 import { facts, SITE, withSettings } from './facts';
 

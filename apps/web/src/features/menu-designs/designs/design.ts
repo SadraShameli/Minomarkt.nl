@@ -1,6 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
 
-import type { MenuDesignKind } from '~/content/collections/menu-designs';
 import type {
     DesignSettings,
     DesignValues,
@@ -16,7 +15,7 @@ export const DesignKey = {
     Table: 'table',
     GrillMenu: 'grillmenu',
     MenuCard: 'menucard',
-} as const satisfies typeof MenuDesignKind;
+} as const;
 
 export type DesignKey = (typeof DesignKey)[keyof typeof DesignKey];
 

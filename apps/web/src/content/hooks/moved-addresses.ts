@@ -2,9 +2,9 @@ import {
     type CollectionAfterChangeHook,
     type CollectionBeforeChangeHook,
     type CollectionBeforeValidateHook,
-    type CollectionConfig,
+    type Payload,
     type PayloadRequest,
-    type Plugin,
+    type RequiredDataFromCollectionSlug,
     ValidationError,
 } from 'payload';
 import * as z from 'zod';
@@ -21,12 +21,11 @@ import { environment } from '~/environment';
 import { addressOf } from '~/server/content-address';
 
 const REDIRECTS = 'redirects';
-const AFTER_THE_REDIRECTS = 1;
 const MOST_STEPS = 5;
 const PUBLISHED = 'published';
 const ARTICLE_FOLDER = /^\/kennisbank\/([^/]+)\/$/;
 
-const MovedCollection = {
+export const MovedCollection = {
     Pages: 'pages',
     Articles: 'articles',
 } as const;
@@ -72,6 +71,13 @@ const Redirect = z.object({
     }),
 });
 type Redirect = z.infer<typeof Redirect>;
+
+const StoredRedirect = Redirect.extend({ id: Id, madeBy: z.enum(MadeBy) });
+
+interface ContentDoor {
+    readonly payload: Payload;
+    readonly req?: PayloadRequest;
+}
 
 const REFUSALS = {
     circle: 'Deze doorverwijzing komt weer bij zichzelf uit. Kies een andere bestemming.',
@@ -127,26 +133,27 @@ async function findLastLiveAddress(
     return readLiveAddress(collection, docs[0]?.version);
 }
 
-async function findRedirect(
-    req: PayloadRequest,
+export async function findRedirect(
+    { payload, req }: ContentDoor,
     from: string,
-): Promise<(Redirect & { id: Id }) | null> {
-    const { docs } = await req.payload.find({
+): Promise<z.infer<typeof StoredRedirect> | null> {
+    const { docs } = await payload.find({
         collection: REDIRECTS,
         depth: 0,
         limit: 1,
         req,
         where: { from: { equals: from } },
     });
-    return docs[0] === undefined
-        ? null
-        : Redirect.extend({ id: Id }).parse(docs[0]);
+    return docs[0] === undefined ? null : StoredRedirect.parse(docs[0]);
 }
 
-async function switchOff(req: PayloadRequest, from: string): Promise<void> {
-    const redirect = await findRedirect(req, from);
+export async function switchOffRedirect(
+    { payload, req }: ContentDoor,
+    from: string,
+): Promise<void> {
+    const redirect = await findRedirect({ payload, req }, from);
     if (redirect?.on === true) {
-        await req.payload.update({
+        await payload.update({
             collection: REDIRECTS,
             data: { on: false },
             id: redirect.id,
@@ -155,38 +162,36 @@ async function switchOff(req: PayloadRequest, from: string): Promise<void> {
     }
 }
 
-async function redirectTo(
-    req: PayloadRequest,
+export async function makeRedirect(
+    { payload, req }: ContentDoor,
     from: string,
-    collection: MovedCollection,
-    id: number,
+    to: RequiredDataFromCollectionSlug<typeof REDIRECTS>['to'],
 ): Promise<void> {
     const data = {
         from,
         madeBy: MadeBy.Itself,
         on: true,
-        to: {
-            reference: { relationTo: collection, value: id },
-            type: RedirectTarget.Content,
-        },
+        to,
         type: RedirectPeriod.Lasting,
     };
-    const known = await findRedirect(req, from);
-    await (known === null
-        ? req.payload.create({ collection: REDIRECTS, data, req })
-        : req.payload.update({
-              collection: REDIRECTS,
-              data,
-              id: known.id,
-              req,
-          }));
+    const known = await findRedirect({ payload, req }, from);
+    if (known === null) {
+        await payload.create({ collection: REDIRECTS, data, req });
+    } else if (known.on !== true || known.madeBy !== MadeBy.Owner) {
+        await payload.update({
+            collection: REDIRECTS,
+            data,
+            id: known.id,
+            req,
+        });
+    }
 }
 
 function keyOf(collection: MovedCollection, id: Id): string {
     return `last-live-address:${collection}:${id}`;
 }
 
-function rememberLastAddress(
+export function rememberLastAddress(
     collection: MovedCollection,
 ): CollectionBeforeChangeHook {
     return async ({ data, operation, originalDoc, req }) => {
@@ -202,13 +207,16 @@ function rememberLastAddress(
     };
 }
 
-function followMove(collection: MovedCollection): CollectionAfterChangeHook {
+export function followMove(
+    collection: MovedCollection,
+): CollectionAfterChangeHook {
     return async ({ doc, req }) => {
         const address = readLiveAddress(collection, doc);
         if (address === null) {
             return;
         }
-        await switchOff(req, address);
+        const door = { payload: req.payload, req };
+        await switchOffRedirect(door, address);
         const { id } = Moved.parse(doc);
         const last = req.context[keyOf(collection, id)];
         if (
@@ -216,7 +224,10 @@ function followMove(collection: MovedCollection): CollectionAfterChangeHook {
             last !== address &&
             last !== HOME_ADDRESS
         ) {
-            await redirectTo(req, last, collection, id);
+            await makeRedirect(door, last, {
+                reference: { relationTo: collection, value: id },
+                type: RedirectTarget.Content,
+            });
         }
     };
 }
@@ -285,14 +296,14 @@ async function findRefusal(
         if (step > MOST_STEPS) {
             return REFUSALS.long;
         }
-        const next = await findRedirect(req, goal);
+        const next = await findRedirect({ payload: req.payload, req }, goal);
         const isFollowed = next?.on === true && next.id !== redirect.id;
         goal = isFollowed ? await goalOf(req, next.to) : null;
     }
     return (await isLive(req, from)) ? REFUSALS.live : null;
 }
 
-const refuseCircle: CollectionBeforeValidateHook = async ({
+export const refuseCircle: CollectionBeforeValidateHook = async ({
     data,
     originalDoc,
     req,
@@ -316,40 +327,3 @@ const refuseCircle: CollectionBeforeValidateHook = async ({
     }
     return data;
 };
-
-function withHooks(collection: CollectionConfig): CollectionConfig {
-    const { hooks = {}, slug } = collection;
-    if (slug === REDIRECTS) {
-        return {
-            ...collection,
-            hooks: {
-                ...hooks,
-                beforeValidate: [...(hooks.beforeValidate ?? []), refuseCircle],
-            },
-        };
-    }
-    const moved = Object.values(MovedCollection).find((name) => name === slug);
-    if (moved === undefined) {
-        return collection;
-    }
-    return {
-        ...collection,
-        hooks: {
-            ...hooks,
-            afterChange: [...(hooks.afterChange ?? []), followMove(moved)],
-            beforeChange: [
-                ...(hooks.beforeChange ?? []),
-                rememberLastAddress(moved),
-            ],
-        },
-    };
-}
-
-function addHooks({ collections = [], ...config }: Parameters<Plugin>[0]) {
-    return { ...config, collections: collections.map(withHooks) };
-}
-
-export const movedAddresses: Plugin = Object.assign(addHooks, {
-    order: AFTER_THE_REDIRECTS,
-    slug: 'moved-addresses',
-});

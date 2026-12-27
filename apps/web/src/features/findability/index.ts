@@ -36,8 +36,6 @@ export {
 } from './metadata';
 export { hasOwnHead } from './own-head';
 export { StructuredData } from './structured-data';
-export { articleNode } from './structured-data/article';
-export { cateringNode } from './structured-data/catering';
 export { dishNode } from './structured-data/dish';
 export {
     aboutPageNode,
@@ -47,11 +45,15 @@ export { listNode } from './structured-data/list';
 export { menuNode, type ShownCategory } from './structured-data/menu';
 export { organizationNode } from './structured-data/organization';
 export { packageNode } from './structured-data/package';
-export { questionsNode } from './structured-data/questions';
+export {
+    articleNode,
+    cateringNode,
+    questionsNode,
+    websiteNode,
+} from './structured-data/pages';
 export { restaurantNode } from './structured-data/restaurant';
 export type { ShopFacts } from './structured-data/shop-facts';
 export { type DescribedPage, storeNode } from './structured-data/store';
-export { websiteNode } from './structured-data/website';
 export {
     dishTitle,
     missingPageTitle,

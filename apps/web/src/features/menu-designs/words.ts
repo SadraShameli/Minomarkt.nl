@@ -135,3 +135,7 @@ export function countWord(
 ): string {
     return `${count} ${word(count === 1 ? names.one : names.many)}`;
 }
+
+export function withDots(parts: readonly string[]): string {
+    return parts.filter((part) => part !== '').join(' · ');
+}

@@ -1,7 +1,12 @@
-import type { CollectionConfig, Config, PayloadRequest } from 'payload';
+import type { PayloadRequest } from 'payload';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { movedAddresses } from '~/content/plugins/moved-addresses';
+import {
+    followMove,
+    MovedCollection,
+    refuseCircle,
+    rememberLastAddress,
+} from '~/content/hooks/moved-addresses';
 
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
@@ -15,19 +20,11 @@ const PAGE = 1;
 
 let live: Record<string, Row[]>;
 let versions: Row[];
-let config: Config;
 
 function rows(collection: string): Row[] {
     return (live[collection] ??= []);
 }
 
-function hooksOf(slug: string, kind: string): Hook[] {
-    const found = config.collections?.find(
-        (collection) => collection.slug === slug,
-    );
-    const hooks = found?.hooks as Record<string, Hook[]> | undefined;
-    return hooks?.[kind] ?? [];
-}
 
 const payload = {
     count: async ({
@@ -91,13 +88,11 @@ function makeRequest(): PayloadRequest {
 }
 
 async function saveRedirect(data: Data, originalDoc?: Row): Promise<void> {
-    for (const hook of hooksOf('redirects', 'beforeValidate')) {
-        await hook({ data, originalDoc, req: makeRequest() });
-    }
+    await (refuseCircle as Hook)({ data, originalDoc, req: makeRequest() });
 }
 
 async function save(
-    collection: string,
+    collection: MovedCollection,
     id: number,
     data: Data,
     latest: Data = {},
@@ -106,9 +101,8 @@ async function save(
     const row = rows(collection).find((candidate) => candidate.id === id);
     const operation = row ? 'update' : 'create';
     const originalDoc = row && { ...row, ...latest };
-    for (const hook of hooksOf(collection, 'beforeChange')) {
-        await hook({ data, operation, originalDoc, req });
-    }
+    const remember = rememberLastAddress(collection) as Hook;
+    await remember({ data, operation, originalDoc, req });
     const doc: Row = { ...originalDoc, ...data, id };
     if (doc._status !== 'draft') {
         live[collection] = [
@@ -116,13 +110,11 @@ async function save(
             doc,
         ];
     }
-    for (const hook of hooksOf(collection, 'afterChange')) {
-        await hook({ doc, operation, req });
-    }
+    await (followMove(collection) as Hook)({ doc, operation, req });
 }
 
 function publish(address: string, id = PAGE): Promise<void> {
-    return save('pages', id, { _status: 'published', address });
+    return save(MovedCollection.Pages, id, { _status: 'published', address });
 }
 
 function redirects(): Data[] {
@@ -137,24 +129,9 @@ function byOwner(from: string, url: string, on = true): Data {
     return { from, madeBy: 'owner', on, to: { type: 'custom', url } };
 }
 
-beforeEach(async () => {
+beforeEach(() => {
     live = {};
     versions = [];
-    const names = ['pages', 'articles', 'menus', 'redirects'];
-    config = await movedAddresses({
-        collections: names.map((slug): CollectionConfig => ({
-            fields: [],
-            slug,
-        })),
-    } as unknown as Config);
-});
-
-describe('the plugin', () => {
-    it('runs after the one that makes the redirects', () => {
-        expect(movedAddresses.order).toBeGreaterThan(0);
-        expect(hooksOf('redirects', 'beforeValidate')).toHaveLength(1);
-        expect(hooksOf('menus', 'afterChange')).toHaveLength(0);
-    });
 });
 
 describe('a page that gets another address', () => {
@@ -181,10 +158,13 @@ describe('a page that gets another address', () => {
 
     it('waits until the draft goes live, also when that was planned', async () => {
         await publish('een');
-        await save('pages', PAGE, { _status: 'draft', address: 'twee' });
+        await save(MovedCollection.Pages, PAGE, {
+            _status: 'draft',
+            address: 'twee',
+        });
         expect(redirects()).toEqual([]);
         await save(
-            'pages',
+            MovedCollection.Pages,
             PAGE,
             { _status: 'published' },
             { _status: 'draft', address: 'twee' },
@@ -217,8 +197,11 @@ describe('a page that gets another address', () => {
 describe('articles', () => {
     it('use their own folder', async () => {
         const live = { _status: 'published' };
-        await save('articles', 5, { ...live, address: 'deeg' });
-        await save('articles', 5, { ...live, address: 'pizzadeeg' });
+        await save(MovedCollection.Articles, 5, { ...live, address: 'deeg' });
+        await save(MovedCollection.Articles, 5, {
+            ...live,
+            address: 'pizzadeeg',
+        });
         expect(redirects()).toEqual([
             { from: '/kennisbank/deeg/', on: true, to: 5 },
         ]);
@@ -236,6 +219,21 @@ describe('something new on an old address', () => {
 });
 
 describe('a redirect of the owner', () => {
+    it('is left alone while it is on, and taken over when it is off', async () => {
+        await publish('een');
+        live.redirects = [{ ...byOwner('/een/', '/menu/'), id: 1 }];
+        await publish('twee');
+        expect(rows('redirects')).toMatchObject([
+            { from: '/een/', madeBy: 'owner', on: true },
+        ]);
+        live.pages = [{ _status: 'published', address: 'een', id: PAGE }];
+        live.redirects = [{ ...byOwner('/een/', '/menu/', false), id: 1 }];
+        await publish('twee');
+        expect(rows('redirects')).toMatchObject([
+            { from: '/een/', madeBy: 'itself', on: true },
+        ]);
+    });
+
     it.each([
         ['to itself', byOwner('/a/', '/a/')],
         ['to itself, written differently', byOwner('A', '/a?x=1')],

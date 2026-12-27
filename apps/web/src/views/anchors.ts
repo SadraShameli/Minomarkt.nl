@@ -3,14 +3,14 @@ import * as z from 'zod';
 import { ANCHOR } from '~/content/fields/anchor';
 import type { ContentBlock, TextNode } from '~/server/content';
 
+import { BlockNode } from './parts/block-values';
 import type { PageContent } from './types';
 
-const Block = z.looseObject({ blockType: z.string(), id: z.string() });
 const Anchor = z.string().transform((name) => name.replaceAll('#', '').trim());
 
 function blocksIn(node: TextNode): ContentBlock[] {
     if (node.type === 'block') {
-        return [Block.parse(node.fields)];
+        return [BlockNode.parse(node).fields];
     }
     return (node.children ?? []).flatMap(blocksIn);
 }

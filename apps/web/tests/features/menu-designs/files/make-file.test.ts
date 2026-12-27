@@ -5,12 +5,11 @@ import { tableSettings } from '~/content/designs/table';
 import { readDesignValues } from '~/features/menu-designs';
 import { DesignKey } from '~/features/menu-designs/designs/design';
 import type { MenuFile } from '~/features/menu-designs/files/file-names';
+import { makeMenuFile } from '~/features/menu-designs/files/make-file';
 import {
-    knownDesigns,
-    makeMenuFile,
-} from '~/features/menu-designs/files/make-file';
-import { FileType } from '~/features/menu-designs/format/file-type';
-import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
+    FileType,
+    ScreenTheme,
+} from '~/features/menu-designs/format/screen-format';
 import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
 
 import { sampleItem } from '../menu/sample-item';
@@ -96,20 +95,6 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-describe('the designs of which a file can be asked', () => {
-    it('name their screens, except the one that counts them later', () => {
-        expect(knownDesigns(loadedWith('Kip'))).toEqual([
-            {
-                address: 'tafelmenu',
-                isPrinted: true,
-                screens: ['grill', 'kapsalon'],
-            },
-            { address: 'tv-creme', isPrinted: false, screens: ['grill'] },
-            { address: 'tv-klassiek', isPrinted: false, screens: null },
-        ]);
-    });
-});
-
 describe('a menu file', () => {
     it('is asked with its paper', async () => {
         render.mockImplementation(async () => new Response('%PDF'));
@@ -138,6 +123,20 @@ describe('a menu file', () => {
             scale: 2,
             size: { heightPx: 1080, widthPx: 1920 },
         });
+    });
+
+    it.each([
+        ['an unknown design', { address: 'verzonnen' }],
+        ['a document of a TV screen', { address: 'tv-creme' }],
+    ])('is not asked for %s', async (_name, changes) => {
+        const made = await makeMenuFile(
+            { ...FILE, ...changes },
+            loadedWith('nothing'),
+        );
+        expect(made.fault).toEqual({
+            text: 'het bestand kon niet worden gemaakt.',
+        });
+        expect(render).not.toHaveBeenCalled();
     });
 
     it('names the photo that did not load', async () => {

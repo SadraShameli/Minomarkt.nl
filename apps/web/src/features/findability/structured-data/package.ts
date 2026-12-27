@@ -8,8 +8,12 @@ import type { ProductLeaf } from 'schema-dts';
 
 import { categoriesOf, SHOP_BRAND } from './dish';
 import { offerNode, OfferState, requiredChoicesCents } from './offer';
-import { fullAddress, photoAddress, type ShopFacts } from './shop-facts';
-import { withoutEmpty } from './without-empty';
+import {
+    fullAddress,
+    photoAddress,
+    type ShopFacts,
+    withoutEmpty,
+} from './shop-facts';
 
 interface ShownPackage {
     readonly address: string;

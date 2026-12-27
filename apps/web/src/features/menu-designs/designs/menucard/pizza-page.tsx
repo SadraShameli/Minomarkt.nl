@@ -1,11 +1,15 @@
 import { Facts } from '~/features/menu-designs/kit/items/index';
 import { PIZZA_FACT_GROUPS } from '~/features/menu-designs/menu/fact';
+import { sectionsOf } from '~/features/menu-designs/menu/sections';
 
-import { CardColumn, CardDivider, CardPage } from './card-page';
+import {
+    CardColumn,
+    CardDivider,
+    CardPage,
+    type CardSource,
+} from './card-page';
 import { CardSections } from './card-section';
 import { flowColumns } from './flow-columns';
-import { sectionsOf } from './sections';
-import type { CardSource } from './source';
 
 export function PizzaPage({ menu, values }: CardSource) {
     const categoryIds = values.menucard_pizza_categories;

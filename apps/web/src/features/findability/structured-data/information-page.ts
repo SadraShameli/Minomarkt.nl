@@ -2,9 +2,15 @@ import type { AboutPageLeaf, ContactPageLeaf } from 'schema-dts';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 
-import { nodeId, NodeName, referTo } from './ids';
-import { fullAddress, pictureNode, type ShopFacts } from './shop-facts';
-import { withoutEmpty } from './without-empty';
+import {
+    fullAddress,
+    nodeId,
+    NodeName,
+    pictureNode,
+    referTo,
+    type ShopFacts,
+    withoutEmpty,
+} from './shop-facts';
 
 interface InformationPage {
     readonly address: string;

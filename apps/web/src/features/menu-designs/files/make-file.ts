@@ -4,13 +4,12 @@ import * as z from 'zod';
 
 import { environment } from '~/environment';
 import { DESIGNS } from '~/features/menu-designs/designs/registry';
-import { FileType } from '~/features/menu-designs/format/file-type';
+import { FileType } from '~/features/menu-designs/format/screen-format';
 import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
-import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 
 import { designPagePath, PageFaultKind, readFault } from './design-page';
 import { type FileFault, NOT_MADE, photoFault } from './file-fault';
-import type { KnownDesign, MenuFile } from './file-names';
+import type { MenuFile } from './file-names';
 
 const RENDER_WAITS_MS = 25_000;
 
@@ -29,21 +28,6 @@ class UnmadeFile extends Error {
         super(text, options);
         this.name = 'UnmadeFile';
     }
-}
-
-export function knownDesigns({ designs, menu }: LoadedDesigns): KnownDesign[] {
-    const index = indexMenu(menu);
-    return designs.map(({ address, key, values }) => {
-        const { format, screens } = DESIGNS[key];
-        return {
-            address,
-            isPrinted: format.page !== null,
-            screens:
-                screens?.({ menu: index, values }).map(
-                    (screen) => screen.key,
-                ) ?? null,
-        };
-    });
 }
 
 async function readRefusal(response: Response): Promise<UnmadeFile> {
@@ -95,17 +79,20 @@ export async function makeMenuFile(
     const {
         format: { heightPx, page, pictureScale, widthPx },
     } = DESIGNS[design.key];
+    const isDocument = file.type === FileType.Pdf;
+    if (isDocument && page === null) {
+        return { content: null, fault: NOT_MADE };
+    }
     const path = designPagePath(file);
     try {
         return {
-            content:
-                file.type === FileType.Pdf && page !== null
-                    ? await askRender('pdf', { paper: page, path })
-                    : await askRender('image', {
-                          path,
-                          scale: pictureScale,
-                          size: { heightPx, widthPx },
-                      }),
+            content: isDocument
+                ? await askRender('pdf', { paper: page, path })
+                : await askRender('image', {
+                      path,
+                      scale: pictureScale,
+                      size: { heightPx, widthPx },
+                  }),
             fault: null,
         };
     } catch (error) {

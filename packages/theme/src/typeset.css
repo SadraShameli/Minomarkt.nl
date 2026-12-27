@@ -105,7 +105,7 @@
                     )
             )
         ) {
-        &:where(p, ul, ol, dl, details, pre, h4, h5, h6, .typeset-scroll) {
+        &:where(p, ul, ol, h4, h5, h6, .typeset-scroll) {
             margin-block: var(--typeset-flow) 0;
         }
 
@@ -113,7 +113,7 @@
             display: none;
         }
 
-        &:where(figure, blockquote, table, img, video, iframe) {
+        &:where(figure, blockquote, table, img) {
             margin-block: var(--typeset-block-flow) 0;
         }
 
@@ -169,17 +169,6 @@
 
         &:where(h1, h2, h3) {
             hyphens: manual;
-        }
-
-        &:where(mark) {
-            background-color: var(--color-primary-200);
-            color: inherit;
-            padding: 0.05em 0.15em;
-        }
-
-        &:where(abbr[title]) {
-            cursor: help;
-            text-decoration: underline dotted;
         }
 
         &:where(ul, ol) {
@@ -239,29 +228,6 @@
             margin-block-start: 0;
         }
 
-        &:where(summary, dt) {
-            font-weight: 700;
-        }
-
-        &:where(kbd, code) {
-            background-color: var(--color-primary-100);
-            border-radius: var(--radius-xs);
-            font-size: 0.85em;
-            padding: 0.125em 0.35em;
-        }
-
-        &:where(pre) {
-            background-color: var(--color-primary-100);
-            border-radius: var(--radius-corner-21-24);
-            overflow-x: auto;
-            padding: 20px;
-        }
-
-        &:where(pre code) {
-            background-color: transparent;
-            padding: 0;
-        }
-
         &:where(blockquote) {
             background-color: var(--color-primary-100);
             border-radius: var(--radius-corner-24-28);
@@ -279,13 +245,6 @@
             margin-block-start: var(--spacing-space-9-10);
         }
 
-        &:where(cite) {
-            display: block;
-            font-size: var(--text-15-16);
-            font-weight: 500;
-            margin-block-start: var(--spacing-space-11-12);
-        }
-
         &:where(hr) {
             background-color: var(--color-primary-200);
             border: 0;
@@ -294,54 +253,11 @@
             margin-block: var(--spacing-space-30-36);
         }
 
-        &:where(img, video, iframe) {
+        &:where(img) {
             border-radius: var(--radius-corner-24-28);
             display: block;
             height: auto;
             max-width: 100%;
-        }
-
-        &:where(iframe) {
-            aspect-ratio: 16 / 9;
-            border: 0;
-            width: 100%;
-        }
-
-        &:where(figcaption, caption) {
-            color: var(--color-primary-900);
-            font-size: var(--text-15-16);
-            line-height: 1.4;
-            margin-block-start: var(--spacing-space-9-10);
-            text-align: start;
-        }
-
-        &:where(caption) {
-            caption-side: bottom;
-        }
-
-        &:where(.aligncenter) {
-            display: table;
-            margin-inline: auto;
-        }
-
-        &:where(.alignleft, .alignright) {
-            @media (width >= 801px) {
-                max-width: 50%;
-            }
-        }
-
-        &:where(.alignleft) {
-            @media (width >= 801px) {
-                float: left;
-                margin-inline-end: 20px;
-            }
-        }
-
-        &:where(.alignright) {
-            @media (width >= 801px) {
-                float: right;
-                margin-inline-start: 20px;
-            }
         }
 
         &:where(.typeset-scroll) {

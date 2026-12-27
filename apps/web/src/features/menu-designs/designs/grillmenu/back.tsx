@@ -19,10 +19,10 @@ import { PriceBadge } from '~/features/menu-designs/kit/price-badge';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
+import { sectionsOf } from '~/features/menu-designs/menu/sections';
 import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { sectionsOf } from './balance';
 import { LABEL, LINE, SHEET, STRONG } from './looks';
 
 const COLUMNS =
@@ -62,12 +62,12 @@ function BackColumn({
             className="flex min-h-0 min-w-0 flex-col gap-[calc(26px*var(--kit-fit,1))] overflow-hidden"
             data-fit-column
         >
-            {sectionsOf(menu, categoryIds).map(({ id, items, name }) => (
+            {sectionsOf(menu, categoryIds).map(({ category, items }) => (
                 <section
                     className="flex flex-col [--kit-title-size:16px] [--kit-title-space:4px]"
-                    key={id}
+                    key={category.id}
                 >
-                    <SectionTitle hasLine title={name} />
+                    <SectionTitle hasLine title={category.name} />
                     <GroupedItems items={items} />
                 </section>
             ))}

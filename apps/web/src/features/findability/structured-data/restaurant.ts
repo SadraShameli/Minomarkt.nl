@@ -1,20 +1,21 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { RestaurantLeaf } from 'schema-dts';
 
-import { nodeId, NodeName } from './ids';
-import { localBusiness } from './local-business';
 import { otherHours, weekHours } from './opening-hours';
 import {
     CURRENCY,
     fullAddress,
+    localBusiness,
     mapsAddress,
+    nodeId,
+    NodeName,
     otherNames,
     photoAddress,
     profiles,
     type ShopFacts,
     summary,
+    withoutEmpty,
 } from './shop-facts';
-import { withoutEmpty } from './without-empty';
 
 const PICKUP = 'http://purl.org/goodrelations/v1#DeliveryModePickUp';
 

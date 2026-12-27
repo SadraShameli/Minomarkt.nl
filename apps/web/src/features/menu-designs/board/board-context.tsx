@@ -21,8 +21,10 @@ import type {
     DesignSource,
 } from '~/features/menu-designs/designs/design';
 import { DESIGNS } from '~/features/menu-designs/designs/registry';
-import type { FileType } from '~/features/menu-designs/format/file-type';
-import type { ScreenTheme } from '~/features/menu-designs/format/screen-format';
+import type {
+    FileType,
+    ScreenTheme,
+} from '~/features/menu-designs/format/screen-format';
 import type {
     LoadedDesign,
     LoadedDesigns,

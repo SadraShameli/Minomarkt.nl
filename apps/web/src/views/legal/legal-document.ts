@@ -2,6 +2,7 @@ import * as z from 'zod';
 
 import type { TextNode, TextView } from '~/server/content';
 import { anchorsOf } from '~/views/anchors';
+import { BlockNode } from '~/views/parts/block-values';
 import { HEADING_ID } from '~/views/parts/headings';
 import type { PageContent } from '~/views/types';
 
@@ -10,9 +11,6 @@ export const CONSENT_ANCHOR = 'toestemming';
 
 const ITALIC = 2;
 
-const Block = z.object({
-    fields: z.object({ blockType: z.string(), id: z.string() }),
-});
 const Heading = z.object({ [HEADING_ID]: z.string().optional() });
 const Letters = z.object({ format: z.number(), text: z.string() });
 
@@ -55,7 +53,7 @@ export function consentPlace(
         if (node.type === 'heading') {
             heading = Heading.parse(node)[HEADING_ID];
         }
-        const block = Block.safeParse(node).data?.fields;
+        const block = BlockNode.safeParse(node).data?.fields;
         if (block?.blockType === CONSENT_BLOCK) {
             return heading ?? anchorsOf(page).get(block.id) ?? null;
         }

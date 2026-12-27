@@ -1,6 +1,7 @@
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 
 import { Item } from '~/components/ui/item';
+import { phoneText } from '~/lib/phone-text';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -30,15 +31,9 @@ const USUAL_PARTS: readonly ContactPart[] = [
     ContactPart.Phone,
     ContactPart.Email,
 ];
-const COUNTRY = /^\+31/;
-const PHONE_GROUPS = /^(\d{3})(\d{3})(\d{4})$/;
 
 export function phoneInGroups(phone: string): string {
-    const grouped = phone
-        .replace(COUNTRY, '0')
-        .replace(PHONE_GROUPS, '$1 $2 $3');
-
-    return unbroken(grouped);
+    return unbroken(phoneText(phone));
 }
 
 function detailsOf(

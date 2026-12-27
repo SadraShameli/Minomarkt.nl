@@ -7,9 +7,13 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { CoolingOff } from '@minomarkt/shared/values/order';
 import type { MerchantReturnPolicy, OfferLeaf } from 'schema-dts';
 
-import { NodeName, referTo } from './ids';
-import { COUNTRY, CURRENCY } from './shop-facts';
-import { withoutEmpty } from './without-empty';
+import {
+    COUNTRY,
+    CURRENCY,
+    NodeName,
+    referTo,
+    withoutEmpty,
+} from './shop-facts';
 
 const COOLING_OFF_DAYS = 14;
 

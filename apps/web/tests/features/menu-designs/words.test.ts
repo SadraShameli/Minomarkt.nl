@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { countWord, word } from '~/features/menu-designs/words';
+import { countWord, withDots, word } from '~/features/menu-designs/words';
 
 const SCREENS = { many: 'screen_many', one: 'screen_one' } as const;
 const PAGES = { many: 'page_many', one: 'page_one' } as const;
@@ -22,5 +22,10 @@ describe('the words of the menu designs', () => {
         expect(countWord(3, SCREENS)).toBe('3 schermen');
         expect(countWord(0, PAGES)).toBe("0 pagina's");
         expect(countWord(1, PAGES)).toBe('1 pagina');
+    });
+
+    it('puts a dot between the parts that are filled', () => {
+        expect(withDots(['a', '', 'b'])).toBe('a · b');
+        expect(withDots(['', ''])).toBe('');
     });
 });

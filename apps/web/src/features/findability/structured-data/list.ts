@@ -2,9 +2,13 @@ import type { CollectionPageLeaf } from 'schema-dts';
 
 import { isPrivateAddress } from '~/features/measuring';
 
-import { NodeName, referTo } from './ids';
-import { fullAddress, type ShopFacts } from './shop-facts';
-import { withoutEmpty } from './without-empty';
+import {
+    fullAddress,
+    NodeName,
+    referTo,
+    type ShopFacts,
+    withoutEmpty,
+} from './shop-facts';
 
 interface ListedPage {
     readonly address: string;

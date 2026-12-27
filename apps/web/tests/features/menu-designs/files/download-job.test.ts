@@ -10,8 +10,10 @@ import {
 } from '~/features/menu-designs/board/board-state';
 import { createDownloadJob } from '~/features/menu-designs/files/download-job';
 import { photoFault } from '~/features/menu-designs/files/file-fault';
-import { FileType } from '~/features/menu-designs/format/file-type';
-import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
+import {
+    FileType,
+    ScreenTheme,
+} from '~/features/menu-designs/format/screen-format';
 
 import { printDesign, tvDesign } from '../board/sample-board';
 

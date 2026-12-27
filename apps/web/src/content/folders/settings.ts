@@ -1,6 +1,6 @@
 import type { CollectionConfig, Config, SanitizedConfig } from 'payload';
 
-import { ownerOnly } from '~/content/access/owner';
+import { ownerOnly } from '~/content/access';
 
 import { notBelowItself } from './not-below-itself';
 import { onlyEmpty } from './only-empty';

@@ -1,23 +1,9 @@
-import type { Field, GlobalConfig } from 'payload';
+import type { GlobalConfig } from 'payload';
 
-import { GLOBAL_ACCESS } from '~/content/access/global';
+import { GLOBAL_ACCESS } from '~/content/access';
 import { photo } from '~/content/fields/photo';
+import { toggle } from '~/content/fields/toggle';
 import { GLOBAL_VERSIONS } from '~/content/utilities/versions';
-
-function switchField(
-    name: string,
-    label: string,
-    description: string,
-    startsOn: boolean,
-): Field {
-    return {
-        admin: { description },
-        defaultValue: startsOn,
-        label,
-        name,
-        type: 'checkbox',
-    };
-}
 
 export const footer: GlobalConfig = {
     access: GLOBAL_ACCESS,
@@ -49,32 +35,31 @@ export const footer: GlobalConfig = {
             name: 'newsletterText',
             type: 'textarea',
         },
-        switchField(
-            'newsletterForm',
-            'Nieuwsbriefformulier tonen',
-            'Staat dit uit, dan zijn de titel, de beschrijving en het formulier weg.',
-            true,
-        ),
+        toggle({
+            description:
+                'Staat dit uit, dan zijn de titel, de beschrijving en het formulier weg.',
+            label: 'Nieuwsbriefformulier tonen',
+            name: 'newsletterForm',
+        }),
         {
             fields: [
-                switchField(
-                    'showLogo',
-                    'Groot logo tonen',
-                    'Het logo van de zaak, linksonder in de footer.',
-                    false,
-                ),
-                switchField(
-                    'showLogos',
-                    'Logo’s van partners tonen',
-                    'De logo’s die je hierboven kiest.',
-                    true,
-                ),
-                switchField(
-                    'showSocials',
-                    'Social media tonen',
-                    'De knoppen onder Volg ons.',
-                    true,
-                ),
+                toggle({
+                    description:
+                        'Het logo van de zaak, linksonder in de footer.',
+                    label: 'Groot logo tonen',
+                    name: 'showLogo',
+                    startsOn: false,
+                }),
+                toggle({
+                    description: 'De logo’s die je hierboven kiest.',
+                    label: 'Logo’s van partners tonen',
+                    name: 'showLogos',
+                }),
+                toggle({
+                    description: 'De knoppen onder Volg ons.',
+                    label: 'Social media tonen',
+                    name: 'showSocials',
+                }),
             ],
             label: 'Instellingen',
             name: 'settings',

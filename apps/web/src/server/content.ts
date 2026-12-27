@@ -18,11 +18,15 @@ import {
 import { cache } from 'react';
 import * as z from 'zod';
 
-import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
+import {
+    findRedirect,
+    makeRedirect,
+    switchOffRedirect,
+} from '~/content/hooks/moved-addresses';
 import { passOnPhoto } from '~/content/hooks/photo-changed';
 import { blocks } from '~/content/lists/blocks';
 import { designs } from '~/content/lists/designs';
@@ -34,11 +38,11 @@ import {
     RedirectPeriod,
     RedirectTarget,
 } from '~/content/utilities/redirect-values';
+import { DesignKey } from '~/features/menu-designs/designs/design';
 import {
     mayBeFound,
     pageRecord,
     SEARCHED_COLLECTIONS,
-    type SearchedCollection,
 } from '~/features/search/content/page-records';
 import config from '~/payload.config';
 
@@ -192,7 +196,7 @@ const LogoRow = z.object({
 });
 
 const DesignRow = z.looseObject({
-    design: z.enum(MenuDesignKind),
+    design: z.enum(DesignKey),
     id: Key,
     name: z.string(),
 });
@@ -246,13 +250,6 @@ const DraftRow = z.object({
     meta: SearchTexts,
     title: Words,
     updatedAt: z.string(),
-});
-
-const FoundRow = z.object({
-    doc: z.object({
-        relationTo: z.enum(SEARCHED_COLLECTIONS),
-        value: Key,
-    }),
 });
 
 export interface PageSummary {
@@ -346,7 +343,7 @@ export interface MenuItemView extends Omit<MenuLinkView, 'atBottom'> {
 export type MenusView = Readonly<Record<MenuPlace, readonly MenuItemView[]>>;
 
 export interface MenuDesignView {
-    readonly design: MenuDesignKind;
+    readonly design: DesignKey;
     readonly id: Id;
     readonly name: string;
     readonly settings: ContentValues;
@@ -378,11 +375,6 @@ export interface RedirectView {
     readonly goal: RedirectGoal;
     readonly isTemporary: boolean;
     readonly madeBy: MadeBy;
-}
-
-export interface FoundContent {
-    readonly collection: SearchedCollection;
-    readonly id: Id;
 }
 
 export type Draft =
@@ -1166,95 +1158,26 @@ export async function readSearchPages(): Promise<SearchPage[]> {
     return lists.flat();
 }
 
-export async function searchContent(
-    words: readonly string[],
-): Promise<FoundContent[]> {
-    const payload = await getPayload({ config, cron: true });
-    const { docs } = await payload.find({
-        collection: 'search',
-        depth: 0,
-        pagination: false,
-        select: { doc: true },
-        sort: ['-priority', 'title'],
-        where: {
-            and: words.map((word) => ({
-                or: ['title', 'summary', 'topic', 'text'].map((field) => ({
-                    [field]: { like: word },
-                })),
-            })),
-        },
-    });
-    return z
-        .array(FoundRow)
-        .parse(docs)
-        .map(({ doc }) => ({ collection: doc.relationTo, id: doc.value }));
-}
-
-const StoredRedirect = z.object({
-    id: z.union([z.number(), z.string()]),
-    madeBy: z.enum(MadeBy),
-    on: Tick,
-});
-
-async function findRedirectFrom(payload: Payload, from: string) {
-    const { docs } = await payload.find({
-        collection: 'redirects',
-        depth: 0,
-        limit: 1,
-        where: { from: { equals: from } },
-    });
-    return docs[0] === undefined ? null : StoredRedirect.parse(docs[0]);
-}
-
 export async function redirectToShopItem({
     id,
     kind,
     newPath,
     oldPath,
 }: MovedAddress): Promise<void> {
-    const payload = await getPayload({ config, cron: true });
+    const door = { payload: await getPayload({ config, cron: true }) };
     const from = cleanAddress(oldPath);
     const now = cleanAddress(newPath);
-    const atNewAddress = await findRedirectFrom(payload, now);
-    if (atNewAddress?.on === true) {
-        await payload.update({
-            collection: 'redirects',
-            data: { on: false },
-            id: atNewAddress.id,
-        });
-    }
+    await switchOffRedirect(door, now);
     if (from === now) {
         return;
     }
-    const data = {
-        from,
-        madeBy: MadeBy.Itself,
-        on: true,
-        to: { [kind]: id, shopKind: kind, type: RedirectTarget.Shop },
-        type: RedirectPeriod.Lasting,
-    };
-    const change = async (): Promise<boolean> => {
-        const known = await findRedirectFrom(payload, from);
-        if (known === null) {
-            return false;
-        }
-        if (!known.on || known.madeBy !== MadeBy.Owner) {
-            await payload.update({
-                collection: 'redirects',
-                data,
-                id: known.id,
-            });
-        }
-        return true;
-    };
-    if (await change()) {
-        return;
-    }
+    const to = { [kind]: id, shopKind: kind, type: RedirectTarget.Shop };
     try {
-        await payload.create({ collection: 'redirects', data });
+        await makeRedirect(door, from, to);
     } catch (error) {
-        if (!(await change())) {
+        if ((await findRedirect(door, from)) === null) {
             throw error;
         }
+        await makeRedirect(door, from, to);
     }
 }

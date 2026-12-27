@@ -3,6 +3,8 @@ import type { Moment } from '@minomarkt/shared/shapes/basics';
 
 import type { ArticleSummary } from '~/server/content';
 
+import type { ArticleCardFacts } from './article-card';
+
 const WORDS_PER_MINUTE = 200;
 const WORDS_ON_CARD = 24;
 const CUT_OFF = '…';
@@ -29,4 +31,14 @@ export function changedOn({
     return dayOf(new Date(date)) === dayOf(new Date(updatedAt))
         ? null
         : updatedAt;
+}
+
+export function cardsOf(
+    articles: readonly ArticleSummary[],
+): ArticleCardFacts[] {
+    return articles.map((article) => ({
+        ...article,
+        readingTime: readingTime(article.wordCount),
+        summary: shortText(article.summary),
+    }));
 }

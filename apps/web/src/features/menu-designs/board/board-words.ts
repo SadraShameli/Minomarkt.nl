@@ -1,5 +1,5 @@
 import { DesignPurpose } from '~/features/menu-designs/designs/design';
-import { FileType } from '~/features/menu-designs/format/file-type';
+import { FileType } from '~/features/menu-designs/format/screen-format';
 import { countWord, type Word, word } from '~/features/menu-designs/words';
 
 import { type DownloadFault, FaultReason } from './board-state';

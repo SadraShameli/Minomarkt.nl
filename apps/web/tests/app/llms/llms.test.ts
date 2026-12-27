@@ -10,7 +10,6 @@ const { readers, SITE } = vi.hoisted(() => ({
         readPageLinks: vi.fn(),
         readPages: vi.fn(),
         readSettings: vi.fn(),
-        readStatus: vi.fn(),
     },
     SITE: 'https://shop.example.test',
 }));
@@ -25,15 +24,18 @@ vi.mock('~/server/content', () => ({
 vi.mock('~/server/shop', () => ({
     readMenu: readers.readMenu,
     readSettings: readers.readSettings,
-    readStatus: readers.readStatus,
 }));
 
-const pickupHours = Object.values(Weekday).map((weekday) => ({
+const days = Object.values(Weekday).map((day) => ({
     closed: false,
     closes: '21:00',
+    day,
     opens: '12:00',
-    weekday,
 }));
+
+function hoursOf(shown: readonly object[]) {
+    return { groups: [{ days: shown, isPickup: true, name: 'Afhalen' }] };
+}
 
 const settings = {
     company: {
@@ -43,8 +45,9 @@ const settings = {
             postcode: '1234 AB',
             street: 'Voorbeeldstraat 1',
         },
-        phone: '020 000 1234',
+        phone: '0200001234',
     },
+    hours: hoursOf(days),
     ordering: {
         payMethods: ['ideal', 'creditcard'],
         waysToPay: ['online', 'cash'],
@@ -83,7 +86,6 @@ beforeEach(() => {
     });
     readers.readPages.mockResolvedValue([]);
     readers.readSettings.mockResolvedValue(settings);
-    readers.readStatus.mockResolvedValue({ pickupHours });
 });
 
 describe('the text for AI services', () => {
@@ -125,16 +127,21 @@ describe('the text for AI services', () => {
     });
 
     it('names open days only when the hours differ', async () => {
-        readers.readStatus.mockResolvedValue({
-            pickupHours: pickupHours.map((hours) =>
-                hours.weekday === Weekday.Monday
-                    ? { ...hours, closed: true, closes: null, opens: null }
-                    : hours,
+        readers.readSettings.mockResolvedValue({
+            ...settings,
+            hours: hoursOf(
+                days.map((hours) =>
+                    [Weekday.Saturday, Weekday.Sunday].some(
+                        (open) => open === hours.day,
+                    )
+                        ? hours
+                        : { ...hours, closed: true, closes: null, opens: null },
+                ),
             ),
         });
         const text = await (await GET()).text();
         expect(text).toContain(
-            '- Eten afhalen: Dinsdag t/m zondag 12:00–21:00\n',
+            '- Eten afhalen: Zaterdag van 12:00 tot 21:00, zondag van 12:00 tot 21:00\n',
         );
     });
 

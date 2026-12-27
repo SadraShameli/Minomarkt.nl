@@ -2,9 +2,10 @@ import { redirectsPlugin } from '@payloadcms/plugin-redirects';
 import type { CollectionAfterChangeHook, Condition, Field } from 'payload';
 import * as z from 'zod';
 
-import { CONTENT_ACCESS } from '~/content/access/content';
+import { CONTENT_ACCESS } from '~/content/access';
 import { ownAddress } from '~/content/fields/link';
 import { shopItem } from '~/content/fields/shop-items';
+import { refuseCircle } from '~/content/hooks/moved-addresses';
 import {
     cleanAddress,
     MadeBy,
@@ -162,7 +163,10 @@ export const redirects = redirectsPlugin({
                 type: 'select',
             },
         ],
-        hooks: { afterChange: [forgetUnknownAddress] },
+        hooks: {
+            afterChange: [forgetUnknownAddress],
+            beforeValidate: [refuseCircle],
+        },
         labels: { plural: 'Doorverwijzingen', singular: 'Doorverwijzing' },
     },
     redirectTypeFieldOverride: {
