@@ -39,7 +39,7 @@ export const pages: Translated<typeof source> = {
         cateringText:
             'Sag uns das Datum, die Anzahl der Personen und deine Wünsche. Wir melden uns bei dir wegen Menü, Preis und Abholung.',
         cateringTitle: 'Essen für eine Gruppe?',
-        changed: 'Aktualisiert am <date>{date}</date>',
+        changed: 'Aktualisiert am <time>{date}</time>',
         minutes: '{minutes} Min. Lesezeit',
         more: 'Mehr aus unserem Ratgeber',
         orderAction: 'Online bestellen',

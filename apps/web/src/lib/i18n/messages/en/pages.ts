@@ -39,7 +39,7 @@ export const pages: Translated<typeof source> = {
         cateringText:
             'Tell us the date, how many people and what you’d like. We’ll get back to you about the menu, the price and pick-up.',
         cateringTitle: 'Food for a group?',
-        changed: 'Updated <date>{date}</date>',
+        changed: 'Updated <time>{date}</time>',
         minutes: '{minutes} min read',
         more: 'More from our food guide',
         orderAction: 'Order online',

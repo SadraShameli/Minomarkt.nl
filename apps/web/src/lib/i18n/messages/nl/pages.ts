@@ -35,7 +35,7 @@ export const pages = {
         cateringText:
             'Vertel ons de datum, het aantal personen en je wensen. We nemen contact met je op over het menu, de prijs en het afhalen.',
         cateringTitle: 'Eten voor een groep?',
-        changed: 'Bijgewerkt op <date>{date}</date>',
+        changed: 'Bijgewerkt op <time>{date}</time>',
         minutes: '{minutes} min lezen',
         more: 'Meer uit de kennisbank',
         orderAction: 'Bestel online',

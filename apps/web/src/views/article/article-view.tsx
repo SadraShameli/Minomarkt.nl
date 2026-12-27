@@ -99,7 +99,8 @@ function ArticleFacts({ article }: { readonly article: Article }) {
                     changed !== null && (
                         <span key="changed">
                             {t.rich('changed', {
-                                date: (words) => (
+                                date: unbroken(dateText(changed, locale)),
+                                time: (words) => (
                                     <time dateTime={changed}>{words}</time>
                                 ),
                             })}

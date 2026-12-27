@@ -39,7 +39,7 @@ export const pages: Translated<typeof source> = {
         cateringText:
             'Bize tarihi, kişi sayısını ve isteklerini söyle. Menü, fiyat ve teslim alma için sana dönüş yaparız.',
         cateringTitle: 'Kalabalık bir grup mu?',
-        changed: 'Güncelleme: <date>{date}</date>',
+        changed: 'Güncelleme: <time>{date}</time>',
         minutes: '{minutes} dk okuma',
         more: 'Yemek rehberimizden daha fazlası',
         orderAction: 'Online sipariş ver',
