@@ -10,13 +10,13 @@ import { Easing, type MotionStyle } from '~/components/motion/timing';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { StepButtons } from '~/components/page/step-buttons';
 import { Photo } from '~/components/photo/photo';
+import { followFinger, isSwiped } from '~/lib/swipe';
 import { unbroken } from '~/lib/unbroken';
 import { useIsMobile } from '~/lib/use-mobile';
 import { cn } from '~/lib/utils';
 
 import { PanelTitle } from './panel-title';
 import type { ShownQuote } from './quotes-of';
-import { followFinger, isSwiped } from './swipe';
 
 const NAMES = {
     next: 'Volgende beoordeling',

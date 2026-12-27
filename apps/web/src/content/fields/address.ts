@@ -7,6 +7,8 @@ import {
 } from 'payload';
 import * as z from 'zod';
 
+import { isShopAddress } from '~/features/addresses/fixed-addresses';
+
 export const HOME_ADDRESS = '/';
 
 const HOME_COPY = 'home';
@@ -21,39 +23,6 @@ const PLAIN_LETTERS: Readonly<Record<string, string>> = {
     œ: 'oe',
     ß: 'ss',
 };
-
-const SHOP_ADDRESSES: ReadonlySet<string> = new Set([
-    '_next',
-    'account',
-    'admin',
-    'afmelden',
-    'afrekenen',
-    'allergen',
-    'api',
-    'bestelling-ontvangen',
-    'cart',
-    'diet',
-    'feed',
-    'ingredient',
-    'internal',
-    'menu-bestanden',
-    'mijn-gegevens',
-    'monitoring',
-    'nieuwsbrief',
-    'pakketten',
-    'print',
-    'product',
-    'product-category',
-    'product-tag',
-    'staff',
-    'voorbeeld',
-    'voorraadmelding',
-    'winkelmail',
-    'wp-admin',
-    'wp-content',
-    'wp-json',
-    'zoeken',
-]);
 
 const SCREEN_BLOCKS: Readonly<Record<string, string>> = {
     account: 'account-dashboard',
@@ -99,7 +68,7 @@ export function findRefusal(address: string, blocks: unknown): string | null {
     if (first === ARTICLES && address !== ARTICLES) {
         return `Onder "${ARTICLES}" staan alleen artikelen. Kies een ander adres.`;
     }
-    if (!SHOP_ADDRESSES.has(first)) {
+    if (!isShopAddress(first)) {
         return null;
     }
     const screen = SCREEN_BLOCKS[address];

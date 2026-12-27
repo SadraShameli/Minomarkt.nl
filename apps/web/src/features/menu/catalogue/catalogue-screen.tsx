@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 
 import { type DrawingName, DRAWINGS } from '~/components/drawings';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { List } from '~/components/page/list';
@@ -249,7 +250,7 @@ export async function CatalogueScreen({
                                 dishes={menu.dishes}
                                 link={{
                                     title: 'Bekijk alle pakketten',
-                                    url: '/pakketten/',
+                                    url: PACKAGES_PAGE,
                                 }}
                                 packages={offered}
                                 title={packages.title}

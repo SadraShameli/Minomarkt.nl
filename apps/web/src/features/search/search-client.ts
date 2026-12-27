@@ -2,6 +2,8 @@ import type { LiteClient } from 'algoliasearch/lite';
 import type { InstantSearchProps } from 'react-instantsearch';
 import * as z from 'zod';
 
+import { inTime } from '~/lib/answer-in-time';
+
 import {
     askFallback,
     type FallbackAnswer,
@@ -77,18 +79,6 @@ function answerOf(
     };
 }
 
-async function inTime<Result>(answer: Promise<Result>): Promise<Result> {
-    const tooSlow = Promise.withResolvers<never>();
-    const timer = setTimeout(() => {
-        tooSlow.reject(new Error('Algolia gave no answer in time.'));
-    }, LONGEST_WAIT_MS);
-    try {
-        return await Promise.race([answer, tooSlow.promise]);
-    } finally {
-        clearTimeout(timer);
-    }
-}
-
 async function askAlgolia(
     { appId, listName, searchKey }: ListAtAlgolia,
     { hitsPerPage, query }: Question,
@@ -145,7 +135,10 @@ export function makeSearchClient({
             return askOurselves(question);
         }
         try {
-            return await inTime(askAlgolia(list, question, readVisitorToken()));
+            return await inTime(
+                askAlgolia(list, question, readVisitorToken()),
+                LONGEST_WAIT_MS,
+            );
         } catch {
             return askOurselves(question);
         }

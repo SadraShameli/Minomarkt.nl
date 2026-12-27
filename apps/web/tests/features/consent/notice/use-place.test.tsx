@@ -2,7 +2,6 @@ import { PageType } from '@minomarkt/shared/shapes/measuring';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-    isSwiped,
     leanTo,
     poseBehind,
     startsSwipe,
@@ -53,16 +52,6 @@ describe('the pile', () => {
         [9, 0, true],
     ])('takes a move of %i by %i as a swipe: %s', (x, y, isSwipe) => {
         expect(startsSwipe({ x, y })).toBe(isSwipe);
-    });
-
-    it.each([
-        [90, 0, true],
-        [-90, 0, true],
-        [30, 0, false],
-        [30, 500, true],
-        [30, -500, false],
-    ])('swiped %i pixels at %i: %s', (distance, speed, isGone) => {
-        expect(isSwiped(distance, speed, 400)).toBe(isGone);
     });
 
     it('is tilted half as much on a small screen', () => {

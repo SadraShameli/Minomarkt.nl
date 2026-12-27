@@ -4,6 +4,7 @@ import { after, type NextRequest, NextResponse } from 'next/server';
 
 import { PAGE_LINKS } from '~/content/page-link-list';
 import { MISSING_PAGE } from '~/lib/missing-page';
+import { isReading } from '~/lib/requests';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 
 import { keepAddressBook } from './address-book';
@@ -13,7 +14,6 @@ import { rememberUnknown } from './unknown';
 
 const LONGEST_WAIT_MS = 3000;
 const LONGEST_FIRST_WAIT_MS = 10_000;
-const READING_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD']);
 
 const MAY_CHANGE_BACK = { 'cache-control': 'no-cache' } as const;
 
@@ -71,7 +71,7 @@ async function findAnswer(
 ): Promise<NextResponse | null> {
     const { pathname, search } = new URL(request.url);
     const address = `${pathname}${search}`;
-    if (!READING_METHODS.has(request.method) || isForOthers(address)) {
+    if (!isReading(request.method) || isForOthers(address)) {
         return null;
     }
     const known = await keeper.open();

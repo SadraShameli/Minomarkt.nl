@@ -17,6 +17,7 @@ import {
 import { FileType } from '~/features/menu-designs/format/file-type';
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { loadDesigns } from '~/features/menu-designs/menu/load-designs';
+import { UNKNOWN_VISITOR } from '~/lib/visitor-address';
 import { readVisitorAddress } from '~/server/visitor-address';
 import { startTry } from '~/server/wrong-tries';
 
@@ -29,8 +30,6 @@ const TYPES: Readonly<Record<FileType, string>> = {
     [FileType.Pdf]: 'application/pdf',
     [FileType.Png]: 'image/png',
 };
-
-const UNKNOWN_VISITOR = 'unknown';
 
 const Question = z.object({
     screens: AskedScreens.nullable(),

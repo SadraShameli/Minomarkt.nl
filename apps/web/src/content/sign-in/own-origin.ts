@@ -1,6 +1,6 @@
 import { environment } from '~/environment';
+import { isReading } from '~/lib/requests';
 
-const READING_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD']);
 const OWN_PLACES: ReadonlySet<string | null> = new Set(['same-origin', 'none']);
 
 function isLinkFromElsewhere(headers: Headers): boolean {
@@ -16,7 +16,7 @@ export function comesFromOwnSite(headers: Headers, method?: string): boolean {
     if (origin !== null) {
         return origin === new URL(environment.SITE_ADDRESS).origin;
     }
-    if (method !== undefined && !READING_METHODS.has(method)) {
+    if (method !== undefined && !isReading(method)) {
         return false;
     }
     return (

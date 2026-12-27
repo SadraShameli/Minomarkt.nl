@@ -38,7 +38,7 @@ import {
     Steps,
     Words,
 } from './card-parts';
-import { BEHIND, followFinger, isSwiped, leanTo, startsSwipe } from './pile';
+import { BEHIND, leanTo, startsSwipe } from './pile';
 import {
     chosenText,
     KIND_EXPLANATIONS,
@@ -139,16 +139,14 @@ export function ConsentNotice({
         }
     };
 
-    const release = (distance: number, speed: number): void => {
-        const width = notice.current?.offsetWidth ?? 0;
-        if (isSwiped(distance, speed, width)) {
-            if (distance > 0) {
+    const turnCard = (info: PanInfo): void => {
+        if (isSwiped(info, notice.current?.offsetWidth ?? 0)) {
+            if (info.offset.x > 0) {
                 goTo(position - 1);
             } else if (position < LAST) {
                 goOn();
             }
         }
-        void animate(hold, 0, FADE);
     };
 
     const followPan = (event: PointerEvent, { offset }: PanInfo): void => {
@@ -168,8 +166,10 @@ export function ConsentNotice({
         window.setTimeout(() => {
             isPanned.current = false;
         }, CLICK_MS);
-        const isStopped = event.type === 'pointercancel';
-        release(isStopped ? 0 : info.offset.x, isStopped ? 0 : info.velocity.x);
+        if (event.type !== 'pointercancel') {
+            turnCard(info);
+        }
+        void animate(hold, 0, FADE);
     };
 
     const leave = useEffectEvent((event: KeyboardEvent): void => {

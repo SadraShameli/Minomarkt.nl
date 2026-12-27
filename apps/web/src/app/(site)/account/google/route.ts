@@ -16,12 +16,8 @@ import { takeGoogleStart } from '~/features/account/google/state-cookie';
 import { writeLinkCode } from '~/features/account/link/link-cookie';
 import { PASSWORD_ADDRESS_AFTER_CONFIRMING } from '~/features/account/password/undone';
 import { startSession } from '~/features/account/server/start-session';
+import { PRIVATE_HEADERS } from '~/lib/requests';
 import { finishGoogle } from '~/server/shop';
-
-const PRIVATE_HEADERS = {
-    'cache-control': 'no-store',
-    'referrer-policy': 'no-referrer',
-} as const;
 
 async function finish(parameters: URLSearchParams): Promise<string> {
     const start = await takeGoogleStart();

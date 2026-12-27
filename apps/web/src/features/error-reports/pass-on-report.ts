@@ -1,13 +1,12 @@
 import { LimitName } from '@minomarkt/shared/limits';
 import { handleTunnelRequest } from '@sentry/nextjs';
 
-import { visitorAddress } from '~/lib/visitor-address';
+import { UNKNOWN_VISITOR, visitorAddress } from '~/lib/visitor-address';
 import { startTry } from '~/server/wrong-tries';
 
 import { readReportSettings } from './read-report-settings';
 
 const MOST_BYTES = 1024 ** 2;
-const UNKNOWN_VISITOR = 'unknown';
 
 const Status = {
     LengthMissing: 411,

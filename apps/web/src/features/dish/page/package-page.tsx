@@ -10,6 +10,7 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import Link from 'next/link';
 
 import { DrawingName } from '~/components/drawings/names';
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { PageBar } from '~/components/frame/page-bar';
 import { Icon, IconName } from '~/components/icons';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
@@ -83,7 +84,7 @@ const PRICE =
 
 const ALL_PACKAGES = {
     title: 'Bekijk alle pakketten',
-    url: '/pakketten/',
+    url: PACKAGES_PAGE,
 } as const;
 
 function pickupSteps(

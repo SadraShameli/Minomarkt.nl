@@ -90,6 +90,7 @@ describe('findRefusal', () => {
         'admin',
         'api',
         'internal',
+        'mail',
         'voorbeeld',
     ])('refuses %s for a page', (address) => {
         expect(findRefusal(address, [])).toContain('De webshop gebruikt');

@@ -3,6 +3,7 @@ import 'server-only';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
@@ -19,7 +20,6 @@ import { readMenu, readSettings } from '~/server/shop';
 
 import type { StoredAddressBook } from './address-book';
 
-const PACKAGES_PAGE = '/pakketten/';
 const ARTICLES_PAGE = '/kennisbank/';
 const TOPICS = 'topics';
 const OLD_NUMBER = /^\d{1,9}$/;

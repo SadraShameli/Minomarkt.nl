@@ -9,6 +9,7 @@ import {
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { answerFor } from '~/features/addresses';
+import { isWithoutSlash } from '~/features/addresses/fixed-addresses';
 import { keepWelcomeVisit } from '~/features/cart/welcome/keep-visit';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import {
@@ -17,6 +18,8 @@ import {
     NONCE_HEADER,
     POLICY_HEADER,
 } from '~/lib/checkout-policy';
+import { decodePath, isUnder } from '~/lib/paths';
+import { isReading } from '~/lib/requests';
 import { visitorAddress } from '~/lib/visitor-address';
 
 import { environment } from './environment';
@@ -71,21 +74,6 @@ const SHOWN_AT_HOME: readonly (readonly [string, string])[] = [
 const STOP_LINK = 'mino_review_optout';
 const STOP_AT_ONCE = '/api/afmelden';
 
-const PATHS_WITHOUT_SLASH = [
-    '/.well-known',
-    '/_next',
-    '/account/link/open',
-    '/admin',
-    '/api',
-    INTERNAL_PATH,
-    '/menu-bestanden',
-    '/print',
-    '/staff',
-    '/wp-json',
-] as const;
-
-const READING_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD']);
-
 const FILE_NAME = /\.[^/]+$/;
 
 const ONLY_HTTPS = 'upgrade-insecure-requests';
@@ -94,18 +82,6 @@ const HTTPS_PERIOD = 'max-age=15811200';
 export const config = {
     matcher: '/((?!_next/static/|_next/image|api/media(?:/|$)).*)',
 };
-
-function decodePath(path: string): string | undefined {
-    try {
-        return decodeURIComponent(path);
-    } catch {
-        return undefined;
-    }
-}
-
-function isUnder(path: string, parent: string): boolean {
-    return path === parent || path.startsWith(`${parent}/`);
-}
 
 function cameOverHttps(request: NextRequest): boolean {
     return request.headers.get('x-forwarded-proto') === 'https';
@@ -125,10 +101,10 @@ function hasSiteKey(request: NextRequest): boolean {
 
 function needsSlash(request: NextRequest, path: string): boolean {
     return (
-        READING_METHODS.has(request.method) &&
+        isReading(request.method) &&
         !path.endsWith('/') &&
         !FILE_NAME.test(path) &&
-        !PATHS_WITHOUT_SLASH.some((parent) => isUnder(path, parent))
+        !isWithoutSlash(path)
     );
 }
 
@@ -169,7 +145,7 @@ function pageShownAtHome({
     method,
     nextUrl: { searchParams },
 }: NextRequest): string | undefined {
-    if (READING_METHODS.has(method)) {
+    if (isReading(method)) {
         return SHOWN_AT_HOME.find(([name]) => searchParams.has(name))?.[1];
     }
     return method === 'POST' && searchParams.has(STOP_LINK)
@@ -225,7 +201,7 @@ function showPage(
 
 async function answer(request: NextRequest): Promise<NextResponse> {
     const path = decodePath(request.nextUrl.pathname);
-    if (path === undefined) {
+    if (path === null) {
         return new NextResponse(null, { status: 400 });
     }
     if (isUnder(path, INTERNAL_PATH) && !hasSiteKey(request)) {

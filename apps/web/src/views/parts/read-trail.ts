@@ -1,3 +1,4 @@
+import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import 'server-only';
 
 import type { TrailLink } from '~/components/page/trail';
@@ -20,7 +21,7 @@ import { firstBlock } from './page-blocks';
 
 type Breadcrumb = ReturnType<typeof breadcrumbOf>;
 
-const ORDER_PAGE: Crumb = { address: '/producten/', name: 'Eten bestellen' };
+const ORDER_PAGE: Crumb = { address: USUAL_ADDRESSES.order, name: 'Eten bestellen' };
 
 function crumbOf(page: RecordView | null): Crumb | null {
     return page?.address ? { address: page.address, name: page.name } : null;
