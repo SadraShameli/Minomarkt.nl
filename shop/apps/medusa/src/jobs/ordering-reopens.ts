@@ -23,7 +23,7 @@ export async function tellOrderingIsStillOff(
             subject: {
                 event: reopensAt,
                 id: SettingGroup.Ordering,
-                type: 'settings',
+                type: 'setting',
             },
             values: { alert: AlertKind.OrderingStillOff, reopensAt },
         },

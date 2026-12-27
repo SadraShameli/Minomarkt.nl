@@ -36,7 +36,7 @@ it('tells the owner once per moment that ordering is still off', async () => {
     expect(raised).toHaveBeenCalledExactlyOnceWith({
         input: {
             kind: 'ordering_still_off',
-            subject: { event: MOMENT, id: 'ordering', type: 'settings' },
+            subject: { event: MOMENT, id: 'ordering', type: 'setting' },
             values: { alert: 'ordering_still_off', reopensAt: MOMENT },
         },
     });
