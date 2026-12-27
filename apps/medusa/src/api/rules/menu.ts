@@ -7,17 +7,12 @@ export const menu: PartRules = {
     rules: [
         {
             address: '/store/shop/menu',
-            method: Method.Get,
-            role: Access.Site,
-        },
-        {
-            address: '/store/shop/dishes/:address',
             limit: [LimitName.ProductOptions],
             method: Method.Get,
             role: Access.Site,
         },
         {
-            address: '/store/shop/packages/:address',
+            address: '/store/shop/reviews',
             limit: [LimitName.ProductOptions],
             method: Method.Get,
             role: Access.Site,

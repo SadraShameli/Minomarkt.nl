@@ -14,15 +14,8 @@ import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/ser
 import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
 import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
 import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
-import {
-    readDish,
-    readPackage,
-} from '@minomarkt/medusa/src/workflows/menu/read-dish';
-import {
-    DishPage,
-    Menu,
-    PackagePage,
-} from '@minomarkt/shared/shapes/catalogue';
+import { readDishReviews } from '@minomarkt/medusa/src/workflows/menu/read-dish-reviews';
+import { DishReviews, Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
     ChoiceKind,
     DishAvailability,
@@ -199,15 +192,15 @@ it('says when a dish last changed', async () => {
 });
 
 it('has the allergens of dish, choice and package', async () => {
-    const page = PackagePage.parse(
-        await readPackage(shop.scope, 'proef-pakket'),
-    );
-    const [dish] = page.dishes;
+    const { dishes, packages } = Menu.parse(await readCatalogue(shop.scope));
+    const dish = dishes.find(({ id }) => id === pizzaId);
     const [choice] = dish?.choiceGroups[0]?.choices ?? [];
     expect(dish?.terms.map(({ id }) => id)).toEqual([glutenId]);
     expect(choice).toMatchObject({ priceCents: 75, startAnswer: true });
     expect(choice?.allergens.map(({ id }) => id)).toEqual([milkId]);
-    expect(page.package).toMatchObject({
+    expect(
+        packages.find(({ address }) => address === 'proef-pakket'),
+    ).toMatchObject({
         available: true,
         dishesCents: 1900,
         priceCents: 1710,
@@ -216,15 +209,19 @@ it('has the allergens of dish, choice and package', async () => {
 });
 
 it('gives the 20 newest approved reviews of a dish', async () => {
-    const page = DishPage.parse(await readDish(shop.scope, 'proef-pizza'));
-    expect(page.reviews).toHaveLength(20);
-    expect(page.reviews[0]?.text).toBe(`Verzonnen ${REVIEWS - 1}`);
+    const { reviews } = DishReviews.parse(
+        await readDishReviews(shop.scope, pizzaId),
+    );
+    expect(reviews).toHaveLength(20);
+    expect(reviews[0]?.text).toBe(`Verzonnen ${REVIEWS - 1}`);
 });
 
 it('gives a draft only by its own id', async () => {
-    const address = 'proef-concept';
-    await expect(readDish(shop.scope, address)).resolves.toBeNull();
-    await expect(readDish(shop.scope, address, pizzaId)).resolves.toBeNull();
-    const page = await readDish(shop.scope, address, draftId);
-    expect(page?.dish.address).toBe(address);
+    const hasDraft = async (id: string | null) => {
+        const { dishes } = await readCatalogue(shop.scope, id);
+        return dishes.some(({ address }) => address === 'proef-concept');
+    };
+    expect(await hasDraft(null)).toBe(false);
+    expect(await hasDraft(pizzaId)).toBe(false);
+    expect(await hasDraft(draftId)).toBe(true);
 });

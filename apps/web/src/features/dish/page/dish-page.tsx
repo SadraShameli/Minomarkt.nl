@@ -1,7 +1,7 @@
 import { keptTogether } from '@minomarkt/shared/amounts';
 import type {
     Dish,
-    DishPage as DishPageShape,
+    DishReview,
     Menu,
     Package,
 } from '@minomarkt/shared/shapes/catalogue';
@@ -28,17 +28,17 @@ import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 
 import { DishOpening } from './dish-opening';
+import { LONGEST_ROW, relatedDishes } from './related';
 
 interface DishPageProps {
+    readonly dish: Dish;
     readonly menu: Menu;
     readonly orderUrl: string;
-    readonly page: DishPageShape;
     readonly privacyUrl: string;
+    readonly reviews: readonly DishReview[];
     readonly settings: Pick<SiteSettings, 'messages' | 'ordering' | 'reviews'>;
     readonly trail: readonly TrailLink[];
 }
-
-const LONGEST_ROW = 6;
 
 function linkOf(
     button: Dish['relatedButton'],
@@ -102,10 +102,11 @@ function DishUsage({
 }
 
 export function DishPage({
+    dish,
     menu,
     orderUrl,
-    page: { dish, related, reviews },
     privacyUrl,
+    reviews,
     settings,
     trail,
 }: DishPageProps) {
@@ -113,6 +114,7 @@ export function DishPage({
     const common = useTranslations('common');
     const locale = useLocale();
     const packages = packagesWith(dish, menu.packages);
+    const related = relatedDishes(dish, menu);
     const hasUsage = dish.usage.trim() !== '' || Boolean(dish.productNumber);
 
     return (

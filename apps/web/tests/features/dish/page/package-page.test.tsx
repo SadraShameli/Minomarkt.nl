@@ -97,7 +97,6 @@ function show(dishes = [PIZZA, COLA]): void {
                 categories={[]}
                 dishes={dishes}
                 more={[]}
-                moreDishes={[]}
                 offered={OFFERED}
                 settings={settings}
                 trail={[{ title: 'Home', url: '/' }]}

@@ -57,7 +57,6 @@ interface PackagePageProps {
     readonly categories: readonly Category[];
     readonly dishes: readonly Dish[];
     readonly more: readonly Package[];
-    readonly moreDishes: readonly Dish[];
     readonly offered: Package;
     readonly settings: PickupSettings;
     readonly trail: readonly TrailLink[];
@@ -275,7 +274,6 @@ export function PackagePage({
     categories,
     dishes,
     more,
-    moreDishes,
     offered,
     settings,
     trail,
@@ -350,7 +348,7 @@ export function PackagePage({
             {more.length > 0 && (
                 <Panel tone={PanelTone.Light}>
                     <PackageRow
-                        dishes={moreDishes}
+                        dishes={dishes}
                         link={{
                             title: common('allPackages'),
                             url: routes.packages,

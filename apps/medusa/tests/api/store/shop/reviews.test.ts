@@ -3,14 +3,18 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '~/api/store/shop/reviews/route';
+import { GET, POST } from '~/api/store/shop/reviews/route';
 import { readProblem } from '~/lib/problem';
 
-const { run } = vi.hoisted(() => ({ run: vi.fn() }));
+const { readDishReviews, run } = vi.hoisted(() => ({
+    readDishReviews: vi.fn(),
+    run: vi.fn(),
+}));
 
 vi.mock('~/lib/person-key', () => ({
     personKeys: () => ({ emailKey: 'invented-key' }),
 }));
+vi.mock('~/workflows/menu/read-dish-reviews', () => ({ readDishReviews }));
 vi.mock('~/workflows/menu/send-review', () => ({
     sendReview: () => ({ run }),
 }));
@@ -34,6 +38,31 @@ function post(body: object, customerId?: string): Promise<unknown> {
 
 beforeEach(() => {
     vi.resetAllMocks();
+});
+
+describe('the reviews of a dish', () => {
+    function get(query: object, json = vi.fn()): Promise<unknown> {
+        return GET(
+            { query, scope: {} } as unknown as MedusaRequest,
+            { json } as unknown as MedusaResponse,
+        ).catch((error: unknown) => error);
+    }
+
+    it('are asked by its id', async () => {
+        const json = vi.fn();
+        readDishReviews.mockResolvedValue({ reviews: [] });
+        await get({ dish: 'prod_1' }, json);
+        expect(readDishReviews).toHaveBeenCalledWith({}, 'prod_1');
+        expect(json).toHaveBeenCalledWith({ reviews: [] });
+    });
+
+    it('are not found without an id', async () => {
+        expect(readProblem(await get({}))).toEqual({
+            code: ProblemCode.NotFound,
+            values: {},
+        });
+        expect(readDishReviews).not.toHaveBeenCalled();
+    });
 });
 
 describe('a review', () => {

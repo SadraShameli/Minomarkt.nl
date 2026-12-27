@@ -225,8 +225,8 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
         [LimitName.ChatWebhookVolume, LimitName.ChatWebhookAuthFail],
     ],
     ['POST', '/webhooks/brevo', [LimitName.NewsletterWebhook]],
-    ['GET', '/store/shop/dishes/one', [LimitName.ProductOptions]],
-    ['GET', '/store/shop/packages/one', [LimitName.ProductOptions]],
+    ['GET', '/store/shop/menu', [LimitName.ProductOptions]],
+    ['GET', '/store/shop/reviews', [LimitName.ProductOptions]],
     ['GET', '/store/shop/postcode', [LimitName.Postcode]],
     ['GET', '/store/shop/pickup', [LimitName.PickupSlots]],
     ['POST', '/store/shop/refusals', [LimitName.MeasuringRefusal]],
@@ -323,13 +323,13 @@ describe('who is counted', () => {
     });
 
     it('does not count a page that the site makes for its cache', async () => {
-        const dish = siteRule(
-            '/store/shop/dishes/:address',
+        const menu = siteRule(
+            '/store/shop/menu',
             [LimitName.ProductOptions],
             Method.Get,
         );
         const headers = { 'x-site-key': SITE_KEY };
-        expect((await ask(dish, { headers })).goesOn).toBe(true);
+        expect((await ask(menu, { headers })).goesOn).toBe(true);
         expect(counts.size).toBe(0);
     });
 
