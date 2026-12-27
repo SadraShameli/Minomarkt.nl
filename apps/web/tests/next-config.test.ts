@@ -64,6 +64,11 @@ describe('the settings of Next.js', () => {
         expect(existsSync(whole.cacheHandler ?? '')).toBe(true);
     });
 
+    it('keep the menu of every language in memory', async () => {
+        const { cacheMaxMemorySize = 0 } = await loadConfig();
+        expect(cacheMaxMemorySize).toBeGreaterThan(100 * 1024 ** 2);
+    });
+
     it('leave the caches to Next.js in the development server', async () => {
         const whole = await loadConfig();
         expect(whole.output).toBeUndefined();

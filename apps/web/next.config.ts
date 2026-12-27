@@ -13,6 +13,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 const RELOADING_HEADER = 'Critical-CH';
 const BYTES_PER_WORKER = 4 * 1024 ** 3;
+const BYTES_OF_KEPT_PAGES = 128 * 1024 ** 2;
 
 const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 
@@ -24,6 +25,7 @@ const imageCache = fileURLToPath(
 
 const config: NextConfig = {
     cacheHandler: isAotBuild ? imageCache : undefined,
+    cacheMaxMemorySize: BYTES_OF_KEPT_PAGES,
     devIndicators: false,
     experimental: {
         ...(isAotBuild && { isrFlushToDisk: false }),
