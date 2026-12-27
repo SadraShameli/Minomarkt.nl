@@ -274,8 +274,10 @@ it('fetches again what failed before anybody listened', () => {
     for (const src of Object.keys(states)) {
         addScript(src);
     }
+    const old = addScript('/_next/old-browsers.js');
+    old.noModule = true;
     vi.spyOn(performance, 'getEntriesByName').mockImplementation(
-        (name) => states[new URL(name).pathname] as PerformanceEntry[],
+        (name) => (states[new URL(name).pathname] ?? []) as PerformanceEntry[],
     );
     keepPresses(START);
     const atOnce = ['/_next/failed.js', '/_next/replaced.js'];
