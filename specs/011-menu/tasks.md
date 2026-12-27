@@ -243,7 +243,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Done when**: The allergens of every dish in the package can be read before ordering, and every amount comes from `packages/money`.
 
 - [x] **P11-T033** [P] Allergen settings
-  - **Files**: `shop/apps/web/src/features/dish/allergen-settings.tsx`, `shop/apps/medusa/src/api/store/shop/me/allergens/route.ts`, `shop/apps/medusa/src/workflows/menu/save-allergens.ts`
+  - **Files**: `shop/apps/web/src/features/account/preferences/allergen-settings.tsx`, `shop/apps/medusa/src/api/store/shop/me/allergens/route.ts`, `shop/apps/medusa/src/workflows/menu/save-allergens.ts`
   - **Lines**: FR-002, FR-003
   - **Waits for**: P11-T015
   - **Does**: Section for the preferences page of P14, with `GET` and `POST`: consent as an own unticked Checkbox with its text, then the 14 allergens as Checkboxes, saving, and withdrawing, which deletes the list. Saves time and text of the consent. `GET` also says that consent must still be asked, for a list that moved with an empty time; `POST` takes the answer to that question of P14 (P14-T035): yes keeps the list with time and text, no deletes it.

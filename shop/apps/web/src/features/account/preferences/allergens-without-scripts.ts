@@ -17,15 +17,16 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { submitAllergens } from '~/features/dish/allergen-action';
+import { readOwnAllergens } from '~/server/shop';
+
+import { submitAllergens } from './allergen-action';
 import {
     CONSENT_MISSING,
     CONSENT_NOTE,
     CONSENT_QUESTION,
     SAVED,
     WITHDRAWN,
-} from '~/features/dish/allergen-texts';
-import { readOwnAllergens } from '~/server/shop';
+} from './allergen-texts';
 
 const PREFERENCES = accountAddress(AccountSection.Preferences);
 

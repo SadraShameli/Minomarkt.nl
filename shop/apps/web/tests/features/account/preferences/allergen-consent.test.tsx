@@ -20,7 +20,9 @@ vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage,
 }));
-vi.mock('~/features/dish/allergen-action', () => ({ submitAllergens }));
+vi.mock('~/features/account/preferences/allergen-action', () => ({
+    submitAllergens,
+}));
 vi.mock('~/features/menu', () => ({ useVisitor: () => ({ keepAllergens }) }));
 
 function allergen(id: string, name: string) {

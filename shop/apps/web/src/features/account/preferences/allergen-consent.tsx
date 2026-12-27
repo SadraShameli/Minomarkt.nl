@@ -10,11 +10,11 @@ import { MessageType, showMessage } from '~/components/messages';
 import { NativeForm } from '~/components/page/native-form';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardFooter, CardTitle } from '~/components/ui/card';
-import { submitAllergens } from '~/features/dish/allergen-action';
-import { refusalText } from '~/features/dish/allergen-texts';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 
+import { submitAllergens } from './allergen-action';
+import { refusalText } from './allergen-texts';
 import { answerAllergensWithoutScripts } from './allergens-without-scripts';
 
 const TITLE = 'Mogen we je allergenen bewaren?';

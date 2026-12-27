@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('~/components/messages/pass-messages', () => mocks);
-vi.mock('~/features/dish/allergen-action', () => mocks);
+vi.mock('~/features/account/preferences/allergen-action', () => mocks);
 vi.mock('~/server/shop', () => mocks);
 
 function choice(hasAgreed: boolean): FormData {

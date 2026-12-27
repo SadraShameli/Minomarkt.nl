@@ -8,7 +8,13 @@ import {
     type OwnAllergens,
     type SaveAllergensInput,
 } from '@minomarkt/shared/shapes/own-dishes';
-import { type FormEvent, useId, useRef, useState, useTransition } from 'react';
+import {
+    type SubmitEvent,
+    useId,
+    useRef,
+    useState,
+    useTransition,
+} from 'react';
 
 import { Icon, IconName } from '~/components/icons';
 import { MessageType, showMessage } from '~/components/messages';
@@ -30,10 +36,6 @@ import {
     PartTitle,
 } from '~/features/account/account-part';
 import { NativeCheckbox } from '~/features/account/frame/native-checkbox';
-import {
-    saveAllergensWithoutScripts,
-    withdrawAllergensWithoutScripts,
-} from '~/features/account/preferences/allergens-without-scripts';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
@@ -47,6 +49,10 @@ import {
     SAVED,
     WITHDRAWN,
 } from './allergen-texts';
+import {
+    saveAllergensWithoutScripts,
+    withdrawAllergensWithoutScripts,
+} from './allergens-without-scripts';
 
 const ALLERGEN = cn(
     toggleVariants(),
@@ -101,7 +107,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
         });
     }
 
-    function save(event: FormEvent): void {
+    function save(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
         if (isSending) {
             return;

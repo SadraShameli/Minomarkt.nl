@@ -14,8 +14,11 @@ import {
 } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { AllergenSettings } from '~/features/dish/allergen-settings';
-import { CONSENT_NOTE, CONSENT_QUESTION } from '~/features/dish/allergen-texts';
+import { AllergenSettings } from '~/features/account/preferences/allergen-settings';
+import {
+    CONSENT_NOTE,
+    CONSENT_QUESTION,
+} from '~/features/account/preferences/allergen-texts';
 
 const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     keepAllergens: vi.fn(),
@@ -23,7 +26,9 @@ const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     submitAllergens: vi.fn(),
 }));
 
-vi.mock('~/features/dish/allergen-action', () => ({ submitAllergens }));
+vi.mock('~/features/account/preferences/allergen-action', () => ({
+    submitAllergens,
+}));
 vi.mock('~/features/menu', () => ({ useVisitor: () => ({ keepAllergens }) }));
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Success: 'success' },
