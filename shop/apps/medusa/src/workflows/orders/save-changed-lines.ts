@@ -13,6 +13,7 @@ export interface ChangedLines {
     readonly amounts: readonly LineAmounts[];
     readonly lines: readonly {
         readonly choices: OrderedChoices;
+        readonly depositInPriceCents: number;
         readonly id: string;
         readonly name: string;
     }[];
@@ -89,6 +90,7 @@ export function dividedRows(
                 return {
                     ...columnsOf(line),
                     choices: planned.choices,
+                    deposit_in_price_cents: planned.depositInPriceCents,
                     line_item_id: line.lineId,
                     name: planned.name,
                     order_id: orderId,

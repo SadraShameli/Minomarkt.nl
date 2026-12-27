@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import {
     AlertKind,
     MessageKind,
@@ -20,7 +21,7 @@ import {
     telegramText,
 } from '../../lib/alert-texts.ts';
 import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { amountText, dayText, pickupText } from '../../lib/dutch.ts';
+import { dayText, pickupText } from '../../lib/dutch.ts';
 import {
     PAY_METHOD_NAMES,
     POINTS_BOOKING_NAMES,
@@ -91,28 +92,43 @@ export const shopPaymentOutside = defineAlertMail({
         ALERT_VALUES[AlertKind.Chargeback],
         ALERT_VALUES[AlertKind.OutsideRefund],
     ]),
-    content: ({ alert, amountCents, day, number, orderId }, shop) => ({
-        button: {
-            href: inDashboard(DashboardPage.Orders, shop, orderId),
-            text: 'Bestelling bekijken',
-        },
-        facts: [
-            { label: 'Bedrag', value: amountText(amountCents) },
-            { label: 'Datum', value: dayText(day) },
-        ],
-        paragraphs: [
-            `Bij Mollie is ${amountText(amountCents)} ${
-                alert === AlertKind.Chargeback
-                    ? 'teruggehaald'
-                    : 'terugbetaald'
-            } voor bestelling #${number}, buiten het dashboard om. De bestelling houdt haar status.`,
-            'Dit bedrag kun je niet nog een keer terugbetalen.',
-        ],
-        title:
-            alert === AlertKind.Chargeback
+    content: (values, shop) => {
+        const { alert, amountCents, day, number, orderId } = values;
+        const frame = {
+            button: {
+                href: inDashboard(DashboardPage.Orders, shop, orderId),
+                text: 'Bestelling bekijken',
+            },
+            facts: [
+                { label: 'Bedrag', value: amountText(amountCents) },
+                { label: 'Datum', value: dayText(day) },
+            ],
+        };
+        if (alert === AlertKind.Chargeback && values.mustGoBack) {
+            return {
+                ...frame,
+                button: { ...frame.button, text: 'Bekijken en terugbetalen' },
+                paragraphs: [
+                    `De bank gaf ${amountText(amountCents)} terug aan de winkel voor bestelling #${number}, maar die bestelling is al geannuleerd.`,
+                    'Betaal het bedrag in het dashboard terug aan de klant.',
+                ],
+                title: `Betaal bestelling #${number} terug`,
+            };
+        }
+        const isTakenBack = alert === AlertKind.Chargeback;
+        return {
+            ...frame,
+            paragraphs: [
+                `Bij Mollie is ${amountText(amountCents)} ${
+                    isTakenBack ? 'teruggehaald' : 'terugbetaald'
+                } voor bestelling #${number}, buiten het dashboard om. De bestelling houdt haar status.`,
+                'Dit bedrag kun je niet nog een keer terugbetalen.',
+            ],
+            title: isTakenBack
                 ? `Betaling van bestelling #${number} teruggehaald`
                 : `Bestelling #${number} terugbetaald bij Mollie`,
-    }),
+        };
+    },
     isStillUseful: always,
 });
 

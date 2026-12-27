@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { type ReactNode, useRef, useState } from 'react';
@@ -12,7 +13,6 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { amountText } from '~/lib/dutch';
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 

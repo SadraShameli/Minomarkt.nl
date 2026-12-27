@@ -582,7 +582,7 @@ export const catalogue = {
         ownerOnly: 'Alleen de eigenaar kan pakketten aanpassen.',
         price: {
             dishes: 'Gerechten samen',
-            failed: 'De prijs is nu niet te berekenen. Wacht even en probeer het opnieuw, of controleer of alle gerechten nog bestaan.',
+            failed: 'De prijs is nu niet te berekenen. Probeer het opnieuw, of controleer of alle gerechten nog bestaan.',
             noAmount: 'Vul de korting of de prijs in, dan zie je wat klanten betalen.',
             noDishes: 'Kies eerst een gerecht, dan zie je wat klanten betalen.',
             noPrice: 'Een van deze gerechten heeft nog geen prijs.',

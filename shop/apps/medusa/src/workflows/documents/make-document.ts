@@ -12,7 +12,6 @@ import { Buyer } from '@minomarkt/shared/shapes/receipt';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { DOCUMENTS_MODULE } from '../../modules/documents/index.ts';
 import type {
     DocumentsService,
@@ -20,6 +19,7 @@ import type {
     StoredDocument,
 } from '../../modules/documents/service.ts';
 import { PrintRefusal } from '../../modules/printing/refusals.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import {
     readReceivedOrder,
     readSeller,
@@ -102,7 +102,7 @@ export const makeDocument = createWorkflow(
     'make-document',
     (input: WorkflowData<MakeDocumentInput>) =>
         new WorkflowResponse(
-            withOrderLock(input.orderId, () => writeDocument(input)),
+            withWholeOrder(input.orderId, () => writeDocument(input)),
         ),
 );
 

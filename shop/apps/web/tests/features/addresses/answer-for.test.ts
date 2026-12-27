@@ -22,7 +22,13 @@ vi.mock('next/server', async (load) => ({
 const BOOK = {
     live: ['/', '/contact/', '/producten/'],
     oldNumbers: [],
-    redirects: [['/about/', '/contact/']],
+    redirects: [
+        ['/about/', '/contact/'],
+        ['/actie/', '/producten/'],
+    ],
+    removed: ['/voorbij/'],
+    temporary: ['/actie/'],
+    welcome: { address: '/hallo/', daysKept: 3 },
 };
 
 const ask = vi.fn<typeof fetch>();
@@ -65,6 +71,19 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
+describe('the welcome page', () => {
+    it('has its usual address until the list is there', async () => {
+        await start(false);
+        const { readWelcomePage } = await import('~/features/addresses');
+        expect(readWelcomePage()).toEqual({
+            address: '/welkom/',
+            daysKept: 2,
+        });
+        await vi.advanceTimersByTimeAsync(0);
+        expect(readWelcomePage()).toEqual(BOOK.welcome);
+    });
+});
+
 describe('the answer before the page starts', () => {
     it.each([
         ['/about', '/contact/'],
@@ -78,6 +97,23 @@ describe('the answer before the page starts', () => {
             expect(response?.headers.get('cache-control')).toBe('no-cache');
             expect(response?.headers.get('location')).toBe(`${SITE}${target}`);
         }
+    });
+
+    it('sends a temporary address on without making it lasting', async () => {
+        const open = await start();
+        const response = await open('/actie/');
+        expect(response?.status).toBe(307);
+        expect(response?.headers.get('location')).toBe(`${SITE}/producten/`);
+    });
+
+    it('says that an address is gone for good, and keeps no note of it', async () => {
+        const open = await start();
+        const response = await open('/voorbij/');
+        expect(response?.status).toBe(410);
+        expect(response?.headers.get('x-middleware-rewrite')).toBe(
+            `${SITE}/~/`,
+        );
+        expect(later).toHaveLength(0);
     });
 
     it('lets a page go on', async () => {

@@ -18,8 +18,8 @@ const FAST_ANSWER_MS = 50;
 const CARD = 'rounded-corner-28 bg-white p-space-24';
 
 const AMOUNTS = [
-    { dishes: '9', total: '€ 9,50' },
-    { dishes: '12', total: '€ 1.109,50' },
+    { dishes: '9', total: '€9,50' },
+    { dishes: '12', total: '€1.109,50' },
 ] as const;
 
 const DISHES = ['Broodje kip', 'Pizza margherita', 'Lahmacun'] as const;

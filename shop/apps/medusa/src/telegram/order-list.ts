@@ -9,8 +9,8 @@ import {
     Sign,
     STATE_SIGNS,
 } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 
 import { OPEN_STATES } from '../workflows/staff-orders/read/board.ts';

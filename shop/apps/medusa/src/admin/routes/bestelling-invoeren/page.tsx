@@ -12,7 +12,6 @@ import { useNavigate } from 'react-router-dom';
 
 import {
     EnteredPreview,
-    EntryWork,
     type OrderMenu,
 } from '../../../workflows/staff-orders/shapes.ts';
 import { OwnerOnly } from '../../components/access/owner-only.tsx';
@@ -41,6 +40,7 @@ import {
 import { useMenu } from '../../components/orders/order-form/use-menu.ts';
 import { type PersonPage, usePerson } from '../../lib/customers/api.ts';
 import { askOrders, ORDER_ADDRESSES } from '../../lib/orders/api.ts';
+import { useLatest } from '../../lib/orders/use-latest.ts';
 import { useOrderAnswer } from '../../lib/orders/use-order-answer.ts';
 
 interface Draft {
@@ -167,21 +167,30 @@ function Entry({
     const [preview, setPreview] = useState<EnteredPreview | null>(null);
     const [refused, setRefused] = useState<Refused | null>(null);
     const { isRunning, run } = useConfirmedAction();
+    const latest = useLatest();
     const { refresh } = useOrderAnswer();
     const { t } = useTranslation('orders');
     const body = toBody(draft);
 
     function change(changes: Partial<Draft>): void {
+        latest.forget();
+        setIsLooking(false);
         setPreview(null);
         setRefused(null);
         onChange({ ...draft, ...changes });
     }
 
     async function look(reason: Refused | null = null): Promise<void> {
+        const isLatest = latest.start();
         setIsLooking(true);
-        const asked = await askOrders(ORDER_ADDRESSES.enter, EnteredPreview, {
-            body: { ...body, work: EntryWork.Preview },
-        });
+        const asked = await askOrders(
+            ORDER_ADDRESSES.enterPreview,
+            EnteredPreview,
+            { body: { ...body } },
+        );
+        if (!isLatest()) {
+            return;
+        }
         setIsLooking(false);
         if (asked.outcome === 'answered') {
             setPreview(asked.answer);
@@ -203,7 +212,6 @@ function Entry({
             body: {
                 ...body,
                 expectedTotalCents: amounts.total.netCents,
-                work: EntryWork.Place,
             },
             cancelText: t('cancel.back'),
             confirmText: t('entry.place'),

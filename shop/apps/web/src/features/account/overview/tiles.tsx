@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import Link from 'next/link';
@@ -9,7 +10,6 @@ import { CountUp } from '~/components/motion/count-up';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { wholeEmailWord } from '~/components/page/title-measure';
-import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
@@ -15,7 +16,7 @@ import {
     type OrderAround,
     orderState,
 } from '~/features/order';
-import { amountText, dateText } from '~/lib/dutch';
+import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { pickupDayText, pickupTimeText } from '../dates';

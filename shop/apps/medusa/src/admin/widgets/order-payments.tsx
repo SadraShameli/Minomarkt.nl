@@ -4,9 +4,10 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Button, Text } from '@medusajs/ui';
-import { amountText, dayText } from '@minomarkt/emails/lib/dutch';
+import { dayText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { PAYMENT_TEXTS } from '@minomarkt/emails/lib/order-texts';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import {
     PaymentPurpose,
@@ -22,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import {
     hasFailedRefund,
+    hasMoneyBack,
     type WindowAction,
 } from '../components/orders/order-actions.tsx';
 import { OrderSection } from '../components/orders/order-section.tsx';
@@ -210,6 +212,7 @@ function MoneyButtons({ order }: { readonly order: OrderForStaff }) {
         order.state,
         Role.Owner,
         hasFailedRefund(order),
+        hasMoneyBack(order),
     );
     return (
         <div className="flex flex-wrap items-center gap-2">

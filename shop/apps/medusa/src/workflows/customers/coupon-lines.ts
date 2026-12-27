@@ -1,5 +1,6 @@
-import { amountText, dayText } from '@minomarkt/emails/lib/dutch';
+import { dayText } from '@minomarkt/emails/lib/dutch';
 import { DiscountKind } from '@minomarkt/money';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 
 import {

@@ -82,7 +82,7 @@ describe('the page after the link', () => {
             code: 'invented-code',
         });
         expect(await generateMetadata(pageWith(parameters))).toEqual({
-            referrer: 'no-referrer',
+            referrer: 'strict-origin',
             robots: { follow: false, index: false },
             title: 'Je bent aangemeld',
         });

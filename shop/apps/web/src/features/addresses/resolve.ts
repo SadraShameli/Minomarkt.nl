@@ -16,6 +16,7 @@ const OLD_NUMBERS = ['p', 'page_id'] as const;
 const OLD_KIND = 'post_type';
 
 const GONE = { kind: AddressAnswerKind.Gone } as const;
+const REMOVED = { kind: AddressAnswerKind.Removed } as const;
 const PAGE = { kind: AddressAnswerKind.Page } as const;
 const UNTOUCHED = { kind: AddressAnswerKind.Untouched } as const;
 
@@ -41,12 +42,13 @@ function oldNumberOf(parameters: URLSearchParams): number | null {
     return null;
 }
 
-function moved(target: URL): AddressAnswer {
+function moved(target: URL, isTemporary: boolean): AddressAnswer {
     return {
         address:
             target.origin === ANY_SITE
                 ? `${target.pathname}${target.search}${target.hash}`
                 : target.href,
+        isTemporary,
         kind: AddressAnswerKind.Moved,
     };
 }
@@ -70,7 +72,7 @@ export function isForOthers(address: string): boolean {
 
 export function resolveAddress(
     address: string,
-    { live, oldNumbers, redirects }: AddressBook,
+    { live, oldNumbers, redirects, removed, temporary }: AddressBook,
 ): AddressAnswer {
     const asked = new URL(`${ANY_SITE}${address}`);
     const askedPath = decodePath(asked.pathname);
@@ -79,6 +81,7 @@ export function resolveAddress(
     }
     const start = cleanOldAddress(askedPath);
     const kept = new URLSearchParams(asked.searchParams);
+    let isTemporary = false;
     let place = new URL(ANY_SITE);
     place.pathname = start;
     const oldNumber = start === HOME ? oldNumberOf(kept) : null;
@@ -100,13 +103,17 @@ export function resolveAddress(
         if (place.origin !== ANY_SITE || live.has(path) || isOwnPath(path)) {
             return path === askedPath && place.origin === ANY_SITE
                 ? PAGE
-                : moved(addParameters(place, kept));
+                : moved(addParameters(place, kept), isTemporary);
+        }
+        if (removed.has(path)) {
+            return REMOVED;
         }
         const goal = redirects.get(path);
         if (goal === null) {
             return GONE;
         }
         if (goal !== undefined) {
+            isTemporary ||= temporary.has(path);
             place = addParameters(
                 new URL(goal, ANY_SITE),
                 place.searchParams,

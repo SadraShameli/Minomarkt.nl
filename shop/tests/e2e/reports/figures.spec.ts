@@ -1,18 +1,18 @@
-import { randomUUID } from 'node:crypto';
-
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import { OrderState } from '@minomarkt/shared/values/order';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 
 import { inDatabase } from '../access/own-staff.ts';
+import { takeSteps } from '../customers/invented.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
+import { openStore } from '../fixtures/store.ts';
 import {
     downloadText,
     figureOf,
-    findOrder,
+    readOrder,
     readView,
     rowsOf,
 } from './report-page.ts';
@@ -23,32 +23,25 @@ const CASH_IN = 'Contant ontvangen, na terugbetalingen';
 const CASH_OPEN = 'Nog contant te ontvangen';
 
 test('scenario 1: cash moves from open to received at pickup', async ({
+    playwright,
     staffPage,
 }) => {
-    const order = await findOrder(
-        staffPage,
-        ({ state, toCollectCents, way }) =>
-            state === OrderState.Ready &&
-            way === WayToPay.Cash &&
-            toCollectCents > 0,
-    );
+    const store = await openStore(playwright);
+    const { orderId } = await store.order();
+    await store.close();
+    await takeSteps(staffPage, orderId, [
+        OrderState.Preparing,
+        OrderState.Ready,
+    ]);
+    const { toCollectCents } = await readOrder(staffPage, orderId);
+    expect(toCollectCents).toBeGreaterThan(0);
     const before = await readView(staffPage, FIGURES);
-    const answer = await staffPage.request.post(
-        `/admin/shop/orders/${order.id}/step`,
-        {
-            data: {
-                key: randomUUID(),
-                seenState: OrderState.Ready,
-                to: OrderState.PickedUp,
-            },
-        },
-    );
-    expect(answer.ok()).toBe(true);
+    await takeSteps(staffPage, orderId, [OrderState.PickedUp]);
     const after = await readView(staffPage, FIGURES);
     const change = (title: string, label: string): number =>
         figureOf(after, title, label) - figureOf(before, title, label);
-    expect(change('Contant', CASH_OPEN)).toBe(-order.toCollectCents);
-    expect(change('Contant', CASH_IN)).toBe(order.toCollectCents);
+    expect(change('Contant', CASH_OPEN)).toBe(-toCollectCents);
+    expect(change('Contant', CASH_IN)).toBe(toCollectCents);
     expect(change('Verkoop', 'Bestelwaarde')).toBe(0);
 });
 

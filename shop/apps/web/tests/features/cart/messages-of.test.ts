@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +8,6 @@ import {
     type MessageFacts,
     messagesOf,
 } from '~/features/cart/messages-of';
-import { amountText } from '~/lib/dutch';
 
 import { EXAMPLE_CART } from '../checkout/example-cart';
 import { sampleLine, samplePackage } from './sample-cart';

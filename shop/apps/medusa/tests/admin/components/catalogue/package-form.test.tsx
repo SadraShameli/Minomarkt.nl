@@ -1,5 +1,5 @@
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -100,12 +100,12 @@ describe('the price in the package form', () => {
     it('follows the rule at once and asks the shop only for the dishes', async () => {
         const asked = show();
         await waitFor(() =>
-            expect(amounts()).toEqual(['€ 20,00', '€ 2,00', '€ 18,00']),
+            expect(amounts()).toEqual(['€20,00', '€2,00', '€18,00']),
         );
         fireEvent.change(field('price.percentHundredths'), {
             target: { value: '25' },
         });
-        expect(amounts()).toEqual(['€ 20,00', '€ 5,00', '€ 15,00']);
+        expect(amounts()).toEqual(['€20,00', '€5,00', '€15,00']);
         expect(asked.filter(({ address }) => address === PRICE)).toEqual([
             {
                 address: PRICE,
@@ -130,6 +130,42 @@ describe('the price in the package form', () => {
                 asked.filter(({ address }) => address === PRICE).at(-1)?.body,
             ).toMatchObject({ items: [{ amount: 3 }] }),
         );
+    });
+
+    it('asks once for quick changes and drops a late older answer', async () => {
+        const late: ((answer: Response) => void)[] = [];
+        const asked = show();
+        await screen.findAllByRole('definition');
+        const usual = globalThis.fetch;
+        vi.stubGlobal('fetch', (address: string, request: RequestInit) => {
+            const answer = usual(address, request);
+            return address === PRICE
+                ? new Promise<Response>((resolve) => {
+                      late.push(resolve);
+                  })
+                : answer;
+        });
+        const amount = screen.getByLabelText('packages.amount');
+        const priced = (dishesCents: number) =>
+            Response.json({ dishesCents, priceCents: null, savingCents: 0 });
+        for (const value of ['3', '4', '5']) {
+            fireEvent.change(amount, { target: { value } });
+        }
+        await waitFor(() => expect(late).toHaveLength(1));
+        fireEvent.change(amount, { target: { value: '6' } });
+        await waitFor(() => expect(late).toHaveLength(2));
+        await act(async () => late[1]?.(priced(6000)));
+        await act(async () => late[0]?.(priced(5000)));
+        await waitFor(() => expect(amounts()[0]).toBe('€60,00'));
+        expect(
+            asked
+                .filter(({ address }) => address === PRICE)
+                .map(({ body }) => body),
+        ).toMatchObject([
+            { items: [{ amount: 2 }] },
+            { items: [{ amount: 5 }] },
+            { items: [{ amount: 6 }] },
+        ]);
     });
 });
 

@@ -87,7 +87,7 @@ function askWith(refundCents: number): void {
         throwProblem(ProblemCode.NeedsConfirmation, {
             code: SECRET,
             expiresAt: '2027-01-09T16:35:00.000Z',
-            lines: ['Terug naar de klant: € 12,50 via iDEAL.'],
+            lines: ['Terug naar de klant: €12,50 via iDEAL.'],
             orders: { count: 1, refundCents },
         }),
     );
@@ -150,7 +150,7 @@ describe('cancelling', () => {
         const screen = await press('1042');
         const text = screen ? toText(screen) : '';
         expect(text).toMatch(yes);
-        expect(text).toContain('€ 12,50 via iDEAL');
+        expect(text).toContain('€12,50 via iDEAL');
         expect(text).toContain('Bestelling #1042 annuleren?');
         expect(work?.action).toBe(StaffAction.OrderCancel);
     });

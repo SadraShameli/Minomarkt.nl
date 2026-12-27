@@ -56,9 +56,12 @@ test('a chosen kind stands alone, and in the address', async ({ page }) => {
 
 test('without a word it asks what you look for', async ({ page }) => {
     await page.goto('/?s=');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'Waar ben je naar op zoek?',
-    );
+    await expect(
+        page.getByRole('heading', {
+            level: 1,
+            name: 'Waar ben je naar op zoek?',
+        }),
+    ).toBeVisible();
     await expect(
         page
             .getByRole('list', { name: 'Probeer een zoekwoord' })
@@ -80,7 +83,7 @@ test('without a word it asks what you look for', async ({ page }) => {
 test.describe('words that type themselves', () => {
     test('stop when the visitor does something', async ({ page }) => {
         await page.goto('/?s=');
-        const input = page.locator('main input[name=s]');
+        const input = page.locator('main input[name=s][type=search]');
         await expect(input).not.toHaveAttribute('placeholder', 'Zoeken');
         await input.click();
         await expect(input).toHaveAttribute('placeholder', 'Zoeken');
@@ -92,7 +95,7 @@ test.describe('words that type themselves', () => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto('/?s=');
         await page.waitForTimeout(LONGEST_TYPING_MS / 2);
-        await expect(page.locator('main input[name=s]')).toHaveAttribute(
+        await expect(page.locator('main input[name=s][type=search]')).toHaveAttribute(
             'placeholder',
             'Zoeken',
         );
@@ -127,7 +130,7 @@ test('signs alone find nothing, and code stays text', async ({ page }) => {
 });
 
 test('the back button brings the word back', async ({ page }) => {
-    const input = page.locator('main input[name=s]');
+    const input = page.locator('main input[name=s][type=search]');
     const words = page.getByRole('list', { name: 'Probeer een zoekwoord' });
     await page.goto('/?s=');
     await words.getByRole('link', { name: 'pizza' }).click();
@@ -158,7 +161,7 @@ test.describe('without scripts', () => {
 
     test('the form gives the same page', async ({ page }) => {
         await page.goto('/?s=');
-        const input = page.locator('main input[name=s]');
+        const input = page.locator('main input[name=s][type=search]');
         await input.fill('pizza');
         await input.press('Enter');
         await expect(page).toHaveURL(/\/\?s=pizza$/);

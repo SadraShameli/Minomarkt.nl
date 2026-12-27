@@ -1,5 +1,5 @@
 import { Button, Container, Heading, Text } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

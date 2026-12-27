@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { timeOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents, Moment } from '@minomarkt/shared/shapes/basics';
@@ -12,7 +13,6 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { DrawingName } from '~/components/drawings';
-import { amountText } from '~/lib/dutch';
 
 export const OrderRow = {
     PaymentBeingMade: 1,

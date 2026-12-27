@@ -129,9 +129,8 @@ function SuggestionRow({
                 {excerpt !== '' && (
                     <ShortText
                         className={cn(
-                            'line-clamp-1',
+                            'line-clamp-1 leading-[1.3]',
                             looks.excerpt,
-                            'leading-[1.3]',
                         )}
                     >
                         {excerpt}

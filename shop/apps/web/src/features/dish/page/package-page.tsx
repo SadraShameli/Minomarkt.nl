@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type {
     Category,
     Dish,
@@ -16,7 +17,6 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { type Step, StepList } from '~/components/page/step-list';
 import type { TrailLink } from '~/components/page/trail';
 import {
-    amountText,
     DishAllergens,
     DishLabels,
     DishNotices,
@@ -39,7 +39,7 @@ import {
     drawnDishes,
     type PackedDish,
     packedDishes,
-    sentencesOf,
+    textAfterContents,
 } from './package-contents';
 import { PackageOrder } from './package-order';
 import { PackageReceipt } from './package-receipt';
@@ -128,10 +128,8 @@ function PackageOpening({ choices, drawn, offered, trail }: OpeningProps) {
         ...drawn.map(() => Pop),
         Rise,
         Rise,
-        Rise,
     ]);
-    const [textBeat, priceBeat, orderBeat] = beats.slice(drawn.length);
-    const { first } = sentencesOf(offered);
+    const [priceBeat, orderBeat] = beats.slice(drawn.length);
     const photo = offered.squarePhoto ?? offered.photo;
 
     return (
@@ -197,19 +195,12 @@ function PackageOpening({ choices, drawn, offered, trail }: OpeningProps) {
                     ))}
                 </ul>
             )}
-            {first !== '' && (
-                <Enter
-                    beat={textBeat}
-                    className="mt-3 max-w-[34em] text-pretty max-desktop:text-[16px] max-desktop:leading-[1.35] short:mt-2 smallest:text-[15px] desktop:mt-5 desktop:text-[20px] low:mt-3.5 low:text-[18px]"
-                    effect={Rise}
-                    render={<p />}
-                >
-                    {unbroken(first)}
-                </Enter>
-            )}
             <Enter beat={priceBeat} className={PRICE} effect={Rise}>
                 <PackagePrice offered={offered} />
-                <PackageSaving offered={offered} />
+                <PackageSaving
+                    className="tabular-nums"
+                    offered={offered}
+                />
             </Enter>
             <Enter
                 beat={orderBeat}
@@ -298,7 +289,7 @@ export function PackagePage({
         choiceGroups,
         id,
     }));
-    const { rest } = sentencesOf(offered);
+    const rest = textAfterContents(offered);
 
     return (
         <Panels>

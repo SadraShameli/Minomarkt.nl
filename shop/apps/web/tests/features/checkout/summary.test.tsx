@@ -1,9 +1,9 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartLine, CartView } from '@minomarkt/shared/shapes/cart';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Summary } from '~/features/checkout/summary';
-import { amountText } from '~/lib/dutch';
 
 import { EXAMPLE_CART } from './example-cart';
 
@@ -61,6 +61,7 @@ const CART: CartView = {
             pieces: 1,
             position: 0,
             problems: [],
+            hasChoices: false,
             savingCents: 300,
             totalCents: 2700,
         },

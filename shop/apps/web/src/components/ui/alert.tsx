@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "~/lib/utils"
 
 const alertVariants = cva(
-  "group/alert flex w-fit max-w-[min(100%,72ch)] items-center gap-3 rounded-[22px] py-3.5 pr-4 pl-3.5 text-[17px] leading-[1.35] font-medium text-primary-950 desktop:gap-4 desktop:rounded-[24px] desktop:py-4 desktop:pr-5.5 desktop:pl-4 desktop:text-[18px] [&>svg]:size-10 [&>svg]:shrink-0 [&>svg]:self-start [&>svg]:rounded-pill [&>svg]:p-[9px] [&_a]:font-bold [&_a]:link-line-always",
+  "group/alert flex w-fit max-w-[min(100%,72ch)] items-center gap-3 rounded-[22px] py-3.5 pr-4 pl-3.5 text-[17px] leading-[1.35] font-medium text-primary-950 desktop:gap-4 desktop:rounded-[24px] desktop:py-4 desktop:pr-5.5 desktop:pl-4 desktop:text-[18px] [&>svg]:size-10 [&>svg]:shrink-0 [&>svg]:self-start [&>svg]:rounded-pill [&>svg]:p-[9px] [&_a:not([data-slot=button])]:font-bold [&_a:not([data-slot=button])]:link-line-always",
   {
     variants: {
       variant: {

@@ -17,6 +17,7 @@ import {
     siteMetadata,
     tagMetadata,
     termMetadata,
+    topicMetadata,
 } from '~/features/findability/metadata';
 import type { PhotoView } from '~/server/photo';
 
@@ -44,6 +45,7 @@ const facts: MetadataFacts = {
 
 const page = {
     address: '/contact/',
+    isOutOfGoogle: false,
     photo: photo('contact'),
     searchDescription: 'Eigen beschrijving',
     searchTitle: 'Eigen titel',
@@ -82,12 +84,21 @@ const box = {
 const article = {
     address: '/kennisbank/wat-is-lahmacun/',
     date: '2027-01-04T11:00:00.000Z',
+    isOutOfGoogle: false,
     photo: null,
     searchDescription: '',
     searchTitle: '',
     summary: 'Een dunne pizza.',
     title: 'Wat is lahmacun?',
     updatedAt: '2027-01-05T11:00:00.000Z',
+};
+
+const topic = {
+    address: '/kennisbank/?_kb_category=halal',
+    isOutOfGoogle: false,
+    name: 'Halal',
+    searchDescription: 'Alles over halal.',
+    searchTitle: '',
 };
 
 const term = { kind: TermKind.Allergen, name: 'Melk', text: '' };
@@ -116,7 +127,24 @@ const PUBLIC: readonly (readonly [string, Metadata, string])[] = [
         '/pakketten/',
     ],
     ['a package', packageMetadata(box, [], facts), box.address],
+    ['a topic', topicMetadata(topic, page, '', facts), topic.address],
 ];
+
+describe('what the owner keeps out of Google', () => {
+    const hidden = { isOutOfGoogle: true };
+
+    it.each([
+        ['a page', contentPageMetadata({ ...page, ...hidden }, '', facts)],
+        ['an article', articleMetadata({ ...article, ...hidden }, facts)],
+        ['a topic', topicMetadata({ ...topic, ...hidden }, page, '', facts)],
+        [
+            'a topic of a hidden list',
+            topicMetadata(topic, { ...page, ...hidden }, '', facts),
+        ],
+    ])('says so for %s, and keeps its links', (_name, { robots }) => {
+        expect(robots).toEqual({ follow: true, index: false });
+    });
+});
 
 describe('the metadata of a public page', () => {
     it.each(PUBLIC)('is complete for %s', (_name, metadata, address) => {

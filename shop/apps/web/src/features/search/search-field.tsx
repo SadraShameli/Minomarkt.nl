@@ -13,7 +13,7 @@ import { showMissingPart } from '~/components/messages';
 import type { MotionStyle } from '~/components/motion/timing';
 import { InputGroup, InputGroupInput } from '~/components/ui/input-group';
 
-import { inputLook, SearchSign } from './field-look';
+import { ClearButton, inputLook, SearchSign } from './field-look';
 import type { SearchSuggestionsProps } from './search-suggestions';
 
 interface SearchFieldProps extends SearchSuggestionsProps {
@@ -104,6 +104,15 @@ export function SearchField({
                     value={word}
                 />
                 <SearchSign look={look} />
+                {word !== '' && (
+                    <ClearButton
+                        look={look}
+                        onClear={() => {
+                            setWord('');
+                            input.current?.focus({ preventScroll: true });
+                        }}
+                    />
+                )}
             </InputGroup>
         </div>
     );

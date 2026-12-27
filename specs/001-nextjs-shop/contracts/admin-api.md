@@ -77,7 +77,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Download sales figures | `figures.download` | Staff | No | `GET /figures/file` | `make-report` | Yes | P19 |
 | See sales over a chosen period | `figures.period` | Owner | No | `GET /figures` with another period than today, `/figures/owner`, `/figures/standard/:name` | `make-report` | Yes | P19 |
 | Refund one dish or an amount | `order.refund` | Owner | Yes | `POST /orders/:id/refund/preview`, `/orders/:id/refund` | `refund-order`, `refund-by-hand` | No | P16 |
-| Enter an order by hand | `order.enter` | Owner | Yes | `POST /orders` | `enter-order` | No | P16 |
+| Enter an order by hand | `order.enter` | Owner | Yes, not for the preview | `POST /orders/preview`, `/orders` | `enter-order` | No | P16 |
 | Change an order by hand | `order.change` | Owner | Yes | `POST /orders/:id/change/preview`, `/orders/:id/change` | `change-order`, `change-contact` | No | P16 |
 | Download the tax report | `tax.download` | Owner | No | `GET /tax/file` | `make-tax-report` | No | P19 |
 | Change a VAT percentage from a chosen day | `tax.rate` | Owner | Yes | `POST /tax/rates` | `set-vat-rate` | No | P19 |
@@ -124,6 +124,7 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /api/media/file/:file`, outside `/admin/shop` | Sends the browser on to the same photo on the site. Medusa's own lists ask the dashboard's address for it | Open: the photos are public | P06 |
 | `GET /board`, `/orders/search`, `/orders/:id` | Board, search, `OrderForStaff`. View | Staff | P16 |
 | `GET /orders/:id/messages` | What was sent about an order, with time, way and result; the messages that fit it now, each by mail, by SMS or not possible; and by which way a note goes. No address and no text of a message. `OrderMessagesView` in `workflows/order-messages/shapes.ts` | Staff | P20 |
+| `POST /orders/preview` | `EnteredPreview`: the entered order with its amounts and whether the time is full. Saves nothing. This preview, that of a change and that of a refund count under no limit, like other reading | Owner | P16 |
 | `GET /orders/menu` | Dishes, choices and packages for entering an order | Owner | P16 |
 | `POST /orders/:id/delay` | `OrderForStaff` and `isTold`: whether the customer gets a text message about the new time. When it is `false`, the screen asks to call the customer | Staff | P16 |
 | `GET /pickup/days`, `/pickup/days/:day` | Days with hours, places and customers still to tell | Staff | P16 |
@@ -158,7 +159,7 @@ All P10 and all for the owner, except the first two rows. Writing is `catalogue.
 | `GET /dishes/export`, `POST /dishes/import/look`, `/dishes/import` | File out; look; do |
 | `GET` and `POST /terms`, `/terms/:id`, `DELETE /terms/:id`, `POST /terms/:id/join` | Allergens, ingredients, diets |
 | `GET` and `POST /choice-groups`, `/choice-groups/:id`, `DELETE /choice-groups/:id` | Choice groups |
-| `POST /packages`, `/packages/:id`, `/packages/price` | Packages; the price while editing |
+| `POST /packages`, `/packages/:id`, `/packages/price` | Packages; the price while editing. The price counts under no limit; the screen asks at most once per half second and only when the dishes change |
 | `GET` and `POST /offers`, `/offers/:id`, `DELETE /offers/:id` | Offer of one dish, from the widget "Aanbieding" at the dish. Several dishes at once: Medusa's price list addresses. `?dish=` or `?list=` gives those of one dish or one price list |
 | `GET /price-history?list=` | Every earlier price and offer of the dishes in one price list, newest first |
 | `GET` and `POST /categories/:id`, `POST /catalogue-order` | Extra fields of a category; order of a list: `{ ids, subject }` with every dish, every package or every term of one kind (`dish`, `package`, `allergen`, `ingredient`, `diet`) |

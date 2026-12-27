@@ -151,13 +151,14 @@ After the workflow, `start-payment` runs when something must be paid online. Ste
 | `refund-order` | Owner: lines, a free amount, or all | Shows first (`preview`), then does it with the key of that preview, through `sendRefund` with the purpose `order`. Everything that is left before pickup: `cancel-order` instead. A refund of a difference never leads to a cancel | P02 |
 | `refund-by-hand` | Owner | Records money given back in the shop, or after a refusal. In "cancel requested" it then starts `finish-cancel` | P02 |
 | `book-refund` | Medusa's `paymentRefunded` hook, `sendRefund` for a refund straight to Mollie, `sync-payments` | Purpose `order`: amount rows per VAT rate, and points. Purpose `difference`, or a payment that was sent back by itself: no rows. The hook passes no key, so it goes through every refund of the payment and books each record of ours without rows. The refund receipt is made by P18 when the refund is done | P02 |
-| `book-chargeback` | `sync-payments` | Amount rows on the day it happened, alert | P02 |
+| `book-chargeback` | `sync-payments` | Amount rows on the day it happened, alert. When the bank gives the money back for an order that is cancelled, a second alert asks to pay it back to the customer; the order then shows `money_back` and the refund button. Nothing goes back by itself | P02 |
 
-**A cancel in three runs.** One workflow would undo itself when Mollie refuses the refund, and "cancel requested" would be lost (read in `transaction-orchestrator.js`). Each run takes the order's lock itself.
+**A cancel in runs.** One workflow would undo itself when Mollie refuses the refund, and "cancel requested" would be lost (read in `transaction-orchestrator.js`). Each run takes the order's lock itself.
 
 | Run | Does |
 | --- | --- |
-| 1 `cancel-shop-order` | Saves `cancel_requested` with person, reason and cause. Closes an unfinished order change (`cancelBeginOrderEditWorkflow`) and the open attempt. Frees place, coupon use, spent points and stock of choices. Sends `shop.order.changed`, so waiting prints stop. Last step: `cancelOrderFulfillmentWorkflow` for an open fulfilment, because its own last step has no undo |
+| 1 `cancel-shop-order` | Saves `cancel_requested` with person, reason and cause, and nothing else. Sends `shop.order.changed`, so waiting prints stop. From here nobody can prepare, change or cancel the order again |
+| 1b `free-cancelled-order` | A run of its own, safe to run twice, also from `sync-payments`. Closes an unfinished order change (`cancelBeginOrderEditWorkflow`) and the open attempt. Frees place, coupon use, spent points and stock of choices. Last step: `cancelOrderFulfillmentWorkflow` for an open fulfilment, because its own last step has no undo |
 | 2 `sendRefund` | Only when something is left to refund. A refusal or no answer is saved on the record and stops here, with the alert `refund_failed` (for no answer after 20 minutes) |
 | 3 `finish-cancel` | Only when nothing is on the way or refused and nothing is left. `reversed` rows for what is still open, state `cancelled`, message, alert `order_cancelled`, `shop.order.ended`. Last step: Medusa's `cancelOrderWorkflow` |
 
@@ -167,7 +168,7 @@ Every run accepts work that is done already. After a crash `sync-payments` start
 
 1. Own run under the order's lock: reads `readOrderMoney`, refuses more than what is left, divides over the payments, newest first, and writes one `refund_record` per payment and purpose in the state `requested`, each with its key. What we owe because of a cheaper order comes first, as `difference`; the rest is `order`. This run is finished before anything is sent.
 2. Per record an own run under the order's lock. Medusa's `refundPaymentWorkflow` as a step, with the key. Not `refundPaymentsWorkflow`: it has no hook and no key. Straight to Mollie, and then `book-refund` ourselves: when Medusa does not know the payment, or when Medusa has less left on that payment than we do before this refund, because Mollie failed an earlier refund that Medusa counts as done. Then every record of that payment goes this way.
-3. The answer is saved in an own run: accepted `at_mollie`, waiting for Mollie's hour `waiting`, refused `failed` with the alert, no answer stays `requested`. No answer is tried again after 15 minutes with the same record and key, because Medusa may block that key until then. After a refusal or a late failure a new try makes a new record.
+3. The answer is saved in an own run: accepted `at_mollie`, waiting for Mollie's hour `waiting`, refused `failed`, with the alert before it is saved, no answer stays `requested`. No answer is tried again after 15 minutes with the same record and key, because Medusa may block that key until then. After a refusal or a late failure a new try makes a new record.
 
 A payment that goes back by itself (M3) takes the same way with its own key, outside the sums of the order.
 

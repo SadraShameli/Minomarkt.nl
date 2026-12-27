@@ -14,6 +14,9 @@ import {
     readTarget,
 } from '../../../src/workflows/orders/order-points.ts';
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
     raiseAlert: vi.fn(),
 }));

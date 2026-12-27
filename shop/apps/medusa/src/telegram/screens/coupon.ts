@@ -10,7 +10,7 @@ import {
     shortDayText,
     Sign,
 } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Channel, Role } from '@minomarkt/shared/values/people';

@@ -245,7 +245,7 @@ Everything else is made of shadcn parts and P05's page parts.
 | P05 | Panels, opening, titles, rows, hours, contact details, notice page, movement, drawings |
 | P06 | Functions for page by address, articles, topics, questions, quotes, logos and page links; `made-views.tsx`; `openPage` |
 | P11 | `OrderButton`, price, dish card and row; kind, short name, place and the 4 best sold dishes of a category in `GET /menu` |
-| P13 | `PickupStatus` for home and Contact, which also says when ordering is off |
+| P13 | `GET /status` for home and Contact. Contact shows it with `OpeningStatus` of P05, without the hint about ordering, as today |
 | P15 | `searchSite` for articles, and `SiteSearchField` for the 404 page |
 | P22 | `RequestForm`, `RequestStart`, and the block Form with its amounts |
 | P25 | Metadata per type of page, breadcrumb, and structured data for article and questions |

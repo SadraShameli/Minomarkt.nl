@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     endsSoon,
     forgetCart,
+    forgetVisit,
     keepCart,
     keepToldCoupons,
     readCartId,
     readCartOfVisitor,
     readToldCoupons,
+    readVisit,
 } from '~/features/cart/server/cart-cookie';
 
 import { EXAMPLE_CART } from '../../checkout/example-cart';
@@ -99,6 +101,23 @@ describe('the cookies of the cart', () => {
             [{ ...CART, maxAge: 0, value: '' }],
             [{ ...COUNT, maxAge: 0, value: '' }],
         ]);
+    });
+
+    it('knows a visit to the welcome page until it is on a cart', async () => {
+        store.get.mockReturnValue({ value: 'visit-0001' });
+        expect(await readVisit()).toBe('visit-0001');
+        for (const cookie of [undefined, { value: '' }]) {
+            store.get.mockReturnValue(cookie);
+            expect(await readVisit()).toBeNull();
+        }
+        await forgetVisit();
+        expect(store.set).toHaveBeenCalledExactlyOnceWith({
+            ...GUARDS,
+            httpOnly: false,
+            maxAge: 0,
+            name: '__Host-mino_welcome',
+            value: '',
+        });
     });
 
     it('remembers for one visit which coupons were told', async () => {

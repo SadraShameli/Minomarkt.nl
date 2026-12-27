@@ -7,7 +7,7 @@ import {
     Text,
     toast,
 } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
@@ -45,6 +45,7 @@ import {
 } from '../../../components/orders/order-form/problem.tsx';
 import { useMenu } from '../../../components/orders/order-form/use-menu.ts';
 import { askOrders, ORDER_ADDRESSES } from '../../../lib/orders/api.ts';
+import { useLatest } from '../../../lib/orders/use-latest.ts';
 import { useOrder } from '../../../lib/orders/use-order.ts';
 import { useOrderAnswer } from '../../../lib/orders/use-order-answer.ts';
 
@@ -141,6 +142,7 @@ function useChange(order: OrderForStaff, onSaved: () => void) {
     const [refused, setRefused] = useState<Refused | null>(null);
     const [tellCustomer, setTellCustomer] = useState(false);
     const { isRunning, run } = useConfirmedAction();
+    const latest = useLatest();
     const { refresh, takeAnswer } = useOrderAnswer();
     const { t } = useTranslation('orders');
 
@@ -148,12 +150,16 @@ function useChange(order: OrderForStaff, onSaved: () => void) {
         wanted: Draft,
         reason: Refused | null = null,
     ): Promise<void> {
+        const isLatest = latest.start();
         setIsLooking(true);
         const asked = await askOrders(
             ORDER_ADDRESSES.changePreview(order.id),
             ChangePreview,
             { body: toBody(wanted, order) },
         );
+        if (!isLatest()) {
+            return;
+        }
         setIsLooking(false);
         if (asked.outcome === 'answered') {
             setPreview(asked.answer);
@@ -196,6 +202,8 @@ function useChange(order: OrderForStaff, onSaved: () => void) {
 
     return {
         change: (changes: Partial<Draft>) => {
+            latest.forget();
+            setIsLooking(false);
             setPreview(null);
             setRefused(null);
             setDraft((before) => ({ ...before, ...changes }));
