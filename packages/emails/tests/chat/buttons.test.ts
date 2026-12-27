@@ -4,14 +4,10 @@ import {
     ButtonKind,
     LONGEST_BUTTON_BYTES,
     readButton,
-    readOldButton,
     ScreenCode,
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
 import { describe, expect, it } from 'vitest';
-
-const SIGN = 'abcdEFGH0123_-xy';
-const SHORT_SIGN = '0123abcd';
 
 describe('the codes', () => {
     const codes = [...Object.values(ScreenCode), ...Object.values(ActionCode)];
@@ -97,32 +93,5 @@ describe('a button', () => {
         `2:s:op:${'x'.repeat(60)}:`,
     ])('is refused when nobody knows it: "%s"', (data) => {
         expect(readButton(data)).toBeNull();
-    });
-});
-
-describe('a button of the old shop', () => {
-    it.each([
-        [`mino:ready:1234:${SHORT_SIGN}`, '1234'],
-        [`mino:delay:1234:${SHORT_SIGN}`, '1234'],
-        [`mino:avoff:77:${SHORT_SIGN}`, null],
-        [`A:os:1234.ready.op.0.::${SIGN}`, '1234'],
-        [`A:os:1234.ready::${SIGN}`, '1234'],
-        [`a:od:1234.1700000000::${SIGN}`, '1234'],
-        [`N:oc:1234.op.2.:1:${SIGN}`, '1234'],
-        [`A:pe:pdf.1234.1001::${SIGN}`, '1234'],
-        [`A:pa:12.13::${SIGN}`, null],
-        [`N:cu:1234::${SIGN}`, null],
-        [`n:oc:~0123456789abcdef::${SIGN}`, null],
-        [`D::::${SIGN}`, null],
-    ])('%s gives only the number %s', (data, number) => {
-        expect(readOldButton(data)?.number ?? null).toBe(number);
-        expect(readButton(data)).toBeNull();
-    });
-
-    it('is told apart from a button that nobody knows', () => {
-        expect(readOldButton(`N:hm:::${SIGN}`)).toEqual({ number: null });
-        expect(readOldButton('mino:ready:1234:wrong')).toBeNull();
-        expect(readOldButton('2:s:op:now:3')).toBeNull();
-        expect(readOldButton('anything')).toBeNull();
     });
 });

@@ -7,7 +7,7 @@ import { SignupState } from '@minomarkt/shared/values/requests';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
-import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
+import { accountsOf, newAddress, PASSWORD } from './accounts.ts';
 
 let shop: StartedShop;
 let accounts: ReturnType<typeof accountsOf>;
@@ -43,7 +43,7 @@ function undo(code: string) {
     return accounts.post('account/email/undo', { code });
 }
 
-function signIn(email: string, password = OLD_PASSWORD) {
+function signIn(email: string, password = PASSWORD) {
     return accounts.post('account/sign-in', {
         email,
         password,
@@ -89,12 +89,12 @@ beforeEach(async () => {
     oldEmail = newAddress();
     newEmail = newAddress();
     customerId = await accounts.makeAccount(oldEmail);
-    await accounts.addPassword(oldEmail, customerId, OLD_PASSWORD);
+    await accounts.addPassword(oldEmail, customerId, PASSWORD);
 });
 
 describe('asking another address', () => {
     it('writes to both addresses and keeps the old one until then', async () => {
-        expect(await ask(OLD_PASSWORD)).toEqual({
+        expect(await ask(PASSWORD)).toEqual({
             answer: { received: true },
             status: 200,
         });
@@ -116,8 +116,8 @@ describe('asking another address', () => {
     });
 
     it('ends the link of an earlier request', async () => {
-        await ask(OLD_PASSWORD);
-        await ask(OLD_PASSWORD, newAddress());
+        await ask(PASSWORD);
+        await ask(PASSWORD, newAddress());
         expect(await openLinks(LinkKind.EmailChange)).toHaveLength(1);
         expect(await openLinks(LinkKind.EmailUndo)).toHaveLength(2);
     });

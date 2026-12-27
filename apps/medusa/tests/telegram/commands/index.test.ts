@@ -75,27 +75,12 @@ beforeEach(() => {
 describe('a command', () => {
     it('is found by its name, and /start opens the menu', async () => {
         expect(await type('open')).toBe('Openstaande bestellingen');
-        expect(findCommand('start')).toMatchObject({
-            about: { name: 'menu' },
-            oldName: null,
-        });
+        expect(findCommand('start')).toMatchObject({ name: 'menu' });
         expect(requireLowestRole).toHaveBeenCalledWith(
             expect.anything(),
             Role.Staff,
             'open',
         );
-    });
-
-    it('is found by its old name, with a hint', async () => {
-        expect(await type('pending')).toContain('Gebruik voortaan /open.');
-        for (const command of COMMANDS) {
-            for (const name of 'oldNames' in command ? command.oldNames : []) {
-                expect(findCommand(name)).toEqual({
-                    about: command,
-                    oldName: name,
-                });
-            }
-        }
     });
 
     it('is suggested when at most two letters differ', async () => {

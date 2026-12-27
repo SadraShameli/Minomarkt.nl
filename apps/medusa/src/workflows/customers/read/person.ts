@@ -9,7 +9,6 @@ import { captureException } from '@sentry/bun';
 
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
-import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { POINTS_MODULE } from '~/modules/points/index';
@@ -22,7 +21,6 @@ import { readPersonRow } from './person-rows.ts';
 
 const WAY_OF_PROVIDER: ReadonlyMap<string, SignInWay> = new Map([
     ['emailpass', SignInWay.Password],
-    [OLD_PASSWORD_PROVIDER, SignInWay.Password],
     [SIGN_IN_LINK_PROVIDER, SignInWay.Link],
     ['google', SignInWay.Google],
 ]);

@@ -19,7 +19,6 @@ import {
 
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
-import { OLD_PASSWORD_PROVIDER } from '~/modules/old-password/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 
@@ -124,10 +123,8 @@ async function requirePasswordIfAny(
     email: string,
 ): Promise<void> {
     const identities = await readIdentitiesOf(scope, customerId);
-    const hasPassword = identities.some(
-        (identity) =>
-            isOfProvider(identity, PASSWORD_PROVIDER) ||
-            isOfProvider(identity, OLD_PASSWORD_PROVIDER),
+    const hasPassword = identities.some((identity) =>
+        isOfProvider(identity, PASSWORD_PROVIDER),
     );
     if (!hasPassword) {
         return;

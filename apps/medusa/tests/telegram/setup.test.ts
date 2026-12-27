@@ -161,14 +161,10 @@ beforeEach(() => {
 });
 
 describe('the list of commands', () => {
-    it('has 33 commands and 12 old names, each once', () => {
-        const names = COMMANDS.flatMap((command) => [
-            command.name,
-            ...('oldNames' in command ? command.oldNames : []),
-        ]);
-        expect(COMMANDS).toHaveLength(33);
-        expect(names).toHaveLength(45);
-        expect(new Set(names).size).toBe(45);
+    it('has 33 commands, each once', () => {
+        const names = COMMANDS.map(({ name }) => name);
+        expect(names).toHaveLength(33);
+        expect(new Set(names).size).toBe(33);
     });
 
     it('fits Telegram, and hides the question in a group', () => {

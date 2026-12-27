@@ -37,7 +37,7 @@ const TEXTS: readonly [ShopProblem, AccountMoment, string][] = [
     [
         { code: 'sign_in_failed', values: {} },
         AccountMoment.SignIn,
-        'Dit e-mailadres of wachtwoord klopt niet.',
+        'Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google.',
     ],
     [
         { code: 'wrong_password', values: {} },

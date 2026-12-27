@@ -133,7 +133,6 @@ describe('the overview', () => {
 
     it.each([
         ['emailpass', true, false],
-        ['old-password', true, false],
         ['google', false, true],
         ['sign-in-link', false, false],
     ])('knows the way "%s"', async (provider, hasPassword, googleConnected) => {

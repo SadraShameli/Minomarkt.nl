@@ -14,7 +14,7 @@ import {
 } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
-import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
+import { accountsOf, newAddress, PASSWORD } from './accounts.ts';
 
 const NEW = 'een nieuw woord';
 
@@ -91,13 +91,9 @@ describe('the mails for accounts of one day', () => {
 describe('a password through a link', () => {
     it.each([
         [
-            'a new password',
+            'a password',
             (): Promise<unknown> =>
-                accounts.addPassword(email, customerId, OLD_PASSWORD),
-        ],
-        [
-            'an old password',
-            (): Promise<unknown> => accounts.addOldPassword(email, customerId),
+                accounts.addPassword(email, customerId, PASSWORD),
         ],
         ['none', async (): Promise<unknown> => undefined],
     ])('works for who had %s', async (_, prepare) => {
@@ -117,7 +113,7 @@ describe('a password through a link', () => {
         expect(await accounts.providersOf(customerId)).toEqual([
             `emailpass:${email}`,
         ]);
-        expect((await signIn(OLD_PASSWORD)).status).toBe(401);
+        expect((await signIn(PASSWORD)).status).toBe(401);
         expect((await signIn(NEW)).status).toBe(200);
         expect((await accounts.profileOf(customerId))?.confirmed_email).toBe(
             email,
@@ -145,7 +141,7 @@ describe('a password through a link', () => {
             await accounts.people.changeProfile(customerId, {
                 confirmed_email: isProven ? email : null,
             });
-            await accounts.addPassword(email, customerId, OLD_PASSWORD);
+            await accounts.addPassword(email, customerId, PASSWORD);
             await accounts.addGoogle(newAddress(), number, customerId);
             const { status } = await accounts.post('account/password/set', {
                 code: await makeCode(),
@@ -190,7 +186,7 @@ describe('a password through a link', () => {
 
 describe('changing a password', () => {
     beforeEach(async () => {
-        await accounts.addPassword(email, customerId, OLD_PASSWORD);
+        await accounts.addPassword(email, customerId, PASSWORD);
     });
 
     it('keeps this device signed in as long as before', async () => {
@@ -198,7 +194,7 @@ describe('changing a password', () => {
         const token = await accounts.tokenOf(customerId, true);
         const { answer, status } = await accounts.post(
             'account/password/change',
-            { currentPassword: OLD_PASSWORD, password: NEW },
+            { currentPassword: PASSWORD, password: NEW },
             token,
         );
         expect(status).toBe(200);
@@ -220,6 +216,6 @@ describe('changing a password', () => {
             ),
         ).toMatchObject({ answer: { code: 'wrong_password' }, status: 401 });
         expect(await accounts.isSignedIn(token)).toBe(true);
-        expect((await signIn(OLD_PASSWORD)).status).toBe(200);
+        expect((await signIn(PASSWORD)).status).toBe(200);
     });
 });
