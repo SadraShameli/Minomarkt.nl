@@ -21,7 +21,7 @@ bun run dev
 | http://localhost:4100     | The pretend Mollie                                                                                               |
 | http://localhost:4200     | The pretend Telegram                                                                                             |
 
-Every program answers only this computer, except `bun run emails`: that preview has no setting for it, so the whole network can see its invented mails while it runs. No message leaves this computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data, and asks first.
+Every program answers only this computer. `bun run emails` starts the preview through `packages/emails/tests/stubs/email-preview.ts`: by itself react-email sends each opened mail to react.email for a spam check, and that file stops it. No message leaves this computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data, and asks first.
 
 **A second checkout beside this one** gets a `COMPOSE_PROJECT_NAME` of its own in its `.env`, and with it databases of its own, and other numbers at the seven ports there and in the addresses of the pretend services.
 
