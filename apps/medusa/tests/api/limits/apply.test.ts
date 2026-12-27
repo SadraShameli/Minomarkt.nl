@@ -229,6 +229,7 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ['GET', '/store/shop/reviews', [LimitName.ProductOptions]],
     ['GET', '/store/shop/postcode', [LimitName.Postcode]],
     ['GET', '/store/shop/pickup', [LimitName.PickupSlots]],
+    ['GET', '/store/shop/cart/one/checkout', [LimitName.PickupSlots]],
     ['POST', '/store/shop/refusals', [LimitName.MeasuringRefusal]],
     ['GET', '/store/shop/search', [LimitName.OwnSearch]],
     ['POST', '/store/shop/search/words', [LimitName.OwnSearch]],

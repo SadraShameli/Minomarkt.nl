@@ -1,31 +1,34 @@
 import 'server-only';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { cache } from 'react';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
-import { readCart } from '~/server/shop';
+import { readCart, readCheckoutCart } from '~/server/shop';
 
 import { readCartAfterVisit } from './apply-visit';
-import { readCartOfVisitor } from './cart-cookie';
+import { type CartOfVisitor, readCartOfVisitor } from './cart-cookie';
 
-export const loadCart = cache(async (): Promise<CartAnswer> => {
-    const visitor = await readCartOfVisitor();
-    if (visitor === null) {
-        return { kept: null, problem: null };
-    }
-    const cart =
-        (await readCartAfterVisit(visitor.id)) ?? (await readCart(visitor.id));
+export interface LoadedCheckout {
+    readonly loaded: CartAnswer;
+    readonly pickup: PickupForCart | null;
+}
+
+const NO_CART: CartAnswer = { kept: null, problem: null };
+
+function loadedFrom(
+    { keptUntil }: CartOfVisitor,
+    cart: CartView | Refusal,
+): CartAnswer {
     if (!isProblem(cart)) {
-        return {
-            kept: { cart, keptUntil: visitor.keptUntil },
-            problem: null,
-        };
+        return { kept: { cart, keptUntil }, problem: null };
     }
     switch (cart.code) {
         case ProblemCode.NotFound: {
-            return { kept: null, problem: null };
+            return NO_CART;
         }
         case ProblemCode.CartAlreadyOrdered: {
             return { kept: null, problem: cart };
@@ -34,4 +37,27 @@ export const loadCart = cache(async (): Promise<CartAnswer> => {
             return { kept: undefined, problem: cart };
         }
     }
+}
+
+export const loadCart = cache(async (): Promise<CartAnswer> => {
+    const visitor = await readCartOfVisitor();
+    return visitor === null
+        ? NO_CART
+        : loadedFrom(
+              visitor,
+              (await readCartAfterVisit(visitor.id)) ??
+                  (await readCart(visitor.id)),
+          );
 });
+
+export async function loadCheckout(): Promise<LoadedCheckout> {
+    const visitor = await readCartOfVisitor();
+    if (visitor === null) {
+        return { loaded: NO_CART, pickup: null };
+    }
+    await readCartAfterVisit(visitor.id);
+    const answer = await readCheckoutCart(visitor.id);
+    return isProblem(answer)
+        ? { loaded: loadedFrom(visitor, answer), pickup: null }
+        : { loaded: loadedFrom(visitor, answer.cart), pickup: answer.pickup };
+}

@@ -21,8 +21,10 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { readCartId } from '~/features/cart/server/cart-cookie';
-import { loadCart } from '~/features/cart/server/load-cart';
+import {
+    loadCheckout,
+    type LoadedCheckout,
+} from '~/features/cart/server/load-cart';
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import { redirect } from '~/lib/i18n/navigation';
@@ -33,7 +35,6 @@ import { readSession } from '~/server/session';
 import {
     readCurrentStatus,
     readCustomer,
-    readPickup,
     readSettings,
 } from '~/server/shop';
 
@@ -59,28 +60,30 @@ async function addressOf(link: PageLink): Promise<string> {
     return links[link]?.address ?? USUAL_ADDRESSES[link];
 }
 
-async function readAroundCart() {
-    const cartId = await readCartId();
-    return cartId === null
-        ? null
-        : Promise.all([
-              readPassCode().then(readCurrentStatus),
-              readSettings(),
-              readPickup(cartId),
-              readAccount(),
-              addressOf(PageLink.Contact),
-              addressOf(PageLink.Privacy),
-          ]);
+function readAroundCart() {
+    return Promise.all([
+        readPassCode().then(readCurrentStatus),
+        readSettings(),
+        readAccount(),
+        addressOf(PageLink.Contact),
+        addressOf(PageLink.Privacy),
+    ]);
 }
 
 function formStartOf(
     cart: CartView,
-    around: Awaited<ReturnType<typeof readAroundCart>>,
+    pickup: LoadedCheckout['pickup'],
+    [
+        status,
+        settings,
+        account,
+        contactUrl,
+        privacyUrl,
+    ]: Awaited<ReturnType<typeof readAroundCart>>,
 ): FormStart | ShopProblem {
-    if (around === null) {
+    if (pickup === null) {
         return { code: ProblemCode.CartEmpty, values: {} };
     }
-    const [status, settings, pickup, account, contactUrl, privacyUrl] = around;
     if (isProblem(status)) {
         return status;
     }
@@ -92,9 +95,6 @@ function formStartOf(
     }
     if (isProblem(settings)) {
         return settings;
-    }
-    if (isProblem(pickup)) {
-        return pickup;
     }
     const { keys, messages, ordering } = settings;
     const addresses = savedAddressesOf(account?.addresses ?? []);
@@ -215,7 +215,10 @@ export async function CheckoutScreen({
     readonly introduction: string;
     readonly title: string;
 }) {
-    const [loaded, around] = await Promise.all([loadCart(), readAroundCart()]);
+    const [{ loaded, pickup }, around] = await Promise.all([
+        loadCheckout(),
+        readAroundCart(),
+    ]);
     const { kept, problem } = loaded;
     if (problem?.code === ProblemCode.CartAlreadyOrdered) {
         redirect({ href: problem.values.address, locale: await getLocale() });
@@ -236,7 +239,7 @@ export async function CheckoutScreen({
     const start =
         kept === undefined
             ? (problem ?? { code: ProblemCode.Busy, values: {} })
-            : formStartOf(kept.cart, around);
+            : formStartOf(kept.cart, pickup, around);
 
     return (
         <CheckoutPanel>

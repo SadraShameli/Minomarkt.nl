@@ -3,7 +3,10 @@ import { createHash } from 'node:crypto';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CartView, POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
-import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
+import type {
+    CheckoutCart,
+    PickupForCart,
+} from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
@@ -297,12 +300,12 @@ async function readCartNow(
     return { allergenIdsToAvoid, calculated, cart, free, pickup, rows, sold };
 }
 
-export async function readCartView(
+export async function readCheckoutCart(
     scope: MedusaContainer,
     cartId: string,
     language: Locale,
     codesBefore: readonly string[] = [],
-): Promise<CartView> {
+): Promise<CheckoutCart> {
     const turn = takeTurns();
     const menuForExtras = readMenuForExtras(scope, language);
     const [
@@ -340,7 +343,7 @@ export async function readCartView(
         [...new Set([...codesBefore, ...cart.notes.discountOrder])],
         calculated,
     );
-    return CartView.parse({
+    const view = CartView.parse({
         mark: markOf(cart, order),
         keptUntil: cart.notes.keptUntil ?? new Date().toISOString(),
         count: countOf(cart.lines),
@@ -388,4 +391,12 @@ export async function readCartView(
                   ...(pickup?.problem ? [pickup.problem] : []),
               ],
     } satisfies CartView);
+    return { cart: view, pickup };
+}
+
+export async function readCartView(
+    ...question: Parameters<typeof readCheckoutCart>
+): Promise<CartView> {
+    const { cart } = await readCheckoutCart(...question);
+    return cart;
 }

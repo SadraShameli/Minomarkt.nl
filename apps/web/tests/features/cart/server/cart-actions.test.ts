@@ -37,6 +37,7 @@ const { cookie, passMessages, redirect, shop } = vi.hoisted(() => ({
         keepCartLonger: vi.fn(),
         makeCart: vi.fn(),
         readCart: vi.fn(),
+        readCheckoutCart: vi.fn(),
         rememberWelcome: vi.fn(),
         removeCoupon: vi.fn(),
         removeLine: vi.fn(),

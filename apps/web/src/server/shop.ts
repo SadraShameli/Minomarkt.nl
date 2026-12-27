@@ -45,6 +45,7 @@ import {
 import { DishReviews, Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
     ChangedOrder,
+    CheckoutCart,
     type OrderAgainInput,
     OrderedAgain,
     OrderPassState,
@@ -529,6 +530,13 @@ export function readCart(id: Id) {
     return askForVisitor(
         { address: `${OWN}/cart/:id`, parts: { id } },
         CartView,
+    );
+}
+
+export function readCheckoutCart(id: Id) {
+    return askForVisitor(
+        { address: `${OWN}/cart/:id/checkout`, parts: { id } },
+        CheckoutCart,
     );
 }
 
