@@ -7,7 +7,7 @@ import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { dishOf, dishPage } from './shop-data.ts';
 
-const HEART = 'Bewaar in verlanglijst';
+const HEART = /^Bewaar .+ in verlanglijst$/;
 const SAVED = 'Toegevoegd aan verlanglijst';
 const REMOVED = 'Verwijderd uit verlanglijst';
 const LIST = '/account/verlanglijst/';

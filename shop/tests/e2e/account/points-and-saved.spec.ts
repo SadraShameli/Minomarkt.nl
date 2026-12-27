@@ -15,7 +15,7 @@ import { heldByUnitTests } from './unit-tests.ts';
 
 const POINTS = '/account/loyaliteit/';
 const SAVED = '/account/verlanglijst/';
-const HEART = 'Bewaar in verlanglijst';
+const HEART = /^Bewaar .+ in verlanglijst$/;
 const NOT_A_POINT = /[^\d–]/g;
 
 heldByUnitTests([
