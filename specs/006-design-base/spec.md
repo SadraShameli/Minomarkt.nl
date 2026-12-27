@@ -122,3 +122,5 @@ A message has one fixed place: `above-bar` in `packages/theme`, just above the o
 The tilted cards behind the cookie notice (P26) are at most 3, with their turns and their shift from `assets/scripts/card-pile/values.ts`.
 
 The current `card-pile`, `moving-row`, `toast`, `header-bar` focus code, `popover`, `scroll-lock`, `fold` and `gliding-dialog` scripts are **not** rebuilt: Base UI, Embla and sonner do that work.
+
+**The scrollbar of the page always stays** (owner, 27 December 2026). No window, menu or search switches scrolling off, so nothing jumps: every window opens with `trap-focus` through `lib/use-window-root.ts`, never with the `modal` of Base UI, and the dark layer behind it holds the scrolling (`holds-scroll`). A test browser hides scrollbars: start Playwright without `--hide-scrollbars` to see a jump.
