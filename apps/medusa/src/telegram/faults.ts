@@ -1,9 +1,10 @@
 import { captureError } from '@minomarkt/observability/logger';
 import { BotError, GrammyError, HttpError } from 'grammy';
 
-function withoutContent(error: unknown): unknown {
-    if (error instanceof BotError) {
-        return withoutContent(error.error);
+function withoutContent(thrown: unknown): unknown {
+    let error = thrown;
+    while (error instanceof BotError) {
+        error = error.error;
     }
     if (error instanceof GrammyError) {
         return new Error(
