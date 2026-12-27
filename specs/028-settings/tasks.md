@@ -75,7 +75,7 @@ Each task makes one file in `admin/components/settings/groups/`, with its checks
   - Lines: table "Search": Algolia, Algolia inschakelen, Application ID, Search API Key, Write API Key
   - Waits for: P28-T003, P28-T004
   - Done when: a key that may write is refused as search key, and the page says that a new application or key starts one full rebuild, which P15 does
-- [x] **P28-T017** [P] **Error reports.** `errors.tsx`, `errors.test.tsx`.
+- [x] **P28-T017** [P] **Error reports.** No page any more: settings of the place, see [plan.md](plan.md#error-reports).
   - Lines: table "Error reports": General, Sentry inschakelen, Omgeving, Stuur PII mee, PHP, PHP DSN, Traces sample rate, Browser, Browser DSN, Browser traces sample rate, Session replay rate, Error replay rate
   - Waits for: P28-T003, P28-T004, P28-T021
   - Done when: switches and rates count at once, a new server address offers the restart, and an empty browser address uses the one of the server
