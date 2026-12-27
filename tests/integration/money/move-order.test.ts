@@ -25,6 +25,8 @@ import {
 } from '@minomarkt/medusa/src/workflows/orders/switch-ordering';
 import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
+import { readLedger } from '@minomarkt/medusa/src/workflows/place/write-amount-rows';
+import { sumPerRate } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { MoveOrderInput } from '@minomarkt/shared/shapes/order';
@@ -267,9 +269,7 @@ describe('a move', () => {
         ]);
         const { openCents } = await readOrderMoney(shop.scope, orderId);
         expect(openCents).toBe(SOUP_CENTS);
-        const sums = await shop.scope
-            .resolve<LedgerService>(LEDGER_MODULE)
-            .readSums(orderId);
+        const sums = sumPerRate(await readLedger(shop.scope, orderId));
         expect(sums).toContainEqual(
             expect.objectContaining({ netCents: 0, vatRate: 900 }),
         );
