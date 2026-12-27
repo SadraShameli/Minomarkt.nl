@@ -25,7 +25,7 @@ export function FoldingItem({
     return (
         <Moving
             animate={OPEN}
-            className={cn('overflow-clip', className)}
+            className={cn('flow-root overflow-clip', className)}
             exit={FOLDED}
             initial={FOLDED}
             transition={{ duration: isStill ? 0 : 0.42, ease: Easing.Soft }}
