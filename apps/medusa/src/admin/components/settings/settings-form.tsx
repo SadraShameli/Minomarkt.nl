@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { changedValues } from '~/admin/components/catalogue/changed-values';
 import {
     type FieldPlace,
@@ -104,6 +105,7 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
         defaultValues: { content: loaded.content, keys: {} },
         resolver: zodResolver(schema),
     });
+    const letGo = useLeaveQuestion(form.formState.isDirty);
     const place = useMemo(
         () => ({ facts: loaded.facts, group, keyStates: loaded.keys }),
         [group, loaded.facts, loaded.keys],
@@ -133,6 +135,7 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
             title: t('form.sure'),
         });
         if (saved.isDone) {
+            letGo();
             setClash(null);
             if (Saved.parse(saved.answer).isFollowedUp) {
                 toast.success(t('form.saved'));

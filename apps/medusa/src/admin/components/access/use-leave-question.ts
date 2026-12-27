@@ -1,55 +1,19 @@
-import { useEffect, useEffectEvent, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useBlocker } from 'react-router-dom';
+import { useContext, useEffect, useRef } from 'react';
 
-import { askQuestion } from './ask-question';
+import { typedForms, WindowOfForm } from './typed-forms';
 
 export function useLeaveQuestion(isTyped: boolean): () => void {
-    const isLetGo = useRef(false);
-    const { t } = useTranslation('access');
-    const blocker = useBlocker(
-        ({ currentLocation, nextLocation }) =>
-            isTyped &&
-            !isLetGo.current &&
-            currentLocation.pathname !== nextLocation.pathname,
-    );
-
-    const ask = useEffectEvent(async (): Promise<void> => {
-        const mayLeave = await askQuestion({
-            cancelText: t('leave.stay'),
-            confirmText: t('leave.leave'),
-            lines: [t('leave.text')],
-            title: t('leave.title'),
-        });
-        if (mayLeave) {
-            blocker.proceed?.();
-        } else {
-            blocker.reset?.();
-        }
-    });
-
-    useEffect(() => {
-        if (blocker.state === 'blocked') {
-            void ask();
-        }
-    }, [blocker.state]);
+    const windowId = useContext(WindowOfForm);
+    const release = useRef<() => void>(undefined);
 
     useEffect(() => {
         if (!isTyped) {
             return undefined;
         }
-        const keepPage = (event: BeforeUnloadEvent): void => {
-            if (!isLetGo.current && !document.documentElement.hidden) {
-                event.preventDefault();
-            }
-        };
-        window.addEventListener('beforeunload', keepPage);
-        return () => {
-            window.removeEventListener('beforeunload', keepPage);
-        };
-    }, [isTyped]);
+        const letGo = typedForms.hold(windowId);
+        release.current = letGo;
+        return letGo;
+    }, [isTyped, windowId]);
 
-    return () => {
-        isLetGo.current = true;
-    };
+    return () => release.current?.();
 }

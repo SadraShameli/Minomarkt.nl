@@ -2,11 +2,14 @@ import { Button, Drawer } from '@medusajs/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
+
 interface FormDrawerProps {
     readonly children: ReactNode;
     readonly description: string;
     readonly isReady: boolean;
     readonly isRunning: boolean;
+    readonly isTyped?: boolean;
     readonly onClose: () => void;
     readonly onSave: () => Promise<void>;
     readonly saveText: string;
@@ -18,6 +21,7 @@ export function FormDrawer({
     description,
     isReady,
     isRunning,
+    isTyped = false,
     onClose,
     onSave,
     saveText,
@@ -25,7 +29,11 @@ export function FormDrawer({
 }: FormDrawerProps) {
     const { t } = useTranslation('orders');
     return (
-        <Drawer onOpenChange={(open) => !open && onClose()} open>
+        <AskingWindow
+            isTyped={isTyped}
+            onOpenChange={(open) => !open && onClose()}
+            open
+        >
             <Drawer.Content>
                 <Drawer.Header>
                     <Drawer.Title>{title}</Drawer.Title>
@@ -47,6 +55,6 @@ export function FormDrawer({
                     </Button>
                 </Drawer.Footer>
             </Drawer.Content>
-        </Drawer>
+        </AskingWindow>
     );
 }

@@ -9,6 +9,7 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import {
     type FieldPlace,
     FieldPlaceContext,
@@ -65,6 +66,7 @@ interface FormSectionProps<Values extends FieldValues> {
         typed: Values,
         changed: ChangedValues<Values>,
     ) => Promise<SaveOutcome>;
+    readonly onSaved?: (answer: unknown) => void;
     readonly title: string;
     readonly values: Values;
 }
@@ -74,6 +76,7 @@ export function FormSection<Values extends FieldValues>({
     explanation,
     isSaving,
     onSave,
+    onSaved,
     title,
     values,
 }: FormSectionProps<Values>) {
@@ -85,6 +88,7 @@ export function FormSection<Values extends FieldValues>({
     });
     const [timesSaved, setTimesSaved] = useState(0);
     const { defaultValues, isDirty } = form.formState;
+    const letGo = useLeaveQuestion(isDirty);
     const startAgain = useEffectEvent(() => form.reset(values, FROM_THE_START));
 
     useEffect(() => {
@@ -101,6 +105,8 @@ export function FormSection<Values extends FieldValues>({
         if (outcome.isSaved) {
             setTimesSaved((times) => times + 1);
             toast.success(t('form.saved'));
+            letGo();
+            onSaved?.(outcome.answer);
             return;
         }
         for (const [index, { isEmpty, name }] of outcome.wrong.entries()) {

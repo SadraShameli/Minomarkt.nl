@@ -4,6 +4,7 @@ import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 
 import { explainPrintProblem, PRINT_ADDRESSES } from './api';
@@ -46,6 +47,7 @@ export function InvoiceDrawer({
     const { t } = useTranslation('printing');
     const formId = useId();
     const [isOpen, setIsOpen] = useState(false);
+    const [isTyped, setIsTyped] = useState(false);
     const { isRunning, run } = useConfirmedAction();
     const [problem, setProblem] = useState<string | null>(null);
 
@@ -78,8 +80,10 @@ export function InvoiceDrawer({
     }
 
     return (
-        <Drawer
+        <AskingWindow
+            isTyped={isTyped}
             onOpenChange={(opens) => {
+                setIsTyped(false);
                 setProblem(null);
                 setIsOpen(opens);
             }}
@@ -98,6 +102,7 @@ export function InvoiceDrawer({
                     <form
                         className="flex flex-col gap-y-4"
                         id={formId}
+                        onChange={() => setIsTyped(true)}
                         onSubmit={(event) => void make(event)}
                     >
                         {FIELDS.map(({ isRequired, longest, name }) => (
@@ -129,6 +134,6 @@ export function InvoiceDrawer({
                     </Button>
                 </Drawer.Footer>
             </Drawer.Content>
-        </Drawer>
+        </AskingWindow>
     );
 }

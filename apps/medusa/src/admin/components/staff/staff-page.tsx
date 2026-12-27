@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { useStaff } from '~/admin/components/access/use-staff';
 import { NotRead } from '~/admin/components/not-read';
@@ -109,7 +110,7 @@ export function StaffPage() {
                     staff={staff}
                 />
             )}
-            <Drawer
+            <AskingWindow
                 onOpenChange={(isOpen) => {
                     if (!isOpen) {
                         setOpened(null);
@@ -133,7 +134,7 @@ export function StaffPage() {
                         )}
                     </Drawer.Body>
                 </Drawer.Content>
-            </Drawer>
+            </AskingWindow>
         </Container>
     );
 }

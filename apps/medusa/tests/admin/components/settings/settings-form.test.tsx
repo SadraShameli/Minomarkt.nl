@@ -17,6 +17,7 @@ import {
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { typedForms } from '~/admin/components/access/typed-forms';
 import { NumberField, TextField } from '~/admin/components/fields';
 import { KeyField } from '~/admin/components/settings/key-field';
 import { ListField } from '~/admin/components/settings/list-field';
@@ -83,7 +84,9 @@ describe('a form of the settings', () => {
         answerSettings(SettingGroup.Pickup);
         show(SettingGroup.Pickup, <NumberField name="daysAhead" />);
         const days = await screen.findByLabelText(DAYS);
+        expect(typedForms.isAny()).toBe(false);
         fireEvent.change(days, { target: { value: '5' } });
+        expect(typedForms.isAny()).toBe(true);
         ask.mockResolvedValueOnce(
             Response.json({ isFollowedUp: true, version: 'setver_2' }),
         );
@@ -93,6 +96,7 @@ describe('a form of the settings', () => {
         });
         save();
         await waitFor(() => expect(ask).toHaveBeenCalledTimes(3));
+        expect(typedForms.isAny()).toBe(false);
         expect(bodyOf(1)).toEqual({
             content: { daysAhead: 5 },
             keys: {},
