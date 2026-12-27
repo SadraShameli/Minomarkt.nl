@@ -1,13 +1,20 @@
 import type { MessagesSettings } from '@minomarkt/shared/settings/messages';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 
-const GOES_WITH_ITS_BUTTON: ReadonlySet<string> = new Set([
+export const ON_THE_CARD: ReadonlySet<string> = new Set([
+    AlertKind.OrderCancelled,
+    AlertKind.OrderNew,
+    AlertKind.WelcomeTwice,
+]);
+
+const WITHOUT_SWITCH: ReadonlySet<string> = new Set([
+    MessageKind.NewsletterConfirm,
     MessageKind.StockAlertBack,
     MessageKind.StockAlertConfirmed,
 ]);
 
 export function hasOwnSwitch(kind: string): boolean {
-    return !GOES_WITH_ITS_BUTTON.has(kind);
+    return !WITHOUT_SWITCH.has(kind);
 }
 
 export function isMessageOn(
