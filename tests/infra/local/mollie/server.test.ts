@@ -8,7 +8,7 @@ import {
     PaymentChoice,
     RefundAnswer,
 } from '@minomarkt/infra/local/mollie/store';
-import { createMollieClient } from '@mollie/api-client';
+import { Client } from 'mollie-api-typescript';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const MINUTE = 60_000;
@@ -41,10 +41,23 @@ function start() {
 }
 
 function client(apiKey = 'test_invented') {
-    return createMollieClient({
-        apiKey,
-        apiEndpoint: `${mollie.address}/v2/`,
+    return new Client({
+        retryConfig: { strategy: 'none' },
+        security: { apiKey },
+        serverURL: mollie.address,
     });
+}
+
+async function statusOf(paymentId: string): Promise<string> {
+    return (await client().payments.get({ paymentId })).status;
+}
+
+async function listRefunds(paymentId?: string) {
+    const { refunds } = client();
+    const { result } = await (paymentId === undefined
+        ? refunds.all()
+        : refunds.list({ paymentId }));
+    return result.embedded.refunds;
 }
 
 function euros(value: string) {
@@ -53,13 +66,15 @@ function euros(value: string) {
 
 function makePayment(idempotencyKey?: string, description = 'Bestelling 1') {
     return client().payments.create({
-        amount: euros('25.00'),
-        description,
-        redirectUrl: SHOP,
-        cancelUrl: `${SHOP}?gestopt=1`,
-        webhookUrl: `http://localhost:${shop.port}/bericht`,
-        metadata: { key: 'mino-pay:1' },
         idempotencyKey,
+        paymentRequest: {
+            amount: euros('25.00'),
+            description,
+            redirectUrl: SHOP,
+            cancelUrl: `${SHOP}?gestopt=1`,
+            webhookUrl: `http://localhost:${shop.port}/bericht`,
+            metadata: { key: 'mino-pay:1' },
+        },
     });
 }
 
@@ -86,10 +101,12 @@ async function makePaidPayment() {
 }
 
 function refund(paymentId: string, value: string) {
-    return client().paymentRefunds.create({
+    return client().refunds.create({
         paymentId,
-        amount: euros(value),
-        metadata: { key: 'mino-refund:1' },
+        refundRequest: {
+            amount: euros(value),
+            metadata: { key: 'mino-refund:1' },
+        },
     });
 }
 
@@ -119,7 +136,7 @@ describe('making and reading payments', () => {
             amount: euros('25.00'),
             metadata: { key: 'mino-pay:1' },
         });
-        expect(payment.getCheckoutUrl()).toBe(
+        expect(payment.links.checkout?.href).toBe(
             `${mollie.address}/pay/${payment.id}`,
         );
     });
@@ -142,9 +159,11 @@ describe('making and reading payments', () => {
 
     it('accepts a payment without metadata', async () => {
         const payment = await client().payments.create({
-            amount: euros('0.01'),
-            description: 'Bestelling 2',
-            redirectUrl: SHOP,
+            paymentRequest: {
+                amount: euros('0.01'),
+                description: 'Bestelling 2',
+                redirectUrl: SHOP,
+            },
         });
 
         expect(payment.metadata).toBeNull();
@@ -155,9 +174,11 @@ describe('making and reading payments', () => {
         async (value) => {
             await expect(
                 client().payments.create({
-                    amount: euros(value),
-                    description: 'Bestelling 3',
-                    redirectUrl: SHOP,
+                    paymentRequest: {
+                        amount: euros(value),
+                        description: 'Bestelling 3',
+                        redirectUrl: SHOP,
+                    },
                 }),
             ).rejects.toMatchObject({ statusCode: 422 });
         },
@@ -166,21 +187,23 @@ describe('making and reading payments', () => {
     it('sends no messages away from this computer', async () => {
         await expect(
             client().payments.create({
-                amount: euros('1.00'),
-                description: 'Bestelling 4',
-                redirectUrl: SHOP,
-                webhookUrl: 'https://shop.example.test/bericht',
+                paymentRequest: {
+                    amount: euros('1.00'),
+                    description: 'Bestelling 4',
+                    redirectUrl: SHOP,
+                    webhookUrl: 'https://shop.example.test/bericht',
+                },
             }),
         ).rejects.toMatchObject({ statusCode: 422, field: 'webhookUrl' });
     });
 
     it('refuses a live key and an unknown payment', async () => {
         await expect(
-            client('live_invented').payments.page(),
+            client('live_invented').payments.list(),
         ).rejects.toMatchObject({ statusCode: 401 });
-        await expect(client().payments.get('tr_unknown')).rejects.toMatchObject(
-            { statusCode: 404 },
-        );
+        await expect(
+            client().payments.get({ paymentId: 'tr_unknown' }),
+        ).rejects.toMatchObject({ statusCode: 404 });
     });
 
     it('lists every payment once, newest first', async () => {
@@ -188,8 +211,9 @@ describe('making and reading payments', () => {
             await makePayment(undefined, `Bestelling ${number}`);
         }
         const names: string[] = [];
-        for await (const payment of client().payments.iterate()) {
-            names.push(payment.description);
+        for await (const { result } of await client().payments.list()) {
+            const { payments = [] } = result.embedded;
+            names.push(...payments.map(({ description }) => description));
         }
 
         expect(names).toHaveLength(130);
@@ -198,9 +222,9 @@ describe('making and reading payments', () => {
     });
 
     it('lists the ways to pay', async () => {
-        const methods = await client().methods.list();
+        const { embedded } = await client().methods.list();
 
-        expect(methods.map((method) => method.id)).toEqual([
+        expect(embedded.methods.map((method) => method.id)).toEqual([
             'ideal',
             'creditcard',
         ]);
@@ -211,7 +235,7 @@ describe('making and reading payments', () => {
         await mollie.stop();
         mollie = start();
 
-        expect((await client().payments.get(payment.id)).status).toBe('paid');
+        expect(await statusOf(payment.id)).toBe('paid');
     });
 });
 
@@ -221,7 +245,8 @@ describe('the key against repeating', () => {
         const second = await makePayment('mino-pay:1');
 
         expect(second.id).toBe(first.id);
-        expect(await client().payments.page()).toHaveLength(1);
+        const { result } = await client().payments.list();
+        expect(result.embedded.payments).toHaveLength(1);
     });
 
     it('forgets the key after an hour', async () => {
@@ -253,7 +278,7 @@ describe('the choices on the page', () => {
         await mollie.takeTurn();
 
         expect(answer.headers.get('location')).toBe(address);
-        expect((await client().payments.get(payment.id)).status).toBe(status);
+        expect(await statusOf(payment.id)).toBe(status);
         await expect.poll(() => received).toEqual([`id=${payment.id}`]);
     });
 
@@ -273,22 +298,20 @@ describe('the choices on the page', () => {
         await mollie.takeTurn();
 
         await expect(
-            client().payments.cancel(payment.id),
+            client().payments.cancel({ paymentId: payment.id }),
         ).rejects.toMatchObject({ statusCode: 422 });
-        expect((await client().payments.get(payment.id)).status).toBe(
-            'pending',
-        );
+        expect(await statusOf(payment.id)).toBe('pending');
         expect(received).toEqual([]);
 
         await choose(payment.id, PaymentChoice.Paid);
-        expect((await client().payments.get(payment.id)).status).toBe('paid');
+        expect(await statusOf(payment.id)).toBe('paid');
     });
 
     it('no answer keeps the shop waiting without a message', async () => {
         const payment = await makePayment();
         await choose(payment.id, PaymentChoice.NoAnswer);
         const answer = await Promise.race([
-            client().payments.get(payment.id),
+            client().payments.get({ paymentId: payment.id }),
             Bun.sleep(500),
         ]);
 
@@ -296,7 +319,7 @@ describe('the choices on the page', () => {
         expect(received).toEqual([]);
 
         await act(payment.id, { action: PageAction.Speak });
-        expect((await client().payments.get(payment.id)).status).toBe('open');
+        expect(await statusOf(payment.id)).toBe('open');
     });
 
     it('says that it is not real and shows no foreign HTML', async () => {
@@ -313,9 +336,10 @@ describe('closing and time', () => {
     it('closes an open payment', async () => {
         const payment = await makePayment();
 
-        expect((await client().payments.cancel(payment.id)).status).toBe(
-            'canceled',
-        );
+        const closed = await client().payments.cancel({
+            paymentId: payment.id,
+        });
+        expect(closed.status).toBe('canceled');
     });
 
     it('lets an open payment expire after a quarter', async () => {
@@ -323,9 +347,7 @@ describe('closing and time', () => {
         passed = 15 * MINUTE;
         await mollie.takeTurn();
 
-        expect((await client().payments.get(payment.id)).status).toBe(
-            'expired',
-        );
+        expect(await statusOf(payment.id)).toBe('expired');
     });
 
     it('sends a message again when the shop did not take it', async () => {
@@ -354,14 +376,14 @@ describe('refunds', () => {
             paymentId: id,
             metadata: { key: 'mino-refund:1' },
         });
-        expect(await client().payments.get(id)).toMatchObject({
+        expect(await client().payments.get({ paymentId: id })).toMatchObject({
             amountRefunded: euros('5.50'),
             amountRemaining: euros('19.50'),
         });
 
         passed = MINUTE;
         await mollie.takeTurn();
-        const [done] = await client().paymentRefunds.page({ paymentId: id });
+        const [done] = await listRefunds(id);
         expect(done?.status).toBe('refunded');
     });
 
@@ -390,7 +412,7 @@ describe('refunds', () => {
         await expect(refund(id, '3.00')).rejects.toMatchObject({
             statusCode: 422,
         });
-        expect(await client().refunds.page()).toHaveLength(0);
+        expect(await listRefunds()).toHaveLength(0);
     });
 
     it('leaves a refund in the queue until the page ends it', async () => {
@@ -400,19 +422,15 @@ describe('refunds', () => {
             answer: RefundAnswer.Queue,
         });
         const queued = await refund(id, '3.00');
+        const readQueued = () =>
+            client().refunds.get({ paymentId: id, refundId: queued.id });
         passed = 60 * MINUTE;
         await mollie.takeTurn();
-        expect(
-            (await client().paymentRefunds.get(queued.id, { paymentId: id }))
-                .status,
-        ).toBe('queued');
+        expect((await readQueued()).status).toBe('queued');
 
         await act(id, { action: PageAction.FailRefund, id: queued.id });
-        expect(
-            (await client().paymentRefunds.get(queued.id, { paymentId: id }))
-                .status,
-        ).toBe('failed');
-        expect(await client().payments.get(id)).toMatchObject({
+        expect((await readQueued()).status).toBe('failed');
+        expect(await client().payments.get({ paymentId: id })).toMatchObject({
             amountRemaining: euros('25.00'),
         });
     });
@@ -426,7 +444,7 @@ describe('refunds', () => {
         const answer = await Promise.race([refund(id, '5.50'), Bun.sleep(500)]);
         expect(answer).toBeUndefined();
 
-        const refunds = await client().paymentRefunds.page({ paymentId: id });
+        const refunds = await listRefunds(id);
         expect(refunds.map((entry) => entry.metadata)).toEqual([
             { key: 'mino-refund:1' },
         ]);
@@ -436,7 +454,7 @@ describe('refunds', () => {
         const { id } = await makePaidPayment();
         await act(id, { action: PageAction.Refund, amount: '10,00' });
 
-        const refunds = await client().refunds.page();
+        const refunds = await listRefunds();
         expect(refunds.map((entry) => entry.amount)).toEqual([euros('10.00')]);
         expect(refunds[0]?.metadata).toBeNull();
     });
@@ -446,7 +464,8 @@ describe('chargebacks', () => {
     it('makes one and reverses it', async () => {
         const { id } = await makePaidPayment();
         await act(id, { action: PageAction.ChargeBack, amount: '25,00' });
-        const [made] = await client().chargebacks.page();
+        const all = await client().chargebacks.all();
+        const [made] = all.result.embedded.chargebacks;
         expect(made).toMatchObject({
             paymentId: id,
             amount: euros('25.00'),
@@ -457,9 +476,8 @@ describe('chargebacks', () => {
             action: PageAction.ReverseChargeback,
             id: made?.id ?? '',
         });
-        const [reversed] = await client().paymentChargebacks.page({
-            paymentId: id,
-        });
+        const own = await client().chargebacks.list({ paymentId: id });
+        const [reversed] = own.result.embedded.chargebacks;
         expect(reversed?.reversedAt).toEqual(expect.any(String));
     });
 });
