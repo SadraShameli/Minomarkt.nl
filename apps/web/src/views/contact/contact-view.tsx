@@ -19,6 +19,7 @@ import type { ContentValues } from '~/server/content-view';
 import { readSettings, readStatus } from '~/server/shop';
 import { actionOf, actionsOf } from '~/views/parts/actions';
 import { LinkValue, Words } from '~/views/parts/block-values';
+import { FormWithPhone } from '~/views/parts/form-with-phone';
 import { neededBlock, otherBlocks, shownPart } from '~/views/parts/page-blocks';
 import { PanelText } from '~/views/parts/panel-text';
 import { PanelTitle } from '~/views/parts/panel-title';
@@ -215,7 +216,13 @@ function VisitPanel({
     );
 }
 
-function MessagePanel({ part }: { readonly part: ContentValues }) {
+function MessagePanel({
+    part,
+    phone,
+}: {
+    readonly part: ContentValues;
+    readonly phone: string;
+}) {
     const { text, title } = FormValues.parse(part);
 
     return (
@@ -229,9 +236,9 @@ function MessagePanel({ part }: { readonly part: ContentValues }) {
                 <PanelTitle>{title}</PanelTitle>
                 <PanelText text={text} />
             </div>
-            <Enter effect={EntranceEffect.Form}>
+            <FormWithPhone phone={phone}>
                 <FormCard form={FormKind.Contact} title={title} />
-            </Enter>
+            </FormWithPhone>
         </Panel>
     );
 }
@@ -241,10 +248,11 @@ export async function ContactView({ page, searchParams }: ViewProps) {
     const opening = Values.parse(block);
     const details = shownPart(block.details);
     const form = shownPart(block.form);
-    const [questions, visit, trail] = await Promise.all([
+    const [questions, visit, trail, settings] = await Promise.all([
         readPageQuestions(shownPart(block.questions)),
         readVisit(shownPart(block.visit)),
         readPageBreadcrumb(page).then(trailOf),
+        readSettings().then(answerOrNull),
     ]);
 
     return (
@@ -256,7 +264,12 @@ export async function ContactView({ page, searchParams }: ViewProps) {
             {(visit ?? details) && (
                 <VisitPanel details={details} visit={visit} />
             )}
-            {form && <MessagePanel part={form} />}
+            {form && (
+                <MessagePanel
+                    part={form}
+                    phone={settings?.company.phone ?? ''}
+                />
+            )}
             <Rest
                 blocks={otherBlocks(page.blocks, [block])}
                 page={page}

@@ -86,9 +86,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
             readPageBreadcrumb(page).then(trailOf),
         ]);
     const settings = isProblem(answer) ? null : answer;
-    const phoneUrl = settings?.company.phone
-        ? `tel:${settings.company.phone}`
-        : null;
+    const phone = settings?.company.phone ?? '';
 
     const start = request && {
         anchor: PageAnchor.CateringForm,
@@ -143,7 +141,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
                 {amounts && <Amounts {...amounts} />}
                 {request && (
                     <RequestPanel
-                        phoneUrl={phoneUrl}
+                        phone={phone}
                         privacyUrl={privacyUrl}
                         steps={requestSteps(
                             request,
@@ -174,7 +172,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
                     searchParams={searchParams}
                 />
             </Panels>
-            {start && <CateringBar phoneUrl={phoneUrl} {...start} />}
+            {start && <CateringBar phone={phone} {...start} />}
         </>
     );
 }

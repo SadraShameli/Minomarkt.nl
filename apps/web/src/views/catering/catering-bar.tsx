@@ -3,11 +3,11 @@ import { ButtonLink } from '~/components/page/button-link';
 
 export function CateringBar({
     anchor,
-    phoneUrl,
+    phone,
     title,
 }: {
     readonly anchor: string;
-    readonly phoneUrl: string | null;
+    readonly phone: string;
     readonly title: string;
 }) {
     return (
@@ -21,11 +21,11 @@ export function CateringBar({
             >
                 {title}
             </ButtonLink>
-            {phoneUrl && (
+            {phone !== '' && (
                 <ButtonLink
                     as="a"
                     className="shrink max-[359px]:px-3.5"
-                    href={phoneUrl}
+                    href={`tel:${phone}`}
                     size="bar"
                     variant="outline"
                 >

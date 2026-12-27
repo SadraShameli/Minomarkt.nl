@@ -3,20 +3,17 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { PageAnchor } from '~/content/utilities/page-anchors';
 import { RequestForm } from '~/features/requests';
 import { unbroken } from '~/lib/unbroken';
+import { FormWithPhone } from '~/views/parts/form-with-phone';
 import { PanelText } from '~/views/parts/panel-text';
 import { PanelTitle } from '~/views/parts/panel-title';
 
 import type { RequestStep, RequestSteps } from './request-steps';
 
 export const UNNAMED = 'Catering aanvragen';
-
-const PHONE =
-    'absolute bottom-3.5 left-1/2 -translate-x-1/2 text-primary-950 [--focus-ring:var(--color-primary-700)] desktop:bottom-8 desktop:left-9 desktop:translate-x-0 desktop:in-[:not(:has(form))]:left-1/2 desktop:in-[:not(:has(form))]:-translate-x-1/2';
 
 function Steps({ steps }: { readonly steps: readonly RequestStep[] }) {
     return (
@@ -52,12 +49,12 @@ function Steps({ steps }: { readonly steps: readonly RequestStep[] }) {
 }
 
 export function RequestPanel({
-    phoneUrl,
+    phone,
     privacyUrl,
     steps: { steps, text },
     title,
 }: {
-    readonly phoneUrl: string | null;
+    readonly phone: string;
     readonly privacyUrl: string;
     readonly steps: RequestSteps;
     readonly title: string;
@@ -73,22 +70,16 @@ export function RequestPanel({
                 <PanelTitle>{title}</PanelTitle>
                 <PanelText text={text} />
             </div>
-            <Enter
-                className="relative xl:col-start-2 xl:row-[1/3] xl:self-start [&_[data-slot=card]]:pb-[70px] desktop:[&_[data-slot=card]]:pb-[92px]"
-                effect={EntranceEffect.Form}
+            <FormWithPhone
+                className="xl:col-start-2 xl:row-[1/3] xl:self-start"
+                phone={phone}
             >
                 <RequestForm
                     form={FormKind.Catering}
                     privacyUrl={privacyUrl}
                     title={title || UNNAMED}
                 />
-                {phoneUrl && (
-                    <ArrowLink
-                        className={PHONE}
-                        link={{ title: 'Bel ons', url: phoneUrl }}
-                    />
-                )}
-            </Enter>
+            </FormWithPhone>
             {steps.length > 0 && <Steps steps={steps} />}
         </Panel>
     );
