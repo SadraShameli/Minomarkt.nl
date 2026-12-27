@@ -84,7 +84,7 @@ export function MenuIndex({
                         {categories.map(
                             ({ anchor, dishes, id, isDrinks, name }, index) => (
                                 <li
-                                    className="transition-[opacity,translate] delay-(--name-wait) duration-500 ease-soft motion-reduce:transition-none starting:translate-y-[22px] starting:opacity-0"
+                                    className="transition-[opacity,translate] delay-(--name-wait) duration-500 ease-soft starting:translate-y-[22px] starting:opacity-0"
                                     key={id}
                                     style={
                                         {

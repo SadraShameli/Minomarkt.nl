@@ -32,7 +32,7 @@ const SLIDE =
 const SEEN = 'not-in-data-[state=active]:opacity-0 noscript:opacity-100!';
 
 const APPEARS =
-    'in-data-[state=active]:in-[[data-dishes=untouched]]:motion-safe:animate-[enter-appear_600ms_ease-out_backwards]';
+    'in-data-[state=active]:in-[[data-dishes=untouched]]:animate-[enter-appear_600ms_ease-out_backwards]';
 
 const TITLE =
     'grid w-(--copy-width) text-[length:min(var(--title-size),var(--title-block)/var(--title-lines),var(--copy-width)/(var(--title-letters)*var(--letter-width)))] leading-[0.94] font-extrabold tracking-[-0.035em] [@media(min-width:601px)_and_(max-width:900px)_and_(max-aspect-ratio:799/1000)]:text-[length:min(var(--title-size),var(--copy-width)/(var(--name-letters)*var(--letter-width)))] [@media(min-width:540px)_and_(max-height:500px)]:text-[length:min(var(--title-size),var(--copy-width)/(var(--name-letters)*var(--letter-width)))]';

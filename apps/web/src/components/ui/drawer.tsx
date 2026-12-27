@@ -65,7 +65,7 @@ function DrawerOverlay({
         <DrawerPrimitive.Backdrop
             data-slot="drawer-overlay"
             className={cn(
-                'fixed inset-0 z-50 holds-scroll min-h-dvh bg-primary-950/62 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-300 select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute motion-reduce:transition-none',
+                'fixed inset-0 z-50 holds-scroll min-h-dvh bg-primary-950/62 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-300 select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute',
                 className,
             )}
             {...props}
@@ -112,7 +112,7 @@ function DrawerContent({
                         data-swipe-axis={swipeAxis}
                         data-snap-points={hasSnapPoints ? '' : undefined}
                         className={cn(
-                            'group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col transition-[transform,height,opacity,filter] duration-450 ease-soft will-change-transform outline-none select-none [interpolate-size:allow-keywords] motion-reduce:transition-none [&_form]:flex [&_form]:min-h-0 [&_form]:flex-auto [&_form]:flex-col',
+                            'group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col transition-[transform,height,opacity,filter] duration-450 ease-soft will-change-transform outline-none select-none [interpolate-size:allow-keywords] [&_form]:flex [&_form]:min-h-0 [&_form]:flex-auto [&_form]:flex-col',
                             look,
                             'data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95',
                             '[--drawer-content-height:var(--drawer-height,auto)] data-[swipe-axis=x]:[--drawer-content-width:75%] data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-var(--drawer-room)-var(--drawer-keyboard-inset,0px))] data-[swipe-axis=y]:data-snap-points:[--drawer-content-height:100dvh] data-[swipe-axis=x]:sm:[--drawer-content-width:24rem]',

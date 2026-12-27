@@ -51,7 +51,7 @@ function PackedDish({
     return (
         <span
             className={cn(
-                'absolute aspect-square transition-[translate] duration-260 ease-[cubic-bezier(0.5,0,0.9,0.5)] motion-reduce:transition-none',
+                'absolute aspect-square transition-[translate] duration-260 ease-[cubic-bezier(0.5,0,0.9,0.5)]',
                 className,
                 isLeaving &&
                     '[translate:var(--sunk-x)_var(--sunk-y)] motion-reduce:opacity-0',
@@ -61,7 +61,7 @@ function PackedDish({
         >
             <span
                 className={cn(
-                    'block size-full transition-[translate] delay-(--fill-wait) duration-720 ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none starting:[translate:var(--sunk-x)_var(--sunk-y)] [&_svg]:size-full [&_svg]:overflow-visible',
+                    'block size-full transition-[translate] delay-(--fill-wait) duration-720 ease-[cubic-bezier(0.34,1.45,0.64,1)] starting:[translate:var(--sunk-x)_var(--sunk-y)] [&_svg]:size-full [&_svg]:overflow-visible',
                     dishClassName,
                 )}
             >

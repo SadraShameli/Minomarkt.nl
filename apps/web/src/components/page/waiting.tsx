@@ -45,9 +45,9 @@ const BEAT = 'pulse';
 const GLIDE_MS = 220;
 const LEAST_GLIDE = 0.5;
 
-const FADES = 'duration-380 motion-reduce:transition-none';
+const FADES = 'duration-380';
 const BREATHES =
-    'motion-safe:animate-pulse motion-safe:[animation-duration:2.2s]';
+    'animate-pulse [animation-duration:2.2s]';
 const HIDES_LETTERS = '[-webkit-text-fill-color:transparent]';
 const SOFT =
     'pointer-events-none border-transparent! bg-primary-400/50! decoration-transparent duration-180 select-none [&_svg]:opacity-0';

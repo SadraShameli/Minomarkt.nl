@@ -123,7 +123,7 @@ export function SavedTiles({ depositMode, dishes }: SavedTilesProps) {
                 const isLeaving = removed.has(dish.id);
                 return (
                     <li
-                        className="transition-[opacity,scale,display] transition-discrete duration-300 data-leaving:hidden data-leaving:scale-94 data-leaving:opacity-0 motion-reduce:transition-none"
+                        className="transition-[opacity,scale,display] transition-discrete duration-300 data-leaving:hidden data-leaving:scale-94 data-leaving:opacity-0"
                         data-leaving={isLeaving ? '' : undefined}
                         data-saved-tile=""
                         inert={isLeaving}

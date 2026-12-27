@@ -36,6 +36,31 @@ test.describe('with reduced motion', () => {
         );
         expect(moving).toBe(0);
     });
+
+    test('a movement tells its end at once, and a spinner turns on', async ({
+        page,
+    }) => {
+        await page.goto(PAGE);
+        const turns = await page.evaluate(async () => {
+            const part = document.createElement('div');
+            const endOf = (name: 'animationend' | 'transitionend') =>
+                new Promise((resolve) => {
+                    part.addEventListener(name, resolve, { once: true });
+                });
+            part.className = 'transition-opacity';
+            document.body.append(part);
+            part.getBoundingClientRect();
+            const faded = endOf('transitionend');
+            part.style.opacity = '0';
+            await faded;
+            const turned = endOf('animationend');
+            part.style.animation = 'spin 60s infinite';
+            await turned;
+            part.dataset.slot = 'spinner';
+            return getComputedStyle(part).animationIterationCount;
+        });
+        expect(turns).toBe('infinite');
+    });
 });
 
 test('focus shows a waiting part at once', async ({ page }) => {

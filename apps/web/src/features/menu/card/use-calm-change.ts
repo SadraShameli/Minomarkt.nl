@@ -13,7 +13,7 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 const LEAVE_MS = 160;
 
 export const CALM_FADE =
-    'transition-opacity duration-340 ease-out in-data-leaving:opacity-0 in-data-leaving:duration-160 in-data-leaving:ease-in motion-reduce:transition-none';
+    'transition-opacity duration-340 ease-out in-data-leaving:opacity-0 in-data-leaving:duration-160 in-data-leaving:ease-in';
 
 interface CalmChange<Value> {
     readonly isLeaving: boolean;

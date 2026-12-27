@@ -7,7 +7,7 @@ import { useInBrowser } from '~/lib/use-in-browser';
 import { cn } from '~/lib/utils';
 
 const foldStyle =
-    'overflow-clip transition-[height] duration-320 ease-soft data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none noscript:h-auto! print:visible! print:h-auto! print:[content-visibility:visible]!';
+    'overflow-clip transition-[height] duration-320 ease-soft data-ending-style:h-0 data-starting-style:h-0 noscript:h-auto! print:visible! print:h-auto! print:[content-visibility:visible]!';
 
 function useFoldingPanel() {
     const isHydrated = useInBrowser();
