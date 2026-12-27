@@ -794,6 +794,7 @@ files = [
 
 [[lint.overrides]]
 files = ["apps/medusa/tests/**"]
+excludeFiles = ["apps/medusa/tests/admin/**"]
 
 [lint.overrides.rules]
 "unicorn/prefer-module" = "off"
