@@ -1,3 +1,4 @@
+import { splitLocale } from '@minomarkt/shared/locale-path';
 import { isPlacedAt, type Placed } from '@minomarkt/shared/placed';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
@@ -36,7 +37,7 @@ function pathsIn(value: unknown): string[] {
             name === 'url' || name === 'address'
                 ? URL.parse(held, ANY_SITE)?.pathname
                 : undefined;
-        return path === undefined ? [] : [path];
+        return path === undefined ? [] : [splitLocale(path).pathname];
     });
 }
 

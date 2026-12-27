@@ -34,12 +34,8 @@ const payload = {
         where: Data;
     }) => ({
         totalDocs: rows(collection).filter((row) =>
-            Object.entries(where).every(([name, rule]) =>
-                name === 'or'
-                    ? (rule as Record<string, Data>[]).some(
-                          (one) => one['address.nl']?.equals === row.address,
-                      )
-                    : row[name] === (rule as Data).equals,
+            Object.entries(where).every(
+                ([name, rule]) => row[name] === (rule as Data).equals,
             ),
         ).length,
     }),

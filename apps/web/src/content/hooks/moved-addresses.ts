@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { DEFAULT_LOCALE, localeOr } from '@minomarkt/shared/values/locale';
 import {
     type CollectionAfterChangeHook,
     type CollectionBeforeChangeHook,
@@ -11,13 +11,13 @@ import {
 import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
-import { hasAddress } from '~/content/utilities/in-any-language';
 import {
     cleanAddress,
     MadeBy,
     RedirectPeriod,
     RedirectTarget,
 } from '~/content/utilities/redirect-values';
+import { requestIn } from '~/content/utilities/request-in';
 import { environment } from '~/environment';
 import { folders, routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
@@ -109,6 +109,7 @@ async function findLastLiveAddress(
     collection: MovedCollection,
     id: Id,
 ): Promise<string | null> {
+    const own = requestIn(req, localeOr(req.locale, DEFAULT_LOCALE));
     const current = readLiveAddress(
         collection,
         await req.payload.findByID({
@@ -117,7 +118,7 @@ async function findLastLiveAddress(
             disableErrors: true,
             fallbackLocale: false,
             id,
-            req,
+            req: own,
         }),
     );
     if (current !== null) {
@@ -128,7 +129,7 @@ async function findLastLiveAddress(
         depth: 0,
         fallbackLocale: false,
         limit: 1,
-        req,
+        req: own,
         sort: '-updatedAt',
         where: {
             parent: { equals: id },
@@ -219,7 +220,7 @@ export function followMove(
         const address = readLiveAddress(collection, doc);
         const isWithoutOwnWord =
             Record.safeParse(doc).data?._status === PUBLISHED &&
-            req.locale !== DEFAULT_LOCALE;
+            localeOr(req.locale, DEFAULT_LOCALE) !== DEFAULT_LOCALE;
         if (address === null && !isWithoutOwnWord) {
             return;
         }
@@ -250,10 +251,10 @@ async function isLive(req: PayloadRequest, path: string): Promise<boolean> {
             : [MovedCollection.Articles, article];
     const { totalDocs } = await req.payload.count({
         collection,
-        req,
+        req: requestIn(req, 'all'),
         where: {
             _status: { equals: PUBLISHED },
-            ...hasAddress(address),
+            address: { equals: address },
         },
     });
     return totalDocs > 0;
@@ -285,8 +286,7 @@ async function goalOf(
             depth: 0,
             disableErrors: true,
             id: value,
-            locale: DEFAULT_LOCALE,
-            req,
+            req: requestIn(req, DEFAULT_LOCALE),
         }),
     );
     return record.success && record.data.address

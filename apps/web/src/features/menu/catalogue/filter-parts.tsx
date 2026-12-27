@@ -1,8 +1,9 @@
 'use client';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { Settings2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { PlainLink } from '~/components/page/plain-link';
 import { Button } from '~/components/ui/button';
@@ -115,6 +116,7 @@ export function FilterButton({ className, countClassName }: FilterButtonProps) {
 export function PlainFilters({ filters }: PlainFiltersProps) {
     const t = useTranslations('menu.catalogue');
     const common = useTranslations('common');
+    const locale = useLocale();
     const { book, shown } = useCatalogueWish();
     const start = new URL(
         addressOfSelection(
@@ -132,7 +134,7 @@ export function PlainFilters({ filters }: PlainFiltersProps) {
     return (
         <noscript>
             <form
-                action={start.pathname}
+                action={localizedPath(start.pathname, locale)}
                 className="grid gap-[23px] py-space-37-45"
                 method="get"
             >

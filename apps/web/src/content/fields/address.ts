@@ -9,7 +9,7 @@ import {
 } from 'payload';
 import * as z from 'zod';
 
-import { hasAddress } from '~/content/utilities/in-any-language';
+import { requestIn } from '~/content/utilities/request-in';
 import { PageBlock } from '~/content/utilities/screen-blocks';
 import { isShopAddress } from '~/features/addresses/fixed-addresses';
 import { folders, routes } from '~/lib/routes';
@@ -39,6 +39,12 @@ const Saved = z
 
 const Blocks = z.array(z.looseObject({ blockType: z.string() })).catch([]);
 const OwnerValues = z.record(z.string(), z.unknown());
+const NameOfOwner = z.union([
+    z.string(),
+    z
+        .object({ [DEFAULT_LOCALE]: z.string().nullish() })
+        .transform((names) => names[DEFAULT_LOCALE] ?? ''),
+]);
 
 function isInDutch({ locale }: PayloadRequest): boolean {
     return !locale || locale === DEFAULT_LOCALE;
@@ -112,18 +118,6 @@ export function findLocalRefusal(
         : findRefusalByWords(address, dutch);
 }
 
-function isLocalized(
-    { payload }: PayloadRequest,
-    collection: CollectionSlug,
-): boolean {
-    return payload.collections[collection].config.flattenedFields.some(
-        (field) =>
-            field.name === 'address' &&
-            'localized' in field &&
-            field.localized === true,
-    );
-}
-
 async function readDutchAddress(
     req: PayloadRequest,
     collection: CollectionSlug,
@@ -136,8 +130,7 @@ async function readDutchAddress(
             disableErrors: true,
             draft: true,
             id,
-            locale: DEFAULT_LOCALE,
-            req,
+            req: requestIn(req, DEFAULT_LOCALE),
         }),
     );
     return typeof record?.address === 'string' ? record.address : '';
@@ -167,11 +160,9 @@ async function findOwner(
         collection,
         depth: 0,
         limit: 1,
-        req,
+        req: requestIn(req, 'all'),
         where: {
-            ...(isLocalized(req, collection)
-                ? hasAddress(address)
-                : { address: { equals: address } }),
+            address: { equals: address },
             ...(ownId === undefined ? {} : { id: { not_equals: ownId } }),
         },
     });
@@ -192,13 +183,16 @@ const refuseTakenAddress: FieldHook = async ({
     const ownId = Saved.parse(originalDoc)?.id;
     const owner = await findOwner(req, collection.slug, value, ownId);
     const name =
-        owner && OwnerValues.parse(owner)[collection.admin.useAsTitle ?? 'id'];
+        owner &&
+        NameOfOwner.parse(
+            OwnerValues.parse(owner)[collection.admin.useAsTitle ?? 'id'],
+        );
     const refusal =
         owner === undefined
             ? collection.slug === 'pages'
                 ? await findRefusalOfPage(req, value, data?.blocks, ownId)
                 : null
-            : `"${String(name)}" heeft dit adres al. Kies een ander adres.`;
+            : `"${name}" heeft dit adres al. Kies een ander adres.`;
     if (refusal !== null) {
         throw new ValidationError(
             {

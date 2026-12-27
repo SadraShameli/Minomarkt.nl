@@ -12,14 +12,12 @@ import {
 type TextHooks = NonNullable<Extract<Field, { type: 'text' }>['hooks']>;
 type Step = 'beforeChange' | 'beforeDuplicate' | 'beforeValidate';
 
-const TAKEN: Readonly<Record<string, { id: number; title: string }>> = {
-    catering: { id: 1, title: 'Catering' },
-    'catering-kopie': { id: 2, title: 'Catering' },
-    'home-kopie': { id: 3, title: 'Home' },
-};
-
-const COLLECTION = {
-    config: { flattenedFields: [{ localized: true, name: 'address' }] },
+const TAKEN: Readonly<
+    Record<string, { id: number; title: { nl: string } }>
+> = {
+    catering: { id: 1, title: { nl: 'Catering' } },
+    'catering-kopie': { id: 2, title: { nl: 'Catering' } },
+    'home-kopie': { id: 3, title: { nl: 'Home' } },
 };
 
 interface More {
@@ -40,14 +38,17 @@ function run(
     }
     const find = vi.fn(
         ({
+            req,
             where,
         }: {
+            req: { locale: string };
             where: {
+                address: { equals: string };
                 id?: { not_equals: number };
-                or: Record<string, { equals: string }>[];
             };
         }) => {
-            const owner = TAKEN[where.or[0]?.['address.nl']?.equals ?? ''];
+            expect(req.locale).toBe('all');
+            const owner = TAKEN[where.address.equals];
             const isOther =
                 owner !== undefined && owner.id !== where.id?.not_equals;
             return Promise.resolve({ docs: isOther ? [owner] : [] });
@@ -60,9 +61,11 @@ function run(
         req: {
             locale,
             payload: {
-                collections: { articles: COLLECTION, pages: COLLECTION },
                 find,
-                findByID: () => Promise.resolve({ address: dutch }),
+                findByID: ({ req }: { req: { locale: string } }) => {
+                    expect(req.locale).toBe('nl');
+                    return Promise.resolve({ address: dutch });
+                },
             },
             t: (key: string) => key,
         },
@@ -70,7 +73,9 @@ function run(
         value,
         ...more,
     } as unknown as Parameters<typeof hook>[0];
-    return Promise.try((): unknown => hook(args));
+    return Promise.try((): unknown => hook(args)).finally(() => {
+        expect(args.req.locale).toBe(locale);
+    });
 }
 
 describe('cleanAddress', () => {
