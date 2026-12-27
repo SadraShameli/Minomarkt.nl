@@ -159,8 +159,8 @@ function linksOf(
             ? unlinkedCategories(menu, [...above, ...packages, ...atBottom])
             : [];
     const menuSections = item.showMenuSections
-        ? sections.map(({ address, name }) => ({
-              photo: null,
+        ? sections.map(({ address, name, photo }) => ({
+              photo,
               title: name,
               url: address,
           }))

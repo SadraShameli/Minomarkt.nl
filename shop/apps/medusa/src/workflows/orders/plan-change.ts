@@ -28,6 +28,7 @@ import {
     type ChangePreview,
     RefundWhat,
 } from '@minomarkt/shared/shapes/refund';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
     DepositMode,
@@ -264,6 +265,7 @@ function cartRowOf(
             choices,
             isCustomPrice: true,
             isTaxInclusive: true,
+            package: line.package,
             unitPrice: Number(toEuros(priceOfPiece({ choices, dishCents }))),
         },
         variantId: line.variantId,
@@ -455,6 +457,17 @@ function newOrderOf(
             copy === null ? [] : [[copy.key, copy] as const],
         ),
     );
+    const netDishesCents = addColumns(
+        order.allLines.filter(({ part }) => part === AmountPart.Goods),
+    ).netCents;
+    const lostSavings = new Set(
+        order.packages
+            .filter(
+                ({ savingCents }) =>
+                    savingCents === 0 && netDishesCents > 0,
+            )
+            .map(({ key }) => key),
+    );
     return {
         depositMode: order.depositMode,
         discountsAsAdded: discountsOf(order, lines, facts),
@@ -471,7 +484,7 @@ function newOrderOf(
         packages: [...packages.values()].map(({ items, key, price }) => ({
             items,
             key,
-            price,
+            price: lostSavings.has(key) ? { rule: PriceRule.Sum } : price,
         })),
         points: order.points,
     };

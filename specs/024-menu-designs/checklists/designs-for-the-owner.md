@@ -16,25 +16,25 @@ Write "goed" or a remark in the last two columns.
 
 | Design | Screen or page | Picture | Light and dark | On the screen | On paper |
 | --- | --- | --- | --- | --- | --- |
-| TV · Klassiek | 1 | `classic-1` | Same | | None, TV |
-| TV · Klassiek | 2 | `classic-2` | Same | | None, TV |
-| TV · Klassiek | 3 | `classic-3` | Same | | None, TV |
-| TV · Klassiek | 4 | `classic-4` | Same | | None, TV |
-| TV · Crème | Speciale pizza's | `creme-1` | Same after repair 1 and 2 | | None, TV |
-| TV · Crème | Pizza's | `creme-2` | Same after repair 1 and 2 | | None, TV |
-| TV · Crème | Scherm 3 | `creme-3` | Same after repair 1 | | None, TV |
-| TV · Crème | Scherm 4 | `creme-4` | Same after repair 1 | | None, TV |
-| TV · Crème | Scherm 5 | `creme-5` | Same after repair 1 | | None, TV |
-| Tri-fold A4 | Buitenkant | `trifold-1` | Same | | |
-| Tri-fold A4 | Binnenkant | `trifold-2` | Same | | |
-| Tafelmenu A5 | Schotels | `table-1` | Same | | |
-| Tafelmenu A5 | Kapsalon | `table-2` | Same | | |
-| Grill-menu A4 | Voorkant | `grillmenu-1` | Same | | |
-| Grill-menu A4 | Achterkant | `grillmenu-2` | Same | | |
-| Menukaart A4 | Voorkant | `menucard-1` | Same | | |
-| Menukaart A4 | Pizza's | `menucard-2` | Same | | |
-| Menukaart A4 | Grill en kapsalon | `menucard-3` | Same | | |
-| Menukaart A4 | Achterkant | `menucard-4` | Same | | |
+| TV · Klassiek | 1 | `classic-1` | Same | goed | None, TV |
+| TV · Klassiek | 2 | `classic-2` | Same | goed | None, TV |
+| TV · Klassiek | 3 | `classic-3` | Same | goed | None, TV |
+| TV · Klassiek | 4 | `classic-4` | Same | goed | None, TV |
+| TV · Crème | Speciale pizza's | `creme-1` | Same after repair 1 and 2 | goed | None, TV |
+| TV · Crème | Pizza's | `creme-2` | Same after repair 1 and 2 | goed | None, TV |
+| TV · Crème | Scherm 3 | `creme-3` | Same after repair 1 | goed | None, TV |
+| TV · Crème | Scherm 4 | `creme-4` | Same after repair 1 | goed | None, TV |
+| TV · Crème | Scherm 5 | `creme-5` | Same after repair 1 | goed | None, TV |
+| Tri-fold A4 | Buitenkant | `trifold-1` | Same | goed | |
+| Tri-fold A4 | Binnenkant | `trifold-2` | Same | goed | |
+| Tafelmenu A5 | Schotels | `table-1` | Same | goed | |
+| Tafelmenu A5 | Kapsalon | `table-2` | Same | goed | |
+| Grill-menu A4 | Voorkant | `grillmenu-1` | Same | goed | |
+| Grill-menu A4 | Achterkant | `grillmenu-2` | Same | goed | |
+| Menukaart A4 | Voorkant | `menucard-1` | Same | goed | |
+| Menukaart A4 | Pizza's | `menucard-2` | Same | goed | |
+| Menukaart A4 | Grill en kapsalon | `menucard-3` | Same | goed | |
+| Menukaart A4 | Achterkant | `menucard-4` | Same | goed | |
 
 ## Screens the owner does not use now
 

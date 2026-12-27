@@ -4,7 +4,7 @@ Lines 56 to 148 of [coverage.md](../coverage.md) without the lines of P13: FR-04
 
 Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is `apps/web/src/`.
 
-**Open: 14 requirements, all 13 success criteria and 9 live values.** Of the criteria, 6 have their test ready and 7 have not. Most open lines wait for the move of the data (P30), for the owner, or for the final round. **Repaired: 3.**
+**Open: 13 requirements, all 13 success criteria and 9 live values.** Of the criteria, 7 have their test ready and 6 have not. Most open lines wait for the move of the data (P30), for the owner, or for the final round. **Repaired: 3.**
 
 ## What is open
 
@@ -13,15 +13,14 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | Moving pages, redirects, customers, coupons, orders, payments, points, reviews, staff, print stations, the marks "already sent" and open orders. The base, settings, photos, dishes, prices, choices, packages and form requests are ticked; their scripts are private and were not read here | FR-074, FR-075, FR-076, FR-077, SC-003, Coupons, Pages, Passwords, Staff | P30-T009 to T016, T018 to T021 |
 | The move of dishes, choices, packages and photos, and closing the old shop, are ticked but were not read here. The lead made them, so another reader should look | FR-078, Packages, Dishes, Choice groups, Photos | P30-T005, T006, T008, T024 |
 | The comparison of old and new, and the way back | FR-074, FR-081, SC-003, SC-012 | P30-T022, T023 |
-| The written evening. The steps stand in `switch-plan.md`, without commands and measured times | FR-079, SC-010 | P30-T025 |
+| The evening is written with its commands in `specs/030-data-move/evening.md`. What waits is marked there with `WAITS`, and the measured times come from the rehearsals | FR-079, SC-010 | P30-T025 |
 | Rehearsals, proof of certificates and mail, the kept copy | FR-079, FR-080, FR-081, SC-003 | P30-T026 to T029, T033, T034 |
-| Browser tests of the dashboard: no file in `tests/e2e/staff-orders` and `tests/e2e/catalogue`. So flow 7 and 8 have no test in the dashboard, and flow 11 none for dishes | FR-089, SC-009 | P16-T021, P10-T029 |
-| Cancelling a paid order from Telegram with the money going back has no test. The pretend shop for Telegram makes only orders to pay in the shop | FR-089 | P17 or P16-T021 |
-| The owner's approval of every page type, and the six designs next to today's | FR-057, SC-007 | P23-T037, P24-T026 |
+| A day of test orders with staff. Its browser tests are written (`tests/e2e/staff-orders/`), not run | SC-009 | Final round, owner |
+| The owner's approval of every page type and of the six designs. Both lists are ready: `pages-for-the-owner.md` and `designs-for-the-owner.md` | FR-057, SC-007 | P23-T037, P24-T026 |
 | The VAT number of the shop is empty. The status page says so. Until the owner fills it in, receipts have no number and a full invoice is refused | FR-054, VAT number of the shop | Owner |
 | The bookkeeper has not confirmed the VAT date. The spec wanted that before building; the day of the order counts now, as today | FR-053 | Owner |
 | "No slower than today" is measured by no test or step for the home page and the menu; only Google's limits are | SC-005 | P11 or the final round |
-| The guide misses the watching server, and no restore was proven yet | FR-083 | P29-T026, final round part 13 |
+| No restore was proven yet. The guide `infra/running.md` is finished | FR-083 | Final round part 13 |
 | Proof that can only come from the final round, the rehearsals or the first weeks | SC-002, SC-004, SC-005, SC-006, SC-008, SC-011, SC-013 | Lead |
 
 ## Requirements
@@ -55,23 +54,23 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-070 | `W/content/hooks/check-photo.ts` | built | Kind read from the content, size limit, written again as WebP without hidden data, scripts taken out of SVG. An order opens with its own key or the account Everybody else gets "not found". |
 | FR-071 | `M/workflows/running/clean-up/` | built | Orders 7 years, requests 1 year, technical data 90 days, also Telegram, prints and the site. Copies of the database end after about a month, of photos after 30 days, see `infra/postgres/`. Periods at other services are set by hand, see `infra/running.md` |
 | FR-072 | `infra/legal/` | built | All 19 services of `services.ts` stand in the privacy text, and both texts say "je". Payload gets them with `legal-texts.ts` |
-| FR-073 | `infra/secrets/pre-push` | built | The search runs before a push on the computer, and again at GitHub. `--all-files` looks at every file that is there now and finds nothing: invented values have one known form, and four public places of the current shop are named exceptions in the README there |
+| FR-073 | `infra/secrets/pre-push` | built | The search runs before a push on the computer, and again at GitHub. `--all-files` looks at every file that is there now and finds nothing: invented values have one known form, and four public places of the current shop are named exceptions in the README there. Since then `tests/infra/local/project.test.ts` came in with four invented network ranges that the rules do not know |
 | FR-074 | private scripts | open | See above |
 | FR-075 | private scripts | open | Base ticked, most kinds missing |
 | FR-076 | private scripts | open | Asking Mollie about unpaid orders is step 6 of `switch-plan.md`; the open orders are P30-T021 |
 | FR-077 | `M/api/wp-json/mollie/v1/webhook/route.ts` | open | The old address of Mollie works. The old payments must first be moved (P30-T014) |
 | FR-078 | private scripts | open | Closing and opening the old shop is ticked (P30-T024). Not read here |
-| FR-079 | `specs/001-nextjs-shop/switch-plan.md` | open | Plan written, proof and commands missing |
+| FR-079 | `specs/030-data-move/evening.md` | open | Plan and evening written, proof and measured times missing |
 | FR-080 | none | open | P30-T034 |
 | FR-081 | none | open | P30-T023 and T033 |
 | FR-082 | `.github/workflows/deploy-theme.yml` | built | `shop/`, `specs/` and `.github/` start no deploy |
-| FR-083 | `infra/postgres/` | open | Changes and photos go to the second server, a restore test every quarter, missing payments in `M/workflows/running/missing-payments.ts`. The proof before the switch is part 13 of the final round, and the guide is not finished |
+| FR-083 | `infra/postgres/` | open | Changes and photos go to the second server, a restore test every quarter, missing payments in `M/workflows/running/missing-payments.ts`. The proof before the switch is part 13 of the final round |
 | FR-084 | `infra/watch/monitors.md`, `M/modules/system/status/collect.ts` | built | At most 300 seconds by its own table. Uptime Kuma still has to be set up |
 | FR-085 | `infra/release/release.ts` | built | Save, stop at a fault, look at the shop, go back to the last good version with the orders kept |
 | FR-086 | `packages/shared/src/mode.ts` | built | Without a setting the mode is `test`: only named receivers, only a test key, `noindex` on every answer |
 | FR-087 | `specs/001-nextjs-shop/coverage.md` | open | Closes when no line is open |
 | FR-088 | `specs/030-data-move/emergency-changes.md` | built | Empty: no emergency change was written down since 26 December 2026 |
-| FR-089 | `infra/final-round/missing.ts` | open | See above. Repaired: tests of flow 7 in Telegram, 10 and 11 (6ebee1eb) |
+| FR-089 | `infra/final-round/missing.ts` | built | Every part and every one of the 14 flows has a test, also cancelling a paid order in Telegram (`tests/telegram/cancel-paid.test.ts`). None was run. Repaired: flows 7, 10 and 11 (6ebee1eb) |
 
 ## Success criteria
 
@@ -86,7 +85,7 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | SC-006 | `tests/load/ordering.js`, `check-after.ts` | open, ready | Counts lost and double orders afterwards |
 | SC-007 | none | open | P23-T037 and P24-T026 |
 | SC-008 | `tests/e2e/findability/old-addresses.spec.ts` | open, ready | Every address of the list, at most one redirect |
-| SC-009 | none | open | P16-T021, and a day with staff |
+| SC-009 | `tests/e2e/staff-orders/day.spec.ts` | open, ready | The day with staff itself is still to come |
 | SC-010 | `specs/001-nextjs-shop/switch-plan.md` | open | Closing planned at 21:10, opening before 12:00 |
 | SC-011 | `docs/measuring.md` | open | After the launch. The two periods and the steps are written |
 | SC-012 | `M/workflows/reports/read/tax-lines.ts` | open | The report per line next to the old one is built; the three quarters need the moved orders |

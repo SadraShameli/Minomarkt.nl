@@ -2,10 +2,12 @@
 
 import { useRef } from 'react';
 
+import { Icon, IconName } from '~/components/icons';
 import type { MotionStyle } from '~/components/motion/timing';
 import {
     Sheet,
     SheetBody,
+    SheetClose,
     SheetContent,
     SheetHeader,
     SheetTitle,
@@ -53,8 +55,12 @@ export function MenuIndex({
             }}
             open={isOpen}
         >
-            <SheetContent initialFocus={title} side="top">
-                <SheetHeader>
+            <SheetContent
+                initialFocus={title}
+                showCloseButton={false}
+                side="top"
+            >
+                <SheetHeader className="min-h-0 flex-row items-center justify-between px-5 pt-4 pb-space-12 desktop:min-h-0 desktop:px-10 desktop:pt-9 desktop:pb-space-12">
                     <SheetTitle
                         className="text-[24px] outline-none desktop:text-[40px]"
                         ref={title}
@@ -62,8 +68,17 @@ export function MenuIndex({
                     >
                         Hele kaart
                     </SheetTitle>
+                    <SheetClose
+                        aria-label="Sluiten"
+                        className="grid size-size-48 flex-none place-items-center rounded-full bg-primary-300 transition-colors hover:bg-primary-400 focus-visible:rounded-full"
+                    >
+                        <Icon
+                            className="size-size-22"
+                            name={IconName.Close}
+                        />
+                    </SheetClose>
                 </SheetHeader>
-                <SheetBody>
+                <SheetBody className="px-5 pb-5 desktop:px-10 desktop:pb-10">
                     <ul
                         className="grid grid-flow-col grid-rows-[repeat(round(up,calc(var(--categories)/2),1),auto)] justify-between gap-x-[clamp(6px,3vw,12px)] desktop:grid-rows-[repeat(round(up,calc(var(--categories)/3),1),auto)] desktop:gap-x-8"
                         style={

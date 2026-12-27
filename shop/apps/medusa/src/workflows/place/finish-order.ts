@@ -12,7 +12,6 @@ import {
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import { CartNotes } from '@minomarkt/shared/shapes/cart';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
@@ -28,6 +27,7 @@ import {
     useOrderPass,
 } from '../../modules/system/order-pass.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
+import { StoredNotes } from '../cart/read-cart.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { takeAgain } from '../payments/take-again.ts';
 import { reportDishStock } from '../stock/dish-stock.ts';
@@ -65,7 +65,7 @@ const StoredOrder = z.object({
     display_id: z.number(),
     created_at: z.coerce.date(),
     email: z.string().nullable(),
-    metadata: z.object({ placing: Placing, shop: CartNotes }),
+    metadata: z.object({ placing: Placing, shop: StoredNotes }),
     shipping_address: z.object({ phone: z.string().nullable() }),
     items: z.array(
         z.object({

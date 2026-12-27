@@ -16,15 +16,17 @@ import {
     Facts,
     LETTERS,
     LINE,
-    Paragraph,
+    Lines,
+    ON_CARD,
     QUIET,
     Quote,
     TextLink,
     Title,
 } from './blocks.tsx';
 
-const CELL = `py-3 align-middle text-[18px] leading-[1.25] ${LETTERS} ${LINE}`;
-const HEAD = `pb-2.5 text-[16px] font-normal ${QUIET}`;
+const DISH = `text-[18px] leading-[1.25] ${LETTERS} ${LINE}`;
+const CELL = `py-3 align-middle ${DISH}`;
+const HEAD = `pb-2.5 text-[16px] font-normal leading-[1.25] ${QUIET}`;
 
 function WasAndNow({ change }: { change: Changed }) {
     return (
@@ -62,18 +64,18 @@ function Card({ rows }: { rows: readonly Row[] }) {
                                 key={label}
                             >
                                 <p
-                                    className={`m-0 mb-1 text-[16px] leading-[1.35] ${QUIET}`}
+                                    className={`m-0 mb-1 text-[16px] leading-[1.35] ${ON_CARD}`}
                                 >
                                     {label}:
                                 </p>
                                 <p
-                                    className={`m-0 whitespace-pre-line font-extrabold leading-[1.25] ${
+                                    className={`m-0 font-extrabold leading-[1.25] ${
                                         position > 0
                                             ? 'text-[19px]'
                                             : 'text-[23px]'
                                     } ${LETTERS}`}
                                 >
-                                    {value}
+                                    <Lines text={value} />
                                 </p>
                             </div>
                         ))}
@@ -86,47 +88,55 @@ function Card({ rows }: { rows: readonly Row[] }) {
 
 function DishCells({ dish, shop }: { dish: DishRow; shop: ShopDetails }) {
     const weight = dish.inPackage ? 'font-normal' : 'font-bold';
+    const hasChoices = dish.choices.length > 0;
+    const place = hasChoices
+        ? 'pb-0.5 pt-3 align-bottom'
+        : 'py-3 align-middle';
+    const cell = `${place} ${DISH} ${weight}`;
 
     return (
         <>
             <tr>
                 {dish.photo && (
                     <td
-                        className={`w-[68px] py-3 pr-[14px] align-top phone:w-[54px] phone:pr-2.5 ${LINE}`}
+                        className={`w-[68px] py-3 pr-[14px] align-middle phone:w-[54px] phone:pr-2.5 ${LINE}`}
+                        rowSpan={hasChoices ? 2 : 1}
                     >
                         <DishPhoto photo={dish.photo} shop={shop} />
                     </td>
                 )}
-                <td
-                    className={`${CELL} ${weight}`}
-                    colSpan={dish.photo ? 1 : 2}
-                >
+                <td className={cell} colSpan={dish.photo ? 1 : 2}>
                     {dish.name}{' '}
-                    {dish.choices.map((choice) => (
-                        <div
-                            className={`pt-1 text-[16px] font-normal leading-[1.35] ${QUIET}`}
-                            key={choice}
-                        >
-                            {choice}{' '}
-                        </div>
-                    ))}
                 </td>
-                <td
-                    align="right"
-                    className={`whitespace-nowrap ${CELL} ${weight}`}
-                >
+                <td align="right" className={`whitespace-nowrap ${cell}`}>
                     <Pieces>
                         <WasAndNow change={dish.pieces} />
                     </Pieces>
                 </td>
-                <td align="right" className={`pl-2 ${CELL} ${weight}`}>
-                    <WasAndNow change={dish.amount} />
+                <td align="right" className={`pl-2 ${cell}`}>
+                    {dish.amount}
                 </td>
             </tr>
+            {hasChoices && (
+                <tr>
+                    <td
+                        className={`pb-3 align-top text-[16px] leading-[1.25] ${QUIET}`}
+                        colSpan={dish.photo ? 3 : 4}
+                    >
+                        {dish.choices.map((choice) => (
+                            <div key={choice}>{choice}</div>
+                        ))}
+                    </td>
+                </tr>
+            )}
             {dish.mailNote && (
                 <tr>
                     <td colSpan={4}>
-                        <Paragraph>{dish.mailNote}</Paragraph>
+                        <p
+                            className={`my-[18px] text-[18px] font-bold leading-[1.5] ${LETTERS}`}
+                        >
+                            {dish.mailNote}
+                        </p>
                     </td>
                 </tr>
             )}
@@ -142,7 +152,7 @@ function PackageCells({ row, shop }: { row: PackageRow; shop: ShopDetails }) {
                     {row.name}{' '}
                     {row.saving && (
                         <div
-                            className={`pt-1 text-[16px] font-normal leading-[1.35] ${QUIET}`}
+                            className={`pt-0.5 text-[16px] font-normal leading-[1.25] ${QUIET}`}
                         >
                             Je bespaart {row.saving}{' '}
                         </div>
@@ -191,7 +201,7 @@ function Dishes({
             <thead>
                 <tr>
                     <th align="left" className={HEAD} colSpan={2} scope="col">
-                        Gerecht{' '}
+                        Product{' '}
                     </th>
                     <th
                         align="right"
@@ -202,7 +212,7 @@ function Dishes({
                     </th>
                     <th
                         align="right"
-                        className={`w-[92px] phone:w-[76px] ${HEAD}`}
+                        className={`w-[84px] phone:w-[68px] ${HEAD}`}
                         scope="col"
                     >
                         Prijs
@@ -229,9 +239,9 @@ function Totals({ rows }: { rows: OrderContent['totals'] }) {
             width="100%"
         >
             <tbody>
-                {rows.map(({ isTotal, label, value }) => {
+                {rows.map(({ details, isTotal, label, value, was }) => {
                     const look = isTotal
-                        ? 'py-3.5 text-[24px] font-extrabold border-0 border-t-2 border-solid border-primary-950 dark:border-primary-50'
+                        ? 'py-3.5 text-[24px] font-extrabold border-0 border-t-2 border-solid border-primary-950 dark:border-primary-800'
                         : `py-[9px] text-[17px] ${LINE}`;
 
                     return (
@@ -247,7 +257,12 @@ function Totals({ rows }: { rows: OrderContent['totals'] }) {
                                 align="right"
                                 className={`align-top leading-[1.25] ${isTotal ? '' : 'font-bold'} ${LETTERS} ${look}`}
                             >
-                                {value}
+                                <WasAndNow change={{ now: value, was }} />
+                                {details && (
+                                    <div className="pb-0.5 pt-[9px] text-[15px] font-normal">
+                                        {details}
+                                    </div>
+                                )}
                             </td>
                         </tr>
                     );
@@ -270,14 +285,19 @@ export function Order({
         <>
             <Title>Afhaal- en bestelgegevens</Title>
             {content.card.length > 0 && <Card rows={content.card} />}
-            <Facts rows={content.facts} />
-            <Title>Overzicht van de bestelling</Title>
-            <Paragraph>
-                <TextLink href={content.address}>
-                    Bestelling #{content.number}
-                </TextLink>{' '}
-                ({content.placedOn})
-            </Paragraph>
+            <Facts hasGap={false} rows={content.facts} />
+            <Title
+                line={
+                    <>
+                        <TextLink href={content.address}>
+                            Bestelling #{content.number}
+                        </TextLink>{' '}
+                        ({content.placedOn})
+                    </>
+                }
+            >
+                Overzicht van de bestelling
+            </Title>
             <Dishes rows={content.rows} shop={shop} />
             <Totals rows={content.totals} />
             {content.note && (

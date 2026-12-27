@@ -99,7 +99,7 @@ function Discounts({
                                 </span>
                                 <Button
                                     aria-label={`Verwijder ${name}`}
-                                    className="text-white hover:bg-transparent max-[359px]:col-start-2 max-[359px]:row-span-2 max-[359px]:row-start-1 [&_svg]:size-size-20"
+                                    className="text-white hover:bg-transparent max-[359px]:col-start-2 max-[359px]:row-span-2 max-[359px]:row-start-1 [&_svg:not([class*='size-'])]:size-size-20"
                                     onClick={() => {
                                         onTakeOff(takesOff);
                                     }}

@@ -8,7 +8,19 @@ Every mail, SMS and chat alert of the shop of today next to the new one: subject
 
 **Result**: *Same* is word for word. *Repaired* was changed on 2026-12-26 to today's words. *On purpose* differs, with the reason. The start values of all kinds are equal to tables A to G of the plan and the table "Alerts to staff" of the contract.
 
-These differences count for all and are not repeated: the shop's name stands in front of the subject of every order mail; the order number is in it; links go to the new shop and dashboard.
+This difference counts for all and is not repeated: links go to the new shop and dashboard.
+
+## Looked at side by side, 2026-12-27
+
+Every mail of today was made by the theme's own test list in an empty WordPress with invented data, next to the new one, in light at 390 and 640 pixels: place, size, weight, line height and colour of each text. Dark was compared by colour. Every new mail was also opened dark and without pictures: nothing sticks out of the screen.
+
+Repaired for all mails: gaps in the head, around buttons and after tables; the foot names street and city only; rows line up on a phone; real line breaks, also for Outlook and plain text; quiet text on a card in dark.
+
+Repaired for the order: the line with the number stands small under the heading; "Product"; the choice with its group ("Bodem: Dikke bodem"); one row "Korting"; "Terugbetalen" before the total; the total with the old amount crossed out and the VAT below it; the payment method after the total; "Factuuradres"; "Wachtend op betaling"; "Transactiereferentie".
+
+Repaired in subjects: today's words, with or without the shop's name in front as today. "Een opmerking ... aan je bestelling <winkel>" is today's sentence, also where it reads badly.
+
+Left, for all order mails: the order number is a link to the order page, "Te betalen bij afhalen" or "Nog te betalen" names what is open, and a refund does not show the reason that staff typed. A pickup note and an order note are one note in the new shop.
 
 ## A to D. To customers (34)
 
@@ -33,7 +45,7 @@ These differences count for all and are not repeated: the shop's name stands in 
 | Gedeeltelijk terugbetaald | Repaired | Same as "Terugbetaald". Its own text when an order became cheaper | 2026-12-26 |
 | Notitie bij bestelling | Repaired | Subject, title, contact details, help sentence | 2026-12-26 |
 | Kassabon | Repaired | Contact details. Subject and title stay our own: "winkelaankoop" is for a sale at a till, and this receipt is for an online order. The text about exchanging and paying back is not there: today's field for it belongs to WooCommerce's till, and the order page explains the right to withdraw | 2026-12-26 |
-| Kassabon, terugbetaald | Repaired | Contact details. Subject stays our own, or it is the same as "Terugbetaald" | 2026-12-26 |
+| Kassabon, terugbetaald | Repaired | Subject and title as today. The receipt stands below the order, as the details of the shop do today | 2026-12-27 |
 | Wachtwoord gewijzigd | On purpose | WordPress' text is long and names the administrator. The plan has a short one with the same meaning | 2026-12-26 |
 | E-mailadres gewijzigd | On purpose | Same | 2026-12-26 |
 | Nieuw account, wachtwoord instellen | Repaired | Subject, title. "Gebruikersnaam: ..." is gone: people sign in with their email address, and there is no username any more. New: how long the link works | 2026-12-26 |
@@ -61,9 +73,9 @@ These differences count for all and are not repeated: the shop's name stands in 
 
 | Name | Result | What differs, and why | Compared |
 | --- | --- | --- | --- |
-| nieuwe bestelling | On purpose | Subject "Nieuwe bestelling #<nr>" is shorter than "Je hebt een nieuwe bestelling: #<nr>" and the same as in the chat. "Transactiereferentie" is now "Betalingsnummer" | 2026-12-26 |
-| bestelling geannuleerd | On purpose | Same reason | 2026-12-26 |
-| bestelling mislukt | On purpose | Same reason. WooCommerce's link to English help about failed payments is gone: it is about WordPress | 2026-12-26 |
+| nieuwe bestelling | Repaired | Subject, title, "Transactiereferentie". The extra button is gone: the order number is the link, as today | 2026-12-27 |
+| bestelling geannuleerd | Repaired | Same | 2026-12-26 |
+| bestelling mislukt | Repaired | Same. WooCommerce's link to English help about failed payments is gone: it is about WordPress | 2026-12-26 |
 | nieuw beheeradres bevestigen | On purpose | Our own text: WordPress' text is about the administration address of a website | 2026-12-26 |
 | beheeradres gewijzigd | On purpose | Same | 2026-12-26 |
 | nieuw account | On purpose | The button is "Klant bekijken" and goes to the dashboard | 2026-12-26 |
@@ -83,7 +95,7 @@ These differences count for all and are not repeated: the shop's name stands in 
 | Name | Result | What differs, and why | Compared |
 | --- | --- | --- | --- |
 | Confirmation to the sender | Same | Nothing | 2026-12-26 |
-| A message to the shop | Same | The button says "Aanvraag bekijken" and goes to the dashboard | 2026-12-26 |
+| A message to the shop | Repaired | Subject without the shop's name; phone, form, moment and page as lines above the answers. The button says "Bekijk inzending in het dashboard" instead of "in wp-admin" | 2026-12-27 |
 | A message to the shop when the request is doubtful | Same | Nothing | 2026-12-26 |
 
 ## G. From WordPress, WooCommerce or plugins (29)
@@ -102,7 +114,7 @@ These differences count for all and are not repeated: the shop's name stands in 
 | Beheer: wachtwoord gewijzigd | On purpose | Text of the plan, with name, address and time | 2026-12-26 |
 | Beheer: nieuwe beoordeling; beoordeling goedkeuren | On purpose | One mail: every review waits for approval | 2026-12-26 |
 | Beheer: technisch probleem | On purpose | Says what is wrong and what to do; Sentry has the error | 2026-12-26 |
-| Kassabon, gedeeltelijk terugbetaald | Repaired | As "Kassabon, terugbetaald" | 2026-12-26 |
+| Kassabon, gedeeltelijk terugbetaald | Repaired | As "Kassabon, terugbetaald" | 2026-12-27 |
 | Annulering aangevraagd | Repaired | What happens next was missing. "Intrekverzoek" is not taken over: the law and the order page say "herroepen" | 2026-12-26 |
 | Beheer: annulering aangevraagd | On purpose | The text for a request without an order is gone: a request can only be made on the page of the order itself | 2026-12-26 |
 | Verzending aangemaakt; gewijzigd; verwijderd | Ends | Pickup only (FR-017) | 2026-12-26 |

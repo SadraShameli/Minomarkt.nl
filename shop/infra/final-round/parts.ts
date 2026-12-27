@@ -53,6 +53,7 @@ const MONEY_TESTS = [
     '7-choices',
     '8-pay-in-the-shop',
     '9-expiry-and-vat',
+    '10-stopped-change',
 ].map((name) => `tests/money/${name}.test.ts`);
 
 const ACCESSIBILITY = `${BROWSER_TESTS}/design-base/accessibility.spec.ts`;
@@ -65,7 +66,6 @@ const OLD_ADDRESSES = ['old-addresses', 'renames', 'unknown'].map(
 );
 const PAGE_SPEED = `${BROWSER_TESTS}/menu/speed.spec.ts`;
 const STRUCTURED_DATA = `${BROWSER_TESTS}/findability/structured-data.spec.ts`;
-const TEST_ORDER = `${BROWSER_TESTS}/checkout/test-order.spec.ts`;
 
 const TESTS_OF_OTHER_PARTS: ReadonlySet<string> = new Set([
     ACCESSIBILITY,
@@ -74,7 +74,6 @@ const TESTS_OF_OTHER_PARTS: ReadonlySet<string> = new Set([
     ...OLD_ADDRESSES,
     PAGE_SPEED,
     STRUCTURED_DATA,
-    TEST_ORDER,
 ]);
 
 const Browsers = {
@@ -230,15 +229,6 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
             },
             flows,
             Browsers.WebKit,
-        ),
-        browserStep(
-            {
-                id: 'test-order',
-                name: 'Testbestelling terwijl bestellen uit staat',
-                part: 6,
-            },
-            [TEST_ORDER],
-            ['computer chromium'],
         ),
         browserStep(
             {

@@ -104,10 +104,10 @@ test('arrows, dots and keyboard bring the scroll place along', async ({
     await shows(page, 2);
     await previousOf(page).press('Enter');
     await shows(page, 1);
-    await dotsOf(page).nth(3).click();
-    await shows(page, 4);
-    await scrollTo(page, 3);
+    await dotsOf(page).nth(2).click();
     await shows(page, 3);
+    await scrollTo(page, 2);
+    await shows(page, 2);
     await dotsOf(page).last().click();
     await expect(nextOf(page)).toBeDisabled();
 });
@@ -146,10 +146,10 @@ test('pulling goes to the next dish and back', async ({ page }) => {
 });
 
 test('a reload halfway shows the dish of that place', async ({ page }) => {
-    await scrollTo(page, 4);
-    await shows(page, 4);
+    await scrollTo(page, 3);
+    await shows(page, 3);
     await page.reload();
-    await shows(page, 4);
+    await shows(page, 3);
 });
 
 test('every text is whole, with the price close below it', async ({

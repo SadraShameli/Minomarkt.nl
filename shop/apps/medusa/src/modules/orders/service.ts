@@ -15,6 +15,11 @@ type StateChange = Omit<
     'created_at' | 'deleted_at' | 'id' | 'updated_at'
 >;
 
+type NewNote = Pick<
+    InferTypeOf<typeof OrderNote>,
+    'from_customer' | 'order_id' | 'person' | 'text'
+>;
+
 export type StateColumns = Pick<
     InferTypeOf<typeof OrderRecord>,
     | 'ended_at'
@@ -38,11 +43,18 @@ export class OrdersService extends MedusaService({
         this.baseRepository_ = container.baseRepository;
     }
 
-    async saveState(record: StateColumns, change: StateChange): Promise<void> {
-        await this.baseRepository_.transaction(async (transactionManager) => {
+    saveState(
+        record: StateColumns,
+        change: StateChange,
+        note: NewNote | null = null,
+    ): Promise<string | null> {
+        return this.baseRepository_.transaction(async (transactionManager) => {
             const context: Context = { transactionManager };
             await this.updateOrderRecords(record, context);
             await this.createOrderStateChanges(change, context);
+            return note === null
+                ? null
+                : (await this.createOrderNotes(note, context)).id;
         });
     }
 }

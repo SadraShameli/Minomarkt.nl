@@ -22,7 +22,7 @@ export function pickupDateText({ day, start }: ChosenTime): string {
 }
 
 export function pickupClockText({ end, start }: ChosenTime): string {
-    return `${start} - ${end}`;
+    return `${start}–${end}`;
 }
 
 export function pickupText(time: ChosenTime): string {

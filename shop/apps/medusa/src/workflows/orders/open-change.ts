@@ -3,6 +3,7 @@ import {
     ContainerRegistrationKeys,
     Modules,
     OrderChangeStatus,
+    OrderChangeType,
 } from '@medusajs/framework/utils';
 import {
     LineAmounts,
@@ -99,6 +100,28 @@ export async function closeChange(
 ): Promise<void> {
     const closed = { id: changeId, metadata: null };
     await scope.resolve(Modules.ORDER).updateOrderChanges(closed);
+}
+
+export async function removeUnfinishedCredit(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order_change',
+            fields: ['id'],
+            filters: {
+                change_type: OrderChangeType.CREDIT_LINE,
+                order_id: orderId,
+                status: [...NOT_CONFIRMED],
+            },
+        });
+    if (data.length > 0) {
+        await scope
+            .resolve(Modules.ORDER)
+            .deleteOrderChanges(data.map(({ id }) => id));
+    }
 }
 
 export async function readStoppedChanges(

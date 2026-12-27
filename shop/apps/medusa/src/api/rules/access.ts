@@ -52,6 +52,7 @@ export const access: PartRules = {
                 'nav-child:/customers:/customer-groups',
                 'nav-child:/orders:/draft-orders',
                 'nav-child:/products:/collections',
+                'nav-child:/products:/product-options',
                 'nav-child:/promotions:/campaigns',
             ),
             zone: 'sidebar',

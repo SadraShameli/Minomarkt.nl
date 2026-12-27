@@ -14,10 +14,13 @@ const STARTING_PHASES: readonly string[] = [
     PHASE_PRODUCTION_SERVER,
 ];
 
+const RELOADING_HEADER = 'Critical-CH';
+
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 
 const config: NextConfig = {
     agentRules: false,
+    devIndicators: false,
     experimental: { agentUpgrade: false },
     images: PHOTO_SETTINGS,
     headers: () =>
@@ -37,9 +40,21 @@ const config: NextConfig = {
     turbopack: { root: workspace },
 };
 
+function colourHintsForAdmin(whole: NextConfig): NextConfig {
+    return {
+        ...whole,
+        headers: async () =>
+            ((await whole.headers?.()) ?? []).map((rule) =>
+                rule.headers.some(({ key }) => key === RELOADING_HEADER)
+                    ? { ...rule, source: '/admin/:path*' }
+                    : rule,
+            ),
+    };
+}
+
 export default async function readConfig(phase: string): Promise<NextConfig> {
     if (STARTING_PHASES.includes(phase)) {
         await import('./src/environment.ts');
     }
-    return withPayload(config);
+    return colourHintsForAdmin(withPayload(config));
 }

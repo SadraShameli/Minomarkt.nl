@@ -51,6 +51,7 @@ describe('the menu', () => {
         ['sidebar', 'nav-child:/customers:/customer-groups'],
         ['sidebar', 'nav-child:/orders:/draft-orders'],
         ['sidebar', 'nav-child:/products:/collections'],
+        ['sidebar', 'nav-child:/products:/product-options'],
         ['sidebar', 'nav-child:/promotions:/campaigns'],
         ['settings.sidebar', 'core:settings-nav:/settings/users'],
         ['settings.sidebar', 'core:settings-nav:/settings/refund-reasons'],

@@ -24,6 +24,7 @@ import {
 } from '../../../src/workflows/refunds/save-refund-records.ts';
 import {
     answerOf,
+    canGoThroughMedusa,
     equalRefundWaitsUntil,
     leftAtMedusa,
     RefundAnswer,
@@ -260,6 +261,38 @@ describe('leftAtMedusa', () => {
 
     it('leaves out a refund of ours that has no answer yet (21)', () => {
         expect(leftAtMedusa(payment, new Set(['mino-refund:new']))).toBe(1950);
+    });
+});
+
+describe('canGoThroughMedusa', () => {
+    const key = 'mino-refund:new';
+    const atMedusa = (amounts: readonly string[]) => ({
+        data: {},
+        captures: [{ amount: '25' }],
+        refunds: amounts.map((amount) => ({
+            id: `ref_${amount}`,
+            amount,
+            idempotency_key: key,
+        })),
+    });
+    const isPossible = (amounts: readonly string[], amountCents: number) =>
+        canGoThroughMedusa(
+            atMedusa(amounts),
+            { amount_cents: amountCents },
+            2500,
+            new Set([key]),
+        );
+
+    it('sends a new refund through Medusa', () => {
+        expect(isPossible([], 2500)).toBe(true);
+    });
+
+    it('repeats a part that Medusa already has', () => {
+        expect(isPossible(['3'], 300)).toBe(true);
+    });
+
+    it('goes around Medusa when it already gave everything (32)', () => {
+        expect(isPossible(['25'], 2500)).toBe(false);
     });
 });
 

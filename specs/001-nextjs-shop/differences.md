@@ -30,21 +30,23 @@ Everything else is meant to stay as it is today. If you notice something that is
 | --- | --- |
 | The last button says that ordering means paying, for example with "betalen" in it | The law asks for it |
 | Around the button stand the total, the pickup time, the way to pay, the details of the shop, and per kind of dish whether an order can be undone later | The law asks for it. Fresh food cannot be returned; for sealed drinks and packaged goods other words apply |
+| The checkout has a field for an email address, which may stay empty | You chose email, or else a text message. Today a guest cannot give an address there |
 | Without an email address a customer gets a text message with a link to the order | You asked for it; today texts are switched on but never go out, because the key is missing |
 | The checkout says that a request for a review follows, with a box "Liever niet" | You asked for a way to refuse |
 | A changed price or sold out dish opens a window with old and new, and the customer must agree | Nobody pays an amount they did not see |
+| When you change which dishes are in a package, its discount ends in a cart that already holds it. The cart names the package, and the customer sees the new total before ordering | Today the discount stays when you take a dish out, although the customer no longer orders the package you offer. When you add a dish, it ends today too |
 | The page of an order says more: being prepared, moved, not picked up, money on its way | Today some of these moments have no text |
 | Names have at most 100 signs and a note 1,000 | Today there is no limit |
 | A customer can cancel an order that is not paid yet, on the page of the order | Less phoning. An order to pay in the shop is still cancelled by phone. **Your choice** |
 | An order to pay in the shop can still be paid online | Handy, and staff are told not to ask for money again |
 | Links to pay or see an order no longer ask to sign in or to type an email address | The link itself is the proof |
 | Someone who pays twice, or pays for a cancelled order, gets the money back by itself, with a message | You asked for it |
-| Sometimes a customer pays 1 cent less for a package with a discount in percent. Example: a package of a Soup (€5.50) and a Mint tea (€2.95) with 10% off costs €7.61 today and €7.60 in the new shop | The discount is then exactly half a cent: €0.845. The new shop always rounds that up, in favour of the customer. The old shop sometimes rounds it down. **Needs your written yes** |
-| In rare orders the VAT is divided differently over 9% and 21%. Mostly that is a few cents, sometimes more than 30. It happens in a package with dishes of both rates, when the discounts are larger than the price of one of the dishes. See "Orders with other VAT" below | The old shop then puts a part of the VAT at the wrong rate, and even writes a VAT amount below zero. The customer pays the same. **Needs your written yes** |
-| When discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent. See "Orders with other VAT" below | The old shop then ends some cents too high or too low. **Needs your written yes** |
+| Sometimes a customer pays 1 cent less for a package with a discount in percent. Example: a package of a Soup (€5.50) and a Mint tea (€2.95) with 10% off costs €7.61 today and €7.60 in the new shop | The discount is then exactly half a cent: €0.845. The new shop always rounds that up, in favour of the customer. The old shop sometimes rounds it down. Your yes: 26 and 27 December 2026 |
+| In rare orders the VAT is divided differently over 9% and 21%. Mostly that is a few cents, sometimes more than 30. It happens in a package with dishes of both rates, when the discounts are larger than the price of one of the dishes. See "Orders with other VAT" below | The old shop then puts a part of the VAT at the wrong rate, and even writes a VAT amount below zero. The customer pays the same. Your yes: 26 and 27 December 2026 |
+| When discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent. See "Orders with other VAT" below | The old shop then ends some cents too high or too low. Your yes: 26 and 27 December 2026 |
 | With a coupon of, for example, 29%, 35%, 57% or 58%, one cent of the discount can go to another dish in the order | The old shop makes a small mistake in counting there. The customer pays the same; the VAT can differ by 1 cent |
 | Discounts never take anything off the deposit, when you charge deposit as a separate amount. Example: the discounts cover all dishes and there is €0.90 deposit. The new shop asks €0.90, the old shop can ask nothing | You pay the deposit back when the bottle returns, so it is not a price to give a discount on. Deposit is off in the shop today, so nobody notices this now |
-| A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits | Today the code is refused until the address is known |
+| A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits. A code that does not go with other codes is still refused until then, so nothing goes out of the cart for it | Today every such code is refused until the address is known |
 
 ### New sentences on the pages of an order
 
@@ -77,6 +79,12 @@ These sentences are not in the shop today.
 | The privacy page, the cookie page and the cookie list say "je" instead of "u" | The rest of the shop says "je". **Your choice** |
 | Both pages name every service of the new shop, with what it gets, why and how long | The law asks for it |
 | Every mail also has a version in plain text | Some mail programs show nothing else |
+| Mails whose text came from WordPress or WooCommerce have their own, shorter words. These are the mails about a changed password or email address, someone's personal data, the stock alert, the request to undo an order, the finished order and the receipt, and most messages to the shop itself. Colours, letters and layout stay as they are now | The old texts speak of a site administrator, a waiting list or an order that is on its way, which does not fit your shop |
+| In a mail about an order, the order number is a link to the page of that order | The customer sees at once how the order is doing, without signing in |
+| A mail about an order that is not paid yet names the amount that is still open. Paying in the shop is called "Contant bij afhalen" | Today the mail does not say what the customer still has to pay |
+| A mail about money back does not show the reason that staff typed. It has one extra sentence: the receipt of the refund is on the page of the order | Staff write the reason for themselves; the customer does get a receipt |
+| The mail about an order that was not paid says "Niet betaald" as its status, not "Geannuleerd" | It says what happened, and while the pickup time is still free the customer can pay after all |
+| Someone who chose a password when making an account no longer gets a button to set one in the welcome mail | They already have a password |
 | After 10 wrong passwords for a closed page, or 120 menu files in 10 minutes, a visitor has to wait | Today nothing stops guessing or overloading the server |
 
 ### Orders with other VAT
@@ -154,7 +162,7 @@ These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give),
 
 **At the go, in writing:**
 
-1. The three lines about amounts with **Needs your written yes**: a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders, and the rare orders in which the amount to pay differs by some cents. Yes or no.
+1. Answered with yes on 26 and 27 December 2026: the three lines about amounts: a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders, and the rare orders in which the amount to pay differs by some cents. Yes or no.
 2. Anything above with **Your choice** that you want differently. No answer means: as written.
 3. One yes for the list of young or little used packages in [research.md](research.md#every-young-or-little-used-package-c3).
 4. May the program that watches the shop, Uptime Kuma, run on Node.js in its own container on your second server?

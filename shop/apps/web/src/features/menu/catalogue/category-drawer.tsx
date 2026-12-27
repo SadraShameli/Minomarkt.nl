@@ -40,7 +40,7 @@ export function CategoryDrawer({
     return (
         <Drawer onOpenChange={onOpenChange} open={isOpen}>
             <DrawerContent initialFocus={title} tone="dark">
-                <DrawerHeader className="pb-2">
+                <DrawerHeader className="min-h-[calc(var(--spacing-space-16)+var(--spacing-size-48)+8px)] pt-space-16 pb-2">
                     <DrawerTitle
                         className="text-30 leading-[0.88] outline-none"
                         ref={title}

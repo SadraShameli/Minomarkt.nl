@@ -37,6 +37,7 @@ export function rowOf(
             choices: [],
             isCustomPrice: true,
             isTaxInclusive: true,
+            package: changes.package ?? null,
             unitPrice: dishCents / 100,
         },
         variantId: `variant_${dish}`,

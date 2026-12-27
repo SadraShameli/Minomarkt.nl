@@ -9,7 +9,6 @@ import {
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { OrderHelp, Quote } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { withShopName } from '../../lib/subject.ts';
 import { always } from '../../lib/useful.ts';
 import { OrderValues } from '../../lib/values.ts';
 
@@ -22,11 +21,8 @@ export const orderNote = defineMessage({
     values: OrderValues.extend({
         note: z.string().min(1).max(LONGEST_NOTE),
     }),
-    subject: ({ order }, shop) =>
-        withShopName(
-            `Er is een opmerking toegevoegd aan je bestelling #${order.number}`,
-            shop,
-        ),
+    subject: (_, shop) =>
+        `Er is een opmerking toegevoegd aan je bestelling ${shop.name}`,
     body: ({ note, order }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}

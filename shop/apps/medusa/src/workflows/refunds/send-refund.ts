@@ -181,6 +181,18 @@ export function leftAtMedusa(
         .reduce((left, { amount }) => left - roundToCents(amount), captured);
 }
 
+export function canGoThroughMedusa(
+    atMedusa: RefundedPayment,
+    { amount_cents: amountCents }: Pick<RefundRow, 'amount_cents'>,
+    ours: number,
+    keysOnTheWay: ReadonlySet<string>,
+): boolean {
+    return (
+        ours <= leftAtMedusa(atMedusa, keysOnTheWay) &&
+        amountCents <= leftAtMedusa(atMedusa, new Set())
+    );
+}
+
 async function chooseRoute(
     scope: MedusaContainer,
     refund: RefundRow,
@@ -206,7 +218,9 @@ async function chooseRoute(
     const ours =
         payment.paidCents - payment.refundedCents - payment.chargedBackCents;
     const keys = new Set(refunds.map(({ key }) => key));
-    return ours > leftAtMedusa(atMedusa, keys) ? straight : RefundRoute.Medusa;
+    return canGoThroughMedusa(atMedusa, refund, ours, keys)
+        ? RefundRoute.Medusa
+        : straight;
 }
 
 export function equalRefundWaitsUntil(

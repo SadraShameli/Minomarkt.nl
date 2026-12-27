@@ -99,7 +99,9 @@ function packageOf(id: string, changes: Partial<Package> = {}): Package {
 function urlsOf(
     one: MenuItemView,
     menu: HeaderMenu = NO_MENU,
-    sections = [{ address: '/menu/#pizza', name: 'Pizza' }],
+    sections = [
+        { address: '/menu/#pizza', name: 'Pizza', photo: photo('pizza') },
+    ],
 ): string[] {
     const [shown] = navigationOf({
         items: [one],
@@ -162,6 +164,18 @@ describe('navigationOf', () => {
         expect(urlsOf(item('/menu/', { showMenuSections: true }))).toEqual([
             '/menu/#pizza',
         ]);
+    });
+
+    it('gives each menu section its photo', () => {
+        const [shown] = navigationOf({
+            items: [item('/menu/', { showMenuSections: true })],
+            menu: NO_MENU,
+            orderPage: ORDER_PAGE,
+            sections: [
+                { address: '/menu/#kip', name: 'Kip', photo: photo('kip') },
+            ],
+        });
+        expect(shown?.links[0]?.photo?.id).toBe('kip');
     });
 
     it('shows the square photo of a package that a link pictures', () => {

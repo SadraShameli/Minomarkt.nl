@@ -32,6 +32,7 @@ import {
     findChange,
     type OpenChange,
     readStoppedChanges,
+    removeUnfinishedCredit,
     saveChange,
 } from './open-change.ts';
 import { settleOrderPoints } from './order-points.ts';
@@ -166,6 +167,7 @@ async function finishOpenChange(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<number> {
+    await removeUnfinishedCredit(scope, orderId);
     const stopped = await readStoppedChanges(scope, orderId);
     for (const { change, id, isConfirmed } of stopped) {
         if (!isConfirmed) {
