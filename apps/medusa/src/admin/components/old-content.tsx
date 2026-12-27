@@ -41,7 +41,7 @@ export function OldContent({
                 size="small"
                 variant="transparent"
             >
-                {t('old.retry')}
+                {t('reading.retry')}
             </Button>
         </InlineTip>
     );

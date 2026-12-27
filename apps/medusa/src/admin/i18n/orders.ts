@@ -171,7 +171,6 @@ export const orders = {
         guest: 'Verder als gast',
         holdsNothing:
             'Er is nog niets vastgehouden. Dat gebeurt pas als je de bestelling plaatst.',
-        loading: 'We laden de kaart.',
         moved: 'Afhaaltijd en contactgegevens wijzig je bij de bestelling zelf.',
         needsEmail:
             'Vul bij de contactgegevens een e-mailadres in. De betaallink en de nieuwe gegevens gaan per e-mail.',
@@ -207,10 +206,6 @@ export const orders = {
         times: 'Geen vrije afhaalmomenten op deze dag.',
         closings: 'Er staan geen extra sluitingen gepland.',
     },
-    faults: {
-        list: 'Dit overzicht kon niet worden geladen. Probeer het opnieuw.',
-        retry: 'Opnieuw proberen',
-    },
     move: {
         title: 'Bestelling #{{number}} verzetten',
         now: 'Nu: {{time}}',
@@ -223,7 +218,6 @@ export const orders = {
         notTold:
             'De klant krijgt geen automatisch bericht. Geef de nieuwe tijd zelf door.',
         confirm: 'Verzetten',
-        wait: 'We laden de tijden.',
     },
     contact: {
         title: 'Contactgegevens van bestelling #{{number}}',
@@ -310,7 +304,6 @@ export const orders = {
         toCollect: 'Bij het ophalen nog {{amount}} contant ontvangen',
         total: 'Totaal',
         vat: 'Btw {{rate}}%',
-        wait: 'We laden de bestelling.',
         welcomeTwice: 'Welkomstkorting op een extra bestelling.',
         sections: {
             status: 'Status',
@@ -467,13 +460,6 @@ export const orders = {
             pickup: 'Afhalen',
             state: 'Status',
             total: 'Totaal',
-        },
-        pages: {
-            next: 'Volgende',
-            of: 'van',
-            pages: 'pagina’s',
-            prev: 'Vorige',
-            results: 'resultaten',
         },
     },
     states: {

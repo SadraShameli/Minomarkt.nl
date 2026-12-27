@@ -9,6 +9,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { askShop } from '~/admin/components/access/ask-shop';
 import { findInShop, repeatOf } from '~/admin/components/access/read-shop';
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 
@@ -133,7 +134,7 @@ export default function RequestPage() {
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
-    const { data, isError, refetch } = query;
+    const { data } = query;
     const request = data?.request;
     useOpened(request);
 
@@ -145,16 +146,12 @@ export default function RequestPage() {
     }
 
     if (request === undefined) {
-        const isGone = data === null;
         return (
             <Container className="flex flex-col items-start gap-y-4">
-                {(isGone || isError) && (
-                    <Text>{t(isGone ? 'gone' : 'failedOne')}</Text>
-                )}
-                {isError && !isGone && (
-                    <Button onClick={() => void refetch()} variant="secondary">
-                        {t('retry')}
-                    </Button>
+                {data === null ? (
+                    <Text>{t('gone')}</Text>
+                ) : (
+                    <NotRead query={query} />
                 )}
                 <Link to={LIST}>{t('back')}</Link>
             </Container>

@@ -105,7 +105,7 @@ describe.each([
 
     it('can be read again after a fault', async () => {
         show(Widget, { isDone: false, problem: null });
-        fireEvent.click(await screen.findByRole('button', { name: 'retry' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'reading.retry' }));
         await waitFor(() => {
             expect(askShop).toHaveBeenCalledTimes(2);
         });

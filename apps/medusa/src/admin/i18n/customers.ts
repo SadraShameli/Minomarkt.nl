@@ -10,16 +10,7 @@ import {
 import { PointsFilter } from '~/workflows/customers/points-filter';
 
 export const customers = {
-    failed: 'Dit kan nu niet worden geladen.',
     gone: 'Deze klant bestaat niet meer.',
-    loading: 'Even geduld…',
-    retry: 'Opnieuw proberen',
-    pages: {
-        label: "Pagina's",
-        next: 'Volgende',
-        of: 'Pagina {{page}} van {{last}}',
-        previous: 'Vorige',
-    },
     people: {
         account: 'account',
         alsoAccount:

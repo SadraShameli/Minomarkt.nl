@@ -1,7 +1,6 @@
 export const reports = {
     choosePeriod: 'Kies een begindatum en een einddatum.',
     faults: {
-        failed: 'De cijfers konden niet worden gelezen.',
         notAllowed: 'Dit mag alleen de eigenaar zien.',
     },
     fields: {
@@ -41,16 +40,8 @@ export const reports = {
         },
     },
     lastDays: '{{days}} dagen',
-    loading: 'De cijfers worden geladen.',
     madeAt: 'Gemaakt op {{moment}}',
     nothing: 'Er is niets in deze periode.',
-    pages: {
-        next: 'Volgende',
-        of: 'van',
-        pages: "pagina's",
-        previous: 'Vorige',
-        results: 'regels',
-    },
     periods: {
         '30_days': '30 dagen',
         '7_days': '7 dagen',
@@ -79,7 +70,6 @@ export const reports = {
         planned: 'Gepland',
         title: 'Btw-percentages',
     },
-    retry: 'Opnieuw proberen',
     standard: {
         compare: {
             before: 'De periode ervoor',

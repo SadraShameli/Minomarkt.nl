@@ -4,7 +4,6 @@ export const catalogue = {
         example: 'Naam van een gerecht of keuze',
         explanation:
             'Zet een gerecht of keuze uit als het op is. Klanten kunnen het dan meteen niet meer bestellen.',
-        failed: 'We weten nu niet zeker wat er uit staat. Ververs de pagina.',
         found: 'Gevonden',
         kinds: {
             choice: 'Keuze in {{place}}',
@@ -85,7 +84,6 @@ export const catalogue = {
             units: { kilo: 'Kilo', piece: 'Stuk' },
             vat: { high: '21%', low: '9%' },
         },
-        retry: 'Opnieuw proberen',
         showing: {
             states: { draft: 'Concept', published: 'Op de site' },
             title: 'Tonen',
@@ -102,7 +100,6 @@ export const catalogue = {
                 off_until_tomorrow: '{{name}} staat uit tot morgen.',
                 on: '{{name}} staat aan.',
             },
-            failed: 'We weten nu niet of dit gerecht aan staat. Ververs de pagina.',
             held: 'Open bestellingen houden er {{count}} vast. Er zijn er nog {{free}} vrij.',
             noneLeft:
                 'De voorraad is op. De eigenaar kan het aantal aanpassen.',
@@ -592,7 +589,6 @@ export const catalogue = {
             wait: 'De prijs wordt berekend.',
         },
         productPage: 'Verwijderen of meer gegevens',
-        retry: 'Opnieuw proberen',
         rules: {
             fixed_discount: 'Vast bedrag korting',
             fixed_price: 'Vaste prijs',
@@ -652,7 +648,6 @@ export const catalogue = {
         dishes: 'Gerechten',
         explanation:
             'Allergenen, ingrediënten en diëten die je bij gerechten en keuzes kunt kiezen.',
-        failed: 'De kenmerken zijn nu niet bereikbaar. Ververs de pagina.',
         join: {
             action: 'Samenvoegen',
             choose: 'Kies een kenmerk',
