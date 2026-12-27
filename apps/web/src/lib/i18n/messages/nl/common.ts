@@ -92,7 +92,6 @@ export const common = {
     },
     invalidEmail: 'Vul een geldig e-mailadres in.',
     list: {
-        noInternet: 'Er is geen internet. Probeer het zo nog eens.',
         notLoaded: 'De lijst kon niet worden geladen. Probeer het zo nog eens.',
         tooLong:
             'Dit duurt te lang. Controleer je internet en probeer het opnieuw.',

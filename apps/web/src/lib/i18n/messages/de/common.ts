@@ -97,7 +97,6 @@ export const common: Translated<typeof source> = {
     },
     invalidEmail: 'Gib eine gültige E-Mail-Adresse ein.',
     list: {
-        noInternet: 'Keine Internetverbindung. Versuch es gleich noch einmal.',
         notLoaded:
             'Die Liste konnte nicht geladen werden. Versuch es gleich noch einmal.',
         tooLong:

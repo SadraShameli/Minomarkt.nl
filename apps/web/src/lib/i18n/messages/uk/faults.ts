@@ -8,6 +8,7 @@ export const faults: Translated<typeof source> = {
     leaveAnyway: 'Усе одно вийти',
     leaveTitle: 'Вийти з цієї сторінки?',
     missingPart: 'Не вдалося завантажити цю частину.',
+    noInternet: 'Немає інтернету. Спробуйте ще раз за мить.',
     number: 'Номер помилки:',
     outdated:
         'Сайт щойно оновився. Перезавантажте сторінку та спробуйте ще раз.',

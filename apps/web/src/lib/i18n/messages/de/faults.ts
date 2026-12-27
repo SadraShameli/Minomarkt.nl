@@ -8,6 +8,7 @@ export const faults: Translated<typeof source> = {
     leaveAnyway: 'Trotzdem verlassen',
     leaveTitle: 'Diese Seite verlassen?',
     missingPart: 'Dieser Teil konnte nicht geladen werden.',
+    noInternet: 'Keine Internetverbindung. Versuch es gleich noch einmal.',
     number: 'Fehlernummer:',
     outdated:
         'Der Shop wurde gerade aktualisiert. Lade die Seite neu und versuch es noch einmal.',
