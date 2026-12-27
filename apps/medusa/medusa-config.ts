@@ -57,10 +57,6 @@ module.exports = utils.defineConfig({
                         id: 'old-password',
                     },
                     {
-                        resolve: './src/modules/sign-in-link',
-                        id: 'sign-in-link',
-                    },
-                    {
                         resolve: './src/modules/google-sign-in',
                         id: 'google',
                     },

@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
-import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/modules/sign-in-link/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     askSignInLink,
     writeTarget,
 } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
+import {
+    SIGN_IN_LINK_PROVIDER,
+} from '@minomarkt/medusa/src/workflows/account/move-identities';
 import { AccountPlace, SignedInByLink } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import {
