@@ -95,6 +95,28 @@ describe('/statiegeld', () => {
         expect(toText(await press('', 2))).toContain('Cola 9');
     });
 
+    it('leads from a category to the report, and from there home', async () => {
+        const report = await press('');
+        expect(report).toMatchObject({
+            back: [
+                { data: '2:s:hm::', text: 'Hoofdmenu' },
+                { data: '2:s:dg::', text: '🔄 Vernieuwen' },
+            ],
+            isPrivate: true,
+            isProtected: false,
+            pages: { code: 'dg', page: 1, subject: '', total: 2 },
+            sign: '♻️',
+            title: 'Statiegeld',
+        });
+        expect(await press(DRINKS.id, 2)).toMatchObject({
+            back: [
+                { data: '2:s:dg::', text: '‹ Terug' },
+                { data: `2:s:dg:${DRINKS.id}:2`, text: '🔄 Vernieuwen' },
+            ],
+            pages: { page: 2, subject: DRINKS.id },
+        });
+    });
+
     it.each(['dranken', 'Dranken'])('finds "%s"', async (words) => {
         await send(statiegeld, words);
         expect(readDeposits).toHaveBeenCalledExactlyOnceWith(
