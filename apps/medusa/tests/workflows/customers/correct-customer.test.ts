@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    isDefaultAfterSaving,
-    nextDefaultAfterRemoving,
-} from '~/workflows/customers/correct-address';
+import { isDefaultAfterSaving } from '~/workflows/customers/correct-address';
 import { Correction } from '~/workflows/customers/correction-input';
 
 vi.mock('~/workflows/access/log-action', () => ({
@@ -48,12 +45,6 @@ describe('one default address', () => {
         ['another one', [HOME, WORK], 'work', false, false],
     ])('is kept for %s', (_, addresses, id, isWanted, isDefault) => {
         expect(isDefaultAfterSaving(addresses, id, isWanted)).toBe(isDefault);
-    });
-
-    it('moves when the default is removed', () => {
-        expect(nextDefaultAfterRemoving([HOME, WORK], 'home')).toBe('work');
-        expect(nextDefaultAfterRemoving([HOME, WORK], 'work')).toBeNull();
-        expect(nextDefaultAfterRemoving([HOME], 'home')).toBeNull();
     });
 });
 

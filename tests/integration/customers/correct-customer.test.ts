@@ -319,7 +319,7 @@ describe('a code', () => {
 });
 
 describe('the address book', () => {
-    it('always has one default', async () => {
+    it('has one default, until that one is removed', async () => {
         await save('Thuis');
         expect(await defaults()).toEqual(['Thuis']);
         await save('Werk', true);
@@ -332,7 +332,7 @@ describe('the address book', () => {
             seen: await seenOf(workId),
             work: CorrectionWork.RemoveAddress,
         });
-        expect(await defaults()).toEqual(['Thuis']);
+        expect(await defaults()).toEqual([]);
     });
 
     it('scenario 16: leaves the address of a placed order alone', async () => {

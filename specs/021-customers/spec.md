@@ -36,7 +36,7 @@ Owner only, with a confirmation that shows old and new.
 | Action | What happens |
 | --- | --- |
 | Name or phone | Changed on the account. Placed orders keep theirs |
-| Addresses | Add, change, delete and choose the default address, with the same fields and checks as in the account (P14): label, first and last name, company, postcode, street, house number, town, phone. Placed orders keep theirs |
+| Addresses | Add, change, delete and choose the default address, with the same fields and checks as in the account (P14): label, first and last name, company, postcode, street, house number, town, phone. When the default is deleted, none is the default until one is chosen. Placed orders keep theirs |
 | Email address | Refused when another account has it. The sign-in with a password moves along, the new address counts as not confirmed, all devices are signed out, open links stop working. The old address gets the mail "Het e-mailadres van je account is gewijzigd" |
 | Account maken voor een gast | A guest with an email address gets an account without a password, with the mail "Nieuw account, wachtwoord instellen". Refused when the address has an account |
 | Bestelling van een gast toevoegen | One order of a guest, by its number, comes on this account. The question names the order, the account and the points that come along. Refused for an order of another account |
