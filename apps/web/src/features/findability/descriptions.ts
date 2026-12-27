@@ -9,6 +9,7 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 
 import { inSentence as inOrdinarySentence } from '~/lib/in-sentence';
 import { withoutLinks } from '~/lib/link-in-text';
+import { nameList } from '~/lib/name-list';
 
 import { atPlace, type InLanguage, inTown, type Place } from './in-language';
 import { lengthOf } from './titles';
@@ -146,6 +147,7 @@ export function packageDescription(
         searchDescription,
     }: Pick<Package, 'description' | 'items' | 'name' | 'searchDescription'>,
     dishes: readonly Pick<Dish, 'id' | 'name'>[],
+    locale: Locale,
 ): string {
     const own = searchDescription.trim();
     if (own !== '') {
@@ -159,7 +161,9 @@ export function packageDescription(
         return dish === undefined ? [] : [`${pieces}× ${dish.name}`];
     });
     return firstWords(
-        contents.length === 0 ? name : `${name}: ${contents.join(', ')}`,
+        contents.length === 0
+            ? name
+            : `${name}: ${nameList(contents, locale)}`,
     );
 }
 

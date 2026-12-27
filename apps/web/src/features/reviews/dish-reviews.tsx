@@ -85,11 +85,11 @@ function Review({ review }: { readonly review: DishReview }) {
                 />
             )}
             <p className="mt-space-9-10 mb-space-12-14 text-[17px] leading-[1.3] font-semibold wrap-break-word whitespace-pre-line desktop:text-[22px]">
-                {review.text}
+                <bdi>{review.text}</bdi>
             </p>
             <p className="flex flex-wrap items-center gap-x-space-14-16 gap-y-1 text-15-16">
                 <strong className="font-bold">
-                    {review.name || t('unknownName')}
+                    <bdi>{review.name || t('unknownName')}</bdi>
                 </strong>
                 {review.realBuyer && (
                     <span className="inline-flex items-center gap-1.5">
@@ -105,7 +105,7 @@ function Review({ review }: { readonly review: DishReview }) {
                 <div className="mt-space-14-16 border-t-2 border-primary-300 pt-space-12-14 text-16-17">
                     <p className="font-bold">{t('answer')}</p>
                     <p className="wrap-break-word whitespace-pre-line">
-                        {review.answer}
+                        <bdi>{review.answer}</bdi>
                     </p>
                 </div>
             )}
