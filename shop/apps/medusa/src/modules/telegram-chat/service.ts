@@ -224,9 +224,9 @@ async function noteChat(
 }
 
 export class TelegramChatService extends AbstractNotificationProviderService {
-    static identifier = 'telegram-chat';
+    static override identifier = 'telegram-chat';
 
-    async send(
+    override async send(
         notification: ProviderSendNotificationDTO,
     ): Promise<ProviderSendNotificationResultsDTO> {
         const {
