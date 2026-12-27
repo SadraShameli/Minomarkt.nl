@@ -46,7 +46,7 @@ const NameOfOwner = z.union([
         .transform((names) => names[DEFAULT_LOCALE] ?? ''),
 ]);
 
-function isInDutch({ locale }: PayloadRequest): boolean {
+export function isInDutch({ locale }: PayloadRequest): boolean {
     return !locale || locale === DEFAULT_LOCALE;
 }
 

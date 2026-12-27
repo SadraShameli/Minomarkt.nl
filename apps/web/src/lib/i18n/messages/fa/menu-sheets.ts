@@ -4,7 +4,6 @@ import type { menuSheets as source } from '~/lib/i18n/messages/nl/menu-sheets';
 
 export const menuSheets: Translated<typeof source> = {
     address: 'آدرس',
-    alsoOnCard: 'در منو هم هست',
     alsoOrderVia: 'از {service} هم سفارش دهید',
     call: 'تماس',
     callNumber: 'تماس با {phone}',

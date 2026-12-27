@@ -13,7 +13,7 @@ import type { TrifoldValues } from './inside-layout';
 import { PANEL, TITLE, type TrifoldSideProps } from './trifold-sheet';
 
 const STARS = [1, 2, 3, 4, 5];
-const LABEL = 'text-[12px] font-bold text-kit-heading';
+const LABEL = 'text-[length:calc(12px*var(--kit-letter-fit,1))] font-bold text-kit-heading';
 
 interface OrderPartProps {
     readonly business: Business;
@@ -56,11 +56,11 @@ function ContactList({ business, values }: OrderPartProps) {
                     </span>
                     <span className="flex flex-col gap-px">
                         <span className={LABEL}>{label}</span>
-                        <span className="text-[15px] leading-[1.35] font-semibold text-white">
+                        <span className="text-[length:calc(15px*var(--kit-letter-fit,1))] leading-[1.35] font-semibold text-white">
                             {value}
                         </span>
                         {note !== '' && (
-                            <span className="text-[13px] leading-[1.35] font-medium text-kit-quiet">
+                            <span className="text-[length:calc(13px*var(--kit-letter-fit,1))] leading-[1.35] font-medium text-kit-quiet">
                                 {note}
                             </span>
                         )}
@@ -91,11 +91,11 @@ function DeliveryCard({
             </span>
             <span className="flex min-w-0 flex-col gap-[5px]">
                 <span className={LABEL}>{label}</span>
-                <span className="text-[15px] leading-[1.25] font-bold text-white">
+                <span className="text-[length:calc(15px*var(--kit-letter-fit,1))] leading-[1.25] font-bold text-white">
                     {title}
                 </span>
                 {rating !== '' && (
-                    <span className="flex items-center gap-[6px] text-[12px] font-semibold whitespace-nowrap text-kit-quiet">
+                    <span className="flex items-center gap-[6px] text-[length:calc(12px*var(--kit-letter-fit,1))] font-semibold whitespace-nowrap text-kit-quiet">
                         <span className="inline-flex gap-px text-primary-300">
                             {STARS.map((star) => (
                                 <KitIcon
@@ -109,7 +109,7 @@ function DeliveryCard({
                     </span>
                 )}
                 {note !== '' && (
-                    <span className="text-[12px] leading-[1.35] font-medium text-kit-quiet">
+                    <span className="text-[length:calc(12px*var(--kit-letter-fit,1))] leading-[1.35] font-medium text-kit-quiet">
                         {note}
                     </span>
                 )}

@@ -107,6 +107,7 @@ export const menuBoard: Translated<typeof source> = {
         light: 'فاتح',
         title: 'الخلفية',
     },
+    title: 'قائمة التلفاز والطباعة',
     view: 'عرض {screen}',
     withoutScripts:
         'تحتاج هذه الصفحة إلى JavaScript لعرض القوائم. فعّله وحاول مرة أخرى.',

@@ -7,18 +7,24 @@ import {
 } from '~/features/menu-designs';
 
 export const tableSettings = {
-    table_grill_title: text('Grillkaart · Titel', 'Van de'),
-    table_grill_accent: text('Grillkaart · Titel accent', 'grill.'),
+    table_grill_title: text(
+        'Grillkaart · Titel',
+        ({ tableTitle }) => tableTitle,
+    ),
+    table_grill_accent: text(
+        'Grillkaart · Titel accent',
+        ({ tableTitleAccent }) => tableTitleAccent,
+    ),
     table_grill_photo: products('Grillkaart · Foto (product)'),
     table_grill_categories: categories('Grillkaart · Categorieën'),
     table_grill_aside: text(
         'Grillkaart · Tekst naast sectietitel',
-        '100% halal vlees',
+        ({ halalMeat }) => halalMeat,
     ),
     table_grill_box_products: products('Grillkaart · Kader producten'),
     table_kapsalon_eyebrow: text(
         'Kapsalonkaart · Bovenregel',
-        'Klein of groot',
+        ({ smallOrLarge }) => smallOrLarge,
     ),
     table_kapsalon_title: text(
         'Kapsalonkaart · Titel (leeg = eerste categorie)',
@@ -27,7 +33,10 @@ export const tableSettings = {
     table_kapsalon_categories: categories(
         'Kapsalonkaart · Hoofdlijst categorieën',
     ),
-    table_kapsalon_box_title: text('Kapsalonkaart · Kader titel', 'Dönerbox'),
+    table_kapsalon_box_title: text(
+        'Kapsalonkaart · Kader titel',
+        ({ donerBox }) => donerBox,
+    ),
     table_kapsalon_box_products: products('Kapsalonkaart · Kader producten'),
     table_second_categories: categories(
         'Kapsalonkaart · Tweede lijst categorieën',

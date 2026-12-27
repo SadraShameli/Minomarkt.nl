@@ -1,12 +1,13 @@
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import type { Business } from '~/features/menu-designs/menu/business';
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 
 import { sampleItem } from './sample-item';
-import { DUTCH_MENU } from '../words-in';
+import { DUTCH_MENU, menuWordsIn } from '../words-in';
 
 const BUSINESS: Business = {
     addressLine: '',
@@ -63,6 +64,23 @@ describe('the title of categories', () => {
         [['kapsalon', 'gone'], 'Kapsalon'],
     ])('of %j is "%s"', (categoryIds, title) => {
         expect(MENU.title(categoryIds)).toBe(title);
+    });
+
+    it('does not take an adjective at the end for the kind', () => {
+        const menu = indexMenu(
+            {
+                business: BUSINESS,
+                categories: [
+                    category('pizza', 'Pizze specjalne'),
+                    category('wraps', 'Wrapy specjalne'),
+                ],
+                items: [],
+            },
+            menuWordsIn(Locale.Polish),
+        );
+        expect(menu.title(['pizza', 'wraps'])).toBe(
+            'Pizze specjalne i Wrapy specjalne',
+        );
     });
 
     it('is what the owner typed, unless that names only one of them', () => {

@@ -105,6 +105,7 @@ export const menuBoard: Translated<typeof source> = {
         light: 'روشن',
         title: 'پس‌زمینه',
     },
+    title: 'منوی تلویزیون و چاپ',
     view: 'دیدن {screen}',
     withoutScripts:
         'این صفحه برای نمایش منوها به JavaScript نیاز دارد. آن را فعال کنید و دوباره امتحان کنید.',

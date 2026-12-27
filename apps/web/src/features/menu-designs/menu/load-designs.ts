@@ -2,6 +2,7 @@ import 'server-only';
 
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { cleanName } from '~/content/fields/address';
@@ -14,6 +15,7 @@ import {
 } from '~/features/menu-designs/design-fields';
 import type { DesignKey } from '~/features/menu-designs/designs/design';
 import { DESIGN_SETTINGS } from '~/features/menu-designs/designs/design-settings';
+import { messagesIn } from '~/lib/i18n/messages';
 import {
     type MenuDesignView,
     readMenuDesigns,
@@ -52,16 +54,18 @@ function toLoaded(
     { design, id, name, settings }: MenuDesignView,
     address: string,
     known: KnownItems,
+    locale: Locale,
 ): LoadedDesign {
     return {
         address,
         id,
         key: design,
-        name,
+        name: name || messagesIn(locale).menuStarts.names[design],
         values: readDesignValues<DesignSettings>(
             DESIGN_SETTINGS[design],
             settings,
             known,
+            locale,
         ),
     };
 }
@@ -88,10 +92,10 @@ export async function loadDesigns(): Promise<LoadedDesigns | Refusal> {
         { common, locale, sheets },
     );
     const known = knownItems(data);
-    const addresses = designAddresses(views.map(({ name }) => name));
+    const addresses = designAddresses(views.map(({ dutchName }) => dutchName));
     return {
         designs: views.map((view, index) =>
-            toLoaded(view, addresses[index] ?? view.id, known),
+            toLoaded(view, addresses[index] ?? view.id, known, locale),
         ),
         menu: data,
     };

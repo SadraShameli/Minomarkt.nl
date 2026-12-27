@@ -1,6 +1,5 @@
 export const menuSheets = {
     address: 'Adres',
-    alsoOnCard: 'Ook op de kaart',
     alsoOrderVia: 'Bestel ook via {service}',
     call: 'Bellen',
     callNumber: 'Bel {phone}',

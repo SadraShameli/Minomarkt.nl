@@ -732,11 +732,18 @@ describe('the other doors', () => {
         await expect(readMenuDesigns()).resolves.toEqual([
             {
                 design: 'classic',
+                dutchName: 'Bord',
                 id: '1',
                 name: 'Bord',
                 settings: { classic_title: 'Menu' },
             },
         ]);
+        expect(find).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                collection: 'menu-designs',
+                fallbackLocale: false,
+            }),
+        );
     });
 
     it('give the topics with their own search texts', async () => {

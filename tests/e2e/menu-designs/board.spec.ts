@@ -4,6 +4,7 @@ import { mergeTests, type Page } from '@playwright/test';
 import { test as contentTest } from '../content/content-test.ts';
 import { expect } from '../fixtures/shop.ts';
 import { LONGEST_CACHE_MS, ONE_PROJECT } from '../menu/shop-data.ts';
+import { siteAddress } from '../pages/content.ts';
 import { BoardSteps, DesignKind, test as boardTest } from './board-steps.ts';
 import { makeCreme } from './own-design.ts';
 
@@ -246,6 +247,52 @@ test('the receipt has no accessibility faults', async ({ designOf, page }) => {
     await board.open(`?selection=${designOf(DesignKind.Table).address}:grill`);
     await board.unfoldReceipt();
     expect(await faultsOf(page)).toEqual([]);
+});
+
+test('the page and its designs are in the language of the address', async ({
+    designOf,
+    page,
+}) => {
+    const { address } = designOf(DesignKind.Creme);
+    await page.goto(siteAddress('/fa/menu-tv/'));
+    const card = page.locator(`[data-design="${address}"]`);
+    await expect(card).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('Van de grill');
+    await expect(
+        card.getByRole('button', { name: 'فقط این نما' }),
+    ).toBeVisible();
+    const link = card.locator('[data-current-screen]');
+    await expect(link).toHaveAttribute(
+        'href',
+        new RegExp(`^/menu-scherm/fa/${address}`),
+    );
+    await page.goto(siteAddress((await link.getAttribute('href')) ?? ''));
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('[data-screen-format]')).toHaveAttribute(
+        'lang',
+        'fa',
+    );
+});
+
+test('a design on paper has the same number of sides in every language', async ({
+    designOf,
+    page,
+}) => {
+    for (const language of ['', '/de', '/uk']) {
+        await page.goto(siteAddress(`${language}/menu-tv/`));
+        for (const [kind, sides] of [
+            [DesignKind.Trifold, 2],
+            [DesignKind.Table, 2],
+            [DesignKind.GrillMenu, 2],
+            [DesignKind.MenuCard, 4],
+        ] as const) {
+            await expect(
+                page
+                    .locator(`[data-design="${designOf(kind).address}"]`)
+                    .locator('[data-slot="carousel-item"]'),
+            ).toHaveCount(sides);
+        }
+    }
 });
 
 test('the page has no order bar and stays out of Google', async ({ page }) => {

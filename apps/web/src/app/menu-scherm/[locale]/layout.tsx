@@ -7,9 +7,10 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { PartMessages } from '~/components/part-messages';
 import { LETTERS } from '~/fonts/fonts';
 import { OtherLetters } from '~/fonts/other-letters';
-import { pickParts } from '~/lib/i18n/message-parts';
+import { PARTS_OF_EVERY_PAGE, pickParts } from '~/lib/i18n/message-parts';
 
 export const metadata: Metadata = {
     robots: { follow: false, index: false },
@@ -23,7 +24,7 @@ export default async function FileLayout({
     if (!isLocale(locale)) {
         notFound();
     }
-    const messages = pickParts(await getMessages(), ['common', 'menuSheets']);
+    const messages = pickParts(await getMessages(), PARTS_OF_EVERY_PAGE);
 
     return (
         <html className={LETTERS} dir={directionOf(locale)} lang={locale}>
@@ -32,7 +33,7 @@ export default async function FileLayout({
             </head>
             <body>
                 <NextIntlClientProvider messages={messages}>
-                    {children}
+                    <PartMessages parts={['menuSheets']}>{children}</PartMessages>
                 </NextIntlClientProvider>
             </body>
         </html>

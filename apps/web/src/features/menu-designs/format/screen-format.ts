@@ -22,10 +22,6 @@ export const ScreenTheme = { Light: 'light', Dark: 'dark' } as const;
 export type ScreenTheme = (typeof ScreenTheme)[keyof typeof ScreenTheme];
 
 export interface ScreenFormat {
-    readonly extraPage: {
-        readonly columns: number;
-        readonly rowsPerColumn: number;
-    };
     readonly heightPx: number;
     readonly key: string;
     readonly page: PrintPage | null;
@@ -35,7 +31,6 @@ export interface ScreenFormat {
 
 export const SCREEN_FORMATS = {
     tv: {
-        extraPage: { columns: 3, rowsPerColumn: 14 },
         heightPx: 1080,
         key: 'tv',
         page: null,
@@ -43,7 +38,6 @@ export const SCREEN_FORMATS = {
         widthPx: 1920,
     },
     a4Landscape: {
-        extraPage: { columns: 3, rowsPerColumn: 16 },
         heightPx: 794,
         key: 'a4-landscape',
         page: PRINT_PAGES.a4Landscape,
@@ -51,7 +45,6 @@ export const SCREEN_FORMATS = {
         widthPx: 1123,
     },
     a4Portrait: {
-        extraPage: { columns: 2, rowsPerColumn: 30 },
         heightPx: 1123,
         key: 'a4-portrait',
         page: PRINT_PAGES.a4Portrait,
@@ -59,7 +52,6 @@ export const SCREEN_FORMATS = {
         widthPx: 794,
     },
     a5Portrait: {
-        extraPage: { columns: 1, rowsPerColumn: 28 },
         heightPx: 794,
         key: 'a5-portrait',
         page: PRINT_PAGES.a5Portrait,

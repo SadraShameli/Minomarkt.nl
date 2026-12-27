@@ -55,6 +55,27 @@ describe('a sheet that fits its letters', () => {
         );
     });
 
+    it('makes letters smaller than usual only when nothing else helps', () => {
+        pretendSizes(
+            (element) =>
+                element instanceof HTMLElement &&
+                element.dataset.fitOwn !== undefined &&
+                !element.style.getPropertyValue('--kit-letter-fit').startsWith(
+                    '0',
+                ),
+        );
+        const { getByTestId } = render(
+            <Sheet>
+                <div data-fit-own data-testid="full" />
+            </Sheet>,
+        );
+        const { style } = getByTestId('full');
+        expect(style.getPropertyValue('--kit-fit')).toBe('0.4');
+        expect(Number(style.getPropertyValue('--kit-letter-fit'))).toBeLessThan(
+            1,
+        );
+    });
+
     it('says that it is ready once the fonts are there', () => {
         pretendSizes(() => false);
         const { container } = render(<Sheet>Pizza</Sheet>);

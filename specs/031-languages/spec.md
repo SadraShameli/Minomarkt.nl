@@ -115,7 +115,8 @@ The proxy decides once, from the address, and shows the page below `app/[locale]
 | The page that is not there (404)                                                  | The proxy shows `/<locale>/~/`, so also the address                                               | `getLocale()`                                                                                                                          |
 | `global-error.tsx`                                                                | The page that broke, or Dutch before a page stood                                                 | `pageFaults()`: `HoldFaults` in `page-base.tsx` puts the texts of the page there                                                       |
 | `/voorbeeld/<locale>/<collection>/<id>/`, the preview of a page in Payload        | The part `[locale]`, which Payload fills with the language of the form                            | `getLocale()`                                                                                                                          |
-| `/menu-scherm`, `/admin`                                                          | None: they do not stand below `[locale]`                                                          | Dutch                                                                                                                                  |
+| `/menu-scherm/<locale>/<design>`, a screen of a menu design                       | The part `[locale]`, which always stands there                                                    | `getLocale()`, as in a page                                                                                                            |
+| `/admin`                                                                          | None: it does not stand below `[locale]`                                                          | Dutch                                                                                                                                  |
 
 The header from outside is thrown away for every address that has a language. `request.test.ts` guards that no other file reads it.
 
@@ -210,7 +211,6 @@ Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic one
 
 | What                      | Advice                                                                                                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Printed menus and Menu TV | Stay Dutch. The six designs are measured to the paper; longer words break them (C43). The menu page has a language menu, and a QR code on paper opens that |
 | Feed, `/llms.txt`         | Dutch: one source for machines. `/llms.txt` names the other languages                                                                                      |
 | `manifest.ts`             | The name of the shop; it has no other words that a visitor reads                                                                                           |
 | Reviews, notes and names  | As the customer wrote them                                                                                                                                 |
@@ -245,7 +245,7 @@ Counted on 27 December 2026. "Texts" is a count by pattern in the code, so about
 | Dates, numbers, amounts, first letters                                          | 80    |                      |
 | Classes with left or right in the site                                          | 148   | 480                  |
 
-The dashboard, Telegram, `menu-designs` and `components/ui` have no texts for customers, except the accessible names in `components/ui` (6 files, 10 texts).
+Menu TV and the six designs have the parts `menuBoard`, `menuSheets` and `menuStarts`: [P24](../024-menu-designs/spec.md#languages). The dashboard, Telegram and `components/ui` have no texts for customers, except the accessible names in `components/ui` (6 files, 10 texts).
 
 ## Scenarios
 

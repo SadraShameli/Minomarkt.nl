@@ -5,19 +5,29 @@ import {
     DesignPurpose,
 } from '~/features/menu-designs/designs/design';
 import { SCREEN_FORMATS } from '~/features/menu-designs/format/screen-format';
-import { extraScreens } from '~/features/menu-designs/kit/overflow/index';
+import { placeRest } from '~/features/menu-designs/kit/overflow/index';
 
 import { GrillMenuBack } from './back';
 import { GrillMenuFront } from './front';
 
-const format = SCREEN_FORMATS.a4Portrait;
-
 export const grillMenu = defineDesign<typeof grillmenuSettings>({
-    format,
+    format: SCREEN_FORMATS.a4Portrait,
     key: DesignKey.GrillMenu,
     purpose: DesignPurpose.Print,
     screens: (source) => {
         const { menu, t, values } = source;
+        const chosen = {
+            left: values.grillmenu_back_left_categories,
+            middle: values.grillmenu_back_middle_categories,
+            right: values.grillmenu_back_right_categories,
+        };
+        const columns = placeRest(menu, chosen, {
+            boxedDishes: new Set(),
+            placedCategories: new Set([
+                ...values.grillmenu_front_categories,
+                ...Object.values(chosen).flat(),
+            ]),
+        });
         return [
             {
                 content: <GrillMenuFront {...source} />,
@@ -25,23 +35,10 @@ export const grillMenu = defineDesign<typeof grillmenuSettings>({
                 title: t('sides.front'),
             },
             {
-                content: <GrillMenuBack {...source} />,
+                content: <GrillMenuBack {...source} columns={columns} />,
                 key: 'achterkant',
                 title: t('sides.back'),
             },
-            ...extraScreens({
-                format,
-                menu,
-                placement: {
-                    boxedDishes: new Set(),
-                    placedCategories: new Set([
-                        ...values.grillmenu_front_categories,
-                        ...values.grillmenu_back_left_categories,
-                        ...values.grillmenu_back_middle_categories,
-                        ...values.grillmenu_back_right_categories,
-                    ]),
-                },
-            }),
         ];
     },
     size: 'a4Portrait',

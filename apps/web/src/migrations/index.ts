@@ -6,6 +6,7 @@ import * as migration_20261227_110119_persian from './20261227_110119_persian';
 import * as migration_20261227_123000_usual_texts from './20261227_123000_usual_texts';
 import * as migration_20261227_124100_addresses_per_language from './20261227_124100_addresses_per_language';
 import * as migration_20261227_135500_no_redirects from './20261227_135500_no_redirects';
+import * as migration_20261227_140600_menu_design_words from './20261227_140600_menu_design_words';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261227_135500_no_redirects.up,
     down: migration_20261227_135500_no_redirects.down,
-    name: '20261227_135500_no_redirects'
+    name: '20261227_135500_no_redirects',
+  },
+  {
+    up: migration_20261227_140600_menu_design_words.up,
+    down: migration_20261227_140600_menu_design_words.down,
+    name: '20261227_140600_menu_design_words'
   },
 ];

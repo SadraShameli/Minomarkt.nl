@@ -21,7 +21,7 @@ function CoverPanel({
                 className="relative block h-[78px] w-auto self-start"
             />
             <h1
-                className="relative mt-[34px] text-[length:calc(80px*var(--kit-title-fit,1))] leading-[0.88] font-bold tracking-[-0.035em] text-balance text-kit-ink rtl:leading-[1.15]"
+                className="relative mt-[34px] text-[length:calc(80px*var(--kit-title-fit,1))] leading-[0.88] font-bold tracking-[-0.035em] text-balance text-kit-ink"
                 data-fit-title
             >
                 {values.trifold_cover_title}{' '}

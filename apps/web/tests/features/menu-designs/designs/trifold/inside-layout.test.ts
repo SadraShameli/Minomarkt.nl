@@ -2,7 +2,6 @@ import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/samp
 import { describe, expect, it } from 'vitest';
 
 import { insideLayout } from '~/features/menu-designs/designs/trifold/inside-layout';
-import { unplacedCategories } from '~/features/menu-designs/kit/overflow';
 
 import { dishes, menuOf, NO_LISTS } from './sample-trifold';
 
@@ -89,24 +88,20 @@ describe('insideLayout', () => {
         });
     });
 
-    it('leaves a category without room for an extra page', () => {
+    it('gives every category a column, also when all are full', () => {
         const names = ['a', 'b', 'c', 'd', 'e'];
         const menu = menuOf(
             Object.fromEntries(
                 names.map((name) => [name, dishes(name, 25, LONG)]),
             ),
         );
-        const layout = insideLayout(menu, NO_LISTS);
 
-        expect(layout).toMatchObject({
+        expect(insideLayout(menu, NO_LISTS)).toMatchObject({
             flap: ['d'],
-            left: ['a'],
+            left: ['a', 'e'],
             middle: ['c'],
             right: ['b'],
         });
-        expect(unplacedCategories(menu, layout).map(({ id }) => id)).toEqual([
-            'e',
-        ]);
     });
 
     it('does not place a category whose dishes are all in a box', () => {

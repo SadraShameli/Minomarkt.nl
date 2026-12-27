@@ -3,6 +3,7 @@ import { type RefObject, useLayoutEffect } from 'react';
 import { fitEach, type FitTarget } from './fit-search';
 
 const CONTENT_FIT = '--kit-fit';
+const LETTER_FIT = '--kit-letter-fit';
 const TITLE_FIT = '--kit-title-fit';
 const ROUNDING = 1;
 
@@ -39,13 +40,16 @@ function fitSheet(root: HTMLElement): void {
     fitEach([targetOf(root, TITLE_FIT, () => titles.some(isTooWide))]);
 
     const columns = findAll(root, 'data-fit-column');
-    fitEach([targetOf(root, CONTENT_FIT, () => columns.some(isTooFull))]);
-
-    fitEach(
-        findAll(root, 'data-fit-own').map((box) =>
-            targetOf(box, CONTENT_FIT, () => isTooFull(box)),
-        ),
-    );
+    const boxes = findAll(root, 'data-fit-own');
+    for (const element of [root, ...boxes]) {
+        element.style.removeProperty(LETTER_FIT);
+    }
+    for (const property of [CONTENT_FIT, LETTER_FIT]) {
+        fitEach([targetOf(root, property, () => columns.some(isTooFull))]);
+        fitEach(
+            boxes.map((box) => targetOf(box, property, () => isTooFull(box))),
+        );
+    }
 }
 
 function isComplete(root: HTMLElement): boolean {

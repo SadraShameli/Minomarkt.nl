@@ -1,6 +1,7 @@
 import type { CollectionConfig, GroupField } from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access';
+import { isInDutch } from '~/content/fields/address';
 import { designs } from '~/content/lists/designs';
 import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
@@ -15,7 +16,19 @@ export const menuDesigns: CollectionConfig = {
         useAsTitle: 'name',
     },
     fields: [
-        { label: 'Naam', name: 'name', required: true, type: 'text' },
+        {
+            admin: {
+                description:
+                    'In een andere taal mag dit leeg blijven: dan staat er de gewone naam van het ontwerp.',
+            },
+            label: 'Naam',
+            localized: true,
+            name: 'name',
+            required: true,
+            type: 'text',
+            validate: (name, { req }) =>
+                !isInDutch(req) || Boolean(name?.trim()) || 'Vul een naam in.',
+        },
         {
             admin: { isClearable: false },
             label: 'Ontwerp',
