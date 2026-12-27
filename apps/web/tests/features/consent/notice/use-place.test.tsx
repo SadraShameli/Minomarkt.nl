@@ -6,7 +6,10 @@ import {
     poseBehind,
     startsSwipe,
 } from '~/features/consent/notice/pile';
-import { standsBesideOrder } from '~/features/consent/notice/use-place';
+import {
+    isWindowOpen,
+    standsBesideOrder,
+} from '~/features/consent/notice/use-place';
 
 vi.mock('~/features/measuring', () => ({ currentPageType: vi.fn() }));
 
@@ -25,6 +28,17 @@ describe('the side of the notice', () => {
     ])('on %s with the cookie "%s"', (page, cookies, isBeside) => {
         expect(standsBesideOrder(page, cookies)).toBe(isBeside);
     });
+});
+
+it('an open window counts, not one of a page that was left', () => {
+    document.body.innerHTML =
+        '<div role="alertdialog" data-open="">Weggaan?</div>';
+    expect(isWindowOpen()).toBe(true);
+    document
+        .querySelector<HTMLElement>('[role="alertdialog"]')
+        ?.style.setProperty('display', 'none', 'important');
+    expect(isWindowOpen()).toBe(false);
+    document.body.replaceChildren();
 });
 
 describe('the pile', () => {

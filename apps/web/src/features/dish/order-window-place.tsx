@@ -33,7 +33,8 @@ export function OrderWindowPlace() {
     }, [page]);
 
     useEffect(() => {
-        if (document.querySelector(OPENER) !== null) {
+        const openers = [...document.querySelectorAll(OPENER)];
+        if (openers.some((opener) => opener.checkVisibility())) {
             orderWindow.load().catch(() => undefined);
         }
     }, [page]);
