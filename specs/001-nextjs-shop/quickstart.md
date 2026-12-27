@@ -31,7 +31,7 @@ Only after every line of the whole project is written, refactored and merged, an
 | 1 | The images, built from the Dockerfiles that Dokploy uses | The four programs start from them, answer, and say the commit of the round. Dokploy builds the same commit again for the live shop |
 | 2 | Money checks of [technical-direction.md](technical-direction.md). **At Mollie itself, in test mode** (`tests/money/real`): paying, failing, cancelling, expiring and paying again; three messages of one payment; paying after the hold ended; an odd amount with a coupon; a part refund and then a cancel; a refund made at Mollie; the difference of a dearer and a cheaper change; paying online for an order that would be paid in the shop. The amounts are read back at Mollie. **With the pretend Mollie** what test mode cannot do on command: no answer, a refund that is refused, waits or fails later, a chargeback and its reversal, a payment that stays under way; and what Mollie decides nothing about: a worker that is killed, 50 people at once | All as described there |
 | 3 | The 112 example carts (SC-002) | Every amount equals the current shop to the cent, except the VAT of carts 84 and 85. The owner approves the three cases of [differences.md](differences.md) in writing; the other two cases are in none of the 112 carts |
-| 4 | Bun's own type check, lint and format, Stylelint, Knip | No finding |
+| 4 | `bun install --frozen-lockfile` as the very first step, Bun's own type check, lint and format, Stylelint, Knip | No finding |
 | 5 | Unit tests, and tests of modules and workflows against a started Medusa with an empty database, all with Vitest | All green |
 | 6 | Browser tests: every customer and staff flow, on phone and computer, in Chromium and WebKit. If WebKit does not start on Bun: the same flows by hand in Safari on an iPhone and a Mac | All green, or every flow walked through and written down |
 | 7 | 50 people ordering at once (SC-006) | No lost or double order, no overbooked time, no server error |
@@ -55,6 +55,7 @@ Only the lead starts the round, with one command. Agents start nothing: they get
 | 3 | 5: unit tests, in four pieces | Next to each other | One at a time |
 | 4 | 1: the images | Yes | Yes, for its own processor |
 | 5 | 3: the example carts | | Yes, next to the current shop |
+| 5 | 2: the programs that stop before any write (`tests/money/kills`), one test at a time, for hours | Next to the others | Alone |
 | 5 | 2 and 5: money, and the tests against a started Medusa in six pieces, each with its own database | Next to each other | One at a time |
 | 5 | 6, 9 to 12 and 14: the browsers, each part with a shop of its own | One shop at a time | One at a time |
 | 5 | 7 and 8: speed, then 50 people at once | Alone | Only when the PC does not take part |

@@ -71,6 +71,7 @@ Tests, lint, format, type check and builds are blocked until every line of the s
 
 | Command | Does |
 | --- | --- |
+| `bun install --frozen-lockfile` | First of all, in a new folder: the round itself needs its packages. The round repeats it as its first step |
 | `bun run final-round` | The whole round, from the beginning |
 | `bun run final-round --failed` | Only what is red or did not run yet |
 | `bun run final-round --done <step> "what you saw"` | Ticks a step that a person checks. The report names these steps |
@@ -107,10 +108,10 @@ What the round does by itself:
 - **The order.** Types, then lint, format, Stylelint and Knip, then the unit tests, then the images, then everything that needs a running shop. The next group starts when the one before is done, also when something in it is red.
 - **A fault stops nothing.** Every step has a longest time and its own log, and the report names all faults at once. Only when the shop does not start, or runs another version, the steps in that shop wait for the next time.
 - **A step in which no test ran is red**, and a file of which nothing ran in any step stands under "Zonder test".
-- **Memory.** Every part in `infra/final-round/parts.ts` says how much it needs, at most 7 GB with its containers, and what goes over it is ended. The Mac does one part at a time. The PC does as many next to each other as fit, with one shop at a time. A part starts only when a quarter of the memory stays free. On the Mac the memory of the containers does not count for that, because Docker keeps it. A computer with less than a quarter free stops at once. Containers have limits in `infra/local/image.yaml` and `compose.yaml`, and the images are built by a builder with a limit.
+- **Memory.** Every part in `infra/final-round/parts.ts` says how much it needs, at most 7 GB with its containers, and what goes over it is ended. The Mac does one part at a time. The PC does as many next to each other as fit, with one shop at a time. A part starts only when a quarter of the memory stays free. On the Mac the memory of the containers does not count for that, because Docker keeps it. A computer with less than a quarter free stops at once. The programs in the containers get the same settings, rights and health checks as on the server, and the shop counts as started when Docker calls all four healthy. Containers have limits in `infra/local/image.yaml` and `compose.yaml`, and the images are built by a builder with a limit.
 - **Speed** is measured with nothing else on that computer, on the PC when it takes part. Today's shop is measured just before the new one: 50 visits, reading only. Nothing of that is committed.
 - **After a repair:** commit, then `--failed`. When all is green: the whole round once more.
 
-What only a run can prove stands in [lines.md](infra/final-round/lines.md), from the reports of the agents. Each row is a step that a person ticks.
+What only a run can prove stands in [lines.md](infra/final-round/lines.md), from the reports of the agents. Each numbered row is a step that a person ticks; below them stand the tests that prove the other lines, and what waits for the server.
 
 For the other parts the round starts its own shop from the images it built, with `SHOP_MODE=local`, a new database and the invented data. Afterwards that shop is thrown away, with the kept messages and the payments of the pretend Mollie in `.local`. The same shop to look at, after the images are built: `bun infra/local/start.ts --image <commit>`.

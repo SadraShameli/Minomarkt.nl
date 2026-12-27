@@ -1,3 +1,5 @@
+import { basename } from 'node:path';
+
 import { Counter } from './counted.ts';
 import { readLines } from './lines.ts';
 import { Machine } from './machines.ts';
@@ -83,6 +85,7 @@ export const PARTS: ReadonlyMap<number, string> = new Map([
 
 const MONEY = 'tests/money';
 const MONEY_WITH_MOLLIE = `${MONEY}/real`;
+const MONEY_KILLS = `${MONEY}/kills`;
 
 const ACCESSIBILITY = `${BROWSER_TESTS}/design-base/accessibility.spec.ts`;
 const CLOSED = ['closed', 'confirm', 'limits', 'sign-in'].map(
@@ -329,6 +332,34 @@ function medusaJob(
     };
 }
 
+function killsJob(shop: string): Job {
+    const job = 'money-kills';
+    return {
+        containersGb: DATABASES_GB,
+        id: job,
+        machines: ANYWHERE,
+        memoryGb: 6,
+        phase: Phase.Running,
+        steps: findTests(MONEY_KILLS, shop).map((file) => {
+            const id = `${job}-${basename(file, '.test.ts')}`;
+            return vitestStep(
+                job,
+                {
+                    id,
+                    longestMinutes: 480,
+                    name: `Een programma dat stopt voor elke schrijfactie (${id})`,
+                    needs: [file],
+                    part: 2,
+                    settings: { [TESTS_PROJECT]: `shop-tests-${id}` },
+                },
+                'test:integration',
+                file,
+                '--maxWorkers=1',
+            );
+        }),
+    };
+}
+
 export function describeJobs(shop = SHOP_FOLDER): readonly Job[] {
     const flows = findTests(BROWSER_TESTS, shop).filter(
         (file) => !TESTS_OF_OTHER_PARTS.has(file),
@@ -341,6 +372,12 @@ export function describeJobs(shop = SHOP_FOLDER): readonly Job[] {
             memoryGb: 3,
             phase: Phase.Prepare,
             steps: [
+                {
+                    command: ['bun', 'install', '--frozen-lockfile'],
+                    id: 'install',
+                    name: 'Precies de pakketten van bun.lock',
+                    part: 4,
+                },
                 {
                     command: ['bun', 'infra/final-round/ready.ts'],
                     id: 'ready',
@@ -425,14 +462,16 @@ export function describeJobs(shop = SHOP_FOLDER): readonly Job[] {
         medusaJob(
             'money',
             {
-                longestMinutes: 60,
+                longestMinutes: 120,
                 name: 'Met de nep-Mollie, ook als die zwijgt of weigert',
                 needs: [MONEY],
                 part: 2,
             },
             MONEY,
             `--exclude=${MONEY_WITH_MOLLIE}/**`,
+            `--exclude=${MONEY_KILLS}/**`,
         ),
+        killsJob(shop),
         medusaJob(
             'money-with-mollie',
             {
@@ -450,7 +489,7 @@ export function describeJobs(shop = SHOP_FOLDER): readonly Job[] {
                 medusaJob(
                     id,
                     {
-                        longestMinutes: 60,
+                        longestMinutes: 120,
                         name: `Tegen een draaiende Medusa (${id})`,
                         needs: ['tests/integration', 'tests/telegram'],
                         part: 5,
@@ -654,7 +693,7 @@ function describeHandSteps(shop: string): readonly Step[] {
             13,
             'day-under-load',
             'Een dag onder druk',
-            'Op de pc, nooit op de server. Het geheugen blijft gelijk en binnen de grens, zonder herstart.',
+            'Op de pc, nooit op de server, met de grenzen van docker-compose.production.yml. Het geheugen blijft gelijk en binnen de grens, zonder herstart.',
         ),
         handStep(
             13,
