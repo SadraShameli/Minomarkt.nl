@@ -1,10 +1,10 @@
-import { MenuDesignKind } from '@minomarkt/web/src/content/collections/menu-designs';
+import { DesignKey } from '@minomarkt/web/src/features/menu-designs/designs/design';
 
 import type { CategoryKey, DishKey, PhotoKey } from './catalogue.ts';
 import { GONE_DISH } from './pages.ts';
 
 export interface InventedDesign {
-    readonly design: MenuDesignKind;
+    readonly design: DesignKey;
     readonly name: string;
     readonly settings: Readonly<
         Record<
@@ -23,7 +23,7 @@ const BACKGROUND: PhotoKey = 'keuken';
 
 export const menuDesigns: readonly InventedDesign[] = [
     {
-        design: MenuDesignKind.Classic,
+        design: DesignKey.Classic,
         name: 'Proefscherm klassiek',
         settings: {
             classic_background_image: BACKGROUND,
@@ -33,7 +33,7 @@ export const menuDesigns: readonly InventedDesign[] = [
         },
     },
     {
-        design: MenuDesignKind.Creme,
+        design: DesignKey.Creme,
         name: 'Proefscherm crème',
         settings: {
             creme_classic_categories: ['aardappels'],
@@ -60,7 +60,7 @@ export const menuDesigns: readonly InventedDesign[] = [
         },
     },
     {
-        design: MenuDesignKind.Trifold,
+        design: DesignKey.Trifold,
         name: 'Proeffolder',
         settings: {
             trifold_flap_categories: ['rollen', 'burgers'],
@@ -72,7 +72,7 @@ export const menuDesigns: readonly InventedDesign[] = [
         },
     },
     {
-        design: MenuDesignKind.Table,
+        design: DesignKey.Table,
         name: 'Proefkaart voor op tafel',
         settings: {
             table_drinks_categories: ['dranken'],
@@ -86,7 +86,7 @@ export const menuDesigns: readonly InventedDesign[] = [
         },
     },
     {
-        design: MenuDesignKind.GrillMenu,
+        design: DesignKey.GrillMenu,
         name: 'Proefmenu van de grill',
         settings: {
             grillmenu_back_left_categories: ['rollen'],
@@ -98,7 +98,7 @@ export const menuDesigns: readonly InventedDesign[] = [
         },
     },
     {
-        design: MenuDesignKind.MenuCard,
+        design: DesignKey.MenuCard,
         name: 'Proefmenukaart',
         settings: {
             menucard_back_categories: ['salades', 'dranken'],

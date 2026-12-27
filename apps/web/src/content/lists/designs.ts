@@ -16,8 +16,8 @@ export interface MenuDesign {
 export const designs: MenuDesign[] = [
     classic,
     creme,
+    trifold,
+    table,
     grillmenu,
     menucard,
-    table,
-    trifold,
 ];

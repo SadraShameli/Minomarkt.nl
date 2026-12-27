@@ -1,7 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ItemBox, SideTitleBox } from '~/features/menu-designs/kit/boxes';
+import {
+    GlazePanel,
+    ItemBox,
+    SideTitleBox,
+} from '~/features/menu-designs/kit/boxes';
 import { DrinksBox } from '~/features/menu-designs/kit/drinks';
 import { OpeningHours } from '~/features/menu-designs/kit/opening-hours';
 import { DishPhoto } from '~/features/menu-designs/kit/photos';
@@ -26,7 +30,7 @@ function price(now: string) {
 }
 
 describe('boxes', () => {
-    it.each([ItemBox, SideTitleBox])('show nothing when empty', (Shown) => {
+    it.each([GlazePanel, ItemBox, SideTitleBox])('show nothing when empty', (Shown) => {
         const { container } = render(<Shown items={[]} title="Dönerbox" />);
         expect(container.childElementCount).toBe(0);
     });
@@ -39,6 +43,23 @@ describe('boxes', () => {
             />,
         );
         const texts = ['Patat en meer', 'S', 'L', '€10,00', '€14,00'];
+        for (const text of texts) {
+            expect(screen.getByText(text)).toBeDefined();
+        }
+    });
+
+    it('names the glazes under the dishes with a glaze', () => {
+        const Glazuur = [
+            { label: 'Honing', price: '€10,00', surcharge: '' },
+            { label: 'Pittig', price: '€10,00', surcharge: '' },
+        ];
+        render(
+            <GlazePanel
+                items={[sampleItem('Wings', { options: { Glazuur } })]}
+                title="Grill"
+            />,
+        );
+        const texts = ['Grill', 'Wings', 'Kies je glazuur', 'Honing', 'Pittig'];
         for (const text of texts) {
             expect(screen.getByText(text)).toBeDefined();
         }

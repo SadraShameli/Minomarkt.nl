@@ -18,7 +18,6 @@ import {
 import { cache } from 'react';
 import * as z from 'zod';
 
-import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
@@ -33,6 +32,7 @@ import {
     RedirectPeriod,
     RedirectTarget,
 } from '~/content/redirect-values';
+import { DesignKey } from '~/features/menu-designs/designs/design';
 import {
     mayBeFound,
     pageRecord,
@@ -191,7 +191,7 @@ const LogoRow = z.object({
 });
 
 const DesignRow = z.looseObject({
-    design: z.enum(MenuDesignKind),
+    design: z.enum(DesignKey),
     id: Key,
     name: z.string(),
 });
@@ -348,7 +348,7 @@ export interface MenuItemView extends Omit<MenuLinkView, 'atBottom'> {
 export type MenusView = Readonly<Record<MenuPlace, readonly MenuItemView[]>>;
 
 export interface MenuDesignView {
-    readonly design: MenuDesignKind;
+    readonly design: DesignKey;
     readonly id: Id;
     readonly name: string;
     readonly settings: ContentValues;

@@ -7,11 +7,10 @@ import {
     SizeHeader,
 } from '~/features/menu-designs/kit/items/index';
 import { sizeGroups } from '~/features/menu-designs/menu/menu-item';
-import { word } from '~/features/menu-designs/words';
+import { withDots, word } from '~/features/menu-designs/words';
 
 import { CardDivider } from './card-page';
-import { withDots } from './looks';
-import type { CardSection } from './sections';
+import type { CardSection } from './flow-columns';
 
 function SectionHead({ children }: { readonly children: ReactNode }) {
     return (
@@ -30,7 +29,7 @@ export function CardSections({
     describedCategories,
     sections,
 }: CardSectionsProps) {
-    return sections.map(({ category, isContinued, items }) => {
+    return sections.map(({ category, isContinued = false, items }) => {
         const { description, id, name } = category;
         const [first, ...others] = sizeGroups(items);
         const hasIntro =

@@ -1,8 +1,10 @@
 import { sampleItem } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 import { describe, expect, it } from 'vitest';
 
-import { flowColumns } from '~/features/menu-designs/designs/menucard/flow-columns';
-import type { CardSection } from '~/features/menu-designs/designs/menucard/sections';
+import {
+    type CardSection,
+    flowColumns,
+} from '~/features/menu-designs/designs/menucard/flow-columns';
 
 const LONG_TEXT = 'tomatensaus, kaas, '.repeat(9);
 
@@ -19,14 +21,13 @@ function section(id: string, count: number, description = ''): CardSection {
             itemIds: items.map((item) => item.id),
             name: id,
         },
-        isContinued: false,
         items,
     };
 }
 
 function shown(sections: readonly CardSection[]) {
     return flowColumns(sections).map((column) =>
-        column.map(({ category, isContinued, items }) => [
+        column.map(({ category, isContinued = false, items }) => [
             category.id,
             items.length,
             isContinued,

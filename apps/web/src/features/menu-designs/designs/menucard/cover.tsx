@@ -3,9 +3,9 @@ import { DishPhoto, ShopLogo } from '~/features/menu-designs/kit/photos';
 import { PriceBadge } from '~/features/menu-designs/kit/price-badge';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import { pickupGroup } from '~/features/menu-designs/menu/business';
-import { word } from '~/features/menu-designs/words';
+import { withDots, word } from '~/features/menu-designs/words';
 
-import { CARD, LABEL, QUIET, withDots } from './looks';
+import { CARD, LABEL, QUIET } from './looks';
 import type { CardSource } from './source';
 
 export function Cover({ menu, values }: CardSource) {

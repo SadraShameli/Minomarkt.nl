@@ -1,11 +1,14 @@
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
-
-import type { CardSection } from './sections';
+import type { Section } from '~/features/menu-designs/menu/sections';
 
 const TITLE_ROWS = 1.6;
 const TEXT_ROWS = 0.85;
 const LETTERS_IN_ROW = 58;
 const LEAST_ON_EACH_SIDE = 2;
+
+export interface CardSection extends Section {
+    readonly isContinued?: boolean;
+}
 
 type Columns = readonly [readonly CardSection[], readonly CardSection[]];
 

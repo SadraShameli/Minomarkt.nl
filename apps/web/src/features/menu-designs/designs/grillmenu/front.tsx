@@ -7,9 +7,13 @@ import { FillingPhoto, ShopLogo } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import { PIZZA_FACT_GROUPS } from '~/features/menu-designs/menu/fact';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
+import {
+    type Section,
+    sectionsOf,
+} from '~/features/menu-designs/menu/sections';
 import { word } from '~/features/menu-designs/words';
 
-import { balanceColumns, type Section, sectionsOf } from './balance';
+import { balanceColumns } from './balance';
 import { FrontSection, RaisedSection } from './front-section';
 import { LABEL, LINE, SHEET, STRONG } from './looks';
 
@@ -22,7 +26,7 @@ function FrontColumn({ photo = null, sections }: FrontColumnProps) {
     return (
         <div className="flex min-h-0 min-w-0 flex-col gap-[calc(16px*var(--kit-fit,1))]">
             {sections.map((section) => (
-                <FrontSection key={section.id} section={section} />
+                <FrontSection key={section.category.id} section={section} />
             ))}
             <FillingPhoto item={photo} />
         </div>

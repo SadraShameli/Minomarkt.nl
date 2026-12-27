@@ -10,12 +10,12 @@ import {
     ShopLogo,
 } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
-import { word } from '~/features/menu-designs/words';
+import { sectionsOf } from '~/features/menu-designs/menu/sections';
+import { withDots, word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
 import { CardSections, SplitSections } from './card-section';
-import { CARD, LABEL, QUIET, STRONG, withDots } from './looks';
-import { sectionsOf } from './sections';
+import { CARD, LABEL, QUIET, STRONG } from './looks';
 import type { CardSource } from './source';
 
 function Block({

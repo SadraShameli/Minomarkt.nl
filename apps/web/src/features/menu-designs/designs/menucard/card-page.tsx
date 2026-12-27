@@ -4,10 +4,10 @@ import { Legend } from '~/features/menu-designs/kit/items/index';
 import { ShopLogo } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
 import type { Business } from '~/features/menu-designs/menu/business';
-import { word } from '~/features/menu-designs/words';
+import { withDots, word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { CARD, withDots } from './looks';
+import { CARD } from './looks';
 
 const TWO_COLUMNS =
     'grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-[9px]';
