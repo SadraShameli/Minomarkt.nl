@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { MedusaError } from '@medusajs/framework/utils';
 import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,7 +25,7 @@ const { readCatalogue, readPageDocuments } = vi.hoisted(() => ({
 }));
 
 vi.mock('@minomarkt/observability/logger', () => ({
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 
 vi.mock('~/workflows/menu/read-catalogue', () => ({
@@ -122,7 +122,7 @@ function follow(content: object) {
 }
 
 beforeEach(() => {
-    vi.mocked(captureRepeated).mockClear();
+    vi.mocked(captureError).mockClear();
     readCatalogue.mockReset().mockResolvedValue(makeShop());
     readPageDocuments.mockReset().mockResolvedValue([makePage('1')]);
     search
@@ -210,7 +210,7 @@ describe('a full rebuild', () => {
             'dish_b',
             'pack_c',
         ]);
-        expect(captureRepeated).toHaveBeenCalledTimes(1);
+        expect(captureError).toHaveBeenCalledTimes(1);
     });
 
     it('stops when the list in use cannot be asked', async () => {
@@ -284,7 +284,7 @@ describe('a partial rebuild', () => {
         readPageDocuments.mockRejectedValue(new Error('No answer'));
         const changes = await fill(SearchList.Site, { catchup: SINCE });
         expect(goneIds(changes)).toEqual(['pack_c']);
-        expect(captureRepeated).toHaveBeenCalledTimes(1);
+        expect(captureError).toHaveBeenCalledTimes(1);
     });
 
     it('stops when the list cannot be read whole', async () => {

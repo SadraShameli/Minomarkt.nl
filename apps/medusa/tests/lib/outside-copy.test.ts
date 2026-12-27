@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import { pretendClaims } from './pretend-claims';
 
 vi.mock('@minomarkt/observability/logger', () => ({
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 
 type Row = Record<string, unknown>;
@@ -81,7 +81,7 @@ function makeSender(
 }
 
 beforeEach(() => {
-    vi.mocked(captureRepeated).mockClear();
+    vi.mocked(captureError).mockClear();
     vi.useFakeTimers({ now: NOW });
 });
 
@@ -249,13 +249,13 @@ describe('a report', () => {
         const fail = () => noteFailed(scope, sender, copy.subject, FAULT);
         await fail();
         await fail();
-        expect(captureRepeated).toHaveBeenCalledExactlyOnceWith(
+        expect(captureError).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ cause: FAULT }),
             { fields: { subject: copy.subject }, tag: 'outside-copies' },
         );
         vi.setSystemTime(minutesLater(60));
         expect(await fail()).toBe(SendResult.Closed);
-        expect(captureRepeated).toHaveBeenCalledTimes(2);
+        expect(captureError).toHaveBeenCalledTimes(2);
     });
 
     it('is not made of a refusal of our own', async () => {
@@ -266,7 +266,7 @@ describe('a report', () => {
         expect(await sendOutsideCopy(scope, sender, copy.subject)).toBe(
             SendResult.Waiting,
         );
-        expect(captureRepeated).not.toHaveBeenCalled();
+        expect(captureError).not.toHaveBeenCalled();
     });
 });
 

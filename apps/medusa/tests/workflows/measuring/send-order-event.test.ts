@@ -34,7 +34,6 @@ import {
 
 vi.mock('@minomarkt/observability/logger', () => ({
     captureError: vi.fn(),
-    captureRepeated: vi.fn(),
 }));
 
 const PLACED = `${ORDER}:${OrderEventName.OrderPlaced}`;

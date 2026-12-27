@@ -1,5 +1,5 @@
 import { toEuros } from '@minomarkt/money';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import {
     mayLeave,
     OutsideService,
@@ -156,7 +156,7 @@ function readFault(error: unknown): Fault {
     }
     const kind = describeError(error);
     if (!(error instanceof Error && NOT_ANSWERED.has(error.name))) {
-        captureRepeated(
+        captureError(
             new Error(`An answer of Mollie cannot be used: ${kind}`, {
                 cause: error instanceof SyntaxError ? undefined : error,
             }),

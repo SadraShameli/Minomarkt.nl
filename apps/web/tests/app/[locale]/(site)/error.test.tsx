@@ -44,10 +44,12 @@ it('reports the fault before its look is there, and once', () => {
     expect(report).toHaveBeenCalledExactlyOnceWith(error);
 });
 
-it('leaves a fault of the server to the server', () => {
+it('leaves a fault of the server to the server, and shows its number', async () => {
     const report = vi.fn();
     vi.stubGlobal('reportError', report);
-    const error = Object.assign(new Error('Invented'), { digest: '1' });
+    const error = Object.assign(new Error('Invented'), { digest: '4521' });
     render(<SiteFault error={error} reset={vi.fn()} retry={vi.fn()} />);
     expect(report).not.toHaveBeenCalled();
+    await expect(screen.findByText('4521')).resolves.toBeDefined();
+    expect(screen.getByText(/^Foutnummer:/)).toBeDefined();
 });

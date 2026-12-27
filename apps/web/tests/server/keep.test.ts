@@ -1,4 +1,4 @@
-import { captureRepeated, logger } from '@minomarkt/observability/logger';
+import { captureError, logger } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { keep } from '~/server/keep';
@@ -10,7 +10,7 @@ const { stored, wait } = vi.hoisted(() => ({
 
 vi.mock('@minomarkt/observability/logger', async (load) => ({
     ...(await load<object>()),
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 vi.mock('node:timers/promises', () => ({ setTimeout: wait }));
 vi.mock('next/cache', () => ({
@@ -44,7 +44,7 @@ function letTimePass(seconds: number): void {
 }
 
 function expectReport(): void {
-    expect(captureRepeated).toHaveBeenCalledExactlyOnceWith(
+    expect(captureError).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
             cause: expect.any(TypeError) as unknown,
             message: 'What is kept of shop was not renewed',
@@ -56,7 +56,7 @@ function expectReport(): void {
 beforeEach(async () => {
     vi.useFakeTimers({ now: Date.parse('2027-01-09T21:00:00Z') });
     vi.spyOn(logger, 'error').mockImplementation(() => undefined);
-    vi.mocked(captureRepeated).mockClear();
+    vi.mocked(captureError).mockClear();
     stored.clear();
     wait.mockReset().mockReturnValue(new Promise(() => undefined));
     read.mockReset().mockResolvedValueOnce('evening');
@@ -132,7 +132,7 @@ describe('what the site keeps', () => {
         letTimePass(3600);
         read.mockRejectedValue(new TypeError('fetch failed'));
         await keep({ ...MENU, isReported: true }, read);
-        expect(captureRepeated).not.toHaveBeenCalled();
+        expect(captureError).not.toHaveBeenCalled();
         expect(logger.error).toHaveBeenCalledOnce();
     });
 

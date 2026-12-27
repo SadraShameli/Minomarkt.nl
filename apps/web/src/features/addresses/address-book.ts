@@ -1,4 +1,4 @@
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { Locale } from '@minomarkt/shared/values/locale';
 import * as z from 'zod';
 
@@ -61,7 +61,7 @@ export function keepAddressBook(
             };
             takenAt = Date.now();
         } catch (error) {
-            captureRepeated(
+            captureError(
                 new Error('The list of addresses was not renewed', {
                     cause: error,
                 }),

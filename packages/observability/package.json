@@ -5,13 +5,16 @@
     "type": "module",
     "description": "Log lines, error reports without personal data, and the counters of the limits.",
     "exports": {
-        "./clean": "./src/clean.ts",
+        "./browser-reports": "./src/browser-reports.ts",
+        "./caller": "./src/caller.ts",
         "./limit-counters": "./src/limit-counters.ts",
         "./logger": "./src/logger.ts",
         "./logs": "./src/logs.ts",
         "./redis": "./src/redis.ts",
-        "./report-options": "./src/report-options.ts",
+        "./scrub": "./src/scrub.ts",
         "./sentry": "./src/sentry.ts",
+        "./server-sentry": "./src/server-sentry.ts",
+        "./tunnel": "./src/tunnel.ts",
         "./visitor": "./src/visitor.ts"
     },
     "scripts": {
@@ -26,7 +29,9 @@
         "redis": "6.4.0"
     },
     "devDependencies": {
+        "@sentry/nextjs": "catalog:",
         "@types/bun": "catalog:",
+        "next": "catalog:",
         "typescript": "catalog:"
     }
 }

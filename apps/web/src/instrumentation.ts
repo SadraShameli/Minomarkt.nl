@@ -1,14 +1,20 @@
-import { SENTRY_TUNNEL } from '@minomarkt/observability/report-options';
-import {
-    init,
-    rewriteFramesIntegration,
-    serveTunnelIntegration,
-} from '@sentry/nextjs';
+import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
+import type { Instrumentation } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 
-import { withAbsoluteFilename } from '~/features/error-reports/frames';
-
-export { captureRequestError as onRequestError } from '@sentry/nextjs';
+export const onRequestError: Instrumentation.onRequestError = async (
+    ...failure
+) => {
+    if (
+        process.env.NEXT_RUNTIME !== 'nodejs' ||
+        !process.env.NEXT_PUBLIC_SENTRY_DSN
+    ) {
+        return;
+    }
+    const { reportRequestError } =
+        await import('@minomarkt/observability/server-sentry');
+    await reportRequestError(...failure);
+};
 
 export async function register(): Promise<void> {
     if (
@@ -18,15 +24,14 @@ export async function register(): Promise<void> {
         return;
     }
     await import('~/environment').catch(() => process.exit(1));
-    const { startReports } = await import('@minomarkt/observability/sentry');
-    startReports({
-        integrations: [
-            serveTunnelIntegration({ ...SENTRY_TUNNEL, intercept: false }),
-            rewriteFramesIntegration({ iteratee: withAbsoluteFilename }),
-        ],
-        program: 'web',
-        start: init,
-    });
+    const { cleanLogs } = await import('@minomarkt/observability/logs');
+    cleanLogs();
+    const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+    if (dsn && mayLeave(OutsideService.ErrorReports, dsn)) {
+        const { startServerReports } =
+            await import('@minomarkt/observability/server-sentry');
+        startServerReports(dsn);
+    }
     const { checkPhotoLibrary } =
         await import('~/features/error-reports/photo-library');
     void checkPhotoLibrary();

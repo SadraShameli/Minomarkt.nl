@@ -1,12 +1,12 @@
 import { captureException } from '@sentry/core';
 import pino from 'pino';
 
-import { cleanLogLine, cleanText } from './clean.ts';
+import { tellOnce } from './repeats.ts';
+import { cleanLogLine, cleanText } from './scrub.ts';
 
 const DEEPEST_CAUSE = 4;
 const MARK = /^[\w:]{2,40}$/;
-const FRAME = /^\s*at\s/;
-const TOLD_AGAIN_AFTER_MS = 600_000;
+const FRAME = /^at\s.+(?::\d+:\d+|\bnative|<anonymous>)\)?$/;
 
 const HIDDEN_FIELDS = [
     'address',
@@ -60,11 +60,21 @@ function codeOf(error: Error): string | undefined {
     return MARK.test(code) ? code : undefined;
 }
 
-function placesOf({ stack = '' }: Error): string {
+function linesOf(text: string): string[] {
+    return text.split('\n').map((line) => line.trim());
+}
+
+function wordsIn(error: unknown, depth = 0): string[] {
+    return error instanceof Error && depth <= DEEPEST_CAUSE
+        ? [...linesOf(error.message), ...wordsIn(error.cause, depth + 1)]
+        : [];
+}
+
+function placesOf(error: Error): string {
+    const words = new Set(wordsIn(error));
     return cleanLogLine(
-        stack
-            .split('\n')
-            .filter((line) => FRAME.test(line))
+        linesOf(error.stack ?? '')
+            .filter((line) => FRAME.test(line) && !words.has(line))
             .join('\n'),
     );
 }
@@ -98,38 +108,13 @@ export const logger = {
     },
 };
 
-function writeError(
-    error: unknown,
-    { fields = {}, tag }: CaptureContext,
-): void {
-    output.error(
-        { ...cleanFields(fields), err: error },
-        `[${tag}] ${messageOf(error)}`,
-    );
-}
-
 export function captureError(
     error: unknown,
-    context: CaptureContext = ANYWHERE,
+    { fields = {}, tag }: CaptureContext = ANYWHERE,
 ): void {
-    writeError(error, context);
-    captureException(error, { tags: { tag: context.tag } });
-}
-
-const toldAt = new Map<string, number>();
-
-export function captureRepeated(error: unknown, context: CaptureContext): void {
-    const now = Date.now();
-    for (const [told, moment] of toldAt) {
-        if (now - moment >= TOLD_AGAIN_AFTER_MS) {
-            toldAt.delete(told);
-        }
-    }
-    const fault = `${context.tag} ${messageOf(error)}`;
-    if (toldAt.has(fault)) {
-        writeError(error, context);
-        return;
-    }
-    toldAt.set(fault, now);
-    captureError(error, context);
+    const line = `[${tag}] ${messageOf(error)}`;
+    output.error({ ...cleanFields(fields), err: error }, line);
+    tellOnce(error, line, (times) => {
+        captureException(error, { tags: { tag, times } });
+    });
 }

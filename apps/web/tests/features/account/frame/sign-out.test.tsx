@@ -11,11 +11,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PageOf } from '~/features/account/frame/page-owner';
 import { SignOut } from '~/features/account/frame/sign-out';
 
-const { endSession, showMessage } = vi.hoisted(() => ({
+const { endSession, nameVisitor, showMessage } = vi.hoisted(() => ({
     endSession: vi.fn(),
+    nameVisitor: vi.fn(),
     showMessage: vi.fn(),
 }));
 
+vi.mock('@minomarkt/observability/browser-reports', () => ({ nameVisitor }));
 vi.mock('~/components/messages', () => ({ showMessage }));
 vi.mock('~/features/account/server/actions', () => ({ endSession }));
 
@@ -58,6 +60,7 @@ it.each([
     press();
     await waitFor(() => expect(assign).toHaveBeenCalledWith(address));
     expect(endSession).toHaveBeenCalledExactlyOnceWith('cus_1');
+    expect(nameVisitor).toHaveBeenCalledExactlyOnceWith(null);
     expect(window.sessionStorage).toHaveLength(0);
 });
 

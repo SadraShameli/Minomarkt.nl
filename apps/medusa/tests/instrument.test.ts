@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 
 import { expect, it, vi } from 'vitest';
 
+vi.mock('@minomarkt/observability/logs', () => ({ cleanLogs: vi.fn() }));
 vi.mock('@minomarkt/observability/sentry', () => ({ startReports: vi.fn() }));
 
 it('keeps a quiet connection as long as it is told', async () => {

@@ -15,6 +15,7 @@ import {
     ContainerRegistrationKeys,
     MedusaError,
 } from '@medusajs/framework/utils';
+import { forgetHeaders, nameCaller } from '@minomarkt/observability/caller';
 import { captureError } from '@minomarkt/observability/logger';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
@@ -423,8 +424,12 @@ async function mayPass(
         return false;
     }
     const caller = await readCaller(request, response, address, rule);
-    refuseTooManyRows(request, rule);
     const { customerId, person } = caller;
+    const callerId = customerId ?? person?.id;
+    if (callerId !== undefined) {
+        nameCaller(callerId);
+    }
+    refuseTooManyRows(request, rule);
     const isWithinLimits = await applyLimits({
         customerId,
         request,
@@ -445,6 +450,9 @@ export async function guard(
 ): Promise<void> {
     let passes: boolean;
     try {
+        if (!hasSiteKey(request)) {
+            forgetHeaders();
+        }
         passes = await mayPass(request, response);
     } catch (error) {
         if (readProblem(error) || isUnauthorized(error)) {

@@ -2,7 +2,7 @@ import 'server-only';
 
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { captureRepeated, logger } from '@minomarkt/observability/logger';
+import { captureError, logger } from '@minomarkt/observability/logger';
 import { unstable_cache } from 'next/cache';
 
 import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
@@ -28,7 +28,7 @@ function noteOld(name: string, error: unknown, isReported: boolean): void {
         logger.error(text);
         return;
     }
-    captureRepeated(new Error(text, { cause: error }), { tag: 'kept' });
+    captureError(new Error(text, { cause: error }), { tag: 'kept' });
 }
 
 export async function keep<Value>(

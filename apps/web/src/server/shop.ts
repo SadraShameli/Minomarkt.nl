@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     Account,
@@ -120,6 +120,7 @@ import type { OwnDataKind } from '~/lib/own-data-kind';
 
 import { CacheName } from './cache-names';
 import { keep } from './keep';
+import { nameCustomer } from './name-customer';
 import { readSession } from './session';
 import { readVisitorAddress } from './visitor-address';
 
@@ -202,7 +203,7 @@ function reasonOf(error: unknown): string {
 }
 
 function report({ address, method }: Question, reason: string): void {
-    captureRepeated(
+    captureError(
         new Error(
             `Medusa gave no good answer to ${method ?? Method.Get} ${address}: ${reason}`,
         ),
@@ -778,8 +779,12 @@ export function undoEmailChange(input: CodeInput) {
     return tell(`${OWN}/account/email/undo`, input, EmailUndone);
 }
 
-export function readAccount() {
-    return askForVisitor({ address: `${OWN}/me` }, Account);
+export async function readAccount(): ShopAnswer<Account> {
+    const account = await askForVisitor({ address: `${OWN}/me` }, Account);
+    if (!isProblem(account)) {
+        await nameCustomer(account.customerId);
+    }
+    return account;
 }
 
 export function saveDetails(input: DetailsInput) {
@@ -893,8 +898,12 @@ export function sendRefusal(input: RefusalInput) {
     return tell(`${OWN}/refusals`, input, Received);
 }
 
-export function readCustomer() {
-    return askForVisitor({ address: CUSTOMER }, CustomerAnswer);
+export async function readCustomer(): ShopAnswer<CustomerAnswer> {
+    const own = await askForVisitor({ address: CUSTOMER }, CustomerAnswer);
+    if (!isProblem(own)) {
+        await nameCustomer(own.customer.id);
+    }
+    return own;
 }
 
 export function readAddresses() {

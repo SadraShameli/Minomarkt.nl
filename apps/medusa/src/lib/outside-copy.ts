@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import type { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { add, type Duration, sub } from 'date-fns';
 
@@ -185,7 +185,7 @@ export async function noteFailed(
         sender.maximumAge !== null &&
         nextAttempt > add(failingSince, sender.maximumAge);
     if ((isFirst || isClosed) && readProblem(error) === null) {
-        captureRepeated(
+        captureError(
             new Error(`${sender.service} did not take a copy`, {
                 cause: error,
             }),

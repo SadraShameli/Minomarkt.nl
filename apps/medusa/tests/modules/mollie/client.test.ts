@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { PayMethod } from '@minomarkt/shared/values/order';
 import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
@@ -45,7 +45,7 @@ const { place, readKey } = vi.hoisted(() => {
 });
 
 vi.mock('@minomarkt/observability/logger', () => ({
-    captureRepeated: vi.fn(),
+    captureError: vi.fn(),
 }));
 
 vi.mock('~/environment', () => ({
@@ -66,7 +66,7 @@ function giveUpSooner() {
 }
 
 beforeEach(() => {
-    vi.mocked(captureRepeated).mockClear();
+    vi.mocked(captureError).mockClear();
     folder = mkdtempSync(path.join(tmpdir(), 'mollie-client-'));
     passed = 0;
     mollie = startMollie({
@@ -751,7 +751,7 @@ describe('no certain answer', () => {
             });
             await server.stop();
         }
-        expect(captureRepeated).toHaveBeenCalledTimes(bodies.length);
+        expect(captureError).toHaveBeenCalledTimes(bodies.length);
     });
 
     it('that stops halfway ends in time and is never a refusal', async () => {
@@ -783,7 +783,7 @@ describe('no certain answer', () => {
 
         expect(answer).toMatchObject({ result: MollieResult.NoAnswer });
         expect(JSON.stringify(answer)).not.toContain('klant');
-        const [error] = vi.mocked(captureRepeated).mock.calls[0] ?? [];
+        const [error] = vi.mocked(captureError).mock.calls[0] ?? [];
         expect(error).toMatchObject({ cause: undefined });
         expect(String(error)).not.toContain('klant');
         await server.stop();
@@ -802,7 +802,7 @@ describe('no certain answer', () => {
         place.MOLLIE_API_ENDPOINT = SHOP;
 
         expect(await pay()).toMatchObject({ result: MollieResult.NoAnswer });
-        expect(captureRepeated).not.toHaveBeenCalled();
+        expect(captureError).not.toHaveBeenCalled();
     });
 
     it.each([401, 403])(

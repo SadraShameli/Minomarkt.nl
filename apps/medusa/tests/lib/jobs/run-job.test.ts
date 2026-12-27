@@ -25,12 +25,14 @@ interface Wanted {
     started_at?: { $gt: Date };
 }
 
-const { alert, loadFolder, settings } = vi.hoisted(() => ({
+const { alert, loadFolder, settings, withoutCaller } = vi.hoisted(() => ({
     alert: vi.fn<(options: { input: unknown }) => Promise<void>>(),
     loadFolder: vi.fn<() => Promise<unknown[]>>(),
     settings: { jobsStopped: false },
+    withoutCaller: vi.fn((work: () => unknown) => work()),
 }));
 
+vi.mock('@minomarkt/observability/caller', () => ({ withoutCaller }));
 vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/lib/load-folder', () => ({ loadFolder }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -267,6 +269,22 @@ describe('a job that takes longer than its interval', () => {
         const job = defineJob({ name: 'invented', times: '* * * * *', work });
         await expect(job(scope)).rejects.toThrow('Connection is closed.');
         expect(work).not.toHaveBeenCalled();
+        expect(captureError).toHaveBeenCalledExactlyOnceWith(
+            expect.any(Error),
+            { tag: 'job invented' },
+        );
+    });
+
+    it('never carries who asked for it', async () => {
+        const job = defineJob({
+            name: 'invented',
+            times: '* * * * *',
+            work: vi.fn(),
+        });
+        await job(scope);
+        nextMinute();
+        await job.runByHand(scope);
+        expect(withoutCaller).toHaveBeenCalledTimes(2);
     });
 });
 

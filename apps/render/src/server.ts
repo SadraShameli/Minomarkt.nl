@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-import { cleanText } from '@minomarkt/observability/clean';
 import { logger } from '@minomarkt/observability/logger';
 import { cleanLogs } from '@minomarkt/observability/logs';
+import { cleanText } from '@minomarkt/observability/scrub';
 
 import { PageBrowser } from './browser.ts';
 import { readEnvironment } from './environment.ts';

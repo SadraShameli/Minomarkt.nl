@@ -4,7 +4,7 @@ import { captureException } from '@sentry/core';
 import type pino from 'pino';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { captureError, captureRepeated, logger } from '../src/logger.ts';
+import { captureError, logger } from '../src/logger.ts';
 
 const lines = vi.hoisted((): string[] => []);
 
@@ -64,7 +64,7 @@ it('writes one line with the place, the tag and the kind of error', () => {
         msg: '[job] The payment did not start',
     });
     expect(captureException).toHaveBeenCalledExactlyOnceWith(error, {
-        tags: { tag: 'job' },
+        tags: { tag: 'job', times: 1 },
     });
 });
 
@@ -80,6 +80,27 @@ it('writes nothing private of an error, its causes and its fields', () => {
     captureError(`Call ${PHONE}`);
     expect(lines).toHaveLength(4);
     expectNothingPrivate();
+});
+
+it('takes no words of an error for a place in the code', () => {
+    const words = `Failed for\n    at ${NAME} (${STREET}:12:3)\nat ${KEY}:1:2`;
+    const cause = new Error(words);
+    const repeated = new Error(words, { cause });
+    repeated.stack += `\n\n    at ${NAME} (${STREET}:12:3)\nat ${KEY}:1:2`;
+    const changed = new Error(`Failed\n    at ${NAME} of ${STREET}`);
+    changed.message = 'Failed';
+    captureError(repeated, { tag: 'proof' });
+    captureError(changed, { tag: 'proof' });
+    const places = [...lines.join('').matchAll(/"stack":"(.*?)"/g)].map(
+        ([, place]) => place,
+    );
+    expect(places).toHaveLength(3);
+    for (const place of places) {
+        expect(place).toContain('logger.test.ts');
+        expect(place).not.toContain(NAME);
+        expect(place).not.toContain(STREET);
+        expect(place).not.toContain(KEY);
+    }
 });
 
 it('never writes the values of a problem', () => {
@@ -98,23 +119,26 @@ it('leaves Sentry alone for a line without a report', () => {
     expect(captureException).not.toHaveBeenCalled();
 });
 
-it('reports a fault that comes back once in ten minutes', () => {
-    vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });
-    const fail = (text: string) =>
-        captureRepeated(new Error(text), { tag: 'shop' });
-    fail('Medusa is away');
-    fail('Medusa is away');
-    vi.advanceTimersByTime(599_999);
-    fail('Medusa is away');
-    expect(captureException).toHaveBeenCalledTimes(1);
-    expect(lines).toHaveLength(3);
-    fail('The list is gone');
-    expect(captureException).toHaveBeenCalledTimes(2);
-    vi.advanceTimersByTime(1);
-    fail('Medusa is away');
+it('reports a fault that comes back once, and later how often it came', () => {
+    vi.useFakeTimers();
+    const told = () =>
+        vi
+            .mocked(captureException)
+            .mock.calls.map(([error, context]) => [String(error), context]);
+    const tags = { tag: 'shop', times: 1 };
+    for (const text of ['Away', 'Away', 'Away', 'Gone']) {
+        captureError(new Error(text), { tag: 'shop' });
+    }
+    expect(lines).toHaveLength(4);
+    expect(told()).toEqual([
+        ['Error: Away', { tags }],
+        ['Error: Gone', { tags }],
+    ]);
+    vi.advanceTimersByTime(600_000);
+    expect(told().at(-1)).toEqual([
+        'Error: Away',
+        { tags: { ...tags, times: 2 } },
+    ]);
     expect(captureException).toHaveBeenCalledTimes(3);
-    expect(captureException).toHaveBeenLastCalledWith(
-        expect.objectContaining({ message: 'Medusa is away' }),
-        { tags: { tag: 'shop' } },
-    );
+    vi.runAllTimers();
 });

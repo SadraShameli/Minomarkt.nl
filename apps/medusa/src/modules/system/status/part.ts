@@ -1,6 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { captureRepeated } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
 
 const LONGEST_WAIT_MS = 3000;
 
@@ -14,7 +14,7 @@ export async function readPart<Content>(
     try {
         return { content: await read(), isRead: true };
     } catch (error) {
-        captureRepeated(error, { tag: 'status' });
+        captureError(error, { tag: 'status' });
         return { isRead: false };
     }
 }

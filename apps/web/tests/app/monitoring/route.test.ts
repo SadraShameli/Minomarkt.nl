@@ -1,11 +1,11 @@
-import { ShopMode } from '@minomarkt/shared/mode';
+import { startServerReports } from '@minomarkt/observability/server-sentry';
 import { getCurrentScope } from '@sentry/nextjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '~/app/monitoring/route';
-import { register } from '~/instrumentation';
 
 const OWN = 'https://invented@errors.example.test/1';
+const FORGED = '198.51.100.1';
 const VISITOR = '192.0.2.7';
 
 const send =
@@ -13,8 +13,10 @@ const send =
         (address: string | URL, options?: RequestInit) => Promise<Response>
     >();
 
-function envelope(dsn: string): string {
-    return `${JSON.stringify({ dsn })}\n{"type":"event"}\n{}`;
+function envelope(dsn: string, type = 'event', user = {}): string {
+    return [{ dsn }, { type }, { message: 'invented', user }]
+        .map((line) => JSON.stringify(line))
+        .join('\n');
 }
 
 function report(
@@ -25,20 +27,30 @@ function report(
         new Request('https://shop.example.test/monitoring', {
             body,
             headers: {
-                'cf-connecting-ip': VISITOR,
+                'cf-connecting-ip': FORGED,
                 'content-length': String(bytes),
                 cookie: 'invented=secret',
                 origin: 'https://shop.example.test',
-                referer: 'https://shop.example.test/?key=invented',
+                referer: 'https://shop.example.test/?q=secret',
                 'user-agent': 'Invented Browser',
-                'x-forwarded-for': `203.0.113.1, ${VISITOR}`,
+                'x-forwarded-for': `${FORGED}, ${VISITOR}`,
             },
             method: 'POST',
         }),
     );
 }
 
+async function passedOn(): Promise<{ headers: string; items: unknown[] }> {
+    const options = send.mock.calls[0]?.[1];
+    const text = await new Response(options?.body).text();
+    return {
+        headers: JSON.stringify([...new Headers(options?.headers)]),
+        items: text.split('\n').map((line): unknown => JSON.parse(line)),
+    };
+}
+
 beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', OWN);
     getCurrentScope().setClient(undefined);
     send.mockReset().mockImplementation(() =>
         Promise.resolve(
@@ -51,21 +63,22 @@ beforeEach(() => {
         ),
     );
     vi.stubGlobal('fetch', send);
-    vi.stubEnv('NEXT_PHASE', undefined);
-    vi.stubEnv('NEXT_RUNTIME', 'nodejs');
-    vi.stubEnv('SENTRY_DSN', OWN);
-    vi.stubEnv('SHOP_MODE', ShopMode.Live);
 });
 
 afterEach(() => {
+    getCurrentScope().setClient(undefined);
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
 });
 
 describe('a report of a visitor', () => {
+    beforeEach(() => {
+        startServerReports(OWN);
+    });
+
     it('goes to our own address at Sentry', async () => {
-        await register();
         const answer = await report();
+
         expect(answer.status).toBe(200);
         expect(answer.headers.get('x-sentry-rate-limits')).toBe('60:error');
         expect(answer.headers.has('set-cookie')).toBe(false);
@@ -74,15 +87,54 @@ describe('a report of a visitor', () => {
         );
     });
 
-    it('goes without the address of the visitor and of the page', async () => {
-        await register();
-        await report();
-        const headers = new Headers(send.mock.calls[0]?.[1]?.headers);
-        expect(headers.get('user-agent')).toBe('Invented Browser');
-        const passedOn = JSON.stringify([...headers]);
-        for (const secret of [VISITOR, '203.0.113.1', 'key=', 'secret']) {
-            expect(passedOn).not.toContain(secret);
+    it('carries the address the proxy saw, not one the visitor names', async () => {
+        await report(
+            envelope(OWN, 'event', { id: 'mina', ip_address: FORGED }),
+        );
+        const { headers, items } = await passedOn();
+
+        expect(items[2]).toEqual({
+            message: 'invented',
+            user: { id: 'mina', ip_address: VISITOR },
+        });
+        for (const secret of [FORGED, VISITOR, 'secret']) {
+            expect(headers).not.toContain(secret);
         }
+    });
+
+    it('stays as it is when it is not an error', async () => {
+        const times = envelope(OWN, 'span');
+        await report(times);
+        const { items } = await passedOn();
+
+        expect(items).toEqual(
+            times.split('\n').map((line): unknown => JSON.parse(line)),
+        );
+    });
+});
+
+describe('a Sentry that never answers', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        startServerReports(OWN);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('holds a visitor, and so the end of the site, for five seconds', async () => {
+        send.mockImplementation(() => new Promise(() => undefined));
+        const answered = vi.fn<(status: number) => void>();
+        void report().then(({ status }) => {
+            answered(status);
+        });
+
+        await vi.advanceTimersByTimeAsync(4900);
+        expect(send).toHaveBeenCalledOnce();
+        expect(answered).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(200);
+        expect(answered).toHaveBeenCalledWith(504);
     });
 });
 
@@ -91,21 +143,21 @@ describe('nothing goes to Sentry', () => {
         expect(send).not.toHaveBeenCalled();
     });
 
-    it.each([ShopMode.Local, ShopMode.Test])('in the mode %s', async (mode) => {
-        vi.stubEnv('SHOP_MODE', mode);
-        await register();
+    it('without an address of our own', async () => {
+        startServerReports(OWN);
+        vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', '');
+
         expect((await report()).status).toBe(404);
     });
 
-    it('without an address', async () => {
-        vi.stubEnv('SENTRY_DSN', '');
-        await register();
+    it('before the reports of the server have started', async () => {
         expect((await report()).status).toBe(404);
     });
 
     it('for the address of somebody else', async () => {
-        await register();
+        startServerReports(OWN);
         const other = envelope('https://other@errors.example.test/2');
+
         expect((await report(other)).status).toBe(403);
     });
 
@@ -113,7 +165,15 @@ describe('nothing goes to Sentry', () => {
         [0, 411],
         [1024 ** 2 + 1, 413],
     ])('with a length of %s', async (bytes, status) => {
-        await register();
+        startServerReports(OWN);
+
         expect((await report(undefined, bytes)).status).toBe(status);
+    });
+
+    it('when it cannot be read', async () => {
+        startServerReports(OWN);
+        const broken = `${JSON.stringify({ dsn: OWN })}\n{"type":"event"}\n{`;
+
+        expect((await report(broken)).status).toBe(400);
     });
 });

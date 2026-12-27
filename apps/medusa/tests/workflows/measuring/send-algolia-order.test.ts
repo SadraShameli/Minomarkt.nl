@@ -27,7 +27,6 @@ const { insightsClient, pushEvents, readSearchLists, readSettings } =
 
 vi.mock('@minomarkt/observability/logger', () => ({
     captureError: vi.fn(),
-    captureRepeated: vi.fn(),
 }));
 vi.mock('algoliasearch', () => ({ insightsClient }));
 vi.mock('~/modules/system/settings/read', () => ({
@@ -178,7 +177,12 @@ describe('an order for Algolia', () => {
             Object.assign(new Error('invented'), { status }),
         );
         expect(await send()).toBe(result);
-        expect(captureError).toHaveBeenCalledTimes(reports);
+        const refusals = vi
+            .mocked(captureError)
+            .mock.calls.filter(([error]) =>
+                String(error).includes('was refused'),
+            );
+        expect(refusals).toHaveLength(reports);
     });
 });
 
