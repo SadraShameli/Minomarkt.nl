@@ -2,7 +2,6 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import type { HttpTypes } from '@medusajs/framework/types';
 import { MedusaError } from '@medusajs/framework/utils';
 import {
     fetchPriceList,
@@ -16,7 +15,7 @@ import { NO_PRICES, setOffer } from '~/workflows/catalogue/set-offer';
 
 export async function POST(
     request: AuthenticatedMedusaRequest<AdminRemoveProductsPriceListType>,
-    response: MedusaResponse<HttpTypes.AdminPriceListResponse>,
+    response: MedusaResponse<{ price_list: unknown }>,
 ): Promise<void> {
     const { params, queryConfig, scope, validatedBody } = request;
     const { remove = [] } = validatedBody;
@@ -42,7 +41,10 @@ export async function POST(
             },
         });
     });
-    response.json({
-        price_list: await fetchPriceList(listId, scope, queryConfig.fields),
-    });
+    const priceList: unknown = await fetchPriceList(
+        listId,
+        scope,
+        queryConfig.fields,
+    );
+    response.json({ price_list: priceList });
 }
