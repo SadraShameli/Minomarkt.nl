@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import {
     browserCode,
     browserStarts,
@@ -44,7 +45,7 @@ describe('the code that a page loads at once', () => {
 
     it.each(SHOWN_AT_ONCE)('has no zod in %s, which shows at once', (file) => {
         const { packages } = browserCode(
-            [path.join(import.meta.dirname, '../../src', file)],
+            [path.join(SOURCE_FOLDER, file)],
             { withLate: false },
         );
         expect(packages.get('zod')).toBeUndefined();

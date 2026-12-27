@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { WEB_FOLDER } from '@minomarkt/web/tests/folders';
 import sharp from 'sharp';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -47,9 +48,7 @@ function withLogo(address: string | null) {
 }
 
 beforeEach(() => {
-    vi.spyOn(process, 'cwd').mockReturnValue(
-        path.join(import.meta.dirname, '../../..'),
-    );
+    vi.spyOn(process, 'cwd').mockReturnValue(WEB_FOLDER);
 });
 
 afterAll(() => {

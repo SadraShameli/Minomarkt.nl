@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import type { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 
-const KEPT_FOLDER = path.resolve(__dirname, '../../../../.local/messages');
+import { readEnvironment } from '~/environment';
 
 export interface KeptMessage {
     readonly buttons: readonly {
@@ -22,9 +22,13 @@ export async function keepMessage(
     id: string,
     message: KeptMessage,
 ): Promise<void> {
-    await mkdir(KEPT_FOLDER, { mode: 0o700, recursive: true });
+    const { MESSAGES_FOLDER: folder } = readEnvironment();
+    if (folder === undefined) {
+        throw new Error('MESSAGES_FOLDER is missing: no place for a message');
+    }
+    await mkdir(folder, { mode: 0o700, recursive: true });
     await writeFile(
-        path.join(KEPT_FOLDER, `${id}.json`),
+        path.join(folder, `${id}.json`),
         JSON.stringify(
             { ...message, keptAt: new Date().toISOString() },
             null,

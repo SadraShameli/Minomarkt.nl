@@ -1,7 +1,8 @@
 import { PaperLayout } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { EscPosPrinter } from '../src/esc-pos-printer';
+import { EscPosPrinter } from '~/esc-pos-printer';
+
 import { JOB } from './samples';
 
 const COLUMNS = 48;

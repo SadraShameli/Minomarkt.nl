@@ -119,3 +119,14 @@ describe('the pretend Telegram', () => {
         );
     });
 });
+
+describe('the folder of the kept messages', () => {
+    it('may be missing, and starts at the top of the disk', () => {
+        expect(readEnvironment(complete).MESSAGES_FOLDER).toBeUndefined();
+        const read = (folder: string) =>
+            readEnvironment({ ...complete, MESSAGES_FOLDER: folder })
+                .MESSAGES_FOLDER;
+        expect(read('/kept/messages')).toBe('/kept/messages');
+        expect(() => read('kept/messages')).toThrow('MESSAGES_FOLDER');
+    });
+});

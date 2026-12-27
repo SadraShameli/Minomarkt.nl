@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
+import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -11,10 +13,7 @@ const MILLIMETRES_PER_INCH = 25.4;
 const PIXELS_PER_INCH = 96;
 
 const STYLES = readFileSync(
-    new URL(
-        '../../../../src/features/menu-designs/designs.css',
-        import.meta.url,
-    ),
+    path.join(SOURCE_FOLDER, 'features/menu-designs/designs.css'),
     'utf8',
 );
 

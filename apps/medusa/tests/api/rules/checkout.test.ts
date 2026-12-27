@@ -1,13 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { SOURCE_FOLDER } from '@minomarkt/medusa/tests/folders';
 import { LimitName } from '@minomarkt/shared/limits';
 import { describe, expect, it } from 'vitest';
 
 import { findRule } from '~/api/rules/index';
 import { Access } from '~/api/rules/types';
 
-const SHOP = path.join(__dirname, '../../../src/api/store/shop');
+const SHOP = path.join(SOURCE_FOLDER, 'api/store/shop');
 const HANDLER = /export async function (GET|POST|DELETE)\(/g;
 
 const EXPECTED: Readonly<

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { trimPaper } from '../src/trim-paper.ts';
+import { trimPaper } from '~/trim-paper';
 
 function trimmed(text: string, widthMm: number, heightMm: number): string {
     const pdf = new TextEncoder().encode(text);
