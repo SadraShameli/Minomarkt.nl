@@ -16,9 +16,10 @@ const settings = z
     })
     .parse(process.env);
 
+const { port: molliePort } = new URL(settings.MOLLIE_API_ENDPOINT);
 const mollie = startMollie({
-    file: path.join(tmpdir(), 'minomarkt-mollie.json'),
-    port: Number(new URL(settings.MOLLIE_API_ENDPOINT).port),
+    file: path.join(tmpdir(), `minomarkt-mollie-${molliePort}.json`),
+    port: Number(molliePort),
 });
 const outside = startOutside({
     port: Number(new URL(settings.GOOGLE_API_ROOT).port),

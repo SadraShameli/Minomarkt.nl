@@ -1,10 +1,11 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { expect } from '@playwright/test';
 import { z } from 'zod';
+
+import { MEDUSA_BUILD } from './settings.ts';
 
 const keptMessageSchema = z.object({
     buttons: z
@@ -27,9 +28,7 @@ export interface WantedMessage {
     readonly receiver: string;
 }
 
-const KEPT_FOLDER = fileURLToPath(
-    new URL('../../../.local/messages/', import.meta.url),
-);
+const KEPT_FOLDER = path.resolve(MEDUSA_BUILD, '../../.local/messages');
 
 const MESSAGE_TIME = 90_000;
 
