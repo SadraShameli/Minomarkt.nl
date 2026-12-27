@@ -268,24 +268,29 @@ Not split and not a mistake: `check-page-weight.ts` counts what a route loads fi
 
 ### What the first load carries
 
-Counted on 27 December from the module graph of 13:04 and the build of 13:29, with today's imports. The sum came within 1% of the measured weights of commit `efb3cd269` for a dish list and the checkout. Sizes are gzip. A new build has to confirm them: `bun run weight`.
+Counted on 27 December from the module graph of 13:04 and the build of 13:29, with today's imports. For commit `efb3cd269` the counted sum came within 2% of the measured weight of a dish list, a dish, the home page and the checkout. Sizes are gzip. A new build has to confirm them: `bun run weight`.
 
 | Part | Home | Dish | Not found | Needed at once |
 | --- | --- | --- | --- | --- |
-| React and Next.js | 175 | 175 | 135 to 150 | Yes |
-| Sentry | 85 | 85 | 85 | No: now late |
-| Base UI: header, phone menu, windows, fields | 68 | 69 | 5 | Partly |
-| Own code | 109 | 127 | 7 | Mostly |
-| zod, the small one | up to 20 | up to 20 | up to 20 | Yes; no longer in the start code |
-| Forms: react-hook-form | 0 | 13 | 0 | No: now late |
+| React and Next.js | 176 | 172 | 154 | Yes |
+| Own code | 121 | 144 | 10 | Mostly |
+| Sentry | 82 | 82 | 82 | No: now late |
+| Base UI: header, phone menu, windows, fields | 74 | 75 | 6 | Partly |
+| zod, the small one, at most | 20 | 20 | 20 | Yes, but no longer in the start code |
+| Showing the texts of a language | 8 | 8 | 0 | Yes |
 | Dates | 10 | 10 | 0 | Yes |
 | tailwind-merge | 8 | 8 | 8 | Yes |
+| Forms: react-hook-form | 0 | 13 | 0 | No: now late |
+| The rest: icons, the sliding row, filters in the address | 10 | 16 | 1 | Mostly |
+| **Together, as measured** | **507** | **547** | **280** | |
+
+The parts are counted; React and Next.js is what remains of the measured weight, with the small part of Motion (5 to 9 kB) in it.
 
 "Not found" is `/_not-found`, what every page brings. A visitor with a wrong address gets `~missing` with the whole frame, about as heavy as the home page.
 
 | Change | Expected |
 | --- | --- |
-| Sentry loads when the page is quiet, or at the first error | 85 kB less on every page; the same bytes come later |
+| Sentry loads when the page is quiet, or at the first error | About 82 kB less on every page; the same bytes come later |
 | The look of a broken page loads when a page breaks | 7 to 17 kB less on every page of the site |
 | The form for a stock alert only for a dish that is sold out | 14 kB less on a dish |
 | A request form only on a page that shows one | 19 kB less on content, articles and dish lists |
