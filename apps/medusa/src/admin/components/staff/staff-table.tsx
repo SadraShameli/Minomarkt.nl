@@ -45,7 +45,7 @@ export function worksOf(
     ];
 }
 
-export function StaffState({ member }: { readonly member: StaffMember }) {
+function StaffState({ member }: { readonly member: StaffMember }) {
     const { t } = useTranslation('settings');
     const { invitation, on } = member;
     if (!on) {

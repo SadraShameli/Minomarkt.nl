@@ -458,7 +458,6 @@ const staff = {
     no: 'Nee',
     off: 'Uit',
     on: 'Aan',
-    openPage: 'Medewerkers openen',
     roles: { owner: 'Eigenaar', staff: 'Medewerker' },
     save: 'Opslaan',
     title: 'Medewerkers',
