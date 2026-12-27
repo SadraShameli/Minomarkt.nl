@@ -60,7 +60,7 @@ function DetailField({
 
     return (
         <Field data-invalid={fault !== undefined}>
-            <FieldLabel htmlFor={id}>
+            <FieldLabel>
                 {label}
                 {required && <span aria-hidden> *</span>}
             </FieldLabel>

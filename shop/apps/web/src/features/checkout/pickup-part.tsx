@@ -167,7 +167,7 @@ export function PickupPart({
                 </>
             )}
             <Field data-invalid={noteFault !== null}>
-                <FieldLabel htmlFor={NOTE_ID}>Opmerkingen</FieldLabel>
+                <FieldLabel>Opmerkingen</FieldLabel>
                 <Textarea
                     placeholder="Bijv. extra vet eraf, grof gehakt, etc."
                     {...note}

@@ -39,7 +39,7 @@ export function PasswordField({
 
     return (
         <Field data-invalid={error !== undefined} width="wide">
-            <FieldLabel htmlFor={id}>
+            <FieldLabel>
                 {label}
                 {!isOptional && <span aria-hidden> *</span>}
             </FieldLabel>

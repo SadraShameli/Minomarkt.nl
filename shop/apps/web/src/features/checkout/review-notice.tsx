@@ -26,7 +26,7 @@ export function ReviewNotice({
                     id={BOX_ID}
                     onCheckedChange={onRefuse}
                 />
-                <FieldLabel htmlFor={BOX_ID}>Liever niet</FieldLabel>
+                <FieldLabel>Liever niet</FieldLabel>
             </Field>
         </div>
     );
