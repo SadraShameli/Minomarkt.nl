@@ -39,13 +39,13 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C31 | Google Analytics is the only visitor counter; the WPMU DEV counter stops with WordPress. Microsoft Clarity stays next to it: it stands in the inventory that the owner approved on 26 December 2026, as a tool that records visits, only after a yes to statistics. Its numbers are not used as a count of visitors | Yes |
 | C32 | The git history stays as it is | Yes |
 | C33 | A double payment, or a payment for a cancelled order, is paid back by itself, with a message to staff and customer | Yes |
-| C34 | The live values in inventory.md are right; the new shop starts with them | Yes |
+| C34 | The live values in inventory.md are right; the new shop starts with them. **Except "Snelheidsmeting" (C62)** | Yes |
 | C35 | SMS goes through Bird. The owner makes the account and gives the key before the final test round. **Replaced by C45** | Yes |
 | C36 | The old orders, and with them all other old data, move once, by the AI lead with throwaway scripts. No import program, import screen or tests for it in the new shop. Every run starts from an empty database and is compared to the cent | Yes |
 | C37 | No trials before building. Everything that is not proven yet is checked in the one test round at the end, or in the rehearsals of the switch | Yes |
 | C38 | The plan is deep enough: no more review rounds before building. What is found while building is fixed there | Yes |
 | C39 | The go to build, given on 26 December 2026, with a yes to the four points that were asked with it: the VAT cents of example orders 84 and 85 and the rare carts in which the total differs by some cents; differences.md as written; the whole list of young or little used packages; Uptime Kuma on Node.js on the second server. **In part replaced by C47: no second server and no Uptime Kuma** | Yes |
-| C40 | The code is set up like the owner's other projects (sadra.nl, shiftpilot, TradingBot): folders, tools and libraries. Something else only with a written reason, such as Medusa asking for it | Yes |
+| C40 | The code is set up like the owner's other projects (sadra.nl, shiftpilot, TradingBot): folders, tools and libraries. Something else only with a written reason, such as Medusa asking for it. **Stricter since C61** | Yes |
 | C41 | More agents than the 20 of C8 when it makes the building faster (26 December 2026). The lead uses as many as this computer and the open tasks can carry, about 30 | Yes |
 | C42 | Yes, once more and after the building (27 December 2026): a package with a percentage may come out 1 cent cheaper, and the split between VAT rates may differ a little with the same total | Yes |
 | C43 | The six menu designs are good on the screen (27 December 2026). On paper the owner still prints one of each before the switch | Yes |
@@ -66,3 +66,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C58 | The lead watches the quality by themself: whether something makes sense, is not too much and follows the owner's words, before the owner sees it. Nothing is merged without that look, and new readers with the owner's eyes go through the whole shop (27 December 2026) | Yes |
 | C59 | The new shop is the repository: `apps`, `packages` and the rest at the top, set up as shiftpilot and sadra.nl. No WordPress, no uploads and no `shop/` folder on this branch (27 December 2026) | Yes |
 | C60 | There is no way back to the old shop. We switch once. No program, copy or plan for going back, no seven days of keeping it ready (27 December 2026). This replaces every way back in the plans | Yes |
+| C61 | PostgreSQL 19, health checks, compose files, Dockerfile and scripts exactly as in sadra.nl. A difference only when Medusa or Payload asks for it, with the reason written down (27 December 2026). This makes C40 stricter | Yes |
+| C62 | "Snelheidsmeting" goes: the page, the recorder and its command. Sentry shows what is slow (27 December 2026). This replaces the wish in the inventory | Yes |
+| C63 | "Vorige foto terugzetten" goes. Payload's media library is the only place for photos, with no second hidden one beside it (27 December 2026) | Yes |
+| C64 | All commands of `shop` stay, all 24 groups, as WP-CLI has them today (27 December 2026) | Yes |
