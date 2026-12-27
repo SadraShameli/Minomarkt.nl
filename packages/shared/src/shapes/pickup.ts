@@ -73,9 +73,6 @@ export const CloseDayInput = ActorInput.extend({
 });
 export type CloseDayInput = z.infer<typeof CloseDayInput>;
 
-export const ReopenDayInput = ActorInput.extend({ day: Day });
-export type ReopenDayInput = z.infer<typeof ReopenDayInput>;
-
 export const StopOrderingInput = ActorInput.extend({
     reason: z.string().trim().max(LONGEST_SHORT_REASON),
     reopensAt: Moment.nullable(),

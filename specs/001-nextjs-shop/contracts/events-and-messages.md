@@ -15,7 +15,7 @@ Medusa's own events are used for dishes, customers and staff accounts. For order
 | `shop.mollie.message` | Mollie's address, after saving (P02) | `handle-message` (P02) |
 | `shop.dish.changed` | One subscriber for product, choice, package, availability, price, stock (P10) | Site refresh (P06), both search lists (P15), Merchant Center (P27), stock alerts (P20), checks of the dish (P10) |
 | `shop.address.changed` | `save-term`, `join-terms` (P10); holds kind, id, old and new address | Redirect (P25) |
-| `shop.settings.changed` | `save-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `close-day`, `reopen-day`; holds the group and the names of changed fields. Closing, reopening and other hours of a day give the group `hours` with the field `otherDays` | Site refresh (P06), new search keys (P15), error reports (P29) |
+| `shop.settings.changed` | `save-settings`, `stop-ordering`, `start-ordering`, `set-day-hours`, `change-pickup-day`; holds the group and the names of changed fields. Closing, reopening and other hours of a day give the group `hours` with the field `otherDays` | Site refresh (P06), new search keys (P15), error reports (P29) |
 | `shop.request.received` | `take-request` (P22) | The alert and the mail are queued by the workflow itself |
 | `shop.review.received` | `send-review` (P11) | Alert `review_new` (P21) |
 | `shop.privacy.confirmed` | `confirm-privacy` (P14) | `export-person` or `erase-person` (P21) |

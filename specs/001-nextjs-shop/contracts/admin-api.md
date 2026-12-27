@@ -65,8 +65,8 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Put a wrong step right | `order.correct_step` | Owner | Yes, with a reason | `POST /orders/:id/correct-step` | `correct-step` | No | P16 |
 | Cancel several orders at once, with refund | `order.cancel_many` | Staff | Yes: the number of orders and the total that goes back | `POST /orders/cancel` | `cancel-order`, per order | No | P16 |
 | Mark several orders picked up | `order.hand_over_many` | Staff | Yes | `POST /orders/hand-over` | `hand-over` | Yes | P16 |
-| Close a pickup day | `pickup.close` | Owner | Yes | `POST /pickup/days/:day/close` | `close-day` | Yes | P16 |
-| Reopen a pickup day | `pickup.reopen` | Owner | Yes | `POST /pickup/days/:day/reopen` | `reopen-day` | Yes | P16 |
+| Close a pickup day | `pickup.close` | Owner | Yes | `POST /pickup/days/:day/close` | `change-pickup-day` | Yes | P16 |
+| Reopen a pickup day | `pickup.reopen` | Owner | Yes | `POST /pickup/days/:day/reopen` | `change-pickup-day` | Yes | P16 |
 | Give a day other hours | `pickup.hours` | Owner | When orders fall outside the new hours | `POST /pickup/days/:day/hours` | `set-day-hours` | No | P28 |
 | Move an order to another time | `order.move` | Owner | Yes, once more for a full time | `POST /orders/:id/move` | `move-order` | Yes | P16 |
 | Print a receipt again | `print.again` | Staff | No | `POST /printing/jobs` | `print-receipt` | Yes | P18 |

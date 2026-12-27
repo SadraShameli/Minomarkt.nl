@@ -200,7 +200,7 @@ All lock the order, write `order_state_change`, and send the new state to dashbo
 | `correct-step` | Owner, with a reason | One step back, by `CORRECT_STEPS` ([money-rules.md](../money-rules.md#order-states)): ready to preparing with `undo-ready`, picked up to ready with `take-pickup-back`. The state and the note with the reason are saved together; the log line and one of these two follow. When it stops in between, `repair-orders` runs the same workflow again | P02 |
 | `delay-order` | Staff | None; moves the booking by 15 minutes when that is possible. Who did it stands in `last_move` of the booking, saved together with the new time; then `follow-move` | P02 |
 | `move-order` | Owner | None; a full time needs a second confirmation. Saved as with a delay; then `follow-move`. When `ordering.vatDay` is the pickup day and the tax day changes, the percentage of the new day counts: `updateOrderTaxLinesWorkflow`, new VAT in `order_line_amount` within the same amounts, `reversed` on the old day and `sale` on the new one, and a new receipt | P02 |
-| `close-day`, `reopen-day` | Owner | None; shows the orders of that day | P02 |
+| `change-pickup-day` | Owner | None; shows the orders of that day | P02 |
 | `set-day-hours` | Owner | None; shows the orders of that day | P28 |
 | `make-order-pass` | Owner, while ordering is off | None; a link for one own test order | P28 |
 | `stop-ordering`, `start-ordering` | Owner | None. The only way to change `ordering.enabled`; writes a version of the setting. `start-ordering` also empties `ordering.reopensAt` | P02 |

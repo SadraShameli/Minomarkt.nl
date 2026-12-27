@@ -18,9 +18,11 @@ import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { checkDayChange, reopenedDay } from '../orders/change-pickup-day.ts';
-import { closeDay } from '../orders/close-day.ts';
-import { reopenDay } from '../orders/reopen-day.ts';
+import {
+    changePickupDay,
+    checkDayChange,
+    reopenedDay,
+} from '../orders/change-pickup-day.ts';
 import { type Asker, askThenDo, Confirmed, orderLine } from './confirmation.ts';
 import { readPickupDay } from './read/pickup-days.ts';
 import {
@@ -177,7 +179,10 @@ export async function carryOutClosing(
     content: unknown,
 ): Promise<Closing> {
     const closing = Closing.parse(content);
-    await closeDay(scope).run({ input: { ...actOf(asker), ...closing } });
+    const { reason, ...asked } = closing;
+    await changePickupDay(scope).run({
+        input: { ...actOf(asker), ...asked, closing: { reason } },
+    });
     return closing;
 }
 
@@ -187,7 +192,9 @@ export async function carryOutReopening(
     content: unknown,
 ): Promise<Reopening> {
     const reopening = Reopening.parse(content);
-    await reopenDay(scope).run({ input: { ...actOf(asker), ...reopening } });
+    await changePickupDay(scope).run({
+        input: { ...actOf(asker), ...reopening, closing: null },
+    });
     return reopening;
 }
 
