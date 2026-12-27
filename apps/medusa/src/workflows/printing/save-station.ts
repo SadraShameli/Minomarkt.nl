@@ -149,7 +149,7 @@ export async function askToPair(
         ACT.action,
         { name, paper },
         [
-            `Je koppelt het printerstation ${name} voor ${PAPER_NAMES[paper]}.`,
+            `Je koppelt de printer ${name} voor ${PAPER_NAMES[paper]}.`,
             'De sleutel zie je daarna één keer.',
         ],
         { subject: null },

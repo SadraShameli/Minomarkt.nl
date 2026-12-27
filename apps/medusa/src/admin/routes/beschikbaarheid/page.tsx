@@ -11,12 +11,13 @@ import {
 } from '~/admin/components/catalogue/availability-switch';
 import { OffList } from '~/admin/components/catalogue/off-list';
 import { OldContent } from '~/admin/components/old-content';
+import { ASKS_AGAIN } from '~/admin/lib/fresh';
 
 export default function AvailabilityPage() {
     const { t } = useTranslation('catalogue');
     const [words, setWords] = useState('');
     const asked = useDeferredValue(words.trim());
-    const query = useAvailability({ words: asked });
+    const query = useAvailability({ words: asked }, ASKS_AGAIN);
     const { data, isError, isPlaceholderData, refetch } = query;
     const reminder = <DeliveryReminder address={data?.deliveryUrl ?? ''} />;
     const readAgain = (): void => void refetch();

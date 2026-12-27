@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Refuse } from '~/admin/components/access/use-confirmed-action';
-import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
+import { type ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { momentText } from '~/admin/lib/moment-text';
 import {
     Availability,
@@ -22,6 +22,7 @@ const ADDRESS = '/admin/shop/availability';
 
 export function useAvailability(
     question: { readonly id: string } | { readonly words: string },
+    asking?: typeof ASKS_AGAIN,
 ) {
     return useQuery({
         placeholderData: keepPreviousData,
@@ -31,7 +32,7 @@ export function useAvailability(
                 Availability,
             ),
         queryKey: [...CATALOGUE_KEY, 'availability', question],
-        ...ASKS_AGAIN,
+        ...asking,
         ...LIVE_QUERY,
     });
 }

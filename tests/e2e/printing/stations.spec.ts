@@ -52,7 +52,7 @@ test('another paper clears the default station (scenario 15)', async ({
     await expect(chosen).toContainText(station.name);
     await ownerPage.getByLabel('Bonformaat', { exact: true }).click();
     await ownerPage.getByRole('option', { name: 'A4' }).click();
-    await expect(chosen).toContainText('Geen printerstation');
+    await expect(chosen).toContainText('Geen printer');
     await expect(
         ownerPage.getByRole('switch', {
             name: 'Nieuwe betaalde bestellingen automatisch vrijgeven',
