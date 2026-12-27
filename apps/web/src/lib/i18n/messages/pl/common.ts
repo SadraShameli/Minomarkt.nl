@@ -19,6 +19,24 @@ export const common: Translated<typeof source> = {
         label: 'karuzela',
         slide: 'slajd',
     },
+    cart: {
+        added: '{name}: dodano do koszyka',
+        addedPieces: '{pieces}× {name}: dodano do koszyka',
+        couponAdded: 'Kod rabatowy „{code}” został naliczony.',
+        couponRemoved: 'Kod rabatowy „{code}” został usunięty.',
+        pointsAdded: 'Rabat za punkty Mino został naliczony.',
+        pointsRemoved: 'Rabat za punkty Mino został usunięty.',
+        removed: '{name}: usunięto z koszyka',
+        unpaid: {
+            cancel: 'Anuluj i zmień',
+            description: 'Chcesz je anulować i zmienić koszyk?',
+            pay: 'Przejdź do płatności',
+            title: 'Masz zamówienie, które czeka na zapłatę.',
+        },
+        view: 'Zobacz koszyk',
+        welcomeAdded: 'Rabat powitalny został naliczony.',
+        welcomeAddedAmount: 'Rabat powitalny {amount} został naliczony.',
+    },
     clearFilters: 'Wyczyść filtry',
     clearSearch: 'Wyczyść wyszukiwanie',
     clearWord: 'Wyczyść wyszukiwanie',
@@ -80,6 +98,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {{count} w koszyku} few {{count} w koszyku} many {{count} w koszyku} other {{count} w koszyku}}',
     },
+    orderAgain: 'Zamów ponownie',
     package: {
         add: 'Do koszyka',
         addWhole: 'Cały zestaw do koszyka',

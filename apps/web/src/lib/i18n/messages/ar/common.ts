@@ -19,6 +19,24 @@ export const common: Translated<typeof source> = {
         label: 'عرض متحرك',
         slide: 'عنصر',
     },
+    cart: {
+        added: 'أُضيف {name} إلى السلة',
+        addedPieces: 'أُضيف {pieces}× {name} إلى السلة',
+        couponAdded: 'تم تطبيق رمز الخصم «{code}».',
+        couponRemoved: 'أُزيل رمز الخصم «{code}».',
+        pointsAdded: 'تم تطبيق خصم نقاط Mino.',
+        pointsRemoved: 'أُزيل خصم نقاط Mino.',
+        removed: 'أُزيل {name} من السلة',
+        unpaid: {
+            cancel: 'إلغاء وتعديل',
+            description: 'هل تريد إلغاءه وتعديل سلتك؟',
+            pay: 'متابعة الدفع',
+            title: 'لديك طلب لم تدفع ثمنه بعد.',
+        },
+        view: 'عرض السلة',
+        welcomeAdded: 'تم تطبيق خصم الترحيب.',
+        welcomeAddedAmount: 'تم تطبيق خصم الترحيب بقيمة {amount}.',
+    },
     clearFilters: 'مسح الفلاتر',
     clearSearch: 'مسح البحث',
     clearWord: 'مسح البحث',
@@ -79,6 +97,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, zero {لا شيء في سلتك} one {واحد في سلتك} two {اثنان في سلتك} few {{count} في سلتك} many {{count} في سلتك} other {{count} في سلتك}}',
     },
+    orderAgain: 'اطلب مرة أخرى',
     package: {
         add: 'أضف إلى السلة',
         addWhole: 'أضف الوجبة كاملة إلى السلة',

@@ -19,6 +19,24 @@ export const common: Translated<typeof source> = {
         label: 'карусель',
         slide: 'слайд',
     },
+    cart: {
+        added: '{name}: додано до кошика',
+        addedPieces: '{pieces}× {name}: додано до кошика',
+        couponAdded: 'Промокод «{code}» застосовано.',
+        couponRemoved: 'Промокод «{code}» прибрано.',
+        pointsAdded: 'Знижку за бали Mino застосовано.',
+        pointsRemoved: 'Знижку за бали Mino прибрано.',
+        removed: '{name}: прибрано з кошика',
+        unpaid: {
+            cancel: 'Скасувати й змінити',
+            description: 'Скасувати його та змінити кошик?',
+            pay: 'Продовжити оплату',
+            title: 'У вас є неоплачене замовлення.',
+        },
+        view: 'Переглянути кошик',
+        welcomeAdded: 'Вашу вітальну знижку застосовано.',
+        welcomeAddedAmount: 'Вашу вітальну знижку {amount} застосовано.',
+    },
     clearFilters: 'Скинути фільтри',
     clearSearch: 'Очистити пошук',
     clearWord: 'Очистити пошук',
@@ -80,6 +98,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {{count} у вашому кошику} few {{count} у вашому кошику} many {{count} у вашому кошику} other {{count} у вашому кошику}}',
     },
+    orderAgain: 'Замовити ще раз',
     package: {
         add: 'До кошика',
         addWhole: 'Весь набір до кошика',

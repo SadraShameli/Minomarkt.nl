@@ -19,6 +19,24 @@ export const common: Translated<typeof source> = {
         label: 'kaydırmalı liste',
         slide: 'öğe',
     },
+    cart: {
+        added: '{name} sepete eklendi',
+        addedPieces: '{pieces}× {name} sepete eklendi',
+        couponAdded: '“{code}” indirim kodu uygulandı.',
+        couponRemoved: '“{code}” indirim kodu kaldırıldı.',
+        pointsAdded: 'Mino Puan indirimin uygulandı.',
+        pointsRemoved: 'Mino Puan indirimin kaldırıldı.',
+        removed: '{name} sepetten çıkarıldı',
+        unpaid: {
+            cancel: 'İptal et ve değiştir',
+            description: 'Onu iptal edip sepetini değiştirmek ister misin?',
+            pay: 'Ödemeye devam et',
+            title: 'Henüz ödemediğin bir siparişin var.',
+        },
+        view: 'Sepeti gör',
+        welcomeAdded: 'Hoş geldin indirimin uygulandı.',
+        welcomeAddedAmount: '{amount} hoş geldin indirimin uygulandı.',
+    },
     clearFilters: 'Filtreleri temizle',
     clearSearch: 'Aramayı temizle',
     clearWord: 'Aramayı temizle',
@@ -80,6 +98,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {sepetinde {count} adet} other {sepetinde {count} adet}}',
     },
+    orderAgain: 'Tekrar sipariş ver',
     package: {
         add: 'Sepete ekle',
         addWhole: 'Menünün tamamını sepete ekle',

@@ -15,6 +15,24 @@ export const common = {
         label: 'carrousel',
         slide: 'dia',
     },
+    cart: {
+        added: '{name} toegevoegd aan winkelmandje',
+        addedPieces: '{pieces}× {name} toegevoegd aan winkelmandje',
+        couponAdded: 'Kortingscode "{code}" is toegepast.',
+        couponRemoved: 'Kortingscode "{code}" is verwijderd.',
+        pointsAdded: 'Je Mino Punten-korting is toegepast.',
+        pointsRemoved: 'Je Mino Punten-korting is verwijderd.',
+        removed: '{name} verwijderd uit winkelmandje',
+        unpaid: {
+            cancel: 'Annuleren en aanpassen',
+            description: 'Wil je die annuleren en je winkelmandje aanpassen?',
+            pay: 'Verder met betalen',
+            title: 'Je hebt een bestelling die je nog niet hebt betaald.',
+        },
+        view: 'Winkelmandje bekijken',
+        welcomeAdded: 'Je welkomstkorting is toegepast.',
+        welcomeAddedAmount: 'Je welkomstkorting van {amount} is toegepast.',
+    },
     clearFilters: 'Wis filters',
     clearSearch: 'Zoekterm wissen',
     clearWord: 'Wis zoekwoord',
@@ -77,6 +95,7 @@ export const common = {
         inCart:
             '{count, plural, one {{count} in je winkelmandje} other {{count} in je winkelmandje}}',
     },
+    orderAgain: 'Opnieuw bestellen',
     package: {
         add: 'In winkelmandje',
         addWhole: 'Hele pakket in winkelmandje',
