@@ -135,22 +135,22 @@ describe('the list of articles', () => {
         const only = { page: 1, topic: '', word: 'x' };
         const both = { ...only, topic: 'koken' };
         const topic = { ...both, word: '' };
-        expect([only, both, topic].map((question) =>
+        expect(
+            [only, both, topic].map((question) =>
                 emptyAdvice(
                     question,
                     translatorIn(Locale.Dutch, 'pages.articles'),
                 ),
-            )).toEqual([
+            ),
+        ).toEqual([
             'Probeer een ander woord.',
             'Probeer een ander woord of wis de filters.',
             'Kies een ander filter.',
         ]);
-        expect([only, both, topic].map((question) =>
+        expect(
+            [only, both, topic].map((question) =>
                 clearLabel(question, translatorIn(Locale.Dutch, 'common')),
-            )).toEqual([
-            'Wis zoekwoord',
-            'Wis filters',
-            'Wis filters',
-        ]);
+            ),
+        ).toEqual(['Wis zoekwoord', 'Wis filters', 'Wis filters']);
     });
 });

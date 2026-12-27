@@ -1,9 +1,5 @@
 import { textsIn } from '@minomarkt/emails/texts/index';
-import {
-    directionOf,
-    Locale,
-    LOCALES,
-} from '@minomarkt/shared/values/locale';
+import { directionOf, Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import { DataFileType, writeDataFile } from '~/workflows/customers/data-file';

@@ -12,10 +12,7 @@ import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 import type { AccountTexts } from '~/features/account/account-texts';
-import {
-    showFault,
-    useRefusal,
-} from '~/features/account/details/use-refusal';
+import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { submitPrivacy } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 

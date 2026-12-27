@@ -91,10 +91,7 @@ export function DishNotices({ dish, saysSoldOut = true }: DishNoticesProps) {
                 />
             )}
             {saysSoldOut && dish.availability === DishAvailability.SoldOut && (
-                <Notice
-                    icon={ExclamationMark}
-                    title={t('dish.outOfStock')}
-                />
+                <Notice icon={ExclamationMark} title={t('dish.outOfStock')} />
             )}
         </>
     );

@@ -2,10 +2,7 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import type {
-    BatchMethodRequest,
-    HttpTypes,
-} from '@medusajs/framework/types';
+import type { BatchMethodRequest, HttpTypes } from '@medusajs/framework/types';
 import { POST as saveTranslations } from '@medusajs/medusa/api/admin/translations/batch/route';
 import {
     ActionResult,

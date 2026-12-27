@@ -132,9 +132,7 @@ export const SERVICES: readonly ConsentService[] = [
         kind: ConsentKind.Statistics,
         start: ServiceStart.UntilRefused,
         sharedWith: null,
-        stored: [
-            cookie('mino_origin', 'origin', 'browser'),
-        ],
+        stored: [cookie('mino_origin', 'origin', 'browser')],
     },
     {
         id: 'clarity',
@@ -162,9 +160,7 @@ export const SERVICES: readonly ConsentService[] = [
         kind: ConsentKind.Statistics,
         start: ServiceStart.AfterYes,
         sharedWith: 'Sentry',
-        stored: [
-            inTab('sentryReplaySession', 'recording', 'tab'),
-        ],
+        stored: [inTab('sentryReplaySession', 'recording', 'tab')],
     },
     {
         id: 'ads',
@@ -178,9 +174,7 @@ export const SERVICES: readonly ConsentService[] = [
         kind: ConsentKind.Marketing,
         start: ServiceStart.AfterYes,
         sharedWith: 'Google',
-        stored: [
-            cookie(MAP_COOKIE, 'map', 'year'),
-        ],
+        stored: [cookie(MAP_COOKIE, 'map', 'year')],
     },
     {
         id: 'reviews',

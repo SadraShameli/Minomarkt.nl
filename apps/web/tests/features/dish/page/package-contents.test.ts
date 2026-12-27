@@ -97,7 +97,9 @@ describe('the drawings of a package', () => {
                 [{ dish, id: 'item', isAvailable: true, pieces: 1 }],
                 CATEGORIES,
             ),
-        ).toEqual([{ count: 1, drawing: 'dish-pizza', pieces: 1, word: 'pizza' }]);
+        ).toEqual([
+            { count: 1, drawing: 'dish-pizza', pieces: 1, word: 'pizza' },
+        ]);
     });
 
     it('adds up dishes of one kind', () => {

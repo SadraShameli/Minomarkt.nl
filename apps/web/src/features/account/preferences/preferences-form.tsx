@@ -21,10 +21,7 @@ import { wholeEmailWord } from '~/components/page/title-measure';
 import { Button } from '~/components/ui/button';
 import { PARTS, SaveRow } from '~/features/account/account-part';
 import type { AccountTexts } from '~/features/account/account-texts';
-import {
-    showFault,
-    useRefusal,
-} from '~/features/account/details/use-refusal';
+import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { keepDraft, takeDraft } from '~/features/account/form-draft';
 import {
     accountAddress,

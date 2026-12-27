@@ -27,9 +27,7 @@ export const formReceipt = defineMessage({
                 title={t('received.subject')}
             >
                 <Greeting locale={locale} name="" />
-                <Paragraph>
-                    {t('received.text', { shop: shop.name })}
-                </Paragraph>
+                <Paragraph>{t('received.text', { shop: shop.name })}</Paragraph>
                 <Paragraph>
                     {t('received.closing')}
                     <br />

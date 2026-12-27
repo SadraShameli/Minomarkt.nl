@@ -140,7 +140,9 @@ describe('the file of a receipt', () => {
         const body = sentBody(ask);
         expect(body).toHaveProperty(
             'html',
-            expect.stringContaining('<style>@page{margin:0}\n@font-face{}</style></head>'),
+            expect.stringContaining(
+                '<style>@page{margin:0}\n@font-face{}</style></head>',
+            ),
         );
         expect(body).toHaveProperty(
             'html',

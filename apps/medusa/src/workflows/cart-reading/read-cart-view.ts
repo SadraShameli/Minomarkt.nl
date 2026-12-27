@@ -228,10 +228,7 @@ async function readSoldNow(
     const packageIds = [
         ...new Set(shown.flatMap(({ package: copy }) => copy?.packageId ?? [])),
     ];
-    const ids = new Set([
-        ...packageIds,
-        ...shown.map(({ dishId }) => dishId),
-    ]);
+    const ids = new Set([...packageIds, ...shown.map(({ dishId }) => dishId)]);
     if (ids.size === 0) {
         return NOTHING_SOLD;
     }

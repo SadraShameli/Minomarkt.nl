@@ -98,7 +98,8 @@ export const common: Translated<typeof source> = {
     list: {
         noInternet: 'لا يوجد اتصال بالإنترنت. حاول مرة أخرى بعد قليل.',
         notLoaded: 'تعذر تحميل القائمة. حاول مرة أخرى بعد قليل.',
-        tooLong: 'يستغرق هذا وقتًا طويلًا. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
+        tooLong:
+            'يستغرق هذا وقتًا طويلًا. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
     },
     loading: 'جارٍ التحميل…',
     messages: 'الإشعارات',
@@ -110,8 +111,7 @@ export const common: Translated<typeof source> = {
     order: {
         action: 'اطلب',
         dish: 'اطلب {dish}',
-        inCart:
-            '{count, plural, zero {لا شيء في سلتك} one {واحد في سلتك} two {اثنان في سلتك} few {{count} في سلتك} many {{count} في سلتك} other {{count} في سلتك}}',
+        inCart: '{count, plural, zero {لا شيء في سلتك} one {واحد في سلتك} two {اثنان في سلتك} few {{count} في سلتك} many {{count} في سلتك} other {{count} في سلتك}}',
     },
     orderAgain: 'اطلب مرة أخرى',
     package: {

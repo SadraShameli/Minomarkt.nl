@@ -112,8 +112,7 @@ export const common: Translated<typeof source> = {
     order: {
         action: 'Order',
         dish: 'Order {dish}',
-        inCart:
-            '{count, plural, one {{count} in your cart} other {{count} in your cart}}',
+        inCart: '{count, plural, one {{count} in your cart} other {{count} in your cart}}',
     },
     orderAgain: 'Order again',
     package: {

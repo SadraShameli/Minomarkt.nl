@@ -8,10 +8,7 @@ import {
 } from '@minomarkt/shared/shapes/answers';
 import { useRef, useState } from 'react';
 
-import {
-    showFault,
-    useRefusal,
-} from '~/features/account/details/use-refusal';
+import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import {
     accountAddress,
     AccountSection,

@@ -134,9 +134,7 @@ describe('the text after sending', () => {
             proof: null,
             trap: '',
         });
-        expect(
-            outcomeOf(FormKind.Contact, {}, answer, words),
-        ).toMatchObject({
+        expect(outcomeOf(FormKind.Contact, {}, answer, words)).toMatchObject({
             texts: {
                 message: words('faults.required', {
                     field: words('fields.message'),
@@ -186,6 +184,8 @@ describe('the text after sending', () => {
     });
 
     it('says when a mail comes later', () => {
-        expect(t('thanks.waiting')).toContain('Op een drukke dag is dat morgen.');
+        expect(t('thanks.waiting')).toContain(
+            'Op een drukke dag is dat morgen.',
+        );
     });
 });

@@ -30,8 +30,8 @@ import {
     useVisitor,
 } from '~/features/menu';
 import { useOrderActions } from '~/features/menu/order-actions';
-import { holdPress } from '~/lib/press-guard';
 import type { Translator } from '~/lib/i18n/translator';
+import { holdPress } from '~/lib/press-guard';
 import { cn } from '~/lib/utils';
 
 import { ChoiceGroups, firstControl, goToGroup } from './choice-group';

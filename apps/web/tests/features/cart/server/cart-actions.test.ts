@@ -1,6 +1,6 @@
 import type { CartPackage, CartView } from '@minomarkt/shared/shapes/cart';
-import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { Locale } from '@minomarkt/shared/values/locale';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -63,10 +63,7 @@ function groupsOf(
         menu,
         favourites,
         translatorIn(Locale.Dutch, 'pages.home'),
-    ).map(({ dishes, name }) => [
-        name,
-        dishes.map(({ id }) => id),
-    ]);
+    ).map(({ dishes, name }) => [name, dishes.map(({ id }) => id)]);
 }
 
 describe('the groups of dishes on the home page', () => {
@@ -84,6 +81,7 @@ describe('the groups of dishes on the home page', () => {
                 dishes: [dish('a', { categoryIds: ['burgers'] })],
             },
             ['a'],
+            translatorIn(Locale.Dutch, 'pages.home'),
         );
         expect(burgers?.dishes[0]).toBe(favourites?.dishes[0]);
         expect(burgers?.dishes[0]).not.toHaveProperty('categoryIds');

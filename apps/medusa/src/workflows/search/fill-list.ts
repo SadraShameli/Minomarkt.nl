@@ -283,8 +283,5 @@ export async function followDishes(
     language: Locale = DEFAULT_LOCALE,
 ): Promise<ListChange[]> {
     const menu = await readCatalogue(scope, null, language);
-    return namedChanges(
-        menuDocuments(menu, language),
-        touchedIds(menu, data),
-    );
+    return namedChanges(menuDocuments(menu, language), touchedIds(menu, data));
 }

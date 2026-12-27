@@ -79,7 +79,9 @@ describe('the checkout', () => {
                     packages: [
                         {
                             ...copy,
-                            lines: [samplePackageLine('one', { problems: [OFF] })],
+                            lines: [
+                                samplePackageLine('one', { problems: [OFF] }),
+                            ],
                         },
                     ],
                     problems: [],
@@ -95,7 +97,9 @@ describe('the checkout', () => {
                 {
                     lines: [sampleLine('one', { problems: [OFF] })],
                     packages: [],
-                    problems: [{ code: 'too_heavy', values: { maximumKg: 50 } }],
+                    problems: [
+                        { code: 'too_heavy', values: { maximumKg: 50 } },
+                    ],
                 },
                 DUTCH,
             ),

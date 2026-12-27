@@ -52,11 +52,6 @@ export async function POST(
         await setDetails(scope).run({
             input: { ...action, cartId, details: { ...details, email } },
         });
-        return readCartView(
-            scope,
-            cartId,
-            languageOf(request),
-            discountOrder,
-        );
+        return readCartView(scope, cartId, languageOf(request), discountOrder);
     });
 }

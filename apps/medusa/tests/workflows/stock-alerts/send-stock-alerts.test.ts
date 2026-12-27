@@ -94,8 +94,8 @@ describe('a dish that is back', () => {
         ];
         expect(await sendStockAlerts(scope, ['dish'])).toBe(2);
         expect(
-            calls.readCatalogue.mock.calls.map(([, , language]): unknown =>
-                language,
+            calls.readCatalogue.mock.calls.map(
+                ([, , language]): unknown => language,
             ),
         ).toEqual(['nl', 'pl']);
     });

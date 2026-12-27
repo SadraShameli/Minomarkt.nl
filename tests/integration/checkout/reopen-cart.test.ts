@@ -32,6 +32,7 @@ import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
 import { ChangedOrder } from '@minomarkt/shared/shapes/checkout';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import {
     CouponUseState,
     OrderState,
@@ -312,7 +313,9 @@ describe('opening the cart of an unpaid order again', () => {
         expect(hours).toBe(48);
         await passHours(shop.scope, cartId, 47);
         await removeOldCarts(shop.scope);
-        expect((await readCartView(shop.scope, cartId)).count).toBe(2);
+        expect(
+            (await readCartView(shop.scope, cartId, DEFAULT_LOCALE)).count,
+        ).toBe(2);
     });
 
     it('gives the order when it was paid meanwhile', async () => {
@@ -481,7 +484,7 @@ describe('what comes along', () => {
         const { cart, cartId } = await reopened(order);
         expect(cart.coupons).toEqual([]);
         expect(cart.changes.map(({ name }) => name)).toEqual([coupon.code]);
-        const later = await readCartView(shop.scope, cartId);
+        const later = await readCartView(shop.scope, cartId, DEFAULT_LOCALE);
         expect(later.changes).toEqual(cart.changes);
     });
 

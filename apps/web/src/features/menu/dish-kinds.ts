@@ -13,48 +13,28 @@ export interface DishKind {
 
 const EVERY = /./;
 
-function kindOf(
-    test: RegExp,
-    drawing: DrawingName,
-    word: DishWord,
-): DishKind {
+function kindOf(test: RegExp, drawing: DrawingName, word: DishWord): DishKind {
     return { drawing, test, word };
 }
 
 export const DISH_KINDS: Readonly<Record<CategoryKind, readonly DishKind[]>> = {
     [CategoryKind.TurkishPizza]: [
-        kindOf(
-            EVERY,
-            DrawingName.TurkishPizza,
-            'turkishPizza',
-        ),
+        kindOf(EVERY, DrawingName.TurkishPizza, 'turkishPizza'),
     ],
-    [CategoryKind.Pizza]: [
-        kindOf(EVERY, DrawingName.DishPizza, 'pizza'),
-    ],
+    [CategoryKind.Pizza]: [kindOf(EVERY, DrawingName.DishPizza, 'pizza')],
     [CategoryKind.Kapsalon]: [
         kindOf(/^kapsalon/, DrawingName.Kapsalon, 'kapsalon'),
     ],
     [CategoryKind.Platters]: [
         kindOf(/schotel/, DrawingName.DishPlatter, 'platter'),
     ],
-    [CategoryKind.Salads]: [
-        kindOf(EVERY, DrawingName.Salad, 'salad'),
-    ],
+    [CategoryKind.Salads]: [kindOf(EVERY, DrawingName.Salad, 'salad')],
     [CategoryKind.Wraps]: [
         kindOf(/^wrap/, DrawingName.DishWrap, 'wrap'),
-        kindOf(
-            EVERY,
-            DrawingName.DishWrap,
-            'wrapOrBun',
-        ),
+        kindOf(EVERY, DrawingName.DishWrap, 'wrapOrBun'),
     ],
     [CategoryKind.Desserts]: [
-        kindOf(
-            /baklava/,
-            DrawingName.DishBaklava,
-            'baklava',
-        ),
+        kindOf(/baklava/, DrawingName.DishBaklava, 'baklava'),
     ],
     [CategoryKind.Burgers]: [
         kindOf(/^patat-oorlog/, DrawingName.Fries, 'friesOorlog'),

@@ -32,10 +32,7 @@ describe('the welcome offer', () => {
                 WORDS,
                 Locale.Dutch,
             ),
-        ).toEqual([
-            FIRST,
-            LAST,
-        ]);
+        ).toEqual([FIRST, LAST]);
         expect(
             conditionsOf(
                 { endsOn: '2027-03-31', minimumCents: 1500 },

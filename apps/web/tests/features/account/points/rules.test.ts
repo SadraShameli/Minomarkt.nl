@@ -90,7 +90,9 @@ describe.each(MAXIMUMS)(
             'explains the expiry %s of %i days',
             (expiry, expiryDays, text) => {
                 const rules = { ...settings, expiry, expiryDays };
-                expect(conditionsText(t, rules, null, nl)).toBe(`${text} ${REVERSAL}`);
+                expect(conditionsText(t, rules, null, nl)).toBe(
+                    `${text} ${REVERSAL}`,
+                );
                 expect(
                     conditionsText(
                         t,
@@ -122,18 +124,15 @@ describe('the rest of the rules', () => {
     });
 
     it('leaves the minimum out when there is none', () => {
-        expect(pointsSteps(t, { ...POINTS, minimumPoints: 0 }, nl).at(2)?.text).toBe(
-            'Elk punt is €0,05 waard. Je wisselt ze in bij het afrekenen.',
-        );
+        expect(
+            pointsSteps(t, { ...POINTS, minimumPoints: 0 }, nl).at(2)?.text,
+        ).toBe('Elk punt is €0,05 waard. Je wisselt ze in bij het afrekenen.');
     });
 
     it('shows parts of a cent in the value of a point', () => {
         expect(
-            pointsSteps(
-                t,
-                { ...POINTS, pointValueHundredths: 125 },
-                nl,
-            ).at(2)?.text,
+            pointsSteps(t, { ...POINTS, pointValueHundredths: 125 }, nl).at(2)
+                ?.text,
         ).toContain('Elk punt is €0,0125 waard.');
     });
 
@@ -146,6 +145,8 @@ describe('the rest of the rules', () => {
     it('promises nothing at an empty or negative balance', () => {
         const settings = { ...POINTS, minimumPoints: 0 };
         expect(goalText(t, 0, settings, nl)).toBeNull();
-        expect(goalText(t, -4, POINTS, nl)).toBe('Nog 54 punten tot €2,50 korting.');
+        expect(goalText(t, -4, POINTS, nl)).toBe(
+            'Nog 54 punten tot €2,50 korting.',
+        );
     });
 });

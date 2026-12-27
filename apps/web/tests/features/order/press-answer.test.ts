@@ -18,9 +18,10 @@ function refused(problem: ShopProblem, locale: Locale = Locale.Dutch) {
 
 describe('after a refused press', () => {
     it('asks again with the same key when no answer came', () => {
-        expect(
-            refused({ code: ProblemCode.Busy, values: {} }),
-        ).toMatchObject({ after: AfterPress.Stay, isUnknown: true });
+        expect(refused({ code: ProblemCode.Busy, values: {} })).toMatchObject({
+            after: AfterPress.Stay,
+            isUnknown: true,
+        });
     });
 
     it('says that there were too many', () => {
@@ -57,8 +58,8 @@ describe('after a refused press', () => {
     });
 
     it('shows the order when it changed meanwhile', () => {
-        expect(
-            refused({ code: ProblemCode.NotFound, values: {} }),
-        ).toEqual({ after: AfterPress.LookAgain });
+        expect(refused({ code: ProblemCode.NotFound, values: {} })).toEqual({
+            after: AfterPress.LookAgain,
+        });
     });
 });

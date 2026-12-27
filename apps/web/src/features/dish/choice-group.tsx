@@ -303,7 +303,9 @@ function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
     const isPill = !isSingle || (choices.length === 1 && !group.required);
     const isDescribed =
         isSingle &&
-        choices.some((choice) => notesOf(choice, avoidedIds, t, locale).length > 0);
+        choices.some(
+            (choice) => notesOf(choice, avoidedIds, t, locale).length > 0,
+        );
     const text = textOfGroup(group, state, words);
     const layout = layoutOf(choices, isPill, isDescribed);
 

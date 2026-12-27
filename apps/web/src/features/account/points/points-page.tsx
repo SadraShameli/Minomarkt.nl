@@ -114,25 +114,27 @@ function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
 
     return (
         <ul className="mt-5 grid gap-[11px] desktop:mt-26 desktop:grid-cols-3 desktop:gap-5">
-            {pointsSteps(t, settings, locale).map(({ drawing, text, title }) => (
-                <Enter
-                    className="grid grid-cols-[var(--spacing-size-62-72)_minmax(0,1fr)] items-center gap-x-space-16-18 rounded-[24px] bg-white p-4 text-[16px] leading-[1.35] desktop:block desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-7 desktop:text-[20px] desktop:leading-[1.45] narrow:px-5 narrow:pb-6 narrow:text-[18px]"
-                    data-drawing-area=""
-                    effect={EntranceEffect.Card}
-                    key={title}
-                    render={<li />}
-                >
-                    <NamedDrawing
-                        className="row-span-2 h-14 justify-self-center desktop:-mt-12 desktop:mb-6 desktop:h-32 desktop:justify-self-auto [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-[62px]"
-                        name={drawing}
-                        shadow={DrawingShadow.Small}
-                    />
-                    <h3 className="mb-1 text-[23px] leading-none font-extrabold tracking-[-0.02em] desktop:mb-2.5 desktop:text-[34px] narrow:text-[26px]">
-                        {title}
-                    </h3>
-                    <p className="text-balance">{text}</p>
-                </Enter>
-            ))}
+            {pointsSteps(t, settings, locale).map(
+                ({ drawing, text, title }) => (
+                    <Enter
+                        className="grid grid-cols-[var(--spacing-size-62-72)_minmax(0,1fr)] items-center gap-x-space-16-18 rounded-[24px] bg-white p-4 text-[16px] leading-[1.35] desktop:block desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-7 desktop:text-[20px] desktop:leading-[1.45] narrow:px-5 narrow:pb-6 narrow:text-[18px]"
+                        data-drawing-area=""
+                        effect={EntranceEffect.Card}
+                        key={title}
+                        render={<li />}
+                    >
+                        <NamedDrawing
+                            className="row-span-2 h-14 justify-self-center desktop:-mt-12 desktop:mb-6 desktop:h-32 desktop:justify-self-auto [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-[62px]"
+                            name={drawing}
+                            shadow={DrawingShadow.Small}
+                        />
+                        <h3 className="mb-1 text-[23px] leading-none font-extrabold tracking-[-0.02em] desktop:mb-2.5 desktop:text-[34px] narrow:text-[26px]">
+                            {title}
+                        </h3>
+                        <p className="text-balance">{text}</p>
+                    </Enter>
+                ),
+            )}
         </ul>
     );
 }

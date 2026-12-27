@@ -151,9 +151,7 @@ export function emptyAdvice(
     if (word === '') {
         return t('frame.otherFilter');
     }
-    return kind === ''
-        ? t('frame.otherWord')
-        : t('frame.otherWordOrFilter');
+    return kind === '' ? t('frame.otherWord') : t('frame.otherWordOrFilter');
 }
 
 export function clearLabel(

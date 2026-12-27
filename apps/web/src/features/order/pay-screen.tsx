@@ -126,10 +126,7 @@ function Layout({
     return (
         <Panels>
             <Panel isTall tone={PanelTone.Light}>
-                <PageTitle
-                    className="mb-5 desktop:mb-9"
-                    title={t('title')}
-                />
+                <PageTitle className="mb-5 desktop:mb-9" title={t('title')} />
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 desktop:gap-6 min-[1001px]:grid-cols-[minmax(0,1fr)_clamp(380px,31vw,440px)] min-[1001px]:items-start">
                     <div
                         className={cn(

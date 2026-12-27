@@ -66,10 +66,7 @@ function Summary({ average, count }: NonNullable<Dish['rating']>) {
             >
                 {score}
             </span>
-            <RatingStars
-                label={t('average', { score })}
-                stars={average}
-            />
+            <RatingStars label={t('average', { score })} stars={average} />
             <span>{t('count', { count })}</span>
         </p>
     );
@@ -160,9 +157,7 @@ export function DishReviews({
                     </ol>
                 )}
                 <Enter effect="rise">
-                    <p className="mb-space-12-14 text-15-16">
-                        {t('about')}
-                    </p>
+                    <p className="mb-space-12-14 text-15-16">{t('about')}</p>
                 </Enter>
                 {googleUrl && (
                     <Enter effect="rise">

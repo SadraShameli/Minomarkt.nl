@@ -22,5 +22,7 @@ it.each([
         'Je eerdere bestellingen staan al in je account.',
     ],
 ])('says what %o added', (added, text) => {
-    expect(claimedText(translatorIn(Locale.Dutch, 'account'), added)).toBe(text);
+    expect(claimedText(translatorIn(Locale.Dutch, 'account'), added)).toBe(
+        text,
+    );
 });

@@ -1,11 +1,7 @@
 import { receiptPage } from '@minomarkt/print/layout/render';
 import { forgetPersonOf } from '@minomarkt/print/receipt/build-receipt';
 import { receiptTextsIn } from '@minomarkt/print/texts/index';
-import {
-    directionOf,
-    Locale,
-    LOCALES,
-} from '@minomarkt/shared/values/locale';
+import { directionOf, Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 

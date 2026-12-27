@@ -13,6 +13,7 @@ import { ReceiptValues } from '@minomarkt/emails/lib/receipt-values';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import type { Channel } from '@minomarkt/shared/values/people';
@@ -83,7 +84,7 @@ async function receiptValues(
         receipt: await receiptAsCustomerRead(
             scope,
             orderId,
-            document.content,
+            Receipt.parse(document.content),
         ),
         receiptAddress: receiptAddress(order.address, newest.id),
     });
@@ -220,12 +221,7 @@ const prepareOrderMessage = createStep(
         if (!isSendable || wayOf(input.kind, usable, smsEnabled) === null) {
             return refuseOrder(container, orderId);
         }
-        const content = await contentOf(
-            container,
-            orderId,
-            input.kind,
-            facts,
-        );
+        const content = await contentOf(container, orderId, input.kind, facts);
         return new StepResponse({
             message: {
                 ...shared,

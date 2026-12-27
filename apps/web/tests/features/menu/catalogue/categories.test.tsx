@@ -57,12 +57,14 @@ vi.mock('~/components/frame/page-bar', () => ({
 vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
 
 const DISHES = listedDishes(MENU);
-const ROWS = categoryRows(MENU, DISHES, WORDS.t).map(({ categories, count, name }) => ({
-    categories,
-    count,
-    name,
-    picture: null,
-}));
+const ROWS = categoryRows(MENU, DISHES, WORDS.t).map(
+    ({ categories, count, name }) => ({
+        categories,
+        count,
+        name,
+        picture: null,
+    }),
+);
 const GROUPS = categoryGroups(
     MENU,
     DISHES,

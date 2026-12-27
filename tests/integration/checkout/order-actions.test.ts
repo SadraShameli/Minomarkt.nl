@@ -20,6 +20,7 @@ import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
 import { ReviewQuestion } from '@minomarkt/shared/shapes/checkout';
 import { OrderView, PlacedOrder } from '@minomarkt/shared/shapes/order';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import {
     BookingState,
     OrderState,
@@ -237,6 +238,7 @@ describe('the buttons of an order that is not paid', () => {
                     cartId: null,
                     key: randomUUID(),
                 },
+                language: DEFAULT_LOCALE,
             }),
         );
 

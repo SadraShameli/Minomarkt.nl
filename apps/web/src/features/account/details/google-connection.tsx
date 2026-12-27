@@ -60,17 +60,13 @@ export function GoogleConnection({
                         Google
                     </h3>
                     <p className="text-[15px] leading-[1.3] desktop:text-[18px] desktop:leading-[1.45]">
-                        {isConnected
-                            ? t('isConnected')
-                            : t('isNotConnected')}
+                        {isConnected ? t('isConnected') : t('isNotConnected')}
                     </p>
                 </div>
                 <Button
                     aria-disabled={isBusy}
                     aria-label={
-                        isConnected
-                            ? t('disconnectLabel')
-                            : t('connectLabel')
+                        isConnected ? t('disconnectLabel') : t('connectLabel')
                     }
                     className="ms-auto max-desktop:px-4 max-desktop:text-[15px]"
                     onClick={() => {

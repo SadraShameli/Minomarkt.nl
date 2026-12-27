@@ -84,7 +84,9 @@ it('saves after a yes, with the text that was shown', async () => {
         consent: AllergenConsent.Given,
     });
     show({ allergens: [], consent: AllergenConsent.None });
-    fireEvent.click(screen.getByRole('checkbox', { name: account.allergens.consent }));
+    fireEvent.click(
+        screen.getByRole('checkbox', { name: account.allergens.consent }),
+    );
     fireEvent.click(screen.getByText('Melk'));
     await press('Allergenen opslaan');
     expect(submitAllergens).toHaveBeenCalledExactlyOnceWith({

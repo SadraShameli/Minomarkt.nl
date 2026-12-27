@@ -4,10 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CookieTable } from '~/features/consent/cookie-table';
-import {
-    AS_LONG_AS_THE_CART,
-    SERVICES,
-} from '~/features/consent/services';
+import { AS_LONG_AS_THE_CART, SERVICES } from '~/features/consent/services';
 import { cartPeriod } from '~/lib/cart-period';
 import { pages } from '~/lib/i18n/messages/nl/pages';
 

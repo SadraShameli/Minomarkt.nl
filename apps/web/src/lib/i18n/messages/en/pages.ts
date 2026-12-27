@@ -49,8 +49,7 @@ export const pages: Translated<typeof source> = {
     },
     articles: {
         all: 'All',
-        count:
-            '{count, plural, one {{count} article} other {{count} articles}}',
+        count: '{count, plural, one {{count} article} other {{count} articles}}',
         noAnswer: 'Search isn’t working right now. Try again in a moment.',
         none: 'No articles found',
         otherFilter: 'Try another filter.',

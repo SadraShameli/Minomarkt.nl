@@ -8,8 +8,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { EmptyPlate } from '~/components/drawings/empty-plate';
 import { PlainLink } from '~/components/page/plain-link';
 import { Photo } from '~/components/photo/photo';
-import { routes } from '~/lib/routes';
 import { extraAmountText } from '~/lib/extra-amount';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import {

@@ -28,7 +28,7 @@ import { LEAST_LETTERS } from '~/features/account/password/schema';
 import { submitPasswordChange } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { passwordChange, type PasswordChange } from './schema';
+import { type PasswordChange, passwordChange } from './schema';
 import { showFault, useRefusal } from './use-refusal';
 
 function usePasswordLink(email: string) {

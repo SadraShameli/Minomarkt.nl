@@ -74,8 +74,7 @@ export const order: Translated<typeof source> = {
         copied: 'Kopiert',
         copy: 'Link kopieren',
         selected: 'Ausgewählt',
-        text:
-            'Du bekommst keine Bestätigung von uns. Über diesen Link siehst du immer, wie es um deine Bestellung steht. Bewahr ihn gut auf und teil ihn nicht: Wer den Link hat, sieht deine Bestellung. Ändert sich etwas, rufen wir dich an.',
+        text: 'Du bekommst keine Bestätigung von uns. Über diesen Link siehst du immer, wie es um deine Bestellung steht. Bewahr ihn gut auf und teil ihn nicht: Wer den Link hat, sieht deine Bestellung. Ändert sich etwas, rufen wir dich an.',
     },
     pay: {
         button: {
@@ -99,14 +98,20 @@ export const order: Translated<typeof source> = {
         choice: 'Zahlungsart',
         needsScripts:
             'Zum Bezahlen braucht diese Seite JavaScript. Schalt es ein oder ruf uns an: {phone}.',
-        none:
-            'Gerade ist keine Zahlungsart verfügbar. Melde dich bei uns oder versuch es später noch mal.',
+        none: 'Gerade ist keine Zahlungsart verfügbar. Melde dich bei uns oder versuch es später noch mal.',
         privacy:
             'Wenn du fortfährst, stimmst du unserer <link>Datenschutzerklärung</link> zu.',
+        sentence: {
+            applepay: 'mit Apple Pay',
+            bancontact: 'mit Bancontact',
+            cash: 'bar bei der Abholung',
+            creditcard: 'mit Karte',
+            ideal: 'mit iDEAL oder Wero',
+            paypal: 'mit PayPal',
+        },
         title: 'Zahlung abschließen',
         total: 'Gesamt inkl. MwSt.',
-        unsure:
-            'Etwas ist schiefgelaufen. Schau erst, ob schon Geld abgebucht wurde, bevor du noch mal bezahlst.',
+        unsure: 'Etwas ist schiefgelaufen. Schau erst, ob schon Geld abgebucht wurde, bevor du noch mal bezahlst.',
         ways: {
             card: 'Karte',
             cash: 'Bar bei Abholung',
@@ -118,14 +123,12 @@ export const order: Translated<typeof source> = {
     },
     questions: {
         cancel: {
-            text:
-                'Wir bereiten deine Bestellung dann nicht zu und deine Abholzeit wird frei.',
+            text: 'Wir bereiten deine Bestellung dann nicht zu und deine Abholzeit wird frei.',
             title: 'Bestellung stornieren?',
             yes: 'Bestellung stornieren',
         },
         withdraw: {
-            text:
-                'Wir bekommen dann deine Anfrage zum Widerruf dieser Bestellung und melden uns bei dir.',
+            text: 'Wir bekommen dann deine Anfrage zum Widerruf dieser Bestellung und melden uns bei dir.',
             title: 'Bestellung widerrufen?',
             yes: 'Anfrage senden',
         },
@@ -159,8 +162,7 @@ export const order: Translated<typeof source> = {
             'Diese Bestellung wird nicht zubereitet. Wir kümmern uns um die Erstattung. Fragen? Ruf uns an: {phone}.',
         confirmedByMail: 'Du bekommst eine Bestätigung per E-Mail.',
         confirmedBySms: 'Du bekommst eine SMS mit einem Link zu dieser Seite.',
-        failed:
-            'Deine Bestellung ist noch nicht bezahlt und wird nicht zubereitet.',
+        failed: 'Deine Bestellung ist noch nicht bezahlt und wird nicht zubereitet.',
         goneCoupon:
             'Bezahlen geht nicht: Dein Rabattcode ist nicht mehr verfügbar. Bestell bitte noch mal.',
         goneDish:
@@ -177,8 +179,7 @@ export const order: Translated<typeof source> = {
             'Du hast diese Bestellung nicht abgeholt. Ruf uns an, wenn du Fragen hast: {phone}.',
         notStarted:
             'Die Zahlung konnte nicht gestartet werden. Versuch es noch mal oder wähl eine andere Zahlungsart. Klappt es weiterhin nicht, melde dich bei uns.',
-        open:
-            'Sobald deine Zahlung da ist, bestätigen wir deine Bestellung auf dieser Seite.',
+        open: 'Sobald deine Zahlung da ist, bestätigen wir deine Bestellung auf dieser Seite.',
         openByMail:
             'Sobald deine Zahlung da ist, schicken wir dir eine Bestätigung per E-Mail. Das dauert meist weniger als eine Minute.',
         paidAfterTime:
@@ -188,8 +189,7 @@ export const order: Translated<typeof source> = {
         payAtPickup: 'Du zahlst {amount}, wenn du deine Bestellung abholst.',
         pickedUp: 'Guten Appetit!',
         preparing: 'Wir bereiten deine Bestellung gerade zu.',
-        ready:
-            'Gute Nachricht: Deine Bestellung ist abholbereit. Wir freuen uns auf dich!',
+        ready: 'Gute Nachricht: Deine Bestellung ist abholbereit. Wir freuen uns auf dich!',
         received: 'Wir haben deine Bestellung erhalten und legen los.',
         refundFailed:
             'Die Erstattung hat noch nicht geklappt. Wir kümmern uns darum. Fragen? Ruf uns an: {phone}.',

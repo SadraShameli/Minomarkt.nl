@@ -73,10 +73,7 @@ async function searchPages(
     ) {
         return [];
     }
-    const [pages, locale] = await Promise.all([
-        readSearchPages(),
-        getLocale(),
-    ]);
+    const [pages, locale] = await Promise.all([readSearchPages(), getLocale()]);
     return pages
         .filter((page) => kinds.includes(page.group) && hasWords(page, words))
         .toSorted(articlesFirst(locale))

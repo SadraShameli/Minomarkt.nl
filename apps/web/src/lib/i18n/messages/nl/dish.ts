@@ -9,8 +9,7 @@ export const dish = {
             '{count, plural, one {{count} portie baklava} other {{count} porties baklava}}',
         burger: '{count, plural, one {{count} burger} other {{count} burgers}}',
         cola: '{count, plural, one {{count} cola} other {{count} cola}}',
-        dish:
-            '{count, plural, one {{count} gerecht} other {{count} gerechten}}',
+        dish: '{count, plural, one {{count} gerecht} other {{count} gerechten}}',
         drink: '{count, plural, one {{count} drank} other {{count} dranken}}',
         fries: '{count, plural, one {{count} patat} other {{count} patat}}',
         friesOorlog:
@@ -61,16 +60,13 @@ export const dish = {
     },
     related: 'Gerelateerde gerechten',
     reviews: {
-        about:
-            'Iedereen kan een beoordeling schrijven. We lezen elke beoordeling voordat deze online komt. Staat er ‘Geverifieerde koper’ bij, dan hebben we aan de bestelling gezien dat de schrijver dit gerecht heeft gekocht. Bij andere beoordelingen is dat niet gecontroleerd. De score is het gemiddelde van alle goedgekeurde beoordelingen met sterren.',
+        about: 'Iedereen kan een beoordeling schrijven. We lezen elke beoordeling voordat deze online komt. Staat er ‘Geverifieerde koper’ bij, dan hebben we aan de bestelling gezien dat de schrijver dit gerecht heeft gekocht. Bij andere beoordelingen is dat niet gecontroleerd. De score is het gemiddelde van alle goedgekeurde beoordelingen met sterren.',
         account: 'Je beoordeling krijgt de naam van je account.',
-        agree:
-            'Door een beoordeling te plaatsen ga je akkoord met ons <link>privacybeleid</link>.',
+        agree: 'Door een beoordeling te plaatsen ga je akkoord met ons <link>privacybeleid</link>.',
         answer: 'Ons antwoord',
         average: 'Gemiddeld {score} van 5 sterren',
         buyer: 'Geverifieerde koper',
-        count:
-            '{count, plural, one {{count} beoordeling} other {{count} beoordelingen}}',
+        count: '{count, plural, one {{count} beoordeling} other {{count} beoordelingen}}',
         fields: {
             email: 'Vul je e-mailadres in.',
             name: 'Vul je naam in.',
@@ -82,8 +78,7 @@ export const dish = {
         send: 'Beoordeling versturen',
         stars: '{count, plural, one {{count} ster} other {{count} sterren}}',
         starsOf: '{stars} van 5 sterren',
-        thanks:
-            'Bedankt voor je beoordeling! We controleren elke beoordeling voordat deze online komt.',
+        thanks: 'Bedankt voor je beoordeling! We controleren elke beoordeling voordat deze online komt.',
         title: 'Beoordelingen',
         tooLong: 'Gebruik maximaal {maximum} tekens.',
         tooMany:

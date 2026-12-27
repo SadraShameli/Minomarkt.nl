@@ -13,7 +13,6 @@ import {
 import type * as z from 'zod';
 
 import { ShownDish } from '~/features/menu/shown-dish';
-
 import type { Translator } from '~/lib/i18n/translator';
 
 const MOST_DISHES = 6;

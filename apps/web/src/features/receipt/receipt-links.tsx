@@ -80,8 +80,7 @@ export function ReceiptLinks({
                         variant="secondary"
                     >
                         {t(name)}
-                        {shown !== null &&
-                            ` (${keptTogether(shown, locale)})`}
+                        {shown !== null && ` (${keptTogether(shown, locale)})`}
                         <span className="sr-only"> {t('newTab')}</span>
                     </ButtonLink>
                 </li>

@@ -114,7 +114,9 @@ export function DishPrice({
         <span className={cn(priceVariants({ look }), className)}>
             {dish.priceFrom && (
                 <>
-                    <span className={fromVariants({ look })}>{t('from')}</span>{' '}
+                    <span className={fromVariants({ look })}>
+                        {t('from')}
+                    </span>{' '}
                 </>
             )}
             {wasCents !== null && (

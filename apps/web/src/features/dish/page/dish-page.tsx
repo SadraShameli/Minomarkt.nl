@@ -7,7 +7,6 @@ import type {
 } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
-
 import { useLocale, useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -165,10 +164,7 @@ export function DishPage({
                             )}
                             listName={ListName.RelatedProducts}
                             text={dish.relatedText.trim() || undefined}
-                            title={
-                                dish.relatedTitle.trim() ||
-                                t('related')
-                            }
+                            title={dish.relatedTitle.trim() || t('related')}
                         />
                     </Panel>
                 )}

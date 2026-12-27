@@ -1,6 +1,5 @@
 import type { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
-
 import { useTranslations } from 'next-intl';
 
 import type { PageLink } from '~/components/page/arrow-link';

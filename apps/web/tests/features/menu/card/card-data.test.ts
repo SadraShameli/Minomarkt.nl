@@ -209,9 +209,7 @@ describe('the categories', () => {
 
     it('find the sizes in every language by what they are', () => {
         const translated = { ...SIZE, title: 'الحجم' };
-        const card = only(
-            menuWith(pizza('a', { choiceGroups: [translated] })),
-        );
+        const card = only(menuWith(pizza('a', { choiceGroups: [translated] })));
         expect(card.dishes[0]?.sizes).toHaveLength(2);
         const other = { ...SIZE, isSize: false };
         const plain = only(menuWith(pizza('a', { choiceGroups: [other] })));

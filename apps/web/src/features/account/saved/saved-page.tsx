@@ -106,10 +106,7 @@ export function SavedPage({
 }: SavedPageProps) {
     const t = useTranslations('account.saved');
     const empty = (
-        <AccountEmpty
-            drawing={DrawingName.AccountPizza}
-            title={t('empty')}
-        />
+        <AccountEmpty drawing={DrawingName.AccountPizza} title={t('empty')} />
     );
 
     return (

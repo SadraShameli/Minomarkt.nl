@@ -327,11 +327,11 @@ export function PackagePage({
                     item={
                         <Enter effect={EntranceEffect.Card} render={<li />} />
                     }
-                    steps={pickupSteps(
-                        toOrder.needsChoices,
-                        settings,
-                        { common, locale, t },
-                    )}
+                    steps={pickupSteps(toOrder.needsChoices, settings, {
+                        common,
+                        locale,
+                        t,
+                    })}
                 />
                 <Enter
                     className="mt-[23px] grid grid-cols-[var(--spacing-size-28-32)_minmax(0,1fr)] gap-x-space-12-14 text-16-17 leading-[1.35] desktop:mt-12"

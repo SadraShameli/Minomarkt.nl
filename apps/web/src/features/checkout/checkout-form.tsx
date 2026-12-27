@@ -78,7 +78,7 @@ import {
     noAnswerText,
     shownRefusal,
 } from './place-order';
-import { checkoutEntry, type CheckoutEntry, fieldId } from './schema';
+import { type CheckoutEntry, checkoutEntry, fieldId } from './schema';
 import {
     type Collector,
     isSameCollector,

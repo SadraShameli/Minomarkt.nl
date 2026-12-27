@@ -17,14 +17,13 @@ import {
     YES,
 } from './pretend-order';
 
-const { insightsClient, pushEvents, readSearchLists, readSettings } = vi.hoisted(
-    () => ({
+const { insightsClient, pushEvents, readSearchLists, readSettings } =
+    vi.hoisted(() => ({
         insightsClient: vi.fn(),
         pushEvents: vi.fn(),
         readSearchLists: vi.fn(),
         readSettings: vi.fn(),
-    }),
-);
+    }));
 
 vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('algoliasearch', () => ({ insightsClient }));

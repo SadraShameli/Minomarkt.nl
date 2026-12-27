@@ -25,12 +25,6 @@ import { readSettings, readStatus } from '~/server/shop';
 import { CartLinkBar } from './cart-link-bar';
 import { CatalogueOpening } from './catalogue-opening';
 import {
-    CatalogueBar,
-    CatalogueList,
-    CatalogueWishProvider,
-    CategoryList,
-} from './on-demand';
-import {
     aboutPhoto,
     emptyNotice,
     fittingPackages,
@@ -49,6 +43,12 @@ import {
     dishCountText,
     mixesCategories,
 } from './filter-dishes';
+import {
+    CatalogueBar,
+    CatalogueList,
+    CatalogueWishProvider,
+    CategoryList,
+} from './on-demand';
 import type { CatalogueView } from './read-catalogue';
 import { addressOfSelection, LABEL_PLACES } from './selection';
 
@@ -110,13 +110,15 @@ export async function CatalogueScreen({
         selection,
         slice,
     } = catalogue;
-    const [{ settings, status }, t, common, labels, locale] = await Promise.all([
-        readShop(),
-        getTranslations('menu'),
-        getTranslations('common'),
-        getTranslations('common.dish.labels'),
-        getLocale(),
-    ]);
+    const [{ settings, status }, t, common, labels, locale] = await Promise.all(
+        [
+            readShop(),
+            getTranslations('menu'),
+            getTranslations('common'),
+            getTranslations('common.dish.labels'),
+            getLocale(),
+        ],
+    );
     const [counts, words] = await Promise.all([
         getTranslations('common.count'),
         getTranslations('menu.catalogue'),
@@ -215,23 +217,33 @@ export async function CatalogueScreen({
                             addresses={Array.from(
                                 { length: slice.pages },
                                 (_, index) =>
-                                    addressOfSelection(selection, book, index + 1),
+                                    addressOfSelection(
+                                        selection,
+                                        book,
+                                        index + 1,
+                                    ),
                             )}
                             count={count}
                             depositMode={settings.ordering.depositMode}
                             dishes={slice.dishes.map((dish) => ({
                                 category: showsCategory
                                     ? menu.categories.find(
-                                          ({ id }) => id === dish.categoryIds[0],
+                                          ({ id }) =>
+                                              id === dish.categoryIds[0],
                                       )?.name
                                     : undefined,
                                 dish: ShownDish.parse(dish),
                             }))}
-                            filters={catalogueFilters(searched, selection, menu, {
-                                labels,
-                                locale,
-                                t: words,
-                            })}
+                            filters={catalogueFilters(
+                                searched,
+                                selection,
+                                menu,
+                                {
+                                    labels,
+                                    locale,
+                                    t: words,
+                                },
+                            )}
                             notice={emptyNotice(
                                 selection,
                                 chosen,
@@ -291,7 +303,8 @@ export async function CatalogueScreen({
                         filters={{
                             [FilterName.ProductAllergens]: selection.allergens,
                             [FilterName.ProductCategory]: selection.categories,
-                            [FilterName.ProductIngredients]: selection.ingredients,
+                            [FilterName.ProductIngredients]:
+                                selection.ingredients,
                             [FilterName.ProductLabels]: selection.labels.map(
                                 (label) => LABEL_PLACES[label].address,
                             ),

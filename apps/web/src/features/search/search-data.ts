@@ -92,10 +92,7 @@ export const readFavourites = cache(async (): Promise<ShownDish[]> => {
         .map((dish) => ShownDish.parse(dish));
 });
 
-function priceText(
-    dish: PricedDish,
-    { locale, t }: InLanguage,
-): string | null {
+function priceText(dish: PricedDish, { locale, t }: InLanguage): string | null {
     const cents = priceNow(dish);
     if (cents === null) {
         return null;
@@ -114,9 +111,7 @@ function pricesOf(
             return price === null ? [] : [[dish.id, price]];
         }),
         ...packages.flatMap(({ id, priceCents }): [string, string][] =>
-            priceCents === null
-                ? []
-                : [[id, amountText(priceCents, language)]],
+            priceCents === null ? [] : [[id, amountText(priceCents, language)]],
         ),
     ]);
 }

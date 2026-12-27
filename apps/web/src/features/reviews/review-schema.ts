@@ -95,20 +95,25 @@ export function fieldTextsOf(
 ): readonly FieldText[] {
     return missing.flatMap((detail) =>
         isReviewField(detail.field)
-            ? [{ field: detail.field, text: textOf(detail, detail.field, texts) }]
+            ? [
+                  {
+                      field: detail.field,
+                      text: textOf(detail, detail.field, texts),
+                  },
+              ]
             : [],
     );
 }
 
 export function textOfIssue(issue: ReviewIssue, texts: ReviewTexts): string {
-    return fieldTextsOf([missingDetailOf(issue)], texts)[0]?.text ?? texts.fault;
+    return (
+        fieldTextsOf([missingDetailOf(issue)], texts)[0]?.text ?? texts.fault
+    );
 }
 
 export function textOfProblem(
     { code }: Pick<ShopProblem, 'code'>,
     { fault, t }: ReviewTexts,
 ): string {
-    return code === ProblemCode.TooManyAttempts
-        ? t('tooMany')
-        : fault;
+    return code === ProblemCode.TooManyAttempts ? t('tooMany') : fault;
 }

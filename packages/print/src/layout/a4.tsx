@@ -96,9 +96,7 @@ function A4Frame({
                     {brand}
                 </h1>
                 <div className="text-end">
-                    <p className="text-[9pt] text-dark-450">
-                        {orderLabel}
-                    </p>
+                    <p className="text-[9pt] text-dark-450">{orderLabel}</p>
                     <p className="my-[1mm] text-[24pt]/[1.2] font-bold tabular-nums">
                         {number}
                     </p>
@@ -196,7 +194,7 @@ export function A4Receipt({
                     ))}
                 </tfoot>
             </table>
-            <section className="mt-[4mm] ms-auto w-[100mm] max-w-full break-inside-avoid text-[9pt] text-dark-450">
+            <section className="ms-auto mt-[4mm] w-[100mm] max-w-full break-inside-avoid text-[9pt] text-dark-450">
                 <VatTable locale={locale} rates={rates} />
             </section>
             {note !== '' && (

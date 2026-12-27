@@ -45,8 +45,7 @@ export const pages = {
     },
     articles: {
         all: 'Alles',
-        count:
-            '{count, plural, one {{count} artikel} other {{count} artikelen}}',
+        count: '{count, plural, one {{count} artikel} other {{count} artikelen}}',
         noAnswer: 'Zoeken lukt nu even niet. Probeer het zo opnieuw.',
         none: 'Geen artikelen gevonden',
         otherFilter: 'Kies een ander filter.',

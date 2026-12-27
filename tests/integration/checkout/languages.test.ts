@@ -91,8 +91,10 @@ async function orderIn(language: Locale) {
         way: WayToPay.Cash,
     });
     const placed = PlacedOrder.parse(answer);
-    const key = new URL(placed.address, 'https://site.example.test')
-        .searchParams.get('key');
+    const key = new URL(
+        placed.address,
+        'https://site.example.test',
+    ).searchParams.get('key');
     const look = async (): Promise<OrderView> => {
         const seen = await send(
             Locale.Dutch,

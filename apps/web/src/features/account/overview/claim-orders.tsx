@@ -12,10 +12,7 @@ import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { Item, ItemActions, ItemContent } from '~/components/ui/item';
-import {
-    showFault,
-    useRefusal,
-} from '~/features/account/details/use-refusal';
+import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { submitClaim } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { useRouter } from '~/lib/i18n/navigation';
@@ -34,9 +31,7 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
     const key = useRef<string | null>(null);
     const [isLinkSent, setIsLinkSent] = useState(false);
     const [isBusy, startClaim] = useTransition();
-    const question = isConfirmed
-        ? t('claim.found')
-        : t('claim.notConfirmed');
+    const question = isConfirmed ? t('claim.found') : t('claim.notConfirmed');
 
     const claim = async (): Promise<void> => {
         key.current ??= crypto.randomUUID();
