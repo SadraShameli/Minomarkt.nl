@@ -138,7 +138,7 @@ function elementOf(field: EntryField): HTMLElement | null {
     const known = FIELD_ORDER.find(([name]) => name === field)?.[1];
     const element = known && document.getElementById(fieldId(known));
     return (
-        element ||
+        element ??
         (known === CheckoutField.Time
             ? document.getElementById(fieldId(CheckoutField.Pickup))
             : null)
@@ -238,7 +238,7 @@ export function CheckoutForm({
         const draft = readDraft();
         const { method, pickup: typedTime, way, ...typed } = draft;
         for (const [name, value] of Object.entries(typed)) {
-            if (value !== undefined && name in getValues()) {
+            if (name in getValues()) {
                 setValue(name as EntryField, value);
             }
         }
