@@ -277,7 +277,7 @@ const rememberAnswer = createStep(
     },
 );
 
-function saveChange(change: WorkflowData<CartChange | undefined>): void {
+function saveChange(change: WorkflowData<CartChange> | undefined): void {
     const whenChange = (
         name: string,
         condition: (change: CartChange) => boolean,

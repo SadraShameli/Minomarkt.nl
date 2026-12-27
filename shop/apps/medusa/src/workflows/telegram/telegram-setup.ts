@@ -57,11 +57,7 @@ function logLineOf(
 ): LogActionInput {
     const isDone =
         reports.length > 0 && reports.every(({ fault }) => fault === null);
-    return {
-        action:
-            work === SetupWork.Commands
-                ? StaffAction.TelegramCommands
-                : StaffAction.TelegramConnect,
+    const line = {
         channel,
         details: { bot },
         key: `telegram-setup:${randomUUID()}`,
@@ -70,6 +66,9 @@ function logLineOf(
         result: isDone ? ActionResult.Done : ActionResult.Failed,
         subject: null,
     };
+    return work === SetupWork.Commands
+        ? { ...line, action: StaffAction.TelegramCommands }
+        : { ...line, action: StaffAction.TelegramConnect };
 }
 
 export const telegramSetup = createWorkflow(

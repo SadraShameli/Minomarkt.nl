@@ -68,7 +68,7 @@ const DAY_FIRST = /^(\d{1,2})[-/](\d{1,2})(?:[-/](\d{4}))?$/;
 
 const HINTS = {
     [FieldKind.Amount]: 'een bedrag, bijv. 7,50',
-    [FieldKind.Day]: 'een datum, bijv. 31-12, 2026-12-31 of morgen',
+    [FieldKind.Day]: 'een datum, bijv. 31-12, 31-12-2027 of morgen',
     [FieldKind.Discount]: 'een percentage of bedrag, bijv. 10% of 7,50',
     [FieldKind.Time]: 'een tijd, bijv. 17:30',
     [FieldKind.Whole]: 'een heel getal, bijv. 50 of -20',
