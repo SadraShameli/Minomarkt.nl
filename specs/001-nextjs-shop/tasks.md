@@ -6,7 +6,6 @@ Only what is still to do. What is done stands in the git history. Nothing here i
 
 - [ ] The shop's VAT number. Every receipt shows it.
 - [ ] The bookkeeper's three answers: which day counts for the VAT, the VAT on deposits, receipt or invoice. Until then today's rules count.
-- [ ] Approve the privacy page, the cookie page, and the lines that came into [differences.md](differences.md) after 26 December 2026.
 - [ ] Look at every page on a phone and a computer, next to today's page, after a rehearsal so both show the same dishes (SC-007): home, order page, category, diet, ingredient, allergen and tag, dish, packages, package, menu, shop, catering, about us, contact, articles, article, search, privacy, cookies, cookie notice, a plain page, a page behind a password, not found, a page with a fault, cart, checkout, order placed, pay again, account signed out and signed in, the pages behind a link in a mail, menu board, welcome page. Everything that differs and is not in [differences.md](differences.md) is a fault.
 - [ ] Look at the six menu designs on paper: one print of each held in the hand and measured with a ruler, the tri-fold also folded; one TV file of Klassiek and of Crème on the TV in the shop (C43).
 - [ ] The date of the switch.
@@ -14,7 +13,6 @@ Only what is still to do. What is done stands in the git history. Nothing here i
 ## Before the test round
 
 - [ ] Per language one person who speaks it from home reads the main pages and one of each mail: [what is left of the languages](../031-languages/spec.md#what-is-left).
-- [ ] Lay the privacy page next to what the code really calls: every service, period and country, "je" everywhere.
 
 ## The test round
 
