@@ -1,6 +1,6 @@
+import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 import { cache } from 'react';
-import * as z from 'zod';
 
 import {
     NewsletterResult,
@@ -16,8 +16,6 @@ interface ConfirmedPageProps {
     >;
 }
 
-const Link = z.object({ mino_nieuwsbrief: z.string().min(1).max(500) });
-
 const confirm = cache(async (code: string): Promise<ResultKind> =>
     resultOf(await confirmNewsletter({ code })),
 );
@@ -25,10 +23,8 @@ const confirm = cache(async (code: string): Promise<ResultKind> =>
 async function readResult({
     searchParams,
 }: ConfirmedPageProps): Promise<ResultKind> {
-    const link = Link.safeParse(await searchParams);
-    return link.success
-        ? confirm(link.data.mino_nieuwsbrief)
-        : ResultKind.Failed;
+    const link = CodeInput.safeParse(await searchParams);
+    return link.success ? confirm(link.data.code) : ResultKind.Failed;
 }
 
 export async function generateMetadata(

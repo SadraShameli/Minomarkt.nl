@@ -150,14 +150,16 @@ test('the address on this page becomes the default address', async ({
 });
 
 for (const [name, way] of [
-    ['mino_auth', 'Ga verder'],
-    ['mino_email_link', 'Naar je gegevens'],
-    ['mino_email_undo', 'Neem contact op'],
+    ['inloggen', 'Ga verder'],
+    ['adres', 'Naar je gegevens'],
+    ['herstel', 'Neem contact op'],
 ] as const) {
-    test(`an old mail link with ${name} says it is over and goes on`, async ({
+    test(`a mail link with ${name} says it is over and goes on`, async ({
         page,
     }) => {
-        await page.goto(`/?${new URLSearchParams({ [name]: 'verzonnen' })}`);
+        await page.goto(
+            `/account/link/open?${new URLSearchParams({ [name]: 'verzonnen' })}`,
+        );
         await expect(page).toHaveURL(/\/account\/link\//);
         expect(page.url()).not.toContain('verzonnen');
         await expect(

@@ -53,19 +53,8 @@ const MACHINE_ADDRESSES: readonly MachineAddress[] = [
 
 const ONLY_ON_THE_SITE = /^\/api(?=\/)/;
 
-const LINK_IN_MAIL = '/account/link/open';
-
-const SHOWN_AT_HOME: readonly (readonly [string, string])[] = [
-    ['mino_nieuwsbrief', '/nieuwsbrief/bevestigd/'],
-    ['mino_auth', LINK_IN_MAIL],
-    ['mino_email_link', LINK_IN_MAIL],
-    ['mino_email_undo', LINK_IN_MAIL],
-    ['mino_review_optout', '/afmelden/'],
-    ['s', '/zoeken/'],
-];
-
-const STOP_LINK = 'mino_review_optout';
-const STOP_AT_ONCE = '/api/afmelden';
+const SEARCH = 's';
+const STOP_MESSAGES = 'mino_review_optout';
 
 const FILE_NAME = /\.[^/]+$/;
 
@@ -138,11 +127,11 @@ function pageShownAtHome({
     method,
     nextUrl: { searchParams },
 }: NextRequest): string | undefined {
-    if (isReading(method)) {
-        return SHOWN_AT_HOME.find(([name]) => searchParams.has(name))?.[1];
+    if (searchParams.has(STOP_MESSAGES)) {
+        return method === 'POST' ? '/api/afmelden' : '/afmelden/';
     }
-    return method === 'POST' && searchParams.has(STOP_LINK)
-        ? STOP_AT_ONCE
+    return isReading(method) && searchParams.has(SEARCH)
+        ? '/zoeken/'
         : undefined;
 }
 

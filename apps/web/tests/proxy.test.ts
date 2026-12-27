@@ -184,10 +184,6 @@ describe('what the home address shows', () => {
     it.each([
         ['/?s=pizza&_paged=2', '/zoeken/?s=pizza&_paged=2'],
         ['/?s=', '/zoeken/?s='],
-        ['/?mino_nieuwsbrief=a', '/nieuwsbrief/bevestigd/?mino_nieuwsbrief=a'],
-        ['/?mino_auth=a', '/account/link/open?mino_auth=a'],
-        ['/?mino_email_link=a', '/account/link/open?mino_email_link=a'],
-        ['/?mino_email_undo=a', '/account/link/open?mino_email_undo=a'],
         [
             '/?mino_review_optout=1&key=a',
             '/afmelden/?mino_review_optout=1&key=a',
@@ -198,7 +194,7 @@ describe('what the home address shows', () => {
         expect(response.headers.has('location')).toBe(false);
     });
 
-    it('stops at once for a POST to an old stop link', async () => {
+    it('stops at once for a POST to a link that stops messages', async () => {
         const path = '/?mino_review_optout=1&key=a';
         expect(getRewrittenUrl(await ask(path, { method: 'POST' }))).toBe(
             `${SITE}/api/afmelden?mino_review_optout=1&key=a`,
@@ -219,7 +215,7 @@ describe('a private address', () => {
     it.each([
         '/afrekenen/order-received/1042/?key=a',
         '/account/link/',
-        '/?mino_auth=a',
+        '/account/link/open?inloggen=a',
     ])('tells the next page nothing: %s', async (path) => {
         const { headers } = await ask(path);
         expect(headers.get('referrer-policy')).toBe('strict-origin');

@@ -27,7 +27,7 @@ describe('a line in the log', () => {
             'Failed to proxy http://medusa:9000/webhooks/brevo?* Error',
         ],
         [
-            `GET /account/link/open?mino_auth=${TOKEN}&a=b 200 in 5ms`,
+            `GET /account/link/open?inloggen=${TOKEN}&a=b 200 in 5ms`,
             'GET /account/link/open?* 200 in 5ms',
         ],
         [

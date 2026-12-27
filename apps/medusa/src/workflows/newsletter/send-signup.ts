@@ -42,7 +42,7 @@ import {
 } from './states.ts';
 
 const EVERYBODY = 'everybody';
-const CODE_PARAMETER = 'mino_nieuwsbrief';
+const CONFIRMED_PAGE = '/nieuwsbrief/bevestigd/';
 
 const ALREADY_THERE: BrevoAnswer = {
     result: BrevoResult.Accepted,
@@ -152,8 +152,8 @@ async function sendInvitation(
         subject: id,
         target: null,
     });
-    const address = new URL('/', readEnvironment().SITE_ADDRESS);
-    address.searchParams.set(CODE_PARAMETER, code);
+    const address = new URL(CONFIRMED_PAGE, readEnvironment().SITE_ADDRESS);
+    address.searchParams.set('code', code);
     return brevo.invite(contact, address.href);
 }
 

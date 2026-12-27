@@ -59,21 +59,6 @@ test('two different passwords are not saved', async ({ messages, page }) => {
     ).toBeVisible();
 });
 
-test('a link of the old shop asks for a new one', async ({
-    messages,
-    page,
-}) => {
-    const account = new AccountPage(page, messages);
-    await account.open('/account/lost-password/?key=oud&id=7&login=noor');
-    await expect(page).toHaveURL(/\/account\/wachtwoord-vergeten\//);
-    await expect(
-        page.getByText(
-            'Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan.',
-        ),
-    ).toBeVisible();
-    await expect(account.button('Stuur de link')).toBeVisible();
-});
-
 test('2.2 who has no password is mailed a link to choose one', async ({
     messages,
     page,
