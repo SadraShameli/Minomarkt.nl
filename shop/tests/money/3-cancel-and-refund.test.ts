@@ -1,4 +1,5 @@
 import {
+    ContainerRegistrationKeys,
     Modules,
     OrderChangeType,
 } from '@medusajs/framework/utils';
@@ -385,6 +386,33 @@ describe('money check 3: cancelling', () => {
         const refunds = await readRefunds(shop, orderId);
         expect(refunds).toHaveLength(1);
         expect(refunds[0]?.mollie_refund_id).toBe(sent?.mollie_refund_id);
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+        await expectNothingLeft(orderId);
+    });
+
+    it('cancels a fulfilment that was undone on the order only', async () => {
+        const orderId = await paidOrder();
+        for (const step of [startPreparing, makeReady]) {
+            await step(shop.scope).run({
+                input: { ...askedBy(owner), orderId },
+            });
+        }
+        const { data } = await shop.scope
+            .resolve(ContainerRegistrationKeys.QUERY)
+            .graph({
+                entity: 'order',
+                fields: ['fulfillments.id', 'items.id', 'items.quantity'],
+                filters: { id: orderId },
+            });
+        await shop.scope.resolve(Modules.ORDER).cancelFulfillment({
+            items: (data[0]?.items ?? []).flatMap((item) =>
+                item ? [{ id: item.id, quantity: item.quantity }] : [],
+            ),
+            order_id: orderId,
+            reference: Modules.FULFILLMENT,
+            reference_id: data[0]?.fulfillments?.[0]?.id ?? '',
+        });
+        await cancel(orderId);
         expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
         await expectNothingLeft(orderId);
     });
