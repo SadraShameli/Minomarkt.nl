@@ -137,7 +137,9 @@ beforeEach(() => {
     });
     calls.collect.mockReturnValue(0);
     calls.readLeftOpen.mockResolvedValue([]);
-    calls.repair.mockResolvedValue({ result: { failed: 0, orders: 0 } });
+    calls.repair.mockResolvedValue({
+        result: { chats: [], left: {}, orders: 0 },
+    });
     keys = [];
     moves = [];
     state = OrderState.Received;

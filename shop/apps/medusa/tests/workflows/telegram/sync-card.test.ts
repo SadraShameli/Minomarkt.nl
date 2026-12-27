@@ -6,6 +6,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { Api } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { FORGOTTEN_MARK } from '~/telegram/card';
 import { connectBot } from '~/telegram/connection';
 import { readOpenChats } from '~/workflows/messages/open-chats';
 import {
@@ -82,8 +83,12 @@ const telegram = {
     createTelegramCards: async (card: Omit<Card, 'id'>) => {
         cards.push({ ...card, id: `tgcard_${cards.length + 1}` });
     },
-    listTelegramCards: async ({ chat_id }: { chat_id: string }) =>
-        cards.filter((card) => card.chat_id === chat_id),
+    listTelegramCards: async (wanted: Partial<Card>) =>
+        cards.filter(
+            ({ chat_id, order_id }) =>
+                order_id === wanted.order_id &&
+                (wanted.chat_id === undefined || chat_id === wanted.chat_id),
+        ),
     updateTelegramCards: async (change: Partial<Card>) => {
         Object.assign(cards.find(({ id }) => id === change.id) ?? {}, change);
     },
@@ -129,7 +134,7 @@ function orderIs(step: number, minutesLater = 0): void {
     vi.mocked(readOrder).mockResolvedValue(order);
 }
 
-const sync = () => syncCards(scope, ORDER);
+const sync = async () => syncCards(scope, ORDER, await readOpenChats(scope));
 const methods = () => calls.map(({ method }) => method);
 
 beforeEach(() => {
@@ -183,6 +188,27 @@ describe('one card per order and chat', () => {
         await sync();
         expect(methods()).toEqual(['sendMessage', 'editMessageText']);
         expect(cards).toHaveLength(1);
+    });
+
+    it('is read once for all chats when nothing changed', async () => {
+        show(chat(), chat({ chat_id: '-200', id: 'tgchat_2' }));
+        await sync();
+        vi.mocked(readOrder).mockClear();
+        vi.mocked(connectBot).mockClear();
+        await sync();
+        expect(readOrder).toHaveBeenCalledOnce();
+        expect(connectBot).not.toHaveBeenCalled();
+        expect(methods()).toEqual(['sendMessage', 'sendMessage']);
+    });
+
+    it('is not filled again after its personal data was removed', async () => {
+        await sync();
+        for (const card of cards) {
+            card.fingerprint = FORGOTTEN_MARK;
+        }
+        orderIs(3);
+        await sync();
+        expect(methods()).toEqual(['sendMessage']);
     });
 
     it('appears first at the event that the chat chose', async () => {
