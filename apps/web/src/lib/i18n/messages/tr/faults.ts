@@ -8,6 +8,7 @@ export const faults: Translated<typeof source> = {
     leaveAnyway: 'Yine de ayrıl',
     leaveTitle: 'Bu sayfadan ayrılmak istiyor musun?',
     missingPart: 'Bu bölüm yüklenemedi.',
+    noInternet: 'İnternet bağlantın yok. Birazdan tekrar dene.',
     number: 'Hata numarası:',
     outdated: 'Site az önce yenilendi. Sayfayı yenile ve tekrar dene.',
     page: 'Bu sayfa açılamadı. Tekrar dene ya da bizi ara.',

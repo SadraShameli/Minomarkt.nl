@@ -96,7 +96,6 @@ export const common: Translated<typeof source> = {
     },
     invalidEmail: 'Geçerli bir e-posta adresi gir.',
     list: {
-        noInternet: 'İnternet bağlantın yok. Birazdan tekrar dene.',
         notLoaded: 'Liste yüklenemedi. Birazdan tekrar dene.',
         tooLong: 'Bu çok uzun sürüyor. İnternetini kontrol edip tekrar dene.',
     },

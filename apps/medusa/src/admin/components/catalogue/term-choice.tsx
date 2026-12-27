@@ -3,6 +3,7 @@ import type { TermKind } from '@minomarkt/shared/values/catalogue';
 
 import { NotRead } from '~/admin/components/not-read';
 import type { ControlProps } from '~/admin/components/settings/field-frame';
+import { hasFailed } from '~/admin/lib/fresh';
 
 import { useTerms } from './catalogue-client';
 
@@ -42,7 +43,7 @@ export function TermChoice({
                 }))}
                 value={termIds.filter(isOfKind)}
             />
-            {known.isError && <NotRead query={known} />}
+            {hasFailed(known) && <NotRead query={known} />}
         </>
     );
 }

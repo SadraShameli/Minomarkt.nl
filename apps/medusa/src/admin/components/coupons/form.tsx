@@ -31,6 +31,7 @@ import {
 } from '~/admin/components/fields';
 import { NotRead } from '~/admin/components/not-read';
 import { FieldFrame } from '~/admin/components/settings/field-frame';
+import { hasFailed } from '~/admin/lib/fresh';
 import {
     CouponWork,
     isErasedAddress,
@@ -112,7 +113,7 @@ function DishFields() {
         }),
         dishes: useDishes(),
     };
-    if (asked.categories.isError || asked.dishes.isError) {
+    if (hasFailed(asked.categories) || hasFailed(asked.dishes)) {
         return (
             <NotRead
                 failed={t('form.choicesFailed')}

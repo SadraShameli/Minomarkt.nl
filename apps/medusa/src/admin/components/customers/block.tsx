@@ -8,6 +8,7 @@ import {
     type PersonPages,
     usePerson,
 } from '~/admin/lib/customers/api';
+import { hasFailed } from '~/admin/lib/fresh';
 
 interface BlockProps {
     readonly children: ReactNode;
@@ -73,8 +74,8 @@ export function PersonBlock({
 }: PersonBlockProps) {
     const { t } = useTranslation('customers');
     const query = usePerson(person, pages);
-    const { data, isError } = query;
-    if (data === undefined || isError) {
+    const { data } = query;
+    if (data === undefined || hasFailed(query)) {
         return (
             <Block title={title}>
                 <NotRead className="px-6 py-4" query={query} />

@@ -14,6 +14,7 @@ import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
 import { Button } from '~/components/ui/button';
 import { neverChanges } from '~/lib/never-changes';
 import { routes } from '~/lib/routes';
+import { useRetry } from '~/lib/use-retry';
 
 const PHONE_IN_FOOTER = '[data-site-footer] a[href^="tel:"]';
 
@@ -41,6 +42,7 @@ export function FaultView({ number, retry }: FaultViewProps) {
     const common = useTranslations('common');
     const t = useTranslations('faults');
     const phone = useShopPhone();
+    const { isRetrying, isWaiting, tryAgain } = useRetry(retry);
 
     return (
         <NoticePage
@@ -54,7 +56,13 @@ export function FaultView({ number, retry }: FaultViewProps) {
                     action: (
                         <>
                             <NoticeActions>
-                                <Button onClick={retry}>{t('retry')}</Button>
+                                <Button
+                                    aria-busy={isRetrying}
+                                    aria-disabled={isRetrying}
+                                    onClick={tryAgain}
+                                >
+                                    {t('retry')}
+                                </Button>
                                 {phone && (
                                     <ArrowLink
                                         link={{
@@ -66,6 +74,12 @@ export function FaultView({ number, retry }: FaultViewProps) {
                                     />
                                 )}
                             </NoticeActions>
+                            <p
+                                className="text-16-18 font-medium text-primary-700 not-empty:mt-3"
+                                role="status"
+                            >
+                                {isWaiting && t('noInternet')}
+                            </p>
                             {number !== null && (
                                 <ErrorNumber
                                     label={t('number')}

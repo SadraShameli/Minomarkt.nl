@@ -6,18 +6,43 @@ import { expect, test } from '../fixtures/shop.ts';
 import { chooseBefore, NOTHING } from '../measuring/visit.ts';
 import { ORDER_PAGE, searchPage } from '../menu/catalogue-steps.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
+import { formWith } from '../requests/requests.ts';
+import { InventedAlgolia, toRecords } from '../search/invented-algolia.ts';
+import { SearchField } from '../search/search-field.ts';
 
 interface Opened {
     readonly address: string;
     readonly opener: Locator;
     readonly part: Locator;
+    readonly prepare?: () => Promise<void>;
 }
 
-const TURN = 600;
+type Find = (page: Page, menu: FoundMenu) => Promise<Opened>;
 
-const WINDOWS: Readonly<
-    Record<string, (page: Page, menu: FoundMenu) => Promise<Opened>>
-> = {
+const CATERING = '/catering/';
+const TURN = 600;
+const TURNS = 12;
+
+const findSearch: Find = async (page) => ({
+    address: ORDER_PAGE,
+    opener: page
+        .getByRole('banner')
+        .getByRole('button', { exact: true, name: 'Zoeken' }),
+    part: page.getByRole('combobox', { name: 'Zoek een gerecht' }),
+});
+
+const WINDOWS: Readonly<Record<string, Find>> = {
+    'a question': async (page) => ({
+        address: CATERING,
+        opener: page.getByRole('banner').getByRole('link').first(),
+        part: page.getByRole('alertdialog', {
+            name: 'Weet je zeker dat je weg wilt?',
+        }),
+        prepare: () =>
+            formWith(page, 'Aanvraag versturen')
+                .getByLabel('Wensen')
+                .fill('Blijft staan'),
+    }),
     'the filters': async (page) => ({
         address: ORDER_PAGE,
         opener: page
@@ -51,13 +76,7 @@ const PANELS: typeof WINDOWS = {
             .first(),
         part: page.locator('[data-slot=navigation-menu-popup]').first(),
     }),
-    'the search field': async (page) => ({
-        address: ORDER_PAGE,
-        opener: page
-            .getByRole('banner')
-            .getByRole('button', { exact: true, name: 'Zoeken' }),
-        part: page.getByRole('combobox', { name: 'Zoek een gerecht' }),
-    }),
+    'the search field': findSearch,
 };
 
 test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
@@ -83,9 +102,10 @@ function placesOf(page: Page) {
 
 async function openAndCompare(
     page: Page,
-    { address, opener, part }: Opened,
+    { address, opener, part, prepare }: Opened,
 ): Promise<Awaited<ReturnType<typeof placesOf>>> {
     await openReady(page, address);
+    await prepare?.();
     await opener.scrollIntoViewIfNeeded();
     await hasMoved(page);
     const before = await placesOf(page);
@@ -95,6 +115,20 @@ async function openAndCompare(
     await hasMoved(page);
     expect(await placesOf(page)).toEqual(before);
     return before;
+}
+
+async function turnAndCompare(
+    page: Page,
+    before: Awaited<ReturnType<typeof placesOf>>,
+): Promise<void> {
+    for (let turn = 0; turn < TURNS; turn += 1) {
+        await page.mouse.wheel(0, TURN);
+        await isDrawn(page);
+        await page.keyboard.press('PageDown');
+        await isDrawn(page);
+    }
+    await hasMoved(page);
+    expect(await placesOf(page)).toEqual(before);
 }
 
 for (const [name, find] of Object.entries({ ...WINDOWS, ...PANELS })) {
@@ -115,12 +149,7 @@ for (const [name, find] of Object.entries(WINDOWS)) {
     test(`the page behind ${name} stands still`, async ({ menu, page }) => {
         const before = await openAndCompare(page, await find(page, menu));
         await page.mouse.move(1, 1);
-        await page.mouse.wheel(0, TURN);
-        await isDrawn(page);
-        await page.keyboard.press('PageDown');
-        await isDrawn(page);
-        await hasMoved(page);
-        expect(await placesOf(page)).toEqual(before);
+        await turnAndCompare(page, before);
     });
 }
 
@@ -129,13 +158,29 @@ test('the page behind the calendar of a form stands still', async ({
 }) => {
     const calendar = page.getByRole('dialog', { name: 'Datum' });
     const before = await openAndCompare(page, {
-        address: '/catering/',
+        address: CATERING,
         opener: page.getByRole('main').getByLabel('Datum').first(),
         part: calendar,
     });
+    await calendar.getByRole('navigation').getByRole('button').last().focus();
     await calendar.hover();
-    await page.mouse.wheel(0, TURN);
-    await isDrawn(page);
-    await hasMoved(page);
-    expect(await placesOf(page)).toEqual(before);
+    await turnAndCompare(page, before);
+    await expect(calendar).toBeVisible();
+});
+
+test('the page behind a list for typed words stands still', async ({
+    menu,
+    page,
+}) => {
+    await new InventedAlgolia(page, toRecords(await menu.listed())).start();
+    const before = await openAndCompare(page, {
+        ...(await findSearch(page, menu)),
+        address: '/contact/',
+    });
+    const { input, results } = new SearchField(page);
+    await input.pressSequentially('a');
+    await expect(results).not.toHaveCount(0);
+    await results.first().hover();
+    await turnAndCompare(page, before);
+    await expect(input).toBeFocused();
 });

@@ -3,6 +3,7 @@
 import './globals.css';
 
 import { directionOf } from '@minomarkt/shared/values/locale';
+import type { ErrorInfo } from 'next/error';
 import { useEffect } from 'react';
 
 import { ErrorNumber } from '~/components/page/error-number';
@@ -11,14 +12,13 @@ import { LETTERS } from '~/fonts/fonts';
 import { OtherLetters } from '~/fonts/other-letters';
 import { errorNumber } from '~/lib/error-number';
 import { pageFaults } from '~/lib/i18n/page-faults';
+import { useRetry } from '~/lib/use-retry';
 
-interface Fault {
-    readonly error: Error;
-}
-
-export default function GlobalError({ error }: Fault) {
-    const { general, locale, number: label, retry, title } = pageFaults();
+export default function GlobalError({ error, retry }: ErrorInfo) {
+    const faults = pageFaults();
+    const { locale, title } = faults;
     const number = errorNumber(error);
+    const { isRetrying, isWaiting, tryAgain } = useRetry(retry);
 
     useEffect(() => {
         if (number === null) {
@@ -35,13 +35,25 @@ export default function GlobalError({ error }: Fault) {
                 <title>{title}</title>
                 <main className="mx-auto flex min-h-dvh max-w-prose flex-col items-center justify-center gap-space-20-24 px-space-16-20 text-center">
                     <h1 className="text-27-32 font-extrabold desktop:text-40-48">
-                        {general}
+                        {faults.general}
                     </h1>
-                    <Button onClick={() => window.location.reload()}>
-                        {retry}
-                    </Button>
+                    <div>
+                        <Button
+                            aria-busy={isRetrying}
+                            aria-disabled={isRetrying}
+                            onClick={tryAgain}
+                        >
+                            {faults.retry}
+                        </Button>
+                        <p
+                            className="text-16-18 font-medium text-primary-700 not-empty:mt-3"
+                            role="status"
+                        >
+                            {isWaiting && faults.noInternet}
+                        </p>
+                    </div>
                     {number !== null && (
-                        <ErrorNumber label={label} number={number} />
+                        <ErrorNumber label={faults.number} number={number} />
                     )}
                 </main>
             </body>

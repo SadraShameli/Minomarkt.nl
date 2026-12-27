@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useAskAgain } from '~/admin/lib/fresh';
 import { FileKind, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 import { JobFilter, showJobs } from '~/admin/lib/printing/show-jobs';
 import { usePrintBoard } from '~/admin/lib/printing/use-print-board';
@@ -23,6 +24,7 @@ export default function PrintingPage() {
     const { t } = useTranslation('printing');
     const { board, isFetching, isOld, isSessionOver, now, readAt, refetch } =
         usePrintBoard();
+    const { askAgain, isAsking } = useAskAgain(refetch);
     const [filter, setFilter] = useState<JobFilter>(JobFilter.Queue);
     const [words, setWords] = useState('');
     const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -49,8 +51,10 @@ export default function PrintingPage() {
                 <div className="flex flex-wrap items-center gap-4">
                     <SoundSwitch jobs={board?.jobs} />
                     <Button
-                        disabled={isFetching && board === undefined}
-                        onClick={() => void refetch()}
+                        isLoading={
+                            isAsking || (isFetching && board === undefined)
+                        }
+                        onClick={() => void askAgain()}
                         size="small"
                         variant="secondary"
                     >

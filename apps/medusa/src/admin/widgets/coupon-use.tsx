@@ -17,6 +17,7 @@ import {
 } from '~/admin/components/coupons/read-coupons';
 import { NotRead } from '~/admin/components/not-read';
 import { Pages } from '~/admin/components/pages';
+import { hasFailed } from '~/admin/lib/fresh';
 
 const PER_PAGE = 20;
 
@@ -58,9 +59,9 @@ function Uses({ id }: { readonly id: string }) {
     const { t } = useTranslation('coupons');
     const [page, setPage] = useState(1);
     const query = useCoupon(id, page);
-    const { data: coupon, isError } = query;
+    const { data: coupon } = query;
 
-    if (isError) {
+    if (hasFailed(query)) {
         return (
             <Container>
                 <NotRead query={query} />

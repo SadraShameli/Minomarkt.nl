@@ -82,6 +82,7 @@ export function List({
     ...props
 }: ListProps) {
     const t = useTranslations('common.list');
+    const faults = useTranslations('faults');
     const router = useRouter();
     const root = useRef<HTMLDivElement>(null);
     const owesStep = useRef(false);
@@ -100,7 +101,7 @@ export function List({
 
     const move = (address: string, step: ListStep) => {
         if (!navigator.onLine) {
-            complain(t('noInternet'));
+            complain(faults('noInternet'));
             return;
         }
         setLate(false);

@@ -14,6 +14,7 @@ import {
 import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { NotRead } from '~/admin/components/not-read';
 import { FieldFrame } from '~/admin/components/settings/field-frame';
+import { hasFailed } from '~/admin/lib/fresh';
 import { DaysAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
@@ -205,7 +206,7 @@ export function PickupDays() {
             <Text className="text-ui-fg-subtle" size="small">
                 {t('notices.pickup.days')}
             </Text>
-            {known.isError && <NotRead query={known} />}
+            {hasFailed(known) && <NotRead query={known} />}
             {data?.planned.length === 0 && (
                 <Text>{t('notices.pickup.noDays')}</Text>
             )}

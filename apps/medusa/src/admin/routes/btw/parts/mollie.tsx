@@ -1,5 +1,5 @@
 import { Button, Container, Heading, Text } from '@medusajs/ui';
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,15 +12,15 @@ const ADDRESS = '/admin/shop/tax/mollie';
 export function Mollie({ period }: { readonly period: Period | null }) {
     const { t } = useTranslation('reports');
     const client = useQueryClient();
+    const queryKey = [...REPORTS_KEY, addressOf(ADDRESS, { ...period })];
+    const isAsking = useIsFetching({ queryKey }) > 0;
     const [asked, setAsked] = useState<Period | null>(null);
     const isShown =
         asked !== null && asked.from === period?.from && asked.to === period.to;
 
     async function compare(): Promise<void> {
         setAsked(period);
-        await client.invalidateQueries({
-            queryKey: [...REPORTS_KEY, addressOf(ADDRESS, { ...period })],
-        });
+        await client.invalidateQueries({ queryKey });
     }
 
     return (
@@ -32,6 +32,7 @@ export function Mollie({ period }: { readonly period: Period | null }) {
                 </Text>
                 <Button
                     disabled={period === null}
+                    isLoading={isAsking}
                     onClick={() => void compare()}
                     size="small"
                     variant="secondary"

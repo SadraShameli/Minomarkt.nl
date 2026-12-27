@@ -22,13 +22,14 @@ import {
 import { FormSection } from '~/admin/components/catalogue/form-section';
 import { NumberField, SwitchField } from '~/admin/components/fields';
 import { NotRead } from '~/admin/components/not-read';
+import { hasFailed } from '~/admin/lib/fresh';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
 function OnOrOff({ dishId }: { readonly dishId: string }) {
     const query = useAvailability({ id: dishId });
-    const { data, isError, refetch } = query;
+    const { data, refetch } = query;
 
-    if (isError) {
+    if (hasFailed(query)) {
         return <NotRead query={query} />;
     }
     const item = data?.found.find(({ id }) => id === dishId);

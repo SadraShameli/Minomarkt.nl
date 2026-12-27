@@ -125,7 +125,7 @@ import { readSession } from './session';
 import { readVisitorAddress } from './visitor-address';
 
 const LONGEST_WAIT_MS = 10_000;
-const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
+export const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
 const LONGEST_WAIT_FOR_STAFF_MS = 3000;
 const LONGEST_WAIT_FOR_REPORT_MS = 2000;
 const RENEWED_AFTER_SECONDS = 60;

@@ -29,7 +29,12 @@ import { SeveralOrders } from '~/admin/components/orders/several-orders';
 import { StateBadge } from '~/admin/components/orders/state-badge';
 import { usePageWords } from '~/admin/components/pages';
 import { useQuestion } from '~/admin/components/reports/use-question';
-import { ASKS_AGAIN, LIVE_MS, LIVE_QUERY } from '~/admin/lib/fresh';
+import {
+    ASKS_AGAIN,
+    LIVE_MS,
+    LIVE_QUERY,
+    wasNeverRead,
+} from '~/admin/lib/fresh';
 import { FoundAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
@@ -218,7 +223,7 @@ export default function OrderSearch() {
         refetchInterval: ({ state }) => askEveryMs(state.data),
         ...LIVE_QUERY,
     });
-    const { data, isError, isPending } = query;
+    const { data, isPending } = query;
     const orders = data?.orders ?? [];
     const everyMs = askEveryMs(data);
     const selection = useSelection(orders);
@@ -277,7 +282,7 @@ export default function OrderSearch() {
                 chosenOf={chosenOf}
             />
             <OldContent className="mx-6 mb-4" everyMs={everyMs} query={query} />
-            {isError && data === undefined ? (
+            {wasNeverRead(query) ? (
                 <NotRead className="px-6 py-4" query={query} />
             ) : (
                 <DataTable instance={instance}>
