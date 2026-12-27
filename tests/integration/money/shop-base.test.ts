@@ -4,6 +4,7 @@ import { HiddenProduct } from '@minomarkt/medusa/src/lib/hidden-products';
 import makeShopBase from '@minomarkt/medusa/src/migration-scripts/shop-base';
 import { MOLLIE_PROVIDER_ID } from '@minomarkt/medusa/src/modules/mollie/index';
 import { VatClass } from '@minomarkt/shared/values/order';
+import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -62,7 +63,8 @@ async function read(
             fields: [...BASE[entity]],
             pagination: { order: { id: 'ASC' } },
         });
-    return data;
+    const rows: unknown[] = data;
+    return rows;
 }
 
 async function readBase(
@@ -71,7 +73,7 @@ async function readBase(
     const names = Object.keys(BASE) as (keyof typeof BASE)[];
     return Object.fromEntries(
         await Promise.all(
-            names.map(async (name) => [name, await read(scope, name)]),
+            names.map(async (name) => [name, await read(scope, name)] as const),
         ),
     );
 }
@@ -86,19 +88,20 @@ afterAll(async () => {
 
 describe('the first set-up of a shop', () => {
     it('sells in euro with VAT in the price, in one region', async () => {
+        const bothProviders: unknown = expect.toSatisfy(
+            (providers: { id: string }[]) =>
+                providers
+                    .map(({ id }) => id)
+                    .toSorted()
+                    .join(',') ===
+                [MOLLIE_PROVIDER_ID, 'pp_system_default'].join(','),
+        );
         expect(await read(shop.scope, 'region')).toEqual([
-            expect.objectContaining({
+            like.objectContaining({
                 automatic_taxes: true,
-                countries: [expect.objectContaining({ iso_2: 'nl' })],
+                countries: [like.objectContaining({ iso_2: 'nl' })],
                 currency_code: 'eur',
-                payment_providers: expect.toSatisfy(
-                    (providers: { id: string }[]) =>
-                        providers
-                            .map(({ id }) => id)
-                            .toSorted()
-                            .join(',') ===
-                        [MOLLIE_PROVIDER_ID, 'pp_system_default'].join(','),
-                ),
+                payment_providers: bothProviders,
             }),
         ]);
         const preferences = await read(shop.scope, 'price_preference');
@@ -110,7 +113,7 @@ describe('the first set-up of a shop', () => {
 
     it('has a low and a high VAT rate without a default', async () => {
         expect(await read(shop.scope, 'tax_region')).toEqual([
-            expect.objectContaining({
+            like.objectContaining({
                 country_code: 'nl',
                 provider_id: 'tp_vat_vat',
             }),
@@ -118,9 +121,9 @@ describe('the first set-up of a shop', () => {
         const rates = await read(shop.scope, 'tax_rate');
         expect(rates).toHaveLength(2);
         expect(rates).toEqual(
-            expect.arrayContaining(
+            like.arrayContaining(
                 Object.values(VatClass).map((code) =>
-                    expect.objectContaining({
+                    like.objectContaining({
                         code,
                         is_default: false,
                         rate: null,
@@ -140,17 +143,17 @@ describe('the first set-up of a shop', () => {
         expect(await read(shop.scope, 'stock_location')).toHaveLength(1);
         expect(await read(shop.scope, 'shipping_profile')).toHaveLength(1);
         expect(await read(shop.scope, 'shipping_option')).toEqual([
-            expect.objectContaining({
+            like.objectContaining({
                 prices: [
-                    expect.objectContaining({
+                    like.objectContaining({
                         amount: 0,
                         currency_code: 'eur',
                     }),
                 ],
                 provider_id: 'manual_manual',
-                service_zone: expect.objectContaining({
-                    fulfillment_set: expect.objectContaining({
-                        location: expect.objectContaining({
+                service_zone: like.objectContaining({
+                    fulfillment_set: like.objectContaining({
+                        location: like.objectContaining({
                             id: location?.id,
                         }),
                         type: 'pickup',
@@ -171,25 +174,25 @@ describe('the first set-up of a shop', () => {
         const [region] = await shop.scope.resolve(Modules.REGION).listRegions();
         expect(otherChannels).toEqual([]);
         expect(await read(shop.scope, 'sales_channel')).toEqual([
-            expect.objectContaining({
+            like.objectContaining({
                 stock_locations: [
-                    expect.objectContaining({ id: location?.id }),
+                    like.objectContaining({ id: location?.id }),
                 ],
             }),
         ]);
         expect(await read(shop.scope, 'api_key')).toEqual([
-            expect.objectContaining({
-                sales_channels: [expect.objectContaining({ id: channel?.id })],
+            like.objectContaining({
+                sales_channels: [like.objectContaining({ id: channel?.id })],
                 type: 'publishable',
             }),
         ]);
         expect(await read(shop.scope, 'store')).toEqual([
-            expect.objectContaining({
+            like.objectContaining({
                 default_location_id: location?.id,
                 default_region_id: region?.id,
                 default_sales_channel_id: channel?.id,
                 supported_currencies: [
-                    expect.objectContaining({
+                    like.objectContaining({
                         currency_code: 'eur',
                         is_default: true,
                     }),
@@ -202,15 +205,15 @@ describe('the first set-up of a shop', () => {
         const products = await read(shop.scope, 'product');
         expect(products).toHaveLength(2);
         expect(products).toEqual(
-            expect.arrayContaining([
-                expect.objectContaining({
+            like.arrayContaining([
+                like.objectContaining({
                     handle: HiddenProduct.Choices,
                     variants: [],
                 }),
-                expect.objectContaining({
+                like.objectContaining({
                     handle: HiddenProduct.Deposit,
                     variants: [
-                        expect.objectContaining({ manage_inventory: false }),
+                        like.objectContaining({ manage_inventory: false }),
                     ],
                 }),
             ]),
