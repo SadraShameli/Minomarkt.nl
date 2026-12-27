@@ -24,7 +24,7 @@ import {
     FOLDER_SETTINGS,
     nameFoldersInDutch,
 } from '~/content/folders/settings';
-import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
+import { unknownErrorInDutch } from '~/content/hooks/refuse-file';
 import { globals } from '~/content/lists/globals';
 import { redirects } from '~/content/plugins/redirects';
 import { refresh } from '~/content/plugins/refresh';

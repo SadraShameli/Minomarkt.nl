@@ -2,17 +2,18 @@ import type { GroceryStoreLeaf } from 'schema-dts';
 
 import type { PhotoView } from '~/server/photo';
 
-import { nodeId, NodeName } from './ids';
-import { localBusiness } from './local-business';
 import { weekHours } from './opening-hours';
 import {
     CURRENCY,
     fullAddress,
+    localBusiness,
+    nodeId,
+    NodeName,
     photoAddress,
     type ShopFacts,
     STORE_NAME,
+    withoutEmpty,
 } from './shop-facts';
-import { withoutEmpty } from './without-empty';
 
 const PRICE_RANGE = '€';
 

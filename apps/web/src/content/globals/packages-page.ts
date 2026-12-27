@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
-import { GLOBAL_ACCESS } from '~/content/access/global';
+import { GLOBAL_ACCESS } from '~/content/access';
 import { shopItem, ShopItemKind } from '~/content/fields/shop-items';
 import {
     PackagesText,

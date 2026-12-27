@@ -2,7 +2,7 @@ import * as z from 'zod';
 
 import { readArticles } from '~/server/content';
 import { ArticleCards } from '~/views/parts/article-card';
-import { cardsOf } from '~/views/parts/article-cards';
+import { cardsOf } from '~/views/parts/article-facts';
 import { Words } from '~/views/parts/block-values';
 import { Section } from '~/views/parts/section';
 import type { BlockProps } from '~/views/types';

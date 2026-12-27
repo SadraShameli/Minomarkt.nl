@@ -3,8 +3,10 @@ import {
     type BoardScreen,
     isForTv,
 } from '~/features/menu-designs/board/screens';
-import { FileType } from '~/features/menu-designs/format/file-type';
-import type { ScreenTheme } from '~/features/menu-designs/format/screen-format';
+import {
+    FileType,
+    type ScreenTheme,
+} from '~/features/menu-designs/format/screen-format';
 
 import { menuFileName } from './file-names';
 

@@ -7,7 +7,7 @@ import type {
 } from 'payload';
 import * as z from 'zod';
 
-import { CONTENT_ACCESS } from '~/content/access/content';
+import { CONTENT_ACCESS } from '~/content/access';
 import { LinkKind, linkTarget, newTab } from '~/content/fields/link';
 import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
+import { unknownErrorInDutch } from '~/content/hooks/refuse-file';
 
 function answerTo(message: string) {
     return unknownErrorInDutch({

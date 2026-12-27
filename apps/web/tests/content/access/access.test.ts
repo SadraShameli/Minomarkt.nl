@@ -2,10 +2,12 @@ import { Role } from '@minomarkt/shared/values/people';
 import type { AccessArgs, PayloadRequest } from 'payload';
 import { describe, expect, it, vi } from 'vitest';
 
-import { nobody } from '~/content/access/nobody';
-import { ownerOnly } from '~/content/access/owner';
-import { ownerOrPlannedJob } from '~/content/access/planned-job';
-import { ownerOrPublishedFile } from '~/content/access/published-file';
+import {
+    nobody,
+    ownerOnly,
+    ownerOrPlannedJob,
+    ownerOrPublishedFile,
+} from '~/content/access';
 import { users } from '~/content/collections/users';
 
 vi.mock('~/environment', () => ({ environment: {} }));

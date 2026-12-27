@@ -1,6 +1,6 @@
 import type { GlobalConfig, RelationshipField } from 'payload';
 
-import { GLOBAL_ACCESS } from '~/content/access/global';
+import { GLOBAL_ACCESS } from '~/content/access';
 import { PAGE_LINKS } from '~/content/page-link-list';
 import { GLOBAL_VERSIONS } from '~/content/versions';
 

@@ -22,7 +22,7 @@ import {
     type BoardScreen,
     toBoard,
 } from '~/features/menu-designs/board/screens';
-import { FileType } from '~/features/menu-designs/format/file-type';
+import { FileType } from '~/features/menu-designs/format/screen-format';
 
 import { onlyDesign, printDesign, tvDesign } from './sample-board';
 

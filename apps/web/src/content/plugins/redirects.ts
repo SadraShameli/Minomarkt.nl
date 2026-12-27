@@ -2,7 +2,7 @@ import { redirectsPlugin } from '@payloadcms/plugin-redirects';
 import type { CollectionAfterChangeHook, Condition, Field } from 'payload';
 import * as z from 'zod';
 
-import { CONTENT_ACCESS } from '~/content/access/content';
+import { CONTENT_ACCESS } from '~/content/access';
 import { ownAddress } from '~/content/fields/link';
 import { shopItem } from '~/content/fields/shop-items';
 import { refuseCircle } from '~/content/hooks/moved-addresses';

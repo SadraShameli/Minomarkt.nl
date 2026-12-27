@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import type { DownloadRequest } from '~/features/menu-designs/board/board-state';
 import { filesToMake } from '~/features/menu-designs/files/files-to-make';
-import { FileType } from '~/features/menu-designs/format/file-type';
-import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
+import {
+    FileType,
+    ScreenTheme,
+} from '~/features/menu-designs/format/screen-format';
 
 import { printDesign, tvDesign } from '../board/sample-board';
 

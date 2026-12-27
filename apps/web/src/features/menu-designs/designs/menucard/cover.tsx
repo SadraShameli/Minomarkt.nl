@@ -5,8 +5,7 @@ import { Sheet } from '~/features/menu-designs/kit/sheet';
 import { pickupGroup } from '~/features/menu-designs/menu/business';
 import { withDots, word } from '~/features/menu-designs/words';
 
-import { CARD, LABEL, QUIET } from './looks';
-import type { CardSource } from './source';
+import { CARD, type CardSource, LABEL, QUIET } from './card-page';
 
 export function Cover({ menu, values }: CardSource) {
     const { business } = menu;

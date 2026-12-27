@@ -7,10 +7,15 @@ import {
 import { PriceBadge } from '~/features/menu-designs/kit/price-badge';
 import { sectionsOf } from '~/features/menu-designs/menu/sections';
 
-import { CardColumn, CardDivider, CardPage } from './card-page';
+import {
+    CardColumn,
+    CardDivider,
+    CardPage,
+    type CardSource,
+    LABEL,
+    QUIET,
+} from './card-page';
 import { CardSections } from './card-section';
-import { LABEL, QUIET } from './looks';
-import type { CardSource } from './source';
 
 export function GrillPage({ menu, values }: CardSource) {
     const leftIds = values.menucard_grill_left_categories;

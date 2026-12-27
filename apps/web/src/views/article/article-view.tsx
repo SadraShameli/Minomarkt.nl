@@ -17,8 +17,7 @@ import {
 } from '~/server/content';
 import { readMenu, readSettings } from '~/server/shop';
 import { ArticleCards } from '~/views/parts/article-card';
-import { cardsOf } from '~/views/parts/article-cards';
-import { changedOn, readingTime } from '~/views/parts/article-facts';
+import { cardsOf, changedOn, readingTime } from '~/views/parts/article-facts';
 import { PanelTitle } from '~/views/parts/panel-title';
 import { readArticleBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { ReadingLine } from '~/views/parts/reading-line';

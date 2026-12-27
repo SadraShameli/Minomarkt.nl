@@ -8,8 +8,10 @@ import {
     writeFault,
 } from '~/features/menu-designs/files/design-page';
 import { menuFileName } from '~/features/menu-designs/files/file-names';
-import { FileType } from '~/features/menu-designs/format/file-type';
-import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
+import {
+    FileType,
+    ScreenTheme,
+} from '~/features/menu-designs/format/screen-format';
 
 describe('the name of a menu file', () => {
     it.each([

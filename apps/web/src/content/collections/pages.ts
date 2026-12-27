@@ -1,7 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { CONTENT_ACCESS } from '~/content/access/content';
-import { blocksInText } from '~/content/blocks-in-text';
+import { CONTENT_ACCESS } from '~/content/access';
 import { pageAddress } from '~/content/fields/address';
 import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
@@ -11,7 +10,7 @@ import {
     MovedCollection,
     rememberLastAddress,
 } from '~/content/hooks/moved-addresses';
-import { blocks } from '~/content/lists/blocks';
+import { blocks, blocksInText } from '~/content/lists/blocks';
 import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
 
 export const pages: CollectionConfig = {

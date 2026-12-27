@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { CONTENT_ACCESS } from '~/content/access/content';
+import { CONTENT_ACCESS } from '~/content/access';
 import { oldRecord } from '~/content/fields/old-record';
 import { richText } from '~/content/fields/rich-text';
 import { VERSIONS_WITH_DRAFTS } from '~/content/versions';

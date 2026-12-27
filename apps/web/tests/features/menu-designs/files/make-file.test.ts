@@ -6,8 +6,10 @@ import { readDesignValues } from '~/features/menu-designs';
 import { DesignKey } from '~/features/menu-designs/designs/design';
 import type { MenuFile } from '~/features/menu-designs/files/file-names';
 import { makeMenuFile } from '~/features/menu-designs/files/make-file';
-import { FileType } from '~/features/menu-designs/format/file-type';
-import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
+import {
+    FileType,
+    ScreenTheme,
+} from '~/features/menu-designs/format/screen-format';
 import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
 
 import { sampleItem } from '../menu/sample-item';

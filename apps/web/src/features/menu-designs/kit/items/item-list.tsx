@@ -1,11 +1,130 @@
 import {
+    dearerSides,
     type MenuItem,
+    type MenuPrice,
+    priceForSize,
     sizeGroups,
 } from '~/features/menu-designs/menu/menu-item';
+import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { ItemRow } from './item-row';
+import { LABEL_WORDS, LabelIcon } from './legend';
 import { SizeHeader } from './size-header';
+
+export function PriceText({
+    price: { deposit, now, was },
+}: {
+    readonly price: MenuPrice;
+}) {
+    return (
+        <>
+            {was !== '' && (
+                <>
+                    <del>{was}</del>{' '}
+                </>
+            )}
+            {now}
+            {deposit !== '' && <small> {deposit}</small>}
+        </>
+    );
+}
+
+const FIXED_SPACE = '\u00A0';
+
+export function ItemName({ item }: { readonly item: MenuItem }) {
+    if (item.labels.length === 0) {
+        return item.title;
+    }
+
+    return (
+        <>
+            {item.title}
+            <span className="whitespace-nowrap">
+                {FIXED_SPACE}
+                {item.labels.map((label) => (
+                    <span
+                        aria-label={word(LABEL_WORDS[label])}
+                        className="ml-[0.36em] inline-flex size-[0.86em] align-[-0.07em] first:ml-[0.1em]"
+                        key={label}
+                        role="img"
+                    >
+                        <LabelIcon className="size-full" label={label} />
+                    </span>
+                ))}
+            </span>
+        </>
+    );
+}
+
+export function SidePrice({ item }: { readonly item: MenuItem }) {
+    return dearerSides(item).map(({ label, surcharge }) => (
+        <span
+            className="flex-none text-[length:max(var(--kit-letter-min),calc(var(--kit-side-size,calc(23*var(--kit-unit)))*var(--kit-fit,1)))] leading-[1.2] font-medium whitespace-nowrap text-kit-quiet"
+            data-slot="side-price"
+            key={label}
+        >
+            {word('price_with', label.toLocaleLowerCase('nl'), surcharge)}
+        </span>
+    ));
+}
+
+interface ItemRowProps {
+    readonly columns: readonly string[];
+    readonly isLarge: boolean;
+    readonly item: MenuItem;
+}
+
+function ItemRow({ columns, isLarge, item }: ItemRowProps) {
+    return (
+        <div
+            className={cn(
+                'grid grid-cols-[1fr_auto] gap-x-[calc(16*var(--kit-fit-unit))] gap-y-[calc(2*var(--kit-fit-unit))]',
+                isLarge
+                    ? 'py-[calc(4*var(--kit-fit-unit))] [--kit-name-start:30]'
+                    : 'py-[calc(var(--kit-item-padding,calc(8*var(--kit-unit)))*var(--kit-fit,1))]',
+            )}
+            data-slot="item"
+        >
+            <div className="flex min-w-0 items-baseline gap-[calc(12*var(--kit-fit-unit))]">
+                <span
+                    className="min-w-0 text-[length:var(--kit-name-letters)] leading-(--kit-item-leading,1.2) font-semibold wrap-break-word text-kit-ink"
+                    data-fit-name
+                >
+                    <ItemName item={item} />
+                </span>
+                <SidePrice item={item} />
+                <span
+                    aria-hidden
+                    className="min-w-[calc(16*var(--kit-fit-unit))] flex-[1_1_0%] self-center border-b-[length:calc(3*var(--kit-unit))] border-dotted border-kit-line [[data-slot=side-price]+&]:min-w-0"
+                />
+            </div>
+            <span className="col-start-2 row-start-1 flex gap-(--kit-price-gap) self-baseline text-[length:var(--kit-name-letters)] leading-(--kit-item-leading,1.2) font-bold whitespace-nowrap text-kit-heading tabular-nums">
+                {columns.length > 0 ? (
+                    columns.map((size) => (
+                        <span
+                            className="w-(--kit-price-column) text-right"
+                            key={size}
+                        >
+                            {priceForSize(item, size)}
+                        </span>
+                    ))
+                ) : (
+                    <span>
+                        <PriceText price={item.price} />
+                    </span>
+                )}
+            </span>
+            {item.description !== '' && (
+                <p
+                    className="col-span-full text-[length:max(var(--kit-letter-min),calc(var(--kit-item-meta-size,calc(23*var(--kit-unit)))*var(--kit-fit,1)))] leading-(--kit-item-meta-leading,1.3) text-pretty text-kit-quiet"
+                    data-slot="item-text"
+                >
+                    {item.description}
+                </p>
+            )}
+        </div>
+    );
+}
 
 interface ItemListProps {
     readonly columns?: readonly string[];

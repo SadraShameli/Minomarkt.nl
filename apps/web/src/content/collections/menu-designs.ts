@@ -1,6 +1,6 @@
 import type { CollectionConfig, GroupField } from 'payload';
 
-import { CONTENT_ACCESS } from '~/content/access/content';
+import { CONTENT_ACCESS } from '~/content/access';
 import { oldRecord } from '~/content/fields/old-record';
 import { designs } from '~/content/lists/designs';
 import { VERSIONS_WITH_DRAFTS } from '~/content/versions';

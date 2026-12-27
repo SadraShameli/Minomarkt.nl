@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { menucardSettings } from '~/content/designs/menucard';
+import type { DesignSource } from '~/features/menu-designs/designs/design';
 import { Legend } from '~/features/menu-designs/kit/items/index';
 import { ShopLogo } from '~/features/menu-designs/kit/photos';
 import { Sheet } from '~/features/menu-designs/kit/sheet';
@@ -7,7 +9,16 @@ import type { Business } from '~/features/menu-designs/menu/business';
 import { withDots, word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
-import { CARD } from './looks';
+export type CardSource = DesignSource<typeof menucardSettings>;
+
+export const CARD =
+    'flex [--kit-item-meta-leading:1.2] [--kit-item-meta-size:10.5px] [--kit-item-padding:2px] [--kit-item-price-gap:4px] [--kit-scale:0.43] [--kit-title-color:var(--kit-ink)] [--kit-title-size:18px]';
+
+export const LABEL = 'text-[12px] font-bold text-kit-heading';
+
+export const QUIET = 'text-[12px] leading-[1.35] font-medium text-kit-quiet';
+
+export const STRONG = 'text-[13px] leading-[1.3] font-semibold text-kit-ink';
 
 const TWO_COLUMNS =
     'grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-[9px]';

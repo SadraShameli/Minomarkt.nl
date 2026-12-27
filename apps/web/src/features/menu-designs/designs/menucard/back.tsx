@@ -14,9 +14,8 @@ import { sectionsOf } from '~/features/menu-designs/menu/sections';
 import { withDots, word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
+import { CARD, type CardSource, LABEL, QUIET, STRONG } from './card-page';
 import { CardSections, SplitSections } from './card-section';
-import { CARD, LABEL, QUIET, STRONG } from './looks';
-import type { CardSource } from './source';
 
 function Block({
     children,

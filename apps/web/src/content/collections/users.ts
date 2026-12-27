@@ -1,7 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { nobody } from '~/content/access/nobody';
-import { ownerOnly } from '~/content/access/owner';
+import { nobody, ownerOnly } from '~/content/access';
 import { medusaStaff } from '~/content/sign-in/strategy';
 
 export const users: CollectionConfig = {

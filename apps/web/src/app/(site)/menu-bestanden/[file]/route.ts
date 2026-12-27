@@ -11,7 +11,7 @@ import {
 } from '~/features/menu-designs/files/file-fault';
 import { menuFileName } from '~/features/menu-designs/files/file-names';
 import { makeMenuFile } from '~/features/menu-designs/files/make-file';
-import { FileType } from '~/features/menu-designs/format/file-type';
+import { FileType } from '~/features/menu-designs/format/screen-format';
 import { loadDesigns } from '~/features/menu-designs/menu/load-designs';
 
 const HEADERS = {

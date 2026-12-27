@@ -4,7 +4,7 @@ import * as z from 'zod';
 
 import { environment } from '~/environment';
 import { DESIGNS } from '~/features/menu-designs/designs/registry';
-import { FileType } from '~/features/menu-designs/format/file-type';
+import { FileType } from '~/features/menu-designs/format/screen-format';
 import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
 
 import { designPagePath, PageFaultKind, readFault } from './design-page';
