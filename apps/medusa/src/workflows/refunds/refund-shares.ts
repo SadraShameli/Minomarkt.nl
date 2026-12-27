@@ -109,17 +109,17 @@ export function sharesAtBank(
 export async function readSharesAtBank(
     scope: MedusaContainer,
     orderId: string,
+    exceptId?: string,
 ): Promise<LineAmounts[]> {
     const service = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
     const payments = await service.listMolliePayments(
         { order_id: orderId },
         { select: ['id'] },
     );
-    return sharesAtBank(
-        await service.listChargebacks({
-            mollie_payment_id: payments.map(({ id }) => id),
-        }),
-    );
+    const chargebacks = await service.listChargebacks({
+        mollie_payment_id: payments.map(({ id }) => id),
+    });
+    return sharesAtBank(chargebacks.filter(({ id }) => id !== exceptId));
 }
 
 function refundedOf(line: LineRow): RefundedColumns {

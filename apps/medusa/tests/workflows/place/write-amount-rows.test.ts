@@ -281,6 +281,7 @@ class PathOrder {
 
     move(newRate: number): void {
         const moved = moveAmounts({
+            atBank: [],
             lines: this.lines,
             rows: this.rows,
             newVatRates: new Map(

@@ -23,6 +23,7 @@ import {
 import {
     addColumns,
     isWithoutAmounts,
+    NO_AMOUNTS,
     oppositeRows,
     subtractColumns,
     subtractRows,
@@ -51,10 +52,11 @@ import {
 import { discountOnOrder } from './points.ts';
 import {
     addCoupons,
+    leftOfLines,
+    NOTHING_CHARGED_BACK,
     type OrderedLine,
     shareOfNet,
     subtractCoupons,
-    withMoneyBack,
 } from './refund-amounts.ts';
 
 export type ChangedLine = OrderedLine & {
@@ -521,12 +523,22 @@ function addCouponTotals(
     }));
 }
 
+function moneyBackOn(line: ChangedLine | undefined) {
+    return (
+        line && {
+            refundedPieces: line.refundedPieces,
+            refunded: line.refunded,
+            refundedCoupons: line.refundedCoupons,
+            chargedBack: line.chargedBack,
+        }
+    );
+}
+
 export function changeAmounts(input: ChangeInput): ChangeAmounts {
     const { newOrder } = input;
-    const linesBefore = input.lines.map(withMoneyBack);
-    checkRefunded(linesBefore, newOrder);
+    checkRefunded(input.lines, newOrder);
 
-    const oldLines = freezeMoneyWithoutPieces(linesBefore, newOrder);
+    const oldLines = freezeMoneyWithoutPieces(input.lines, newOrder);
     const frozen = { ...input, lines: oldLines };
     const refunded = refundedSavings(frozen);
     const restLines = goodsLeft(oldLines, newOrder);
@@ -562,11 +574,20 @@ export function changeAmounts(input: ChangeInput): ChangeAmounts {
         newOrder.points,
     );
 
-    return {
-        amounts,
-        rows: subtractRows(lines, oldLines),
-        differenceCents: amounts.total.netCents - sumColumns(oldLines).netCents,
-    };
+    const rows = subtractRows(
+        leftOfLines(
+            lines.map((line) => ({
+                refundedPieces: 0,
+                refunded: NO_AMOUNTS,
+                refundedCoupons: [],
+                chargedBack: NOTHING_CHARGED_BACK,
+                ...moneyBackOn(findLine(input.lines, line.lineId, line.part)),
+                ...line,
+            })),
+        ),
+        leftOfLines(input.lines),
+    );
+    return { amounts, rows, differenceCents: sumColumns(rows).netCents };
 }
 
 function takePartOfRows(

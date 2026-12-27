@@ -20,11 +20,7 @@ export {
     requiredChoicesCents,
     surchargeOf,
 } from './lowest-price.ts';
-export {
-    giveBackChargeback,
-    giveBackRefund,
-    moveAmounts,
-} from './move-amounts.ts';
+export { giveBackRefund, moveAmounts } from './move-amounts.ts';
 export { packageSaving } from './packages.ts';
 export { centsForPieces, pricesOfPieces } from './pieces.ts';
 export {
@@ -45,5 +41,6 @@ export {
     refundAmounts,
     type RefundPart,
     shareOfLines,
+    withChargedBack,
 } from './refund-amounts.ts';
-export { takeOffReturned } from './returned-amounts.ts';
+export { returnedAmounts } from './returned-amounts.ts';

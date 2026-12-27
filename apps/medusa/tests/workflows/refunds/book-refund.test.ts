@@ -1,8 +1,9 @@
 import {
-    moveAmounts,
+    lineAmountsOf,
+    type OrderedLine,
     refundAmounts,
     type RefundPart,
-    sumPerRate,
+    withChargedBack,
 } from '@minomarkt/money';
 import { subtractRows } from '@minomarkt/money/src/columns';
 import {
@@ -23,20 +24,18 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-    ledgerRowOf,
-    type NewAmountRows,
-    type StoredRow,
+import type {
+    NewAmountRows,
+    StoredRow,
 } from '~/workflows/place/write-amount-rows';
 import {
-    bookReturn,
     leftAfterReversal,
     owedAfterReturn,
     rowsOfChargeback,
+    rowsOfReturn,
     sharesToBook,
 } from '~/workflows/refunds/book-chargeback';
 import { rowsOfRefund } from '~/workflows/refunds/book-refund';
-import { withChargedBack } from '~/workflows/refunds/coded-lines';
 import {
     refundedColumns,
     type RefundRow,
@@ -301,126 +300,67 @@ describe('rowsOfChargeback', () => {
     });
 });
 
-describe('money of a bank that comes back after a move', () => {
-    const [REVERSED_ON, NEW_RATE] = ['2027-02-10', 1000];
-    const saved = {
-        id: 'chargeb_moved',
-        mollie_id: 'chb_moved',
+describe('rowsOfReturn', () => {
+    const shares = LINES.filter(({ lineId }) => lineId === 'soup').map(
+        (line) => ({ ...lineAmountsOf(line), pieces: 0 }),
+    );
+    const chargeback = {
+        id: 'chargeb_returned',
+        mollie_id: 'chb_returned',
         mollie_payment_id: 'payment',
-        amount_cents: 1000,
+        amount_cents: 550,
         charged_back_on: '2027-01-08',
         reversed_on: null,
-        lines: null,
+        lines: shares,
         created_at: DAY,
         updated_at: DAY,
         deleted_at: null,
     };
-    const shares = sharesToBook(saved, LINES, SALE);
-    const chargeback = { ...saved, lines: shares };
-    const booked = [
-        ...SALE,
-        ...store(rowsOfChargeback(chargeback, 'order_invented', shares, SALE)),
-    ];
-    const atBank = withChargedBack(LINES, shares);
-    const moved = moveAmounts({
-        lines: atBank,
-        rows: booked.map(ledgerRowOf),
-        newVatRates: new Map(
-            LINES.map(({ lineId }) => [lineId, NEW_RATE] as const),
-        ),
-    });
-    const correct = (
-        lines = moved.lines,
-        changes: Partial<Parameters<typeof bookReturn>[1]> = {},
-    ) =>
-        bookReturn(
-            chargeback,
-            {
-                bookedOn: REVERSED_ON,
-                isCancelled: false,
-                orderId: 'order_invented',
-                pieceCents: new Map(
-                    LINES.map(({ grossCents, lineId, pieces }) => [
-                        lineId,
-                        grossCents / pieces,
-                    ]),
-                ),
-                ...changes,
-            },
-            lines,
-            booked,
+    const booking = { bookedOn: '2027-02-10', orderId: 'order_invented' };
+    const rowsFor = (lines: readonly OrderedLine[]) =>
+        rowsOfReturn(chargeback, booking, lines, []).map(
+            ({ bookedOn, kind, rows, sourceId }) => ({
+                bookedOn,
+                kind,
+                sourceId,
+                sums: rows.map(({ netCents, vatCents, vatRate }) => [
+                    vatRate,
+                    netCents,
+                    vatCents,
+                ]),
+            }),
         );
-    const sumsOf = ({ rows }: ReturnType<typeof bookReturn>) =>
-        rows.map(({ bookedOn, kind, rows: written, sourceId }) => ({
-            bookedOn,
-            kind,
-            sourceId,
-            sums: sumPerRate(written).map(({ netCents, vatCents, vatRate }) => [
-                vatRate,
-                netCents,
-                vatCents,
-            ]),
-        }));
+    const booked = { bookedOn: '2027-02-10', sourceId: chargeback.id };
 
-    it('is sold again at the new rate, on the day it came back', () => {
-        const back = correct();
-        expect(sumsOf(back)).toEqual([
-            {
-                bookedOn: REVERSED_ON,
-                kind: AmountRowKind.Reversed,
-                sourceId: chargeback.id,
-                sums: [[900, -1000, -82]],
-            },
-            {
-                bookedOn: REVERSED_ON,
-                kind: AmountRowKind.Sale,
-                sourceId: chargeback.id,
-                sums: [[NEW_RATE, 1000, 91]],
-            },
-        ]);
-        expect(
-            back.lines.reduce((sum, { vatCents }) => sum + vatCents, 0),
-        ).toBe(227);
+    it('writes nothing for an order that stayed the same', () => {
+        expect(rowsFor(LINES)).toEqual([]);
     });
 
-    it('corrects the same VAT when the work starts again', () => {
-        const vatOf = ({ lines }: ReturnType<typeof bookReturn>) =>
-            lines.map(({ vatCents }) => vatCents);
-        const first = vatOf(correct());
-        const again = moved.lines.map((line, place) => ({
-            ...line,
-            vatCents: first[place] ?? 0,
-        }));
-        expect(vatOf(correct(again))).toEqual(first);
-    });
-
-    it('changes nothing for the same dishes at the same rate', () => {
-        expect(correct(atBank)).toEqual({ lines: [], rows: [] });
-    });
-
-    it('takes its part of a dish that is gone off the order', () => {
-        const without = atBank.map((line) =>
-            line.lineId === 'soup'
-                ? { ...line, ...line.chargedBack, pieces: 0 }
-                : line,
-        );
-        const share = shares.find(({ lineId }) => lineId === 'soup');
-        const back = correct(without);
-        expect(sumsOf(back)).toEqual([
+    it('takes a dish that is gone off, on the day of the bank', () => {
+        const without = LINES.filter(({ lineId }) => lineId !== 'soup');
+        expect(rowsFor(without)).toEqual([
             {
-                bookedOn: REVERSED_ON,
+                ...booked,
                 kind: AmountRowKind.Change,
-                sourceId: chargeback.id,
-                sums: [[900, -(share?.netCents ?? 0), -(share?.vatCents ?? 0)]],
+                sums: [[900, -550, -45]],
             },
         ]);
-        expect(
-            back.lines.find(({ lineId }) => lineId === 'soup'),
-        ).toMatchObject({ grossCents: 0, netCents: 0, vatCents: 0 });
-        expect(correct(without, { isCancelled: true })).toEqual({
-            lines: [],
-            rows: [],
-        });
+    });
+
+    it('sells the money again at the rate of another day', () => {
+        const moved = LINES.map((line) => ({
+            ...line,
+            vatRate: 1000,
+            vatCents: Math.round(line.netCents / 11),
+        }));
+        expect(rowsFor(moved)).toEqual([
+            {
+                ...booked,
+                kind: AmountRowKind.Reversed,
+                sums: [[900, -550, -45]],
+            },
+            { ...booked, kind: AmountRowKind.Sale, sums: [[1000, 550, 50]] },
+        ]);
     });
 });
 

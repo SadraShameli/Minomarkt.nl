@@ -1,4 +1,4 @@
-import { shareOfLines, sumPerRate } from '@minomarkt/money';
+import { shareOfLines, sumPerRate, withChargedBack } from '@minomarkt/money';
 import { subtractRows } from '@minomarkt/money/src/columns';
 import { order } from '@minomarkt/money/tests/examples';
 import {
@@ -19,7 +19,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { readProblem, throwProblem } from '~/lib/problem';
 import { addUpMoney } from '~/workflows/place/read-order-money';
-import { withChargedBack } from '~/workflows/refunds/coded-lines';
 import { type RefundRow, stillOwedOf } from '~/workflows/refunds/refund-shares';
 import {
     divideRefund,

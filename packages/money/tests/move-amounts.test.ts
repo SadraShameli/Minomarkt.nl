@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { calculateAmounts } from '../src/calculate-amounts.ts';
-import { oppositeRows, subtractRows, sumPerRate } from '../src/columns.ts';
-import {
-    giveBackChargeback,
-    giveBackRefund,
-    moveAmounts,
-} from '../src/move-amounts.ts';
+import { oppositeRows, subtractRows } from '../src/columns.ts';
+import { giveBackRefund, moveAmounts } from '../src/move-amounts.ts';
 import { refundAmounts, shareOfLines } from '../src/refund-amounts.ts';
 import { cart, order } from './examples.ts';
 import {
@@ -27,7 +23,12 @@ const newVatRates = new Map([
 
 describe('moveAmounts', () => {
     it('path 40: keeps the amounts and takes the new percentage', () => {
-        const moved = moveAmounts({ lines, rows: sale, newVatRates });
+        const moved = moveAmounts({
+            atBank: [],
+            lines,
+            rows: sale,
+            newVatRates,
+        });
         expect(moved.reversedRows).toMatchObject([
             { vatRate: 900, netCents: -2500, vatCents: -206 },
         ]);
@@ -50,6 +51,7 @@ describe('moveAmounts', () => {
             }),
         );
         const moved = moveAmounts({
+            atBank: [],
             lines: afterRefund(lines, refund),
             rows: [
                 ...sale,
@@ -80,6 +82,7 @@ describe('moveAmounts', () => {
             }),
         );
         const moved = moveAmounts({
+            atBank: [],
             lines: afterRefund(lines, refund),
             rows: sale,
             newVatRates,
@@ -91,9 +94,10 @@ describe('moveAmounts', () => {
         ]);
     });
 
-    it('leaves what the bank took back at the old percentage', () => {
+    it('counts again only over what the bank left', () => {
         const back = shareOfLines(lines, 1000);
         const moved = moveAmounts({
+            atBank: back,
             lines: afterChargeback(lines, back),
             rows: [...sale, ...ledger('chargeback', 'one', oppositeRows(back))],
             newVatRates,
@@ -113,6 +117,7 @@ describe('moveAmounts', () => {
             }),
         );
         const moved = moveAmounts({
+            atBank: [],
             lines: ordered(amounts),
             rows: ledger('sale', 'order', amounts.rates),
             newVatRates: new Map([['beer', 2200]]),
@@ -124,14 +129,24 @@ describe('moveAmounts', () => {
     });
 
     it('writes no rows for an order that was not received', () => {
-        const moved = moveAmounts({ lines, rows: [], newVatRates });
+        const moved = moveAmounts({
+            atBank: [],
+            lines,
+            rows: [],
+            newVatRates,
+        });
         expect(moved.reversedRows).toEqual([]);
         expect(moved.saleRows).toEqual([]);
     });
 
     it('refuses a line without a new percentage', () => {
         expect(() =>
-            moveAmounts({ lines, rows: sale, newVatRates: new Map() }),
+            moveAmounts({
+                atBank: [],
+                lines,
+                rows: sale,
+                newVatRates: new Map(),
+            }),
         ).toThrow(RangeError);
     });
 });
@@ -149,7 +164,12 @@ describe('giveBackRefund', () => {
     });
 
     it('moves the share to the new rate, so a full refund ends at zero', () => {
-        const moved = moveAmounts({ lines: waiting, rows: sale, newVatRates });
+        const moved = moveAmounts({
+            atBank: [],
+            lines: waiting,
+            rows: sale,
+            newVatRates,
+        });
         const failed = giveBackRefund({
             lines: moved.lines,
             refundLines: refund.lines,
@@ -177,6 +197,7 @@ describe('giveBackRefund', () => {
     it('does the same for a refund that was booked before the move', () => {
         const booked = refund.parts.flatMap(({ rows }) => rows);
         const moved = moveAmounts({
+            atBank: [],
             lines: waiting,
             rows: [...sale, ...ledger('refund', 'one', booked)],
             newVatRates,
@@ -196,80 +217,5 @@ describe('giveBackRefund', () => {
                 failed.lines,
             ),
         ).toEqual([]);
-    });
-});
-
-describe('giveBackChargeback', () => {
-    const chargeBack = (amountCents: number, from = lines) =>
-        shareOfLines(from, amountCents).map((share) => ({
-            ...share,
-            pieces: 0,
-        }));
-
-    it('changes nothing when the rate is the same', () => {
-        const shares = chargeBack(1000);
-        expect(
-            giveBackChargeback({
-                lines: afterChargeback(lines, shares),
-                shares,
-            }),
-        ).toEqual({ lines, reversedRows: [], saleRows: [] });
-    });
-
-    it.each([
-        [1000, 82, 91],
-        [2500, 206, 227],
-    ])(
-        'sells the %i cents of the bank at the new rate',
-        (amountCents, oldVatCents, newVatCents) => {
-            const shares = chargeBack(amountCents);
-            const booked = ledger('chargeback', 'bank', oppositeRows(shares));
-            const moved = moveAmounts({
-                lines: afterChargeback(lines, shares),
-                rows: [...sale, ...booked],
-                newVatRates,
-            });
-            const back = giveBackChargeback({ lines: moved.lines, shares });
-            expect(sumPerRate(back.reversedRows)).toMatchObject([
-                {
-                    vatRate: 900,
-                    netCents: -amountCents,
-                    vatCents: -oldVatCents,
-                },
-            ]);
-            expect(back.saleRows).toMatchObject([
-                {
-                    vatRate: 1000,
-                    netCents: amountCents,
-                    vatCents: newVatCents,
-                },
-            ]);
-            expect(sumPerRate(back.lines)).toMatchObject([
-                { vatRate: 1000, netCents: 2500, vatCents: 227 },
-            ]);
-            expect(
-                subtractRows(
-                    [
-                        ...sale,
-                        ...moved.reversedRows,
-                        ...moved.saleRows,
-                        ...back.reversedRows,
-                        ...back.saleRows,
-                    ],
-                    back.lines,
-                ),
-            ).toEqual([]);
-        },
-    );
-
-    it('leaves another chargeback at the bank', () => {
-        const first = chargeBack(1000);
-        const once = afterChargeback(lines, first);
-        const second = chargeBack(500, once);
-        const back = giveBackChargeback({
-            lines: afterChargeback(once, second),
-            shares: first,
-        });
-        expect(back.lines).toEqual(afterChargeback(lines, second));
     });
 });

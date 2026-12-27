@@ -34,6 +34,7 @@ import {
     type WrittenRows,
 } from '~/workflows/place/write-amount-rows';
 import { readCodedLines } from '~/workflows/refunds/coded-lines';
+import { readSharesAtBank } from '~/workflows/refunds/refund-shares';
 
 const SOLD: ReadonlySet<OrderState> = new Set([
     ...TO_BE_PICKED_UP,
@@ -137,13 +138,15 @@ async function saveTogether(
 const bookTaxDay = createStep(
     'book-tax-day',
     async ({ orderId, sourceId, taxLines }: NewTaxDay, { container }) => {
-        const [lineRows, lines, { rates }, ledger] = await Promise.all([
+        const [lineRows, lines, { rates }, ledger, atBank] = await Promise.all([
             readLineRows(container, orderId),
             readCodedLines(container, orderId),
             readVatOfOrder(container, orderId),
             readLedger(container, orderId),
+            readSharesAtBank(container, orderId),
         ]);
         const moved = moveAmounts({
+            atBank,
             lines,
             newVatRates: newRates(lines, TaxLines.parse(taxLines), rates),
             rows: ledger,

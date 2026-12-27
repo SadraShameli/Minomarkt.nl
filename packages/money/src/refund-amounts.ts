@@ -15,7 +15,14 @@ import {
     sumColumns,
     sumPerRate,
 } from './columns.ts';
-import { at, divideAmount, Rounding, shareOf, sum } from './divide.ts';
+import {
+    at,
+    divideAmount,
+    Rounding,
+    shareOf,
+    sum,
+    vatInside,
+} from './divide.ts';
 
 export type ChargedBack = AmountColumns & Pick<LineAmounts, 'coupons'>;
 
@@ -132,7 +139,7 @@ function shareOfPieces(left: LineAmounts, pieces: number): AmountColumns {
     );
 }
 
-export function withColumns(
+function withColumns(
     line: LineAmounts,
     pieces: number,
     columns: AmountColumns,
@@ -198,16 +205,41 @@ function isEmpty(line: LineAmounts): boolean {
     return line.pieces === 0 && isWithoutAmounts(line);
 }
 
-export function withMoneyBack<Line extends OrderedLine>(line: Line): Line {
+export function atVatRate(share: LineAmounts, vatRate: number): LineAmounts {
+    if (share.vatRate === vatRate) {
+        return share;
+    }
+    const vatCents = vatInside(share.netCents, vatRate);
     return {
-        ...line,
-        refunded: addColumns(line.refunded, line.chargedBack),
-        refundedCoupons: addCoupons(
-            line.refundedCoupons,
-            line.chargedBack.coupons,
-        ),
-        chargedBack: NOTHING_CHARGED_BACK,
+        ...share,
+        vatRate,
+        vatCents,
+        baseCents: share.netCents - vatCents,
     };
+}
+
+export function withChargedBack<Line extends OrderedLine>(
+    lines: readonly Line[],
+    atBank: readonly LineAmounts[],
+): Line[] {
+    return lines.map((line) => {
+        const shares = atBank
+            .filter(
+                ({ lineId, part }) =>
+                    lineId === line.lineId && part === line.part,
+            )
+            .map((share) => atVatRate(share, line.vatRate));
+        return {
+            ...line,
+            chargedBack: {
+                ...sumColumns(shares),
+                coupons: addCoupons(
+                    shares.flatMap(({ coupons }) => coupons),
+                    [],
+                ),
+            },
+        };
+    });
 }
 
 export function lineAmountsOf({
@@ -220,18 +252,33 @@ export function lineAmountsOf({
     return line;
 }
 
-export function centsLeftOn(
-    lines: readonly Pick<
-        OrderedLine,
-        'chargedBack' | 'netCents' | 'refunded'
-    >[],
-): number {
-    return sum(
-        lines.map(
-            ({ chargedBack, netCents, refunded }) =>
-                netCents - refunded.netCents - chargedBack.netCents,
-        ),
-    );
+function withoutDebt(left: LineAmounts): LineAmounts {
+    const isRight =
+        left.coupons.every(({ cents }) => cents >= 0) &&
+        Object.values(subtractColumns(left, NO_AMOUNTS)).every(
+            (cents) => cents >= 0,
+        );
+    if (isRight) {
+        return left;
+    }
+    if (left.netCents <= 0) {
+        return { ...left, ...NO_AMOUNTS, coupons: [] };
+    }
+    const coupons = left.coupons.filter(({ cents }) => cents > 0);
+    const discounts = {
+        packageCents: Math.max(0, left.packageCents),
+        couponCents: sum(coupons.map(({ cents }) => cents)),
+        pointsCents: Math.max(0, left.pointsCents),
+    };
+    const vatCents = between(left.vatCents, 0, left.netCents);
+    return {
+        ...left,
+        ...discounts,
+        coupons,
+        grossCents: left.netCents + sum(Object.values(discounts)),
+        vatCents,
+        baseCents: left.netCents - vatCents,
+    };
 }
 
 function leftAfterRefunds(lines: readonly OrderedLine[]): LineAmounts[] {
@@ -247,7 +294,23 @@ function leftAfterRefunds(lines: readonly OrderedLine[]): LineAmounts[] {
 }
 
 export function leftOfLines(lines: readonly OrderedLine[]): LineAmounts[] {
-    return leftAfterRefunds(lines.map(withMoneyBack));
+    return leftAfterRefunds(lines)
+        .map((left) => {
+            const line = lines.find(
+                ({ lineId, part }) =>
+                    lineId === left.lineId && part === left.part,
+            );
+            return line === undefined
+                ? left
+                : withoutDebt(
+                      withoutPart(left, { ...line.chargedBack, pieces: 0 }),
+                  );
+        })
+        .filter((line) => !isEmpty(line));
+}
+
+export function centsLeftOn(lines: readonly OrderedLine[]): number {
+    return netOf(leftOfLines(lines));
 }
 
 function netOf(lines: readonly AmountColumns[]): number {

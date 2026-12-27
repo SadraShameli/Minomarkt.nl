@@ -59,6 +59,12 @@ describe('the line about money', () => {
         );
     });
 
+    it('says that the bank took the money of a removed dish', () => {
+        expect(textOf([2000, 1000], { differenceCents: 0 })).toBe(
+            'De klant krijgt hiervoor geen geld terug: de bank heeft het al teruggehaald.',
+        );
+    });
+
     it('says how money goes back', () => {
         expect(
             textOf([2500, 2150], {
