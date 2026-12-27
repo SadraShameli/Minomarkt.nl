@@ -38,6 +38,7 @@
     "scripts": {
         "build": "bun --bun turbo run build",
         "check": "bun run --parallel --no-exit-on-error typecheck lint format:check stylelint knip",
+        "cli": "bun run --cwd apps/medusa cli",
         "dev": "bun run local",
         "final-round": "bun infra/final-round/run.ts",
         "format": "bun fmt",
@@ -52,7 +53,6 @@
         "print:connector": "bun packages/connector/src/print-connector/main.ts",
         "print:pair": "bun packages/connector/src/print-connector/main.ts --pair",
         "printer": "bun infra/local/printer/server.ts",
-        "shop": "cd apps/medusa && bun --bun medusa exec ./src/scripts/shop.ts",
         "stylelint": "bunx --bun --no-install stylelint '**/*.css'",
         "test": "bunx --bun --no-install vitest run --project unit --project dom",
         "test:e2e": "bunx --bun --no-install playwright test --config tests/e2e/playwright.config.ts",

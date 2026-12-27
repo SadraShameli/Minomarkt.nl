@@ -5,6 +5,7 @@
     "description": "The shop system: Medusa, its worker and the staff dashboard.",
     "scripts": {
         "build": "bun --bun medusa build && cp tsconfig.server.json .medusa/server/tsconfig.json",
+        "cli": "bun --bun medusa exec ./src/cli/index.[jt]s --",
         "dev": "bun --bun medusa develop",
         "start": "bun --bun medusa start",
         "typecheck": "bun check --no-script --no-pretty"
@@ -34,6 +35,8 @@
         "@tanstack/react-query": "5.107.1",
         "algoliasearch": "catalog:",
         "altcha-lib": "catalog:",
+        "chalk": "6.0.1",
+        "citty": "0.2.2",
         "cron-parser": "5.10.4",
         "date-fns": "catalog:",
         "google-auth-library": "11.4.1",

@@ -11,12 +11,7 @@ const PROGRAM_FILE = /(?<!\.d)\.[jt]s$/;
 
 const LoadedFile = z.object({ default: z.unknown().optional() });
 
-export interface NamedFile {
-    readonly name: string;
-    readonly value: unknown;
-}
-
-export async function loadNamedFiles(folder: string): Promise<NamedFile[]> {
+export async function loadFolder(folder: string): Promise<unknown[]> {
     const entries = await readDir(folder, { ignoreMissing: true });
     const names = entries
         .map(({ name }) => name)
@@ -24,17 +19,10 @@ export async function loadNamedFiles(folder: string): Promise<NamedFile[]> {
             (name) => PROGRAM_FILE.test(name) && !isExcludedResourceFile(name),
         )
         .toSorted();
-    const loaded: NamedFile[] = [];
+    const loaded: unknown[] = [];
     for (const name of names) {
         const file: unknown = await dynamicImport(path.join(folder, name));
-        loaded.push({
-            name: path.parse(name).name,
-            value: LoadedFile.parse(file).default,
-        });
+        loaded.push(LoadedFile.parse(file).default);
     }
     return loaded;
-}
-
-export async function loadFolder(folder: string): Promise<unknown[]> {
-    return (await loadNamedFiles(folder)).map(({ value }) => value);
 }
