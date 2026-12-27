@@ -14,15 +14,18 @@ import {
 import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
 import { readLastVersionId } from '../workflows/catalogue/read-version';
 import { savePackage } from '../workflows/catalogue/save-package';
-import type {
-    ChosenPhoto,
-    PackageChange,
-} from '../workflows/catalogue/schemas';
+import type { PackageChange } from '../workflows/catalogue/schemas';
 import { readPackageContent } from '../workflows/catalogue/write-version';
-import { dateOf, newAct, readDishIds, readPhotos } from './example-shop';
+import {
+    dateOf,
+    type KnownPhoto,
+    newAct,
+    readDishIds,
+    readPhotos,
+} from './example-shop';
 
 type Container = ExecArgs['container'];
-type Photos = ReadonlyMap<PhotoKey, ChosenPhoto>;
+type Photos = ReadonlyMap<PhotoKey, KnownPhoto>;
 
 const HUNDREDTHS = 100;
 
