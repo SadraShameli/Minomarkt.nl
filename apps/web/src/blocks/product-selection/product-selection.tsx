@@ -1,14 +1,15 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
-import { ListName } from '@minomarkt/shared/values/measuring';
 import * as z from 'zod';
 
-import { canBeOrdered, DishCard, ShownDish } from '~/features/menu';
+import { canBeOrdered, ShownDish } from '~/features/menu';
 import { readMenu, readSettings } from '~/server/shop';
 import { actionsOf } from '~/views/parts/actions';
 import { LinkValue, ShopItemIds, Words } from '~/views/parts/block-values';
 import { Section } from '~/views/parts/section';
 import { answerOrNull } from '~/views/parts/shop-answer';
 import type { BlockProps } from '~/views/types';
+
+import { DishGrid } from './on-demand';
 
 const Values = z.object({
     button: LinkValue,
@@ -48,17 +49,10 @@ export async function ProductSelection({ block }: BlockProps) {
 
     return (
         <Section actions={actionsOf([button])} text={text} title={title}>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--spacing-size-190-220)),1fr))] gap-[11px] desktop:gap-4">
-                {dishes.map((dish) => (
-                    <li className="min-w-0" key={dish.id}>
-                        <DishCard
-                            depositMode={settings.ordering.depositMode}
-                            dish={dish}
-                            listName={ListName.ProductSelection}
-                        />
-                    </li>
-                ))}
-            </ul>
+            <DishGrid
+                depositMode={settings.ordering.depositMode}
+                dishes={dishes}
+            />
         </Section>
     );
 }

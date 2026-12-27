@@ -6,7 +6,7 @@ import { Enter } from '~/components/motion/enter';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { StepList } from '~/components/page/step-list';
 import { PartMessages } from '~/components/part-messages';
-import { DishRow } from '~/features/menu';
+import { LateDishRow } from '~/features/menu';
 import { PanelTitle } from '~/views/parts/panel-title';
 import { RestPanel } from '~/views/parts/rest-panel';
 import type { OuterBlockProps } from '~/views/types';
@@ -67,7 +67,7 @@ export async function WelcomeScreen({
             )}
             {favourites && favourites.dishes.length > 0 && (
                 <Panel tone={PanelTone.Sand}>
-                    <DishRow
+                    <LateDishRow
                         depositMode={welcome.depositMode}
                         dishes={favourites.dishes}
                         link={favourites.link}

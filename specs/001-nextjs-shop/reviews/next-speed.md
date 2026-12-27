@@ -1,8 +1,13 @@
 # Is the site as fast as Next.js allows?
 
-Research of 27 December 2026, on commit `788ed73ac`, Next.js 16.5.3, React 19.3.1, Payload 3.97.0. No code was changed.
+Research of the morning of 27 December 2026, on commit `788ed73ac`, Next.js 16.5.3, React 19.3.1, Payload 3.97.0. Parts 1 to 3 and 5 describe that commit. What happened since stands here and in part 4.
 
-**No.** Data is kept for 60 seconds, but every page is still made again at every visit, links outside the account load nothing ahead, and a page brings an estimated 630 to 845 kB of compressed JavaScript.
+**Better, not yet as fast as it can be.** Since the research:
+
+- A public link loads its page ahead when a pointer rests on it or the keyboard reaches it.
+- Nobody waits for renewed data: the kept answer goes out at once, for at most 1 hour ([Fresh data](../contracts/store-api.md#fresh-data)).
+- A page of Payload loads about 620 kB of compressed JavaScript instead of 845, counted from the build of 27 December 13:29. Of the 620, about 30 more go with change 2; that is worked out, not built yet.
+- Every page is still made again at every visit. That waits for change 3 or 10.
 
 ## How sure each number is
 
@@ -79,7 +84,7 @@ Counted from the shop's own cache: 735,940 bytes, 38 kB compressed, 115 dishes. 
 | Letters | 34 kB, loaded ahead; 12 kB more when needed | Good |
 | Photos | AVIF and WebP, 1 or 2 early, the rest late | Good |
 
-Contact, menu, cart and home get the same 45 files. `views/index.ts:9-42` loads each design with `dynamic()`, but Next.js says: "When a Server Component dynamically imports a Client Component, automatic code splitting is currently **not** supported" (`docs/guides/lazy-loading.md:82`). The build lists the same 33 files for all 71 parts of that route, and React loads every file in the list (`next/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js:86-95`).
+Contact, menu, cart and home get the same 45 files. `views/index.ts:9-42` loads each design with `dynamic()`, but Next.js says: "When a Server Component dynamically imports a Client Component, automatic code splitting is currently **not** supported" (`docs/guides/lazy-loading.md:82`). The build lists the same 33 files for all 71 parts of that route, and React loads every file in the list (`next/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js:86-95`). What was done about it: [change 2](#change-2-what-splits-and-what-does-not).
 
 ### Going from page to page
 
@@ -210,6 +215,22 @@ A page older than 60 seconds is then shown once more while the new one is made. 
 
 Gains are expectations until a real build is measured. Effort: S is hours, M is one or two days, L is more.
 
+| # | State on 27 December, 16:30 | Commit or reason |
+| --- | --- | --- |
+| 1 | **Done** | `f6858d451`, `28e81fa41`: after 80 ms of rest, only public pages (`lib/i18n/link.tsx`). A page loaded ahead is used for 30 seconds (`staleTimes` in `next.config.ts`). On a phone only a touch longer than that counts: links in view load nothing ahead |
+| 2 | **Done**, about 30 kB instead of 200 | `61499fe85` for the cart, the menu, the order page, the checkout, signing in and the dishes of the home page; `17d43bf36` for what was left and worth it. See below |
+| 3 | **Open** | `connection()` still stands in the layout, and `when-made.test.ts` guards it. Way A does not fit Cache Components, so first decide about 10 |
+| 4 | **Done** | `4684247e6`, `cfcd8a6a9`; the owner agreed (C83) |
+| 5 | **Done** | `d4cd3166a`, `1a3db8b5b`, `bfeecac77` |
+| 6 | **Done** | `113242253` |
+| 7 | **Open** | No `loading` file or Suspense on category, packages and search. Change 1 covers a mouse and a keyboard, and hardly a finger. Cache Components asks for the same Suspense, so do it there |
+| 8 | **Partly done, open** | `18ea33408` sends only the shown parts of a dish, `6d0abc425` each drawing once. The structured data still stands in the page twice: as HTML and in what Next.js sends to React |
+| 9 | **Done** | `ed692781f` |
+| 10 | **Open** | On trial in the branch `t3/cache-components-on-a-branch-of-its-own`, not merged |
+
+None was refused.
+
+
 | # | Change | Expected gain | Effort | Risk | Collides with |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Load a page ahead when a pointer, finger or keyboard reaches its link, as the `IntentLink` of shiftpilot, but with `prefetch={true}`, because that loads the whole page ahead, also one that is made per visit (`docs/api-reference/components/link.md:303`). On a phone at most a few main links in view. Only public pages: not account, cart, checkout or addresses that are no page | A click can show the page at once | S to M | Each one is a whole page for the server; the menu has 205 links, so never all links in view. A loaded page may be 5 minutes old: set `staleTimes.static` to 60 | Languages: links are changed there. Cart: its links stay as they are |
@@ -224,6 +245,26 @@ Gains are expectations until a real build is measured. Effort: S is hours, M is 
 | 10 | Cache Components and partial prefetching | Every page opens from a prepared part | L | Admin of Payload, Bun, freshness | All three |
 
 Do a real build and a measurement on a phone profile **before** 1, and after every change.
+
+### Change 2: what splits and what does not
+
+`dynamic()` in `views/index.ts` splits only the code of the server. A client file with `dynamic()` does split: Turbopack gives the imported file its own group of files, and the server puts a preload for them in the HTML (`next/shared/lib/lazy-dynamic/preload-chunks.js`). In the build of 13:29 the cart, the menu and the other parts of `61499fe85` stand in such groups (`react-loadable-manifest.json` of the route), outside the first load.
+
+Weighed with the module graph of the analysis of 27 December 13:04 (`next analyze export`). All designs and blocks together brought 97 kB on top of the layout, so 200 kB was never there to win. Sizes are what only that part brings:
+
+| Part | Size | Now |
+| --- | --- | --- |
+| The layers of the home page, with the scroll code of the animation library | 12 kB | Late, `views/home/on-demand.tsx` |
+| Dish cards of a chosen selection and of the welcome page | 12 kB | Late, `blocks/product-selection/on-demand.tsx` and `features/menu/on-demand.tsx` |
+| The sliding row, with its library | 11 kB | Late, `components/page/on-demand.tsx` |
+| Search, choices and pages of the list of articles | 8 kB | Stays: four parts on the first screen |
+| About 40 others | 0.1 to 4 kB each | Stay: a file of their own costs a request |
+
+Together 35 kB; packed as files about 30. The home page itself gets nothing lighter: it needs its layers. A route per kind of page would win the same and need the design of a page in the proxy, so it was not chosen.
+
+Rules for a late part: a whole part and never one per card, because each shows its own notice when its file fails; no `loading`, so the HTML of the server stays. After a click inside the site a late part asks one request more than before, while the old page stays. With Cache Components nothing changes: these are client files, and their HTML can stand in the prepared page.
+
+Not split and not a mistake: `check-page-weight.ts` counts what a route loads first. It does not count late parts, so the home page seems 12 kB lighter there and is not.
 
 ## 5. Running work
 
@@ -242,7 +283,7 @@ Do a real build and a measurement on a phone profile **before** 1, and after eve
 - That Payload 3.97 works with Cache Components after the repair in part 3.
 - That kept pages and Cache Components work in our Bun AOT build.
 - Whether every block of an article stays away from the query.
-- The gain of changes 1 to 10.
+- The gain of changes 1 to 10 in a browser. For change 2: `bun run build`, then `bun run weight` in `apps/web`, before and after `17d43bf36`.
 
 ## Sources
 
