@@ -13,6 +13,11 @@ import {
 const FIXED_SPACE = /\u00A0/g;
 
 const t = translatorIn(Locale.Dutch, 'opening');
+const DUTCH = wordsIn(Locale.Dutch);
+
+function wordsIn(locale: Locale) {
+    return { locale, t: translatorIn(locale, 'common.hours') };
+}
 
 function hours(weekday: Weekday, opens = '12:00', closes = '21:00'): DayHours {
     return { closed: false, closes, opens, weekday };
@@ -91,11 +96,23 @@ describe('openingOfDay', () => {
 });
 
 describe('hoursRows', () => {
+    it.each([
+        [Locale.English, 'Monday to Sunday'],
+        [Locale.German, 'Montag bis Sonntag'],
+        [Locale.Turkish, 'Pazartesi – Pazar'],
+        [Locale.Arabic, 'الإثنين – الأحد'],
+        [Locale.Polish, 'Poniedziałek – niedziela'],
+        [Locale.Ukrainian, 'Понеділок – неділя'],
+    ])('names the days in %s', (locale, label) => {
+        const [row] = hoursRows(EVERY_DAY, EVERY_DAY, wordsIn(locale));
+        expect(row?.label).toBe(label);
+    });
+
     it('joins equal days that follow each other', () => {
         const shop = EVERY_DAY.map((day) =>
             day.weekday === Weekday.Saturday ? { ...day, opens: '10:00' } : day,
         );
-        expect(hoursRows(EVERY_DAY, shop).map(({ label }) => label)).toEqual([
+        expect(hoursRows(EVERY_DAY, shop, DUTCH).map(({ label }) => label)).toEqual([
             'Maandag t/m vrijdag',
             'Zaterdag',
             'Zondag',
@@ -106,6 +123,7 @@ describe('hoursRows', () => {
         const rows = hoursRows(
             [hours(Weekday.Monday)],
             [{ ...hours(Weekday.Tuesday), closed: true }],
+            DUTCH,
         );
         expect(rows).toEqual([
             {

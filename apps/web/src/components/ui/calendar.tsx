@@ -1,11 +1,33 @@
 'use client';
 
+import { directionOf, type Locale } from '@minomarkt/shared/values/locale';
 import { ChevronDownIcon } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import * as React from 'react';
-import { type ChevronProps, DayPicker } from 'react-day-picker';
+import {
+    type ChevronProps,
+    DayPicker,
+    type DayPickerLocale,
+} from 'react-day-picker';
+import { arMA } from 'react-day-picker/locale/ar-MA';
+import { de } from 'react-day-picker/locale/de';
+import { enGB } from 'react-day-picker/locale/en-GB';
 import { nl } from 'react-day-picker/locale/nl';
+import { pl } from 'react-day-picker/locale/pl';
+import { tr } from 'react-day-picker/locale/tr';
+import { uk } from 'react-day-picker/locale/uk';
 
 import { cn } from '~/lib/utils';
+
+const LOCALES: Readonly<Record<Locale, DayPickerLocale>> = {
+    nl,
+    en: enGB,
+    de,
+    tr,
+    ar: arMA,
+    pl,
+    uk,
+};
 
 const stepLook =
     'grid size-touch cursor-pointer place-items-center rounded-pill transition-[background-color] hover:bg-primary-100 focus-visible:outline-offset-0 aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-primary-300';
@@ -29,10 +51,13 @@ function Calendar({
     components,
     ...props
 }: React.ComponentProps<typeof DayPicker>) {
+    const locale = useLocale();
+
     return (
         <DayPicker
             data-slot="calendar"
-            locale={nl}
+            dir={directionOf(locale)}
+            locale={LOCALES[locale]}
             className={cn(
                 'w-[min(340px,100vw-40px)] bg-white p-space-14-16 text-16-17 leading-none font-medium text-primary-950',
                 className,

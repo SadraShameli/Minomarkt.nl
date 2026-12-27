@@ -1,6 +1,7 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { cn } from '~/lib/utils';
@@ -9,12 +10,14 @@ const pageStyle =
     'flex h-11 min-w-11 items-center justify-center rounded-pill px-2 text-[16px] font-bold tabular-nums transition-colors focus-visible:rounded-pill [&[href]:hover]:bg-(--pager-hover,var(--color-primary-200)) desktop:h-12 desktop:min-w-12 desktop:px-3 desktop:text-[18px]';
 
 const stepStyle =
-    'gap-space-9-10 aria-disabled:invisible desktop:px-[18px] [&>svg]:size-5 [&>svg]:flex-none [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft';
+    'gap-space-9-10 aria-disabled:invisible desktop:px-[18px] [&>svg]:size-5 [&>svg]:flex-none [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft rtl:[&>svg]:-scale-x-100';
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
+    const t = useTranslations('common');
+
     return (
         <nav
-            aria-label="Pagina’s"
+            aria-label={t('pager.pages')}
             data-slot="pagination"
             className={cn('w-full', className)}
             {...props}
@@ -80,19 +83,21 @@ function PaginationPrevious({
     className,
     ...props
 }: Omit<React.ComponentProps<typeof PaginationLink>, 'isActive'>) {
+    const t = useTranslations('common');
+
     return (
         <PaginationLink
-            aria-label="Vorige pagina"
+            aria-label={t('pager.previousPage')}
             rel="prev"
             className={cn(
                 stepStyle,
-                'motion-safe:hover:[&>svg]:translate-x-[-0.25em]',
+                'motion-safe:hover:[&>svg]:translate-x-[-0.25em] motion-safe:rtl:hover:[&>svg]:translate-x-[0.25em]',
                 className,
             )}
             {...props}
         >
             <ArrowLeftIcon />
-            <span className="max-desktop:hidden">Vorige</span>
+            <span className="max-desktop:hidden">{t('pager.previous')}</span>
         </PaginationLink>
     );
 }
@@ -101,18 +106,20 @@ function PaginationNext({
     className,
     ...props
 }: Omit<React.ComponentProps<typeof PaginationLink>, 'isActive'>) {
+    const t = useTranslations('common');
+
     return (
         <PaginationLink
-            aria-label="Volgende pagina"
+            aria-label={t('pager.nextPage')}
             rel="next"
             className={cn(
                 stepStyle,
-                'motion-safe:hover:[&>svg]:translate-x-[0.25em]',
+                'motion-safe:hover:[&>svg]:translate-x-[0.25em] motion-safe:rtl:hover:[&>svg]:translate-x-[-0.25em]',
                 className,
             )}
             {...props}
         >
-            <span className="max-desktop:hidden">Volgende</span>
+            <span className="max-desktop:hidden">{t('pager.next')}</span>
             <ArrowRightIcon />
         </PaginationLink>
     );
