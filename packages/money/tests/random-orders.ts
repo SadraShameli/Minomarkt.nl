@@ -44,7 +44,7 @@ type RandomOrder = {
     amounts: Amounts;
     lines: ChangedLine[];
     ledger: RateAmounts[];
-    chargebacks: LineAmounts[][];
+    chargebacks: { isChanged: boolean; shares: LineAmounts[] }[];
     gotMoneyBack: boolean;
 };
 
@@ -130,16 +130,17 @@ function chargeBackSome(before: RandomOrder, random: Random): RandomOrder {
         ...before,
         lines: afterChargeback(before.lines, shares),
         ledger: subtractRows(before.ledger, shares),
-        chargebacks: [...before.chargebacks, shares],
+        chargebacks: [...before.chargebacks, { isChanged: false, shares }],
     };
 }
 
 function giveBackSome(before: RandomOrder, random: Random): RandomOrder {
     const { chargebacks, lines } = before;
-    const shares = chargebacks[random(0, chargebacks.length)];
-    if (shares === undefined) {
+    const chargeback = chargebacks[random(0, chargebacks.length)];
+    if (chargeback === undefined) {
         return before;
     }
+    const { isChanged, shares } = chargeback;
     const back = giveBackChargeback({ lines, shares });
     const after = takeOffReturned({
         lines: back.lines,
@@ -148,6 +149,11 @@ function giveBackSome(before: RandomOrder, random: Random): RandomOrder {
             before.input.lines.map((line) => [line.lineId, priceOfPiece(line)]),
         ),
     });
+    check(
+        isChanged || before.gotMoneyBack || after.rows.length === 0,
+        'nothing is owed when no dish was taken off',
+        { rows: after.rows, lines },
+    );
     return {
         ...before,
         lines: lines.map((line, place) => ({ ...line, ...after.lines[place] })),
@@ -161,7 +167,7 @@ function giveBackSome(before: RandomOrder, random: Random): RandomOrder {
             ],
             [],
         ),
-        chargebacks: chargebacks.filter((one) => one !== shares),
+        chargebacks: chargebacks.filter((one) => one !== chargeback),
         gotMoneyBack: true,
     };
 }
@@ -304,6 +310,10 @@ function changeSome(
         amounts,
         lines,
         ledger: subtractRows([...before.ledger, ...rows], []),
+        chargebacks: before.chargebacks.map(({ shares }) => ({
+            isChanged: true,
+            shares,
+        })),
     };
 }
 

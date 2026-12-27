@@ -27,8 +27,8 @@ type PartOfGoods = { cents: number; ofCents: number };
 
 const NOTHING: PartOfGoods = { cents: 0, ofCents: 1 };
 
-function hasPieces({ pieces, refundedPieces }: OrderedLine): boolean {
-    return pieces > refundedPieces;
+function isOnOrder({ pieces }: OrderedLine): boolean {
+    return pieces > 0;
 }
 
 function leftOn(line: OrderedLine): LineAmounts {
@@ -71,7 +71,7 @@ export function takeOffReturned({
             (one) => one.lineId === lineId && one.part === part,
         );
         const left = leftOn(line);
-        const { cents, ofCents } = hasPieces(line)
+        const { cents, ofCents } = isOnOrder(line)
             ? goodsWithoutPieces(
                   lines.find(
                       (one) =>
@@ -92,7 +92,7 @@ export function takeOffReturned({
             netCents === left.netCents
                 ? left
                 : withColumns(left, 0, shareOfNet(left, netCents));
-        const gone = hasPieces(line)
+        const gone = isOnOrder(line)
             ? {
                   ...money,
                   couponCents: 0,
