@@ -15,7 +15,7 @@ describe('cn', () => {
         ['rounded-panel', 'rounded-corner-44'],
         ['text-19', 'text-24'],
         ['text-sm', 'text-16'],
-        ['leading-line-20', 'leading-line-26'],
+        ['leading-line-22', 'leading-line-60'],
         ['shadow-md', 'shadow-float'],
         ['ease-linear', 'ease-soft'],
         ['font-sans', 'font-halal'],
