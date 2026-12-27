@@ -1,4 +1,4 @@
-import { isPlacedAt, type Placed } from '@minomarkt/shared/placed';
+import { type Placed, shownAddress } from '@minomarkt/shared/placed';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishLabel, TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -219,7 +219,9 @@ export function placeOfPath(
     if (kind === undefined || address === undefined) {
         return null;
     }
-    const known = book.places[kind].find((place) => isPlacedAt(place, address));
+    const known = book.places[kind].find(
+        (place) => shownAddress(place) === address,
+    );
     return known === undefined ? null : { address: known.address, kind };
 }
 

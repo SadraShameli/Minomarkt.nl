@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { isPlacedAt } from '@minomarkt/shared/placed';
+import { isPlacedAt, shownAddress } from '@minomarkt/shared/placed';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -33,10 +33,11 @@ export async function readDutchAddress(
     address: string,
 ): Promise<string> {
     const menu = answered(await readMenu());
-    return (
-        menu[list].find((placed) => isPlacedAt(placed, address))?.address ??
-        address
-    );
+    const item = menu[list].find((placed) => isPlacedAt(placed, address));
+    if (item !== undefined && shownAddress(item) !== address) {
+        notFound();
+    }
+    return item?.address ?? address;
 }
 
 function crumbOf(record: RecordView | null, usual: Crumb): Crumb {

@@ -68,7 +68,7 @@ Google leaves the items out of `remove_from_wishlist`, because that name is not 
 
 ### Clarity
 
-The tag of Clarity fires on the custom event `statistics_allowed`, and on nothing else. The site sends that event once per load, only after a yes to statistics.
+The tag of Clarity fires on the custom event `statistics_allowed`, and on nothing else. The site sends that event once per load, only after a yes to statistics. The account and the checkout are marked with `data-clarity-mask`, in every language: a recording shows no name, address or order there, only grey blocks.
 
 **To change at the switch, on the owner's word.** The live container still listens to the name of the old shop, `cmplz_event_statistics`. Until this is published, Clarity records nothing in the new shop. In one version of the container:
 

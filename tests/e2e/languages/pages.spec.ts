@@ -196,7 +196,7 @@ test('another language opens the same page with the same filters', async ({
     }
 });
 
-test('the words of another language go to the right address in one step', async ({
+test('the words of another language are no address', async ({
     menu,
     request,
 }) => {
@@ -225,10 +225,8 @@ test('the words of another language go to the right address in one step', async 
                 maxRedirects: 0,
             });
             await test.step(asked, () => {
-                expect(answer.status()).toBe(asked === right ? 200 : 308);
-                expect(answer.headers().location ?? onSite(right)).toBe(
-                    onSite(right),
-                );
+                expect(answer.status()).toBe(asked === right ? 200 : 404);
+                expect(answer.headers().location).toBeUndefined();
             });
         }
     }

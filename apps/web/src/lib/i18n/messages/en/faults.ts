@@ -9,8 +9,10 @@ export const faults: Translated<typeof source> = {
     outdated: 'The shop has just been updated. Reload the page and try again.',
     page: 'This page couldn’t be loaded. Try again or give us a call.',
     reload: 'Reload the page',
+    reloadAnyway: 'Reload anyway',
     retry: 'Try again',
     title: 'Something went wrong',
     tooSlow: 'This is taking too long. Check your internet and try again.',
+    typedIsLost: 'You will lose what you have filled in.',
     undo: 'Undo',
 };

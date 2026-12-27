@@ -1,6 +1,7 @@
 import {
     explicitLocalePath,
     insideLocalePath,
+    isInOneLanguage,
     localizedPath,
     splitLocale,
 } from '@minomarkt/shared/locale-path';
@@ -15,9 +16,9 @@ describe('the language of an address', () => {
         ['/en/', 'en', '/'],
         ['/en?utm_source=qr', 'en', '/?utm_source=qr'],
         ['/tr/sepet/?a=1', 'tr', '/winkelmandje/?a=1'],
-        ['/tr/cart/', 'tr', '/winkelmandje/'],
-        ['/tr/warenkorb/', 'tr', '/winkelmandje/'],
-        ['/nl/koszyk/', 'nl', '/winkelmandje/'],
+        ['/tr/cart/', 'tr', '/cart/'],
+        ['/tr/winkelmandje/', 'tr', '/winkelmandje/'],
+        ['/nl/koszyk/', 'nl', '/koszyk/'],
         ['/AR/cart/', 'ar', '/winkelmandje/'],
         ['/koszyk/', null, '/koszyk/'],
         ['/cart/', null, '/cart/'],
@@ -88,6 +89,25 @@ describe('the language of an address', () => {
             );
         },
     );
+
+    it.each([
+        ['/', true],
+        ['/en/', true],
+        ['/EN/cart/', true],
+        ['/fa/order-food/', true],
+        ['/pl/danie/winkelmandje/', true],
+        ['/pl/onbekend/', true],
+        ['/categorie/dania/', true],
+        ['/pl/cart/', false],
+        ['/pl/winkelmandje/', false],
+        ['/de/dish/pizza/', false],
+        ['/fa/producten/', false],
+        ['/nl/koszyk/', false],
+        ['/koszyk/', false],
+        ['/pl/kasa/pay/1042/?key=a', false],
+    ])('is the only one in %s: %s', (address, wanted) => {
+        expect(isInOneLanguage(address)).toBe(wanted);
+    });
 
     it('stands in the address of Dutch when it is a choice', () => {
         expect(explicitLocalePath('/', Locale.Dutch)).toBe('/nl');

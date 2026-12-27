@@ -52,7 +52,13 @@ export function PackageReceipt({
         <Enter
             className="mt-4 rounded-[24px] bg-primary-100 p-5 tabular-nums desktop:sticky desktop:top-[120px] desktop:mt-0 desktop:rounded-[36px] desktop:p-8 narrow:static narrow:mt-8"
             effect={EntranceEffect.Card}
-            render={<aside aria-labelledby={TITLE_ID} data-bar-rival="" />}
+            render={
+                <aside
+                    aria-labelledby={TITLE_ID}
+                    data-bar-rival=""
+                    data-messages-beside=""
+                />
+            }
         >
             <h3
                 className="mb-space-16-18 text-27-32 leading-none font-extrabold tracking-[-0.02em]"

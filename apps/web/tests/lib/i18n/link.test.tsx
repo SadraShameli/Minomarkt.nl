@@ -1,20 +1,41 @@
 import { withMessages } from '@minomarkt/web/tests/with-messages';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Link, mayLoadAhead } from '~/lib/i18n/link';
 
 interface SeenLinkProps extends ComponentProps<'a'> {
+    readonly onNavigate?: (event: { preventDefault: () => void }) => void;
     readonly prefetch?: boolean;
+    readonly replace?: boolean;
+    readonly scroll?: boolean;
 }
 
-const { status } = vi.hoisted(() => ({ status: { pending: false } }));
+const REST_MS = 80;
+
+const { router } = vi.hoisted(() => ({
+    router: { push: vi.fn(), replace: vi.fn() },
+}));
 
 vi.mock('next/link', () => ({
-    useLinkStatus: () => ({ ...status }),
-    default: ({ children, prefetch, ...props }: SeenLinkProps) => (
-        <a {...props} data-prefetch={String(prefetch)}>
+    default: ({
+        children,
+        onClick,
+        onNavigate,
+        prefetch,
+        replace: _replace,
+        scroll: _scroll,
+        ...props
+    }: SeenLinkProps) => (
+        <a
+            {...props}
+            data-prefetch={String(prefetch)}
+            onClick={(event) => {
+                onClick?.(event);
+                onNavigate?.({ preventDefault: () => event.preventDefault() });
+            }}
+        >
             {children}
         </a>
     ),
@@ -24,13 +45,24 @@ vi.mock('next/navigation', () => ({
     redirect: vi.fn(),
     useParams: () => ({}),
     usePathname: () => '/',
-    useRouter: () => ({}),
+    useRouter: () => router,
 }));
+
+beforeEach(() => {
+    vi.useFakeTimers();
+});
 
 afterEach(() => {
     cleanup();
-    status.pending = false;
+    vi.useRealTimers();
+    vi.clearAllMocks();
 });
+
+function pass(milliseconds: number): void {
+    act(() => {
+        vi.advanceTimersByTime(milliseconds);
+    });
+}
 
 function show(props: ComponentProps<typeof Link>) {
     render(withMessages('nl', <Link {...props}>Verder</Link>));
@@ -39,13 +71,20 @@ function show(props: ComponentProps<typeof Link>) {
 
 describe('a page is loaded ahead', () => {
     it.each([
-        ['a pointer or finger', fireEvent.pointerEnter],
-        ['the keyboard', fireEvent.focus],
-    ])('only once %s reaches its link', (_name, reach) => {
+        ['a pointer', fireEvent.pointerEnter, fireEvent.pointerLeave],
+        ['the keyboard', fireEvent.focus, fireEvent.blur],
+    ])('only once %s rests on its link', (_name, reach, leave) => {
         const link = show({ href: '/contact/' });
+        reach(link);
+        pass(REST_MS - 1);
+        leave(link);
+        pass(REST_MS);
         expect(link.dataset.prefetch).toBe('false');
         reach(link);
+        pass(REST_MS);
         expect(link.dataset.prefetch).toBe('true');
+        leave(link);
+        expect(link.dataset.prefetch).toBe('false');
     });
 
     it.each([
@@ -54,32 +93,49 @@ describe('a page is loaded ahead', () => {
     ])('not when it %s', (_name, href, prefetch, seen) => {
         const link = show({ href, prefetch });
         fireEvent.pointerEnter(link);
+        pass(REST_MS);
         expect(link.dataset.prefetch).toBe(seen);
     });
 });
 
-it('marks the page that is being left, until the next one is there', () => {
-    const { dataset } = document.documentElement;
-    const link = () =>
-        withMessages('nl', <Link href="/categorie/pizza/">Pizza</Link>);
-    const { rerender } = render(link());
-    expect(dataset.leaving).toBeUndefined();
-    status.pending = true;
-    rerender(link());
-    expect(dataset.leaving).toBe('');
-    status.pending = false;
-    rerender(link());
-    expect(dataset.leaving).toBeUndefined();
+describe('a press on a link', () => {
+    it.each([
+        ['push', false, undefined],
+        ['replace', true, false],
+    ] as const)('goes on with %s', (way, replace, scroll) => {
+        fireEvent.click(show({ href: '/contact/', replace, scroll }));
+        expect(router[way]).toHaveBeenCalledExactlyOnceWith('/contact/', {
+            scroll,
+        });
+    });
+
+    it('goes nowhere when a list moves by itself', () => {
+        const link = show({
+            href: '/producten/?pagina=2',
+            onNavigate: (event) => event.preventDefault(),
+        });
+        expect(fireEvent.click(link)).toBe(false);
+        expect(router.push).not.toHaveBeenCalled();
+    });
 });
 
 it('keeps the handlers that a menu puts on a link', () => {
-    const onFocus = vi.fn();
-    const onPointerEnter = vi.fn();
-    const link = show({ href: '/contact/', onFocus, onPointerEnter });
-    fireEvent.focus(link);
+    const handlers = {
+        onBlur: vi.fn(),
+        onClick: vi.fn(),
+        onFocus: vi.fn(),
+        onPointerEnter: vi.fn(),
+        onPointerLeave: vi.fn(),
+    };
+    const link = show({ href: '/contact/', ...handlers });
     fireEvent.pointerEnter(link);
-    expect(onFocus).toHaveBeenCalledOnce();
-    expect(onPointerEnter).toHaveBeenCalledOnce();
+    fireEvent.focus(link);
+    fireEvent.click(link);
+    fireEvent.blur(link);
+    fireEvent.pointerLeave(link);
+    for (const handler of Object.values(handlers)) {
+        expect(handler).toHaveBeenCalledOnce();
+    }
 });
 
 it.each([
@@ -89,7 +145,6 @@ it.each([
     ['/gerecht/kapsalon/#reviews', true],
     ['/cartoons/', true],
     ['/winkelmandje/', false],
-    ['/tr/cart/', false],
     ['/tr/sepet/', false],
     ['/afrekenen/', false],
     ['/account/bestellingen/', false],

@@ -1,16 +1,15 @@
-import {
-    explicitLocalePath,
-    localizedPath,
-} from '@minomarkt/shared/locale-path';
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
     directionOf,
     LANGUAGES,
     type Locale,
 } from '@minomarkt/shared/values/locale';
+import { languageSwitchUrl } from '@minomarkt/web/src/lib/i18n/language-switch-url';
 import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
 import type { Locator, Page } from '@playwright/test';
 
+import { onSite } from '../findability/look.ts';
 import type { FoundMenu } from '../fixtures/found-menu.ts';
 import type { FoundPages } from '../fixtures/found-pages.ts';
 import { expect } from '../fixtures/shop.ts';
@@ -88,7 +87,9 @@ export async function openIn(
     locale: Locale,
     address: string,
 ): Promise<number> {
-    const answer = await page.goto(explicitLocalePath(address, locale));
+    const answer = await page.goto(
+        languageSwitchUrl(new URL(onSite(address)), locale),
+    );
     await isIn(page, locale);
     return answer?.status() ?? 0;
 }

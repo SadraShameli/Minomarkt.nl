@@ -21,7 +21,7 @@ export default async function AccountLayout({
 
     return (
         <AccountQuestion question={<AllergenQuestion />}>
-            <main>{children}</main>
+            <main data-clarity-mask="true">{children}</main>
             <GoogleAnswer connected={t('connected')} />
             <ArrivedMessages />
         </AccountQuestion>

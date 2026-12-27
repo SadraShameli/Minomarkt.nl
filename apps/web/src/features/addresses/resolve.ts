@@ -1,3 +1,4 @@
+import { insideLocalePath, splitLocale } from '@minomarkt/shared/locale-path';
 import type { Locale } from '@minomarkt/shared/values/locale';
 
 import { cleanPath, decodePath } from '~/lib/paths';
@@ -26,7 +27,10 @@ export function pathInLanguage(
     { dutch, live, local }: AddressBook,
 ): string {
     const known = live.has(path) ? path : (dutch.get(path) ?? path);
-    return local.get(known)?.[locale] ?? known;
+    const own = local.get(known)?.[locale];
+    return own === undefined
+        ? known
+        : splitLocale(insideLocalePath(own, locale)).pathname;
 }
 
 export function resolveAddress(
@@ -46,6 +50,9 @@ export function resolveAddress(
     const right = pathInLanguage(path, locale, book);
     if (right === asked) {
         return PAGE;
+    }
+    if (right !== path) {
+        return GONE;
     }
     target.pathname = right;
     return {
