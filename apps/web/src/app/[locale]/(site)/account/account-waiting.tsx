@@ -12,12 +12,14 @@ import {
     ACCOUNT_ROOM,
     AccountFrame,
 } from '~/features/account/frame/account-frame';
+import { AccountQuestion } from '~/features/account/frame/account-question';
 import { NeedsScripts } from '~/features/account/frame/needs-scripts';
 import { SECTION_LOOKS } from '~/features/account/frame/section-looks';
 import { AccountSection } from '~/features/account/frame/sections';
 import { Unknown } from '~/features/account/frame/unknown';
 import { BackLink } from '~/features/account/orders/order-page';
 import { PointsOpening } from '~/features/account/points/points-opening';
+import { SaidWaiting } from '~/lib/moving';
 import { readSession } from '~/server/session';
 import { readSettings } from '~/server/shop';
 
@@ -77,47 +79,50 @@ export async function AccountWaiting({
     const settings = isProblem(answer) ? null : answer;
 
     return (
-        <div aria-busy>
-            <span className="sr-only" role="status">
-                {common('wait')}
-            </span>
-            {session === null ? (
-                <Panels className={ACCOUNT_ROOM}>
-                    <Panel
-                        className={ACCOUNT_OPENING}
-                        tone={SECTION_LOOKS[section].tone}
-                    >
-                        <NeedsScripts />
-                        <div className="h-svh" />
-                    </Panel>
-                </Panels>
-            ) : (
-                <AccountFrame
-                    opening={openingOf(t, section, settings)}
-                    section={section}
-                    showsPoints={settings?.points.enabled ?? false}
-                >
-                    <Panel
-                        tone={
-                            section === AccountSection.Points
-                                ? PanelTone.White
-                                : PanelTone.Light
-                        }
-                    >
-                        <div
-                            aria-hidden
-                            className="grid gap-space-11-12 noscript:hidden"
+        <>
+            <SaidWaiting />
+            <p className="sr-only">{common('wait')}</p>
+            <div aria-busy>
+                {session === null ? (
+                    <Panels className={ACCOUNT_ROOM}>
+                        <Panel
+                            className={ACCOUNT_OPENING}
+                            tone={SECTION_LOOKS[section].tone}
                         >
-                            {CARDS.map((card) => (
-                                <Skeleton
-                                    className="h-size-104-120 rounded-[24px] desktop:h-size-146-170 desktop:rounded-[32px]"
-                                    key={card}
-                                />
-                            ))}
-                        </div>
-                    </Panel>
-                </AccountFrame>
-            )}
-        </div>
+                            <NeedsScripts />
+                            <div className="h-svh" />
+                        </Panel>
+                    </Panels>
+                ) : (
+                    <AccountQuestion question={null}>
+                        <AccountFrame
+                            opening={openingOf(t, section, settings)}
+                            section={section}
+                            showsPoints={settings?.points.enabled ?? false}
+                        >
+                            <Panel
+                                tone={
+                                    section === AccountSection.Points
+                                        ? PanelTone.White
+                                        : PanelTone.Light
+                                }
+                            >
+                                <div
+                                    aria-hidden
+                                    className="grid gap-space-11-12 noscript:hidden"
+                                >
+                                    {CARDS.map((card) => (
+                                        <Skeleton
+                                            className="h-size-104-120 rounded-[24px] desktop:h-size-146-170 desktop:rounded-[32px]"
+                                            key={card}
+                                        />
+                                    ))}
+                                </div>
+                            </Panel>
+                        </AccountFrame>
+                    </AccountQuestion>
+                )}
+            </div>
+        </>
     );
 }

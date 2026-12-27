@@ -33,6 +33,7 @@ import { closedText } from '~/features/cart/cart-texts';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
 import type { ShownDish } from '~/features/menu';
+import { useSaidWaiting } from '~/lib/moving';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -221,6 +222,8 @@ function Heading({
 }
 
 function WaitingCart() {
+    useSaidWaiting();
+
     return (
         <div aria-busy className={cn(COLUMNS, 'noscript:hidden')}>
             <div className="grid gap-space-11-12">
