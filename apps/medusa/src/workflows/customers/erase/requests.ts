@@ -12,11 +12,11 @@ import {
 import { keysOf } from './people';
 import {
     done,
+    type ExportedLine,
+    type ExportWords,
     lines,
     momentText,
     part,
-    type ExportedLine,
-    type ExportWords,
     type PersonData,
     type PersonSource,
     PersonSourceName,
