@@ -101,6 +101,7 @@ describe('hoursRows', () => {
         [Locale.German, 'Montag bis Sonntag'],
         [Locale.Turkish, 'Pazartesi – Pazar'],
         [Locale.Arabic, 'الإثنين – الأحد'],
+        [Locale.Persian, 'دوشنبه تا یکشنبه'],
         [Locale.Polish, 'Poniedziałek – niedziela'],
         [Locale.Ukrainian, 'Понеділок – неділя'],
     ])('names the days in %s', (locale, label) => {

@@ -12,6 +12,7 @@ import {
 import { arMA } from 'react-day-picker/locale/ar-MA';
 import { de } from 'react-day-picker/locale/de';
 import { enGB } from 'react-day-picker/locale/en-GB';
+import { faIR } from 'react-day-picker/locale/fa-IR';
 import { nl } from 'react-day-picker/locale/nl';
 import { pl } from 'react-day-picker/locale/pl';
 import { tr } from 'react-day-picker/locale/tr';
@@ -25,6 +26,7 @@ const LOCALES: Readonly<Record<Locale, DayPickerLocale>> = {
     de,
     tr,
     ar: arMA,
+    fa: faIR,
     pl,
     uk,
 };

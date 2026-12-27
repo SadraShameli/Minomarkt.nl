@@ -9,7 +9,7 @@ const WORD_BREAKS = /[\s-]+/u;
 const NARROW_LETTERS = /[ijlıİіїا]/gi;
 const WIDE_LETTERS = /[mwжмшщюф]/gi;
 const AMOUNT_OF_PEOPLE =
-    / (?:(?:voor|for|für|dla|для|لـ) ?\d{1,2}(?: \p{L}+)?|\d{1,2} kişilik)$/u;
+    / (?:(?:voor|for|für|برای|dla|для|لـ) ?\d{1,2}(?: \p{L}+)?|\d{1,2} kişilik)$/u;
 const EMAIL_HYPHEN = /(?<![\p{L}\p{N}_])(e)-(?=mail|posta)/giu;
 
 export interface TitleMeasure {
