@@ -131,6 +131,48 @@ describe('the provisional cart', () => {
         );
     });
 
+    it('takes a coupon off with the whole total', () => {
+        const kept: CartView = {
+            ...cartOf(LINES),
+            coupons: [
+                {
+                    code: 'ZOMER',
+                    pieces: null,
+                    savingCents: 80,
+                    welcome: false,
+                },
+            ],
+        };
+        const off = pending({ code: 'zomer', kind: WishKind.RemoveCoupon });
+        const after = provisionalCart(kept, off);
+        expect(after.cart?.coupons).toEqual([]);
+        expect(after.cart?.amounts).toEqual(cartOf(LINES).amounts);
+        expect(after.knowsTotal).toBe(true);
+
+        const welcome = { applied: false, remembered: true };
+        expect(provisionalCart({ ...kept, welcome }, off).knowsTotal).toBe(
+            false,
+        );
+    });
+
+    it('takes the points off at once', () => {
+        const start = cartOf(LINES);
+        const { amounts } = start;
+        const kept: CartView = {
+            ...start,
+            amounts: {
+                ...amounts,
+                total: { ...amounts.total, pointsCents: 250 },
+            },
+        };
+        const after = provisionalCart(
+            kept,
+            pending({ kind: WishKind.SetPoints, points: 0 }),
+        );
+        expect(after.cart?.amounts).toEqual(amounts);
+        expect(after.knowsTotal).toBe(true);
+    });
+
     it('keeps the price per package while the amount changes', () => {
         const kept: CartView = {
             ...cartOf(LINES),

@@ -1,4 +1,8 @@
-import { calculateAmounts, type PointsRules } from '@minomarkt/money';
+import {
+    calculateAmounts,
+    centsForPieces,
+    type PointsRules,
+} from '@minomarkt/money';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
 import type {
     CartLine,
@@ -47,6 +51,13 @@ function isDiscount({ kind }: CartWish): boolean {
     return DISCOUNT_WISHES.has(kind);
 }
 
+function takesOff({ wish }: PendingWish): boolean {
+    return (
+        wish.kind === WishKind.RemoveCoupon ||
+        (wish.kind === WishKind.SetPoints && wish.points === 0)
+    );
+}
+
 function isPriced({ seen, wish }: PendingWish): boolean {
     switch (wish.kind) {
         case WishKind.ChangeLine: {
@@ -65,28 +76,25 @@ function isPriced({ seen, wish }: PendingWish): boolean {
     }
 }
 
-function depositOf({ depositCents, pieces }: CartLine): number {
-    return depositCents / pieces;
-}
-
 function withPieces<Line extends CartLine>(line: Line, pieces: number): Line {
     return {
         ...line,
-        depositCents: depositOf(line) * pieces,
+        depositCents: centsForPieces(line.depositCents, line.pieces, pieces),
         pieces,
-        totalCents: line.pieceCents * pieces,
+        totalCents: centsForPieces(line.pieceCents, 1, pieces),
     };
 }
 
 function withCopies(copy: CartPackage, pieces: number): CartPackage {
-    const share = pieces / copy.pieces;
-    const dishesCents = Math.round(copy.dishesCents * share);
-    const savingCents = Math.round(copy.savingCents * share);
+    const wanted = (cents: number): number =>
+        centsForPieces(cents, copy.pieces, pieces);
+    const dishesCents = wanted(copy.dishesCents);
+    const savingCents = wanted(copy.savingCents);
     return {
         ...copy,
         dishesCents,
         lines: copy.lines.map((line) =>
-            withPieces(line, Math.round(line.pieces * share)),
+            withPieces(line, (line.pieces / copy.pieces) * pieces),
         ),
         pieces,
         savingCents,
@@ -120,6 +128,27 @@ function changed(cart: CartView, { seen, wish }: PendingWish): CartView {
                         : copy,
                 ),
             };
+        }
+        case WishKind.RemoveCoupon: {
+            const code = wish.code.toUpperCase();
+            return {
+                ...cart,
+                coupons: cart.coupons.filter(
+                    (coupon) => coupon.code.toUpperCase() !== code,
+                ),
+            };
+        }
+        case WishKind.SetPoints: {
+            const { amounts } = cart;
+            return wish.points > 0
+                ? cart
+                : {
+                      ...cart,
+                      amounts: {
+                          ...amounts,
+                          total: { ...amounts.total, pointsCents: 0 },
+                      },
+                  };
         }
         case WishKind.RemoveLine: {
             return {
@@ -171,7 +200,11 @@ function wholeAmounts({ lines }: CartView, before: Amounts): Amounts | null {
             : [
                   {
                       choices: [],
-                      depositCents: depositOf(line),
+                      depositCents: centsForPieces(
+                          line.depositCents,
+                          line.pieces,
+                          1,
+                      ),
                       dishCents: line.pieceCents,
                       dishId: line.dishId,
                       lineId: line.id,
@@ -195,17 +228,17 @@ function wholeAmounts({ lines }: CartView, before: Amounts): Amounts | null {
 }
 
 function amountsAfter(before: CartView, after: CartView): Amounts | null {
-    const { coupons, packages } = before;
+    const { amounts, coupons, packages } = after;
     return coupons.length > 0 ||
         packages.length > 0 ||
-        before.amounts.total.pointsCents > 0 ||
+        amounts.total.pointsCents > 0 ||
         before.welcome.remembered
         ? null
         : wholeAmounts(after, before.amounts);
 }
 
 function goodsAfter(before: CartView, after: CartView): Amounts {
-    const { depositCents, goodsCents, total } = before.amounts;
+    const { depositCents, goodsCents, total } = after.amounts;
     const difference = (read: (cart: CartView) => number): number =>
         read(after) - read(before);
     const ofLines =
@@ -215,7 +248,7 @@ function goodsAfter(before: CartView, after: CartView): Amounts {
                 [...lines, ...packages.flatMap((copy) => copy.lines)].map(read),
             );
     return {
-        ...before.amounts,
+        ...after.amounts,
         depositCents:
             depositCents + difference(ofLines((line) => line.depositCents)),
         goodsCents:
@@ -235,10 +268,15 @@ export function provisionalCart(
     kept: CartView | null,
     pending: readonly PendingWish[],
 ): ProvisionalCart {
-    const dishWishes = pending.filter(({ wish }) => !isDiscount(wish));
-    const knowsGoods = dishWishes.every(isPriced);
+    const knowsGoods = pending.every(
+        (one) => isDiscount(one.wish) || isPriced(one),
+    );
     const added = sum(pending.map(addedBy));
-    if (kept === null || dishWishes.length === 0) {
+    const after = pending.reduce<CartView | null>(
+        (cart, one) => cart && changed(cart, one),
+        kept,
+    );
+    if (kept === null || after === null || (after === kept && added === 0)) {
         return {
             addedPieces: added,
             cart: kept,
@@ -246,11 +284,9 @@ export function provisionalCart(
             knowsTotal: false,
         };
     }
-    const after = dishWishes.reduce(changed, kept);
-    const whole =
-        knowsGoods && dishWishes.length === pending.length
-            ? amountsAfter(kept, after)
-            : null;
+    const whole = pending.every((one) => takesOff(one) || isPriced(one))
+        ? amountsAfter(kept, after)
+        : null;
     const count = countOf(after) + added;
     return {
         addedPieces: count - countOf(kept),
