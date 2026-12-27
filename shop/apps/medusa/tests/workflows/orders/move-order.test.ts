@@ -38,6 +38,7 @@ function line(
         part: AmountPart.Goods,
         pieces: 1,
         refunded,
+        refundedCoupons: [],
         refundedPieces: 0,
         vatRate: 900,
     };

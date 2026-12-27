@@ -142,6 +142,7 @@ describe('the records of an article', () => {
                     address: '/kennisbank/halal/',
                     date: '2027-01-02T09:00:00.000Z',
                     id: '1',
+                    isOutOfGoogle: false,
                     photo: null,
                     searchDescription: '',
                     searchTitle: '',

@@ -34,6 +34,7 @@ const PASSWORD = 'proefwoord';
 const CLOSED = {
     address: '/besloten/',
     id: '3',
+    isOutOfGoogle: false,
     needsPassword: true,
     title: 'Besloten',
     updatedAt: '2027-01-09T12:00:00.000Z',

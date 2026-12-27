@@ -18,7 +18,7 @@ import { PaymentType } from '@minomarkt/shared/shapes/measuring';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { NextRequest } from 'next/server';
+import { NextRequest } from '@minomarkt/web/node_modules/next/server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { openBrevo } from '@minomarkt/medusa/src/lib/brevo/client';

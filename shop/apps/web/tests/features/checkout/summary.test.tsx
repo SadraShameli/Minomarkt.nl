@@ -53,7 +53,15 @@ const CART: CartView = {
             dishesCents: 3000,
             googleId: 'package_1',
             key: 'package_line_1',
-            lines: [{ ...DISH, choices: [], id: 'line_2', name: 'Pizza' }],
+            lines: [
+                {
+                    ...DISH,
+                    choices: [],
+                    id: 'line_2',
+                    itemId: 'item_1',
+                    name: 'Pizza',
+                },
+            ],
             maximumPieces: 99,
             name: 'Familiepakket',
             packageId: 'package_1',
