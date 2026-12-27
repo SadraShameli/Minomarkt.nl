@@ -26,16 +26,12 @@ const { keepAllergens, showMessage, submitAllergens } = vi.hoisted(() => ({
     submitAllergens: vi.fn(),
 }));
 
-<<<<<<<< HEAD:apps/web/tests/features/dish/allergen-settings.test.tsx
 vi.mock('~/features/account/frame/native-checkbox', () => ({
     NativeCheckbox: () => null,
 }));
-vi.mock('~/features/dish/allergen-action', () => ({ submitAllergens }));
-========
 vi.mock('~/features/account/preferences/allergen-action', () => ({
     submitAllergens,
 }));
->>>>>>>> 26ef464c8f0f0c5934c45e369da4e8348d71c716:apps/web/tests/features/account/preferences/allergen-settings.test.tsx
 vi.mock('~/features/menu', () => ({ useVisitor: () => ({ keepAllergens }) }));
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Success: 'success' },
