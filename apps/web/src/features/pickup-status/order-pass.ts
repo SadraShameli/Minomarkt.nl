@@ -4,7 +4,7 @@ import { CodeInput, isProblem } from '@minomarkt/shared/shapes/answers';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { readPageLinks } from '~/server/content/page-links';
-import { checkOrderPass, readStatus } from '~/server/shop';
+import { checkOrderPass, readCurrentStatus } from '~/server/shop';
 
 import { keepPassCode, readPassCode } from './pass-cookie';
 
@@ -40,6 +40,6 @@ export async function readOrderingForVisitor(): Promise<boolean> {
     if (code === null) {
         return false;
     }
-    const status = await readStatus(code);
+    const status = await readCurrentStatus(code);
     return !isProblem(status) && status.orderingOn;
 }

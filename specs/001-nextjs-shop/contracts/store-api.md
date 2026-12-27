@@ -226,15 +226,23 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 
 ## Fresh data
 
-| Data                                               | How long the site may keep it                                                                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cart, order, points, pickup times, sign-in         | Never                                                                                                                                      |
-| Dishes, choices, packages, settings, hours, status | Until Medusa reports a change to `POST /internal/refresh` on the site (shared secret, names of the tags), and never longer than 60 seconds |
-| Pages                                              | Until Payload saves, and never longer than 60 seconds                                                                                      |
+| Data                                                                        | How long the site may keep it                                                                                                                                                                       |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cart, order, points, pickup times, sign-in, and the status for the checkout | Never                                                                                                                                                                                               |
+| Dishes, choices, packages, settings, hours, status                          | Until Medusa reports a change to `POST /internal/refresh` on the site (shared secret, names of the tags). Older than 60 seconds: shown at once and renewed behind the page. Never older than 1 hour |
+| Pages                                                                       | Until Payload saves. Older than 60 seconds: shown at once and renewed behind the page. Never older than 1 hour                                                                                      |
 
-Never longer than 60 seconds counts as long as Medusa or Payload answers. When one is silent, the last answer stays, so that the pages stay.
+Nobody waits for a renewal (C83). The visit that finds an answer older than 60 seconds gets that answer and starts the renewal; the visits after it get the new one. A change by staff empties the answer at once, so "within one minute" (story 6) does not hang on this.
 
-The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. Only the cards under "Lekker erbij" (`CartView.extras`) come from a menu that Medusa keeps for at most 60 seconds; adding one is checked like every dish. The internal addresses of both programs are in [machine-addresses.md](machine-addresses.md#internal-addresses).
+**The upper limit is 1 hour, as long as Medusa or Payload answers.** It only matters when the message of a change was lost and nobody visited in between. The first visitor after such an hour waits for the renewal, for at most 2 seconds per answer. When Medusa or Payload is silent, the last answer stays, however old, so that the pages stay. The list of addresses follows the same limit, and an unknown address always asks again.
+
+| What may lag, only after a lost message                | Why that is safe                                                                                               |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Ordering on or off on buttons                          | The checkout asks the status afresh, and `place-order` reads the setting again and refuses with `ordering_off` |
+| "Sold out" and prices on cards, dish and package pages | Adding to the cart and `place-order` read stock and price again                                                |
+| Opening hours                                          | The browser works out "open now" from the hours at its own time. The checkout asks the pickup times afresh     |
+
+The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. Only the cards under "Lekker erbij" (`CartView.extras`) come from a menu that Medusa keeps for at most 60 seconds; adding one is checked like every dish. The internal addresses of both programs are in [machine-addresses.md](machine-addresses.md#internal-addresses).
 
 ## Cookies and storage
 

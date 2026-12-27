@@ -27,7 +27,7 @@ Medusa reads from the site only through the internal addresses in [machine-addre
 
 A cached part never holds anything of one visitor. Cart, account and order parts are loaded apart, so a page can come from the cache and still show the visitor's cart.
 
-Both doors remember through `keep.ts`, on `unstable_cache`, and not with `use cache` and `cacheTag` as sadra.nl: in production the memory that Next.js 16.5 has for `use cache` gives nothing back once `revalidate` has passed, so a read that fails has no old answer left, and the shop promises that the last answer stays ([store-api.md](store-api.md#fresh-data)). Only a cache handler of our own could keep it, and that is more code than `keep.ts`.
+Both doors remember through `keep.ts`, on `unstable_cache`, and not with `use cache` and `cacheTag` as sadra.nl: in production the memory that Next.js 16.5 has for `use cache` gives nothing back once `revalidate` has passed, so a read that fails has no old answer left, and the shop promises that the last answer stays ([store-api.md](store-api.md#fresh-data)). `keep.ts` gives an answer older than 60 seconds at once, while `unstable_cache` renews it behind the page, and waits only for one older than 1 hour. Only a cache handler of our own could keep it, and that is more code than `keep.ts`.
 
 ## Staff sign-in for Payload
 

@@ -1,11 +1,12 @@
 import { logger } from '@minomarkt/observability/logger';
 import * as z from 'zod';
 
+import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
+
 import type { AddressBook } from './types';
 
 const KEPT_MS = 10_000;
 const LEAST_BETWEEN_MS = 1000;
-const LONGEST_KEPT_MS = 60_000;
 
 export const StoredAddressBook = z.object({
     live: z.array(z.string()),

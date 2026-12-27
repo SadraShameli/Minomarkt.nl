@@ -5,6 +5,8 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { logger } from '@minomarkt/observability/logger';
 import { unstable_cache } from 'next/cache';
 
+import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
+
 const LONGEST_WAIT_MS = 2000;
 
 interface Keeping {
@@ -17,6 +19,12 @@ interface Keeping {
 interface Kept<Value> {
     readonly readAt: number;
     readonly value: Value;
+}
+
+function report(name: string, error: unknown): void {
+    logger.error(
+        `What is kept of ${name} was not renewed: ${error instanceof Error ? error.name : 'unknown'}`,
+    );
 }
 
 export async function keep<Value>(
@@ -38,7 +46,14 @@ export async function keep<Value>(
         [...name],
         { revalidate: seconds, tags: [...tags] },
     )();
-    if (Date.now() - kept.readAt < seconds * 1000) {
+    const age = Date.now() - kept.readAt;
+    if (age < seconds * 1000) {
+        return kept.value;
+    }
+    if (age < LONGEST_KEPT_MS) {
+        started.reading?.catch((error: unknown) => {
+            report(name[0], error);
+        });
         return kept.value;
     }
 
@@ -46,9 +61,7 @@ export async function keep<Value>(
         if (endsKeeping(error)) {
             throw error;
         }
-        logger.error(
-            `What is kept of ${name[0]} was not renewed: ${error instanceof Error ? error.name : 'unknown'}`,
-        );
+        report(name[0], error);
         return kept;
     });
     const newest = await Promise.race([renewed, wait(LONGEST_WAIT_MS, kept)]);

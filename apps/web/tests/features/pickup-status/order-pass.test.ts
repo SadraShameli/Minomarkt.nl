@@ -6,13 +6,13 @@ import {
     startTestOrder,
 } from '~/features/pickup-status/order-pass';
 
-const { checkOrderPass, kept, readStatus } = vi.hoisted(() => ({
+const { checkOrderPass, kept, readCurrentStatus } = vi.hoisted(() => ({
     checkOrderPass: vi.fn(),
     kept: new Map<string, { readonly value: string }>(),
-    readStatus: vi.fn(),
+    readCurrentStatus: vi.fn(),
 }));
 
-vi.mock('~/server/shop', () => ({ checkOrderPass, readStatus }));
+vi.mock('~/server/shop', () => ({ checkOrderPass, readCurrentStatus }));
 vi.mock('~/server/content/page-links', () => ({
     readPageLinks: () => Promise.resolve({ order: null }),
 }));
@@ -42,7 +42,7 @@ function press(code: string | null = CODE) {
 beforeEach(() => {
     kept.clear();
     checkOrderPass.mockResolvedValue({ until: UNTIL, works: true });
-    readStatus.mockResolvedValue({ orderingOn: true });
+    readCurrentStatus.mockResolvedValue({ orderingOn: true });
 });
 
 afterEach(() => {
@@ -79,20 +79,20 @@ describe('startTestOrder', () => {
 describe('readOrderingForVisitor', () => {
     it('answers no at once without the cookie', async () => {
         expect(await readOrderingForVisitor()).toBe(false);
-        expect(readStatus).not.toHaveBeenCalled();
+        expect(readCurrentStatus).not.toHaveBeenCalled();
     });
 
     it('asks the shop with the code of the cookie', async () => {
         await press();
         expect(await readOrderingForVisitor()).toBe(true);
-        expect(readStatus).toHaveBeenCalledWith(CODE);
+        expect(readCurrentStatus).toHaveBeenCalledWith(CODE);
     });
 
     it.each([{ orderingOn: false }, BUSY])(
         'answers no after %o',
         async (status) => {
             await press();
-            readStatus.mockResolvedValue(status);
+            readCurrentStatus.mockResolvedValue(status);
             expect(await readOrderingForVisitor()).toBe(false);
         },
     );

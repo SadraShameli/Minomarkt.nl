@@ -73,7 +73,7 @@ async function refresh(
     } catch (error) {
         req.payload.logger.error({
             err: error,
-            msg: 'The site was not refreshed; it follows within 60 seconds',
+            msg: 'The site was not refreshed; it follows by itself within an hour',
         });
     }
 }

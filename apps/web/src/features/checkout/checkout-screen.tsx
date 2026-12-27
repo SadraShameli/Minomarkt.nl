@@ -29,10 +29,10 @@ import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content/page-links';
 import { readSession } from '~/server/session';
 import {
+    readCurrentStatus,
     readCustomer,
     readPickup,
     readSettings,
-    readStatus,
 } from '~/server/shop';
 
 import { TEXT_BEAT, TITLE_BEAT } from './beats';
@@ -63,7 +63,7 @@ async function readAroundCart() {
     return cartId === null
         ? null
         : Promise.all([
-              readPassCode().then(readStatus),
+              readPassCode().then(readCurrentStatus),
               readSettings(),
               readPickup(cartId),
               readAccount(),

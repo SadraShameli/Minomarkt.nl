@@ -127,11 +127,12 @@ import { readVisitorAddress } from './visitor-address';
 const LONGEST_WAIT_MS = 10_000;
 const LONGEST_WAIT_FOR_ORDER_MS = 45_000;
 const LONGEST_WAIT_FOR_STAFF_MS = 3000;
-const LONGEST_KEPT_SECONDS = 60;
+const RENEWED_AFTER_SECONDS = 60;
 const MOST_REPORTED_ISSUES = 5;
 
 const OWN = '/store/shop';
 const CUSTOMER = '/store/customers/me';
+const STATUS = `${OWN}/status`;
 
 const NO_ADDRESS_PART = /^\.{0,2}$/;
 
@@ -314,7 +315,7 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
             {
                 endsKeeping: isGone,
                 name: ['shop', JSON.stringify(question)],
-                seconds: LONGEST_KEPT_SECONDS,
+                seconds: RENEWED_AFTER_SECONDS,
                 tags,
             },
             async () => {
@@ -448,23 +449,24 @@ export const readPackage = cache(
     },
 );
 
-export const readStatus = cache(
-    async (orderPass: string | null = null): ShopAnswer<ShopStatus> => {
-        const address = `${OWN}/status`;
-        if (orderPass !== null) {
-            return askForVisitor(
-                { address, headers: { 'x-order-pass': orderPass } },
-                ShopStatus,
-            );
-        }
-        const status = await askForEverybody({ address }, ShopStatus, [
-            CacheName.Settings,
-            CacheName.Hours,
-        ]);
-        return isProblem(status)
-            ? status
-            : { ...status, now: new Date().toISOString() };
-    },
+export const readStatus = cache(async (): ShopAnswer<ShopStatus> => {
+    const status = await askForEverybody({ address: STATUS }, ShopStatus, [
+        CacheName.Settings,
+        CacheName.Hours,
+    ]);
+    return isProblem(status)
+        ? status
+        : { ...status, now: new Date().toISOString() };
+});
+
+export const readCurrentStatus = cache((orderPass: string | null) =>
+    askForVisitor(
+        {
+            address: STATUS,
+            headers: orderPass === null ? {} : { 'x-order-pass': orderPass },
+        },
+        ShopStatus,
+    ),
 );
 
 export function searchShop({ kind, word }: SearchQuestion) {

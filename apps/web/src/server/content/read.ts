@@ -20,7 +20,7 @@ import { type FieldsOfBlock, RECORD_FIELDS } from '~/server/content-view';
 import { showsDrafts } from '~/server/drafts';
 import { keep } from '~/server/keep';
 
-const LONGEST_KEPT_SECONDS = 60;
+const RENEWED_AFTER_SECONDS = 60;
 
 export const PUBLISHED: Where = { _status: { equals: 'published' } };
 export const BY_HAND = '_order';
@@ -72,7 +72,7 @@ export function readKept<Kept>(
     return keep(
         {
             name: ['content', name],
-            seconds: LONGEST_KEPT_SECONDS,
+            seconds: RENEWED_AFTER_SECONDS,
             tags: [CacheName.Content, ...tags],
         },
         async () => read(await openPayload()),

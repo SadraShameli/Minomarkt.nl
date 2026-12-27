@@ -60,7 +60,29 @@ describe('what the site keeps', () => {
         expect(read).toHaveBeenCalledTimes(1);
     });
 
-    it('is never older than its time, also after a quiet night', async () => {
+    it('is given at once after its time, and is new the next time', async () => {
+        letTimePass(61);
+        const slow = Promise.withResolvers<string>();
+        read.mockReturnValue(slow.promise);
+        await expect(keep(MENU, read)).resolves.toBe('evening');
+        expect(read).toHaveBeenCalledTimes(2);
+        expect(wait).not.toHaveBeenCalled();
+        slow.resolve('later');
+        await vi.advanceTimersByTimeAsync(0);
+        await expect(keep(MENU, read)).resolves.toBe('later');
+    });
+
+    it('stays after its time when its source gives no answer', async () => {
+        letTimePass(3599);
+        read.mockRejectedValue(new TypeError('fetch failed'));
+        await expect(keep(MENU, read)).resolves.toBe('evening');
+        await vi.advanceTimersByTimeAsync(0);
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+            'What is kept of shop was not renewed: TypeError',
+        );
+    });
+
+    it('is never older than an hour, also after a quiet night', async () => {
         letTimePass(12 * 60 * 60);
         read.mockResolvedValue('morning');
         await expect(keep(MENU, read)).resolves.toBe('morning');
@@ -70,14 +92,14 @@ describe('what the site keeps', () => {
     });
 
     it('is read by itself when Next.js does not renew it yet', async () => {
-        vi.setSystemTime(Date.now() + 60_000);
+        vi.setSystemTime(Date.now() + 3_600_000);
         read.mockResolvedValue('newer');
         await expect(keep(MENU, read)).resolves.toBe('newer');
         expect(read).toHaveBeenCalledTimes(2);
     });
 
-    it('stays when its source gives no answer', async () => {
-        letTimePass(600);
+    it('stays after an hour when its source gives no answer', async () => {
+        letTimePass(3600);
         read.mockRejectedValue(new TypeError('fetch failed'));
         await expect(keep(MENU, read)).resolves.toBe('evening');
         expect(logger.error).toHaveBeenCalledExactlyOnceWith(
@@ -86,7 +108,7 @@ describe('what the site keeps', () => {
     });
 
     it('stays when its source is too slow, and is new the next time', async () => {
-        letTimePass(600);
+        letTimePass(3600);
         const slow = Promise.withResolvers<string>();
         read.mockReturnValue(slow.promise);
         wait.mockImplementation((_ms: number, kept: unknown) =>
@@ -99,8 +121,8 @@ describe('what the site keeps', () => {
         await expect(keep(MENU, read)).resolves.toBe('late');
     });
 
-    it('ends when its source says that it is gone', async () => {
-        letTimePass(600);
+    it('ends within an hour when its source says that it is gone', async () => {
+        letTimePass(3600);
         const gone = new Error('Gone');
         read.mockRejectedValue(gone);
         await expect(
