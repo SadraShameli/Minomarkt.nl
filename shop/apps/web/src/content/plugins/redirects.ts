@@ -1,5 +1,6 @@
 import { redirectsPlugin } from '@payloadcms/plugin-redirects';
 import type { CollectionAfterChangeHook, Condition, Field } from 'payload';
+import * as z from 'zod';
 
 import { CONTENT_ACCESS } from '~/content/access/content';
 import { ownAddress } from '~/content/fields/link';
@@ -14,6 +15,11 @@ import {
 
 const NO_OLD_ADDRESS =
     'Vul het oude adres in, bijvoorbeeld /oude-pagina/. De homepage kan geen doorverwijzing zijn.';
+
+const Saved = z.object({ from: z.string(), on: z.boolean().nullish() });
+const Goal = z.object({
+    to: z.object({ type: z.string().nullish() }).nullish(),
+});
 
 function goesTo(target: RedirectTarget): Condition {
     return (_, siblingData) => siblingData.type === target;
@@ -82,11 +88,12 @@ const forgetUnknownAddress: CollectionAfterChangeHook = async ({
     doc,
     req,
 }) => {
-    if (doc.on === true) {
+    const { from, on } = Saved.parse(doc);
+    if (on === true) {
         await req.payload.delete({
             collection: 'unknown-addresses',
             req,
-            where: { address: { equals: doc.from } },
+            where: { address: { equals: from } },
         });
     }
 };
@@ -110,7 +117,7 @@ export const redirects = redirectsPlugin({
                 },
                 hooks: {
                     beforeValidate: [
-                        ({ value }) =>
+                        ({ value }): unknown =>
                             typeof value === 'string'
                                 ? cleanOldAddress(value)
                                 : value,
@@ -161,7 +168,8 @@ export const redirects = redirectsPlugin({
     },
     redirectTypeFieldOverride: {
         admin: {
-            condition: ({ to }) => to?.type !== RedirectTarget.Gone,
+            condition: (data) =>
+                Goal.safeParse(data).data?.to?.type !== RedirectTarget.Gone,
             description:
                 'Tijdelijk: Google houdt het oude adres in de resultaten, omdat het terugkomt.',
             isClearable: false,

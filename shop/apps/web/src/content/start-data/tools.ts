@@ -88,7 +88,7 @@ export async function ensure(
             data,
             depth: 0,
         }));
-    return Number(record.id);
+    return record.id;
 }
 
 export async function ensureInState(
@@ -100,7 +100,7 @@ export async function ensureInState(
 ): Promise<number> {
     const known = await findOne(payload, collection, where);
     if (known !== undefined) {
-        return Number(known.id);
+        return known.id;
     }
     const isLive = state.kind === 'published';
     const { id } = await payload.create({
@@ -120,5 +120,5 @@ export async function ensureInState(
             waitUntil: dateOf(state.publishAt),
         });
     }
-    return Number(id);
+    return id;
 }

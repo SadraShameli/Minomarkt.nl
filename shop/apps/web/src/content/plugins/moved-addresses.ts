@@ -44,6 +44,8 @@ const HAS_DRAFTS: Readonly<Record<MovedCollection, boolean>> = {
 const Id = z.union([z.number(), z.string()]);
 type Id = z.infer<typeof Id>;
 
+const Saved = z.object({ id: Id });
+
 const IdOrRecord = z.union([
     Id,
     z.object({ id: Id }).transform(({ id }) => id),
@@ -199,7 +201,7 @@ function rememberLastAddress(
     return async ({ data, operation, originalDoc, req }) => {
         const goesLive = !HAS_DRAFTS[collection] || data._status === PUBLISHED;
         if (operation === 'update' && goesLive) {
-            const id = Id.parse(originalDoc?.id);
+            const { id } = Saved.parse(originalDoc);
             req.context[keyOf(collection, id)] = await findLastLiveAddress(
                 req,
                 collection,
@@ -217,7 +219,7 @@ function followMove(collection: MovedCollection): CollectionAfterChangeHook {
             return;
         }
         await switchOff(req, address);
-        const id = Id.parse(doc.id);
+        const { id } = Saved.parse(doc);
         const last = req.context[keyOf(collection, id)];
         if (
             typeof last === 'string' &&
@@ -252,9 +254,7 @@ async function isLive(req: PayloadRequest, path: string): Promise<boolean> {
 function ownPath(url: string): string | null {
     const site = new URL(environment.SITE_ADDRESS);
     const goal = URL.parse(url, site);
-    return goal === null || goal.host !== site.host
-        ? null
-        : cleanOldAddress(goal.pathname);
+    return goal?.host === site.host ? cleanOldAddress(goal.pathname) : null;
 }
 
 async function goalOf(

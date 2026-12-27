@@ -74,7 +74,7 @@ function ShopItemSelectField({
             }
             description={description}
             hasMany={hasMany}
-            label={label || undefined}
+            label={label === false ? undefined : label}
             name={name}
             onChange={change}
             options={[

@@ -19,7 +19,7 @@ const DAY = new Intl.DateTimeFormat('nl-NL', {
 
 function LastEarlierPhoto({ id }: { readonly id: number | string }) {
     const [isBusy, setIsBusy] = useState(false);
-    const [{ data }] = usePayloadAPI('/api/earlier-photos', {
+    const [answer] = usePayloadAPI('/api/earlier-photos', {
         initialParams: {
             depth: 0,
             limit: 1,
@@ -27,7 +27,7 @@ function LastEarlierPhoto({ id }: { readonly id: number | string }) {
             where: { photoId: { equals: id } },
         },
     });
-    const earlier = Found.safeParse(data).data?.docs[0];
+    const earlier = Found.safeParse(answer.data).data?.docs[0];
     if (earlier === undefined) {
         return null;
     }
@@ -70,8 +70,8 @@ function LastEarlierPhoto({ id }: { readonly id: number | string }) {
 }
 
 export function EarlierPhoto() {
-    const { id, savedDocumentData } = useDocumentInfo();
+    const { data, id } = useDocumentInfo();
     return id === undefined ? null : (
-        <LastEarlierPhoto id={id} key={String(savedDocumentData?.updatedAt)} />
+        <LastEarlierPhoto id={id} key={String(data?.updatedAt)} />
     );
 }

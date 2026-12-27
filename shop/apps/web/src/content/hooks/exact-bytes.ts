@@ -1,13 +1,16 @@
 import { writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import type {
     CollectionAfterChangeHook,
     CollectionBeforeChangeHook,
     RequestContext,
 } from 'payload';
+import * as z from 'zod';
 
 const EXACT_BYTES = 'exactBytes';
+
+const Saved = z.object({ filename: z.string() });
 
 export function withExactBytes(bytes: Buffer): RequestContext {
     return { [EXACT_BYTES]: bytes };
@@ -25,14 +28,15 @@ export const writeExactBytes: CollectionAfterChangeHook = async ({
     collection,
     context,
     doc,
-}) => {
+}): Promise<unknown> => {
     const bytes = context[EXACT_BYTES];
     if (Buffer.isBuffer(bytes)) {
         const { staticDir } = collection.upload;
         if (staticDir === undefined) {
             throw new Error(`${collection.slug} has no folder for its files.`);
         }
-        await writeFile(join(staticDir, doc.filename), bytes);
+        const { filename } = Saved.parse(doc);
+        await writeFile(path.join(staticDir, filename), bytes);
     }
     return doc;
 };

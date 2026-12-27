@@ -148,12 +148,12 @@ function lineOf(children: Element['children'], format = 0): TextNode[] {
 }
 
 function elementsIn({ children, tag }: Element): Element[] {
-    return children.filter((child) => {
+    return children.filter((child): child is Element => {
         if (typeof child === 'string' && child.trim() !== '') {
             throw new Error(`Loose words in <${tag}>: ${child.trim()}`);
         }
         return typeof child !== 'string';
-    }) as Element[];
+    });
 }
 
 function block(blockType: string, values: object = {}): TextNode {

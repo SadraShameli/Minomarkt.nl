@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import path from 'node:path';
 
 import type { Payload } from 'payload';
 import * as z from 'zod';
@@ -10,7 +10,7 @@ import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 
 import { textFromLegalHtml } from './legal-html';
 
-const FOLDER = resolve(import.meta.dirname, '../../../../../infra/legal');
+const FOLDER = path.resolve(import.meta.dirname, '../../../../../infra/legal');
 
 const LEGAL_PAGES = [
     { file: 'privacybeleid.html', link: PageLink.Privacy },
@@ -35,7 +35,7 @@ interface LegalWork {
 }
 
 function readFromFolder(file: string): Promise<string> {
-    return readFile(resolve(FOLDER, file), 'utf8');
+    return readFile(path.resolve(FOLDER, file), 'utf8');
 }
 
 function fingerprint(value: unknown): string {

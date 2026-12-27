@@ -6,6 +6,7 @@ import type {
     GlobalAfterChangeHook,
     PayloadRequest,
 } from 'payload';
+import * as z from 'zod';
 
 import { environment } from '~/environment';
 import { CacheName, pageCacheName } from '~/server/cache-names';
@@ -13,6 +14,12 @@ import { CacheName, pageCacheName } from '~/server/cache-names';
 export const NO_REFRESH = { withoutRefresh: true } as const;
 
 const DRAFT = 'draft';
+const Earlier = z.object({ _status: z.string().nullish() }).nullish();
+const Saved = z.object({
+    _status: z.string().nullish(),
+    id: z.union([z.number(), z.string()]),
+});
+
 const LONGEST_WAIT_MS = 5000;
 const LONGEST_TRANSACTION_MS = 10_000;
 const TIME_BETWEEN_LOOKS_MS = 20;
@@ -30,7 +37,6 @@ async function waitForStorage({
     const end = Date.now() + LONGEST_TRANSACTION_MS;
     while (
         id !== undefined &&
-        id !== null &&
         payload.db.sessions?.[id] !== undefined &&
         Date.now() < end
     ) {
@@ -89,10 +95,12 @@ export const refreshAfterChange: CollectionAfterChangeHook = ({
     previousDoc,
     req,
 }) => {
+    const { _status, id } = Saved.parse(doc);
     const isOnlyDraft =
-        doc._status === DRAFT && (previousDoc?._status ?? DRAFT) === DRAFT;
+        _status === DRAFT &&
+        (Earlier.parse(previousDoc)?._status ?? DRAFT) === DRAFT;
     if (!isOnlyDraft) {
-        start(req, namesOf(collection.slug, doc.id));
+        start(req, namesOf(collection.slug, id));
     }
 };
 

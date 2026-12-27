@@ -5,6 +5,7 @@ import type {
     SelectField,
     ValidateOptions,
 } from 'payload';
+import * as z from 'zod';
 
 import { CONTENT_ACCESS } from '~/content/access/content';
 import { LinkKind, linkTarget, newTab } from '~/content/fields/link';
@@ -19,6 +20,8 @@ export const MenuPlace = {
 } as const;
 
 export type MenuPlace = (typeof MenuPlace)[keyof typeof MenuPlace];
+
+const Place = z.enum(MenuPlace);
 
 const MENU_NAMES: Readonly<Record<MenuPlace, string>> = {
     [MenuPlace.Main]: 'Hoofdmenu',
@@ -88,7 +91,10 @@ export const menus: CollectionConfig = {
             admin: { hidden: true },
             hooks: {
                 beforeChange: [
-                    ({ data }) => MENU_NAMES[data?.place as MenuPlace] ?? null,
+                    ({ data }): string | null => {
+                        const place = Place.safeParse(data?.place);
+                        return place.success ? MENU_NAMES[place.data] : null;
+                    },
                 ],
             },
             label: 'Menu',

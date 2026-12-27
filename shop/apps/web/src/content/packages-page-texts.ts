@@ -25,7 +25,7 @@ export function packagesTexts(
     { name, town }: ShopWords,
 ): Record<PackagesText, string> {
     const read = (field: PackagesText): string =>
-        (filled[field]?.trim() || USUAL_PACKAGES_TEXTS[field])
+        ((filled[field]?.trim() ?? '') || USUAL_PACKAGES_TEXTS[field])
             .replaceAll(NAME_MARK, () => name)
             .replaceAll(TOWN_MARK, () => town);
     return {

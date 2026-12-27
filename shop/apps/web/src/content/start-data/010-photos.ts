@@ -1,4 +1,4 @@
-import { join, resolve } from 'node:path';
+import path from 'node:path';
 
 import { photoFolders, photos } from '@minomarkt/infra/start-data/data/photos';
 
@@ -8,7 +8,7 @@ import { photoAddress } from './finder';
 import { ensure, load } from './tools';
 
 const FOLDERS = 'payload-folders';
-const FILES = resolve(
+const FILES = path.resolve(
     import.meta.dirname,
     '../../../../../infra/start-data/data/photos',
 );
@@ -43,7 +43,7 @@ await load(async (payload) => {
                     oldAddress,
                     onlyDecoration: alternativeText === null,
                 },
-                filePath: join(FILES, file),
+                filePath: path.join(FILES, file),
             });
         }
     }
