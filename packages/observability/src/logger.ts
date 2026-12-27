@@ -1,9 +1,9 @@
-import { captureException } from '@sentry/core';
 import pino from 'pino';
 
 import { CHOICES } from './choices.ts';
 import { tellOnce } from './repeats.ts';
 import { cleanLogLine, cleanText, placesOf } from './scrub.ts';
+import { captureException } from './sentry-core.ts';
 
 const DEEPEST_CAUSE = 4;
 const MARK = /^[\w:]{2,40}$/;

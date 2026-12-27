@@ -17,13 +17,10 @@ export const onRequestError: Instrumentation.onRequestError = async (
 };
 
 export async function register(): Promise<void> {
-    if (process.env.NEXT_RUNTIME !== 'nodejs') {
-        return;
-    }
-    const { takeRandomOutsidePages } =
-        await import('~/server/random-outside-pages');
-    takeRandomOutsidePages();
-    if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
+    if (
+        process.env.NEXT_RUNTIME !== 'nodejs' ||
+        process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD
+    ) {
         return;
     }
     await import('~/environment').catch(() => process.exit(1));
