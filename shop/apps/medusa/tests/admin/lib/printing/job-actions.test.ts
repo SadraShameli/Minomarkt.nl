@@ -25,8 +25,10 @@ function inOrder(state: OrderState) {
         payState: PayState.Paid,
         way: WayToPay.Online,
         method: PayMethod.Ideal,
+        openCents: 0,
         placedAt: '2027-01-09T14:05:00.000Z',
         pickup: null,
+        toCollectCents: 0,
     };
 }
 
