@@ -72,6 +72,11 @@ function columnsOf({ customerId, emailKey, phoneKey }: CouponPerson) {
     };
 }
 
+interface CountedUses {
+    readonly promotion_id: string;
+    readonly uses: number;
+}
+
 function isReached(limit: number | null, count: number): boolean {
     return limit !== null && count >= limit;
 }
@@ -102,9 +107,9 @@ export class CouponsService extends MedusaService({ CouponRule, CouponUse }) {
             return new Map();
         }
         const places = promotionIds.map(() => '?').join(', ');
-        const rows = await this.baseRepository_.transaction<SqlEntityManager>(
-            (manager) =>
-                manager.execute<{ promotion_id: string; uses: number }[]>(
+        const rows: CountedUses[] =
+            await this.baseRepository_.transaction<SqlEntityManager>((manager) =>
+                manager.execute<CountedUses[]>(
                     `select "promotion_id", count(*)::int as "uses"
                     from "coupon_use"
                     where "promotion_id" in (${places})
@@ -112,7 +117,7 @@ export class CouponsService extends MedusaService({ CouponRule, CouponUse }) {
                     group by "promotion_id"`,
                     [...promotionIds, CouponUseState.GivenBack],
                 ),
-        );
+            );
         return new Map(rows.map((row) => [row.promotion_id, row.uses]));
     }
 

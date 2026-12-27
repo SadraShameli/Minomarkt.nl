@@ -29,6 +29,7 @@ import {
     MESSAGE_OFF,
     type QueueAnswer,
     queueMessage,
+    type QueueMessageInput,
 } from '../messages/queue-message.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 import {
@@ -53,6 +54,11 @@ export interface JudgedRequest {
 interface RequestToSettle {
     readonly now: string;
     readonly orderId: string;
+}
+
+interface PreparedRequest {
+    readonly message: QueueMessageInput | null;
+    readonly state: ReviewRequestState | null;
 }
 
 const SKIP_OF_STATE: Readonly<
@@ -165,7 +171,10 @@ function messageKey(orderId: string, sentBefore: Date | null): string {
 
 const prepareRequest = createStep(
     'prepare-review-request',
-    async ({ now, orderId }: RequestToSettle, { container }) => {
+    async (
+        { now, orderId }: RequestToSettle,
+        { container },
+    ): Promise<StepResponse<PreparedRequest>> => {
         const request = await findRequest(container, orderId);
         if (request?.state !== ReviewRequestState.Planned) {
             return new StepResponse({ message: null, state: null });

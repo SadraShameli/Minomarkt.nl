@@ -43,6 +43,19 @@ export type Listener = {
     readonly config: SubscriberConfig;
 };
 
+interface AnyHeard {
+    readonly content: unknown;
+    readonly event: string;
+    readonly scope: MedusaContainer;
+}
+
+function isAbout<Event extends string>(
+    heard: AnyHeard,
+    events: readonly string[],
+): heard is Heard<Event> {
+    return events.includes(heard.event);
+}
+
 function isShopEvent(event: string): event is ShopEvent {
     return Object.hasOwn(SHOP_EVENT_CONTENT, event);
 }
@@ -63,22 +76,28 @@ export function listen<const Event extends string>(
     handler: (heard: Heard<Event>) => Promise<void>,
     { foundBy }: { foundBy: FoundBy },
 ): Listener {
+    const events: string[] = typeof event === 'string' ? [event] : [...event];
+
     async function listener(args: SubscriberArgs): Promise<void> {
         const scope = args.container;
-        const heard = args.event.name;
+        const { data, name: happened } = args.event;
         try {
-            const content = readContent(heard, args.event.data);
-            await handler({ event: heard, content, scope } as Heard<Event>);
+            const content = readContent(happened, data);
+            const heard: AnyHeard = { content, event: happened, scope };
+            if (!isAbout<Event>(heard, events)) {
+                throw new Error(`${name} does not listen to ${happened}`);
+            }
+            await handler(heard);
         } catch (error) {
             scope
                 .resolve(ContainerRegistrationKeys.LOGGER)
                 .error(
-                    `${name} failed at ${heard}. ${describeNet(foundBy)}`,
+                    `${name} failed at ${happened}. ${describeNet(foundBy)}`,
                 );
             throw error;
         }
     }
-    const events: string[] = typeof event === 'string' ? [event] : [...event];
+
     Object.defineProperty(listener, 'name', { value: name });
     return Object.assign(listener, { config: { event: events } });
 }

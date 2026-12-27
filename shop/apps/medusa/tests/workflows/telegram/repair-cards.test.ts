@@ -32,6 +32,7 @@ function find(orderIds: string[], left: Record<string, string> = {}): void {
         chats: [CHAT],
         left,
         orderIds,
+        sms: true,
     } as never);
 }
 
@@ -52,6 +53,7 @@ describe('repairing cards', () => {
             chats: ['tgchat_1 received'],
             left: {},
             orders: 2,
+            sms: true,
         });
     });
 

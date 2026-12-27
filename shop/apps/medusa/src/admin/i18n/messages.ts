@@ -17,7 +17,7 @@ export const messages = {
         result: 'Resultaat',
     },
     failed: 'De berichten kunnen nu niet worden getoond.',
-    nobody: 'De klant heeft geen e-mailadres dat werkt en krijgt ook geen sms. Bel de klant.',
+    nobody: 'Deze klant kan geen bericht krijgen. Bel de klant.',
     none: 'Er zijn nog geen berichten verstuurd.',
     note: {
         explanation: {

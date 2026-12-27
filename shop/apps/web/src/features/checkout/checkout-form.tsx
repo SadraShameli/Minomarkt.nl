@@ -238,7 +238,7 @@ export function CheckoutForm({
         const draft = readDraft();
         const { method, pickup: typedTime, way, ...typed } = draft;
         for (const [name, value] of Object.entries(typed)) {
-            if (name in getValues()) {
+            if (value !== undefined && name in getValues()) {
                 setValue(name as EntryField, value);
             }
         }
@@ -472,6 +472,7 @@ export function CheckoutForm({
                         className="min-[1001px]:col-start-1"
                         mayAskReview={cart.mayAskReview}
                         saver={saver}
+                        waysToConfirm={waysToConfirm}
                     />
                     <PickupPart
                         chosen={time}

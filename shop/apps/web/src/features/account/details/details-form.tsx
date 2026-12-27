@@ -85,7 +85,9 @@ export function DetailsForm({
     });
     const { defaultValues, errors, isSubmitted, isSubmitting } =
         form.formState;
-    const earlierFaults = isSubmitted ? {} : (earlier?.texts ?? {});
+    const earlierFaults: DetailsFaults = isSubmitted
+        ? {}
+        : (earlier?.texts ?? {});
     const emailError = errors.email?.message ?? earlierFaults.email;
     const draftOwner = {
         address: accountAddress(AccountSection.Details),

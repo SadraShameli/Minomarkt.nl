@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -23,6 +23,13 @@ import { linksOf, SideOf } from './module-links.ts';
 
 const Collections = z.array(z.object({ payment_collection_id: z.string() }));
 
+const StoredCarts = z.array(
+    z.object({
+        billing_address_id: z.string().nullish(),
+        shipping_address_id: z.string().nullish(),
+    }),
+);
+
 const HOURS_AFTER_COOKIE = 1;
 
 export async function removeCarts(
@@ -45,7 +52,7 @@ export async function removeCarts(
         ),
         collections.list(ofCarts, { withDeleted: true }),
     ]);
-    const addressIds = rows.flatMap((cart) =>
+    const addressIds = StoredCarts.parse(rows).flatMap((cart) =>
         [cart.billing_address_id, cart.shipping_address_id].filter(
             (id) => typeof id === 'string',
         ),
@@ -106,20 +113,19 @@ export const removeOldCart = createWorkflow(
 export async function removeOldCarts(
     scope: MedusaContainer,
 ): Promise<number> {
-    const carts = scope.resolve(Modules.CART);
+    const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
     const { cartDays } = await readSettings(SettingGroup.Ordering);
-    const untouched = {
-        completed_at: null,
-        updated_at: { $lt: subDays(new Date(), cartDays) },
-    };
+    const before = subDays(new Date(), cartDays);
     return forEachRow(
-        (after) =>
-            carts.listCarts(
-                { ...after, ...untouched } as Parameters<
-                    typeof carts.listCarts
-                >[0],
-                { order: { id: 'ASC' }, select: ['id'], take: ROWS_AT_ONCE },
-            ),
+        async ({ id: { $gt: last } }) =>
+            database('cart')
+                .select('id')
+                .whereNull('completed_at')
+                .whereNull('deleted_at')
+                .where('updated_at', '<', before)
+                .where('id', '>', last)
+                .orderBy('id')
+                .limit(ROWS_AT_ONCE),
         async ({ id: cartId }) => {
             const { result } = await removeOldCart(scope).run({
                 input: { cartId },

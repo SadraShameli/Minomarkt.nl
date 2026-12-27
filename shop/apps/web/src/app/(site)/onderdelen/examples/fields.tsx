@@ -221,7 +221,7 @@ export function FieldsExample() {
                         <Switch className="ml-auto" defaultChecked />
                     </Field>
                     <Field orientation="horizontal">
-                        <FieldLabel>Sms over mijn bestelling</FieldLabel>
+                        <FieldLabel>Bericht over mijn bestelling</FieldLabel>
                         <Switch className="ml-auto" />
                     </Field>
                     <Field orientation="horizontal">
