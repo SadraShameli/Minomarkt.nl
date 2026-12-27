@@ -24,6 +24,10 @@ export function pickupText({ day, start, end }: ChosenTime): string {
     return `${dayText(day)} · ${start}–${end}`;
 }
 
+export function pickupTextWithoutYear({ day, start, end }: ChosenTime): string {
+    return `${format(momentOf(day, start), 'EEEE d MMMM', inDutch)} · ${start}–${end}`;
+}
+
 export function shortPickupText({ day, start }: ChosenTime): string {
     return `${format(momentOf(day, start), 'EEEE d MMMM', inDutch)} om ${start}`;
 }

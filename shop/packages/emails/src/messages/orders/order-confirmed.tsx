@@ -6,7 +6,7 @@ import { LatePayment } from '@minomarkt/shared/values/order';
 
 import { defineMessage, MessageGroup, type ShopDetails } from '../../define.ts';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { pickupText } from '../../lib/dutch.ts';
+import { pickupTextWithoutYear } from '../../lib/dutch.ts';
 import { withShopName } from '../../lib/subject.ts';
 import { IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
 import { type CustomerOrder, OrderValues } from '../../lib/values.ts';
@@ -16,7 +16,7 @@ function subjectOf({ late, number, pickup }: CustomerOrder): string {
         return `Bestelling #${number} betaald, bel ons voor een nieuw afhaalmoment`;
     }
 
-    const moment = pickup ? pickupText(pickup) : 'Nog niet ingepland';
+    const moment = pickup ? pickupTextWithoutYear(pickup) : 'Nog niet ingepland';
     return `Bestelling #${number} ontvangen, klaar op ${moment}`;
 }
 

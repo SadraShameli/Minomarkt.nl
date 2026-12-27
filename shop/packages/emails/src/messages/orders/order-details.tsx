@@ -7,7 +7,6 @@ import { defineMessage, MessageGroup } from '../../define.ts';
 import { OrderHelp } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
 import { dateText } from '../../lib/dutch.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { always } from '../../lib/useful.ts';
 import { OrderValues } from '../../lib/values.ts';
 
@@ -19,7 +18,7 @@ export const orderDetails = defineMessage({
     startsOn: true,
     values: OrderValues,
     subject: ({ order }, shop) =>
-        withShopName(`Details voor bestelling #${order.number}`, shop),
+        `Details voor bestelling #${order.number} op ${shop.name}`,
     body: ({ order }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}
