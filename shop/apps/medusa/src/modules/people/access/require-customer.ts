@@ -14,13 +14,14 @@ export interface SignedInCustomer {
     readonly email: string | null;
 }
 
-export async function readCustomer(
+type Answers = WeakMap<MedusaContainer, Promise<SignedInCustomer | null>>;
+
+const answersOf = new WeakMap<AuthContext, Answers>();
+
+async function findCustomer(
     scope: MedusaContainer,
-    auth: AuthContext | undefined,
+    auth: AuthContext,
 ): Promise<SignedInCustomer | null> {
-    if (auth?.actor_type !== CUSTOMER || !auth.actor_id) {
-        return null;
-    }
     const customerId = auth.actor_id;
     const [hasSignedOut, [customer], [profile]] = await Promise.all([
         isEnded(scope, auth),
@@ -39,6 +40,20 @@ export async function readCustomer(
         isIssuedAfter(auth, profile?.sessions_valid_after ?? null)
         ? { customerId, email: customer.email ?? null }
         : null;
+}
+
+export async function readCustomer(
+    scope: MedusaContainer,
+    auth: AuthContext | undefined,
+): Promise<SignedInCustomer | null> {
+    if (auth?.actor_type !== CUSTOMER || !auth.actor_id) {
+        return null;
+    }
+    const answers: Answers = answersOf.get(auth) ?? new WeakMap();
+    answersOf.set(auth, answers);
+    const answer = answers.get(scope) ?? findCustomer(scope, auth);
+    answers.set(scope, answer);
+    return answer;
 }
 
 export async function requireCustomer(

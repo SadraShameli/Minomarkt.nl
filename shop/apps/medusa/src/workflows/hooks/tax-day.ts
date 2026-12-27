@@ -88,18 +88,17 @@ async function readVatContext(
     scope: MedusaContainer,
     taxDay: Day,
 ): Promise<VatContext> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
+    const [{ data }, rates] = await Promise.all([
+        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
             entity: 'product',
             fields: ['id'],
             filters: { handle: HiddenProduct.Deposit },
-        });
+        }),
+        scope.resolve<LedgerService>(LEDGER_MODULE).readRates(taxDay),
+    ]);
     return {
         taxDay,
-        rates: await scope
-            .resolve<LedgerService>(LEDGER_MODULE)
-            .readRates(taxDay),
+        rates,
         depositProductId: data[0]?.id ?? null,
     };
 }

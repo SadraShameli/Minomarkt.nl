@@ -169,16 +169,16 @@ async function findRepeat(
 const checkDishStep = createStep(
     'check-reviewed-dish',
     async (dishId: string, { container }) => {
-        const details = await container
-            .resolve<DishService>(DISH_MODULE)
-            .listDishDetails({ product_id: dishId });
-        const { data: published } = await container
-            .resolve(ContainerRegistrationKeys.QUERY)
-            .graph({
+        const [details, { data: published }] = await Promise.all([
+            container
+                .resolve<DishService>(DISH_MODULE)
+                .listDishDetails({ product_id: dishId }),
+            container.resolve(ContainerRegistrationKeys.QUERY).graph({
                 entity: 'product',
                 fields: ['id'],
                 filters: { id: dishId, status: ProductStatus.PUBLISHED },
-            });
+            }),
+        ]);
         if (details.length === 0 || published.length === 0) {
             throwProblem(ProblemCode.NotFound, {});
         }
@@ -192,16 +192,16 @@ const readReviewerNameStep = createStep(
         if (actor.kind === ActorKind.Guest) {
             return new StepResponse<string | null>(actor.name);
         }
-        const [profile] = await container
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .listCustomerProfiles({ customer_id: actor.customerId });
-        const { data } = await container
-            .resolve(ContainerRegistrationKeys.QUERY)
-            .graph({
+        const [[profile], { data }] = await Promise.all([
+            container
+                .resolve<PeopleService>(PEOPLE_MODULE)
+                .listCustomerProfiles({ customer_id: actor.customerId }),
+            container.resolve(ContainerRegistrationKeys.QUERY).graph({
                 entity: 'customer',
                 fields: ['first_name'],
                 filters: { id: actor.customerId },
-            });
+            }),
+        ]);
         return new StepResponse<string | null>(
             [profile?.display_name, data[0]?.first_name].find(Boolean) ??
                 null,

@@ -44,7 +44,11 @@ const CartWithDishes = z.object({
         .object({ shop: CartNotes.pick({ pickup: true }).optional() })
         .nullish(),
 });
-type CartWithDishes = z.infer<typeof CartWithDishes>;
+
+export interface CartToPickUp extends AskedCart {
+    readonly dishNames: ReadonlyMap<Id, string>;
+    readonly onCart: ChosenTime | null;
+}
 
 interface PreorderedDish {
     readonly dish: { readonly id: Id; readonly name: string };
@@ -53,15 +57,8 @@ interface PreorderedDish {
 
 async function readPreorders(
     scope: MedusaContainer,
-    { items }: CartWithDishes,
+    names: CartToPickUp['dishNames'],
 ): Promise<PreorderedDish[]> {
-    const names = new Map(
-        (items ?? []).flatMap(({ product_id, product_title, title }) =>
-            product_id
-                ? [[product_id, product_title ?? title] as const]
-                : [],
-        ),
-    );
     if (names.size === 0) {
         return [];
     }
@@ -161,18 +158,17 @@ function chooseStart(
     );
 }
 
-export async function readPickupForCart(
+export async function offerPickup(
     scope: MedusaContainer,
-    question: AskedCart,
+    { cartId, customerId, dishNames, onCart }: CartToPickUp,
 ): Promise<PickupForCart> {
-    const { cartId, customerId } = question;
-    const cart = CartWithDishes.parse(
-        await requireOwnCart(scope, question, CART_FIELDS),
-    );
     const service = scope.resolve<PickupService>(PICKUP_MODULE);
-    const [preorders, held] = await Promise.all([
-        readPreorders(scope, cart),
+    const [preorders, held, pickup, hours, preferred] = await Promise.all([
+        readPreorders(scope, dishNames),
         readHeld(service, cartId),
+        readSettings(SettingGroup.Pickup),
+        readSettings(SettingGroup.Hours),
+        readPreferredTime(scope, customerId),
     ]);
     const onlyDay = preorders[0]?.day ?? null;
     const otherDay = preorders.find(({ day }) => day !== onlyDay);
@@ -187,11 +183,6 @@ export async function readPickupForCart(
             },
         };
     }
-    const [pickup, hours, preferred] = await Promise.all([
-        readSettings(SettingGroup.Pickup),
-        readSettings(SettingGroup.Hours),
-        readPreferredTime(scope, customerId),
-    ]);
     const offered = await service.readDays({
         pickup,
         hours,
@@ -199,11 +190,7 @@ export async function readPickupForCart(
         leaveOut: { cartId },
     });
     const days = offered.map((day) => dayForSite(day, held));
-    const start = chooseStart(
-        days,
-        cart.metadata?.shop?.pickup ?? null,
-        preferred,
-    );
+    const start = chooseStart(days, onCart, preferred);
     return {
         days,
         held,
@@ -211,4 +198,24 @@ export async function readPickupForCart(
         problem:
             start === null ? { code: ProblemCode.NoTimeLeft, values: {} } : null,
     };
+}
+
+export async function readPickupForCart(
+    scope: MedusaContainer,
+    question: AskedCart,
+): Promise<PickupForCart> {
+    const { items, metadata } = CartWithDishes.parse(
+        await requireOwnCart(scope, question, CART_FIELDS),
+    );
+    return offerPickup(scope, {
+        ...question,
+        dishNames: new Map(
+            (items ?? []).flatMap(({ product_id, product_title, title }) =>
+                product_id
+                    ? [[product_id, product_title ?? title] as const]
+                    : [],
+            ),
+        ),
+        onCart: metadata?.shop?.pickup ?? null,
+    });
 }

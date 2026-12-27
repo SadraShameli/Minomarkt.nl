@@ -25,6 +25,7 @@ interface Kept {
 }
 
 const kept = new Map<SettingGroup, Kept>();
+const running = new Map<SettingGroup, Promise<SettingRow | null>>();
 let ownConnection: Connection | null = null;
 
 function connectionOfNow(): Connection {
@@ -41,15 +42,29 @@ async function readNow(group: SettingGroup): Promise<SettingRow | null> {
     return row;
 }
 
+function readTogether(group: SettingGroup): Promise<SettingRow | null> {
+    const known = running.get(group);
+    if (known !== undefined) {
+        return known;
+    }
+    const reading = readNow(group).finally(() => {
+        if (running.get(group) === reading) {
+            running.delete(group);
+        }
+    });
+    running.set(group, reading);
+    return reading;
+}
+
 export async function readSettings<Group extends SettingGroup>(
     group: Group,
     { fresh = false }: { fresh?: boolean } = {},
 ): Promise<Settings<Group>> {
     const found = kept.get(group);
-    const row =
-        !fresh && found !== undefined && found.until > Date.now()
-            ? found.row
-            : await readNow(group);
+    if (!fresh && found !== undefined && found.until > Date.now()) {
+        return contentOf(group, found.row);
+    }
+    const row = await (fresh ? readNow(group) : readTogether(group));
     return contentOf(group, row);
 }
 
@@ -66,4 +81,5 @@ export async function readKey<Group extends KeyGroup>(
 
 export function forgetSettings(group: SettingGroup): void {
     kept.delete(group);
+    running.delete(group);
 }
