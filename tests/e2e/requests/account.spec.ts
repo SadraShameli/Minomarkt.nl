@@ -68,10 +68,12 @@ async function readBrevoAddress(owner: Page): Promise<string | null> {
 function readStoredNewsletter() {
     return inDatabase(async (sql) => {
         const { Newsletter } = SettingGroup;
-        const [setting] =
-            await sql<unknown[]>`select "content", "encrypted_keys" from "setting" where "group" = ${Newsletter}`;
-        const versions =
-            await sql<unknown[]>`select "id" from "setting_version" where "group" = ${Newsletter}`;
+        const [setting] = await sql<
+            unknown[]
+        >`select "content", "encrypted_keys" from "setting" where "group" = ${Newsletter}`;
+        const versions = await sql<
+            unknown[]
+        >`select "id" from "setting_version" where "group" = ${Newsletter}`;
         return {
             setting:
                 setting === undefined ? null : StoredSetting.parse(setting),
@@ -177,8 +179,10 @@ test('5.10 Brevo hears about a pickup, with consent', async ({
         .toBe(1);
     const { text } = await messages.waitFor(wanted);
     expect(JSON.parse(text)).toMatchObject({
-        lastOrderDay: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-        orderCount: 1,
+        attributes: {
+            LAST_ORDER_AT: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+            ORDER_COUNT: 1,
+        },
     });
 });
 

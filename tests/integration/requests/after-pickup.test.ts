@@ -1,5 +1,9 @@
 import { Modules } from '@medusajs/framework/utils';
-import { pretendBrevo } from '@minomarkt/medusa/src/lib/brevo/pretend';
+import {
+    outsideSettings,
+    type PretendOutside,
+    startOutside,
+} from '@minomarkt/infra/local/outside/server';
 import {
     readOutsideCopy,
     sendOutsideCopy,
@@ -22,18 +26,11 @@ import {
     SettingGroup,
 } from '@minomarkt/shared/values/staff-actions';
 import { subDays, subMinutes } from 'date-fns';
-import {
-    afterAll,
-    afterEach,
-    beforeAll,
-    describe,
-    expect,
-    it,
-    vi,
-} from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
 
+let outside: PretendOutside;
 let shop: StartedShop;
 let number = 0;
 
@@ -102,6 +99,15 @@ function rowOf(orderId: string) {
     });
 }
 
+function updatesOf(email: string): unknown[] {
+    return outside.brevoCalls
+        .filter(
+            ({ method, path }) =>
+                method === 'PUT' && path === `contacts/${email}`,
+        )
+        .map(({ body }) => body);
+}
+
 async function whileNewsletterIsOff(work: () => Promise<void>): Promise<void> {
     const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
     const { id } = await system.createSettings({
@@ -118,36 +124,38 @@ async function whileNewsletterIsOff(work: () => Promise<void>): Promise<void> {
 }
 
 beforeAll(async () => {
-    shop = await startShop();
-});
-
-afterEach(() => {
-    vi.restoreAllMocks();
+    outside = startOutside({ port: 0, redisAddress: '' });
+    shop = await startShop({ settings: outsideSettings(outside.address) });
 });
 
 afterAll(async () => {
-    await shop.stop();
+    try {
+        await shop.stop();
+    } finally {
+        await outside.stop();
+    }
 });
 
 describe('Brevo after a pickup', () => {
     it('gets the three values once for one pickup', async () => {
-        const update = vi.spyOn(pretendBrevo, 'updateContact');
         const customerId = await addCustomer('Afhaler@example.test');
         const orderId = await addOrder(customerId);
         await addOrder(customerId, { state: OrderState.Ready });
         await send(orderId);
         await send(orderId);
-        expect(update).toHaveBeenCalledExactlyOnceWith({
-            email: 'afhaler@example.test',
-            firstName: 'Noor',
-            lastOrderDay: '2027-01-09',
-            orderCount: 1,
-        });
+        expect(updatesOf('afhaler@example.test')).toEqual([
+            {
+                attributes: {
+                    FIRSTNAME: 'Noor',
+                    LAST_ORDER_AT: '2027-01-09',
+                    ORDER_COUNT: 1,
+                },
+            },
+        ]);
         expect((await rowOf(orderId))?.sent_at).toBeInstanceOf(Date);
     });
 
     it('gets one call for several orders handed over at once', async () => {
-        const update = vi.spyOn(pretendBrevo, 'updateContact');
         const customerId = await addCustomer('samen@example.test');
         const orders = [
             await addOrder(customerId, { minutesAgo: 2 }),
@@ -155,29 +163,24 @@ describe('Brevo after a pickup', () => {
             await addOrder(customerId),
         ];
         await Promise.all(orders.map(send));
-        expect(update).toHaveBeenCalledOnce();
-        expect(update).toHaveBeenCalledWith(
-            expect.objectContaining({ orderCount: 3 }),
-        );
+        expect(updatesOf('samen@example.test')).toEqual([
+            { attributes: expect.objectContaining({ ORDER_COUNT: 3 }) },
+        ]);
     });
 
     it.each([
         ['a guest', { hasAccount: false }],
         ['a customer without a moment of consent', { consentAt: null }],
     ])('hears nothing about %s', async (name, options) => {
-        const update = vi.spyOn(pretendBrevo, 'updateContact');
-        const customerId = await addCustomer(
-            `${name.replaceAll(' ', '-')}@example.test`,
-            options,
-        );
+        const email = `${name.replaceAll(' ', '-')}@example.test`;
+        const customerId = await addCustomer(email, options);
         const orderId = await addOrder(customerId);
         expect(await send(orderId)).toBe('done');
-        expect(update).not.toHaveBeenCalled();
+        expect(updatesOf(email)).toEqual([]);
         expect(await rowOf(orderId)).toBeNull();
     });
 
     it('hears nothing while the newsletter is off', async () => {
-        const update = vi.spyOn(pretendBrevo, 'updateContact');
         const customerId = await addCustomer('uit@example.test');
         const orderId = await addOrder(customerId, { minutesAgo: 20 });
         await whileNewsletterIsOff(async () => {
@@ -186,20 +189,22 @@ describe('Brevo after a pickup', () => {
                 await brevo.findMissing?.(subDays(new Date(), 3), shop.scope),
             ).toEqual([]);
         });
-        expect(update).not.toHaveBeenCalled();
+        expect(updatesOf('uit@example.test')).toEqual([]);
     });
 
     it('takes somebody off the list before anything else', async () => {
-        const update = vi.spyOn(pretendBrevo, 'updateContact');
-        const remove = vi.spyOn(pretendBrevo, 'removeFromList');
         const customerId = await addCustomer('stopt@example.test');
         const orderId = await addOrder(customerId);
         await setNewsletter(shop.scope).run({
             input: { customerId, on: false },
         });
         await send(orderId);
-        expect(remove).toHaveBeenCalledOnce();
-        expect(update).not.toHaveBeenCalled();
+        expect(outside.brevoCalls).toContainEqual({
+            body: { emails: ['stopt@example.test'] },
+            method: 'POST',
+            path: 'contacts/lists/1/contacts/remove',
+        });
+        expect(updatesOf('stopt@example.test')).toEqual([]);
     });
 
     it('is asked again after a fault', async () => {

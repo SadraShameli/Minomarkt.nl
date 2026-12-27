@@ -7,7 +7,6 @@ import type { ProviderSendNotificationDTO } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { MailRoute } from '@minomarkt/emails/lib/sender';
 import { openBrevo } from '@minomarkt/medusa/src/lib/brevo/client';
-import { pretendBrevo } from '@minomarkt/medusa/src/lib/brevo/pretend';
 import {
     googleClient,
     requireLeave,
@@ -67,7 +66,6 @@ import {
     readMode,
     ShopMode,
 } from '@minomarkt/shared/mode';
-import { ErrorsSettings } from '@minomarkt/shared/settings/errors';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import { PaymentType } from '@minomarkt/shared/shapes/measuring';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -214,12 +212,6 @@ async function saveLiveSettings(): Promise<void> {
             refreshToken: 'invented-refresh-token',
         },
     );
-    await save(SettingGroup.Errors, {
-        browserDsn: 'https://a@o1.ingest.de.sentry.io/1',
-        enabled: true,
-        serverDsn: 'https://a@o1.ingest.de.sentry.io/2',
-        serverTraces: 1,
-    });
 }
 
 beforeAll(async () => {
@@ -229,6 +221,7 @@ beforeAll(async () => {
         settings: {
             ...outside.settings,
             MEDUSA_DISABLE_TELEMETRY: 'true',
+            SENTRY_DSN: 'https://a@o1.ingest.de.sentry.io/2',
             TEST_RECEIVERS: Object.values(TESTER).join(','),
         },
     });
@@ -403,12 +396,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
         await expectNobody();
     },
     [OutsideService.Brevo]: async () => {
-        const brevo = await openBrevo();
-        expect(brevo).toBe(pretendBrevo);
-        const contact = { email: CUSTOMER.email };
-        await brevo?.addToList(contact);
-        await brevo?.invite(contact, 'https://shop.example.test/');
-        await brevo?.forget(CUSTOMER.email);
+        expect(await openBrevo()).toBeNull();
         await expectNobody();
     },
     [OutsideService.Statistics]: async () => {
@@ -513,15 +501,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     },
     [OutsideService.ErrorReports]: async () => {
         const start = vi.fn();
-        await startReports({
-            program: 'invented',
-            read: async () =>
-                ErrorsSettings.parse({
-                    serverDsn: 'https://a@o1.ingest.de.sentry.io/2',
-                }),
-            redisAddress: shop.settings.REDIS_URL ?? '',
-            start,
-        });
+        startReports({ program: 'invented', start });
         expect(start).not.toHaveBeenCalled();
         await expectNobody();
     },

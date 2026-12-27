@@ -5,7 +5,6 @@ import { preload } from 'react-dom';
 
 import { SLOTS } from '~/app/(site)/slots';
 import { MessagePlace } from '~/components/messages';
-import { ReportSettings } from '~/features/error-reports';
 
 import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
 import { PlaceBoundary } from './place-boundary';
@@ -57,7 +56,6 @@ export function PageBase({
             lang="nl"
         >
             <head>
-                <ReportSettings />
                 {Early && <Early nonce={nonce} />}
                 <EarlyPresses nonce={nonce} />
             </head>

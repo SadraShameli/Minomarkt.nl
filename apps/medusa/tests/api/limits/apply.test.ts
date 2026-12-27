@@ -55,7 +55,6 @@ vi.mock('~/api/limits/count', () => {
                         LIMITS[name].number,
                 ),
             ),
-        keyOf,
     };
 });
 
@@ -69,16 +68,8 @@ interface Asked {
 }
 
 const fromSite = { 'x-site-key': SITE_KEY, 'x-visitor-ip': VISITOR };
-const kept = new Map<string, string>();
 
 const services: Readonly<Record<string, object>> = {
-    [Modules.CACHING]: {
-        get: async ({ key }: { key: string }): Promise<unknown> =>
-            JSON.parse(kept.get(key) ?? 'null'),
-        set: async ({ data, key }: { data: object; key: string }) => {
-            kept.set(key, JSON.stringify(data));
-        },
-    },
     [Modules.CUSTOMER]: {
         retrieveCustomer: () =>
             Promise.resolve({ email: 'Customer@example.test' }),
@@ -108,8 +99,7 @@ class Answer extends EventEmitter {
 }
 
 function requestOf(rule: Rule, asked: Asked): MedusaRequest {
-    const headers: Readonly<Record<string, string>> =
-        asked.headers ?? fromSite;
+    const headers: Readonly<Record<string, string>> = asked.headers ?? fromSite;
     return {
         body: asked.body ?? {},
         get: (name: string) => headers[name],
@@ -154,7 +144,6 @@ function countOf(name: LimitName, subject: string): number {
 
 beforeEach(() => {
     counts.clear();
-    kept.clear();
     ways.hasCounter = true;
 });
 
@@ -210,7 +199,7 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ],
     ['POST', '/auth/user/emailpass/register', [LimitName.RegisterIp]],
     ['POST', `${ACCOUNT}/google/finish`, [LimitName.GoogleSignInIp]],
-    ['POST', `${ORDER}/again`, [LimitName.Reorder, LimitName.ReorderClick]],
+    ['POST', `${ORDER}/again`, [LimitName.Reorder]],
     ['POST', `${ORDER}/pay`, [LimitName.Reorder]],
     ['POST', `${ORDER}/way`, [LimitName.Reorder]],
     ['POST', `${ORDER}/cancel`, [LimitName.Reorder]],
@@ -280,7 +269,7 @@ describe('the limits of every address', () => {
         ).toEqual([...limits].toSorted());
     });
 
-    it('has a place for each of the 34 limits that count by address', () => {
+    it('has a place for each of the 33 limits that count by address', () => {
         const byAddress = Object.values(LimitName).filter((name) =>
             LIMITS[name].places.includes(LimitPlace.Address),
         );
@@ -544,74 +533,6 @@ describe('a machine address', () => {
         expect(await askAndAnswer(rule, 401, { headers: wrong })).toBe(false);
         const right = { 'x-site-key': SITE_KEY, [secret]: 'right' };
         expect(await askAndAnswer(rule, 200, { headers: right })).toBe(true);
-    });
-});
-
-describe('order again', () => {
-    const rule = siteRule('/store/shop/orders/:id/again', [
-        LimitName.Reorder,
-        LimitName.ReorderClick,
-    ]);
-    const address = '/store/shop/orders/1001/again';
-    const body = { cartId: null, key: 'press-1' };
-
-    it('gives the second click the first answer', async () => {
-        const first = await ask(rule, { address, body });
-        const second = ask(rule, { address, body });
-        first.response.status(200).json({ cart: 'cart_1' });
-        const { goesOn, response } = await second;
-        expect(goesOn).toBe(false);
-        expect(response.statusCode).toBe(200);
-        expect(response.body).toEqual({ cart: 'cart_1' });
-        expect(countOf(LimitName.Reorder, VISITOR)).toBe(1);
-    });
-
-    it('gives the second click an answer that has no text', async () => {
-        const first = await ask(rule, { address, body });
-        const second = ask(rule, { address, body });
-        first.response.status(204).json(undefined);
-        const { goesOn, response } = await second;
-        expect(goesOn).toBe(false);
-        expect(response.statusCode).toBe(204);
-    });
-
-    it('never gives the cart of a guest to the next one behind the same address', async () => {
-        const first = await ask(rule, {
-            address: `${address}?key=right`,
-            body,
-        });
-        first.response.status(200).json({ cartId: 'cart_1' });
-        const next = await ask(rule, {
-            address: `${address}?key=wrong`,
-            body: { cartId: null, key: 'press-2' },
-        });
-        expect(next.goesOn).toBe(true);
-        expect(next.response.body).toBeUndefined();
-    });
-
-    it('knows an account and a cart by themselves', async () => {
-        const inCart = { address, body: { cartId: 'cart_1', key: 'press-1' } };
-        const first = await ask(rule, inCart);
-        first.response.status(200).json({ cartId: 'cart_1' });
-        const again = await ask(rule, {
-            address,
-            body: { cartId: 'cart_1', key: 'press-2' },
-        });
-        expect(again.response.body).toEqual({ cartId: 'cart_1' });
-        const other = await ask(rule, {
-            address,
-            body: { cartId: 'cart_2', key: 'press-3' },
-        });
-        expect(other.goesOn).toBe(true);
-    });
-
-    it('does not mix two orders', async () => {
-        await ask(rule, { address, body });
-        const other = await ask(rule, {
-            address: '/store/shop/orders/1002/again',
-            body,
-        });
-        expect(other.goesOn).toBe(true);
     });
 });
 

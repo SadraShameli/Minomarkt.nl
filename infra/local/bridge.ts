@@ -21,14 +21,18 @@ export function openBridge(port: number, address: string): Server {
 
 if (import.meta.main) {
     const port = z.coerce.number().int().positive();
-    const { MOLLIE_PORT, TELEGRAM_PORT } = z
-        .object({ MOLLIE_PORT: port, TELEGRAM_PORT: port })
+    const { MOLLIE_PORT, OUTSIDE_PORT, TELEGRAM_PORT } = z
+        .object({
+            MOLLIE_PORT: port,
+            OUTSIDE_PORT: port,
+            TELEGRAM_PORT: port,
+        })
         .parse(process.env);
     const address = bridgeAddress();
     if (address === undefined) {
         throw new Error('Docker has no bridge on this computer.');
     }
-    for (const pretend of [MOLLIE_PORT, TELEGRAM_PORT]) {
+    for (const pretend of [MOLLIE_PORT, OUTSIDE_PORT, TELEGRAM_PORT]) {
         openBridge(pretend, address);
     }
 }

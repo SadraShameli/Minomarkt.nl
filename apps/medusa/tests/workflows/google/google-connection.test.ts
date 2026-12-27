@@ -1,7 +1,19 @@
 import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
+import {
+    outsideSettings,
+    startOutside,
+} from '@minomarkt/infra/local/outside/server';
 import { Role } from '@minomarkt/shared/values/people';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SettingChange } from '~/modules/system/service';
@@ -54,6 +66,7 @@ vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         DASHBOARD_ADDRESS: 'https://dashboard.example.test',
         SETTINGS_KEY: KEY,
+        ...outsideSettings(outside.address),
     }),
 }));
 vi.mock('~/lib/redis', () => ({
@@ -89,7 +102,7 @@ const owner = {
     telegramNumbers: [],
     userId: 'user_1',
 };
-const send = vi.fn<typeof fetch>();
+const outside = startOutside({ port: 0, redisAddress: '' });
 const scope = createMedusaContainer();
 scope.register(
     SYSTEM_MODULE,
@@ -107,7 +120,8 @@ async function start(): Promise<URL> {
     const { result } = await startGoogleConnection(scope).run({
         input: { person: owner, sessionId: 'session' },
     });
-    return new URL(result.address);
+    const answer = await fetch(result.address, { redirect: 'manual' });
+    return new URL(answer.headers.get('location') ?? '');
 }
 
 function finish(address: URL, values: Partial<GoogleReturn> = {}) {
@@ -127,7 +141,6 @@ beforeEach(() => {
         toFake: ['Date'],
     });
     vi.stubEnv('SHOP_MODE', 'local');
-    vi.stubGlobal('fetch', send);
     rows.clear();
     useSecret('secret');
     calls.readSettings.mockResolvedValue({ clientId: 'client' });
@@ -141,18 +154,16 @@ beforeEach(() => {
 afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
 });
+
+afterAll(() => outside.stop());
 
 describe('connecting Google', () => {
     it('saves the connection and writes it down', async () => {
         expect(await finish(await start())).toBe('connected');
         const [saved] = calls.changeSetting.mock.calls[0] ?? [];
         expect(saved?.person).toBe('staff_1');
-        expect(saved?.change({})).toHaveProperty(
-            'permissions.given.length',
-            4,
-        );
+        expect(saved?.change({})).toHaveProperty('permissions.given.length', 4);
         expect(JSON.stringify(saved?.encryptedKeys)).not.toContain('pretend');
         expect(calls.logAction).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
@@ -160,7 +171,6 @@ describe('connecting Google', () => {
                 result: 'done',
             }),
         );
-        expect(send).not.toHaveBeenCalled();
     });
 
     it('saves a permission that was left out as missing', async () => {

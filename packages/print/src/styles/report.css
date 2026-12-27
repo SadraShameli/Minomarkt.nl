@@ -1,7 +1,7 @@
 @import 'tailwindcss' source(none);
 @import '@minomarkt/theme/colors.css';
 
-@source './file-layout.tsx';
+@source '../report';
 
 @theme {
     --font-sheet: system-ui, -apple-system, 'Segoe UI', sans-serif;

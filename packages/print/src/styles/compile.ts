@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/postcss';
 import postcss, { type AtRule } from 'postcss';
 
-import { COMPILED, STYLESHEETS } from './stylesheets.ts';
+import { COMPILED, REPORT_STYLESHEET, STYLESHEETS } from './stylesheets.ts';
 
 const OUTSIDE = /@import|url\(|@font-face/i;
 
-export async function compileStylesheet(source: URL): Promise<string> {
+async function compileStylesheet(source: URL): Promise<string> {
     const { root } = await postcss([tailwindcss({ optimize: true })]).process(
         await readFile(source),
         { from: fileURLToPath(source) },
@@ -31,7 +31,8 @@ export async function compileStylesheet(source: URL): Promise<string> {
 
 export async function compileStyles(folder: URL): Promise<void> {
     await mkdir(folder, { recursive: true });
-    for (const name of Object.values(STYLESHEETS)) {
+    const names = [...Object.values(STYLESHEETS), REPORT_STYLESHEET];
+    for (const name of names) {
         const source = new URL(name, import.meta.url);
         await writeFile(new URL(name, folder), await compileStylesheet(source));
     }

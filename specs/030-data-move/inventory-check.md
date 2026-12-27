@@ -87,9 +87,6 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 | 374 | Search: Algolia | `M/admin/components/settings/groups/search.tsx` | look |
 | 376 | Search: Application ID | `M/admin/components/settings/groups/search.tsx` | look |
 | 377 | Search: Search API Key | `M/admin/components/settings/groups/search.tsx`, `W/features/search/server/search-algolia.ts` | look |
-| 379 | Error reports: General | `M/admin/components/settings/groups/errors.tsx` | look |
-| 383 | Error reports: PHP | `M/admin/components/settings/groups/errors.tsx` | look |
-| 386 | Error reports: Browser | `M/admin/components/settings/groups/errors.tsx` | look |
 
 ## Background work
 

@@ -5,7 +5,10 @@ import { pathToFileURL } from 'node:url';
 
 import { receiptPage } from '@minomarkt/print/layout/render';
 import { compileStyles } from '@minomarkt/print/styles/compile';
-import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
+import {
+    REPORT_STYLESHEET,
+    STYLESHEETS,
+} from '@minomarkt/print/styles/stylesheets';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -39,9 +42,9 @@ function asSelector(name: string): string {
 }
 
 describe('the compiled stylesheets', () => {
-    it('are one per paper', async () => {
+    it('are one per paper and one for a report', async () => {
         expect((await readdir(folder)).toSorted()).toEqual(
-            Object.values(STYLESHEETS).toSorted(),
+            [...Object.values(STYLESHEETS), REPORT_STYLESHEET].toSorted(),
         );
     });
 

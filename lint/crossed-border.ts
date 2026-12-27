@@ -35,7 +35,6 @@ const OPEN_TO_FEATURES: ReadonlySet<string> = new Set([
     'apps/web/src/features/consent/write-cookie',
     'apps/web/src/features/dish/page/page-facts',
     'apps/web/src/features/error-reports/early-errors',
-    'apps/web/src/features/error-reports/report-request-error',
     'apps/web/src/features/error-reports/source-maps',
     'apps/web/src/features/error-reports/start-server',
     'apps/web/src/features/measuring/private-address',

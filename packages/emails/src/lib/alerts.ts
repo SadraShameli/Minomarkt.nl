@@ -49,7 +49,6 @@ export const KeyedService = {
     Brevo: 'brevo',
     Algolia: 'algolia',
     Postcode: 'postcode',
-    Sentry: 'sentry',
 } as const;
 
 export type KeyedService = (typeof KeyedService)[keyof typeof KeyedService];

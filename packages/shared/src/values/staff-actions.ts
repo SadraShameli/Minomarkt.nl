@@ -79,7 +79,6 @@ export const SettingGroup = {
     Printing: 'printing',
     Google: 'google',
     Search: 'search',
-    Errors: 'errors',
     Keys: 'keys',
     Running: 'running',
 } as const;

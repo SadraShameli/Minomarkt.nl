@@ -22,6 +22,7 @@ x-shop: &shop
         context: .
         dockerfile: infra/docker/shop.Dockerfile
         args:
+            NEXT_PUBLIC_SENTRY_DSN: ${SENTRY_DSN:-}
             SENTRY_ORG: ${SENTRY_ORGANIZATION:-}
             SENTRY_PROJECT: ${SENTRY_PROJECT:-}
         secrets:
@@ -34,6 +35,7 @@ x-shop: &shop
 x-shared-settings: &shared-settings
     BUN_CONFIG_DNS_TIME_TO_LIVE_SECONDS: '5'
     REDIS_URL: redis://default:${REDIS_PASSWORD:?set a password of letters and digits only}@redis:6379
+    SENTRY_DSN: ${SENTRY_DSN:-}
     SHOP_MODE: ${SHOP_MODE:?set test or live}
     SITE_KEY: ${SITE_KEY:?set a random secret of at least 32 characters}
     SITE_URL: http://web:3000

@@ -2,7 +2,6 @@ import * as z from 'zod';
 
 import { SettingGroup } from '../values/staff-actions.ts';
 import { CompanySettings } from './company.ts';
-import { ErrorsSettings } from './errors.ts';
 import { GoogleKeys, GoogleSettings } from './google.ts';
 import { HoursSettings } from './hours.ts';
 import { KeysKeys, KeysSettings } from './keys.ts';
@@ -34,7 +33,6 @@ export const Settings = {
     [SettingGroup.Printing]: PrintingSettings,
     [SettingGroup.Google]: GoogleSettings,
     [SettingGroup.Search]: SearchSettings,
-    [SettingGroup.Errors]: ErrorsSettings,
     [SettingGroup.Keys]: KeysSettings,
     [SettingGroup.Running]: RunningSettings,
 } as const satisfies Readonly<Record<SettingGroup, z.ZodObject>>;
@@ -60,7 +58,6 @@ export const SettingKeys = {
     [SettingGroup.Printing]: NoKeys,
     [SettingGroup.Google]: GoogleKeys,
     [SettingGroup.Search]: SearchKeys,
-    [SettingGroup.Errors]: NoKeys,
     [SettingGroup.Keys]: KeysKeys,
     [SettingGroup.Running]: NoKeys,
 } as const satisfies Readonly<Record<SettingGroup, z.ZodObject | z.ZodRecord>>;

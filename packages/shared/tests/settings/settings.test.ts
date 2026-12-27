@@ -181,7 +181,6 @@ describe('refused settings', () => {
         ['reviews', { delayHours: 168 }],
         ['welcome', { enabled: true }],
         ['printing', { automaticRelease: true }],
-        ['errors', { serverTraces: 1.01 }],
         ['keys', { birdSender: '12345' }],
         ['google', { accountId: 'accounts/1' }],
         ['telegram', { bots: [{ id: 'a' }, { id: 'a' }] }],

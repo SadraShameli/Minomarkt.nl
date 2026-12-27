@@ -10,6 +10,9 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { withStylesheet } from '@minomarkt/print/layout/render';
+import { reportPage } from '@minomarkt/print/report/page';
+import { readReportStylesheet } from '@minomarkt/print/styles/stylesheets';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
@@ -40,8 +43,6 @@ import {
     ReportName,
     TAX_KINDS,
 } from './asked-report.ts';
-import { reportPage } from './file-layout.tsx';
-import { FILE_STYLE } from './file-style.ts';
 import {
     type OrderExportQuestion,
     readOrderExport,
@@ -50,7 +51,6 @@ import { keepFile, type MadeFile, markFileFailed } from './stored-file.ts';
 import { cellText, reportTable, rowsOf, toTable } from './table-file.ts';
 
 const FILE_ID = 'repfile';
-const HEAD_END = '</head>';
 const MOST_ROWS_AT_ONCE = 10_000;
 const PAPER = { heightMm: 297, widthMm: 210 };
 const IMAGE = { scale: 2, size: { widthPx: 794 } };
@@ -128,9 +128,9 @@ async function contentOf(
     if (type === ReportFileType.Csv) {
         return Buffer.from(reportTable(view, frame), 'utf8');
     }
-    const html = reportPage(view, frame).replace(
-        HEAD_END,
-        () => `<style>${FILE_STYLE}</style>${HEAD_END}`,
+    const html = withStylesheet(
+        reportPage(view, frame),
+        await readReportStylesheet(),
     );
     return askFile(type, html);
 }

@@ -41,12 +41,14 @@ export async function startShop({
     mode,
     settings: ownSettings,
 }: ShopChoices = {}): Promise<StartedShop> {
-    const { keys, place, publishableKey } = inject('preparedShop');
+    const { keys, outsideAddress, place, publishableKey } =
+        inject('preparedShop');
     const settings: Settings = {
         ...medusaSettings({
             databaseAddress: await copyPreparedDatabase(place),
             keys,
             mode,
+            outsideAddress,
             redisAddress: await emptyRedis(
                 place,
                 Number(process.env.VITEST_POOL_ID),

@@ -25,6 +25,7 @@ const VALUES: Readonly<Record<string, string>> = {
 const PHOTO_PATH = '/api/media/file/';
 const MAY_BE_EMPTY = [
     'CERTIFICATE_RESOLVER',
+    'SENTRY_DSN',
     'SENTRY_ORGANIZATION',
     'SENTRY_PROJECT',
     'TEST_RECEIVERS',

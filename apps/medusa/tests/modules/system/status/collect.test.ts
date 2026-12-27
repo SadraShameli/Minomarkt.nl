@@ -23,6 +23,11 @@ const calls = vi.hoisted(() => ({
     requireStaff: vi.fn(),
 }));
 
+vi.mock('~/environment', () => ({
+    readEnvironment: () => ({
+        SENTRY_DSN: 'https://invented@errors.example.test/1',
+    }),
+}));
 vi.mock('~/lib/google/connection', () => ({
     connectionState: calls.connectionState,
 }));
@@ -89,11 +94,9 @@ beforeEach(() => {
                 ? { legalName: 'Invented', vat: 'NL000000000B00' }
                 : group === 'search'
                   ? { appId: 'APP', searchKey: 'key' }
-                  : group === 'errors'
-                    ? { serverDsn: 'https://errors.example.test/1' }
-                    : group === 'keys'
-                      ? { smsEnabled: true }
-                      : {},
+                  : group === 'keys'
+                    ? { smsEnabled: true }
+                    : {},
         ),
     );
     calls.readTelegramStatus.mockResolvedValue({ bots: [], chats: [] });

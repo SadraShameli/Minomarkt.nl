@@ -75,6 +75,17 @@ export function describePrograms(
             },
         },
         {
+            address: `http://localhost:${settings.OUTSIDE_PORT}`,
+            isUp: answersWell,
+            shownName: 'Nep-Google en nep-Brevo',
+            work: {
+                command: ['bun', 'infra/local/outside/server.ts'],
+                folder: FOLDER,
+                name: 'outside',
+                settings: shared,
+            },
+        },
+        {
             address: `http://localhost:${settings.TELEGRAM_PORT}`,
             isUp: answersWell,
             shownName: 'Nep-Telegram',

@@ -133,7 +133,6 @@ const OWN_SETTINGS: Readonly<Partial<Record<KeyedService, SettingGroup>>> = {
     [KeyedService.Algolia]: SettingGroup.Search,
     [KeyedService.Brevo]: SettingGroup.Newsletter,
     [KeyedService.Google]: SettingGroup.Google,
-    [KeyedService.Sentry]: SettingGroup.Errors,
     [KeyedService.Telegram]: SettingGroup.Telegram,
 };
 

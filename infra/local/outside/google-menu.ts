@@ -1,7 +1,6 @@
 import * as z from 'zod';
 
-import { withRedis } from '../redis.ts';
-import { PRETEND_MENU } from './pretend-names.ts';
+import { PRETEND_MENU, type UseRedis } from './google-names.ts';
 
 const LOCATION_HOST = 'mybusinessbusinessinformation.googleapis.com';
 const MENU_HOST = 'mybusiness.googleapis.com';
@@ -13,7 +12,10 @@ function nameIn({ pathname }: URL): string {
     return pathname.split('/').slice(2).join('/');
 }
 
-export async function answerMenu(request: Request): Promise<object | null> {
+export async function answerMenu(
+    request: Request,
+    withRedis: UseRedis,
+): Promise<object | null> {
     const address = new URL(request.url);
     const name = nameIn(address);
     if (address.hostname === LOCATION_HOST) {

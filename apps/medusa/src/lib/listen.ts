@@ -23,7 +23,6 @@ export const FinderJob = {
     Reminders: 'reminders',
     ReviewRequests: 'review-requests',
     SyncPayments: 'sync-payments',
-    WorkerState: 'worker-state',
 } as const;
 
 export type FinderJob = (typeof FinderJob)[keyof typeof FinderJob];

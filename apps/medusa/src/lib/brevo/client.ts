@@ -4,6 +4,7 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { readEnvironment } from '~/environment';
 import { readKey, readSettings } from '~/modules/system/settings/read';
 
 import {
@@ -16,13 +17,13 @@ import {
     isSuccess,
     unreadable,
 } from './answers.ts';
-import { pretendBrevo } from './pretend.ts';
 
 const LONGEST_WAIT_SECONDS = 5;
 const MOST_TEMPLATES = 1000;
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
 const BY_EMAIL = 'email_id';
+const LOCAL_ACCOUNT = { enabled: true, key: 'local', listId: 1, templateId: 1 };
 
 export interface BrevoContact {
     readonly email: string;
@@ -69,6 +70,7 @@ export interface Brevo {
 }
 
 interface BrevoSetup {
+    readonly address?: string;
     readonly enabled: boolean;
     readonly key: string;
     readonly listId: number;
@@ -156,9 +158,10 @@ function idOf(text: string): number | null {
     return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
-function openClient(apiKey: string): BrevoClient {
+function openClient(apiKey: string, address?: string): BrevoClient {
     return new BrevoClient({
         apiKey,
+        ...(address !== undefined && { baseUrl: address }),
         maxRetries: 0,
         timeoutInSeconds: LONGEST_WAIT_SECONDS,
     });
@@ -176,12 +179,13 @@ export async function readBrevoList(
 }
 
 export function connectBrevo({
+    address,
     enabled,
     key,
     listId,
     templateId,
 }: BrevoSetup): Brevo {
-    const { contacts, transactionalEmails } = openClient(key);
+    const { contacts, transactionalEmails } = openClient(key, address);
 
     async function readStanding(
         email: string,
@@ -338,13 +342,26 @@ export function connectBrevo({
     };
 }
 
+export function mayAskBrevo(): boolean {
+    return (
+        readEnvironment().BREVO_API_ROOT !== undefined ||
+        mayLeave(OutsideService.Brevo)
+    );
+}
+
 export async function isNewsletterOn(): Promise<boolean> {
-    return (await readSettings(SettingGroup.Newsletter)).enabled;
+    return (
+        mayAskBrevo() && (await readSettings(SettingGroup.Newsletter)).enabled
+    );
 }
 
 export async function openBrevo(): Promise<Brevo | null> {
-    if (!mayLeave(OutsideService.Brevo)) {
-        return pretendBrevo;
+    const { BREVO_API_ROOT: address } = readEnvironment();
+    if (address !== undefined) {
+        return connectBrevo({ ...LOCAL_ACCOUNT, address });
+    }
+    if (!mayAskBrevo()) {
+        return null;
     }
     const [settings, key] = await Promise.all([
         readSettings(SettingGroup.Newsletter),

@@ -58,23 +58,12 @@ function isCommand(value: unknown): value is Command {
     return typeof value === 'object' && value !== null && 'works' in value;
 }
 
-function requireTests(name: string, { works }: Command): void {
-    for (const [word, work] of Object.entries(works)) {
-        if (work.changes && typeof work.test !== 'function') {
-            refuse(
-                `De opdracht "${`${name} ${word}`.trim()}" verandert iets, maar heeft geen test. Er is niets gestart.`,
-            );
-        }
-    }
-}
-
 async function loadCommands(): Promise<Commands> {
     const commands = new Map<string, Command>();
     for (const { name, value } of await loadNamedFiles(COMMANDS_FOLDER)) {
         if (!isCommand(value)) {
             refuse(`Het bestand ${name} bevat geen opdracht.`);
         }
-        requireTests(name, value);
         commands.set(name, value);
     }
     return commands;

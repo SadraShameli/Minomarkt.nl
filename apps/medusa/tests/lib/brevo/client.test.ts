@@ -4,13 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrevoResult, ContactStanding } from '~/lib/brevo/answers';
 import { connectBrevo, isNewsletterOn, openBrevo } from '~/lib/brevo/client';
 
-const { keepMessage, readKey, readSettings } = vi.hoisted(() => ({
-    keepMessage: vi.fn(),
+const { place, readKey, readSettings } = vi.hoisted(() => ({
+    place: {} as { BREVO_API_ROOT?: string },
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));
 
-vi.mock('~/lib/kept-message', () => ({ keepMessage }));
+vi.mock('~/environment', () => ({ readEnvironment: () => place }));
 vi.mock('~/modules/system/settings/read', () => ({
     readKey,
     readSettings,
@@ -37,7 +37,7 @@ function answerWith(status: number, body?: unknown): void {
 }
 
 beforeEach(() => {
-    keepMessage.mockReset();
+    delete place.BREVO_API_ROOT;
     send.mockReset();
     vi.stubGlobal('fetch', send);
     readSettings.mockReset().mockResolvedValue(SETTINGS);
@@ -50,41 +50,25 @@ afterEach(() => {
 });
 
 describe('opening Brevo', () => {
-    it.each(['local', 'test'])(
-        'lets nothing leave and reads no key in %s',
-        async (mode) => {
-            vi.stubEnv('SHOP_MODE', mode);
-            const brevo = await openBrevo();
-            expect(await brevo?.invite({ email: EMAIL }, '')).toEqual({
-                result: BrevoResult.Invited,
-                status: 201,
-                waitSeconds: null,
-            });
-            expect(keepMessage).toHaveBeenCalledTimes(mode === 'local' ? 1 : 0);
-            expect(readKey).not.toHaveBeenCalled();
-            expect(send).not.toHaveBeenCalled();
-        },
-    );
+    it('is closed in the test shop and reads no key', async () => {
+        vi.stubEnv('SHOP_MODE', 'test');
+        expect(await openBrevo()).toBeNull();
+        expect(await isNewsletterOn()).toBe(false);
+        expect(readKey).not.toHaveBeenCalled();
+    });
 
-    it('shows every kind of answer with a pretend address', async () => {
+    it('stays on this computer in the local shop', async () => {
         vi.stubEnv('SHOP_MODE', 'local');
+        place.BREVO_API_ROOT = 'http://localhost:5002/brevo';
+        answerWith(201, { id: 1 });
         const brevo = await openBrevo();
-        const standings = await Promise.all(
-            ['subscribed', 'unsubscribed+1', 'gast', 'silent', 'refused'].map(
-                async (name) => brevo?.readStanding(`${name}@example.test`),
-            ),
+        expect(await brevo?.invite({ email: EMAIL }, '')).toMatchObject({
+            result: BrevoResult.Invited,
+        });
+        expect(String(send.mock.calls[0]?.[0])).toMatch(
+            /^http:\/\/localhost:5002\/brevo\/contacts\//,
         );
-        expect(
-            standings.map((standing) =>
-                standing?.ok ? standing.value : standing?.answer.result,
-            ),
-        ).toEqual([
-            ContactStanding.Subscribed,
-            ContactStanding.Unsubscribed,
-            ContactStanding.Unknown,
-            BrevoResult.TryAgain,
-            BrevoResult.Refused,
-        ]);
+        expect(readKey).not.toHaveBeenCalled();
     });
 
     it('gives nothing live without a key or a list', async () => {
@@ -102,6 +86,7 @@ describe('opening Brevo', () => {
     });
 
     it('knows whether the newsletter is on', async () => {
+        vi.stubEnv('SHOP_MODE', 'live');
         expect(await isNewsletterOn()).toBe(true);
         readSettings.mockResolvedValueOnce({ ...SETTINGS, enabled: false });
         expect(await isNewsletterOn()).toBe(false);
@@ -134,9 +119,7 @@ describe('a call to Brevo', () => {
     ])('reads %j as %s', async (contact, value) => {
         answerWith(200, contact);
         expect(await brevo.readStanding(EMAIL)).toEqual({ ok: true, value });
-        expect(sentAddress(send)).toContain(
-            'gast%40example.test',
-        );
+        expect(sentAddress(send)).toContain('gast%40example.test');
     });
 
     it('knows an unknown address from a fault', async () => {

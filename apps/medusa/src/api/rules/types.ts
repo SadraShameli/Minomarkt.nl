@@ -71,11 +71,6 @@ export interface EntryRule extends AnyRule {
 
 export type Rule = EntryRule | MachineRule | StaffRule;
 
-export interface ClosedAddress {
-    readonly address: Address;
-    readonly methods: readonly Method[];
-}
-
 export interface PartLayout {
     readonly roles: readonly Role[];
     readonly widgets: Readonly<
@@ -85,7 +80,7 @@ export interface PartLayout {
 }
 
 export interface PartRules {
-    readonly closed?: readonly ClosedAddress[];
+    readonly closed?: readonly Address[];
     readonly layouts?: readonly PartLayout[];
     readonly rules: readonly Rule[];
 }

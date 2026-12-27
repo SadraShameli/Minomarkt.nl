@@ -1,6 +1,7 @@
 import type { ReportCell } from '@minomarkt/emails/lib/report-value';
 import { toEuros } from '@minomarkt/money';
 import { momentText } from '@minomarkt/print/receipt/texts';
+import type { FileFrame } from '@minomarkt/print/report/page';
 import {
     type ReportBlock,
     ReportBlockKind,
@@ -8,8 +9,6 @@ import {
     type ReportView,
 } from '@minomarkt/shared/shapes/report';
 import { json2csv } from 'json-2-csv';
-
-import type { FileFrame } from './file-layout.tsx';
 
 const STARTS_A_FORMULA = /^\s*[=+\-@]/;
 const TITLE_ROW = 1;

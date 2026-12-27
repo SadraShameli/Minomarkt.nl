@@ -2,7 +2,6 @@ import { readMode } from '@minomarkt/shared/mode';
 
 import { readCommit } from '../environment';
 import { withRedis } from '../lib/redis';
-import { writeErrorSettings } from '../workflows/running/write-error-settings';
 
 export const WORKER_STATE = 'state:worker';
 
@@ -21,5 +20,4 @@ export default async function writeWorkerState(): Promise<void> {
     await withRedis((redis) =>
         redis.set(WORKER_STATE, state, 'EX', KEEP_SECONDS),
     );
-    await writeErrorSettings();
 }

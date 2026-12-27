@@ -16,7 +16,6 @@ const GROUP_OF_SERVICE = {
     lettermint: 'keys',
     mollie: 'keys',
     postcode: 'keys',
-    sentry: 'errors',
 } as const;
 
 type Service = keyof typeof GROUP_OF_SERVICE;
