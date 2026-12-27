@@ -19,9 +19,9 @@ import {
     chooseBefore,
     EVERYTHING,
     fillCheckout,
+    letTimePass,
     makeAccount,
     openCheckout,
-    SETTLED_MS,
     type Visit,
 } from './visit.ts';
 
@@ -29,6 +29,7 @@ const CONTACT_FORM = { form_id: 2, form_name: expect.stringMatching(/./) };
 const HEART = /^Bewaar .+ in verlanglijst$/;
 const WIDEST_MOBILE = 768;
 const DECIMALS = 4;
+const ADDED_WITHIN_MS = 1500;
 
 function euros(cents: number): number {
     return cents / 100;
@@ -81,6 +82,19 @@ function cardOf(page: Page, dish: Dish): Locator {
         .first();
 }
 
+async function isObserved(card: Locator): Promise<void> {
+    await card.evaluate(
+        (element) =>
+            new Promise<void>((resolve) => {
+                const observer = new IntersectionObserver(() => {
+                    observer.disconnect();
+                    resolve();
+                });
+                observer.observe(element);
+            }),
+    );
+}
+
 async function openCartWithDish(page: Page, dish: Dish): Promise<Locator> {
     await addDish(page, dish);
     await page.goto('/winkelmandje/');
@@ -101,7 +115,10 @@ async function enterCoupon(
 
 async function pressHeart(visit: Visit, times: number): Promise<void> {
     await makeAccount(visit, MessageKind.SignInLinkNew);
-    const { dish, page } = visit;
+    const { dish, page, services } = visit;
+    const countChanges = () =>
+        services.detailsOf(BrowserEventName.AddToWishlist).length +
+        services.detailsOf(BrowserEventName.RemoveFromWishlist).length;
     await page.goto(dishPage(dish));
     const heart = page
         .locator('[data-slot=panels] > section')
@@ -113,7 +130,7 @@ async function pressHeart(visit: Visit, times: number): Promise<void> {
             'aria-pressed',
             String(turn % 2 === 1),
         );
-        await page.waitForTimeout(SETTLED_MS);
+        await expect.poll(countChanges).toBe(turn);
     }
 }
 
@@ -187,14 +204,16 @@ const MOMENTS: Readonly<
         await (await opened).close();
         return [{ placement: 'catalogue' }];
     },
-    [BrowserEventName.FilterMenu]: async ({ page }) => {
+    [BrowserEventName.FilterMenu]: async ({ page, services }) => {
         await page.goto('/menu/');
         const label = page
             .getByRole('group', { name: 'Toon alleen' })
             .getByRole('button', { name: 'Vegetarisch' });
         await label.click();
         await expect(label).toHaveAttribute('aria-pressed', 'true');
-        await page.waitForTimeout(SETTLED_MS);
+        await expect
+            .poll(() => services.detailsOf(BrowserEventName.FilterMenu))
+            .toHaveLength(1);
         await label.click();
         await expect(label).toHaveAttribute('aria-pressed', 'false');
         return [{ facet_name: 'menu_label', facet_value: 'vegetarian' }];
@@ -258,15 +277,17 @@ const MOMENTS: Readonly<
         ).toBeVisible();
         return [{}];
     },
-    [BrowserEventName.Search]: async ({ page }) => {
+    [BrowserEventName.Search]: async ({ page, services }) => {
         await page.goto('/menu/');
         const field = page
             .getByRole('main')
             .getByRole('searchbox', { name: 'Waar ben je naar op zoek?' });
         await field.pressSequentially('Burger');
-        await page.waitForTimeout(SETTLED_MS);
+        await expect
+            .poll(() => services.detailsOf(BrowserEventName.Search))
+            .toHaveLength(1);
         await field.fill('gast@example.test');
-        await page.waitForTimeout(SETTLED_MS);
+        await letTimePass(page, services);
         return [{ search_term: 'burger' }];
     },
     [BrowserEventName.SelectItem]: async ({ dish, page }) => {
@@ -344,6 +365,10 @@ test.describe('5.1 each event is sent once, with its details', () => {
                 services,
             }) => {
                 test.slow();
+                const usesRealSpeed = name === BrowserEventName.WebVital;
+                if (!usesRealSpeed) {
+                    await page.clock.install();
+                }
                 await chooseBefore(context, EVERYTHING);
                 const dish = await menu.dish();
                 const expected = await MOMENTS[name]({
@@ -358,7 +383,9 @@ test.describe('5.1 each event is sent once, with its details', () => {
                         message: `no part of the site calls ${name}, or with other details`,
                     })
                     .toEqual(expected);
-                await page.waitForTimeout(SETTLED_MS);
+                await (usesRealSpeed
+                    ? services.hearAll(page)
+                    : letTimePass(page, services));
                 expect(services.detailsOf(name), `${name} came again`).toEqual(
                     expected,
                 );
@@ -373,17 +400,26 @@ test('5.1 a dish is counted once per list', async ({
     page,
     services,
 }) => {
+    await page.clock.install();
     await chooseBefore(context, EVERYTHING);
     const dish = await menu.dish();
     await page.goto(searchPage(dish));
-    await cardOf(page, dish).scrollIntoViewIfNeeded();
-    await page.waitForTimeout(SETTLED_MS);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(SETTLED_MS);
-    await cardOf(page, dish).scrollIntoViewIfNeeded();
-    await page.waitForTimeout(SETTLED_MS);
-    const lists = JSON.stringify(services.detailsOf('view_item_list'));
-    expect(lists.split(`"item_name":"${dish.name}"`)).toHaveLength(2);
+    const card = cardOf(page, dish);
+    const timesCounted = () =>
+        JSON.stringify(services.detailsOf('view_item_list')).split(
+            `"item_name":"${dish.name}"`,
+        ).length - 1;
+    await card.scrollIntoViewIfNeeded();
+    await expect.poll(timesCounted).toBe(1);
+    await page.evaluate(() =>
+        window.scrollTo({ behavior: 'instant', top: 0 }),
+    );
+    await isObserved(card);
+    await letTimePass(page, services);
+    await card.scrollIntoViewIfNeeded();
+    await isObserved(card);
+    await letTimePass(page, services);
+    expect(timesCounted()).toBe(1);
 });
 
 test('5.1 page speed has at most four decimals, and no FCP', async ({
@@ -437,7 +473,7 @@ test('5.2 a package is one item with its own number', async ({
         if (!(await added.isVisible())) {
             await next.click();
         }
-        await expect(added).toBeVisible({ timeout: SETTLED_MS });
+        await expect(added).toBeVisible({ timeout: ADDED_WITHIN_MS });
     }).toPass();
     await expect
         .poll(() => services.detailsOf('add_to_cart'))
@@ -468,6 +504,7 @@ test('5.3 a filter is no page, and another page is one', async ({
         services.hits
             .filter(({ name }) => name === 'page_view')
             .map(({ page: address }) => new URL(address).pathname);
+    await page.clock.install();
     await chooseBefore(context, EVERYTHING);
     await page.goto('/menu/');
     await expect.poll(views).toEqual(['/menu/']);
@@ -476,7 +513,7 @@ test('5.3 a filter is no page, and another page is one', async ({
         .getByRole('button', { name: 'Vegetarisch' })
         .click();
     await expect(page).toHaveURL(/\/menu\/\?/);
-    await page.waitForTimeout(SETTLED_MS);
+    await letTimePass(page, services);
     expect(views()).toEqual(['/menu/']);
 
     await page.evaluate(() => Reflect.set(window, 'isSameLoad', true));
@@ -492,6 +529,6 @@ test('5.3 a filter is no page, and another page is one', async ({
     await expect.poll(views).toEqual(['/menu/', '/cookiebeleid/']);
     await page.goBack();
     await expect.poll(views).toEqual(['/menu/', '/cookiebeleid/', '/menu/']);
-    await page.waitForTimeout(SETTLED_MS);
+    await letTimePass(page, services);
     expect(views()).toHaveLength(3);
 });

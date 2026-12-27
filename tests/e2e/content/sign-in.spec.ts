@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import type { Page, Request } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
@@ -5,7 +7,7 @@ import { ContentAdmin, siteAddress } from '../pages/content.ts';
 import { expect, test } from './content-test.ts';
 import { ExtraOwner } from './extra-owner.ts';
 
-const CODE_LIVES_MS = 60_000;
+const CODE_LIVES_SECONDS = 60;
 const ONLY_OWNERS = 'Alleen de eigenaar kan de inhoud van de site aanpassen.';
 
 function isCallback(address: string): boolean {
@@ -24,6 +26,18 @@ async function holdCode(page: Page): Promise<string> {
     const address = (await asked).url();
     await page.unroute((one) => isCallback(one.href));
     return address;
+}
+
+async function secondsLeft(address: string): Promise<number> {
+    const code = new URL(address).searchParams.get('code') ?? '';
+    const hash = createHash('sha256').update(code).digest('hex');
+    const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
+    try {
+        const [key] = await redis.keys(`*content-code:${hash}`);
+        return key === undefined ? 0 : await redis.ttl(key);
+    } finally {
+        redis.close();
+    }
 }
 
 test('someone without a session goes to the staff address', async ({
@@ -66,7 +80,12 @@ test('a code works once and in its own browser only', async ({
 test('a code ends after a minute', async ({ ownerPage }) => {
     test.setTimeout(150_000);
     const address = await holdCode(ownerPage);
-    await ownerPage.waitForTimeout(CODE_LIVES_MS + 2000);
+    const left = await secondsLeft(address);
+    expect(left).toBeGreaterThan(0);
+    expect(left).toBeLessThanOrEqual(CODE_LIVES_SECONDS);
+    await expect
+        .poll(() => secondsLeft(address), { timeout: 2 * left * 1000 })
+        .toBe(0);
     expect((await ownerPage.goto(address))?.status()).toBe(401);
 });
 

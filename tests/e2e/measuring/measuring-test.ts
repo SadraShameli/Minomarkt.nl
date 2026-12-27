@@ -1,10 +1,11 @@
-import type { BrowserContext, Request, Route } from '@playwright/test';
+import type { BrowserContext, Page, Request, Route } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
 import { inventVisitorAddress, test as base } from '../fixtures/shop.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import {
     HIT_ADDRESS,
+    LAST_CALL,
     MAPS_SCRIPT,
     MEASUREMENT_ID,
     RECORDER_SCRIPT,
@@ -163,6 +164,12 @@ export class PretendServices {
         this.recordings = 0;
     }
 
+    public async hearAll(page: Page): Promise<void> {
+        await page.evaluate(async (address) => {
+            await window.fetch(address, { mode: 'no-cors' });
+        }, LAST_CALL);
+    }
+
     public silenceMap(): void {
         this.isMapSilent = true;
     }
@@ -186,6 +193,9 @@ export class PretendServices {
     private keeps(request: Request): boolean {
         const address = new URL(request.url());
         const { href } = address;
+        if (href === LAST_CALL) {
+            return true;
+        }
         if (href.startsWith(HIT_ADDRESS)) {
             const read = (name: string): string =>
                 address.searchParams.get(name) ?? '';

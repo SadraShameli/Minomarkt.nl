@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
 
@@ -130,22 +131,24 @@ test.describe('with reduced motion', () => {
 test('nothing in the frame moves by itself for more than 5 seconds', async ({
     page,
 }) => {
-    await page.goto(FRAME_PAGE);
-    await page.waitForTimeout(LONGEST_OWN_MOVEMENT_MS + SPARE_MS);
-    const moving = await page.evaluate(
-        (frame) =>
-            document
-                .getAnimations()
-                .filter(({ playState }) => playState === 'running')
-                .flatMap(({ effect }) =>
-                    effect instanceof KeyframeEffect &&
-                    effect.target?.closest(frame)
-                        ? [effect.target.outerHTML.slice(0, 120)]
-                        : [],
-                ),
-        FRAME.join(','),
-    );
-    expect(moving).toEqual([]);
+    await openReady(page, FRAME_PAGE);
+    const moving = () =>
+        page.evaluate(
+            (frame) =>
+                document
+                    .getAnimations()
+                    .filter(({ playState }) => playState === 'running')
+                    .flatMap(({ effect }) =>
+                        effect instanceof KeyframeEffect &&
+                        effect.target?.closest(frame)
+                            ? [effect.target.outerHTML.slice(0, 120)]
+                            : [],
+                    ),
+            FRAME.join(','),
+        );
+    await expect
+        .poll(moving, { timeout: LONGEST_OWN_MOVEMENT_MS + SPARE_MS })
+        .toEqual([]);
 });
 
 test('the page speaks Dutch', async ({ page }) => {

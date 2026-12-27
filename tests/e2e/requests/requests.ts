@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
+import { LimitName } from '@minomarkt/shared/limits';
 import type { Page } from '@playwright/test';
 
+import { limitKeyOf } from '../fixtures/limits.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect } from '../fixtures/shop.ts';
 
-export const NO_SCRIPT_REST_MS = 3500;
+const FILLING_IN_MS = 3500;
 
 const SHARED_LIMITS = [
     'form_mail_total',
@@ -36,6 +38,15 @@ export function forgetSharedLimits(): Promise<void> {
             const keys = await redis.keys(`limit:${limit}:*`);
             await Promise.all(keys.map((key) => redis.del(key)));
         }
+    });
+}
+
+export function startedEarlier(visitor: string): Promise<void> {
+    const key = `request-start:${limitKeyOf(LimitName.FormStart, visitor)}`;
+    return withLocalRedis(async (redis) => {
+        await expect.poll(() => redis.exists(key)).toBe(true);
+        const startedAt = Number(await redis.get(key));
+        await redis.set(key, String(startedAt - FILLING_IN_MS), 'KEEPTTL');
     });
 }
 

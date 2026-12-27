@@ -51,6 +51,7 @@ async function scrollDown(page: Page): Promise<void> {
 
 declare global {
     interface Window {
+        isWatched?: boolean;
         topsOfPressables?: Map<Element, number[]>;
     }
 }
@@ -74,6 +75,8 @@ async function followPressables(page: Page): Promise<void> {
                 }
                 if (performance.now() - start < watched) {
                     requestAnimationFrame(look);
+                } else {
+                    Reflect.set(window, 'isWatched', true);
                 }
             };
             requestAnimationFrame(look);
@@ -109,7 +112,7 @@ test('nothing that can be pressed slides in at the start', async ({
     for (const { address, name } of await readPublicPages(pages)) {
         await test.step(name, async () => {
             await page.goto(address, { waitUntil: 'commit' });
-            await page.waitForTimeout(WATCHED_MS);
+            await page.waitForFunction(() => window.isWatched);
             expect.soft(await slidingParts(page), name).toEqual([]);
         });
     }

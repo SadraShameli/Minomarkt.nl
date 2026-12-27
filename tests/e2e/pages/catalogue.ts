@@ -116,18 +116,26 @@ class DishOnSite {
         return (await this.page.request.get(this.address)).status();
     }
 
-    public async becomes(look: () => Promise<void>): Promise<void> {
+    public async becomes(
+        look: () => Promise<void>,
+        from = Date.now(),
+    ): Promise<void> {
         await expect(async () => {
             await this.open();
             await look();
-        }).toPass({ intervals: [LOOK_AGAIN_MS], timeout: LONGEST_CACHE_MS });
+        }).toPass({
+            intervals: [LOOK_AGAIN_MS],
+            timeout: Math.max(0, from - Date.now()) + LONGEST_CACHE_MS,
+        });
     }
 
-    public shows(text: RegExp | string): Promise<void> {
-        return this.becomes(() =>
-            expect(
-                this.page.getByRole('main').getByText(text).first(),
-            ).toBeVisible({ timeout: LOOK_AGAIN_MS }),
+    public shows(text: RegExp | string, from?: number): Promise<void> {
+        return this.becomes(
+            () =>
+                expect(
+                    this.page.getByRole('main').getByText(text).first(),
+                ).toBeVisible({ timeout: LOOK_AGAIN_MS }),
+            from,
         );
     }
 

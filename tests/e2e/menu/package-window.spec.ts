@@ -51,6 +51,7 @@ function stepButton(page: Page, name: string) {
 }
 
 test('goes dish by dish and adds everything as one', async ({ own, page }) => {
+    await page.clock.install();
     const steps = new OrderSteps(page);
     const { otherPizza: compass, pair, pizza: sun } = own;
     await steps.open(packagePage(pair));
