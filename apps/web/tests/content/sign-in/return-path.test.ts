@@ -16,7 +16,7 @@ it.each([
     ['/\\evil.example.test/', '/admin'],
     ['/\t/evil.example.test/', '/admin'],
     ['/.//evil.example.test/', '/admin'],
-    [`/${'x'.repeat(2000)}`, '/admin'],
+    [`/?${'=,'.repeat(501)}`, '/admin'],
 ])('goes back from %j to %s', (asked, path) => {
     expect(readReturnPath(asked)).toBe(path);
 });

@@ -1,11 +1,12 @@
 const STATE_LENGTH = 43;
-const LONGEST_PATH = 2000;
+const LONGEST_IN_COOKIE = 3000;
 const USUAL_PATH = '/admin';
 const ANY_SITE = 'https://shop.example.test';
 
 export function readReturnPath(asked: string | null): string {
     const target =
-        asked === null || asked.length > LONGEST_PATH
+        asked === null ||
+        encodeURIComponent(asked).length > LONGEST_IN_COOKIE
             ? null
             : URL.parse(asked, ANY_SITE);
     return target?.origin === ANY_SITE && !target.pathname.startsWith('//')

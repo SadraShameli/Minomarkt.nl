@@ -9,7 +9,13 @@ export const PassedMessage = z.object({
 });
 export type PassedMessage = z.infer<typeof PassedMessage>;
 
-const PassedMessages = z.array(PassedMessage).max(50);
+const Sentence = z
+    .string()
+    .min(1)
+    .max(1000)
+    .transform((text): PassedMessage => ({ kind: 'info', text }));
+
+const PassedMessages = z.array(z.union([PassedMessage, Sentence])).max(50);
 
 const MOST_LETTERS = 3000;
 

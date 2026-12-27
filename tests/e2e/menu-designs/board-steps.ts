@@ -153,8 +153,6 @@ export function ready(name: string) {
 
 export const test = base.extend<{ staffBoard: BoardSteps }>({
     staffBoard: async ({ staffPage }, use) => {
-        const board = new BoardSteps(staffPage);
-        await board.signIn();
-        await use(board);
+        await use(new BoardSteps(staffPage));
     },
 });

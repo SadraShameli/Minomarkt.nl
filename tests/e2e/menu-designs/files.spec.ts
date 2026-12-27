@@ -196,6 +196,7 @@ test('a visitor signs in first and finds the receipt back', async ({
         visitor.receipt.getByRole('button', { name: 'Inloggen' }),
     ).toBeVisible();
 
+    await staffPage.context().clearCookies({ name: '__Host-staff' });
     const staff = new BoardSteps(staffPage);
     await staff.signIn(TWO_SCREENS);
     await expect(staff.receipt).toContainText('2 gekozen');
@@ -274,8 +275,12 @@ test.describe('from the render service', () => {
     }) => {
         for (const name of ['menu-bestaat-niet.pdf', 'iets-anders.png']) {
             const address = siteAddress(`/menu-bestanden/${name}`);
-            expect((await page.request.get(address)).status()).toBe(404);
-            expect((await request.get(address)).status()).toBe(401);
+            const headers = { origin: new URL(address).origin };
+            const answer = await page.request.get(address, { headers });
+            expect(answer.status()).toBe(404);
+            expect((await request.get(address, { headers })).status()).toBe(
+                401,
+            );
         }
     });
 });

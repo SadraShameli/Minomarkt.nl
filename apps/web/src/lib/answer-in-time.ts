@@ -9,12 +9,14 @@ export async function inTime<Answer>(
     answer: Promise<Answer>,
     longestWaitMs: number,
 ): Promise<Answer> {
-    const tooSlow = Promise.withResolvers<never>();
-    const clock = setTimeout(() => {
-        tooSlow.reject(new TooSlow(`No answer in ${longestWaitMs} ms.`));
-    }, longestWaitMs);
+    let clock: ReturnType<typeof setTimeout> | undefined;
+    const tooSlow = new Promise<never>((_, reject) => {
+        clock = setTimeout(() => {
+            reject(new TooSlow(`No answer in ${longestWaitMs} ms.`));
+        }, longestWaitMs);
+    });
     try {
-        return await Promise.race([answer, tooSlow.promise]);
+        return await Promise.race([answer, tooSlow]);
     } finally {
         clearTimeout(clock);
     }

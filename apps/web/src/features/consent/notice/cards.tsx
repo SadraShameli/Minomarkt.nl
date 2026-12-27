@@ -26,6 +26,7 @@ import type { AskedKind, Choice } from '~/features/consent/choice';
 import { type Answers, KindChoice } from '~/features/consent/kind-choice';
 import { holdPress } from '~/lib/press-guard';
 import { useIsMobile } from '~/lib/use-mobile';
+import { followFinger, isSwiped } from '~/lib/swipe';
 import { cn } from '~/lib/utils';
 
 import {
