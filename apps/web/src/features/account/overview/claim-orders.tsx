@@ -2,7 +2,6 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 
 import { showMessage } from '~/components/messages';
@@ -18,6 +17,7 @@ import {
 } from '~/features/account/details/follow-refusal';
 import { submitClaim } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
+import { useRouter } from '~/lib/i18n/navigation';
 
 import { claimedText, LINK_SENT } from './claim-text';
 

@@ -4,8 +4,7 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
@@ -27,6 +26,7 @@ import {
 } from '~/features/account/sign-in/auth-look';
 import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { SignInPage } from '~/features/account/sign-in/sign-in-page';
+import { Link, redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { readPageLinks } from '~/server/content/page-links';
 import { lookAtLink, readSettings } from '~/server/shop';
@@ -91,7 +91,10 @@ async function DeadLink({
         return isProblem(account) ? (
             <SignInPage notice={text} returnTo={AccountPlace.Dashboard} />
         ) : (
-            redirect(accountAddress(AccountSection.Overview))
+            redirect({
+                href: accountAddress(AccountSection.Overview),
+                locale: await getLocale(),
+            })
         );
     }
 
@@ -146,7 +149,7 @@ export async function LinkPage({ moment }: { readonly moment: LinkMoment }) {
         readSettings(),
     ]);
     if (!isProblem(link) && link.kind === LinkKind.SetPassword) {
-        redirect(routes.account.password);
+        redirect({ href: routes.account.password, locale: await getLocale() });
     }
     const texts = isProblem(link) ? null : textsOfLink(link);
 

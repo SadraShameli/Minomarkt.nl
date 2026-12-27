@@ -4,7 +4,6 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import { usePathname } from 'next/navigation';
 import {
     createContext,
     type ReactNode,
@@ -16,6 +15,7 @@ import {
 } from 'react';
 
 import { readCookie } from '~/features/consent/choice';
+import { usePathname } from '~/lib/i18n/navigation';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
 import { readVisitorLists } from './actions';

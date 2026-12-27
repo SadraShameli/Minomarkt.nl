@@ -3,7 +3,6 @@
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace, GooglePurpose } from '@minomarkt/shared/shapes/sign-in';
-import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
 import { GoogleColors } from '~/components/icons/brands';
@@ -14,6 +13,7 @@ import { AccountPart, PartTitle } from '~/features/account/account-part';
 import { goToGoogle } from '~/features/account/google/go-to-google';
 import { submitGoogleEnd } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
+import { useRouter } from '~/lib/i18n/navigation';
 
 import { followRefusal, showFault } from './follow-refusal';
 import { GOOGLE_DISCONNECTED } from './schema';

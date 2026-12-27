@@ -1,4 +1,3 @@
-import Link from 'next/link';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -9,6 +8,7 @@ import {
     BreadcrumbList,
     BreadcrumbPage,
 } from '~/components/ui/breadcrumb';
+import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

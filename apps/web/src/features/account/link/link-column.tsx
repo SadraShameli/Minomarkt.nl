@@ -13,6 +13,7 @@ import {
 } from 'react';
 
 import { ArrivedMessages } from '~/components/messages/arrived-messages';
+import { PlainLink } from '~/components/page/plain-link';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { accountProblemText } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
@@ -30,6 +31,7 @@ import {
 } from '~/features/account/sign-in/auth-look';
 import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { answerInTime } from '~/lib/answer-in-time';
+import { replaceAddress } from '~/lib/i18n/open-address';
 import { unbroken } from '~/lib/unbroken';
 
 import { submitLink } from './actions';
@@ -83,12 +85,12 @@ function LinkDone({ text }: { readonly text: string }) {
             >
                 {unbroken(wholeEmailWord(text))}
             </p>
-            <a
+            <PlainLink
                 className={AUTH_LINK}
                 href={accountAddress(AccountSection.Overview)}
             >
                 <span className="link-line-always">Naar je account</span>
-            </a>
+            </PlainLink>
             <ArrivedMessages />
         </>
     );
@@ -113,7 +115,7 @@ export function LinkColumn({
                 setFault(answer);
             } else if (!isProblem(answer)) {
                 if ('address' in answer) {
-                    window.location.replace(answer.address);
+                    replaceAddress(answer.address);
                 } else {
                     setDone(answer.done);
                 }

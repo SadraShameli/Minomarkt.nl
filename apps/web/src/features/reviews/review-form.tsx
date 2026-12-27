@@ -17,6 +17,7 @@ import { ReviewDone } from '~/components/drawings/review-done';
 import { FormField, FormTextField } from '~/components/form-fields';
 import { showMessage } from '~/components/messages/messages';
 import { Enter } from '~/components/motion/enter';
+import { PlainLink } from '~/components/page/plain-link';
 import { TrapField } from '~/components/page/trap-field';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
@@ -298,14 +299,14 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                     {isSignedIn &&
                         'Je beoordeling krijgt de naam van je account. '}
                     Door een beoordeling te plaatsen ga je akkoord met ons{' '}
-                    <a
+                    <PlainLink
                         className="font-bold"
                         href={privacyUrl}
                         rel="noopener"
                         target="_blank"
                     >
                         <span className="link-line-always">privacybeleid</span>
-                    </a>
+                    </PlainLink>
                     .
                 </p>
             </form>

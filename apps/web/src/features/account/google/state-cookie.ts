@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
+import { StoredLocale } from '@minomarkt/shared/values/locale';
 import { cookies } from 'next/headers';
 import * as z from 'zod';
 
@@ -11,6 +12,7 @@ const SECONDS_KEPT = 20 * 60;
 const STATE_COOKIE = privateCookie('__Host-mino_google_state');
 
 const KeptStart = GoogleStartInput.extend({
+    language: StoredLocale,
     state: z.string().min(1).max(500),
 });
 export type KeptStart = z.infer<typeof KeptStart>;

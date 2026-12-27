@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
-import Link from 'next/link';
 import {
     type ComponentProps,
     type ReactNode,
@@ -28,6 +27,8 @@ import { Checkbox } from '~/components/ui/checkbox';
 import { Field, FieldLabel } from '~/components/ui/field';
 import { returnAddress } from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
+import { Link } from '~/lib/i18n/navigation';
+import { openAddress } from '~/lib/i18n/open-address';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
@@ -177,7 +178,7 @@ export function SignInCard({
         } else if (isProblem(answer)) {
             showProblem(answer);
         } else if (isPasswordShown) {
-            window.location.assign(address ?? returnAddress(returnTo));
+            openAddress(address ?? returnAddress(returnTo));
         } else {
             onLinkSent();
         }

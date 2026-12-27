@@ -1,7 +1,9 @@
 'use client';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { Search, X } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import { useRef } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -43,6 +45,7 @@ export function MenuFilter({
     readonly onSend: () => void;
     readonly state: MenuFilterState;
 }) {
+    const locale = useLocale();
     const input = useRef<HTMLInputElement>(null);
     const { labels, press, send, type, typed } = state;
 
@@ -52,7 +55,7 @@ export function MenuFilter({
             effect={EntranceEffect.Form}
         >
             <form
-                action={routes.home}
+                action={localizedPath(routes.home, locale)}
                 className="desktop:flex-[0_1_400px]"
                 method="get"
                 onSubmit={(event) => {

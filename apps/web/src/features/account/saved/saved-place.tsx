@@ -4,7 +4,6 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
-import { useRouter } from 'next/navigation';
 import {
     createContext,
     type ReactNode,
@@ -16,6 +15,7 @@ import {
 } from 'react';
 
 import { DishCard, useVisitor } from '~/features/menu';
+import { useRouter } from '~/lib/i18n/navigation';
 
 const HEART = 'button[aria-pressed]';
 const TILE = '[data-saved-tile]';

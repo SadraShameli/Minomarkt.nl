@@ -1,10 +1,10 @@
 'use client';
 
 import { X } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
 import { Badge } from '~/components/ui/badge';
+import { Link } from '~/lib/i18n/navigation';
 
 import { showListStart, useCatalogueWish } from './catalogue-wish';
 import { FILTER_BUTTON_MARK } from './filter-parts';

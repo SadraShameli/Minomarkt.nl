@@ -1,6 +1,8 @@
 import 'server-only';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { getLocale } from 'next-intl/server';
 import type { FlattenedField } from 'payload';
 import * as z from 'zod';
 
@@ -246,7 +248,7 @@ async function viewOfTextLink(
                   fields: {
                       linkType: 'custom',
                       newTab: newTab === true,
-                      url: address,
+                      url: localizedPath(address, await getLocale()),
                   },
               },
           ]

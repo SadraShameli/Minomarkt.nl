@@ -2,7 +2,6 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import {
@@ -20,6 +19,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { pointsGoal, worthCents } from '~/features/account/points/goal';
+import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

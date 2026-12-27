@@ -5,12 +5,13 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
-import { permanentRedirect, redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { searchSite } from '~/features/search/server';
+import { permanentRedirect, redirect } from '~/lib/i18n/navigation';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
 import { readPageLinks } from '~/server/content/page-links';
 import { readRedirects } from '~/server/content/redirects';
@@ -122,9 +123,9 @@ export async function readCatalogue({
     );
     if (right !== null) {
         if (page > slice.pages) {
-            redirect(right);
+            redirect({ href: right, locale: await getLocale() });
         }
-        permanentRedirect(right);
+        permanentRedirect({ href: right, locale: await getLocale() });
     }
 
     return {

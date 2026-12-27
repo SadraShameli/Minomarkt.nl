@@ -2,6 +2,7 @@
 
 import { Controller, useFormContext } from 'react-hook-form';
 
+import { PlainLink } from '~/components/page/plain-link';
 import { CheckoutField } from '~/components/problem-text/checkout';
 import { Checkbox } from '~/components/ui/checkbox';
 import {
@@ -43,14 +44,14 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                                     Ik begrijp dat ik mijn bestelling zelf moet
                                     ophalen. Wij bezorgen niet. Door je
                                     bestelling te plaatsen ga je akkoord met ons{' '}
-                                    <a
+                                    <PlainLink
                                         className="link-line-always font-bold"
                                         href={privacyUrl}
                                         rel="noopener"
                                         target="_blank"
                                     >
                                         privacybeleid
-                                    </a>
+                                    </PlainLink>
                                     .
                                 </span>
                             </FieldLabel>

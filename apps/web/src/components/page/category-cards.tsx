@@ -1,8 +1,8 @@
 import { useRender } from '@base-ui/react/use-render';
-import Link from 'next/link';
 import type { ReactElement, ReactNode } from 'react';
 
 import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item';
+import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

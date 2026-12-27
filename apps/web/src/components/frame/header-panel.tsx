@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 
 import { ArrowLink, linkTarget } from '~/components/page/arrow-link';
 import {
@@ -9,6 +7,7 @@ import {
     NavigationMenuContent,
     NavigationMenuLink,
 } from '~/components/ui/navigation-menu';
+import { Link, usePathname } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

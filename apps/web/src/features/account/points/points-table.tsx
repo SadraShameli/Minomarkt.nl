@@ -11,7 +11,6 @@ import {
     type LucideIcon,
     ShoppingCart,
 } from 'lucide-react';
-import Link from 'next/link';
 
 import { BareInfo } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -26,6 +25,7 @@ import {
     TableRow,
 } from '~/components/ui/table';
 import { orderAddress } from '~/features/account/frame/sections';
+import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
 type Entry = OwnPoints['entries'][number];

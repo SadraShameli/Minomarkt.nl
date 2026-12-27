@@ -2,7 +2,8 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
+
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
@@ -10,6 +11,7 @@ import type { CartAnswer } from '~/features/cart/cart-answer';
 import { addedText, refusalText } from '~/features/cart/cart-texts';
 import { SentWish, WishKind } from '~/features/cart/cart-wishes';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
+import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import {
     addCoupon,
@@ -125,7 +127,7 @@ export async function submitDishForm(form: FormData): Promise<void> {
         [messageAfter(answer, dishId, pieces)],
         PassedFor.NextPage,
     );
-    redirect(routes.cart);
+    redirect({ href: routes.cart, locale: await getLocale() });
 }
 
 export async function askCart(): Promise<CartAnswer> {

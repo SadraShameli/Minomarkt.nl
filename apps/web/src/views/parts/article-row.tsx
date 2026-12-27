@@ -1,7 +1,7 @@
-import Link from 'next/link';
 
 import { SplitWords } from '~/components/motion/split-title';
 import { Photo } from '~/components/photo/photo';
+import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import type { ArticleSummary } from '~/server/content/articles';
 

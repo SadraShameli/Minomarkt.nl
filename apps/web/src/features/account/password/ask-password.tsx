@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 
 import { FormEmailField } from '~/components/form-fields';
@@ -20,6 +19,7 @@ import {
     AUTH_LINK,
 } from '~/features/account/sign-in/auth-look';
 import { answerInTime } from '~/lib/answer-in-time';
+import { Link } from '~/lib/i18n/navigation';
 
 import { submitPasswordLink } from './actions';
 import { askFault, AskPasswordEntry } from './schema';

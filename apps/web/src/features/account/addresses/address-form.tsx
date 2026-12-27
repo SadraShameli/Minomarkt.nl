@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 
@@ -24,6 +23,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { useRouter } from '~/lib/i18n/navigation';
 
 import { submitAddress } from './actions';
 import { AddressFields } from './address-fields';

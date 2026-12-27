@@ -4,7 +4,6 @@ import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalog
 import type { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { Plus } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -14,6 +13,7 @@ import { ShortText } from '~/components/page/short-text';
 import { measureTitle } from '~/components/page/title-measure';
 import { Card } from '~/components/ui/card';
 import { dishItem, measureOpenedCard, watchCard } from '~/features/measuring';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 

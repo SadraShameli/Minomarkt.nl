@@ -1,6 +1,5 @@
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
-import Link from 'next/link';
 import { Fragment, useEffect, useRef } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
@@ -14,6 +13,7 @@ import {
     preorderTitle,
     useVisitor,
 } from '~/features/menu';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';

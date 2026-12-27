@@ -8,6 +8,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { PlainLink } from '~/components/page/plain-link';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
@@ -63,9 +64,9 @@ function FactValue({
 }) {
     if (link) {
         return (
-            <a className="font-bold" href={link.url}>
+            <PlainLink className="font-bold" href={link.url}>
                 <span className="link-line">{link.title}</span>
-            </a>
+            </PlainLink>
         );
     }
     return deliveryUrl !== '' && text.includes(DELIVERY_SERVICE) ? (

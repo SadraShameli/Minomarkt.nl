@@ -1,7 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import Link from 'next/link';
 
 import { Photo } from '~/components/photo/photo';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { readSettings } from '~/server/shop';
 

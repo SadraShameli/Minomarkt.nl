@@ -2,8 +2,6 @@
 
 import type { Photo as PhotoView } from '@minomarkt/shared/shapes/catalogue';
 import { MapPin, User } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { ArrowLink, linkTarget } from '~/components/page/arrow-link';
@@ -22,6 +20,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '~/components/ui/sheet';
+import { Link, usePathname } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';

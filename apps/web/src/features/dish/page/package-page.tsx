@@ -8,7 +8,6 @@ import {
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { Check } from 'lucide-react';
-import Link from 'next/link';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
@@ -35,6 +34,7 @@ import {
     RowTitle,
 } from '~/features/menu';
 import { pickupWindowText } from '~/features/pickup-status';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';

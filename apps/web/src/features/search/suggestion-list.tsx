@@ -5,6 +5,7 @@ import { type RefObject, useLayoutEffect, useRef } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
 import { ArrowLink } from '~/components/page/arrow-link';
+import { PlainLink } from '~/components/page/plain-link';
 import { ShortText } from '~/components/page/short-text';
 import { Photo } from '~/components/photo/photo';
 import {
@@ -100,7 +101,7 @@ function SuggestionRow({
                 looks.row,
             )}
             onClick={() => onChoose(suggestion)}
-            render={<a href={address} />}
+            render={<PlainLink href={address} />}
             style={letters}
             value={suggestion}
         >

@@ -1,7 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { shortDayText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
-import Link from 'next/link';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -20,6 +19,7 @@ import {
 import { OrderAction } from '~/features/account/orders/order-action';
 import { photosOf, stateLabel } from '~/features/account/orders/order-summary';
 import { differenceText, type OrderAround } from '~/features/order';
+import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
 const MOST_PHOTOS = 2;

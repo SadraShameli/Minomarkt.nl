@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 
 import { searchMetadata } from '~/features/findability';
 import {
@@ -8,6 +8,7 @@ import {
     SearchParameter,
 } from '~/features/search/page/search-address';
 import { SearchScreen } from '~/features/search/page/search-screen';
+import { redirect } from '~/lib/i18n/navigation';
 
 export async function generateMetadata({
     searchParams,
@@ -20,7 +21,10 @@ export default async function SearchPage({
 }: PageProps<'/[locale]/zoeken'>) {
     const asked = await searchParams;
     if (asked[SearchParameter.Word] === undefined) {
-        redirect(searchAddress({ word: '' }));
+        redirect({
+            href: searchAddress({ word: '' }),
+            locale: await getLocale(),
+        });
     }
     return (
         <main>

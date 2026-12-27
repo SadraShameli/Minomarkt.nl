@@ -1,6 +1,7 @@
 'use client';
 
-import Link from 'next/link';
+import { localizedPath } from '@minomarkt/shared/locale-path';
+import { useLocale } from 'next-intl';
 import { useState } from 'react';
 
 import { DrawingName } from '~/components/drawings/names';
@@ -14,6 +15,7 @@ import type { SearchData } from '~/features/search/search-data';
 import { SearchField } from '~/features/search/search-field';
 import { EMPTY_TEXT } from '~/features/search/search-forms';
 import type { SuggestedAnswer } from '~/features/search/search-suggestions';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 
 import { mostDrawn } from './dish-drawing';
@@ -63,6 +65,7 @@ export function SearchOpening({
     status,
     word,
 }: SearchOpeningProps) {
+    const locale = useLocale();
     const [suggested, setSuggested] = useState<DrawingName | null>(null);
     const [shakes, setShakes] = useState(0);
     const placeholder = useTypedWords({
@@ -107,7 +110,7 @@ export function SearchOpening({
                     links={TRAIL}
                 />
                 <form
-                    action={routes.home}
+                    action={localizedPath(routes.home, locale)}
                     className="relative col-span-full mt-3 scroll-mt-[77px] desktop:mt-7 low:mt-3"
                     method="get"
                     role="search"

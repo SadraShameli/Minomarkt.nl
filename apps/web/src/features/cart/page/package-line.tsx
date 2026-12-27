@@ -3,7 +3,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
-import Link from 'next/link';
 
 import { Waiting, WaitingPart } from '~/components/page/waiting';
 import { Badge } from '~/components/ui/badge';
@@ -11,6 +10,7 @@ import { useCart } from '~/features/cart/cart-provider';
 import { openWindow, WindowKind } from '~/features/dish';
 import { cartPackageItem } from '~/features/measuring';
 import { DishPhoto } from '~/features/menu';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 

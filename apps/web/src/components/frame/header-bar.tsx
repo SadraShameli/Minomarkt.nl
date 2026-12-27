@@ -1,8 +1,6 @@
 'use client';
 
 import { Search, ShoppingCart, User, X } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import {
     type ComponentProps,
     type MouseEvent,
@@ -21,6 +19,7 @@ import {
     NavigationMenuTrigger,
     navigationMenuTriggerStyle,
 } from '~/components/ui/navigation-menu';
+import { Link, usePathname } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { useBackCloses } from '~/lib/use-back-closes';

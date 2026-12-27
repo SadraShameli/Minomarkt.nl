@@ -3,13 +3,13 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
-import Link from 'next/link';
 
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
 import { useCart } from '~/features/cart/cart-provider';
 import { openWindow, WindowKind } from '~/features/dish';
 import { DishPhoto, SaveDish } from '~/features/menu';
 import { unitOf } from '~/features/order';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 

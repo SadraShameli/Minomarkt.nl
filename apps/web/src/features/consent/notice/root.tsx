@@ -2,7 +2,6 @@
 
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import { AnimatePresence } from 'motion/react';
-import { usePathname } from 'next/navigation';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import type { Choice, Consent } from '~/features/consent/choice';
@@ -18,6 +17,7 @@ import {
     PageSpeed,
     TagManager,
 } from '~/features/measuring';
+import { usePathname } from '~/lib/i18n/navigation';
 import { useInBrowser } from '~/lib/use-in-browser';
 
 import { ConsentNotice } from './cards';

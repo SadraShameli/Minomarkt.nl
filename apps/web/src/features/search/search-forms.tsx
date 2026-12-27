@@ -1,5 +1,7 @@
 'use client';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
+import { useLocale } from 'next-intl';
 import { useCallback, useRef } from 'react';
 
 import { Button } from '~/components/ui/button';
@@ -22,11 +24,12 @@ export function SiteSearchForm({
     list,
     prices,
 }: SiteSearchFormProps) {
+    const locale = useLocale();
     const form = useRef<HTMLFormElement>(null);
 
     return (
         <form
-            action={routes.home}
+            action={localizedPath(routes.home, locale)}
             className={cn(
                 'flex h-14 items-center gap-1.5 rounded-pill bg-white p-1.5 pl-space-16-18 text-primary-950 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-primary-700 desktop:h-17 desktop:pl-6 narrow:pl-4.5',
                 className,
@@ -62,6 +65,7 @@ const NO_DISHES =
 type HeaderSearchFormProps = Pick<SearchData, 'favourites' | 'list' | 'prices'>;
 
 export function HeaderSearchForm(data: HeaderSearchFormProps) {
+    const locale = useLocale();
     const scroller = useRef<HTMLElement | null>(null);
     const findScroller = useCallback((form: HTMLFormElement | null) => {
         scroller.current = form?.closest<HTMLElement>(SCROLLER) ?? null;
@@ -69,7 +73,7 @@ export function HeaderSearchForm(data: HeaderSearchFormProps) {
 
     return (
         <form
-            action={routes.home}
+            action={localizedPath(routes.home, locale)}
             className="desktop:min-h-[390px]"
             method="get"
             ref={findScroller}

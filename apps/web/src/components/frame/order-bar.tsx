@@ -1,12 +1,12 @@
 'use client';
 
 import { ArrowUpRight } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 import { type ComponentProps, useRef } from 'react';
 
 import { linkTarget } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
+import { usePathname } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
 import { barLinks, placeOfBar } from './bar-rules';

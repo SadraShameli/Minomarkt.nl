@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
@@ -13,6 +12,7 @@ import {
     GLIDING_MARKER,
     useChosenInView,
 } from '~/features/menu/chosen-in-view';
+import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 

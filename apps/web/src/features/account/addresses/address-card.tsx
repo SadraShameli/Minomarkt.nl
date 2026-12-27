@@ -3,7 +3,6 @@
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { Trash2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -16,6 +15,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { useRouter } from '~/lib/i18n/navigation';
 
 import { submitDefault, submitRemoval } from './actions';
 import { expectFocus, OpeningLink } from './opened-title';

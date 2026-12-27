@@ -1,7 +1,6 @@
 'use client';
 
 import { Search, X } from 'lucide-react';
-import Link from 'next/link';
 import {
     type ComponentProps,
     type RefObject,
@@ -17,6 +16,7 @@ import {
     InputGroupButton,
     InputGroupInput,
 } from '~/components/ui/input-group';
+import { Link } from '~/lib/i18n/navigation';
 import { pixelsOf } from '~/lib/pixels-of';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -94,7 +94,7 @@ function withValue(address: string, parameter: string, value: string): string {
     } else {
         url.searchParams.set(parameter, value);
     }
-    return url.href;
+    return `${url.pathname}${url.search}`;
 }
 
 function showInRow(row: HTMLElement, choice: HTMLElement): void {

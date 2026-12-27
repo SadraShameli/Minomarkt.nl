@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
+import { openAddress } from '~/lib/i18n/open-address';
 import { routes } from '~/lib/routes';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
@@ -53,7 +54,7 @@ export function useOrderPress(
                 return;
             }
             case AfterPress.ToCart: {
-                window.location.assign(routes.cart);
+                openAddress(routes.cart);
             }
         }
     }

@@ -3,7 +3,6 @@ import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import { dateText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Clock } from 'lucide-react';
-import Link from 'next/link';
 
 import { Bars } from '~/components/motion/bars';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -16,6 +15,7 @@ import { OrderTitle, titleOfOrder } from '~/features/account/frame/order-title';
 import { orderAddress } from '~/features/account/frame/sections';
 import { differenceText, type OrderAround, orderState } from '~/features/order';
 import { pickupClockText } from '~/lib/dutch';
+import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
 import { OrderAction } from './order-action';

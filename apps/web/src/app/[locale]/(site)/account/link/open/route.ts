@@ -1,5 +1,7 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { LinkKind } from '@minomarkt/shared/values/people';
+import { getLocale } from 'next-intl/server';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
@@ -30,7 +32,8 @@ export async function GET({ nextUrl }: NextRequest): Promise<NextResponse> {
     const link = readMailLink(nextUrl.searchParams);
     await (link === null ? clearLinkCode() : writeLinkCode(link.code));
     const page = link === null ? linkPageOf(null) : await pageOf(link);
-    return NextResponse.redirect(new URL(page, environment.SITE_ADDRESS), {
+    const address = localizedPath(page, await getLocale());
+    return NextResponse.redirect(new URL(address, environment.SITE_ADDRESS), {
         headers: PRIVATE_HEADERS,
         status: 303,
     });

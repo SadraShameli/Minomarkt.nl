@@ -4,6 +4,7 @@ import { Check, ExclamationMark } from 'lucide-react';
 import { cookies } from 'next/headers';
 
 import { BareInfo } from '~/components/icons';
+import { PlainLink } from '~/components/page/plain-link';
 import { Alert, AlertContent } from '~/components/ui/alert';
 
 import { MESSAGES_COOKIE, readPassed } from './passed-message';
@@ -30,9 +31,12 @@ export async function PassedMessages() {
                         <AlertContent>
                             <p>{text}</p>
                             {link && (
-                                <a className="self-start" href={link.address}>
+                                <PlainLink
+                                    className="self-start"
+                                    href={link.address}
+                                >
                                     {link.text}
-                                </a>
+                                </PlainLink>
                             )}
                         </AlertContent>
                     </Alert>

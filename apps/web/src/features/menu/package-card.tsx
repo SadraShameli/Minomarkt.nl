@@ -1,10 +1,10 @@
 import type { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
-import Link from 'next/link';
 
 import { PhotoMark } from '~/components/motion/photo-opens';
 import { measureTitle } from '~/components/page/title-measure';
 import { Card } from '~/components/ui/card';
 import { packageToOrder } from '~/features/dish';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 

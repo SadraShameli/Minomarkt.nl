@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import { type MouseEvent, useRef } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Toggle } from '~/components/ui/toggle';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 import type { DishGroup } from '~/views/home/dish-groups';

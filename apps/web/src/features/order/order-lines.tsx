@@ -3,6 +3,7 @@ import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 
 import { EmptyPlate } from '~/components/drawings/empty-plate';
+import { PlainLink } from '~/components/page/plain-link';
 import { Photo } from '~/components/photo/photo';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
@@ -136,11 +137,14 @@ function DishRow({
                     {address === null ? (
                         name
                     ) : (
-                        <a className="tap-target" href={routes.dish(address)}>
+                        <PlainLink
+                            className="tap-target"
+                            href={routes.dish(address)}
+                        >
                             <span className="link-line link-line-strong">
                                 {name}
                             </span>
-                        </a>
+                        </PlainLink>
                     )}
                 </Title>
                 {!isInPackage && (

@@ -19,6 +19,7 @@ import { Enter } from '~/components/motion/enter';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { PlainLink } from '~/components/page/plain-link';
 import { Trail, type TrailLink } from '~/components/page/trail';
 import {
     GlidingNumber,
@@ -240,9 +241,9 @@ function UnreadCart() {
             <ExclamationMark />
             <AlertContent>
                 <p>{GENERAL_FAULT}</p>
-                <a className="self-start" href={routes.cart}>
+                <PlainLink className="self-start" href={routes.cart}>
                     Probeer het opnieuw
-                </a>
+                </PlainLink>
             </AlertContent>
         </Alert>
     );
@@ -281,9 +282,9 @@ function OrderedElsewhere() {
                     <AlertTitle>
                         Je hebt deze bestelling al geplaatst.
                     </AlertTitle>
-                    <a className="self-start" href={orderAddress}>
+                    <PlainLink className="self-start" href={orderAddress}>
                         Bekijk je bestelling
-                    </a>
+                    </PlainLink>
                 </AlertContent>
             </Alert>
         )

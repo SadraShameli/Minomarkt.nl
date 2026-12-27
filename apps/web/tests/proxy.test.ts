@@ -15,7 +15,11 @@ const { answerFor, MEDUSA_URL, readWelcomePage, SITE_KEY } = vi.hoisted(() => ({
     readWelcomePage: vi.fn(),
     answerFor:
         vi.fn<
-            (request: Request, headers: Headers) => Promise<Response | null>
+            (
+                request: Request,
+                headers: Headers,
+                locale: string,
+            ) => Promise<Response | null>
         >(),
     MEDUSA_URL: 'http://medusa.example.test:9000',
     SITE_KEY: 'invented-key-of-this-test-only-1',
@@ -164,7 +168,8 @@ describe('an address for a machine', () => {
         ['POST', '/webhooks/mollie'],
         ['POST', '/monitoring'],
     ])('%s %s does not go to Medusa', async (method, path) => {
-        expect(getRewrittenUrl(await ask(path, { method }))).toBeNull();
+        const page = getRewrittenUrl(await ask(path, { method }));
+        expect(page ?? SITE).not.toContain(MEDUSA_URL);
     });
 });
 
@@ -183,11 +188,11 @@ describe('the two headers of the site itself', () => {
 
 describe('what the home address shows', () => {
     it.each([
-        ['/?s=pizza&_paged=2', '/zoeken/?s=pizza&_paged=2'],
-        ['/?s=', '/zoeken/?s='],
+        ['/?s=pizza&_paged=2', '/nl/zoeken/?s=pizza&_paged=2'],
+        ['/?s=', '/nl/zoeken/?s='],
         [
             '/?mino_review_optout=1&key=a',
-            '/afmelden/?mino_review_optout=1&key=a',
+            '/nl/afmelden/?mino_review_optout=1&key=a',
         ],
     ])('for %s is %s', async (path, target) => {
         const response = await ask(path);
@@ -203,12 +208,14 @@ describe('what the home address shows', () => {
     });
 
     it.each([
-        ['GET', '/'],
-        ['GET', '/?utm_source=qr'],
-        ['GET', '/menu/?s=pizza'],
-        ['POST', '/?s=pizza'],
-    ])('is the page itself for %s %s', async (method, path) => {
-        expect(getRewrittenUrl(await ask(path, { method }))).toBeNull();
+        ['GET', '/', '/nl'],
+        ['GET', '/?utm_source=qr', '/nl?utm_source=qr'],
+        ['GET', '/menu/?s=pizza', '/nl/menu/?s=pizza'],
+        ['POST', '/?s=pizza', '/nl?s=pizza'],
+    ])('is the page itself for %s %s', async (method, path, page) => {
+        expect(getRewrittenUrl(await ask(path, { method }))).toBe(
+            `${SITE}${page}`,
+        );
     });
 });
 
@@ -487,5 +494,170 @@ describe('where the proxy runs', () => {
         ['/_next/image', false],
     ])('answers for %s: %s', (url, runs) => {
         expect(unstable_doesMiddlewareMatch({ config, url })).toBe(runs);
+    });
+});
+
+const PAGE = { accept: 'text/html,*/*;q=0.8' };
+
+function askPage(
+    path: string,
+    { accepted, cookie }: { accepted?: string; cookie?: string } = {},
+) {
+    return ask(path, {
+        headers: {
+            ...PAGE,
+            ...(accepted === undefined ? {} : { 'accept-language': accepted }),
+            ...(cookie === undefined ? {} : { cookie }),
+        },
+    });
+}
+
+describe('the language in an address', () => {
+    it.each([
+        ['/', 'nl', '/nl'],
+        ['/menu/', 'nl', '/nl/menu/'],
+        ['/en', 'en', '/en'],
+        ['/en/menu/?a=1', 'en', '/en/menu/?a=1'],
+        ['/ar?s=kip', 'ar', '/ar/zoeken/?s=kip'],
+        ['/ru/afrekenen/', 'ru', '/ru/afrekenen/'],
+    ])('of %s is %s and shows %s', async (path, locale, page) => {
+        const response = await ask(path);
+        expect(response.headers.has('location')).toBe(false);
+        expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
+        expect(getRewrittenUrl(response)).toBe(`${SITE}${page}`);
+    });
+
+    it('never comes in from outside with a page', async () => {
+        const response = await ask('/menu/', {
+            headers: { 'x-next-intl-locale': 'tr' },
+        });
+        expect(passedOn(response, 'x-next-intl-locale')).toBe('nl');
+    });
+
+    it.each([
+        ['tr', 'tr'],
+        ['de', 'nl'],
+    ])('is asked by a part of a page: %s', async (asked, locale) => {
+        const response = await ask('/api/menu/dishes/kapsalon', {
+            headers: { 'x-next-intl-locale': asked },
+        });
+        expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
+        expect(getRewrittenUrl(response)).toBeNull();
+    });
+
+    it.each([
+        ['/en/', '/en'],
+        ['/en/menu', '/en/menu/'],
+        ['/EN/menu/', '/en/menu/'],
+        ['/tr/product/kapsalon?a=1', '/tr/product/kapsalon/?a=1'],
+    ])('is written in one way: %s', async (path, target) => {
+        const response = await ask(path);
+        expect(response.status).toBe(308);
+        expect(response.headers.get('location')).toBe(`${SITE}${target}`);
+    });
+
+    it.each([
+        '/en/admin',
+        '/en/api/requests/start',
+        '/en/internal/refresh',
+        '/en/staff/start',
+        '/en/robots.txt',
+        '/nl/feed/',
+    ])('is not for %s', async (path) => {
+        const response = await ask(path, { key: SITE_KEY });
+        expect(response.status).toBe(404);
+        expect(getRewrittenUrl(response)).toMatch(/\/(?:en|nl)\/~\/$/);
+    });
+
+    it('is taken off before the address book is asked', async () => {
+        await ask('/pl/contact/');
+        const [request, , locale] = answerFor.mock.calls[0] ?? [];
+        expect(request?.url).toBe(`${SITE}/contact/`);
+        expect(locale).toBe('pl');
+    });
+
+    it('keeps the rules for scripts and private pages', async () => {
+        const checkout = await askPolicy('/en/afrekenen/');
+        expect(checkout.policy).toBe(NO_COOKIES);
+        const pay = await askPolicy('/ar/afrekenen/order-pay/1042/');
+        expect(pay.policy).toBe(ONLY_MOLLIE);
+        const order = await ask('/ru/afrekenen/order-received/1042/?key=a');
+        expect(order.headers.get('referrer-policy')).toBe('strict-origin');
+    });
+});
+
+describe('the language a visitor gets', () => {
+    it.each([
+        ['tr-TR,tr;q=0.9,en;q=0.8', undefined, '/tr/menu/'],
+        ['de-DE,de;q=0.9,en;q=0.8', undefined, '/en/menu/'],
+        ['nl-NL', 'mino_language=ru', '/ru/menu/'],
+    ])('for %s and %s is %s', async (accepted, cookie, target) => {
+        const response = await askPage('/menu/?a=1', { accepted, cookie });
+        expect(response.status).toBe(307);
+        expect(response.headers.get('location')).toBe(
+            `${SITE}${target}?a=1`,
+        );
+        expect(response.cookies.has('mino_language')).toBe(false);
+    });
+
+    it.each([
+        ['nl-BE,en;q=0.5', undefined],
+        ['de', undefined],
+        ['en', 'mino_language=nl'],
+        [undefined, 'mino_language=xx'],
+    ])('stays Dutch for %s and %s', async (accepted, cookie) => {
+        const response = await askPage('/menu/', { accepted, cookie });
+        expect(response.headers.has('location')).toBe(false);
+    });
+
+    it.each([
+        ['a robot', { ...PAGE, 'user-agent': 'Googlebot/2.1 (example)' }],
+        ['a part of a page', { accept: '*/*' }],
+        ['a page loaded ahead', { ...PAGE, 'sec-purpose': 'prefetch' }],
+    ])('is never chosen for %s', async (_, headers) => {
+        const response = await ask('/menu/', {
+            headers: { ...headers, 'accept-language': 'en' },
+        });
+        expect(response.headers.has('location')).toBe(false);
+    });
+
+    it.each([
+        '/account/link/open?inloggen=a',
+        '/afrekenen/order-received/1042/?key=a',
+    ])('is that of the mail at %s', async (path) => {
+        const response = await askPage(path, { accepted: 'en' });
+        expect(response.headers.has('location')).toBe(false);
+        expect(passedOn(response, 'x-next-intl-locale')).toBe('nl');
+    });
+
+    it('never moves an action', async () => {
+        const response = await ask('/menu/', {
+            headers: { ...PAGE, 'accept-language': 'en' },
+            method: 'POST',
+        });
+        expect(response.headers.has('location')).toBe(false);
+    });
+
+    it('goes back to Dutch and stays there', async () => {
+        const response = await askPage('/nl/menu/?a=1', { accepted: 'en' });
+        expect(response.status).toBe(307);
+        expect(response.headers.get('location')).toBe(`${SITE}/menu/?a=1`);
+        expect(response.cookies.get('mino_language')).toMatchObject({
+            maxAge: 31_536_000,
+            path: '/',
+            sameSite: 'lax',
+            secure: true,
+            value: 'nl',
+        });
+    });
+
+    it.each([
+        ['nl', undefined, 'tr'],
+        ['tr', undefined, undefined],
+        ['nl', 'mino_language=tr', undefined],
+        ['tr', 'mino_language=en', 'tr'],
+    ])('is kept only when needed: %s, %s', async (accepted, cookie, kept) => {
+        const response = await askPage('/tr/menu/', { accepted, cookie });
+        expect(response.cookies.get('mino_language')?.value).toBe(kept);
     });
 });

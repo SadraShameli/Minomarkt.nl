@@ -3,6 +3,7 @@
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { Settings2 } from 'lucide-react';
 
+import { PlainLink } from '~/components/page/plain-link';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
@@ -161,9 +162,9 @@ export function PlainFilters({ filters }: PlainFiltersProps) {
                     <Button type="submit" variant="dark">
                         Toon resultaten
                     </Button>
-                    <a className="font-bold" href={book.orderPage}>
+                    <PlainLink className="font-bold" href={book.orderPage}>
                         <span className="link-line-always">Wis filters</span>
-                    </a>
+                    </PlainLink>
                 </div>
             </form>
         </noscript>

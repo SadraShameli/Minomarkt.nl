@@ -1,8 +1,10 @@
 import 'server-only';
 
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
-import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 import type { SearchParams } from 'nuqs/server';
+
+import { redirect } from '~/lib/i18n/navigation';
 
 import { askedPlace, RETURN_PARAMETER, returnAddress } from './frame/sections';
 import { type KnownCustomer, SignedIn } from './frame/signed-in';
@@ -28,7 +30,10 @@ export async function AccountDashboard({
         return returnTo === AccountPlace.Dashboard ? (
             <Overview {...known} lists={lists} text={intro} />
         ) : (
-            redirect(returnAddress(returnTo))
+            redirect({
+                href: returnAddress(returnTo),
+                locale: await getLocale(),
+            })
         );
     }
 

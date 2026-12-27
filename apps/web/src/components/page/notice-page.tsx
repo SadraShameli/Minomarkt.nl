@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Groceries } from '~/components/drawings/groceries';
@@ -13,6 +12,7 @@ import { useChosenPages } from '~/components/frame/chosen-pages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
+import { Link } from '~/lib/i18n/navigation';
 
 import { Panel, Panels, PanelTone } from './panels';
 import { Trail, type TrailLink } from './trail';
