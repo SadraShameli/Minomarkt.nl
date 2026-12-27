@@ -100,6 +100,9 @@ import {
     readPayments,
     readRefunds,
     readStates,
+    waitForAlert,
+    waitForMessage,
+    waitForMoney,
 } from './watch.ts';
 
 const DISH_CENTS = 1950;
@@ -850,14 +853,8 @@ describe('money check 3: money that moves outside the shop', () => {
             () => readRefunds(shop, orderId),
             (found) => found.some((refund) => refund.accepted_at !== null),
         );
-        await waitFor(
-            'The message to the customer',
-            () => readMessages(shop, orderId, MessageKind.PaymentReturned),
-            (found) => found.length === 1,
-        );
-        expect(
-            await readAlerts(shop, orderId, AlertKind.PaymentSentBack),
-        ).toHaveLength(1);
+        await waitForMessage(shop, orderId, MessageKind.PaymentReturned);
+        await waitForAlert(shop, orderId, AlertKind.PaymentSentBack);
         expect(await countOf(orderId, AmountRowKind.Sale)).toBe(TOTAL_CENTS);
         expect(await countOf(orderId, AmountRowKind.Refund)).toBe(0);
         expect(await shop.checkMoney(orderId)).toMatchObject({
@@ -995,11 +992,7 @@ describe('money check 3: after a change of the order', () => {
     it('scenario 31: a refund takes the newest payment first', async () => {
         const orderId = await dearerOrder();
         await shop.pay(orderId);
-        await waitFor(
-            'The paid difference',
-            () => shop.checkMoney(orderId),
-            ({ openCents }) => openCents === 0,
-        );
+        await waitForMoney(shop, orderId, ({ openCents }) => openCents === 0);
         await refundPart(orderId, SOUP_CENTS + PART_CENTS);
         const [first, second] = await readPayments(shop, orderId);
         const refunds = await readRefunds(shop, orderId);

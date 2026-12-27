@@ -29,7 +29,13 @@ import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
 import { killWhen, waitFor, whileStopped } from './together.ts';
-import { letTimePass, readAlerts, readMessages, readPayments } from './watch.ts';
+import {
+    letTimePass,
+    readAlerts,
+    readMessages,
+    readPayments,
+    waitForAlert,
+} from './watch.ts';
 
 const DISH_CENTS = 1950;
 const MADE_UP = 'tr_verzonnen12345';
@@ -267,9 +273,7 @@ describe('money check 2: messages of Mollie', () => {
             OrderState.WaitingForPayment,
         );
         expect(await shop.readLedger(orderId)).toEqual([]);
-        expect(
-            await readAlerts(shop, orderId, AlertKind.PaymentCheck),
-        ).toHaveLength(1);
+        await waitForAlert(shop, orderId, AlertKind.PaymentCheck);
         expect((await shop.checkMoney(orderId)).paidCents).toBe(0);
     });
 

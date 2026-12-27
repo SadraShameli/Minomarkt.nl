@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { findSilent } from './counted.ts';
 import { PARTS, Stage, type Step } from './parts.ts';
 
 export const resultSchema = z.object({
@@ -8,7 +9,9 @@ export const resultSchema = z.object({
     isGood: z.boolean(),
     lastLines: z.string().default(''),
     log: z.string().optional(),
+    minutes: z.number().optional(),
     note: z.string().optional(),
+    ran: z.record(z.string(), z.number()).optional(),
     round: z.string(),
 });
 
@@ -63,13 +66,40 @@ function stateOfPart(part: number, round: Round): State {
         : State.Open;
 }
 
+function minutesOf(part: number, round: Round): string {
+    const minutes = round.steps
+        .filter((step) => step.part === part)
+        .flatMap((step) => resultOf(step, round)?.minutes ?? []);
+    return minutes.length === 0
+        ? ''
+        : String(minutes.reduce((sum, one) => sum + one, 0));
+}
+
 function stepsIn(state: State, round: Round): readonly Step[] {
     return round.steps.filter((step) => stateOf(step, round) === state);
 }
 
+function isCounted(round: Round): boolean {
+    return round.steps
+        .filter(({ counter, inTestMode }) => counter && !inTestMode)
+        .every((step) => resultOf(step, round) !== undefined);
+}
+
+function missingIn(round: Round): readonly string[] {
+    const silent = isCounted(round)
+        ? findSilent(round.results.flatMap(({ ran }) => ran ?? []))
+        : [];
+    return [
+        ...round.missing,
+        ...silent.map(
+            (file) => `In geen enkele stap draaide een test uit ${file}`,
+        ),
+    ];
+}
+
 function isGreen(round: Round): boolean {
     return (
-        round.missing.length === 0 &&
+        missingIn(round).length === 0 &&
         stepsIn(State.Good, round).length === round.steps.length
     );
 }
@@ -92,7 +122,7 @@ function headline(round: Round): string {
     }
     const wrong = stepsIn(State.Wrong, round).length;
     const open = stepsIn(State.Open, round).length;
-    return `De winkel mag nog niet live. Fout: ${wrong}. Nog open: ${open}. Ontbreekt: ${round.missing.length}.`;
+    return `De winkel mag nog niet live. Fout: ${wrong}. Nog open: ${open}. Zonder test: ${missingIn(round).length}.`;
 }
 
 function section(title: string, lines: readonly string[]): readonly string[] {
@@ -144,11 +174,11 @@ export function writeReport(round: Round): string {
         headline(round),
         `Versie: ${round.commit.slice(0, SHOWN_COMMIT)}`,
         [
-            '| # | Onderdeel | Uitslag |',
-            '| --- | --- | --- |',
+            '| # | Onderdeel | Uitslag | Minuten |',
+            '| --- | --- | --- | --- |',
             ...[...PARTS].map(
                 ([part, name]) =>
-                    `| ${part} | ${name} | ${stateOfPart(part, round)} |`,
+                    `| ${part} | ${name} | ${stateOfPart(part, round)} | ${minutesOf(part, round)} |`,
             ),
         ].join('\n'),
         ...section(
@@ -156,8 +186,8 @@ export function writeReport(round: Round): string {
             wrong.map((step) => tellWrong(step, round)),
         ),
         ...section(
-            'Ontbreekt',
-            round.missing.map((line) => `- ${line}`),
+            'Zonder test',
+            missingIn(round).map((line) => `- ${line}`),
         ),
         ...section('Nog open', stepsIn(State.Open, round).map(tellOpen)),
         ...section('Met de hand nagekeken', notes),
