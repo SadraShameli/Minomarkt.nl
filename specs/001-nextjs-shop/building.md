@@ -1,6 +1,6 @@
 # How an Agent Builds
 
-**STOP, 27 December 2026, the owner's word: nothing heavy runs on the owner's Mac any more.** Our test shops used up its memory and crashed it. No `bun run local`, no Docker, no database, no browser, no test round, no data move on that computer, also not one at a time and not after waiting. `turn.sh take` refuses. Write and read only, and say what is not proven. The lead says where runs go.
+**One heavy run at a time on the owner's Mac (the owner's word, 27 December 2026).** Many shops of 5 GB each next to each other crashed it. A shop, a data move, a test round or a build of ours runs alone, only inside a turn (`turn.sh take <branch>`), and never two in one turn. Docker itself is fine. A guard ends a second run, a run above 7 GB, and any run when less than a quarter of the memory is free. Never work around it, and start nothing without a turn. Ask the lead before you take one.
 
 Every agent that writes code for the new shop reads this file first, then the files it names. The owner gave the go on 26 December 2026 (C39).
 
