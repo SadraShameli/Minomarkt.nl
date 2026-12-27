@@ -7,6 +7,7 @@ import {
     PriceRule,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -107,6 +108,7 @@ const NOTHING: StoredCatalogue = {
     ratings: new Map(),
     stock: new Map(),
     terms: [],
+    titleLanguages: new Map(),
     vatClasses: new Map(),
     versionMoments: new Map(),
 };
@@ -550,6 +552,49 @@ describe('the last change', () => {
     });
 });
 
+describe('the languages of a name', () => {
+    it('stand at the dish, its tags, the package and the category', () => {
+        const { categories, dishes, packages } = assembleCatalogue(
+            {
+                ...ONE_DISH,
+                categories: [
+                    {
+                        description: null,
+                        handle: 'pizzas',
+                        id: 'pizzas',
+                        metadata: null,
+                        name: 'Pizza’s',
+                        parent_category_id: null,
+                        rank: 0,
+                        updated_at: LONG_AGO,
+                    },
+                ],
+                dishes: [
+                    makeProduct('pizza', {
+                        tags: [
+                            { address: 'pittig', id: 'hot', value: 'Pittig' },
+                            { address: 'nieuw', id: 'new', value: 'Nieuw' },
+                        ],
+                    }),
+                ],
+                packages: [makeProduct('box')],
+                titleLanguages: new Map([
+                    ['hot', [Locale.Arabic]],
+                    ['pizza', [Locale.English, Locale.Polish]],
+                    ['pizzas', [Locale.Turkish]],
+                ]),
+            },
+            NOW,
+        );
+        expect(dishes[0]?.titleLanguages).toEqual(['en', 'pl']);
+        expect(
+            dishes[0]?.tags.map(({ titleLanguages }) => titleLanguages),
+        ).toEqual([['ar'], []]);
+        expect(packages[0]?.titleLanguages).toEqual([]);
+        expect(categories[0]?.titleLanguages).toEqual(['tr']);
+    });
+});
+
 describe('the menu of a cart', () => {
     it('has the same dish and package as the whole menu', () => {
         const stored: StoredCatalogue = {
@@ -574,11 +619,13 @@ describe('the menu of a cart', () => {
         const [offered] = menu.packages;
         expect({
             ...assembleCards(dishes, stored)[0],
+            titleLanguages: dish?.titleLanguages,
             updatedAt: dish?.updatedAt,
             vatClass: dish?.vatClass,
         }).toEqual(dish);
         expect({
             ...assemblePackages(dishes, stored)[0],
+            titleLanguages: offered?.titleLanguages,
             updatedAt: offered?.updatedAt,
         }).toEqual(offered);
     });

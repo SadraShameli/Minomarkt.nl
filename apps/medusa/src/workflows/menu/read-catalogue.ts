@@ -55,14 +55,23 @@ const MOST_BEST_SOLD = 4;
 
 type StoredItem = StoredPackages['packageItems'][number];
 
-export type SaleDish = Omit<
+type SaleTag = Omit<Dish['tags'][number], 'titleLanguages'>;
+
+export type SaleDish = {
+    readonly tags: SaleTag[];
+} & Omit<
     Dish,
-    'categoryIds' | 'rating' | 'updatedAt' | 'vatClass'
+    | 'categoryIds'
+    | 'rating'
+    | 'tags'
+    | 'titleLanguages'
+    | 'updatedAt'
+    | 'vatClass'
 >;
 
 export type CardDish = SaleDish & Pick<Dish, 'categoryIds' | 'rating'>;
 
-export type SalePackage = Omit<Package, 'updatedAt'>;
+export type SalePackage = Omit<Package, 'titleLanguages' | 'updatedAt'>;
 
 interface Placed {
     readonly googleId: string;
@@ -330,6 +339,13 @@ function toSaleDish(
     };
 }
 
+function titleLanguagesOf(
+    { id }: { readonly id: string },
+    { titleLanguages }: Pick<StoredCatalogue, 'titleLanguages'>,
+): Locale[] {
+    return [...(titleLanguages.get(id) ?? [])];
+}
+
 function categoryIdsOf(
     { categories: own }: StoredProduct,
     categories: StoredCatalogue['categories'],
@@ -345,8 +361,14 @@ function toDish(
     allTerms: readonly Term[],
     now: Date,
 ): Dish {
+    const dish = toSaleDish(product, stored, allTerms, now);
     return {
-        ...toSaleDish(product, stored, allTerms, now),
+        ...dish,
+        tags: dish.tags.map((tag) => ({
+            ...tag,
+            titleLanguages: titleLanguagesOf(tag, stored),
+        })),
+        titleLanguages: titleLanguagesOf(product, stored),
         categoryIds: categoryIdsOf(product, stored.categories),
         rating: stored.ratings.get(product.id) ?? null,
         vatClass: stored.vatClasses.get(product.id) ?? null,
@@ -471,6 +493,7 @@ function toPackage(
 ): Package {
     return {
         ...toSalePackage(product, stored, dishes),
+        titleLanguages: titleLanguagesOf(product, stored),
         updatedAt: lastChangeOf(product, stored),
     };
 }
@@ -491,7 +514,11 @@ function bestSoldIn(categoryId: string, dishes: readonly Dish[]): string[] {
 }
 
 function toCategory(
-    {
+    category: StoredCategory,
+    stored: StoredCatalogue,
+    dishes: readonly Dish[],
+): Category {
+    const {
         description,
         handle,
         id,
@@ -500,9 +527,7 @@ function toCategory(
         parent_category_id,
         rank,
         updated_at,
-    }: StoredCategory,
-    dishes: readonly Dish[],
-): Category {
+    } = category;
     const photoId = metadata?.photo_id;
     const photoAddress = metadata?.photo_address;
     return {
@@ -520,6 +545,7 @@ function toCategory(
         bestSoldDishIds: bestSoldIn(id, dishes),
         searchTitle: metadata?.search_title ?? '',
         searchDescription: metadata?.search_description ?? '',
+        titleLanguages: titleLanguagesOf(category, stored),
         updatedAt: lastOf([
             updated_at,
             ...dishes
@@ -577,7 +603,7 @@ export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
             .map((product) => toPackage(product, stored, dishesById))
             .toSorted(inOrder),
         categories: stored.categories.map((category) =>
-            toCategory(category, dishes),
+            toCategory(category, stored, dishes),
         ),
         terms,
     };

@@ -13,6 +13,7 @@ export function openPage(changes: Partial<OpenPage> = {}): OpenPage {
         searchTitle: '',
         text: null,
         title: 'Voorbeeld',
+        titleLanguages: [],
         updatedAt: '2027-01-09T12:00:00.000Z',
         ...changes,
     };

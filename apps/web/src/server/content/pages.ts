@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import type { SelectType } from 'payload';
 import { cache } from 'react';
 import * as z from 'zod';
@@ -31,6 +32,7 @@ import {
     Words,
     wordsOfVisitor,
 } from './read';
+import { readTitleLanguages } from './title-languages';
 
 const PAGE_PARTS = {
     blocks: true,
@@ -78,6 +80,7 @@ export interface PageSummary {
     readonly isOutOfGoogle: boolean;
     readonly needsPassword: boolean;
     readonly title: string;
+    readonly titleLanguages: readonly Locale[];
     readonly updatedAt: string;
 }
 
@@ -98,27 +101,30 @@ export interface OpenPage extends PageSummary {
 export type PageView = ClosedPage | OpenPage;
 
 export const readPages = cache(async (): Promise<PageSummary[]> => {
-    const rows = await readKept('pages', [], async (payload, words) => {
-        const pages = await findAll(payload, words, {
-            collection: 'pages',
-            select: {
-                address: true,
-                meta: { outOfGoogle: true },
-                password: true,
-                title: true,
-                updatedAt: true,
-            },
-            sort: BY_HAND,
-            where: PUBLISHED,
-        });
-        return z
-            .array(PageWithPassword)
-            .parse(pages)
-            .map(({ password, ...page }) => ({
-                ...page,
-                needsPassword: password !== null,
-            }));
-    });
+    const [rows, languagesOf] = await Promise.all([
+        readKept('pages', [], async (payload, words) => {
+            const pages = await findAll(payload, words, {
+                collection: 'pages',
+                select: {
+                    address: true,
+                    meta: { outOfGoogle: true },
+                    password: true,
+                    title: true,
+                    updatedAt: true,
+                },
+                sort: BY_HAND,
+                where: PUBLISHED,
+            });
+            return z
+                .array(PageWithPassword)
+                .parse(pages)
+                .map(({ password, ...page }) => ({
+                    ...page,
+                    needsPassword: password !== null,
+                }));
+        }),
+        readTitleLanguages('pages'),
+    ]);
     return z
         .array(PageRow)
         .parse(rows)
@@ -126,6 +132,7 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
             ...row,
             address: addressOf(LinkKind.Page, row.address),
             isOutOfGoogle: meta.isOutOfGoogle,
+            titleLanguages: languagesOf(row.id),
         }));
 });
 
@@ -161,6 +168,7 @@ export function pageOfDraft(found: unknown): Promise<OpenPage> {
             isOutOfGoogle: meta.isOutOfGoogle,
             needsPassword: false,
             title,
+            titleLanguages: [],
             updatedAt,
         },
         found,

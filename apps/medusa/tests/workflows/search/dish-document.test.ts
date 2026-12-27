@@ -41,7 +41,12 @@ describe('the documents of the menu', () => {
                             makeTerm(TermKind.Diet, 'Halal'),
                         ],
                         tags: [
-                            { id: 'tag', name: 'Pittig', address: 'pittig' },
+                            {
+                                id: 'tag',
+                                name: 'Pittig',
+                                address: 'pittig',
+                                titleLanguages: [],
+                            },
                         ],
                         salesRank: 3,
                     }),

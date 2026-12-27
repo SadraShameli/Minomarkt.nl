@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -28,6 +29,7 @@ import {
     SearchTexts,
     Words,
 } from './read';
+import { readTitleLanguages } from './title-languages';
 
 const WORDS_OF_SUMMARY = 30;
 const NEWEST_FIRST = '-date';
@@ -77,6 +79,7 @@ export interface ArticleSummary {
     readonly photo: PhotoView | null;
     readonly summary: string;
     readonly title: string;
+    readonly titleLanguages: readonly Locale[];
     readonly topic: RecordView | null;
     readonly updatedAt: string;
     readonly wordCount: number;
@@ -95,6 +98,7 @@ export interface TopicView {
     readonly name: string;
     readonly searchDescription: string;
     readonly searchTitle: string;
+    readonly titleLanguages: readonly Locale[];
 }
 
 function wordsIn(text: unknown): string[] {
@@ -116,10 +120,8 @@ function countWords(summary: string, text: unknown) {
 }
 
 export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
-    const rows = await readKept(
-        'articles with words',
-        [],
-        async (payload, chosen) => {
+    const [rows, languagesOf] = await Promise.all([
+        readKept('articles with words', [], async (payload, chosen) => {
             const articles = await findAll(payload, chosen, {
                 collection: 'articles',
                 sort: NEWEST_FIRST,
@@ -132,8 +134,9 @@ export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
                     ...article,
                     ...countWords(summary, text),
                 }));
-        },
-    );
+        }),
+        readTitleLanguages('articles'),
+    ]);
     return z
         .array(ListedArticle)
         .parse(rows)
@@ -142,6 +145,7 @@ export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
             address: addressOf(LinkKind.Article, row.address),
             isOutOfGoogle: meta.isOutOfGoogle,
             photo: photoOf(row.photo),
+            titleLanguages: languagesOf(row.id),
             topic: recordFrom('topics', row.topic),
         }));
 });
@@ -190,14 +194,19 @@ export async function articleOfDraft(found: unknown): Promise<ArticleView> {
         address: address && addressOf(LinkKind.Article, address),
         photo: photoOf(photo),
         text: await textFrom(text, fieldsOfBlock),
+        titleLanguages: [],
         topic: recordFrom('topics', topic),
     };
 }
 
 export const readTopics = cache(async (): Promise<TopicView[]> => {
-    const rows = await readRows(
-        { collection: 'topics', sort: BY_HAND },
-        TopicRow,
-    );
-    return rows.map(({ meta, ...topic }) => ({ ...topic, ...meta }));
+    const [rows, languagesOf] = await Promise.all([
+        readRows({ collection: 'topics', sort: BY_HAND }, TopicRow),
+        readTitleLanguages('topics'),
+    ]);
+    return rows.map(({ meta, ...topic }) => ({
+        ...topic,
+        ...meta,
+        titleLanguages: languagesOf(topic.id),
+    }));
 });

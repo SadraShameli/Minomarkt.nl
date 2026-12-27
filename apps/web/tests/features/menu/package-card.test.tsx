@@ -67,6 +67,7 @@ const OFFERED: Package = {
     salesRank: null,
     savingCents: 300,
     searchDescription: '',
+    titleLanguages: [],
     searchTitle: '',
     updatedAt: '2027-01-04T09:00:00.000Z',
     squarePhoto: null,

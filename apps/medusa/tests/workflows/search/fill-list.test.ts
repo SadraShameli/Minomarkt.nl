@@ -44,7 +44,12 @@ const scope = {
         name === ContainerRegistrationKeys.LOGGER ? { error } : { search },
 } as unknown as MedusaContainer;
 
-const spicy = { id: 'tag', name: 'Pittig', address: 'pittig' };
+const spicy = {
+    id: 'tag',
+    name: 'Pittig',
+    address: 'pittig',
+    titleLanguages: [],
+};
 const chicken = {
     id: 'kip',
     kind: TermKind.Ingredient,

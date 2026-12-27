@@ -17,6 +17,7 @@ import { readQuestions } from '~/server/content/questions';
 import { readRedirects, redirectToShopItem } from '~/server/content/redirects';
 import { readSearchPages } from '~/server/content/search-pages';
 import { readGlobal, readSite } from '~/server/content/site';
+import { readPackagesTitleLanguages } from '~/server/content/title-languages';
 import { noteUnknownAddress } from '~/server/content/unknown-addresses';
 
 type Row = Readonly<Record<string, unknown>>;
@@ -177,6 +178,14 @@ function fits(row: Row, where: Row): boolean {
     });
 }
 
+function inAllLanguages({ id, name, otherNames = {}, title }: Row): Row {
+    return {
+        id,
+        name: { nl: name, ...Object(otherNames) },
+        title: { nl: title, ...Object(otherNames) },
+    };
+}
+
 beforeEach(() => {
     findByID.mockReset();
     shownAsDraft.clear();
@@ -184,12 +193,22 @@ beforeEach(() => {
     stored = { pages: [ABOUT, PLANNED, CLOSED] };
     globals = {};
     find.mockImplementation(
-        ({ collection, where = {} }: { collection: string; where?: Row }) =>
-            Promise.resolve({
-                docs: (stored[collection] ?? []).filter((row) =>
-                    fits(row, where),
-                ),
-            }),
+        ({
+            collection,
+            locale,
+            where = {},
+        }: {
+            collection: string;
+            locale: string;
+            where?: Row;
+        }) => {
+            const rows = (stored[collection] ?? []).filter((row) =>
+                fits(row, where),
+            );
+            return Promise.resolve({
+                docs: locale === 'all' ? rows.map(inAllLanguages) : rows,
+            });
+        },
     );
     findGlobal.mockImplementation(({ slug }: { slug: string }) =>
         Promise.resolve(globals[slug] ?? {}),
@@ -230,10 +249,42 @@ describe('a page', () => {
             isOutOfGoogle: false,
             needsPassword: true,
             title: 'Geheim',
+            titleLanguages: [],
             updatedAt: DAY,
         });
         expect(JSON.stringify(await readPages())).not.toContain('sesam');
     });
+
+    it('knows in which languages it has a title, also the same one', async () => {
+        stored.pages = [
+            { ...ABOUT, otherNames: { ar: ' ', en: 'Over ons', pl: null } },
+        ];
+        await expect(readPage('/over-ons/')).resolves.toMatchObject({
+            titleLanguages: ['en'],
+        });
+    });
+
+    it.each([
+        ['a title of the owner', { en: 'Deals', nl: 'Samen' }, ['en']],
+        [
+            'the standard title',
+            { nl: '' },
+            ['en', 'de', 'tr', 'ar', 'fa', 'pl', 'uk'],
+        ],
+        [
+            'nothing saved yet',
+            undefined,
+            ['en', 'de', 'tr', 'ar', 'fa', 'pl', 'uk'],
+        ],
+    ])(
+        'with all packages has its languages with %s',
+        async (_name, title, languages) => {
+            globals = { 'packages-page': { title } };
+            await expect(readPackagesTitleLanguages()).resolves.toEqual(
+                languages,
+            );
+        },
+    );
 
     it('stays closed when the password came after the list', async () => {
         find.mockResolvedValueOnce({ docs: [{ ...CLOSED, password: '' }] });
@@ -519,6 +570,7 @@ describe('articles', () => {
                 photo: null,
                 summary: 'Eerste zin. Tweede zin.',
                 title: 'Kebab',
+                titleLanguages: [],
                 topic: { address: 'eten', id: '2', name: 'Eten' },
                 updatedAt: DAY,
                 wordCount: 4,
@@ -719,6 +771,7 @@ describe('the other doors', () => {
                     title: 'Halal eten',
                 },
                 name: 'Halal',
+                otherNames: { en: 'Halal' },
             },
             { address: 'deeg', id: 2, name: 'Deeg' },
         ];
@@ -730,6 +783,7 @@ describe('the other doors', () => {
                 name: 'Halal',
                 searchDescription: 'Alles over halal',
                 searchTitle: 'Halal eten',
+                titleLanguages: ['en'],
             },
             {
                 address: 'deeg',
@@ -738,6 +792,7 @@ describe('the other doors', () => {
                 name: 'Deeg',
                 searchDescription: '',
                 searchTitle: '',
+                titleLanguages: [],
             },
         ]);
     });

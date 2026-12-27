@@ -46,6 +46,7 @@ export function makeCategory(
         photo: null,
         position: 0,
         searchDescription: '',
+        titleLanguages: [],
         searchTitle: '',
         shortName: name,
         text: '',
@@ -84,6 +85,7 @@ export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
         relatedTitle: '',
         salesRank: null,
         searchDescription: '',
+        titleLanguages: [],
         searchTitle: '',
         stock: null,
         tags: [],
@@ -126,6 +128,7 @@ export function makePackage(
         salesRank: null,
         savingCents: 0,
         searchDescription: '',
+        titleLanguages: [],
         searchTitle: '',
         squarePhoto: null,
         subtitle: '',
@@ -141,7 +144,12 @@ export const GLUTEN = makeTerm(TermKind.Allergen, 'gluten');
 export const MILK = makeTerm(TermKind.Allergen, 'melk');
 const VEGETARIAN = makeTerm(TermKind.Diet, 'vegetarisch');
 
-const SPICY = { address: 'pittig', id: 'tag-pittig', name: 'Pittig' };
+const SPICY = {
+    address: 'pittig',
+    id: 'tag-pittig',
+    name: 'Pittig',
+    titleLanguages: [],
+};
 
 export const MENU: Menu = {
     categories: [
