@@ -62,7 +62,7 @@ tests/e2e/printing/
 
 `orders/[id]/receipt` and `orders/[id]/invoice` belong to this part; the rest of `orders/[id]` belongs to P16.
 
-**Names.** The ids of the workflows are those of the contract: `print-receipt`, `handle-print-job`, `save-station`, `make-document`, and for the connector `claim-print-job`, `begin-print-job`, `finish-print-job` and `station-heartbeat` in `connector/{claim,begin,result,heartbeat}.ts`. The addresses of the connector keep their old names.
+**Names.** The ids of the workflows are those of the contract: `print-receipt`, `handle-print-job`, `save-station` and `make-document`. For the connector there are functions in `connector/{claim,begin,result,heartbeat}.ts`, because the printing service does each step in one transaction. The addresses of the connector keep their old names.
 
 ## The queue
 

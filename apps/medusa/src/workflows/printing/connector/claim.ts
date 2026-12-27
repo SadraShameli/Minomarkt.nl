@@ -1,11 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
 import { receiptPage } from '@minomarkt/print/layout/render';
 import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
 import type { ReceiptData } from '@minomarkt/shared/shapes/receipt';
@@ -14,7 +7,6 @@ import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 
 import { readEnvironment } from '~/environment';
-import type { ClaimRequest } from '~/modules/printing/claim';
 import {
     cancel,
     JOB_MESSAGES,
@@ -46,30 +38,6 @@ export interface ClaimedJob {
     readonly receiptHash: string;
 }
 
-const claimStep = createStep(
-    'claim-job-for-station',
-    async (input: Omit<ClaimRequest, 'now'>, { container }) => {
-        const now = new Date();
-        const job = await printingOf(container).claimJob({ ...input, now });
-        return new StepResponse(
-            job?.state === JobState.Claimed
-                ? {
-                      attempt: job.attempt,
-                      leaseUntil:
-                          Math.floor(now.getTime() / MILLISECONDS) +
-                          LEASE_SECONDS,
-                  }
-                : null,
-        );
-    },
-);
-
-const claimPrintJob = createWorkflow(
-    'claim-print-job',
-    (input: WorkflowData<Omit<ClaimRequest, 'now'>>) =>
-        new WorkflowResponse(claimStep(input)),
-);
-
 async function claimOne(
     scope: MedusaContainer,
     station: KnownStation,
@@ -85,15 +53,15 @@ async function claimOne(
     }
     const { fingerprint, receipt } = content;
     const leaseToken = makeSecret();
-    const { result: claimed } = await claimPrintJob(scope).run({
-        input: {
-            fingerprint,
-            jobId: id,
-            leaseHash: hashSecret(leaseToken),
-            stationId: station.id,
-        },
+    const now = new Date();
+    const claimed = await printingOf(scope).claimJob({
+        fingerprint,
+        jobId: id,
+        leaseHash: hashSecret(leaseToken),
+        now,
+        stationId: station.id,
     });
-    return claimed
+    return claimed?.state === JobState.Claimed
         ? {
               attempt: claimed.attempt,
               cssUrl: new URL(
@@ -105,7 +73,8 @@ async function claimOne(
               id,
               layout: station.paper,
               leaseToken,
-              leaseUntil: claimed.leaseUntil,
+              leaseUntil:
+                  Math.floor(now.getTime() / MILLISECONDS) + LEASE_SECONDS,
               receiptHash: fingerprint,
           }
         : null;

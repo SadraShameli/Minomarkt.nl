@@ -324,7 +324,7 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | --- | --- | --- | --- |
 | `print-receipt` | `shop.order.received`, staff | One job for a station | P18 |
 | `handle-print-job` | Staff, events of an order | Release, retry, cancel; stops a job whose order changed | P18 |
-| `claim-print-job`, `begin-print-job`, `finish-print-job`, `station-heartbeat` | The connector's four addresses | The connector's side of the queue | P18 |
+| `claimNextJob`, `beginLeasedJob`, `finishLeasedJob`, `noteHeartbeat` in `printing/connector/` | The connector's four addresses | The connector's side of the queue. Functions, not workflows: the printing service does each in one transaction | P18 |
 | `save-station` | Owner | Pair or withdraw | P18 |
 | `make-document` | Received order, refund that is done, staff, customer | Receipt, refund receipt or invoice with its number, under `document:<kind>` | P18 |
 

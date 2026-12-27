@@ -105,7 +105,7 @@ Tests are written with the code and not run (C6, C7). Nothing is printed. `[P]`:
 
 - [x] **P18-T011 [P] The connector's four addresses**
   - Files: `apps/medusa/src/api/wp-json/mino/v1/print/connector/[action]/route.ts`, `apps/medusa/src/workflows/printing/connector/claim.ts`, `begin.ts`, `heartbeat.ts`, `result.ts` in the same folder
-  - Does: the workflows `claim-print-job`, `begin-print-job`, `station-heartbeat` and `finish-print-job`; who is calling through P03's `requireStation` and `requireOwnJob`, checks of the input, the answers of the plan's table, the check of order and fingerprint at `claim` and `begin`, the address of the stylesheet from the settings
+  - Does: the functions `claimNextJob`, `beginLeasedJob`, `noteHeartbeat` and `finishLeasedJob`; who is calling through P03's `requireStation` and `requireOwnJob`, checks of the input, the answers of the plan's table, the check of order and fingerprint at `claim` and `begin`, the address of the stylesheet from the settings
   - Lines: FR-043, The connector's code and the pairing of the computers in the shop
   - Waits for: P18-T004, P18-T008, P18-T010, P03-T020
   - Done when: every answer passes the connector's own schemas, and scenarios 4, 5, 7, 10, 11 and 12 hold
