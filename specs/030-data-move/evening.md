@@ -580,7 +580,7 @@ Then, in Dokploy, the button "Deploy". Follow the log under "Deployments". The c
 | Step               | Does                                                                                                                                                 | When it fails                                            |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | `build`            | Builds `COMMIT` on the server                                                                                                                        | Nothing changed. Press "Deploy" again when there is room |
-| `run --rm migrate` | Puts the tables right, makes the nine search lists with their live names at Algolia, and gives the programs their rights on the databases of tonight | No program starts. Read the last lines: see below        |
+| `run --rm migrate` | Puts the tables right, makes the nine search lists with live names, 8 at Algolia, and gives the programs their rights on the databases of tonight    | No program starts. Read the last lines: see below        |
 | `up`               | Starts the programs. It runs `migrate` once more, which finds nothing to do, and waits at most 10 minutes until all are healthy                      | The log names the program                                |
 
 That ordering is off is seen in step 14.
