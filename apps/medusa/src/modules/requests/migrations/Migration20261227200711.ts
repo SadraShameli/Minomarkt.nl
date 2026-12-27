@@ -1,6 +1,6 @@
 import { Migration } from "@medusajs/framework/mikro-orm/migrations";
 
-export class Migration20261226200711 extends Migration {
+export class Migration20261227200711 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`create table if not exists "form_request" ("id" text not null, "form" text check ("form" in ('catering', 'contact', 'newsletter')) not null, "box" text check ("box" in ('active', 'doubtful', 'spam', 'trash')) not null, "read" boolean not null default false, "closed_at" timestamptz null, "assigned_to" text null, "revision" integer not null default 1, "name" text null, "email" text null, "phone" text null, "answers" jsonb not null, "page" text null, "repeat_key" text null, "last_touched_at" timestamptz not null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "form_request_pkey" primary key ("id"));`);

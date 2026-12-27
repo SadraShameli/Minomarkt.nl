@@ -1,6 +1,6 @@
 import { Migration } from "@medusajs/framework/mikro-orm/migrations";
 
-export class Migration20261226200823 extends Migration {
+export class Migration20261227200823 extends Migration {
 
   override async up(): Promise<void> {
     this.addSql(`alter table if exists "pickup_day" drop constraint if exists "pickup_day_day_unique";`);
