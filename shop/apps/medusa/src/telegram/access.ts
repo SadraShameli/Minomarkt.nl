@@ -66,7 +66,7 @@ export function readAsked(
         const [, name = '', receiver, words = ''] = command;
         const isForUs =
             receiver === undefined ||
-            receiver.toLowerCase() === me.username.toLowerCase();
+            receiver.toLowerCase() === me.username?.toLowerCase();
         return isForUs
             ? {
                   kind: AskedKind.Command,

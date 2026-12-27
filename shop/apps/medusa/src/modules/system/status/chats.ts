@@ -83,7 +83,7 @@ async function askWebhook(
             failedAt === undefined
                 ? null
                 : new Date(failedAt * 1000).toISOString(),
-        name: me.username,
+        name: me.username ?? null,
         waiting: info.pending_update_count,
     };
 }
