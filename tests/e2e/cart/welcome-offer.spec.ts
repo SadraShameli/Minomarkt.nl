@@ -93,7 +93,7 @@ test('5.1 and 5.2 the offer is remembered and applied by itself', async ({
     await steps.says(APPLIED);
     await expect(
         page.getByRole('link', { name: 'Bekijk je winkelmandje' }),
-    ).toHaveAttribute('href', '/cart/');
+    ).toHaveAttribute('href', '/winkelmandje/');
 });
 
 test('5.1 a slow phone that leaves at once keeps the offer', async ({

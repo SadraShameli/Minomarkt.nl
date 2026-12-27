@@ -28,6 +28,7 @@ export const CatalogueWork = {
     SaveCategory: 'save-category',
     SaveDish: 'save-dish',
     SaveGroup: 'save-choice-group',
+    SaveLocalAddresses: 'save-local-addresses',
     SaveOrder: 'save-order',
     SavePackage: 'save-package',
     SaveTerm: 'save-term',

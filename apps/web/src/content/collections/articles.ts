@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access';
-import { nameAddress } from '~/content/fields/address';
+import { articleAddress } from '~/content/fields/address';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
 import {
@@ -45,7 +45,7 @@ export const articles: CollectionConfig = {
             required: true,
         }),
         photo(),
-        nameAddress('title'),
+        articleAddress(),
         {
             admin: { position: 'sidebar' },
             label: 'Onderwerp',

@@ -52,7 +52,7 @@ const Count = z.int().nonnegative();
 
 const Position = Count;
 
-const Handle = z.string().max(LONGEST_LINE).regex(HANDLE);
+export const Handle = z.string().max(LONGEST_LINE).regex(HANDLE);
 
 export const ChosenPhoto = Photo.omit({ id: true }).extend({
     alternativeText: z.string().default(''),

@@ -116,7 +116,7 @@ test('the key goes to nobody, also after a yes to everything', async ({
     const others: Request[] = [];
     page.on('request', (request) => {
         const { pathname } = new URL(request.url());
-        if (!pathname.includes(`/order-received/${placed.number}/`)) {
+        if (!pathname.includes(`/bestelling-ontvangen/${placed.number}/`)) {
             others.push(request);
         }
     });
@@ -224,7 +224,7 @@ test.describe('without scripts', () => {
         const order = new OrderPage(page);
         await order.open(placed);
         await order.button('Bestelling wijzigen').click();
-        await page.waitForURL('**/cart/');
+        await page.waitForURL('**/winkelmandje/');
         await expect.poll(() => new OrderSteps(page).count()).toBe(1);
         await order.open(placed);
         await order.says(OrderTitle.Cancelled);

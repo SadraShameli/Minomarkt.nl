@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { applyTranslations } from '@medusajs/framework/utils';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
+import { readOwnAddresses } from './local-addresses';
 import type {
     StoredCatalogue,
     StoredProduct,
@@ -65,20 +66,24 @@ export async function storedInLanguage<Stored extends StoredRows>(
     if (language === DEFAULT_LOCALE) {
         return stored;
     }
-    const words = await translated(scope, language, {
-        categories: stored.categories ?? [],
-        choices: stored.choices,
-        details: stored.details,
-        dishChoices: stored.dishChoices,
-        dishes: stored.dishes,
-        groups: stored.groups,
-        packageDetails: stored.packageDetails ?? [],
-        packages: stored.packages,
-        terms: stored.terms,
-    });
+    const [ownAddresses, words] = await Promise.all([
+        readOwnAddresses(scope, language),
+        translated(scope, language, {
+            categories: stored.categories ?? [],
+            choices: stored.choices,
+            details: stored.details,
+            dishChoices: stored.dishChoices,
+            dishes: stored.dishes,
+            groups: stored.groups,
+            packageDetails: stored.packageDetails ?? [],
+            packages: stored.packages,
+            terms: stored.terms,
+        }),
+    ]);
     return {
         ...stored,
         ...words,
+        ownAddresses,
         categories: words.categories.map((category) => ({
             ...category,
             metadata: { ...category.metadata, ...ONLY_DUTCH },

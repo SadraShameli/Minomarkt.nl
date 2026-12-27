@@ -83,6 +83,17 @@ async function readAllProducts(scope: MedusaContainer): Promise<string[]> {
     return products.map(({ id }) => id);
 }
 
+export async function touchedByWordsOf(
+    scope: MedusaContainer,
+    reference: string,
+    id: string,
+): Promise<TouchedByWords> {
+    return {
+        categoryIds: reference === CATEGORY ? [id] : [],
+        productIds: (await FINDERS.get(reference)?.(scope, id)) ?? [],
+    };
+}
+
 export async function touchedByTranslation(
     scope: MedusaContainer,
     translationId: string,
@@ -94,8 +105,5 @@ export async function touchedByTranslation(
         return { categoryIds: [], productIds: await readAllProducts(scope) };
     }
     const { reference, reference_id: id } = translation;
-    return {
-        categoryIds: reference === CATEGORY ? [id] : [],
-        productIds: (await FINDERS.get(reference)?.(scope, id)) ?? [],
-    };
+    return touchedByWordsOf(scope, reference, id);
 }

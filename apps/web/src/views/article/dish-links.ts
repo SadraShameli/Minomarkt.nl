@@ -1,10 +1,9 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 
-import { LinkKind } from '~/content/fields/link';
-import { addressOf } from '~/server/content-address';
+import { routes } from '~/lib/routes';
 import type { TextNode, TextView } from '~/server/content-view';
 
-type NamedDish = Pick<Dish, 'address' | 'name'>;
+type NamedDish = Pick<Dish, 'address' | 'localAddress' | 'name'>;
 
 const NUMBERED = 'ol';
 const LIST = 'list';
@@ -22,10 +21,10 @@ function readNames(dishes: readonly NamedDish[]): DishNames | null {
     const addresses = new Map(
         dishes
             .map(
-                ({ address, name }) =>
+                (dish) =>
                     [
-                        name.replaceAll(SPACES, ' ').trim().toLowerCase(),
-                        addressOf(LinkKind.Dish, address),
+                        dish.name.replaceAll(SPACES, ' ').trim().toLowerCase(),
+                        routes.dish(dish),
                     ] as const,
             )
             .filter(([name]) => name.includes(' ')),

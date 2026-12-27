@@ -19,6 +19,7 @@ import type { DishService } from '~/modules/dish/service';
 
 import { dishesWithGroups } from './affected-dishes';
 import { refuseField } from './product-fields';
+import { isLocalAddressTaken } from './read/read-local-addresses';
 import {
     readStoredTerm,
     readTermUse,
@@ -89,16 +90,18 @@ export async function dishesWithTerms(
 }
 
 async function requireFreeAddress(
-    dishes: DishService,
+    scope: MedusaContainer,
     kind: TermKind,
     address: string,
     termId: string | null,
 ): Promise<void> {
-    const [other] = await dishes.listDishTerms(
-        { address, kind },
-        { select: ['id'], take: 1 },
-    );
-    if (other && other.id !== termId) {
+    const [other] = await scope
+        .resolve<DishService>(DISH_MODULE)
+        .listDishTerms({ address, kind }, { select: ['id'], take: 1 });
+    if (
+        (other && other.id !== termId) ||
+        (await isLocalAddressTaken(scope, [kind], address, termId))
+    ) {
         refuseField('address');
     }
 }
@@ -131,7 +134,12 @@ const writeTerm = createStep(
     async ({ target, wanted }: SaveTermInput, { container }) => {
         const dishes = container.resolve<DishService>(DISH_MODULE);
         if (target.termId === null) {
-            await requireFreeAddress(dishes, target.kind, wanted.address, null);
+            await requireFreeAddress(
+                container,
+                target.kind,
+                wanted.address,
+                null,
+            );
             const made = await makeTerm(dishes, target.kind, wanted);
             return new StepResponse<WrittenTerm, UndoTerm>(made, {
                 before: null,
@@ -141,7 +149,7 @@ const writeTerm = createStep(
         const before = await readStoredTerm(container, target.termId);
         requireSameState(before, target.state);
         await requireFreeAddress(
-            dishes,
+            container,
             before.kind,
             wanted.address,
             before.id,

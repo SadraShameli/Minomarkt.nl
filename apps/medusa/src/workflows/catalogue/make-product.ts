@@ -7,8 +7,11 @@ import {
     transform,
 } from '@medusajs/framework/workflows-sdk';
 import { createProductsWorkflow } from '@medusajs/medusa/core-flows';
+import { AddressKind } from '@minomarkt/shared/values/catalogue';
 
 import type { PACKAGE_TYPE } from '~/lib/hidden-products';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 import { VERSION_FOLLOWS } from '~/workflows/hooks/products';
 
 const ONLY_OPTION = 'Uitvoering';
@@ -25,13 +28,23 @@ async function freeHandle(
     scope: MedusaContainer,
     wanted: string,
 ): Promise<string> {
-    const taken = await scope
-        .resolve(Modules.PRODUCT)
-        .listProducts(
-            { handle: { $like: `${wanted}%` } },
-            { select: ['handle'], take: null },
-        );
-    const handles = new Set(taken.map(({ handle }) => handle));
+    const [products, localAddresses] = await Promise.all([
+        scope
+            .resolve(Modules.PRODUCT)
+            .listProducts(
+                { handle: { $like: `${wanted}%` } },
+                { select: ['handle'], take: null },
+            ),
+        scope.resolve<DishService>(DISH_MODULE).listLocalAddresses({
+            address: { $like: `${wanted}%` },
+            is_current: true,
+            kind: [AddressKind.Dish, AddressKind.Package],
+        }),
+    ]);
+    const handles = new Set([
+        ...products.map(({ handle }) => handle),
+        ...localAddresses.map(({ address }) => address),
+    ]);
     let handle = wanted;
     for (let number = 2; handles.has(handle); number += 1) {
         handle = `${wanted}-${number}`;

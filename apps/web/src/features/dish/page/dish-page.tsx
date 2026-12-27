@@ -7,6 +7,7 @@ import type {
 } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -14,6 +15,10 @@ import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
+import {
+    localPathsOf,
+    typedAddressIn,
+} from '~/features/addresses/menu-places';
 import {
     DishRow,
     MeasureViewedDish,
@@ -28,7 +33,7 @@ import { unbroken } from '~/lib/unbroken';
 import { DishOpening } from './dish-opening';
 
 interface DishPageProps {
-    readonly menu: Pick<Menu, 'dishes' | 'packages'>;
+    readonly menu: Menu;
     readonly orderUrl: string;
     readonly page: DishPageShape;
     readonly privacyUrl: string;
@@ -40,15 +45,16 @@ const LONGEST_ROW = 6;
 
 function linkOf(
     button: Dish['relatedButton'],
-    orderUrl: string,
+    { menu, orderUrl }: Pick<DishPageProps, 'menu' | 'orderUrl'>,
     usualTitle: string,
+    locale: Locale,
 ): PageLink {
     return button === null
         ? { title: usualTitle, url: orderUrl }
         : {
               opensNewTab: button.opensNewTab,
               title: button.text,
-              url: button.address,
+              url: typedAddressIn(button.address, localPathsOf(menu, locale)),
           };
 }
 
@@ -108,6 +114,7 @@ export function DishPage({
 }: DishPageProps) {
     const t = useTranslations('dish');
     const common = useTranslations('common');
+    const locale = useLocale();
     const packages = packagesWith(dish, menu.packages);
     const hasUsage = dish.usage.trim() !== '' || Boolean(dish.productNumber);
 
@@ -159,8 +166,9 @@ export function DishPage({
                             dishes={related.map((one) => ShownDish.parse(one))}
                             link={linkOf(
                                 dish.relatedButton,
-                                orderUrl,
+                                { menu, orderUrl },
                                 common('allDishes'),
+                                locale,
                             )}
                             listName={ListName.RelatedProducts}
                             text={dish.relatedText.trim() || undefined}

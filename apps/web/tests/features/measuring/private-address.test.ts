@@ -14,6 +14,9 @@ afterEach(() => {
 describe('private addresses', () => {
     it.each([
         '/afrekenen/order-received/1001/',
+        '/afrekenen/bestelling-ontvangen/1001/',
+        '/fa/checkout/order-received/1001/',
+        '/pl/kasa/zaplac/1001/',
         '/afrekenen/order-received/1001/bon/',
         '/afrekenen/order-pay/1001/',
         '/afrekenen/testbestelling/',

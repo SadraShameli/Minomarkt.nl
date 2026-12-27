@@ -68,8 +68,7 @@ export function MenuCategory({
     readonly category: CardCategory;
     readonly isFiltered: boolean;
 }) {
-    const { address, anchor, details, dishes, facts, layout, name, summary } =
-        category;
+    const { anchor, details, dishes, facts, layout, name, summary } = category;
     const t = useTranslations('menu.card');
     const [isOpen, setIsOpen] = useState(false);
     const titleId = `${anchor}-title`;
@@ -99,7 +98,7 @@ export function MenuCategory({
                 >
                     <Link
                         className="tap-target"
-                        href={routes.category(address)}
+                        href={routes.category(category)}
                     >
                         <span className="link-line link-line-strong">
                             {unbroken(name)}

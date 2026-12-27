@@ -78,9 +78,10 @@ const payload = {
     },
 };
 
-function makeRequest(): PayloadRequest {
+function makeRequest(locale = 'nl'): PayloadRequest {
     return {
         context: {},
+        locale,
         payload,
         t: (text: string) => text,
     } as unknown as PayloadRequest;
@@ -95,8 +96,9 @@ async function save(
     id: number,
     data: Data,
     latest: Data = {},
+    locale = 'nl',
 ): Promise<void> {
-    const req = makeRequest();
+    const req = makeRequest(locale);
     const row = rows(collection).find((candidate) => candidate.id === id);
     const operation = row ? 'update' : 'create';
     const originalDoc = row && { ...row, ...latest };
@@ -184,6 +186,24 @@ describe('a page that gets another address', () => {
         live.pages = [{ _status: 'draft', address: 'een', id: PAGE }];
         await publish('twee');
         expect(redirects()).toEqual([]);
+    });
+
+    it('also keeps a word of another language that is changed', async () => {
+        const inPolish = (address: string | null) =>
+            save(
+                MovedCollection.Pages,
+                PAGE,
+                { _status: 'published', address },
+                {},
+                'pl',
+            );
+        await inPolish('stara');
+        await inPolish('nowa');
+        await inPolish(null);
+        expect(redirects()).toEqual([
+            { from: '/stara/', on: true, to: PAGE },
+            { from: '/nowa/', on: true, to: PAGE },
+        ]);
     });
 
     it('makes none for the homepage', async () => {

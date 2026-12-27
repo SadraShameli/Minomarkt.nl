@@ -14,6 +14,7 @@ import type * as z from 'zod';
 
 import { ShownDish } from '~/features/menu/shown-dish';
 import type { Translator } from '~/lib/i18n/translator';
+import { routes } from '~/lib/routes';
 
 const MOST_DISHES = 6;
 const FAVOURITES = { address: null, key: 'favourites' };
@@ -41,6 +42,7 @@ interface CategoryGroup {
     readonly address: string;
     readonly ids: readonly Id[];
     readonly key: string;
+    readonly localAddress: string | undefined;
     readonly name: string;
     readonly place: number;
 }
@@ -79,6 +81,7 @@ function categoryGroups(
             address: known?.address ?? category.address,
             ids: [...(known?.ids ?? []), ...withBelow(category.id, categories)],
             key,
+            localAddress: (known ?? category).localAddress,
             name: isPizza ? t('pizzas') : category.shortName,
             place: Math.min(
                 known?.place ?? Infinity,
@@ -118,15 +121,15 @@ export function dishGroups(
             dishes: forHome(favourites),
             name: t('favourites'),
         },
-        ...categoryGroups(categories, t).map(({ address, ids, key, name }) => ({
-            address,
+        ...categoryGroups(categories, t).map((group) => ({
+            address: routes.category(group),
             dishes: forHome(
                 inOrder.filter(({ categoryIds }) =>
-                    categoryIds.some((id) => ids.includes(id)),
+                    categoryIds.some((id) => group.ids.includes(id)),
                 ),
             ),
-            key,
-            name,
+            key: group.key,
+            name: group.name,
         })),
     ].filter((group) => group.dishes.length > 0);
 }

@@ -1,1 +1,1 @@
-export { answerFor, readWelcomePage } from './answer-for';
+export { answerFor, localPathOf, readWelcomePage } from './answer-for';

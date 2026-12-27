@@ -1,5 +1,8 @@
-import { explicitLocalePath } from '@minomarkt/shared/locale-path';
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import {
+    explicitLocalePath,
+    localizedPath,
+} from '@minomarkt/shared/locale-path';
+import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
     directionOf,
     LANGUAGES,
@@ -39,6 +42,39 @@ export async function readKindsOfPage(
             ...kinds.map(({ address, kind }) => `/${kind}/${address}/`),
         ].map((address) => ({ address, name: address, status: OK })),
     ];
+}
+
+function itemsIn(
+    { categories, dishes, packages, terms }: Menu,
+    folder: string,
+): readonly { readonly address: string; readonly id: string }[] {
+    switch (folder) {
+        case 'pakketten': {
+            return packages;
+        }
+        case 'product': {
+            return dishes;
+        }
+        case 'product-category': {
+            return categories;
+        }
+        case 'product-tag': {
+            return dishes.flatMap(({ tags }) => tags);
+        }
+        default: {
+            return terms.filter(({ kind }) => kind === folder);
+        }
+    }
+}
+
+export function pageIn(menu: Menu, address: string, locale: Locale): string {
+    const [, folder = '', word = ''] = address.split('/');
+    const item = itemsIn(menu, folder).find((one) => one.address === word);
+    const own = item && menu.addresses?.current[item.id]?.[locale];
+    return localizedPath(
+        own === undefined ? address : `/${folder}/${own}/`,
+        locale,
+    );
 }
 
 export async function openIn(

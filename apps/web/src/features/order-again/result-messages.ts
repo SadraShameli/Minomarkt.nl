@@ -57,7 +57,7 @@ export function againMessages(
                           text: words.common('allPackages'),
                       }
                     : {
-                          address: routes.package(address),
+                          address: routes.package({ address }),
                           text: t('seePackage'),
                       },
             text: sentences(
@@ -74,7 +74,7 @@ export function againMessages(
                     ? {}
                     : {
                           link: {
-                              address: routes.dish(address),
+                              address: routes.dish({ address }),
                               text: t('seeDish', { name }),
                           },
                       }),

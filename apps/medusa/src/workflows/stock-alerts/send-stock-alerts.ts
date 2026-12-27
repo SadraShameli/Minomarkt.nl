@@ -9,6 +9,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import type { MailDish } from '@minomarkt/emails/lib/values';
+import { shownAddress } from '@minomarkt/shared/placed';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { type Locale, StoredLocale } from '@minomarkt/shared/values/locale';
 import {
@@ -181,7 +182,7 @@ export async function sendStockAlerts(
                     input: {
                         alertId,
                         dish: mailDishOf(dish),
-                        dishAddress: `/product/${dish.address}/`,
+                        dishAddress: `/product/${shownAddress(dish)}/`,
                     },
                 }),
             );

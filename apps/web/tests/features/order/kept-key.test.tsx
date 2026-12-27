@@ -22,7 +22,7 @@ describe('the key of an order', () => {
     it('is added to no other page', () => {
         window.history.replaceState(null, '', '/pakketten/?a=1');
         expect(languageSwitchUrl(addressWithKey(), 'ar')).toBe(
-            '/ar/pakketten/?a=1',
+            '/ar/deals/?a=1',
         );
     });
 });

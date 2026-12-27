@@ -58,8 +58,8 @@ it('signs in and goes on', async () => {
 });
 
 it.each([
-    [Locale.English, '/en/afrekenen/'],
-    [Locale.Arabic, '/ar/afrekenen/'],
+    [Locale.English, '/en/checkout/'],
+    [Locale.Arabic, '/ar/checkout/'],
 ])('comes back in the language it left in: %s', async (language, address) => {
     takeGoogleStart.mockResolvedValue({ ...START, language });
     finishGoogle.mockResolvedValue({

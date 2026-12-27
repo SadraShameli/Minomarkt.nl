@@ -9,7 +9,7 @@ import {
 } from '@minomarkt/shared/shapes/search';
 import * as z from 'zod';
 
-import { addressOf } from '~/server/content-address';
+import { routes } from '~/lib/routes';
 import { readSearchPages } from '~/server/content/search-pages';
 import { readMenu } from '~/server/shop';
 
@@ -69,7 +69,7 @@ async function readHits(
                 image: dish.photo?.address ?? null,
                 objectID: dish.id,
                 title: dish.name,
-                url: addressOf('dish', dish.address),
+                url: routes.dish(dish),
             })),
             ...menu.packages.map((one) => ({
                 excerpt: one.description || one.subtitle,
@@ -77,7 +77,7 @@ async function readHits(
                 image: (one.squarePhoto ?? one.photo)?.address ?? null,
                 objectID: one.id,
                 title: one.name,
-                url: addressOf('package', one.address),
+                url: routes.package(one),
             })),
         );
     }

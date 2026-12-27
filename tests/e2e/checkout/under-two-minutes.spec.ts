@@ -36,7 +36,7 @@ test('from the menu to the order at the pace of a person', async ({
     await choose(page.getByRole('button', { name: `${dish.name} bestellen` }));
     await steps.cartHolds(1);
     await page.waitForTimeout(CHOICE_MS);
-    await page.goto('/cart/');
+    await page.goto('/winkelmandje/');
     await choose(
         page
             .getByRole('link', { name: 'Naar afrekenen' })

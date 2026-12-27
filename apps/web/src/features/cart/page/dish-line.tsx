@@ -49,11 +49,8 @@ export function LineTotal({
     );
 }
 
-function DishName({
-    line: { address, name, problems },
-}: {
-    readonly line: CartLine;
-}) {
+function DishName({ line }: { readonly line: CartLine }) {
+    const { name, problems } = line;
     const isGone = problems.some(({ code }) => code === ProblemCode.DishGone);
 
     return (
@@ -63,7 +60,7 @@ function DishName({
             ) : (
                 <Link
                     className="after:absolute after:inset-y-0 after:start-0 after:w-[calc(var(--photo)+20px)]"
-                    href={routes.dish(address)}
+                    href={routes.dish(line)}
                 >
                     <span className="link-line link-line-strong">
                         {unbroken(name)}

@@ -1,3 +1,4 @@
+import type { Placed } from '@minomarkt/shared/placed';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Category, Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import type { Choice, ChoiceGroup } from '@minomarkt/shared/shapes/choices';
@@ -54,8 +55,7 @@ export interface CardFact {
     readonly title: string;
 }
 
-export interface CardDish {
-    readonly address: string;
+export interface CardDish extends Placed {
     readonly allergens: string | null;
     readonly extras: readonly CardExtra[];
     readonly id: Id;
@@ -69,8 +69,7 @@ export interface CardDish {
     readonly wasCents: number | null;
 }
 
-export interface CardCategory {
-    readonly address: string;
+export interface CardCategory extends Placed {
     readonly anchor: string;
     readonly details: string;
     readonly dishes: readonly CardDish[];
@@ -199,6 +198,7 @@ function toDish(
     const sizeGroup = sizeGroupOf(dish, column);
     return {
         address: dish.address,
+        localAddress: dish.localAddress,
         allergens: allergensOf(dish, settings, locale),
         extras: extrasOf(dish, sizeGroup),
         id: dish.id,
@@ -272,6 +272,7 @@ function toCategory(
     });
     return {
         address: category.address,
+        localAddress: category.localAddress,
         anchor: `${ANCHOR_START}${category.address}`,
         details: details.join(' '),
         dishes: dishes.map((dish) => ({

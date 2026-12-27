@@ -23,7 +23,7 @@ async function fillCheckout(
 }
 
 function isReceived({ page }: CheckoutPage): boolean {
-    return page.url().includes('/order-received/');
+    return page.url().includes('/bestelling-ontvangen/');
 }
 
 test('two customers want the last portion and one gets it', async ({

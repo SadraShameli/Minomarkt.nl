@@ -79,6 +79,7 @@ async function read(): Promise<unknown> {
 describe('all addresses of the site', () => {
     it('are there for every kind of page', async () => {
         expect(await read()).toEqual({
+            former: [],
             live: [
                 '/pakketten/',
                 '/',
@@ -91,6 +92,7 @@ describe('all addresses of the site', () => {
                 '/product-tag/pittig/',
                 '/allergen/melk/',
             ],
+            local: [],
             redirects: [],
             removed: [],
             temporary: [],
@@ -98,6 +100,30 @@ describe('all addresses of the site', () => {
                 address: '/hallo/',
                 days: { cartDays: 3, cartDaysAccount: 9 },
             },
+        });
+    });
+
+    it('have the words of every language, and those of before', async () => {
+        readers.readMenu.mockResolvedValue({
+            ...MENU,
+            addresses: {
+                current: { a1: { en: 'milk' }, d1: { pl: 'pizza-probna' } },
+                former: [{ address: 'pizza-stara', id: 'd1' }],
+            },
+        });
+        readers.readPages.mockResolvedValue([
+            {
+                address: '/team/',
+                paths: { nl: '/team/', pl: '/zespol/' },
+            },
+        ]);
+        expect(await read()).toMatchObject({
+            former: [['/product/pizza-stara/', '/product/pizza-test/']],
+            local: [
+                ['/team/', { pl: '/zespol/' }],
+                ['/product/pizza-test/', { pl: '/product/pizza-probna/' }],
+                ['/allergen/melk/', { en: '/allergen/milk/' }],
+            ],
         });
     });
 

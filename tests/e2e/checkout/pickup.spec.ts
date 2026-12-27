@@ -163,7 +163,7 @@ test('two customers want the last place and one gets it', async ({
     await leavePlaces(await chosenDay(first), start, settings.pickup, 1);
     await Promise.all(both.map(({ submit }) => submit.click()));
     const isReceived = (checkout: CheckoutPage): boolean =>
-        checkout.page.url().includes('/order-received/');
+        checkout.page.url().includes('/bestelling-ontvangen/');
     const isRefused = async ({ form }: CheckoutPage): Promise<boolean> =>
         (await form.getByText(/Kies een ander tijdstip/).count()) > 0;
     await expect

@@ -31,6 +31,9 @@ const calls = vi.hoisted(() => ({
 vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: calls.order,
 }));
+vi.mock('~/workflows/orders/read/as-customer-read', () => ({
+    asCustomerRead: async (_: unknown, __: string, order: object) => order,
+}));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.settings,
 }));

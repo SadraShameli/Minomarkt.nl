@@ -29,9 +29,9 @@ const BREADCRUMB_KINDS = {
 
 export function pathOfList(
     place: CataloguePlace | null,
-    { orderPage }: Pick<CatalogueBook, 'orderPage'>,
+    book: Pick<CatalogueBook, 'orderPage' | 'places'>,
 ): string {
-    return place === null ? orderPage : pathOfPlace(place);
+    return place === null ? book.orderPage : pathOfPlace(place, book);
 }
 
 function breadcrumbPage(

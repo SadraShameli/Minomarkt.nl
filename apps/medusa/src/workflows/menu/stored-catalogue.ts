@@ -158,6 +158,7 @@ export interface StoredCatalogue {
     readonly dishes: readonly StoredDish[];
     readonly dishGroups: readonly InferTypeOf<typeof DishChoiceGroup>[];
     readonly groups: readonly StoredGroup[];
+    readonly ownAddresses?: ReadonlyMap<string, string>;
     readonly packageDetails: readonly InferTypeOf<typeof PackageDetails>[];
     readonly packageItems: readonly InferTypeOf<typeof PackageItem>[];
     readonly packages: readonly StoredProduct[];

@@ -55,6 +55,7 @@ export const OrderLine = z.object({
     dishId: Id.nullable(),
     googleId: Id.nullable(),
     address: z.string().nullable(),
+    localAddress: z.string().optional(),
     productNumber: z.string().nullable(),
     name: z.string(),
     photo: Photo.nullable(),

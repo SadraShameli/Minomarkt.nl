@@ -289,7 +289,7 @@ describe('the sitemap', () => {
         const all = await addresses();
         expect(all.filter((address) => address.includes('?'))).toEqual([
             '/kennisbank/?_kb_category=deeg',
-            '/pl/kennisbank/?_kb_category=deeg',
+            '/pl/poradnik/?_kb_category=deeg',
         ]);
         expect(
             (await entry('/kennisbank/?_kb_category=deeg'))?.lastModified,
@@ -332,17 +332,39 @@ describe('the sitemap', () => {
             '/en',
             '/ar',
             '/pakketten/',
-            '/en/pakketten/',
+            '/en/deals/',
             '/kennisbank/deeg/',
-            '/uk/kennisbank/deeg/',
+            '/uk/food-guide/deeg/',
             '/product-category/pizza/',
-            '/de/product-category/pizza/',
+            '/de/kategorie/pizza/',
             '/product-tag/pittig/',
-            '/tr/product-tag/pittig/',
+            '/tr/etiket/pittig/',
             '/pakketten/samen/',
-            '/pl/pakketten/samen/',
+            '/pl/zestawy/samen/',
             '/product/kapsalon/',
-            '/fa/product/kapsalon/',
+            '/fa/dish/kapsalon/',
+        ]);
+    });
+
+    it('has the word of each language', async () => {
+        showPages(
+            page('/team/', {
+                paths: { nl: '/team/', pl: '/zespol/' },
+                titleLanguages: ['en', 'pl'],
+            }),
+        );
+        showMenu({
+            addresses: { current: { friet: { pl: 'frytki' } }, former: [] },
+            dishes: [sampleDish('friet', { titleLanguages: ['en', 'pl'] })],
+        });
+        expect(await addresses()).toEqual([
+            '/team/',
+            '/en/team/',
+            '/pl/zespol/',
+            '/pakketten/',
+            '/product/friet/',
+            '/en/dish/friet/',
+            '/pl/danie/frytki/',
         ]);
     });
 

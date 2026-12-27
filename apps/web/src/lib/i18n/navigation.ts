@@ -1,19 +1,22 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import type { Locale } from '@minomarkt/shared/values/locale';
-import { createNavigation } from 'next-intl/navigation';
-
-import { routing } from './routing';
+import {
+    permanentRedirect as nextPermanentRedirect,
+    redirect as nextRedirect,
+} from 'next/navigation';
 
 export { Link } from './link';
+export { usePathname, useRouter } from './use-navigation';
 
-const navigation = createNavigation(routing);
-
-type Redirect = (target: {
+interface Target {
     readonly href: string;
     readonly locale: Locale;
-}) => never;
+}
 
-export const { usePathname, useRouter } = navigation;
+export function permanentRedirect({ href, locale }: Target): never {
+    nextPermanentRedirect(localizedPath(href, locale));
+}
 
-export const permanentRedirect: Redirect = navigation.permanentRedirect;
-
-export const redirect: Redirect = navigation.redirect;
+export function redirect({ href, locale }: Target): never {
+    nextRedirect(localizedPath(href, locale));
+}

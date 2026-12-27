@@ -23,7 +23,7 @@ export interface Choices {
 }
 
 const ORDER_TIME = 60_000;
-const RECEIVED = /\/afrekenen\/order-received\/(\d+)\//;
+const RECEIVED = /\/afrekenen\/bestelling-ontvangen\/(\d+)\//;
 
 export class CheckoutPage {
     public readonly box: Locator;

@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { LinkKind } from '~/content/fields/link';
 import { environment } from '~/environment';
-import { addressOf } from '~/server/content-address';
+import { routes } from '~/lib/routes';
 import { Preview, startPreview } from '~/server/preview';
 import { readDish, readPackage } from '~/server/shop';
 
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
     await startPreview(preview.data);
     return NextResponse.redirect(
-        new URL(addressOf(kind, address), environment.SITE_ADDRESS),
+        new URL(routes[kind]({ address }), environment.SITE_ADDRESS),
         { headers: HEADERS, status: 303 },
     );
 }

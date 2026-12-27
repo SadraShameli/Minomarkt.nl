@@ -10,7 +10,7 @@ async function readAddresses(
     const segments = (await params).category.map(decodeURIComponent);
     return {
         address: segments.at(-1) ?? '',
-        path: routes.category(segments.join('/')),
+        path: routes.category({ address: segments.join('/') }),
     };
 }
 

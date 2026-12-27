@@ -112,7 +112,7 @@ describe('the SMS texts', () => {
         const text = write(MessageKind.OrderConfirmedSms);
         expect(text).toContain('Afhalen: zaterdag 9 januari om 18:00.');
         expect(text).toContain(
-            'https://example.test/afrekenen/order-received/1042/?key=voorbeeld',
+            'https://example.test/afrekenen/bestelling-ontvangen/1042/?key=voorbeeld',
         );
     });
 

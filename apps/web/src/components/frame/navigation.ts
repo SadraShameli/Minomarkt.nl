@@ -3,6 +3,7 @@ import { CategoryPlace } from '@minomarkt/shared/values/catalogue';
 
 import type { PageLink } from '~/components/page/arrow-link';
 import type { MenuSectionPlace } from '~/features/menu/card';
+import { routes } from '~/lib/routes';
 import type { MenuItemView, MenuLinkView } from '~/server/content/menus';
 
 export const PanelLayout = {
@@ -50,10 +51,6 @@ function byPosition(
     return first.position - second.position;
 }
 
-function lastPartOf(address: string): string {
-    return pathOf(address).split('/').findLast(Boolean) ?? '';
-}
-
 function linkFrom(
     { link, photo }: MenuLinkView,
     packages: HeaderMenu['packages'],
@@ -91,15 +88,15 @@ function unlinkedCategories(
 
     return categories
         .filter(
-            ({ address, hiddenPlaces }) =>
-                !hiddenPlaces.includes(CategoryPlace.Header) &&
-                !linked.has(pathOf(address)) &&
-                !linked.has(lastPartOf(address)),
+            (category) =>
+                !category.hiddenPlaces.includes(CategoryPlace.Header) &&
+                !linked.has(routes.category(category)) &&
+                !linked.has(category.address),
         )
         .toSorted(byPosition)
-        .flatMap(({ address, id, name }) => {
+        .flatMap((category) => {
             const own = listed.filter(({ categoryIds }) =>
-                categoryIds.includes(id),
+                categoryIds.includes(category.id),
             );
             return own.length === 0
                 ? []
@@ -108,8 +105,8 @@ function unlinkedCategories(
                           photo:
                               own.find(({ photo }) => photo !== null)?.photo ??
                               null,
-                          title: name,
-                          url: address,
+                          title: category.name,
+                          url: routes.category(category),
                       },
                   ];
         });
@@ -145,12 +142,12 @@ function linksOf(
     );
     const packages = item.showPackages
         ? menu.packages
-              .filter(({ address }) => !linked.has(pathOf(address)))
+              .filter((offered) => !linked.has(routes.package(offered)))
               .toSorted(byPosition)
-              .map(({ address, name, squarePhoto }) => ({
-                  photo: squarePhoto,
-                  title: name,
-                  url: address,
+              .map((offered) => ({
+                  photo: offered.squarePhoto,
+                  title: offered.name,
+                  url: routes.package(offered),
               }))
         : [];
     const categories =

@@ -179,7 +179,7 @@ test('"Bestelling wijzigen" brings everything back to the cart', async ({
     await mollie.answer(PaymentChoice.Failed);
     const number = await checkout.received();
     await order.button('Bestelling wijzigen').click();
-    await page.waitForURL('**/cart/');
+    await page.waitForURL('**/winkelmandje/');
     await expect.poll(() => new OrderSteps(page).count()).toBe(1);
     await checkout.open();
     await expect(checkout.firstName).toHaveValue('Noor');
@@ -319,6 +319,6 @@ test('a pay link with nothing to pay shows the order', async ({
     const order = new OrderPage(page);
     await order.says(OrderTitle.Placed);
     await page.goto(placed.address.replace('order-received', 'order-pay'));
-    await page.waitForURL('**/order-received/**');
+    await page.waitForURL('**/bestelling-ontvangen/**');
     await order.says(OrderTitle.Placed);
 });

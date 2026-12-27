@@ -220,10 +220,10 @@ describe('the breadcrumb for search engines', () => {
         expect(
             breadcrumbNode(breadcrumb, { ...site, locale: Locale.German }),
         ).toMatchObject({
-            '@id': `${SITE}/de/contact/#breadcrumb`,
+            '@id': `${SITE}/de/kontakt/#breadcrumb`,
             itemListElement: [
                 { item: `${SITE}/de`, name: 'Startseite' },
-                { item: `${SITE}/de/contact/` },
+                { item: `${SITE}/de/kontakt/` },
             ],
         });
     });

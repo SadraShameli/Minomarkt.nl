@@ -178,8 +178,16 @@ function fits(row: Row, where: Row): boolean {
     });
 }
 
-function inAllLanguages({ id, name, otherNames = {}, title }: Row): Row {
+function inAllLanguages({
+    address,
+    id,
+    name,
+    otherAddresses = {},
+    otherNames = {},
+    title,
+}: Row): Row {
     return {
+        address: { nl: address, ...Object(otherAddresses) },
         id,
         name: { nl: name, ...Object(otherNames) },
         title: { nl: title, ...Object(otherNames) },
@@ -248,6 +256,7 @@ describe('a page', () => {
             id: '3',
             isOutOfGoogle: false,
             needsPassword: true,
+            paths: { nl: '/geheim/' },
             title: 'Geheim',
             titleLanguages: [],
             updatedAt: DAY,
@@ -261,6 +270,15 @@ describe('a page', () => {
         ];
         await expect(readPage('/over-ons/')).resolves.toMatchObject({
             titleLanguages: ['en'],
+        });
+    });
+
+    it('knows its address in every language', async () => {
+        stored.pages = [
+            { ...ABOUT, otherAddresses: { en: null, pl: 'o-mino' } },
+        ];
+        await expect(readPage('/over-ons/')).resolves.toMatchObject({
+            paths: { nl: '/over-ons/', pl: '/o-mino/' },
         });
     });
 

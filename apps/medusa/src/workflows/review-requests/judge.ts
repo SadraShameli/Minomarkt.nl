@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { LinkAddress } from '@minomarkt/emails/lib/addresses';
+import { shownAddress } from '@minomarkt/shared/placed';
 import type { ReviewsSettings } from '@minomarkt/shared/settings/reviews';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ReviewRequestState } from '@minomarkt/shared/values/people';
@@ -39,14 +40,14 @@ export function dishesToReview(
 ) {
     const parts = new URLSearchParams({ ...FROM_THE_MAIL, key: accessKey });
     const visible = new Map(
-        lines.flatMap(({ address, dishId, name, photo }) =>
+        lines.flatMap(({ address, dishId, localAddress, name, photo }) =>
             address === null || dishId === null
                 ? []
                 : [
                       [
                           dishId,
                           {
-                              address: `/product/${address}/?${parts}#reviews`,
+                              address: `/product/${shownAddress({ address, localAddress })}/?${parts}#reviews`,
                               name,
                               photo,
                           },

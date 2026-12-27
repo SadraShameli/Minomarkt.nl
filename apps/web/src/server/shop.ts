@@ -118,6 +118,7 @@ import { cache } from 'react';
 import * as z from 'zod';
 
 import { environment } from '~/environment';
+import { withLocalLinks } from '~/features/addresses/menu-places';
 import type { OwnDataKind } from '~/lib/own-data-kind';
 
 import { CacheName } from './cache-names';
@@ -415,13 +416,15 @@ export function checkContentPerson(input: ContentHandle) {
     return askAboutStaff('/internal/staff/check', input, ContentPerson);
 }
 
-export const readMenu = cache(async () =>
-    askForEverybody(
-        { address: `${OWN}/menu`, query: { locale: await getLocale() } },
+export const readMenu = cache(async (): ShopAnswer<Menu> => {
+    const locale = await getLocale();
+    const menu = await askForEverybody(
+        { address: `${OWN}/menu`, query: { locale } },
         Menu,
         [CacheName.Menu],
-    ),
-);
+    );
+    return isProblem(menu) ? menu : withLocalLinks(menu, locale);
+});
 
 export const readSettings = cache(async () =>
     askForEverybody(

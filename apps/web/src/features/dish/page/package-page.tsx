@@ -207,7 +207,7 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
 function DishInContents({ dish, isAvailable, pieces }: PackedDish) {
     const t = useTranslations('common');
     const locale = useLocale();
-    const address = routes.dish(dish.address);
+    const address = routes.dish(dish);
     const card = DishCard.parse(dish);
     const cents = priceNow(dish);
 

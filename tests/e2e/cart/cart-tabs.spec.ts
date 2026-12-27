@@ -13,7 +13,7 @@ async function lookAt(page: Page): Promise<void> {
 }
 
 function badge(page: Page) {
-    return page.locator('header a[href="/cart/"]');
+    return page.locator('header a[href="/winkelmandje/"]');
 }
 
 test('1.8 another tab follows as soon as it is looked at', async ({

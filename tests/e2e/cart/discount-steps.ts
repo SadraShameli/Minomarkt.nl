@@ -11,7 +11,7 @@ import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
 
-const CART = '/cart/';
+const CART = '/winkelmandje/';
 const CHECKOUT = '/afrekenen/';
 const EUROS = /(\d+),(\d{2})/;
 const REST_AFTER_PRESS_MS = 600;

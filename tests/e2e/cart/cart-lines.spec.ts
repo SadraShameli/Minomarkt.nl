@@ -34,7 +34,7 @@ test('1.1 a message and the number in the header follow a new dish', async ({
     await cart.addDish(dish);
     const message = cart.message(`${name} toegevoegd aan winkelmandje`);
     await expect(message).toBeVisible();
-    await expect(page.locator('header a[href="/cart/"]')).toContainText(
+    await expect(page.locator('header a[href="/winkelmandje/"]')).toContainText(
         '1 product',
     );
     await message.getByRole('link', { name: 'Winkelmandje bekijken' }).click();

@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { isPlacedAt } from '@minomarkt/shared/placed';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -17,7 +18,7 @@ import { readInLanguage } from '~/features/findability/read-in-language';
 import type { RecordView } from '~/server/content-view';
 import { readPageLinks } from '~/server/content/page-links';
 import { readSite } from '~/server/content/site';
-import { readSettings } from '~/server/shop';
+import { readMenu, readSettings } from '~/server/shop';
 import { readShopFacts } from '~/views/parts/read-shop-facts';
 import { answerOrNull } from '~/views/parts/shop-answer';
 
@@ -25,6 +26,17 @@ export function answered<Result extends object>(
     answer: Refusal | Result,
 ): Result {
     return answerOrNull(answer) ?? notFound();
+}
+
+export async function readDutchAddress(
+    list: 'dishes' | 'packages',
+    address: string,
+): Promise<string> {
+    const menu = answered(await readMenu());
+    return (
+        menu[list].find((placed) => isPlacedAt(placed, address))?.address ??
+        address
+    );
 }
 
 function crumbOf(record: RecordView | null, usual: Crumb): Crumb {

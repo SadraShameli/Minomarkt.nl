@@ -1,4 +1,5 @@
-import { LOCALES } from '@minomarkt/shared/values/locale';
+import { localizedPath } from '@minomarkt/shared/locale-path';
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,16 +17,19 @@ const SITE = 'https://shop.example.test';
 const settings: EarlySettings = {
     choiceCookie: choice.CHOICE_COOKIE,
     choiceRevision: choice.CHOICE_REVISION,
-    languages: LOCALES,
     measurementId: 'G-INVENTED1',
     privateParameters: PRIVATE_PARAMETERS,
     privatePaths: PRIVATE_PATHS,
 };
 
-function visit(cookie: string, address = '/') {
+function visit(cookie: string, address = '/', locale: Locale = Locale.Dutch) {
     const page: Record<string, unknown> & { dataLayer?: ArrayLike<unknown>[] } =
         { location: new URL(address, SITE) };
-    const run = new Function('window', 'document', earlyScript(settings));
+    const script = earlyScript({
+        ...settings,
+        privatePaths: PRIVATE_PATHS.map((path) => localizedPath(path, locale)),
+    });
+    const run = new Function('window', 'document', script);
     Reflect.apply(run, undefined, [page, { cookie }]);
     const commands = (page.dataLayer ?? []).map((command) =>
         Array.from(command),
@@ -101,7 +105,7 @@ describe('the script before everything', () => {
     it.each([
         '/',
         '/afrekenen/',
-        '/afrekenen/order-received/12/',
+        '/afrekenen/bestelling-ontvangen/12/',
         '/account/link',
         '/menu/?key=invented',
         '/menu/?utm_source=qr',
@@ -109,6 +113,16 @@ describe('the script before everything', () => {
         expect(visit('', address).page.isPrivateLanding).toBe(
             isPrivateAddress(address),
         );
+    });
+
+    it.each(LOCALES)('knows every private address in %s', (locale) => {
+        for (const path of PRIVATE_PATHS) {
+            const address = localizedPath(path, locale);
+            expect(isPrivateAddress(address)).toBe(true);
+            expect(visit('', address, locale).page.isPrivateLanding).toBe(true);
+        }
+        const menu = localizedPath('/menu/', locale);
+        expect(visit('', menu, locale).page.isPrivateLanding).toBe(false);
     });
 
     it('cannot be ended by a text in it', () => {

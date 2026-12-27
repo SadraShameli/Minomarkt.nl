@@ -247,7 +247,7 @@ describe('another language', () => {
     it('keeps its prefix at a redirect', async () => {
         const open = await start();
         const response = await open('/about/', { locale: Locale.Turkish });
-        expect(response?.headers.get('location')).toBe(`${SITE}/tr/contact/`);
+        expect(response?.headers.get('location')).toBe(`${SITE}/tr/iletisim/`);
     });
 
     it('has its own page for what is not there', async () => {

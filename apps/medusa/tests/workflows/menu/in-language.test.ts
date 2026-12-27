@@ -1,6 +1,7 @@
 import { Locale } from '@minomarkt/shared/values/locale';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { DISH_MODULE } from '~/modules/dish/index';
 import { storedInLanguage } from '~/workflows/menu/in-language';
 import type { StoredProduct } from '~/workflows/menu/stored-catalogue';
 
@@ -53,6 +54,31 @@ describe('a dish in another language', () => {
             alternativeText: '',
             width: 800,
         });
+    });
+
+    it('has its own address beside the Dutch one', async () => {
+        const listLocalAddresses = vi.fn(async () => [
+            { address: 'fries', thing_id: 'dish_1' },
+        ]);
+        const { ownAddresses, packages } = await storedInLanguage<
+            typeof STORED & {
+                readonly ownAddresses?: ReadonlyMap<string, string>;
+            }
+        >(
+            translatedScope(
+                Locale.English,
+                {},
+                { [DISH_MODULE]: { listLocalAddresses } },
+            ),
+            Locale.English,
+            STORED,
+        );
+        expect(listLocalAddresses).toHaveBeenCalledWith({
+            is_current: true,
+            locale: Locale.English,
+        });
+        expect(ownAddresses?.get('dish_1')).toBe('fries');
+        expect(packages[0]?.handle).toBe('patat');
     });
 
     it('keeps the text of its photo in Dutch', async () => {

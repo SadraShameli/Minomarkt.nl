@@ -9,6 +9,7 @@ import {
 function bookOf(...live: string[]): StoredAddressBook {
     return {
         live,
+        local: [['/product/friet/', { en: '/product/fries/' }]],
         redirects: [],
         removed: ['/voorbij/'],
         temporary: ['/actie/'],
@@ -36,6 +37,17 @@ afterEach(() => {
 });
 
 describe('the list of addresses', () => {
+    it('knows the words of every language, and one without them', async () => {
+        ask.mockResolvedValueOnce(bookOf('/product/friet/'));
+        const book = await keepAddressBook(ask).open();
+        expect(book?.dutch.get('/product/fries/')).toBe('/product/friet/');
+        expect(book?.local.get('/product/friet/')).toEqual({
+            en: '/product/fries/',
+        });
+        ask.mockResolvedValueOnce({ live: ['/'], redirects: [] });
+        expect((await keepAddressBook(ask).open())?.local.size).toBe(0);
+    });
+
     it('is waited for at a start, by everybody with one question', async () => {
         ask.mockResolvedValue(bookOf('/'));
         const keeper = keepAddressBook(ask);

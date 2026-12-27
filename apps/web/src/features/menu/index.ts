@@ -13,6 +13,7 @@ export {
 } from './catalogue/filter-dishes';
 export {
     addressOfSelection,
+    catalogueBook,
     EVERYTHING,
     inCategories,
 } from './catalogue/selection';

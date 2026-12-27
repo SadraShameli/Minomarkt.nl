@@ -21,7 +21,7 @@ import { dishPage } from '../menu/shop-data.ts';
 import { forgetSharedLimits } from '../requests/requests.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
 
-const ORDER_PAGE = /\/afrekenen\/order-received\/(\d+)\//;
+const ORDER_PAGE = /\/afrekenen\/bestelling-ontvangen\/(\d+)\//;
 const PLACE_TIME = 30_000;
 const MESSAGE_TIME = 90_000;
 const TIMES_FOR_DELAYS = 3;

@@ -60,7 +60,10 @@ const page = {
 };
 
 const dish = {
-    address: '/product/pizza-test/',
+    paths: {
+        en: '/product/test-pizza/',
+        nl: '/product/pizza-test/',
+    },
     description: '',
     name: 'Pizza Test',
     photo: null,
@@ -71,7 +74,7 @@ const dish = {
 };
 
 const category = {
-    address: '/product-category/kapsalon/',
+    paths: { nl: '/product-category/kapsalon/' },
     name: 'Kapsalon',
     photo: null,
     searchDescription: '',
@@ -81,7 +84,7 @@ const category = {
 };
 
 const box = {
-    address: '/pakketten/familiebox/',
+    paths: { nl: '/pakketten/familiebox/' },
     description: 'Voor vier.',
     items: [],
     name: 'Familiebox',
@@ -106,7 +109,7 @@ const article = {
 };
 
 const topic = {
-    address: '/kennisbank/?_kb_category=halal',
+    paths: { nl: '/kennisbank/?_kb_category=halal' },
     isOutOfGoogle: false,
     name: 'Halal',
     searchDescription: 'Alles over halal.',
@@ -119,13 +122,13 @@ const term = { kind: TermKind.Allergen, name: 'Melk', text: '' };
 const PUBLIC: readonly (readonly [string, Metadata, string])[] = [
     ['a page', contentPageMetadata(page, '', facts), '/contact/'],
     ['an article', articleMetadata(article, facts), article.address],
-    ['a dish', dishMetadata(dish, facts), dish.address],
-    ['a category', categoryMetadata(category, facts), category.address],
+    ['a dish', dishMetadata(dish, facts), dish.paths.nl],
+    ['a category', categoryMetadata(category, facts), category.paths.nl],
     [
         'a tag',
         tagMetadata(
             {
-                address: '/product-tag/pittig/',
+                paths: { nl: '/product-tag/pittig/' },
                 name: 'Pittig',
                 titleLanguages: OFFERED,
             },
@@ -147,8 +150,8 @@ const PUBLIC: readonly (readonly [string, Metadata, string])[] = [
         ),
         '/pakketten/',
     ],
-    ['a package', packageMetadata(box, [], facts), box.address],
-    ['a topic', topicMetadata(topic, page, '', facts), topic.address],
+    ['a package', packageMetadata(box, [], facts), box.paths.nl],
+    ['a topic', topicMetadata(topic, page, '', facts), topic.paths.nl],
 ];
 
 describe('what the owner keeps out of Google', () => {
@@ -244,17 +247,17 @@ describe('the metadata in another language', () => {
             inLanguage(Locale.Persian),
         );
         expect(alternates).toMatchObject({
-            canonical: `${SITE}/fa/product/pizza-test/`,
+            canonical: `${SITE}/fa/dish/pizza-test/`,
         });
         expect(alternates?.languages).toEqual({
-            en: `${SITE}/en/product/pizza-test/`,
-            fa: `${SITE}/fa/product/pizza-test/`,
+            en: `${SITE}/en/dish/test-pizza/`,
+            fa: `${SITE}/fa/dish/pizza-test/`,
             nl: `${SITE}/product/pizza-test/`,
             'x-default': `${SITE}/product/pizza-test/`,
         });
         expect(openGraph).toMatchObject({
             locale: 'fa_IR',
-            url: `${SITE}/fa/product/pizza-test/`,
+            url: `${SITE}/fa/dish/pizza-test/`,
         });
     });
 
@@ -263,9 +266,9 @@ describe('the metadata in another language', () => {
     it.each<readonly [string, Metadata, string]>([
         ['a page', contentPageMetadata(page, '', polish), page.address],
         ['an article', articleMetadata(article, polish), article.address],
-        ['a dish', dishMetadata(dish, polish), dish.address],
-        ['a category', categoryMetadata(category, polish), category.address],
-        ['a package', packageMetadata(box, [], polish), box.address],
+        ['a dish', dishMetadata(dish, polish), dish.paths.nl],
+        ['a category', categoryMetadata(category, polish), category.paths.nl],
+        ['a package', packageMetadata(box, [], polish), box.paths.nl],
         [
             'a topic of a list that has no name',
             topicMetadata(
@@ -274,7 +277,7 @@ describe('the metadata in another language', () => {
                 '',
                 inLanguage(Locale.English),
             ),
-            topic.address,
+            topic.paths.nl,
         ],
     ])(
         'names the Dutch address for %s without a name',
@@ -288,7 +291,7 @@ describe('the metadata in another language', () => {
     it('has the name of a tag alone, as in Dutch', () => {
         const metadata = tagMetadata(
             {
-                address: '/product-tag/pittig/',
+                paths: { nl: '/product-tag/pittig/' },
                 name: 'Scharf',
                 titleLanguages: [Locale.German],
             },
@@ -349,7 +352,10 @@ describe('what stays out of search engines', () => {
         ['no page', missingMetadata(facts)],
         [
             'a term',
-            termMetadata({ ...term, address: '/allergen/melk/' }, facts),
+            termMetadata(
+                { ...term, paths: { nl: '/allergen/melk/' } },
+                facts,
+            ),
         ],
         [
             'the menu board',

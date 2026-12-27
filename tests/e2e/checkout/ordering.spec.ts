@@ -97,7 +97,7 @@ test(
         );
         await expect.poll(() => new OrderSteps(page).count()).toBe(0);
         const link = await page
-            .getByText(/^https?:\/\/\S+\/order-received\/\d+\/\?key=\S+$/)
+            .getByText(/^https?:\/\/\S+\/bestelling-ontvangen\/\d+\/\?key=\S+$/)
             .innerText();
         await page.context().clearCookies();
         await page.goto(link);
@@ -143,7 +143,7 @@ test('typed details survive a reload at once, the box does not', async ({
     const chosen = await checkout.choices();
     await page.reload();
     await checkout.holds({ ...chosen, isConfirmed: false });
-    await page.goto('/cart/');
+    await page.goto('/winkelmandje/');
     await expectAccessible(page);
     await checkout.open();
     await checkout.holds({ ...chosen, isConfirmed: false });

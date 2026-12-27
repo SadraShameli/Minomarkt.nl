@@ -144,7 +144,7 @@ export function PackageTile({
     const locale = useLocale();
     const shape = SHAPES[look.shape];
     const tone = TONES[look.tone];
-    const address = routes.package(offered.address);
+    const address = routes.package(offered);
     const drawn = drawnDishes(packedDishes(offered, dishes), categories);
     const toOrder = packageToOrder(offered, dishes);
     const { endsWithAmount, longestWord } = measureTitle(offered.name);

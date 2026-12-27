@@ -74,7 +74,7 @@ describe('the fixed addresses', () => {
     });
 
     it('encodes a changing part where the page expects it', () => {
-        expect(routes.category('eten/pizza')).toBe(
+        expect(routes.category({ address: 'eten/pizza' })).toBe(
             '/product-category/eten/pizza/',
         );
         expect(routes.checkout.receipt('a/b')).toBe(

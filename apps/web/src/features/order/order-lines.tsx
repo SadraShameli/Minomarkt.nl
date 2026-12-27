@@ -109,7 +109,8 @@ function DishRow({
     readonly isLastOfPackage?: boolean;
 }) {
     const Title = isInPackage ? 'h4' : 'h3';
-    const { address, choices, name, photo, pieceCents, unit } = line;
+    const { address, choices, localAddress, name, photo, pieceCents, unit } =
+        line;
     const locale = useLocale();
     const t = useTranslations('common.price.unit');
     return (
@@ -146,7 +147,7 @@ function DishRow({
                     ) : (
                         <PlainLink
                             className="tap-target"
-                            href={routes.dish(address)}
+                            href={routes.dish({ address, localAddress })}
                         >
                             <bdi
                                 className="link-line link-line-strong"

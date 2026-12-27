@@ -1,3 +1,4 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import {
     Direction,
     directionOf,
@@ -80,9 +81,12 @@ describe.each(LOCALES)('an order in %s', (locale) => {
         expect(container.textContent).toContain(amounts.total);
         expect(container.textContent).not.toMatch(/[{}]/);
         expect(spoken).not.toMatch(UNFINISHED);
-        const prefix = locale === 'nl' ? '' : `/${locale}`;
+        const address = localizedPath(
+            '/afrekenen/order-received/1001/?key=invented-key-1',
+            locale,
+        );
         expect(container.textContent).toContain(
-            `https://shop.example.test${prefix}/afrekenen/order-received/1001/?key=invented-key-1`,
+            `https://shop.example.test${address}`,
         );
     });
 

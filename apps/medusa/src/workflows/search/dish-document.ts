@@ -1,3 +1,4 @@
+import { shownAddress } from '@minomarkt/shared/placed';
 import type {
     Category,
     Dish,
@@ -115,7 +116,7 @@ function dishSource(
     categories: ReadonlyMap<string, Category>,
 ): Source {
     return {
-        address: `/product/${dish.address}/`,
+        address: `/product/${shownAddress(dish)}/`,
         categories: [
             ...dish.categoryIds.flatMap((id) => categories.get(id)?.name ?? []),
             ...dish.terms.map(({ name }) => name),
@@ -133,7 +134,7 @@ function dishSource(
 
 function packageSource(one: Package): Source {
     return {
-        address: `/pakketten/${one.address}/`,
+        address: `/pakketten/${shownAddress(one)}/`,
         categories: [],
         group: ListGroup.Packages,
         id: one.id,

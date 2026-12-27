@@ -1,14 +1,11 @@
 import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 
-import { LinkKind } from '~/content/fields/link';
-import { ShopItemKind } from '~/content/fields/shop-items';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
+import type { LocalPaths } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
-import { addressOf } from '~/server/content-address';
 import { readArticles } from '~/server/content/articles';
 import { readPageLinks } from '~/server/content/page-links';
 import { readPages } from '~/server/content/pages';
@@ -16,43 +13,9 @@ import { readRedirects, type RedirectGoal } from '~/server/content/redirects';
 import { readMenu, readSettings } from '~/server/shop';
 
 import type { StoredAddressBook } from './address-book';
+import { type MenuPlace, placesOf } from './menu-places';
 
 const TOPICS = 'topics';
-
-interface Placed {
-    readonly address: string;
-    readonly id: string;
-}
-
-type Places = Readonly<Record<ShopItemKind, readonly Placed[]>>;
-
-function placesOf({ categories, dishes, packages, terms }: Menu): Places {
-    return {
-        [ShopItemKind.Category]: categories.map(({ address, id }) => ({
-            address: addressOf(LinkKind.Category, address),
-            id,
-        })),
-        [ShopItemKind.ChoiceGroup]: [],
-        [ShopItemKind.Dish]: dishes.map(({ address, id }) => ({
-            address: addressOf(LinkKind.Dish, address),
-            id,
-        })),
-        [ShopItemKind.Package]: packages.map(({ address, id }) => ({
-            address: addressOf(LinkKind.Package, address),
-            id,
-        })),
-        [ShopItemKind.Tag]: dishes
-            .flatMap(({ tags }) => tags)
-            .map(({ address, id }) => ({
-                address: addressOf(ShopItemKind.Tag, address),
-                id,
-            })),
-        [ShopItemKind.Term]: terms.map(({ address, id, kind }) => ({
-            address: routes[kind](address),
-            id,
-        })),
-    };
-}
 
 function withoutOwnSite(address: string): string {
     const target = URL.parse(address, environment.SITE_ADDRESS);
@@ -63,7 +26,7 @@ function withoutOwnSite(address: string): string {
 
 function addressOfGoal(
     goal: RedirectGoal,
-    places: Places,
+    places: readonly MenuPlace[],
     articlesPage: string,
 ): string | null {
     switch (goal.type) {
@@ -84,8 +47,9 @@ function addressOfGoal(
         }
         case 'shop': {
             return (
-                places[goal.kind].find(({ id }) => id === goal.id)?.address ??
-                null
+                places.find(
+                    ({ id, kind }) => id === goal.id && kind === goal.kind,
+                )?.paths.nl ?? null
             );
         }
     }
@@ -105,18 +69,26 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
         return null;
     }
     const places = placesOf(menu);
+    const paths = [
+        ...[...pages, ...articles].map(
+            (page) => page.paths ?? { nl: page.address },
+        ),
+        ...places.map((place) => place.paths),
+    ];
     const articlesPage = links.articles?.address ?? USUAL_ADDRESSES.articles;
     const welcomeAddress = links.welcome?.address;
     const live = new Set([
         routes.packages,
-        ...pages.map(({ address }) => address),
-        ...articles.map(({ address }) => address),
-        ...Object.values(places)
-            .flat()
-            .map(({ address }) => address),
+        ...paths.map(({ nl }) => nl),
     ]);
     return {
+        former: places.flatMap(({ former, paths: { nl } }) =>
+            former.map((path): [string, string] => [path, nl]),
+        ),
         live: [...live],
+        local: paths.flatMap(({ nl, ...others }): [string, LocalPaths][] =>
+            Object.keys(others).length === 0 ? [] : [[nl, others]],
+        ),
         redirects: redirects
             .filter(({ goal }) => goal.type !== 'gone')
             .map(({ from, goal }) => [

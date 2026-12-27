@@ -11,7 +11,7 @@ import { ON_SITE_WITHIN_MS, signInAs } from '../settings/settings-page.ts';
 import { switchSmsOff, switchSmsOn } from '../settings/sms-switch.ts';
 import { Inbox, inventCustomer, orderInCash, StaffOrder } from './ordering.ts';
 
-const PRIVATE_PAGE = /\/afrekenen\/order-received\/\d+\/\?key=/;
+const PRIVATE_PAGE = /\/afrekenen\/bestelling-ontvangen\/\d+\/\?key=/;
 
 function textOf({ text }: KeptMessage): string {
     return text.replaceAll(/\s+/g, ' ');

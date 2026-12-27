@@ -14,6 +14,7 @@ import { sendReminders } from '@minomarkt/medusa/src/workflows/order-messages/se
 import { queuePaymentLink } from '@minomarkt/medusa/src/workflows/orders/queue-payment-link';
 import { sendReviewRequest } from '@minomarkt/medusa/src/workflows/review-requests/send-review-requests';
 import { sendStockAlerts } from '@minomarkt/medusa/src/workflows/stock-alerts/send-stock-alerts';
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { ShopMode } from '@minomarkt/shared/mode';
 import { Locale } from '@minomarkt/shared/values/locale';
 import {
@@ -97,7 +98,9 @@ describe.each([Locale.Arabic, Locale.Polish])(
             const mail = await mailOf(MessageKind.PaymentLink, orderId);
             expect(mail.language).toBe(language);
             expect(mail.text).toContain(payments.link.changed);
-            expect(mail.text).toContain(`/${language}/afrekenen/order-pay/`);
+            expect(mail.text).toContain(
+                localizedPath('/afrekenen/order-pay/', language),
+            );
         });
 
         it('asks for a review in that language', async () => {

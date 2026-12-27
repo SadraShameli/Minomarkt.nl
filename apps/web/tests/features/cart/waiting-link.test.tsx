@@ -83,8 +83,11 @@ afterEach(() => {
 });
 
 describe('links to the cart and the checkout', () => {
-    it.each(['/cart/', '/afrekenen/'])('%s follows the change', async (to) => {
-        await press(to);
+    it.each([
+        ['/cart/', '/winkelmandje/'],
+        ['/afrekenen/', '/afrekenen/'],
+    ])('%s follows the change', async (link, to) => {
+        await press(link);
         expect(opened).toHaveBeenCalledWith(true);
         expect(push).toHaveBeenCalledWith(to);
     });
@@ -100,7 +103,7 @@ describe('links to the cart and the checkout', () => {
         await press('/afrekenen/');
         expect(push).not.toHaveBeenCalled();
         await press('/cart/');
-        expect(push).toHaveBeenCalledWith('/cart/');
+        expect(push).toHaveBeenCalledWith('/winkelmandje/');
     });
 
     it('says that it takes too long after 20 seconds', async () => {
@@ -126,7 +129,7 @@ describe('links to the cart and the checkout', () => {
         await act(async () => {
             resolve(true);
         });
-        expect(push).toHaveBeenCalledWith('/cart/');
+        expect(push).toHaveBeenCalledWith('/winkelmandje/');
     });
 
     it('works as normal without a change', async () => {

@@ -1,10 +1,8 @@
 import type { Category } from '@minomarkt/shared/shapes/catalogue';
 import type { BreadcrumbList } from 'schema-dts';
 
-import { LinkKind } from '~/content/fields/link';
 import { isPrivateAddress } from '~/features/measuring';
 import { routes } from '~/lib/routes';
-import { addressOf } from '~/server/content-address';
 
 import { fullAddress, type Site } from './structured-data/shop-facts';
 
@@ -74,7 +72,10 @@ export interface TrailStart {
     readonly orderPage: Crumb;
 }
 
-type PlacedCategory = Pick<Category, 'address' | 'id' | 'name' | 'parentId'>;
+type PlacedCategory = Pick<
+    Category,
+    'address' | 'id' | 'localAddress' | 'name' | 'parentId'
+>;
 
 export function categoriesAbove(
     { id, parentId }: Pick<Category, 'id' | 'parentId'>,
@@ -91,7 +92,7 @@ export function categoriesAbove(
             break;
         }
         above.unshift({
-            address: addressOf(LinkKind.Category, parent.address),
+            address: routes.category(parent),
             name: parent.name,
         });
         nextId = parent.parentId;

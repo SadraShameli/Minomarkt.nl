@@ -7,7 +7,6 @@ import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
-import { LinkKind } from '~/content/fields/link';
 import { packagesTexts } from '~/content/utilities/packages-page-texts';
 import { environment } from '~/environment';
 import { readPageFacts, trailOf } from '~/features/dish/page/page-facts';
@@ -26,7 +25,6 @@ import { readInLanguage } from '~/features/findability/read-in-language';
 import { PackagesScreen } from '~/features/menu/packages/packages-screen';
 import { packagesView } from '~/features/menu/packages/packages-selection';
 import { routes } from '~/lib/routes';
-import { addressOf } from '~/server/content-address';
 import { readGlobal, readSite } from '~/server/content/site';
 import { readPackagesTitleLanguages } from '~/server/content/title-languages';
 import { readMenu, readSettings } from '~/server/shop';
@@ -141,9 +139,9 @@ export default async function PackagesPage({
                     websiteNode(shop),
                     listNode(
                         routes.packages,
-                        view.packages.map(({ address, name }) => ({
-                            address: addressOf(LinkKind.Package, address),
-                            name,
+                        view.packages.map((offered) => ({
+                            address: routes.package(offered),
+                            name: offered.name,
                         })),
                         shop,
                     ),

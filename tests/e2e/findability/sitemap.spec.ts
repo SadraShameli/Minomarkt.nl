@@ -18,6 +18,7 @@ const SCREENS = [
     '/account/',
     '/afrekenen/',
     '/cart/',
+    '/winkelmandje/',
     '/zoeken/',
 ] as const;
 

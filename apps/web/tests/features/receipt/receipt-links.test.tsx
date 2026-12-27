@@ -23,7 +23,7 @@ function show(
 describe('the links to a receipt', () => {
     it('go to the newest receipt', () => {
         expect(show([receipt('one', DocumentKind.Receipt)])).toEqual([
-            '/afrekenen/order-received/1234/bon/',
+            '/afrekenen/bestelling-ontvangen/1234/bon/',
         ]);
         expect(
             screen.getByRole('link', { name: /^Bon bekijken/ }),

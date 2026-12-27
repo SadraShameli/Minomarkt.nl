@@ -27,7 +27,7 @@ The owner wants the languages that are really used a lot in the Netherlands for 
 
 The figures by origin are of 2025, from allecijfers.nl on data of CBS. Russian is left out for now: no figure was found for it. A browser in Russian gets its next language, or Dutch.
 
-**Adding a language** is its code and its line in `packages/shared/src/values/locale.ts`, its names of days and months in `date-words.ts`, its folder of texts in the site and in the mails, a migration of Payload, its list in `workflows/search/search-lists.ts`, and a new script in `migration-scripts/` that runs `shop-languages.ts` again. The type check names every place that is missing. **Removing one** is the same backwards; its code in a stored order then reads as Dutch.
+**Adding a language** is its code and its line in `packages/shared/src/values/locale.ts`, its words in `address-words.ts`, a migration of `local_address`, its names of days and months in `date-words.ts`, its folder of texts in the site and in the mails, a migration of Payload, its list in `workflows/search/search-lists.ts`, and a new script in `migration-scripts/` that runs `shop-languages.ts` again. The type check names every place that is missing. **Removing one** is the same backwards; its code in a stored order then reads as Dutch.
 
 ## Followed
 
@@ -36,7 +36,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 | Here, in `apps/web/src/lib/i18n/`                                                                                              | sadra.nl                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
 | `packages/shared/src/values/locale.ts`                                                                                         | `Locale.ts`, `localeName.ts`                                               |
-| `routing.ts`, `request.ts`, `request-locale.ts`, `navigation.ts`, `app-config.d.ts`                                            | the same names                                                             |
+| `request.ts`, `request-locale.ts`, `navigation.ts`, `app-config.d.ts`                                            | the same names                                                             |
 | `packages/shared/src/locale-path.ts`, `language-switch-url.ts`, `switch-language.ts`, `document-locale.ts`, `locale-header.ts` | `localePath.ts`, `languageSwitchUrl.ts` and so on                          |
 | `messages/<locale>/<part>.ts`, `packages/shared/src/translated.ts`, `message-parts.ts`                                         | `messages/<locale>/<part>.ts`, `messages/Translated.ts`, `messageScope.ts` |
 | `components/frame/language-picker.tsx`                                                                                         | `LanguagePicker.tsx`                                                       |
@@ -44,7 +44,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 
 | Difference                                                                       | Reason                                                                                                                                                                                                                                                 |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `proxy.ts` chooses the language itself, in `lib/i18n/choose-locale.ts`           | next-intl's middleware makes its answer from the headers that came in, so our nonce and the removed headers are lost, and it takes the slash from the end of a redirect (read in `middleware.js` and `shared/utils.js`). Its routing settings are used |
+| `proxy.ts` chooses the language itself, in `lib/i18n/choose-locale.ts`           | next-intl's middleware makes its answer from the headers that came in, so our nonce and the removed headers are lost, and it takes the slash from the end of a redirect (read in `middleware.js` and `shared/utils.js`)     |
 | `request.ts` finds the language of a Server Action and a route handler by itself | At sadra.nl each action passes it on. Here pages and actions share the same readers of Medusa and Payload                                                                                                                                              |
 | No `generateStaticParams` yet                                                    | A build has no Medusa and no database. The addresses are ready for it: see [How a language reaches the code](#how-a-language-reaches-the-code)                                                                                                         |
 | The list of languages stands in `packages/shared`                                | Medusa and the mails need it too                                                                                                                                                                                                                       |
@@ -55,14 +55,38 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 
 ### Addresses
 
-- Dutch addresses stay exactly as they are, without a prefix. Every other language has the same address behind its code: `/en/pakketten/`, `/ar/product/kapsalon/`. The words in an address stay Dutch, so there is one address book, one list of redirects and one name per dish. The home page is `/en`, without a slash.
+- Dutch addresses stay exactly as they are, without a prefix. Every other language has its code and its own words: `/pl/kategoria/dania/`, `/en/cookie-policy/`, `/de/kontakt/` (C84). The home page is `/en`, without a slash. How that works: [The words in an address](#the-words-in-an-address).
 - `/nl/...` goes to the address without `/nl` (307) and remembers Dutch. It is the link of the language menu.
 - The codes of all languages are taken: no page of Payload gets one as its first part.
 - Without a prefix, and never in a language (`hasLanguage` in `packages/shared/src/locale-path.ts`, so `localizedPath` and `Link` leave them alone): `/api`, `/internal`, `/admin`, `/staff`, `/mail`, `/voorbeeld`, `/menu-scherm`, `/menu-bestanden`, `/feed`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/monitoring`. With a prefix they do not exist, and below them opens only what has a route: `[locale]` would take `/staff/cart/` for a page in the language "staff".
-- `proxy.ts` takes the prefix off first. All its rules look at the Dutch address, and every redirect gets the prefix back.
+- `proxy.ts` takes the prefix off first and makes the fixed words Dutch. All its rules look at that address, and every redirect gets the prefix and the words back.
 - Every page names its own address as canonical, all languages with `hreflang`, and Dutch as `x-default`. A page of Payload, an article, a topic, a dish, a package, a category or a tag without a translated name is not offered to Google in that language: its canonical is the Dutch address, that language is not among its `hreflang`, and it is not in the sitemap for that language. Translated means that the name is saved in that language, also when it is the same word, as with Kapsalon: `titleLanguages` of Medusa, `server/content/title-languages.ts` for Payload. The page with all packages has every language as long as it shows the standard title.
 - The name, address and `@id` of the shop, the restaurant and the site are the same in the structured data of every language, because they are one shop. Its pages have the address of the language.
 - A town in a sentence is a text of its own (`findability.town`), because Ukrainian, Turkish, Arabic and Persian change or write it: в Алкмарі, Alkmaar’da, في ألكمار. Another town is shown as it is written in the settings.
+
+### The words in an address
+
+**One language in every address** (C84), also in a private one: `/pl/kasa/zamowienie-przyjete/3342/`, `/fa/checkout/order-received/3342/`. German, English, Turkish and Polish have their own words, in plain letters as people type them: ü is ue in German, ł is l, ş is s. Arabic, Persian and Ukrainian use the English words, because their own letters become a row of % signs when somebody shares the address.
+
+| Word                                                                                                     | Where it stands                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Of the fixed folders and pages, also the usual pages of Payload such as `/contact/`                      | One table in the code: `packages/shared/src/address-words.ts`. Only `splitLocale`, `localizedPath` and `explicitLocalePath` use it, so Medusa and the mails too |
+| Of another page, and of an article                                                                       | The field "Adres" in Payload, per language. Empty: the Dutch one, or the word of the table                                                                   |
+| Of a dish, package, category, tag, allergen, ingredient and diet                                         | The table `local_address` of Medusa's module `dish`, with "Webadres in andere talen" in the dashboard. Without a row: the Dutch one                          |
+
+- **The code speaks Dutch addresses.** `address` of a dish, category or term is the Dutch word and stays the identity: in the filters, the cart, saved dishes, measuring, Algolia and Google Merchant. `localAddress` beside it is the word in the language that was asked, and only `routes.dish(dish)` and the others like it use it. They take the item, not a text, so the type check finds a link without its word.
+- **Dutch outside is not always the name inside.** Three folders have an old name in the code and Dutch words in the address: `cart` is `/winkelmandje/`, `afrekenen/order-received` is `/afrekenen/bestelling-ontvangen/`, `afrekenen/order-pay` is `/afrekenen/betalen/`. The table has `inside` for that. The names in `routes.ts` and the folders below `app/[locale]/` are those inside. An address that Google knows keeps its word: `/product/`, `/product-category/`, `/product-tag/`, `/ingredient/`, `/allergen/`, `/diet/`.
+- **Inside the site** the fixed words are those names and the word of a dish is that of the language: `/pl/danie/frytki/` is `/pl/product/frytki/`. A browser knows only the fixed table, so `usePathname` gives the same on both sides. A page finds its dish by either word.
+- **A wrong word is one redirect** (308), made in the proxy by the address book it has in memory: a Dutch word, the word of another language, and a word from before. No page does it, and it costs no call per visit.
+- **One word belongs to one thing per folder, over all languages together.** "Salata" is a salad in Turkish and lettuce in Polish: with one each, the language menu would open the wrong page. Saving a word of another is refused, in Medusa and in Payload, and Dutch addresses count too. Not checked: the Dutch address of a category and the name of a tag, which staff change on Medusa's own screens; there the Dutch one wins.
+- **A word is saved, never made from the name**, so correcting a name changes no address. An old word stays in `local_address` (`is_current` is false) and keeps working; a page of Payload gets a redirect, as in Dutch.
+- The pages with a fixed place (home, cart, account, checkout, the list of articles) can have no word of their own in Payload.
+- Filters behind the question mark stay Dutch, also `_kb_category`: they are values, and they survive a change of language.
+- The language menu links with the words that are there; the proxy makes the last step to the word of the dish. `hreflang`, the sitemap and all other links are right at once.
+- An old link in a mail, such as `/afrekenen/order-received/1042/?key=...`, takes one redirect and keeps its number, key and everything else. Only reading is redirected: a POST to an old address is answered at once, so nothing that was sent is lost.
+- Google sends people back to `/account/google/` without a prefix, the address that is known there. Mollie gets the address in the language of the order.
+- A link in the text of a category is a Dutch address in every language; `readMenu` gives it the word of the language.
+- An address that staff type by hand in Payload or at a dish gets the word of a dish or category by itself. One of a page that is not in the table takes one redirect; choose the page itself to avoid that. The same goes for a dish that "order again" could not add.
 
 ### Which language a visitor gets
 
@@ -77,7 +101,7 @@ The language menu stands in the header, in the phone menu and in the footer. It 
 
 ### How a language reaches the code
 
-The proxy decides once, from the address, and shows the page below `app/[locale]/`: `/cart/` is `/nl/cart/` inside, without a visitor seeing it. From there on **the address is the only source**. No page, layout or shared part reads a header or a cookie to learn the language, so a page can be made once and kept.
+The proxy decides once, from the address, and shows the page below `app/[locale]/`: `/winkelmandje/` is `/nl/cart/` inside, without a visitor seeing it. From there on **the address is the only source**. No page, layout or shared part reads a header or a cookie to learn the language, so a page can be made once and kept.
 
 | Where                                                                             | From                                                                                              | How                                                                                                                                    |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -116,10 +140,10 @@ What still makes every page anew is `await connection()` in the layouts and the 
 ### Payload
 
 - `localization` with the languages, `nl` first, `fallback: true`.
-- Only fields with words for visitors are `localized`. Blocks and rows themselves are not, so a page has the same parts in every language and only its words differ. Addresses, links, switches and photos are not.
+- Only fields with words for visitors are `localized`, and the address of a page and an article. Blocks and rows themselves are not, so a page has the same parts in every language and only its words differ. The address of a topic, links, switches and photos are not.
 - The migration copies today's words to Dutch before it drops the old columns, also in the versions.
 - What writes to Payload's tables by itself, such as a script of the data move, writes the words to the tables that end in `_locales`, with `nl`. Payload's own functions do that by themselves.
-- The site always asks with a language. Its cache has the language in its name. The address book, the sitemap and the list of redirects ask in Dutch.
+- The site always asks with a language. Its cache has the language in its name. The address book, the sitemap and the list of redirects ask in Dutch, and get the addresses of all languages with it.
 
 ### Medusa: dishes
 
@@ -128,6 +152,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 - Decided at once, because the module saves the list of fields the first time it starts and never adds to it: product `title`, `subtitle`, `description`; category `name`, `description`; tag `value`; `choice_group` `title`, `help_text`; `choice` `label`, `short_text`; `dish_choice` `label` (the own name of a choice at one dish; `dish_choice_group` has no words); `dish_details` `usage_text`, `mail_note`, `related_title`, `related_text`, `related_button`, `search_title`, `search_description`; `package_details` `subtitle`, `search_title`, `search_description`; `dish_term` `name`, `description`. `staff_name` never.
 - The site's rows are read in Dutch and get their words afterwards (`workflows/menu/in-language.ts`). What the shop recognises by a Dutch word is decided before that: the address of a tag, `isSize`, `textIsIngredients` and `descriptionIsIngredients`.
 - The Google texts of a category and its short name on the home page stand in Medusa's `metadata`, which the module cannot translate. Another language uses the translated name, and the page its own standard text.
+- The module cannot hold an address: `handle` is not a field it translates, its settings refuse it, and it leaves unknown fields out when it reads. So addresses have a table of their own.
 - `migration-scripts/shop-languages.ts` gives the shop its languages. A saved translation counts as a changed dish, so the site and the search lists follow.
 - `Menu`, `DishPage` and `PackagePage` are asked with `?locale=`, which Medusa's own middleware reads into `request.locale`.
 - **Medusa's own `locale` of a cart and an order is never set.** With it, Medusa writes the translated name over the name of the line, and the kitchen, Telegram and the reports get Arabic or Ukrainian names (read in `add-to-cart.js` and `create-order.js`).
@@ -242,7 +267,10 @@ The dashboard, Telegram, `menu-designs` and `components/ui` have no texts for cu
 - `/en/` goes to `/en`.
 - A cookie with an unknown language: as if there is none.
 - Two tabs in two languages: each tab keeps its own; the order gets the language of the tab that ordered.
-- An old redirect opened with a prefix: one step, with the prefix.
+- An old redirect opened with a prefix: one step, with the prefix and the words of the language.
+- `/pl/cart/`, `/pl/warenkorb/`: one step to `/pl/koszyk/`. `/nl/koszyk/` and `/cart/`: one step to `/winkelmandje/`.
+- `/koszyk/` without a prefix: it does not exist, because without a prefix an address is Dutch.
+- The address book is not there yet: the page opens at the word that was asked when it is Dutch or of that language.
 - A language is ever removed: its code stays readable in stored orders and counts as Dutch in new mails.
 
 ## Own code, and why
@@ -251,6 +279,8 @@ The dashboard, Telegram, `menu-designs` and `components/ui` have no texts for cu
 | --------------------- | ---------------------------------- | ---------------------------------------------------------- |
 | `choose-locale.ts`    | next-intl's middleware             | See the differences above                                  |
 | `message-parts.ts`    | next-intl's own splitting of texts | Still marked as experimental; sadra.nl picks parts as well |
+| `navigation.ts`, `use-navigation.ts` | next-intl's navigation with `pathnames` | It wants every route with its parameters in the browser, and Medusa and the mails cannot use it. Ours is `localizedPath` around Next.js |
+| `address-words.ts`, `local_address` | next-intl, Medusa's Translation Module | See [The words in an address](#the-words-in-an-address) |
 | `texts/` in the mails | react-email's guide with use-intl  | That is what it uses: `createTranslator` of use-intl       |
 
 ## Building: the parts of stage 2
@@ -284,6 +314,7 @@ Written with the code, run only in the round (C53). "All" is every value of `LOC
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------- |
 | The same keys, names, tags and plural forms; every text can be written                                                                                                                            | All                                | `apps/web/tests/lib/i18n/messages.test.ts`, `packages/emails/tests/texts.test.ts`                | Written           |
 | Dates, numbers, percentages, amounts, lists of names                                                                                                                                              | All                                | `packages/shared/tests/{format,amounts}.test.ts`                                                 | Written           |
+| Words of an address: both directions, one meaning each, plain letters; a word of a dish in every language, taken words, old words | All | `packages/shared/tests/address-words.test.ts`, `apps/web/tests/features/addresses`, `apps/medusa/tests/workflows/catalogue/plan-local-addresses.test.ts`, `tests/integration/catalogue/local-addresses.test.ts` | Written |
 | Address with and without a prefix, slash, capitals, machine addresses, robots, cookie, private pages, actions                                                                                     | Per rule                           | `apps/web/tests/proxy.test.ts`, `packages/shared/tests/locale-path.test.ts`                      | Written           |
 | The language comes from the address in a page and from the header in an action and a handler                                                                                                      | Per rule                           | `apps/web/tests/lib/i18n/request.test.ts`                                                        | Written           |
 | Header, footer links, cookie notice                                                                                                                                                               | All                                | `apps/web/tests/components/frame/languages.test.tsx`                                             | Written           |

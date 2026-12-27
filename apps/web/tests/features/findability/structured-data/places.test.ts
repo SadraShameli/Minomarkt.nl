@@ -66,7 +66,7 @@ describe('the shop in every language', () => {
         const node = restaurantNode(factsIn('de'));
         expect(node).toMatchObject({
             amenityFeature: [{ name: 'Kostenlos parken' }],
-            hasMenu: `${SITE}/de/menu/`,
+            hasMenu: `${SITE}/de/speisekarte/`,
             logo: `${SITE}/api/media/file/logo.svg`,
         });
         expect(node.description).toMatch(

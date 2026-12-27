@@ -1,6 +1,6 @@
 import { logger } from '@minomarkt/observability/logger';
 import {
-    explicitLocalePath,
+    insideLocalePath,
     localizedPath,
 } from '@minomarkt/shared/locale-path';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
@@ -14,7 +14,7 @@ import { isReading } from '~/lib/requests';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 
 import { keepAddressBook } from './address-book';
-import { isForOthers, resolveAddress } from './resolve';
+import { isForOthers, pathInLanguage, resolveAddress } from './resolve';
 import { AddressAnswerKind, type WelcomePage } from './types';
 import { rememberUnknown } from './unknown';
 
@@ -71,6 +71,11 @@ export function readWelcomePage(): WelcomePage | null {
         : known.welcome;
 }
 
+export function localPathOf(path: string, locale: Locale): string {
+    const known = keeper.read();
+    return known === null ? path : pathInLanguage(path, locale, known);
+}
+
 async function findAnswer(
     request: NextRequest,
     headers: Headers,
@@ -85,10 +90,14 @@ async function findAnswer(
     if (known === null) {
         return null;
     }
-    const first = resolveAddress(address, known);
+    const first = resolveAddress(address, known, locale);
     const answer =
         first.kind === AddressAnswerKind.Gone
-            ? resolveAddress(address, (await keeper.readAgain()) ?? known)
+            ? resolveAddress(
+                  address,
+                  (await keeper.readAgain()) ?? known,
+                  locale,
+              )
             : first;
     if (answer.kind === AddressAnswerKind.Moved) {
         const goal = localizedPath(answer.address, locale);
@@ -105,7 +114,7 @@ async function findAnswer(
         if (!isRemoved) {
             after(() => remember(pathname));
         }
-        const page = explicitLocalePath(MISSING_PAGE, locale);
+        const page = insideLocalePath(MISSING_PAGE, locale);
         return NextResponse.rewrite(new URL(page, request.url), {
             request: { headers },
             status: isRemoved ? GONE_FOR_GOOD : NOT_FOUND,

@@ -219,7 +219,7 @@ On a phone the cards stand under each other in this order. From 1001 pixels ther
 
 Cards on the page: pickup time ("Afhaalmoment", or "Gekozen afhaalmoment" while it is not certain), number, placed on; dishes and amounts; map with address, "Routebeschrijving" and parking; note; points; links to orders, "Beoordeel ons op Google" (from 9 on, not for 12, 13, 17 and 18) and "Verder winkelen".
 
-## The pay page, `/afrekenen/order-pay/<number>/?key=`
+## The pay page, `/afrekenen/betalen/<number>/?key=`
 
 "Betaling afronden", the pickup time, the ways to pay, the order, and the same last button, total and conditions as the checkout: "Nu betalen", or "Bestelling bevestigen" for paying in the shop. An order with nothing to pay any more goes to the private page. An order that cannot be paid shows the text of row 5 to 8. Extra words in the address are ignored.
 

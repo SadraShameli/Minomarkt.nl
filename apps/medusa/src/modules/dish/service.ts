@@ -5,12 +5,14 @@ import { removeFunctions } from '~/lib/remove-functions';
 import { CatalogueVersion } from './models/catalogue-version';
 import { DishDetails } from './models/dish-details';
 import { DishTerm } from './models/dish-term';
+import { LocalAddress } from './models/local-address';
 import { PriceChange } from './models/price-change';
 
 const GeneratedService = MedusaService({
     CatalogueVersion,
     DishDetails,
     DishTerm,
+    LocalAddress,
     PriceChange,
 });
 
