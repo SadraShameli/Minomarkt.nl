@@ -20,7 +20,7 @@ export interface StepButtonsProps extends ComponentProps<'div'> {
 
 const MIRRORED = 'rtl:-scale-x-100';
 const BUTTON =
-    'touch-manipulation disabled:bg-(--step-disabled,var(--color-primary-100))';
+    'touch-manipulation aria-disabled:bg-(--step-disabled,var(--color-primary-100))';
 
 export function StepButtons({
     children,
@@ -44,10 +44,11 @@ export function StepButtons({
             {...props}
         >
             <Button
+                aria-busy={false}
+                aria-disabled={!hasPrevious}
                 aria-label={names.previous}
                 className={look}
-                disabled={!hasPrevious}
-                onClick={onPrevious}
+                onClick={hasPrevious ? onPrevious : undefined}
                 size="icon"
                 variant="step"
             >
@@ -55,10 +56,11 @@ export function StepButtons({
             </Button>
             {children}
             <Button
+                aria-busy={false}
+                aria-disabled={!hasNext}
                 aria-label={names.next}
                 className={look}
-                disabled={!hasNext}
-                onClick={onNext}
+                onClick={hasNext ? onNext : undefined}
                 size="icon"
                 variant="step"
             >

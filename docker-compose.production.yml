@@ -29,10 +29,8 @@ x-app: &app
 
 x-medusa: &medusa
     <<: *app
-    build:
-        <<: *build
-        target: medusa
     image: localhost/${APP_NAME}/medusa:current
+    pull_policy: never
 
 x-app-environment: &app-environment
     ALTCHA_SECRET: ${ALTCHA_SECRET:?set a random secret of at least 32 characters}
@@ -61,6 +59,7 @@ x-web-environment: &web-environment
 
 x-medusa-environment: &medusa-environment
     COOKIE_SECRET: ${COOKIE_SECRET:?set a random secret of at least 32 characters}
+    HOME: /tmp
     JWT_SECRET: ${JWT_SECRET:?set a random secret of at least 32 characters}
     MEDUSA_DATABASE_URL: postgresql://medusa:${MEDUSA_DATABASE_PASSWORD:?set a password of letters and digits only}@minomarkt-database:5432/medusa
     MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?set a random secret of at least 32 characters}
@@ -69,7 +68,11 @@ x-medusa-environment: &medusa-environment
 
 services:
     migrate:
-        <<: *medusa
+        <<: *app
+        build:
+            <<: *build
+            target: medusa
+        image: localhost/${APP_NAME}/medusa:current
         command:
             - bash
             - -ec
@@ -222,6 +225,8 @@ services:
         depends_on:
             migrate:
                 condition: service_completed_successfully
+            web:
+                condition: service_healthy
         networks:
             - backend
             - outside
