@@ -6,6 +6,13 @@ import * as z from 'zod';
 import type { AccountTexts } from '~/features/account/account-texts';
 import type { SignInWords } from '~/features/account/sign-in/schema';
 
+import {
+    cleanPostcode,
+    DUTCH_POSTCODE,
+    isPostcode,
+    shownPostcode,
+} from './postcode';
+
 export const ADDRESS_TEXTS = [
     'address_1',
     'address_2',
@@ -24,9 +31,6 @@ export interface AddressTexts {
     readonly account: AccountTexts;
     readonly signIn: SignInWords;
 }
-
-const DUTCH_POSTCODE = /^\d{4}[A-Z]{2}$/;
-const SPACES = /\s+/g;
 
 export function optional({ signIn }: Pick<AddressTexts, 'signIn'>) {
     return z
@@ -50,21 +54,6 @@ function required(texts: AddressTexts, name: AddressText) {
             LONGEST_NAME,
             texts.signIn('errors.tooLong', { maximum: LONGEST_NAME }),
         );
-}
-
-export function cleanPostcode(typed: string): string {
-    return typed.replaceAll(SPACES, '').toUpperCase();
-}
-
-export function isPostcode(typed: string): boolean {
-    return DUTCH_POSTCODE.test(cleanPostcode(typed));
-}
-
-export function shownPostcode(stored: string): string {
-    const postcode = cleanPostcode(stored);
-    return DUTCH_POSTCODE.test(postcode)
-        ? `${postcode.slice(0, 4)} ${postcode.slice(4)}`
-        : stored;
 }
 
 export function phoneOrNothing(texts: AddressTexts) {

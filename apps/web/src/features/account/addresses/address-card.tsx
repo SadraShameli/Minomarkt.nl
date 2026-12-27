@@ -20,7 +20,7 @@ import { useRouter } from '~/lib/i18n/navigation';
 
 import { submitDefault, submitRemoval } from './actions';
 import { expectFocus, OpeningLink } from './opened-title';
-import { shownPostcode } from './schema';
+import { shownPostcode } from './postcode';
 import { useAddressChange } from './use-address-change';
 
 const ADDRESSES = accountAddress(AccountSection.Addresses);
