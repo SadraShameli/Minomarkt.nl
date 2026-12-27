@@ -15,6 +15,7 @@ import {
 } from '@minomarkt/shared/shapes/choices';
 import { z } from 'zod';
 
+import { takeTurns, type Turn } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
@@ -250,6 +251,7 @@ async function readChoicePrices(
     scope: MedusaContainer,
     region: PriceRegion,
     chosen: readonly ChoiceOfDish[],
+    turn: Turn,
 ): Promise<Map<string, number>> {
     if (chosen.length === 0) {
         return new Map();
@@ -258,11 +260,13 @@ async function readChoicePrices(
     const choiceIds = [...new Set(chosen.map(({ choiceId }) => choiceId))];
     const dishIds = [...new Set(chosen.map(({ dishId }) => dishId))];
     const [choices, ownRows] = await Promise.all([
-        service.listChoices({ id: choiceIds }),
-        service.listDishChoices({
-            choice_id: choiceIds,
-            product_id: dishIds,
-        }),
+        turn(() => service.listChoices({ id: choiceIds })),
+        turn(() =>
+            service.listDishChoices({
+                choice_id: choiceIds,
+                product_id: dishIds,
+            }),
+        ),
     ]);
     const variants = new Map(
         choices.map(({ id, variant_id }) => [id, variant_id]),
@@ -273,9 +277,9 @@ async function readChoicePrices(
             row.price_cents,
         ]),
     );
-    const prices = await readTodayPrices(scope, region, [
-        ...variants.values(),
-    ]);
+    const prices = await turn(() =>
+        readTodayPrices(scope, region, [...variants.values()]),
+    );
     return new Map(
         chosen.flatMap((choice) => {
             const key = keyOf(choice);
@@ -341,10 +345,10 @@ function withPriceNow(
 export async function readCart(
     scope: MedusaContainer,
     cartId: string,
+    turn: Turn = takeTurns(),
 ): Promise<ShopCart> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
+    const { data } = await turn(() =>
+        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
             entity: 'cart',
             fields: [
                 'id',
@@ -368,7 +372,8 @@ export async function readCart(
                 'items.tax_lines.rate',
             ],
             filters: { id: cartId },
-        });
+        }),
+    );
     if (data[0] === undefined) {
         throwProblem(ProblemCode.NotFound, {});
     }
@@ -386,14 +391,18 @@ export async function readCart(
         .map((item) => ({ item, notes: LineNotes.parse(item.metadata) }));
 
     const [dishes, prices, choicePrices, packages] = await Promise.all([
-        readDishRows(
-            scope,
-            dishItems.map(({ item }) => item.product_id),
+        turn(() =>
+            readDishRows(
+                scope,
+                dishItems.map(({ item }) => item.product_id),
+            ),
         ),
-        readTodayPrices(
-            scope,
-            region,
-            dishItems.map(({ item }) => item.variant_id),
+        turn(() =>
+            readTodayPrices(
+                scope,
+                region,
+                dishItems.map(({ item }) => item.variant_id),
+            ),
         ),
         readChoicePrices(
             scope,
@@ -404,10 +413,12 @@ export async function readCart(
                     dishId: item.product_id,
                 })),
             ),
+            turn,
         ),
         readPackagesNow(
             scope,
             dishItems.flatMap(({ notes }) => notes.package ?? []),
+            turn,
         ),
     ]);
 
@@ -506,10 +517,11 @@ async function requireNoOrder(
 export async function readOpenCart(
     scope: MedusaContainer,
     cartId: string,
+    turn: Turn = takeTurns(),
 ): Promise<ShopCart> {
     const [cart] = await Promise.all([
-        readCart(scope, cartId),
-        requireNoOrder(scope, cartId),
+        readCart(scope, cartId, turn),
+        turn(() => requireNoOrder(scope, cartId)),
     ]);
     return cart;
 }

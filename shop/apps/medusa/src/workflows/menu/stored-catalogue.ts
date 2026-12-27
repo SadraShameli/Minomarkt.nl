@@ -12,6 +12,7 @@ import type { VatClass } from '@minomarkt/shared/values/order';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
+import { takeTurns, type Turn } from '~/lib/do-each';
 import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoiceGroup } from '~/modules/choices/models/choice-group';
@@ -347,6 +348,7 @@ export async function readStoredCatalogue(
     draftId: string | null,
     now: Date,
     onlyIds: readonly string[] | null = null,
+    turn: Turn = takeTurns(),
 ): Promise<StoredCatalogue> {
     const dishService = scope.resolve<DishService>(DISH_MODULE);
     const choiceService = scope.resolve<ChoicesService>(CHOICES_MODULE);
@@ -368,26 +370,32 @@ export async function readStoredCatalogue(
         vatClasses,
         versionMoments,
     ] = await Promise.all([
-        readProducts(scope, draftId, onlyIds),
-        readCategories(scope),
-        choiceService.listChoices({}, { order: { position: 'ASC' } }),
-        readChoiceTermIds(scope),
-        dishService.listDishDetails(ofProducts),
-        choiceService.listDishChoices(ofProducts),
-        choiceService.listDishChoiceGroups(ofProducts),
-        choiceService.listChoiceGroups({}),
-        packageService.listPackageDetails(ofProducts),
-        packageService.listPackageItems(
-            onlyIds === null ? {} : { package_id: [...onlyIds] },
-            { order: { position: 'ASC' } },
+        turn(() => readProducts(scope, draftId, onlyIds)),
+        turn(() => readCategories(scope)),
+        turn(() =>
+            choiceService.listChoices({}, { order: { position: 'ASC' } }),
         ),
-        readStars(scope, onlyIds),
-        dishService.listDishTerms(
-            {},
-            { order: { position: 'ASC', name: 'ASC' } },
+        turn(() => readChoiceTermIds(scope)),
+        turn(() => dishService.listDishDetails(ofProducts)),
+        turn(() => choiceService.listDishChoices(ofProducts)),
+        turn(() => choiceService.listDishChoiceGroups(ofProducts)),
+        turn(() => choiceService.listChoiceGroups({})),
+        turn(() => packageService.listPackageDetails(ofProducts)),
+        turn(() =>
+            packageService.listPackageItems(
+                onlyIds === null ? {} : { package_id: [...onlyIds] },
+                { order: { position: 'ASC' } },
+            ),
         ),
-        readVatClasses(scope, onlyIds),
-        readVersionMoments(dishService, onlyIds),
+        turn(() => readStars(scope, onlyIds)),
+        turn(() =>
+            dishService.listDishTerms(
+                {},
+                { order: { position: 'ASC', name: 'ASC' } },
+            ),
+        ),
+        turn(() => readVatClasses(scope, onlyIds)),
+        turn(() => readVersionMoments(dishService, onlyIds)),
     ]);
     const isPackage = ({ type }: StoredProduct): boolean =>
         type?.value === PACKAGE_TYPE;
@@ -421,9 +429,11 @@ export async function readStoredCatalogue(
         ]),
     ];
     const [priceRows, prices, stock] = await Promise.all([
-        dishService.listPriceChanges({ variant_id: dishVariantIds }),
-        readMedusaPrices(scope, pricedIds, now),
-        readStock(scope, countedIds),
+        turn(() =>
+            dishService.listPriceChanges({ variant_id: dishVariantIds }),
+        ),
+        turn(() => readMedusaPrices(scope, pricedIds, now)),
+        turn(() => readStock(scope, countedIds)),
     ]);
 
     return {

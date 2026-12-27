@@ -10,6 +10,7 @@ import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { takeTurns, type Turn } from '~/lib/do-each';
 import { readSettings } from '~/modules/system/settings/read';
 import { type CalculatedCart, calculateCart } from '../cart/apply-amounts.ts';
 import { readWelcomeCode, wantsPoints } from '../cart/apply-remembered.ts';
@@ -41,6 +42,15 @@ import { limitProblems } from './cart-problems.ts';
 import { mayAskReview } from './may-ask-review.ts';
 import { type OpenOrder, readOpenOrder } from './open-order.ts';
 import { readExtras } from './read-extras.ts';
+
+interface CartNow {
+    readonly allergenIdsToAvoid: readonly string[];
+    readonly calculated: CalculatedCart;
+    readonly cart: ShopCart;
+    readonly free: number;
+    readonly mayAsk: boolean;
+    readonly pickup: PickupForCart | null;
+}
 
 function markOf(cart: ShopCart, order: OpenOrder | null): string {
     const { lines, notes } = cart;
@@ -189,38 +199,61 @@ function coolingOffOf(
     );
 }
 
+async function readCartNow(
+    scope: MedusaContainer,
+    cartId: string,
+    turn: Turn,
+): Promise<CartNow> {
+    const cart = await readCart(scope, cartId, turn);
+    const [allergenIdsToAvoid, calculated, free, pickup, mayAsk] =
+        await Promise.all([
+            turn(() => readAllergensToAvoid(scope, cart)),
+            turn(() => calculateCart(scope, cart)),
+            turn(() => readFreePoints(scope, cart)),
+            cart.lines.length === 0
+                ? null
+                : offerPickup(
+                      scope,
+                      {
+                          cartId,
+                          customerId: cart.customer?.id ?? null,
+                          dishNames: new Map(
+                              cart.lines.map(({ dishId, name }) => [
+                                  dishId,
+                                  name,
+                              ]),
+                          ),
+                          onCart: cart.notes.pickup,
+                      },
+                      turn,
+                  ),
+            turn(() => mayAskReview(scope, cart)),
+        ]);
+    return { allergenIdsToAvoid, calculated, cart, free, mayAsk, pickup };
+}
+
 export async function readCartView(
     scope: MedusaContainer,
     cartId: string,
     codesBefore: readonly string[] = [],
 ): Promise<CartView> {
     const now = new Date();
-    const [order, cart, stored, ordering, pointsSettings, welcomeCode] =
-        await Promise.all([
-            readOpenOrder(scope, cartId),
-            readCart(scope, cartId),
-            readStoredCatalogue(scope, null, now),
-            readSettings(SettingGroup.Ordering),
-            readSettings(SettingGroup.Points),
-            readWelcomeCode(scope),
-        ]);
-    const [allergenIdsToAvoid, calculated, free, pickup, mayAsk] =
-        await Promise.all([
-            readAllergensToAvoid(scope, cart),
-            calculateCart(scope, cart),
-            readFreePoints(scope, cart),
-            cart.lines.length === 0
-                ? null
-                : offerPickup(scope, {
-                      cartId,
-                      customerId: cart.customer?.id ?? null,
-                      dishNames: new Map(
-                          cart.lines.map(({ dishId, name }) => [dishId, name]),
-                      ),
-                      onCart: cart.notes.pickup,
-                  }),
-            mayAskReview(scope, cart),
-        ]);
+    const turn = takeTurns();
+    const [
+        { allergenIdsToAvoid, calculated, cart, free, mayAsk, pickup },
+        order,
+        stored,
+        ordering,
+        pointsSettings,
+        welcomeCode,
+    ] = await Promise.all([
+        readCartNow(scope, cartId, turn),
+        turn(() => readOpenOrder(scope, cartId)),
+        readStoredCatalogue(scope, null, now, null, turn),
+        readSettings(SettingGroup.Ordering),
+        readSettings(SettingGroup.Points),
+        turn(() => readWelcomeCode(scope)),
+    ]);
     const { amounts, coupons } = calculated;
     const { depositMode } = ordering;
     const menu = assembleCatalogue(stored, now);

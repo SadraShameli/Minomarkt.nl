@@ -245,6 +245,15 @@ describe('taking an expired order again', () => {
         expect(await refusalOf({ time: null })).toEqual(over);
     });
 
+    it('asks nothing more once the time is over', async () => {
+        requireWelcomeOffer.mockClear();
+        await refusalOf({
+            coupons: [{ code: 'TEST', promotionId: 'promo_1' }],
+            time: null,
+        });
+        expect(requireWelcomeOffer).not.toHaveBeenCalled();
+    });
+
     it.each([
         ['full', ProblemCode.TimeFull],
         ['not_offered', ProblemCode.TimeNotOffered],

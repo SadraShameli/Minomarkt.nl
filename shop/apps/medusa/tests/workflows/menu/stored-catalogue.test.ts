@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import { DISH_MODULE } from '~/modules/dish/index';
@@ -113,5 +114,23 @@ describe('what is stored of the menu', () => {
         expect(listDishDetails).toHaveBeenCalledWith({ product_id: ['soup'] });
         expect(stored.choices.map(({ id }) => id)).toEqual(['mild']);
         expect(priced.toSorted()).toEqual(['variant_mild', 'variant_soup']);
+    });
+
+    it('takes the turns of the one who asks', async () => {
+        const { scope } = shopWith([product('soup')]);
+        const turns = takeTurns(3);
+        let busy = 0;
+        let busiest = 0;
+        const turn: Turn = (work) =>
+            turns(async () => {
+                busy += 1;
+                busiest = Math.max(busiest, busy);
+                const answer = await work();
+                busy -= 1;
+                return answer;
+            });
+        await readStoredCatalogue(scope, null, NOW, null, turn);
+        expect(busiest).toBe(3);
+        expect(busy).toBe(0);
     });
 });
