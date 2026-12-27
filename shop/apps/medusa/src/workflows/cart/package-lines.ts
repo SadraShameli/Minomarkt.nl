@@ -5,6 +5,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackageOrder } from '@minomarkt/shared/shapes/cart';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
+import { takeTurns, type Turn } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
@@ -118,16 +119,22 @@ export function linesOfCopy(
 export async function readPackageForSale(
     scope: MedusaContainer,
     packageId: string,
+    turn: Turn = takeTurns(),
 ): Promise<Package> {
-    const items = await scope
-        .resolve<PackagesService>(PACKAGES_MODULE)
-        .listPackageItems({ package_id: packageId });
+    const items = await turn(() =>
+        scope
+            .resolve<PackagesService>(PACKAGES_MODULE)
+            .listPackageItems({ package_id: packageId }),
+    );
     const now = new Date();
     const { packages } = assembleCatalogue(
-        await readStoredCatalogue(scope, null, now, [
-            packageId,
-            ...items.map(({ product_id }) => product_id),
-        ]),
+        await readStoredCatalogue(
+            scope,
+            null,
+            now,
+            [packageId, ...items.map(({ product_id }) => product_id)],
+            turn,
+        ),
         now,
     );
     return (

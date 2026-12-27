@@ -11,6 +11,7 @@ import type {
 } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 
+import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 import { toPackagePrice } from '../menu/read-catalogue.ts';
@@ -57,6 +58,7 @@ export function problemOfCopy(
 export async function readPackagesNow(
     scope: MedusaContainer,
     copies: readonly PackageLine[],
+    turn: Turn = takeTurns(),
 ): Promise<PackagesNow> {
     if (copies.length === 0) {
         return { lostKeys: [], prices: new Map() };
@@ -64,13 +66,15 @@ export async function readPackagesNow(
     const ids = [...new Set(copies.map(({ packageId }) => packageId))];
     const service = scope.resolve<PackagesService>(PACKAGES_MODULE);
     const [{ data }, details, items] = await Promise.all([
-        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
-            entity: 'product',
-            fields: ['id', 'title'],
-            filters: { id: ids, status: ProductStatus.PUBLISHED },
-        }),
-        service.listPackageDetails({ product_id: ids }),
-        service.listPackageItems({ package_id: ids }),
+        turn(() =>
+            scope.resolve(ContainerRegistrationKeys.QUERY).graph({
+                entity: 'product',
+                fields: ['id', 'title'],
+                filters: { id: ids, status: ProductStatus.PUBLISHED },
+            }),
+        ),
+        turn(() => service.listPackageDetails({ product_id: ids })),
+        turn(() => service.listPackageItems({ package_id: ids })),
     ]);
     const packages = data.map(({ id, title }): PackageOnMenu => {
         const rule = details.find(({ product_id }) => product_id === id);

@@ -47,3 +47,31 @@ export async function mapInGroups<Item, Result>(
     }
     return results;
 }
+
+const READS_AT_ONCE = 4;
+
+export type Turn = <Result>(work: () => Promise<Result>) => Promise<Result>;
+
+export function takeTurns(atOnce = READS_AT_ONCE): Turn {
+    const waiting: (() => void)[] = [];
+    let busy = 0;
+    return async (work) => {
+        if (busy < atOnce) {
+            busy += 1;
+        } else {
+            await new Promise<void>((resolve) => {
+                waiting.push(resolve);
+            });
+        }
+        try {
+            return await work();
+        } finally {
+            const next = waiting.shift();
+            if (next === undefined) {
+                busy -= 1;
+            } else {
+                next();
+            }
+        }
+    };
+}

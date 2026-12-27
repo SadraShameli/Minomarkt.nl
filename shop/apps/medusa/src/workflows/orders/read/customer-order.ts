@@ -583,52 +583,42 @@ export async function readCustomerOrder(
     const ofOrder = { order_id: orderId };
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
-    const [
-        record,
-        stored,
-        rows,
-        notes,
-        attempts,
-        cash,
-        refunds,
-        documents,
-        booking,
-        money,
-        ordering,
-    ] = await Promise.all([
-        readRecord(orders, orderId),
-        readStoredOrder(scope, orderId),
-        orders.listOrderLineAmounts(ofOrder, OLDEST_FIRST),
-        orders.listOrderNotes(
-            { ...ofOrder, from_customer: true },
-            OLDEST_FIRST,
-        ),
-        payments.listMolliePayments(ofOrder),
-        payments.listCashPayments(ofOrder),
-        payments.listRefundRecords(ofOrder, {
-            order: { requested_at: 'ASC' },
-        }),
-        scope
-            .resolve<DocumentsService>(DOCUMENTS_MODULE)
-            .listDocuments(ofOrder, {
-                order: { made_on: 'ASC' },
-                select: ['id', 'kind', 'number', 'made_on'],
+    const [record, stored, rows, notes, attempts, cash, refunds, documents] =
+        await Promise.all([
+            readRecord(orders, orderId),
+            readStoredOrder(scope, orderId),
+            orders.listOrderLineAmounts(ofOrder, OLDEST_FIRST),
+            orders.listOrderNotes(
+                { ...ofOrder, from_customer: true },
+                OLDEST_FIRST,
+            ),
+            payments.listMolliePayments(ofOrder),
+            payments.listCashPayments(ofOrder),
+            payments.listRefundRecords(ofOrder, {
+                order: { requested_at: 'ASC' },
             }),
-        readBooking(scope, orderId),
-        readOrderMoney(scope, orderId),
-        readSettings(SettingGroup.Ordering),
-    ]);
+            scope
+                .resolve<DocumentsService>(DOCUMENTS_MODULE)
+                .listDocuments(ofOrder, {
+                    order: { made_on: 'ASC' },
+                    select: ['id', 'kind', 'number', 'made_on'],
+                }),
+        ]);
     const customerId = stored.customer?.has_account
         ? stored.customer.id
         : null;
     const items = joinItems(stored, rows);
     const [
+        booking,
         chargebacks,
         dishes,
         allergens,
         entries,
+        money,
+        ordering,
         isMoved,
     ] = await Promise.all([
+        readBooking(scope, orderId),
         payments.listChargebacks({
             mollie_payment_id: attempts.map(({ id }) => id),
         }),
@@ -648,6 +638,8 @@ export async function readCustomerOrder(
             : scope
                   .resolve<PointsService>(POINTS_MODULE)
                   .listPointsEntries({ ...ofOrder, customer_id: customerId }),
+        readOrderMoney(scope, orderId),
+        readSettings(SettingGroup.Ordering),
         wasMoved(scope, record),
     ]);
 
