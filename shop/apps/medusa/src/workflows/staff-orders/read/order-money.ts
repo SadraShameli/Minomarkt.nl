@@ -146,9 +146,9 @@ function byOrder<Row extends OwnedRow>(
 
 export async function readPaymentRows(
     scope: MedusaContainer,
-    orderIds: readonly string[] | null,
+    orderIds: readonly string[],
 ): Promise<(orderId: string) => PaymentRows> {
-    const ofOrders = orderIds === null ? {} : { order_id: [...orderIds] };
+    const ofOrders = { order_id: [...orderIds] };
     const inOrder = { order: { created_at: 'ASC', id: 'ASC' } } as const;
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
     const [allOnline, allCash, allRefunds] = await Promise.all([
@@ -158,9 +158,7 @@ export async function readPaymentRows(
     ]);
     const chargebacks = Map.groupBy(
         await payments.listChargebacks(
-            orderIds === null
-                ? {}
-                : { mollie_payment_id: allOnline.map(({ id }) => id) },
+            { mollie_payment_id: allOnline.map(({ id }) => id) },
             inOrder,
         ),
         (chargeback) => chargeback.mollie_payment_id,

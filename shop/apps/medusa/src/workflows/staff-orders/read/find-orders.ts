@@ -1,32 +1,24 @@
-import type {
-    FilterableOrderProps,
-    MedusaContainer,
-} from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
-import {
-    addDays,
-    dayOf,
-    momentOf,
-    timeOf,
-} from '@minomarkt/shared/dates';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { addDays, momentOf } from '@minomarkt/shared/dates';
 import { cleanPhone } from '@minomarkt/shared/phone';
 import { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
-import {
-    AmountPart,
-    OrderState,
-    PayState,
-} from '@minomarkt/shared/values/order';
+import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
 import { personKeys } from '~/lib/person-key';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { PICKUP_MODULE } from '~/modules/pickup/index';
-import type { PickupService } from '~/modules/pickup/service';
-import { bookingOfNow } from './order-facts.ts';
 import { readInShort } from './order-in-short.ts';
-import { payStateOf, readPaymentRows } from './order-money.ts';
+import {
+    byContact,
+    byDish,
+    byIds,
+    byPickup,
+    findOrderIds,
+    type OrderFilter,
+    PAY_STATE,
+} from './order-search.ts';
 
 export const ORDERS_PER_PAGE = 20;
 
@@ -56,25 +48,6 @@ export interface FoundOrders {
     readonly page: number;
     readonly perPage: number;
     readonly total: number;
-}
-
-type Ids = ReadonlySet<string>;
-
-interface Like {
-    readonly $ilike: string;
-}
-
-type ContactFilter = FilterableOrderProps & {
-    readonly email?: Like;
-    readonly shipping_address?: Readonly<
-        Partial<Record<'first_name' | 'last_name' | 'phone', Like>>
-    >;
-};
-
-function like(text: string): Like {
-    return {
-        $ilike: `%${text.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`,
-    };
 }
 
 export function phoneDigitsOf(text: string): string | null {
@@ -114,165 +87,78 @@ async function findByRecord(
     return records.map((record) => record.order_id);
 }
 
-function nameOrEmail(part: string): ContactFilter {
-    const places: ContactFilter[] = [
-        { email: like(part) },
-        { shipping_address: { first_name: like(part) } },
-        { shipping_address: { last_name: like(part) } },
-    ];
-    return { $or: places };
-}
-
-async function findByContact(
+async function filterByWords(
     scope: MedusaContainer,
     text: string,
-): Promise<string[]> {
-    const digits = phoneDigitsOf(text);
-    const matches: ContactFilter[] =
-        digits === null
-            ? text.split(/\s+/).map(nameOrEmail)
-            : [{ shipping_address: { phone: like(digits) } }];
-    const orders = await scope
-        .resolve(Modules.ORDER)
-        .listOrders({ $and: matches }, { select: ['id'] });
-    return orders.map(({ id }) => id);
-}
-
-async function findByWords(
-    scope: MedusaContainer,
-    text: string,
-): Promise<Ids | null> {
+): Promise<OrderFilter[]> {
     if (text === '') {
-        return null;
+        return [];
     }
-    const byRecord = await findByRecord(scope, text);
-    return ORDER_NUMBER.test(text) && byRecord.length > 0
-        ? new Set(byRecord)
-        : new Set([...byRecord, ...(await findByContact(scope, text))]);
+    const known = await findByRecord(scope, text);
+    return [
+        ORDER_NUMBER.test(text) && known.length > 0
+            ? byIds(known)
+            : byContact(text, phoneDigitsOf(text), known),
+    ];
 }
 
-async function findByDish(
-    scope: MedusaContainer,
-    dish: string,
-): Promise<Ids | null> {
-    if (dish === '') {
-        return null;
-    }
-    const lines = await ordersOf(scope).listOrderLineAmounts(
-        { amount: { $gt: 0 }, name: like(dish), part: AmountPart.Goods },
-        { select: ['id', 'order_id'] },
-    );
-    return new Set(lines.map((line) => line.order_id));
-}
-
-async function findByPickup(
-    scope: MedusaContainer,
-    { pickupDay, pickupTime }: OrderQuestion,
-): Promise<Ids | null> {
-    if (pickupDay === null && pickupTime === null) {
-        return null;
-    }
-    const pickup = scope.resolve<PickupService>(PICKUP_MODULE);
-    const isWanted = ({ starts_at }: { readonly starts_at: Date }): boolean =>
-        (pickupDay === null || dayOf(starts_at) === pickupDay) &&
-        (pickupTime === null || timeOf(starts_at) === pickupTime);
-    const matching = await pickup.listPickupBookings({
-        order_id: { $ne: null },
-        ...(pickupDay !== null && { day: pickupDay }),
-    });
-    const orderIds = matching
-        .filter(isWanted)
-        .flatMap(({ order_id }) => order_id ?? []);
-    if (orderIds.length === 0) {
-        return new Set();
-    }
-    const all = await pickup.listPickupBookings(
-        { order_id: [...new Set(orderIds)] },
-        { order: { created_at: 'DESC', id: 'DESC' } },
-    );
-    const ofOrders = Map.groupBy(all, ({ order_id }) => order_id);
-    return new Set(
-        [...ofOrders].flatMap(([orderId, bookings]) => {
-            const booking = bookingOfNow(bookings);
-            return orderId !== null && booking !== null && isWanted(booking)
-                ? [orderId]
-                : [];
-        }),
-    );
-}
-
-function cut(sets: readonly (Ids | null)[]): Ids | null {
-    return sets.reduce<Ids | null>(
-        (kept, next) =>
-            kept === null || next === null
-                ? (kept ?? next)
-                : kept.intersection(next),
-        null,
-    );
-}
-
-function recordFilter({ orderedOn, state }: OrderQuestion, ids: Ids | null) {
-    return {
-        ...(ids !== null && { order_id: [...ids] }),
-        ...(state !== null && { state }),
-        ...(orderedOn !== null && {
-            placed_at: {
-                $gte: momentOf(orderedOn, START_OF_DAY),
-                $lt: momentOf(addDays(orderedOn, 1), START_OF_DAY),
-            },
-        }),
-    };
-}
-
-async function withPayState(
-    scope: MedusaContainer,
-    question: OrderQuestion,
-    ids: Ids | null,
-): Promise<Ids | null> {
-    const { orderedOn, payState, state } = question;
-    if (payState === null) {
-        return ids;
-    }
-    const records = await ordersOf(scope).listOrderRecords(
-        recordFilter(question, ids),
-        { select: ['id', 'order_id'] },
-    );
-    const orderIds = records.map((record) => record.order_id);
-    const isEveryOrder = ids === null && orderedOn === null && state === null;
-    const paymentsOf = await readPaymentRows(
-        scope,
-        isEveryOrder ? null : orderIds,
-    );
-    return new Set(
-        orderIds.filter((id) => payStateOf(paymentsOf(id)) === payState),
-    );
+function otherFilters({
+    dish,
+    orderedOn,
+    payState,
+    pickupDay,
+    pickupTime,
+    state,
+}: OrderQuestion): OrderFilter[] {
+    return [
+        ...(dish === '' ? [] : [byDish(dish)]),
+        ...(pickupDay === null && pickupTime === null
+            ? []
+            : [byPickup(pickupDay, pickupTime)]),
+        ...(state === null
+            ? []
+            : [{ sql: '"record"."state" = ?', values: [state] }]),
+        ...(orderedOn === null
+            ? []
+            : [
+                  {
+                      sql: '"record"."placed_at" >= ? and "record"."placed_at" < ?',
+                      values: [
+                          momentOf(orderedOn, START_OF_DAY),
+                          momentOf(addDays(orderedOn, 1), START_OF_DAY),
+                      ],
+                  },
+              ]),
+        ...(payState === null
+            ? []
+            : [{ sql: `${PAY_STATE} = ?`, values: [payState] }]),
+    ];
 }
 
 export async function findOrders(
     scope: MedusaContainer,
     question: OrderQuestion,
 ): Promise<FoundOrders> {
-    const { dish, page, words: text } = question;
-    const found = cut(
-        await Promise.all([
-            findByWords(scope, text),
-            findByDish(scope, dish),
-            findByPickup(scope, question),
-        ]),
+    const { page, words: text } = question;
+    const { ids, total } = await findOrderIds(
+        scope,
+        [...(await filterByWords(scope, text)), ...otherFilters(question)],
+        { skip: (page - 1) * ORDERS_PER_PAGE, take: ORDERS_PER_PAGE },
     );
-    const ids =
-        found?.size === 0 ? found : await withPayState(scope, question, found);
-    const answer = { page, perPage: ORDERS_PER_PAGE };
-    if (ids?.size === 0) {
-        return { ...answer, orders: [], total: 0 };
-    }
-    const [records, total] = await ordersOf(scope).listAndCountOrderRecords(
-        recordFilter(question, ids),
-        {
-            order: { placed_at: 'DESC', id: 'DESC' },
-            skip: (page - 1) * ORDERS_PER_PAGE,
-            take: ORDERS_PER_PAGE,
-        },
-    );
-    return { ...answer, orders: await readInShort(scope, records), total };
+    const records =
+        ids.length === 0
+            ? []
+            : await ordersOf(scope).listOrderRecords({ order_id: [...ids] });
+    return {
+        orders: await readInShort(
+            scope,
+            records.toSorted(
+                (one, other) =>
+                    ids.indexOf(one.order_id) - ids.indexOf(other.order_id),
+            ),
+        ),
+        page,
+        perPage: ORDERS_PER_PAGE,
+        total,
+    };
 }
