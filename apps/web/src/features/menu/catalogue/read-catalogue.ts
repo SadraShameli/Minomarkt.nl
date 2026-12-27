@@ -10,7 +10,7 @@ import { cache } from 'react';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { searchSite } from '~/features/search/server';
-import { permanentRedirect, redirect } from '~/lib/i18n/navigation';
+import { redirect } from '~/lib/i18n/navigation';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
 import { readPageLinks } from '~/server/content/page-links';
 import { readMenu } from '~/server/shop';
@@ -121,10 +121,7 @@ export async function readCatalogue({
         slice.pages,
     );
     if (right !== null) {
-        if (page > slice.pages) {
-            redirect({ href: right, locale: await getLocale() });
-        }
-        permanentRedirect({ href: right, locale: await getLocale() });
+        redirect({ href: right, locale: await getLocale() });
     }
 
     return {

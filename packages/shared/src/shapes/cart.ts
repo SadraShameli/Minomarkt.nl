@@ -7,7 +7,7 @@ import { CartSubject, PayMethod, WayToPay } from '../values/order.ts';
 import { MeasuringChoice } from '../values/people.ts';
 import { Amounts } from './amounts.ts';
 import { ActionKey, Cents, Id, Moment, Pieces } from './basics.ts';
-import { ChosenTime } from './cart-details.ts';
+import { CartDetails, ChosenTime } from './cart-details.ts';
 import { DishCard, PackageLine, Photo, Preorder } from './catalogue.ts';
 import { ChoiceAnswers, LineChoices } from './choices.ts';
 import { Contact } from './people.ts';
