@@ -41,11 +41,12 @@ export async function POST(
             return result;
         },
     );
-    const [created, updated] = await Promise.all(
-        [createdPriceIds, updatedPriceIds].map((ids) =>
-            listPrices([...ids], scope, adminPriceListPriceQueryFields),
-        ),
-    );
+    const readPrices = (ids: readonly string[]): Promise<unknown> =>
+        listPrices([...ids], scope, adminPriceListPriceQueryFields);
+    const [created, updated] = await Promise.all([
+        readPrices(createdPriceIds),
+        readPrices(updatedPriceIds),
+    ]);
     response.json({
         created,
         deleted: { deleted: true, ids: removed, object: 'price' },
