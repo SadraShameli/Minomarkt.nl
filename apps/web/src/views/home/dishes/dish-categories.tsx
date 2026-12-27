@@ -41,6 +41,13 @@ export function DishCategories({
     const row = useRef<HTMLDivElement>(null);
     const count: MotionStyle = { '--category-count': String(groups.length) };
 
+    const bringToMiddle = (button: HTMLButtonElement): void => {
+        row.current?.scrollTo({
+            behavior: hasReducedMotion() ? 'instant' : 'smooth',
+            left: middleOf(row.current, button),
+        });
+    };
+
     const press = (
         { currentTarget: button }: MouseEvent<HTMLButtonElement>,
         key: string,
@@ -55,10 +62,7 @@ export function DishCategories({
             isRow: previous?.offsetTop === button.offsetTop,
             key,
         });
-        row.current?.scrollTo({
-            behavior: hasReducedMotion() ? 'instant' : 'smooth',
-            left: middleOf(row.current, button),
-        });
+        bringToMiddle(button);
     };
 
     return (
@@ -79,6 +83,11 @@ export function DishCategories({
                         className={cn(PILL, 'large-text:h-(--category-height)')}
                         key={key}
                         onClick={(event) => press(event, key)}
+                        onFocus={({ currentTarget }) => {
+                            if (currentTarget.matches(':focus-visible')) {
+                                bringToMiddle(currentTarget);
+                            }
+                        }}
                         onPointerEnter={() => onPrepare(key)}
                         pressed={key === chosen}
                         size="none"
