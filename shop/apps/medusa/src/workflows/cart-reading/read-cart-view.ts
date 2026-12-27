@@ -226,7 +226,7 @@ export async function readCartView(
                   cartId,
                   customerId: cart.customer?.id ?? null,
               }),
-        mayAskReview(scope, cart, order?.orderId ?? null),
+        mayAskReview(scope, cart),
     ]);
     const { amounts, coupons } = calculated;
     const { depositMode } = ordering;

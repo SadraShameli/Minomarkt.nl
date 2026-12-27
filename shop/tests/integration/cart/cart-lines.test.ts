@@ -22,6 +22,10 @@ import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
 import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
 import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
 import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
+import {
+    readMessages,
+    saveMessages,
+} from '../../../apps/medusa/src/workflows/account/save-messages.ts';
 import { setDetails } from '../../../apps/medusa/src/workflows/cart/set-details.ts';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import {
@@ -620,5 +624,33 @@ describe('asking for a review', () => {
                 time: new Date(),
             });
         expect((await visitor.read()).mayAskReview).toBe(false);
+    });
+
+    it('is one choice for the checkout and the account', async () => {
+        const email = newAddress();
+        const customerId = await accountsOf(shop).makeAccount(email);
+        const visitor = await Visitor.withCart(shop, customerId);
+        await visitor.order(toast.productId);
+        await saveContact(visitor.cartId, email);
+        await visitor.change('details', {
+            details: { reviewNoticeShown: true, reviewRefused: true },
+        });
+        expect((await readMessages(shop.scope, customerId)).reviewRequest).toBe(
+            true,
+        );
+        await place(shop.scope, await inputFor(shop.scope, visitor.cartId));
+        const choices = await readMessages(shop.scope, customerId);
+        expect(choices.reviewRequest).toBe(false);
+
+        const next = await Visitor.withCart(shop, customerId);
+        await next.order(toast.productId);
+        expect((await next.read()).mayAskReview).toBe(false);
+        await saveMessages(shop.scope).run({
+            input: {
+                actor: { customerId, kind: ActorKind.Customer },
+                choices: { ...choices, reviewRequest: true },
+            },
+        });
+        expect((await next.read()).mayAskReview).toBe(true);
     });
 });
