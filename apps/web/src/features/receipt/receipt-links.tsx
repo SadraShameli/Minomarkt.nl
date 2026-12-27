@@ -2,6 +2,7 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 
 import { ButtonLink } from '~/components/page/button-link';
+import { routes } from '~/lib/routes';
 
 const TEXTS = {
     [DocumentKind.Receipt]: 'Bon bekijken',
@@ -45,7 +46,7 @@ function linksOf(receipts: OrderView['receipts']): ShownLink[] {
 }
 
 function addressOf(number: string, id: string | null): string {
-    const address = `/afrekenen/order-received/${encodeURIComponent(number)}/bon/`;
+    const address = routes.checkout.receipt(number);
     return id === null
         ? address
         : `${address}?${new URLSearchParams({ document: id }).toString()}`;

@@ -3,6 +3,7 @@
 import { useCallback, useRef } from 'react';
 
 import { Button } from '~/components/ui/button';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { FieldLook } from './field-look';
@@ -25,7 +26,7 @@ export function SiteSearchForm({
 
     return (
         <form
-            action="/"
+            action={routes.home}
             className={cn(
                 'flex h-14 items-center gap-1.5 rounded-pill bg-white p-1.5 pl-space-16-18 text-primary-950 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-primary-700 desktop:h-17 desktop:pl-6 narrow:pl-4.5',
                 className,
@@ -68,7 +69,7 @@ export function HeaderSearchForm(data: HeaderSearchFormProps) {
 
     return (
         <form
-            action="/"
+            action={routes.home}
             className="desktop:min-h-[390px]"
             method="get"
             ref={findScroller}

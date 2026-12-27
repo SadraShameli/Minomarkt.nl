@@ -1,7 +1,5 @@
-import {
-    PAGE_LINKS,
-    type PageLink,
-} from '@minomarkt/web/src/content/utilities/page-link-list';
+import type { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
+import { USUAL_ADDRESSES } from '@minomarkt/web/src/content/utilities/usual-addresses';
 import { type APIRequestContext, expect } from '@playwright/test';
 import { z } from 'zod';
 
@@ -110,9 +108,8 @@ export class FoundPages {
     public async chosen(link: PageLink): Promise<FoundPage> {
         const links = await this.read('/globals/page-links', PageLinks);
         const chosenId = links[link];
-        const usual = `/${PAGE_LINKS[link].usualAddress}/`;
         const found = (await this.open()).find(({ address, id }) =>
-            chosenId ? id === chosenId : address === usual,
+            chosenId ? id === chosenId : address === USUAL_ADDRESSES[link],
         );
         if (found === undefined) {
             throw new Error(`No page is chosen for ${link}.`);

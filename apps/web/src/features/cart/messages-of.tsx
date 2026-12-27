@@ -11,10 +11,10 @@ import {
     shownCode,
 } from '~/components/problem-text/cart';
 import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
+import { routes } from '~/lib/routes';
 
 import { addedText, refusalText } from './cart-texts';
 import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
-import { CART_ADDRESS } from './waiting-link';
 
 export interface MessageFacts {
     readonly isCartPage: boolean;
@@ -34,7 +34,7 @@ interface Ordered {
 
 type Carts = Pick<CartEvent, 'after' | 'before'>;
 
-const CART_LINK = { address: CART_ADDRESS, text: 'Winkelmandje bekijken' };
+const CART_LINK = { address: routes.cart, text: 'Winkelmandje bekijken' };
 
 function confirm(text: string): ScreenMessage {
     return { kind: MessageType.Success, text };

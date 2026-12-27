@@ -14,6 +14,8 @@ import { readMenuSections } from '~/blocks/menu-book/sections';
 import { routeAddress } from '~/components/map/shop-map';
 import { MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 import type { LinkView } from '~/server/content-view';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
@@ -23,7 +25,7 @@ import { readGlobal } from '~/server/content/site';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
 
 import { type HeaderMenu, navigationOf } from './navigation';
-import { type PageAddresses, USUAL_ADDRESSES } from './page-addresses';
+import type { PageAddresses } from './page-addresses';
 import type { SiteFooterProps } from './site-footer';
 import type { SiteHeaderProps } from './site-header';
 
@@ -64,7 +66,6 @@ const FooterChoices = z.object({
 
 type FooterChoices = z.infer<typeof FooterChoices>;
 
-const HOME_ADDRESS = '/';
 const NO_MENU: HeaderMenu = {
     categories: [],
     dishes: [],
@@ -170,14 +171,15 @@ function headerMenuOf({
 
 function pagesOf(links: PageLinksView | null, phone: string): PageAddresses {
     if (links === null) {
-        return USUAL_ADDRESSES;
+        const { contact, menu, order, shop } = USUAL_ADDRESSES;
+        return { contact, menu, order, shop };
     }
     const order = links.order?.address ?? USUAL_ADDRESSES.order;
 
     return {
         contact:
             links.contact?.address ??
-            (phone === '' ? HOME_ADDRESS : `tel:${phone}`),
+            (phone === '' ? routes.home : `tel:${phone}`),
         menu: links.menu?.address ?? order,
         order,
         shop: links.shop?.address ?? null,

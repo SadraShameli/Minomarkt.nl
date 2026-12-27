@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { describePlace, PlacePage } from '~/blocks/product-overview/place-page';
 import { PlaceKind } from '~/features/menu/catalogue/selection';
+import { routes } from '~/lib/routes';
 
 async function readAddresses(
     params: PageProps<'/product-category/[...category]'>['params'],
@@ -9,7 +10,7 @@ async function readAddresses(
     const segments = (await params).category.map(decodeURIComponent);
     return {
         address: segments.at(-1) ?? '',
-        path: `/product-category/${segments.join('/')}/`,
+        path: routes.category(segments.join('/')),
     };
 }
 

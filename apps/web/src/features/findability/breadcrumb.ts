@@ -3,6 +3,7 @@ import type { BreadcrumbList } from 'schema-dts';
 
 import { LinkKind } from '~/content/fields/link';
 import { isPrivateAddress } from '~/features/measuring';
+import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 
 export interface Crumb {
@@ -66,7 +67,7 @@ export interface Breadcrumb {
     readonly links: readonly TrailLink[];
 }
 
-const HOME: Crumb = { address: '/', name: 'Home' };
+const HOME: Crumb = { address: routes.home, name: 'Home' };
 
 type PlacedCategory = Pick<Category, 'address' | 'id' | 'name' | 'parentId'>;
 

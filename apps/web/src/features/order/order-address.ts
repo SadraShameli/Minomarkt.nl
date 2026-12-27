@@ -1,8 +1,8 @@
 import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
-const PRIVATE_PAGE = '/afrekenen/order-received/';
-const PAY_PAGE = '/afrekenen/order-pay/';
+import { routes } from '~/lib/routes';
+
 const LONGEST_KEY = 200;
 
 export const KEY_IN_ADDRESS = 'key';
@@ -30,17 +30,16 @@ export async function readAskedOrder({
     return asked.success ? asked.data : null;
 }
 
-function addressOn(page: string, { key, number }: AskedOrder): string {
-    const address = `${page}${number}/`;
+function withKey(address: string, key: AskedOrder['key']): string {
     return key === null
         ? address
         : `${address}?${new URLSearchParams({ [KEY_IN_ADDRESS]: key })}`;
 }
 
-export function privateAddress(order: AskedOrder): string {
-    return addressOn(PRIVATE_PAGE, order);
+export function privateAddress({ key, number }: AskedOrder): string {
+    return withKey(routes.checkout.orderReceived(number), key);
 }
 
-export function payPageAddress(order: AskedOrder): string {
-    return addressOn(PAY_PAGE, order);
+export function payPageAddress({ key, number }: AskedOrder): string {
+    return withKey(routes.checkout.orderPay(number), key);
 }

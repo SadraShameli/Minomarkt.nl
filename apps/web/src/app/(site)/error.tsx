@@ -10,9 +10,13 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
 import { Button } from '~/components/ui/button';
+import { routes } from '~/lib/routes';
 
 const PHONE_IN_FOOTER = '[data-site-footer] a[href^="tel:"]';
-const TRAIL = [{ title: 'Home', url: '/' }, { title: 'Er ging iets mis' }];
+const TRAIL = [
+    { title: 'Home', url: routes.home },
+    { title: 'Er ging iets mis' },
+];
 
 interface ShopPhone {
     readonly address: string;

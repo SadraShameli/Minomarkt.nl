@@ -9,7 +9,6 @@ import {
 } from 'payload';
 import * as z from 'zod';
 
-import { HOME_ADDRESS } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
 import {
     cleanAddress,
@@ -18,12 +17,13 @@ import {
     RedirectTarget,
 } from '~/content/utilities/redirect-values';
 import { environment } from '~/environment';
+import { folders, routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 
 const REDIRECTS = 'redirects';
 const MOST_STEPS = 5;
 const PUBLISHED = 'published';
-const ARTICLE_FOLDER = /^\/kennisbank\/([^/]+)\/$/;
+const ARTICLE_FOLDER = new RegExp(`^${folders.article}/([^/]+)/$`);
 
 export const MovedCollection = {
     Pages: 'pages',
@@ -223,7 +223,7 @@ export function followMove(
         if (
             typeof last === 'string' &&
             last !== address &&
-            last !== HOME_ADDRESS
+            last !== routes.home
         ) {
             await makeRedirect(door, last, {
                 reference: { relationTo: collection, value: id },

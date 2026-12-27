@@ -12,13 +12,17 @@ import { NoticeForm, NoticeSign } from '~/components/page/notice-sign';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
+import { routes } from '~/lib/routes';
 
 import { openPageWithPassword, type PasswordAnswer } from './open-page-action';
 
 const FIELD = 'page-password';
 const FAULT = `${FIELD}-error`;
 const MINUTE = 60;
-const TRAIL = [{ title: 'Home', url: '/' }, { title: 'Beveiligde pagina' }];
+const TRAIL = [
+    { title: 'Home', url: routes.home },
+    { title: 'Beveiligde pagina' },
+];
 const NOTHING_TRIED: PasswordAnswer = { problem: null, refusals: 0 };
 
 function passwordProblemText(problem: ShopProblem): string {

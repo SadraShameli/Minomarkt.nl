@@ -1,0 +1,84 @@
+import { globSync } from 'node:fs';
+import path from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { isUnder } from '~/lib/paths';
+import { apiRoutes, folders, routes } from '~/lib/routes';
+
+const APP = path.join(import.meta.dirname, '../../src/app');
+const PART = 'invented';
+
+const FOR_EVERY_ADDRESS = ['[...path]', '[...missing]', '[...slug]'];
+const WITHOUT_OWN_FILE = new Set(['/cart', '/api/media/file', '/sitemap.xml']);
+
+type Address = string | ((first: string, second: string) => string);
+
+interface Addresses {
+    readonly [name: string]: Address | Addresses;
+}
+
+const files = globSync('**/{page,route}.{ts,tsx}', { cwd: APP })
+    .map((file) =>
+        path
+            .dirname(file)
+            .split(path.sep)
+            .filter((part) => part !== '.' && !/^\(.*\)$/.test(part)),
+    )
+    .filter((parts) => !FOR_EVERY_ADDRESS.includes(parts.at(-1) ?? ''))
+    .map((parts) => `/${parts.join('/')}`);
+
+function withoutEnd(address: string): string {
+    return address.replace(/\?.*$/, '').replace(/(?<=.)\/$/, '');
+}
+
+function addressesIn(list: Addresses): string[] {
+    return Object.values(list).flatMap((entry) => {
+        if (typeof entry === 'object') {
+            return addressesIn(entry);
+        }
+        return withoutEnd(
+            typeof entry === 'string' ? entry : entry(PART, PART),
+        );
+    });
+}
+
+function belongsTo(address: string, file: string): boolean {
+    const asked = address.split('/');
+    const known = file.split('/');
+    return (
+        asked.length === known.length &&
+        known.every(
+            (part, place) =>
+                asked[place] === (part.startsWith('[') ? PART : part),
+        )
+    );
+}
+
+describe('the fixed addresses', () => {
+    it.each(
+        [...addressesIn(routes), ...addressesIn(apiRoutes)].filter(
+            (address) => !WITHOUT_OWN_FILE.has(address),
+        ),
+    )('has a page or a route for %s', (address) => {
+        expect(files.some((file) => belongsTo(address, file))).toBe(true);
+    });
+
+    it.each(
+        Object.values(folders).filter(
+            (folder) => !WITHOUT_OWN_FILE.has(folder),
+        ),
+    )('has a page or a route in the folder %s', (folder) => {
+        expect(files.some((file) => isUnder(file, folder))).toBe(true);
+    });
+
+    it('encodes a changing part where the page expects it', () => {
+        expect(routes.category('eten/pizza')).toBe(
+            '/product-category/eten/pizza/',
+        );
+        expect(routes.checkout.receipt('a/b')).toBe(
+            '/afrekenen/order-received/a%2Fb/bon/',
+        );
+        expect(apiRoutes.dishWindow('a/b')).toBe('/api/menu/dishes/a%2Fb');
+    });
+});

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { LinkKind } from '~/content/fields/link';
 import { PackagePage } from '~/features/dish/page/package-page';
 import {
@@ -20,6 +19,7 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
+import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 import { readPreviewCode } from '~/server/preview';
 import { readMenu, readPackage } from '~/server/shop';
@@ -65,7 +65,7 @@ export default async function ShownPackagePage({
         {
             current: { address, name: offered.name },
             kind: BreadcrumbKind.Package,
-            packagesPage: { address: PACKAGES_PAGE, name: 'Pakketten' },
+            packagesPage: { address: routes.packages, name: 'Pakketten' },
         },
         orderPage,
     );

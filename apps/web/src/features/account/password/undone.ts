@@ -1,6 +1,6 @@
 import { EmailUndoResult } from '@minomarkt/shared/shapes/sign-in';
 
-import { PASSWORD_ADDRESS } from '~/features/account/frame/sections';
+import { routes } from '~/lib/routes';
 
 export const UNDO_PARAMETER = 'hersteld';
 
@@ -8,11 +8,11 @@ const CONFIRMED = 'confirmed';
 const CONFIRMED_TEXT =
     'Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord.';
 
-export const PASSWORD_ADDRESS_AFTER_CONFIRMING = `${PASSWORD_ADDRESS}?${new URLSearchParams({ [UNDO_PARAMETER]: CONFIRMED })}`;
+export const PASSWORD_ADDRESS_AFTER_CONFIRMING = `${routes.account.password}?${new URLSearchParams({ [UNDO_PARAMETER]: CONFIRMED })}`;
 
 export function passwordAddressAfterUndo(result: EmailUndoResult): string {
     const parameters = new URLSearchParams({ [UNDO_PARAMETER]: result });
-    return `${PASSWORD_ADDRESS}?${parameters}`;
+    return `${routes.account.password}?${parameters}`;
 }
 
 const UNDONE_TEXTS: Readonly<Partial<Record<EmailUndoResult, string>>> = {

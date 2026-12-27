@@ -1,5 +1,7 @@
 import { DeliveryPlace } from '@minomarkt/shared/shapes/measuring';
 
+import { folders } from '~/lib/routes';
+
 import type { PageAddresses } from './page-addresses';
 
 export interface Region {
@@ -51,11 +53,11 @@ const COMING_BACK = 1;
 const ROOM_AHEAD = 0.5;
 
 const CATALOGUE_PAGES: ReadonlySet<string> = new Set([
-    'allergen',
-    'diet',
-    'ingredient',
-    'product-category',
-    'product-tag',
+    folders.allergen,
+    folders.diet,
+    folders.ingredient,
+    folders.category,
+    folders.tag,
 ]);
 
 export function footerRegion(top: number, screenHeight: number): Region {
@@ -169,7 +171,7 @@ export function placeOfBar(pathname: string, pages: BarPages): DeliveryPlace {
     if (isAt(pages.menu)) {
         return DeliveryPlace.Menu;
     }
-    return CATALOGUE_PAGES.has(first)
+    return CATALOGUE_PAGES.has(`/${first}`)
         ? DeliveryPlace.Catalogue
         : DeliveryPlace.OrderBar;
 }

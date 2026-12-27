@@ -3,8 +3,8 @@ import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import { CART_ADDRESS } from '~/features/cart/waiting-link';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
+import { routes } from '~/lib/routes';
 import type { OrderAccess } from '~/server/shop';
 
 import { submitOrderAgain } from './actions';
@@ -64,9 +64,9 @@ export function useOrderAgain({ fromLink, order }: OrderedOrder) {
         }
         if (fromLink) {
             forgetKeyOfLink(order.number);
-            window.location.replace(CART_ADDRESS);
+            window.location.replace(routes.cart);
         } else {
-            window.location.assign(CART_ADDRESS);
+            window.location.assign(routes.cart);
         }
     }
 

@@ -2,7 +2,7 @@
 
 import { CodeInput, isProblem } from '@minomarkt/shared/shapes/answers';
 
-import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { readPageLinks } from '~/server/content/page-links';
 import { checkOrderPass, readStatus } from '~/server/shop';
 
@@ -32,9 +32,7 @@ export async function startTestOrder(
     }
     await keepPassCode(input.data.code, pass.until);
     const { order } = await readPageLinks();
-    return {
-        next: order?.address ?? `/${PAGE_LINKS[PageLink.Order].usualAddress}/`,
-    };
+    return { next: order?.address ?? USUAL_ADDRESSES.order };
 }
 
 export async function readOrderingForVisitor(): Promise<boolean> {

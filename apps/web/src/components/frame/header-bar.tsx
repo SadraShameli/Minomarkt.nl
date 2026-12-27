@@ -21,6 +21,7 @@ import {
     NavigationMenuTrigger,
     navigationMenuTriggerStyle,
 } from '~/components/ui/navigation-menu';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { useBackCloses } from '~/lib/use-back-closes';
 import { useInBrowser } from '~/lib/use-in-browser';
@@ -51,7 +52,6 @@ const OPENED = '[aria-expanded="true"]';
 const WIDE = '(width >= 1081px)';
 const HIGH_BAR = 60;
 const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
-const SEARCH_PAGE = '/?s=';
 const STANDS_STILL = ['overflow-hidden', '[scrollbar-gutter:stable]'] as const;
 
 const BAR =
@@ -152,7 +152,7 @@ function SearchButton({ search }: { readonly search: ReactNode }) {
                     hasArrow={false}
                     nativeButton={false}
                     onClick={openHere}
-                    render={<OpeningLink href={SEARCH_PAGE} />}
+                    render={<OpeningLink href={routes.search} />}
                 >
                     <span className="group-aria-expanded/search:hidden">
                         <Search />
@@ -257,7 +257,7 @@ export function HeaderBar({
                         <Link
                             aria-label={`${shopName}, naar de homepage`}
                             className="tap-target mr-auto min-w-0 large-text:pl-2"
-                            href="/"
+                            href={routes.home}
                         >
                             {logo}
                         </Link>
@@ -278,14 +278,14 @@ export function HeaderBar({
                                     ROUND_BUTTON,
                                     'hidden navigation:grid',
                                 )}
-                                href="/account/"
+                                href={routes.account.index}
                             >
                                 <User />
                                 <span className="sr-only">{account}</span>
                             </Link>
                             <Link
                                 className={ROUND_BUTTON}
-                                href="/cart/"
+                                href={routes.cart}
                                 prefetch={false}
                             >
                                 <ShoppingCart />

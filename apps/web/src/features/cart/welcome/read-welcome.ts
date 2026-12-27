@@ -13,9 +13,9 @@ import {
 import { shownDishes } from '~/blocks/product-selection/product-selection';
 import type { PageLink } from '~/components/page/arrow-link';
 import type { TrailLink } from '~/components/page/trail';
-import { HOME_ADDRESS } from '~/content/fields/address';
-import { PAGE_LINKS } from '~/content/utilities/page-link-list';
 import { PageBlock } from '~/content/utilities/screen-blocks';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import { routes } from '~/lib/routes';
 import type { ContentBlock } from '~/server/content-view';
 import { readPageLinks } from '~/server/content/page-links';
 import { readPage } from '~/server/content/pages';
@@ -84,7 +84,7 @@ export interface WelcomeData {
 }
 
 async function readSteps(): Promise<HomeSteps> {
-    const home = await readPage(HOME_ADDRESS);
+    const home = await readPage(routes.home);
     const block =
         home === null || home.needsPassword
             ? null
@@ -151,7 +151,7 @@ export async function readWelcome(
         opening: openingOf(hero, page),
         order: {
             title: 'Kies je gerechten',
-            url: links.menu?.address ?? `/${PAGE_LINKS.menu.usualAddress}/`,
+            url: links.menu?.address ?? USUAL_ADDRESSES.menu,
         },
         remembers: welcome.enabled && (links.welcome?.id ?? id) === id,
         rest: otherBlocks(blocks, [hero, block, selection, facts]),

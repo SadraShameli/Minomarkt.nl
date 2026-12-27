@@ -4,6 +4,7 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 
 import { EmptyPlate } from '~/components/drawings/empty-plate';
 import { Photo } from '~/components/photo/photo';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import {
@@ -135,7 +136,7 @@ function DishRow({
                     {address === null ? (
                         name
                     ) : (
-                        <a className="tap-target" href={`/product/${address}/`}>
+                        <a className="tap-target" href={routes.dish(address)}>
                             <span className="link-line link-line-strong">
                                 {name}
                             </span>

@@ -6,12 +6,10 @@ import {
     runsUntilRefused,
 } from '~/features/consent/choice';
 import { isPrivateAddress } from '~/features/measuring/private-address';
+import { folders, routes } from '~/lib/routes';
 
 export const NONCE_HEADER = 'x-nonce';
 export const POLICY_HEADER = 'Content-Security-Policy';
-
-const CHECKOUT = '/afrekenen';
-const PAY_PAGES = '/afrekenen/order-pay/';
 
 const MOLLIE = 'https://js.mollie.com';
 const TAG_MANAGER = 'https://*.googletagmanager.com';
@@ -26,9 +24,9 @@ const EVAL_OF_REACT = "'unsafe-eval'";
 
 export function isCheckout(path: string): boolean {
     return (
-        path === CHECKOUT ||
-        path === `${CHECKOUT}/` ||
-        path.startsWith(PAY_PAGES)
+        path === folders.checkout ||
+        path === routes.checkout.index ||
+        path.startsWith(`${folders.orderPay}/`)
     );
 }
 

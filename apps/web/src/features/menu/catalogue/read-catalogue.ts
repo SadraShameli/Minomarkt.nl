@@ -9,7 +9,7 @@ import { permanentRedirect, redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
-import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { searchSite } from '~/features/search/server';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
 import { readPageLinks } from '~/server/content/page-links';
@@ -77,8 +77,7 @@ export const readCatalogueBase = cache(async () => {
     if (isProblem(menu)) {
         throw new Error(`The menu gave no answer: ${menu.code}`);
     }
-    const orderPage =
-        links.order?.address ?? `/${PAGE_LINKS[PageLink.Order].usualAddress}/`;
+    const orderPage = links.order?.address ?? USUAL_ADDRESSES.order;
     const moved = redirects.flatMap(({ from, goal }) =>
         goal.type === 'shop' && goal.kind === ShopItemKind.Category
             ? [{ from, id: goal.id }]

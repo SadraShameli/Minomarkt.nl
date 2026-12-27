@@ -1,5 +1,8 @@
 import { DeviceType, PageType } from '@minomarkt/shared/shapes/measuring';
 
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import { folders, routes } from '~/lib/routes';
+
 const PAGE_TYPE_MARK = 'data-page-type';
 export const DELIVERY_PLACE_MARK = 'data-delivery-place';
 
@@ -9,40 +12,40 @@ const WIDEST_MOBILE = '(width < 768px)';
 const WIDEST_TABLET = '(width < 992px)';
 
 const PAGE_TYPES = new Map<string, PageType>([
-    ['', PageType.Home],
-    ['account', PageType.Account],
-    ['afrekenen', PageType.Checkout],
-    ['allergen', PageType.Catalogue],
-    ['cart', PageType.Cart],
-    ['catering', PageType.Form],
-    ['contact', PageType.Form],
-    ['diet', PageType.Catalogue],
-    ['ingredient', PageType.Catalogue],
-    ['kennisbank', PageType.KnowledgeBase],
-    ['menu', PageType.Menu],
-    ['menu-tv', PageType.MenuTv],
-    ['pakketten', PageType.Bundles],
-    ['product', PageType.Product],
-    ['product-category', PageType.Catalogue],
-    ['product-tag', PageType.Catalogue],
-    ['producten', PageType.Catalogue],
-    ['welkom', PageType.WelcomeOffer],
-    ['zoeken', PageType.Search],
+    [routes.account.index, PageType.Account],
+    [routes.cart, PageType.Cart],
+    [routes.checkout.index, PageType.Checkout],
+    [routes.packages, PageType.Bundles],
+    [routes.searchPage, PageType.Search],
+    [`${folders.allergen}/`, PageType.Catalogue],
+    [`${folders.category}/`, PageType.Catalogue],
+    [`${folders.diet}/`, PageType.Catalogue],
+    [`${folders.dish}/`, PageType.Product],
+    [`${folders.ingredient}/`, PageType.Catalogue],
+    [`${folders.tag}/`, PageType.Catalogue],
+    [USUAL_ADDRESSES.articles, PageType.KnowledgeBase],
+    [USUAL_ADDRESSES.catering, PageType.Form],
+    [USUAL_ADDRESSES.contact, PageType.Form],
+    [USUAL_ADDRESSES.menu, PageType.Menu],
+    [USUAL_ADDRESSES.order, PageType.Catalogue],
+    [USUAL_ADDRESSES.welcome, PageType.WelcomeOffer],
+    ['/menu-tv/', PageType.MenuTv],
 ]);
 
 const TYPES_BELOW = new Map<string, PageType>([
-    ['kennisbank', PageType.Article],
-    ['pakketten', PageType.Bundle],
+    [`${folders.article}/`, PageType.Article],
+    [routes.packages, PageType.Bundle],
 ]);
 
 export function pageTypeOf(address: string): PageType {
     const { pathname, searchParams } = new URL(address);
-    const [first = '', second] = pathname.split('/').filter(Boolean);
-    if (first === '' && searchParams.has(SEARCH_WORD)) {
-        return PageType.Search;
+    const [first, second] = pathname.split('/').filter(Boolean);
+    if (first === undefined) {
+        return searchParams.has(SEARCH_WORD) ? PageType.Search : PageType.Home;
     }
-    const below = second === undefined ? undefined : TYPES_BELOW.get(first);
-    return below ?? PAGE_TYPES.get(first) ?? PageType.Page;
+    const start = `/${first}/`;
+    const below = second === undefined ? undefined : TYPES_BELOW.get(start);
+    return below ?? PAGE_TYPES.get(start) ?? PageType.Page;
 }
 
 export function currentPageType(): PageType {

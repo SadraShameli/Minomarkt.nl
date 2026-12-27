@@ -35,6 +35,7 @@ import { type Cart, useCart } from '~/features/cart/cart-provider';
 import { closedText } from '~/features/cart/cart-texts';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -50,8 +51,6 @@ const LINES_WAITING = [0, 1, 2] as const;
 
 const COLUMNS =
     'grid grid-cols-[minmax(0,1fr)] gap-space-20-24 min-[1001px]:grid-cols-[minmax(0,1fr)_minmax(0,440px)] min-[1001px]:items-start';
-
-const CART = '/cart/';
 
 const [
     TRAIL_BEAT,
@@ -241,7 +240,7 @@ function UnreadCart() {
             <ExclamationMark />
             <AlertContent>
                 <p>{GENERAL_FAULT}</p>
-                <a className="self-start" href={CART}>
+                <a className="self-start" href={routes.cart}>
                     Probeer het opnieuw
                 </a>
             </AlertContent>

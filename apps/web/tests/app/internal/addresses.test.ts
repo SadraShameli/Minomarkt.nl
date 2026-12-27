@@ -145,6 +145,27 @@ describe('all addresses of the site', () => {
         });
     });
 
+    it('follow the page the owner chose for the articles', async () => {
+        readers.readPageLinks.mockResolvedValue({
+            articles: record('/verhalen/'),
+            welcome: null,
+        });
+        readers.readRedirects.mockResolvedValue([
+            {
+                from: '/oud/',
+                goal: {
+                    collection: 'topics',
+                    record: record('halal'),
+                    type: 'content',
+                },
+                madeBy: 'owner',
+            },
+        ]);
+        expect(await read()).toMatchObject({
+            redirects: [['/oud/', '/verhalen/?_kb_category=halal']],
+        });
+    });
+
     it('name what is temporary, and what is gone for good', async () => {
         const row = {
             goal: { address: '/', type: 'address' },

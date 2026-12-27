@@ -22,7 +22,6 @@ const { hasOrderedBefore, page } = vi.hoisted(() => {
 vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ cart: page.cart }),
 }));
-vi.mock('~/features/cart/waiting-link', () => ({ CART_ADDRESS: '/cart/' }));
 vi.mock('~/features/cart/welcome/ordered-before', () => ({
     hasOrderedBefore,
 }));

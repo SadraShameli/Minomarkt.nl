@@ -23,6 +23,7 @@ import {
 } from '~/components/ui/input-group';
 import { Toggle } from '~/components/ui/toggle';
 import { LABELS } from '~/features/menu/dish-labels';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -51,7 +52,7 @@ export function MenuFilter({
             effect={EntranceEffect.Form}
         >
             <form
-                action="/"
+                action={routes.home}
                 className="desktop:flex-[0_1_400px]"
                 method="get"
                 onSubmit={(event) => {

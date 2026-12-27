@@ -12,7 +12,6 @@ import Link from 'next/link';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { PageBar } from '~/components/frame/page-bar';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -36,6 +35,7 @@ import {
     RowTitle,
 } from '~/features/menu';
 import { pickupWindowText } from '~/features/pickup-status';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -84,7 +84,7 @@ const PRICE =
 
 const ALL_PACKAGES = {
     title: 'Bekijk alle pakketten',
-    url: PACKAGES_PAGE,
+    url: routes.packages,
 } as const;
 
 function pickupSteps(
@@ -211,7 +211,7 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
 }
 
 function DishInContents({ dish, isAvailable, pieces }: PackedDish) {
-    const address = `/product/${dish.address}/`;
+    const address = routes.dish(dish.address);
     const card = DishCard.parse(dish);
     const cents = priceNow(dish);
 

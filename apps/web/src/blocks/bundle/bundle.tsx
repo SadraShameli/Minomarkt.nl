@@ -1,8 +1,8 @@
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import * as z from 'zod';
 
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { looksInRow, PackageCard } from '~/features/menu';
+import { routes } from '~/lib/routes';
 import { readMenu } from '~/server/shop';
 import { ShopItemIds, Words } from '~/views/parts/block-values';
 import { Section } from '~/views/parts/section';
@@ -15,7 +15,7 @@ const MOST_PACKAGES = 6;
 const ALL_PACKAGES = {
     isText: true,
     title: 'Bekijk alle pakketten',
-    url: PACKAGES_PAGE,
+    url: routes.packages,
 } as const;
 
 export function shownPackages(

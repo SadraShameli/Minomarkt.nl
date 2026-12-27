@@ -1,6 +1,8 @@
 import { ListGroup } from '@minomarkt/shared/shapes/search';
 import type { SearchParams } from 'nuqs/server';
 
+import { routes } from '~/lib/routes';
+
 export const SearchParameter = {
     Kind: '_site_type',
     Page: '_paged',
@@ -65,7 +67,7 @@ export function searchAddress({
     if (page > 1) {
         parameters.set(SearchParameter.Page, String(page));
     }
-    return `/?${parameters.toString()}`;
+    return `${routes.home}?${parameters.toString()}`;
 }
 
 export function groupsInOrder(

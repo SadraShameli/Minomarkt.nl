@@ -5,6 +5,7 @@ import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { NeedsScripts } from '~/features/account/frame/needs-scripts';
 import { OrderAgainFromLink } from '~/features/order-again';
+import { routes } from '~/lib/routes';
 
 const Parameter = { Key: 'key', Order: 'order' } as const;
 
@@ -20,7 +21,7 @@ export default async function OrderAgainPage({
     const key = asked[Parameter.Key];
     const number = asked[Parameter.Order];
     if (typeof number !== 'string' || number === '') {
-        redirect('/cart/');
+        redirect(routes.cart);
     }
 
     return (

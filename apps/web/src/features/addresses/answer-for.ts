@@ -3,7 +3,7 @@ import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { environment } from '@minomarkt/web/src/environment';
 import { after, type NextRequest, NextResponse } from 'next/server';
 
-import { PAGE_LINKS } from '~/content/utilities/page-link-list';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { isReading } from '~/lib/requests';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
@@ -60,7 +60,7 @@ export function readWelcomePage(): WelcomePage | null {
     const { cartDays, cartDaysAccount } = OrderingSettings.parse({});
     return known === null
         ? {
-              address: `/${PAGE_LINKS.welcome.usualAddress}/`,
+              address: USUAL_ADDRESSES.welcome,
               days: { cartDays, cartDaysAccount },
           }
         : known.welcome;

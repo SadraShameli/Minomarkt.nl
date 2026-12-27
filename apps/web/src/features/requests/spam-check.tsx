@@ -2,7 +2,8 @@
 
 import { type Ref, useImperativeHandle, useRef } from 'react';
 
-const CHALLENGE_ADDRESS = '/api/requests/challenge';
+import { apiRoutes } from '~/lib/routes';
+
 const SHORTEST_AFTER_FOCUS_MS = 3600;
 const SHORTEST_AFTER_CHALLENGE_MS = 3100;
 const LONGEST_EXTRA_WAIT_MS = 5000;
@@ -73,7 +74,7 @@ function solve(place: HTMLElement, challenge: string): Promise<string | null> {
 async function findProof(place: HTMLElement): Promise<string | null> {
     try {
         const [answer] = await Promise.all([
-            fetch(CHALLENGE_ADDRESS, { cache: 'no-store' }),
+            fetch(apiRoutes.requestChallenge, { cache: 'no-store' }),
             import('altcha').then(() => import('altcha/i18n/nl')),
         ]);
         if (!answer.ok) {

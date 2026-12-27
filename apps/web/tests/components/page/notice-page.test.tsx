@@ -3,11 +3,9 @@ import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { ChosenPages } from '~/components/frame/chosen-pages';
-import {
-    type PageAddresses,
-    USUAL_ADDRESSES,
-} from '~/components/frame/page-addresses';
+import type { PageAddresses } from '~/components/frame/page-addresses';
 import { NoticePage } from '~/components/page/notice-page';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 
 vi.mock('~/components/drawings/moving-drawing', () => ({
     MovingDrawing: ({ children }: { readonly children: ReactNode }) => children,

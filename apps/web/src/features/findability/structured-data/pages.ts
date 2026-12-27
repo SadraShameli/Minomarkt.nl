@@ -6,6 +6,7 @@ import type {
     WebSiteLeaf,
 } from 'schema-dts';
 
+import { routes } from '~/lib/routes';
 import type { ArticleSummary } from '~/server/content/articles';
 
 import {
@@ -37,7 +38,7 @@ export function websiteNode(facts: ShopFacts): WebSiteLeaf {
                       facts,
                   ),
         name: SHOP_NAME,
-        url: fullAddress('/', facts),
+        url: fullAddress(routes.home, facts),
     });
 }
 

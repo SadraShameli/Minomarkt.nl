@@ -8,18 +8,19 @@ import {
     replaceMessages,
     showMessage,
 } from '~/components/messages';
+import { folders, routes } from '~/lib/routes';
 
 import { useCart } from './cart-provider';
 import { type CartEvent, WishKind } from './cart-wishes';
 import { type MessageFacts, messagesOf } from './messages-of';
 
-const CART_PAGE = /^\/cart\/?$/;
+const CART_PAGES: ReadonlySet<string> = new Set([folders.cart, routes.cart]);
 
 export function CartMessages({
     welcomeAmount,
 }: Pick<MessageFacts, 'welcomeAmount'>) {
     const { store } = useCart();
-    const isCartPage = CART_PAGE.test(usePathname());
+    const isCartPage = CART_PAGES.has(usePathname());
 
     const show = useEffectEvent((event: CartEvent) => {
         const { confirmations, standing } = messagesOf(event, {

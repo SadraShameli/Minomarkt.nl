@@ -20,6 +20,7 @@ import {
     readSearchData,
 } from '~/features/search/search-data';
 import { countSearchWord, searchSite } from '~/features/search/server';
+import { routes } from '~/lib/routes';
 import { type ArticleSummary, readArticles } from '~/server/content/articles';
 import { readSearchPages } from '~/server/content/search-pages';
 import { readMenu, readSettings } from '~/server/shop';
@@ -211,7 +212,7 @@ async function Results({
                             parameter: SearchParameter.Kind,
                         }}
                         fields={{ [SearchParameter.Word]: word }}
-                        url="/"
+                        url={routes.home}
                     />
                 ) : null
             }

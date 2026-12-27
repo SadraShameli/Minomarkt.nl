@@ -4,13 +4,13 @@ import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 import * as z from 'zod';
 
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { environment } from '~/environment';
 import { hasOwnHead } from '~/features/findability/own-head';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import { mayBeFound } from '~/features/search/content/page-records';
+import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 import {
     type ArticleSummary,
@@ -133,7 +133,7 @@ function listedPackagesPage(
 ): Listed {
     const pictured = packages.find(({ id }) => id === photoOfPackage);
     return {
-        address: PACKAGES_PAGE,
+        address: routes.packages,
         changed: newestOf([
             updatedAt,
             ...packages.map((onePackage) => onePackage.updatedAt),

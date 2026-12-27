@@ -14,6 +14,7 @@ import {
     preorderTitle,
     useVisitor,
 } from '~/features/menu';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import type { HomeDish } from '~/views/home/dish-groups';
@@ -111,7 +112,7 @@ export function DishSlide({
                 <h2 className={TITLE} style={letters}>
                     <Link
                         className="pointer-events-none tap-target block justify-self-start in-data-[state=active]:pointer-events-auto noscript:pointer-events-auto"
-                        href={`/product/${dish.address}/`}
+                        href={routes.dish(dish.address)}
                         onClick={measureOpening}
                     >
                         {lines.map((line, place) => (

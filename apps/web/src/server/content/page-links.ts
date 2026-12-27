@@ -3,9 +3,8 @@ import 'server-only';
 import { cache } from 'react';
 import * as z from 'zod';
 
-import { LinkKind } from '~/content/fields/link';
-import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
-import { addressOf } from '~/server/content-address';
+import { PageLink } from '~/content/utilities/page-link-list';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { recordFrom, type RecordView } from '~/server/content-view';
 
 import { readPages } from './pages';
@@ -26,8 +25,9 @@ export const readPageLinks = cache(async (): Promise<PageLinksView> => {
         if (record !== null) {
             return record;
         }
-        const usual = addressOf(LinkKind.Page, PAGE_LINKS[link].usualAddress);
-        const page = pages.find(({ address }) => address === usual);
+        const page = pages.find(
+            ({ address }) => address === USUAL_ADDRESSES[link],
+        );
         return page === undefined
             ? null
             : { address: page.address, id: page.id, name: page.title };

@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { PAGE_LINKS, PageLink } from '~/content/utilities/page-link-list';
+import { PageLink } from '~/content/utilities/page-link-list';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
 import type { ShopFacts } from '~/features/findability';
 import { type PageLinksView, readPageLinks } from '~/server/content/page-links';
@@ -10,7 +11,7 @@ import { readSettings, readStatus } from '~/server/shop';
 import { answerOrNull } from './shop-answer';
 
 function addressOf(links: PageLinksView, link: PageLink): string {
-    return links[link]?.address ?? `/${PAGE_LINKS[link].usualAddress}/`;
+    return links[link]?.address ?? USUAL_ADDRESSES[link];
 }
 
 export async function readShopFacts(): Promise<ShopFacts | null> {

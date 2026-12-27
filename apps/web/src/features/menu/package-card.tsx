@@ -5,6 +5,7 @@ import { PhotoMark } from '~/components/motion/photo-opens';
 import { measureTitle } from '~/components/page/title-measure';
 import { Card } from '~/components/ui/card';
 import { packageToOrder } from '~/features/dish';
+import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { DishPhoto } from './dish-photo';
@@ -154,7 +155,7 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
             <Link
                 aria-label={name}
                 className="flex items-center gap-space-11-12 leading-[1.2] font-semibold"
-                href={`/product/${dish.address}/`}
+                href={routes.dish(dish.address)}
                 title={name}
             >
                 <span className="relative flex-none">
@@ -197,7 +198,7 @@ export function PackageCard({
     offered,
 }: PackageCardProps) {
     const { isAlone, isFlipped, isInRow, isWide, photoPlace, tone } = look;
-    const address = `/pakketten/${offered.address}/`;
+    const address = routes.package(offered.address);
     const wideShape = isAlone ? 1 : WIDE_SHAPE;
     const packed = offered.items
         .toSorted((one, other) => one.position - other.position)

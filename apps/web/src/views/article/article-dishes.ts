@@ -2,13 +2,14 @@ import { DishCard, type Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
+import { folders } from '~/lib/routes';
 import type { TextView } from '~/server/content-view';
 import type { RedirectView } from '~/server/content/redirects';
 
 const MOST_DISHES = 4;
 const ANY_SITE = 'https://shop.example.test';
-const DISH_LINK = /\/product\/([^/]+)\/?$/;
-const CATEGORY_LINK = /\/product-category\/(?:[^/]+\/)*?([^/]+)\/?$/;
+const DISH_LINK = new RegExp(`${folders.dish}/([^/]+)/?$`);
+const CATEGORY_LINK = new RegExp(`${folders.category}/(?:[^/]+/)*?([^/]+)/?$`);
 const NOT_THERE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.NoPrice,
     DishAvailability.SoldOut,

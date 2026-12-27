@@ -2,7 +2,7 @@ import 'server-only';
 
 import * as z from 'zod';
 
-import { HOME_ADDRESS } from '~/content/fields/address';
+import { routes } from '~/lib/routes';
 import { RECORD_FIELDS, recordFrom } from '~/server/content-view';
 import { openDrafts } from '~/server/drafts';
 
@@ -74,7 +74,7 @@ export async function readDraft(
             return { article: await articleOfDraft(found) };
         }
         case 'menus': {
-            const home = await readPage(HOME_ADDRESS);
+            const home = await readPage(routes.home);
             return home?.needsPassword === false ? { page: home } : null;
         }
         case 'pages': {

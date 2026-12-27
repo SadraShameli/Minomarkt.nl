@@ -13,10 +13,10 @@ import {
     accountProblemText,
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import {
     accountAddress,
     AccountSection,
-    PASSWORD_ADDRESS,
 } from '~/features/account/frame/sections';
 import { readOwnAccount } from '~/features/account/server/own';
 import { AuthCard } from '~/features/account/sign-in/auth-card';
@@ -27,6 +27,7 @@ import {
 } from '~/features/account/sign-in/auth-look';
 import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { SignInPage } from '~/features/account/sign-in/sign-in-page';
+import { routes } from '~/lib/routes';
 import { readPageLinks } from '~/server/content/page-links';
 import { lookAtLink, readSettings } from '~/server/shop';
 
@@ -34,9 +35,6 @@ import type { LinkMoment } from './link-address';
 import { LinkColumn } from './link-column';
 import { readLinkCode } from './link-cookie';
 import { textsOfLink } from './link-texts';
-
-const PRIVACY_ADDRESS = '/privacybeleid/';
-const CONTACT_ADDRESS = '/contact/';
 
 const NO_LINK: Refusal = { code: ProblemCode.LinkUnknown, values: {} };
 
@@ -50,7 +48,7 @@ async function waysOut(moment: LinkMoment): Promise<readonly WayOut[]> {
         const { contact } = await readPageLinks();
         return [
             {
-                address: contact?.address ?? CONTACT_ADDRESS,
+                address: contact?.address ?? USUAL_ADDRESSES.contact,
                 text: 'Neem contact op',
             },
         ];
@@ -68,7 +66,10 @@ async function waysOut(moment: LinkMoment): Promise<readonly WayOut[]> {
             address: accountAddress(AccountSection.Overview),
             text: 'Naar je account',
         },
-        { address: PASSWORD_ADDRESS, text: 'Nieuw wachtwoord aanvragen' },
+        {
+            address: routes.account.password,
+            text: 'Nieuw wachtwoord aanvragen',
+        },
     ];
 }
 
@@ -129,7 +130,7 @@ async function PrivacyLink() {
             Lees in ons{' '}
             <Link
                 className="link-line-always font-bold"
-                href={privacy?.address ?? PRIVACY_ADDRESS}
+                href={privacy?.address ?? USUAL_ADDRESSES.privacy}
             >
                 privacybeleid
             </Link>{' '}
@@ -145,7 +146,7 @@ export async function LinkPage({ moment }: { readonly moment: LinkMoment }) {
         readSettings(),
     ]);
     if (!isProblem(link) && link.kind === LinkKind.SetPassword) {
-        redirect(PASSWORD_ADDRESS);
+        redirect(routes.account.password);
     }
     const texts = isProblem(link) ? null : textsOfLink(link);
 

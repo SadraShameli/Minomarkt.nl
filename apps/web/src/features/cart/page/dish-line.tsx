@@ -10,6 +10,7 @@ import { useCart } from '~/features/cart/cart-provider';
 import { openWindow, WindowKind } from '~/features/dish';
 import { DishPhoto, SaveDish } from '~/features/menu';
 import { unitOf } from '~/features/order';
+import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 
 import { LineChoices } from './line-choices';
@@ -58,7 +59,7 @@ function DishName({
             ) : (
                 <Link
                     className="after:absolute after:inset-y-0 after:left-0 after:w-[calc(var(--photo)+20px)]"
-                    href={`/product/${address}/`}
+                    href={routes.dish(address)}
                 >
                     <span className="link-line link-line-strong">
                         {unbroken(name)}

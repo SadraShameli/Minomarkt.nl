@@ -3,7 +3,6 @@ import { LinkKind } from '@minomarkt/shared/values/people';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
-import { PASSWORD_ADDRESS } from '~/features/account/frame/sections';
 import {
     linkPageOf,
     type MailLink,
@@ -14,6 +13,7 @@ import {
     writeLinkCode,
 } from '~/features/account/link/link-cookie';
 import { PRIVATE_HEADERS } from '~/lib/requests';
+import { routes } from '~/lib/routes';
 import { lookAtLink } from '~/server/shop';
 
 async function pageOf({ code, moment }: MailLink): Promise<string> {
@@ -22,7 +22,7 @@ async function pageOf({ code, moment }: MailLink): Promise<string> {
     }
     const link = await lookAtLink({ code });
     return !isProblem(link) && link.kind === LinkKind.SetPassword
-        ? PASSWORD_ADDRESS
+        ? routes.account.password
         : linkPageOf(moment);
 }
 

@@ -4,10 +4,10 @@ import { Feed, type Item } from 'feed';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { environment } from '~/environment';
 import { isPrivateAddress } from '~/features/measuring';
+import { routes } from '~/lib/routes';
 import { type ArticleSummary, readArticles } from '~/server/content/articles';
 import { readSite } from '~/server/content/site';
 
-const FEED_ADDRESS = '/feed/';
 const MOST_ARTICLES = 50;
 const NOT_IN_XML =
     /[^\t\n\r\u{20}-\u{D7FF}\u{E000}-\u{FFFD}\u{10000}-\u{10FFFF}]/gu;
@@ -77,11 +77,11 @@ export async function GET(): Promise<Response> {
         .slice(0, MOST_ARTICLES);
     const feed = new Feed({
         description: `Artikelen van ${SHOP_NAME}`,
-        feed: fullAddress(FEED_ADDRESS),
+        feed: fullAddress(routes.feed),
         generator: false,
         image: icon ? fullAddress(icon.address) : undefined,
         language: 'nl-NL',
-        link: fullAddress('/'),
+        link: fullAddress(routes.home),
         title: SHOP_NAME,
         updated: lastChange(articles),
     });

@@ -4,8 +4,8 @@ import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
-import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import type { TrailLink } from '~/components/page/trail';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
 import {
     type breadcrumbOf,
@@ -23,7 +23,6 @@ const ORDER_PAGE: Crumb = {
     address: USUAL_ADDRESSES.order,
     name: 'Eten bestellen',
 };
-const PRIVACY_ADDRESS = '/privacybeleid/';
 
 export function answered<Result extends object>(
     answer: Refusal | Result,
@@ -51,7 +50,7 @@ export const readPageFacts = cache(async () => {
     const [links, shop] = await Promise.all([readPageLinks(), readShopFacts()]);
     return {
         orderPage: crumbOf(links.order, ORDER_PAGE),
-        privacyUrl: links.privacy?.address ?? PRIVACY_ADDRESS,
+        privacyUrl: links.privacy?.address ?? USUAL_ADDRESSES.privacy,
         shop: shop ?? notFound(),
     };
 });

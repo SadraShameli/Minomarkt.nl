@@ -20,11 +20,10 @@ import {
 } from '~/lib/checkout-policy';
 import { decodePath, isUnder } from '~/lib/paths';
 import { isReading } from '~/lib/requests';
+import { apiRoutes, folders, routes } from '~/lib/routes';
 import { visitorAddress } from '~/lib/visitor-address';
 
 import { environment } from './environment';
-
-const INTERNAL_PATH = '/internal';
 
 const SITE_KEY_HEADER = 'x-site-key';
 const VISITOR_HEADER = 'x-visitor-ip';
@@ -128,10 +127,10 @@ function pageShownAtHome({
     nextUrl: { searchParams },
 }: NextRequest): string | undefined {
     if (searchParams.has(STOP_MESSAGES)) {
-        return method === 'POST' ? '/api/afmelden' : '/afmelden/';
+        return method === 'POST' ? apiRoutes.stopMessages : routes.stopMessages;
     }
     return isReading(method) && searchParams.has(SEARCH)
-        ? '/zoeken/'
+        ? routes.searchPage
         : undefined;
 }
 
@@ -140,7 +139,9 @@ function showAtHome(
     headers: Headers,
 ): NextResponse | null {
     const page =
-        request.nextUrl.pathname === '/' ? pageShownAtHome(request) : undefined;
+        request.nextUrl.pathname === routes.home
+            ? pageShownAtHome(request)
+            : undefined;
     if (page === undefined) {
         return null;
     }
@@ -186,7 +187,7 @@ async function answer(request: NextRequest): Promise<NextResponse> {
     if (path === null) {
         return new NextResponse(null, { status: 400 });
     }
-    if (isUnder(path, INTERNAL_PATH) && !hasSiteKey(request)) {
+    if (isUnder(path, folders.internal) && !hasSiteKey(request)) {
         return new NextResponse(null, { status: 404 });
     }
     const headers = withoutOwnHeaders(request);

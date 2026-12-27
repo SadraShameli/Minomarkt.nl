@@ -3,10 +3,11 @@ import 'server-only';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 
-import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
+import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
+import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 import { readArticles } from '~/server/content/articles';
 import { readPageLinks } from '~/server/content/page-links';
@@ -16,7 +17,6 @@ import { readMenu, readSettings } from '~/server/shop';
 
 import type { StoredAddressBook } from './address-book';
 
-const ARTICLES_PAGE = '/kennisbank/';
 const TOPICS = 'topics';
 
 interface Placed {
@@ -48,7 +48,7 @@ function placesOf({ categories, dishes, packages, terms }: Menu): Places {
                 id,
             })),
         [ShopItemKind.Term]: terms.map(({ address, id, kind }) => ({
-            address: `/${kind}/${address}/`,
+            address: routes[kind](address),
             id,
         })),
     };
@@ -61,7 +61,11 @@ function withoutOwnSite(address: string): string {
         : address;
 }
 
-function addressOfGoal(goal: RedirectGoal, places: Places): string | null {
+function addressOfGoal(
+    goal: RedirectGoal,
+    places: Places,
+    articlesPage: string,
+): string | null {
     switch (goal.type) {
         case 'address': {
             return withoutOwnSite(goal.address);
@@ -75,7 +79,7 @@ function addressOfGoal(goal: RedirectGoal, places: Places): string | null {
                 return null;
             }
             return goal.collection === TOPICS
-                ? `${ARTICLES_PAGE}?${new URLSearchParams({ _kb_category: address }).toString()}`
+                ? `${articlesPage}?${new URLSearchParams({ _kb_category: address }).toString()}`
                 : address;
         }
         case 'shop': {
@@ -101,9 +105,10 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
         return null;
     }
     const places = placesOf(menu);
+    const articlesPage = links.articles?.address ?? USUAL_ADDRESSES.articles;
     const welcomeAddress = links.welcome?.address;
     const live = new Set([
-        PACKAGES_PAGE,
+        routes.packages,
         ...pages.map(({ address }) => address),
         ...articles.map(({ address }) => address),
         ...Object.values(places)
@@ -114,7 +119,10 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
         live: [...live],
         redirects: redirects
             .filter(({ goal }) => goal.type !== 'gone')
-            .map(({ from, goal }) => [from, addressOfGoal(goal, places)]),
+            .map(({ from, goal }) => [
+                from,
+                addressOfGoal(goal, places, articlesPage),
+            ]),
         removed: redirects
             .filter(({ goal }) => goal.type === 'gone')
             .map(({ from }) => from),
