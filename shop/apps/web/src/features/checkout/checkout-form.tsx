@@ -472,6 +472,7 @@ export function CheckoutForm({
                         className="min-[1001px]:col-start-1"
                         mayAskReview={cart.mayAskReview}
                         saver={saver}
+                        waysToConfirm={waysToConfirm}
                     />
                     <PickupPart
                         chosen={time}
