@@ -93,6 +93,7 @@ The card token is used once. It is never stored, logged or sent to Sentry.
 | Address | Does | Part | Limit |
 | --- | --- | --- | --- |
 | `POST /account/sign-in` | With a password | P14 | Login ip, Login user |
+| `POST /account/sign-out` | Ends this one session, so a copied token stops working. The customer's other devices stay signed in | P14 | |
 | `POST /account/link` | Asks a sign-in link | P14 | Magic link ip, Magic link ip day, Magic link email |
 | `POST /account/link/look`, `/account/link/use` | What a link is for; uses it. Looking changes nothing | P14 | |
 | `POST /account/google/start`, `/account/google/finish`, `/account/google/disconnect` | Google | P14 | Google sign in ip on `finish` |
@@ -128,7 +129,7 @@ Every limit of the inventory, with its number and what happens without a counter
 | Menu files | 120 in 10 minutes | Refuse | `/menu-bestanden/` on the site (P24) |
 | Own search | 300 in 1 hour | Let through | `GET /search`, `POST /search/words` (P15) |
 
-The site counts the first two itself, on the same Redis and with the same table. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which skips only this count and never the check of the person.
+The site counts the first two itself, on the same Redis and with the same table. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which counts it under "Admin own refresh" (120 in 1 minute) instead, and never skips the check of the person.
 
 ### What is sent and answered
 

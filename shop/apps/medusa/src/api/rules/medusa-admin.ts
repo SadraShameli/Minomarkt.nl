@@ -1,5 +1,9 @@
+import { LimitName } from '@minomarkt/shared/limits';
+
 import { Access, Method } from './types.ts';
 import type { PartRules } from './types.ts';
+
+const MOST_PEOPLE = 100;
 
 export const medusaAdmin: PartRules = {
     closed: [
@@ -669,18 +673,25 @@ export const medusaAdmin: PartRules = {
         },
         {
             address: '/admin/customer-groups',
+            limit: [LimitName.AdminPersonList],
             method: Method.Get,
             role: Access.Staff,
+            view: true,
         },
         {
             address: '/admin/customer-groups/:id',
+            limit: [LimitName.AdminPersonList],
             method: Method.Get,
             role: Access.Staff,
+            view: true,
         },
         {
             address: '/admin/customers',
+            limit: [LimitName.AdminPersonList],
             method: Method.Get,
+            mostRows: MOST_PEOPLE,
             role: Access.Staff,
+            view: true,
         },
         {
             address: '/admin/customers/:id',
@@ -772,8 +783,11 @@ export const medusaAdmin: PartRules = {
         },
         {
             address: '/admin/orders',
+            limit: [LimitName.AdminPersonList],
             method: Method.Get,
+            mostRows: MOST_PEOPLE,
             role: Access.Staff,
+            view: true,
         },
         {
             address: '/admin/orders/:id',
@@ -785,16 +799,19 @@ export const medusaAdmin: PartRules = {
             address: '/admin/orders/:id/changes',
             method: Method.Get,
             role: Access.Staff,
+            view: true,
         },
         {
             address: '/admin/orders/:id/line-items',
             method: Method.Get,
             role: Access.Staff,
+            view: true,
         },
         {
             address: '/admin/orders/:id/preview',
             method: Method.Get,
             role: Access.Staff,
+            view: true,
         },
         {
             address: '/admin/payments',

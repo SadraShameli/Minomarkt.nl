@@ -269,6 +269,7 @@ const ONLY_LOOKING = [
 
 const AUTOMATIC: readonly LimitName[] = [
     LimitName.AdminInteraction,
+    LimitName.AdminOwnRefresh,
     LimitName.AdminPersonalData,
     LimitName.CounterWork,
     LimitName.CounterView,
@@ -281,7 +282,7 @@ describe('the limits of every address', () => {
         );
     });
 
-    it('has a place for each of the 32 limits that count by address', () => {
+    it('has a place for each of the 34 limits that count by address', () => {
         const byAddress = Object.values(LimitName).filter((name) =>
             LIMITS[name].places.includes(LimitPlace.Address),
         );
@@ -638,8 +639,10 @@ describe('the dashboard', () => {
         expect(rule && limits(rule)).toEqual([LimitName.AdminInteraction]);
     });
 
-    it('does not count a refresh that the page makes by itself', () => {
-        expect(limits(board, { 'x-own-refresh': '1' })).toEqual([]);
+    it('counts a refresh that the page makes by itself more widely', () => {
+        expect(limits(request, { 'x-own-refresh': '1' })).toEqual([
+            LimitName.AdminOwnRefresh,
+        ]);
         expect(limits(save, { 'x-own-refresh': '1' })).toEqual([
             LimitName.AdminInteraction,
         ]);
@@ -685,7 +688,6 @@ describe('a busy counter', () => {
         ['POST', '/admin/shop/confirmations/cancel'],
         ['GET', '/admin/shop/board'],
         ['GET', '/admin/shop/orders/one'],
-        ['GET', '/admin/shop/orders/search'],
         ['GET', '/admin/shop/printing/board'],
     ])('never meets a limit at %s %s', async (method, address) => {
         const rule = findRule(method, address);
@@ -696,5 +698,25 @@ describe('a busy counter', () => {
             const { goesOn } = await ask(rule, { staffId: 'staff_1' });
             expect(goesOn).toBe(true);
         }
+    });
+
+    it('does not meet the limit of refreshes with several tablets', async () => {
+        const rule = findRule('GET', '/admin/shop/board');
+        for (let turn = 0; rule !== null && turn < 200; turn += 1) {
+            const { goesOn } = await ask(rule, {
+                headers: { 'x-own-refresh': '1' },
+                staffId: 'staff_1',
+            });
+            expect(goesOn).toBe(true);
+        }
+        expect.hasAssertions();
+    });
+
+    it('may search orders 60 times a minute, as a list of people', async () => {
+        const rule = findRule('GET', '/admin/shop/orders/search');
+        expect(
+            rule &&
+                limitsOf({ request: requestOf(rule, {}), rule }),
+        ).toEqual([LimitName.AdminPersonList]);
     });
 });

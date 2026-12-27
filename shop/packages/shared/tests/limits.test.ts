@@ -49,6 +49,12 @@ function readRows(file: string) {
         });
 }
 
+const ONLY_IN_THE_NEW_SHOP: readonly string[] = [
+    LimitName.AdminOwnRefresh,
+    LimitName.AdminPersonList,
+    LimitName.UnknownPayment,
+];
+
 const inventory = readRows('001-nextjs-shop/inventory.md');
 const plan = readRows('004-access/plan.md');
 const names = Object.values(LimitName).toSorted();
@@ -57,12 +63,11 @@ const limits = new Map<string, (typeof LIMITS)[LimitName]>(
 );
 
 describe.each([
-    ['the inventory', inventory],
-    ['the plan', plan],
-])('LIMITS next to %s', (_source, rows) => {
-    it('has the same 42 limits', () => {
-        expect(rows).toHaveLength(42);
-        expect(rows.map(({ name }) => name).toSorted()).toEqual(names);
+    ['the inventory', inventory, names.filter((name) => !ONLY_IN_THE_NEW_SHOP.includes(name))],
+    ['the plan', plan, names],
+])('LIMITS next to %s', (_source, rows, wanted) => {
+    it('has the same limits', () => {
+        expect(rows.map(({ name }) => name).toSorted()).toEqual(wanted);
     });
 
     it.each(rows)(
@@ -99,10 +104,10 @@ describe('the place of a limit', () => {
         },
     );
 
-    it('counts 32 limits by address', () => {
+    it('counts 34 limits by address', () => {
         const byAddress = Object.values(LIMITS).filter(({ places }) =>
             places.includes(LimitPlace.Address),
         );
-        expect(byAddress).toHaveLength(32);
+        expect(byAddress).toHaveLength(34);
     });
 });

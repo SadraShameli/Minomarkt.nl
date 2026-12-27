@@ -19,7 +19,7 @@ const kinds = {
     [MessageKind.PaymentFailed]: on,
     [MessageKind.PaymentLink]: on,
     [MessageKind.PaymentReturned]: on,
-    [MessageKind.OrderDetails]: on,
+    [MessageKind.OrderDetails]: off,
     [MessageKind.OrderReminder]: on,
     [MessageKind.OrderRefunded]: on,
     [MessageKind.OrderPartRefunded]: on,

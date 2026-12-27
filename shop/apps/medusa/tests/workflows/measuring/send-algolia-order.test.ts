@@ -106,14 +106,17 @@ describe('an order for Algolia', () => {
         });
     });
 
-    it('uses the number of the order without a token', async () => {
+    it('never tells the number of the order without a token', async () => {
         order.records = [
             makeRecord({ measuring: { ...YES, algoliaToken: null } }),
         ];
         await send();
         expect(pushEvents.mock.calls[0]?.[0]).toMatchObject({
-            events: [{ userToken: 'order-1042' }],
+            events: [
+                { userToken: expect.stringMatching(/^anonymous-[\da-f-]{36}$/) },
+            ],
         });
+        expect(JSON.stringify(pushEvents.mock.calls)).not.toContain('1042');
     });
 
     it.each([

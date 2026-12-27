@@ -35,6 +35,8 @@ import { readVisitor } from './visitor.ts';
 
 const SHOP_ADDRESS = '/admin/shop/';
 
+const ORDER_SEARCH = '/admin/shop/orders/search';
+
 const COUNTER_ACTIONS: readonly StaffAction[] = [
     StaffAction.AvailabilitySet,
     StaffAction.OrderCancel,
@@ -54,7 +56,6 @@ const COUNTER_ADDRESSES: readonly string[] = [
     '/admin/shop/board',
     '/admin/shop/confirmations/cancel',
     '/admin/shop/orders/:id',
-    '/admin/shop/orders/search',
     '/admin/shop/pickup/days/:day',
     '/admin/shop/printing/board',
 ];
@@ -203,13 +204,17 @@ export function limitsOf({
             rule.action !== undefined &&
             COUNTER_ACTIONS.includes(rule.action));
     if ('view' in rule && rule.view) {
-        return request.get('x-own-refresh') === OWN_REFRESH
-            ? []
-            : [
-                  isAtCounter
-                      ? LimitName.CounterView
-                      : LimitName.AdminPersonalData,
-              ];
+        if (isAtCounter) {
+            return [LimitName.CounterView];
+        }
+        if (request.get('x-own-refresh') === OWN_REFRESH) {
+            return [LimitName.AdminOwnRefresh];
+        }
+        return [
+            rule.address === ORDER_SEARCH
+                ? LimitName.AdminPersonList
+                : LimitName.AdminPersonalData,
+        ];
     }
     return rule.address.startsWith(SHOP_ADDRESS) && rule.method !== Method.Get
         ? [isAtCounter ? LimitName.CounterWork : LimitName.AdminInteraction]

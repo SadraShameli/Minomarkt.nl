@@ -67,6 +67,10 @@ export async function makePerson(
         userId: `user_${key}`,
     };
     const { email, id, name, password, userId } = person;
+    await inDatabase(
+        (sql) =>
+            sql`insert into "invite" ("id", "email", "token", "expires_at") values (${`invite_${key}`}, ${email}, ${key}, now() + interval '1 hour')`,
+    );
     const registered = await request.post(
         dashboard('/auth/user/emailpass/register'),
         {
@@ -77,6 +81,7 @@ export async function makePerson(
     await jsonOf(registered, Token);
     await inDatabase((sql) =>
         sql.begin(async (work) => {
+            await work`delete from "invite" where "id" = ${`invite_${key}`}`;
             await work`insert into "user" ("id", "email") values (${userId}, ${email})`;
             await work`update "auth_identity" set "app_metadata" = jsonb_build_object('user_id', ${userId}::text) where "id" in (select "auth_identity_id" from "provider_identity" where "entity_id" = ${email})`;
             await work`insert into "staff_member" ("id", "user_id", "email", "role", "name") values (${id}, ${userId}, ${email}, ${role}, ${name})`;

@@ -284,7 +284,7 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Internet addresses, measuring ids, the site that an order came from (`origin_detail`), Mollie messages, error data, unknown addresses, search words, runs of jobs with the numbers of Lettermint's reports (`job_run`) | 90 days | Same |
 | Print receipts | Content 90 days, the event list as long as the order | Same |
 | Telegram cards with personal data | Made anonymous 90 days after the order ended, as far as Telegram allows changing them | Same |
-| Action log | 7 years, holds no personal data | Same |
+| Action log | 7 years. Holds the number of an order, request or customer, which points to one person while the account exists; no name, address or phone number | Same |
 | Used or expired links, confirmations, sessions, saved Telegram messages | 7 days, except `newsletter` links, which stay as long as their signup | Same |
 | Newsletter signups that were never confirmed | 30 days | Same |
 | Stock alerts | 30 days after sending; 1 year when never sent | Same |
@@ -297,6 +297,6 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Accounts, saved dishes, allergens | Until the customer deletes them | Customer or staff |
 | Report files made in the background | 24 hours | Same |
 | Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |
-| Backups | 35 days | Backup tool |
+| Backups, at Backblaze in the European Union (C47) | Database normally at most 30 days, photos 14 days: Dokploy keeps a number of copies (48 of every hour, 30 of every night, 14 of the photos), and the store must not keep old versions | Dokploy's own backup |
 
 Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo and Algolia as far as they hold them. Lettermint has no call to delete a message; what it holds goes by itself after 28 days. Amounts, VAT and dishes stay.

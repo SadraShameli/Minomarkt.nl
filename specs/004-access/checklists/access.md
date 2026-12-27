@@ -29,7 +29,7 @@ A reviewer marks an item when the documents answer it, not when code exists.
 
 ## Limits
 
-- [x] CHK013 Are all 40 limits there with today's number, period and behaviour without a counter? [plan "The 42 limits"]
-- [x] CHK014 Has every limit a subject and a place where it counts, and a part that places it? [plan "The 42 limits"; T010, T011]
-- [x] CHK015 Is it said which limits count only wrong tries? [plan "The 42 limits"; T010]
-- [x] CHK016 Is it said how the visitor's address is known and when it is not trusted? [plan "The 42 limits"; T009]
+- [x] CHK013 Are all 40 limits there with today's number, period and behaviour without a counter? [plan "The limits"]
+- [x] CHK014 Has every limit a subject and a place where it counts, and a part that places it? [plan "The limits"; T010, T011]
+- [x] CHK015 Is it said which limits count only wrong tries? [plan "The limits"; T010]
+- [x] CHK016 Is it said how the visitor's address is known and when it is not trusted? [plan "The limits"; T009]
