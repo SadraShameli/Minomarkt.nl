@@ -11,7 +11,7 @@ function ItemGroup({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             role="list"
             data-slot="item-group"
-            className={cn('flex w-full flex-col gap-space-10', className)}
+            className={cn('flex w-full flex-col gap-space-9-10', className)}
             {...props}
         />
     );
@@ -32,7 +32,7 @@ function ItemSeparator({
 }
 
 const itemVariants = cva(
-    'group/item flex w-full flex-wrap items-center gap-space-14 rounded-corner-22 text-primary-950 transition-[background-color]',
+    'group/item flex w-full flex-wrap items-center gap-space-12-14 rounded-corner-19-22 text-primary-950 transition-[background-color]',
     {
         variants: {
             variant: {
@@ -42,8 +42,8 @@ const itemVariants = cva(
                 white: 'bg-white [a]:hover:bg-primary-200',
             },
             size: {
-                default: 'px-space-18 py-space-14',
-                sm: 'min-h-touch px-space-14 py-2',
+                default: 'px-space-16-18 py-space-12-14',
+                sm: 'min-h-touch px-space-12-14 py-2',
             },
         },
         defaultVariants: {
@@ -83,8 +83,8 @@ const itemMediaVariants = cva(
         variants: {
             variant: {
                 default: '',
-                icon: 'size-10 rounded-pill bg-primary-950 text-white [&_svg]:size-size-22',
-                image: 'size-size-68 overflow-clip rounded-corner-16 group-data-[size=sm]/item:size-size-52 group-data-[size=sm]/item:rounded-corner-14 [&_img]:size-full [&_img]:object-cover',
+                icon: 'size-10 rounded-pill bg-primary-950 text-white [&_svg]:size-size-20-22',
+                image: 'size-size-58-68 overflow-clip rounded-corner-14-16 group-data-[size=sm]/item:size-size-44-52 group-data-[size=sm]/item:rounded-corner-12-14 [&_img]:size-full [&_img]:object-cover',
             },
         },
         defaultVariants: {
@@ -126,7 +126,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="item-title"
             className={cn(
-                'w-fit text-18 leading-[1.25] font-bold wrap-anywhere',
+                'w-fit text-16-18 leading-[1.25] font-bold wrap-anywhere',
                 className,
             )}
             {...props}
@@ -139,7 +139,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<'p'>) {
         <p
             data-slot="item-description"
             className={cn(
-                'text-16 leading-[1.35] [&_a:not([data-slot=button])]:link-line-always [&_a:not([data-slot=button])]:font-bold',
+                'text-15-16 leading-[1.35] [&_a:not([data-slot=button])]:link-line-always [&_a:not([data-slot=button])]:font-bold',
                 className,
             )}
             {...props}
@@ -151,7 +151,7 @@ function ItemActions({ className, ...props }: React.ComponentProps<'div'>) {
     return (
         <div
             data-slot="item-actions"
-            className={cn('flex items-center gap-space-10', className)}
+            className={cn('flex items-center gap-space-9-10', className)}
             {...props}
         />
     );

@@ -13,16 +13,16 @@ import { DownloadPhase, ScreenProgress } from './board-state';
 import { downloadTexts, faultText } from './board-words';
 
 const STATUS =
-    'grid min-w-0 gap-0.5 text-16 min-[1001px]:mb-2 min-[1001px]:self-stretch';
-const STATUS_TITLE = 'text-18 font-extrabold';
+    'grid min-w-0 gap-0.5 text-15-16 min-[1001px]:mb-2 min-[1001px]:self-stretch';
+const STATUS_TITLE = 'text-16-18 font-extrabold';
 const BAR =
-    'max-[1000px]:col-span-full max-[1000px]:row-start-2 min-[1001px]:mb-space-10 min-[1001px]:self-stretch [&_[data-slot=progress-indicator]]:bg-primary-700 motion-safe:[&_[data-slot=progress-indicator]]:duration-500 motion-safe:[&_[data-slot=progress-indicator]]:ease-soft [&_[data-slot=progress-track]]:h-1.5 [&_[data-slot=progress-track]]:bg-white';
+    'max-[1000px]:col-span-full max-[1000px]:row-start-2 min-[1001px]:mb-space-9-10 min-[1001px]:self-stretch [&_[data-slot=progress-indicator]]:bg-primary-700 motion-safe:[&_[data-slot=progress-indicator]]:duration-500 motion-safe:[&_[data-slot=progress-indicator]]:ease-soft [&_[data-slot=progress-track]]:h-1.5 [&_[data-slot=progress-track]]:bg-white';
 
 function MainButton({ className, ...props }: ComponentProps<typeof Button>) {
     return (
         <Button
             className={cn(
-                'max-[1000px]:h-size-52 max-[1000px]:px-space-20 min-[1001px]:h-size-54 min-[1001px]:w-full',
+                'max-[1000px]:h-size-44-52 max-[1000px]:px-space-16-20 min-[1001px]:h-size-46-54 min-[1001px]:w-full',
                 className,
             )}
             size="sm"
@@ -86,7 +86,7 @@ function FailedAction() {
                 {word('download_retry')}
             </MainButton>
             <Button
-                className="justify-self-start text-17"
+                className="justify-self-start text-16-17"
                 onClick={actions.clearDownload}
                 size="link"
                 variant="link"
@@ -107,7 +107,7 @@ export function ReceiptExtra({ className }: { readonly className?: string }) {
 
     return (
         <Button
-            className={cn('text-17', className)}
+            className={cn('text-16-17', className)}
             onClick={run}
             size="link"
             variant="link"
@@ -119,21 +119,48 @@ export function ReceiptExtra({ className }: { readonly className?: string }) {
     );
 }
 
-function DownloadAction() {
+function goToSignIn(): void {
+    const { pathname, search } = window.location;
+    const back = new URLSearchParams({ return: `${pathname}${search}` });
+    window.location.assign(`/staff/start?${back}`);
+}
+
+function SignInButton() {
+    return (
+        <MainButton aria-label={word('download_sign_in')} onClick={goToSignIn}>
+            <span className="max-[1000px]:hidden">
+                {word('download_sign_in')}
+            </span>
+            <span className="min-[1001px]:hidden">
+                {word('download_sign_in_short')}
+            </span>
+        </MainButton>
+    );
+}
+
+function DownloadButton() {
     const { actions, board } = useBoard();
     const { long, short } = downloadTexts(board);
 
     return (
+        <MainButton
+            aria-label={long}
+            disabled={board.screens.length === 0}
+            onClick={actions.download}
+        >
+            <Icon className="size-size-20-22" name={IconName.Download} />
+            <span className="max-[1000px]:hidden">{long}</span>
+            <span className="min-[1001px]:hidden">{short}</span>
+        </MainButton>
+    );
+}
+
+function DownloadAction() {
+    const { isStaff } = useBoard();
+
+    return (
         <>
-            <MainButton
-                aria-label={long}
-                disabled={board.screens.length === 0}
-                onClick={actions.download}
-            >
-                <Icon className="size-size-22" name={IconName.Download} />
-                <span className="max-[1000px]:hidden">{long}</span>
-                <span className="min-[1001px]:hidden">{short}</span>
-            </MainButton>
+            {isStaff ? <DownloadButton /> : <SignInButton />}
             <ReceiptExtra className="max-[1000px]:hidden" />
         </>
     );
@@ -147,7 +174,7 @@ export function ReceiptAction() {
     return (
         <div
             className={cn(
-                'grid items-center gap-x-space-12 gap-y-1 min-[1001px]:flex min-[1001px]:flex-none min-[1001px]:flex-col min-[1001px]:gap-1 min-[1001px]:border-t-2 min-[1001px]:border-primary-300 min-[1001px]:pt-space-14',
+                'grid items-center gap-x-space-11-12 gap-y-1 min-[1001px]:flex min-[1001px]:flex-none min-[1001px]:flex-col min-[1001px]:gap-1 min-[1001px]:border-t-2 min-[1001px]:border-primary-300 min-[1001px]:pt-space-12-14',
                 (isBusy || isFailed) &&
                     'max-[1000px]:col-span-full max-[1000px]:grid-cols-[minmax(0,1fr)_auto] max-[1000px]:pb-1.5',
             )}

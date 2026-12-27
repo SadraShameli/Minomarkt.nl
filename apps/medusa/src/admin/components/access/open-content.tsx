@@ -55,9 +55,13 @@ export function OpenContent({ state }: OpenContentProps) {
     return (
         <Container className="flex flex-col gap-y-4">
             <Heading>{t('content.title')}</Heading>
-            <OwnerOnly instead={<Text>{t('content.ownerOnly')}</Text>}>
+            {state === undefined ? (
+                <OwnerOnly instead={<Text>{t('content.ownerOnly')}</Text>}>
+                    <Opening />
+                </OwnerOnly>
+            ) : (
                 <Opening state={state} />
-            </OwnerOnly>
+            )}
         </Container>
     );
 }

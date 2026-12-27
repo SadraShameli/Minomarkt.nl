@@ -20,7 +20,7 @@ interface AmountFieldProps {
 }
 
 const STEP_BUTTON =
-    'relative size-[calc(var(--stepper-size,var(--spacing-size-60))-8px)] rounded-full! p-0 text-26 leading-none font-semibold after:absolute after:-inset-1 hover:enabled:bg-primary-200 focus-visible:bg-primary-200 focus-visible:outline-offset-0 active:enabled:bg-primary-200 disabled:cursor-not-allowed disabled:opacity-35';
+    'relative size-[calc(var(--stepper-size,var(--spacing-size-52-60))-8px)] rounded-full! p-0 text-23-26 leading-none font-semibold after:absolute after:-inset-1 hover:enabled:bg-primary-200 focus-visible:bg-primary-200 focus-visible:outline-offset-0 active:enabled:bg-primary-200 disabled:cursor-not-allowed disabled:opacity-35';
 
 function withinLimits(typed: string, most: number): number {
     const amount = Math.trunc(Number(typed));
@@ -78,7 +78,7 @@ export function AmountField({
         <ButtonGroup
             aria-label={label}
             className={cn(
-                'h-(--stepper-size,var(--spacing-size-60)) flex-none items-center rounded-pill bg-primary-100 px-1 has-[input:focus-visible]:field-focus has-[input:focus-visible]:inset-ring-2 has-[input:focus-visible]:inset-ring-primary-700',
+                'h-(--stepper-size,var(--spacing-size-52-60)) flex-none items-center rounded-pill bg-primary-100 px-1 has-[input:focus-visible]:field-focus has-[input:focus-visible]:inset-ring-2 has-[input:focus-visible]:inset-ring-primary-700',
                 className,
             )}
         >
@@ -97,7 +97,7 @@ export function AmountField({
             <Input
                 aria-label={label}
                 autoComplete="off"
-                className="h-full w-(--stepper-number,52px) flex-none! [appearance:textfield]! rounded-none border-0 bg-transparent p-0 text-center text-20 font-bold tabular-nums outline-none focus-visible:border-0 focus-visible:outline-none desktop:w-[calc(var(--stepper-size,var(--spacing-size-60))/2+8px)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="h-full w-(--stepper-number,52px) flex-none! [appearance:textfield]! rounded-none border-0 bg-transparent p-0 text-center text-18-20 font-bold tabular-nums outline-none focus-visible:border-0 focus-visible:outline-none desktop:w-[calc(var(--stepper-size,var(--spacing-size-52-60))/2+8px)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 inputMode="numeric"
                 max={most}
                 min={LEAST_PIECES}

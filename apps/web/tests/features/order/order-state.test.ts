@@ -10,13 +10,14 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import {
     type OrderAround,
     OrderExtra,
     OrderRow,
     orderState,
 } from '~/features/order/order-state';
+
+import { ORDER_EXAMPLES } from './order-examples';
 
 const PHONE = '020 000 1042';
 

@@ -73,7 +73,7 @@ export function WelcomeBenefits({
                     </Enter>
                 )}
                 <Enter
-                    className="mt-space-30 max-desktop:hidden"
+                    className="mt-space-25-30 max-desktop:hidden"
                     effect={EntranceEffect.Rise}
                 >
                     <OrderAction link={order} />

@@ -30,7 +30,7 @@ import { FocusOpenedTitle, OpeningLink } from './opened-title';
 const TITLE_ID = 'addresses-title';
 const WHY = 'Bewaar meerdere adressen om sneller af te rekenen.';
 const NEW_ADDRESS = `${accountAddress(AccountSection.Addresses)}?add=1`;
-const FOCUSED = 'scroll-mt-below-112 outline-none';
+const FOCUSED = 'scroll-mt-below-97-112 outline-none';
 
 type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 

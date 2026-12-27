@@ -3,10 +3,10 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 export const LimitName = {
-    AjaxNonce: 'ajax_nonce',
-    AjaxBundle: 'ajax_bundle',
-    AjaxCoupon: 'ajax_coupon',
-    AjaxCart: 'ajax_cart',
+    CartStart: 'cart_start',
+    CartPackage: 'cart_package',
+    CartCoupon: 'cart_coupon',
+    CartChange: 'cart_change',
     CheckoutSubmit: 'checkout_submit',
     ProductReview: 'product_review',
     SiteForm: 'site_form',
@@ -45,7 +45,6 @@ export const LimitName = {
     UnknownPayment: 'unknown_payment',
     MeasuringRefusal: 'measuring_refusal',
     OwnSearch: 'own_search',
-    MenuFiles: 'menu_files',
     PagePassword: 'page_password',
     ErrorReports: 'error_reports',
 } as const;
@@ -110,7 +109,7 @@ export interface Limit {
 }
 
 export const LIMITS: Readonly<Record<LimitName, Limit>> = {
-    [LimitName.AjaxNonce]: {
+    [LimitName.CartStart]: {
         counts: LimitCounts.Every,
         number: 120,
         places: [LimitPlace.Address],
@@ -119,7 +118,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
         text: LimitText.General,
         withoutCounter: WithoutCounter.LetThrough,
     },
-    [LimitName.AjaxBundle]: {
+    [LimitName.CartPackage]: {
         counts: LimitCounts.Every,
         number: 60,
         places: [LimitPlace.Address],
@@ -128,7 +127,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
         text: LimitText.General,
         withoutCounter: WithoutCounter.LetThrough,
     },
-    [LimitName.AjaxCoupon]: {
+    [LimitName.CartCoupon]: {
         counts: LimitCounts.Every,
         number: 30,
         places: [LimitPlace.Address],
@@ -137,7 +136,7 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
         text: LimitText.General,
         withoutCounter: WithoutCounter.LetThrough,
     },
-    [LimitName.AjaxCart]: {
+    [LimitName.CartChange]: {
         counts: LimitCounts.Every,
         number: 300,
         places: [LimitPlace.Address],
@@ -487,15 +486,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
         subject: LimitSubject.Visitor,
         text: LimitText.General,
         withoutCounter: WithoutCounter.LetThrough,
-    },
-    [LimitName.MenuFiles]: {
-        counts: LimitCounts.Every,
-        number: 120,
-        places: [LimitPlace.Work],
-        seconds: 10 * MINUTE,
-        subject: LimitSubject.Visitor,
-        text: LimitText.General,
-        withoutCounter: WithoutCounter.Refuse,
     },
     [LimitName.PagePassword]: {
         counts: LimitCounts.Wrong,

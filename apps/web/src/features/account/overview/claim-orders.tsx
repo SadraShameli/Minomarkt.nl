@@ -8,7 +8,6 @@ import { useRef, useState, useTransition } from 'react';
 import { showMessage } from '~/components/messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { NativeForm } from '~/components/page/native-form';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
@@ -21,7 +20,6 @@ import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitClaim } from './actions';
 import { claimedText, LINK_SENT } from './claim-text';
-import { claimWithoutScripts } from './without-scripts';
 
 const FOUND =
     'We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.';
@@ -78,25 +76,20 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
             </ItemContent>
             {!isLinkSent && (
                 <ItemActions>
-                    <NativeForm
-                        action={claimWithoutScripts}
-                        onSend={() => {
+                    <Button
+                        aria-disabled={isBusy}
+                        className="max-desktop:w-full"
+                        onClick={() => {
                             if (!isBusy) {
                                 startClaim(claim);
                             }
                         }}
+                        variant="dark"
                     >
-                        <Button
-                            aria-disabled={isBusy}
-                            className="max-desktop:w-full"
-                            type="submit"
-                            variant="dark"
-                        >
-                            {isConfirmed
-                                ? 'Voeg toe aan mijn account'
-                                : 'Stuur de link'}
-                        </Button>
-                    </NativeForm>
+                        {isConfirmed
+                            ? 'Voeg toe aan mijn account'
+                            : 'Stuur de link'}
+                    </Button>
                 </ItemActions>
             )}
         </Enter>

@@ -14,7 +14,7 @@ function CalendarChevron({ orientation }: ChevronProps) {
     return (
         <span
             className={cn(
-                '[&>svg]:size-size-20',
+                '[&>svg]:size-size-18-20',
                 orientation === 'left' ? 'rotate-90' : '-rotate-90',
             )}
         >
@@ -34,7 +34,7 @@ function Calendar({
             data-slot="calendar"
             locale={nl}
             className={cn(
-                'w-[min(340px,100vw-40px)] bg-white p-space-16 text-17 leading-none font-medium text-primary-950',
+                'w-[min(340px,100vw-40px)] bg-white p-space-14-16 text-16-17 leading-none font-medium text-primary-950',
                 className,
             )}
             classNames={{
@@ -43,9 +43,10 @@ function Calendar({
                 button_previous: stepLook,
                 button_next: stepLook,
                 month_caption: 'mb-2 grid h-touch place-items-center px-touch',
-                caption_label: 'text-20 font-extrabold first-letter:uppercase',
+                caption_label:
+                    'text-18-20 font-extrabold first-letter:uppercase',
                 month_grid: 'w-full table-fixed border-collapse',
-                weekdays: 'h-9 text-16',
+                weekdays: 'h-9 text-15-16',
                 weekday: 'p-0 text-center font-bold',
                 day: 'group/day p-0 pb-0.5',
                 day_button:

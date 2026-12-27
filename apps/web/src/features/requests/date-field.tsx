@@ -115,7 +115,7 @@ export function DateField({
                     {...input}
                     aria-haspopup="dialog"
                     autoComplete="off"
-                    className="cursor-pointer pr-space-52 max-desktop:pr-10!"
+                    className="cursor-pointer pr-space-43-52 max-desktop:pr-10!"
                     onBlur={(event) => {
                         input.onBlur?.(event);
                         if (
@@ -156,7 +156,7 @@ export function DateField({
                     value={value}
                 />
                 <Icon
-                    className="pointer-events-none absolute top-[calc((var(--field-height,var(--spacing-size-60))-var(--spacing-size-22))/2)] right-3 size-size-22 desktop:right-space-18"
+                    className="pointer-events-none absolute top-[calc((var(--field-height,var(--spacing-size-52-60))-var(--spacing-size-20-22))/2)] right-3 size-size-20-22 desktop:right-space-16-18"
                     name={IconName.Calendar}
                 />
             </div>

@@ -8,7 +8,7 @@ import { PageTitle } from '~/components/page/page-title';
 
 export function EmptyCheckout({ orderUrl }: { readonly orderUrl: string }) {
     return (
-        <div className="grid items-center gap-x-space-64 gap-y-space-32 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:py-6">
+        <div className="grid items-center gap-x-space-52-64 gap-y-space-26-32 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:py-6">
             <div>
                 <PageTitle title="Je winkelmandje is leeg" />
                 <p className="mt-3 mb-4 desktop:my-6 desktop:text-[20px]">

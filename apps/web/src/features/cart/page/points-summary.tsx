@@ -55,7 +55,7 @@ function Guest({ points }: { readonly points: Points }) {
         <>
             <Text>{unbroken(guestEarnsText(points))}</Text>
             <ArrowLink
-                className="relative mt-space-12 min-h-0 text-17 after:absolute after:inset-x-0 after:-inset-y-3 max-[379px]:text-[15px]"
+                className="relative mt-space-11-12 min-h-0 text-16-17 after:absolute after:inset-x-0 after:-inset-y-3 max-[379px]:text-[15px]"
                 link={{
                     title: 'Inloggen of account aanmaken',
                     url: accountAddress(AccountSection.Overview),
@@ -82,7 +82,7 @@ function Member({
                 <>
                     <Progress
                         aria-label="Voortgang naar je Mino Punten-korting"
-                        className="mt-space-12 mb-2"
+                        className="mt-space-11-12 mb-2"
                         getAriaValueText={() => `${balance} van ${goal} punten`}
                         max={goal}
                         value={Math.max(0, balance)}
@@ -94,7 +94,7 @@ function Member({
                 <div className="not-first:mt-1.5">
                     <Text>{unbroken(spendText(points))}</Text>
                     <Button
-                        className="mt-space-12"
+                        className="mt-space-11-12"
                         onClick={onSpend}
                         size="sm"
                         variant="outline"
@@ -150,7 +150,7 @@ export function PointsSummary({
 
     return (
         <Waiting
-            className="mt-space-20 rounded-corner-22 bg-primary-900 px-space-20 py-space-18 text-17 leading-[1.4] text-white tabular-nums"
+            className="mt-space-16-20 rounded-corner-19-22 bg-primary-900 px-space-16-20 py-space-16-18 text-16-17 leading-[1.4] text-white tabular-nums"
             isWaiting={isWaiting}
             ref={box}
             tabIndex={-1}

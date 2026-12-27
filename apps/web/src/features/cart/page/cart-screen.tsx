@@ -13,6 +13,7 @@ import {
 } from 'react';
 
 import { Icon, IconName } from '~/components/icons';
+import { ArrivedMessages } from '~/components/messages/arrived-messages';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
@@ -34,7 +35,6 @@ import { type Cart, useCart } from '~/features/cart/cart-provider';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
 import { closedText } from '~/features/cart/refusal-text';
-import { OrderAgainMessages } from '~/features/order-again';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -50,7 +50,7 @@ import { Overview, type OverviewProps } from './overview';
 const LINES_WAITING = [0, 1, 2] as const;
 
 const COLUMNS =
-    'grid grid-cols-[minmax(0,1fr)] gap-space-24 min-[1001px]:grid-cols-[minmax(0,1fr)_minmax(0,440px)] min-[1001px]:items-start';
+    'grid grid-cols-[minmax(0,1fr)] gap-space-20-24 min-[1001px]:grid-cols-[minmax(0,1fr)_minmax(0,440px)] min-[1001px]:items-start';
 
 const CART = '/cart/';
 
@@ -167,7 +167,7 @@ function Heading({
     const { changesDishes } = useCart();
 
     return (
-        <header className="mb-5 grid gap-x-space-32 gap-y-2 desktop:mb-9 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
+        <header className="mb-5 grid gap-x-space-26-32 gap-y-2 desktop:mb-9 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
             <PageTitle
                 className="outline-none"
                 id={CART_TITLE_ID}
@@ -203,15 +203,15 @@ function Heading({
 function WaitingCart() {
     return (
         <div aria-busy className={cn(COLUMNS, 'noscript:hidden')}>
-            <div className="grid gap-space-12">
+            <div className="grid gap-space-11-12">
                 {LINES_WAITING.map((line) => (
                     <Skeleton
-                        className="h-size-120 rounded-[24px] desktop:h-size-170 desktop:rounded-[32px]"
+                        className="h-size-104-120 rounded-[24px] desktop:h-size-146-170 desktop:rounded-[32px]"
                         key={line}
                     />
                 ))}
             </div>
-            <Skeleton className="h-size-320 rounded-[24px] desktop:rounded-[32px]" />
+            <Skeleton className="h-size-276-320 rounded-[24px] desktop:rounded-[32px]" />
         </div>
     );
 }
@@ -257,7 +257,7 @@ function OrderedElsewhere() {
 
     return (
         orderAddress !== null && (
-            <Alert className="mb-space-24" variant="info">
+            <Alert className="mb-space-20-24" variant="info">
                 <Icon name={IconName.Check} />
                 <AlertContent>
                     <AlertTitle>
@@ -290,7 +290,7 @@ function FilledCart({
                 <Enter effect={EntranceEffect.Card}>
                     <LineList cart={cart} />
                     <ArrowLink
-                        className="mt-space-20"
+                        className="mt-space-16-20"
                         isBack
                         link={{ title: 'Verder winkelen', url: orderUrl }}
                     />
@@ -359,7 +359,7 @@ export function CartScreen({
                     />
                 )}
                 <ChangeStatus />
-                <OrderAgainMessages />
+                <ArrivedMessages />
             </Panel>
             {isEmpty && (
                 <CartFavourites

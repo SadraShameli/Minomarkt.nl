@@ -19,8 +19,8 @@ import {
 export const FILTER_BUTTON_MARK = 'data-filter-button';
 
 export const TILE =
-    'group/option relative mb-0 flex min-h-size-48 cursor-pointer items-center gap-2 rounded-corner-24 bg-primary-100 py-1.5 pr-space-18 pl-space-12 text-18 leading-[1.2] font-bold transition-colors hover:bg-primary-300 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary-700 has-checked:bg-primary-950 has-checked:text-white has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950';
-export const TILES = 'flex flex-wrap gap-2 desktop:gap-space-10';
+    'group/option relative mb-0 flex min-h-size-44-48 cursor-pointer items-center gap-2 rounded-corner-21-24 bg-primary-100 py-1.5 pr-space-16-18 pl-space-11-12 text-16-18 leading-[1.2] font-bold transition-colors hover:bg-primary-300 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary-700 has-checked:bg-primary-950 has-checked:text-white has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950';
+export const TILES = 'flex flex-wrap gap-2 desktop:gap-space-9-10';
 
 interface FilterButtonProps {
     readonly className?: string;
@@ -87,7 +87,7 @@ export function FilterButton({ className, countClassName }: FilterButtonProps) {
             aria-expanded={isFilterOpen}
             aria-haspopup="dialog"
             className={cn(
-                'flex flex-none items-center rounded-pill bg-primary-100 text-17 font-bold text-primary-950 transition-colors hover:bg-primary-200 focus-visible:rounded-pill [&>svg]:size-size-22 [&>svg]:flex-none',
+                'flex flex-none items-center rounded-pill bg-primary-100 text-16-17 font-bold text-primary-950 transition-colors hover:bg-primary-200 focus-visible:rounded-pill [&>svg]:size-size-20-22 [&>svg]:flex-none',
                 className,
             )}
             onClick={() => setFilterOpen(true)}
@@ -99,7 +99,7 @@ export function FilterButton({ className, countClassName }: FilterButtonProps) {
             {chosen.length > 0 && (
                 <span
                     className={cn(
-                        'h-size-24 min-w-size-24 rounded-pill bg-primary-700 px-[7px] text-center text-15 leading-(--spacing-size-24) text-white',
+                        'h-size-22-24 min-w-size-22-24 rounded-pill bg-primary-700 px-[7px] text-center text-14-15 leading-(--spacing-size-22-24) text-white',
                         countClassName,
                     )}
                 >
@@ -130,7 +130,7 @@ export function PlainFilters({ filters }: PlainFiltersProps) {
         <noscript>
             <form
                 action={start.pathname}
-                className="grid gap-[23px] py-space-45"
+                className="grid gap-[23px] py-space-37-45"
                 method="get"
             >
                 {[...start.searchParams].map(([name, value]) => (
@@ -159,7 +159,7 @@ export function PlainFilters({ filters }: PlainFiltersProps) {
                         </div>
                     </fieldset>
                 ))}
-                <div className="flex flex-wrap items-center gap-space-12">
+                <div className="flex flex-wrap items-center gap-space-11-12">
                     <Button type="submit" variant="dark">
                         Toon resultaten
                     </Button>

@@ -23,7 +23,7 @@ const STEPS =
 const FAVOURITES = {
     link: 'mt-3.5 smallest:mt-2 desktop:mt-8 max-desktop:[&_a]:text-[16px] smallest:[&_a]:text-[14px]',
     text: 'mt-[11px] max-w-[44ch] short:mt-1.5 short:leading-[1.35]',
-    track: 'mt-space-14 short:mt-space-14 desktop:mt-10',
+    track: 'mt-space-12-14 short:mt-space-12-14 desktop:mt-10',
 } as const;
 
 export async function WelcomeScreen({

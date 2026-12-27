@@ -39,7 +39,7 @@ export function Benefits({ showsPoints }: { readonly showsPoints: boolean }) {
                 {[...(showsPoints ? [POINTS] : []), ...BENEFITS].map(
                     ({ drawing, text, title }) => (
                         <Enter
-                            className="grid grid-cols-[var(--spacing-size-72)_minmax(0,1fr)] items-center gap-x-space-18 rounded-[24px] bg-primary-100 p-4 text-[16px] leading-[1.35] desktop:block desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-7 desktop:text-[20px] desktop:leading-[1.45]"
+                            className="grid grid-cols-[var(--spacing-size-62-72)_minmax(0,1fr)] items-center gap-x-space-16-18 rounded-[24px] bg-primary-100 p-4 text-[16px] leading-[1.35] desktop:block desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-7 desktop:text-[20px] desktop:leading-[1.45]"
                             data-drawing-area=""
                             effect={EntranceEffect.Card}
                             key={title}

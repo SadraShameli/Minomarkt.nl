@@ -1,62 +1,60 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-const FULL_ROW = 'Vaak gekozen, 8 gerechten';
-const SINGLE_CARD = 'Vaak gekozen, 1 gerechten';
+import { dishPage } from '../menu/shop-data.ts';
 
 function rowOf(page: Page, name: string): Locator {
     return page.getByRole('region', { exact: true, name });
+}
+
+async function openPhotos(page: Page): Promise<Locator> {
+    await page.goto('/winkel/');
+    const row = rowOf(page, 'Kijk rond');
+    await row.scrollIntoViewIfNeeded();
+    return row;
 }
 
 async function placeOf(card: Locator): Promise<number> {
     return (await card.boundingBox())?.x ?? Number.NaN;
 }
 
-test.beforeEach(async ({ page }) => {
-    await page.goto('/onderdelen/');
-});
-
 test('the buttons stop at both ends', async ({ page }) => {
-    const row = rowOf(page, FULL_ROW);
-    const previous = row.getByRole('button', { name: 'Vorige gerechten' });
-    const next = row.getByRole('button', { name: 'Volgende gerechten' });
-    await row.scrollIntoViewIfNeeded();
+    const row = await openPhotos(page);
+    const previous = row.getByRole('button', { name: 'Vorige foto’s' });
+    const next = row.getByRole('button', { name: 'Volgende foto’s' });
     await expect(previous).toBeDisabled();
     await expect(async () => {
         await next.click({ timeout: 1000 });
         await expect(next).toBeDisabled({ timeout: 100 });
     }).toPass();
     await expect(previous).toBeEnabled();
-    await expect(row.getByRole('link', { name: 'Calzone' })).toBeInViewport({
-        ratio: 1,
-    });
+    await expect(row.getByRole('listitem').last()).toBeInViewport();
     await expect(async () => {
         await previous.click({ timeout: 1000 });
         await expect(previous).toBeDisabled({ timeout: 100 });
     }).toPass();
-    await expect(
-        row.getByRole('link', { name: 'Pizza' }).first(),
-    ).toBeInViewport({ ratio: 1 });
+    await expect(row.getByRole('listitem').first()).toBeInViewport();
 });
 
 test('a row that fits has no buttons', async ({ page }) => {
-    const row = rowOf(page, SINGLE_CARD);
+    await page.goto(dishPage('burger-tractor'));
+    const row = rowOf(page, 'Onderdeel van dit pakket');
     await row.scrollIntoViewIfNeeded();
-    await expect(row.getByRole('button')).toHaveCount(0);
+    await expect(row.getByRole('button', { name: /pakketten$/ })).toHaveCount(
+        0,
+    );
 });
 
 test('a card out of view comes into view with the focus', async ({
-    browserName,
+    isMobile,
     page,
 }) => {
-    test.skip(browserName === 'webkit', 'Safari skips links with Tab');
-    const row = rowOf(page, FULL_ROW);
-    const last = row.getByRole('link', { name: 'Calzone' });
-    await row.getByRole('link', { exact: true, name: 'Pizza' }).focus();
-    await expect(last).not.toBeInViewport();
-    for (let step = 0; step < 7; step += 1) {
-        await page.keyboard.press('Tab');
-    }
-    await expect(last).toBeFocused();
+    test.skip(!isMobile, 'Both packages fit on a computer');
+    await page.goto(dishPage('limonade-vlierwolk'));
+    const row = rowOf(page, 'Onderdeel van deze pakketten');
+    await row.scrollIntoViewIfNeeded();
+    const last = row.getByRole('listitem').last().getByRole('link').first();
+    await expect(last).not.toBeInViewport({ ratio: 1 });
+    await last.focus();
     await expect(last).toBeInViewport({ ratio: 1 });
 });
 
@@ -65,7 +63,7 @@ test('a trackpad moves the row and leaves the page', async ({
     page,
 }) => {
     test.skip(isMobile, 'A phone has no trackpad');
-    const row = rowOf(page, FULL_ROW);
+    const row = await openPhotos(page);
     const first = row.getByRole('listitem').first();
     await first.hover();
     const before = await placeOf(first);

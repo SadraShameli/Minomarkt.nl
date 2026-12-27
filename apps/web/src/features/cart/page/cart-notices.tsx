@@ -71,7 +71,7 @@ export function CartNotices({
     }
 
     return (
-        <div className="mb-space-20 grid gap-space-12">
+        <div className="mb-space-16-20 grid gap-space-11-12">
             {openOrder && (
                 <Alert className={WIDE} variant="info">
                     <Icon name={IconName.Info} />
@@ -96,7 +96,7 @@ export function CartNotices({
                 <Alert className={WIDE} variant="info">
                     <Icon name={IconName.Calendar} />
                     <AlertContent className="gap-0">
-                        <strong className="text-20 leading-[1.25] font-extrabold">
+                        <strong className="text-18-20 leading-[1.25] font-extrabold">
                             {unbroken(preorderTitle(ordered) ?? '')}
                         </strong>
                         {unbroken(orderUntilText(ordered) ?? '')}

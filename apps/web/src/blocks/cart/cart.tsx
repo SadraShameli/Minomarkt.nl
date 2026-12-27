@@ -5,6 +5,7 @@ import * as z from 'zod';
 
 import { shownPackages } from '~/blocks/bundle/bundle';
 import { shownDishes } from '~/blocks/product-selection/product-selection';
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { PassedMessages } from '~/components/messages/passed-messages';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { HOME_ADDRESS } from '~/content/fields/address';
@@ -104,7 +105,7 @@ export async function Cart({
                             dishes={menu.dishes}
                             link={{
                                 title: 'Bekijk alle pakketten',
-                                url: '/pakketten/',
+                                url: PACKAGES_PAGE,
                             }}
                             packages={offered}
                             title={

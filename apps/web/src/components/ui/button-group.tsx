@@ -13,7 +13,7 @@ const buttonGroupVariants = cva(
                 horizontal:
                     '*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-pill! [&>[data-slot]~[data-slot]]:rounded-l-none',
                 vertical:
-                    'flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-corner-28! [&>[data-slot]~[data-slot]]:rounded-t-none',
+                    'flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-corner-24-28! [&>[data-slot]~[data-slot]]:rounded-t-none',
             },
         },
         defaultVariants: {
@@ -48,7 +48,7 @@ function ButtonGroupText({
         props: mergeProps<'div'>(
             {
                 className: cn(
-                    "flex items-center gap-2 rounded-pill bg-primary-100 px-space-20 text-17 font-bold [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-size-20",
+                    "flex items-center gap-2 rounded-pill bg-primary-100 px-space-16-20 text-16-17 font-bold [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-size-18-20",
                     className,
                 ),
             },

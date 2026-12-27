@@ -86,7 +86,7 @@ export function Departments({
                                 variant="tint"
                             >
                                 <h3
-                                    className="text-26 leading-none font-extrabold tracking-[-0.02em] text-balance focus-visible:rounded-sm narrow:text-[20px]"
+                                    className="text-23-26 leading-none font-extrabold tracking-[-0.02em] text-balance focus-visible:rounded-sm narrow:text-[20px]"
                                     tabIndex={-1}
                                 >
                                     {unbroken(name)}

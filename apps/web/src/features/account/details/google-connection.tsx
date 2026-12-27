@@ -8,18 +8,15 @@ import { useTransition } from 'react';
 
 import { GoogleColors } from '~/components/icons/brands';
 import { MessageType, showMessage } from '~/components/messages';
-import { NativeForm } from '~/components/page/native-form';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 import { submitGoogleStart } from '~/features/account/google/actions';
 import { answerInTime } from '~/lib/answer-in-time';
-import { cn } from '~/lib/utils';
 
 import { submitGoogleEnd } from './actions';
 import { followRefusal, showFault } from './follow-refusal';
 import { GOOGLE_DISCONNECTED } from './saved-text';
-import { googleEndWithoutScripts } from './without-scripts';
 
 export function GoogleConnection({
     customerId,
@@ -74,32 +71,24 @@ export function GoogleConnection({
                             : 'Nog niet gekoppeld aan je account.'}
                     </p>
                 </div>
-                <NativeForm
-                    action={googleEndWithoutScripts.bind(null, customerId)}
-                    onSend={() => {
+                <Button
+                    aria-disabled={isBusy}
+                    aria-label={
+                        isConnected
+                            ? 'Google-account ontkoppelen'
+                            : 'Google-account koppelen'
+                    }
+                    className="ml-auto max-desktop:px-4 max-desktop:text-[15px]"
+                    onClick={() => {
                         if (!isBusy) {
                             startWork(isConnected ? disconnect : connect);
                         }
                     }}
+                    size="sm"
+                    variant="secondary"
                 >
-                    <Button
-                        aria-disabled={isBusy}
-                        aria-label={
-                            isConnected
-                                ? 'Google-account ontkoppelen'
-                                : 'Google-account koppelen'
-                        }
-                        className={cn(
-                            'ml-auto max-desktop:px-4 max-desktop:text-[15px]',
-                            !isConnected && 'noscript:hidden',
-                        )}
-                        size="sm"
-                        type="submit"
-                        variant="secondary"
-                    >
-                        {isConnected ? 'Ontkoppelen' : 'Koppelen'}
-                    </Button>
-                </NativeForm>
+                    {isConnected ? 'Ontkoppelen' : 'Koppelen'}
+                </Button>
             </div>
         </AccountPart>
     );

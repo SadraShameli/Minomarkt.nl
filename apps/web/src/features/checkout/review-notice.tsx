@@ -14,7 +14,7 @@ export function ReviewNotice({
     readonly onRefuse: (isRefused: boolean) => void;
 }) {
     return (
-        <div className="col-span-full grid gap-space-10">
+        <div className="col-span-full grid gap-space-9-10">
             <p id={TEXT_ID}>
                 Na het afhalen vragen we je per e-mail één keer om een
                 beoordeling.

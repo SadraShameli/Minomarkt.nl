@@ -19,13 +19,13 @@ export const OPENING_TEXT =
     'mt-3 max-w-[33em] text-pretty short:mt-[9px] short:text-[16px] short:leading-[1.35] smallest:mt-1.5 smallest:leading-[1.3] desktop:mt-[clamp(14px,2.5svh,22px)] desktop:text-[20px]';
 
 export const OPENING_ACTIONS =
-    'mt-[clamp(14px,3svh,26px)] flex flex-wrap items-center gap-x-space-28 gap-y-2 smallest:mt-[9px]';
+    'mt-[clamp(14px,3svh,26px)] flex flex-wrap items-center gap-x-space-23-28 gap-y-2 smallest:mt-[9px]';
 
 const PANEL =
     'short:pb-[23px] smallest:pb-4 desktop:grid desktop:grid-cols-[minmax(0,1fr)_clamp(200px,31vw,440px)] desktop:items-center desktop:gap-x-6 desktop:pb-(--opening-foot) desktop:[--opening-foot:clamp(36px,8svh,72px)]';
 
 const FACTS =
-    'mt-space-20 flex flex-wrap gap-x-5 gap-y-[11px] rounded-[24px] bg-white p-4 text-primary-950 short:mt-3.5 short:py-3 smallest:mt-[11px] smallest:gap-x-4 smallest:gap-y-1 smallest:px-3.5 smallest:py-[11px] desktop:mt-[clamp(16px,3.5svh,32px)] desktop:w-fit desktop:gap-x-12 desktop:gap-y-4 desktop:rounded-[32px] desktop:px-8 desktop:py-[clamp(16px,2.8svh,26px)]';
+    'mt-space-16-20 flex flex-wrap gap-x-5 gap-y-[11px] rounded-[24px] bg-white p-4 text-primary-950 short:mt-3.5 short:py-3 smallest:mt-[11px] smallest:gap-x-4 smallest:gap-y-1 smallest:px-3.5 smallest:py-[11px] desktop:mt-[clamp(16px,3.5svh,32px)] desktop:w-fit desktop:gap-x-12 desktop:gap-y-4 desktop:rounded-[32px] desktop:px-8 desktop:py-[clamp(16px,2.8svh,26px)]';
 
 const MOMENT =
     'text-[clamp(21px,6.2vw,27px)] smallest:text-[20px] desktop:text-[min(clamp(28px,3.2vw,46px),5.5svh)]';
@@ -64,7 +64,7 @@ function Fact({
 }) {
     return (
         <div className={cn(isMoment && 'basis-full')}>
-            <dt className="text-16 smallest:text-[14px] smallest:leading-[1.3]">
+            <dt className="text-15-16 smallest:text-[14px] smallest:leading-[1.3]">
                 {label}
             </dt>
             <dd

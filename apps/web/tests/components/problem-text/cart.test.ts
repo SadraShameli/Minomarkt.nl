@@ -85,7 +85,7 @@ const TEXTS: readonly [ShopProblem, string][] = [
     [
         {
             code: 'too_many_attempts',
-            values: { limit: 'Ajax cart', waitSeconds: 60 },
+            values: { limit: 'Cart change', waitSeconds: 60 },
         },
         'Te veel aanvragen. Probeer het later opnieuw.',
     ],

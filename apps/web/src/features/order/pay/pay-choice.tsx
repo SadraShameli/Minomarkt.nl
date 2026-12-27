@@ -100,7 +100,7 @@ export function PayChoice({
 
     if (options.length === 0) {
         return (
-            <p className="text-18" role="status">
+            <p className="text-16-18" role="status">
                 Er zijn geen beschikbare betaalmethoden. Neem contact op of
                 probeer het later opnieuw.
             </p>
@@ -142,7 +142,7 @@ export function PayChoice({
                             {logo !== null && (
                                 <Image
                                     alt=""
-                                    className="h-size-30 w-auto"
+                                    className="h-size-28-30 w-auto"
                                     height={LOGO_HEIGHT}
                                     src={logo}
                                     unoptimized
@@ -152,7 +152,7 @@ export function PayChoice({
                         </FieldChoice>
                         {isCard && isCardOff && (
                             <p
-                                className="mt-1.5 px-space-18 text-17"
+                                className="mt-1.5 px-space-16-18 text-16-17"
                                 role="status"
                             >
                                 {CARD_NOT_POSSIBLE}

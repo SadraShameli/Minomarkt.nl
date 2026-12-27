@@ -18,9 +18,9 @@ import { flushSync } from 'react-dom';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { StepButtons } from '~/components/page/step-buttons';
+import { followFinger, isSwiped } from '~/lib/swipe';
 import { cn } from '~/lib/utils';
 import type { DishGroup, HomeDish } from '~/views/home/dish-groups';
-import { followFinger, isSwiped } from '~/views/parts/swipe';
 
 import { type CategoryChoice, DishCategories } from './dish-categories';
 import { DishDots } from './dish-dots';

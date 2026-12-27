@@ -3,7 +3,7 @@
         --typeset-size: 17px;
         --typeset-leading: 1.55;
         --typeset-flow: 16px;
-        --typeset-block-flow: var(--spacing-space-26);
+        --typeset-block-flow: var(--spacing-space-21-26);
         --typeset-h2-size: 27px;
         --typeset-h2-leading: 1;
         --typeset-h2-tracking: -0.03em;
@@ -14,7 +14,7 @@
         --typeset-h3-tracking: -0.02em;
         --typeset-h3-flow: 23px;
         --typeset-h3-under-h2: 16px;
-        --typeset-item-inset: var(--spacing-space-30);
+        --typeset-item-inset: var(--spacing-space-25-30);
         --typeset-dot-color: var(--color-primary-500);
         --typeset-dot-size: 10px;
         --typeset-dot-top: 0.58em;
@@ -53,9 +53,9 @@
         --typeset-h3-leading: 1.2;
         --typeset-h3-tracking: -0.01em;
         --typeset-h3-flow: 21px;
-        --typeset-h3-under-h2: var(--spacing-space-22);
+        --typeset-h3-under-h2: var(--spacing-space-18-22);
         --typeset-item-after: 8px;
-        --typeset-item-inset: var(--spacing-space-28);
+        --typeset-item-inset: var(--spacing-space-23-28);
         --typeset-dot-color: var(--color-primary-600);
         --typeset-dot-size: 9px;
         --typeset-dot-top: 0.62em;
@@ -82,7 +82,7 @@
 
     .typeset-answer {
         --typeset-size: 1em;
-        --typeset-flow: var(--spacing-space-10);
+        --typeset-flow: var(--spacing-space-9-10);
 
         line-height: inherit;
     }
@@ -184,7 +184,7 @@
 
         &:where(ul, ol) {
             display: grid;
-            gap: var(--spacing-space-10);
+            gap: var(--spacing-space-9-10);
             grid-template-columns: minmax(0, 1fr);
         }
 
@@ -214,7 +214,7 @@
 
         &:where(ol > li) {
             counter-increment: typeset-step;
-            padding-inline-start: var(--spacing-space-40);
+            padding-inline-start: var(--spacing-space-33-40);
         }
 
         &:where(ol > li)::before {
@@ -224,7 +224,7 @@
         }
 
         &:where(li > *) {
-            margin-block-start: var(--spacing-space-10);
+            margin-block-start: var(--spacing-space-9-10);
         }
 
         &:where(.nestedListItem) {
@@ -252,7 +252,7 @@
 
         &:where(pre) {
             background-color: var(--color-primary-100);
-            border-radius: var(--radius-corner-24);
+            border-radius: var(--radius-corner-21-24);
             overflow-x: auto;
             padding: 20px;
         }
@@ -264,7 +264,7 @@
 
         &:where(blockquote) {
             background-color: var(--color-primary-100);
-            border-radius: var(--radius-corner-28);
+            border-radius: var(--radius-corner-24-28);
             font-size: 1.1em;
             font-weight: 700;
             line-height: 1.35;
@@ -276,14 +276,14 @@
         }
 
         &:where(blockquote p + p) {
-            margin-block-start: var(--spacing-space-10);
+            margin-block-start: var(--spacing-space-9-10);
         }
 
         &:where(cite) {
             display: block;
-            font-size: var(--text-16);
+            font-size: var(--text-15-16);
             font-weight: 500;
-            margin-block-start: var(--spacing-space-12);
+            margin-block-start: var(--spacing-space-11-12);
         }
 
         &:where(hr) {
@@ -291,11 +291,11 @@
             border: 0;
             border-radius: var(--radius-pill);
             height: 2px;
-            margin-block: var(--spacing-space-36);
+            margin-block: var(--spacing-space-30-36);
         }
 
         &:where(img, video, iframe) {
-            border-radius: var(--radius-corner-28);
+            border-radius: var(--radius-corner-24-28);
             display: block;
             height: auto;
             max-width: 100%;
@@ -309,9 +309,9 @@
 
         &:where(figcaption, caption) {
             color: var(--color-primary-900);
-            font-size: var(--text-16);
+            font-size: var(--text-15-16);
             line-height: 1.4;
-            margin-block-start: var(--spacing-space-10);
+            margin-block-start: var(--spacing-space-9-10);
             text-align: start;
         }
 
@@ -352,26 +352,26 @@
         &:where(table) {
             background-color: var(--color-primary-100);
             border-collapse: separate;
-            border-radius: var(--radius-corner-24);
+            border-radius: var(--radius-corner-21-24);
             border-spacing: 0;
-            font-size: var(--text-17);
+            font-size: var(--text-16-17);
             line-height: 1.35;
             overflow: hidden;
             width: 100%;
         }
 
         &:where(th, td) {
-            padding: var(--spacing-space-13) var(--spacing-space-14);
+            padding: var(--spacing-space-11-13) var(--spacing-space-12-14);
             text-align: start;
             vertical-align: top;
         }
 
         &:where(:is(th, td):first-child) {
-            padding-inline-start: var(--spacing-space-22);
+            padding-inline-start: var(--spacing-space-18-22);
         }
 
         &:where(:is(th, td):last-child) {
-            padding-inline-end: var(--spacing-space-22);
+            padding-inline-end: var(--spacing-space-18-22);
         }
 
         &:where(thead th) {

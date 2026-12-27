@@ -112,7 +112,7 @@ export function RequestForm({
                         )}
                         {SEND_TEXTS[form]}
                     </Button>
-                    <p className="col-span-full text-16 leading-[1.4] text-pretty">
+                    <p className="col-span-full text-15-16 leading-[1.4] text-pretty">
                         We gebruiken je gegevens alleen om contact op te nemen.
                         Zie ons{' '}
                         <a

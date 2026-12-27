@@ -22,8 +22,8 @@ export default async function OwnDataPage({ searchParams }: OwnDataPageProps) {
         notFound();
     }
     return (
-        <main className="flex flex-col gap-space-24 px-gutter py-panel">
-            <h1 className="text-32 font-extrabold desktop:text-48">
+        <main className="flex flex-col gap-space-20-24 px-gutter py-panel">
+            <h1 className="text-27-32 font-extrabold desktop:text-40-48">
                 Mijn gegevens
             </h1>
             <p>

@@ -4,6 +4,7 @@ import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import type { TrailLink } from '~/components/page/trail';
 import { environment } from '~/environment';
 import {
@@ -16,7 +17,10 @@ import { readSettings } from '~/server/shop';
 import { readShopFacts } from '~/views/parts/read-shop-facts';
 import { answerOrNull } from '~/views/parts/shop-answer';
 
-const ORDER_PAGE: Crumb = { address: '/producten/', name: 'Eten bestellen' };
+const ORDER_PAGE: Crumb = {
+    address: USUAL_ADDRESSES.order,
+    name: 'Eten bestellen',
+};
 const PRIVACY_ADDRESS = '/privacybeleid/';
 
 export function answered<Result extends object>(

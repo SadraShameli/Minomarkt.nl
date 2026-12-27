@@ -12,6 +12,10 @@ import { cache } from 'react';
 import * as z from 'zod';
 
 import type { DrawingName } from '~/components/drawings/names';
+import {
+    PACKAGES_PAGE,
+    USUAL_ADDRESSES,
+} from '~/components/frame/page-addresses';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import {
     addressOfSelection,
@@ -36,8 +40,6 @@ import type { SuggestionPrices } from './suggestion-list';
 
 const FAVOURITES_BLOCK = 'product-selection';
 const MOST_FAVOURITES = 6;
-const PACKAGES_ADDRESS = '/pakketten/';
-const ORDER_PAGE = '/producten/';
 
 const NO_MENU: Menu = {
     categories: [],
@@ -147,7 +149,7 @@ export const readSearchCategories = cache(
             readMenuOrNothing(),
             readPageLinks(),
         ]);
-        const orderPage = order?.address ?? ORDER_PAGE;
+        const orderPage = order?.address ?? USUAL_ADDRESSES.order;
         const [, ...rows] = categoryRows(menu, listedDishes(menu));
         const cards = rows.map(({ categories, count, name, photo }) => ({
             count: dishCountText(count, categories, menu.categories),
@@ -170,7 +172,7 @@ export const readSearchCategories = cache(
                 count: `${packages.length} ${packages.length === 1 ? 'pakket' : 'pakketten'}`,
                 name: 'Pakketten',
                 photo: pictured?.squarePhoto ?? pictured?.photo ?? null,
-                url: PACKAGES_ADDRESS,
+                url: PACKAGES_PAGE,
             },
         ];
     },

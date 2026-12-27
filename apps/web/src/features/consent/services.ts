@@ -109,7 +109,7 @@ export const SERVICES: readonly ConsentService[] = [
             ),
             cookie(
                 'mino_messages',
-                'Brengt een bericht naar de volgende pagina, zoals wat er na het inloggen in je winkelmandje veranderde',
+                'Brengt een bericht naar de volgende pagina, zoals wat er na het inloggen of opnieuw bestellen in je winkelmandje veranderde',
                 'Tot je het hebt gezien, hooguit 10 minuten',
             ),
             cookie(
@@ -127,11 +127,6 @@ export const SERVICES: readonly ConsentService[] = [
                 'mino-checkout-draft',
                 'Bewaart wat je bij het afrekenen invult',
                 'Tot je bestelt of het tabblad sluit',
-            ),
-            inTab(
-                'mino-order-again',
-                'Bewaart wat er bij opnieuw bestellen in je winkelmandje kwam',
-                'Tot je winkelmandje het toont, of tot je het tabblad sluit',
             ),
             inTab(
                 'mino-order-again-*',

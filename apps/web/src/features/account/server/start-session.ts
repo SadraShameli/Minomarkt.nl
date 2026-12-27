@@ -4,10 +4,10 @@ import { BrowserEventName } from '@minomarkt/shared/shapes/measuring';
 import type { Session, SignedIn } from '@minomarkt/shared/shapes/sign-in';
 import { cookies, headers } from 'next/headers';
 
+import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import { STAFF_SESSION } from '~/content/sign-in/cookies';
 import { joinCart } from '~/features/cart/server/join-cart';
 import { flashCookie } from '~/features/measuring';
-import { messageCookie } from '~/features/order-again/message-cookie';
 import { writeSession } from '~/server/session';
 
 export function keepSession({ keepUntil, token }: Session): Promise<void> {
@@ -19,11 +19,10 @@ export function keepSession({ keepUntil, token }: Session): Promise<void> {
 
 export async function enterSession(session: Session): Promise<void> {
     await keepSession(session);
-    const messages = messageCookie(await joinCart());
-    if (messages !== null) {
-        const store = await cookies();
-        store.set(messages.name, messages.value, messages.options);
-    }
+    await passMessages(
+        (await joinCart()).map((text) => ({ kind: 'info', text })),
+        PassedFor.NextVisit,
+    );
 }
 
 export async function startSession(signedIn: SignedIn): Promise<void> {

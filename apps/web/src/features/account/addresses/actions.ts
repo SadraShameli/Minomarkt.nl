@@ -12,17 +12,6 @@ import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import * as z from 'zod';
 
-import { goWithMessages } from '~/components/messages/pass-messages';
-import type { PassedMessage } from '~/components/messages/passed-message';
-import { readText } from '~/features/account/form-text';
-import {
-    doneMessage,
-    faultMessage,
-} from '~/features/account/frame/refusal-message';
-import {
-    accountAddress,
-    AccountSection,
-} from '~/features/account/frame/sections';
 import {
     addAddress,
     changeAddress,
@@ -31,19 +20,11 @@ import {
     removeAddress,
 } from '~/server/shop';
 
-import {
-    ADDRESS_REMOVED,
-    ADDRESS_SAVED,
-    type AddressAnswer,
-    AddressResult,
-    DEFAULT_CHANGED,
-    OTHER_CUSTOMER,
-} from './answers';
+import { type AddressAnswer, AddressResult } from './answers';
 import {
     ADDRESS_TEXTS,
     AddressEntry,
     CheckedAddress,
-    entryOf,
     faultTextsOf,
 } from './schema';
 
@@ -56,11 +37,6 @@ const SentAddress = z.object({
     owner: Id,
 });
 export type SentAddress = z.infer<typeof SentAddress>;
-
-export interface AddressFormState {
-    readonly answer: AddressAnswer | null;
-    readonly entry: AddressEntry | null;
-}
 
 const REFUSED: AddressAnswer = { result: AddressResult.Refused };
 
@@ -154,72 +130,4 @@ export async function searchAddress(
     return parsed.success
         ? findAddress(parsed.data)
         : { code: ProblemCode.PostcodeInvalid, values: {} };
-}
-
-function entryFrom(data: FormData): AddressEntry {
-    const names = Object.keys(entryOf(null));
-    return AddressEntry.parse({
-        ...Object.fromEntries(
-            names.map((name) => [name, readText(data, name)]),
-        ),
-        is_default_shipping: data.has('is_default_shipping'),
-    });
-}
-
-function chosenFrom(data: FormData): ChosenAddress {
-    return { id: readText(data, 'id'), owner: readText(data, 'owner') };
-}
-
-function messagesOf(
-    { result }: AddressAnswer,
-    doneText: string,
-): PassedMessage[] {
-    switch (result) {
-        case AddressResult.Done: {
-            return [doneMessage(doneText)];
-        }
-        case AddressResult.OtherCustomer: {
-            return [faultMessage(OTHER_CUSTOMER)];
-        }
-        case AddressResult.SignedOut: {
-            return [];
-        }
-        default: {
-            return [faultMessage()];
-        }
-    }
-}
-
-function goToAddresses(
-    answer: AddressAnswer,
-    doneText: string,
-): Promise<never> {
-    return goWithMessages(
-        accountAddress(AccountSection.Addresses),
-        messagesOf(answer, doneText),
-    );
-}
-
-export async function submitAddressWithoutScripts(
-    _earlier: AddressFormState,
-    data: FormData,
-): Promise<AddressFormState> {
-    const entry = entryFrom(data);
-    const { id, owner } = chosenFrom(data);
-    const answer = await submitAddress({ entry, id: id || null, owner });
-    if (
-        answer.result === AddressResult.Faults ||
-        answer.result === AddressResult.Refused
-    ) {
-        return { answer, entry };
-    }
-    return goToAddresses(answer, ADDRESS_SAVED);
-}
-
-export async function removeWithoutScripts(data: FormData): Promise<void> {
-    await goToAddresses(await submitRemoval(chosenFrom(data)), ADDRESS_REMOVED);
-}
-
-export async function makeDefaultWithoutScripts(data: FormData): Promise<void> {
-    await goToAddresses(await submitDefault(chosenFrom(data)), DEFAULT_CHANGED);
 }

@@ -25,7 +25,7 @@ import { cn } from '~/lib/utils';
 import { PointsPizza } from './points-pizza';
 
 const TILE =
-    'group/tile relative flex gap-space-16 overflow-clip rounded-[24px] desktop:items-end desktop:rounded-[32px]';
+    'group/tile relative flex gap-space-14-16 overflow-clip rounded-[24px] desktop:items-end desktop:rounded-[32px]';
 
 const SMALL_TILE =
     'min-h-19 items-center bg-white px-4 py-3.5 desktop:col-span-4 desktop:min-h-50 desktop:px-8 desktop:py-7';
@@ -123,7 +123,7 @@ function Tile({
                         className={cn(
                             'mt-1 block desktop:mt-2',
                             isLarge
-                                ? 'text-18'
+                                ? 'text-16-18'
                                 : 'text-[16px] desktop:text-[18px]',
                         )}
                     >

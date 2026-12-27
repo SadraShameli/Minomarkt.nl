@@ -15,9 +15,10 @@ import {
     RestoreLineInput,
     SetPointsInput,
 } from '@minomarkt/shared/shapes/cart';
+import { redirect } from 'next/navigation';
 import * as z from 'zod';
 
-import { goWithMessages } from '~/components/messages/pass-messages';
+import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { addedText } from '~/features/cart/added-text';
 import type { CartAnswer } from '~/features/cart/cart-answer';
@@ -106,7 +107,11 @@ export async function submitDishForm(form: FormData): Promise<void> {
         key: randomUUID(),
         pieces,
     });
-    await goWithMessages('/cart/', [messageAfter(answer, dishId, pieces)]);
+    await passMessages(
+        [messageAfter(answer, dishId, pieces)],
+        PassedFor.NextPage,
+    );
+    redirect('/cart/');
 }
 
 export async function submitPackage(

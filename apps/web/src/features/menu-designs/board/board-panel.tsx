@@ -7,7 +7,7 @@ export function BoardPanel(
 ) {
     return (
         <Panel
-            className="min-[1001px]:col-start-1 min-[1001px]:row-start-2 min-[1001px]:min-h-[calc(100dvh-280px)] min-[1001px]:pt-[calc(var(--radius-panel)+var(--spacing-space-64))] min-[1001px]:pr-[calc(var(--spacing-gutter)+var(--receipt-room))]"
+            className="min-[1001px]:col-start-1 min-[1001px]:row-start-2 min-[1001px]:min-h-[calc(100dvh-280px)] min-[1001px]:pt-[calc(var(--radius-panel)+var(--spacing-space-52-64))] min-[1001px]:pr-[calc(var(--spacing-gutter)+var(--receipt-room))]"
             {...props}
         />
     );

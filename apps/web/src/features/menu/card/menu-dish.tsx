@@ -35,7 +35,7 @@ interface PriceProps {
 }
 
 const PRICE =
-    'grid min-h-size-48 min-w-[72px] content-center place-items-center rounded-corner-24 px-[9px] py-1 text-[16px] leading-[1.1] font-extrabold tabular-nums desktop:min-w-24 desktop:px-3 desktop:text-[19px]';
+    'grid min-h-size-44-48 min-w-[72px] content-center place-items-center rounded-corner-21-24 px-[9px] py-1 text-[16px] leading-[1.1] font-extrabold tabular-nums desktop:min-w-24 desktop:px-3 desktop:text-[19px]';
 const PRICE_OF_SIZE =
     'max-desktop:flex max-desktop:min-w-0 max-desktop:items-center max-desktop:justify-center max-desktop:gap-[5px] max-desktop:px-1 max-desktop:py-0 max-[374px]:gap-1 max-[374px]:text-[15px] large-text:justify-between large-text:gap-3 large-text:px-4 large-text:py-1';
 const QUIET_TEXT =
@@ -108,7 +108,7 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
     return (
         <Enter
             className={cn(
-                'relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-[9px] border-t-2 border-(--menu-line) py-space-14 desktop:min-h-23 desktop:gap-x-5 desktop:gap-y-1 large-text:grid-cols-1',
+                'relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-[9px] border-t-2 border-(--menu-line) py-space-12-14 desktop:min-h-23 desktop:gap-x-5 desktop:gap-y-1 large-text:grid-cols-1',
                 hasSizes && 'max-desktop:grid-cols-1',
                 isTwoColumns &&
                     'desktop:items-start min-[1361px]:min-h-19 min-[1361px]:items-center',
@@ -118,9 +118,9 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
             {...{ [DISH_MARK]: dish.id }}
         >
             <div>
-                <h3 className="flex flex-wrap items-center gap-x-space-10 gap-y-[3px] text-[18px] leading-[1.15] font-extrabold tracking-[-0.015em] desktop:text-[22px]">
+                <h3 className="flex flex-wrap items-center gap-x-space-9-10 gap-y-[3px] text-[18px] leading-[1.15] font-extrabold tracking-[-0.015em] desktop:text-[22px]">
                     <Link
-                        className="flex-[1_0_100%] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:inset-x-[-12px] focus-visible:after:inset-y-[5px] focus-visible:after:rounded-corner-16 focus-visible:after:outline-3 focus-visible:after:outline-(--focus-ring,var(--color-primary-700))"
+                        className="flex-[1_0_100%] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:inset-x-[-12px] focus-visible:after:inset-y-[5px] focus-visible:after:rounded-corner-14-16 focus-visible:after:outline-3 focus-visible:after:outline-(--focus-ring,var(--color-primary-700))"
                         href={`/product/${dish.address}/`}
                         onNavigate={(event) => {
                             if (isOrderable) {
@@ -137,7 +137,7 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
                         const { icon, text } = LABELS[label];
                         return (
                             <span
-                                className="inline-flex items-center gap-[5px] text-15 leading-none font-semibold tracking-normal whitespace-nowrap text-(--menu-quiet) [&_svg]:size-size-16"
+                                className="inline-flex items-center gap-[5px] text-14-15 leading-none font-semibold tracking-normal whitespace-nowrap text-(--menu-quiet) [&_svg]:size-size-14-16"
                                 key={label}
                             >
                                 {icon}
@@ -179,7 +179,7 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
                     ))}
                 </div>
             ) : (
-                <p className="text-16 leading-[1.2] font-semibold text-(--menu-quiet) max-desktop:col-span-full desktop:max-w-[12ch] desktop:text-right">
+                <p className="text-15-16 leading-[1.2] font-semibold text-(--menu-quiet) max-desktop:col-span-full desktop:max-w-[12ch] desktop:text-right">
                     Tijdelijk niet beschikbaar
                 </p>
             )}

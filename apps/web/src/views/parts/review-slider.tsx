@@ -10,13 +10,13 @@ import { Easing, type MotionStyle } from '~/components/motion/timing';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { StepButtons } from '~/components/page/step-buttons';
 import { Photo } from '~/components/photo/photo';
+import { followFinger, isSwiped } from '~/lib/swipe';
 import { unbroken } from '~/lib/unbroken';
 import { useIsMobile } from '~/lib/use-mobile';
 import { cn } from '~/lib/utils';
 
 import { PanelTitle } from './panel-title';
 import type { ShownQuote } from './quotes-of';
-import { followFinger, isSwiped } from './swipe';
 
 const NAMES = {
     next: 'Volgende beoordeling',
@@ -27,7 +27,7 @@ const PHOTO_SHAPE = 1.5;
 const PHOTO_SIZES = '(max-width: 50em) 156px, min(40vw - 54px, 518px)';
 
 const ITEM =
-    'grid grid-cols-[minmax(0,1fr)_var(--spacing-size-104)] items-center gap-x-[11px] gap-y-[9px] border-b-2 border-primary-300 py-4 last:border-0 desktop:col-start-1 desktop:row-start-1 desktop:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desktop:grid-rows-[1fr_auto_auto_1fr] desktop:gap-x-16 desktop:gap-y-0 desktop:border-0 desktop:py-0 motion-safe:desktop:transition-[opacity,visibility] motion-safe:desktop:duration-350 noscript:visible! noscript:row-auto! noscript:opacity-100! noscript:not-first:mt-space-48';
+    'grid grid-cols-[minmax(0,1fr)_var(--spacing-size-90-104)] items-center gap-x-[11px] gap-y-[9px] border-b-2 border-primary-300 py-4 last:border-0 desktop:col-start-1 desktop:row-start-1 desktop:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desktop:grid-rows-[1fr_auto_auto_1fr] desktop:gap-x-16 desktop:gap-y-0 desktop:border-0 desktop:py-0 motion-safe:desktop:transition-[opacity,visibility] motion-safe:desktop:duration-350 noscript:visible! noscript:row-auto! noscript:opacity-100! noscript:not-first:mt-space-39-48';
 
 const FOLLOWS_FINGER =
     'translate-x-(--review-drag,0px) transition-[translate] duration-300 ease-soft in-data-dragged:transition-none';
@@ -149,7 +149,7 @@ export function ReviewSlider({
 
     return (
         <div className="relative">
-            <div className="flex items-center justify-between gap-4 desktop:gap-space-32 large-text:flex-wrap">
+            <div className="flex items-center justify-between gap-4 desktop:gap-space-26-32 large-text:flex-wrap">
                 <PanelTitle className="min-w-0 large-text:flex-[1_0_100%]">
                     {title}
                 </PanelTitle>
@@ -201,7 +201,7 @@ export function ReviewSlider({
                 ))}
             </Enter>
             {(link !== null || googleUrl !== '') && (
-                <div className="mt-3.5 flex flex-wrap items-center gap-x-space-28 gap-y-space-16 desktop:mt-8 low:mt-2">
+                <div className="mt-3.5 flex flex-wrap items-center gap-x-space-23-28 gap-y-space-14-16 desktop:mt-8 low:mt-2">
                     {link && <ArrowLink link={link} />}
                     {googleUrl !== '' && (
                         <ArrowLink

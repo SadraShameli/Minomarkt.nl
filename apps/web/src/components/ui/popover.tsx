@@ -6,7 +6,7 @@ import * as React from 'react';
 import { cn } from '~/lib/utils';
 
 const popoverStyle =
-    'origin-(--transform-origin) rounded-corner-28 bg-popover text-17 font-medium text-popover-foreground shadow-popover outline-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none';
+    'origin-(--transform-origin) rounded-corner-24-28 bg-popover text-16-17 font-medium text-popover-foreground shadow-popover outline-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none';
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
     return <PopoverPrimitive.Root data-slot="popover" {...props} />;
@@ -41,7 +41,7 @@ function PopoverContent({
                     data-slot="popover-content"
                     className={cn(
                         popoverStyle,
-                        'flex w-[min(340px,calc(100vw-40px))] flex-col gap-2 p-space-16',
+                        'flex w-[min(340px,calc(100vw-40px))] flex-col gap-2 p-space-14-16',
                         className,
                     )}
                     {...props}
@@ -65,7 +65,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
     return (
         <PopoverPrimitive.Title
             data-slot="popover-title"
-            className={cn('text-20 leading-tight font-extrabold', className)}
+            className={cn('text-18-20 leading-tight font-extrabold', className)}
             {...props}
         />
     );

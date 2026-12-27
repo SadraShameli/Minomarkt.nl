@@ -54,7 +54,7 @@ export function ShopLayer({
             anchor={SHOP_ANCHOR}
             className={cn(
                 PANEL,
-                isTextOnly ? 'max-desktop:pt-below-112' : 'max-desktop:pt-0',
+                isTextOnly ? 'max-desktop:pt-below-97-112' : 'max-desktop:pt-0',
             )}
         >
             {photo && <HalfPagePhoto className={PHOTO} photo={photo} />}

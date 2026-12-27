@@ -47,21 +47,19 @@ function pictureOf(screen: BoardScreen, theme: ScreenTheme): FileToMake {
 function documentOf(
     address: string,
     screens: readonly BoardScreen[],
-    { isOneScreen, theme }: Pick<DownloadRequest, 'isOneScreen' | 'theme'>,
+    theme: ScreenTheme,
 ): FileToMake {
-    const nameWith = (screen: string | null): string =>
-        menuFileName({ address, screen, theme, type: FileType.Pdf });
-    const [first] = isOneScreen ? screens : [];
+    const name = menuFileName({
+        address,
+        screen: null,
+        theme,
+        type: FileType.Pdf,
+    });
 
-    return {
-        address: addressOf(nameWith(null), screens, theme),
-        name: nameWith(first?.key ?? null),
-        screens,
-    };
+    return { address: addressOf(name, screens, theme), name, screens };
 }
 
 export function filesToMake({
-    isOneScreen,
     printKinds,
     screens,
     theme,
@@ -77,7 +75,7 @@ export function filesToMake({
     return [
         ...pictures.map((screen) => pictureOf(screen, theme)),
         ...Array.from(documents, ([address, own]) =>
-            documentOf(address, own, { isOneScreen, theme }),
+            documentOf(address, own, theme),
         ),
     ];
 }

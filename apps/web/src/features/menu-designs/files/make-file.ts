@@ -11,7 +11,6 @@ import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 import { designPagePath, PageFaultKind, readFault } from './design-page';
 import { type FileFault, NOT_MADE, photoFault } from './file-fault';
 import type { KnownDesign, MenuFile } from './file-names';
-import { fingerprintOf, makeOnce } from './file-store';
 
 const RENDER_WAITS_MS = 25_000;
 
@@ -21,13 +20,10 @@ type FileAnswer =
     | { readonly content: Uint8Array<ArrayBuffer>; readonly fault: null }
     | { readonly content: null; readonly fault: FileFault };
 
-let latest: Promise<unknown> = Promise.resolve();
-
 class UnmadeFile extends Error {
     public constructor(
         public readonly fault: FileFault,
         text: string,
-        public readonly isFinal: boolean,
         options?: ErrorOptions,
     ) {
         super(text, options);
@@ -57,7 +53,6 @@ async function readRefusal(response: Response): Promise<UnmadeFile> {
     return new UnmadeFile(
         fault?.kind === PageFaultKind.Photo ? photoFault(fault.name) : NOT_MADE,
         `The render service answered ${response.status}: ${text}`,
-        fault !== null,
     );
 }
 
@@ -83,36 +78,15 @@ async function askRender(
     } catch (error) {
         throw error instanceof UnmadeFile
             ? error
-            : new UnmadeFile(
-                  NOT_MADE,
-                  'The render service gave no file.',
-                  false,
-                  { cause: error },
-              );
+            : new UnmadeFile(NOT_MADE, 'The render service gave no file.', {
+                  cause: error,
+              });
     }
-}
-
-async function tryTwice<Made>(make: () => Promise<Made>): Promise<Made> {
-    try {
-        return await make();
-    } catch (error) {
-        if (!(error instanceof UnmadeFile) || error.isFinal) {
-            throw error;
-        }
-        console.warn('A menu file is tried once more.', error);
-        return make();
-    }
-}
-
-function afterOthers<Made>(make: () => Promise<Made>): Promise<Made> {
-    const made = latest.then(make);
-    latest = made.catch(() => undefined);
-    return made;
 }
 
 export async function makeMenuFile(
     file: MenuFile,
-    { designs, menu }: LoadedDesigns,
+    { designs }: LoadedDesigns,
 ): Promise<FileAnswer> {
     const design = designs.find(({ address }) => address === file.address);
     if (design === undefined) {
@@ -122,25 +96,16 @@ export async function makeMenuFile(
         format: { heightPx, page, pictureScale, widthPx },
     } = DESIGNS[design.key];
     const path = designPagePath(file);
-    const make = () =>
-        file.type === FileType.Pdf && page !== null
-            ? askRender('pdf', { paper: page, path })
-            : askRender('image', {
-                  path,
-                  scale: pictureScale,
-                  size: { heightPx, widthPx },
-              });
-    const fingerprint = fingerprintOf({
-        design,
-        file,
-        menu,
-        release: environment.SHOP_COMMIT,
-    });
     try {
         return {
-            content: await makeOnce(fingerprint, () =>
-                afterOthers(() => tryTwice(make)),
-            ),
+            content:
+                file.type === FileType.Pdf && page !== null
+                    ? await askRender('pdf', { paper: page, path })
+                    : await askRender('image', {
+                          path,
+                          scale: pictureScale,
+                          size: { heightPx, widthPx },
+                      }),
             fault: null,
         };
     } catch (error) {

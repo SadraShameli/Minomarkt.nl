@@ -35,6 +35,8 @@ const MOST_TRIES = 4;
 
 const tokenAnswer = z.object({ token: z.string() });
 
+const linkAnswer = z.object({ address: z.string() });
+
 const signInAnswer = z.object({
     mfa_challenge: z.object({ id: z.string() }).optional(),
     token: z.string(),
@@ -183,4 +185,20 @@ export async function signInStaff(
         name: person,
         password: passwordOf(person),
     });
+}
+
+export async function signInAtSite(request: APIRequestContext): Promise<void> {
+    const start = await request.get(
+        new URL('/staff/start', readSetting('SITE_ADDRESS')).href,
+        { maxRedirects: 0 },
+    );
+    const state = start.headers().location?.split('/').at(-1);
+    const { address } = await answerOf(
+        await request.post(
+            `${readSetting('DASHBOARD_ADDRESS')}/admin/shop/content-link`,
+            { data: { state } },
+        ),
+        linkAnswer,
+    );
+    await request.get(address, { maxRedirects: 0 });
 }

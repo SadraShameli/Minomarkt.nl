@@ -63,6 +63,7 @@ These sentences are not in the shop today.
 | Changing an order while the bank still checks | "Je betaling wordt nog gecontroleerd. Wacht even, of annuleer eerst." |
 | Paying online, and no answer came | "Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw betaalt." |
 | Changing the cart, also in another tab, while an order is still being paid: the question and its buttons | "Je hebt een bestelling die je nog niet hebt betaald." "Wil je die annuleren en je winkelmandje aanpassen?" "Verder met betalen" "Annuleren en aanpassen" |
+| The pages of the account, in a browser without scripts | "Voor je account heeft deze pagina JavaScript nodig. Zet het aan en probeer het opnieuw." |
 | The page to pay, in a browser without scripts | "Voor betalen heeft deze pagina JavaScript nodig. Zet het aan, of bel ons op `<telefoon>`." |
 | An old order that somebody else collects | "Wie haalt op" |
 
@@ -161,6 +162,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | An order that was to be paid in the shop and was never picked up no longer counts as "still to receive". The same goes for an amount that was still open after you changed a paid order | That money will not come, so there is no VAT to pay over it |
 | A refund that failed later is no longer counted as paid back, and money taken back by a bank has its own line | Otherwise the figures do not match your bank |
 | The tax report counts from saved amounts and can be compared with Mollie | So a report never changes afterwards. The bookkeeper still has to answer three questions |
+| Only signed-in staff can download the menu designs; looking stays open, and a screen from close by is a plain picture that the browser zooms | Making a file costs the server work, and no visitor needs one |
 | Menu files for print hold real letters instead of a picture, and are made on the server | Sharper on paper, and they come out right on an old phone |
 | Reviews can no longer be switched off for one dish | Every dish on the site has them on today |
 | A product tag such as "Pittig" has no text of its own to fill in. Its page keeps the sentence that the shop makes | The only tag page of today shows that same sentence |

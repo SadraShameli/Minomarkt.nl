@@ -90,7 +90,7 @@ function StockAlertForm({ dishId }: { readonly dishId: string }) {
     return (
         <form
             aria-busy={isSubmitting}
-            className="grid gap-space-20 noscript:hidden"
+            className="grid gap-space-16-20 noscript:hidden"
             method="post"
             noValidate
             onSubmit={(event) => {

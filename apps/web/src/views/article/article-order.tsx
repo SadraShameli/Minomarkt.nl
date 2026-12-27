@@ -25,7 +25,7 @@ export function ArticleOrder({
 }: ArticleOrderProps) {
     return (
         <Panel tone={PanelTone.Sand}>
-            <div className="grid gap-x-space-20 gap-y-space-12 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
+            <div className="grid gap-x-space-16-20 gap-y-space-11-12 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
                 <div>
                     <SplitTitle className="text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,14vw)]">
                         {title}

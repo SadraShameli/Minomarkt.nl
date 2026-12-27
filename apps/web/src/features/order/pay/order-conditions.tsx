@@ -58,7 +58,7 @@ export function OrderConditions({
     readonly totalCents: number;
 }) {
     return (
-        <div className="mt-space-20 grid gap-1.5 text-17 leading-[1.4]">
+        <div className="mt-space-16-20 grid gap-1.5 text-16-17 leading-[1.4]">
             {pickup !== null && <p>Afhalen op {pickupText(pickup)}.</p>}
             {totalCents > 0 && chosen !== null && (
                 <p>Je betaalt {wayInSentence(chosen)}.</p>

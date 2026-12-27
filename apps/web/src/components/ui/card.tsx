@@ -17,7 +17,7 @@ function Card({
             data-size={size}
             data-variant={variant}
             className={cn(
-                'group/card flex flex-col gap-space-20 rounded-[28px] bg-white px-4 py-5 text-primary-950 data-[size=sm]:gap-space-14 data-[size=sm]:rounded-corner-28 data-[size=sm]:p-space-20 data-[variant=tint]:bg-primary-100 desktop:data-[size=default]:rounded-[36px] desktop:data-[size=default]:p-9',
+                'group/card flex flex-col gap-space-16-20 rounded-[28px] bg-white px-4 py-5 text-primary-950 data-[size=sm]:gap-space-12-14 data-[size=sm]:rounded-corner-24-28 data-[size=sm]:p-space-16-20 data-[variant=tint]:bg-primary-100 desktop:data-[size=default]:rounded-[36px] desktop:data-[size=default]:p-9',
                 className,
             )}
             {...props}
@@ -30,7 +30,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="card-header"
             className={cn(
-                'grid auto-rows-min items-start gap-x-space-14 gap-y-1.5 has-data-[slot=card-action]:grid-cols-[1fr_auto]',
+                'grid auto-rows-min items-start gap-x-space-12-14 gap-y-1.5 has-data-[slot=card-action]:grid-cols-[1fr_auto]',
                 className,
             )}
             {...props}
@@ -43,7 +43,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="card-title"
             className={cn(
-                'text-26 leading-[1.1] font-extrabold tracking-[-0.02em] text-balance group-data-[size=sm]/card:text-22',
+                'text-23-26 leading-[1.1] font-extrabold tracking-[-0.02em] text-balance group-data-[size=sm]/card:text-20-22',
                 className,
             )}
             {...props}
@@ -83,7 +83,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="card-footer"
             className={cn(
-                'flex flex-wrap items-center gap-space-14',
+                'flex flex-wrap items-center gap-space-12-14',
                 className,
             )}
             {...props}

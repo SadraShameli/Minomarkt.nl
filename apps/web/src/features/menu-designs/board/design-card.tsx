@@ -15,6 +15,7 @@ import {
     CarouselContent,
     CarouselItem,
 } from '~/components/ui/carousel';
+import { designPagePath } from '~/features/menu-designs/files/design-page';
 import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
@@ -26,7 +27,7 @@ import { ScreenMark, ScreenPreview } from './screen-preview';
 import { type BoardDesign, type BoardScreen, isWide } from './screens';
 
 const NEAR = '900px 0px';
-const VIEW_BUTTON = '[data-slot="carousel-item"] > button';
+const VIEW_LINK = '[data-slot="carousel-item"] > a';
 const STEPS: ReadonlyMap<string, number> = new Map([
     ['ArrowLeft', -1],
     ['ArrowRight', 1],
@@ -35,11 +36,11 @@ const STEPS: ReadonlyMap<string, number> = new Map([
 const CARD =
     'min-w-0 gap-0 rounded-[21px] bg-primary-100 p-[11px] transition-[background-color,box-shadow,color] duration-250 desktop:data-[size=default]:rounded-[26px] desktop:data-[size=default]:p-3.5';
 const LYING =
-    'grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] grid-rows-[1fr_auto_auto_1fr] gap-x-space-28 py-space-18 pr-space-22 pl-space-18 desktop:data-[size=default]:py-space-18 desktop:data-[size=default]:pr-space-22 desktop:data-[size=default]:pl-space-18';
+    'grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] grid-rows-[1fr_auto_auto_1fr] gap-x-space-23-28 py-space-16-18 pr-space-18-22 pl-space-16-18 desktop:data-[size=default]:py-space-16-18 desktop:data-[size=default]:pr-space-18-22 desktop:data-[size=default]:pl-space-16-18';
 const PART_CHOSEN = 'inset-ring-3 inset-ring-primary-700';
 const WHOLE_CHOSEN = 'bg-primary-950 text-white focus-on-dark';
 const FILM =
-    '[&_[data-slot=carousel-content]]:mx-0 [&_[data-slot=carousel-content]]:rounded-corner-12 [&_[data-slot=carousel-content]]:px-0';
+    '[&_[data-slot=carousel-content]]:mx-0 [&_[data-slot=carousel-content]]:rounded-corner-10-12 [&_[data-slot=carousel-content]]:px-0';
 
 function useCarouselPlace(api: CarouselApi): number {
     const [index, setIndex] = useState(0);
@@ -66,7 +67,7 @@ export function DesignCard({
     readonly design: BoardDesign;
     readonly isLying: boolean;
 }) {
-    const { actions, board } = useBoard();
+    const { actions, board, theme } = useBoard();
     const card = useRef<HTMLDivElement>(null);
     const film = useRef<HTMLDivElement>(null);
     const titleId = useId();
@@ -98,7 +99,7 @@ export function DesignCard({
         event.preventDefault();
         const next = go(step);
         film.current
-            ?.querySelectorAll<HTMLElement>(VIEW_BUTTON)
+            ?.querySelectorAll<HTMLElement>(VIEW_LINK)
             .item(next)
             .focus({ preventScroll: true });
     };
@@ -123,7 +124,7 @@ export function DesignCard({
         >
             <header
                 className={cn(
-                    'mx-1 mt-0.5 mb-space-10 desktop:mb-3',
+                    'mx-1 mt-0.5 mb-space-9-10 desktop:mb-3',
                     isLying && 'col-start-2 row-start-2 mt-0',
                 )}
             >
@@ -133,7 +134,7 @@ export function DesignCard({
                 >
                     {name}
                     {isWhole && (
-                        <span className="ml-space-9 inline-grid size-size-26 place-items-center rounded-full bg-white align-[-3px] text-primary-950 [&>svg]:size-size-16 [&>svg]:[stroke-width:3]">
+                        <span className="ml-space-8-9 inline-grid size-size-24-26 place-items-center rounded-full bg-white align-[-3px] text-primary-950 [&>svg]:size-size-14-16 [&>svg]:[stroke-width:3]">
                             <Icon name={IconName.Check} />
                             <span className="sr-only">
                                 {word('card_on_receipt')}
@@ -168,24 +169,23 @@ export function DesignCard({
                             className="flex basis-full items-end justify-center"
                             key={screen.id}
                         >
-                            <button
+                            <a
                                 aria-label={word('screen_view', screen.name)}
                                 className={cn(
-                                    'relative w-full cursor-zoom-in overflow-hidden rounded-[10px] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-transparent focus-visible:rounded-[10px] focus-visible:-outline-offset-4',
+                                    'relative block w-full cursor-zoom-in overflow-hidden rounded-[10px] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-transparent focus-visible:rounded-[10px] focus-visible:-outline-offset-4',
                                     format.page !== null &&
                                         !isWide(format) &&
                                         'w-[76%]',
                                     isWhole && 'after:border-primary-700',
                                 )}
-                                onClick={({ currentTarget }) =>
-                                    actions.view({
-                                        first: screen,
-                                        opener: currentTarget,
-                                        screens,
-                                    })
-                                }
+                                draggable={false}
+                                href={designPagePath({
+                                    address: design.address,
+                                    screens: [screen.key],
+                                    theme,
+                                })}
                                 tabIndex={position === index ? undefined : -1}
-                                type="button"
+                                target="_blank"
                                 {...{
                                     [CURRENT_SCREEN]:
                                         position === index ? '' : undefined,
@@ -199,7 +199,7 @@ export function DesignCard({
                                     screen={screen}
                                 />
                                 <ScreenMark screen={screen} />
-                            </button>
+                            </a>
                         </CarouselItem>
                     ))}
                 </CarouselContent>
@@ -212,7 +212,7 @@ export function DesignCard({
             >
                 {last > 0 && (
                     <>
-                        <div className="mt-space-10 flex items-center justify-between gap-2 text-center leading-[1.2]">
+                        <div className="mt-space-9-10 flex items-center justify-between gap-2 text-center leading-[1.2]">
                             <RoundButton
                                 className={cn(
                                     isWhole &&
@@ -227,14 +227,14 @@ export function DesignCard({
                                 aria-live="polite"
                                 className="grid min-h-10 min-w-0 flex-1 content-center"
                             >
-                                <strong className="text-17 font-extrabold tabular-nums">
+                                <strong className="text-16-17 font-extrabold tabular-nums">
                                     {word(
                                         'card_position',
                                         current.position,
                                         current.total,
                                     )}
                                 </strong>
-                                <span className="truncate text-16">
+                                <span className="truncate text-15-16">
                                     {current.title}
                                 </span>
                             </p>
@@ -251,7 +251,7 @@ export function DesignCard({
                         </div>
                         <div
                             aria-hidden
-                            className="mx-1 mt-space-10 mb-1 flex gap-1.25"
+                            className="mx-1 mt-space-9-10 mb-1 flex gap-1.25"
                         >
                             {screens.map((screen, position) => (
                                 <span
@@ -271,13 +271,13 @@ export function DesignCard({
                         </div>
                     </>
                 )}
-                <p className="mx-1 mt-space-10 text-15 leading-[1.35] text-pretty">
+                <p className="mx-1 mt-space-9-10 text-14-15 leading-[1.35] text-pretty">
                     {kindsText(design)}
                 </p>
-                <div className="mt-auto flex flex-wrap items-center gap-x-space-18 gap-y-1 pt-space-14">
+                <div className="mt-auto flex flex-wrap items-center gap-x-space-16-18 gap-y-1 pt-space-12-14">
                     <Button
                         className={cn(
-                            'px-space-20',
+                            'px-space-16-20',
                             isWhole && 'hover:bg-primary-200',
                         )}
                         onClick={() =>
@@ -292,7 +292,7 @@ export function DesignCard({
                     </Button>
                     {last > 0 && (
                         <Button
-                            className="text-17"
+                            className="text-16-17"
                             onClick={() =>
                                 isCurrentChosen
                                     ? actions.remove([current], current.name)

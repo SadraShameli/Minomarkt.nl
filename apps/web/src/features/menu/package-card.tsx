@@ -138,11 +138,11 @@ function titleSize({ isAlone, isInRow, isWide }: PackageLook): string {
 
 function bodyRoom({ isFlipped, isInRow, isWide }: PackageLook): string {
     return cn(
-        'pt-space-20 desktop:pt-7',
+        'pt-space-16-20 desktop:pt-7',
         isWide && 'desktop:p-11 narrow:px-5 narrow:pt-6 narrow:pb-7',
         isFlipped && 'narrow:pl-[26px]',
         isInRow &&
-            'desktop:pt-6 short:pt-3 desktop:[@media(max-height:960px)]:pt-space-16',
+            'desktop:pt-6 short:pt-3 desktop:[@media(max-height:960px)]:pt-space-14-16',
     );
 }
 
@@ -153,7 +153,7 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
         <li>
             <Link
                 aria-label={name}
-                className="flex items-center gap-space-12 leading-[1.2] font-semibold"
+                className="flex items-center gap-space-11-12 leading-[1.2] font-semibold"
                 href={`/product/${dish.address}/`}
                 title={name}
             >
@@ -167,7 +167,7 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
                     {pieces > 1 && (
                         <PhotoMark
                             className={cn(
-                                'absolute -top-[7px] -right-2 grid h-[max(var(--spacing-size-24),1.4em)] min-w-size-28 place-items-center rounded-pill bg-primary-700 px-1.5 text-[14px] leading-none font-extrabold text-white',
+                                'absolute -top-[7px] -right-2 grid h-[max(var(--spacing-size-22-24),1.4em)] min-w-size-26-28 place-items-center rounded-pill bg-primary-700 px-1.5 text-[14px] leading-none font-extrabold text-white',
                                 tone === PackageTone.Terra && 'bg-primary-950',
                             )}
                             order={order}
@@ -274,8 +274,8 @@ export function PackageCard({
                     className={cn(
                         'mt-auto mb-4 flex flex-wrap gap-(--card-dish-gap) desktop:mb-6',
                         isWide
-                            ? '@min-[380px]:grid @min-[380px]:w-full @min-[380px]:grid-cols-2 @min-[380px]:gap-x-space-18 @min-[380px]:gap-y-space-12'
-                            : '@min-[460px]:grid @min-[460px]:w-full @min-[460px]:grid-cols-2 @min-[460px]:gap-x-space-18 @min-[460px]:gap-y-space-12',
+                            ? '@min-[380px]:grid @min-[380px]:w-full @min-[380px]:grid-cols-2 @min-[380px]:gap-x-space-16-18 @min-[380px]:gap-y-space-11-12'
+                            : '@min-[460px]:grid @min-[460px]:w-full @min-[460px]:grid-cols-2 @min-[460px]:gap-x-space-16-18 @min-[460px]:gap-y-space-11-12',
                         !isWide &&
                             packed.length >= MANY_DISHES &&
                             '@min-[460px]:grid-cols-3',
@@ -294,7 +294,7 @@ export function PackageCard({
                 </ul>
                 <div
                     className={cn(
-                        'mt-auto flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-space-12',
+                        'mt-auto flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-space-11-12',
                         isWide &&
                             'desktop:justify-start desktop:gap-x-[clamp(21px,12cqi-25px,28px)] desktop:gap-y-[18px]',
                     )}
@@ -304,7 +304,7 @@ export function PackageCard({
                         offered={offered}
                     />
                     <OrderButton
-                        className="px-space-20"
+                        className="px-space-16-20"
                         offered={toOrder}
                         size="sm"
                         variant={

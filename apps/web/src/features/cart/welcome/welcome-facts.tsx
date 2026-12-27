@@ -100,10 +100,10 @@ export function WelcomeFacts({
             )}
             <div>
                 <PanelTitle>{title}</PanelTitle>
-                <dl className="mt-space-14 desktop:mt-7">
+                <dl className="mt-space-12-14 desktop:mt-7">
                     {facts.map((fact) => (
                         <Enter
-                            className="grid grid-cols-[5.375rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-b-2 border-primary-200 py-space-14 last:border-b-0 last:pb-0 max-desktop:text-[16px] max-desktop:leading-[1.4] desktop:grid-cols-[8rem_minmax(0,1fr)] desktop:gap-x-6 narrow:grid-cols-[minmax(0,1fr)] large-text:grid-cols-[minmax(0,1fr)]"
+                            className="grid grid-cols-[5.375rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-b-2 border-primary-200 py-space-12-14 last:border-b-0 last:pb-0 max-desktop:text-[16px] max-desktop:leading-[1.4] desktop:grid-cols-[8rem_minmax(0,1fr)] desktop:gap-x-6 narrow:grid-cols-[minmax(0,1fr)] large-text:grid-cols-[minmax(0,1fr)]"
                             effect={EntranceEffect.Topic}
                             key={fact.label}
                         >
@@ -118,7 +118,7 @@ export function WelcomeFacts({
                     ))}
                 </dl>
                 <OrderAction
-                    className="mt-space-24 w-full desktop:hidden"
+                    className="mt-space-20-24 w-full desktop:hidden"
                     link={order}
                 />
             </div>

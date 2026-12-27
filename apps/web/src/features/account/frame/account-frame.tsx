@@ -10,6 +10,7 @@ import { cn } from '~/lib/utils';
 import { AccountDrawing, DrawingShadow } from './account-drawing';
 import { AccountNavigation, AccountTabs, hasTabs } from './account-navigation';
 import { AccountQuestionPlace } from './account-question';
+import { NeedsScripts } from './needs-scripts';
 import { SECTION_LOOKS } from './section-looks';
 import type { AccountSection } from './sections';
 
@@ -61,6 +62,7 @@ export function AccountFrame({
                 tone={tone ?? look.tone}
             >
                 <AccountQuestionPlace />
+                <NeedsScripts />
                 <AccountNavigation
                     section={section}
                     showsPoints={showsPoints}

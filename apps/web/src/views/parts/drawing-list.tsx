@@ -89,7 +89,7 @@ export function DrawingList({
                                 data-drawing=""
                             >
                                 <NamedDrawing
-                                    className="h-full [&_svg]:h-full [&_svg]:w-auto [&_svg]:max-w-size-132 max-desktop:[&_svg]:max-w-[72px] narrow:[&_svg]:max-w-[96px]"
+                                    className="h-full [&_svg]:h-full [&_svg]:w-auto [&_svg]:max-w-size-114-132 max-desktop:[&_svg]:max-w-[72px] narrow:[&_svg]:max-w-[96px]"
                                     name={drawing}
                                 />
                             </div>

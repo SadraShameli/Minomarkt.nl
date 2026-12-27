@@ -1,8 +1,8 @@
 import type { Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryPlace } from '@minomarkt/shared/values/catalogue';
 
-import type { MenuSection } from '~/app/(site)/slots';
 import type { PageLink } from '~/components/page/arrow-link';
+import type { MenuSectionPlace } from '~/features/menu/card';
 import type { MenuItemView, MenuLinkView } from '~/server/content';
 
 export const PanelLayout = {
@@ -31,7 +31,7 @@ export interface NavigationSource {
     readonly items: readonly MenuItemView[];
     readonly menu: HeaderMenu;
     readonly orderPage: string;
-    readonly sections: readonly MenuSection[];
+    readonly sections: readonly MenuSectionPlace[];
 }
 
 const OVERVIEW = 'Bekijk alles';

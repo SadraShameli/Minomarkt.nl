@@ -69,7 +69,7 @@ export function DesignGroups() {
                 >
                     {board.groups.map(({ designs, purpose }) => (
                         <Button
-                            className="gap-space-9 bg-primary-100 px-space-18 hover:bg-primary-200"
+                            className="gap-space-8-9 bg-primary-100 px-space-16-18 hover:bg-primary-200"
                             key={purpose}
                             onClick={() => jump(purpose)}
                             size="sm"

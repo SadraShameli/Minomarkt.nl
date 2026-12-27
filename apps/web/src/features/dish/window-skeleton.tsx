@@ -13,12 +13,12 @@ export function WindowSkeleton() {
             foot={
                 <>
                     <Skeleton className="h-(--stepper-size) w-[calc(2*var(--stepper-size)-8px+var(--stepper-number,52px))] flex-none rounded-pill desktop:w-[calc(2.5*var(--stepper-size))]" />
-                    <Skeleton className="h-12 flex-1 rounded-pill desktop:h-size-60" />
+                    <Skeleton className="h-12 flex-1 rounded-pill desktop:h-size-52-60" />
                 </>
             }
             isWaiting
             side={
-                <Skeleton className="aspect-square max-h-full w-full rounded-corner-36" />
+                <Skeleton className="aspect-square max-h-full w-full rounded-corner-31-36" />
             }
             sideKind={WindowSide.Photo}
         >
@@ -28,10 +28,10 @@ export function WindowSkeleton() {
             >
                 <Skeleton className="h-[1.9em] w-full max-w-[340px]" />
             </OrderWindowHead>
-            <div aria-hidden className="grid gap-space-14">
+            <div aria-hidden className="grid gap-space-12-14">
                 <Skeleton className="h-[1em] w-full rounded-[10px]" />
                 <Skeleton className="h-[1em] w-full max-w-[62%] rounded-[10px]" />
-                <Skeleton className="mt-space-12 h-[1em] w-full max-w-[48%] rounded-[10px]" />
+                <Skeleton className="mt-space-11-12 h-[1em] w-full max-w-[48%] rounded-[10px]" />
             </div>
         </OrderWindowLayout>
     );

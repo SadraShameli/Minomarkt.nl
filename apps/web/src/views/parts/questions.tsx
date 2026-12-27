@@ -67,7 +67,7 @@ const PHOTO_LOOKS: Readonly<Record<QuestionsLook, PhotoLook>> = {
     [QuestionsLook.Catering]: {
         content: 'desktop:col-start-2',
         frame: '-mx-gutter mb-[33px] h-[clamp(260px,48.2vw,378px)] rounded-b-[28px] desktop:absolute desktop:top-[calc(var(--spacing-panel)+var(--radius-panel))] desktop:left-0 desktop:m-0 desktop:h-[calc(100%-2*var(--spacing-panel)-var(--radius-panel))] desktop:w-[calc(50vw-36px)] desktop:rounded-none desktop:rounded-r-[44px]',
-        link: 'mt-space-20',
+        link: 'mt-space-16-20',
         list: 'mt-5 desktop:mt-7',
         panel: 'max-desktop:pt-0 desktop:grid desktop:min-h-[760px] desktop:grid-cols-2 desktop:items-center desktop:gap-x-18 narrow:gap-x-11',
         sizes: '(max-width: 50em) 100vw, max(50vw - 36px, 749px)',
@@ -128,7 +128,7 @@ export function QuestionsPanel({
             <div className={photo ? withPhoto.content : TEXT_ONLY.content}>
                 <PanelTitle>{title}</PanelTitle>
                 <PanelText
-                    className="mt-space-14 max-w-none desktop:mt-space-14 desktop:text-18"
+                    className="mt-space-12-14 max-w-none desktop:mt-space-12-14 desktop:text-16-18"
                     text={text}
                 />
                 <div className={cn(withPhoto.list, !photo && TEXT_ONLY.list)}>
