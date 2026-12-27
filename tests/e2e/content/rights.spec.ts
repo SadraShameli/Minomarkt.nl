@@ -15,7 +15,6 @@ const COLLECTIONS = [
     'questions',
     'quotes',
     'redirects',
-    'search',
     'topics',
     'unknown-addresses',
     'users',
