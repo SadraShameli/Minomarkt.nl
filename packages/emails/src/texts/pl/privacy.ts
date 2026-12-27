@@ -180,7 +180,7 @@ export const privacy: Translated<typeof source> = {
         },
         signupStates: {
             accepted: 'Zapisano',
-            cancelled: 'Zakończono',
+            cancelled: 'Wypisano',
             confirming: 'Czeka na Twoje potwierdzenie',
             failed: 'Nie udało się',
             pending: 'W toku',

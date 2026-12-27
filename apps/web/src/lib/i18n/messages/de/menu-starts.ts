@@ -9,7 +9,7 @@ export const menuStarts: Translated<typeof source> = {
     cateringText:
         'Für kleine und große Gruppen, täglich 12:00 bis 21:00 Uhr. Ab 5 Personen am besten vorbestellen.',
     coverIntro:
-        'Pizza, Döner, Kapsalon und Grillteller. Jeden Tag frisch zubereitet mit Fleisch und Hähnchen, beides zu 100\u00A0% halal.',
+        'Pizza, Döner, Kapsalon und Grillteller. Täglich frisch zubereitet. Fleisch und Hähnchen 100\u00A0% halal.',
     coverTitle: 'Frisch vom Grill.',
     deliveryNote: 'Such nach Mino Grill & Toast',
     donerBox: 'Dönerbox',
@@ -44,7 +44,7 @@ export const menuStarts: Translated<typeof source> = {
     pizzas: 'Pizzen',
     preparedDaily: 'Täglich frisch zubereitet',
     preparedDailyIntro:
-        'Jeden Tag frisch zubereitet mit Fleisch und Hähnchen, beides zu 100\u00A0% halal.',
+        'Täglich frisch zubereitet. Fleisch und Hähnchen 100\u00A0% halal.',
     preparedSince: 'Täglich frisch zubereitet, seit 2019',
     qrLabel: 'QR · Thuisbezorgd',
     qrTitle: 'Über Thuisbezorgd liefern lassen',

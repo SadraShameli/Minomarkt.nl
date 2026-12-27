@@ -182,7 +182,7 @@ export const privacy: Translated<typeof source> = {
         },
         signupStates: {
             accepted: 'Angemeldet',
-            cancelled: 'Beendet',
+            cancelled: 'Abgemeldet',
             confirming: 'Wartet auf deine Bestätigung',
             failed: 'Fehlgeschlagen',
             pending: 'In Bearbeitung',

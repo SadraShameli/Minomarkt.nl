@@ -127,7 +127,7 @@ export const account: Translated<typeof source> = {
     },
     frame: {
         alreadySignedOut:
-            'Ви вже вийшли тут зі свого кабінету. Зараз відкрито інший кабінет.',
+            'Ви вже вийшли зі свого кабінету. Тепер тут відкрито інший кабінет.',
         everything: 'Усі',
         kind: 'Тип',
         navigation: {

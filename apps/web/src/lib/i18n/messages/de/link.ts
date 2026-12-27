@@ -71,7 +71,7 @@ export const link: Translated<typeof source> = {
     privacy:
         'Lies in unserer <link>Datenschutzerklärung</link>, was wir mit deinen Daten machen.',
     signInFirst: {
-        text: 'Du kannst deine neue E-Mail-Adresse nur bestätigen, wenn du in dem Konto angemeldet bist, für das du sie angefragt hast. Öffne diesen Link auf dem Gerät, auf dem du schon angemeldet bist. Oder melde dich hier mit der E-Mail-Adresse an, die du bisher benutzt hast, und klick danach noch einmal auf den Link in der E-Mail. Hast du nichts angefragt? Dann musst du nichts tun: Es ändert sich nichts.',
+        text: 'Du kannst deine neue E-Mail-Adresse nur bestätigen, wenn du mit dem Konto angemeldet bist, für das du die Änderung angefordert hast. Öffne diesen Link auf dem Gerät, auf dem du schon angemeldet bist. Oder melde dich hier mit deiner bisherigen E-Mail-Adresse an und klick danach noch einmal auf den Link in der E-Mail. Hast du keine Änderung angefordert? Dann musst du nichts tun. Es ändert sich nichts.',
         title: 'Melde dich zuerst an',
     },
     signingIn: 'Du wirst angemeldet',

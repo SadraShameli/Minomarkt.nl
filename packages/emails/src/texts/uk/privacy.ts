@@ -179,7 +179,7 @@ export const privacy: Translated<typeof source> = {
         },
         signupStates: {
             accepted: 'Підписано',
-            cancelled: 'Припинено',
+            cancelled: 'Відписано',
             confirming: 'Очікує вашого підтвердження',
             failed: 'Не вдалося',
             pending: 'Обробляється',

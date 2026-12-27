@@ -181,7 +181,7 @@ export const privacy: Translated<typeof source> = {
         },
         signupStates: {
             accepted: 'Kayıtlı',
-            cancelled: 'Durduruldu',
+            cancelled: 'Abonelik iptal edildi',
             confirming: 'Onayın bekleniyor',
             failed: 'Başarısız oldu',
             pending: 'İşleniyor',

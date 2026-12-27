@@ -172,7 +172,7 @@ export const privacy: Translated<typeof source> = {
         },
         reviewStates: {
             approved: 'Approved',
-            refused: 'Refused',
+            refused: 'Rejected',
             waiting: 'Being checked',
         },
         signInWays: {
@@ -182,7 +182,7 @@ export const privacy: Translated<typeof source> = {
         },
         signupStates: {
             accepted: 'Signed up',
-            cancelled: 'Stopped',
+            cancelled: 'Unsubscribed',
             confirming: 'Waiting for you to confirm',
             failed: 'Didn’t go through',
             pending: 'Being processed',

@@ -90,7 +90,7 @@ export const pages: Translated<typeof source> = {
             days10: '10 dni',
             days14: '14 dni',
             hour: '1 godzina',
-            hourOrTab: '1 godzinę albo do wylogowania lub zamknięcia karty',
+            hourOrTab: '1 godzina albo do wylogowania lub zamknięcia karty',
             hours10: '10 godzin',
             link: 'Do użycia linku, najwyżej 1 godzinę',
             minutes10: '10 minut',
@@ -98,7 +98,7 @@ export const pages: Translated<typeof source> = {
             minutes20: '20 minut',
             minutes30: '30 minut',
             months6: '6 miesięcy',
-            orderOrTab: 'Do zamówienia, wylogowania lub zamknięcia karty',
+            orderOrTab: 'Do złożenia zamówienia, wylogowania lub zamknięcia karty',
             refusal:
                 'Do odmowy zgody na statystyki lub samodzielnego usunięcia danych',
             seen: 'Do wyświetlenia, najwyżej 10 minut',

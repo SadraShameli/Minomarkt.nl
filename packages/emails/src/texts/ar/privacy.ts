@@ -179,7 +179,7 @@ export const privacy: Translated<typeof source> = {
         },
         signupStates: {
             accepted: 'مشترك',
-            cancelled: 'توقّف',
+            cancelled: 'أُلغي الاشتراك',
             confirming: 'بانتظار تأكيدك',
             failed: 'لم ينجح',
             pending: 'قيد المعالجة',
