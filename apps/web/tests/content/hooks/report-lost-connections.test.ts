@@ -1,7 +1,11 @@
+import { postgresAdapter } from '@payloadcms/db-postgres';
 import type { Payload } from 'payload';
 import { expect, it, vi } from 'vitest';
 
-import { reportLostConnections } from '~/content/hooks/report-lost-connections';
+import {
+    dropEmptyRefusal,
+    reportLostConnections,
+} from '~/content/hooks/report-lost-connections';
 
 const { captureError, forNobody } = vi.hoisted(() => ({
     captureError: vi.fn(),
@@ -22,4 +26,14 @@ it('reports a connection that broke while nobody used it', () => {
         tag: 'content-database',
     });
     expect(forNobody).toHaveBeenCalledOnce();
+});
+
+it('leaves no refusal without a reason when the database is away', async () => {
+    const lost = vi.fn();
+    process.on('unhandledRejection', lost);
+    const { init } = dropEmptyRefusal(postgresAdapter({ pool: {} }));
+    init({ payload: {} as Payload }).rejectInitializing();
+    await new Promise(setImmediate);
+    process.off('unhandledRejection', lost);
+    expect(lost).not.toHaveBeenCalled();
 });
