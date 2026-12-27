@@ -24,6 +24,7 @@ import { carryOutMove } from '~/workflows/staff-orders/move-with-question';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
 import { readFreeTimes } from '~/workflows/staff-orders/read/pickup-days';
 import { openPersonal, requireLowestRole } from '../access.ts';
+import { withNotice } from '../answer.ts';
 import {
     askNewTime,
     cannotMove,
@@ -133,12 +134,17 @@ export async function showFreeTimes(
     const today = dayOf(new Date());
     const asked = Day.safeParse(wanted);
     const day = asked.success && asked.data > today ? asked.data : today;
-    return freeTimesScreen(
-        order,
-        day,
-        await readFreeTimes(shop.scope, day, order.id),
-        today,
-        page,
+    return withNotice(
+        freeTimesScreen(
+            order,
+            day,
+            await readFreeTimes(shop.scope, day, order.id),
+            today,
+            page,
+        ),
+        asked.success && asked.data < today
+            ? `${shortDayText(asked.data)} is al voorbij. Je ziet vandaag.`
+            : null,
     );
 }
 

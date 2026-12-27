@@ -25,10 +25,12 @@ import {
 } from '~/modules/staff/log-overview';
 import type { StaffService } from '~/modules/staff/service';
 import { readShopDetails } from '~/workflows/messages/shop-details';
+import { withNotice } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { toScreen, wordsOf } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';
 import { PAGE_SIZE, type Screen } from '../screen.ts';
+import { shortenName } from '../screens/availability-item.ts';
 
 const BETWEEN = ' · ';
 const PIECE = '.';
@@ -270,11 +272,14 @@ async function open(context: ShopContext): Promise<Screen> {
     const result = Object.values(ActionResult).find(
         (one) => RESULT_NAMES[one].toLowerCase() === words.toLowerCase(),
     );
-    return showLog(
-        context,
-        result === undefined ? '' : subjectOf(FilterName.Result, result),
-        1,
-    );
+    return result === undefined
+        ? withNotice(
+              await showLog(context, '', 1),
+              words === ''
+                  ? null
+                  : `Ik ken het filter ‘${shortenName(words)}’ niet. Je ziet alle acties.`,
+          )
+        : showLog(context, subjectOf(FilterName.Result, result), 1);
 }
 
 const part: TelegramPart = {

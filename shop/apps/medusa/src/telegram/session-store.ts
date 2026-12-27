@@ -142,18 +142,34 @@ export async function removeOldForm(
     return true;
 }
 
+function newArgument(value: string) {
+    const code = randomBytes(ARGUMENT_BYTES).toString('base64url');
+    return {
+        row: {
+            content: { value },
+            expires_at: new Date(Date.now() + ARGUMENT_WORKS_FOR_IN_MS),
+            key: `${KeyStart.Argument}${code}`,
+        },
+        subject: `${ARGUMENT_MARK}${code}`,
+    };
+}
+
 export async function saveArgument(
     scope: MedusaContainer,
     value: string,
 ): Promise<string> {
-    const code = randomBytes(ARGUMENT_BYTES).toString('base64url');
-    await write(
-        scope,
-        `${KeyStart.Argument}${code}`,
-        { value },
-        ARGUMENT_WORKS_FOR_IN_MS,
-    );
-    return `${ARGUMENT_MARK}${code}`;
+    const { row, subject } = newArgument(value);
+    await serviceOf(scope).createTelegramSessions(row);
+    return subject;
+}
+
+export async function saveArguments(
+    scope: MedusaContainer,
+    values: readonly string[],
+): Promise<string[]> {
+    const made = values.map(newArgument);
+    await serviceOf(scope).createTelegramSessions(made.map(({ row }) => row));
+    return made.map(({ subject }) => subject);
 }
 
 export async function readArgument(

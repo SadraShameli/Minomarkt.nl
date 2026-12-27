@@ -8,19 +8,10 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import { connectBot } from '~/telegram/connection';
-import {
-    assembleOrder,
-    readOrder,
-} from '~/workflows/staff-orders/read/read-order';
 import { forgetCard } from '~/workflows/telegram/forget-card';
 import { forgetMessages } from '~/workflows/telegram/forget-messages';
 import { moveChat } from '~/workflows/telegram/move-chat';
-import {
-    at,
-    inventFacts,
-    inventRecord,
-    ORDER,
-} from '../staff-orders/invent-facts.ts';
+import { ORDER } from '../staff-orders/invent-facts.ts';
 
 const { raise } = vi.hoisted(() => ({ raise: vi.fn() }));
 
@@ -42,15 +33,6 @@ vi.mock('~/workflows/messages/raise-alert', async () => {
             step({ kind, subject, values }),
     };
 });
-vi.mock(
-    '~/workflows/staff-orders/read/read-order',
-    async (importOriginal) => ({
-        ...(await importOriginal<
-            typeof import('~/workflows/staff-orders/read/read-order')
-        >()),
-        readOrder: vi.fn(),
-    }),
-);
 
 const GROUP = { bot: 'kitchen', chat_id: '-100', id: 'tgchat_1' };
 
@@ -63,7 +45,7 @@ const telegram = {
     updateTelegramChats: vi.fn(),
 };
 const system = { listMessages: vi.fn(), updateMessages: vi.fn() };
-const orders = { listOrderRecords: vi.fn() };
+const orders = { listOrderLineAmounts: vi.fn(), listOrderRecords: vi.fn() };
 
 let calls: { method: string; payload: Record<string, unknown> }[];
 let status: number;
@@ -96,16 +78,6 @@ beforeEach(() => {
         client: {},
         token: '1:invented-token',
     });
-    vi.mocked(readOrder).mockResolvedValue(
-        assembleOrder(
-            inventFacts({
-                record: inventRecord({
-                    ended_at: at('18:00'),
-                    state: OrderState.PickedUp,
-                }),
-            }),
-        ),
-    );
     telegram.listTelegramCards.mockResolvedValue([
         {
             chat: GROUP,
@@ -118,7 +90,13 @@ beforeEach(() => {
     telegram.listTelegramChats.mockResolvedValue([GROUP]);
     telegram.listTelegramSessions.mockResolvedValue([]);
     system.listMessages.mockResolvedValue([]);
-    orders.listOrderRecords.mockResolvedValue([{ order_id: ORDER }]);
+    orders.listOrderRecords.mockResolvedValue([
+        { order_id: ORDER, state: OrderState.PickedUp, visible_number: 1042 },
+    ]);
+    orders.listOrderLineAmounts.mockResolvedValue([
+        { net_cents: 1090, order_id: ORDER },
+        { net_cents: 25, order_id: ORDER },
+    ]);
 });
 
 describe('forget-card', () => {
@@ -128,6 +106,7 @@ describe('forget-card', () => {
         const [{ payload } = { payload: {} }] = calls;
         expect(payload).toMatchObject({ chat_id: '-100', message_id: 55 });
         expect(payload.text).toMatch(/#1042 · Opgehaald/);
+        expect(payload.text).toMatch(/11,15/);
         expect(payload.text).not.toMatch(/Anna|Soep|\+31/);
         expect(payload).not.toHaveProperty('reply_markup');
         expect(telegram.updateTelegramCards).toHaveBeenCalledWith({
@@ -147,8 +126,41 @@ describe('forget-card', () => {
 
     it('takes the orders of one person at once', async () => {
         await forgetCard(scope).run({ input: { orderIds: [ORDER] } });
-        expect(orders.listOrderRecords).not.toHaveBeenCalled();
+        expect(orders.listOrderRecords).toHaveBeenCalledExactlyOnceWith(
+            { order_id: [ORDER] },
+            expect.anything(),
+        );
         expect(calls).toHaveLength(1);
+    });
+
+    it('reads the orders of all cards at once', async () => {
+        telegram.listTelegramCards.mockResolvedValue(
+            ['order_a', 'order_a', 'order_b', 'order_gone'].map(
+                (order_id, place) => ({
+                    chat: GROUP,
+                    fingerprint: null,
+                    id: `tgcard_${place}`,
+                    message_id: 60 + place,
+                    order_id,
+                }),
+            ),
+        );
+        orders.listOrderRecords.mockResolvedValue(
+            ['order_a', 'order_b'].map((order_id) => ({
+                order_id,
+                state: OrderState.PickedUp,
+                visible_number: 1042,
+            })),
+        );
+        const { result } = await forgetCard(scope).run({
+            input: { orderIds: ['order_a', 'order_b', 'order_gone'] },
+        });
+        expect(result).toEqual({ done: 3, failed: 1 });
+        expect(orders.listOrderRecords).toHaveBeenCalledOnce();
+        expect(orders.listOrderLineAmounts).toHaveBeenCalledExactlyOnceWith(
+            { order_id: ['order_a', 'order_b', 'order_gone'] },
+            expect.anything(),
+        );
     });
 
     it.each([

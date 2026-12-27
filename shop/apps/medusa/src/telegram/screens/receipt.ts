@@ -196,17 +196,16 @@ export async function showReceipt(
 ): Promise<Screen> {
     const { scope } = shop;
     try {
-        const [order] = await readInShort(scope, [
-            await findRecord(scope, number),
+        const record = await findRecord(scope, number);
+        const [[order], { jobs }, details] = await Promise.all([
+            readInShort(scope, [record]),
+            readPrinting(scope, record.order_id),
+            readShopDetails(),
         ]);
         if (order === undefined) {
             return orderNotFound(number);
         }
         await openPersonal(shop, ScreenCode.Receipt, order.id);
-        const [{ jobs }, details] = await Promise.all([
-            readPrinting(scope, order.id),
-            readShopDetails(),
-        ]);
         return receiptScreen(
             order,
             jobs,

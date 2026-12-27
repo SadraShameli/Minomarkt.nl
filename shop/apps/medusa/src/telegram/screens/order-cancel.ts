@@ -128,7 +128,7 @@ async function tryAgain(
         await answerShort(context, problemText(problem));
         return null;
     }
-    return (await isOnScreen(context)) 
+    return (await isOnScreen(context))
         ? showOrder(context, number, listButtonOn(context))
         : null;
 }

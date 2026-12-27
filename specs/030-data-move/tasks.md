@@ -224,7 +224,7 @@ Each task makes one export and one writer.
   - Waits for: P30-T032
   - Done when: seven days are green, or the owner has gone back
 - [ ] **P30-T034** [P] Make the kept copy.
-  - Files: private `reports/kept-copy`
+  - Files: private `kept-copy/`: `make.ts`, `lock.sh` and the guide `LEES-MIJ.txt`
   - Holds: what the plan's "The kept copy" names; a short guide for the owner to read it, and to erase one person in it
   - Lines: FR-080
   - Waits for: P30-T032

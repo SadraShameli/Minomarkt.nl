@@ -11,6 +11,7 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
+import formulieren from '~/telegram/commands/formulieren';
 import type { ShopContext } from '~/telegram/context';
 import type { Screen } from '~/telegram/screen';
 import { toText } from '~/telegram/screen-text';
@@ -26,15 +27,19 @@ import {
 const saved = vi.hoisted(() => new Map<string, string>());
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('~/telegram/access', () => ({ openPersonal: vi.fn() }));
+vi.mock('~/telegram/access', () => ({
+    AskedKind: { Command: 'command' },
+    openPersonal: vi.fn(),
+}));
 vi.mock('~/telegram/session-store', () => ({
     readArgument: async (_: unknown, subject: string) =>
         subject.startsWith('~') ? (saved.get(subject) ?? null) : subject,
-    saveArgument: async (_: unknown, value: string) => {
-        const code = `~code${saved.size}`;
-        saved.set(code, value);
-        return code;
-    },
+    saveArguments: async (_: unknown, values: string[]) =>
+        values.map((value) => {
+            const code = `~code${saved.size}`;
+            saved.set(code, value);
+            return code;
+        }),
 }));
 vi.mock('~/workflows/messages/shop-details', () => ({
     readShopDetails: async () => ({
@@ -130,6 +135,31 @@ describe('/formulieren', () => {
         ['0', null],
     ])('with "%s" shows %s days', (typed, days) => {
         expect(listOfDays(typed)).toEqual({ days, view: 'inbox' });
+    });
+
+    it.each([
+        ['', null],
+        ['30', null],
+        ['0', null],
+        ['14', 'of 0 voor alle datums. Je ziet de laatste 30 dagen.'],
+        ['365', 'of 0 voor alle datums. Je ziet alle datums.'],
+        ['ooit', 'Ik begrijp ‘ooit’ niet. Je ziet de laatste 7 dagen.'],
+    ])('after "%s" says what it shows instead: %s', async (words, notice) => {
+        listTelegramChats.mockResolvedValue([]);
+        const context = contextOf();
+        const screen = await formulieren.command?.open({
+            ...context,
+            shop: {
+                ...context.shop,
+                asked: { kind: 'command', name: 'formulieren', words },
+            },
+        } as ShopContext);
+        const text = screen ? toText(screen) : '';
+        if (notice === null) {
+            expect(text).not.toContain('Je ziet');
+        } else {
+            expect(text).toContain(notice);
+        }
     });
 
     it('merges the chosen forms by time, also on a later page', async () => {
