@@ -116,7 +116,7 @@ export function MeasuredScreens({
     return createPortal(
         <div
             aria-hidden
-            className="invisible fixed top-0 left-[-99999px]"
+            className="invisible fixed start-[-99999px] top-0"
             inert
         >
             <Surface format={SCREEN_FORMATS.tv} theme={ScreenTheme.Light}>

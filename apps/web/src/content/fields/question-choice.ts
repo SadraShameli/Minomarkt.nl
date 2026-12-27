@@ -66,6 +66,7 @@ export function questionChoice(): Field[] {
                 {
                     admin: { description: 'De regel waar je op klikt.' },
                     label: 'Vraag',
+                    localized: true,
                     name: 'question',
                     required: true,
                     type: 'text',

@@ -1,4 +1,5 @@
 import type { CartDays } from '@minomarkt/shared/cart-days';
+import { useTranslations } from 'next-intl';
 
 import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { FoldCard, FoldCards } from '~/components/page/fold-cards';
@@ -12,14 +13,14 @@ import {
 } from '~/components/ui/table';
 import { cn } from '~/lib/utils';
 
-import { COOKIE_LIST_TEXTS, KIND_TITLES } from './notice/texts';
+import { COOKIE_LIST_TEXTS } from './notice/texts';
 import { type ConsentService, SERVICES, type StoredValue } from './services';
 
 const PART = { [FOLD_PART_MARK]: '' };
 const HEADING =
     'mt-space-18-22 mb-1.5 text-16-18 leading-[1.3] font-bold max-desktop:px-1.5';
 const CELL =
-    'h-auto p-3 px-2.5 align-top leading-[1.35] whitespace-normal wrap-anywhere first:w-auto first:pl-4.5 last:pr-2.5 last:pl-2.5 desktop:h-auto desktop:px-2.5 desktop:py-3 desktop:first:pl-4.5 desktop:last:pr-2.5 narrow:first:pl-4.5 tablet:first:w-auto low:h-auto lowest:h-auto @max-[680px]:p-0! lowest:narrow:h-auto';
+    'h-auto p-3 px-2.5 align-top leading-[1.35] whitespace-normal wrap-anywhere first:w-auto first:ps-4.5 last:pe-2.5 last:ps-2.5 desktop:h-auto desktop:px-2.5 desktop:py-3 desktop:first:ps-4.5 desktop:last:pe-2.5 narrow:first:ps-4.5 tablet:first:w-auto low:h-auto lowest:h-auto @max-[680px]:p-0! lowest:narrow:h-auto';
 const STACKED_CELL =
     '@max-[680px]:mt-1 @max-[680px]:grid @max-[680px]:w-auto @max-[680px]:grid-cols-[122px_minmax(0,1fr)] @max-[680px]:gap-2';
 
@@ -43,11 +44,13 @@ function ServiceFold({
     cartDays,
     service,
 }: DaysProps & { readonly service: ConsentService }) {
+    const t = useTranslations('consent');
+
     return (
         <FoldCard
             contentClassName="px-2.75"
             name={service.name}
-            note={KIND_TITLES[service.kind]}
+            note={t(`kinds.${service.kind}.title`)}
             value={service.name}
         >
             <h4 className={cn(HEADING, 'mt-0')} {...PART}>

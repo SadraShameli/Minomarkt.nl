@@ -1,3 +1,9 @@
+import {
+    DEFAULT_LOCALE,
+    Direction,
+    directionOf,
+    type Locale,
+} from '@minomarkt/shared/values/locale';
 import { Fragment, type ReactNode } from 'react';
 import {
     Body,
@@ -25,6 +31,7 @@ const FOOT =
 
 interface MailProps {
     children: ReactNode;
+    locale?: Locale;
     preview: string;
     shop: ShopDetails;
     title: string;
@@ -78,7 +85,7 @@ function Foot({ shop }: { shop: ShopDetails }) {
             {where && <Text className={FOOT}>{where}</Text>}
             {(phone || email) && (
                 <Text className={FOOT}>
-                    {phone}
+                    {phone && <span dir="ltr">{phone}</span>}
                     {phone && email && ' · '}
                     {email && (
                         <Link
@@ -95,9 +102,18 @@ function Foot({ shop }: { shop: ShopDetails }) {
     );
 }
 
-export function Mail({ children, preview, shop, title }: MailProps) {
+export function Mail({
+    children,
+    locale = DEFAULT_LOCALE,
+    preview,
+    shop,
+    title,
+}: MailProps) {
+    const direction = directionOf(locale);
+    const isRightToLeft = direction === Direction.RightToLeft;
+
     return (
-        <Html lang="nl">
+        <Html dir={direction} lang={locale}>
             <MailTailwind>
                 <Head>
                     <meta
@@ -127,7 +143,8 @@ export function Mail({ children, preview, shop, title }: MailProps) {
                 </Head>
                 <Body
                     className="font-mail m-0 bg-primary-100 p-0 dark:bg-primary-950"
-                    lang="nl"
+                    dir={direction}
+                    lang={locale}
                 >
                     <div
                         dangerouslySetInnerHTML={{ __html: OUTLOOK_LETTERS }}
@@ -138,7 +155,9 @@ export function Mail({ children, preview, shop, title }: MailProps) {
                             <Section className="phone:rounded-none rounded-t-[36px] bg-white dark:bg-primary-950">
                                 <Section className="phone:rounded-t-none phone:rounded-b-[32px] phone:px-[22px] phone:pb-8 phone:pt-7 rounded-[36px] bg-primary-950 px-10 pt-9 pb-10 dark:bg-primary-700">
                                     <Brand shop={shop} />
-                                    <Heading className="font-mail phone:text-[38px] m-0 mt-[38px] text-[46px] leading-[1.02] font-extrabold tracking-[-1.2px] break-words text-white">
+                                    <Heading
+                                        className={`font-mail phone:text-[38px] m-0 mt-[38px] text-[46px] font-extrabold break-words text-white ${isRightToLeft ? 'leading-[1.3]' : 'leading-[1.02] tracking-[-1.2px]'}`}
+                                    >
                                         <UnbrokenEmailWord text={title} />
                                     </Heading>
                                 </Section>

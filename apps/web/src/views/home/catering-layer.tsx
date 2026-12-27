@@ -12,7 +12,7 @@ const PANEL =
     'flex flex-col overflow-clip bg-white pb-[calc(var(--panel-end)+100lvh-100svh)] desktop:flex-row desktop:items-center low:pt-[108px] lowest:pt-[100px] lowest:pb-[132px]';
 
 const PHOTO =
-    'mb-[23px] flex-[1_0_46svh] desktop:left-0 desktop:mb-0 desktop:h-[calc(100%-144px)] desktop:rounded-none desktop:rounded-br-[44px] desktop:[--photo-focus:50%_58%]';
+    'mb-[23px] flex-[1_0_46svh] desktop:start-0 desktop:mb-0 desktop:h-[calc(100%-144px)] desktop:rounded-none desktop:rounded-ee-[44px] desktop:[--photo-focus:50%_58%]';
 
 const TITLE =
     'text-[clamp(39px,11.8vw,55px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance desktop:text-[min(clamp(46px,min(7.2vw,11.6svh),118px),(50vw-var(--spacing-gutter)-56px)/6.05)] desktop:leading-[0.94] lowest:text-[min(7.2vw,10.6svh)]';
@@ -42,7 +42,7 @@ export function CateringLayer({
                     'relative',
                     isTextOnly
                         ? 'desktop:w-[min(100%,760px)]'
-                        : 'desktop:ml-auto desktop:w-[calc(50vw-var(--spacing-gutter)-56px)]',
+                        : 'desktop:ms-auto desktop:w-[calc(50vw-var(--spacing-gutter)-56px)]',
                 )}
             >
                 {title !== '' && (

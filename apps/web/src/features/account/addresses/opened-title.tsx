@@ -1,7 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { type ComponentProps, useEffect } from 'react';
+
+import { Link } from '~/lib/i18n/navigation';
 
 let isFocusExpected = false;
 

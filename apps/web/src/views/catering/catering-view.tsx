@@ -37,14 +37,14 @@ import { requestSteps } from './request-steps';
 
 const PLATTER = [
     'relative -mx-gutter mb-4 h-[clamp(72px,calc(100svh-470px),min(88vw,400px))] shrink-0 [container-type:size] [--platter:min(88vw,400px,100cqh)]',
-    'desktop:absolute desktop:top-26 desktop:right-gutter desktop:m-0 desktop:h-auto desktop:w-(--platter) desktop:[container-type:normal] desktop:[--platter:min(42vw,640px,100svh-346px)]',
+    'desktop:absolute desktop:top-26 desktop:end-gutter desktop:m-0 desktop:h-auto desktop:w-(--platter) desktop:[container-type:normal] desktop:[--platter:min(42vw,640px,100svh-346px)]',
     'low:top-25 low:[--platter:clamp(240px,100svh-306px,42vw)]',
     'narrow:[--platter:min(42vw,100svh-416px)] low:narrow:[--platter:clamp(240px,100svh-384px,42vw)]',
     'upright:top-auto upright:bottom-[292px]',
 ].join(' ');
 
 const PLATTER_ON_PHONE =
-    'max-desktop:absolute max-desktop:bottom-0 max-desktop:left-[calc(50%-var(--platter)/2)] max-desktop:w-(--platter)';
+    'max-desktop:absolute max-desktop:bottom-0 max-desktop:start-[calc(50%-var(--platter)/2)] max-desktop:w-(--platter)';
 
 const Values = z.object({
     button: LinkValue,

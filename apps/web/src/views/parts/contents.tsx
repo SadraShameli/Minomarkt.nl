@@ -207,7 +207,7 @@ export function Contents({
                 <p className="p-3 text-20-22 leading-[1.45] font-extrabold tracking-[-0.02em] max-desktop:not-noscript:hidden desktop:px-4 desktop:pt-0 desktop:pb-2.5 low:pb-1">
                     {TITLE}
                 </p>
-                <CollapsibleTrigger className="flex min-h-13 w-full items-center justify-between px-3 text-left text-20-22 leading-[1.45] font-extrabold tracking-[-0.02em] desktop:hidden [&>svg]:size-size-20-22 [&>svg]:flex-none [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none">
+                <CollapsibleTrigger className="flex min-h-13 w-full items-center justify-between px-3 text-start text-20-22 leading-[1.45] font-extrabold tracking-[-0.02em] desktop:hidden [&>svg]:size-size-20-22 [&>svg]:flex-none [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none">
                     {TITLE}
                     <ChevronDown />
                 </CollapsibleTrigger>

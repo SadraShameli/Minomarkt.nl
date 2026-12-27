@@ -28,7 +28,7 @@ export function SizeHeader({
             <span className="flex gap-(--kit-price-gap)">
                 {columns.map((size) => (
                     <span
-                        className="w-(--kit-price-column) text-right text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-bold whitespace-nowrap text-kit-heading"
+                        className="w-(--kit-price-column) text-end text-[length:max(var(--kit-letter-min),calc(22*var(--kit-fit-unit)))] font-bold whitespace-nowrap text-kit-heading"
                         data-slot="size"
                         key={size}
                     >

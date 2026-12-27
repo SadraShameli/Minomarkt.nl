@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 
 export const CustomerProfile = model
     .define('customer_profile', {
@@ -16,5 +17,6 @@ export const CustomerProfile = model
         newsletter_consent_text: model.text().nullable(),
         newsletter_consent_at: model.dateTime().nullable(),
         refused_measuring: model.boolean().default(false),
+        language: model.text().default(DEFAULT_LOCALE),
     })
     .indexes([{ on: ['confirmed_email'] }, { on: ['updated_at'] }]);

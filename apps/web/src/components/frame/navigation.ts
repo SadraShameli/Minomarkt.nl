@@ -31,10 +31,10 @@ export interface NavigationSource {
     readonly items: readonly MenuItemView[];
     readonly menu: HeaderMenu;
     readonly orderPage: string;
+    readonly overview: string;
     readonly sections: readonly MenuSectionPlace[];
 }
 
-const OVERVIEW = 'Bekijk alles';
 const CATEGORY_PARAMETER = '_product_category';
 const SEPARATOR = ',';
 const ANY_SITE = 'https://site.example.test';
@@ -174,7 +174,7 @@ export function navigationOf(source: NavigationSource): NavigationItem[] {
         layout: layoutOf(item, source.orderPage),
         links: linksOf(item, source),
         opensNewTab: item.link.newTab,
-        overview: item.overviewText.trim() || OVERVIEW,
+        overview: item.overviewText.trim() || source.overview,
         title: item.link.text,
         url: item.link.address,
     }));

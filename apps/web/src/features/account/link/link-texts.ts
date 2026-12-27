@@ -1,5 +1,11 @@
+import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { LinkView } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind, PrivacyKind } from '@minomarkt/shared/values/people';
+
+import { AccountMoment } from '~/components/problem-text/account';
+import type { Translator } from '~/lib/i18n/translator';
+
+import { DEAD_LINKS } from './link-address';
 
 export interface LinkTexts {
     readonly button: string;
@@ -10,72 +16,75 @@ export interface LinkTexts {
 
 type LinkLook = Pick<LinkView, 'kind' | 'newAccount' | 'privacyKind'>;
 
-const SIGN_IN: LinkTexts = {
-    button: 'Inloggen',
-    showsPrivacy: false,
-    text: 'Je logt in als',
-    title: 'Inloggen',
-};
-
-const NEW_ACCOUNT: LinkTexts = {
-    button: 'Account aanmaken',
-    showsPrivacy: true,
-    text: 'Je maakt een account aan voor',
-    title: 'Account aanmaken',
-};
-
-const COPY: LinkTexts = {
-    button: 'Kopie aanvragen',
-    showsPrivacy: false,
-    text: 'Je vraagt een kopie aan van de gegevens in je account.',
-    title: 'Kopie van je gegevens',
-};
-
-const ERASE: LinkTexts = {
-    button: 'Account verwijderen',
-    showsPrivacy: false,
-    text: 'We verwijderen je account. Dit kun je niet ongedaan maken. De bedragen en gerechten van je bestellingen bewaren we 7 jaar voor de belasting, zonder je naam en contactgegevens.',
-    title: 'Account verwijderen',
-};
-
-export function textsOfLink({
-    kind,
-    newAccount,
-    privacyKind,
-}: LinkLook): LinkTexts | null {
+function pageOf({ kind, newAccount, privacyKind }: LinkLook) {
     switch (kind) {
         case LinkKind.SignIn: {
-            return newAccount ? NEW_ACCOUNT : SIGN_IN;
+            return newAccount ? 'newAccount' : 'signIn';
         }
         case LinkKind.ClaimOrders: {
-            return {
-                button: 'Bevestigen',
-                showsPrivacy: false,
-                text: 'We voegen je eerdere bestellingen toe aan je account zodra je dit adres bevestigt:',
-                title: 'E-mailadres bevestigen',
-            };
+            return 'claim';
         }
         case LinkKind.EmailChange: {
-            return {
-                button: 'Bevestigen',
-                showsPrivacy: false,
-                text: 'Dit wordt het nieuwe e-mailadres van je account:',
-                title: 'E-mailadres bevestigen',
-            };
+            return 'addressChange';
         }
         case LinkKind.EmailUndo: {
-            return {
-                button: 'Dit was ik niet',
-                showsPrivacy: false,
-                text: 'We zetten je oude e-mailadres terug en loggen alle apparaten uit. Daarna kies je een nieuw wachtwoord.',
-                title: 'Was jij dit niet?',
-            };
+            return 'addressUndo';
         }
         case LinkKind.Privacy: {
-            return privacyKind === PrivacyKind.Erase ? ERASE : COPY;
+            return privacyKind === PrivacyKind.Erase ? 'erase' : 'copy';
         }
         default: {
             return null;
         }
     }
+}
+
+export function textsOfLink(
+    t: Translator<'link'>,
+    link: LinkLook,
+): LinkTexts | null {
+    const page = pageOf(link);
+    return page === null
+        ? null
+        : {
+              button: t(`kinds.${page}.button`),
+              showsPrivacy: page === 'newAccount',
+              text: t(`kinds.${page}.text`),
+              title: t(`kinds.${page}.title`),
+          };
+}
+
+function keyOfDeadLink({ code }: ShopProblem, moment: AccountMoment) {
+    if (moment === AccountMoment.EmailUndo) {
+        return 'addressUndo';
+    }
+    if (moment === AccountMoment.EmailChange) {
+        return code === ProblemCode.LinkUsed
+            ? 'addressChangeUsed'
+            : 'addressChange';
+    }
+    if (moment !== AccountMoment.SignIn) {
+        return 'other';
+    }
+    switch (code) {
+        case ProblemCode.LinkExpired: {
+            return 'signInExpired';
+        }
+        case ProblemCode.LinkUsed: {
+            return 'signInUsed';
+        }
+        default: {
+            return 'signInUnknown';
+        }
+    }
+}
+
+export function deadLinkText(
+    t: Translator<'link'>,
+    problem: ShopProblem,
+    moment: AccountMoment,
+): string | null {
+    return DEAD_LINKS.includes(problem.code)
+        ? t(`dead.${keyOfDeadLink(problem, moment)}`)
+        : null;
 }

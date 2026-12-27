@@ -54,7 +54,7 @@ const [trailBeat = 0, titleBeat = 0, textBeat = 0, choicesBeat = 0] = beatsOf([
 const BOX = 'rounded-[28px] desktop:rounded-[40px]';
 
 const ROW_LOOK = {
-    choice: 'min-h-[50px] h-auto gap-1.5 pr-3.5 pl-1.5 font-semibold desktop:min-h-[60px] desktop:gap-2 desktop:pr-5 desktop:pl-2.5',
+    choice: 'min-h-[50px] h-auto gap-1.5 pe-3.5 ps-1.5 font-semibold desktop:min-h-[60px] desktop:gap-2 desktop:pe-5 desktop:ps-2.5',
     row: 'mx-0 flex-wrap overflow-visible px-0 py-0 desktop:flex-none desktop:py-0',
 } as const;
 
@@ -89,7 +89,7 @@ function PackagesOpening({
         <header
             className={cn(
                 BOX,
-                'grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-clip bg-primary-950 px-[22px] pt-6 text-white focus-on-dark desktop:px-11 desktop:pt-9 xl:min-h-[380px] xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:pr-0',
+                'grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-clip bg-primary-950 px-[22px] pt-6 text-white focus-on-dark desktop:px-11 desktop:pt-9 xl:min-h-[380px] xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:pe-0',
             )}
             data-tone={PanelTone.Dark}
         >

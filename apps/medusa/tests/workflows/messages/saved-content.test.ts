@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 
+import { encryptText } from '~/modules/system/settings/cipher';
 import { openContent, sealContent } from '~/workflows/messages/saved-content';
 
 import { pretendEnvironment } from './pretend-settings';
@@ -26,8 +27,21 @@ it('opens a message that has no values', () => {
         values: undefined,
     });
     expect(openContent(kept)).toEqual({
+        language: 'nl',
         mayBeSent: false,
         shop,
         sms: { phone: '+31600000000' },
     });
+});
+
+it('is Dutch when it is from before the languages', () => {
+    const old = encryptText(
+        JSON.stringify({ shop, sms: null, values: { number: '1042' } }),
+    );
+    expect(openContent(old).language).toBe('nl');
+});
+
+it('keeps its language', () => {
+    const kept = sealContent({ language: 'ar', shop, sms: null });
+    expect(openContent(kept).language).toBe('ar');
 });

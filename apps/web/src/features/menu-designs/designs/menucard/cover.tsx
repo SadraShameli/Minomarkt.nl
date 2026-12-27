@@ -34,7 +34,7 @@ export function Cover({ menu, values }: CardSource) {
                     <>
                         <DishPhoto className="size-full" item={dish} />
                         <PriceBadge
-                            className="absolute -right-[12px] -bottom-[28px] z-2 [--kit-scale:0.66]"
+                            className="absolute -end-[12px] -bottom-[28px] z-2 [--kit-scale:0.66]"
                             hasName
                             item={dish}
                         />
@@ -61,7 +61,7 @@ export function Cover({ menu, values }: CardSource) {
                     </span>
                 </div>
                 {hours && (
-                    <div className="flex flex-col gap-[4px] text-right text-[14px] font-medium whitespace-nowrap text-kit-quiet tabular-nums">
+                    <div className="flex flex-col gap-[4px] text-end text-[14px] font-medium whitespace-nowrap text-kit-quiet tabular-nums">
                         {hours.rows.map(({ days, hours: times }) => (
                             <span key={days}>
                                 {days} {times}

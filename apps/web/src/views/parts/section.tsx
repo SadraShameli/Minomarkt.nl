@@ -94,7 +94,7 @@ export function Section({
                 <ul className="grid gap-2 not-first:mt-space-14-16">
                     {lines.map((line, place) => (
                         <li
-                            className="relative pl-space-23-28 before:absolute before:top-[0.58em] before:left-1 before:size-[9px] before:rounded-pill before:bg-primary-600"
+                            className="relative ps-space-23-28 before:absolute before:start-1 before:top-[0.58em] before:size-[9px] before:rounded-pill before:bg-primary-600"
                             key={place}
                         >
                             {typeof line === 'string' ? unbroken(line) : line}

@@ -40,12 +40,18 @@ export function keepKey(key: string | null): void {
     );
 }
 
-export function putKeyBack(): void {
-    const key = readKeptKey();
-    if (key === null || !hasCleanAddress()) {
-        return;
-    }
+export function addressWithKey(): URL {
     const address = new URL(window.location.href);
-    address.searchParams.set(KEY_IN_ADDRESS, key);
-    window.location.replace(address);
+    const key = readKeptKey();
+    if (key !== null && hasCleanAddress()) {
+        address.searchParams.set(KEY_IN_ADDRESS, key);
+    }
+    return address;
+}
+
+export function putKeyBack(): void {
+    const address = addressWithKey();
+    if (address.href !== window.location.href) {
+        window.location.replace(address);
+    }
 }

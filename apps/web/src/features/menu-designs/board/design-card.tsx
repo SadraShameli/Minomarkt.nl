@@ -36,7 +36,7 @@ const STEPS: ReadonlyMap<string, number> = new Map([
 const CARD =
     'min-w-0 gap-0 rounded-[21px] bg-primary-100 p-[11px] transition-[background-color,box-shadow,color] duration-250 desktop:data-[size=default]:rounded-[26px] desktop:data-[size=default]:p-3.5';
 const LYING =
-    'grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] grid-rows-[1fr_auto_auto_1fr] gap-x-space-23-28 py-space-16-18 pr-space-18-22 pl-space-16-18 desktop:data-[size=default]:py-space-16-18 desktop:data-[size=default]:pr-space-18-22 desktop:data-[size=default]:pl-space-16-18';
+    'grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] grid-rows-[1fr_auto_auto_1fr] gap-x-space-23-28 py-space-16-18 pe-space-18-22 ps-space-16-18 desktop:data-[size=default]:py-space-16-18 desktop:data-[size=default]:pe-space-18-22 desktop:data-[size=default]:ps-space-16-18';
 const PART_CHOSEN = 'inset-ring-3 inset-ring-primary-700';
 const WHOLE_CHOSEN = 'bg-primary-950 text-white focus-on-dark';
 const FILM =
@@ -134,7 +134,7 @@ export function DesignCard({
                 >
                     {name}
                     {isWhole && (
-                        <span className="ml-space-8-9 inline-grid size-size-24-26 place-items-center rounded-full bg-white align-[-3px] text-primary-950 [&>svg]:size-size-14-16 [&>svg]:[stroke-width:3]">
+                        <span className="ms-space-8-9 inline-grid size-size-24-26 place-items-center rounded-full bg-white align-[-3px] text-primary-950 [&>svg]:size-size-14-16 [&>svg]:[stroke-width:3]">
                             <Check />
                             <span className="sr-only">
                                 {word('card_on_receipt')}

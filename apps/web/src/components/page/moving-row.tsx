@@ -81,7 +81,7 @@ function RowButtons({
 
     return (
         <StepButtons
-            className={cn('ml-auto', isFitting && 'hidden', className)}
+            className={cn('ms-auto', isFitting && 'hidden', className)}
             hasNext={canScrollNext}
             hasPrevious={canScrollPrev}
             names={names}

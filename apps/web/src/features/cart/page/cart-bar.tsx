@@ -24,7 +24,7 @@ export function CartBar({
     return (
         <PageBar
             aria-label="Overzicht"
-            className="items-center gap-3.5 pl-space-20-24 desktop:gap-6 min-[1001px]:hidden"
+            className="items-center gap-3.5 ps-space-20-24 desktop:gap-6 min-[1001px]:hidden"
         >
             <p className="text-14-15 leading-[1.15]">
                 Totaal

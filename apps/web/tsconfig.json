@@ -3,6 +3,7 @@
     "compilerOptions": {
         "incremental": true,
         "paths": {
+            "@minomarkt/shared/tests/*": ["../../packages/shared/tests/*"],
             "@minomarkt/tests/*": ["../../tests/*"],
             "@minomarkt/web/*": ["./*"],
             "~/*": ["./src/*"]

@@ -29,7 +29,7 @@ function StepDrawing({ drawing, isCurrent }: OrderStep) {
         <span
             aria-hidden
             className={cn(
-                'h-7 justify-self-center desktop:absolute desktop:-top-9 desktop:left-6 desktop:h-24 desktop:origin-bottom-left',
+                'h-7 justify-self-center desktop:absolute desktop:start-6 desktop:-top-9 desktop:h-24 desktop:origin-bottom-left',
                 !isCurrent && 'desktop:scale-78',
             )}
         >
@@ -98,7 +98,7 @@ export function OrderSteps({
                             )}
                         </span>
                         {isFinished && (
-                            <span className="absolute -top-1.5 -right-1 grid size-5.5 place-items-center rounded-pill bg-primary-700 text-white desktop:top-4 desktop:right-5 desktop:size-9">
+                            <span className="absolute -end-1 -top-1.5 grid size-5.5 place-items-center rounded-pill bg-primary-700 text-white desktop:end-5 desktop:top-4 desktop:size-9">
                                 <Check className="size-3/5 stroke-3" />
                                 <span className="sr-only">Klaar</span>
                             </span>

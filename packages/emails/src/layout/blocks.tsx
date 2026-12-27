@@ -1,6 +1,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { Contact } from '@minomarkt/shared/shapes/people';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { Fragment, type ReactNode } from 'react';
 import {
     Button,
@@ -16,6 +17,7 @@ import {
 import type { ShopDetails } from '../define.ts';
 import { type LinkAddress, onSite } from '../lib/addresses.ts';
 import { photoAddress } from '../lib/photo-address.ts';
+import { textIn } from '../lib/text-in.ts';
 import { fullName, type MailDish } from '../lib/values.ts';
 
 export const LETTERS =
@@ -62,8 +64,20 @@ export function Paragraph({ children }: Children) {
     );
 }
 
-export function Greeting({ name }: { name: string }) {
-    return <Paragraph>{name ? `Hallo ${name},` : 'Hallo,'}</Paragraph>;
+export function Greeting({
+    locale = DEFAULT_LOCALE,
+    name,
+}: {
+    locale?: Locale;
+    name: string;
+}) {
+    const t = textIn(locale, 'frame');
+
+    return (
+        <Paragraph>
+            {name ? t('greeting', { name }) : t('greetingWithoutName')}
+        </Paragraph>
+    );
 }
 
 export function SmallPrint({ children }: Children) {

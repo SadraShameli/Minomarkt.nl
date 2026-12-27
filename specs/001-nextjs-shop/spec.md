@@ -337,7 +337,7 @@ A visitor asks for catering, sends a question or signs up for the newsletter. St
 
 ## Assumptions
 
-- **Not included**: own delivery, other languages, new sales features, a new design and an online supermarket. Delivery stays at Thuisbezorgd.
+- **Not included**: own delivery, new sales features, a new design and an online supermarket. Delivery stays at Thuisbezorgd.
 - "Same design" means the same layout, colours, type, photos and motion to the eye, not the same pixels.
 - Old faults are not copied. A difference found on purpose goes on a list for the owner.
 - Business rules come from the current code and live settings. Where they disagree, live behaviour counts.

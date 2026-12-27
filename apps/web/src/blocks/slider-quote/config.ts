@@ -10,6 +10,7 @@ export const sliderQuote: Block = {
         {
             admin: { description: 'De kop boven de beoordelingen.' },
             label: 'Titel',
+            localized: true,
             name: 'title',
             type: 'text',
         },

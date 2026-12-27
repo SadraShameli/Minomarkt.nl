@@ -32,7 +32,7 @@ function ReceiptLine({ amount, className, label }: ReceiptLineProps) {
             )}
         >
             <dt>{label}</dt>
-            <dd className="font-bold whitespace-nowrap large-text:ml-auto">
+            <dd className="font-bold whitespace-nowrap large-text:ms-auto">
                 {amount}
             </dd>
         </div>

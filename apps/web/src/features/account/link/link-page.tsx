@@ -4,15 +4,14 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { wholeEmailWord } from '~/components/page/title-measure';
+import { PartMessages } from '~/components/part-messages';
 import {
     AccountMoment,
     accountProblemText,
 } from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import {
     accountAddress,
@@ -27,6 +26,7 @@ import {
 } from '~/features/account/sign-in/auth-look';
 import { AuthTitle } from '~/features/account/sign-in/auth-title';
 import { SignInPage } from '~/features/account/sign-in/sign-in-page';
+import { Link, redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { readPageLinks } from '~/server/content/page-links';
 import { lookAtLink, readSettings } from '~/server/shop';
@@ -34,7 +34,7 @@ import { lookAtLink, readSettings } from '~/server/shop';
 import type { LinkMoment } from './link-address';
 import { LinkColumn } from './link-column';
 import { readLinkCode } from './link-cookie';
-import { textsOfLink } from './link-texts';
+import { deadLinkText, textsOfLink } from './link-texts';
 
 const NO_LINK: Refusal = { code: ProblemCode.LinkUnknown, values: {} };
 
@@ -44,12 +44,13 @@ interface WayOut {
 }
 
 async function waysOut(moment: LinkMoment): Promise<readonly WayOut[]> {
+    const t = await getTranslations('link');
     if (moment === AccountMoment.EmailUndo) {
         const { contact } = await readPageLinks();
         return [
             {
                 address: contact?.address ?? USUAL_ADDRESSES.contact,
-                text: 'Neem contact op',
+                text: t('dead.contact'),
             },
         ];
     }
@@ -57,18 +58,18 @@ async function waysOut(moment: LinkMoment): Promise<readonly WayOut[]> {
         return [
             {
                 address: accountAddress(AccountSection.Details),
-                text: 'Naar je gegevens',
+                text: t('dead.details'),
             },
         ];
     }
     return [
         {
             address: accountAddress(AccountSection.Overview),
-            text: 'Naar je account',
+            text: t('toAccount'),
         },
         {
             address: routes.account.password,
-            text: 'Nieuw wachtwoord aanvragen',
+            text: t('dead.newPassword'),
         },
     ];
 }
@@ -80,8 +81,14 @@ async function DeadLink({
     readonly moment: LinkMoment;
     readonly problem: ShopProblem;
 }) {
-    const reason = accountProblemText(problem, moment ?? AccountMoment.Privacy);
-    const text = reason ?? GENERAL_FAULT;
+    const [t, faults] = await Promise.all([
+        getTranslations('link'),
+        getTranslations('faults'),
+    ]);
+    const about = moment ?? AccountMoment.Privacy;
+    const reason =
+        deadLinkText(t, problem, about) ?? accountProblemText(problem, about);
+    const text = reason ?? faults('general');
 
     if (moment === AccountMoment.SignIn) {
         const account =
@@ -91,16 +98,17 @@ async function DeadLink({
         return isProblem(account) ? (
             <SignInPage notice={text} returnTo={AccountPlace.Dashboard} />
         ) : (
-            redirect(accountAddress(AccountSection.Overview))
+            redirect({
+                href: accountAddress(AccountSection.Overview),
+                locale: await getLocale(),
+            })
         );
     }
 
     return (
         <>
             <AuthTitle
-                title={
-                    reason === null ? 'Mijn account' : 'Deze link werkt niet'
-                }
+                title={t(reason === null ? 'dead.myAccount' : 'dead.title')}
             />
             <AuthCard>
                 <p className={AUTH_INTRODUCTION} role="alert">
@@ -123,20 +131,21 @@ async function DeadLink({
 }
 
 async function PrivacyLink() {
-    const { privacy } = await readPageLinks();
+    const [{ privacy }, t] = await Promise.all([
+        readPageLinks(),
+        getTranslations('link'),
+    ]);
 
-    return (
-        <>
-            Lees in ons{' '}
+    return t.rich('privacy', {
+        link: (words) => (
             <Link
                 className="link-line-always font-bold"
                 href={privacy?.address ?? USUAL_ADDRESSES.privacy}
             >
-                privacybeleid
-            </Link>{' '}
-            wat we met je gegevens doen.
-        </>
-    );
+                {words}
+            </Link>
+        ),
+    });
 }
 
 export async function LinkPage({ moment }: { readonly moment: LinkMoment }) {
@@ -146,9 +155,11 @@ export async function LinkPage({ moment }: { readonly moment: LinkMoment }) {
         readSettings(),
     ]);
     if (!isProblem(link) && link.kind === LinkKind.SetPassword) {
-        redirect(routes.account.password);
+        redirect({ href: routes.account.password, locale: await getLocale() });
     }
-    const texts = isProblem(link) ? null : textsOfLink(link);
+    const texts = isProblem(link)
+        ? null
+        : textsOfLink(await getTranslations('link'), link);
 
     if (isProblem(link) && moment === AccountMoment.SignIn) {
         return <DeadLink moment={moment} problem={link} />;
@@ -164,12 +175,14 @@ export async function LinkPage({ moment }: { readonly moment: LinkMoment }) {
                     problem={isProblem(link) ? link : NO_LINK}
                 />
             ) : (
-                <LinkColumn
-                    email={link.email}
-                    kind={link.kind}
-                    privacyLink={<PrivacyLink />}
-                    texts={texts}
-                />
+                <PartMessages parts={['link']}>
+                    <LinkColumn
+                        email={link.email}
+                        kind={link.kind}
+                        privacyLink={<PrivacyLink />}
+                        texts={texts}
+                    />
+                </PartMessages>
             )}
         </AuthFrame>
     );

@@ -968,6 +968,22 @@
           "enumItems": [],
           "mappedType": "boolean"
         },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'nl'",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "withdrawal_asked_at": {
           "name": "withdrawal_asked_at",
           "type": "timestamptz",

@@ -1,12 +1,13 @@
 'use client';
 
 import { ArrowUpRight } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { type ComponentProps, useRef } from 'react';
 
 import { linkTarget } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
+import { usePathname } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
 import { barLinks, placeOfBar } from './bar-rules';
@@ -49,16 +50,23 @@ export function OrderBar({
     readonly deliveryUrl: string;
     readonly isOrderingOn: boolean;
 }) {
+    const t = useTranslations('frame.bar');
     const pathname = usePathname();
     const pages = useChosenPages();
-    const links = barLinks({ deliveryUrl, isOrderingOn, pages, pathname });
+    const links = barLinks({
+        deliveryUrl,
+        isOrderingOn,
+        orderText: t('order'),
+        pages,
+        pathname,
+    });
     if (links.length === 0) {
         return null;
     }
 
     return (
         <Bar
-            aria-label="Bestellen"
+            aria-label={t('label')}
             className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden in-[body:has([data-search-tips])]:invisible short:in-[body:has([data-sign-in-form])]:hidden [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
             role="navigation"
             {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname, pages) }}

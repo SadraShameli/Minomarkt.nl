@@ -3,6 +3,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { GoogleStartInput } from '@minomarkt/shared/shapes/sign-in';
+import { getLocale } from 'next-intl/server';
 
 import { startGoogle } from '~/server/shop';
 
@@ -19,6 +20,10 @@ export async function submitGoogleStart(
     if (isProblem(answer)) {
         return answer;
     }
-    await keepGoogleStart({ ...input.data, state: answer.state });
+    await keepGoogleStart({
+        ...input.data,
+        language: await getLocale(),
+        state: answer.state,
+    });
     return { address: answer.address };
 }

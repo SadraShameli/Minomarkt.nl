@@ -35,6 +35,7 @@ const INPUT: PlaceOrderInput = {
     channel: 'site',
     expectedTotalCents: 2500,
     key: 'invented-key-1',
+    language: 'nl',
     measuring: null,
     method: 'creditcard',
     orderPass: null,

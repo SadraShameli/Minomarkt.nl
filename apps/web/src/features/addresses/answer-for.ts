@@ -1,5 +1,10 @@
 import { logger } from '@minomarkt/observability/logger';
+import {
+    explicitLocalePath,
+    localizedPath,
+} from '@minomarkt/shared/locale-path';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { environment } from '@minomarkt/web/src/environment';
 import { after, type NextRequest, NextResponse } from 'next/server';
 
@@ -69,6 +74,7 @@ export function readWelcomePage(): WelcomePage | null {
 async function findAnswer(
     request: NextRequest,
     headers: Headers,
+    locale: Locale,
 ): Promise<NextResponse | null> {
     const { pathname, search } = new URL(request.url);
     const address = `${pathname}${search}`;
@@ -85,7 +91,8 @@ async function findAnswer(
             ? resolveAddress(address, (await keeper.readAgain()) ?? known)
             : first;
     if (answer.kind === AddressAnswerKind.Moved) {
-        return NextResponse.redirect(new URL(answer.address, request.url), {
+        const goal = localizedPath(answer.address, locale);
+        return NextResponse.redirect(new URL(goal, request.url), {
             headers: MAY_CHANGE_BACK,
             status: answer.isTemporary ? TEMPORARY : LASTING,
         });
@@ -98,7 +105,8 @@ async function findAnswer(
         if (!isRemoved) {
             after(() => remember(pathname));
         }
-        return NextResponse.rewrite(new URL(MISSING_PAGE, request.url), {
+        const page = explicitLocalePath(MISSING_PAGE, locale);
+        return NextResponse.rewrite(new URL(page, request.url), {
             request: { headers },
             status: isRemoved ? GONE_FOR_GOOD : NOT_FOUND,
         });
@@ -109,9 +117,10 @@ async function findAnswer(
 export async function answerFor(
     request: NextRequest,
     headers: Headers,
+    locale: Locale,
 ): Promise<NextResponse | null> {
     try {
-        return await findAnswer(request, headers);
+        return await findAnswer(request, headers, locale);
     } catch (error) {
         logger.error(
             `An address was not looked up: ${error instanceof Error ? error.name : 'unknown'}`,

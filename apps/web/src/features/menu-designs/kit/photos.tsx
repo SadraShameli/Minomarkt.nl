@@ -23,9 +23,9 @@ const BELOW =
 
 const CAPTION_LOOKS: Readonly<Record<CaptionPlace, string>> = {
     [CaptionPlace.Middle]: `${BELOW} left-1/2 -translate-x-1/2`,
-    [CaptionPlace.End]: `${BELOW} right-0`,
+    [CaptionPlace.End]: `${BELOW} end-0`,
     [CaptionPlace.Inside]:
-        'bottom-[calc(24*var(--kit-unit))] left-[calc(28*var(--kit-unit))] w-max max-w-[calc(100%-56*var(--kit-unit))] bg-white px-[calc(24*var(--kit-unit))] py-[calc(8*var(--kit-unit))] text-[length:max(var(--kit-letter-min),calc(24*var(--kit-unit)))] text-primary-950',
+        'bottom-[calc(24*var(--kit-unit))] start-[calc(28*var(--kit-unit))] w-max max-w-[calc(100%-56*var(--kit-unit))] bg-white px-[calc(24*var(--kit-unit))] py-[calc(8*var(--kit-unit))] text-[length:max(var(--kit-letter-min),calc(24*var(--kit-unit)))] text-primary-950',
 };
 
 interface FrameProps {
@@ -95,7 +95,7 @@ export function PhotoFrame({
                 <figcaption
                     className={cn(
                         CAPTION_LOOKS[captionPlace],
-                        'absolute z-2 ml-[20px] rounded-pill border-[length:calc(2*var(--kit-unit))] border-kit-line-strong leading-[1.2] font-bold',
+                        'absolute z-2 ms-[20px] rounded-pill border-[length:calc(2*var(--kit-unit))] border-kit-line-strong leading-[1.2] font-bold',
                     )}
                 >
                     {caption}

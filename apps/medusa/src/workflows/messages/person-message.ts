@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { MailMessage, ShopDetails, SmsMessage } from '@minomarkt/emails';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageChannel,
     MessageResult,
@@ -30,6 +31,7 @@ export interface Subject {
 interface PersonMessage {
     readonly dueAt: Date;
     readonly key: string;
+    readonly language?: Locale;
     readonly message: MailMessage | SmsMessage;
     readonly place: string | null;
     readonly receiver: string | null;
@@ -79,6 +81,7 @@ function personOf(
 export function personMessage({
     dueAt,
     key,
+    language,
     message: { channel, kind },
     place,
     receiver,
@@ -111,6 +114,6 @@ export function personMessage({
               about: peopleIn(values, sms),
               result: null,
               state: MessageState.Open,
-              values: sealContent({ shop, sms, values }),
+              values: sealContent({ language, shop, sms, values }),
           };
 }

@@ -335,7 +335,10 @@ export const takeRequest = createWorkflow(
             ({ plan: { receipt } }) => receipt !== null,
         ).then(() => {
             queueMessage(
-                transform({ plan }, (work) => filled(work.plan.receipt)),
+                transform({ judged, plan }, (work) => ({
+                    ...filled(work.plan.receipt),
+                    language: work.judged.language,
+                })),
             ).config({ name: 'queue-form-receipt' });
         });
         when(

@@ -6,6 +6,7 @@ import {
     disconnectGoogle,
     signInWithGoogle,
 } from '@minomarkt/medusa/src/workflows/account/google';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -26,7 +27,7 @@ async function answerOfGoogle(
 }
 
 function signIn(identity: AuthIdentityDTO) {
-    return signInWithGoogle(shop.scope, identity, randomUUID());
+    return signInWithGoogle(shop.scope, identity, randomUUID(), Locale.Dutch);
 }
 
 async function signInWith(password: string): Promise<number> {

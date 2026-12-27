@@ -1,14 +1,12 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-
 import { ArrowLink, linkTarget } from '~/components/page/arrow-link';
 import {
     NavigationMenuAction,
     NavigationMenuContent,
     NavigationMenuLink,
 } from '~/components/ui/navigation-menu';
+import { Link, usePathname } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -67,7 +65,7 @@ export function HeaderPanel({ item }: { readonly item: NavigationItem }) {
                 <div>
                     <ul
                         className={cn(
-                            '-ml-space-12-14 grid auto-cols-[minmax(0,max-content)] gap-x-space-26-32 text-(length:--menu-letter)',
+                            '-ms-space-12-14 grid auto-cols-[minmax(0,max-content)] gap-x-space-26-32 text-(length:--menu-letter)',
                             LINKS[layout],
                         )}
                     >

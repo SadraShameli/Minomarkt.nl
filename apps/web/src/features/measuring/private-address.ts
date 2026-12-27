@@ -1,3 +1,6 @@
+import { splitLocale } from '@minomarkt/shared/locale-path';
+
+import { openAddress } from '~/lib/i18n/open-address';
 import { folders, routes } from '~/lib/routes';
 
 export const PRIVATE_PARAMETERS = [
@@ -31,7 +34,8 @@ export function hasPrivateParameter(address: string): boolean {
 }
 
 export function isPrivateAddress(address: string): boolean {
-    const path = `${new URL(address, ANY_SITE).pathname}/`;
+    const { pathname } = splitLocale(new URL(address, ANY_SITE).pathname);
+    const path = `${pathname}/`;
     return (
         PRIVATE_PATHS.some((start) => path.startsWith(start)) ||
         hasPrivateParameter(address)
@@ -39,5 +43,5 @@ export function isPrivateAddress(address: string): boolean {
 }
 
 export function openPrivatePage(address: string): void {
-    window.location.assign(address);
+    openAddress(address);
 }

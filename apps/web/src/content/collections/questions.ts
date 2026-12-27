@@ -11,7 +11,13 @@ export const questions: CollectionConfig = {
         useAsTitle: 'question',
     },
     fields: [
-        { label: 'Vraag', name: 'question', required: true, type: 'text' },
+        {
+            label: 'Vraag',
+            localized: true,
+            name: 'question',
+            required: true,
+            type: 'text',
+        },
         richText({ label: 'Antwoord', name: 'answer', required: true }),
         {
             admin: { position: 'sidebar' },

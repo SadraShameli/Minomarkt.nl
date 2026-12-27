@@ -148,6 +148,7 @@ export function link(
             {
                 admin: { condition: hasTarget },
                 label: 'Tekst',
+                localized: true,
                 name: 'text',
                 required: true,
                 type: 'text',

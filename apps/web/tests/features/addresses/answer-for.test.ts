@@ -1,4 +1,5 @@
 import { logger } from '@minomarkt/observability/logger';
+import { Locale } from '@minomarkt/shared/values/locale';
 import type * as NextServer from 'next/server';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,19 +42,24 @@ const ask = vi.fn<typeof fetch>();
 
 interface Question {
     readonly cookie?: string;
+    readonly locale?: Locale;
     readonly method?: string;
 }
 
 async function start(isFilled = true) {
     vi.resetModules();
     const { answerFor } = await import('~/features/addresses');
-    const open = (path: string, { cookie, method = 'GET' }: Question = {}) =>
+    const open = (
+        path: string,
+        { cookie, locale = Locale.Dutch, method = 'GET' }: Question = {},
+    ) =>
         answerFor(
             new NextRequest(`${SITE}${path}`, {
                 headers: cookie === undefined ? {} : { cookie },
                 method,
             }),
             new Headers({ 'x-cleaned': 'yes' }),
+            locale,
         );
     if (isFilled) {
         await open('/');
@@ -133,7 +139,7 @@ describe('the answer before the page starts', () => {
         const response = await open('/voorbij/');
         expect(response?.status).toBe(410);
         expect(response?.headers.get('x-middleware-rewrite')).toBe(
-            `${SITE}/~/`,
+            `${SITE}/nl/~/`,
         );
         expect(later).toHaveLength(0);
     });
@@ -148,7 +154,7 @@ describe('the answer before the page starts', () => {
         const response = await open('/weg/?a=1');
         expect(response?.status).toBe(404);
         expect(response?.headers.get('x-middleware-rewrite')).toBe(
-            `${SITE}/~/`,
+            `${SITE}/nl/~/`,
         );
         expect(response?.headers.get('x-middleware-override-headers')).toBe(
             'x-cleaned',
@@ -233,6 +239,22 @@ describe('the answer before the page starts', () => {
         expect(ask).toHaveBeenCalledWith(
             new URL('http://127.0.0.1:3000/internal/addresses'),
             expect.objectContaining({ headers }),
+        );
+    });
+});
+
+describe('another language', () => {
+    it('keeps its prefix at a redirect', async () => {
+        const open = await start();
+        const response = await open('/about/', { locale: Locale.Turkish });
+        expect(response?.headers.get('location')).toBe(`${SITE}/tr/contact/`);
+    });
+
+    it('has its own page for what is not there', async () => {
+        const open = await start();
+        const response = await open('/weg/', { locale: Locale.Arabic });
+        expect(response?.headers.get('x-middleware-rewrite')).toBe(
+            `${SITE}/ar/~/`,
         );
     });
 });

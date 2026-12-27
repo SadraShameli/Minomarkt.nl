@@ -347,7 +347,7 @@ export function DishShow({
                             );
                         }}
                     />
-                    <div className="pointer-events-none absolute inset-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] pt-(--copy-top) pl-(--copy-left) noscript:pointer-events-auto noscript:block noscript:p-0 [@media(max-width:900px),(max-height:500px)]:grid-rows-[auto] [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:grid-rows-[minmax(0,1fr)] [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-stretch [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:pb-(--bar-room)">
+                    <div className="pointer-events-none absolute inset-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] ps-(--copy-left) pt-(--copy-top) noscript:pointer-events-auto noscript:block noscript:p-0 [@media(max-width:900px),(max-height:500px)]:grid-rows-[auto] [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:grid-rows-[minmax(0,1fr)] [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-stretch [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:pb-(--bar-room)">
                         <div
                             className="contents noscript:flex noscript:h-full noscript:snap-x noscript:snap-mandatory noscript:overflow-x-auto"
                             onFocusCapture={showFocused}
@@ -375,7 +375,7 @@ export function DishShow({
                         </div>
                     </div>
                     <StepButtons
-                        className="absolute top-(--steps-top) left-(--steps-left) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [&>[data-slot=button]]:size-(--step-size) [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:right-gutter [@media(min-width:901px)_and_(min-height:501px)]:left-auto [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2"
+                        className="absolute start-(--steps-left) top-(--steps-top) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [&>[data-slot=button]]:size-(--step-size) [@media(min-width:901px)_and_(min-height:501px)]:start-auto [@media(min-width:901px)_and_(min-height:501px)]:end-gutter [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2"
                         hasNext={place < slides.length - 1}
                         hasPrevious={place > 0}
                         isVertical

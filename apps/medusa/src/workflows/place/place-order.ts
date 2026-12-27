@@ -109,6 +109,7 @@ const orderCart = createWorkflow(
             transform({ input }, ({ input: { cartId, ...order } }) => ({
                 cartId,
                 notes: {
+                    language: order.language,
                     method: order.method,
                     pickup: order.pickup,
                     pickupConfirmed: order.pickupConfirmed,

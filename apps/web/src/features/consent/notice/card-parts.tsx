@@ -2,6 +2,7 @@
 
 import { ConsentKind } from '@minomarkt/shared/values/people';
 import { motion, type MotionValue, useTransform } from 'motion/react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Basket } from '~/components/drawings/basket';
@@ -9,10 +10,10 @@ import { Cookie } from '~/components/drawings/cookie';
 import { CookieStacks } from '~/components/drawings/cookie-stacks';
 import { Megaphone } from '~/components/drawings/megaphone';
 import { Progress, ProgressValue } from '~/components/ui/progress';
+import { forwardOf } from '~/lib/i18n/forward';
 import { cn } from '~/lib/utils';
 
 import { type BEHIND, FLAT, openingOf, poseBehind } from './pile';
-import { NOTICE_TEXTS, progressText } from './texts';
 
 export const START = 'start';
 
@@ -39,7 +40,7 @@ const WORDS_COME = {
     duration: 0.174,
     ease: [0.33, 1, 0.68, 1],
 } as const;
-const WORDS_AWAY = { left: -18, right: 22 } as const;
+const WORDS_AWAY = { after: 22, before: -18 } as const;
 const ROCK = { rotate: [0, -10, 6, 0] };
 const ROCKING = { duration: 0.9, ease: [0.45, 0, 0.3, 1] } as const;
 
@@ -105,15 +106,16 @@ export function Words({
     isPassed,
     label,
 }: WordsProps) {
+    const forward = forwardOf(useLocale());
+
     return (
         <motion.div
             animate={{
                 opacity: isCurrent ? 1 : 0,
                 x: isCurrent
                     ? 0
-                    : isPassed
-                      ? WORDS_AWAY.left
-                      : WORDS_AWAY.right,
+                    : (isPassed ? WORDS_AWAY.before : WORDS_AWAY.after) *
+                      forward,
             }}
             aria-describedby={`${label}-text`}
             aria-labelledby={`${label}-title`}
@@ -149,17 +151,18 @@ export function CardDrawing({ name }: { readonly name: CardName }) {
 }
 
 export function Steps({ step }: { readonly step: number }) {
-    const text = progressText(step, LAST);
+    const t = useTranslations('consent');
+    const text = t('progress', { card: step, cards: LAST });
 
     return (
         <Progress
-            aria-label={NOTICE_TEXTS.choosePerKind}
-            className="mr-auto [&_[data-slot=progress-track]]:hidden"
+            aria-label={t('choosePerKind')}
+            className="me-auto [&_[data-slot=progress-track]]:hidden"
             getAriaValueText={() => text}
             max={LAST}
             value={step}
         >
-            <ProgressValue className="ml-0 whitespace-nowrap">
+            <ProgressValue className="ms-0 whitespace-nowrap">
                 {() => text}
             </ProgressValue>
         </Progress>

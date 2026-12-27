@@ -217,7 +217,7 @@ export function DishBar({ dish }: { readonly dish: PageDish }) {
             aria-label={dish.name}
             className={cn(
                 'items-center gap-3.5 desktop:hidden',
-                isDirect ? 'pl-1.5' : 'pl-space-18-22',
+                isDirect ? 'ps-1.5' : 'ps-space-18-22',
             )}
         >
             {!isDirect && (

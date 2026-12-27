@@ -1,5 +1,7 @@
 import type * as z from 'zod';
 
+import { documentLocale } from '~/lib/i18n/document-locale';
+import { LOCALE_HEADER } from '~/lib/i18n/locale-header';
 import { apiRoutes } from '~/lib/routes';
 
 import { DishForWindow, PackageForWindow } from './window-shapes';
@@ -23,7 +25,9 @@ function windowReader<Answer>(
     const kept = new Map<string, Kept<Answer>>();
 
     async function ask(address: string): Promise<Answer> {
-        const response = await fetch(addressOf(address));
+        const response = await fetch(addressOf(address), {
+            headers: { [LOCALE_HEADER]: documentLocale() },
+        });
         if (!response.ok) {
             throw new Error(`The window got status ${response.status}.`);
         }

@@ -83,7 +83,7 @@ function OrderPhotos({ photos }: { readonly photos: readonly DishPhoto[] }) {
 }
 
 const CARD =
-    'relative mt-[calc(14px+var(--account-room)*0.052)] grid gap-[calc(9px+var(--account-room)*0.04)] rounded-[28px] bg-white px-4 py-[calc(12px+var(--account-room)*0.04)] min-[561px]:grid-cols-[minmax(0,1fr)_270px] desktop:mt-[calc(16px+var(--account-room)*0.084)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-10 desktop:rounded-[44px] desktop:py-[calc(22px+var(--account-room)*0.06)] desktop:pr-12 desktop:pl-14 narrow:p-10';
+    'relative mt-[calc(14px+var(--account-room)*0.052)] grid gap-[calc(9px+var(--account-room)*0.04)] rounded-[28px] bg-white px-4 py-[calc(12px+var(--account-room)*0.04)] min-[561px]:grid-cols-[minmax(0,1fr)_270px] desktop:mt-[calc(16px+var(--account-room)*0.084)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-10 desktop:rounded-[44px] desktop:py-[calc(22px+var(--account-room)*0.06)] desktop:pe-12 desktop:ps-14 narrow:p-10';
 
 const NEXT = 'bg-primary-950 text-white focus-on-dark';
 
@@ -109,7 +109,7 @@ const ACTION =
     'mt-[calc(9px+var(--account-room)*0.032)] h-[calc(var(--spacing-size-44-50)+var(--account-room)*0.032)] w-full desktop:mt-[calc(12px+var(--account-room)*0.053)] desktop:h-[calc(52px+var(--account-room)*0.027)] desktop:w-auto';
 
 const BURGER =
-    'absolute inset-x-0 top-0 h-[104px] desktop:relative desktop:inset-auto desktop:h-auto desktop:min-h-[calc(190px+var(--account-room)*0.37)] desktop:w-[clamp(300px,33vw,480px)] desktop:self-stretch [&_svg]:absolute [&_svg]:-top-[22px] [&_svg]:-right-2.5 [&_svg]:h-auto [&_svg]:w-[min(50%,240px)] desktop:[&_svg]:-top-32 desktop:[&_svg]:-right-6 desktop:[&_svg]:w-[78%] [@media(max-width:800px)_and_(max-height:700px)]:[&_svg]:w-2/5';
+    'absolute inset-x-0 top-0 h-[104px] desktop:relative desktop:inset-auto desktop:h-auto desktop:min-h-[calc(190px+var(--account-room)*0.37)] desktop:w-[clamp(300px,33vw,480px)] desktop:self-stretch [&_svg]:absolute [&_svg]:-top-[22px] [&_svg]:-end-2.5 [&_svg]:h-auto [&_svg]:w-[min(50%,240px)] desktop:[&_svg]:-top-32 desktop:[&_svg]:-end-6 desktop:[&_svg]:w-[78%] [@media(max-width:800px)_and_(max-height:700px)]:[&_svg]:w-2/5';
 
 interface FirstCardProps {
     readonly beat: number | undefined;

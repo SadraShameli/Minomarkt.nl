@@ -1,7 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { NextRequest } from 'next/server';
 
-import { StopLink } from '~/app/(site)/afmelden/stop-link';
+import { StopLink } from '~/app/[locale]/(site)/afmelden/stop-link';
 import { NEVER_KEPT, refuse } from '~/app/api/requests/refuse';
 import { isWrongLink } from '~/features/link-notice/link-answer';
 import { routes } from '~/lib/routes';

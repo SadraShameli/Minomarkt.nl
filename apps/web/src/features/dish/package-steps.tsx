@@ -21,9 +21,9 @@ import {
 } from './package-state';
 
 const STEP =
-    'grid h-full min-h-14 grid-cols-[var(--step-photo)_minmax(0,1fr)] gap-2 rounded-[17px] bg-primary-100 p-1.5 text-left leading-[1.2] transition-colors desktop:h-auto desktop:min-h-size-72-84 desktop:grid-cols-[var(--spacing-size-56-64)_minmax(0,1fr)] desktop:gap-space-12-14 desktop:rounded-corner-23-26 desktop:py-2 desktop:pr-space-16-18 desktop:pl-space-9-10';
+    'grid h-full min-h-14 grid-cols-[var(--step-photo)_minmax(0,1fr)] gap-2 rounded-[17px] bg-primary-100 p-1.5 text-start leading-[1.2] transition-colors desktop:h-auto desktop:min-h-size-72-84 desktop:grid-cols-[var(--spacing-size-56-64)_minmax(0,1fr)] desktop:gap-space-12-14 desktop:rounded-corner-23-26 desktop:py-2 desktop:pe-space-16-18 desktop:ps-space-9-10';
 const STEP_BUTTON =
-    "w-full font-normal text-primary-950 hover:bg-primary-300 large-text:py-1.5 large-text:text-left [&_svg:not([class*='size-'])]:size-3/5 aria-[current]:bg-primary-950 aria-[current]:text-white aria-[current]:hover:bg-primary-950";
+    "w-full font-normal text-primary-950 hover:bg-primary-300 large-text:py-1.5 large-text:text-start [&_svg:not([class*='size-'])]:size-3/5 aria-[current]:bg-primary-950 aria-[current]:text-white aria-[current]:hover:bg-primary-950";
 const ONLY_STEP =
     'bg-transparent desktop:min-h-size-56-64 desktop:bg-transparent desktop:py-0';
 const NAME =
@@ -84,7 +84,7 @@ function StepWords({
                 <span
                     aria-hidden
                     className={cn(
-                        'absolute -top-1 -right-1 grid size-size-24-26 place-items-center rounded-full bg-primary-700 text-white transition-[scale] duration-350 ease-soft motion-reduce:transition-none desktop:-right-2.5',
+                        'absolute -end-1 -top-1 grid size-size-24-26 place-items-center rounded-full bg-primary-700 text-white transition-[scale] duration-350 ease-soft motion-reduce:transition-none desktop:-end-2.5',
                         !isDone && 'scale-0',
                     )}
                 >

@@ -16,7 +16,7 @@ const PANEL =
     'bg-primary-950 text-white focus-on-dark [--visit-photo:min(100%-var(--visit-rise)-48px,87.5vw)] [--visit-rise:96px] desktop:flex desktop:items-center narrow:[--visit-rise:136px] low:pt-[100px] lowest:pb-[132px] upright:pb-[70px]';
 
 const PHOTO =
-    'mb-[26px] [--photo-focus:39%_50%] desktop:right-0 desktop:mb-0 desktop:h-(--visit-photo) desktop:rounded-none desktop:rounded-bl-[44px] desktop:[--photo-focus:67%_50%] upright:[--photo-focus:43%_50%]';
+    'mb-[26px] [--photo-focus:39%_50%] desktop:end-0 desktop:mb-0 desktop:h-(--visit-photo) desktop:rounded-none desktop:rounded-es-[44px] desktop:[--photo-focus:67%_50%] upright:[--photo-focus:43%_50%]';
 
 const TEXT =
     'mt-3.5 mb-4 max-w-[44ch] desktop:mt-[clamp(12px,1.8svh,22px)] desktop:mb-[clamp(14px,2svh,24px)] desktop:text-[20px] low:mt-2.5 low:mb-3 low:text-[18px] narrow:text-[18px]';
@@ -28,7 +28,7 @@ const HOURS =
     'upright:[&_:is(td,tbody_th)]:h-19 [&_[aria-current=date]>*]:in-entering:animate-[entrance-today_900ms_var(--ease-soft)_800ms_backwards]';
 
 const MAP =
-    'mt-4 aspect-square desktop:absolute desktop:right-gutter desktop:bottom-16 desktop:mt-0 desktop:w-[clamp(296px,min(24vw,42svh),380px)] upright:top-[min(var(--visit-photo)-72px,100%-var(--map-size)-90px)] upright:bottom-auto upright:w-(--map-size) upright:[--map-size:min(50vw-var(--spacing-gutter)-24px,34svh)]';
+    'mt-4 aspect-square desktop:absolute desktop:end-gutter desktop:bottom-16 desktop:mt-0 desktop:w-[clamp(296px,min(24vw,42svh),380px)] upright:top-[min(var(--visit-photo)-72px,100%-var(--map-size)-90px)] upright:bottom-auto upright:w-(--map-size) upright:[--map-size:min(50vw-var(--spacing-gutter)-24px,34svh)]';
 
 export function ShopLayer({
     shop: { facts, photo, status, text },

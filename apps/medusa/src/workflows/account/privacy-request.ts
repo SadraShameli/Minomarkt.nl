@@ -18,6 +18,7 @@ import type {
     PrivacyAsked,
     PrivacyInput,
 } from '@minomarkt/shared/shapes/privacy';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import {
@@ -47,6 +48,7 @@ type RequestRow = InferTypeOf<typeof PrivacyRequest>;
 
 export interface AskPrivacyInput extends PrivacyInput {
     readonly customerId: Id;
+    readonly language: Locale;
 }
 
 interface FoundRequest extends PrivacyAsked {
@@ -191,7 +193,7 @@ async function readWaiting(
 
 const findRequestStep = createStep(
     'find-privacy-request',
-    async ({ customerId, kind }: AskPrivacyInput, { container }) => {
+    async ({ customerId, kind, language }: AskPrivacyInput, { container }) => {
         const people = container.resolve<PeopleService>(PEOPLE_MODULE);
         const customer = await container
             .resolve(Modules.CUSTOMER)
@@ -233,6 +235,7 @@ const findRequestStep = createStep(
                     contact: email,
                     email_key: emailKey,
                     kind,
+                    language,
                     waits_for_orders: waitsForOrders,
                 });
                 const made: FoundRequest = {
@@ -326,6 +329,7 @@ export const askPrivacy = createWorkflow(
                 transform({ input, mail, request }, (given) => ({
                     customerId: given.input.customerId,
                     kind: given.mail,
+                    language: given.input.language,
                     link: {
                         kind: LinkKind.Privacy,
                         subject: given.request.id,

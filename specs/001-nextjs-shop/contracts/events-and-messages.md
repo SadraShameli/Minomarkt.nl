@@ -65,6 +65,8 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 
 ## Messages
 
+A message to a customer has a language, chosen once by `queue-message` and saved with its values: the one it is given, else that of the order, else that of the customer, else Dutch. Messages to the shop and to staff are Dutch ([P31](../../031-languages/spec.md#language-of-an-order)).
+
 Mail, SMS and Telegram alerts go through one function, `queueMessage`, which writes a row in `message` in the same workflow as the change. The worker sends it through Medusa's notification module, with the same key. A row that is still open after one minute is picked up by a job. So a crash loses nothing, and the key prevents a second one.
 
 | Kind                                                                                                                                                                                                             | Key                                                                                                                                                                                                          |

@@ -35,7 +35,7 @@ interface DishProps {
 const PHOTO_SIZES = '640px';
 
 const PRICE =
-    'w-[calc(66*var(--kit-unit))] text-right text-[length:calc(20*var(--kit-unit))] font-bold whitespace-nowrap text-kit-heading tabular-nums';
+    'w-[calc(66*var(--kit-unit))] text-end text-[length:calc(20*var(--kit-unit))] font-bold whitespace-nowrap text-kit-heading tabular-nums';
 
 function Heading({
     category: { image, name },
@@ -71,7 +71,7 @@ function Sizes({ columns }: { readonly columns: readonly string[] }) {
             <div className="flex flex-none justify-end gap-[calc(18*var(--kit-unit))]">
                 {columns.map((size) => (
                     <span
-                        className="w-[calc(66*var(--kit-unit))] text-right text-[length:calc(15*var(--kit-unit))] font-semibold text-kit-quiet"
+                        className="w-[calc(66*var(--kit-unit))] text-end text-[length:calc(15*var(--kit-unit))] font-semibold text-kit-quiet"
                         key={size}
                     >
                         {size}

@@ -36,7 +36,7 @@ export function AmountRow({
             <dt className="py-1 text-balance">{label}</dt>
             <dd
                 className={cn(
-                    'min-w-[5em] shrink-0 py-1 text-right large-text:ml-auto large-text:min-w-0',
+                    'min-w-[5em] shrink-0 py-1 text-end large-text:ms-auto large-text:min-w-0',
                     isSmall ? 'font-medium' : 'font-bold',
                 )}
             >
@@ -55,7 +55,7 @@ export function TotalRow({ children }: Pick<AmountRowProps, 'children'>) {
     return (
         <div className="mt-space-11-12 flex items-baseline justify-between gap-space-11-12 border-t-2 border-current/22 pt-space-14-16 pb-1 text-22-24 font-extrabold large-text:flex-wrap">
             <dt>Totaal</dt>
-            <dd className="min-w-[3.4em] shrink-0 text-right text-30-36 leading-none tracking-[-0.02em] large-text:ml-auto large-text:min-w-0">
+            <dd className="min-w-[3.4em] shrink-0 text-end text-30-36 leading-none tracking-[-0.02em] large-text:ms-auto large-text:min-w-0">
                 {children}
             </dd>
         </div>

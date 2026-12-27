@@ -1,7 +1,6 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { usePathname } from 'next/navigation';
 import {
     createContext,
     type ReactNode,
@@ -13,6 +12,7 @@ import {
 } from 'react';
 
 import { type OrderActions, OrderActionsContext } from '~/features/menu';
+import { usePathname } from '~/lib/i18n/navigation';
 
 import { type CartSnapshot, CartStore } from './cart-store';
 import { WishKind } from './cart-wishes';

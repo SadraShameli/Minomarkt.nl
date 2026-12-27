@@ -83,7 +83,7 @@ export function AccountFrame({
                 {hasTabs(section) && <AccountTabs section={section} />}
                 {picture && (
                     <Enter
-                        className="absolute right-gutter -bottom-[30px] h-[82px] desktop:-bottom-[60px] desktop:h-[clamp(130px,22vw-50px,240px)]"
+                        className="absolute end-gutter -bottom-[30px] h-[82px] desktop:-bottom-[60px] desktop:h-[clamp(130px,22vw-50px,240px)]"
                         effect={EntranceEffect.Rise}
                     >
                         <NamedDrawing

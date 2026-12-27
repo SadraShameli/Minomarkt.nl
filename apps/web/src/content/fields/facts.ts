@@ -12,6 +12,7 @@ export function facts(): ArrayField {
             {
                 admin: { description: 'Eén of twee woorden bij de tekening.' },
                 label: 'Woord',
+                localized: true,
                 name: 'label',
                 required: true,
                 type: 'text',
@@ -34,6 +35,7 @@ export function facts(): ArrayField {
                         'Niet zichtbaar. Wordt voorgelezen aan mensen die de pagina niet kunnen zien. Leeg: het woord zelf wordt voorgelezen.',
                 },
                 label: 'Uitleg voor schermlezers',
+                localized: true,
                 name: 'description',
                 type: 'text',
             },

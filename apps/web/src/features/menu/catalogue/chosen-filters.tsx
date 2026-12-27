@@ -1,10 +1,10 @@
 'use client';
 
 import { X } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
 import { Badge } from '~/components/ui/badge';
+import { Link } from '~/lib/i18n/navigation';
 
 import { showListStart, useCatalogueWish } from './catalogue-wish';
 import { FILTER_BUTTON_MARK } from './filter-parts';
@@ -56,7 +56,7 @@ export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
             {chosen.map(({ key, name, without }, place) => (
                 <li key={key}>
                     <Badge
-                        className="h-11 gap-2 bg-primary-200 pr-space-11-12 pl-space-16-18 text-[16px] font-bold transition-colors hover:bg-primary-300 focus-visible:rounded-pill desktop:text-[18px] [&>svg]:size-size-16-18"
+                        className="h-11 gap-2 bg-primary-200 ps-space-16-18 pe-space-11-12 text-[16px] font-bold transition-colors hover:bg-primary-300 focus-visible:rounded-pill desktop:text-[18px] [&>svg]:size-size-16-18"
                         render={
                             <Link
                                 aria-label={`Verwijder filter ${name}`}

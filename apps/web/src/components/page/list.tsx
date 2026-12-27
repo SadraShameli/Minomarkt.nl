@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import {
     type ComponentProps,
     createContext,
@@ -20,6 +19,7 @@ import {
     replaceMessages,
 } from '~/components/messages';
 import { hasReducedMotion } from '~/components/motion/reduced';
+import { useRouter } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
 export const ListStep = {

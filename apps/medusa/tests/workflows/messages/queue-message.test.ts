@@ -374,3 +374,68 @@ describe('queueMessage', () => {
         );
     });
 });
+
+describe('the language of a message', () => {
+    const ofCustomer: QueueMessageInput = {
+        key: 'account:password_changed:change_1',
+        kind: MessageKind.PasswordChanged,
+        subject: { id: 'cus_1', type: 'customer' },
+        values: valuesOf('password_changed'),
+    };
+
+    function languageOfRow(): string {
+        return openContent(shop.rows[0]?.values ?? '').language;
+    }
+
+    it('is that of the order', async () => {
+        shop.languages.order = 'uk';
+        await run(CONFIRMED);
+        expect(languageOfRow()).toBe('uk');
+    });
+
+    it('stays that of the order when it goes by SMS', async () => {
+        shop.languages.order = 'pl';
+        await run(READY_SMS);
+        expect(languageOfRow()).toBe('pl');
+    });
+
+    it.each([
+        ['tr', 'tr'],
+        ['ru', 'nl'],
+        [null, 'nl'],
+    ])('is that of the customer: %s', async (kept, language) => {
+        shop.languages.customer = kept;
+        await run(ofCustomer);
+        expect(languageOfRow()).toBe(language);
+    });
+
+    it('outlives the account that is erased', async () => {
+        shop.languages.request = 'uk';
+        await run({
+            key: 'account:privacy_erased:request_1',
+            kind: MessageKind.PrivacyErased,
+            receiver: 'anna@example.test',
+            subject: { id: 'request_1', type: 'privacy_request' },
+            values: valuesOf('privacy_erased'),
+        });
+        expect(languageOfRow()).toBe('uk');
+    });
+
+    it('is the one it is given before all others', async () => {
+        shop.languages.customer = 'tr';
+        await run({ ...ofCustomer, language: 'ar' });
+        expect(languageOfRow()).toBe('ar');
+    });
+
+    it('is always Dutch for the shop', async () => {
+        shop.languages.order = 'ar';
+        await run({
+            key: 'order:order_1:shop_order_new',
+            kind: MessageKind.ShopOrderNew,
+            language: 'ar',
+            subject,
+            values: valuesOf('shop_order_new'),
+        });
+        expect(languageOfRow()).toBe('nl');
+    });
+});

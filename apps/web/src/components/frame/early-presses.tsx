@@ -30,7 +30,7 @@ export function EarlyPressesAnswer() {
     return (
         <>
             <div
-                className="fixed right-4 bottom-24 z-50 flex min-h-size-66-76 w-[min(25rem,100vw-32px)] items-center gap-[9px] rounded-corner-24-28 bg-white py-space-11-12 pr-2 pl-[11px] text-16-18 leading-tight font-bold text-primary-950 shadow-card-pile inset-ring-3 inset-ring-primary-700 desktop:right-6 desktop:gap-space-12-14 desktop:pl-space-12-14 print:hidden"
+                className="fixed end-4 bottom-24 z-50 flex min-h-size-66-76 w-[min(25rem,100vw-32px)] items-center gap-[9px] rounded-corner-24-28 bg-white py-space-11-12 ps-[11px] pe-2 text-16-18 leading-tight font-bold text-primary-950 shadow-card-pile inset-ring-3 inset-ring-primary-700 desktop:end-6 desktop:gap-space-12-14 desktop:ps-space-12-14 print:hidden"
                 hidden
                 id={MISSING_PART_ID}
                 role="alert"

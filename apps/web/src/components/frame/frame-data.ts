@@ -6,6 +6,7 @@ import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { getTranslations } from 'next-intl/server';
 import { unstable_rethrow } from 'next/navigation';
 import { cache } from 'react';
 import * as z from 'zod';
@@ -15,6 +16,7 @@ import { routeAddress } from '~/components/map/shop-map';
 import { MenuPlace } from '~/content/collections/menus';
 import { LinkKind } from '~/content/fields/link';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 import type { LinkView } from '~/server/content-view';
@@ -90,10 +92,12 @@ function fixedItem(text: string, address: string): MenuItemView {
     };
 }
 
-const FIXED_ITEMS = [
-    fixedItem('Menu', USUAL_ADDRESSES.menu),
-    fixedItem('Contact', USUAL_ADDRESSES.contact),
-];
+function fixedItems(t: Translator<'frame'>): MenuItemView[] {
+    return [
+        fixedItem(t('menu'), USUAL_ADDRESSES.menu),
+        fixedItem(t('contact'), USUAL_ADDRESSES.contact),
+    ];
+}
 
 async function readOrNull<Found>(
     read: () => Promise<Found>,
@@ -198,6 +202,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             readOrNull(() => readGlobal('footer', FooterChoices)),
             readOrNull(readLogos),
         ]);
+    const t = await getTranslations('frame');
     const company = settings?.company ?? null;
     const pages = pagesOf(pageLinks, company?.phone ?? '');
     const isOrderingOn = settings?.ordering.enabled ?? true;
@@ -222,7 +227,7 @@ export const readFrame = cache(async (): Promise<FrameData> => {
                 ? (choices.largeLogo ?? company?.logo ?? null)
                 : null,
             legalLinks: linksOf(menus?.[MenuPlace.Legal] ?? []),
-            links: linksOf(menus?.[MenuPlace.Footer] ?? FIXED_ITEMS),
+            links: linksOf(menus?.[MenuPlace.Footer] ?? fixedItems(t)),
             newsletter: newsletterOf(choices),
             partners: partnersOf(choices, logos),
             routeAddress: settings && routeAddress(settings.keys),
@@ -234,9 +239,10 @@ export const readFrame = cache(async (): Promise<FrameData> => {
             contactUrl: pages.contact,
             logo: company?.logo ?? null,
             items: navigationOf({
-                items: menus?.[MenuPlace.Main] ?? FIXED_ITEMS,
+                items: menus?.[MenuPlace.Main] ?? fixedItems(t),
                 menu: headerMenuOf(menu ?? NO_MENU),
                 orderPage: pages.order,
+                overview: t('seeAll'),
                 sections: sections ?? [],
             }),
             shopName: SHOP_NAME,

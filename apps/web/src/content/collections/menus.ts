@@ -36,7 +36,13 @@ const goesToPageInMainMenu: Condition = (data, siblingData) =>
 
 function itemFields(): Field[] {
     return [
-        { label: 'Tekst', name: 'text', required: true, type: 'text' },
+        {
+            label: 'Tekst',
+            localized: true,
+            name: 'text',
+            required: true,
+            type: 'text',
+        },
         ...linkTarget(true),
         newTab(),
         photo({
@@ -125,6 +131,7 @@ export const menus: CollectionConfig = {
                             'Voor een menu met onderliggende items. Laat leeg voor Bekijk alles.',
                     },
                     label: 'Tekst overzichtslink',
+                    localized: true,
                     name: 'overviewText',
                     type: 'text',
                 },

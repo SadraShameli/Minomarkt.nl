@@ -182,7 +182,7 @@ export function SaveDish({
         <Toggle
             aria-label={`Bewaar ${dish.name} in verlanglijst`}
             className={cn(
-                'absolute top-(--wishlist-gap,10px) right-(--wishlist-gap,10px) z-4 size-(--wishlist-size,44px) bg-white text-primary-950 after:absolute after:inset-[calc(var(--wishlist-size,44px)/2-22px)] hover:bg-primary-300 focus-visible:bg-primary-300 aria-pressed:bg-white aria-pressed:text-primary-700 aria-pressed:hover:bg-primary-300 aria-pressed:focus-visible:bg-primary-300 motion-safe:animate-in motion-safe:fade-in large-text:h-(--wishlist-size,44px) large-text:min-h-0 [&>svg]:size-1/2 [&>svg]:[stroke-width:2.2] aria-pressed:[&>svg]:fill-current',
+                'absolute end-(--wishlist-gap,10px) top-(--wishlist-gap,10px) z-4 size-(--wishlist-size,44px) bg-white text-primary-950 after:absolute after:inset-[calc(var(--wishlist-size,44px)/2-22px)] hover:bg-primary-300 focus-visible:bg-primary-300 aria-pressed:bg-white aria-pressed:text-primary-700 aria-pressed:hover:bg-primary-300 aria-pressed:focus-visible:bg-primary-300 motion-safe:animate-in motion-safe:fade-in large-text:h-(--wishlist-size,44px) large-text:min-h-0 [&>svg]:size-1/2 [&>svg]:[stroke-width:2.2] aria-pressed:[&>svg]:fill-current',
                 className,
             )}
             onPressedChange={(isPressed) => {

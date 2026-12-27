@@ -48,7 +48,7 @@ export function CardSheet({
                     />
                 )}
                 <Legend />
-                <span className="ml-auto">{withDots(details)}</span>
+                <span className="ms-auto">{withDots(details)}</span>
             </footer>
         </Sheet>
     );

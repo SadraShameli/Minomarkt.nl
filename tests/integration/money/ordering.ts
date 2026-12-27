@@ -14,6 +14,7 @@ import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check
 import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -82,6 +83,7 @@ export async function inputFor(
         orderPass: null,
         overTheLimit: false,
         origin: { source: 'direct', detail: '' },
+        language: Locale.Dutch,
         measuring: null,
         ...changes,
     };

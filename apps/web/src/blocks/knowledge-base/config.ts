@@ -12,6 +12,7 @@ export const knowledgeBase: Block = {
             },
             defaultValue: 'Alle artikelen',
             label: 'Titel',
+            localized: true,
             name: 'title',
             type: 'text',
         },

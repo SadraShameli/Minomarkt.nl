@@ -62,6 +62,7 @@ import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { ChoiceKind, PriceRule } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     PaymentOutcome,
     PayMethod,
@@ -444,6 +445,7 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
             agreedChanges: [],
             cartId,
             expectedTotalCents: amounts.total.netCents,
+            language: Locale.Dutch,
             measuring: null,
             method: way === WayToPay.Online ? PayMethod.Ideal : null,
             orderPass: null,

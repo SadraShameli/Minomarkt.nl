@@ -9,6 +9,7 @@ export const form: Block = {
         {
             admin: { description: 'De kop bij het formulier.' },
             label: 'Titel',
+            localized: true,
             name: 'title',
             type: 'text',
         },
@@ -17,6 +18,7 @@ export const form: Block = {
                 description: 'Staat onder de kop. Leeg: er staat geen tekst.',
             },
             label: 'Tekst',
+            localized: true,
             name: 'text',
             type: 'textarea',
         },

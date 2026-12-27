@@ -12,7 +12,7 @@ export function TrapField({
     return (
         <div
             aria-hidden
-            className="absolute -left-[10000px] size-px overflow-hidden"
+            className="absolute -start-[10000px] size-px overflow-hidden"
         >
             <Label htmlFor={id}>Laat dit veld leeg</Label>
             <Input

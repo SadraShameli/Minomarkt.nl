@@ -33,7 +33,7 @@ A build that fails leaves the old version running. When `migrate` fails, the dep
 
 ## Go back one version
 
-Revert the merge and merge that, or set the branch in Dokploy on the older commit and press "Deploy". Tables only grow, so the older version works and orders stay. When the change of the tables itself was wrong, it is a restore.
+Revert the merge and merge that, or set the branch in Dokploy on the older commit and press "Deploy". Tables only grow, so the older version works and orders stay. The one exception is the release with the languages (`20261227_104025_languages`), which moves the words of the pages to other tables: going back past it is a restore. No server has run anything older. When the change of the tables itself was wrong, it is a restore.
 
 ## Restore
 
@@ -81,7 +81,7 @@ As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `ap
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pages and data that are kept for a while | In memory, at most 50 MB, and empty after a restart                                                                                                                                                                               |
 | Copies of photos (`/_next/image`)        | `cache/photos` beside the program, through `src/server/image-cache.ts`: Next.js's own way to keep them elsewhere: its folder itself is fixed. They need no backup, stay after a restart and start empty after a deploy, as before |
-| The photos of the owner                  | The disk `media` , as before                                                                                                                                                                                                      |
+| The photos of the owner                  | The disk `media`, as before                                                                                                                                                                                                       |
 | The settings                             | Read when the site starts, in `src/instrumentation.ts`. A missing one stops the site. The version stands in `.env` beside the program                                                                                             |
 | `content:upgrade` and `content:photos`   | Not in the program. They run from the image of Medusa, which has the source and all packages: see "By hand"                                                                                                                       |
 | Fonts, texts, admin screens              | Inside the program                                                                                                                                                                                                                |

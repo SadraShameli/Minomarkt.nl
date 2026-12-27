@@ -3,6 +3,11 @@ import type {
     MedusaRequest,
 } from '@medusajs/framework/http';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
+import {
+    DEFAULT_LOCALE,
+    type Locale,
+    localeOr,
+} from '@minomarkt/shared/values/locale';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
@@ -30,6 +35,10 @@ export function actorOf(request: SignIn): Actor {
     return customerId === null
         ? { kind: ActorKind.Guest }
         : { customerId, kind: ActorKind.Customer };
+}
+
+export function languageOf({ locale }: Pick<MedusaRequest, 'locale'>): Locale {
+    return localeOr(locale, DEFAULT_LOCALE);
 }
 
 export function actionOf(request: VisitorRequest): Record<string, unknown> {

@@ -1,5 +1,4 @@
 import { CircleStar, Heart, House, ReceiptText, User } from 'lucide-react';
-import Link from 'next/link';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -9,6 +8,7 @@ import {
     NavigationMenuLink,
     NavigationMenuList,
 } from '~/components/ui/navigation-menu';
+import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
 import { AccountNavigationMarker } from './account-navigation-marker';

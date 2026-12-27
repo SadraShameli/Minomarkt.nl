@@ -19,7 +19,7 @@ export function PhotoPair({ isStaggered = false, items }: PhotoPairProps) {
         >
             <DishPhoto
                 className={cn(
-                    'absolute left-0',
+                    'absolute start-0',
                     isStaggered
                         ? 'top-[6px] size-[290px]'
                         : 'top-0 size-[240px]',
@@ -31,7 +31,7 @@ export function PhotoPair({ isStaggered = false, items }: PhotoPairProps) {
             <DishPhoto
                 captionPlace={CaptionPlace.End}
                 className={cn(
-                    'absolute right-0 [--kit-photo-shift:-10px]',
+                    'absolute end-0 [--kit-photo-shift:-10px]',
                     isStaggered
                         ? 'top-[116px] size-[230px]'
                         : 'top-0 size-[240px]',

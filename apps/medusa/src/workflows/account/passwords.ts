@@ -14,6 +14,7 @@ import type {
     Session,
     SetPasswordInput,
 } from '@minomarkt/shared/shapes/sign-in';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 
@@ -51,15 +52,20 @@ interface AskedChange extends ChangePasswordInput {
     readonly staySignedIn: boolean;
 }
 
+interface AskedPasswordLink extends AccountContact {
+    readonly language: Locale;
+}
+
 const sendPasswordLink = createWorkflow(
     'ask-password-link',
-    (account: WorkflowData<AccountContact>) => {
+    (account: WorkflowData<AskedPasswordLink>) => {
         countAccountMail(MessageKind.PasswordReset);
         return new WorkflowResponse(
             mailLink(
                 transform({ account }, ({ account: given }) => ({
                     customerId: given.customerId,
                     kind: MessageKind.PasswordReset,
+                    language: given.language,
                     link: {
                         kind: LinkKind.SetPassword,
                         subject: given.customerId,
@@ -75,6 +81,7 @@ const sendPasswordLink = createWorkflow(
 export async function askPasswordLink(
     scope: MedusaContainer,
     typed: string,
+    language: Locale,
 ): Promise<void> {
     const [customer] = await scope
         .resolve(Modules.CUSTOMER)
@@ -84,7 +91,7 @@ export async function askPasswordLink(
         );
     if (customer) {
         await sendPasswordLink(scope).run({
-            input: await readContact(scope, customer.id),
+            input: { ...(await readContact(scope, customer.id)), language },
         });
     }
 }

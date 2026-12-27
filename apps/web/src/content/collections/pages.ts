@@ -20,7 +20,13 @@ export const pages: CollectionConfig = {
         useAsTitle: 'title',
     },
     fields: [
-        { label: 'Titel', name: 'title', required: true, type: 'text' },
+        {
+            label: 'Titel',
+            localized: true,
+            name: 'title',
+            required: true,
+            type: 'text',
+        },
         richText({
             blocks: blocksInText,
             description:

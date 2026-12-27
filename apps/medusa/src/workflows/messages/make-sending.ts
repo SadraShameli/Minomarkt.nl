@@ -27,7 +27,7 @@ function addressOf(row: MessageRow, to: string): Address {
 export async function makeMail(
     row: MessageRow,
     message: MailMessage,
-    { shop: savedShop, values }: SavedContent,
+    { language, shop: savedShop, values }: SavedContent,
     to: string,
 ): Promise<Sending | null> {
     const shop = savedShop.email === '' ? await readShopDetails() : savedShop;
@@ -38,6 +38,7 @@ export async function makeMail(
         message,
         values,
         shop,
+        language,
     );
     const { from, replyTo, route } = senderOf(message, values, shop);
     const content: MailContent = { headers, html, replyTo, subject, text };
@@ -48,12 +49,12 @@ export async function makeMail(
 export function makeSms(
     row: MessageRow,
     message: SmsMessage,
-    { shop, values }: SavedContent,
+    { language, shop, values }: SavedContent,
     to: string,
 ): Sending {
     return {
         ...addressOf(row, to),
-        content: { text: message.write(values, shop) },
+        content: { text: message.write(values, shop, language) },
         provider_data: { key: row.key, message: row.id },
     };
 }

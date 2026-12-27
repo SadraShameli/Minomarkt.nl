@@ -1,7 +1,6 @@
 'use client';
 
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
-import { usePathname } from 'next/navigation';
 
 import { ArrowLink } from '~/components/page/arrow-link';
 import {
@@ -16,6 +15,7 @@ import {
     PriceLook,
     SaveDish,
 } from '~/features/menu';
+import { usePathname } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 
 import { DishForm, type DishFormProps } from './dish-form';

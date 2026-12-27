@@ -15,15 +15,15 @@ function placeOf(className: string): BagPlace {
 }
 
 const PLACES: Readonly<Record<number, readonly BagPlace[]>> = {
-    1: [placeOf('top-[10.6%] left-[21.3%] w-[59.4%]')],
+    1: [placeOf('top-[10.6%] start-[21.3%] w-[59.4%]')],
     2: [
-        placeOf('top-[17.2%] left-[18.7%] w-[47.1%] [&_svg]:-rotate-8'),
-        placeOf('top-[19.4%] left-[39.4%] w-[47.1%] [&_svg]:rotate-8'),
+        placeOf('top-[17.2%] start-[18.7%] w-[47.1%] [&_svg]:-rotate-8'),
+        placeOf('top-[19.4%] start-[39.4%] w-[47.1%] [&_svg]:rotate-8'),
     ],
     3: [
-        placeOf('top-[1.7%] left-[29.7%] w-[55.5%] [&_svg]:rotate-5'),
-        placeOf('top-[21.1%] left-[14.2%] w-[45.8%] [&_svg]:-rotate-12'),
-        placeOf('top-[25%] left-[43.9%] w-[41.3%] [&_svg]:rotate-8'),
+        placeOf('top-[1.7%] start-[29.7%] w-[55.5%] [&_svg]:rotate-5'),
+        placeOf('top-[21.1%] start-[14.2%] w-[45.8%] [&_svg]:-rotate-12'),
+        placeOf('top-[25%] start-[43.9%] w-[41.3%] [&_svg]:rotate-8'),
     ],
 };
 
@@ -62,7 +62,7 @@ export function OrderBag({ dishes }: { readonly dishes: readonly BagDish[] }) {
     return (
         <div
             aria-hidden
-            className="absolute right-4 bottom-[-16px] aspect-310/360 w-(--bag-width) drop-shadow-[0_12px_10px] drop-shadow-primary-950/28 transition-[opacity,translate,rotate] delay-120 duration-650 ease-soft motion-reduce:transition-none desktop:right-[calc(var(--spacing-gutter)+24px)] desktop:-bottom-6 starting:translate-y-10 starting:-rotate-6 starting:opacity-0 desktop:starting:-translate-y-15"
+            className="absolute end-4 bottom-[-16px] aspect-310/360 w-(--bag-width) drop-shadow-[0_12px_10px] drop-shadow-primary-950/28 transition-[opacity,translate,rotate] delay-120 duration-650 ease-soft motion-reduce:transition-none desktop:end-[calc(var(--spacing-gutter)+24px)] desktop:-bottom-6 starting:translate-y-10 starting:-rotate-6 starting:opacity-0 desktop:starting:-translate-y-15"
             ref={bag}
         >
             <BagDishes

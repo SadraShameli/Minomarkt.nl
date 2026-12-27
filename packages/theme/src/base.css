@@ -46,6 +46,10 @@
         font-weight: 500;
     }
 
+    :lang(ar) {
+        letter-spacing: 0 !important;
+    }
+
     address,
     cite {
         font-style: normal;

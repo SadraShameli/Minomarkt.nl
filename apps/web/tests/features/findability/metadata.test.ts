@@ -1,4 +1,5 @@
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import type { Metadata } from 'next';
 import { describe, expect, it } from 'vitest';
 
@@ -40,6 +41,7 @@ function shownPhoto(name: string): string {
 const facts: MetadataFacts = {
     place: { city: 'Voorbeeldstad', locality: 'winkelcentrum Voorbeeld' },
     site: { icon: photo('icoon', 512), socialPhoto: photo('winkel') },
+    locale: Locale.Dutch,
     siteAddress: SITE,
 };
 

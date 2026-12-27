@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import {
     OrderSource,
     OrderState,
@@ -26,6 +27,7 @@ export const OrderRecord = model
         measuring: model.json().nullable(),
         google_review_asked_at: model.dateTime().nullable(),
         wants_account: model.boolean().default(false),
+        language: model.text().default(DEFAULT_LOCALE),
         withdrawal_asked_at: model.dateTime().nullable(),
         placed_at: model.dateTime(),
         received_at: model.dateTime().nullable(),

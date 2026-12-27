@@ -1,7 +1,9 @@
 'use client';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { Search, X } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import { useRef } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -43,16 +45,17 @@ export function MenuFilter({
     readonly onSend: () => void;
     readonly state: MenuFilterState;
 }) {
+    const locale = useLocale();
     const input = useRef<HTMLInputElement>(null);
     const { labels, press, send, type, typed } = state;
 
     return (
         <Enter
-            className="grid grid-cols-1 gap-[9px] bg-primary-200 pt-[calc(var(--radius-panel)+var(--spacing-space-23-28))] pr-gutter pb-space-11-12 pl-(--menu-left) desktop:flex desktop:flex-wrap desktop:items-center desktop:gap-x-6 desktop:gap-y-3.5 desktop:pt-[calc(var(--radius-panel)+48px)] desktop:pb-12"
+            className="grid grid-cols-1 gap-[9px] bg-primary-200 ps-(--menu-left) pe-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-23-28))] pb-space-11-12 desktop:flex desktop:flex-wrap desktop:items-center desktop:gap-x-6 desktop:gap-y-3.5 desktop:pt-[calc(var(--radius-panel)+48px)] desktop:pb-12"
             effect={EntranceEffect.Form}
         >
             <form
-                action={routes.home}
+                action={localizedPath(routes.home, locale)}
                 className="desktop:flex-[0_1_400px]"
                 method="get"
                 onSubmit={(event) => {
@@ -63,8 +66,8 @@ export function MenuFilter({
                 }}
                 role="search"
             >
-                <InputGroup className="h-12 rounded-pill border-0 bg-white px-0.5 desktop:h-14 desktop:px-1.5 has-[>[data-align=inline-end]]:[&>input]:pr-0 has-[>[data-align=inline-start]]:[&>input]:pl-0">
-                    <InputGroupAddon className="p-0 has-[>button]:pl-0">
+                <InputGroup className="h-12 rounded-pill border-0 bg-white px-0.5 desktop:h-14 desktop:px-1.5 has-[>[data-align=inline-end]]:[&>input]:pe-0 has-[>[data-align=inline-start]]:[&>input]:ps-0">
+                    <InputGroupAddon className="p-0 has-[>button]:ps-0">
                         <InputGroupButton
                             aria-label="Zoeken"
                             className={FIELD_BUTTON}
@@ -90,7 +93,7 @@ export function MenuFilter({
                     {typed !== '' && (
                         <InputGroupAddon
                             align="inline-end"
-                            className="p-0 has-[>button]:pr-0"
+                            className="p-0 has-[>button]:pe-0"
                         >
                             <InputGroupButton
                                 aria-label="Zoekterm wissen"
@@ -150,7 +153,7 @@ export function MenuResults({
     return (
         <div
             className={cn(
-                'pr-gutter pl-(--menu-left)',
+                'ps-(--menu-left) pe-gutter',
                 isShown &&
                     'pt-[calc(var(--menu-guide)+var(--spacing-space-14-16))] pb-space-16-20',
                 isEmpty && 'pt-0',

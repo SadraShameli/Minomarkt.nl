@@ -12,6 +12,7 @@ export const welcomeOffer: Block = {
             },
             defaultValue: 'Welkom bij Mino',
             label: 'Titel',
+            localized: true,
             name: 'title',
             type: 'text',
         },
@@ -21,6 +22,7 @@ export const welcomeOffer: Block = {
                 rows: 3,
             },
             label: 'Tekst',
+            localized: true,
             name: 'text',
             type: 'textarea',
         },
@@ -33,6 +35,7 @@ export const welcomeOffer: Block = {
                 {
                     admin: { description: 'Eén regel in de lijst.' },
                     label: 'Voordeel',
+                    localized: true,
                     name: 'text',
                     type: 'text',
                 },

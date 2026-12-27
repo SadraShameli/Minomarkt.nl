@@ -3,7 +3,6 @@
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { Trash2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -16,6 +15,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { useRouter } from '~/lib/i18n/navigation';
 
 import { submitDefault, submitRemoval } from './actions';
 import { expectFocus, OpeningLink } from './opened-title';
@@ -122,7 +122,7 @@ export function AddressCard({
                 )}
                 <Button
                     aria-label={`Verwijder adres: ${name}`}
-                    className="-mr-space-11-12 ml-auto size-size-44-48 large-text:min-h-size-44-48"
+                    className="ms-auto -me-space-11-12 size-size-44-48 large-text:min-h-size-44-48"
                     onClick={() => toggle(true)}
                     ref={ask}
                     size="icon"
@@ -143,7 +143,7 @@ export function AddressCard({
                     role="group"
                 >
                     <strong
-                        className="mr-auto text-18-20 font-bold max-desktop:w-full"
+                        className="me-auto text-18-20 font-bold max-desktop:w-full"
                         id={questionId}
                     >
                         Adres verwijderen?

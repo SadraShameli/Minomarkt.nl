@@ -22,18 +22,30 @@ function settingsOf(files: readonly string[]): string[] {
 
 describe('when a page is made', () => {
     it('is at every visit, for the site and the checkout', () => {
-        expect(sourceOf('(site)/layout.tsx')).toContain('await connection()');
-        expect(sourceOf('(checkout)/layout.tsx')).toContain('await headers()');
+        expect(sourceOf('[locale]/(site)/layout.tsx')).toContain(
+            'await connection()',
+        );
+        expect(sourceOf('[locale]/(checkout)/layout.tsx')).toContain(
+            'await headers()',
+        );
     });
 
     it.each([
         [
-            '(checkout)/afrekenen/page.tsx',
+            '[locale]/(checkout)/afrekenen/page.tsx',
             'searchParams',
             'describeContentPage(',
         ],
-        ['(site)/account/(overview)/page.tsx', 'searchParams', 'readPage('],
-        ['(site)/voorraadmelding/page.tsx', 'searchParams', 'readSettings('],
+        [
+            '[locale]/(site)/account/(overview)/page.tsx',
+            'searchParams',
+            'readPage(',
+        ],
+        [
+            '[locale]/(site)/voorraadmelding/page.tsx',
+            'searchParams',
+            'readSettings(',
+        ],
     ])('is known in %s before it asks for data', (file, question, reading) => {
         const [, body = ''] = sourceOf(file).split(
             /export (?:default )?async/,
@@ -45,9 +57,9 @@ describe('when a page is made', () => {
     });
 
     it('is known on the page of the packages before both of its parts ask', () => {
-        const [, ...parts] = sourceOf('(site)/pakketten/page.tsx').split(
-            /export (?:default )?async/,
-        );
+        const [, ...parts] = sourceOf(
+            '[locale]/(site)/pakketten/page.tsx',
+        ).split(/export (?:default )?async/);
         expect(parts).toHaveLength(2);
         for (const part of parts) {
             const asked = part.indexOf('await connection();');
@@ -59,7 +71,7 @@ describe('when a page is made', () => {
     it('is never set by a page itself, because its layout decides', () => {
         const pages = globSync('**/{layout,page}.tsx', { cwd: APP });
         expect(pages).toContain(
-            path.join('(site)', 'product', '[dish]', 'page.tsx'),
+            path.join('[locale]', '(site)', 'product', '[dish]', 'page.tsx'),
         );
         expect(settingsOf(pages)).toEqual([]);
     });

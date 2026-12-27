@@ -9,6 +9,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { LimitName } from '@minomarkt/shared/limits';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
@@ -32,9 +33,11 @@ type Target = z.infer<typeof Target>;
 
 interface SignInLinkMail extends Target {
     readonly customerId: string | null;
+    readonly language: Locale;
 }
 
 interface AskedLink extends Target {
+    readonly language: Locale;
     readonly visitor: string | null;
 }
 
@@ -60,6 +63,7 @@ const sendSignInLink = createWorkflow(
                         given.customerId === null
                             ? MessageKind.SignInLinkNew
                             : MessageKind.SignInLink,
+                    language: given.language,
                     link: {
                         kind: LinkKind.SignIn,
                         subject: given.customerId,
@@ -98,7 +102,7 @@ const tellStaff = createWorkflow(
 
 export async function askSignInLink(
     scope: MedusaContainer,
-    { email: typed, returnTo, visitor }: AskedLink,
+    { email: typed, language, returnTo, visitor }: AskedLink,
 ): Promise<void> {
     const email = cleanAddress(typed);
     const customerId = await findCustomerId(scope, email);
@@ -119,5 +123,7 @@ export async function askSignInLink(
             return;
         }
     }
-    await sendSignInLink(scope).run({ input: { customerId, email, returnTo } });
+    await sendSignInLink(scope).run({
+        input: { customerId, email, language, returnTo },
+    });
 }

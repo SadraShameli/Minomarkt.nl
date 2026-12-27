@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { withPayload } from '@payloadcms/next/withPayload';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
 
@@ -10,6 +11,8 @@ const isAotBuild = process.env.SITE_AOT === '1';
 const isProduction = process.env.NODE_ENV === 'production';
 
 const RELOADING_HEADER = 'Critical-CH';
+
+const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -67,7 +70,9 @@ function colourHintsForAdmin(whole: NextConfig): NextConfig {
     };
 }
 
-export default withSentryConfig(colourHintsForAdmin(withPayload(config)), {
+const siteConfig = colourHintsForAdmin(withPayload(withNextIntl(config)));
+
+export default withSentryConfig(siteConfig, {
     authToken: process.env.SENTRY_AUTH_TOKEN,
     buildTimeInstrumentation: false,
     org: process.env.SENTRY_ORG,

@@ -70,7 +70,7 @@ const fieldVariants = cva('group/field flex min-w-0 text-primary-950', {
         },
         width: {
             half: '',
-            paired: 'max-desktop:**:data-[slot=input]:px-3.5 max-desktop:**:data-[slot=input-group-control]:pl-3.5',
+            paired: 'max-desktop:**:data-[slot=input]:px-3.5 max-desktop:**:data-[slot=input-group-control]:ps-3.5',
             wide: 'desktop:col-span-full',
         },
     },

@@ -2,17 +2,30 @@
 
 import './globals.css';
 
-import { useEffect } from 'react';
+import { DEFAULT_LOCALE, directionOf } from '@minomarkt/shared/values/locale';
+import { useEffect, useSyncExternalStore } from 'react';
 
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { LETTERS } from '~/fonts/fonts';
+import { documentLocale } from '~/lib/i18n/document-locale';
+import { faultsIn } from '~/lib/i18n/faults-in';
 
 interface Fault {
     readonly error: Error & { digest?: string };
 }
 
+function neverChanges(): () => void {
+    return () => undefined;
+}
+
 export default function GlobalError({ error }: Fault) {
+    const locale = useSyncExternalStore(
+        neverChanges,
+        documentLocale,
+        () => DEFAULT_LOCALE,
+    );
+    const { general, retry, title } = faultsIn(locale);
+
     useEffect(() => {
         if (error.digest === undefined) {
             reportError(error);
@@ -20,15 +33,15 @@ export default function GlobalError({ error }: Fault) {
     }, [error]);
 
     return (
-        <html className={LETTERS} lang="nl">
+        <html className={LETTERS} dir={directionOf(locale)} lang={locale}>
             <body>
-                <title>Er ging iets mis</title>
+                <title>{title}</title>
                 <main className="mx-auto flex min-h-dvh max-w-prose flex-col items-center justify-center gap-space-20-24 px-space-16-20 text-center">
                     <h1 className="text-27-32 font-extrabold desktop:text-40-48">
-                        {GENERAL_FAULT}
+                        {general}
                     </h1>
                     <Button onClick={() => window.location.reload()}>
-                        Opnieuw proberen
+                        {retry}
                     </Button>
                 </main>
             </body>

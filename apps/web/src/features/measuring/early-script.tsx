@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { LOCALES } from '@minomarkt/shared/values/locale';
 
 import { CHOICE_COOKIE, CHOICE_REVISION } from '~/features/consent/choice';
 import { readSettings } from '~/server/shop';
@@ -17,6 +18,7 @@ export async function EarlyScript({ nonce }: { nonce?: string }) {
                 __html: earlyScript({
                     choiceCookie: CHOICE_COOKIE,
                     choiceRevision: CHOICE_REVISION,
+                    languages: LOCALES,
                     measurementId: isProblem(settings)
                         ? ''
                         : settings.google.measurementId,

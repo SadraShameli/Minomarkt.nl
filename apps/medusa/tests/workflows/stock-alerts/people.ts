@@ -11,6 +11,7 @@ export interface AlertRow {
     readonly dish_id: string;
     readonly email: string;
     readonly id: string;
+    readonly language: string;
     readonly sent_at: Date | null;
     readonly stopped_at: Date | null;
 }
@@ -29,6 +30,7 @@ export function alertRow(changes: Partial<AlertRow> = {}): AlertRow {
         dish_id: 'dish',
         email: 'gast@example.test',
         id: 'stockal_1',
+        language: 'nl',
         sent_at: null,
         stopped_at: null,
         ...changes,

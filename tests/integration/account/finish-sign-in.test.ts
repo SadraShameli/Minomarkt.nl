@@ -5,6 +5,7 @@ import { requireCustomer } from '@minomarkt/medusa/src/modules/people/access/req
 import { underAddressLocks } from '@minomarkt/medusa/src/workflows/account/email-address';
 import { finishSignIn } from '@minomarkt/medusa/src/workflows/account/finish-sign-in';
 import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/workflows/account/move-identities';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { SignInWay } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -35,6 +36,7 @@ async function finish(authIdentityId: string, way: SignInWay = SignInWay.Link) {
             authIdentityId,
             email,
             firstName: 'Noor',
+            language: Locale.Dutch,
             lastName: '',
             staySignedIn: false,
             visitor,

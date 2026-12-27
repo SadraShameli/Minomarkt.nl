@@ -6,6 +6,7 @@ import { ExclamationMark } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { Controller } from 'react-hook-form';
 
+import { PlainLink } from '~/components/page/plain-link';
 import { Alert, AlertContent } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
@@ -115,7 +116,7 @@ export function RequestForm({
                     <p className="col-span-full text-15-16 leading-[1.4] text-pretty">
                         We gebruiken je gegevens alleen om contact op te nemen.
                         Zie ons{' '}
-                        <a
+                        <PlainLink
                             className="font-bold"
                             href={privacyUrl}
                             rel="noopener"
@@ -124,7 +125,7 @@ export function RequestForm({
                             <span className="link-line-always">
                                 privacybeleid
                             </span>
-                        </a>
+                        </PlainLink>
                         .
                     </p>
                 </FieldGroup>

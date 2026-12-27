@@ -6,7 +6,6 @@ import {
     type Package,
 } from '@minomarkt/shared/shapes/catalogue';
 import { Check } from 'lucide-react';
-import Link from 'next/link';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
@@ -32,6 +31,7 @@ import {
     priceNow,
     RowTitle,
 } from '~/features/menu';
+import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -127,7 +127,7 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
             bottom={
                 <PageBar
                     aria-label={offered.name}
-                    className="items-center gap-3.5 pl-space-18-22 desktop:hidden"
+                    className="items-center gap-3.5 ps-space-18-22 desktop:hidden"
                 >
                     {offered.priceCents !== null && (
                         <span className="text-22-24 font-extrabold tabular-nums">
