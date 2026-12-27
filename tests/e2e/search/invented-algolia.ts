@@ -1,6 +1,8 @@
-import { dishes } from '@minomarkt/scripts/seed/catalogue';
+import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { Page, Request, Route } from '@playwright/test';
 import { z } from 'zod';
+
+import { dishPage } from '../menu/shop-data.ts';
 
 const ADDRESS = /^https:\/\/[^/]*(?:algolia\.(?:net|io)|algolianet\.com)\//;
 const EVENTS = 'insights.';
@@ -65,16 +67,16 @@ export interface AlgoliaRecord {
     readonly url: string;
 }
 
-export const dishRecords: readonly AlgoliaRecord[] = dishes.map(
-    ({ address, name, shortText }) => ({
-        excerpt: shortText,
+export function toRecords(dishes: readonly Dish[]): AlgoliaRecord[] {
+    return dishes.map((dish) => ({
+        excerpt: dish.text,
         group: 'products',
         image: null,
-        objectID: address,
-        title: name,
-        url: `/product/${address}/`,
-    }),
-);
+        objectID: dish.address,
+        title: dish.name,
+        url: dishPage(dish),
+    }));
+}
 
 export class InventedAlgolia {
     public readonly events: SentEvent[] = [];
@@ -84,7 +86,7 @@ export class InventedAlgolia {
 
     public constructor(
         private readonly page: Page,
-        private readonly records: readonly AlgoliaRecord[] = dishRecords,
+        private readonly records: readonly AlgoliaRecord[],
     ) {}
 
     public async start(): Promise<void> {

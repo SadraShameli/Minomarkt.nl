@@ -75,12 +75,16 @@ for (const [way, leave] of [
     });
 }
 
-test('a dish that is off stays findable', async ({ page }) => {
-    await page.goto('/?s=groentedek');
-    await expect(foundCard(page, 'Bak Groentedek')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Gerechten' })).toContainText(
-        'Uitverkocht',
-    );
+test('a dish that is off stays findable', async ({ ownDishes, page }) => {
+    const name = ownWord('uit');
+    const { id } = await ownDishes.make({ name });
+    await ownDishes.switchOff(id);
+    await untilSearchShows(page, name, async () => {
+        await expect(foundCard(page, name)).toBeVisible(AT_ONCE);
+        await expect(
+            page.getByRole('region', { name: 'Gerechten' }),
+        ).toContainText('Uitverkocht', AT_ONCE);
+    });
 });
 
 test('a page follows, and leaves when it goes offline', async ({
@@ -112,8 +116,22 @@ test('a page follows, and leaves when it goes offline', async ({
     );
 });
 
-test('a page with a password is never found', async ({ page }) => {
-    await page.goto('/?s=besloten');
+test('a page with a password is never found', async ({ content, page }) => {
+    test.setTimeout(LONGEST_FOR_PAGES_MS + LONGEST_FOLLOWING_MS);
+    const [open, closed] = [ownWord('Openpagina'), ownWord('Dichtpagina')];
+    await content.make('pages', {
+        _status: 'published',
+        password: ownWord('woord'),
+        title: closed,
+    });
+    await content.make('pages', { _status: 'published', title: open });
+    await untilSearchShows(
+        page,
+        open,
+        () => expect(foundCard(page, open)).toBeVisible(AT_ONCE),
+        LONGEST_FOR_PAGES_MS,
+    );
+    await page.goto(`/?s=${closed}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(foundCard(page, 'Besloten pagina')).toHaveCount(0);
+    await expect(foundCard(page, closed)).toHaveCount(0);
 });

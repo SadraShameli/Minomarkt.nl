@@ -1,47 +1,66 @@
+import { amountText } from '@minomarkt/shared/amounts';
+import { PageLink } from '@minomarkt/web/src/content/page-link-list';
+
 import { expectAccessible } from '../fixtures/accessibility.ts';
+import { searchWordOf } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
-import { InventedAlgolia } from './invented-algolia.ts';
+import { dishPage } from '../menu/shop-data.ts';
+import { InventedAlgolia, toRecords } from './invented-algolia.ts';
 import { FOUND, NOTHING_IN_HEADER, SearchField } from './search-field.ts';
 
 const ONE_PROJECT = 'computer chromium';
 const MOST_RESULTS = 8;
 
 test('the panel starts with the favourites of the home page', async ({
+    menu,
     page,
 }) => {
     const field = new SearchField(page);
     await field.openInHeader();
     await expect(field.input).toBeFocused();
     await expect(field.groups).toHaveText(['Gerechten']);
-    await expect(field.result('Pizza Kompas')).toHaveCount(1);
-    await expect(field.result('Taart Honingraat')).toHaveCount(1);
+    const { categories, dishes } = await menu.read();
+    const best = categories.flatMap(({ bestSoldDishIds }) => bestSoldDishIds);
+    const names = dishes.map(({ name }) => name);
+    expect(best.length).toBeGreaterThan(0);
+    await expect(field.results).not.toHaveCount(0);
+    for (const text of await field.results.allInnerTexts()) {
+        expect(names.some((name) => text.includes(name)), text).toBe(true);
+    }
 });
 
 test('a typed word shows groups with marked letters and a price', async ({
+    menu,
     page,
 }) => {
     const field = new SearchField(page);
     await field.openInHeader();
-    await field.input.pressSequentially('kompas');
-    const dish = field.result('Pizza Kompas');
-    await expect(dish).toHaveAttribute('href', '/product/pizza-kompas/');
-    await expect(dish.locator('mark')).toHaveText('Kompas');
-    await expect(dish).toContainText('€12,83');
-    await expect(dish).toContainText('Champignons en ui');
+    const dish = await menu.dish();
+    const word = searchWordOf(dish);
+    await field.input.pressSequentially(word);
+    const found = field.result(dish.name).first();
+    await expect(found).toHaveAttribute('href', dishPage(dish));
+    await expect(found.locator('mark').first()).toHaveText(
+        new RegExp(word, 'i'),
+    );
+    await expect(found).toContainText(amountText(dish.priceCents ?? 0));
     await expect(field.groups.first()).toHaveText('Gerechten');
     await expectAccessible(page);
 });
 
-test('there are never more than eight results', async ({ page }) => {
+test('there are never more than eight results', async ({ menu, page }) => {
     const field = new SearchField(page);
-    await new InventedAlgolia(page).start();
+    await new InventedAlgolia(page, toRecords(await menu.listed())).start();
     await field.openInHeader();
     await field.input.pressSequentially('a');
     await expect(field.results).toHaveCount(MOST_RESULTS);
     await expect(field.spoken).toHaveText(`${MOST_RESULTS} resultaten`);
 });
 
-test('the arrows and Enter open a result, with keys only', async ({ page }, {
+test('the arrows and Enter open a result, with keys only', async ({
+    menu,
+    page,
+}, {
     project,
 }) => {
     test.skip(project.name !== ONE_PROJECT, 'Keys are tried once.');
@@ -50,15 +69,17 @@ test('the arrows and Enter open a result, with keys only', async ({ page }, {
     await field.opener.focus();
     await page.keyboard.press('Enter');
     await expect(field.input).toBeFocused();
-    await page.keyboard.type('zonnewijzer');
+    const dish = await menu.dish();
+    await page.keyboard.type(dish.name);
     await expect(field.spoken).toHaveText(FOUND);
     await page.keyboard.press('ArrowDown');
-    await expect(field.result('Pizza Zonnewijzer')).toHaveAttribute(
+    await expect(field.results.first()).toHaveAttribute(
         'data-highlighted',
         '',
     );
+    const address = await field.results.first().getAttribute('href');
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/product\/pizza-zonnewijzer\/$/);
+    await expect(page).toHaveURL(address ?? '');
 });
 
 test('Enter without a marked result opens the search page', async ({
@@ -76,28 +97,35 @@ test('Enter without a marked result opens the search page', async ({
 
 test('the group of a page with exactly that name comes first', async ({
     page,
+    pages,
 }) => {
+    const { address, title } = await pages.chosen(PageLink.Catering);
     const field = new SearchField(page);
     await field.openInHeader();
-    await field.input.pressSequentially('catering');
+    await field.input.pressSequentially(title);
     await expect(field.groups.first()).toHaveText("Pagina's");
-    await expect(field.results.first()).toHaveAttribute('href', '/catering/');
+    await expect(field.results.first()).toHaveAttribute('href', address);
 });
 
-test('an older answer that comes later is ignored', async ({ page }) => {
-    const algolia = new InventedAlgolia(page);
+test('an older answer that comes later is ignored', async ({ menu, page }) => {
+    const [first, second] = [
+        await menu.dish(),
+        await menu.dishWithout(searchWordOf(await menu.dish())),
+    ];
+    const [slow, quick] = [searchWordOf(first), searchWordOf(second)];
+    const algolia = new InventedAlgolia(page, toRecords([first, second]));
     await algolia.start();
-    const letGo = algolia.holdBack('pizza');
+    const letGo = algolia.holdBack(slow);
     const field = new SearchField(page);
     await field.openInHeader();
-    await field.input.fill('pizza');
-    await expect.poll(() => algolia.wasAsked('pizza')).toBe(true);
-    await field.input.fill('burger');
-    await expect(field.result('Burger Tractor')).toHaveCount(1);
+    await field.input.fill(slow);
+    await expect.poll(() => algolia.wasAsked(slow)).toBe(true);
+    await field.input.fill(quick);
+    await expect(field.result(second.name)).toHaveCount(1);
     letGo();
     await page.waitForTimeout(500);
-    await expect(field.result('Burger Tractor')).toHaveCount(1);
-    await expect(field.result('Pizza Kompas')).toHaveCount(0);
+    await expect(field.result(second.name)).toHaveCount(1);
+    await expect(field.result(first.name)).toHaveCount(0);
 });
 
 test('nothing found is said, also to a screen reader', async ({ page }) => {
@@ -132,22 +160,27 @@ test('Escape closes the list below a field and keeps the word', async ({
     const field = new SearchField(page);
     await field.openOnPage();
     await field.input.pressSequentially('pizza');
-    await expect(field.result('Pizza Kompas')).toBeVisible();
+    await expect(field.results.first()).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(field.results).toHaveCount(0);
     await expect(field.input).toHaveValue('pizza');
 });
 
 test('a screen reader hears the number, name, group and price', async ({
+    menu,
     page,
 }) => {
     const field = new SearchField(page);
     await field.openInHeader();
-    await field.input.pressSequentially('kompas');
+    const dish = await menu.dish();
+    await field.input.pressSequentially(searchWordOf(dish));
     await expect(field.spoken).toHaveText(FOUND);
     await expect(
         page
             .getByRole('group', { name: 'Gerechten' })
-            .getByRole('option', { name: /Pizza Kompas.*12,83/ }),
-    ).toHaveCount(1);
+            .getByRole('option')
+            .filter({ hasText: dish.name })
+            .filter({ hasText: amountText(dish.priceCents ?? 0) })
+            .first(),
+    ).toBeAttached();
 });

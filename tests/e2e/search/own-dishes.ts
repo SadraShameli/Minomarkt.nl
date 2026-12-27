@@ -9,9 +9,8 @@ export const ONE_PROJECT = 'computer chromium';
 export const LONGEST_FOLLOWING_MS = 75_000;
 const LOOK_AGAIN_MS = 3000;
 
-const HIDDEN_CATEGORY = 'proef-winkeltje';
 const Category = z.object({
-    product_categories: z.array(z.object({ id: z.string() })).length(1),
+    product_categories: z.array(z.object({ id: z.string() })).min(1),
 });
 const Saved = z.object({ productId: z.string() });
 const Read = z.object({ version: z.string().nullable() });
@@ -62,6 +61,14 @@ class OwnDishes {
         expect(answer.status(), await answer.text()).toBe(200);
     }
 
+    public async switchOff(id: string): Promise<void> {
+        const answer = await this.owner.request.post(
+            '/admin/shop/availability',
+            { data: { id, seen: 'on', wanted: 'off' } },
+        );
+        expect(answer.status(), await answer.text()).toBe(200);
+    }
+
     public async remove(id: string): Promise<void> {
         const answer = await this.owner.request.delete(`/admin/products/${id}`);
         expect(answer.ok()).toBe(true);
@@ -77,7 +84,7 @@ class OwnDishes {
     private async categoryId(): Promise<string> {
         const answer = await this.owner.request.get(
             '/admin/product-categories',
-            { params: { fields: 'id', handle: HIDDEN_CATEGORY } },
+            { params: { fields: 'id', limit: 1 } },
         );
         const [category] = Category.parse(
             await answer.json(),
