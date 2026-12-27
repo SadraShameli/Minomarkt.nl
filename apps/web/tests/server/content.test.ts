@@ -185,10 +185,10 @@ function inAllLanguages({
     title,
 }: Row): Row {
     return {
-        address: { nl: address, ...Object(otherAddresses) },
+        address: { nl: address, ...(otherAddresses as Row) },
         id,
-        name: { nl: name, ...Object(otherNames) },
-        title: { nl: title, ...Object(otherNames) },
+        name: { nl: name, ...(otherNames as Row) },
+        title: { nl: title, ...(otherNames as Row) },
     };
 }
 

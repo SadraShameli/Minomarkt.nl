@@ -33,7 +33,7 @@ export async function readKindsOfPage(
     const { categories, dishes, terms } = await menu.read();
     const kinds = Object.values(
         Object.groupBy(terms, ({ kind }) => kind),
-    ).flatMap(([term] = []) => term ?? []);
+    ).flatMap(([term]) => term ?? []);
     const [tag] = dishes.flatMap(({ tags }) => tags);
     const [category] = categories;
     return [

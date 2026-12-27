@@ -21,6 +21,7 @@ const { router } = vi.hoisted(() => ({
 vi.mock('next/link', () => ({
     default: ({
         children,
+        href,
         onClick,
         onNavigate,
         prefetch,
@@ -31,6 +32,7 @@ vi.mock('next/link', () => ({
         <a
             {...props}
             data-prefetch={String(prefetch)}
+            href={href}
             onClick={(event) => {
                 onClick?.(event);
                 onNavigate?.({ preventDefault: () => event.preventDefault() });

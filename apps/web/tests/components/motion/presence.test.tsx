@@ -29,7 +29,8 @@ beforeEach(() => {
 
 describe('useLeaving', () => {
     it('keeps a part until its movement has ended', async () => {
-        const { promise, resolve } = Promise.withResolvers<void>();
+        const { promise, resolve }: PromiseWithResolvers<void> =
+            Promise.withResolvers();
         const { rerender } = render(<Place isShown />);
         expect(screen.getByText('staat')).toBeDefined();
         movements = [{ finished: promise }];
@@ -55,7 +56,8 @@ describe('useLeaving', () => {
     });
 
     it('keeps a part that comes back while it leaves', async () => {
-        const { promise, reject } = Promise.withResolvers<void>();
+        const { promise, reject }: PromiseWithResolvers<void> =
+            Promise.withResolvers();
         const { rerender } = render(<Place isShown />);
         movements = [{ finished: promise }];
         rerender(<Place isShown={false} />);

@@ -166,7 +166,8 @@ it.each([
     const reload = vi
         .spyOn(window.location, 'reload')
         .mockImplementation(() => undefined);
-    const find = document.querySelector.bind(document);
+    const find = (selector: string): Element | null =>
+        document.documentElement.querySelector(selector);
     vi.spyOn(document, 'querySelector').mockImplementation(
         (selector: string) =>
             selector === TYPED_FIELD ? typed : find(selector),

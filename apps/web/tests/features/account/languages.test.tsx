@@ -40,7 +40,7 @@ const KEY = /(?:account|signIn|problems|common)\.[a-z]|[{}]/;
 
 function show(locale: Locale, screenPart: ReactNode): string {
     const { container } = render(withMessages(locale, screenPart));
-    return container.textContent ?? '';
+    return container.textContent;
 }
 
 function expectOwnLanguage(locale: Locale, text: string): void {
