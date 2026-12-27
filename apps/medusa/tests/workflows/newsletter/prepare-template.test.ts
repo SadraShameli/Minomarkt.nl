@@ -5,6 +5,7 @@ import {
     StepResponse,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { DEFAULT_LOCALE, LOCALES } from '@minomarkt/shared/values/locale';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -94,7 +95,7 @@ beforeEach(() => {
     }));
     brevo.saveTemplate.mockImplementation(
         async (id: number | null, { name }: InviteTemplate) => {
-            const saveAs = id ?? 12;
+            const saveAs = id ?? 11 + templates.length;
             if (id === null) {
                 templates.push({ id: saveAs, name });
             }
@@ -108,7 +109,10 @@ describe('prepare-template', () => {
     it('makes the mail with the link of Brevo and keeps its number', async () => {
         const { result } = await start();
 
-        expect(result).toEqual({ templateId: 12 });
+        expect(result).toMatchObject({ templateId: 12 });
+        expect(Object.keys(result.templateIds).toSorted()).toEqual(
+            LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).toSorted(),
+        );
         expect(brevo.saveTemplate).toHaveBeenCalledWith(
             null,
             expect.objectContaining({
@@ -119,7 +123,10 @@ describe('prepare-template', () => {
         );
         expect(saved).toHaveBeenCalledWith(
             expect.objectContaining({
-                content: { brevoTemplateId: '12' },
+                content: {
+                    brevoTemplateId: '12',
+                    brevoTemplateIds: result.templateIds,
+                },
                 person: PERSON,
                 version: 'version_1',
             }),
@@ -130,11 +137,12 @@ describe('prepare-template', () => {
         await start();
         await start();
 
-        expect(brevo.saveTemplate).toHaveBeenLastCalledWith(
+        expect(brevo.saveTemplate).toHaveBeenNthCalledWith(
+            LOCALES.length + 1,
             12,
-            expect.anything(),
+            expect.objectContaining({ name: NAME }),
         );
-        expect(templates).toHaveLength(2);
+        expect(templates).toHaveLength(1 + LOCALES.length);
     });
 
     it('takes the stored number before the name', async () => {

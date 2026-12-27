@@ -99,6 +99,10 @@ export const common = {
     },
     loading: 'Laden…',
     messages: 'Meldingen',
+    map: {
+        cookies: 'Accepteer cookies om de kaart te zien.',
+        show: 'Kaart tonen',
+    },
     name: 'Naam',
     notice: {
         shop: 'Onze winkel',

@@ -105,6 +105,10 @@ export const common: Translated<typeof source> = {
     },
     loading: 'Lädt…',
     messages: 'Hinweise',
+    map: {
+        cookies: 'Akzeptiere Cookies, um die Karte zu sehen.',
+        show: 'Karte zeigen',
+    },
     name: 'Name',
     notice: {
         shop: 'Unser Laden',

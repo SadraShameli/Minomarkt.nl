@@ -60,6 +60,13 @@ export async function copyPreparedDatabase(
     return addressOf(place, name);
 }
 
+export async function makeEmptyDatabase(place: DatabasePlace): Promise<string> {
+    const name = `${PREPARED_DATABASE}_${randomBytes(6).toString('hex')}`;
+    await using sql = new SQL(place.postgresAddress, { max: 1 });
+    await sql`CREATE DATABASE ${sql(name)}`;
+    return addressOf(place, name);
+}
+
 export async function removeDatabases(place: DatabasePlace): Promise<void> {
     await using sql = new SQL(place.postgresAddress, { max: 1 });
     await dropDatabases(sql);

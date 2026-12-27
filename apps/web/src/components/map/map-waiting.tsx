@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { Streets } from '~/components/drawings/streets';
 import { Button } from '~/components/ui/button';
 
@@ -13,6 +15,8 @@ type Props = {
 };
 
 export function MapWaiting({ canShow, isLoading, name, onShow }: Props) {
+    const t = useTranslations('common.map');
+
     return (
         <div className="relative grid h-full content-center justify-items-center overflow-hidden bg-primary-200 px-space-14-16 pt-space-14-16 pb-[calc(var(--spacing-size-44-48)+40px)] text-primary-950">
             <Streets className="absolute inset-0 size-full" />
@@ -29,10 +33,10 @@ export function MapWaiting({ canShow, isLoading, name, onShow }: Props) {
                         size="sm"
                         variant="dark"
                     >
-                        Kaart tonen
+                        {t('show')}
                     </Button>
                     <p className="text-[15px] leading-[1.3] text-balance">
-                        Accepteer cookies om de kaart te zien.
+                        {t('cookies')}
                     </p>
                 </div>
             )}

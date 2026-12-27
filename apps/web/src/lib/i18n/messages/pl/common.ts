@@ -102,6 +102,10 @@ export const common: Translated<typeof source> = {
     },
     loading: 'Wczytywanie…',
     messages: 'Powiadomienia',
+    map: {
+        cookies: 'Zaakceptuj pliki cookie, aby zobaczyć mapę.',
+        show: 'Pokaż mapę',
+    },
     name: 'Imię',
     notice: {
         shop: 'Nasz sklep',

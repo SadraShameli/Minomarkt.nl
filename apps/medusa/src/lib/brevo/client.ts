@@ -1,6 +1,7 @@
 import { BrevoClient, BrevoError } from '@getbrevo/brevo';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import type { Day } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -56,6 +57,7 @@ export interface Brevo {
     readonly invite: (
         contact: BrevoContact,
         confirmAddress: string,
+        locale: Locale,
     ) => Promise<BrevoAnswer>;
     readonly isInviteTemplate: (id: number) => Promise<BrevoReading<boolean>>;
     readonly readStanding: (
@@ -75,6 +77,7 @@ interface BrevoSetup {
     readonly key: string;
     readonly listId: number;
     readonly templateId: number | null;
+    readonly templateIds?: Readonly<Partial<Record<Locale, string>>>;
 }
 
 interface Call {
@@ -184,6 +187,7 @@ export function connectBrevo({
     key,
     listId,
     templateId,
+    templateIds = {},
 }: BrevoSetup): Brevo {
     const { contacts, transactionalEmails } = openClient(key, address);
 
@@ -229,7 +233,7 @@ export function connectBrevo({
                 }),
             ),
 
-        invite: async (contact, confirmAddress) => {
+        invite: async (contact, confirmAddress, locale) => {
             if (templateId === null) {
                 throw new Error('Brevo has no template for the invitation yet');
             }
@@ -239,7 +243,7 @@ export function connectBrevo({
                     email: contact.email,
                     includeListIds: [listId],
                     redirectionUrl: confirmAddress,
-                    templateId,
+                    templateId: idOf(templateIds[locale] ?? '') ?? templateId,
                 }),
             );
             return answer.result === BrevoResult.Accepted
@@ -374,6 +378,7 @@ export async function openBrevo(): Promise<Brevo | null> {
               key: key.value,
               listId,
               templateId: idOf(settings.brevoTemplateId),
+              templateIds: settings.brevoTemplateIds,
           })
         : null;
 }

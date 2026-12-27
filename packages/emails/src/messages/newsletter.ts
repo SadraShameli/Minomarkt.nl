@@ -3,6 +3,7 @@ import { defineLinkMail } from '@minomarkt/emails/layout/link-mail';
 import { textIn } from '@minomarkt/emails/lib/text-in';
 import { always } from '@minomarkt/emails/lib/useful';
 import { renderMail } from '@minomarkt/emails/render';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import * as z from 'zod';
 
@@ -39,17 +40,19 @@ export interface NewsletterTemplate {
 
 export async function newsletterTemplate(
     shop: ShopDetails,
+    locale: Locale = DEFAULT_LOCALE,
 ): Promise<NewsletterTemplate> {
     const { html, subject } = await renderMail(
         newsletterConfirm,
         { link: CONFIRM_LINK_OF_BREVO },
         shop,
+        locale,
     );
     const domain = new URL(shop.siteUrl).hostname.replace(/^www\./, '');
 
     return {
         html,
-        name: NAME,
+        name: locale === DEFAULT_LOCALE ? NAME : `${NAME} (${locale})`,
         sender: { email: `nieuwsbrief@${domain}`, name: shop.name },
         subject,
         tag: DOUBLE_SIGN_UP_TAG,

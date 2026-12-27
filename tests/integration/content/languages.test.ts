@@ -1,0 +1,116 @@
+import { migrations } from '@minomarkt/web/src/migrations/index';
+import type { MigrateUpArgs } from '@payloadcms/db-postgres';
+import { drizzle } from '@payloadcms/db-postgres/drizzle/node-postgres';
+import { SQL } from 'bun';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { makeEmptyDatabase, readPlace } from '../databases.ts';
+
+const LANGUAGES = '20261227_104025_languages';
+const TEXT = { root: { children: [], type: 'root' } };
+
+let sql: SQL;
+let db: MigrateUpArgs['db'];
+
+async function migrate(way: 'down' | 'up', names: readonly string[]) {
+    for (const name of names) {
+        const migration = migrations.find((one) => one.name === name);
+        if (migration === undefined) {
+            throw new Error(`There is no migration ${name}`);
+        }
+        await migration[way]({ db } as MigrateUpArgs);
+    }
+}
+
+function namesFrom(name: string): string[] {
+    const names = migrations.map((migration) => migration.name);
+    return names.slice(names.indexOf(name));
+}
+
+function namesBefore(name: string): string[] {
+    const names = migrations.map((migration) => migration.name);
+    return names.slice(0, names.indexOf(name));
+}
+
+beforeAll(async () => {
+    const address = await makeEmptyDatabase(readPlace());
+    sql = new SQL(address, { max: 1 });
+    db = drizzle(address) as unknown as MigrateUpArgs['db'];
+    await migrate('up', namesBefore(LANGUAGES));
+    await sql`
+        INSERT INTO pages (id, title, text, meta_title, address)
+        VALUES (1, 'Verzonnen pagina', ${TEXT}, 'Voor Google', 'verzonnen')
+    `;
+    await sql`
+        INSERT INTO _pages_v (id, parent_id, version_title, version_text)
+        VALUES (1, 1, 'Eerdere titel', ${TEXT})
+    `;
+    await sql`
+        INSERT INTO pages_blocks_cart (id, _order, _parent_id, _path, title)
+        VALUES ('blok', 1, 1, 'blocks', 'Mijn mandje')
+    `;
+    await sql`
+        INSERT INTO footer (id, newsletter_title, newsletter_text)
+        VALUES (1, 'Blijf op de hoogte', 'Af en toe iets lekkers.')
+    `;
+});
+
+afterAll(async () => {
+    await sql.close();
+});
+
+describe('the languages in the tables of Payload', () => {
+    it('keep every Dutch word, also of an earlier version', async () => {
+        await migrate('up', namesFrom(LANGUAGES));
+        expect(
+            await sql`
+                SELECT _locale, title, text, meta_title FROM pages_locales
+            `,
+        ).toMatchObject([
+            {
+                _locale: 'nl',
+                meta_title: 'Voor Google',
+                text: TEXT,
+                title: 'Verzonnen pagina',
+            },
+        ]);
+        expect(
+            await sql`SELECT _locale, version_title FROM _pages_v_locales`,
+        ).toMatchObject([{ _locale: 'nl', version_title: 'Eerdere titel' }]);
+        expect(
+            await sql`SELECT _locale, title FROM pages_blocks_cart_locales`,
+        ).toMatchObject([{ _locale: 'nl', title: 'Mijn mandje' }]);
+        expect(
+            await sql`SELECT _locale, newsletter_text FROM footer_locales`,
+        ).toMatchObject([
+            { _locale: 'nl', newsletter_text: 'Af en toe iets lekkers.' },
+        ]);
+    });
+
+    it('put no Dutch word in another language', async () => {
+        await sql`
+            INSERT INTO pages_blocks_cart_locales (_locale, _parent_id)
+            VALUES ('fa', 'blok')
+        `;
+        expect(
+            await sql`
+                SELECT title FROM pages_blocks_cart_locales
+                WHERE _locale = 'fa'
+            `,
+        ).toMatchObject([{ title: null }]);
+        await sql`DELETE FROM pages_blocks_cart_locales WHERE _locale = 'fa'`;
+    });
+
+    it('go back with the Dutch words in their old place', async () => {
+        await migrate('down', namesFrom(LANGUAGES).toReversed());
+        expect(await sql`SELECT title, text FROM pages`).toMatchObject([
+            { text: TEXT, title: 'Verzonnen pagina' },
+        ]);
+        expect(await sql`SELECT version_title FROM _pages_v`).toMatchObject([
+            { version_title: 'Eerdere titel' },
+        ]);
+        expect(await sql`SELECT title FROM pages_blocks_cart`).toMatchObject([
+            { title: 'Mijn mandje' },
+        ]);
+    });
+});

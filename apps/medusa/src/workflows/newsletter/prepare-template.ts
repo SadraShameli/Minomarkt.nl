@@ -8,6 +8,11 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { newsletterTemplate } from '@minomarkt/emails/messages/newsletter';
 import { NewsletterSettings } from '@minomarkt/shared/settings/newsletter';
+import {
+    DEFAULT_LOCALE,
+    type Locale,
+    LOCALES,
+} from '@minomarkt/shared/values/locale';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import type { BrevoAnswer, BrevoReading } from '~/lib/brevo/answers';
@@ -26,7 +31,10 @@ export type PrepareTemplateInput = Pick<
 
 export interface PreparedTemplate {
     readonly templateId: number;
+    readonly templateIds: TemplateIds;
 }
+
+type TemplateIds = NewsletterSettings['brevoTemplateIds'];
 
 function faultOf({ result, status }: BrevoAnswer): Error {
     return new Error(
@@ -54,14 +62,12 @@ function findKnown(
 }
 
 async function saveTemplateAtBrevo(
-    brevo: Brevo | null,
+    brevo: Brevo,
+    templates: readonly NamedTemplate[],
     storedId: string,
+    locale: Locale,
 ): Promise<number> {
-    if (brevo === null) {
-        throw new Error('Brevo has no key or no list in the settings yet');
-    }
-    const template = await newsletterTemplate(await readShopDetails());
-    const templates = valueOf(await brevo.findTemplates());
+    const template = await newsletterTemplate(await readShopDetails(), locale);
     const id = valueOf(
         await brevo.saveTemplate(
             findKnown(templates, storedId, template.name),
@@ -76,6 +82,36 @@ async function saveTemplateAtBrevo(
     return id;
 }
 
+async function saveTemplatesAtBrevo(
+    brevo: Brevo | null,
+    { brevoTemplateId, brevoTemplateIds }: NewsletterSettings,
+): Promise<PreparedTemplate> {
+    if (brevo === null) {
+        throw new Error('Brevo has no key or no list in the settings yet');
+    }
+    const templates = valueOf(await brevo.findTemplates());
+    const templateId = await saveTemplateAtBrevo(
+        brevo,
+        templates,
+        brevoTemplateId,
+        DEFAULT_LOCALE,
+    );
+    const templateIds: TemplateIds = {};
+    for (const locale of LOCALES) {
+        if (locale !== DEFAULT_LOCALE) {
+            templateIds[locale] = String(
+                await saveTemplateAtBrevo(
+                    brevo,
+                    templates,
+                    brevoTemplateIds[locale] ?? '',
+                    locale,
+                ),
+            );
+        }
+    }
+    return { templateId, templateIds };
+}
+
 const saveTemplateStep = createStep(
     { maxRetries: 0, name: 'save-template-at-brevo' },
     async (_: PrepareTemplateInput, { container }) => {
@@ -83,11 +119,11 @@ const saveTemplateStep = createStep(
             container,
             SettingGroup.Newsletter,
         );
-        const templateId = await saveTemplateAtBrevo(
+        const saved = await saveTemplatesAtBrevo(
             await openBrevo(),
-            NewsletterSettings.parse(content).brevoTemplateId,
+            NewsletterSettings.parse(content),
         );
-        return new StepResponse({ templateId, version });
+        return new StepResponse({ ...saved, version });
     },
 );
 
@@ -100,10 +136,13 @@ export const prepareTemplate = createWorkflow(
                 { input, saved },
                 ({
                     input: { channel, person },
-                    saved: { templateId, version },
+                    saved: { templateId, templateIds, version },
                 }) => ({
                     channel,
-                    content: { brevoTemplateId: String(templateId) },
+                    content: {
+                        brevoTemplateId: String(templateId),
+                        brevoTemplateIds: templateIds,
+                    },
                     encryptedKeys: {},
                     group: SettingGroup.Newsletter,
                     person,
@@ -114,8 +153,11 @@ export const prepareTemplate = createWorkflow(
         return new WorkflowResponse(
             transform(
                 { saved },
-                ({ saved: { templateId } }): PreparedTemplate => ({
+                ({
+                    saved: { templateId, templateIds },
+                }): PreparedTemplate => ({
                     templateId,
+                    templateIds,
                 }),
             ),
         );

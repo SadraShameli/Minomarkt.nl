@@ -3,6 +3,7 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 
 import {
     type FactSettings,
+    type InLanguage,
     orderingFacts,
 } from '~/blocks/ordering-facts/facts-from-settings';
 import { addressOf } from '~/server/content-address';
@@ -23,6 +24,7 @@ interface ListedArticle {
 export interface AiTextFacts {
     readonly articles: readonly ListedArticle[];
     readonly articlesPage: NamedAddress | null;
+    readonly language: InLanguage;
     readonly menu: Pick<Menu, 'categories' | 'dishes'>;
     readonly menuAddress: string;
     readonly settings: FactSettings;
@@ -63,7 +65,7 @@ export function aiText(facts: AiTextFacts): string {
         '',
         '## Praktisch',
         '',
-        ...orderingFacts(settings).map(
+        ...orderingFacts(settings, facts.language).map(
             ({ label, text }) => `- ${label}: ${oneLine(text)}`,
         ),
         '',

@@ -102,6 +102,10 @@ export const common: Translated<typeof source> = {
     },
     loading: 'Yükleniyor…',
     messages: 'Bildirimler',
+    map: {
+        cookies: 'Haritayı görmek için çerezleri kabul et.',
+        show: 'Haritayı göster',
+    },
     name: 'Ad',
     notice: {
         shop: 'Marketimiz',

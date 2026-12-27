@@ -32,7 +32,7 @@ export const command = defineCommand({
                     await readShopDetails(),
                 );
                 ui.lines([
-                    `Bij Brevo zou de mail "${name}" worden gemaakt of bijgewerkt.`,
+                    `Bij Brevo zou de mail "${name}" worden gemaakt of bijgewerkt, en dezelfde mail in elke andere taal.`,
                     `Onderwerp: ${subject}`,
                     `Afzender: ${sender.name} <${sender.email}>`,
                     ...(readMode() === ShopMode.Live ? [] : [ONLY_LIVE]),
@@ -48,7 +48,7 @@ export const command = defineCommand({
                     );
                 }
                 const act = { channel: Channel.System, person };
-                const { templateId } = await logFault(
+                const { templateId, templateIds } = await logFault(
                     scope,
                     act,
                     {
@@ -64,6 +64,9 @@ export const command = defineCommand({
                 );
                 ui.lines([
                     `De bevestigingsmail staat klaar bij Brevo als template ${templateId}.`,
+                    ...Object.entries(templateIds).map(
+                        ([locale, id]) => `Taal ${locale}: template ${id}.`,
+                    ),
                 ]);
             },
         }),

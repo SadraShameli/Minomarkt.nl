@@ -1,6 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { connection } from 'next/server';
 
+import { readFactLanguage } from '~/blocks/ordering-facts/read-fact-language';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
 import { aiText } from '~/features/findability/ai-text';
@@ -29,6 +30,7 @@ export async function GET(): Promise<Response> {
         articlesPage: articlesPage?.address
             ? { address: articlesPage.address, name: articlesPage.name }
             : null,
+        language: await readFactLanguage(),
         menu,
         menuAddress:
             [links.menu?.address, links.order?.address].find(
