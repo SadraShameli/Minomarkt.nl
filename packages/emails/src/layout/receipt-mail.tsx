@@ -11,11 +11,11 @@ import { textIn } from '../lib/text-in.ts';
 import {
     Action,
     Facts,
-    LeftToRight,
     Paragraph,
     ReplyHelp,
     Subheading,
 } from './blocks.tsx';
+import { LeftToRight } from './lines.tsx';
 import { CustomerOrderMail } from './order-mail.tsx';
 
 interface ReceiptMailProps {

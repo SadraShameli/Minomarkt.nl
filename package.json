@@ -49,7 +49,7 @@
         "dev:render": "bun run --cwd=apps/render dev",
         "dev:web": "bun run --cwd=apps/web dev",
         "dev:worker": "bun run --cwd=apps/medusa dev:worker",
-        "emails": "bun run --cwd=packages/emails preview",
+        "email:preview": "bun run --cwd=packages/emails email:preview",
         "fakes": "bun tests/fakes/start.ts",
         "fix": "bun run lint:fix && bun run stylelint:fix && bun fmt",
         "format": "bun fmt",

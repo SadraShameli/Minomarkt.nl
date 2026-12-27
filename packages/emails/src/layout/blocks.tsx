@@ -8,9 +8,8 @@ import {
     directionOf,
     type Locale,
 } from '@minomarkt/shared/values/locale';
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
-    Button,
     Column,
     Heading,
     Img,
@@ -20,12 +19,15 @@ import {
     Text,
 } from 'react-email';
 
+import { MailButton } from '../base/mail-button.tsx';
+import { Written } from '../base/written.tsx';
 import type { ShopDetails } from '../define.ts';
 import { type LinkAddress, pageOnSite } from '../lib/addresses.ts';
 import { photoAddress } from '../lib/photo-address.ts';
 import { Edge, paddingAt } from '../lib/sides.ts';
 import { textIn } from '../lib/text-in.ts';
 import { fullName, type MailDish } from '../lib/values.ts';
+import { LeftToRight, Lines } from './lines.tsx';
 
 export const LETTERS =
     'break-words font-mail text-primary-950 dark:text-primary-50';
@@ -62,28 +64,6 @@ export interface DishLink {
     href: string;
     photo: Photo | null;
     text: string;
-}
-
-export function Lines({ text }: { text: string }) {
-    return text.split('\n').map((line, position) => (
-        <Fragment key={position}>
-            {position > 0 && <br />}
-            {line}
-        </Fragment>
-    ));
-}
-
-export function LeftToRight({
-    locale = DEFAULT_LOCALE,
-    text,
-}: InLanguage & { text: string }) {
-    const lines = text.split('\n').map((line) => isolated(line, locale));
-
-    return (
-        <span dir="ltr">
-            <Lines text={lines.join('\n')} />
-        </span>
-    );
 }
 
 export function Paragraph({ children }: Children) {
@@ -169,12 +149,7 @@ export function TextLink({ children, href }: Target) {
 export function Action({ children, href }: Target) {
     return (
         <Section className="mt-1.5 mb-[26px]">
-            <Button
-                className="font-mail rounded-[99px] bg-primary-950 px-[30px] py-[18px] text-center text-[19px] font-bold text-white dark:bg-primary-50 dark:text-primary-950"
-                href={href}
-            >
-                {children}
-            </Button>
+            <MailButton href={href}>{children}</MailButton>
         </Section>
     );
 }
@@ -195,12 +170,10 @@ export function Quote({
                     {title}
                 </Text>
             )}
-            <Text
+            <Written
                 className={`m-0 text-[20px] leading-[1.4] font-bold ${LETTERS}`}
-                dir="auto"
-            >
-                <Lines text={children} />
-            </Text>
+                text={children}
+            />
         </Section>
     );
 }

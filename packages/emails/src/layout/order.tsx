@@ -22,16 +22,15 @@ import { textIn } from '../lib/text-in.ts';
 import {
     DishPhoto,
     Facts,
-    LeftToRight,
     LETTERS,
     LINE,
-    Lines,
     ON_CARD,
     QUIET,
     Quote,
     TextLink,
     Title,
 } from './blocks.tsx';
+import { LeftToRight, Lines } from './lines.tsx';
 
 const DISH = `text-[18px] leading-[1.25] ${LETTERS} ${LINE}`;
 const CELL = `py-3 align-middle ${DISH}`;

@@ -17,7 +17,7 @@ This part gives every other part a place to build in: the folders, one command t
 3. **Given** a local order that is paid online, **When** the customer is sent to pay, **Then** the pretend Mollie opens, and its page lets the visitor choose paid, failed, expired, cancelled, late, double or no answer.
 4. **Given** a shop that does not run in local mode, **When** it is told to use the pretend Mollie, **Then** it refuses to start and says why.
 5. **Given** the unchanged print connector, **When** a test sends a receipt, **Then** it arrives at the pretend printer once.
-6. **Given** `bun run emails`, **When** the page opens, **Then** the mails show with invented content.
+6. **Given** `bun run email:preview`, **When** the page opens, **Then** the mails show with invented content.
 7. **Given** a commit, **When** Dokploy builds it, **Then** the build asks for no database and no secret, the image holds no Node.js, no secret and no address of a server.
 
 ## Edge cases
