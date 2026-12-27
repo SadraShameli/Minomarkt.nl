@@ -206,6 +206,7 @@ Use only the plain zone names below. Medusa 2.25.5 still accepts the old endings
 | What a price list lacks                                                                                              | `price_list.details`, `price_list.details.side`                 | P10                        |
 | List of coupons; one coupon with its conditions and use                                                              | `promotion.list`; `promotion.details`, `promotion.details.side` | P21                        |
 | To the page that sets up the second step                                                                             | `topbar`                                                        | P03                        |
+| Closes the page when the session ended elsewhere, or asks first when a field was changed                             | `topbar`                                                        | P03                        |
 
 The zones for price lists and promotions exist in Medusa 2.25.5 (named by the first review).
 
