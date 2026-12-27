@@ -38,14 +38,14 @@ export interface SettledDifference {
 
 const NOTHING_TO_SETTLE: SettledDifference = { payAddress: null, refunds: [] };
 
-const STILL_TO_PAY: readonly OrderState[] = new Set([
+const STILL_TO_PAY: ReadonlySet<OrderState> = new Set([
     OrderState.WaitingForPayment,
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
 ]);
 
-const PAYMENT_CAN_FOLLOW: readonly (ProblemCode | undefined)[] = new Set([
+const PAYMENT_CAN_FOLLOW: ReadonlySet<ProblemCode | undefined> = new Set([
     ProblemCode.PaymentNotPossible,
     ProblemCode.PaymentUnanswered,
 ]);
