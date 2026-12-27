@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -17,6 +18,8 @@ export function FormWithPhone({
     readonly className?: string;
     readonly phone: string;
 }) {
+    const t = useTranslations('pages');
+
     return (
         <Enter
             className={cn(
@@ -31,7 +34,7 @@ export function FormWithPhone({
             {phone !== '' && (
                 <ArrowLink
                     className={PHONE}
-                    link={{ title: 'Bel ons', url: `tel:${phone}` }}
+                    link={{ title: t('callUs'), url: `tel:${phone}` }}
                 />
             )}
         </Enter>

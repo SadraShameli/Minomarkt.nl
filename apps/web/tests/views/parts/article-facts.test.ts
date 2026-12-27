@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { changedOn, readingTime, shortText } from '~/views/parts/article-facts';
+import {
+    changedOn,
+    readingMinutes,
+    shortText,
+} from '~/views/parts/article-facts';
 
 function words(count: number): string {
     return Array.from({ length: count }, (_, place) => `woord${place}`).join(
@@ -10,16 +14,16 @@ function words(count: number): string {
 
 describe('the reading time', () => {
     it.each([
-        [1, '1 min lezen'],
-        [200, '1 min lezen'],
-        [201, '2 min lezen'],
-        [1000, '5 min lezen'],
-    ])('of %i words is %s', (count, time) => {
-        expect(readingTime(count)).toBe(time);
+        [1, 1],
+        [200, 1],
+        [201, 2],
+        [1000, 5],
+    ])('of %i words is %i', (count, time) => {
+        expect(readingMinutes(count)).toBe(time);
     });
 
     it('is never less than a minute', () => {
-        expect(readingTime(0)).toBe('1 min lezen');
+        expect(readingMinutes(0)).toBe(1);
     });
 });
 

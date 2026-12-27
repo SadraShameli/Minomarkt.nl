@@ -2,6 +2,7 @@
 
 import { ChevronDown } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { EntranceEffect, play } from '~/components/motion/effects';
@@ -21,7 +22,6 @@ import { cn } from '~/lib/utils';
 
 import type { ReadingSection } from './headings';
 
-const TITLE = 'Inhoud';
 const READING_LINE = 200;
 const READING_SHARE = 0.3;
 const LAST_SEEN = 120;
@@ -119,6 +119,7 @@ export function Contents({
 }: {
     readonly sections: readonly ReadingSection[];
 }) {
+    const title = useTranslations('common.views')('contents');
     const contents = useRef<HTMLElement>(null);
     const chosen = useRef<string | null>(null);
     const landing = useRef(0);
@@ -205,20 +206,20 @@ export function Contents({
         >
             <Collapsible onOpenChange={setIsOpen} open={isOpen}>
                 <p className="p-3 text-20-22 leading-[1.45] font-extrabold tracking-[-0.02em] max-desktop:not-noscript:hidden desktop:px-4 desktop:pt-0 desktop:pb-2.5 low:pb-1">
-                    {TITLE}
+                    {title}
                 </p>
                 <CollapsibleTrigger className="flex min-h-13 w-full items-center justify-between px-3 text-start text-20-22 leading-[1.45] font-extrabold tracking-[-0.02em] desktop:hidden [&>svg]:size-size-20-22 [&>svg]:flex-none [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none">
-                    {TITLE}
+                    {title}
                     <ChevronDown />
                 </CollapsibleTrigger>
                 <CollapsibleContent className="desktop:block! desktop:h-auto! desktop:overflow-visible desktop:[content-visibility:visible]!">
                     <motion.nav
-                        aria-label={TITLE}
+                        aria-label={title}
                         className="relative pb-2 desktop:z-0 desktop:pb-0"
                         layoutRoot
                     >
                         <ul className="grid gap-1">
-                            {sections.map(({ id, title }) => (
+                            {sections.map(({ id, title: name }) => (
                                 <li key={id}>
                                     <a
                                         aria-current={
@@ -242,7 +243,7 @@ export function Contents({
                                                 }}
                                             />
                                         )}
-                                        {title}
+                                        {name}
                                     </a>
                                 </li>
                             ))}

@@ -1,3 +1,5 @@
+import { getTranslations } from 'next-intl/server';
+
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PhotoOpens } from '~/components/motion/photo-opens';
@@ -11,17 +13,17 @@ import { readMenus } from '~/server/content/menus';
 import { readPageLinks } from '~/server/content/page-links';
 
 const TITLE_ID = 'missing-categories';
-const USUAL_OVERVIEW = 'Bekijk alles';
 const PHOTO_SIZES = '(max-width: 47.4375em) 52px, 76px';
 
 const HEADING =
     'text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,14vw)]';
 
 export async function MissingCategories() {
-    const [cards, menus, { order }] = await Promise.all([
+    const [cards, menus, { order }, t] = await Promise.all([
         readSearchCategories(),
         readMenus(),
         readPageLinks(),
+        getTranslations('pages.missing'),
     ]);
     if (cards.length === 0 || order?.address == null) {
         return null;
@@ -63,7 +65,7 @@ export async function MissingCategories() {
                 <ArrowLink
                     link={{
                         title:
-                            (item?.overviewText.trim() ?? '') || USUAL_OVERVIEW,
+                            (item?.overviewText.trim() ?? '') || t('seeAll'),
                         url: order.address,
                     }}
                 />

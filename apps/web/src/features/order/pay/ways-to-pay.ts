@@ -16,15 +16,6 @@ export type PayOption = PayMethod | typeof WayToPay.Cash;
 
 export type WaysThatAreOn = Pick<OrderingForSite, 'payMethods' | 'waysToPay'>;
 
-const IN_SENTENCE: Readonly<Record<PayOption, string>> = {
-    [PayMethod.Ideal]: 'met iDEAL of Wero',
-    [PayMethod.CreditCard]: 'met kaart',
-    [PayMethod.Bancontact]: 'met Bancontact',
-    [PayMethod.ApplePay]: 'met Apple Pay',
-    [PayMethod.PayPal]: 'met PayPal',
-    [WayToPay.Cash]: 'contant bij het ophalen',
-};
-
 export function payOptions({
     payMethods,
     waysToPay,
@@ -56,10 +47,6 @@ export function startWay(
     const options = payOptions(ways);
     const option = options.find((one) => one === earlier) ?? options[0];
     return option === undefined ? null : wayOf(option);
-}
-
-export function wayInSentence(chosen: ChosenWay): string {
-    return IN_SENTENCE[optionOf(chosen)];
 }
 
 export function lastButtonText(

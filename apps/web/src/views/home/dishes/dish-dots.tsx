@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import type { MotionStyle } from '~/components/motion/timing';
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
@@ -20,11 +22,12 @@ export function DishDots({
     readonly onChoose: (place: number) => void;
     readonly onPrepare: (place: number) => void;
 }) {
+    const t = useTranslations('common.views');
     const place: MotionStyle = { '--dot-place': String(chosen) };
 
     return (
         <div
-            aria-label="Gerechten"
+            aria-label={t('dishes')}
             className={cn(
                 'relative grid w-touch content-start [--dot-size:8px] [@media(min-width:901px)_and_(min-height:501px)]:[--dot-size:10px]',
                 MARK,

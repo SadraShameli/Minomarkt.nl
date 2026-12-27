@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { ArrowLink } from '~/components/page/arrow-link';
@@ -25,10 +26,10 @@ const APPEARS =
     'motion-safe:animate-[enter-appear_0.8s_var(--ease-soft)_backwards]';
 
 export async function MissingView() {
-    const { notFoundText, notFoundTitle } = await readGlobal(
-        'error-pages',
-        Texts,
-    );
+    const [{ notFoundText, notFoundTitle }, t] = await Promise.all([
+        readGlobal('error-pages', Texts),
+        getTranslations('common'),
+    ]);
 
     return (
         <Panels>
@@ -54,7 +55,7 @@ export async function MissingView() {
                                 APPEARS,
                             )}
                             link={{
-                                title: 'Terug naar de homepagina',
+                                title: t('toHome'),
                                 url: routes.home,
                             }}
                         />

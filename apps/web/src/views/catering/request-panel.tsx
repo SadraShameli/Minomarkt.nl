@@ -1,9 +1,11 @@
 import { FormKind } from '@minomarkt/shared/values/requests';
+import { useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { PartMessages } from '~/components/part-messages';
 import { PageAnchor } from '~/content/utilities/page-anchors';
 import { RequestForm } from '~/features/requests';
 import { unbroken } from '~/lib/unbroken';
@@ -13,9 +15,9 @@ import { PanelTitle } from '~/views/parts/panel-title';
 
 import type { RequestStep, RequestSteps } from './request-steps';
 
-export const UNNAMED = 'Catering aanvragen';
-
 function Steps({ steps }: { readonly steps: readonly RequestStep[] }) {
+    const t = useTranslations('pages.catering');
+
     return (
         <div className="mt-3.5 desktop:mt-5 xl:mt-0">
             <Enter
@@ -23,7 +25,7 @@ function Steps({ steps }: { readonly steps: readonly RequestStep[] }) {
                 effect={EntranceEffect.Rise}
                 render={<h3 />}
             >
-                Zo werkt het
+                {t('steps')}
             </Enter>
             <ol>
                 {steps.map(({ drawing, text }) => (
@@ -59,6 +61,8 @@ export function RequestPanel({
     readonly steps: RequestSteps;
     readonly title: string;
 }) {
+    const t = useTranslations('pages.catering');
+
     return (
         <Panel
             className="grid grid-cols-[minmax(0,1fr)] gap-space-20-24 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[auto_1fr] xl:gap-x-space-59-72 xl:gap-y-space-36-44"
@@ -74,11 +78,13 @@ export function RequestPanel({
                 className="xl:col-start-2 xl:row-[1/3] xl:self-start"
                 phone={phone}
             >
-                <RequestForm
-                    form={FormKind.Catering}
-                    privacyUrl={privacyUrl}
-                    title={title || UNNAMED}
-                />
+                <PartMessages parts={['requests']}>
+                    <RequestForm
+                        form={FormKind.Catering}
+                        privacyUrl={privacyUrl}
+                        title={title || t('action')}
+                    />
+                </PartMessages>
             </FormWithPhone>
             {steps.length > 0 && <Steps steps={steps} />}
         </Panel>

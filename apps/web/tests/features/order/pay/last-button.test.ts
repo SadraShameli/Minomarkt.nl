@@ -6,7 +6,6 @@ import {
     optionOf,
     payOptions,
     type PayPlace,
-    wayInSentence,
     wayOf,
 } from '~/features/order/pay/ways-to-pay';
 
@@ -56,10 +55,5 @@ describe('the ways to pay', () => {
         for (const chosen of [CASH, ...ONLINE]) {
             expect(wayOf(optionOf(chosen))).toEqual(chosen);
         }
-    });
-
-    it('can stand in a sentence', () => {
-        expect(wayInSentence(CASH)).toBe('contant bij het ophalen');
-        expect(wayInSentence(wayOf(PayMethod.Ideal))).toBe('met iDEAL of Wero');
     });
 });

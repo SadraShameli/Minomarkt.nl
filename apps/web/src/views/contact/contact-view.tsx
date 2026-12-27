@@ -1,4 +1,5 @@
 import { FormKind } from '@minomarkt/shared/values/requests';
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { FormCard } from '~/blocks/form/form';
@@ -90,6 +91,7 @@ async function ContactOpening({
               settings.company,
               routeAddress(settings.keys),
               phoneText,
+              t,
           )
         : [];
     const links = actionsOf([button]);

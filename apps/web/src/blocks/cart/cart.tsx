@@ -1,6 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { shownPackages } from '~/blocks/bundle/bundle';
@@ -57,13 +58,14 @@ export async function Cart({
 }: OuterBlockProps) {
     const { showsExtras, text, title } = Values.parse(block);
     const { blocks } = page;
-    const [favourites, links, loaded, menu, settings, told, trail] =
+    const [favourites, links, loaded, menu, settings, t, told, trail] =
         await Promise.all([
             readFavourites(),
             readPageLinks(),
             loadCart(),
             readMenu(),
             readSettings(),
+            getTranslations('pages'),
             readToldCoupons(),
             readPageBreadcrumb(page).then(trailOf),
         ]);
@@ -94,7 +96,7 @@ export async function Cart({
                     reopensAt={ordering?.reopensAt ?? null}
                     showsExtras={showsExtras}
                     showsPickupNote={ordering?.showPickupNote ?? false}
-                    title={title || 'Winkelmandje'}
+                    title={title || t('usual.cart')}
                     toldCoupons={told}
                     trail={trail}
                 />
@@ -103,13 +105,11 @@ export async function Cart({
                         <PackageRow
                             dishes={menu.dishes}
                             link={{
-                                title: 'Bekijk alle pakketten',
+                                title: t('allPackages'),
                                 url: routes.packages,
                             }}
                             packages={offered}
-                            title={
-                                (chosen?.title ?? '') || 'Bekijk onze pakketten'
-                            }
+                            title={(chosen?.title ?? '') || t('ourPackages')}
                         />
                     </Panel>
                 )}

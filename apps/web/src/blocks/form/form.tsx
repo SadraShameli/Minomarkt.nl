@@ -1,6 +1,7 @@
 import { FormKind } from '@minomarkt/shared/values/requests';
 import * as z from 'zod';
 
+import { PartMessages } from '~/components/part-messages';
 import { Card } from '~/components/ui/card';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { NewsletterForm, RequestForm } from '~/features/requests';
@@ -28,16 +29,24 @@ export async function FormCard({
     readonly form: FormKind;
     readonly title: string;
 }) {
-    return form === FormKind.Newsletter ? (
-        <Card>
-            <NewsletterForm />
-        </Card>
-    ) : (
-        <RequestForm
-            form={form}
-            privacyUrl={await readPrivacyUrl()}
-            title={title || UNNAMED}
-        />
+    if (form === FormKind.Newsletter) {
+        return (
+            <Card>
+                <PartMessages parts={['requests']}>
+                    <NewsletterForm />
+                </PartMessages>
+            </Card>
+        );
+    }
+
+    return (
+        <PartMessages parts={['requests']}>
+            <RequestForm
+                form={form}
+                privacyUrl={await readPrivacyUrl()}
+                title={title || UNNAMED}
+            />
+        </PartMessages>
     );
 }
 

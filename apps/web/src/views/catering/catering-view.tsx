@@ -1,4 +1,5 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { readPrivacyUrl } from '~/blocks/form/form';
@@ -9,6 +10,7 @@ import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
+import { PartMessages } from '~/components/part-messages';
 import { PageAnchor } from '~/content/utilities/page-anchors';
 import { PageBlock } from '~/content/utilities/screen-blocks';
 import { RequestStart } from '~/features/requests';
@@ -32,7 +34,7 @@ import type { ViewProps } from '~/views/types';
 import { Amounts } from './amounts';
 import { CateringBar } from './catering-bar';
 import { readPortions } from './read-portions';
-import { RequestPanel, UNNAMED } from './request-panel';
+import { RequestPanel } from './request-panel';
 import { requestSteps } from './request-steps';
 
 const PLATTER = [
@@ -76,13 +78,14 @@ export async function CateringView({ page, searchParams }: ViewProps) {
     const request = valuesOf(block.request, RequestValues);
     const reviews = shownPart(block.reviews);
 
-    const [answer, amounts, privacyUrl, questions, quotes, trail] =
+    const [answer, amounts, privacyUrl, questions, quotes, t, trail] =
         await Promise.all([
             readSettings(),
             readPortions(shownPart(block.amounts)),
             readPrivacyUrl(),
             readPageQuestions(shownPart(block.questions)),
             reviews === null ? [] : quotesOf(reviews),
+            getTranslations('pages.catering'),
             readPageBreadcrumb(page).then(trailOf),
         ]);
     const settings = isProblem(answer) ? null : answer;
@@ -90,7 +93,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
 
     const start = request && {
         anchor: PageAnchor.CateringForm,
-        title: startText || request.title || UNNAMED,
+        title: startText || request.title || t('action'),
     };
     const actions = actionsOf([button]);
     const [platterBeat, startBeat] = beatsOf([
@@ -110,7 +113,11 @@ export async function CateringView({ page, searchParams }: ViewProps) {
                 <PageOpening
                     actions={actions}
                     bottom={
-                        start && <RequestStart beat={startBeat} {...start} />
+                        start && (
+                            <PartMessages parts={['requests']}>
+                                <RequestStart beat={startBeat} {...start} />
+                            </PartMessages>
+                        )
                     }
                     layout={OpeningLayout.Split}
                     picture={
@@ -146,6 +153,7 @@ export async function CateringView({ page, searchParams }: ViewProps) {
                         steps={requestSteps(
                             request,
                             settings?.company.address ?? null,
+                            t,
                         )}
                         title={request.title}
                     />

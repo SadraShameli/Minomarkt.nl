@@ -4,6 +4,7 @@ import * as z from 'zod';
 
 import { PageAnchor } from '~/content/utilities/page-anchors';
 import { PageBlock } from '~/content/utilities/screen-blocks';
+import type { Translator } from '~/lib/i18n/translator';
 import type { OpenPage } from '~/server/content/pages';
 import { RecordValue } from '~/views/parts/block-values';
 import { firstBlock } from '~/views/parts/page-blocks';
@@ -24,6 +25,7 @@ type CateringPage = Pick<OpenPage, 'address' | 'blocks'>;
 export function cateringInvitation(
     articleId: string,
     page: CateringPage | null,
+    t: Translator<'pages'>,
 ): ArticleInvitation | null {
     const block = page && firstBlock(page.blocks, PageBlock.Catering);
     if (
@@ -34,24 +36,25 @@ export function cateringInvitation(
     }
     return {
         action: {
-            title: 'Catering aanvragen',
+            title: t('catering.action'),
             url: `${page.address}#${PageAnchor.CateringForm}`,
         },
         isOrder: false,
-        text: 'Vertel ons de datum, het aantal personen en je wensen. We nemen contact met je op over het menu, de prijs en het afhalen.',
-        title: 'Eten voor een groep?',
+        text: t('article.cateringText'),
+        title: t('article.cateringTitle'),
     };
 }
 
 export function orderInvitation(
     orderAddress: string,
     { city, locality }: Pick<CompanyForSite['address'], 'city' | 'locality'>,
+    t: Translator<'pages'>,
 ): ArticleInvitation {
     const place = locality === '' ? city : `${locality}, ${city}`;
     return {
-        action: { title: 'Bestel online', url: orderAddress },
+        action: { title: t('article.orderAction'), url: orderAddress },
         isOrder: true,
-        text: `Bestel online bij ${SHOP_NAME} en haal je eten warm op in ${place}.`,
-        title: 'Zin gekregen?',
+        text: t('article.orderText', { place, shop: SHOP_NAME }),
+        title: t('article.orderTitle'),
     };
 }

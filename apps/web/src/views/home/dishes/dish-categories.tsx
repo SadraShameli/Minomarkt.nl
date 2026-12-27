@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { type MouseEvent, useRef } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
@@ -37,6 +38,7 @@ export function DishCategories({
     readonly onChoose: (choice: CategoryChoice) => void;
     readonly onPrepare: (key: string) => void;
 }) {
+    const t = useTranslations('common.views');
     const row = useRef<HTMLDivElement>(null);
     const count: MotionStyle = { '--category-count': String(groups.length) };
 
@@ -63,7 +65,7 @@ export function DishCategories({
     return (
         <>
             <div
-                aria-label="Categorieën"
+                aria-label={t('categories')}
                 className={cn(PLACE, 'noscript:hidden')}
                 data-dish-categories=""
                 data-many-categories={
@@ -87,7 +89,7 @@ export function DishCategories({
                     </Toggle>
                 ))}
             </div>
-            <nav aria-label="Categorieën" className="hidden noscript:contents">
+            <nav aria-label={t('categories')} className="hidden noscript:contents">
                 <div className={PLACE} style={count}>
                     {groups.flatMap(({ address, key, name }) =>
                         address === null

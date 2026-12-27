@@ -1,5 +1,6 @@
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { useTranslations } from 'next-intl';
 import { Fragment, useEffect, useRef } from 'react';
 
 import type { MotionStyle } from '~/components/motion/timing';
@@ -69,6 +70,7 @@ export function DishSlide({
     slideId,
     state,
 }: DishSlideProps) {
+    const t = useTranslations('common.views');
     const slide = useRef<HTMLElement>(null);
     const photo = useRef<HTMLDivElement>(null);
     const { mayOrder } = useVisitor();
@@ -158,8 +160,11 @@ export function DishSlide({
                         dish={dish}
                         onClick={measureOpening}
                     >
-                        Bestellen
-                        <span className="sr-only"> {dish.name}</span>
+                        {t.rich('order', {
+                            dish: (words) => (
+                                <span className="sr-only">{words}</span>
+                            ),
+                        })}
                     </OrderButton>
                 )}
             </div>

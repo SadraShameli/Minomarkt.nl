@@ -1,4 +1,5 @@
 import { dateText } from '@minomarkt/shared/format';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -15,7 +16,7 @@ export interface ArticleCardFacts extends Pick<
     ArticleSummary,
     'address' | 'date' | 'id' | 'photo' | 'summary' | 'title'
 > {
-    readonly readingTime: string;
+    readonly readingMinutes: number;
 }
 
 const ArticleCardLook = {
@@ -84,12 +85,14 @@ const LINK =
     "focus-visible:outline-0 after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-(--focus-ring)";
 
 function ArticleCard({
-    article: { address, date, photo, readingTime, summary, title },
+    article: { address, date, photo, readingMinutes, summary, title },
     look = ArticleCardLook.Usual,
 }: {
     readonly article: ArticleCardFacts;
     readonly look?: ArticleCardLook;
 }) {
+    const locale = useLocale();
+    const t = useTranslations('pages.article');
     const parts = LOOKS[look];
     const isLarge = look === ArticleCardLook.Large;
     const letters: MotionStyle = {
@@ -129,9 +132,9 @@ function ArticleCard({
                 <Parts
                     parts={[
                         <time dateTime={date} key="date">
-                            {unbroken(dateText(date))}
+                            {unbroken(dateText(date, locale))}
                         </time>,
-                        readingTime,
+                        t('minutes', { minutes: readingMinutes }),
                     ]}
                 />
             </p>

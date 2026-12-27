@@ -2,6 +2,7 @@
 
 import './missing.css';
 
+import { useTranslations } from 'next-intl';
 import {
     type ComponentType,
     type CSSProperties,
@@ -29,7 +30,6 @@ import {
     sliceMask,
     slicePoint,
     sliceShift,
-    slicesLeftText,
 } from './slices';
 
 type Picture = ComponentType<DrawingProps>;
@@ -45,7 +45,7 @@ const DISHES: readonly [Dish, ...Dish[]] = [
         load: async () =>
             (await import('~/components/drawings/missing-turkish-pizza'))
                 .MissingTurkishPizza,
-        name: 'Turkse pizza',
+        name: 'turkish',
     },
     {
         load: async () =>
@@ -178,6 +178,7 @@ function Digit({
 }
 
 export function SlicedDish() {
+    const t = useTranslations('common.views');
     const button = useRef<HTMLButtonElement>(null);
     const roller = useRef<HTMLSpanElement>(null);
     const isTouched = useRef(false);
@@ -248,7 +249,10 @@ export function SlicedDish() {
         setLeft(ALL_SLICES);
         setLoose(new Map());
         setStatus(
-            slicesLeftText(SLICE_COUNT, (DISHES[dish.place] ?? DISHES[0]).name),
+            t('slicesLeft', {
+                count: SLICE_COUNT,
+                dish: (DISHES[dish.place] ?? DISHES[0]).name,
+            }),
         );
         isServing.current = false;
     };
@@ -292,7 +296,7 @@ export function SlicedDish() {
         const rest = left.filter((other) => other !== slice);
         const isStill = hasReducedMotion();
         setLeft(rest);
-        setStatus(slicesLeftText(rest.length, name));
+        setStatus(t('slicesLeft', { count: rest.length, dish: name }));
         void DISHES[next]?.load().catch(() => undefined);
         isServing.current = rest.length === 0;
         if (isStill) {
@@ -345,7 +349,7 @@ export function SlicedDish() {
         <div className="flex h-(--missing-dish) items-center justify-center gap-0.5 self-center text-[length:var(--missing-digit)] leading-none font-extrabold select-none max-desktop:-mx-4 desktop:-translate-x-[0.006em] desktop:gap-[calc(var(--missing-digit)*0.035)]">
             <Digit servings={servings} />
             <Button
-                aria-label={`Neem een punt ${name}`}
+                aria-label={t('takeSlice', { dish: name })}
                 className="missing-dish relative z-2 size-(--missing-dish) touch-manipulation rounded-full focus-visible:outline-4 focus-visible:outline-offset-6 focus-visible:outline-primary-700 large-text:h-(--missing-dish)"
                 onClick={take}
                 onPointerLeave={putAllBack}

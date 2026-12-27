@@ -2,6 +2,7 @@
 
 import { RequestForms } from '@minomarkt/shared/shapes/requests';
 import type { FormKind } from '@minomarkt/shared/values/requests';
+import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useActionState, useRef, useState } from 'react';
 import { type FieldErrors, useForm } from 'react-hook-form';
 
@@ -26,7 +27,6 @@ import type { SpamCheckHandle } from './spam-check';
 import {
     type FaultTexts,
     faultTexts,
-    NOT_SENT,
     Outcome,
     outcomeOf,
     type RequestEntry,
@@ -58,6 +58,7 @@ export function useRequestForm({
     start,
     title,
 }: RequestFormInput) {
+    const t = useTranslations('requests');
     const [earlier, submitAction] = useActionState(
         submitWithoutScripts,
         NOTHING_SENT,
@@ -83,6 +84,7 @@ export function useRequestForm({
                     form,
                     answers,
                     check?.requestFaults(form, answers) ?? [],
+                    t,
                 );
                 const names = Object.entries(texts);
                 return names.length === 0
@@ -102,7 +104,7 @@ export function useRequestForm({
     const earlierOutcome =
         hasOwnTurn || earlier.answer === null
             ? null
-            : outcomeOf(form, earlier.answers, earlier.answer);
+            : outcomeOf(form, earlier.answers, earlier.answer, t);
     const outcome = ownOutcome ?? earlierOutcome;
     const earlierTexts: FaultTexts =
         earlierOutcome?.kind === Outcome.Faults ? earlierOutcome.texts : {};
@@ -154,10 +156,11 @@ export function useRequestForm({
         if (typeof answer === 'string') {
             follow({
                 kind: Outcome.Refused,
-                text: answer === GENERAL_FAULT ? NOT_SENT : answer,
+                text:
+                    answer === GENERAL_FAULT ? t('refused.notSent') : answer,
             });
         } else {
-            follow(outcomeOf(form, answers, answer));
+            follow(outcomeOf(form, answers, answer, t));
         }
     }
 
