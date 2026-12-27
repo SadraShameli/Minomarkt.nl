@@ -2,10 +2,8 @@ import type { GlobalConfig } from 'payload';
 
 import { GLOBAL_ACCESS } from '~/content/access';
 import { shopItem, ShopItemKind } from '~/content/fields/shop-items';
-import {
-    PackagesText,
-    USUAL_PACKAGES_TEXTS,
-} from '~/content/utilities/packages-page-texts';
+import { PackagesText } from '~/content/utilities/packages-page-texts';
+import { usualText } from '~/content/utilities/usual-text';
 import { GLOBAL_VERSIONS } from '~/content/utilities/versions';
 
 export const packagesPage: GlobalConfig = {
@@ -20,7 +18,9 @@ export const packagesPage: GlobalConfig = {
                 description:
                     'De grote kop bovenaan de pagina, en de titel in Google.',
             },
-            defaultValue: USUAL_PACKAGES_TEXTS[PackagesText.Title],
+            defaultValue: usualText(
+                ({ pages }) => pages.packages[PackagesText.Title],
+            ),
             label: 'Titel',
             localized: true,
             name: PackagesText.Title,
@@ -28,7 +28,9 @@ export const packagesPage: GlobalConfig = {
         },
         {
             admin: { description: 'Staat onder de titel.', rows: 4 },
-            defaultValue: USUAL_PACKAGES_TEXTS[PackagesText.Text],
+            defaultValue: usualText(
+                ({ pages }) => pages.packages[PackagesText.Text],
+            ),
             label: 'Tekst',
             localized: true,
             name: PackagesText.Text,
@@ -36,7 +38,9 @@ export const packagesPage: GlobalConfig = {
         },
         {
             admin: { description: 'Staat boven de soorten gerechten.' },
-            defaultValue: USUAL_PACKAGES_TEXTS[PackagesText.Question],
+            defaultValue: usualText(
+                ({ pages }) => pages.packages[PackagesText.Question],
+            ),
             label: 'Vraag boven de soorten',
             localized: true,
             name: PackagesText.Question,
@@ -48,7 +52,9 @@ export const packagesPage: GlobalConfig = {
                     'Niet zichtbaar op de pagina. Google toont deze tekst onder de titel. Houd hem onder de 160 tekens.',
                 rows: 3,
             },
-            defaultValue: USUAL_PACKAGES_TEXTS[PackagesText.GoogleText],
+            defaultValue: usualText(
+                ({ pages }) => pages.packages[PackagesText.GoogleText],
+            ),
             label: 'Omschrijving voor Google',
             localized: true,
             name: PackagesText.GoogleText,

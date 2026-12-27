@@ -1,12 +1,14 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { FormKind, SignupState } from '@minomarkt/shared/values/requests';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     submitRequest,
     submitWithoutScripts,
 } from '~/features/requests/send-request';
-import { NOT_SENT, outcomeOf, WAITING_TEXT } from '~/features/requests/texts';
+import { outcomeOf } from '~/features/requests/texts';
 
 const { page, sendRequest, signUpForNewsletter } = vi.hoisted(() => ({
     page: { address: '' },
@@ -45,6 +47,8 @@ afterEach(() => {
     vi.useRealTimers();
     vi.resetAllMocks();
 });
+
+const t = translatorIn(Locale.Dutch, 'requests');
 
 describe('sending a request', () => {
     it('passes it on with the page, without its question part', async () => {
@@ -99,7 +103,7 @@ describe('the text after sending', () => {
             form: FormKind.Catering,
             proof: null,
             trap: '',
-        }).then((answer) => outcomeOf(FormKind.Catering, answers, answer));
+        }).then((answer) => outcomeOf(FormKind.Catering, answers, answer, t));
     }
 
     it('names each mistake of the catering form', async () => {
@@ -118,6 +122,25 @@ describe('the text after sending', () => {
                 people: 'Vul een getal vanaf 1 in.',
                 phone: 'Vul een geldig telefoonnummer in.',
                 wishes: 'Gebruik maximaal 5000 tekens.',
+            },
+        });
+    });
+
+    it.each(LOCALES)('names a field that is missing in %s', async (locale) => {
+        const words = translatorIn(locale, 'requests');
+        const answer = await submitRequest({
+            answers: {},
+            form: FormKind.Contact,
+            proof: null,
+            trap: '',
+        });
+        expect(
+            outcomeOf(FormKind.Contact, {}, answer, words),
+        ).toMatchObject({
+            texts: {
+                message: words('faults.required', {
+                    field: words('fields.message'),
+                }),
             },
         });
     });
@@ -146,7 +169,7 @@ describe('the text after sending', () => {
         ],
         [
             { code: ProblemCode.Busy, values: {} } as const,
-            { kind: 'refused', text: NOT_SENT },
+            { kind: 'refused', text: t('refused.notSent') },
         ],
         [
             {
@@ -159,10 +182,10 @@ describe('the text after sending', () => {
             },
         ],
     ])('after %j is %j', (answer, outcome) => {
-        expect(outcomeOf(FormKind.Newsletter, {}, answer)).toEqual(outcome);
+        expect(outcomeOf(FormKind.Newsletter, {}, answer, t)).toEqual(outcome);
     });
 
     it('says when a mail comes later', () => {
-        expect(WAITING_TEXT).toContain('Op een drukke dag is dat morgen.');
+        expect(t('thanks.waiting')).toContain('Op een drukke dag is dat morgen.');
     });
 });

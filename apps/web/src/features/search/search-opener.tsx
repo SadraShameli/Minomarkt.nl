@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { PlainLink } from '~/components/page/plain-link';
 import { buttonVariants } from '~/components/ui/button';
@@ -8,6 +9,8 @@ import { cn } from '~/lib/utils';
 export const SEARCH_OPENER_MARK = 'data-search-open';
 
 export function SearchOpener({ className }: { readonly className?: string }) {
+    const t = useTranslations('search');
+
     return (
         <PlainLink
             className={cn(
@@ -19,7 +22,7 @@ export function SearchOpener({ className }: { readonly className?: string }) {
         >
             <Search className="size-size-22-24 flex-none" />
             <span className="min-w-0 flex-1 truncate px-1 text-[16px] font-medium desktop:px-2 desktop:text-[19px] narrow:text-[17px]">
-                Zoek een gerecht
+                {t('findDish')}
             </span>
             <span
                 className={cn(
@@ -27,7 +30,7 @@ export function SearchOpener({ className }: { readonly className?: string }) {
                     'h-size-44-50 flex-none px-space-16-20 text-16-17 max-[380px]:px-[13px] desktop:h-14 desktop:px-6.5 desktop:text-[18px]',
                 )}
             >
-                Zoeken
+                {t('action')}
             </span>
         </PlainLink>
     );

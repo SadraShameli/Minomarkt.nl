@@ -83,6 +83,11 @@ export const common: Translated<typeof source> = {
         soldOut: 'Tükendi',
     },
     email: 'E-posta adresi',
+    form: {
+        hide: 'Gizle<field>: şifre</field>',
+        show: 'Göster<field>: şifre</field>',
+    },
+    home: 'Ana sayfa',
     hours: {
         closed: 'Kapalı',
         day: 'Gün',
@@ -159,8 +164,32 @@ export const common: Translated<typeof source> = {
         send: 'Haber ver',
         tooMany: 'Bunu az önce birkaç kez istedin. Daha sonra tekrar dene.',
     },
+    toHome: 'Ana sayfaya dön',
     trail: 'Sayfa yolu',
     trap: 'Bu alanı boş bırak',
+    views: {
+        categories: 'Kategoriler',
+        contents: 'İçindekiler',
+        dishes: 'Yemekler',
+        moreAbout: '{name} hakkında daha fazla',
+        nextArticles: 'Sonraki yazılar',
+        nextDish: 'Sonraki yemek',
+        nextPhotos: 'Sonraki fotoğraflar',
+        nextReview: 'Sonraki yorum',
+        photos: 'Fotoğraflar',
+        placeOf: '{name}, {place}/{count}',
+        previousArticles: 'Önceki yazılar',
+        previousDish: 'Önceki yemek',
+        previousPhotos: 'Önceki fotoğraflar',
+        previousReview: 'Önceki yorum',
+        rateUs: 'Bizi Google’da değerlendir',
+        slicesLeft:
+            '{count, plural, one {{count} dilim} other {{count} dilim}} {dish, select, baklava {baklava} turkish {lahmacun} other {pizza}} kaldı',
+        table: 'Tablo',
+        tableOf: 'Tablo: {title}',
+        takeSlice:
+            'Bir dilim {dish, select, baklava {baklava} turkish {lahmacun} other {pizza}} al',
+    },
     wait: 'Bir saniye',
     window: {
         allChoices:

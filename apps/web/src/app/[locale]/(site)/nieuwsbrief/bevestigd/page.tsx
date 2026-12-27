@@ -1,12 +1,13 @@
 import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 
 import {
     NewsletterResult,
-    RESULT_TEXTS,
     ResultKind,
     resultOf,
+    resultTitle,
 } from '~/features/requests/newsletter-result';
 import { confirmNewsletter } from '~/server/shop';
 
@@ -24,10 +25,15 @@ async function readResult({
 export async function generateMetadata(
     props: PageProps<'/[locale]/nieuwsbrief/bevestigd'>,
 ): Promise<Metadata> {
+    const [result, common, t] = await Promise.all([
+        readResult(props),
+        getTranslations('common'),
+        getTranslations('pages.newsletter'),
+    ]);
     return {
         referrer: 'strict-origin',
         robots: { follow: false, index: false },
-        title: RESULT_TEXTS[await readResult(props)].title,
+        title: resultTitle(result, t, common),
     };
 }
 

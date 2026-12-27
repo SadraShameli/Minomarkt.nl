@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import {
     type CSSProperties,
     type ReactNode,
@@ -43,6 +44,7 @@ export function Departments({
 }: {
     readonly departments: readonly Department[];
 }) {
+    const t = useTranslations('common.views');
     const [open, setOpen] = useState(0);
     const list = useRef<HTMLUListElement>(null);
     const id = useId();
@@ -73,7 +75,7 @@ export function Departments({
                             <Button
                                 aria-controls={`${id}-${place}`}
                                 aria-expanded={isOpen}
-                                aria-label={`Meer over ${name}`}
+                                aria-label={t('moreAbout', { name })}
                                 className={TOGGLE}
                                 onClick={() => show(place)}
                                 size="icon"

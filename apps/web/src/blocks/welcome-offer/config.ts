@@ -1,6 +1,7 @@
 import type { Block } from 'payload';
 
 import { anchor } from '~/content/fields/anchor';
+import { usualText } from '~/content/utilities/usual-text';
 
 export const welcomeOffer: Block = {
     slug: 'welcome-offer',
@@ -10,7 +11,7 @@ export const welcomeOffer: Block = {
                 description:
                     'De kop boven de voordelen. De korting zelf stel je in het dashboard in, onder Instellingen.',
             },
-            defaultValue: 'Welkom bij Mino',
+            defaultValue: usualText(({ pages }) => pages.usual.welcome),
             label: 'Titel',
             localized: true,
             name: 'title',

@@ -1,5 +1,7 @@
 import { dateText } from '@minomarkt/shared/format';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { useLocale, useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import type { SearchParams } from 'nuqs/server';
 
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
@@ -17,7 +19,7 @@ import { type OpenPage, readPageById } from '~/server/content/pages';
 import { readRedirects } from '~/server/content/redirects';
 import { readMenu, readSettings } from '~/server/shop';
 import { ArticleCards } from '~/views/parts/article-card';
-import { cardsOf, changedOn, readingTime } from '~/views/parts/article-facts';
+import { cardsOf, changedOn, readingMinutes } from '~/views/parts/article-facts';
 import { PanelTitle } from '~/views/parts/panel-title';
 import { readArticleBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { ReadingLine } from '~/views/parts/reading-line';
@@ -46,21 +48,23 @@ async function readCateringPage(): Promise<OpenPage | null> {
 }
 
 async function ArticleEnd({ article }: { readonly article: Article }) {
-    const [menu, settings, redirects, links, catering] = await Promise.all([
+    const [menu, settings, redirects, links, catering, t] = await Promise.all([
         readMenu(),
         readSettings(),
         readRedirects(),
         readPageLinks(),
         readCateringPage(),
+        getTranslations('pages'),
     ]);
     if (isProblem(settings)) {
         return null;
     }
     const invitation: ArticleInvitation =
-        cateringInvitation(article.id, catering) ??
+        cateringInvitation(article.id, catering, t) ??
         orderInvitation(
             links.order?.address ?? USUAL_ADDRESSES.order,
             settings.company.address,
+            t,
         );
     return (
         <ArticleOrder
@@ -76,6 +80,8 @@ async function ArticleEnd({ article }: { readonly article: Article }) {
 }
 
 function ArticleFacts({ article }: { readonly article: Article }) {
+    const locale = useLocale();
+    const t = useTranslations('pages.article');
     const { date, wordCount } = article;
     const changed = changedOn(article);
 
@@ -84,17 +90,18 @@ function ArticleFacts({ article }: { readonly article: Article }) {
             <Parts
                 parts={[
                     <time dateTime={date} key="date">
-                        {unbroken(dateText(date))}
+                        {unbroken(dateText(date, locale))}
                     </time>,
                     changed !== null && (
                         <span key="changed">
-                            Bijgewerkt op{' '}
-                            <time dateTime={changed}>
-                                {unbroken(dateText(changed))}
-                            </time>
+                            {t.rich('changed', {
+                                date: (words) => (
+                                    <time dateTime={changed}>{words}</time>
+                                ),
+                            })}
                         </span>
                     ),
-                    readingTime(wordCount),
+                    t('minutes', { minutes: readingMinutes(wordCount) }),
                 ].filter((part) => part !== false)}
             />
         </p>
@@ -109,12 +116,14 @@ export async function ArticleView({
     readonly searchParams: Promise<SearchParams>;
 }) {
     const { photo, title } = article;
-    const [menu, breadcrumb, related] = await Promise.all([
+    const [menu, breadcrumb, related, t] = await Promise.all([
+
         readMenu(),
         readArticleBreadcrumb(article),
         readArticles().then((articles) =>
             cardsOf(relatedArticles(article, articles)),
         ),
+        getTranslations('pages.article'),
     ]);
 
     return (
@@ -154,7 +163,7 @@ export async function ArticleView({
                     {related.length > 0 && (
                         <Panel>
                             <PanelTitle className="mb-5 desktop:mb-10">
-                                Meer uit de kennisbank
+                                {t('more')}
                             </PanelTitle>
                             <div className={RELATED_LIST}>
                                 <ArticleCards articles={related} />

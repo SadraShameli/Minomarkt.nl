@@ -84,6 +84,11 @@ export const common: Translated<typeof source> = {
         soldOut: 'Sold out',
     },
     email: 'Email address',
+    form: {
+        hide: 'Hide<field> password</field>',
+        show: 'Show<field> password</field>',
+    },
+    home: 'Home',
     hours: {
         closed: 'Closed',
         day: 'Day',
@@ -161,8 +166,32 @@ export const common: Translated<typeof source> = {
         tooMany:
             'You’ve just asked for this a few times. Please try again later.',
     },
+    toHome: 'Back to the home page',
     trail: 'Breadcrumbs',
     trap: 'Leave this field empty',
+    views: {
+        categories: 'Categories',
+        contents: 'Contents',
+        dishes: 'Dishes',
+        moreAbout: 'More about {name}',
+        nextArticles: 'Next articles',
+        nextDish: 'Next dish',
+        nextPhotos: 'Next photos',
+        nextReview: 'Next review',
+        photos: 'Photos',
+        placeOf: '{name}, {place} of {count}',
+        previousArticles: 'Previous articles',
+        previousDish: 'Previous dish',
+        previousPhotos: 'Previous photos',
+        previousReview: 'Previous review',
+        rateUs: 'Review us on Google',
+        slicesLeft:
+            '{count, plural, one {{count} slice} other {{count} slices}} of {dish, select, baklava {baklava} turkish {Turkish pizza} other {pizza}} left',
+        table: 'Table',
+        tableOf: 'Table: {title}',
+        takeSlice:
+            'Take a slice of {dish, select, baklava {baklava} turkish {Turkish pizza} other {pizza}}',
+    },
     wait: 'One moment',
     window: {
         allChoices:

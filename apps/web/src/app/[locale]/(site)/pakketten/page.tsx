@@ -1,7 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
@@ -37,7 +37,8 @@ const PackagesPageFields = z.object({
 });
 
 async function readPackagesPage(searchParams: Promise<SearchParams>) {
-    const [asked, fields, menu, settings, t, common, locale] = await Promise.all([
+    const [asked, fields, menu, settings, t, common, locale, { pages }] =
+        await Promise.all([
         searchParams,
         readGlobal('packages-page', PackagesPageFields),
         readMenu(),
@@ -45,6 +46,7 @@ async function readPackagesPage(searchParams: Promise<SearchParams>) {
         getTranslations('menu'),
         getTranslations('common'),
         getLocale(),
+        getMessages(),
     ]);
     if (isProblem(menu)) {
         throw new Error(`The menu gave no answer: ${menu.code}`);
@@ -59,7 +61,7 @@ async function readPackagesPage(searchParams: Promise<SearchParams>) {
     return {
         menu,
         photo: pictured?.squarePhoto ?? pictured?.photo ?? null,
-        texts: packagesTexts(fields, {
+        texts: packagesTexts(fields, pages.packages, {
             name: SHOP_NAME,
             town: locality || city,
         }),

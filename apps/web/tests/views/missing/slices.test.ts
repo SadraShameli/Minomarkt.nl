@@ -1,3 +1,5 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -5,10 +7,11 @@ import {
     nearestSlice,
     sliceMask,
     sliceShift,
-    slicesLeftText,
 } from '~/views/missing/slices';
 
 const AREA = { height: 200, left: 100, top: 50, width: 200 };
+
+const t = translatorIn(Locale.Dutch, 'common.views');
 
 describe('the slice at a point', () => {
     it.each([
@@ -45,9 +48,9 @@ describe('a slice on the screen', () => {
 describe('the words about what is left', () => {
     it.each([
         [5, 'pizza', 'Nog 5 punten pizza'],
-        [1, 'Turkse pizza', 'Nog 1 punt Turkse pizza'],
+        [1, 'turkish', 'Nog 1 punt Turkse pizza'],
         [0, 'baklava', 'Nog 0 punten baklava'],
     ])('for %i', (count, dish, text) => {
-        expect(slicesLeftText(count, dish)).toBe(text);
+        expect(t('slicesLeft', { count, dish })).toBe(text);
     });
 });

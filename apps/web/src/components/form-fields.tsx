@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 
 import {
@@ -39,10 +40,6 @@ interface FormTextFieldProps extends ControlProps, FieldTexts {}
 
 interface FormEmailFieldProps extends Omit<FormTextFieldProps, 'label'> {
     readonly label?: ReactNode;
-}
-
-interface FormPasswordFieldProps extends FormTextFieldProps {
-    readonly label: string;
 }
 
 export function FormField({
@@ -100,16 +97,17 @@ export function FormTextField({
     );
 }
 
-export function FormEmailField({
-    label = 'E-mailadres',
-    ...field
-}: FormEmailFieldProps) {
+export function FormEmailField({ label, ...field }: FormEmailFieldProps) {
+    const t = useTranslations('common');
+
     return (
         <FormTextField
             autoCapitalize="none"
+            className="rtl:text-end"
+            dir="ltr"
             inputMode="email"
             isRequired
-            label={label}
+            label={label ?? t('email')}
             spellCheck={false}
             type="text"
             width="wide"
@@ -127,7 +125,8 @@ export function FormPasswordField({
     note,
     width = 'wide',
     ...input
-}: FormPasswordFieldProps) {
+}: FormTextFieldProps) {
+    const t = useTranslations('common.form');
     const [isShown, setIsShown] = useState(false);
 
     return (
@@ -150,8 +149,11 @@ export function FormPasswordField({
                 />
                 <InputGroupAddon align="inline-end">
                     <InputGroupButton onClick={() => setIsShown(!isShown)}>
-                        {isShown ? 'Verberg' : 'Toon'}
-                        <span className="sr-only">{label.toLowerCase()}</span>
+                        {t.rich(isShown ? 'hide' : 'show', {
+                            field: (words) => (
+                                <span className="sr-only">{words}</span>
+                            ),
+                        })}
                     </InputGroupButton>
                 </InputGroupAddon>
             </InputGroup>

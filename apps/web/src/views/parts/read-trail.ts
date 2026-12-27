@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { getTranslations } from 'next-intl/server';
+
 import type { TrailLink } from '~/components/page/trail';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import {
@@ -19,18 +21,22 @@ import { firstBlock } from './page-blocks';
 
 type Breadcrumb = ReturnType<typeof breadcrumbOf>;
 
-const ORDER_PAGE: Crumb = {
-    address: USUAL_ADDRESSES.order,
-    name: 'Eten bestellen',
-};
-
 function crumbOf(page: RecordView | null): Crumb | null {
     return page?.address ? { address: page.address, name: page.name } : null;
 }
 
 async function readBreadcrumb(page: BreadcrumbPage): Promise<Breadcrumb> {
-    const { order } = await readPageLinks();
-    return breadcrumbOf(page, crumbOf(order) ?? ORDER_PAGE);
+    const [{ order }, t] = await Promise.all([
+        readPageLinks(),
+        getTranslations('pages'),
+    ]);
+    return breadcrumbOf(
+        page,
+        crumbOf(order) ?? {
+            address: USUAL_ADDRESSES.order,
+            name: t('orderFood'),
+        },
+    );
 }
 
 export async function readPageBreadcrumb({

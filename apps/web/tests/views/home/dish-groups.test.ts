@@ -5,6 +5,8 @@ import {
     DishAvailability,
     DishUnit,
 } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import { dishGroups } from '~/views/home/dish-groups';
@@ -57,7 +59,11 @@ function groupsOf(
     menu: Pick<Menu, 'categories' | 'dishes'>,
     favourites: readonly string[] = [],
 ) {
-    return dishGroups(menu, favourites).map(({ dishes, name }) => [
+    return dishGroups(
+        menu,
+        favourites,
+        translatorIn(Locale.Dutch, 'pages.home'),
+    ).map(({ dishes, name }) => [
         name,
         dishes.map(({ id }) => id),
     ]);

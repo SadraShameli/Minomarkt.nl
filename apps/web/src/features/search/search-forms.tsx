@@ -1,7 +1,7 @@
 'use client';
 
 import { localizedPath } from '@minomarkt/shared/locale-path';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
 
 import { routes } from '~/lib/routes';
@@ -11,13 +11,12 @@ import type { SearchData } from './search-data';
 import { SearchField } from './search-field';
 
 const SCROLLER = '[data-slot=navigation-menu-content]';
-const NO_DISHES =
-    'Geen gerechten gevonden. Probeer een ander woord, zoals döner of pizza.';
 
 type HeaderSearchFormProps = Pick<SearchData, 'favourites' | 'list' | 'prices'>;
 
 export function HeaderSearchForm(data: HeaderSearchFormProps) {
     const locale = useLocale();
+    const t = useTranslations('search');
     const scroller = useRef<HTMLElement | null>(null);
     const findScroller = useCallback((form: HTMLFormElement | null) => {
         scroller.current = form?.closest<HTMLElement>(SCROLLER) ?? null;
@@ -33,9 +32,9 @@ export function HeaderSearchForm(data: HeaderSearchFormProps) {
         >
             <SearchField
                 {...data}
-                emptyText={NO_DISHES}
+                emptyText={t('noDishes')}
                 hasFocus
-                label="Zoek een gerecht"
+                label={t('findDish')}
                 loadsAtOnce
                 look={FieldLook.Panel}
                 scroller={scroller}

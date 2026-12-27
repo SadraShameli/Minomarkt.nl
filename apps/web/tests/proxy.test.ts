@@ -577,6 +577,7 @@ describe('the language in an address', () => {
         '/api/',
         '/feed/cart/',
         '/voorbeeld/cart/',
+        '/voorbeeld/pages/7/',
         '/.well-known/other',
         '/menu-scherm/kaart/cart/',
     ])('is no way into the site at %s', async (path) => {
@@ -595,7 +596,7 @@ describe('the language in an address', () => {
 
     it.each([
         '/voorbeeld/',
-        '/voorbeeld/pages/7/',
+        '/voorbeeld/de/pages/7/',
         '/mail/gabarito-latin-ext.woff2',
         '/mail/gabarito-latin.woff2',
         '/mail/logo.png',

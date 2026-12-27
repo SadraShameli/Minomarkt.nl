@@ -1,5 +1,6 @@
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
@@ -57,8 +58,10 @@ export function SearchStart({
     favourites,
     notice,
 }: SearchStartProps) {
+    const t = useTranslations('search');
+
     return (
-        <Panel aria-label="Kies een gerecht of categorie">
+        <Panel aria-label={t('chooseDish')}>
             {notice !== null && <Notice {...notice} />}
             <div>
                 {favourites.length > 0 && (
@@ -67,7 +70,7 @@ export function SearchStart({
                             depositMode={depositMode}
                             dishes={favourites}
                             listName={ListName.ProductSelection}
-                            title="Favorieten"
+                            title={t('favourites')}
                         />
                     </div>
                 )}
@@ -77,7 +80,7 @@ export function SearchStart({
                             className="mb-5 desktop:mb-8"
                             id={CATEGORIES_TITLE}
                         >
-                            <RowTitle>Categorieën</RowTitle>
+                            <RowTitle>{t('categories')}</RowTitle>
                         </div>
                         <CategoryCards
                             cards={categories.map(

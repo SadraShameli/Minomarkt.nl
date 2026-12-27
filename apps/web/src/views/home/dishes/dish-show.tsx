@@ -2,6 +2,7 @@
 
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     type FocusEvent,
@@ -27,7 +28,6 @@ import { keepWithin } from './dish-steps';
 import { useDishScroll } from './use-dish-scroll';
 import { holdPhoto, letPhotoGo, SlideState } from './use-slide-moves';
 
-const NAMES = { next: 'Volgend gerecht', previous: 'Vorig gerecht' };
 const SHIFT = 24;
 const PHOTO_PATIENCE = 1000;
 const LOAD_BEHIND = 1;
@@ -96,6 +96,7 @@ export function DishShow({
     title,
     ...props
 }: DishShowProps) {
+    const t = useTranslations('common.views');
     const [firstGroup] = groups;
     const firstSlide = slidesOf(firstGroup)[0];
     const stage = useRef<HTMLDivElement>(null);
@@ -377,7 +378,10 @@ export function DishShow({
                         hasNext={place < slides.length - 1}
                         hasPrevious={place > 0}
                         isVertical
-                        names={NAMES}
+                        names={{
+                            next: t('nextDish'),
+                            previous: t('previousDish'),
+                        }}
                         onNext={() => show(place + 1)}
                         onPrevious={() => show(place - 1)}
                     >
@@ -389,8 +393,11 @@ export function DishShow({
                         />
                     </StepButtons>
                     <p aria-atomic className="sr-only" aria-live="polite">
-                        {group.dishes[place]?.name}, {place + 1} van{' '}
-                        {group.dishes.length}
+                        {t('placeOf', {
+                            count: group.dishes.length,
+                            name: group.dishes[place]?.name ?? '',
+                            place: place + 1,
+                        })}
                     </p>
                 </motion.div>
             </section>

@@ -163,7 +163,7 @@ export function DishSlide({
                         dish={dish}
                         onClick={measureOpening}
                     >
-                        Bestellen
+                        {t('order.action')}
                         <span className="sr-only"> {dish.name}</span>
                     </OrderButton>
                 )}

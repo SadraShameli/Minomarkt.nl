@@ -1,5 +1,7 @@
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { PayMethod, WayToPay, Weekday } from '@minomarkt/shared/values/order';
 import { facts } from '@minomarkt/web/tests/features/findability/structured-data/facts';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -46,8 +48,15 @@ function settings(changes: Partial<FactSettings> = {}): FactSettings {
     };
 }
 
+const IN_DUTCH = {
+    common: translatorIn(Locale.Dutch, 'common'),
+    locale: Locale.Dutch,
+    pay: translatorIn(Locale.Dutch, 'order.pay.sentence'),
+    t: translatorIn(Locale.Dutch, 'pages.facts'),
+};
+
 function textOf(label: string, changes: Partial<FactSettings> = {}) {
-    return orderingFacts(settings(changes))
+    return orderingFacts(settings(changes), IN_DUTCH)
         .find((fact) => fact.label === label)
         ?.text.replaceAll('\u00A0', ' ');
 }
@@ -62,8 +71,21 @@ function payingWith(
 }
 
 describe('the practical facts', () => {
+    it.each(LOCALES)('are all there in %s', (locale) => {
+        const facts = orderingFacts(settings(), {
+            common: translatorIn(locale, 'common'),
+            locale,
+            pay: translatorIn(locale, 'order.pay.sentence'),
+            t: translatorIn(locale, 'pages.facts'),
+        });
+        expect(facts).toHaveLength(7);
+        expect(facts.every(({ text }) => text !== '')).toBe(true);
+    });
+
     it('stand in the order of today', () => {
-        expect(orderingFacts(settings()).map(({ label }) => label)).toEqual([
+        expect(
+            orderingFacts(settings(), IN_DUTCH).map(({ label }) => label),
+        ).toEqual([
             'Adres',
             'Telefoon',
             'Eten afhalen',

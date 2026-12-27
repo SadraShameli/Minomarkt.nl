@@ -1,4 +1,4 @@
-'use client';
+import { useTranslations } from 'next-intl';
 
 import { Envelope } from '~/components/drawings/envelope';
 import { MovementName } from '~/components/drawings/motions';
@@ -9,11 +9,11 @@ import {
     type LinkTexts,
     WrongLink,
 } from '~/features/link-notice/link-notice';
+import { linkWords } from '~/features/link-notice/link-words';
+import type { Translator } from '~/lib/i18n/translator';
 
 import { answerStockAlert } from './actions';
 import { AlertAct, type AlertLink } from './alert-link';
-
-const PAGE = 'Voorraadmelding';
 
 const ENVELOPE = (
     <MovingDrawing movement={MovementName.Envelope}>
@@ -27,48 +27,42 @@ const DRAWINGS = {
     [LinkState.Failed]: ENVELOPE,
 } as const;
 
-const TEXTS: Readonly<Record<AlertAct, LinkTexts>> = {
-    [AlertAct.Confirm]: {
-        [LinkState.Asking]: {
-            text: 'Wil je een e-mail als dit gerecht er weer is?',
-            title: 'Bevestig je voorraad\u00ADmelding',
-        },
-        [LinkState.Done]: {
-            text: 'We sturen je een bericht zodra dit gerecht weer te bestellen is.',
-            title: 'Je voorraad\u00ADmelding staat aan',
-        },
-        [LinkState.Failed]: {
-            text: 'Deze link is verlopen of klopt niet. Vraag de melding opnieuw aan bij het gerecht.',
-            title: 'Bevestigen niet gelukt',
-        },
-    },
-    [AlertAct.Stop]: {
-        [LinkState.Asking]: {
-            text: 'Wil je geen e-mail meer als dit gerecht er weer is?',
-            title: 'Afmelden\u00A0voor je voorraad\u00ADmelding',
-        },
-        [LinkState.Done]: {
-            text: 'We sturen je geen bericht meer over dit gerecht.',
-            title: 'Je bent afgemeld',
-        },
-        [LinkState.Failed]: {
-            text: 'Deze afmeldlink werkt niet. Neem contact met ons op, dan melden we je voor je af.',
-            title: 'Afmelden niet gelukt',
-        },
-    },
-};
+type PageTranslator = Translator<'pages'>;
 
-const BUTTONS: Readonly<Record<AlertAct, string>> = {
-    [AlertAct.Confirm]: 'Bevestigen',
-    [AlertAct.Stop]: 'Afmelden',
-};
+function textsOf(
+    act: AlertAct,
+    common: Translator<'common'>,
+    t: PageTranslator,
+): LinkTexts {
+    return {
+        [LinkState.Asking]: {
+            text:
+                act === AlertAct.Confirm
+                    ? common('stockAlert.question')
+                    : t('alert.stop.asking.text'),
+            title: t(`alert.${act}.asking.title`),
+        },
+        [LinkState.Done]: {
+            text: t(`alert.${act}.done.text`),
+            title: t(`alert.${act}.done.title`),
+        },
+        [LinkState.Failed]: {
+            text: t(`alert.${act}.failed.text`),
+            title: t(`alert.${act}.failed.title`),
+        },
+    };
+}
 
 export function WrongAlertLink() {
+    const common = useTranslations('common');
+    const t = useTranslations('pages');
+
     return (
         <WrongLink
             drawings={DRAWINGS}
-            texts={TEXTS[AlertAct.Confirm]}
-            trail={PAGE}
+            texts={textsOf(AlertAct.Confirm, common, t)}
+            trail={t('alert.page')}
+            words={linkWords(t)}
         />
     );
 }
@@ -78,14 +72,18 @@ export function AlertNotice({
 }: {
     readonly link: AlertLink;
 }) {
+    const common = useTranslations('common');
+    const t = useTranslations('pages');
+
     return (
         <LinkNotice
             act={answerStockAlert}
-            button={BUTTONS[act]}
+            button={t(`alert.${act}.button`)}
             drawings={DRAWINGS}
             fields={{ [act]: code }}
-            texts={TEXTS[act]}
-            trail={PAGE}
+            texts={textsOf(act, common, t)}
+            trail={t('alert.page')}
+            words={linkWords(t)}
         />
     );
 }

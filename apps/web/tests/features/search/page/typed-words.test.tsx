@@ -39,7 +39,7 @@ describe('words that type themselves', () => {
         await wait(700);
         expect(shown.current).toBe(START);
         await wait(1000);
-        expect(onWord).toHaveBeenCalledWith('burger');
+        expect(onWord).toHaveBeenCalledWith(0);
         await wait(400);
         expect(shown.current).toBe('burger');
     });

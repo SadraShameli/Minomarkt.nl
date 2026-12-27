@@ -7,9 +7,11 @@ import * as z from 'zod';
 
 import {
     type FactSettings,
+    type InLanguage,
     type OrderingFact,
     orderingFacts,
 } from '~/blocks/ordering-facts/facts-from-settings';
+import { readFactLanguage } from '~/blocks/ordering-facts/read-fact-language';
 import { shownDishes } from '~/blocks/product-selection/product-selection';
 import type { PageLink } from '~/components/page/arrow-link';
 import type { TrailLink } from '~/components/page/trail';
@@ -108,10 +110,14 @@ async function readFavourites(
     };
 }
 
-function factsOf(block: ContentBlock | null, settings: FactSettings) {
+function factsOf(
+    block: ContentBlock | null,
+    settings: FactSettings,
+    language: InLanguage,
+) {
     return (
         block && {
-            items: orderingFacts(settings),
+            items: orderingFacts(settings, language),
             title: FactsValues.parse(block).title,
         }
     );
@@ -146,7 +152,7 @@ export async function readWelcome(
         },
         deliveryUrl: settings.restaurant.deliveryUrl,
         depositMode: settings.ordering.depositMode,
-        facts: factsOf(facts, settings),
+        facts: factsOf(facts, settings, await readFactLanguage()),
         favourites,
         offer: welcome.enabled ? welcome : null,
         opening: openingOf(hero, page),

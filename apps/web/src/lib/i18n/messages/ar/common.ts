@@ -83,6 +83,11 @@ export const common: Translated<typeof source> = {
         soldOut: 'نفد',
     },
     email: 'البريد الإلكتروني',
+    form: {
+        hide: 'إخفاء<field> كلمة المرور</field>',
+        show: 'إظهار<field> كلمة المرور</field>',
+    },
+    home: 'الرئيسية',
     hours: {
         closed: 'مغلق',
         day: 'اليوم',
@@ -158,8 +163,32 @@ export const common: Translated<typeof source> = {
         send: 'راسلني',
         tooMany: 'طلبت هذا عدة مرات قبل قليل. حاول مرة أخرى لاحقًا.',
     },
+    toHome: 'العودة إلى الصفحة الرئيسية',
     trail: 'مسار الصفحة',
     trap: 'اترك هذا الحقل فارغًا',
+    views: {
+        categories: 'الفئات',
+        contents: 'المحتويات',
+        dishes: 'الأطباق',
+        moreAbout: 'المزيد عن {name}',
+        nextArticles: 'المقالات التالية',
+        nextDish: 'الطبق التالي',
+        nextPhotos: 'الصور التالية',
+        nextReview: 'التقييم التالي',
+        photos: 'الصور',
+        placeOf: '{name}، {place} من {count}',
+        previousArticles: 'المقالات السابقة',
+        previousDish: 'الطبق السابق',
+        previousPhotos: 'الصور السابقة',
+        previousReview: 'التقييم السابق',
+        rateUs: 'قيّمنا على Google',
+        slicesLeft:
+            'بقي من {dish, select, baklava {البقلاوة} turkish {البيتزا التركية} other {البيتزا}}: {count, plural, zero {لا شيء} one {قطعة واحدة} two {قطعتان} few {{count} قطع} many {{count} قطعة} other {{count} قطعة}}',
+        table: 'جدول',
+        tableOf: 'جدول: {title}',
+        takeSlice:
+            'خذ قطعة {dish, select, baklava {بقلاوة} turkish {بيتزا تركية} other {بيتزا}}',
+    },
     wait: 'لحظة من فضلك',
     window: {
         allChoices:

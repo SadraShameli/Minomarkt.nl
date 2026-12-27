@@ -1,14 +1,20 @@
 import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+
+import { PartMessages } from '~/components/part-messages';
 
 import { DownloadButton } from './download-button';
 
-export const metadata: Metadata = {
-    referrer: 'strict-origin',
-    robots: { follow: false, index: false },
-    title: 'Mijn gegevens',
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('pages');
+    return {
+        referrer: 'strict-origin',
+        robots: { follow: false, index: false },
+        title: t('ownData.title'),
+    };
+}
 
 export default async function OwnDataPage({
     searchParams,
@@ -17,17 +23,16 @@ export default async function OwnDataPage({
     if (!link.success) {
         notFound();
     }
+    const t = await getTranslations('pages');
     return (
         <main className="flex flex-col gap-space-20-24 px-gutter py-panel">
             <h1 className="text-27-32 font-extrabold desktop:text-40-48">
-                Mijn gegevens
+                {t('ownData.title')}
             </h1>
-            <p>
-                Hier download je de kopie van je gegevens. Dat kan 7 dagen lang,
-                zo vaak als je wilt. Bewaar het bestand op een veilige plek. Met
-                het gegevensbestand kan een ander programma je gegevens inlezen.
-            </p>
-            <DownloadButton code={link.data.code} />
+            <p>{t('ownData.text')}</p>
+            <PartMessages parts={['pages']}>
+                <DownloadButton code={link.data.code} />
+            </PartMessages>
         </main>
     );
 }

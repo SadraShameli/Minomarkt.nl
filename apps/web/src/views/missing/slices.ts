@@ -61,7 +61,3 @@ export function nearestSlice(
     );
     return nearest ?? null;
 }
-
-export function slicesLeftText(count: number, dish: string): string {
-    return `Nog ${count} ${count === 1 ? 'punt' : 'punten'} ${dish}`;
-}

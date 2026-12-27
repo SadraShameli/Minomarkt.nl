@@ -1,23 +1,37 @@
 'use client';
 
-import type { RequestField as FieldContent } from '@minomarkt/shared/shapes/requests';
+import type { RequestField as FieldSettings } from '@minomarkt/shared/shapes/requests';
 import { RequestFieldKind } from '@minomarkt/shared/values/requests';
+import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { type RefCallback, Suspense } from 'react';
 
 import { FormField } from '~/components/form-fields';
 import { Input } from '~/components/ui/input';
 import { Textarea } from '~/components/ui/textarea';
+import type { Translator } from '~/lib/i18n/translator';
 import { cn } from '~/lib/utils';
+
+import type { FieldName } from './texts';
 
 const DateField = dynamic(async () => (await import('./date-field')).DateField);
 
 const LONGEST_LINE = 200;
 
+const FROM_LEFT_TO_RIGHT = { className: 'rtl:text-end', dir: 'ltr' } as const;
+
 const INPUTS = {
-    [RequestFieldKind.Email]: { inputMode: 'email', type: 'email' },
+    [RequestFieldKind.Email]: {
+        ...FROM_LEFT_TO_RIGHT,
+        inputMode: 'email',
+        type: 'email',
+    },
     [RequestFieldKind.Number]: { inputMode: 'numeric', type: 'text' },
-    [RequestFieldKind.Phone]: { inputMode: 'tel', type: 'tel' },
+    [RequestFieldKind.Phone]: {
+        ...FROM_LEFT_TO_RIGHT,
+        inputMode: 'tel',
+        type: 'tel',
+    },
     [RequestFieldKind.Text]: { inputMode: 'text', type: 'text' },
 } as const;
 
@@ -29,6 +43,23 @@ const WIDTHS: Readonly<Record<RequestFieldKind, 'half' | 'paired' | 'wide'>> = {
     [RequestFieldKind.Text]: 'half',
     [RequestFieldKind.Textarea]: 'wide',
 };
+
+interface FieldContent extends FieldSettings {
+    readonly name: FieldName;
+}
+
+type HintedName = 'date' | 'email' | 'wishes';
+
+function hasHint(name: FieldName): name is HintedName {
+    return name === 'date' || name === 'email' || name === 'wishes';
+}
+
+function hintOf(
+    { hint, name }: FieldContent,
+    t: Translator<'requests'>,
+): string | undefined {
+    return hint !== '' && hasHint(name) ? t(`hints.${name}`) : undefined;
+}
 
 interface RequestFieldProps {
     readonly error: string | undefined;
@@ -51,16 +82,9 @@ export function RequestField({
     onChange,
     value,
 }: RequestFieldProps) {
-    const {
-        autofill,
-        hint,
-        kind,
-        label,
-        labelHidden,
-        longest,
-        name,
-        required,
-    } = field;
+    const t = useTranslations('requests');
+    const { autofill, kind, labelHidden, longest, name, required } = field;
+    const label = t(`fields.${name}`);
     const shared = {
         'aria-describedby': error && `${id}-error`,
         'aria-invalid': error !== undefined,
@@ -70,7 +94,7 @@ export function RequestField({
         id,
         name,
         onBlur,
-        placeholder: hint || undefined,
+        placeholder: hintOf(field, t),
         ref: fieldRef,
         value,
     };

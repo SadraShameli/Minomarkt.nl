@@ -3,12 +3,14 @@ import 'server-only';
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { getLocale, getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { DrawingName } from '~/components/drawings/names';
 import type { PageAction } from '~/components/page/page-actions';
 import type { Step } from '~/components/page/step-list';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
+import type { Translator } from '~/lib/i18n/translator';
 import type { ContentBlock } from '~/server/content-view';
 import { type ArticleSummary, readArticles } from '~/server/content/articles';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
@@ -111,15 +113,16 @@ export function drawingOfQuote(text: string): DrawingName {
     return words.includes('vlees') ? DrawingName.Butcher : DrawingName.Wrap;
 }
 
-export function addressSentence({
-    city,
-    locality,
-    street,
-}: CompanyForSite['address']): string {
-    const place = locality.trim() === '' ? '' : `${locality}, `;
-    return street === '' || city === ''
-        ? ''
-        : `Je vindt ons in ${place}${street} in ${city}.`;
+export function addressSentence(
+    { city, locality, street }: CompanyForSite['address'],
+    t: Translator<'pages.home'>,
+): string {
+    if (street === '' || city === '') {
+        return '';
+    }
+    return locality.trim() === ''
+        ? t('address', { city, street })
+        : t('addressInCentre', { centre: locality, city, street });
 }
 
 export function stepsOf(block: ContentBlock): HomeSteps {
@@ -145,7 +148,7 @@ async function reviewsOf(
         return null;
     }
     const { rating: number, ratingText } = ReviewsValues.parse(part);
-    const rating = googleRating(number, ratingText);
+    const rating = googleRating(number, ratingText, await getLocale());
     const quotes = (await quotesOf(part)).map((quote) => ({
         ...quote,
         drawing: drawingOfQuote(quote.text),
@@ -177,14 +180,15 @@ export async function readHomeData(
     pageTitle: string,
 ): Promise<HomeData> {
     const { dishes, shop, title } = HomeValues.parse(block);
-    const [menu, settings, status, articles, reviews] = await Promise.all([
+    const [menu, settings, status, articles, reviews, t] = await Promise.all([
         readMenu().then(answerOrNull),
         readSettings().then(answerOrNull),
         readStatus().then(answerOrNull),
         articlesOf(block),
         reviewsOf(block),
+        getTranslations('pages.home'),
     ]);
-    const groups = menu === null ? [] : dishGroups(menu, dishes);
+    const groups = menu === null ? [] : dishGroups(menu, dishes, t);
     return {
         articles,
         catering: cateringOf(block),
@@ -200,7 +204,7 @@ export async function readHomeData(
             text: [
                 settings === null
                     ? ''
-                    : addressSentence(settings.company.address),
+                    : addressSentence(settings.company.address, t),
                 shop.text,
             ]
                 .filter(Boolean)

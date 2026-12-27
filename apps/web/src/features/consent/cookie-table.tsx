@@ -11,10 +11,15 @@ import {
     TableHeader,
     TableRow,
 } from '~/components/ui/table';
+import { cartPeriod } from '~/lib/cart-period';
 import { cn } from '~/lib/utils';
 
-import { COOKIE_LIST_TEXTS } from './notice/texts';
-import { type ConsentService, SERVICES, type StoredValue } from './services';
+import {
+    AS_LONG_AS_THE_CART,
+    type ConsentService,
+    SERVICES,
+    type StoredValue,
+} from './services';
 
 const PART = { [FOLD_PART_MARK]: '' };
 const HEADING =
@@ -32,7 +37,7 @@ export function CookieTable({ cartDays }: DaysProps) {
             {SERVICES.map((service) => (
                 <ServiceFold
                     cartDays={cartDays}
-                    key={service.name}
+                    key={service.id}
                     service={service}
                 />
             ))}
@@ -44,36 +49,40 @@ function ServiceFold({
     cartDays,
     service,
 }: DaysProps & { readonly service: ConsentService }) {
-    const t = useTranslations('consent');
+    const consent = useTranslations('consent');
+    const t = useTranslations('pages.cookies');
+    const { id, kind, sharedWith, stored } = service;
 
     return (
         <FoldCard
             contentClassName="px-2.75"
-            name={service.name}
-            note={t(`kinds.${service.kind}.title`)}
-            value={service.name}
+            name={t(`services.${id}.name`)}
+            note={consent(`kinds.${kind}.title`)}
+            value={id}
         >
             <h4 className={cn(HEADING, 'mt-0')} {...PART}>
-                {COOKIE_LIST_TEXTS.use}
+                {t('head.use')}
             </h4>
             <p className="max-desktop:px-1.5" {...PART}>
-                {service.use}
+                {t(`services.${id}.use`)}
             </p>
             <h4 className={HEADING} {...PART}>
-                {COOKIE_LIST_TEXTS.sharing}
+                {t('head.sharing')}
             </h4>
             <p className="max-desktop:px-1.5" {...PART}>
-                {service.sharing}
+                {sharedWith === null
+                    ? t('notShared')
+                    : t('sharedWith', { company: sharedWith })}
             </p>
             <h4 className={HEADING} {...PART}>
-                {COOKIE_LIST_TEXTS.title}
+                {t('head.title')}
             </h4>
-            {service.stored.length === 0 ? (
+            {stored.length === 0 ? (
                 <p className="max-desktop:px-1.5" {...PART}>
-                    {COOKIE_LIST_TEXTS.nothingStored}
+                    {t('nothingStored')}
                 </p>
             ) : (
-                <StoredTable cartDays={cartDays} stored={service.stored} />
+                <StoredTable cartDays={cartDays} stored={stored} />
             )}
         </FoldCard>
     );
@@ -83,7 +92,10 @@ function StoredTable({
     cartDays,
     stored,
 }: DaysProps & { readonly stored: readonly StoredValue[] }) {
-    const { name, period, purpose } = COOKIE_LIST_TEXTS;
+    const common = useTranslations('common');
+    const t = useTranslations('pages.cookies');
+    const period = t('head.period');
+    const purpose = t('head.purpose');
 
     return (
         <div {...PART}>
@@ -94,7 +106,7 @@ function StoredTable({
                 <TableHeader className="@max-[680px]:sr-only">
                     <TableRow>
                         <TableHead className={`${CELL} w-[38%]!`} scope="col">
-                            {name}
+                            {t('head.name')}
                         </TableHead>
                         <TableHead className={`${CELL} w-[24%]`} scope="col">
                             {period}
@@ -114,17 +126,17 @@ function StoredTable({
                                 className={`${CELL} @max-[680px]:block @max-[680px]:w-auto!`}
                                 scope="row"
                             >
-                                {value.name}
+                                <bdi dir="ltr">{value.name}</bdi>
                             </TableHead>
                             <StoredCell
                                 label={period}
                                 text={
-                                    typeof value.period === 'string'
-                                        ? value.period
-                                        : value.period(cartDays)
+                                    value.period === AS_LONG_AS_THE_CART
+                                        ? cartPeriod(cartDays, common)
+                                        : t(`periods.${value.period}`)
                                 }
                             />
-                            <StoredCell label={purpose} text={value.purpose} />
+                            <StoredCell label={purpose} text={t(`purposes.${value.purpose}`)} />
                         </TableRow>
                     ))}
                 </TableBody>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { ErrorInfo } from 'next/error';
 import { useEffect, useState } from 'react';
 
@@ -13,10 +14,6 @@ import { Button } from '~/components/ui/button';
 import { routes } from '~/lib/routes';
 
 const PHONE_IN_FOOTER = '[data-site-footer] a[href^="tel:"]';
-const TRAIL = [
-    { title: 'Home', url: routes.home },
-    { title: 'Er ging iets mis' },
-];
 
 interface ShopPhone {
     readonly address: string;
@@ -42,6 +39,8 @@ function useShopPhone(): ShopPhone | null {
 }
 
 export default function SiteFault({ error, retry }: ErrorInfo) {
+    const common = useTranslations('common');
+    const t = useTranslations('faults');
     const phone = useShopPhone();
 
     useEffect(() => {
@@ -52,18 +51,23 @@ export default function SiteFault({ error, retry }: ErrorInfo) {
 
     return (
         <main>
-            <NoticePage trail={TRAIL}>
+            <NoticePage 
+                trail={[
+                    { title: common('home'), url: routes.home },
+                    { title: t('title') },
+                ]}
+            >
                 <NoticeSign
                     face={{
                         action: (
                             <NoticeActions>
                                 <Button onClick={retry}>
-                                    Opnieuw proberen
+                                    {t('retry')}
                                 </Button>
                                 {phone && (
                                     <ArrowLink
                                         link={{
-                                            title: `Bel ${phone.shown}`,
+                                            title: t('call', { phone: phone.shown }),
                                             url: phone.address,
                                         }}
                                     />
@@ -75,8 +79,8 @@ export default function SiteFault({ error, retry }: ErrorInfo) {
                                 <Phone />
                             </MovingDrawing>
                         ),
-                        text: 'Deze pagina kon niet worden geladen. Probeer het opnieuw of bel ons.',
-                        title: 'Er ging iets mis',
+                        text: t('page'),
+                        title: t('title'),
                     }}
                 />
             </NoticePage>

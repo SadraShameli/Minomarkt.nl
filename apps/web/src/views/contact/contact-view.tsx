@@ -1,4 +1,5 @@
 import { FormKind } from '@minomarkt/shared/values/requests';
+import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { FormCard } from '~/blocks/form/form';
@@ -81,15 +82,18 @@ async function ContactOpening({
     readonly opening: z.output<typeof Values>;
     readonly trail: readonly TrailLink[];
 }) {
-    const [settings, status] = await Promise.all([
+    const [settings, status, common, t] = await Promise.all([
         readSettings().then(answerOrNull),
         readStatus().then(answerOrNull),
+        getTranslations('common'),
+        getTranslations('pages'),
     ]);
     const options = settings
         ? contactOptions(
               settings.company,
               routeAddress(settings.keys),
               phoneText,
+              { common, t },
           )
         : [];
     const links = actionsOf([button]);

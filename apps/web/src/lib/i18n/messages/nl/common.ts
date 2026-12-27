@@ -79,6 +79,11 @@ export const common = {
         soldOut: 'Uitverkocht',
     },
     email: 'E-mailadres',
+    form: {
+        hide: 'Verberg<field> wachtwoord</field>',
+        show: 'Toon<field> wachtwoord</field>',
+    },
+    home: 'Home',
     hours: {
         closed: 'Gesloten',
         day: 'Dag',
@@ -157,8 +162,32 @@ export const common = {
         tooMany:
             'Je hebt dit net al een paar keer gevraagd. Probeer het later opnieuw.',
     },
+    toHome: 'Terug naar de homepagina',
     trail: 'Kruimelpad',
     trap: 'Laat dit veld leeg',
+    views: {
+        categories: 'Categorieën',
+        contents: 'Inhoud',
+        dishes: 'Gerechten',
+        moreAbout: 'Meer over {name}',
+        nextArticles: 'Volgende artikelen',
+        nextDish: 'Volgend gerecht',
+        nextPhotos: 'Volgende foto’s',
+        nextReview: 'Volgende beoordeling',
+        photos: 'Foto’s',
+        placeOf: '{name}, {place} van {count}',
+        previousArticles: 'Vorige artikelen',
+        previousDish: 'Vorig gerecht',
+        previousPhotos: 'Vorige foto’s',
+        previousReview: 'Vorige beoordeling',
+        rateUs: 'Beoordeel ons op Google',
+        slicesLeft:
+            'Nog {count, plural, one {{count} punt} other {{count} punten}} {dish, select, baklava {baklava} turkish {Turkse pizza} other {pizza}}',
+        table: 'Tabel',
+        tableOf: 'Tabel: {title}',
+        takeSlice:
+            'Neem een punt {dish, select, baklava {baklava} turkish {Turkse pizza} other {pizza}}',
+    },
     wait: 'Even geduld',
     window: {
         allChoices:

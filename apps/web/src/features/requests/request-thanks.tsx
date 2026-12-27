@@ -2,6 +2,7 @@
 
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { type ComponentType, useEffect, useRef } from 'react';
 
 import { Dinner } from '~/components/drawings/dinner';
@@ -12,8 +13,6 @@ import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { BareInfo } from '~/components/icons';
 import { Enter } from '~/components/motion/enter';
 import { cn } from '~/lib/utils';
-
-import { THANKS_TEXTS, WAITING_TEXT } from './texts';
 
 interface RequestThanksProps {
     readonly form: FormKind;
@@ -32,9 +31,9 @@ const THANKS_DRAWINGS: Readonly<Record<FormKind, ThanksDrawing | null>> = {
 };
 
 export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
+    const t = useTranslations('requests.thanks');
     const place = useRef<HTMLDivElement>(null);
     const drawing = THANKS_DRAWINGS[form];
-    const { text, title } = THANKS_TEXTS[form];
 
     useEffect(() => {
         place.current?.focus();
@@ -62,7 +61,7 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
                     {isWaiting ? <BareInfo /> : <Check />}
                 </span>
                 <p className="text-[16px] leading-[1.35] font-medium desktop:text-16-18">
-                    {isWaiting ? WAITING_TEXT : text}
+                    {t(isWaiting ? 'waiting' : form)}
                 </p>
             </div>
         );
@@ -88,10 +87,10 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
             </Enter>
             <Enter effect="rise">
                 <p className="text-[37px] leading-none font-extrabold tracking-[-0.03em] desktop:text-[60px]">
-                    {title}
+                    {t('title')}
                 </p>
                 <p className="mt-space-11-12 text-[16px] leading-[1.4] desktop:text-[20px]">
-                    {text}
+                    {t(form)}
                 </p>
             </Enter>
         </div>

@@ -83,6 +83,11 @@ export const common: Translated<typeof source> = {
         soldOut: 'تمام شد',
     },
     email: 'آدرس ایمیل',
+    form: {
+        hide: 'پنهان کردن<field> رمز</field>',
+        show: 'نشان دادن<field> رمز</field>',
+    },
+    home: 'خانه',
     hours: {
         closed: 'بسته',
         day: 'روز',
@@ -160,8 +165,32 @@ export const common: Translated<typeof source> = {
         tooMany:
             'همین الان چند بار این را درخواست کرده‌اید. بعداً دوباره امتحان کنید.',
     },
+    toHome: 'بازگشت به صفحه اصلی',
     trail: 'مسیر صفحه',
     trap: 'این قسمت را خالی بگذارید',
+    views: {
+        categories: 'دسته‌ها',
+        contents: 'فهرست',
+        dishes: 'غذاها',
+        moreAbout: 'بیشتر درباره {name}',
+        nextArticles: 'مقاله‌های بعدی',
+        nextDish: 'غذای بعدی',
+        nextPhotos: 'عکس‌های بعدی',
+        nextReview: 'نظر بعدی',
+        photos: 'عکس‌ها',
+        placeOf: '{name}، {place} از {count}',
+        previousArticles: 'مقاله‌های قبلی',
+        previousDish: 'غذای قبلی',
+        previousPhotos: 'عکس‌های قبلی',
+        previousReview: 'نظر قبلی',
+        rateUs: 'در Google به ما امتیاز بدهید',
+        slicesLeft:
+            '{count, plural, one {{count} برش} other {{count} برش}} {dish, select, baklava {باقلوا} turkish {پیتزای ترکی} other {پیتزا}} مانده',
+        table: 'جدول',
+        tableOf: 'جدول: {title}',
+        takeSlice:
+            'یک برش {dish, select, baklava {باقلوا} turkish {پیتزای ترکی} other {پیتزا}} بردارید',
+    },
     wait: 'یک لحظه',
     window: {
         allChoices:

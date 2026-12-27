@@ -22,7 +22,7 @@ const USES = [
 
 interface TypedWords {
     readonly isOn: boolean;
-    readonly onWord: (word: string) => void;
+    readonly onWord: (place: number) => void;
     readonly start: string;
     readonly words: readonly string[];
 }
@@ -60,13 +60,13 @@ export function useTypedWords({
         async function type(): Promise<void> {
             let text = start;
             await rest(FIRST_REST_MS);
-            for (const word of words) {
+            for (const [place, word] of words.entries()) {
                 while (text !== NOTHING) {
                     text = text.slice(0, -1) || NOTHING;
                     setShown(text);
                     await rest(LETTER_OUT_MS);
                 }
-                tellWord(word);
+                tellWord(place);
                 for (let length = 1; length <= word.length; length += 1) {
                     text = word.slice(0, length);
                     setShown(text);

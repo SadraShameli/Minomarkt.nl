@@ -14,9 +14,10 @@ import type * as z from 'zod';
 
 import { ShownDish } from '~/features/menu/shown-dish';
 
+import type { Translator } from '~/lib/i18n/translator';
+
 const MOST_DISHES = 6;
-const FAVOURITES = { address: null, key: 'favourites', name: 'Favorieten' };
-const PIZZAS = 'Pizza’s';
+const FAVOURITES = { address: null, key: 'favourites' };
 
 const NOT_ON_SALE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.NoPrice,
@@ -60,7 +61,10 @@ function withBelow(id: Id, categories: readonly Category[]): Id[] {
     ];
 }
 
-function categoryGroups(categories: readonly Category[]): CategoryGroup[] {
+function categoryGroups(
+    categories: readonly Category[],
+    t: Translator<'pages.home'>,
+): CategoryGroup[] {
     const groups = new Map<string, CategoryGroup>();
     const shown = categories
         .filter(
@@ -76,7 +80,7 @@ function categoryGroups(categories: readonly Category[]): CategoryGroup[] {
             address: known?.address ?? category.address,
             ids: [...(known?.ids ?? []), ...withBelow(category.id, categories)],
             key,
-            name: isPizza ? PIZZAS : category.shortName,
+            name: isPizza ? t('pizzas') : category.shortName,
             place: Math.min(
                 known?.place ?? Infinity,
                 (category.homePosition ?? 0) || Infinity,
@@ -91,6 +95,7 @@ function categoryGroups(categories: readonly Category[]): CategoryGroup[] {
 export function dishGroups(
     { categories, dishes }: HomeMenu,
     favouriteIds: readonly Id[],
+    t: Translator<'pages.home'>,
 ): DishGroup[] {
     const favourites = [...new Set(favouriteIds)].flatMap(
         (id) => dishes.find((dish) => dish.id === id) ?? [],
@@ -109,8 +114,12 @@ export function dishGroups(
                 return shown;
             });
     return [
-        { ...FAVOURITES, dishes: forHome(favourites) },
-        ...categoryGroups(categories).map(({ address, ids, key, name }) => ({
+        {
+            ...FAVOURITES,
+            dishes: forHome(favourites),
+            name: t('favourites'),
+        },
+        ...categoryGroups(categories, t).map(({ address, ids, key, name }) => ({
             address,
             dishes: forHome(
                 inOrder.filter(({ categoryIds }) =>

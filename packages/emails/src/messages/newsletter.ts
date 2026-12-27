@@ -1,5 +1,6 @@
 import type { ShopDetails } from '@minomarkt/emails/define';
-import { defineLinkMail, NOT_ASKED } from '@minomarkt/emails/layout/link-mail';
+import { defineLinkMail } from '@minomarkt/emails/layout/link-mail';
+import { textIn } from '@minomarkt/emails/lib/text-in';
 import { always } from '@minomarkt/emails/lib/useful';
 import { renderMail } from '@minomarkt/emails/render';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
@@ -13,14 +14,18 @@ export const newsletterConfirm = defineLinkMail({
     kind: MessageKind.NewsletterConfirm,
     label: 'Nieuwsbrief: aanmelding bevestigen',
     values: z.object({ link: z.string().min(1) }),
-    subject: () => 'Bevestig je aanmelding voor onze nieuwsbrief',
-    content: ({ link }) => ({
-        button: 'Ja, meld me aan',
-        href: link,
-        smallPrint: NOT_ASKED,
-        text: 'Leuk dat je onze nieuwsbrief wilt ontvangen! Klik op de knop om je aanmelding te bevestigen.',
-        title: 'Nog één klik',
-    }),
+    subject: (_values, _shop, locale) =>
+        textIn(locale, 'requests')('newsletter.subject'),
+    content: ({ link }, _shop, locale) => {
+        const t = textIn(locale, 'requests');
+        return {
+            button: t('newsletter.button'),
+            href: link,
+            smallPrint: textIn(locale, 'frame')('notAsked'),
+            text: t('newsletter.text'),
+            title: t('newsletter.title'),
+        };
+    },
     isStillUseful: always,
 });
 

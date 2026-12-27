@@ -86,7 +86,8 @@ The proxy decides once, from the address, and shows the page below `app/[locale]
 | Route handler without a language, such as `/api/menu/dishes/`                     | The same header, sent by our own script with `documentLocale()`. Without a known language: Dutch  | The same                                                                                                                               |
 | The page that is not there (404)                                                  | The proxy shows `/<locale>/~/`, so also the address                                               | `getLocale()`                                                                                                                          |
 | `global-error.tsx`                                                                | `<html lang>` of the page that broke                                                              | `documentLocale()` and `faultsIn()`                                                                                                    |
-| `/voorbeeld`, `/menu-scherm`, `/admin`                                            | None: they do not stand below `[locale]`                                                          | Dutch                                                                                                                                  |
+| `/voorbeeld/<locale>/<collection>/<id>/`, the preview of a page in Payload | The part `[locale]`, which Payload fills with the language of the form | `getLocale()` |
+| `/menu-scherm`, `/admin` | None: they do not stand below `[locale]` | Dutch |
 
 The header from outside is thrown away for every address that has a language. `request.test.ts` guards that no other file reads it.
 

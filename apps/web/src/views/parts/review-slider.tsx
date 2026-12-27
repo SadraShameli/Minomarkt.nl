@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { EntranceEffect, play } from '~/components/motion/effects';
@@ -17,11 +18,6 @@ import { cn } from '~/lib/utils';
 
 import { PanelTitle } from './panel-title';
 import type { ShownQuote } from './quotes-of';
-
-const NAMES = {
-    next: 'Volgende beoordeling',
-    previous: 'Vorige beoordeling',
-};
 
 const PHOTO_SHAPE = 1.5;
 const PHOTO_SIZES = '(max-width: 50em) 156px, min(40vw - 54px, 518px)';
@@ -128,6 +124,7 @@ export function ReviewSlider({
     quotes,
     title,
 }: ReviewSliderProps) {
+    const t = useTranslations('common.views');
     const list = useRef<HTMLUListElement>(null);
     const isPhone = useIsMobile();
     const [current, setCurrent] = useState(0);
@@ -158,7 +155,10 @@ export function ReviewSlider({
                         className="ms-auto max-desktop:hidden"
                         hasNext={current < quotes.length - 1}
                         hasPrevious={current > 0}
-                        names={NAMES}
+                        names={{
+                            next: t('nextReview'),
+                            previous: t('previousReview'),
+                        }}
                         onNext={() => show(current + 1)}
                         onPrevious={() => show(current - 1)}
                     />
@@ -207,7 +207,7 @@ export function ReviewSlider({
                         <ArrowLink
                             link={{
                                 opensNewTab: true,
-                                title: 'Beoordeel ons op Google',
+                                title: t('rateUs'),
                                 url: googleUrl,
                             }}
                         />

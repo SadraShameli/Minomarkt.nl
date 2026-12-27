@@ -85,6 +85,11 @@ export const common: Translated<typeof source> = {
         soldOut: 'Ausverkauft',
     },
     email: 'E-Mail-Adresse',
+    form: {
+        hide: 'Verbergen<field>: Passwort</field>',
+        show: 'Anzeigen<field>: Passwort</field>',
+    },
+    home: 'Startseite',
     hours: {
         closed: 'Geschlossen',
         day: 'Tag',
@@ -163,8 +168,32 @@ export const common: Translated<typeof source> = {
         tooMany:
             'Du hast das gerade schon ein paar Mal angefragt. Versuch es später noch einmal.',
     },
+    toHome: 'Zurück zur Startseite',
     trail: 'Brotkrümelnavigation',
     trap: 'Lass dieses Feld leer',
+    views: {
+        categories: 'Kategorien',
+        contents: 'Inhalt',
+        dishes: 'Gerichte',
+        moreAbout: 'Mehr über {name}',
+        nextArticles: 'Nächste Artikel',
+        nextDish: 'Nächstes Gericht',
+        nextPhotos: 'Nächste Fotos',
+        nextReview: 'Nächste Bewertung',
+        photos: 'Fotos',
+        placeOf: '{name}, {place} von {count}',
+        previousArticles: 'Vorherige Artikel',
+        previousDish: 'Vorheriges Gericht',
+        previousPhotos: 'Vorherige Fotos',
+        previousReview: 'Vorherige Bewertung',
+        rateUs: 'Bewerte uns auf Google',
+        slicesLeft:
+            'Noch {count, plural, one {{count} Stück} other {{count} Stücke}} {dish, select, baklava {Baklava} turkish {türkische Pizza} other {Pizza}}',
+        table: 'Tabelle',
+        tableOf: 'Tabelle: {title}',
+        takeSlice:
+            'Nimm ein Stück {dish, select, baklava {Baklava} turkish {türkische Pizza} other {Pizza}}',
+    },
     wait: 'Einen Moment',
     window: {
         allChoices:

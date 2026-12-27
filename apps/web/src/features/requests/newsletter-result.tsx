@@ -2,6 +2,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
 import { SignupState } from '@minomarkt/shared/values/requests';
+import { useTranslations } from 'next-intl';
 
 import { Envelope } from '~/components/drawings/envelope';
 import { MovementName } from '~/components/drawings/motions';
@@ -10,6 +11,7 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
 import { ActionButton } from '~/components/page/page-actions';
+import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
 
 import { NEWSLETTER_ANCHOR } from './texts';
@@ -22,23 +24,6 @@ export const ResultKind = {
 
 export type ResultKind = (typeof ResultKind)[keyof typeof ResultKind];
 
-export const RESULT_TEXTS: Readonly<
-    Record<ResultKind, { readonly text: string; readonly title: string }>
-> = {
-    [ResultKind.Done]: {
-        text: 'Leuk dat je erbij bent! Vanaf nu krijg je onze nieuwsbrief. Afmelden kan altijd, onderaan elke e-mail.',
-        title: 'Je bent aangemeld',
-    },
-    [ResultKind.Failed]: {
-        text: 'Deze link is verlopen of al gebruikt. Meld je onderaan deze pagina opnieuw aan.',
-        title: 'Aanmelden niet gelukt',
-    },
-    [ResultKind.Waiting]: {
-        text: 'We konden je aanmelding nu niet afronden. Klik over een paar minuten opnieuw op de link in de e-mail.',
-        title: 'Even geduld',
-    },
-};
-
 const LINK_PROBLEMS: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.DetailsMissing,
     ProblemCode.LinkExpired,
@@ -46,9 +31,15 @@ const LINK_PROBLEMS: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.LinkUsed,
 ]);
 
-const TRAIL = [{ title: 'Home', url: routes.home }, { title: 'Nieuwsbrief' }];
-const HOME = { title: 'Terug naar de homepagina', url: routes.home };
-const AGAIN = { title: 'Opnieuw aanmelden', url: `#${NEWSLETTER_ANCHOR}` };
+export function resultTitle(
+    result: ResultKind,
+    t: Translator<'pages.newsletter'>,
+    common: Translator<'common'>,
+): string {
+    return result === ResultKind.Waiting
+        ? common('wait')
+        : t(`${result}.title`);
+}
 
 export function resultOf(answer: NewsletterAnswer | Refusal): ResultKind {
     if (isProblem(answer)) {
@@ -71,20 +62,33 @@ export function resultOf(answer: NewsletterAnswer | Refusal): ResultKind {
 }
 
 export function NewsletterResult({ result }: { readonly result: ResultKind }) {
+    const common = useTranslations('common');
+    const t = useTranslations('pages.newsletter');
+    const home = { title: common('toHome'), url: routes.home };
+
     return (
-        <NoticePage trail={TRAIL}>
+        <NoticePage
+            trail={[
+                { title: common('home'), url: routes.home },
+                { title: t('trail') },
+            ]}
+        >
             <NoticeSign
                 face={{
-                    ...RESULT_TEXTS[result],
                     action:
                         result === ResultKind.Failed ? (
                             <NoticeActions>
-                                <ActionButton link={AGAIN} />
-                                <ArrowLink link={HOME} />
+                                <ActionButton
+                                    link={{
+                                        title: t('again'),
+                                        url: `#${NEWSLETTER_ANCHOR}`,
+                                    }}
+                                />
+                                <ArrowLink link={home} />
                             </NoticeActions>
                         ) : (
                             <NoticeActions>
-                                <ActionButton link={HOME} />
+                                <ActionButton link={home} />
                             </NoticeActions>
                         ),
                     drawing: (
@@ -92,6 +96,8 @@ export function NewsletterResult({ result }: { readonly result: ResultKind }) {
                             <Envelope />
                         </MovingDrawing>
                     ),
+                    text: t(`${result}.text`),
+                    title: resultTitle(result, t, common),
                 }}
             />
         </NoticePage>

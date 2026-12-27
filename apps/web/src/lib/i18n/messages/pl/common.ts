@@ -83,6 +83,11 @@ export const common: Translated<typeof source> = {
         soldOut: 'Wyprzedane',
     },
     email: 'Adres e-mail',
+    form: {
+        hide: 'Ukryj<field> hasło</field>',
+        show: 'Pokaż<field> hasło</field>',
+    },
+    home: 'Strona główna',
     hours: {
         closed: 'Zamknięte',
         day: 'Dzień',
@@ -159,8 +164,32 @@ export const common: Translated<typeof source> = {
         send: 'Powiadom mnie',
         tooMany: 'Ta prośba poszła już kilka razy. Spróbuj ponownie później.',
     },
+    toHome: 'Wróć na stronę główną',
     trail: 'Ścieżka strony',
     trap: 'Zostaw to pole puste',
+    views: {
+        categories: 'Kategorie',
+        contents: 'Spis treści',
+        dishes: 'Dania',
+        moreAbout: 'Więcej: {name}',
+        nextArticles: 'Następne artykuły',
+        nextDish: 'Następne danie',
+        nextPhotos: 'Następne zdjęcia',
+        nextReview: 'Następna opinia',
+        photos: 'Zdjęcia',
+        placeOf: '{name}, {place} z {count}',
+        previousArticles: 'Poprzednie artykuły',
+        previousDish: 'Poprzednie danie',
+        previousPhotos: 'Poprzednie zdjęcia',
+        previousReview: 'Poprzednia opinia',
+        rateUs: 'Oceń nas w Google',
+        slicesLeft:
+            'Zostało: {count, plural, one {{count} kawałek} few {{count} kawałki} many {{count} kawałków} other {{count} kawałka}} {dish, select, baklava {baklawy} turkish {tureckiej pizzy} other {pizzy}}',
+        table: 'Tabela',
+        tableOf: 'Tabela: {title}',
+        takeSlice:
+            'Weź kawałek {dish, select, baklava {baklawy} turkish {tureckiej pizzy} other {pizzy}}',
+    },
     wait: 'Chwileczkę',
     window: {
         allChoices:

@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { PageBar } from '~/components/frame/page-bar';
 import { ButtonLink } from '~/components/page/button-link';
 
@@ -10,6 +12,8 @@ export function CateringBar({
     readonly phone: string;
     readonly title: string;
 }) {
+    const t = useTranslations('pages');
+
     return (
         <PageBar aria-label={title} holds={false} role="navigation">
             <ButtonLink
@@ -29,7 +33,7 @@ export function CateringBar({
                     size="bar"
                     variant="outline"
                 >
-                    Bel ons
+                    {t('callUs')}
                 </ButtonLink>
             )}
         </PageBar>
