@@ -24,22 +24,10 @@ This part shows and starts. It owns no rule about money, stock, pickup times or 
 4. Long details stand in a part that folds out (Telegram's `blockquote expandable`), as today: "Meer bestelgegevens" and "Recente activiteit" on an order, the dishes of a finished order, "Meer verkoopdetails" and "Hoe afhalen op de website werkt". Previews of links are off in every message.
 5. A finished or cancelled order shows no name, phone number, collector or customer note, as today.
 6. A text longer than 4,096 characters is cut at a whole word and tag and ends with "…ingekort".
-7. "Bekijk in wp-admin" becomes "Open in het dashboard" and opens the matching page there. Texts that name a place in wp-admin name the page of the new dashboard.
+7. "Open in het dashboard" opens the matching page there. A text that names a place names a page of the dashboard.
 8. All texts are Dutch with "je". Buttons use Telegram's "primary" and "success" styles and never "danger", which is red (C27).
 9. A personal screen that was opened, and every refused, cancelled or expired action, is written in the action log.
 10. An unexpected error gives one general sentence and a button to the menu. The error itself goes to Sentry.
-
-**Where a text of today names wp-admin:**
-
-| Today | New |
-| --- | --- |
-| Bestelling, "Open in wp-admin", "Bekijk de overige producten in wp-admin" | The order page |
-| Notificaties, Notificaties › Beheerders | "Instellingen", tab Telegram; "Medewerkers" |
-| Prices, opening hours, pickup and points rules; "Deze instellingen wijzig je alleen in wp-admin" | "Instellingen", at that group |
-| "wp-admin" behind a day with other hours | "vaste uitzondering" |
-| The product and its tab Voorbestelling | The dish page, "Voorbestelling" |
-| Kortingscodes, beoordelingen, formulieren, volledig log, printtaken | The pages "Kortingscodes", "Beoordelingen", "Aanvragen", "Logboek", "Bonnen" |
-| Forms to choose under Thema-instellingen | "Instellingen", tab Telegram |
 
 ## Who gets an answer
 
@@ -69,7 +57,7 @@ A command that needs more asks one question at a time, in the person's own chat 
 | A file that was asked for | "Bestand verstuurd." or, from a group, "Het bestand staat in je privéchat met de Mino-bot." |
 | The person never opened the own chat | "Open je privéchat met de Mino-bot, tik op Start en probeer opnieuw." |
 
-Every text of today stands in `src/Admin/Interaction`, `src/Admin/Screen`, `src/Admin/Action` and `src/ThirdParty/Notifications/Chat`. It is taken over word by word, except where it names wp-admin or something that this spec changes.
+Every text stands in `packages/emails/src/chat`, except those of a single screen.
 
 ## The commands
 

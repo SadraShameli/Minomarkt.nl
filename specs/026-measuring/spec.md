@@ -121,7 +121,7 @@ The container is not changed by this part. `docs/measuring.md` lists what it mus
 | `events.ts` with one function per event | The names and details are this shop's |
 | `private-address.ts` | Which addresses are private is this shop's |
 | `page-views.ts` | Filters change the address without being a page. Google's tag counts each change of address |
-| `order-origin.ts` | `sourcebuster`, which WooCommerce uses today, had its last release in 2016. What remains is one cookie and one table |
+| `order-origin.ts` | `sourcebuster` had its last release in 2016. What remains is one cookie and one table |
 | Provider `google-analytics` | Medusa has none |
 | Place of the notice (`use-place.ts`) | The library's own notice is not used, and shadcn has no part that avoids our buttons and order bar |
 | Pin and colours of the map | The shop's own design |

@@ -48,7 +48,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 - An unknown address holds a key or an email address after the question mark: that part is never stored.
 - Medusa or Payload gives no answer: known addresses keep working from memory. Nothing gives a 404 because of a fault.
 - A dish has no photo: its own social picture is left out and the standard one of the shop is used.
-- The feed of today is empty, because WordPress fills it with posts and not with articles. The inventory asks for the articles, so the new one has them.
+- The feed holds the articles.
 - The shop's name, address or hours change: titles, structured data and `/llms.txt` follow by themselves.
 
 ## Own code, and why
@@ -58,4 +58,4 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 | Lookup in the proxy | Next.js guide "Managing redirects at scale"; Payload's website template, which redirects inside the page | The guide expects a fixed file; the template decides too late |
 | Redirect after a rename | "payload redirect rename", "medusa handle redirect": nothing established | |
 | List of unknown addresses | "payload 404 log": nothing | |
-| Structured data | next-seo (refused), SmartCrawl stops with WordPress | The nodes describe this shop |
+| Structured data | next-seo (refused) | The nodes describe this shop |

@@ -75,7 +75,7 @@ Each module is a folder in `apps/medusa/src/modules/`.
 
 | Table | Fields |
 | --- | --- |
-| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person, `last_move` (the last delay or move here: which, who, where, both times, the tax day of before; empty for an order from the old shop). Unique while active, per cart and per order |
+| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person, `last_move` (the last delay or move here: which, who, where, both times, the tax day of before; empty for an order that was never moved here). Unique while active, per cart and per order |
 | `pickup_day` | day, closed, closed_at (stays when the day gets other hours), opens, closes, reason, person |
 
 Weekly hours are a setting. Counting works as in M14: overlapping active bookings, under one lock per day.
@@ -87,7 +87,7 @@ Weekly hours are a setting. Counting works as in M14: overlapping active booking
 | `coupon_rule`, one per promotion | `minimum_cents`, `maximum_cents`, not with offers, only these dishes, only these categories, not these dishes, not these categories, `max_items` (empty: no limit), `allowed_emails`, stands alone, times per person, times in total, is the welcome offer, note for staff. Dishes and categories are lists of Medusa ids |
 | `coupon_use` | promotion, `cart_id`, `order_id`, customer, `email_key`, `phone_key`, state (`held`, `used`, `given_back`), `hold_until`. Unique while active, per cart and promotion, and per order and promotion |
 
-`allowed_emails` is stored encrypted, because the owner must be able to read the list again. An entry is an address in small letters, or a pattern with `*` for any text, such as `*@example.nl`, as WooCommerce allows today. When a person is erased, the address becomes its `email_key` and keeps counting. The address of the account and the one in the checkout are both compared.
+`allowed_emails` is stored encrypted, because the owner must be able to read the list again. An entry is an address in small letters, or a pattern with `*` for any text, such as `*@example.nl`. When a person is erased, the address becomes its `email_key` and keeps counting. The address of the account and the one in the checkout are both compared.
 
 `hold_until` in `pickup_booking`, `coupon_use` and `points_entry` is the end of a hold. **Empty means: for good.** Receiving an order empties it.
 

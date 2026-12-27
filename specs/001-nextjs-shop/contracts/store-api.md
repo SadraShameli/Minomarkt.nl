@@ -316,7 +316,7 @@ What Medusa then does for us: starts at events, fills a new list next to the old
 | --- | --- |
 | Event | Both definitions name `shop.dish.changed` in `events` |
 | Name of the list | Medusa gives each rebuild an own name (`..._v2`). The provider returns that name in `provider_metadata.index` of a search. P15's `readSearchList` reads it, and `GET /settings` gives it to the browser |
-| Name in front | `index_prefix` holds the environment, and is never the old shop's |
+| Name in front | `index_prefix` holds the environment, and is one that no other shop uses |
 | Keys | The provider reads them with `readKey` at each call, so new keys count without a restart. The Search Module gives a provider no access to our settings by itself. Without a key, when search is off, or when `mayLeave` says no, it answers "succeeded" and sends nothing |
 | Asking a list | Through the Search Module itself, by the name of the list. Our own search gives ids; cards come from the menu |
 | Something failed | The job `outside-copies` starts a partial `reindex` with `since`, every 5 minutes. It also compares the pages |
