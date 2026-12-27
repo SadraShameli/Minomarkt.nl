@@ -129,12 +129,13 @@ async function addRow(
     dishId: string,
     at: Date,
 ): Promise<string | null> {
+    const row: Omit<SavedRow, 'id'> = {
+        created_at: at,
+        customer_id: customerId,
+        dish_id: dishId,
+    };
     try {
-        const added = await peopleOf(scope).createSavedDishes({
-            created_at: at,
-            customer_id: customerId,
-            dish_id: dishId,
-        });
+        const added = await peopleOf(scope).createSavedDishes(row);
         return added.id;
     } catch (error) {
         const { dishIds } = await readSavedDishes(scope, customerId);
@@ -191,12 +192,8 @@ const saveDishStep = createStep(
         }
         if (undo?.removed !== undefined) {
             const { created_at, customer_id, dish_id, id } = undo.removed;
-            await people.createSavedDishes({
-                created_at,
-                customer_id,
-                dish_id,
-                id,
-            });
+            const row: SavedRow = { created_at, customer_id, dish_id, id };
+            await people.createSavedDishes(row);
         }
     },
 );
