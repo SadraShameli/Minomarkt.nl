@@ -8,6 +8,8 @@ import {
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 
+import { useTranslations } from 'next-intl';
+
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
@@ -35,14 +37,14 @@ interface DishPageProps {
 }
 
 const LONGEST_ROW = 6;
-const ALL_PACKAGES = {
-    title: 'Bekijk alle pakketten',
-    url: routes.packages,
-} as const;
 
-function linkOf(button: Dish['relatedButton'], orderUrl: string): PageLink {
+function linkOf(
+    button: Dish['relatedButton'],
+    orderUrl: string,
+    usualTitle: string,
+): PageLink {
     return button === null
-        ? { title: 'Bekijk alle gerechten', url: orderUrl }
+        ? { title: usualTitle, url: orderUrl }
         : {
               opensNewTab: button.opensNewTab,
               title: button.text,
@@ -63,13 +65,14 @@ function DishUsage({
     productNumber,
     usage,
 }: Pick<Dish, 'productNumber' | 'usage'>) {
+    const t = useTranslations('dish');
     const text = usage.trim();
 
     return (
         <Panel>
             {text !== '' && (
                 <>
-                    <RowTitle>Gebruiksaanwijzing</RowTitle>
+                    <RowTitle>{t('usage')}</RowTitle>
                     <Enter
                         className="mt-space-16-20 max-w-[44em] text-pretty whitespace-pre-line desktop:text-[20px]"
                         effect={EntranceEffect.Rise}
@@ -85,7 +88,7 @@ function DishUsage({
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    Productnummer: {productNumber}
+                    {t('productNumber', { number: productNumber })}
                 </Enter>
             )}
         </Panel>
@@ -100,6 +103,8 @@ export function DishPage({
     settings,
     trail,
 }: DishPageProps) {
+    const t = useTranslations('dish');
+    const common = useTranslations('common');
     const packages = packagesWith(dish, menu.packages);
     const hasUsage = dish.usage.trim() !== '' || Boolean(dish.productNumber);
 
@@ -125,13 +130,16 @@ export function DishPage({
                     <Panel tone={PanelTone.Light}>
                         <PackageRow
                             dishes={menu.dishes}
-                            link={ALL_PACKAGES}
+                            link={{
+                                title: common('allPackages'),
+                                url: routes.packages,
+                            }}
                             packages={packages}
-                            title={
+                            title={t(
                                 packages.length === 1
-                                    ? 'Onderdeel van dit pakket'
-                                    : 'Onderdeel van deze pakketten'
-                            }
+                                    ? 'inPackages.one'
+                                    : 'inPackages.several',
+                            )}
                         />
                     </Panel>
                 )}
@@ -146,12 +154,16 @@ export function DishPage({
                         <DishRow
                             depositMode={settings.ordering.depositMode}
                             dishes={related}
-                            link={linkOf(dish.relatedButton, orderUrl)}
+                            link={linkOf(
+                                dish.relatedButton,
+                                orderUrl,
+                                common('allDishes'),
+                            )}
                             listName={ListName.RelatedProducts}
                             text={dish.relatedText.trim() || undefined}
                             title={
                                 dish.relatedTitle.trim() ||
-                                'Gerelateerde gerechten'
+                                t('related')
                             }
                         />
                     </Panel>

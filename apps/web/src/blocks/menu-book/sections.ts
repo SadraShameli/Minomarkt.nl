@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { getLocale } from 'next-intl/server';
 
 import { type MenuSectionPlace, menuSections } from '~/features/menu/card';
 import type { ContentBlock } from '~/server/content-view';
@@ -22,9 +23,10 @@ export function menuBookOf(
 
 export async function readMenuSections(): Promise<MenuSectionPlace[]> {
     const { menu: record } = await readPageLinks();
-    const [page, menu] = await Promise.all([
+    const [page, menu, locale] = await Promise.all([
         record === null ? null : readPageById(record.id),
         readMenu(),
+        getLocale(),
     ]);
     if (page === null || page.needsPassword || isProblem(menu)) {
         return [];
@@ -32,5 +34,5 @@ export async function readMenuSections(): Promise<MenuSectionPlace[]> {
     const book = menuBookOf(page);
     return book === null
         ? []
-        : menuSections(menu, menuSettings(book), page.address);
+        : menuSections(menu, menuSettings(book), page.address, locale);
 }

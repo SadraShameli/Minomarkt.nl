@@ -5,6 +5,7 @@ import type {
     Package,
 } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     createLoader,
     createSerializer,
@@ -18,6 +19,7 @@ import type { ListChoice } from '~/components/page/list-bar';
 import { drawnDishes, packedDishes } from '~/features/dish';
 import { cleanWord, severalValues } from '~/features/menu/catalogue/selection';
 import { DISH_KINDS } from '~/features/menu/dish-kinds';
+import type { Translator } from '~/lib/i18n/translator';
 import { plainText, plainWords } from '~/lib/plain-words';
 import { routes } from '~/lib/routes';
 
@@ -29,7 +31,6 @@ export const PackagesParameter = {
     Word: '_bundle_search',
 } as const;
 
-const WITHOUT_BURGER = 'Patat en snacks';
 const MOST_IN_BAG = 5;
 
 const EVERYTHING_DRAWN: readonly DrawingName[] = [
@@ -70,6 +71,12 @@ export interface PackagesView {
     readonly packages: readonly Package[];
     readonly page: number;
     readonly word: string;
+}
+
+export interface PackagesWords {
+    readonly common: Translator<'common'>;
+    readonly locale: Locale;
+    readonly t: Translator<'menu'>;
 }
 
 type CategoriesOf = (offered: Package) => readonly Category[];
@@ -131,6 +138,7 @@ function narrowingCategories(
     { categories, packages }: Menu,
     dishes: ReadonlyMap<string, Dish>,
     categoriesOf: CategoriesOf,
+    { locale, t }: PackagesWords,
 ): Pick<PackageChoice, 'drawing' | 'label' | 'value'>[] {
     const hasBurger = packages.some((offered) =>
         dishesOf(offered, dishes).some((dish) => isBurger(dish, categories)),
@@ -146,28 +154,35 @@ function narrowingCategories(
             drawing: drawingOf(kind, hasBurger),
             label:
                 kind === CategoryKind.Burgers && !hasBurger
-                    ? WITHOUT_BURGER
+                    ? t('packages.snacks')
                     : name,
             value: address,
         }))
         .toSorted((one, other) =>
-            one.label.localeCompare(other.label, 'nl', {
+            one.label.localeCompare(other.label, locale, {
                 numeric: true,
                 sensitivity: 'base',
             }),
         );
 }
 
-function adviceFor(word: string, active: readonly string[]): string {
+function adviceFor(
+    word: string,
+    active: readonly string[],
+    t: PackagesWords['t'],
+): string {
     if (word === '') {
-        return 'Kies een ander filter.';
+        return t('advice.filter');
     }
-    return active.length === 0
-        ? 'Probeer een ander woord.'
-        : 'Probeer een ander woord of wis de filters.';
+    return t(active.length === 0 ? 'advice.word' : 'advice.wordOrClear');
 }
 
-export function packagesView(menu: Menu, asked: SearchParams): PackagesView {
+export function packagesView(
+    menu: Menu,
+    asked: SearchParams,
+    words: PackagesWords,
+): PackagesView {
+    const { common, t } = words;
     const values = load({ ...asked });
     const word = cleanWord(values.word);
     const dishes = new Map(menu.dishes.map((dish) => [dish.id, dish]));
@@ -185,7 +200,7 @@ export function packagesView(menu: Menu, asked: SearchParams): PackagesView {
         }),
     );
     const categoriesOf: CategoriesOf = ({ id }) => known.get(id) ?? [];
-    const labels = narrowingCategories(menu, dishes, categoriesOf);
+    const labels = narrowingCategories(menu, dishes, categoriesOf, words);
     const active = values.categories.filter((address) =>
         labels.some(({ value }) => value === address),
     );
@@ -223,13 +238,13 @@ export function packagesView(menu: Menu, asked: SearchParams): PackagesView {
         addresses: Array.from({ length: pages }, (_, index) =>
             addressFor(active, index + 1),
         ),
-        advice: adviceFor(word, active),
+        advice: adviceFor(word, active, t),
         choices: [
             {
                 drawing: DrawingName.Takeaway,
                 isActive: active.length === 0,
                 isAvailable: true,
-                label: 'Alles',
+                label: t('catalogue.everything'),
                 packed: inBag([
                     ...EVERYTHING_DRAWN.filter((name) =>
                         everything.includes(name),
@@ -257,11 +272,10 @@ export function packagesView(menu: Menu, asked: SearchParams): PackagesView {
                 };
             }),
         ],
-        clearLabel:
-            word !== '' && active.length === 0
-                ? 'Wis zoekwoord'
-                : 'Wis filters',
-        count: `${found.length} ${found.length === 1 ? 'pakket' : 'pakketten'}`,
+        clearLabel: common(
+            word !== '' && active.length === 0 ? 'clearWord' : 'clearFilters',
+        ),
+        count: common('count.packages', { count: found.length }),
         isFiltered: word !== '' || active.length > 0,
         packages: found.slice(start, start + MOST_TILES),
         page,

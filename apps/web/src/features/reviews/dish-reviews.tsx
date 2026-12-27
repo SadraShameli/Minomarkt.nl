@@ -1,6 +1,8 @@
 import { dateText, numberText } from '@minomarkt/shared/format';
 import type { Dish, DishReview } from '@minomarkt/shared/shapes/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { Check, Star } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
@@ -9,8 +11,6 @@ import { cn } from '~/lib/utils';
 
 import { ReviewPlace } from './review-place';
 import { STARS } from './review-schema';
-
-const UNKNOWN_NAME = 'Klant';
 
 interface RatingStarsProps {
     readonly label: string;
@@ -46,19 +46,17 @@ export function RatingStars({ label, stars }: RatingStarsProps) {
     );
 }
 
-export function scoreText(average: number): string {
-    return numberText(average, {
-        maximumFractionDigits: 1,
-        minimumFractionDigits: 1,
-    });
-}
-
-export function countText(count: number): string {
-    return `${count} ${count === 1 ? 'beoordeling' : 'beoordelingen'}`;
+export function scoreText(average: number, locale: Locale): string {
+    return numberText(
+        average,
+        { maximumFractionDigits: 1, minimumFractionDigits: 1 },
+        locale,
+    );
 }
 
 function Summary({ average, count }: NonNullable<Dish['rating']>) {
-    const score = scoreText(average);
+    const t = useTranslations('dish.reviews');
+    const score = scoreText(average, useLocale());
 
     return (
         <p className="mb-space-20-24 flex flex-wrap items-center gap-x-space-12-14 gap-y-1.5 font-bold">
@@ -69,20 +67,23 @@ function Summary({ average, count }: NonNullable<Dish['rating']>) {
                 {score}
             </span>
             <RatingStars
-                label={`Gemiddeld ${score} van 5 sterren`}
+                label={t('average', { score })}
                 stars={average}
             />
-            <span>{countText(count)}</span>
+            <span>{t('count', { count })}</span>
         </p>
     );
 }
 
 function Review({ review }: { readonly review: DishReview }) {
+    const t = useTranslations('dish.reviews');
+    const locale = useLocale();
+
     return (
         <Card className="block rounded-corner-28-32 bg-primary-200 px-5 py-4.5 text-primary-950 ring-0 desktop:px-8 desktop:py-7">
             {review.stars !== null && (
                 <RatingStars
-                    label={`${review.stars} van 5 sterren`}
+                    label={t('starsOf', { stars: String(review.stars) })}
                     stars={review.stars}
                 />
             )}
@@ -91,21 +92,21 @@ function Review({ review }: { readonly review: DishReview }) {
             </p>
             <p className="flex flex-wrap items-center gap-x-space-14-16 gap-y-1 text-15-16">
                 <strong className="font-bold">
-                    {review.name || UNKNOWN_NAME}
+                    {review.name || t('unknownName')}
                 </strong>
                 {review.realBuyer && (
                     <span className="inline-flex items-center gap-1.5">
                         <Check className="size-size-16-18" />
-                        Geverifieerde koper
+                        {t('buyer')}
                     </span>
                 )}
                 <time className="ms-auto" dateTime={review.at}>
-                    {dateText(review.at)}
+                    {dateText(review.at, locale)}
                 </time>
             </p>
             {review.answer && (
                 <div className="mt-space-14-16 border-t-2 border-primary-300 pt-space-12-14 text-16-17">
-                    <p className="font-bold">Ons antwoord</p>
+                    <p className="font-bold">{t('answer')}</p>
                     <p className="wrap-break-word whitespace-pre-line">
                         {review.answer}
                     </p>
@@ -121,6 +122,8 @@ export function DishReviews({
     privacyUrl,
     reviews,
 }: DishReviewsProps) {
+    const t = useTranslations('dish.reviews');
+
     return (
         <section
             aria-labelledby="reviews-title"
@@ -133,7 +136,7 @@ export function DishReviews({
                         className="mb-4 text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] desktop:mb-6 desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,14vw)]"
                         id="reviews-title"
                     >
-                        Beoordelingen
+                        {t('title')}
                     </h2>
                 </Enter>
                 {dish.rating && (
@@ -143,9 +146,7 @@ export function DishReviews({
                 )}
                 {reviews.length === 0 ? (
                     <Enter effect="rise">
-                        <p className="mb-space-12-14">
-                            Nog geen beoordelingen. Schrijf de eerste.
-                        </p>
+                        <p className="mb-space-12-14">{t('none')}</p>
                     </Enter>
                 ) : (
                     <ol className="mb-space-12-14 grid gap-space-12-14">
@@ -160,13 +161,7 @@ export function DishReviews({
                 )}
                 <Enter effect="rise">
                     <p className="mb-space-12-14 text-15-16">
-                        Iedereen kan een beoordeling schrijven. We lezen elke
-                        beoordeling voordat deze online komt. Staat er
-                        ‘Geverifieerde koper’ bij, dan hebben we aan de
-                        bestelling gezien dat de schrijver dit gerecht heeft
-                        gekocht. Bij andere beoordelingen is dat niet
-                        gecontroleerd. De score is het gemiddelde van alle
-                        goedgekeurde beoordelingen met sterren.
+                        {t('about')}
                     </p>
                 </Enter>
                 {googleUrl && (
@@ -174,7 +169,7 @@ export function DishReviews({
                         <ArrowLink
                             link={{
                                 opensNewTab: true,
-                                title: 'Beoordeel ons op Google',
+                                title: t('google'),
                                 url: googleUrl,
                             }}
                         />

@@ -26,7 +26,7 @@ function shown(
     values: Readonly<Record<string, unknown>>,
     menu = MENU,
 ): string[] {
-    return cardCategories(menu, menuSettings(book(values))).map(
+    return cardCategories(menu, menuSettings(book(values)), 'nl').map(
         ({ address }) => address,
     );
 }

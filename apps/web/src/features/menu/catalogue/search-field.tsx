@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { useList } from '~/components/page/list';
@@ -12,8 +13,6 @@ import { cn } from '~/lib/utils';
 import { showListStart, useCatalogueWish } from './catalogue-wish';
 import { addressOfSelection, CatalogueParameter, isFixed } from './selection';
 
-export const SEARCH_LABEL = 'Zoek een gerecht';
-
 const ANY_SITE = 'https://shop.example.test';
 const LEAST_KEYBOARD = 100;
 const FIELD = 'input[type=search]';
@@ -23,6 +22,7 @@ export function CatalogueSearch({
 }: {
     readonly className?: string;
 }) {
+    const t = useTranslations('menu.catalogue');
     const { book, isAsking, shown, wished } = useCatalogueWish();
     const keepsCategories = isAsking || isFixed(wished);
     const { pathname, searchParams } = new URL(
@@ -43,7 +43,7 @@ export function CatalogueSearch({
             fields={Object.fromEntries(searchParams)}
             search={{
                 parameter: CatalogueParameter.Word,
-                placeholder: SEARCH_LABEL,
+                placeholder: t('search'),
                 value: shown.word,
             }}
             url={pathname}
@@ -82,6 +82,7 @@ export function BarSearch({
     readonly onClose: (isByKeyboard: boolean) => void;
     readonly takesFocus: boolean;
 }) {
+    const t = useTranslations('menu.catalogue');
     const { choose, wished } = useCatalogueWish();
     const { isWaiting, setTyping } = useList();
     const place = useKeyboardRoom();
@@ -128,7 +129,7 @@ export function BarSearch({
         >
             <CatalogueSearch className="block flex-auto [&_[data-align=inline-end]]:hidden [&_[data-slot=input-group]]:h-(--bar-button) [&_[data-slot=input-group]]:pe-12" />
             <Button
-                aria-label="Zoeken sluiten"
+                aria-label={t('closeSearch')}
                 className="absolute end-2 hover:bg-primary-200 large-text:min-h-touch"
                 onClick={({ detail }) => close(detail === 0)}
                 size="icon-xs"

@@ -1,5 +1,6 @@
 import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
 import { FilterName } from '@minomarkt/shared/shapes/measuring';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { DRAWINGS } from '~/components/drawings';
 import { NamedDrawing } from '~/components/drawings/named-drawing';
@@ -15,8 +16,6 @@ import { Pager } from '~/components/page/pager';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Trail, type TrailLink } from '~/components/page/trail';
 import {
-    COMPOSE_TEXT,
-    HALAL,
     type PickupSettings,
     pickupTexts,
 } from '~/features/dish/page/pickup-texts';
@@ -134,6 +133,8 @@ function PackagesPicker({
     question,
     view,
 }: Pick<PackagesScreenProps, 'question' | 'view'>) {
+    const t = useTranslations('menu.packages');
+
     return (
         <div
             className={cn(
@@ -190,7 +191,7 @@ function PackagesPicker({
                 className="gap-3 [--list-field-hover:var(--color-white)] in-data-[tone=sand]:[--list-field:var(--color-primary-50)] desktop:grid desktop:gap-4"
                 search={{
                     parameter: PackagesParameter.Word,
-                    placeholder: 'Zoek een pakket',
+                    placeholder: t('search'),
                     value: view.word,
                 }}
                 url={routes.packages}
@@ -207,16 +208,22 @@ function PackagesPicker({
 }
 
 function PickupSteps({ settings }: Pick<PackagesScreenProps, 'settings'>) {
-    const { collect, moment } = pickupTexts(settings);
+    const t = useTranslations('dish');
+    const compose = useTranslations('menu.packages')('compose');
+    const { collect, moment } = pickupTexts(settings, t, useLocale());
     const steps = [
         {
             drawing: DrawingName.Takeaway,
-            text: COMPOSE_TEXT,
-            title: 'Stel je pakket samen',
+            text: t('pickup.compose'),
+            title: compose,
         },
         { ...moment, drawing: DrawingName.Clock },
         { ...collect, drawing: DrawingName.Route },
-        { ...HALAL, drawing: DrawingName.Butcher },
+        {
+            drawing: DrawingName.Butcher,
+            text: t('pickup.halal.text'),
+            title: t('pickup.halal.title'),
+        },
     ];
 
     return (
@@ -259,6 +266,8 @@ export function PackagesScreen({
     trail,
     view,
 }: PackagesScreenProps) {
+    const t = useTranslations('menu.packages');
+    const packages = useTranslations('common.package')('title');
     const looks = tilesFor(view.packages.length);
     const tiles = view.packages.flatMap((offered, index) => {
         const look = looks[index];
@@ -287,7 +296,7 @@ export function PackagesScreen({
         <List>
             <Panels>
                 <Panel
-                    aria-label="Pakketten"
+                    aria-label={packages}
                     className="first:pt-[78px] max-desktop:px-3 desktop:first:pt-28"
                 >
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-2 desktop:gap-4 xl:grid-cols-2">
@@ -317,7 +326,7 @@ export function PackagesScreen({
                                     clearLabel={view.clearLabel}
                                     heading={<h2 />}
                                     text={view.advice}
-                                    title="Geen pakketten gevonden"
+                                    title={t('none')}
                                     url={routes.packages}
                                 />
                             ) : (
@@ -326,7 +335,7 @@ export function PackagesScreen({
                             <Pager
                                 addresses={view.addresses}
                                 current={view.page}
-                                label="Paginering van pakketten"
+                                label={t('pages')}
                             />
                         </ListResults>
                     </div>

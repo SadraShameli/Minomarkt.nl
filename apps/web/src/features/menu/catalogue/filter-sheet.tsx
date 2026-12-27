@@ -1,6 +1,7 @@
 'use client';
 
 import { Check, ChevronDown, Plus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 
 import { ListStep, useList, WAITING_FADE } from '~/components/page/list';
@@ -77,6 +78,7 @@ function OptionTile({
 }
 
 function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
+    const t = useTranslations('menu.catalogue');
     const { label, options, parameter } = filter;
     const [isOpen, setIsOpen] = useState(false);
     const id = useId();
@@ -113,8 +115,8 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
                 >
                     <span className="link-line">
                         {isOpen
-                            ? 'Toon minder ingrediënten'
-                            : `Toon alle ${options.length} ingrediënten`}
+                            ? t('fewerIngredients')
+                            : t('allIngredients', { count: options.length })}
                     </span>
                     <ChevronDown className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none" />
                 </Button>
@@ -124,6 +126,8 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
 }
 
 export function FilterSheet({ count, filters, isOpen }: FilterSheetProps) {
+    const t = useTranslations('menu.catalogue');
+    const common = useTranslations('common');
     const { choose, setFilterOpen, wished } = useCatalogueWish();
     const { isWaiting } = useList();
     const title = useRef<HTMLHeadingElement>(null);
@@ -152,7 +156,7 @@ export function FilterSheet({ count, filters, isOpen }: FilterSheetProps) {
                         ref={title}
                         tabIndex={-1}
                     >
-                        Filters
+                        {t('filters')}
                     </SheetTitle>
                 </SheetHeader>
                 <SheetBody>
@@ -182,7 +186,9 @@ export function FilterSheet({ count, filters, isOpen }: FilterSheetProps) {
                         size="none"
                         variant="plain"
                     >
-                        <span className="link-line">Wis filters</span>
+                        <span className="link-line">
+                            {common('clearFilters')}
+                        </span>
                     </Button>
                     <Button
                         className="flex-1 max-[380px]:min-w-0 max-[380px]:px-[9px] max-[380px]:text-[15px] large-text:flex-none"

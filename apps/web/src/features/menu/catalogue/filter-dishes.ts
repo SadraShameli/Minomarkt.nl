@@ -5,6 +5,9 @@ import {
     DishLabel,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
+
+import type { Translator } from '~/lib/i18n/translator';
 
 import {
     CatalogueParameter,
@@ -42,10 +45,13 @@ export interface DishSlice {
 const DISHES_PER_PAGE = 12;
 const MOST_INGREDIENTS = 16;
 
-export const LABEL_NAMES: Readonly<Record<DishLabel, string>> = {
-    [DishLabel.Vegetarian]: 'Vegetarisch',
-    [DishLabel.Spicy]: 'Pittig',
-};
+export type LabelTranslator = Translator<'common.dish.labels'>;
+
+export interface FilterWords {
+    readonly labels: LabelTranslator;
+    readonly locale: Locale;
+    readonly t: Translator<'menu.catalogue'>;
+}
 
 type Categories = Menu['categories'];
 
@@ -155,6 +161,7 @@ export function dishCountText(
     count: number,
     chosen: readonly string[],
     categories: Categories,
+    t: Translator<'common.count'>,
 ): string {
     const isDrinks =
         chosen.length > 0 &&
@@ -165,10 +172,10 @@ export function dishCountText(
                     category.kind === CategoryKind.Drinks,
             ),
         );
-    const [one, several] = isDrinks
-        ? ['drank', 'dranken']
-        : ['gerecht', 'gerechten'];
-    return `${count === 0 ? 'Geen' : count} ${count === 1 ? one : several}`;
+    if (count === 0) {
+        return t(isDrinks ? 'noDrinks' : 'noDishes');
+    }
+    return t(isDrinks ? 'drinks' : 'dishes', { count });
 }
 
 function countsOf(values: readonly string[]): Map<string, number> {
@@ -182,6 +189,7 @@ function countsOf(values: readonly string[]): Map<string, number> {
 function labelOptions(
     found: readonly Dish[],
     { labels, place }: Selection,
+    t: LabelTranslator,
 ): FilterOption[] {
     return Object.values(DishLabel)
         .filter(
@@ -193,7 +201,7 @@ function labelOptions(
         .map((label) => ({
             address: LABEL_PLACES[label].address,
             isFolded: false,
-            name: LABEL_NAMES[label],
+            name: t(label),
         }));
 }
 
@@ -215,6 +223,7 @@ function ingredientOptions(
     found: readonly Dish[],
     chosen: readonly string[],
     terms: Menu['terms'],
+    locale: Locale,
 ): FilterOption[] {
     const counts = countsOf(
         found.flatMap((dish) => termsOf(dish, TermKind.Ingredient)),
@@ -237,7 +246,9 @@ function ingredientOptions(
             name,
         }))
         .toSorted((one, other) =>
-            one.name.localeCompare(other.name, 'nl', { sensitivity: 'base' }),
+            one.name.localeCompare(other.name, locale, {
+                sensitivity: 'base',
+            }),
         );
 }
 
@@ -245,17 +256,18 @@ export function catalogueFilters(
     searched: readonly Dish[],
     selection: Selection,
     { categories, terms }: Menu,
+    { labels, locale, t }: FilterWords,
 ): CatalogueFilter[] {
     const without = (change: Partial<Selection>): Dish[] =>
         filterDishes(searched, { ...selection, ...change }, categories);
     const filters: CatalogueFilter[] = [
         {
-            label: 'Voorkeur',
-            options: labelOptions(without({}), selection),
+            label: t('preference'),
+            options: labelOptions(without({}), selection, labels),
             parameter: CatalogueParameter.Labels,
         },
         {
-            label: 'Categorie',
+            label: t('category'),
             options: categoryOptions(
                 without({ categories: [] }),
                 selection.categories,
@@ -264,11 +276,12 @@ export function catalogueFilters(
             parameter: CatalogueParameter.Categories,
         },
         {
-            label: 'Ingrediënten',
+            label: t('ingredients'),
             options: ingredientOptions(
                 without({ ingredients: [] }),
                 selection.ingredients,
                 terms,
+                locale,
             ),
             parameter: CatalogueParameter.Ingredients,
         },

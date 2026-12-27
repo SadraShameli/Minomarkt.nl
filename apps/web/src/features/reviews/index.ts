@@ -1,1 +1,1 @@
-export { countText, DishReviews, RatingStars, scoreText } from './dish-reviews';
+export { DishReviews, RatingStars, scoreText } from './dish-reviews';

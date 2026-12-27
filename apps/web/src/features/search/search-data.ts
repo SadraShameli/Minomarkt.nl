@@ -8,6 +8,7 @@ import {
     type Photo,
 } from '@minomarkt/shared/shapes/catalogue';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
+import { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import * as z from 'zod';
 
@@ -141,14 +142,16 @@ export const readSearchData = cache(async (): Promise<SearchData> => {
 
 export const readSearchCategories = cache(
     async (): Promise<SearchCategory[]> => {
-        const [menu, { order }] = await Promise.all([
+        const [menu, { order }, t, words] = await Promise.all([
             readMenuOrNothing(),
             readPageLinks(),
+            getTranslations('common.count'),
+            getTranslations('menu.catalogue'),
         ]);
         const orderPage = order?.address ?? USUAL_ADDRESSES.order;
-        const [, ...rows] = categoryRows(menu, listedDishes(menu));
+        const [, ...rows] = categoryRows(menu, listedDishes(menu), words);
         const cards = rows.map(({ categories, count, name, photo }) => ({
-            count: dishCountText(count, categories, menu.categories),
+            count: dishCountText(count, categories, menu.categories, t),
             name,
             photo,
             url: addressOfSelection(inCategories(EVERYTHING, categories), {

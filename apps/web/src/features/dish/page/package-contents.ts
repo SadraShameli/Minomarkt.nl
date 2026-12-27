@@ -5,7 +5,11 @@ import type {
 } from '@minomarkt/shared/shapes/catalogue';
 
 import { DrawingName } from '~/components/drawings/names';
-import { DISH_KINDS, type DishKind } from '~/features/menu/dish-kinds';
+import {
+    DISH_KINDS,
+    type DishKind,
+    type DishWord,
+} from '~/features/menu/dish-kinds';
 
 export interface PackedDish {
     readonly dish: Dish;
@@ -15,27 +19,28 @@ export interface PackedDish {
 }
 
 export interface DrawnDishes {
+    readonly count: number;
     readonly drawing: DrawingName;
-    readonly label: string;
     readonly pieces: number;
+    readonly word: DishWord;
 }
 
 interface CountedKind extends DishKind {
-    readonly words: NonNullable<DishKind['words']>;
+    readonly word: DishWord;
 }
 
 const UNKNOWN_DISH: CountedKind = {
     drawing: DrawingName.DishPlatter,
     test: /./,
-    words: { many: 'gerechten', one: 'gerecht' },
+    word: 'dish',
 };
 
 const PIECES_IN_ADDRESS = /-(\d+)-st$/;
 const PIECES_IN_TEXT = /^(\d+)\s/;
-const SENTENCE_END = /(?<=[.!?])\s+/u;
+const SENTENCE_END = /(?<=[.!?؟])\s+/u;
 
 function isCounted(kind: DishKind): kind is CountedKind {
-    return kind.words !== null;
+    return kind.word !== null;
 }
 
 function kindOf(
@@ -62,13 +67,6 @@ function piecesIn({ address, text }: Dish, { drawing }: CountedKind): number {
         PIECES_IN_ADDRESS.exec(address) ??
         (drawing === DrawingName.Nuggets ? PIECES_IN_TEXT.exec(text) : null);
     return Math.max(1, Number(counted?.[1] ?? 1));
-}
-
-function labelOf({ drawing, words }: CountedKind, count: number): string {
-    const { many, one } = words;
-    return drawing === DrawingName.Nuggets && count === 1
-        ? one
-        : `${count} ${count === 1 ? one : many}`;
 }
 
 export function packedDishes(
@@ -100,9 +98,10 @@ export function drawnDishes(
         }
     }
     return Array.from(counts, ([kind, { count, pieces }]) => ({
+        count,
         drawing: kind.drawing,
-        label: labelOf(kind, count),
         pieces,
+        word: kind.word,
     }));
 }
 

@@ -5,7 +5,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
@@ -70,10 +70,12 @@ function linksIn(items: readonly MenuItemView[]): GroupLink[] {
 }
 
 export const readCatalogueBase = cache(async () => {
-    const [menu, links, redirects] = await Promise.all([
+    const [menu, links, redirects, t, locale] = await Promise.all([
         readMenu(),
         readPageLinks(),
         readRedirects(),
+        getTranslations('menu'),
+        getLocale(),
     ]);
     if (isProblem(menu)) {
         throw new Error(`The menu gave no answer: ${menu.code}`);
@@ -85,9 +87,9 @@ export const readCatalogueBase = cache(async () => {
             : [],
     );
     return {
-        book: catalogueBook(menu, moved, orderPage),
+        book: catalogueBook(menu, moved, orderPage, locale),
         menu,
-        orderPageName: links.order?.name ?? 'Eten bestellen',
+        orderPageName: links.order?.name ?? t('orderPage'),
     };
 });
 
@@ -97,9 +99,10 @@ export async function readCatalogue({
     path,
     place,
 }: CatalogueQuestion): Promise<CatalogueView> {
-    const [{ book, menu, orderPageName }, menus] = await Promise.all([
+    const [{ book, menu, orderPageName }, menus, t] = await Promise.all([
         readCatalogueBase(),
         readMenus(),
+        getTranslations('menu.catalogue'),
     ]);
     const selection = selectionOf(asked, place, book);
     const listed = listedDishes(menu, firstCategoryIds);
@@ -131,7 +134,7 @@ export async function readCatalogue({
     return {
         book,
         found,
-        groups: categoryGroups(menu, listed, linksIn(menus.main), book),
+        groups: categoryGroups(menu, listed, linksIn(menus.main), book, t),
         isAnswered,
         listed,
         menu,
