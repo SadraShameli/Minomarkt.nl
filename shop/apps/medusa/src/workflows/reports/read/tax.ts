@@ -414,11 +414,3 @@ export async function readTax(
     });
     return { differences, view };
 }
-
-export async function readTaxReport(
-    scope: MedusaContainer,
-    period: Period,
-    now: Date = new Date(),
-): Promise<ReportView> {
-    return (await readTax(scope, period, now)).view;
-}

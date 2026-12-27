@@ -35,7 +35,6 @@ export {
     cartLineItem,
     cartPackageItem,
     dishItem,
-    packageItem,
 } from './items';
 export { LinkClicks } from './link-clicks';
 export { measureOpenedCard, startListsAgain, watchCard } from './list-views';

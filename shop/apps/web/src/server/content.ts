@@ -161,8 +161,6 @@ const TopicRow = z.object({
     name: z.string(),
 });
 
-const GroupRow = z.object({ id: Key, name: z.string() });
-
 const QuestionRow = z.object({
     answer: z.unknown().optional(),
     group: z.unknown().optional(),
@@ -656,10 +654,6 @@ export const readArticle = cache((address: string) =>
     readOneArticle((article) => article.address === address),
 );
 
-export const readArticleById = cache((id: Id) =>
-    readOneArticle((article) => article.id === id),
-);
-
 export const readTopics = cache(async (): Promise<TopicView[]> => {
     const rows = await readRows(
         { collection: 'topics', sort: BY_HAND },
@@ -672,10 +666,6 @@ export const readTopics = cache(async (): Promise<TopicView[]> => {
         searchTitle: meta.title,
     }));
 });
-
-export const readQuestionGroups = cache(() =>
-    readRows({ collection: 'question-groups', sort: BY_HAND }, GroupRow),
-);
 
 export const readQuestions = cache(async (): Promise<QuestionView[]> => {
     const rows = await readLiveRows(

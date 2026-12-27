@@ -3,7 +3,7 @@ import type {
     CartPackage,
     CartView,
 } from '@minomarkt/shared/shapes/cart';
-import type { DishCard, Package } from '@minomarkt/shared/shapes/catalogue';
+import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
 
 import { divideAmount } from '@minomarkt/money';
@@ -14,7 +14,6 @@ type MeasuredDish = Pick<
     DishCard,
     'googleId' | 'name' | 'offer' | 'priceCents'
 >;
-type MeasuredPackage = Pick<Package, 'googleId' | 'name' | 'priceCents'>;
 type MeasuredLine = Pick<
     CartLine,
     'googleId' | 'name' | 'pieceCents' | 'pieces'
@@ -36,18 +35,6 @@ export function dishItem(dish: MeasuredDish, quantity = 1): MeasuredItem {
         googleId: dish.googleId,
         name: dish.name,
         priceCents: dish.offer?.priceCents ?? dish.priceCents ?? 0,
-        quantity,
-    };
-}
-
-export function packageItem(
-    offered: MeasuredPackage,
-    quantity = 1,
-): MeasuredItem {
-    return {
-        googleId: `${PACKAGE_START}${offered.googleId}`,
-        name: offered.name,
-        priceCents: offered.priceCents ?? 0,
         quantity,
     };
 }

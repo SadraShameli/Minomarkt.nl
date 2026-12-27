@@ -59,7 +59,7 @@ Dashboard, Telegram, reports and commands read only through these. Each gets `sc
 | `readOwnerFigures` | P19 | `workflows/reports/read/owner-figures.ts` | Day, week or month | `ReportView` | Cijfers, Telegram, job |
 | `readMorningReport`, `readEveningReport` | P19 | `workflows/reports/read/morning.ts`, `evening.ts` | Moment | `ReportView` | Jobs, Telegram, Cijfers |
 | `readPointsFigures`, `readDeposits`, `readPreorders`, `readReviewFigures` | P19 | `workflows/reports/read/points.ts`, `deposits.ts`, `preorders.ts`, `reviews.ts` | Period, category | `ReportView`. For points the same file also has `readPointsFacts`: the same figures with the id of each customer, for the buttons in Telegram | Cijfers, Telegram, P28 |
-| `readStandardReport`, `readTaxReport`, `compareWithMollie` | P19 | `workflows/reports/read/standard/`, `tax.ts`, `mollie.ts` | Name, period, sorting | `ReportView` | Cijfers, Btw, files |
+| `readStandardReport`, `readTax`, `compareWithMollie` | P19 | `workflows/reports/read/standard/`, `tax.ts`, `mollie.ts` | Name, period, sorting | `ReportView` | Cijfers, Btw, files |
 | `findPeople`, `readPerson`, `readPersonOrders`, `readPointsHistory` | P21 | `workflows/customers/read/find-people.ts`, `person.ts`, `person-orders.ts`, `points-history.ts` | Words; customer id or guest key; page | `PersonForStaff`, orders, entries | Klantgegevens, widgets, Telegram, P28 |
 | `readCoupons` | P21 | `workflows/customers/read/coupons.ts` | State, page | Coupons with state and use | Kortingscodes, Telegram, P28 |
 | `readSearchWords` | P19 | `workflows/reports/read/search-words.ts` | Period of 1 to 90 days | `ReportView`: words searched most, and words without a result | Cijfers, files |
@@ -119,7 +119,7 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `requireStaff` | `modules/staff/access/require-staff.ts` | `(scope, auth, action?) => Promise<StaffPerson>`. Not signed in, removed or an old session: Medusa's own 401. `second_step_needed` without a second step, `not_allowed` for a wrong role, which it also writes in the log |
 | `requireStaffSettingUp` | Same file | `(scope, auth) => Promise<StaffPerson>`. The same without the need for a second step, for the addresses under "Setting up" |
 | `requireRole`, `hasRole` | Same file | `(scope, person, action, channel) => Promise<StaffPerson>`, writes a refusal in the log; `(person, role) => boolean` |
-| `requireTelegramPerson`, `readTelegramPerson` | `modules/staff/access/telegram-person.ts` | `(scope, chatId, userId, bot) => Promise<StaffPerson>`, or `not_allowed`; the second, with the same input, gives `{ person, refusal }`, with `not_linked` or `chat_off` as refusal |
+| `readTelegramPerson` | `modules/staff/access/telegram-person.ts` | `(scope, chatId, userId, bot)` gives `{ person, refusal }`, with `not_linked` or `chat_off` as refusal |
 | `requireStation`, `requireOwnJob` | `modules/staff/access/print-station.ts` | `(scope, id, key) => Promise<{ id, name, paper }>`, or the same 401 for every reason; `(scope, stationId, jobId) => Promise<void>`, or `not_possible_now` |
 | `isSameSecret` | `lib/same-secret.ts` | `(given, expected) => boolean`, in constant time. An empty secret is never the same |
 | `requireCustomer` | `modules/people/access/require-customer.ts` | `(scope, auth) => Promise<{ customerId }>`. Compares the token with `sessions_valid_after` |

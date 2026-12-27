@@ -14,7 +14,7 @@ grammY receives Telegram's messages and calls Telegram. Our own code is only wha
 | Forms in several steps | `@grammyjs/conversations` 2.1.1, storage of type `key` with own `getStorageKey`, `version` and `prefix` | [Conversations](https://grammy.dev/plugins/conversations) |
 | "Too many requests" | `@grammyjs/auto-retry` 2.0.2 with `maxDelaySeconds` 20 and `rethrowHttpErrors` on | Its type file: without that option it repeats a call that may have arrived |
 | Sending alerts and reports, once-only, trying again | `raiseAlert`, `queueMessage`, table `message`, provider `telegram-chat`, `listen` | [P04](../005-messages-base/plan.md) |
-| Who may do what, confirmations, action log, limits | `requireTelegramPerson`, `askConfirmation`, `useConfirmation`, `cancelConfirmation`, the action log, `LIMITS` | [P03](../004-access/plan.md) |
+| Who may do what, confirmations, action log, limits | `readTelegramPerson`, `askConfirmation`, `useConfirmation`, `cancelConfirmation`, the action log, `LIMITS` | [P03](../004-access/plan.md) |
 | One after the other per person | Medusa's Locking Module, `telegram:<chat>:<user>` | Already used for orders |
 | Timed work | `defineJob` | P04 |
 | Pattern for order messages | Medusa's official Slack guide | [research.md](../001-nextjs-shop/research.md), section 2 |

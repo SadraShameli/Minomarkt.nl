@@ -84,10 +84,6 @@ export function grossOfLine(line: AmountsLine): number {
     return priceOfPiece(line) * line.pieces;
 }
 
-export function goodsAmount(lines: readonly AmountsLine[]): number {
-    return sum(lines.map(grossOfLine));
-}
-
 function readDiscounts({
     lines,
     discountsAsAdded,

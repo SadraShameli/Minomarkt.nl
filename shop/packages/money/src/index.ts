@@ -2,7 +2,6 @@ export {
     type AmountsInput,
     type AmountsLine,
     calculateAmounts,
-    goodsAmount,
     priceOfPiece,
     type SpentPoints,
 } from './calculate-amounts.ts';

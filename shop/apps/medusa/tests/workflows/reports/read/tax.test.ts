@@ -14,7 +14,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Period } from '~/workflows/reports/read/period';
 import {
     readTax,
-    readTaxReport,
 } from '~/workflows/reports/read/tax';
 import { CheckedAmount } from '~/workflows/reports/read/tax-check';
 import {
@@ -89,8 +88,11 @@ function shopOf(
     } as unknown as MedusaContainer;
 }
 
-function report(orders: readonly PretendOrder[], period: Period = JANUARY) {
-    return readTaxReport(shopOf(orders), period, NOW);
+async function report(
+    orders: readonly PretendOrder[],
+    period: Period = JANUARY,
+) {
+    return (await readTax(shopOf(orders), period, NOW)).view;
 }
 
 const low = (cents: number, vatCents: number, more: object = {}) => ({

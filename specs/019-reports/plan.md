@@ -78,7 +78,7 @@ So P17 shows any report with one function, and the files have one layout. A repo
 | `readSearchWords` | 1 to 90 days | Owner | Page "Cijfers", files |
 | `readOrderExport` | Period, date, states; 500 orders at a time | Owner | The file with all orders |
 | `readStandardReport` | Name, period, date, compare, sorting | Owner | Page, files |
-| `readTaxReport` | Period | Owner | Page "Btw", files |
+| `readTax` | Period | Owner | Page "Btw", files |
 | `compareWithMollie` | Period | Owner | Page "Btw" |
 
 Names and files are fixed in [between-parts.md](../001-nextjs-shop/contracts/between-parts.md#shared-read-functions). For "what is off" the morning report uses `readAvailability` of P10.

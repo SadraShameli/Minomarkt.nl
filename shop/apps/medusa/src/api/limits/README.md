@@ -17,7 +17,7 @@ Most limits count by address: they stand in the row of `api/rules/<part>.ts`, an
 | `AccountMailTotal` | P14 | Everybody together | Before a mail about an account is queued. Never for a mail about an order |
 | `RegisterIp` | P14, `finish-sign-in` | Visitor, from `readVisitor(request, rule address)` | Before `createCustomerAccountWorkflow`, whichever way the account is made. For staff it counts by address |
 | `StaffPasswordMail` | P28, `workflows/staff/may-send-password-link.ts` | Id of the staff member | Before a password link is queued for them |
-| `AdminInteraction` | P17, `telegram/access.ts` | `<staff id>\|telegram\|<command or button>` | After `requireTelegramPerson`, before a command or button runs. In the dashboard it counts by address |
+| `AdminInteraction` | P17, `telegram/access.ts` | `<staff id>\|telegram\|<command or button>` | After `readTelegramPerson`, before a command or button runs. In the dashboard it counts by address |
 | `AdminPersonalData` | P17, `telegram/access.ts` | `<staff id>\|telegram\|<screen>` | Before a screen with personal data is read. In the dashboard it counts by address |
 
 ## Addresses that count nothing

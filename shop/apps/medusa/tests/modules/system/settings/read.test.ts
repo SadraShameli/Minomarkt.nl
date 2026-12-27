@@ -7,10 +7,6 @@ import {
     readKey,
     readSettings,
 } from '~/modules/system/settings/read';
-import {
-    readKeyAtStart,
-    readSettingsAtStart,
-} from '~/modules/system/settings/read-at-start';
 import type { SettingRow } from '~/modules/system/settings/row';
 
 const MAIN_KEY = 'invented-settings-key-for-the-tests-only';
@@ -214,41 +210,5 @@ describe('reading a key', () => {
         state.isMedusaReady = true;
         await readKey('google', 'refreshToken');
         expect(run).toHaveBeenCalledOnce();
-    });
-});
-
-describe('reading before Medusa starts', () => {
-    it('reads content and key and closes the connection', async () => {
-        store({
-            google: {
-                content: { customerClientId: 'client.example.test' },
-                encrypted_keys: { customerClientSecret: encryptText('secret') },
-            },
-        });
-        expect(await readSettingsAtStart('google')).toMatchObject({
-            customerClientId: 'client.example.test',
-        });
-        expect(await readKeyAtStart('google', 'customerClientSecret')).toEqual({
-            ok: true,
-            value: 'secret',
-        });
-        expect(destroy).toHaveBeenCalledTimes(2);
-    });
-
-    it('gives the start values in a database without tables', async () => {
-        readRow.mockRejectedValue(
-            Object.assign(new Error('no table'), { code: '42P01' }),
-        );
-        expect(await readSettingsAtStart('errors')).toMatchObject({
-            enabled: true,
-        });
-    });
-
-    it('stops when the database does not answer', async () => {
-        readRow.mockRejectedValue(new Error('invented fault'));
-        await expect(readSettingsAtStart('errors')).rejects.toThrow(
-            'invented fault',
-        );
-        expect(destroy).toHaveBeenCalledOnce();
     });
 });

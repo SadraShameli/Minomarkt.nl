@@ -1,14 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { readProblem } from '~/lib/problem';
 import { isSameSecret } from '~/lib/same-secret';
-import {
-    readTelegramPerson,
-    requireTelegramPerson,
-} from '~/modules/staff/access/telegram-person';
+import { readTelegramPerson } from '~/modules/staff/access/telegram-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 
@@ -72,9 +67,10 @@ beforeEach(() => {
 
 describe('a person in Telegram', () => {
     it('is known when the account is linked and the chat is on', async () => {
-        expect(await requireTelegramPerson(scope, KITCHEN, LINKED, BOT)).toEqual(
-            PERSON,
-        );
+        expect(await readTelegramPerson(scope, KITCHEN, LINKED, BOT)).toEqual({
+            person: PERSON,
+            refusal: null,
+        });
     });
 
     it.each([
@@ -86,13 +82,6 @@ describe('a person in Telegram', () => {
             person: null,
             refusal,
         });
-        const error: unknown = await requireTelegramPerson(
-            scope,
-            chat,
-            user,
-            BOT,
-        ).catch((thrown: unknown) => thrown);
-        expect(readProblem(error)?.code).toBe(ProblemCode.NotAllowed);
     });
 
     it('is refused in a chat that is on for another bot', async () => {
@@ -102,7 +91,7 @@ describe('a person in Telegram', () => {
     });
 
     it('is refused at the next message after being switched off', async () => {
-        await requireTelegramPerson(scope, KITCHEN, LINKED, BOT);
+        await readTelegramPerson(scope, KITCHEN, LINKED, BOT);
         isPersonOn = false;
         expect(await readTelegramPerson(scope, KITCHEN, LINKED, BOT)).toEqual({
             person: null,

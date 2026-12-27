@@ -17,7 +17,6 @@ import {
     cartLineItem,
     cartPackageItem,
     dishItem,
-    packageItem,
 } from '~/features/measuring/items';
 
 const { measure } = vi.hoisted(() => ({ measure: vi.fn() }));
@@ -46,11 +45,6 @@ const emptyCart = {
     lines: [],
     packages: [],
     amounts: { total: { netCents: 0 } },
-};
-const offeredPackage = {
-    googleId: '7',
-    name: 'Samen eten',
-    priceCents: 2500,
 };
 const dish = {
     googleId: '101',
@@ -106,12 +100,6 @@ describe('dishes and packages', () => {
     });
 
     it('makes a package one item with its own number', () => {
-        expect(packageItem(offeredPackage)).toEqual({
-            googleId: 'bundle_7',
-            name: 'Samen eten',
-            priceCents: 2500,
-            quantity: 1,
-        });
         expect(cartPackageItem(ordered, 1)).toEqual({
             googleId: 'bundle_7',
             name: 'Samen eten',
