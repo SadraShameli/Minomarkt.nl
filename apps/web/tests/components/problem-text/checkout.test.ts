@@ -39,7 +39,7 @@ const TEXTS: readonly [ShopProblem, object][] = [
         {
             code: 'cart_already_ordered',
             values: {
-                address: '/afrekenen/bestelling-ontvangen/1042/?key=test',
+                address: '/afrekenen/bestelling-ontvangen/1042/?code=test',
             },
         },
         { place: 'page', text: 'Je hebt deze bestelling al geplaatst.' },

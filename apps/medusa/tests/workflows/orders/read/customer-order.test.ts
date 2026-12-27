@@ -268,8 +268,8 @@ describe('an order as its customer sees it', () => {
         const { address, againAddress, paidAt, ...view } = order;
         expect(OrderView.parse(view)).toEqual(view);
         expect({ address, againAddress, paidAt }).toEqual({
-            address: '/afrekenen/bestelling-ontvangen/1042/?key=secret-key',
-            againAddress: '/account/opnieuw/?order=1042&key=secret-key',
+            address: '/afrekenen/bestelling-ontvangen/1042/?code=secret-key',
+            againAddress: '/account/opnieuw/?bestelling=1042&code=secret-key',
             paidAt: '2027-01-09T16:01:00.000Z',
         });
     });

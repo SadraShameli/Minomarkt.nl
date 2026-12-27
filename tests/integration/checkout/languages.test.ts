@@ -94,7 +94,7 @@ async function orderIn(language: Locale) {
     const key = new URL(
         placed.address,
         'https://site.example.test',
-    ).searchParams.get('key');
+    ).searchParams.get('code');
     const look = async (): Promise<OrderView> => {
         const seen = await send(
             Locale.Dutch,

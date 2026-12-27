@@ -65,10 +65,10 @@ describe('start', () => {
     });
 
     it('keeps the page to come back to', () => {
-        const cookie = startFrom('?return=/menu-tv/?theme=dark').cookies.get(
+        const cookie = startFrom('?return=/menu-tv/?thema=donker').cookies.get(
             '__Host-staff_state',
         );
-        expect(cookie?.value.slice(43)).toBe('/menu-tv/?theme=dark');
+        expect(cookie?.value.slice(43)).toBe('/menu-tv/?thema=donker');
     });
 });
 
@@ -102,11 +102,11 @@ describe('callback', () => {
         const response = await comeBack(
             returnWith(
                 `?code=code&state=${STATE}`,
-                `${STATE}${encodeURIComponent('/menu-tv/?theme=dark')}`,
+                `${STATE}${encodeURIComponent('/menu-tv/?thema=donker')}`,
             ),
         );
         expect(response.headers.get('location')).toBe(
-            `${SITE}/menu-tv/?theme=dark`,
+            `${SITE}/menu-tv/?thema=donker`,
         );
     });
 

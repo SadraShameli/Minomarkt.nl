@@ -36,7 +36,7 @@ vi.mock('~/server/shop', () => ({
     setDetails,
 }));
 
-const ADDRESS = '/afrekenen/bestelling-ontvangen/1/?key=abc';
+const ADDRESS = '/afrekenen/bestelling-ontvangen/1/?code=abc';
 const MOLLIE = 'https://www.mollie.com/checkout/example';
 const SENT = {
     agreedChanges: [],

@@ -120,11 +120,11 @@ describe('the address of a refund receipt', () => {
     it('keeps the key of the order and names the receipt', () => {
         expect(
             receiptAddress(
-                '/afrekenen/bestelling-ontvangen/1042/?key=a%2Bb',
+                '/afrekenen/bestelling-ontvangen/1042/?code=a%2Bb',
                 'doc_1',
             ),
         ).toBe(
-            '/afrekenen/bestelling-ontvangen/1042/bon/?key=a%2Bb&document=doc_1',
+            '/afrekenen/bestelling-ontvangen/1042/bon/?code=a%2Bb&document=doc_1',
         );
     });
 });

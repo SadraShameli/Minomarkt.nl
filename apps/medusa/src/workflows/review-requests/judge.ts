@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { LinkAddress } from '@minomarkt/emails/lib/addresses';
+import { LinkParameter } from '@minomarkt/shared/link-parameters';
 import { shownAddress } from '@minomarkt/shared/placed';
 import type { ReviewsSettings } from '@minomarkt/shared/settings/reviews';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -29,7 +30,7 @@ export function stopAddresses(accessKey: string): {
     readonly stopAddress: LinkAddress;
     readonly stopAtOnceAddress: LinkAddress;
 } {
-    const key = new URLSearchParams({ key: accessKey });
+    const key = new URLSearchParams({ [LinkParameter.Key]: accessKey });
     return {
         stopAddress: `/afmelden/?${key}`,
         stopAtOnceAddress: `/api/afmelden?${key}`,
@@ -40,7 +41,10 @@ export function dishesToReview(
     { lines }: Pick<CustomerOrder, 'lines'>,
     accessKey: string,
 ) {
-    const parts = new URLSearchParams({ ...FROM_THE_MAIL, key: accessKey });
+    const parts = new URLSearchParams({
+        ...FROM_THE_MAIL,
+        [LinkParameter.Key]: accessKey,
+    });
     const visible = new Map(
         lines.flatMap(({ address, dishId, localAddress, name, photo }) =>
             address === null || dishId === null

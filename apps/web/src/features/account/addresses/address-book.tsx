@@ -24,6 +24,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
+import { Parameter } from '~/lib/parameters';
 import { cn } from '~/lib/utils';
 
 import { AddressCard } from './address-card';
@@ -32,7 +33,7 @@ import { FocusOpenedTitle } from './opened-title';
 import { OpeningLink } from './opening-link';
 
 const TITLE_ID = 'addresses-title';
-const NEW_ADDRESS = `${accountAddress(AccountSection.Addresses)}?add=1`;
+const NEW_ADDRESS = `${accountAddress(AccountSection.Addresses)}?${Parameter.Add}=1`;
 const FOCUSED = 'scroll-mt-below-97-112 outline-none';
 
 interface AddressBookProps {
@@ -151,8 +152,9 @@ export function AddressBook({
     showsPoints,
 }: AddressBookProps) {
     const { addresses, id: owner } = customer;
-    const edited = addresses.find(({ id }) => id === asked.edit) ?? null;
-    const hasForm = edited !== null || asked.add !== undefined;
+    const edited =
+        addresses.find(({ id }) => id === asked[Parameter.Edit]) ?? null;
+    const hasForm = edited !== null || asked[Parameter.Add] !== undefined;
     const overview =
         addresses.length === 0 ? (
             <NoAddresses key="none" />

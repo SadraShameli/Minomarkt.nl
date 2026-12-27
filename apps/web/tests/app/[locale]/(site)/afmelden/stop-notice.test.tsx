@@ -24,16 +24,24 @@ afterEach(() => {
 });
 
 describe('the stop page', () => {
-    it('stops only after the button', async () => {
-        sendRefusal.mockResolvedValue({ received: true });
-        render(<StopNotice link={LINK} />);
-        expect(sendRefusal).not.toHaveBeenCalled();
-        press();
-        expect(
-            await screen.findByRole('heading', { name: 'Je bent afgemeld' }),
-        ).toBeDefined();
-        expect(sendRefusal).toHaveBeenCalledExactlyOnceWith(LINK);
-    });
+    it.each([RefusalKind.Review, RefusalKind.Reminder] as const)(
+        'stops only a %s, and only after the button',
+        async (kind) => {
+            sendRefusal.mockResolvedValue({ received: true });
+            render(<StopNotice link={{ ...LINK, kind }} />);
+            expect(sendRefusal).not.toHaveBeenCalled();
+            press();
+            expect(
+                await screen.findByRole('heading', {
+                    name: 'Je bent afgemeld',
+                }),
+            ).toBeDefined();
+            expect(sendRefusal).toHaveBeenCalledExactlyOnceWith({
+                ...LINK,
+                kind,
+            });
+        },
+    );
 
     it('says that a link does not work', async () => {
         sendRefusal.mockResolvedValue({

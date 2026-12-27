@@ -14,7 +14,8 @@ import { askOrder } from '~/features/order/ask-order';
 import { AfterPress } from '~/features/order/press-answer';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
-const PRIVATE_PAGE = '/afrekenen/bestelling-ontvangen/1001/?key=invented-key-1';
+const PRIVATE_PAGE =
+    '/afrekenen/bestelling-ontvangen/1001/?code=invented-key-1';
 const PRESS = 'invented-press-1';
 const PLACED = {
     address: PRIVATE_PAGE,

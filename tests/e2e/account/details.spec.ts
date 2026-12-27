@@ -16,7 +16,7 @@ const SMALLEST_SCREEN = 320;
 const PAGES = [
     '/account/',
     '/account/adres/',
-    '/account/adres/?add=1',
+    '/account/adres/?nieuw=1',
     '/account/bestellingen/',
     DETAILS,
     '/account/loyaliteit/',

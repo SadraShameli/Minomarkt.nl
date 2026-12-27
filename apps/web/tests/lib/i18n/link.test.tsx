@@ -157,7 +157,7 @@ it.each([
     ['/account/bestellingen/', false],
     ['/mijn-gegevens/', false],
     ['/welkom/', false],
-    ['/afmelden/?key=1', false],
+    ['/afmelden/?code=1', false],
     ['/kennisbank/?onderwerp=vlees', false],
     ['/?utm_source=qr', false],
     ['/api/media/file/kaart.pdf', false],

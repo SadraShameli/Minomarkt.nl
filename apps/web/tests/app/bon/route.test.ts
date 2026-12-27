@@ -24,7 +24,7 @@ beforeEach(() => {
 describe('the receipt of a customer', () => {
     it('is passed on as a PDF and never kept or found', async () => {
         readReceipt.mockResolvedValue(new Blob(['%PDF']));
-        const answer = await ask('?key=geheim&document=doc_1');
+        const answer = await ask('?code=geheim&document=doc_1');
         expect(readReceipt).toHaveBeenCalledExactlyOnceWith(
             { key: 'geheim', number: '1234' },
             'doc_1',
@@ -51,7 +51,7 @@ describe('the receipt of a customer', () => {
         [ProblemCode.Busy, 503],
     ])('after %s answers %d', async (code, status) => {
         readReceipt.mockResolvedValue({ code, values: {} });
-        const answer = await ask('?key=geheim');
+        const answer = await ask('?code=geheim');
         expect(answer.status).toBe(status);
         expect(answer.headers.get('cache-control')).toBe('no-store, private');
     });
@@ -64,6 +64,6 @@ describe('the receipt of a customer', () => {
             code: ProblemCode.NotPossibleNow,
             values: { at: null, person: null, state },
         });
-        expect((await ask('?key=geheim')).status).toBe(status);
+        expect((await ask('?code=geheim')).status).toBe(status);
     });
 });

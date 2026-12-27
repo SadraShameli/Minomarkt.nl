@@ -144,7 +144,7 @@ for (const [locale, direction] of DIRECTIONS) {
             page,
         }) => {
             await page.goto(
-                localizedPath('/account/?google=sign_in_failed', locale),
+                localizedPath('/account/?google=mislukt', locale),
             );
             await expect(
                 page.getByText(

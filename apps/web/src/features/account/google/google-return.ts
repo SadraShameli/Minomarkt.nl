@@ -16,11 +16,14 @@ export const GOOGLE_PARAMETER = 'google';
 
 const CONNECTED = 'gekoppeld';
 
-const TOLD_CODES = [
-    ProblemCode.AddressInUse,
-    ProblemCode.GoogleInUse,
-    ProblemCode.GoogleUnconfirmed,
-    ProblemCode.SignInFailed,
+const REFUSED = 'mislukt';
+
+const REFUSALS = [
+    { code: ProblemCode.AddressInUse, word: 'adres-bezet' },
+    { code: ProblemCode.GoogleInUse, word: 'google-bezet' },
+    { code: ProblemCode.GoogleUnconfirmed, word: 'niet-bevestigd' },
+    { code: ProblemCode.SignInFailed, word: REFUSED },
+    { code: ProblemCode.TooManyAttempts, word: 'te-vaak' },
 ] as const;
 
 interface GoogleReturn {
@@ -45,7 +48,7 @@ export function refusedAddress(
         start?.purpose === GooglePurpose.Connect
             ? accountAddress(AccountSection.Details)
             : accountAddress(AccountSection.Overview, start?.returnTo),
-        code,
+        REFUSALS.find((refusal) => refusal.code === code)?.word ?? REFUSED,
     );
 }
 
@@ -57,12 +60,12 @@ export function readGoogleReturn(
     if (answer === CONNECTED) {
         return { kind: 'success', text: connected };
     }
-    if (answer === ProblemCode.TooManyAttempts) {
+    const code =
+        REFUSALS.find(({ word }) => word === answer)?.code ??
+        ProblemCode.SignInFailed;
+    if (code === ProblemCode.TooManyAttempts) {
         return { kind: 'error', text: t('askLater') };
     }
-    const code =
-        TOLD_CODES.find((known) => known === answer) ??
-        ProblemCode.SignInFailed;
     return {
         kind: 'error',
         text:

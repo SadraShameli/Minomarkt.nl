@@ -34,6 +34,7 @@ import type {
 import { indexMenu } from '~/features/menu-designs/menu/menu-index';
 
 import {
+    BOARD_KEYS,
     BOARD_PARSERS,
     chosenValue,
     type DownloadJob,
@@ -197,7 +198,9 @@ export function BoardProvider({
     const locale = useLocale();
     const t = useTranslations('menuBoard.receipt');
     const { onFound, ready, sourced } = useDesigns(loaded);
-    const [query, setQuery] = useQueryStates(BOARD_PARSERS);
+    const [query, setQuery] = useQueryStates(BOARD_PARSERS, {
+        urlKeys: BOARD_KEYS,
+    });
     const download = useSyncExternalStore(job.subscribe, job.read, job.read);
     const theme = chosenValue(query.theme, useMemory(MemoryName.Theme), THEME);
     const printKinds = chosenValue(

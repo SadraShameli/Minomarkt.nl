@@ -207,14 +207,14 @@ describe('asking for a review', () => {
                 dishes: [
                     {
                         address:
-                            '/gerecht/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&key=a%2Fb%2Bc#reviews',
+                            '/gerecht/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&code=a%2Fb%2Bc#reviews',
                         name: 'Pizza Voorbeeld',
                         photo: null,
                     },
                 ],
                 googleUrl: null,
-                stopAddress: '/afmelden/?key=a%2Fb%2Bc',
-                stopAtOnceAddress: '/api/afmelden?key=a%2Fb%2Bc',
+                stopAddress: '/afmelden/?code=a%2Fb%2Bc',
+                stopAtOnceAddress: '/api/afmelden?code=a%2Fb%2Bc',
             }) as unknown,
         });
         expect(requests[0]).toMatchObject({

@@ -167,7 +167,7 @@ test('1.5 an address with a design shows it in the middle', async ({
     page,
 }) => {
     const board = new BoardSteps(page);
-    await board.open(`?view=${designOf(DesignKind.Trifold).address}`);
+    await board.open(`?ontwerp=${designOf(DesignKind.Trifold).address}`);
     await expect
         .poll(() =>
             board.card(designOf(DesignKind.Trifold)).evaluate((card) => {
@@ -196,7 +196,7 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
     await board.unfoldReceipt();
     await board.receipt.getByRole('button', { name: 'Donker' }).click();
     await expect.poll(themes).toEqual(['dark']);
-    await expect(page).toHaveURL(/theme=dark/);
+    await expect(page).toHaveURL(/thema=donker/);
 
     await board.open();
     await expect.poll(themes).toEqual(['dark']);
@@ -206,7 +206,7 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
         'dark',
     );
 
-    await board.open('?theme=light');
+    await board.open('?thema=licht');
     await expect.poll(themes).toEqual(['light']);
 });
 
@@ -219,7 +219,7 @@ test('what is taken off the receipt comes back with one press', async ({
     const card = board.card(designOf(DesignKind.Table));
     await card.getByRole('button', { name: 'Beide op de bon' }).click();
     await expect(board.receipt).toContainText('2 gekozen');
-    await expect(page).toHaveURL(/selection=/);
+    await expect(page).toHaveURL(/keuze=/);
     await card.getByRole('button', { name: 'Haal van de bon' }).click();
     await expect(board.receipt).not.toContainText('gekozen');
     await board
@@ -238,13 +238,13 @@ test('a screen that is gone falls off the receipt', async ({
 }) => {
     const board = new BoardSteps(page);
     const { address } = designOf(DesignKind.Table);
-    await board.open(`?selection=${address}:grill,${address}:weg,oud:1`);
+    await board.open(`?keuze=${address}:grill,${address}:weg,oud:1`);
     await expect(board.receipt).toContainText('1 gekozen');
 });
 
 test('the receipt has no accessibility faults', async ({ designOf, page }) => {
     const board = new BoardSteps(page);
-    await board.open(`?selection=${designOf(DesignKind.Table).address}:grill`);
+    await board.open(`?keuze=${designOf(DesignKind.Table).address}:grill`);
     await board.unfoldReceipt();
     expect(await faultsOf(page)).toEqual([]);
 });

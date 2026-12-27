@@ -58,7 +58,7 @@ describe('private addresses', () => {
     it('sees a private part apart from a private page', () => {
         const page = '/afrekenen/bestelling-ontvangen/1001/';
         expect(hasPrivateParameter(page)).toBe(false);
-        expect(hasPrivateParameter(`${page}?key=invented`)).toBe(true);
+        expect(hasPrivateParameter(`${page}?code=invented`)).toBe(true);
     });
 
     it('opens a private page with a full load', () => {

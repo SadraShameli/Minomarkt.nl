@@ -42,7 +42,7 @@ describe('where a payment may go', () => {
     });
 
     it('goes to the order when there is nowhere safe to pay', () => {
-        const address = '/afrekenen/bestelling-ontvangen/1/?key=abc';
+        const address = '/afrekenen/bestelling-ontvangen/1/?code=abc';
         const payAddress = 'https://www.mollie.com/checkout/example';
         expect(whereToPay({ address, payAddress })).toBe(payAddress);
         expect(whereToPay({ address, payAddress: null })).toBe(address);

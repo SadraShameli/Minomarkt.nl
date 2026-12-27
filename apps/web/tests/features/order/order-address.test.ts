@@ -37,7 +37,7 @@ describe('the address of an order', () => {
 
     it('gives both pages, with the key when there is one', () => {
         expect(privateAddress({ key: 'a&b', number: '1001' })).toBe(
-            '/afrekenen/bestelling-ontvangen/1001/?key=a%26b',
+            '/afrekenen/bestelling-ontvangen/1001/?code=a%26b',
         );
         expect(payPageAddress({ key: null, number: '1001' })).toBe(
             '/afrekenen/betalen/1001/',

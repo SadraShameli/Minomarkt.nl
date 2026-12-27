@@ -1,5 +1,6 @@
 import { AccountPlace } from '@minomarkt/shared/values/people';
 
+import { Parameter } from '~/lib/parameters';
 import { folders, routes } from '~/lib/routes';
 
 export const AccountSection = {
@@ -16,8 +17,6 @@ export const AccountSection = {
 export type AccountSection =
     (typeof AccountSection)[keyof typeof AccountSection];
 
-export const RETURN_PARAMETER = 'mino_return';
-
 const ADDRESSES: Readonly<Record<AccountSection, string>> = {
     [AccountSection.Addresses]: routes.account.addresses,
     [AccountSection.Details]: routes.account.details,
@@ -27,6 +26,14 @@ const ADDRESSES: Readonly<Record<AccountSection, string>> = {
     [AccountSection.Points]: routes.account.points,
     [AccountSection.Preferences]: routes.account.preferences,
     [AccountSection.Saved]: routes.account.saved,
+};
+
+const PLACE_WORDS: Readonly<Record<AccountPlace, string>> = {
+    [AccountPlace.Addresses]: 'adressen',
+    [AccountPlace.Checkout]: 'afrekenen',
+    [AccountPlace.Dashboard]: 'overzicht',
+    [AccountPlace.Details]: 'gegevens',
+    [AccountPlace.Preferences]: 'voorkeuren',
 };
 
 const PARENTS: Readonly<Partial<Record<AccountSection, AccountSection>>> = {
@@ -52,7 +59,7 @@ export function accountAddress(
     const address = ADDRESSES[section];
     return returnTo === AccountPlace.Dashboard
         ? address
-        : `${address}?${new URLSearchParams({ [RETURN_PARAMETER]: returnTo })}`;
+        : `${address}?${new URLSearchParams({ [Parameter.Return]: PLACE_WORDS[returnTo] })}`;
 }
 
 const RETURN_ADDRESSES: Readonly<Record<AccountPlace, string>> = {
@@ -69,7 +76,9 @@ export function returnAddress(place: AccountPlace): string {
 
 export function askedPlace(value: unknown): AccountPlace {
     return (
-        Object.values(AccountPlace).find((place) => place === value) ??
+        Object.values(AccountPlace).find(
+            (place) => PLACE_WORDS[place] === value,
+        ) ??
         AccountPlace.Dashboard
     );
 }

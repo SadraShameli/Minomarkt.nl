@@ -60,9 +60,9 @@ it('asks a new password when an unproven one was removed', async () => {
         passwordCode: 'next-code',
     });
     expect(await submitLink(LinkKind.ClaimOrders)).toEqual({
-        address: '/account/wachtwoord-vergeten/?hersteld=confirmed',
+        address: '/account/wachtwoord-vergeten/?hersteld=bevestigd',
     });
-    expect(undoneText(translatorIn(Locale.Dutch, 'signIn'), 'confirmed')).toBe(
+    expect(undoneText(translatorIn(Locale.Dutch, 'signIn'), 'bevestigd')).toBe(
         'Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord.',
     );
     expect(mocks.startSession).toHaveBeenCalledOnce();
@@ -89,7 +89,7 @@ it('confirms another address', async () => {
 it('asks a new password when the old address was never confirmed', async () => {
     mocks.confirmEmailChange.mockResolvedValue({ passwordCode: 'next-code' });
     expect(await submitLink(LinkKind.EmailChange)).toEqual({
-        address: '/account/wachtwoord-vergeten/?hersteld=confirmed',
+        address: '/account/wachtwoord-vergeten/?hersteld=bevestigd',
     });
     expect(mocks.clearSession).toHaveBeenCalledOnce();
     expect(mocks.writeLinkCode).toHaveBeenCalledExactlyOnceWith('next-code');
@@ -101,7 +101,7 @@ it('goes on to a new password after an undo', async () => {
         result: EmailUndoResult.PutBack,
     });
     expect(await submitLink(LinkKind.EmailUndo)).toEqual({
-        address: '/account/wachtwoord-vergeten/?hersteld=put_back',
+        address: '/account/wachtwoord-vergeten/?hersteld=teruggezet',
     });
     expect(mocks.clearSession).toHaveBeenCalledOnce();
     expect(mocks.writeLinkCode).toHaveBeenCalledExactlyOnceWith('next-code');

@@ -181,7 +181,7 @@ describe.each(LOCALES)('every SMS of an order, in %s', (locale) => {
     it.each(kindsOfSms)('%s never needs more than three parts', (kind) => {
         for (const name of ['n'.repeat(40), 'Шш'.repeat(20), 'م'.repeat(60)]) {
             const address =
-                '/afrekenen/bestelling-ontvangen/104200/?key=order_voorbeeldvoorbeeldvoorbeeld';
+                '/afrekenen/bestelling-ontvangen/104200/?code=order_voorbeeldvoorbeeldvoorbeeld';
             const text = smsIn(locale, kind, {
                 address,
                 name,

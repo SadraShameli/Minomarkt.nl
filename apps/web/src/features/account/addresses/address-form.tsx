@@ -31,6 +31,7 @@ import {
 } from '~/features/account/frame/sections';
 import { useRouter } from '~/lib/i18n/navigation';
 import { letGo } from '~/lib/leaving';
+import { Parameter } from '~/lib/parameters';
 import {
     afterPhoneCheck,
     isPhoneSoFar,
@@ -90,8 +91,10 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
         resolver: afterPhoneCheck(zodResolver(schema)),
     });
     const id = address?.id ?? null;
+    const question =
+        id === null ? `${Parameter.Add}=1` : `${Parameter.Edit}=${id}`;
     const draftOwner = {
-        address: `${ADDRESSES}?${id === null ? 'add=1' : `edit=${id}`}`,
+        address: `${ADDRESSES}?${question}`,
         customerId: owner,
     };
 

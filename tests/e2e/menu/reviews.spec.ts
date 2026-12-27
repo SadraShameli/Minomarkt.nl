@@ -241,7 +241,7 @@ test('a buyer is marked after approval, with the answer of the shop', async ({
 });
 
 test('the key of a review link leaves the address', async ({ own, page }) => {
-    await page.goto(`${dishPage(own.plain)}?key=verzonnen-sleutel`);
+    await page.goto(`${dishPage(own.plain)}?code=verzonnen-sleutel`);
     await expect(page).toHaveURL(dishPage(own.plain));
 });
 

@@ -120,7 +120,7 @@ describe('when Tag Manager loads', () => {
         ['outside the live shop', { mayLeave: false }],
         ['without a container', { containerId: '' }],
         ['on a private page', { path: '/afrekenen/bestelling-ontvangen/1/' }],
-        ['with a key in the address', { path: '/menu/?key=invented' }],
+        ['with a key in the address', { path: '/menu/?code=invented' }],
     ])('never %s', async (_, settings) => {
         await open({ cookies: [choiceCookie(['statistics'])], ...settings });
         expect(isLoaded()).toBe(false);

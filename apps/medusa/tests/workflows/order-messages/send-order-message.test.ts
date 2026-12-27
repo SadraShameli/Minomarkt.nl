@@ -69,7 +69,7 @@ const PRESS = {
 } as const;
 
 const ORDER = {
-    address: '/afrekenen/bestelling-ontvangen/1042/?key=invented',
+    address: '/afrekenen/bestelling-ontvangen/1042/?code=invented',
     late: null,
     number: '1042',
     openCents: 0,
@@ -87,7 +87,7 @@ let scope: MedusaContainer;
 function know(changes: object = {}, email: string | null = 'a@example.test') {
     calls.facts.mockResolvedValue({
         order: { ...ORDER, ...changes },
-        payAddress: '/afrekenen/betalen/1042/?key=invented',
+        payAddress: '/afrekenen/betalen/1042/?code=invented',
         refund: null,
         smsEnabled: true,
         usable: { email, phone: '+31200000011' },

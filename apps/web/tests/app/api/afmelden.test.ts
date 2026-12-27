@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 describe('the stop link of a mail program', () => {
-    it.each(['?key=a%2Bb', '?mino_review_optout=1&key=a%2Bb'])(
+    it.each(['?code=a%2Bb', '?mino_review_optout=1&key=a%2Bb'])(
         'stops at once for a POST to %s',
         async (query) => {
             const answer = await POST(ask(query));
@@ -30,11 +30,19 @@ describe('the stop link of a mail program', () => {
         },
     );
 
+    it('stops the reminders when the link says so', async () => {
+        await POST(ask('?code=a&soort=herinnering'));
+        expect(sendRefusal).toHaveBeenCalledExactlyOnceWith({
+            key: 'a',
+            kind: RefusalKind.Reminder,
+        });
+    });
+
     it('changes nothing when it is opened', () => {
-        const answer = GET(ask('?key=a%2Bb'));
+        const answer = GET(ask('?code=a%2Bb'));
         expect(answer.status).toBe(303);
         expect(answer.headers.get('location')).toBe(
-            '/afmelden/?key=a%2Bb&kind=review',
+            '/afmelden/?code=a%2Bb',
         );
         expect(sendRefusal).not.toHaveBeenCalled();
     });
@@ -56,7 +64,7 @@ describe('the stop link of a mail program', () => {
         ],
     ])('answers %o with %s', async (problem, status) => {
         sendRefusal.mockResolvedValue(problem);
-        const answer = await POST(ask('?key=a'));
+        const answer = await POST(ask('?code=a'));
         expect(answer.status).toBe(status);
         expect(answer.headers.get('cache-control')).toBe('no-store');
     });
