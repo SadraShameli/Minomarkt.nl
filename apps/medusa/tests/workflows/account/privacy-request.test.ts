@@ -254,7 +254,7 @@ describe('confirming', () => {
                 requestId: 'privreq_1',
             },
         });
-        const events = calls.emit.mock.calls.flat().flat();
+        const events = calls.emit.mock.calls.flatMap(([told]) => told);
         const sent = events.filter(
             (event) => event.name === 'shop.privacy.confirmed',
         );
