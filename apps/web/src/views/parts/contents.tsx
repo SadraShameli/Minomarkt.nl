@@ -179,6 +179,10 @@ export function Contents({
         }
     }, [activeId]);
 
+    if (sections.length === 0) {
+        return null;
+    }
+
     const choose = (id: string): void => {
         setIsOpen(false);
         chosen.current = id;
@@ -188,10 +192,6 @@ export function Contents({
         }, LONGEST_LANDING_MS);
         setReading((current) => ({ ...current, activeId: id }));
     };
-
-    if (sections.length === 0) {
-        return null;
-    }
 
     return (
         <Enter

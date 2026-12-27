@@ -45,12 +45,12 @@ function allergensOf({
     allergensChecked,
     terms,
 }: Pick<DishCard, 'allergensChecked' | 'terms'>): string {
-    const names = terms
-        .filter(({ kind }) => kind === TermKind.Allergen)
-        .map(({ name }) => name);
     if (!allergensChecked) {
         return 'allergenen nog niet gecontroleerd, vraag het ons voor je bestelt';
     }
+    const names = terms
+        .filter(({ kind }) => kind === TermKind.Allergen)
+        .map(({ name }) => name);
     return names.length > 0
         ? `allergenen: ${names.join(', ')}`
         : 'geen van de 14 wettelijke allergenen';

@@ -82,7 +82,6 @@ function CheckoutButton({
 }) {
     const { mayOrder } = useVisitor();
     const reasonId = useId();
-    const reason = closedText(cart);
 
     if (!mayOrder) {
         return (
@@ -91,6 +90,7 @@ function CheckoutButton({
             </p>
         );
     }
+    const reason = closedText(cart);
     return reason === null ? (
         <ButtonLink
             as={WaitingLink}

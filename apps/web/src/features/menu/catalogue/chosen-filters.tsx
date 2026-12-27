@@ -37,15 +37,15 @@ export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
         });
     }, [chosen.length]);
 
+    if (chosen.length === 0) {
+        return null;
+    }
+
     const take = (next: Selection, place: number): void => {
         owedPlace.current = place;
         choose(next);
         showListStart(false);
     };
-
-    if (chosen.length === 0) {
-        return null;
-    }
 
     return (
         <ul

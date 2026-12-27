@@ -62,14 +62,15 @@ export function CartNotices({
 }) {
     const { openOrder, preorder } = cart;
     const changes = useChangesSinceLastTime(cart.changes, toldCoupons);
-    const ordered = {
-        availability: DishAvailability.PreorderOpen,
-        preorder,
-    };
 
     if (!openOrder && !preorder && changes.length === 0) {
         return null;
     }
+
+    const ordered = {
+        availability: DishAvailability.PreorderOpen,
+        preorder,
+    };
 
     return (
         <div className="mb-space-16-20 grid gap-space-11-12">

@@ -36,14 +36,14 @@ function samePage(first: string, second: string): boolean {
 
 export function Pager({ addresses, className, current, label }: PagerProps) {
     const { asked, turnTo } = useList();
+    if (addresses.length < 2) {
+        return null;
+    }
     const askedPlace =
         asked === null
             ? -1
             : addresses.findIndex((address) => samePage(address, asked));
     const chosen = askedPlace === -1 ? current : askedPlace + 1;
-    if (addresses.length < 2) {
-        return null;
-    }
 
     const linkTo = (page: number) => {
         const address = addresses[page - 1];

@@ -23,10 +23,10 @@ function range(first: number, last: number): number[] {
 }
 
 function pagesIn(places: number, current: number, total: number): number[] {
-    const run = places - EDGE_PLACES;
     if (total <= places) {
         return range(1, total);
     }
+    const run = places - EDGE_PLACES;
     if (current < run) {
         return [...range(1, run), total];
     }
