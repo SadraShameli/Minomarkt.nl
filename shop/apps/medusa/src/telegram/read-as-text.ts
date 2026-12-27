@@ -59,13 +59,19 @@ function closedApi(): Api {
     return api;
 }
 
+function activeForms(): Record<string, number>;
+function activeForms(name: string): number;
+function activeForms(name?: string): Record<string, number> | number {
+    return name === undefined ? {} : 0;
+}
+
 function makeReader(
     scope: MedusaContainer,
     { name, person, words }: AskedScreen,
 ): Reader {
     let form: string | null = null;
     const conversation: ShopContext['conversation'] = {
-        active: () => ({}),
+        active: activeForms,
         enter: async (_conversation, ...[opened]) => {
             form = z.string().parse(opened);
         },

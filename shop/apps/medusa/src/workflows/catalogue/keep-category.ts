@@ -24,6 +24,18 @@ export interface KeepCategoryInput {
     readonly isNew: boolean;
 }
 
+interface KeptCategory {
+    readonly isChanged: boolean;
+}
+
+interface UndoKeeping {
+    readonly categoryId: string;
+    readonly update: {
+        readonly metadata: Record<string, unknown>;
+        readonly rank?: number;
+    } | null;
+}
+
 export function keptMetadata({
     metadata,
     name,
@@ -77,7 +89,7 @@ const keepUp = createStep(
             (rank === null &&
                 isDeepStrictEqual(metadata, stored.metadata ?? {}))
         ) {
-            return new StepResponse(
+            return new StepResponse<KeptCategory, UndoKeeping>(
                 { isChanged: false },
                 { categoryId, update: null },
             );
@@ -88,7 +100,7 @@ const keepUp = createStep(
                 metadata,
                 ...(rank === null ? {} : { rank }),
             });
-        return new StepResponse(
+        return new StepResponse<KeptCategory, UndoKeeping>(
             {
                 isChanged:
                     rank !== null || hasNewName(stored.metadata, stored.name),

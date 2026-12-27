@@ -141,14 +141,17 @@ const countMailStep = createStep(
         readonly isConfirmed: boolean;
     }) => {
         if (isConfirmed) {
-            return new StepResponse(false);
+            return new StepResponse<boolean, string | null>(false, null);
         }
         const subject = `${COUNTED_APART}${email}`;
         const { allowed } = await countAttempt(
             LimitName.NewsletterInvite,
             subject,
         );
-        return new StepResponse(allowed, allowed ? subject : null);
+        return new StepResponse<boolean, string | null>(
+            allowed,
+            allowed ? subject : null,
+        );
     },
     async (subject) => {
         if (subject) {
