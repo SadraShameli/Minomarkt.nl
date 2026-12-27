@@ -7,25 +7,22 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 
-import { readProblem } from '~/lib/problem';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readAttempts } from '../payments/attempts.ts';
-import { startPayment } from '../payments/start-payment.ts';
 import { readOrderRecord } from '../payments/unpaid-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { sendSavedRefunds, type SentRefund } from '../refunds/send-refund.ts';
 import { decideSettlement, Settlement } from './book-difference.ts';
 import { closeChange, findChange, type OpenChange } from './open-change.ts';
 import { readMessageOrder } from './order-messages.ts';
-import { queuePaymentLink } from './queue-payment-link.ts';
+import { queuePaymentLink, startByLink } from './queue-payment-link.ts';
 
 interface OfOrder {
     readonly orderId: string;
@@ -43,11 +40,6 @@ const STILL_TO_PAY: ReadonlySet<OrderState> = new Set([
     OrderState.Received,
     OrderState.Preparing,
     OrderState.Ready,
-]);
-
-const PAYMENT_CAN_FOLLOW: ReadonlySet<ProblemCode | undefined> = new Set([
-    ProblemCode.PaymentNotPossible,
-    ProblemCode.PaymentUnanswered,
 ]);
 
 const readChangedOrder = createStep(
@@ -82,24 +74,13 @@ async function payOnline(
     scope: MedusaContainer,
     { asked: { actor, channel, key }, orderId }: OpenChange,
 ): Promise<string | null> {
-    let payAddress: string | null = null;
-    try {
-        const { result } = await startPayment(scope).run({
-            input: {
-                actor,
-                cardToken: null,
-                channel,
-                key,
-                method: null,
-                orderId,
-            },
-        });
-        ({ payAddress } = result);
-    } catch (error) {
-        if (!PAYMENT_CAN_FOLLOW.has(readProblem(error)?.code)) {
-            throw error;
-        }
-    }
+    const payAddress = await startByLink(scope, {
+        actor,
+        channel,
+        key,
+        method: null,
+        orderId,
+    });
     const [newest] = await readAttempts(scope, orderId);
     if (newest !== undefined) {
         await queuePaymentLink(scope).run({
