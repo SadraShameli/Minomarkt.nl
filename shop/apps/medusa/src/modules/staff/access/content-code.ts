@@ -6,6 +6,7 @@ import { Modules } from '@medusajs/framework/utils';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import * as z from 'zod';
 
+import { asError } from '~/lib/as-error';
 import { isSameSecret } from '~/lib/same-secret';
 import { throwUnauthorized } from '~/lib/session';
 
@@ -77,7 +78,7 @@ function readSession(
             return;
         }
         sessionStore.get(id, (fault, session) =>
-            fault ? reject(fault) : resolve(session),
+            fault ? reject(asError(fault)) : resolve(session),
         );
     });
 }
