@@ -1,6 +1,7 @@
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
+import { readMessageOrder } from '@minomarkt/medusa/src/workflows/orders/order-messages';
 import { readCustomerOrder } from '@minomarkt/medusa/src/workflows/orders/read/customer-order';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
@@ -16,6 +17,7 @@ import {
     AmountRowKind,
     AttentionKind,
     CancelCause,
+    HistoryKind,
     OrderState,
     RefundPurpose,
     WayToPay,
@@ -331,6 +333,19 @@ describe('money check 6: an order that changes', () => {
         await changeDishes(shop, owner, orderId, {
             lines: [{ lineId: await lineOf(orderId, 1), pieces: 0 }],
         });
+        const changed = await readOrder(shop.scope, orderId);
+        expect(changed.amounts.total.netCents).toBe(DISH_CENTS);
+        expect(changed.removedDishes).toEqual([]);
+        expect(changed.history).toContainEqual(
+            expect.objectContaining({
+                kind: HistoryKind.Change,
+                newCents: DISH_CENTS,
+                oldCents: TOTAL_CENTS,
+            }),
+        );
+        const { customer } = await readMessageOrder(shop.scope, orderId);
+        expect(customer).toMatchObject({ openCents: 0, owedCents: 0 });
+        expect(customer.amounts.total.netCents).toBe(DISH_CENTS);
         const [chargeback] = await shop.scope
             .resolve<PaymentsService>(PAYMENTS_MODULE)
             .listChargebacks({ mollie_payment_id: id });

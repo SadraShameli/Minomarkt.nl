@@ -54,7 +54,9 @@ export function changeMoneyText(
         return `Te betalen bij het afhalen: ${amountText(newCents)} (was ${amountText(before.total.netCents)}).`;
     }
     if (differenceCents === 0) {
-        return 'Het bedrag blijft gelijk.';
+        return newCents < before.total.netCents
+            ? 'De klant krijgt hiervoor geen geld terug: de bank heeft het al teruggehaald.'
+            : 'Het bedrag blijft gelijk.';
     }
     if (differenceCents < 0) {
         return `De bestelling wordt ${amountText(-differenceCents)} goedkoper.`;
