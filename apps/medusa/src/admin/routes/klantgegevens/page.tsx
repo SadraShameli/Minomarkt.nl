@@ -1,16 +1,16 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 import { Users } from '@medusajs/icons';
-import { Tabs } from '@medusajs/ui';
+import { Container, Heading, Tabs, Text } from '@medusajs/ui';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
+import { PersonSearch } from '~/admin/components/customers/person-search';
 import type { FoundPerson } from '~/admin/lib/customers/api';
 
 import { PersonDataTab } from './parts/data.tsx';
 import { GuestPage } from './parts/person.tsx';
-import { PeopleSearch } from './parts/search.tsx';
 
 const DATA = 'gegevens';
 const GUEST = 'gast';
@@ -55,7 +55,19 @@ export default function PeoplePage() {
                 <Tabs.Trigger value={DATA}>{t('data.title')}</Tabs.Trigger>
             </Tabs.List>
             <Tabs.Content value={SEARCH}>
-                <PeopleSearch onOpen={open} onSearch={setWords} words={words} />
+                <Container className="divide-y p-0">
+                    <div className="px-6 py-4">
+                        <Heading>{t('people.title')}</Heading>
+                        <Text className="text-ui-fg-subtle" size="small">
+                            {t('people.explanation')}
+                        </Text>
+                    </div>
+                    <PersonSearch
+                        onChoose={open}
+                        onSearch={setWords}
+                        words={words}
+                    />
+                </Container>
             </Tabs.Content>
             <Tabs.Content value={DATA}>
                 <PersonDataTab />

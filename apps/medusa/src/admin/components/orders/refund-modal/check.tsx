@@ -7,11 +7,12 @@ import type {
 } from '@minomarkt/shared/shapes/refund';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { AmountPart, RefundWay } from '@minomarkt/shared/values/order';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
 import { moneyBackText } from '~/workflows/staff-orders/refund-text';
+
+import { Fact } from '../order-section.tsx';
 
 const HUNDREDTHS = 100;
 
@@ -20,21 +21,6 @@ interface CheckProps {
     readonly preview: RefundPreview;
     readonly reason: string;
     readonly stock: readonly StockAnswer[];
-}
-
-function Row({
-    children,
-    label,
-}: {
-    readonly children: ReactNode;
-    readonly label: string;
-}) {
-    return (
-        <div className="flex justify-between gap-x-4">
-            <dt className="txt-small text-ui-fg-subtle">{label}</dt>
-            <dd className="txt-small text-right">{children}</dd>
-        </div>
-    );
 }
 
 export function Check({ lines, preview, reason, stock }: CheckProps) {
@@ -67,7 +53,7 @@ export function Check({ lines, preview, reason, stock }: CheckProps) {
                     ? null
                     : preview.lines.map(
                           ({ lineId, netCents, part, pieces }) => (
-                              <Row
+                              <Fact
                                   key={`${lineId}-${part}`}
                                   label={
                                       part === AmountPart.Deposit
@@ -78,24 +64,24 @@ export function Check({ lines, preview, reason, stock }: CheckProps) {
                                   }
                               >
                                   {amountText(netCents)}
-                              </Row>
+                              </Fact>
                           ),
                       )}
                 {discountCents > 0 && (
-                    <Row label={t('refund.discounts')}>
+                    <Fact label={t('refund.discounts')}>
                         {amountText(discountCents)}
-                    </Row>
+                    </Fact>
                 )}
                 {preview.owedDifferenceCents > 0 && (
-                    <Row label={t('refundStates.difference')}>
+                    <Fact label={t('refundStates.difference')}>
                         {amountText(preview.owedDifferenceCents)}
-                    </Row>
+                    </Fact>
                 )}
-                <Row label={t('refund.total')}>
+                <Fact label={t('refund.total')}>
                     <strong>{amountText(preview.amountCents)}</strong>
-                </Row>
+                </Fact>
                 {preview.rates.map(({ netCents, part, vatCents, vatRate }) => (
-                    <Row
+                    <Fact
                         key={`${part}-${vatRate}`}
                         label={t('refund.vat', {
                             rate: vatRate / HUNDREDTHS,
@@ -105,20 +91,20 @@ export function Check({ lines, preview, reason, stock }: CheckProps) {
                             amount: amountText(netCents),
                             vat: amountText(vatCents),
                         })}
-                    </Row>
+                    </Fact>
                 ))}
                 {preview.pointsGivenBack > 0 && (
-                    <Row label={t('refund.pointsBack')}>
+                    <Fact label={t('refund.pointsBack')}>
                         {preview.pointsGivenBack}
-                    </Row>
+                    </Fact>
                 )}
                 {preview.pointsTakenOff > 0 && (
-                    <Row label={t('refund.pointsOff')}>
+                    <Fact label={t('refund.pointsOff')}>
                         {preview.pointsTakenOff}
-                    </Row>
+                    </Fact>
                 )}
                 {preview.stockQuestions.length > 0 && (
-                    <Row label={t('refund.stock')}>
+                    <Fact label={t('refund.stock')}>
                         {backInStock.length === 0
                             ? t('refund.noStock')
                             : backInStock
@@ -127,15 +113,15 @@ export function Check({ lines, preview, reason, stock }: CheckProps) {
                                           `${pieces}× ${name}`,
                                   )
                                   .join(', ')}
-                    </Row>
+                    </Fact>
                 )}
-                <Row label={t('refund.way')}>
+                <Fact label={t('refund.way')}>
                     {moneyBackText(preview.payments)}
-                </Row>
-                <Row label={t('refund.stateAfter')}>
+                </Fact>
+                <Fact label={t('refund.stateAfter')}>
                     {t(`states.${preview.stateAfter}`)}
-                </Row>
-                <Row label={t('refund.reason')}>{reason}</Row>
+                </Fact>
+                <Fact label={t('refund.reason')}>{reason}</Fact>
             </dl>
             {preview.cancelsOrder && (
                 <InlineTip label={t('refund.warning')} variant="warning">

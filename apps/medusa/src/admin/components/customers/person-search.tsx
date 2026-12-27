@@ -1,42 +1,31 @@
-import {
-    Badge,
-    Button,
-    Container,
-    Heading,
-    Input,
-    Label,
-    Text,
-} from '@medusajs/ui';
+import { Badge, Button, Input, Label, Text } from '@medusajs/ui';
+import { dateText } from '@minomarkt/emails/lib/dutch';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
-import { type SubmitEvent, useState } from 'react';
+import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Line } from '~/admin/components/customers/block';
-import { dateText } from '~/admin/components/customers/texts';
-import { NotRead } from '~/admin/components/not-read';
 import {
     CUSTOMERS_KEY,
     findPeople,
     type FoundPerson,
 } from '~/admin/lib/customers/api';
 
-const FEWEST_LETTERS = 2;
-const FIELD = 'people-words';
+import { NotRead } from '../not-read.tsx';
+import { Line } from './block.tsx';
 
-interface PeopleSearchProps {
-    readonly onOpen: (person: FoundPerson) => void;
+const FEWEST_LETTERS = 2;
+
+interface PersonSearchProps {
+    readonly onChoose: (person: FoundPerson) => void;
     readonly onSearch: (words: string) => void;
     readonly words: string;
 }
 
 function Result({
-    onOpen,
+    onChoose,
     person,
-}: {
-    readonly onOpen: (person: FoundPerson) => void;
-    readonly person: FoundPerson;
-}) {
+}: Pick<PersonSearchProps, 'onChoose'> & { readonly person: FoundPerson }) {
     const { t } = useTranslation('customers');
     const { contact, kind, lastOrderAt, orders, sameEmailAsAnother } = person;
     const name = [contact.firstName, contact.lastName]
@@ -46,7 +35,7 @@ function Result({
         <li>
             <button
                 className="hover:bg-ui-bg-base-hover focus-visible:bg-ui-bg-base-hover focus-visible:shadow-borders-focus flex w-full flex-col items-start gap-y-1 px-6 py-4 text-left outline-none"
-                onClick={() => onOpen(person)}
+                onClick={() => onChoose(person)}
                 type="button"
             >
                 <span className="flex flex-wrap items-center gap-2">
@@ -75,7 +64,8 @@ function Result({
     );
 }
 
-export function PeopleSearch({ onOpen, onSearch, words }: PeopleSearchProps) {
+export function PersonSearch({ onChoose, onSearch, words }: PersonSearchProps) {
+    const id = useId();
     const { t } = useTranslation('customers');
     const [typed, setTyped] = useState(words);
     const people = useQuery({
@@ -100,25 +90,19 @@ export function PeopleSearch({ onOpen, onSearch, words }: PeopleSearchProps) {
     }
 
     return (
-        <Container className="divide-y p-0">
-            <div className="px-6 py-4">
-                <Heading>{t('people.title')}</Heading>
-                <Text className="text-ui-fg-subtle" size="small">
-                    {t('people.explanation')}
-                </Text>
-            </div>
+        <>
             <form
                 className="flex flex-col gap-2 px-6 py-4 md:flex-row md:items-end"
                 onSubmit={search}
                 role="search"
             >
                 <div className="flex flex-1 flex-col gap-y-2">
-                    <Label htmlFor={FIELD} size="small">
+                    <Label htmlFor={id} size="small">
                         {t('people.field')}
                     </Label>
                     <Input
                         autoComplete="off"
-                        id={FIELD}
+                        id={id}
                         onChange={({ target }) => setTyped(target.value)}
                         type="search"
                         value={typed}
@@ -142,13 +126,13 @@ export function PeopleSearch({ onOpen, onSearch, words }: PeopleSearchProps) {
                         {data.map((person) => (
                             <Result
                                 key={`${person.customerId}:${person.guestKey}`}
-                                onOpen={onOpen}
+                                onChoose={onChoose}
                                 person={person}
                             />
                         ))}
                     </ul>
                 )}
             </div>
-        </Container>
+        </>
     );
 }

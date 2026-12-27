@@ -143,7 +143,6 @@ export const orders = {
             payment: 'Betalen',
             pickup: 'Afhaaltijd',
         },
-        account: 'Account',
         add: 'Gerecht of pakket toevoegen',
         after: 'Nieuw',
         before: 'Oud',
@@ -177,7 +176,6 @@ export const orders = {
         needsEmail:
             'Vul bij de contactgegevens een e-mailadres in. De betaallink en de nieuwe gegevens gaan per e-mail.',
         noChoice: 'Geen keuze',
-        noPeople: 'Niemand gevonden. Vul de gegevens zelf in.',
         note: 'Opmerking van de klant',
         orderAsItIs: 'Het totaal is nu {{amount}}.',
         paid: 'Al betaald',
@@ -190,8 +188,6 @@ export const orders = {
         remove: '{{name}} verwijderen',
         save: 'Wijziging opslaan',
         saved: 'De bestelling is gewijzigd.',
-        search: 'Zoeken',
-        searchField: 'Naam, e-mail of telefoonnummer',
         tellCustomer: 'Stuur de klant de nieuwe gegevens',
         unanswered:
             'Geen antwoord van de winkel. Misschien staat de bestelling er al. Plaats hem gerust nog eens: hij komt er nooit twee keer in.',
