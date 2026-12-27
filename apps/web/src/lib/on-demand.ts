@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 
 export interface OnDemand<Part> {
     readonly follow: (tell: () => void) => () => void;
@@ -43,4 +43,23 @@ export function onDemand<Part>(ask: () => Promise<Part>): OnDemand<Part> {
 
 export function usePart<Part>({ follow, read }: OnDemand<Part>): Part | null {
     return useSyncExternalStore(follow, read, () => null);
+}
+
+export function useLatePart<Part>(
+    source: OnDemand<Part>,
+    isWanted: boolean,
+    onFail?: () => void,
+): Part | null {
+    const fail = useEffectEvent((error: unknown): void => {
+        reportError(error);
+        onFail?.();
+    });
+
+    useEffect(() => {
+        if (isWanted) {
+            source.load().catch((error: unknown) => fail(error));
+        }
+    }, [isWanted, source]);
+
+    return usePart(source);
 }

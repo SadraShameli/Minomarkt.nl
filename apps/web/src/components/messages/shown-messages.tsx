@@ -3,6 +3,7 @@
 import { ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { TYPED_FIELD } from '~/components/frame/keep-presses';
 import { ButtonLink } from '~/components/page/button-link';
 import { toastActionStyle } from '~/components/ui/sonner';
 import { documentLocale } from '~/lib/i18n/document-locale';
@@ -29,7 +30,6 @@ const SHOWN_MS = { computer: 6000, phone: 4000 } as const;
 const PHONE_QUERY = '(width < 801px)';
 
 let standing: readonly StandingMessage[] = [];
-let missingPartAt: null | string = null;
 
 function keyOf({
     kind,
@@ -93,7 +93,16 @@ function put(message: ScreenMessage, button?: MessageButton): void {
     const id = toast[kind](
         lines.map((line) => <p key={line}>{unbroken(line)}</p>),
         {
-            action: actionOf(link, button),
+            action: actionOf(
+                link,
+                button && {
+                    ...button,
+                    run: () => {
+                        standing = standing.filter((known) => known.key !== key);
+                        button.run();
+                    },
+                },
+            ),
             duration: shownTime(message),
             icon: photo && (
                 <div className="size-size-44-52 overflow-clip rounded-corner-12-14 [&_img]:size-full [&_img]:object-cover">
@@ -132,21 +141,29 @@ export function replaceMessages(
     }
 }
 
+function hasTyped(): boolean {
+    return document.querySelector(TYPED_FIELD) !== null;
+}
+
 export function showMissingPart(): void {
-    const { pathname } = window.location;
-    if (missingPartAt === pathname) {
+    const { missingPart, reload, reloadAnyway, typedIsLost } =
+        faultsIn(documentLocale());
+    const missing = { kind: MessageType.Error, text: missingPart } as const;
+    const load = (): void => window.location.reload();
+    if (standing.some(({ key }) => key === keyOf(missing))) {
         return;
     }
-    missingPartAt = pathname;
-    const { missingPart, reload } = faultsIn(documentLocale());
-    put(
-        {
-            kind: MessageType.Error,
-            text: missingPart,
+    put(missing, {
+        run: () => {
+            if (hasTyped()) {
+                put(
+                    { kind: MessageType.Error, text: typedIsLost },
+                    { run: load, text: reloadAnyway },
+                );
+            } else {
+                load();
+            }
         },
-        {
-            run: () => window.location.reload(),
-            text: reload,
-        },
-    );
+        text: reload,
+    });
 }

@@ -86,6 +86,7 @@ export function DishLine({
     const { store } = useCart();
     const {
         googleId,
+        googleName,
         id,
         name,
         photo,
@@ -107,6 +108,7 @@ export function DishLine({
                 <SaveDish
                     dish={{
                         googleId,
+                        googleName,
                         id: line.dishId,
                         name,
                         offer: null,

@@ -12,6 +12,7 @@ import * as z from 'zod';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import { readShopWords } from '~/components/problem-text/read-shop-words';
+import { localPathsOf } from '~/features/addresses/menu-places';
 import { changeCart } from '~/features/cart/server/cart-calls';
 import {
     keepCart,
@@ -23,7 +24,7 @@ import {
     cartPackageItem,
     flashCookie,
 } from '~/features/measuring';
-import { orderAgain } from '~/server/shop';
+import { orderAgain, readMenu } from '~/server/shop';
 
 import { againMessages, refusedMessages } from './result-messages';
 
@@ -124,14 +125,20 @@ export async function submitOrderAgain(sent: AskedAgain): Promise<boolean> {
     } else if (answer.code === ProblemCode.Busy) {
         return false;
     }
-    const [t, words] = await Promise.all([
+    const [t, words, menu] = await Promise.all([
         getTranslations('cart.again'),
         readShopWords(),
+        readMenu(),
     ]);
     await passMessages(
         isProblem(answer)
             ? refusedMessages(answer, t, words)
-            : againMessages(answer.again, t, words),
+            : againMessages(
+                  answer.again,
+                  t,
+                  words,
+                  isProblem(menu) ? new Map() : localPathsOf(menu, words.locale),
+              ),
         PassedFor.NextVisit,
     );
     return true;

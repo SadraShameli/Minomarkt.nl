@@ -60,6 +60,7 @@ export type Rating = z.infer<typeof Rating>;
 export const DishCard = z.object({
     id: Id,
     googleId: Id,
+    googleName: z.string().optional(),
     address: z.string(),
     localAddress: LocalAddress,
     name: z.string(),
@@ -147,6 +148,7 @@ export type PackageItem = z.infer<typeof PackageItem>;
 export const Package = z.object({
     id: Id,
     googleId: Id,
+    googleName: z.string().optional(),
     address: z.string(),
     localAddress: LocalAddress,
     name: z.string(),

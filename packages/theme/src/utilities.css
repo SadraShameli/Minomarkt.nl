@@ -11,7 +11,7 @@
 }
 
 @utility fades-inside {
-    [data-leaving]
+    [data-page-leaving]
         &
         :is(section, [data-layer-panel]):not(section section)
         > :not([data-entered='waiting']) {

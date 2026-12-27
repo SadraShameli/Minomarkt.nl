@@ -1,11 +1,11 @@
 'use client';
 
-import { explicitLocalePath } from '@minomarkt/shared/locale-path';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { useLocale } from 'next-intl';
 import type { MouseEvent, ReactNode } from 'react';
 
 import { addressWithKey } from '~/features/order/kept-key';
+import { languageSwitchUrl } from '~/lib/i18n/language-switch-url';
 import { usePathname } from '~/lib/i18n/navigation';
 import { switchLanguage } from '~/lib/i18n/switch-language';
 import { cn } from '~/lib/utils';
@@ -40,7 +40,10 @@ export function LanguageLink({
         <a
             aria-current={option === locale || undefined}
             className={cn(className, option === locale && 'font-extrabold')}
-            href={explicitLocalePath(pathname, option)}
+            href={languageSwitchUrl(
+                { hash: '', pathname, search: '' },
+                option,
+            )}
             hrefLang={option}
             lang={option}
             onClick={choose}

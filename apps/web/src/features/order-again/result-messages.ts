@@ -6,6 +6,7 @@ import type { PassedMessage } from '~/components/messages/passed-message';
 import { cartProblemText } from '~/components/problem-text/cart';
 import { checkoutProblemTexts } from '~/components/problem-text/checkout';
 import type { ShopWords } from '~/components/problem-text/shop-words';
+import { typedAddressIn } from '~/features/addresses/menu-places';
 import type { Translator } from '~/lib/i18n/translator';
 import { nameList } from '~/lib/name-list';
 import { routes } from '~/lib/routes';
@@ -41,6 +42,7 @@ export function againMessages(
     again: OrderAgain,
     t: Translator<'cart.again'>,
     words: ShopWords,
+    localPaths: ReadonlyMap<string, string>,
 ): PassedMessage[] {
     const { added, separated, skipped } = again;
     const kind = added.length > 0 ? 'info' : 'error';
@@ -57,7 +59,10 @@ export function againMessages(
                           text: words.common('allPackages'),
                       }
                     : {
-                          address: routes.package({ address }),
+                          address: typedAddressIn(
+                              routes.package({ address }),
+                              localPaths,
+                          ),
                           text: t('seePackage'),
                       },
             text: sentences(
@@ -72,7 +77,10 @@ export function againMessages(
                 kind,
                 ...(address !== null && {
                     link: {
-                        address: routes.dish({ address }),
+                        address: typedAddressIn(
+                            routes.dish({ address }),
+                            localPaths,
+                        ),
                         text: t('seeDish', { name }),
                     },
                 }),

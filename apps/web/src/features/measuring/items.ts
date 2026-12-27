@@ -11,15 +11,15 @@ const PACKAGE_START = 'bundle_';
 
 type MeasuredDish = Pick<
     DishCard,
-    'googleId' | 'name' | 'offer' | 'priceCents'
+    'googleId' | 'googleName' | 'name' | 'offer' | 'priceCents'
 >;
 type MeasuredLine = Pick<
     CartLine,
-    'googleId' | 'name' | 'pieceCents' | 'pieces'
+    'googleId' | 'googleName' | 'name' | 'pieceCents' | 'pieces'
 >;
 type MeasuredCartPackage = Pick<
     CartPackage,
-    'googleId' | 'name' | 'pieces' | 'totalCents'
+    'googleId' | 'googleName' | 'name' | 'pieces' | 'totalCents'
 >;
 export type MeasuredCart = {
     readonly lines: readonly MeasuredLine[];
@@ -32,7 +32,7 @@ export type MeasuredCart = {
 export function dishItem(dish: MeasuredDish, quantity = 1): MeasuredItem {
     return {
         googleId: dish.googleId,
-        name: dish.name,
+        name: dish.googleName ?? dish.name,
         priceCents: dish.offer?.priceCents ?? dish.priceCents ?? 0,
         quantity,
     };
@@ -44,7 +44,7 @@ export function cartLineItem(
 ): MeasuredItem {
     return {
         googleId: line.googleId,
-        name: line.name,
+        name: line.googleName ?? line.name,
         priceCents: line.pieceCents,
         quantity,
     };
@@ -60,7 +60,7 @@ export function cartPackageItem(
     );
     return {
         googleId: `${PACKAGE_START}${ordered.googleId}`,
-        name: ordered.name,
+        name: ordered.googleName ?? ordered.name,
         priceCents,
         quantity,
     };

@@ -1,12 +1,13 @@
 'use client';
 
+import { Direction, directionOf } from '@minomarkt/shared/values/locale';
 import {
     CheckIcon,
     ExclamationMarkIcon,
     type LucideIcon,
     XIcon,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type * as React from 'react';
 import { Toaster as Sonner } from 'sonner';
 
@@ -36,10 +37,11 @@ function ToastMark({ icon: Icon }: { readonly icon: LucideIcon }) {
 function Toaster({ style, ...props }: React.ComponentProps<typeof Sonner>) {
     const t = useTranslations('common');
     const frame = useTranslations('frame');
+    const isRightToLeft = directionOf(useLocale()) === Direction.RightToLeft;
 
     return (
         <Sonner
-            className="[--messages-floor:var(--spacing-above-bar)] [--messages-side:16px] desktop:[--messages-side:24px] min-[1001px]:in-[body:has([data-no-order-bar])]:[--messages-floor:24px] min-[1001px]:in-[body:has([data-no-order-bar])]:[--messages-side:calc(100vw-25rem-24px)] 2xl:[--messages-floor:24px] print:hidden"
+            className="[--messages-floor:var(--spacing-above-bar)] [--messages-side:16px] desktop:[--messages-side:24px] min-[1001px]:in-[body:has([data-no-order-bar])]:[--messages-floor:24px] 2xl:[--messages-floor:24px] print:hidden"
             closeButton
             customAriaLabel={t('messages')}
             icons={{
@@ -50,7 +52,7 @@ function Toaster({ style, ...props }: React.ComponentProps<typeof Sonner>) {
             }}
             mobileOffset={PLACE}
             offset={PLACE}
-            position="bottom-right"
+            position={isRightToLeft ? 'bottom-left' : 'bottom-right'}
             style={{ ...toastStyle, ...style }}
             swipeDirections={['left', 'right']}
             toastOptions={{
