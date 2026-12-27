@@ -107,7 +107,9 @@ describe('the page Cijfers', () => {
         show();
         await screen.findByText('Bestelwaarde');
         expect(screen.getByText('Afhaaldag: 9 jan 2027')).toBeTruthy();
-        const chart = screen.getByRole('table', { name: 'Drukste uren' });
+        const chart = await screen.findByRole('table', {
+            name: 'Drukste uren',
+        });
         expect(chart.textContent).toContain('17:00 tot 18:00');
         expect(screen.getByText('nothing')).toBeTruthy();
     });

@@ -6,15 +6,18 @@ import {
     ReportBlockKind,
     type ReportView,
 } from '@minomarkt/shared/shapes/report';
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 
-import { Chart } from './chart';
 import { type AskedPart, isNotAllowed, useReport } from './read-report';
 import { ReportTable, type Sorting } from './report-table';
+
+const Chart = lazy(async () => ({
+    default: (await import('~/admin/components/reports/chart')).Chart,
+}));
 
 interface TableChoices {
     readonly hidden?: ReadonlySet<string>;
@@ -66,7 +69,11 @@ export function Block({
                 return <ReportTable block={block} {...choices} />;
             }
             case ReportBlockKind.Bars: {
-                return <Chart block={block} />;
+                return (
+                    <Suspense fallback={<div className="h-[292px]" />}>
+                        <Chart block={block} />
+                    </Suspense>
+                );
             }
             case ReportBlockKind.Text: {
                 return (
