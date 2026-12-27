@@ -38,7 +38,7 @@ interface PriceProps {
 const PRICE =
     'grid min-h-size-44-48 min-w-[72px] content-center place-items-center rounded-corner-21-24 px-[9px] py-1 text-[16px] leading-[1.1] font-extrabold tabular-nums desktop:min-w-24 desktop:px-3 desktop:text-[19px]';
 const PRICE_OF_SIZE =
-    'max-desktop:flex max-desktop:min-w-0 max-desktop:items-center max-desktop:justify-center max-desktop:gap-[5px] max-desktop:px-1 max-desktop:py-0 max-[374px]:gap-1 max-[374px]:text-[15px] large-text:justify-between large-text:gap-3 large-text:px-4 large-text:py-1';
+    'max-desktop:flex max-desktop:min-w-max max-desktop:shrink-0 max-desktop:basis-[calc((100%-1rem)/3)] max-desktop:items-center max-desktop:justify-center max-desktop:gap-[5px] max-desktop:px-1 max-desktop:py-0 max-[374px]:gap-1 max-[374px]:text-[15px] large-text:justify-between large-text:gap-3 large-text:px-4 large-text:py-1';
 const QUIET_TEXT =
     'mt-1 max-w-[58ch] text-[16px] leading-[1.35] text-(--menu-quiet) desktop:text-[17px]';
 
@@ -167,7 +167,7 @@ export function MenuDish({ dish, layout }: MenuDishProps) {
                     className={cn(
                         'relative z-1 grid grid-flow-col gap-1.5 large-text:justify-start',
                         hasSizes &&
-                            'max-desktop:grid-flow-row max-desktop:grid-cols-3 max-desktop:gap-2 large-text:grid-cols-1',
+                            'max-desktop:flex max-desktop:flex-wrap max-desktop:gap-2 large-text:grid large-text:grid-flow-row large-text:grid-cols-1',
                     )}
                 >
                     {(hasSizes ? dish.sizes : [null]).map((size) => (

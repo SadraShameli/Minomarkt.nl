@@ -80,7 +80,12 @@ describe('a command that changes something', () => {
                 }) as unknown,
             },
             'cus_1',
-            { points: -50, reason: 'Invented' },
+            {
+                expiresOn: null,
+                order: null,
+                points: -50,
+                reason: 'Invented',
+            },
             undefined,
         );
     });

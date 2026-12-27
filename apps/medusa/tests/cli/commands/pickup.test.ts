@@ -4,6 +4,7 @@ import {
 } from '@minomarkt/medusa/tests/cli/register-staff';
 import { runCli } from '@minomarkt/medusa/tests/cli/run-cli';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
+import { momentOf } from '@minomarkt/shared/dates';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => ({
@@ -47,7 +48,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     registerStaff();
     vi.useFakeTimers({
-        now: new Date(`${TODAY}T10:00:00Z`),
+        now: momentOf(TODAY, '11:00'),
         toFake: ['Date'],
     });
     calls.closingLines.mockResolvedValue(['#1042 · 18:00–18:15 · Anna']);
@@ -147,7 +148,7 @@ describe('pickup move', () => {
                 orderId: 'order_1042',
                 overTheLimit: false,
                 pickup: { day: TOMORROW, end: '17:45', start: '17:30' },
-                seenStart: '2027-01-09T17:00:00.000Z',
+                seenStart: momentOf(TODAY, '18:00').toISOString(),
                 seenState: 'received',
             }) as unknown,
         });

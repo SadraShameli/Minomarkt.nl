@@ -3,6 +3,7 @@ import {
     registerStaff,
 } from '@minomarkt/medusa/tests/cli/register-staff';
 import { runCli, runForRows } from '@minomarkt/medusa/tests/cli/run-cli';
+import { momentOf } from '@minomarkt/shared/dates';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { loadJobs, readJobs, runJobOnce, settings, writeLog } = vi.hoisted(
@@ -36,6 +37,7 @@ vi.mock('~/workflows/messages/message-overview', () => ({
     readJobs,
 }));
 
+const TODAY = '2027-01-09';
 const NAME = { name: 'sync-payments' };
 const RUN = ['jobs', 'run', '--name', NAME.name];
 
@@ -43,7 +45,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     registerStaff();
     vi.useFakeTimers({
-        now: new Date('2027-01-09T14:02:00.000Z'),
+        now: momentOf(TODAY, '15:02'),
         toFake: ['Date'],
     });
     settings.jobsStopped = false;
@@ -53,10 +55,10 @@ beforeEach(() => {
     ]);
     readJobs.mockResolvedValue([
         {
-            lastGoodRun: { started_at: new Date('2027-01-09T13:55:00.000Z') },
+            lastGoodRun: { started_at: momentOf(TODAY, '14:55') },
             lastRun: {
                 error: 'Error 500',
-                started_at: new Date('2027-01-09T14:00:00.000Z'),
+                started_at: momentOf(TODAY, '15:00'),
             },
             name: 'sync-payments',
             times: '*/5 * * * *',
