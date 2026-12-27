@@ -32,6 +32,10 @@ export const LinkValue = z
     })
     .nullable();
 
+export const BlockNode = z.object({
+    fields: z.looseObject({ blockType: z.string(), id: z.string() }),
+});
+
 export const RecordValue = z.object({ id: z.string() });
 
 export const ShopItemIds = z

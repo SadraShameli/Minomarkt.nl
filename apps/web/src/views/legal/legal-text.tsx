@@ -5,7 +5,6 @@ import {
     type ReactElement,
     type ReactNode,
 } from 'react';
-import * as z from 'zod';
 
 import {
     questionsOf,
@@ -17,15 +16,12 @@ import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { SplitTitle } from '~/components/motion/split-title';
 import { FoldCard, FoldCards } from '~/components/page/fold-cards';
 import { unbroken } from '~/lib/unbroken';
+import { BlockNode } from '~/views/parts/block-values';
 import { type AdaptConverters, SiteText } from '~/views/parts/site-text';
 import { Blocks } from '~/views/render-blocks';
 import type { PageContent, SearchParams } from '~/views/types';
 
 const FOLD_BLOCK = 'accordion';
-
-const BlockNode = z.object({
-    fields: z.looseObject({ blockType: z.string(), id: z.string() }),
-});
 
 const FOLD_TEXT =
     'typeset-answer [&_strong]:font-medium [--typeset-dot-color:var(--color-primary-600)] [--typeset-dot-size:9px] [--typeset-dot-top:0.62em] [--typeset-item-inset:var(--spacing-space-23-28)] [&_:is(h3,h4)]:mt-space-18-22 [&_:is(h3,h4)]:mb-1.5 [&_:is(h3,h4)]:text-16-18 [&_:is(h3,h4)]:leading-[1.3] [&_:is(h3,h4)]:font-bold [&_:is(h3,h4)]:tracking-normal [&_:is(h3,h4):first-child]:mt-1.5 [&_:is(p,ul,ol)]:mt-0!';

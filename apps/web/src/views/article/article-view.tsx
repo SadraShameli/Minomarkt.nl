@@ -1,7 +1,6 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
 import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
-import { SplitTitle } from '~/components/motion/split-title';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
@@ -20,6 +19,7 @@ import { readMenu, readSettings } from '~/server/shop';
 import { ArticleCards } from '~/views/parts/article-card';
 import { cardsOf } from '~/views/parts/article-cards';
 import { changedOn, readingTime } from '~/views/parts/article-facts';
+import { PanelTitle } from '~/views/parts/panel-title';
 import { readArticleBreadcrumb, trailOf } from '~/views/parts/read-trail';
 import { ReadingLine } from '~/views/parts/reading-line';
 import type { SearchParams } from '~/views/types';
@@ -38,9 +38,6 @@ const PHOTO_SIZES = '(max-width: 50em) calc(100vw - 40px), min(47vw, 640px)';
 
 const OPENING =
     'max-desktop:[@media(min-height:720px)]:max-h-[calc(100svh-178px)] tablet:[&_[data-slot=opening-photo]]:w-[min(100svh-260px,38vw)]';
-
-const RELATED_TITLE =
-    'mb-5 text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance large-text:text-[min(32px,14vw)] desktop:mb-10 desktop:text-[clamp(40px,5vw,72px)]';
 
 const RELATED_LIST = 'desktop:max-xl:[&_article:nth-child(3)]:hidden';
 
@@ -158,9 +155,9 @@ export async function ArticleView({
                     <ArticleEnd article={article} />
                     {related.length > 0 && (
                         <Panel>
-                            <SplitTitle className={RELATED_TITLE}>
+                            <PanelTitle className="mb-5 desktop:mb-10">
                                 Meer uit de kennisbank
-                            </SplitTitle>
+                            </PanelTitle>
                             <div className={RELATED_LIST}>
                                 <ArticleCards articles={related} />
                             </div>
