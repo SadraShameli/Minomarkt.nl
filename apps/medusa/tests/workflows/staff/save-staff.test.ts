@@ -1,3 +1,4 @@
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -111,7 +112,7 @@ describe('changing staff', () => {
             save(OWNER.id, { name: 'New Name', telegramNumbers: ['1001'] }),
         ).rejects.toMatchObject({
             code: 'shop:still_used',
-            message: expect.stringContaining('staff_cook'),
+            message: matching(expect.stringContaining('staff_cook')),
         });
         expect(memberOf(OWNER.id)?.name).toBe('Invented Person');
         await save('staff_cook', { telegramNumbers: ['1002'] });
@@ -166,8 +167,8 @@ describe('removing staff', () => {
         expect(memberOf('staff_cook')).toMatchObject({
             name: 'Invented Person',
             on: false,
-            removed_at: expect.any(Date),
-            sessions_valid_after: expect.any(Date),
+            removed_at: matching(expect.any(Date)),
+            sessions_valid_after: matching(expect.any(Date)),
         });
         expect(shop.accounts).toEqual([]);
         expect(shop.requests[0]?.assigned_to).toBeNull();

@@ -3,7 +3,9 @@ import { expect, it, vi } from 'vitest';
 
 import { writeErrorSettings } from '~/workflows/running/write-error-settings';
 
-const { set } = vi.hoisted(() => ({ set: vi.fn() }));
+const { set } = vi.hoisted(() => ({
+    set: vi.fn<(key: string, text: string) => unknown>(),
+}));
 
 vi.mock('@minomarkt/observing/redis', () => ({
     withRedis: (_: string, work: (redis: unknown) => unknown) => work({ set }),

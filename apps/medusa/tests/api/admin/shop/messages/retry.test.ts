@@ -31,7 +31,9 @@ vi.mock('~/workflows/access/log-action', async () => {
     };
 });
 
-async function press(body: object = { key: 'invented-key' }) {
+const PRESSED = { key: 'invented-key' };
+
+async function press(body: object = PRESSED) {
     const json = vi.fn();
     await POST(
         {

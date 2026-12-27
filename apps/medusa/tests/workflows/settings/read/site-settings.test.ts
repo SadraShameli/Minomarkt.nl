@@ -66,7 +66,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00.000Z') });
     vi.clearAllMocks();
     for (const group of Object.keys(saved)) {
-        delete saved[group];
+        Reflect.deleteProperty(saved, group);
     }
     saved.welcome = { enabled: true, promotionId: 'promo_1' };
     answerKeys({});
@@ -83,7 +83,7 @@ describe('what leaves through the address of the site', () => {
         const fields = Object.fromEntries(
             Object.entries(settings).map(([group, content]) => [
                 group,
-                Object.keys(content).sort(),
+                Object.keys(content).toSorted(),
             ]),
         );
         expect(fields).toEqual({

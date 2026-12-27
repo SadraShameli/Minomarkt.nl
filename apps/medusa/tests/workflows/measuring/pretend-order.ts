@@ -73,7 +73,7 @@ export function amountRow(changes: Row = {}): Row {
 
 export class PretendOrder {
     readonly scope: MedusaContainer = createMedusaContainer();
-    readonly track = vi.fn(async (_event: unknown) => {});
+    readonly track = vi.fn<(event: unknown) => Promise<void>>();
     readonly copies: Row[] = [];
     readonly addCopy = async (values: Row) => {
         this.copies.push({

@@ -19,6 +19,7 @@ import { pretendClaims } from './pretend-claims.ts';
 type Row = Record<string, unknown>;
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
+const FAULT = new Error('no answer');
 const copy = { service: OutsideCopyService.Merchant, subject: 'dish_1' };
 
 function minutesLater(minutes: number): Date {
@@ -89,7 +90,7 @@ describe('the fingerprint', () => {
 
     it('lets a listener that starts twice send once', async () => {
         const scope = makeScope();
-        const call = vi.fn(async () => {});
+        const call = vi.fn();
         const sender = makeSender({
             send: async (_scope, subject) => {
                 const fingerprint = fingerprintOf({ priceCents: 950 });
@@ -109,7 +110,7 @@ describe('the fingerprint', () => {
     it('sends old content again after newer content failed', async () => {
         const scope = makeScope();
         await noteSent(scope, { ...copy, fingerprint: 'old' });
-        await noteFailed(scope, makeSender(), copy.subject, new Error());
+        await noteFailed(scope, makeSender(), copy.subject, FAULT);
         expect(await isSent(scope, { ...copy, fingerprint: 'new' })).toBe(
             false,
         );
@@ -142,7 +143,7 @@ describe('noting', () => {
     it('waits longer each time and repeats the last wait', async () => {
         const scope = makeScope();
         for (const minutes of [5, 10, 10]) {
-            await noteFailed(scope, makeSender(), copy.subject, new Error());
+            await noteFailed(scope, makeSender(), copy.subject, FAULT);
             expect(await readOutsideCopy(scope, copy)).toMatchObject({
                 next_attempt_at: minutesLater(minutes),
             });
@@ -151,7 +152,7 @@ describe('noting', () => {
 
     it('starts from zero after a success', async () => {
         const scope = makeScope();
-        await noteFailed(scope, makeSender(), copy.subject, new Error());
+        await noteFailed(scope, makeSender(), copy.subject, FAULT);
         await noteSent(scope, { ...copy, fingerprint: 'new' });
         expect(await readOutsideCopy(scope, copy)).toMatchObject({
             attempts: 0,
@@ -176,7 +177,7 @@ describe('noting', () => {
 describe('sending', () => {
     it('closes a waiting copy when it succeeds', async () => {
         const scope = makeScope();
-        await noteFailed(scope, makeSender(), copy.subject, new Error());
+        await noteFailed(scope, makeSender(), copy.subject, FAULT);
         const result = await sendOutsideCopy(scope, makeSender(), copy.subject);
         expect(result).toBe(SendResult.Done);
         expect(await readOutsideCopy(scope, copy)).toMatchObject({
@@ -189,7 +190,7 @@ describe('sending', () => {
 
     it('leaves nothing of a copy that never had to be sent', async () => {
         const scope = makeScope();
-        await noteFailed(scope, makeSender(), copy.subject, new Error());
+        await noteFailed(scope, makeSender(), copy.subject, FAULT);
         const nothing = makeSender({ send: async () => null });
         await sendOutsideCopy(scope, nothing, copy.subject);
         expect(await readOutsideCopy(scope, copy)).toBeNull();
@@ -198,7 +199,7 @@ describe('sending', () => {
     it('stops asking when there is nothing to send', async () => {
         const scope = makeScope();
         await noteSent(scope, { ...copy, fingerprint: 'old' });
-        await noteFailed(scope, makeSender(), copy.subject, new Error());
+        await noteFailed(scope, makeSender(), copy.subject, FAULT);
         const nothing = makeSender({ send: async () => null });
         await sendOutsideCopy(scope, nothing, copy.subject);
         expect(await readOutsideCopy(scope, copy)).toMatchObject({
@@ -236,7 +237,7 @@ describe('sending', () => {
 describe('two events at the same moment', () => {
     it('send one after the other, and equal content once', async () => {
         const scope = makeScope();
-        const call = vi.fn(async () => {});
+        const call = vi.fn();
         let underway = 0;
         const sender = makeSender({
             send: async (_scope, subject) => {
@@ -316,7 +317,7 @@ describe('two events at the same moment', () => {
 describe('the greatest age', () => {
     it('closes the copy once and starts again for new work', async () => {
         const scope = makeScope();
-        const whenClosed = vi.fn(async () => {});
+        const whenClosed = vi.fn();
         const sender = makeSender({
             send: async () => {
                 throw new Error('invented fault');
@@ -347,7 +348,7 @@ describe('the greatest age', () => {
     it('counts real time, not the number of tries', async () => {
         const scope = makeScope();
         const sender = makeSender({ maximumAge: { minutes: 15 } });
-        const fail = () => noteFailed(scope, sender, copy.subject, new Error());
+        const fail = () => noteFailed(scope, sender, copy.subject, FAULT);
         for (let attempt = 1; attempt <= 5; attempt += 1) {
             expect(await fail()).toBe(SendResult.Waiting);
         }
@@ -364,9 +365,9 @@ describe('the greatest age', () => {
             },
         });
         const waiting = makeSender();
-        await noteFailed(scope, waiting, copy.subject, new Error());
+        await noteFailed(scope, waiting, copy.subject, FAULT);
         await expect(
-            noteFailed(scope, sender, copy.subject, new Error()),
+            noteFailed(scope, sender, copy.subject, FAULT),
         ).rejects.toThrow('invented fault');
         expect(await readOutsideCopy(scope, copy)).toMatchObject({
             next_attempt_at: minutesLater(5),
@@ -391,7 +392,7 @@ describe('a copy that is late', () => {
 
     it('is told once and still tried until it is given up', async () => {
         const scope = makeScope();
-        const tell = vi.fn(async () => {});
+        const tell = vi.fn();
         const sender = failingSender(tell);
         const results: SendResult[] = [];
         for (let hour = 0; hour <= 7 * 24; hour += 1) {
@@ -407,7 +408,7 @@ describe('a copy that is late', () => {
     it('is told again when the telling failed', async () => {
         const scope = makeScope();
         const tell = vi
-            .fn(async () => {})
+            .fn()
             .mockRejectedValueOnce(new Error('invented fault'));
         const sender = failingSender(tell);
         const send = () => sendOutsideCopy(scope, sender, copy.subject);

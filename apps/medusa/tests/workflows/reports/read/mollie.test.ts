@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { PageAction } from '@minomarkt/infra/local/mollie/page';
 import { startMollie } from '@minomarkt/infra/local/mollie/server';
@@ -59,10 +59,10 @@ let folder: string;
 let mollie: ReturnType<typeof startMollie>;
 
 beforeEach(() => {
-    folder = mkdtempSync(join(tmpdir(), 'compare-mollie-'));
+    folder = mkdtempSync(path.join(tmpdir(), 'compare-mollie-'));
     mollie = startMollie({
         port: 0,
-        file: join(folder, 'state.json'),
+        file: path.join(folder, 'state.json'),
         now: () => NOON,
     });
     place.MOLLIE_API_ENDPOINT = mollie.address;
@@ -76,8 +76,8 @@ afterEach(async () => {
     rmSync(folder, { recursive: true });
 });
 
-function press(path: string, fields: Record<string, string>) {
-    return fetch(`${mollie.address}${path}`, {
+function press(address: string, fields: Record<string, string>) {
+    return fetch(`${mollie.address}${address}`, {
         method: 'POST',
         body: new URLSearchParams(fields),
         redirect: 'manual',
@@ -278,7 +278,10 @@ describe('compareWithMollie', () => {
         await press(`/pay/${id}/actions`, { action: PageAction.Silence });
         await mollie.stop();
         const report = await compareWithMollie(shopWith([SOLD], [id]), JANUARY);
-        mollie = startMollie({ port: 0, file: join(folder, 'state.json') });
+        mollie = startMollie({
+            port: 0,
+            file: path.join(folder, 'state.json'),
+        });
         expect(titlesOf(report)).toEqual(['Mollie']);
         expect(textOf(report, 'Mollie')).toContain('Mollie antwoordt niet');
     });

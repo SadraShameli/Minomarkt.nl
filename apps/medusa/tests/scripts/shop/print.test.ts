@@ -1,3 +1,4 @@
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -58,7 +59,7 @@ beforeEach(() => {
 describe('print status', () => {
     it('shows the queue, or the receipts of one order, without a name', async () => {
         expect(await status?.run(context, {})).toEqual({
-            lines: expect.arrayContaining(['Printers']),
+            lines: matching(expect.arrayContaining(['Printers'])),
         });
         expect(await status?.run(context, { order: '#1042' })).toEqual({
             lines: ['Bon afgedrukt · 9 jan 2027 17:00'],

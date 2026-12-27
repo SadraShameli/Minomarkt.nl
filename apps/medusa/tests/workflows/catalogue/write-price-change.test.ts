@@ -12,6 +12,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -227,11 +228,7 @@ describe('writing prices', () => {
                     },
                 ],
             }),
-            [Modules.EVENT_BUS]: asValue({
-                clearGroupedEvents: async () => {},
-                emit,
-                releaseGroupedEvents: async () => {},
-            }),
+            [Modules.EVENT_BUS]: asValue(pretendEventBus(emit)),
             [PACKAGES_MODULE]: asValue({
                 listPackageItems: async () => [{ package_id: 'prod_2' }],
             }),

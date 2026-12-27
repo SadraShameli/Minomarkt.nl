@@ -5,7 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '~/api/store/shop/cart/[id]/details/route';
 import type { VisitorRequest } from '~/api/store/shop/visitor';
 
-const { run } = vi.hoisted(() => ({ run: vi.fn() }));
+const { run } = vi.hoisted(() => ({
+    run: vi.fn<(options: { input: unknown }) => unknown>(),
+}));
 
 vi.mock('~/workflows/cart/write-notes', () => ({
     readNotes: async () => ({ discountOrder: [] }),

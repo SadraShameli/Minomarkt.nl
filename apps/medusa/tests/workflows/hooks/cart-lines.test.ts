@@ -78,7 +78,7 @@ describe("Medusa's own workflows for a line", () => {
                 graph: async () => ({ data: [cart] }),
             }),
             [Modules.LOCKING]: asValue({
-                acquire: async () => {},
+                acquire: vi.fn(),
                 release: async () => true,
             }),
             [Modules.CART]: asValue({

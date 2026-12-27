@@ -1,5 +1,6 @@
 import type * as Emails from '@minomarkt/emails';
 import { samples } from '@minomarkt/emails/samples/index';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -181,10 +182,12 @@ describe('sending', () => {
         expect(road.provider).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
                 channel: 'email',
-                content: expect.objectContaining({
-                    html: expect.stringContaining('<'),
-                    replyTo: 'winkel@example.test',
-                }),
+                content: matching(
+                    expect.objectContaining({
+                        html: matching(expect.stringContaining('<')),
+                        replyTo: 'winkel@example.test',
+                    }),
+                ),
                 from: '"Voorbeeldwinkel" <winkel@example.test>',
                 idempotency_key: row.key,
                 provider_data: {
@@ -289,7 +292,7 @@ describe('a message that waited while the pickup time changed', () => {
         });
         expect(await send()).toBe('sent');
         expect(road.provider.mock.calls[0]?.[0]).toMatchObject({
-            content: { text: expect.stringMatching(PRESENT_TIME) },
+            content: { text: matching(expect.stringMatching(PRESENT_TIME)) },
         });
     });
 
@@ -385,7 +388,7 @@ describe('a service that does not answer', () => {
                 subject: { event: 'msg_1', id: 'order_1', type: 'order' },
                 values: {
                     channel: 'email',
-                    lastTriedAt: expect.any(String),
+                    lastTriedAt: matching(expect.any(String)),
                     message: 'Klaar om op te halen',
                     orderNumber: '1042',
                 },

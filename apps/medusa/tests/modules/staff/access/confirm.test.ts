@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
@@ -123,8 +124,10 @@ async function problemOf(work: Promise<unknown>) {
     );
 }
 
+const CONTENT = { orderId: 'order_1' };
+
 async function ask(
-    content: Readonly<Record<string, unknown>> = { orderId: 'order_1' },
+    content: Readonly<Record<string, unknown>> = CONTENT,
     subject = '1042',
 ): Promise<string> {
     const problem = await problemOf(
@@ -158,7 +161,7 @@ describe('askConfirmation', () => {
         expect(problem).toEqual({
             code: ProblemCode.NeedsConfirmation,
             values: {
-                code: expect.stringMatching(/^[\w-]{22}$/),
+                code: matching(expect.stringMatching(/^[\w-]{22}$/)),
                 expiresAt: '2027-01-09T12:05:00.000Z',
                 lines: ['2 bestellingen'],
                 orders: { count: 2, refundCents: 4150 },

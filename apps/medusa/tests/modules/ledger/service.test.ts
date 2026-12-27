@@ -1,5 +1,6 @@
 import { AmountPart, VatClass } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { LedgerService } from '~/modules/ledger/service';
 
@@ -24,13 +25,15 @@ function makeRow(netCents: number, vatCents: number, part: AmountPart) {
 }
 
 function makeLedger(rows: readonly object[] = []): LedgerService {
-    const ledger: LedgerService = Object.create(LedgerService.prototype);
+    const ledger = z
+        .instanceof(LedgerService)
+        .parse(Object.create(LedgerService.prototype));
     return Object.assign(ledger, {
         listAmountRows: async () => rows,
         listVatRates: async (wanted: { valid_from: { $lte: string } }) =>
             RATES.filter(
                 (row) => row.valid_from <= wanted.valid_from.$lte,
-            ).sort((one, other) =>
+            ).toSorted((one, other) =>
                 one.valid_from.localeCompare(other.valid_from),
             ),
     });

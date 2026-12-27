@@ -12,7 +12,7 @@ const { raised, settings } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/lib/jobs/run-job', () => ({
-    defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
+    defineJob: (job: object) => Object.assign(vi.fn(), { config: job }),
 }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: () => Promise.resolve(settings.current),

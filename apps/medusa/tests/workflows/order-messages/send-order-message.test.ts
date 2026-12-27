@@ -1,6 +1,7 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
@@ -18,7 +19,7 @@ import { SendOrderMessageBody } from '~/workflows/order-messages/shapes';
 const calls = vi.hoisted(() => ({
     facts: vi.fn(),
     log: vi.fn(),
-    queue: vi.fn(),
+    queue: vi.fn<(message: { key: string }) => unknown>(),
     writeRefused: vi.fn(),
 }));
 
@@ -48,7 +49,7 @@ vi.mock('~/workflows/messages/queue-message', async () => {
     return {
         queueMessage: sdk.createStep(
             'queue-message',
-            async (input: unknown) =>
+            async (input: { key: string }) =>
                 new sdk.StepResponse(await calls.queue(input)),
         ),
     };
@@ -78,7 +79,7 @@ const ORDER = {
     way: WayToPay.Online,
 };
 
-const emit = vi.fn(async () => {});
+const emit = vi.fn();
 let notes: Record<string, unknown>[];
 let scope: MedusaContainer;
 
@@ -123,15 +124,11 @@ beforeEach(() => {
     );
     scope.register(
         Modules.LOCKING,
-        asValue({ acquire: async () => {}, release: async () => true }),
+        asValue({ acquire: vi.fn(), release: async () => true }),
     );
     scope.register(
         Modules.EVENT_BUS,
-        asValue({
-            clearGroupedEvents: async () => {},
-            emit,
-            releaseGroupedEvents: async () => {},
-        }),
+        asValue(pretendEventBus(emit)),
     );
 });
 
@@ -215,7 +212,7 @@ describe('a note to the customer', () => {
         ]);
         expect(calls.queue).toHaveBeenCalledWith(
             expect.objectContaining({
-                key: `order:order_invented:order_note:${notes[0]?.id}`,
+                key: `order:order_invented:order_note:${String(notes[0]?.id)}`,
                 smsValues: { note: input.note, number: '1042' },
             }),
         );

@@ -163,8 +163,8 @@ describe('withOrderLock and withCartLock', () => {
     });
 
     it('let a second click wait and then see the first', async () => {
-        const opened = Promise.withResolvers<void>();
-        const started = Promise.withResolvers<void>();
+        const opened: PromiseWithResolvers<void> = Promise.withResolvers();
+        const started: PromiseWithResolvers<void> = Promise.withResolvers();
         let changed = false;
         work = async () => {
             if (changed) {

@@ -1,8 +1,13 @@
-import { conversations } from '@grammyjs/conversations';
+import {
+    type ConversationData,
+    conversations,
+    type VersionedState,
+} from '@grammyjs/conversations';
 import { Notice } from '@minomarkt/emails/chat/texts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Bot } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { resultScreen } from '~/telegram/confirm';
@@ -99,6 +104,12 @@ function makeBot(): Bot<ShopContext> {
     return made;
 }
 
+const StoredForm = z.custom<VersionedState<ConversationData>>(
+    (value) =>
+        z
+            .object({ state: z.object({}), version: z.array(z.unknown()) })
+            .safeParse(value).success,
+);
 const kept = new Map<string, string>();
 const memory = {
     delete: (key: string) => {
@@ -106,7 +117,9 @@ const memory = {
     },
     read: (key: string) => {
         const text = kept.get(key);
-        return text === undefined ? undefined : JSON.parse(text);
+        return text === undefined
+            ? undefined
+            : StoredForm.parse(JSON.parse(text));
     },
     write: (key: string, state: unknown) => {
         kept.set(key, JSON.stringify(state));

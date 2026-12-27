@@ -1,3 +1,4 @@
+import { sentAddress, sentBody } from '@minomarkt/medusa/tests/sent-request';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BrevoResult, ContactStanding } from '~/lib/brevo/answers';
@@ -35,10 +36,6 @@ function answerWith(status: number, body?: unknown): void {
     );
 }
 
-function sentBody(call = 0): unknown {
-    return JSON.parse(String(send.mock.calls[call]?.[1]?.body));
-}
-
 beforeEach(() => {
     keepMessage.mockReset();
     send.mockReset();
@@ -74,7 +71,7 @@ describe('opening Brevo', () => {
         const brevo = await openBrevo();
         const standings = await Promise.all(
             ['subscribed', 'unsubscribed+1', 'gast', 'silent', 'refused'].map(
-                (name) => brevo?.readStanding(`${name}@example.test`),
+                async (name) => brevo?.readStanding(`${name}@example.test`),
             ),
         );
         expect(
@@ -137,7 +134,7 @@ describe('a call to Brevo', () => {
     ])('reads %j as %s', async (contact, value) => {
         answerWith(200, contact);
         expect(await brevo.readStanding(EMAIL)).toEqual({ ok: true, value });
-        expect(String(send.mock.calls[0]?.[0])).toContain(
+        expect(sentAddress(send)).toContain(
             'gast%40example.test',
         );
     });
@@ -162,7 +159,7 @@ describe('a call to Brevo', () => {
             'https://example.test/?mino_nieuwsbrief=invented',
         );
         expect(answer.result).toBe(BrevoResult.Invited);
-        expect(sentBody()).toEqual({
+        expect(sentBody(send)).toEqual({
             email: EMAIL,
             includeListIds: [7],
             redirectionUrl: 'https://example.test/?mino_nieuwsbrief=invented',
@@ -187,7 +184,7 @@ describe('a call to Brevo', () => {
     it('puts a contact on the list and takes a block away', async () => {
         answerWith(201, { id: 1 });
         await brevo.addToList({ email: EMAIL, firstName: 'Invented' });
-        expect(sentBody()).toEqual({
+        expect(sentBody(send)).toEqual({
             attributes: { FIRSTNAME: 'Invented' },
             email: EMAIL,
             emailBlacklisted: false,
@@ -204,7 +201,7 @@ describe('a call to Brevo', () => {
             lastOrderDay: '2027-01-09',
             orderCount: 4,
         });
-        expect(sentBody()).toEqual({
+        expect(sentBody(send)).toEqual({
             attributes: { LAST_ORDER_AT: '2027-01-09', ORDER_COUNT: 4 },
         });
     });

@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { startMollie } from '@minomarkt/infra/local/mollie/server';
 import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
@@ -51,8 +51,8 @@ let mollie: ReturnType<typeof startMollie>;
 let payments: ReturnType<typeof pretendPayments>;
 
 beforeEach(() => {
-    folder = mkdtempSync(join(tmpdir(), 'start-payment-'));
-    mollie = startMollie({ port: 0, file: join(folder, 'state.json') });
+    folder = mkdtempSync(path.join(tmpdir(), 'start-payment-'));
+    mollie = startMollie({ port: 0, file: path.join(folder, 'state.json') });
     place.MOLLIE_API_ENDPOINT = mollie.address;
     readKey.mockResolvedValue({ ok: true, value: 'test_invented' });
     vi.stubEnv('SHOP_MODE', 'local');
@@ -182,7 +182,10 @@ describe('closeOneAttempt', () => {
         expect((await closeOneAttempt(payments.scope, attempt)).state).toBe(
             PaymentState.Replaced,
         );
-        mollie = startMollie({ port: 0, file: join(folder, 'state.json') });
+        mollie = startMollie({
+            port: 0,
+            file: path.join(folder, 'state.json'),
+        });
     });
 
     it('leaves an attempt without a payment behind as replaced', async () => {

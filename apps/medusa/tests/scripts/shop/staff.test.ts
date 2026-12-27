@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +14,7 @@ const { makeOwner, planOwner, readStaff } = vi.hoisted(() => ({
 
 vi.mock('~/modules/staff/overview', () => ({ readStaff }));
 vi.mock('~/scripts/make-owner', async (load) => ({
-    ...(await load<typeof import('~/scripts/make-owner')>()),
+    ...(await load<object>()),
     makeOwner,
     planOwner,
 }));
@@ -69,7 +70,9 @@ describe('staff list', () => {
         });
         expect(readStaff).toHaveBeenCalledWith(scope, {
             channel: Channel.System,
-            person: expect.objectContaining({ staffId: 'staff_owner' }),
+            person: matching(
+                expect.objectContaining({ staffId: 'staff_owner' }),
+            ),
         });
     });
 

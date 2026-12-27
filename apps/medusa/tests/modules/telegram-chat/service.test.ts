@@ -1,5 +1,7 @@
 import { captureException } from '@sentry/bun';
+import type * as Grammy from 'grammy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { keepMessage } from '~/lib/kept-message';
 import { readSendFault } from '~/lib/sending';
@@ -23,7 +25,7 @@ vi.mock('@medusajs/framework', () => ({ container: {} }));
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 
 vi.mock('grammy', async (importOriginal) => {
-    const grammy = await importOriginal<typeof import('grammy')>();
+    const grammy = await importOriginal<typeof Grammy>();
     return {
         ...grammy,
         Api: class extends grammy.Api {
@@ -95,7 +97,9 @@ function refusal(
 }
 
 function payloads(): Record<string, unknown>[] {
-    return answer.mock.calls.map(([, { body }]) => JSON.parse(body));
+    return answer.mock.calls.map(([, { body }]) =>
+        z.record(z.string(), z.unknown()).parse(JSON.parse(body)),
+    );
 }
 
 async function faultOf(work: Promise<unknown>) {

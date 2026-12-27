@@ -80,7 +80,7 @@ describe('the name of the list at Algolia', () => {
     });
 
     it('is null after 2 seconds without an answer', async () => {
-        search.mockReturnValue(new Promise(() => {}));
+        search.mockReturnValue(Promise.withResolvers().promise);
         const name = readSearchList(scope);
         await vi.advanceTimersByTimeAsync(2000);
         await expect(name).resolves.toBeNull();

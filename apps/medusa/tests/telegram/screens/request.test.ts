@@ -46,9 +46,7 @@ vi.mock('~/workflows/requests/handle-request', () => ({
     handleConfirmed: vi.fn(),
 }));
 vi.mock('~/workflows/requests/read-requests', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/workflows/requests/read-requests')
-    >()),
+    ...(await importOriginal<object>()),
     readAssignees: async () => [
         { id: 'staff_1', name: 'Eva' },
         { id: 'staff_2', name: 'Bram' },
@@ -83,9 +81,13 @@ const request: RequestForStaff = {
 
 const listTelegramChats = vi.fn();
 
-function contextOf(role: Role = Role.Owner): ShopContext {
+function contextOf(
+    role: Role = Role.Owner,
+    asked?: ShopContext['shop']['asked'],
+): ShopContext {
     return {
         shop: {
+            asked,
             person: { id: 'staff_1', name: 'Eva', role },
             scope: {
                 resolve: () => ({ listTelegramChats }),
@@ -138,14 +140,13 @@ describe('/formulieren', () => {
         ['ooit', 'Ik begrijp ‘ooit’ niet. Je ziet de laatste 7 dagen.'],
     ])('after "%s" says what it shows instead: %s', async (words, notice) => {
         listTelegramChats.mockResolvedValue([]);
-        const context = contextOf();
-        const screen = await formulieren.command?.open({
-            ...context,
-            shop: {
-                ...context.shop,
-                asked: { kind: 'command', name: 'formulieren', words },
-            },
-        } as ShopContext);
+        const screen = await formulieren.command?.open(
+            contextOf(Role.Owner, {
+                kind: 'command',
+                name: 'formulieren',
+                words,
+            }),
+        );
         const text = screen ? toText(screen) : '';
         if (notice === null) {
             expect(text).not.toContain('Je ziet');

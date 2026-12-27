@@ -9,7 +9,7 @@ const { keepPrices } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/lib/jobs/run-job', () => ({
-    defineJob: (job: object) => Object.assign(async () => {}, { config: job }),
+    defineJob: (job: object) => Object.assign(vi.fn(), { config: job }),
 }));
 
 vi.mock('~/workflows/catalogue/write-price-change', () => ({
@@ -54,14 +54,10 @@ describe('check-prices', () => {
         await expect(comparePrices(makeScope(201))).rejects.toThrow(
             AggregateError,
         );
-        const good = await Promise.all(
-            keepPrices.mock.results.map(async ({ value }, index) => {
-                const isGood = await value.then(
-                    () => true,
-                    () => false,
-                );
-                return isGood ? (keepPrices.mock.calls[index]?.[1] ?? []) : [];
-            }),
+        const good = keepPrices.mock.settledResults.map(({ type }, index) =>
+            type === 'fulfilled'
+                ? (keepPrices.mock.calls[index]?.[1] ?? [])
+                : [],
         );
         expect(new Set(good.flat()).size).toBe(200);
     });

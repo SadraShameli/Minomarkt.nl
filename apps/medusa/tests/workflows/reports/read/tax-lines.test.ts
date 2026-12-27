@@ -84,7 +84,7 @@ describe('the lines of a past quarter', () => {
             'Verkoop',
             'Gerechten',
             9,
-            ...[1100, 0, 10, 0, 1090, 1000, 90],
+            1100, 0, 10, 0, 1090, 1000, 90,
         ]);
         for (const named of NAMES_WHAT_COUNTS) {
             expect(report.contents).toMatch(named);

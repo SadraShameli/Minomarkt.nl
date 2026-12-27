@@ -1,6 +1,7 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
@@ -49,7 +50,7 @@ const INPUT: AddNoteInput = {
     text: 'Komt met de fiets',
 };
 
-const emit = vi.fn(async () => {});
+const emit = vi.fn();
 const addLogRow = vi.fn(async () => true);
 let notes: Note[];
 let scope: MedusaContainer;
@@ -85,15 +86,11 @@ beforeEach(() => {
     scope.register(STAFF_MODULE, asValue({ addLogRow }));
     scope.register(
         Modules.LOCKING,
-        asValue({ acquire: async () => {}, release: async () => true }),
+        asValue({ acquire: vi.fn(), release: async () => true }),
     );
     scope.register(
         Modules.EVENT_BUS,
-        asValue({
-            clearGroupedEvents: async () => {},
-            emit,
-            releaseGroupedEvents: async () => {},
-        }),
+        asValue(pretendEventBus(emit)),
     );
 });
 

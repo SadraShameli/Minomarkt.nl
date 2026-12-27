@@ -1,9 +1,11 @@
 import { asValue } from '@medusajs/framework/awilix';
 import { createMedusaContainer } from '@medusajs/framework/utils';
+import { sentAddress, sentBody } from '@minomarkt/medusa/tests/sent-request';
 import { OAuth2Client } from 'google-auth-library';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SettingChange } from '~/modules/system/service';
 import {
     deleteProduct,
     insertProduct,
@@ -13,7 +15,7 @@ import {
 import { dishesFor, MERCHANT_SETTINGS } from './pretend-merchant.ts';
 
 const calls = vi.hoisted(() => ({
-    changeSetting: vi.fn(),
+    changeSetting: vi.fn<(change: SettingChange) => unknown>(),
     googleClient: vi.fn(),
     readSettings: vi.fn(),
 }));
@@ -37,12 +39,11 @@ function answer(status: number, body: object = {}, headers = {}): Response {
 }
 
 function sent(call = 0): { body: unknown; method: string; url: URL } {
-    const input = send.mock.calls[call]?.[0];
     const init = send.mock.calls[call]?.[1];
     return {
-        body: init?.body ? JSON.parse(String(init.body)) : null,
+        body: init?.body ? sentBody(send, call) : null,
         method: init?.method ?? 'GET',
-        url: new URL(String(input)),
+        url: new URL(sentAddress(send, call)),
     };
 }
 
@@ -112,8 +113,8 @@ describe('the data source', () => {
         );
         expect((await open()).dataSource).toBe('5');
         expect(sent(1).url.searchParams.get('pageToken')).toBe('next');
-        const [{ change }] = calls.changeSetting.mock.calls[0] ?? [];
-        expect(change({ menuEnabled: true })).toEqual({
+        const [saved] = calls.changeSetting.mock.calls[0] ?? [];
+        expect(saved?.change({ menuEnabled: true })).toEqual({
             menuEnabled: true,
             merchantDataSource: '5',
         });
@@ -175,8 +176,8 @@ describe('sending a dish', () => {
     it('forgets a source that is gone, and says so', async () => {
         send.mockResolvedValue(answer(404));
         await expect(insert()).rejects.toMatchObject({ status: 404 });
-        const [{ change }] = calls.changeSetting.mock.calls[0] ?? [];
-        expect(change({})).toEqual({ merchantDataSource: '' });
+        const [saved] = calls.changeSetting.mock.calls[0] ?? [];
+        expect(saved?.change({})).toEqual({ merchantDataSource: '' });
     });
 });
 

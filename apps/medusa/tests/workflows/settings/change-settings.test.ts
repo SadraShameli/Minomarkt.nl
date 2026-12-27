@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
@@ -79,7 +80,9 @@ const saved = {
     version: 'setver_2',
 };
 
-function savePickup(content = { daysAhead: 5 }) {
+const PICKUP = { daysAhead: 5 };
+
+function savePickup(content = PICKUP) {
     return startSaving(scope, owner, SettingGroup.Pickup, {
         content,
         keys: {},
@@ -105,11 +108,13 @@ describe('saving', () => {
         const [second] = calls.afterSettings.mock.invocationCallOrder;
         expect(first).toBeLessThan(second ?? 0);
         expect(calls.afterSettings).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                group: 'pickup',
-                fields: ['daysAhead'],
-                version: 'setver_2',
-            }),
+            input: matching(
+                expect.objectContaining({
+                    group: 'pickup',
+                    fields: ['daysAhead'],
+                    version: 'setver_2',
+                }),
+            ),
         });
     });
 
@@ -208,7 +213,7 @@ describe('a warning', () => {
         calls.askConfirmation.mockRejectedValue(new Error('asks'));
         await expect(savePickup()).rejects.toThrow('asks');
         expect(calls.saveSettings).not.toHaveBeenCalled();
-        const change = calls.askConfirmation.mock.calls[0]?.[3];
+        const change: unknown = calls.askConfirmation.mock.calls[0]?.[3];
         calls.useConfirmation.mockResolvedValue(change);
         const confirm = (group: SettingGroup) =>
             startSaving(scope, owner, group, { confirmation: 'code' });
@@ -217,10 +222,12 @@ describe('a warning', () => {
         });
         await confirm(SettingGroup.Pickup);
         expect(calls.saveSettings).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                content: { daysAhead: 5 },
-                version: 'setver_1',
-            }),
+            input: matching(
+                expect.objectContaining({
+                    content: { daysAhead: 5 },
+                    version: 'setver_1',
+                }),
+            ),
         });
     });
 
@@ -244,15 +251,17 @@ describe('putting an earlier version back', () => {
         expect(calls.checkSettings).toHaveBeenCalledWith(
             scope,
             expect.objectContaining({
-                content: expect.objectContaining({ daysAhead: 3 }),
+                content: matching(expect.objectContaining({ daysAhead: 3 })),
                 keys: {},
             }),
         );
         expect(calls.restoreSettings).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                earlierVersion: 'setver_0',
-                version: 'setver_1',
-            }),
+            input: matching(
+                expect.objectContaining({
+                    earlierVersion: 'setver_0',
+                    version: 'setver_1',
+                }),
+            ),
         });
         expect(calls.saveSettings).not.toHaveBeenCalled();
     });

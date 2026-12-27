@@ -25,7 +25,8 @@ const calls = vi.hoisted(() => ({
     openStoredFile: vi.fn(),
     readAskedReport: vi.fn(),
     readFileState: vi.fn(),
-    requireStaff: vi.fn(),
+    requireStaff:
+        vi.fn<(scope: unknown, id: unknown, action?: StaffAction) => unknown>(),
 }));
 
 vi.mock('~/modules/staff/access/require-staff', () => ({

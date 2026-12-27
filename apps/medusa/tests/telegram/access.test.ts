@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { Notice, StrangerText } from '@minomarkt/emails/chat/texts';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { Role } from '@minomarkt/shared/values/people';
 import { captureException } from '@sentry/bun';
 import { Api, Composer } from 'grammy';
@@ -23,7 +24,7 @@ vi.mock('~/modules/staff/access/telegram-person', () => ({
     readTelegramPerson: vi.fn(),
 }));
 vi.mock('~/modules/staff/access/log', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('~/modules/staff/access/log')>()),
+    ...(await importOriginal<object>()),
     logView: vi.fn(),
     writeLog: vi.fn(),
     writeRefused: vi.fn(),
@@ -200,7 +201,7 @@ describe('who gets no screen', () => {
             expect.objectContaining({
                 action: 'chat.message',
                 details: {
-                    isPrivate: expect.any(Boolean),
+                    isPrivate: matching(expect.any(Boolean)),
                     reason: TelegramRefusal.NotLinked,
                 },
                 key: 'chat-message:kitchen:7',

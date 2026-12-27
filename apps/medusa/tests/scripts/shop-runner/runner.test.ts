@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -148,7 +149,9 @@ describe('a command that changes something', () => {
         expect(await run(...correct, OWNER, 'confirm')).toBe('gedaan');
         expect(change).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
-                person: expect.objectContaining({ id: 'staff_owner' }),
+                person: matching(
+                    expect.objectContaining({ id: 'staff_owner' }),
+                ),
             }),
             { points: 50 },
         );

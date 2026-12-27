@@ -13,7 +13,7 @@ const { logView, readBoard } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     logView,
 }));
 vi.mock('~/workflows/staff-orders/read/board', () => ({

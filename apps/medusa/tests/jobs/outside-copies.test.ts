@@ -107,7 +107,7 @@ function makeSystem() {
                             next_attempt_at <=
                                 wanted.$or[0].next_attempt_at.$lte)),
             ),
-        updateJobRuns: async () => {},
+        updateJobRuns: vi.fn(),
         updateOutsideCopies: async ({ id, ...values }: Partial<Row>) => {
             Object.assign(rows.find((row) => row.id === id) ?? {}, values);
         },
@@ -159,7 +159,7 @@ describe('the job for outside services', () => {
     it('sends a copy when its waiting time is over', async () => {
         const sender = makeSender();
         loadFolder.mockResolvedValue([sender]);
-        await noteFailed(scope, sender, 'dish_1', new Error());
+        await noteFailed(scope, sender, 'dish_1', new Error('no answer'));
         vi.setSystemTime(minutesLater(4));
         await sendOutsideCopies(scope);
         expect(sender.send).not.toHaveBeenCalled();
@@ -173,14 +173,14 @@ describe('the job for outside services', () => {
     });
 
     it('closes a copy past its greatest age with its error', async () => {
-        const whenClosed = vi.fn(async () => {});
+        const whenClosed = vi.fn();
         const sender = makeSender({
             maximumAge: { hours: 72 },
             send: refuse,
             whenClosed,
         });
         loadFolder.mockResolvedValue([sender]);
-        await noteFailed(scope, sender, 'order_1', new Error());
+        await noteFailed(scope, sender, 'order_1', new Error('no answer'));
         vi.setSystemTime(minutesLater(72 * 60));
         expect(await sendOutsideCopies(scope)).toMatchObject({
             merchant: { closed: 1 },

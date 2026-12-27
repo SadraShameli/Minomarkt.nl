@@ -1,6 +1,7 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -154,9 +155,11 @@ describe('switching the newsletter off', () => {
         hasConsent = false;
         await alertAboutOptOut(scope, await optOut(), false);
         expect(raiseAlert).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                values: { customerId: 'cus_1', email: EMAIL, isGivenUp: false },
-            }),
+            input: matching(
+                expect.objectContaining({
+                    values: { customerId: 'cus_1', email: EMAIL, isGivenUp: false },
+                }),
+            ),
         });
         expect(signups[0]?.contact).toBe(EMAIL);
     });
@@ -167,10 +170,12 @@ describe('switching the newsletter off', () => {
         await alertAboutOptOut(scope, asked, true);
         await alertAboutOptOut(scope, asked, true);
         expect(raiseAlert).toHaveBeenCalledExactlyOnceWith({
-            input: expect.objectContaining({
-                kind: AlertKind.OptOutFailed,
-                values: { customerId: 'cus_1', email: EMAIL, isGivenUp: true },
-            }),
+            input: matching(
+                expect.objectContaining({
+                    kind: AlertKind.OptOutFailed,
+                    values: { customerId: 'cus_1', email: EMAIL, isGivenUp: true },
+                }),
+            ),
         });
         expect(signups[0]?.contact).toBeNull();
     });

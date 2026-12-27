@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import path from 'node:path';
 
 import { Role } from '@minomarkt/shared/values/people';
 import { describe, expect, it } from 'vitest';
@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { findRule, LAYOUTS } from '~/api/rules/index';
 import { hide, layoutFor } from '~/modules/staff/access/layouts';
 
-const dashboard = join(
-    dirname(
+const dashboard = path.join(
+    path.dirname(
         createRequire(__filename).resolve('@medusajs/dashboard/package.json'),
     ),
     'src/components/layout',
@@ -82,7 +82,7 @@ describe('the menu', () => {
 
     it("leaves staff only the profile of Medusa's settings", () => {
         const code = readFileSync(
-            join(dashboard, 'settings-layout/settings-layout.tsx'),
+            path.join(dashboard, 'settings-layout/settings-layout.tsx'),
             'utf8',
         );
         const items = [...code.matchAll(/to: "(\/settings\/[\w-]+)"/g)].map(

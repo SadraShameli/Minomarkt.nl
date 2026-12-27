@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,9 +44,11 @@ describe('the command refresh', () => {
         });
         expect(run).toHaveBeenCalledWith({
             input: {
-                actor: expect.objectContaining({ staffId: 'staff_owner' }),
+                actor: matching(
+                    expect.objectContaining({ staffId: 'staff_owner' }),
+                ),
                 channel: Channel.System,
-                key: expect.any(String),
+                key: matching(expect.any(String)),
             },
         });
     });

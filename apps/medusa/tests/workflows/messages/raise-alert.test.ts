@@ -1,5 +1,6 @@
 import type * as Emails from '@minomarkt/emails';
 import { alertSamples } from '@minomarkt/emails/samples/shop';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -57,7 +58,7 @@ let shop: Pretend;
 
 function inputOf(kind: AlertKind, more: Partial<AlertInput> = {}): AlertInput {
     const values = alertSamples[kind][0]?.values;
-    if (typeof values !== 'object' || values === null) {
+    if (typeof values !== 'object') {
         throw new Error(`No sample for ${kind}`);
     }
     const { alert: _alert, ...rest } = values as Record<string, unknown>;
@@ -125,7 +126,7 @@ describe('raiseAlert', () => {
         await raise(inputOf(AlertKind.RefundFailed));
         expect(shop.rows[0]).toMatchObject({
             channel: 'dashboard',
-            sentAt: expect.any(Date),
+            sentAt: matching(expect.any(Date)),
             state: 'sent',
             values: null,
         });
