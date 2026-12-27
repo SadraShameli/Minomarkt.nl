@@ -31,7 +31,7 @@ Identify inconsistencies, duplications, ambiguities, and underspecified items ac
 
 **Read-only**: modify no files, because the output is a structured analysis report. Offer an optional remediation plan (user must explicitly approve before any follow-up editing commands would be invoked manually).
 
-**Constitution Authority**: The project constitution (`.specify/memory/constitution.md`) is **non-negotiable** within this analysis scope, and it defers to `CLAUDE.md` and the rules, which win where they differ (a conflict with either is CRITICAL). Constitution conflicts are automatically CRITICAL and require adjustment of the spec, plan, or tasks, never dilution, reinterpretation, or silent ignoring of the principle. If a principle itself needs to change, that must occur in a separate, explicit constitution update outside `/speckit-analyze`.
+**Constitution Authority**: The project constitution (`.specify/memory/constitution.md`) is **non-negotiable** within this analysis scope, and it defers to `AGENTS.md` and the rules, which win where they differ (a conflict with either is CRITICAL). Constitution conflicts are automatically CRITICAL and require adjustment of the spec, plan, or tasks, never dilution, reinterpretation, or silent ignoring of the principle. If a principle itself needs to change, that must occur in a separate, explicit constitution update outside `/speckit-analyze`.
 
 ## Execution Steps
 

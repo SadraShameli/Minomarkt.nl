@@ -2,7 +2,6 @@ node_modules/
 dist/
 .next/
 .medusa/
-.turbo/
 next-env.d.ts
 payload-types.ts
 *.tsbuildinfo

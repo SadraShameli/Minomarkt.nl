@@ -64,7 +64,7 @@ Work already started elsewhere (a builder on a branch) is recorded in the tasks 
 
 ## Rules that still apply
 
-- **The repository's rules hold in every step:** `CLAUDE.md` for code in this repository, and `.specify/memory/constitution.md` for every spec, plan and task.
+- **The repository's rules hold in every step:** `AGENTS.md` for code in this repository, and `.specify/memory/constitution.md` for every spec, plan and task.
 - **This repository is public:** no customer data, secrets, server addresses or sales figures in a spec.
 - **Tests:** write the new unit and browser tests with the code, and run nothing until every line of the whole project is written and merged: no test, lint, format or type check per task, agent, branch or round (constitution VIII). The one round is the last step before going live.
 - **Owner-reserved decisions are asked, never assumed:** deploys, real orders, messages to customers, prices, paid services, deleting data and any relaxation of a standing rule. The spec records the answer.

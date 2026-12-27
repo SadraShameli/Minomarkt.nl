@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `specs/[###-feature-name]/spec.md`
 
-**Note**: Filled by `/speckit-plan`. Read `CLAUDE.md` and `.specify/memory/constitution.md` first.
+**Note**: Filled by `/speckit-plan`. Read `AGENTS.md` and `.specify/memory/constitution.md` first.
 
 ## Summary
 

@@ -21,7 +21,7 @@ Consider the user input before proceeding, since it can change what the command 
 
 ## Pre-Execution Checks
 
-Confirm that the owner authorized implementation of this feature before running hooks or tasks. Read `CLAUDE.md` and `.specify/memory/constitution.md`.
+Confirm that the owner authorized implementation of this feature before running hooks or tasks. Read `AGENTS.md` and `.specify/memory/constitution.md`.
 
 **Extension hooks (before)**: Run the pre-execution extension hooks for `hooks.before_implement` as `.agents/skills/spec-pipeline/reference/extension-hooks.md` says, before the Outline.
 

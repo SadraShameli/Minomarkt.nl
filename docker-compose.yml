@@ -3,7 +3,6 @@ name: minomarkt
 services:
     postgres:
         image: postgres:19.0-alpine
-        command: [postgres, -cmax_connections=200]
         environment:
             POSTGRES_DB: medusa
             POSTGRES_USER: minomarkt
@@ -22,6 +21,16 @@ services:
             interval: 10s
             timeout: 5s
             retries: 5
+
+    pgadmin:
+        image: dpage/pgadmin4:latest
+        environment:
+            PGADMIN_DEFAULT_EMAIL: admin@example.com
+            PGADMIN_DEFAULT_PASSWORD: admin_password
+        ports:
+            - 127.0.0.1:5050:80
+        depends_on:
+            - postgres
 
     redis:
         image: redis:8.12.2-alpine

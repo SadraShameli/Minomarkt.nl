@@ -1,7 +1,5 @@
 [install]
-linker = "isolated"
 publicHoistPattern = ["@medusajs/*"]
-exact = true
 
 [fmt]
 ignorePatterns = [
@@ -702,6 +700,7 @@ files = ["apps/medusa/src/subscribers/**"]
 
 [[lint.overrides]]
 files = [
+    ".stylelintrc.js",
     "**/*.config.{mjs,ts}",
     "packages/emails/previews/**",
     "tests/integration/prepare.ts",

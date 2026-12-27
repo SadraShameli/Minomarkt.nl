@@ -5,6 +5,7 @@
     "type": "module",
     "sideEffects": false,
     "description": "Fixed values, shapes, settings and limits of the whole shop.",
+    "author": "Sadra Shameli (https://sadra.nl)",
     "exports": {
         "./*": "./src/*.ts"
     },

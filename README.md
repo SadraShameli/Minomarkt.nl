@@ -12,7 +12,7 @@ bun run fakes
 bun run dev
 ```
 
-`make install` makes `.env`, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The data comes from the move: [030-data-move](specs/030-data-move/spec.md). Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
+`make install` makes `.env`, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The data comes from the move: [030-data-move](specs/030-data-move/spec.md). pgAdmin shows the databases at http://localhost:5050, with `admin@example.com` and `admin_password`. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
 
 | Address | Is |
 | --- | --- |
@@ -28,16 +28,26 @@ The passwords stand in `.env`. No message leaves the computer: each one is kept 
 | Command | Does |
 | --- | --- |
 | `bun run check`, `bun run fix` | All checks of the code, and repairing what can be repaired |
-| `bun run test` | The unit tests. All others: [testing.md](docs/testing.md) |
+| `bun run verify` | Repairs first, then the checks that `fix` does not do |
+| `bun run test`, `bun run test:watch` | The unit tests. All others: [testing.md](docs/testing.md) |
+| `bun run build` | Makes the generated files, then Medusa and the site |
+| `bun run make-files` | The colours of the theme first, then the styles for paper that read them |
+| `bun run ncu` | Shows newer versions of all packages, to choose from |
 | `bun run emails` | Shows the mails at http://localhost:3001 |
 | `bun run shop` | The commands of the shop, as in the dashboard |
+
+A version that two packages use stands once, in `catalog` of the root `package.json`. sadra.nl is one package and does not need it; here two versions of React or Zod side by side would break the shop.
 
 ## Read
 
 | | |
 | --- | --- |
-| [CLAUDE.md](CLAUDE.md) | The rules for the code |
+| [AGENTS.md](AGENTS.md) | The rules for the code |
 | [plan.md](specs/001-nextjs-shop/plan.md) | How it fits together, and the folders |
 | [deployment.md](docs/deployment.md) | Deploy, go back, restore |
 | [measuring.md](docs/measuring.md) | Google Analytics and Tag Manager |
 | [mail-records.md](docs/mail-records.md) | The DNS records for the shop's mail |
+
+## Licence
+
+Proprietary. All rights reserved. No licence is granted; see [LICENSE](LICENSE). Parts made by others keep their own licences: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

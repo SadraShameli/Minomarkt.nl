@@ -4,7 +4,6 @@
 **/.local
 **/.medusa
 **/.next
-**/.turbo
 **/*.tsbuildinfo
 **/dist
 **/node_modules

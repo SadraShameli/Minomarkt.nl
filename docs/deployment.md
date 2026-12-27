@@ -56,3 +56,23 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 - **A new version of PostgreSQL** (19 to 20): a new, empty disk in the same change, and then "Restore".
 - **Dokploy tells it in Telegram** when a deploy or copy fails, once the owner switches that on under "Notifications". It says nothing about a full disk: look once a month.
 - **A full disk**: Dokploy's "Settings", "Web Server" removes old builds. That counts for all projects.
+
+## Different from sadra.nl, and why
+
+| Here | Why |
+| --- | --- |
+| PostgreSQL logs with `log_error_verbosity=terse` and `log_min_error_statement=panic` | Without them the log of a failed query holds its values: names, addresses and phone numbers |
+| Two databases, `medusa` and `payload` | Medusa and Payload each make and change their own tables |
+| Redis | Medusa keeps its events, locks and workflows in it |
+| Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
+| `migrate` runs Medusa's and Payload's own commands, with the packages in the image | Both make their own tables, there is no `migrate.js` of Drizzle |
+| The site starts with `next start`, without `output: 'standalone'` and without one compiled program | Not proven with Payload, see below |
+| `medusa` and `worker` get 120 seconds to stop | A lock on an order or cart lasts 120 seconds, so work that has started can finish |
+| A disk `photos` | Payload keeps the photos of the owner there |
+| Higher limits for memory | Medusa, Payload and Chromium need more than one site |
+
+**To try before `standalone`.** Payload 3.97 allows it, and `outputFileTracingRoot` is already the whole repository. The image would hold `.next/standalone` with `apps/web/server.js`, and `.next/static` beside it. Three things need a real build:
+
+1. `server.js` holds the settings of Next.js as fixed text and never reads `next.config.ts`. The check of `src/environment.ts` at the start must move to `src/instrumentation.ts`, or a missing key is only seen at the first visitor.
+2. `sharp`, the drivers of PostgreSQL and the linked packages of Bun must all be in the traced files, and `server.js` must run on Bun.
+3. `migrate` needs the whole source and all packages for `content:upgrade`, so it needs an image of its own. The room is only won in the image of the site.
