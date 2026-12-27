@@ -18,7 +18,7 @@ import { type CartSnapshot, CartStore } from './cart-store';
 import { WishKind } from './cart-wishes';
 import { measureCartEvent } from './measure-cart';
 import { submitDishForm } from './server/cart-actions';
-import { UnpaidOrderQuestion } from './unpaid-order-question';
+import { UnpaidOrderPlace } from './unpaid-order-place';
 import { useWaitingLinks } from './waiting-link';
 
 export interface Cart extends CartSnapshot {
@@ -93,7 +93,7 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
         <CartContext value={cart}>
             <OrderActionsContext value={orderActionsOf(cart)}>
                 {children}
-                <UnpaidOrderQuestion asked={cart.askedOrder} />
+                <UnpaidOrderPlace asked={cart.askedOrder} />
             </OrderActionsContext>
         </CartContext>
     );

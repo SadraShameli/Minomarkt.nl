@@ -3,13 +3,14 @@
 import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { usePathname } from '~/lib/i18n/navigation';
+import { usePart } from '~/lib/on-demand';
 
 import { closeWindow, followWindow, readWindow } from './open-window';
-import { OrderWindow } from './order-window';
-import { WindowSkeleton } from './window-skeleton';
+import { orderWindow } from './order-window-part';
 
 export function OrderWindowPlace() {
     const opened = useSyncExternalStore(followWindow, readWindow, () => null);
+    const OrderWindow = usePart(orderWindow);
     const page = usePathname();
 
     const lastPage = useRef(page);
@@ -22,15 +23,17 @@ export function OrderWindowPlace() {
     }, [page]);
 
     return (
-        <OrderWindow
-            isOpen={opened?.isOpen ?? false}
-            onClose={closeWindow}
-            opener={opened?.opener ?? null}
-            startAt={opened?.startAt}
-        >
-            <Fragment key={opened?.number}>
-                {opened?.content ?? <WindowSkeleton />}
-            </Fragment>
-        </OrderWindow>
+        OrderWindow && (
+            <OrderWindow
+                isOpen={opened?.isOpen ?? false}
+                onClose={closeWindow}
+                opener={opened?.opener ?? null}
+                startAt={opened?.startAt}
+            >
+                {opened?.content && (
+                    <Fragment key={opened.number}>{opened.content}</Fragment>
+                )}
+            </OrderWindow>
+        )
     );
 }

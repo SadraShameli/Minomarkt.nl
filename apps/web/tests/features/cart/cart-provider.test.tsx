@@ -589,6 +589,7 @@ describe('a change while an order is being paid', () => {
                 .then(answer);
         });
         await pass(0);
+        await act(() => vi.dynamicImportSettled());
     });
 
     it('asks first and does nothing by itself', () => {

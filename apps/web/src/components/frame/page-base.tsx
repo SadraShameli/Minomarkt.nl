@@ -7,7 +7,7 @@ import { getLocale, getMessages } from 'next-intl/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 
-import { Toaster } from '~/components/ui/sonner';
+import { MessagesPlace } from '~/components/messages/messages-place';
 import { CartProvider } from '~/features/cart';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
 import { ConsentPlace } from '~/features/consent/consent-place';
@@ -49,7 +49,7 @@ export async function PageBase({
                             <VisitorPlace>
                                 <CartProvider>
                                     {children}
-                                    <Toaster />
+                                    <MessagesPlace />
                                     <PlaceBoundary>
                                         <CartMessagesPlace />
                                     </PlaceBoundary>

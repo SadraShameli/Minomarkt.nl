@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 
 import { ButtonLink } from '~/components/page/button-link';
@@ -9,35 +8,9 @@ import { toastActionStyle } from '~/components/ui/sonner';
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 
-export const MessageType = {
-    Error: 'error',
-    Info: 'info',
-    Success: 'success',
-} as const;
+import { MessageSource, MessageType, type ScreenMessage } from './messages';
 
-export type MessageType = (typeof MessageType)[keyof typeof MessageType];
-
-export const MessageSource = {
-    Cart: 'cart',
-    Checkout: 'checkout',
-    Form: 'form',
-    List: 'list',
-    Page: 'page',
-    SavedDishes: 'saved-dishes',
-} as const;
-
-export type MessageSource = (typeof MessageSource)[keyof typeof MessageSource];
-
-export interface ScreenMessage {
-    readonly kind: MessageType;
-    readonly lines?: readonly string[];
-    readonly link?: { readonly address: string; readonly text: string };
-    readonly photo?: ReactNode;
-    readonly source?: MessageSource;
-    readonly stays?: boolean;
-    readonly text: string;
-    readonly undo?: { readonly key: string; readonly run: () => void };
-}
+export { Toaster } from '~/components/ui/sonner';
 
 interface MessageButton {
     readonly run: () => void;

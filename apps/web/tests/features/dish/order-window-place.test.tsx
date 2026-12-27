@@ -16,9 +16,6 @@ vi.mock('~/features/dish/open-window', () => ({
     readWindow: () => null,
 }));
 vi.mock('~/features/dish/order-window', () => ({ OrderWindow: () => null }));
-vi.mock('~/features/dish/window-skeleton', () => ({
-    WindowSkeleton: () => null,
-}));
 
 const shown = (
     <StrictMode>

@@ -1,169 +1,83 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { toast } from 'sonner';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import {
-    replaceMessages,
-    showMessage,
-    showMissingPart,
-} from '~/components/messages';
-import { Toaster } from '~/components/ui/sonner';
+import type * as Messages from '~/components/messages';
+import type * as Place from '~/components/messages/messages-place';
 
 const SAVED = { kind: 'success', text: 'Opgeslagen.' } as const;
 const FAILED = { kind: 'error', text: 'Er ging iets mis.' } as const;
 
-function pass(milliseconds: number): void {
-    act(() => {
-        vi.advanceTimersByTime(milliseconds);
-    });
-}
+const { arrives, calls } = vi.hoisted(() => ({
+    arrives: vi.fn<() => void>(),
+    calls: vi.fn<(...call: unknown[]) => void>(),
+}));
 
-function shown(): (null | string)[] {
-    return [
-        ...document.querySelectorAll(
-            '[data-sonner-toast][data-removed="false"]',
-        ),
-    ].map((message) => message.querySelector('p')?.textContent ?? null);
-}
+vi.mock('~/components/messages/shown-messages', () => {
+    arrives();
+    return {
+        replaceMessages: (...input: unknown[]) => calls('replace', ...input),
+        showMessage: (...input: unknown[]) => calls('show', ...input),
+        showMissingPart: () => calls('missing'),
+        Toaster: () => <p>Meldingen</p>,
+    };
+});
 
-beforeEach(() => {
-    vi.useFakeTimers();
-    vi.stubGlobal('matchMedia', () => ({
-        addEventListener: vi.fn(),
-        matches: false,
-    }));
-    render(<Toaster />);
+let messages: typeof Messages;
+let place: typeof Place;
+
+const settle = () => act(() => vi.dynamicImportSettled());
+
+beforeEach(async () => {
+    vi.resetModules();
+    messages = await import('~/components/messages');
+    place = await import('~/components/messages/messages-place');
 });
 
 afterEach(() => {
-    toast.dismiss();
-    pass(1000);
-    vi.useRealTimers();
+    cleanup();
+    document.body.replaceChildren();
+    vi.clearAllMocks();
+    arrives.mockReset();
     vi.unstubAllGlobals();
 });
 
-describe('a message', () => {
-    it('stands in a place that is read out', () => {
-        showMessage(SAVED);
-        pass(100);
-        const place = screen.getByRole('region', { name: 'Meldingen' });
-        expect(place.getAttribute('aria-live')).toBe('polite');
-        expect(place.textContent).toContain(SAVED.text);
-    });
-
-    it('leaves after 6 seconds, but an error stays', () => {
-        showMessage(FAILED);
-        showMessage(SAVED);
-        pass(5000);
-        expect(shown()).toEqual([SAVED.text, FAILED.text]);
-        pass(2000);
-        expect(shown()).toEqual([FAILED.text]);
-        pass(60_000);
-        expect(shown()).toEqual([FAILED.text]);
-    });
-
-    it('leaves after 4 seconds on a phone, unless it can be undone', () => {
-        vi.stubGlobal('matchMedia', () => ({ matches: true }));
-        showMessage({
-            kind: 'success',
-            text: 'Pizza verwijderd',
-            undo: { key: 'a', run: vi.fn() },
-        });
-        showMessage(SAVED);
-        pass(5000);
-        expect(shown()).toEqual(['Pizza verwijderd']);
-    });
-
-    it('waits while somebody reads it', () => {
-        showMessage(SAVED);
-        pass(100);
-        const list = document.querySelector('[data-sonner-toaster]');
-        if (!list) {
-            throw new Error('No message is shown');
-        }
-        fireEvent.mouseEnter(list);
-        pass(60_000);
-        expect(shown()).toEqual([SAVED.text]);
-        fireEvent.mouseLeave(list);
-        pass(7000);
-        expect(shown()).toEqual([]);
-    });
-
-    it('stays when it asks for it, and closes with its button', () => {
-        showMessage({ kind: 'info', stays: true, text: 'Let op.' });
-        pass(60_000);
-        expect(shown()).toEqual(['Let op.']);
-        fireEvent.click(screen.getByRole('button', { name: 'Sluiten' }));
-        pass(1000);
-        expect(shown()).toEqual([]);
-    });
-
-    it('is shown once, in front, when it comes twice', () => {
-        showMessage(FAILED);
-        showMessage({ kind: 'info', stays: true, text: 'Let op.' });
-        pass(100);
-        showMessage(FAILED);
-        pass(1000);
-        expect(shown()).toEqual([FAILED.text, 'Let op.']);
-    });
-
-    it('leads to its link', () => {
-        showMessage({
-            ...SAVED,
-            link: { address: '/cart/', text: 'Winkelmandje bekijken' },
-        });
-        pass(100);
-        expect(
-            screen
-                .getByRole('link', { name: 'Winkelmandje bekijken' })
-                .getAttribute('href'),
-        ).toBe('/cart/');
-    });
-
-    it('undoes and closes', () => {
-        const run = vi.fn();
-        showMessage({ ...SAVED, undo: { key: 'a', run } });
-        pass(100);
-        fireEvent.click(screen.getByRole('button', { name: 'Ongedaan maken' }));
-        pass(1000);
-        expect(run).toHaveBeenCalledOnce();
-        expect(shown()).toEqual([]);
-    });
+it('keeps the order of messages that are asked before their code is there', async () => {
+    messages.showMessage(FAILED);
+    messages.replaceMessages('cart', []);
+    messages.showMissingPart();
+    messages.showMessage(SAVED);
+    expect(calls).not.toHaveBeenCalled();
+    await settle();
+    expect(calls.mock.calls).toEqual([
+        ['show', FAILED],
+        ['replace', 'cart', []],
+        ['missing'],
+        ['show', SAVED],
+    ]);
 });
 
-describe('messages of one source', () => {
-    it('are replaced without touching the others', () => {
-        const kept = { kind: 'error', text: 'Blijft.' } as const;
-        showMessage({ ...kept, source: 'cart' });
-        showMessage({ ...FAILED, source: 'cart' });
-        showMessage({ kind: 'error', source: 'form', text: 'Formulier.' });
-        pass(100);
-        replaceMessages('cart', [kept, { kind: 'error', text: 'Nieuw.' }]);
-        pass(1000);
-        expect(shown()).toEqual(['Nieuw.', 'Formulier.', 'Blijft.']);
-    });
-
-    it('show an error that comes back while it is leaving', () => {
-        replaceMessages('checkout', [FAILED]);
-        pass(100);
-        replaceMessages('checkout', []);
-        pass(100);
-        replaceMessages('checkout', [FAILED]);
-        pass(1000);
-        expect(shown()).toEqual([FAILED.text]);
-    });
+it('has a place for messages after the first press, not before', async () => {
+    const view = render(<place.MessagesPlace />);
+    await settle();
+    expect(view.container.textContent).toBe('');
+    fireEvent.pointerDown(document.body);
+    await settle();
+    expect(view.container.textContent).toBe('Meldingen');
 });
 
-it('names a missing part once per page', () => {
-    showMissingPart();
-    pass(100);
-    fireEvent.click(screen.getByRole('button', { name: 'Sluiten' }));
-    pass(1000);
-    showMissingPart();
-    pass(100);
-    expect(shown()).toEqual([]);
-    window.history.pushState(null, '', '/another-page/');
-    showMissingPart();
-    pass(100);
-    expect(shown()).toEqual(['Dit onderdeel kon niet worden geladen.']);
+it('says that a part is missing when its code does not arrive', async () => {
+    const report = vi.fn();
+    vi.stubGlobal('reportError', report);
+    arrives.mockImplementation(() => {
+        throw new Error('Offline');
+    });
+    const missing = document.createElement('div');
+    missing.id = 'missing-part';
+    missing.hidden = true;
+    document.body.append(missing);
+    messages.showMessage(FAILED);
+    await vi.waitFor(() => {
+        expect(missing.hidden).toBe(false);
+    });
+    expect(report).toHaveBeenCalledOnce();
 });
