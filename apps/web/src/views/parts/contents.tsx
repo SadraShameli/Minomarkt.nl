@@ -1,17 +1,13 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { EntranceEffect, play } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import {
-    hasReducedMotion,
-    useReducedMotion,
-} from '~/components/motion/reduced';
-import { Easing } from '~/components/motion/timing';
+import { GlidingMarker } from '~/components/motion/gliding-marker';
+import { hasReducedMotion } from '~/components/motion/reduced';
 import {
     Collapsible,
     CollapsibleContent,
@@ -28,8 +24,6 @@ const LAST_SEEN = 120;
 const LEAVING_MARGIN = 4;
 const LIST_MARGIN = 14;
 const LONGEST_LANDING_MS = 1500;
-const GLIDE_SECONDS = 0.4;
-const CORNER = 18;
 
 interface Reading {
     readonly activeId: string;
@@ -123,7 +117,6 @@ export function Contents({
     const contents = useRef<HTMLElement>(null);
     const chosen = useRef<string | null>(null);
     const landing = useRef(0);
-    const isStill = useReducedMotion();
     const [isOpen, setIsOpen] = useState(false);
     const [{ activeId, isLeaving }, setReading] = useState<Reading>({
         activeId: sections[0]?.id ?? '',
@@ -213,10 +206,9 @@ export function Contents({
                     <ChevronDown />
                 </CollapsibleTrigger>
                 <CollapsibleContent className="desktop:block! desktop:h-auto! desktop:overflow-visible desktop:[content-visibility:visible]!">
-                    <motion.nav
+                    <nav
                         aria-label={title}
                         className="relative pb-2 desktop:z-0 desktop:pb-0"
-                        layoutRoot
                     >
                         <ul className="grid gap-1">
                             {sections.map(({ id, title: name }) => (
@@ -230,17 +222,9 @@ export function Contents({
                                         onClick={() => choose(id)}
                                     >
                                         {id === activeId && (
-                                            <motion.span
-                                                aria-hidden
-                                                className="pointer-events-none absolute inset-0 -z-1 bg-primary-950 max-desktop:hidden"
-                                                layoutId="contents-marker"
-                                                style={{ borderRadius: CORNER }}
-                                                transition={{
-                                                    duration: isStill
-                                                        ? 0
-                                                        : GLIDE_SECONDS,
-                                                    ease: Easing.Soft,
-                                                }}
+                                            <GlidingMarker
+                                                className="inset-0 rounded-[18px] bg-primary-950 max-desktop:hidden"
+                                                name="contents"
                                             />
                                         )}
                                         {name}
@@ -248,7 +232,7 @@ export function Contents({
                                 </li>
                             ))}
                         </ul>
-                    </motion.nav>
+                    </nav>
                 </CollapsibleContent>
             </Collapsible>
         </Enter>

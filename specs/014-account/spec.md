@@ -273,7 +273,7 @@ Every way ends in the workflow `finish-sign-in`. So the limits, the linking and 
 | Own component             | Reason                                                                                                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PointsPizza`             | The drawing with ten slices that shows the points. shadcn's Progress is a bar. It is part of today's design, and has the role and values of a progress bar |
-| `AccountNavigationMarker` | The dark shape that glides to the chosen link. Motion's `layoutId` moves it                                                                                |
+| `GlidingMarker`           | The dark shape that glides to the chosen link, also in the list of contents. Motion's `layoutId` brings 60 kB for this one movement                        |
 | `OrderTitle`              | Shows as many dish names as fit on two lines, in CSS. No component does this                                                                               |
 
 shadcn's component list (65 parts) was read on 26 December 2026.
