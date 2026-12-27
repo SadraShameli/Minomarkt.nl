@@ -228,7 +228,7 @@ Each task makes one export and one writer.
   - Holds: what the plan's "The kept copy" names; a short guide for the owner to read it, and to erase one person in it
   - Lines: FR-080
   - Waits for: P30-T032
-  - Done when: the owner has opened it on an own computer and found an old order, and it stands at two places apart from the old hosting, before that hosting ends
+  - Done when: the owner has opened it on an own computer and found an old order, and it stands at two places apart from the old hosting, before that hosting ends. Only then the copy of the evening is thrown away
 - [ ] **P30-T035** Clean up on day 8, on the owner's word.
   - Files: `.github/workflows/deploy-theme.yml` (removed), private folder (deleted), the prepared databases on the server (deleted)
   - Lines: FR-075, FR-081
