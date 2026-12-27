@@ -32,15 +32,15 @@ import {
 } from '@payloadcms/richtext-lexical/rsc';
 import { FieldDescription as FieldDescription_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui';
 
-import { Leave as Leave_fa585bf85aa414bd488afeaa7de48f6c } from '../../content/admin/leave';
+import { Leave as Leave_fa585bf85aa414bd488afeaa7de48f6c } from '../../../content/admin/leave';
 import {
     MakeRedirect as MakeRedirect_43c691a3597004ff1db9631101808924,
     MakeRedirectInList as MakeRedirectInList_43c691a3597004ff1db9631101808924,
-} from '../../content/admin/make-redirect';
-import { MenuItemLabel as MenuItemLabel_13874c80b6d91329acb89938374c7574 } from '../../content/admin/menu-item-label';
-import { MissingShopItems as MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1 } from '../../content/admin/missing-shop-items';
-import { ShopItems as ShopItems_fdc761a3eeaa22b06d1d9b6844375b48 } from '../../content/admin/shop-items';
-import { ToStaffAddress as ToStaffAddress_de2a2107aea5c813497696af45fce8b2 } from '../../content/admin/to-staff-address';
+} from '../../../content/admin/make-redirect';
+import { MenuItemLabel as MenuItemLabel_13874c80b6d91329acb89938374c7574 } from '../../../content/admin/menu-item-label';
+import { MissingShopItems as MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1 } from '../../../content/admin/missing-shop-items';
+import { ShopItems as ShopItems_fdc761a3eeaa22b06d1d9b6844375b48 } from '../../../content/admin/shop-items';
+import { ToStaffAddress as ToStaffAddress_de2a2107aea5c813497696af45fce8b2 } from '../../../content/admin/to-staff-address';
 
 /** @type import('payload').ImportMap */
 export const importMap = {
