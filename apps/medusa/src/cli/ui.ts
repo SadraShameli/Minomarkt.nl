@@ -57,16 +57,18 @@ export const ui = {
         } else if (rows.length === 0) {
             ui.lines([NOTHING]);
         } else {
-            console.table(
-                rows.map((row) =>
-                    Object.fromEntries(
-                        Object.entries(row).map(([name, value]) => [
-                            name,
-                            textOf(value),
-                        ]),
+            ui.lines([
+                Bun.inspect.table(
+                    rows.map((row) =>
+                        Object.fromEntries(
+                            Object.entries(row).map(([name, value]) => [
+                                name,
+                                textOf(value),
+                            ]),
+                        ),
                     ),
                 ),
-            );
+            ]);
         }
     },
 };
