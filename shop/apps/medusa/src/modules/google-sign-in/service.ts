@@ -19,6 +19,15 @@ interface Dependencies {
     readonly logger: Logger;
 }
 
+type MakeProvider = new (
+    dependencies: Dependencies,
+    options: {
+        readonly callbackUrl: string;
+        readonly clientId: string;
+        readonly clientSecret: string;
+    },
+) => IAuthProvider;
+
 interface Kept {
     readonly clientId: string;
     readonly clientSecret: string;
@@ -59,7 +68,8 @@ export class GoogleSignInService extends AbstractAuthModuleProvider {
             readSettings(SettingGroup.Google),
             readKey(SettingGroup.Google, 'customerClientSecret'),
         ]);
-        const [GoogleProvider] = googleProvider.services ?? [];
+        const makers: readonly MakeProvider[] = googleProvider.services;
+        const [GoogleProvider] = makers;
         if (clientId === '' || !secret.ok || !GoogleProvider) {
             throw new Error('Signing in with Google has no keys.');
         }
