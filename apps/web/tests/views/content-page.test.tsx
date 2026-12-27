@@ -15,11 +15,8 @@ function typeOf({ type }: ReactElement): unknown {
 }
 
 describe('a page of Payload', () => {
-    it.each([
-        ['the missing page at the address of the proxy', '/~/', 'main'],
-        ['every other address in its frame', '/x/', PageFrame],
-    ])('shows %s', (_name, address, shown) => {
-        const page = ContentPage({ address, searchParams: NO_SEARCH });
-        expect(typeOf(page)).toBe(shown);
+    it('stands in its frame', () => {
+        const page = ContentPage({ address: '/x/', searchParams: NO_SEARCH });
+        expect(typeOf(page)).toBe(PageFrame);
     });
 });

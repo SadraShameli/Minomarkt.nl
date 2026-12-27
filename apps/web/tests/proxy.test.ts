@@ -366,10 +366,6 @@ describe('the internal addresses', () => {
         const { status } = await ask('/internal/refresh', { key: SITE_KEY });
         expect(status).toBe(200);
     });
-
-    it('refuses an address that cannot be read', async () => {
-        expect((await ask('/%zz')).status).toBe(400);
-    });
 });
 
 describe('the headers', () => {
@@ -603,6 +599,24 @@ describe('the language in an address', () => {
             expect(
                 new URL(getRewrittenUrl(response) ?? SITE).pathname,
             ).toBe(`/${locale}/~/`);
+        }
+        expect(answerFor).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['/%zz', 'nl'],
+        ['/gerecht/kapsalon-%C3', 'nl'],
+        ['/internal/%zz', 'nl'],
+        ['/api/webhooks/telegram/%zz', 'nl'],
+        ['/en/%E0%A4%A', 'en'],
+        ['/pl/danie/kapsalon%', 'pl'],
+    ])('decides which missing page a cut-off %s gets', async (path, locale) => {
+        for (const method of ['GET', 'POST']) {
+            const response = await ask(path, { method });
+            expect(response.status).toBe(404);
+            expect(response.headers.has('location')).toBe(false);
+            expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
+            expect(getRewrittenUrl(response)).toBe(`${SITE}/${locale}/~/`);
         }
         expect(answerFor).not.toHaveBeenCalled();
     });
