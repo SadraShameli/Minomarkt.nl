@@ -26,11 +26,6 @@ const LoadedPart = z.custom<TelegramPart>(
 
 export type CommandAbout = (typeof COMMANDS)[number];
 
-export interface FoundCommand {
-    readonly about: CommandAbout;
-    readonly oldName: string | null;
-}
-
 export interface Parts {
     readonly actions: ReadonlyMap<ActionCode, ActionHandler>;
     readonly commands: ReadonlyMap<CommandName, Command>;
@@ -38,17 +33,9 @@ export interface Parts {
     readonly screens: ReadonlyMap<ScreenCode, ScreenHandler>;
 }
 
-function oldNamesOf(about: CommandAbout): readonly string[] {
-    return 'oldNames' in about ? about.oldNames : [];
-}
-
-export function findCommand(typed: string): FoundCommand | null {
+export function findCommand(typed: string): CommandAbout | null {
     const name = typed === OPENS_THE_MENU ? 'menu' : typed;
-    const about = COMMANDS.find(
-        (command) =>
-            command.name === name || oldNamesOf(command).includes(name),
-    );
-    return about ? { about, oldName: about.name === name ? null : name } : null;
+    return COMMANDS.find((command) => command.name === name) ?? null;
 }
 
 function wrongLetters(one: string, other: string): number {
@@ -75,11 +62,7 @@ export function nearestCommand(typed: string, role: Role): CommandAbout | null {
     )
         .map((about) => ({
             about,
-            distance: Math.min(
-                ...[about.name, ...oldNamesOf(about)].map((name) =>
-                    wrongLetters(typed, name),
-                ),
-            ),
+            distance: wrongLetters(typed, about.name),
         }))
         .filter(({ distance }) => distance <= MOST_WRONG_LETTERS)
         .toSorted((one, other) => one.distance - other.distance);

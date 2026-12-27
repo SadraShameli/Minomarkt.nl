@@ -98,7 +98,7 @@ export function accountProblemText(
         case ProblemCode.SignInFailed: {
             return moment === AccountMoment.Google
                 ? 'Inloggen met Google is niet gelukt. Probeer het opnieuw of kies een andere manier.'
-                : 'Dit e-mailadres of wachtwoord klopt niet.';
+                : 'Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google.';
         }
         case ProblemCode.WrongPassword: {
             return 'Dit wachtwoord klopt niet. Probeer het opnieuw.';

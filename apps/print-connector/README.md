@@ -108,16 +108,16 @@ Gebruik het account waarmee de sleutel is opgeslagen, anders kan het programma h
 
 Zet hem aan met `launchctl bootstrap gui/$(id -u) PAD-VAN-HET-BESTAND`.
 
-## Een gekoppelde computer naar deze map verhuizen
+## Een gekoppelde computer bijwerken
 
-Een computer die met de vorige winkel is gekoppeld, blijft gekoppeld: het adres van de winkel, de stationcode en de sleutel blijven gelijk. Alleen het startcommando wijst nog naar de oude map `assets/print-connector/`.
+Een computer blijft gekoppeld zolang het adres van de winkel, de stationcode en de sleutel gelijk blijven. Een ouder programma vraagt op een adres dat niet meer bestaat, en drukt dan niets af. Werk daarom elke computer bij:
 
 1. Haal de nieuwste versie op en voer daar `bun install` uit.
-2. Stop de oude taak of LaunchAgent.
-3. Verander het pad van het programma en de werkmap zoals hierboven. Laat `--site`, `--station` en `--printer` precies zoals ze waren.
+2. Stop de taak of LaunchAgent.
+3. Kijk of het pad van het programma en de werkmap kloppen met hierboven. Laat `--site`, `--station` en `--printer` precies zoals ze waren.
 4. Start de taak en kijk of de pagina "Bonnen" binnen 45 seconden "Printer verbonden" zegt.
 
-Doe dit op elke computer voordat de oude map wordt verwijderd. Opnieuw koppelen is niet nodig. Laat het lijstje van het programma staan, in `~/Library/Application Support/MinoPrintConnector/` of `%LOCALAPPDATA%\MinoPrintConnector\`.
+Opnieuw koppelen is niet nodig. Laat het lijstje van het programma staan, in `~/Library/Application Support/MinoPrintConnector/` of `%LOCALAPPDATA%\MinoPrintConnector\`.
 
 ## Als er iets misgaat
 

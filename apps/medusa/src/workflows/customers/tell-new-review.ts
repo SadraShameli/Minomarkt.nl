@@ -78,7 +78,6 @@ export async function tellForgottenReviews(
         .resolve<ReviewsService>(REVIEWS_MODULE)
         .listReviews(
             {
-                old_id: null,
                 received_at: {
                     $gte: subDays(new Date(), DAYS_TO_LOOK_BACK),
                 },

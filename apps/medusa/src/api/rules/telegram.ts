@@ -9,7 +9,7 @@ export const TELEGRAM_SECRET_HEADER = 'x-telegram-bot-api-secret-token';
 export const telegram: PartRules = {
     rules: [
         {
-            address: '/wp-json/mino/v1/telegram/webhook/:channel',
+            address: '/webhooks/telegram/:channel',
             limit: [LimitName.ChatWebhookVolume, LimitName.ChatWebhookAuthFail],
             method: Method.Post,
             proof: { name: TELEGRAM_SECRET_HEADER, place: ProofPlace.Header },

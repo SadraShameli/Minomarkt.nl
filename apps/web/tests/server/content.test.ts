@@ -5,14 +5,12 @@ import * as z from 'zod';
 
 import {
     noteUnknownAddress,
-    readAddressesOfOldRecords,
     readArticle,
     readArticles,
     readDraft,
     readGlobal,
     readMenuDesigns,
     readMenus,
-    readOldPhoto,
     readPage,
     readPageById,
     readPageLinks,
@@ -158,7 +156,6 @@ const CLOSED = {
     password: 'sesam',
     title: 'Geheim',
 };
-const OLD_PHOTO = '/wp-content/uploads/2025/01/pizza.jpg';
 const PHOTO = {
     alternativeText: 'Pizza',
     height: 800,
@@ -771,21 +768,6 @@ describe('the other doors', () => {
             { collection: 'pages', record: null, type: 'content' },
             { address: '/d/', type: 'address' },
         ]);
-    });
-
-    it('know the old numbers and the old photos', async () => {
-        stored.pages = [
-            { ...ABOUT, oldId: 12 },
-            { ...PLANNED, oldId: 13 },
-        ];
-        stored.media = [{ ...PHOTO, oldAddress: OLD_PHOTO }, PHOTO];
-        await expect(readAddressesOfOldRecords()).resolves.toEqual(
-            new Map([[12, '/over-ons/']]),
-        );
-        expect(await readOldPhoto({ oldAddress: OLD_PHOTO })).toMatchObject({
-            id: '7',
-        });
-        expect(await readOldPhoto({ oldAddress: '/unknown.jpg' })).toBeNull();
     });
 });
 

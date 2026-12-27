@@ -16,19 +16,19 @@ Addresses on the staff address that are ours stand under `/admin/shop`, also the
 
 ## Addresses for machines
 
-The site passes these on to Medusa, except the ones that say "answered by the site", with a **rewrite in the site's proxy, never a redirect**, and with the two headers of [store-api.md](store-api.md#who-talks-to-whom) set by the site itself: the print connector refuses redirects, and Mollie, Telegram and Brevo keep the address they have. The body reaches Medusa unchanged.
+The site passes these on to Medusa, except the ones that say "answered by the site", with a **rewrite in the site's proxy, never a redirect**, and with the two headers of [store-api.md](store-api.md#who-talks-to-whom) set by the site itself: the print connector refuses redirects. Medusa has the same addresses without `/api` in front: one rule in `proxy.ts` takes it off. The body reaches Medusa unchanged.
 
 | Address on the shop | From | Proof | Answer | Part |
 | --- | --- | --- | --- | --- |
-| `POST /wp-json/mollie/v1/webhook` | Mollie, for payments of the old **and** the new shop | The body holds only a payment number; the state is read at Mollie (FR-068) | 200 after the message is saved (M2), also for an unknown number, so nobody can test numbers. 503 only when saving failed, so Mollie sends it again | P02 |
-| `POST /wp-json/mino/v1/print/connector/claim`, `heartbeat`, `begin`, `result` | Print connector | Headers `X-Mino-Print-Station` and `X-Mino-Print-Key`; the key is stored as SHA-256, as now, so paired stations stay paired | Schemas `claimSchema` and `okSchema`, unchanged, from `packages/print`. 401 for a wrong key, 409 for a step that is not possible, 503 when the database is gone | P18 |
+| `POST /api/webhooks/mollie` | Mollie | The body holds only a payment number; the state is read at Mollie (FR-068) | 200 after the message is saved (M2), also for an unknown number, so nobody can test numbers. 503 only when saving failed, so Mollie sends it again | P02 |
+| `POST /api/print/connector/claim`, `heartbeat`, `begin`, `result` | Print connector | Headers `X-Mino-Print-Station` and `X-Mino-Print-Key`; the key is stored as SHA-256, as now, so paired stations stay paired | Schemas `claimSchema` and `okSchema`, unchanged, from `packages/print`. 401 for a wrong key, 409 for a step that is not possible, 503 when the database is gone | P18 |
 | `GET /print/receipt-<paper>.css` | Print connector, through the address in the claim's answer | None needed, holds only styling | `text/css`, on the shop's own address. `<paper>` is `thermal` or `a4` | P18 |
-| `POST /wp-json/mino/v1/telegram/webhook/<channel>` | Telegram | Telegram's secret header | 200 after the message is saved; 200 without work for an unknown channel; 401 for a wrong secret | P17 |
-| `POST /wp-json/mino/v1/newsletter/brevo?token=` | Brevo | The secret in the address, as now | 200; 401 for a wrong secret; 503 when storing failed, so Brevo sends it again | P22 |
+| `POST /api/webhooks/telegram/<channel>` | Telegram | Telegram's secret header | 200 after the message is saved; 200 without work for an unknown channel; 401 for a wrong secret | P17 |
+| `POST /api/webhooks/brevo?token=` | Brevo | The secret in the address, as now | 200; 401 for a wrong secret; 503 when storing failed, so Brevo sends it again | P22 |
 | `POST /api/mail-events` | Lettermint | Lettermint's signature over the unchanged body, so its rule keeps the raw body (`preserveRawBody`, P03) | 200 | P04 |
 | `POST /api/afmelden?` | Mail programs, with one click | The key in the address | 200. Answered by the site | P20 |
 
-One address for old and new Mollie payments is on purpose: payments that started in the old shop still arrive after the switch.
+Payments that were moved keep the address they had at Mollie, which no longer exists. Nothing is lost: the job `sync-payments` asks Mollie itself every 5 minutes for open payments and for every refund and chargeback since its last turn, and finds the payment by its number.
 
 The print connector's rules stay: a lease of 120 seconds, stored as a hash; the fingerprint of the receipt; the states of `JobState`; an unanswered print is `uncertain` and never prints again by itself.
 
@@ -51,7 +51,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/afrekenen/testbestelling/?code=` | The owner's own test order while ordering is off: one button, then the menu. Another code or an old one shows the ordinary text that ordering is off. Never in Google | P13 |
 | `/afrekenen/order-received/<number>/bon/?key=`, with `&document=<id>` for one document | The receipt as PDF | P18 |
 | `/account/`, `/account/bestellingen/`, `/account/bestelgegevens/<number>/`, `/account/bewerken/`, `/account/voorkeuren/`, `/account/loyaliteit/`, `/account/verlanglijst/`, `/account/adres/` | Account | P14 |
-| `/account/wachtwoord-vergeten/` (as now; `/account/lost-password/` goes there with its parameters), `/account/link/open`, `/account/link/`, `/account/google/`, `/account/opnieuw/` | Password, where a link in a mail arrives (it moves the code into a cookie), the page after it, return from Google, order again from a link | P14 |
+| `/account/wachtwoord-vergeten/`, `/account/link/open`, `/account/link/`, `/account/google/`, `/account/opnieuw/` | Password, where a link in a mail arrives (it moves the code into a cookie), the page after it, return from Google, order again from a link | P14 |
 | `/?s=` | Search. `proxy.ts` shows the page `/zoeken/` there with a rewrite, so the home page can come from the cache | P15 |
 | `/nieuwsbrief/bevestigd/` | Result of the link in the newsletter mail | P22 |
 | `/afmelden/` | Stop review requests or reminders; one button | P20 |
@@ -68,27 +68,21 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/api/measuring/refusal` | Refusing statistics | P26 |
 | `/api/menu/dishes/<address>`, `/api/menu/packages/<address>` | `GET`: what the window of a dish or package needs, with the few settings it shows. Never kept by the browser; the site's server reads it through `readDish` and `readPackage`, and from the menu when the limit "Product options" is reached | P11 |
 
-Payload's collections never have the names `requests`, `measuring`, `menu`, `afmelden` or `mail-events`.
+Payload's collections never have the names `requests`, `measuring`, `menu`, `afmelden`, `mail-events`, `print` or `webhooks`.
 
 | Special address | Does | Part |
 | --- | --- | --- |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/feed/` | As now, from the current content | P25 |
 | `/.well-known/change-password` | To the account page for the password | P25 |
-| `?_product_search=`, `_product_category`, `_product_ingredients`, `_product_allergens`, `_product_labels`, `_paged`, `_menu_search`, `_menu_labels`, `_bundle_search`, `_bundle_category` | Old filter addresses: read as before, one shared parser with the new ones | P11 |
-| `_site_type` | Kind of result on the search page | P15 |
+| `?_product_search=`, `_product_category`, `_product_ingredients`, `_product_allergens`, `_product_labels`, `_paged`, `_menu_search`, `_menu_labels`, `_bundle_search`, `_bundle_category` | The filters of the lists: one shared parser | P11 |
+| `_site_type` | Kind of result on the search page: `product`, `package`, `article`, `page` | P15 |
 | `_kb_search`, `_kb_category` | Articles | P23 |
 | `view`, `theme`, `print`, `selection` on Menu TV | Read as before | P24 |
 | Addresses in printed QR codes with `utm_` parts | Keep working, count as `qr` | P26 |
-| `mino_auth`, `mino_email_link`, `mino_email_undo` | Links in old messages: work until they expire, then explain what to do | P14 |
-| `mino_nieuwsbrief` | Goes to `/nieuwsbrief/bevestigd/`; has no end of its own | P22 |
-| `mino_review_optout` with `key`, for `GET` and `POST` | Goes to `/afmelden/`; a `POST` stops at once | P20 |
-| `/wp-admin/admin-post.php?action=mino_reorder` | "Order again" in old mails: goes to `/account/opnieuw/` | P14 |
-| `/account/orders/`, `/account/view-order/<number>/`, `/account/edit-account/`, `/account/edit-address/`, `/account/customer-logout/` | Old account addresses: go to the new ones. Signing out asks one press | P14 |
-| `/bestelling-ontvangen/<number>/` | Goes to the private order page. Not in use on the live shop on 26 December 2026, where `/afrekenen/order-received/<number>/` answers; it stays for old links | P13 |
-| `/kennisbank-onderwerp/<topic>/` | Redirect to `/kennisbank/?_kb_category=<topic>`, as today | P25 |
-| `/wp-content/uploads/...` | Goes to the photo with that old address | P25 |
-| The 22 redirects of now, and all old addresses of renamed pages | Collection `redirects`, in one step: 308 when lasting, 307 when temporary, 410 with the error page when the owner says it is gone for good | P25 |
-| Other addresses of WordPress | The fixed table in `apps/web/src/features/addresses` | P25 |
+| `inloggen`, `adres`, `herstel`, `code` on `/account/link/open` | The code of a link in a mail: to sign in, to confirm another address, to undo that, and every other kind | P14 |
+| `code` on `/nieuwsbrief/bevestigd/` | The code of the link in the newsletter mail; has no end of its own | P22 |
+| `/?mino_review_optout=1&key=`, for `GET` and `POST` | Stops messages: goes to `/afmelden/`; a `POST` stops at once. It stands in mails that were sent before the switch, and the law asks that such a link keeps working | P20 |
+| Every public address that changed: pages, dishes, categories, articles, topics | A row in Payload's collection `redirects`, which the owner can change, in one step: 308 when lasting, 307 when temporary, 410 with the error page when the owner says it is gone for good. The code knows no address by heart | P25 |
 
 Every page keeps its slash at the end; an address without it goes there permanently. That is done in `proxy.ts`, for pages only, with Next.js' `skipTrailingSlashRedirect` on. The usual `trailingSlash: true` would also redirect the machine addresses, and the print connector would stop. The full list for the check of SC-008 is made from the sitemap, the redirects, Search Console and the links in the mail templates.
 

@@ -12,15 +12,15 @@ import {
 const NUMBERS = Array.from({ length: 40 }, (_, index) => index + 1);
 
 describe('the address of a search', () => {
-    it('is read as the current shop writes it', () => {
+    it('is read with its kind, page and word', () => {
         expect(
             askedSearch({ _paged: '2', _site_type: 'product', s: ' pizza ' }),
         ).toEqual({ group: ListGroup.Dishes, page: 2, word: 'pizza' });
     });
 
     it.each([
-        ['mino_bundle', ListGroup.Packages],
-        ['mino_knowledge_base', ListGroup.Articles],
+        ['package', ListGroup.Packages],
+        ['article', ListGroup.Articles],
         ['page', ListGroup.Pages],
         ['onbekend', null],
     ])('knows the kind %s', (kind, group) => {

@@ -61,7 +61,7 @@ const SCRIPTS = new Map<Outside, string>([
 
 const CONSENT_SETTINGS =
     /(\\?")containerId\1:\1[^"\\]*\1,\1deliveryUrl\1:\1([^"\\]*)\1,\1mayMeasure\1:false,\1measurementId\1:\1[^"\\]*\1/g;
-const EARLY_SETTINGS = /"measurementId":"[^"]*","oldChoiceCookie"/;
+const EARLY_SETTINGS = /"measurementId":"[^"]*","privateParameters"/;
 const MAP_SETTINGS = /(\\?")apiKey\1:\1\1,\1coordinates\1/g;
 const SEARCH_SETTINGS = /(\\?")list\1:null,\1prices\1/g;
 const REVIEW_SETTINGS = /(\\?")mayLeave\1:false,\1merchantId\1:\1[^"\\]*\1/g;
@@ -110,7 +110,7 @@ function pageAsIfLive(html: string, address: string): string {
     }
     return asIfLive(whole).replace(
         EARLY_SETTINGS,
-        `"measurementId":"${MEASUREMENT_ID}","oldChoiceCookie"`,
+        `"measurementId":"${MEASUREMENT_ID}","privateParameters"`,
     );
 }
 

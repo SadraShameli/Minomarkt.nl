@@ -13,7 +13,8 @@ import {
 const SESSION = '__Host-mino_customer';
 const MARKER = 'mino_signed_in';
 const SECONDS_PER_DAY = 24 * 60 * 60;
-const WRONG = 'Dit e-mailadres of wachtwoord klopt niet.';
+const WRONG =
+    'Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google.';
 const TOO_MANY =
     'Te veel inlogpogingen. Probeer het over een paar minuten opnieuw.';
 const TRIES = 5;

@@ -11,8 +11,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Money | Own tables keep whole cents in columns that end in `_cents`. Medusa keeps euros with decimals. Only `packages/money` converts between them |
 | VAT rate | In hundredths of a percent: 900 is 9%, 2100 is 21% |
 | Time | Moments in UTC. A pickup or report day is text, `2027-01-09`, in the time zone Europe/Amsterdam |
-| People in keys | `email_key` and `phone_key` are a keyed hash of the cleaned email address or phone number. They keep a limit or refusal working after the person's data is erased. Whether someone has ordered before is forgotten when they are erased. `email_key` is HMAC-SHA256 **with the old shop's key**, over the address without outer spaces and in small letters, so old refusals keep working. `phone_key` is made the same way over the number as `+31...`. One function: `personKeys` in `lib/person-key.ts` (P02). The key is a secret of the environment |
-| Old records | Medusa's own records keep the old number in `metadata.old_id`, own tables in `old_id` |
+| People in keys | `email_key` and `phone_key` are a keyed hash of the cleaned email address or phone number. They keep a limit or refusal working after the person's data is erased. Whether someone has ordered before is forgotten when they are erased. `email_key` is HMAC-SHA256 with `PERSON_KEY`, over the address without outer spaces and in small letters. The key never changes: with another one no refusal counts any more. `phone_key` is made the same way over the number as `+31...`. One function: `personKeys` in `lib/person-key.ts` (P02). The key is a secret of the environment |
 | Active rows | "Unique while active" means a unique index on only the rows that are not freed or given back |
 | Who may write | Only the module that owns the table, and only through the workflows in [contracts/workflows.md](contracts/workflows.md) |
 | Links | Own tables keep the id of the Medusa record, never a copy of its data, and are read through the service of their module. A link in `links/` is made only when a query needs it. Medusa keeps the names of links per module, not per record: two different links into one module with one name give an empty answer without an error, so such a link gets its own name |
@@ -52,7 +51,7 @@ Each module is a folder in `apps/medusa/src/modules/`.
 | Table | Fields |
 | --- | --- |
 | `dish_details`, one per product | available (the switch "off" without an end), position, packaged (yes, no, or empty: by the kind of its category), usage text, `deposit_cents`, preorder day, order until, unit (piece or kilo), own low limit for the stock (empty: `ordering.lowStockAt`), at most one per order, note under the dish in the mails of a paid order, hidden from the list, texts above related dishes (title, text) with their button (`related_button`, `related_address`, `related_new_tab`), linked extras (dishes), allergens checked with person and time, `off_until`, `off_by`, `publish_at`, search title, search description, `sales_rank` |
-| `dish_term` | kind (`allergen`, `ingredient`, `diet`), name, address, description, position, `reported_address`, `old_id`. Linked to dishes; allergens and one ingredient also to choices |
+| `dish_term` | kind (`allergen`, `ingredient`, `diet`), name, address, description, position, `reported_address`. Linked to dishes; allergens and one ingredient also to choices |
 | `price_change` | subject (variant), `price_cents`, `offer_cents`, valid from, valid to. Written at every price change; never changed. Only a change that is undone takes its own rows away |
 | `catalogue_version` | subject (dish or package), number, full content, person, time. For looking back and restoring; the list shows the last 50, and the clean-up removes the older ones |
 
@@ -60,7 +59,7 @@ Each module is a folder in `apps/medusa/src/modules/`.
 
 | Table | Fields |
 | --- | --- |
-| `choice_group` | title, name for staff (two groups may have the same title), help text, kind (`single`, `multiple`), required, minimum, maximum (0 is no maximum), shown only when (group and choices), position, `old_id` |
+| `choice_group` | title, name for staff (two groups may have the same title), help text, kind (`single`, `multiple`), required, minimum, maximum (0 is no maximum), shown only when (group and choices), position |
 | `choice` | group, label, short text, variant (price and stock), default, available, `off_until`, `off_by`, position, old short name |
 | `dish_choice_group` | dish, group, position |
 | `dish_choice` | dish, choice, and only what differs for this dish: available, `price_cents`, label, own variant for own stock, `off_until`, `off_by` |
@@ -76,7 +75,7 @@ Each module is a folder in `apps/medusa/src/modules/`.
 
 | Table | Fields |
 | --- | --- |
-| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person, `last_move` (the last delay or move here: which, who, where, both times; empty for an order from the old shop). Unique while active, per cart and per order |
+| `pickup_booking` | day, starts at, ends at, `cart_id`, `order_id`, `hold_until`, state (`active`, `freed`), over the limit, person, `last_move` (the last delay or move here: which, who, where, both times; empty for an order that was never moved here). Unique while active, per cart and per order |
 | `pickup_day` | day, closed, closed_at (stays when the day gets other hours), opens, closes, reason, person |
 
 Weekly hours are a setting. Counting works as in M14: overlapping active bookings, under one lock per day.
@@ -88,7 +87,7 @@ Weekly hours are a setting. Counting works as in M14: overlapping active booking
 | `coupon_rule`, one per promotion | `minimum_cents`, `maximum_cents`, not with offers, only these dishes, only these categories, not these dishes, not these categories, `max_items` (empty: no limit), `allowed_emails`, stands alone, times per person, times in total, is the welcome offer, note for staff. Dishes and categories are lists of Medusa ids |
 | `coupon_use` | promotion, `cart_id`, `order_id`, customer, `email_key`, `phone_key`, state (`held`, `used`, `given_back`), `hold_until`. Unique while active, per cart and promotion, and per order and promotion |
 
-`allowed_emails` is stored encrypted, because the owner must be able to read the list again. An entry is an address in small letters, or a pattern with `*` for any text, such as `*@example.nl`, as WooCommerce allows today. When a person is erased, the address becomes its `email_key` and keeps counting. The address of the account and the one in the checkout are both compared.
+`allowed_emails` is stored encrypted, because the owner must be able to read the list again. An entry is an address in small letters, or a pattern with `*` for any text, such as `*@example.nl`. When a person is erased, the address becomes its `email_key` and keeps counting. The address of the account and the one in the checkout are both compared.
 
 `hold_until` in `pickup_booking`, `coupon_use` and `points_entry` is the end of a hold. **Empty means: for good.** Receiving an order empties it.
 
@@ -167,7 +166,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table | Fields |
 | --- | --- |
-| `print_station` | id (UUID, given by the caller, kept from the old shop), name, paper (`a4`, `thermal`), hash of the key, last seen, on, message |
+| `print_station` | id (UUID, given by the caller), name, paper (`a4`, `thermal`), hash of the key, last seen, on, message |
 | `print_job` | id (UUID, given by the caller), `request_id` (unique), order, station, state (`held`, `queued`, `claimed`, `submitting`, `submitted`, `failed`, `uncertain`, `cancelled`), attempt, hash of the lease, lease until, receipt with fingerprint, message, printer's number (`printer_number`). One job in hand (`claimed` or `submitting`) per station |
 | `print_job_event` | job, state, attempt, time, message, person |
 
@@ -180,7 +179,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `one_time_link` | kind (`sign_in`, `email_change`, `email_undo`, `set_password`, `claim_orders`, `newsletter`, `privacy`, `stock_alert`, `shop_mailbox`), hash of the code (`code_hash`, unique), subject, target, expires at, used at. A `newsletter` link has no end and may be used again: the state of the signup decides |
 | `message_refusal` | `email_key` or `phone_key`, kind (`review`, `newsletter`, `reminder`), key in the stop link (`stop_key`), time |
 | `blocked_address` | `email_key`, reason (does not exist, complaint), time, released by |
-| `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time, `old_id` (unique) |
+| `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time |
 | `stock_alert` | dish, email address, confirmed, sent, stopped |
 | `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted; for a copy the data, for erasing who it is about until it is done) and its end. It keeps `email_key` and `phone_key` after erasing, so a refusal and a limit still count |
 
@@ -188,7 +187,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table | Fields |
 | --- | --- |
-| `review` | dish, order line (for a real buyer; unique, so one line gives one marked review), customer, `email_key` (of a guest, so their review can be found for a copy or erasing; the address itself is not kept), name (empty when a customer has none), stars (1 to 5; empty only for a moved review that had none), text, state (`waiting`, `approved`, `refused`), answer, person, times (`received_at`, `decided_at`, `answered_at`), `old_id` (unique) |
+| `review` | dish, order line (for a real buyer; unique, so one line gives one marked review), customer, `email_key` (of a guest, so their review can be found for a copy or erasing; the address itself is not kept), name (empty when a customer has none), stars (1 to 5; empty only for a moved review that had none), text, state (`waiting`, `approved`, `refused`), answer, person, times (`received_at`, `decided_at`, `answered_at`) |
 | `review_request` | order (unique), due, sent, state |
 
 ### `requests`
@@ -263,7 +262,7 @@ The fields of each group are the schemas in `packages/shared/src/settings`. Thes
 | --- | --- |
 | `pages`, `articles` | Title, address, blocks, photo, topic, summary (articles), drafts, planned publishing, versions, search title and description, password |
 | `topics`, `questions`, `question-groups`, `quotes`, `logos` | As in inventory.md, "Fields per kind of content"; a quote also has a photo |
-| `media`, with folders | One original without location data, alternative text or "only decoration", focus point, `oldAddress` |
+| `media`, with folders | One original without location data, alternative text or "only decoration", focus point |
 | `menus` | Main, footer and legal, with items and pictures |
 | `menu-designs` | The six designs with their settings |
 | `redirects`, `unknown-addresses` | From, target (content, shop or own address), kind, made by, on; address, times, first and last seen (90 days) |
@@ -271,7 +270,7 @@ The fields of each group are the schemas in `packages/shared/src/settings`. Thes
 | `search` | One record per page and article, kept by Payload's search plugin |
 | Globals `site`, `packages-page`, `footer`, `error-pages`, `page-links` | The page settings of inventory.md. `site` holds the icon and the standard picture for social media; logo and photo of the business are settings in Medusa |
 
-Every block of inventory.md, "Page blocks" (26), is one Payload block with the same fields, and the ones that today's code has on top. A block that shows dishes stores Medusa ids only. Every collection has a hidden `oldId` (FR-074).
+Every block of inventory.md, "Page blocks" (26), is one Payload block with the same fields, and the ones that today's code has on top. A block that shows dishes stores Medusa ids only.
 
 ## How long data stays
 

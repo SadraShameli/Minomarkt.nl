@@ -36,7 +36,7 @@ import { type StartedShop, startShop } from '../integration/start.ts';
 const BOT = 'proefbot';
 const BOT_NUMBER = '7000000001';
 const TOKEN = `${BOT_NUMBER}:invented-token-of-the-pretend-telegram`;
-const WEBHOOK_PATH = `/wp-json/mino/v1/telegram/webhook/${BOT}`;
+const WEBHOOK_PATH = `/webhooks/telegram/${BOT}`;
 const WITHIN = { interval: 250, timeout: 30_000 };
 
 export const READY_CHAT = '-1000000000002';

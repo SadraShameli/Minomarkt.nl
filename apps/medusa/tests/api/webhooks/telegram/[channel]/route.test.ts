@@ -2,7 +2,7 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { telegram } from '~/api/rules/telegram';
-import { POST } from '~/api/wp-json/mino/v1/telegram/webhook/[channel]/route';
+import { POST } from '~/api/webhooks/telegram/[channel]/route';
 
 const { readBots, readKey, run } = vi.hoisted(() => ({
     readBots: vi.fn(),
@@ -53,7 +53,7 @@ describe("Telegram's address", () => {
     it('is open for a machine with its secret header', () => {
         expect(telegram.rules).toContainEqual(
             expect.objectContaining({
-                address: '/wp-json/mino/v1/telegram/webhook/:channel',
+                address: '/webhooks/telegram/:channel',
                 proof: {
                     name: 'x-telegram-bot-api-secret-token',
                     place: 'header',

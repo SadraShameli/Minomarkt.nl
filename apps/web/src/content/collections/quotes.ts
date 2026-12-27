@@ -1,7 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access/content';
-import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
 import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
@@ -18,7 +17,6 @@ export const quotes: CollectionConfig = {
         { label: 'Rol', name: 'role', type: 'text' },
         { label: 'Tekst', name: 'text', type: 'textarea' },
         photo(),
-        oldRecord(),
     ],
     labels: { plural: 'Uitgelichte quotes', singular: 'Uitgelichte quote' },
     orderable: true,

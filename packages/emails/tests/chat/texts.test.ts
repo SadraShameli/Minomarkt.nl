@@ -124,7 +124,7 @@ const texts = Object.entries(problems).map(
 describe('a refusal', () => {
     it.each(texts)('%s is one or more whole Dutch sentences', (_, text) => {
         expect(text).toMatch(/^[A-Z].*\.$/);
-        expect(text).not.toMatch(/undefined|null|\[object|wp-admin/);
+        expect(text).not.toMatch(/undefined|null|\[object/);
     });
 
     it('has a text for every code', () => {
@@ -159,13 +159,6 @@ describe('a refusal', () => {
 });
 
 describe('the other texts', () => {
-    it('name no wp-admin', () => {
-        const all = [Notice, ButtonText, StrangerText].flatMap((list) =>
-            Object.values(list),
-        );
-        expect(all.join(' ')).not.toMatch(/wp-admin/i);
-    });
-
     it('has a sign for every state', () => {
         expect(Object.keys(STATE_SIGNS).toSorted()).toEqual(
             Object.values(OrderState).toSorted(),

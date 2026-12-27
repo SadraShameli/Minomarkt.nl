@@ -1,5 +1,6 @@
 import { OrderMeasuring } from '@minomarkt/shared/shapes/measuring';
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
+import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import { describe, expect, it, vi } from 'vitest';
 
 import { readOrderMeasuring } from '~/features/measuring/order-measuring';
@@ -32,7 +33,7 @@ describe('what an order keeps', () => {
     });
 
     it('also keeps the clicks at Algolia after a yes', () => {
-        expect(read('mino_consent=1.statistics.marketing', ALL)).toEqual({
+        expect(read(choiceCookie(['statistics', 'marketing']), ALL)).toEqual({
             statistics: MeasuringChoice.Yes,
             marketing: true,
             clientId: '1234567890.1700000000',
@@ -45,8 +46,8 @@ describe('what an order keeps', () => {
     });
 
     it.each([
-        ['mino_consent=1', false],
-        ['mino_consent=1.marketing', true],
+        [choiceCookie([]), false],
+        [choiceCookie(['marketing']), true],
     ])('keeps no number after a refusal: %s', (choice, marketing) => {
         expect(readOrderMeasuring(`${choice}; ${ALL}`, MEASUREMENT_ID)).toEqual(
             { statistics: MeasuringChoice.Refused, marketing },
@@ -80,7 +81,7 @@ describe('what an order keeps', () => {
     it('takes no broken clicks or token', () => {
         expect(
             read(
-                'mino_consent=1.statistics',
+                choiceCookie(['statistics']),
                 '_ALGOLIA=someone@example.test',
                 'mino_algolia_attribution=%7Bbroken',
             ),

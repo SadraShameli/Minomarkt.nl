@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '~/api/wp-json/mollie/v1/webhook/route';
+import { POST } from '~/api/webhooks/mollie/route';
 
 const { countAttempt, listMolliePayments, run } = vi.hoisted(() => ({
     countAttempt: vi.fn(),
@@ -36,7 +36,7 @@ beforeEach(() => {
     listMolliePayments.mockReset().mockResolvedValue([]);
 });
 
-describe('POST /wp-json/mollie/v1/webhook', () => {
+describe('POST /webhooks/mollie', () => {
     it('saves the number before it answers', async () => {
         expect(await post({ id: 'tr_invented' })).toBe(200);
         expect(run).toHaveBeenCalledWith({

@@ -278,7 +278,7 @@ describe('money check 2: messages of Mollie', () => {
         const { mollie_id: known } = await shop.newestPayment(orderId);
         const ask = async (id: string) => {
             const response = await fetch(
-                `${shop.started.server.address}/wp-json/mollie/v1/webhook`,
+                `${shop.started.server.address}/webhooks/mollie`,
                 { body: new URLSearchParams({ id }), method: 'POST' },
             );
             return { status: response.status, text: await response.text() };

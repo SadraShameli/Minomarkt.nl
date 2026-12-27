@@ -80,7 +80,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | Form request | `request:<id>:<kind>` |
 | Report | `report:<kind>:<day>:<chat>` |
 | Line in the topic "Log" (`staff_log`). `log-action` of P03 queues it in the same step, so it needs no event, for emptying caches, points, coupons, availability, moving an order, and closing or reopening a day | `log:<action id>:<chat>` |
-| Moved from the old shop as already sent | The same key, written by the move with the old time |
+| Already sent before the switch | The same key, written by the move with the old time |
 
 | Agreement | Detail |
 | --- | --- |
@@ -94,7 +94,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 | Not useful any more | A message about a state the order has left is not sent (`order_ready` after pickup, `order_reminder` after the time). Its row becomes `not_needed`. `order_delayed_sms` with another time than the present one is not sent either: a later delay has told the right one. Every other mail or SMS with a pickup time gets the present time at each try, so a late one never tells an old time |
 | Values | Stored encrypted on the row until it is sent, then emptied. A sign-in link cannot be made again from its hash. Two exceptions: a message that failed keeps them until the 90 days are over, so it can be tried again, and a mail that has an SMS for people without an address keeps the values of that SMS for one hour, because Lettermint may still report that it skipped the address |
 | Refused addresses | Lettermint's messages about addresses that do not exist or complaints fill `blocked_address`. The number of each report is kept in `job_run` with the job `mail-events`, so a report that comes twice counts once |
-| Mails WordPress and plugins sent | The ones that are about WordPress itself (updates, app, reports) end with WordPress. Every other one is built. Which were on was read from the live shop on 26 December 2026 and stands in [inventory.md](../inventory.md), "Live values"; each starts as it is today |
+| Mails that went out before the switch | The ones about the program itself (updates, app, reports) end. Every other one is built. Which were on was read from the live shop on 26 December 2026 and stands in [inventory.md](../inventory.md), "Live values"; each starts as it is today |
 
 ### Every message
 

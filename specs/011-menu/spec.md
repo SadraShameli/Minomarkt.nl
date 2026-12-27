@@ -41,7 +41,7 @@ This file says what the part does and which states it has. It points to the over
 2. **Given** saved allergens, **When** a dish contains one, **Then** its card says "Allergie", its page and window say "Bevat gluten" with "Je wilt dit vermijden", and ordering is refused with "Dit product bevat allergenen die je wilt vermijden: gluten."
 3. **Given** saved allergens, **When** a choice contains one, **Then** that choice is off with "Bevat melk" next to it. A required group takes the first other answer.
 4. **Given** withdrawn consent, **When** it is saved, **Then** the list is deleted at once and all warnings disappear.
-5. **Given** a list that moved from the old shop without consent, **When** the customer looks at dishes, **Then** it warns and refuses as in 2 and 3, until the customer answers the question in the account (P14). "No" deletes it.
+5. **Given** a list without consent, **When** the customer looks at dishes, **Then** it warns and refuses as in 2 and 3, until the customer answers the question in the account (P14). "No" deletes it.
 6. **Given** a dish whose allergens are not checked, **When** it is shown anywhere, **Then** it says so and never looks as if it has none.
 7. **Given** an order at the counter, **When** staff open it, **Then** they can read the allergens of each dish with its choices.
 
@@ -58,7 +58,7 @@ Texts of the consent, all new:
 
 1. **Given** the order page, **When** the visitor picks a category, a filter or types a word, **Then** list, count, title, drawings and address change without a new page. The back button returns to the state before.
 2. **Given** several filters, **When** the address is copied, **Then** another visitor sees the same list.
-3. **Given** an old address such as `?_product_category=pizza&_paged=2`, **When** it is opened, **Then** it shows the same dishes as today. A page number that is too high goes to the last page.
+3. **Given** an address such as `?_product_category=pizza&_paged=2`, **When** it is opened, **Then** it shows those dishes. A page number that is too high goes to the last page.
 4. **Given** a dish without choices on a screen up to 1000 pixels wide, **When** the visitor presses plus on its card on the order page, **Then** it goes into the cart and the card shows a counter. At 1 the minus is a bin. On a wider screen, and on every card outside the order page, there is no counter, as today: "Bestellen" opens the window, also for a dish without choices.
 5. **Given** no result, **When** the list is empty, **Then** the visitor reads why and can clear the word or the filters.
 6. **Given** a search that gives no answer, **When** Algolia and the own search both fail, **Then** the visitor reads "Zoeken lukt nu even niet" and can still choose a category.

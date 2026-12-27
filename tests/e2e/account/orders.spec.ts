@@ -64,13 +64,11 @@ function cardOf(page: Page, { number }: OwnOrder): Locator {
         });
 }
 
-function linkOf({ address }: OwnOrder, isOld: boolean): string {
+function againLink({ address }: OwnOrder): string {
     const { pathname, searchParams } = new URL(address, 'http://localhost');
     const key = searchParams.get('key') ?? '';
     const number = pathname.split('/').findLast(Boolean) ?? '';
-    return isOld
-        ? `/wp-admin/admin-post.php?${new URLSearchParams({ action: 'mino_reorder', key, order_id: number })}`
-        : `/account/opnieuw/?${new URLSearchParams({ key, order: number })}`;
+    return `/account/opnieuw/?${new URLSearchParams({ key, order: number })}`;
 }
 
 async function expectInCart(page: Page, text: string): Promise<void> {
@@ -232,22 +230,14 @@ test('4.6 a package that is gone comes in as separate dishes', async ({
     );
 });
 
-for (const [shop, isOld] of [
-    ['old', true],
-    ['new', false],
-] as const) {
-    test(`4.7 a guest orders again with a link of the ${shop} shop`, async ({
-        orders,
-        page,
-    }) => {
-        test.slow();
-        const order = await orders.place(inventEmail());
-        await orders.pickUp(order);
-        await page.goto(linkOf(order, isOld));
-        await expectInCart(page, ADDED_ONE);
-        await new OrderSteps(page).cartHolds(1);
-    });
-}
+test('4.7 a guest orders again with a link', async ({ orders, page }) => {
+    test.slow();
+    const order = await orders.place(inventEmail());
+    await orders.pickUp(order);
+    await page.goto(againLink(order));
+    await expectInCart(page, ADDED_ONE);
+    await new OrderSteps(page).cartHolds(1);
+});
 
 test('4.7 going back after a link does not order again', async ({
     orders,
@@ -257,7 +247,7 @@ test('4.7 going back after a link does not order again', async ({
     const order = await orders.place(inventEmail());
     await orders.pickUp(order);
     await page.goto('/menu/');
-    await page.goto(linkOf(order, false));
+    await page.goto(againLink(order));
     await expectInCart(page, ADDED_ONE);
     await page.goBack();
     await expect(page).toHaveURL(/\/menu\/$/);
@@ -297,39 +287,16 @@ test('4.8 two quick presses add the dishes once', async ({
     await new OrderSteps(page).cartHolds(1);
 });
 
-test('the old addresses of the account go to the new ones', async ({
+test('an unknown address of the account shows the overview', async ({
     account,
     orders,
     page,
 }) => {
-    const { number } = theOnly(
-        await ordersOfNewCustomer(account, page, orders, [{}]),
-    );
-    const moved = {
-        '/.well-known/change-password': '/account/bewerken/',
-        '/account/edit-account/': '/account/bewerken/',
-        '/account/edit-address/': '/account/adres/',
-        '/account/edit-address/facturatie/': '/account/adres/',
-        '/account/lost-password/': '/account/wachtwoord-vergeten/',
-        '/account/orders/': LIST,
-        [`/account/view-order/${number}/`]: orderPage({ number }),
-    };
-    for (const [before, after] of Object.entries(moved)) {
-        await page.goto(before);
-        await expect(page).toHaveURL(after);
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    }
-
+    await ordersOfNewCustomer(account, page, orders, [{}]);
     await page.goto('/account/bestaat-niet/');
     await expect(
         page.getByText('Deze pagina bestaat niet. Hier is je overzicht.'),
     ).toBeVisible();
-
-    await page.goto('/account/customer-logout/');
-    await expect(
-        page.getByRole('heading', { name: 'Wil je uitloggen?' }),
-    ).toBeVisible();
-    await account.expectSignedIn();
     await account.signOut();
     await account.expectSignedOut();
 });
@@ -339,8 +306,7 @@ test('the link to an order asks a visitor to sign in first', async ({
     page,
 }) => {
     const { number } = await orders.place(inventEmail());
-    await page.goto(`/account/view-order/${number}/`);
-    await expect(page).toHaveURL(orderPage({ number }));
+    await page.goto(orderPage({ number }));
     await expect(inMain(page, 'Ga verder')).toBeVisible();
     await expect(page.getByRole('main')).not.toContainText(CALZONE.name);
 });

@@ -194,7 +194,7 @@ describe('the reminder', () => {
         expect(await turnAt(subHours(START, 3))).toBe(0);
     });
 
-    it('is not sent again when the old shop did', async () => {
+    it('is not sent twice', async () => {
         keys = [FIRST];
         expect(await turnAt(subHours(START, 3))).toBe(0);
     });

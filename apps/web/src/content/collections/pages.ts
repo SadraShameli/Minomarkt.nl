@@ -2,7 +2,6 @@ import type { CollectionConfig } from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access/content';
 import { pageAddress } from '~/content/fields/address';
-import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
 import { blocks } from '~/content/lists/blocks';
@@ -56,7 +55,6 @@ export const pages: CollectionConfig = {
             name: 'password',
             type: 'text',
         },
-        oldRecord(),
     ],
     labels: { plural: "Pagina's", singular: 'Pagina' },
     orderable: true,

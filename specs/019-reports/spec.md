@@ -99,7 +99,7 @@ This is today's division, also in Telegram.
 
 Both can be opened at any time, in Telegram and in the dashboard, and then show the present moment.
 
-On a closed day both reports still come: the morning report says "Vandaag is afhalen gesloten" and the reason when there is one. They come once per chat and day, also after a restart. A report that was missed still comes within one hour after its time, later that day it does not. 09:00 and 21:00 are Dutch times, also on the days the clock changes. On the evening of the switch the old shop sends the evening report before it stops; the next morning report comes from the new shop, by the command of [switch-plan.md](../001-nextjs-shop/switch-plan.md).
+On a closed day both reports still come: the morning report says "Vandaag is afhalen gesloten" and the reason when there is one. They come once per chat and day, also after a restart. A report that was missed still comes within one hour after its time, later that day it does not. 09:00 and 21:00 are Dutch times, also on the days the clock changes. Who sends them around the switch stands in [switch-plan.md](../001-nextjs-shop/switch-plan.md).
 
 ## Owner figures
 
@@ -135,7 +135,7 @@ The reasons for skipping are those of today: not picked up, no usable address, c
 
 ## Standard shop reports
 
-They replace WooCommerce's own reports, with the same columns as its downloads. Every report has a period (today, yesterday, this and last week, month, quarter, year, own), a comparison (period before, same period last year), sorting, columns to hide, and a table file. The date is boekdag, like WooCommerce's "date paid", and can be changed to besteldag or afhaaldag. The chart shows one figure per hour, day, week, month, quarter or year, whichever fits the period.
+Every report has a period (today, yesterday, this and last week, month, quarter, year, own), a comparison (period before, same period last year), sorting, columns to hide, and a table file. The date is boekdag, and can be changed to besteldag or afhaaldag. The chart shows one figure per hour, day, week, month, quarter or year, whichever fits the period.
 
 | Report | Line | Columns | Source |
 | --- | --- | --- | --- |
@@ -227,7 +227,7 @@ On the page "Btw", for the same periods. It compares our payments, refunds and c
 | Paid at Mollie and paid back by itself (C33) | "Automatisch terugbetaald", outside the sales |
 | Online sales of the ledger against Mollie's total | The difference, with the reason when it is one of: other day, open refund, money given back by hand |
 
-Payments that started in the old shop are in it too, because they were moved to the same table (M1). A difference opens the order. The comparison is made when the page asks for it and again by "Vernieuwen"; Mollie not answering gives "Mollie antwoordt niet" and no half result.
+Moved payments are in it too, because they stand in the same table (M1). A difference opens the order. The comparison is made when the page asks for it and again by "Vernieuwen"; Mollie not answering gives "Mollie antwoordt niet" and no half result.
 
 ## Scenarios
 

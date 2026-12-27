@@ -125,7 +125,7 @@ describe('signing in with a password', () => {
         openPassword();
         fill(/^Wachtwoord/, 'fout');
         press('Inloggen');
-        await screen.findByText('Dit e-mailadres of wachtwoord klopt niet.');
+        await screen.findByText('Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google.');
         expect(screen.getByDisplayValue(EMAIL)).toBeDefined();
         expect(screen.getByDisplayValue('fout')).toBeDefined();
         expect(assign).not.toHaveBeenCalled();

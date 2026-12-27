@@ -4,7 +4,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ## What it does
 
-**For visitors:** every old address opens the right page, at once or with one step. A shared link shows a title, a text and a photo.
+**For visitors:** every public address that Google knows opens the right page, at once or with one step. A shared link shows a title, a text and a photo.
 
 **For Google and AI services:** titles, descriptions, structured data, sitemap, robots file, news feed and a text summary, always from the current content.
 
@@ -23,7 +23,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 7. **Given** a redirect that would lead back to itself, **When** the owner saves it, **Then** it is refused.
 8. **Given** an address with a question mark part, such as `utm_` parts or an old filter, **When** it redirects, **Then** that part is kept.
 9. **Given** an address that does not exist, **When** it is opened, **Then** the answer is a real 404, and the owner sees the address in the list with the number of times.
-10. **Given** a link in an old mail or article to an old photo, **When** it is opened, **Then** the photo is shown, also when the link names a small copy of it.
+10. **Given** an address that attackers try, such as a folder of another program, **When** it is opened, **Then** the visitor gets the error page and the owner's list of unknown addresses does not name it.
 11. **Given** `/.well-known/change-password`, **When** a password program opens it, **Then** it comes at the page where the customer changes the password.
 
 ### Google and sharing
@@ -48,7 +48,7 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 - An unknown address holds a key or an email address after the question mark: that part is never stored.
 - Medusa or Payload gives no answer: known addresses keep working from memory. Nothing gives a 404 because of a fault.
 - A dish has no photo: its own social picture is left out and the standard one of the shop is used.
-- The feed of today is empty, because WordPress fills it with posts and not with articles. The inventory asks for the articles, so the new one has them.
+- The feed holds the articles.
 - The shop's name, address or hours change: titles, structured data and `/llms.txt` follow by themselves.
 
 ## Own code, and why
@@ -58,4 +58,4 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 | Lookup in the proxy | Next.js guide "Managing redirects at scale"; Payload's website template, which redirects inside the page | The guide expects a fixed file; the template decides too late |
 | Redirect after a rename | "payload redirect rename", "medusa handle redirect": nothing established | |
 | List of unknown addresses | "payload 404 log": nothing | |
-| Structured data | next-seo (refused), SmartCrawl stops with WordPress | The nodes describe this shop |
+| Structured data | next-seo (refused) | The nodes describe this shop |

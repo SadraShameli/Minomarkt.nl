@@ -19,7 +19,7 @@ export const printing: PartRules = {
     rules: [
         {
             ...CONNECTOR_RULE,
-            address: '/wp-json/mino/v1/print/connector/:action',
+            address: '/print/connector/:action',
         },
         {
             address: '/print/:file',

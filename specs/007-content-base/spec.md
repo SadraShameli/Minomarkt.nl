@@ -76,7 +76,7 @@ Read in the source of Next.js 16.5.3 and in every file of `apps/web/src/app`. No
 | Old and unknown addresses (`proxy.ts`) | Every visit | The list of addresses, in memory: renewed behind a visit after 10 seconds, waited for after 60 seconds and after a start. An unknown address asks again at once | 2 minutes, 60 seconds for an unknown address |
 | `/mail/logo.png` | Every visit | Settings as above; the mail program may keep the picture 1 day | 1 day |
 | `/mail/gabarito-latin.woff2` | **At the build** (`force-static`), the only one | Nothing: a file of the image | Until the next version |
-| All other routes: `staff/**`, `api/**`, `/internal/**`, `.well-known`, `wp-admin`, `wp-content`, `voorbeeld`, `bestelling-ontvangen`, `menu-bestanden` | Every visit | Nothing of their own | 0 |
+| All other routes: `staff/**`, `api/**`, `/internal/**`, `.well-known`, `voorbeeld`, `menu-bestanden` | Every visit | Nothing of their own | 0 |
 | The two fault pages of Next.js itself, `/_not-found` and `/_global-error` | At the build | No data in them | Until the next version |
 
 "Oldest possible" counts while Medusa and Payload answer. When they are silent, the last answer stays until they are back or the site starts again. The settings can be 5 seconds older, because Medusa keeps them that long itself.

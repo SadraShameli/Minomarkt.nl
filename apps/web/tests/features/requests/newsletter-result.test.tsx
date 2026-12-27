@@ -76,7 +76,7 @@ describe('the result of the link', () => {
 describe('the page after the link', () => {
     it('uses the code of the mail, and is not indexed', async () => {
         confirmNewsletter.mockResolvedValue({ state: SignupState.Accepted });
-        const parameters = { mino_nieuwsbrief: 'invented-code' };
+        const parameters = { code: 'invented-code' };
         render(await ConfirmedPage(pageWith(parameters)));
         expect(screen.getByRole('heading').textContent).toBe(
             'Je bent aangemeld',

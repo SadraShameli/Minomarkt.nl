@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 it('moves the code out of the address', async () => {
-    const response = await open('mino_auth=invented-code');
+    const response = await open('inloggen=invented-code');
     expect(response.status).toBe(303);
     expect(response.headers.get('location')).toBe(
         `${SITE}/account/link/?soort=inloggen`,

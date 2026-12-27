@@ -5,7 +5,6 @@ import { GET, POST } from '~/app/internal/addresses/route';
 const { noteUnknownAddress, readers } = vi.hoisted(() => ({
     noteUnknownAddress: vi.fn(),
     readers: {
-        readAddressesOfOldRecords: vi.fn(),
         readArticles: vi.fn(),
         readMenu: vi.fn(),
         readPageLinks: vi.fn(),
@@ -25,7 +24,6 @@ vi.mock('~/server/shop', () => ({
 }));
 vi.mock('~/server/content', () => ({
     noteUnknownAddress,
-    readAddressesOfOldRecords: readers.readAddressesOfOldRecords,
     readArticles: readers.readArticles,
     readPageLinks: readers.readPageLinks,
     readPages: readers.readPages,
@@ -52,9 +50,6 @@ function record(address: string) {
 }
 
 beforeEach(() => {
-    readers.readAddressesOfOldRecords.mockResolvedValue(
-        new Map([[12, '/contact/']]),
-    );
     readers.readArticles.mockResolvedValue([
         { address: '/kennisbank/lahmacun/' },
     ]);
@@ -91,11 +86,6 @@ describe('all addresses of the site', () => {
                 '/pakketten/familiebox/',
                 '/product-tag/pittig/',
                 '/allergen/melk/',
-            ],
-            oldNumbers: [
-                [501, '/product/pizza-test/'],
-                [601, '/pakketten/familiebox/'],
-                [12, '/contact/'],
             ],
             redirects: [],
             removed: [],

@@ -78,7 +78,7 @@ This part is the ground under all others. It has no page of its own.
 
 **Coupon conditions**
 
-47. **Given** a coupon with a maximum amount, not for offers, for some dishes or categories, for some email addresses, or for a number of items, **When** a cart changes, **Then** it counts as in WooCommerce today, and a refusal names its own reason.
+47. **Given** a coupon with a maximum amount, not for offers, for some dishes or categories, for some email addresses, or for a number of items, **When** a cart changes, **Then** it counts by the rules of the coupon, and a refusal names its own reason.
 
 **A change after a refund**
 

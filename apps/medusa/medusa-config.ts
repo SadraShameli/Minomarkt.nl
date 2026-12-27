@@ -57,10 +57,6 @@ module.exports = utils.defineConfig({
                         id: 'emailpass',
                     },
                     {
-                        resolve: './src/modules/old-password',
-                        id: 'old-password',
-                    },
-                    {
                         resolve: './src/modules/sign-in-link',
                         id: 'sign-in-link',
                     },

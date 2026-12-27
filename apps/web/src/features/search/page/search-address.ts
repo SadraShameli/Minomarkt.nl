@@ -8,8 +8,8 @@ export const SearchParameter = {
 
 const KIND_VALUES: Readonly<Record<ListGroup, string>> = {
     [ListGroup.Dishes]: 'product',
-    [ListGroup.Packages]: 'mino_bundle',
-    [ListGroup.Articles]: 'mino_knowledge_base',
+    [ListGroup.Packages]: 'package',
+    [ListGroup.Articles]: 'article',
     [ListGroup.Pages]: 'page',
 };
 

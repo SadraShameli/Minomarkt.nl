@@ -93,7 +93,7 @@ function refusalsOf(email: string) {
 }
 
 function tell(body: unknown, token = SECRET): Promise<Response> {
-    return shop.ask(`/wp-json/mino/v1/newsletter/brevo?token=${token}`, {
+    return shop.ask(`/webhooks/brevo?token=${token}`, {
         body: JSON.stringify(body),
         headers: { 'content-type': 'application/json' },
         method: 'POST',

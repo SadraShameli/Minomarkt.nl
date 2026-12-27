@@ -22,7 +22,6 @@ vi.mock('next/server', async (load) => ({
 
 const BOOK = {
     live: ['/', '/contact/', '/producten/'],
-    oldNumbers: [],
     redirects: [
         ['/about/', '/contact/'],
         ['/actie/', '/producten/'],
@@ -188,8 +187,8 @@ describe('the answer before the page starts', () => {
     });
 
     it.each([
-        '/wp-json/mollie/v1/webhook',
-        '/wp-json/mino/v1/print/connector/claim',
+        '/api/webhooks/mollie',
+        '/api/print/connector/claim',
         '/api/mail-events',
         '/contact',
         '/about/',
@@ -203,9 +202,8 @@ describe('the answer before the page starts', () => {
         '/internal/addresses',
         '/sitemap.xml',
         '/robots.txt',
-        '/account/orders',
+        '/account/bestellingen',
         '/print/receipt-a4.css',
-        '/?mino_auth=example',
     ])('leaves %s alone', async (path) => {
         const open = await start();
         expect(await open(path)).toBeNull();

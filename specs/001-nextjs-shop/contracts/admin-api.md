@@ -219,5 +219,5 @@ Open pages ask again every 10 seconds with `refetchInterval` of TanStack Query, 
 - One address for messages from Telegram, on the shop's own domain, proven with Telegram's secret header. The message is saved in `telegram_update` before the answer 200.
 - A message counts only from a `staff_account` that is on, in a `telegram_chat` that is on. Anything else gets no answer and one line in the log, except a stranger in a private chat, who gets only their own Telegram number.
 - The 33 commands of the inventory keep their names, texts and roles. Each command only reads through the reading functions in `workflows/<group>/read/`, and changes only through the workflows above.
-- A button carries an action, a subject and a short code, made with grammY's own `InlineKeyboard`. A button on a card of the old shop has another form; it gets one answer that points to the current order (FR-037).
+- A button carries an action, a subject and a short code, made with grammY's own `InlineKeyboard`. A button that the bot does not know gets one general answer: it no longer works, and nothing changed (FR-037).
 - Forms in several steps use grammY's conversations, with their state in `telegram_session`, so a restart loses nothing.

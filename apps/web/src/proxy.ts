@@ -38,41 +38,23 @@ const OWN_HEADERS = [
 interface MachineAddress {
     readonly method: 'GET' | 'POST';
     readonly path: RegExp;
-    readonly target?: string;
 }
 
 const MACHINE_ADDRESSES: readonly MachineAddress[] = [
-    { method: 'POST', path: /^\/wp-json\/mollie\/v1\/webhook$/ },
+    { method: 'POST', path: /^\/api\/webhooks\/(?:brevo|mollie)$/ },
+    { method: 'POST', path: /^\/api\/webhooks\/telegram\/[^/]+$/ },
     {
         method: 'POST',
-        path: /^\/wp-json\/mino\/v1\/print\/connector\/(?:begin|claim|heartbeat|result)$/,
+        path: /^\/api\/print\/connector\/(?:begin|claim|heartbeat|result)$/,
     },
+    { method: 'POST', path: /^\/api\/mail-events$/ },
     { method: 'GET', path: /^\/print\/receipt-(?:a4|thermal)\.css$/ },
-    {
-        method: 'POST',
-        path: /^\/wp-json\/mino\/v1\/telegram\/webhook\/[^/]+$/,
-    },
-    { method: 'POST', path: /^\/wp-json\/mino\/v1\/newsletter\/brevo$/ },
-    {
-        method: 'POST',
-        path: /^\/api\/mail-events$/,
-        target: '/mail-events',
-    },
 ];
 
-const LINK_IN_MAIL = '/account/link/open';
+const ONLY_ON_THE_SITE = /^\/api(?=\/)/;
 
-const SHOWN_AT_HOME: readonly (readonly [string, string])[] = [
-    ['mino_nieuwsbrief', '/nieuwsbrief/bevestigd/'],
-    ['mino_auth', LINK_IN_MAIL],
-    ['mino_email_link', LINK_IN_MAIL],
-    ['mino_email_undo', LINK_IN_MAIL],
-    ['mino_review_optout', '/afmelden/'],
-    ['s', '/zoeken/'],
-];
-
-const STOP_LINK = 'mino_review_optout';
-const STOP_AT_ONCE = '/api/afmelden';
+const SEARCH = 's';
+const STOP_MESSAGES = 'mino_review_optout';
 
 const FILE_NAME = /\.[^/]+$/;
 
@@ -120,15 +102,15 @@ function passToMedusa(
     { headers: incoming, method, nextUrl }: NextRequest,
     headers: Headers,
 ): NextResponse | null {
-    const machine = MACHINE_ADDRESSES.find(
+    const isForMedusa = MACHINE_ADDRESSES.some(
         (address) =>
             address.method === method && address.path.test(nextUrl.pathname),
     );
-    if (machine === undefined) {
+    if (!isForMedusa) {
         return null;
     }
     const target = new URL(
-        machine.target ?? nextUrl.pathname,
+        nextUrl.pathname.replace(ONLY_ON_THE_SITE, ''),
         environment.MEDUSA_URL,
     );
     target.search = nextUrl.search;
@@ -145,11 +127,11 @@ function pageShownAtHome({
     method,
     nextUrl: { searchParams },
 }: NextRequest): string | undefined {
-    if (isReading(method)) {
-        return SHOWN_AT_HOME.find(([name]) => searchParams.has(name))?.[1];
+    if (searchParams.has(STOP_MESSAGES)) {
+        return method === 'POST' ? '/api/afmelden' : '/afmelden/';
     }
-    return method === 'POST' && searchParams.has(STOP_LINK)
-        ? STOP_AT_ONCE
+    return isReading(method) && searchParams.has(SEARCH)
+        ? '/zoeken/'
         : undefined;
 }
 

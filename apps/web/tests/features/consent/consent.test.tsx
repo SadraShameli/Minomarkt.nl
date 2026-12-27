@@ -1,9 +1,11 @@
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
-import { clearCookies, setCookies } from '@minomarkt/web/tests/cookies';
+import {
+    choiceCookie,
+    clearCookies,
+    setCookies,
+} from '@minomarkt/web/tests/cookies';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { writeCookie } from '~/features/consent/write-cookie';
 
 const { connectMeasure } = vi.hoisted(() => ({ connectMeasure: vi.fn() }));
 
@@ -35,26 +37,9 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-describe('taking over the choice of the old shop', () => {
-    it.each([
-        ['1', Refused, Refused],
-        ['1.statistics', Yes, Refused],
-        ['1.marketing', Refused, Yes],
-        ['1.statistics.marketing', Yes, Yes],
-        ['2.statistics', NotChosen, NotChosen],
-        ['broken', NotChosen, NotChosen],
-    ])('reads %s', async (value, statistics, marketing) => {
-        setCookies(`mino_consent=${value}`, 'mino_map=1');
-        const { currentConsent, startConsent } = await loadConsent();
-        startConsent();
-        expect(currentConsent()).toEqual({ statistics, marketing, map: true });
-        const isTaken = document.cookie.includes('mino_cookies=');
-        expect(isTaken).toBe(statistics !== NotChosen);
-        expect(document.cookie).not.toContain('mino_consent');
-    });
-
-    it('does not send a refusal again', async () => {
-        setCookies('mino_consent=1');
+describe('a refusal of an earlier visit', () => {
+    it('is not sent again', async () => {
+        setCookies(choiceCookie([]));
         const { beforeStatisticsStop, startConsent } = await loadConsent();
         const stopped = vi.fn();
         beforeStatisticsStop(stopped);
@@ -73,17 +58,6 @@ describe('saving a choice', () => {
         consent.saveChoice({ statistics: true, marketing: false });
         expect(consent.isAllowed(Statistics)).toBe(true);
         expect(consent.isAllowed(Marketing)).toBe(false);
-    });
-
-    it.each([
-        ['1', { statistics: true, marketing: true }],
-        ['1.statistics.marketing', { statistics: false, marketing: false }],
-    ])('wins from %s of the old shop', async (old, choice) => {
-        setCookies(`mino_consent=${old}`);
-        const { readChoice, saveChoice } = await loadConsent();
-        saveChoice(choice);
-        expect(document.cookie).not.toContain('mino_consent');
-        expect(readChoice(document.cookie)).toEqual(choice);
     });
 
     it('clears statistics and leaves the rest alone', async () => {
@@ -126,11 +100,11 @@ describe('saving a choice', () => {
         expect(connectMeasure).toHaveBeenCalledWith(null);
     });
 
-    it('removes the map and the cookies of the tool before', async () => {
-        setCookies('mino_map=1', 'cmplz_marketing=allow');
+    it('removes the map', async () => {
+        setCookies('mino_map=1');
         const { isMapAllowed, saveChoice } = await loadConsent();
         saveChoice({ statistics: true, marketing: false });
-        expect(document.cookie).not.toMatch(/mino_map|cmplz_/);
+        expect(document.cookie).not.toContain('mino_map');
         expect(isMapAllowed()).toBe(false);
     });
 
@@ -197,7 +171,7 @@ describe('who follows the choice', () => {
     });
 
     it('starts at once after an earlier yes', async () => {
-        setCookies('mino_consent=1.marketing');
+        setCookies(choiceCookie([Marketing]));
         const { whenAllowed } = await loadConsent();
         const start = vi.fn();
         whenAllowed(Marketing, start);
@@ -234,8 +208,7 @@ describe('who follows the choice', () => {
         document.dispatchEvent(new Event('visibilitychange'));
         expect(changed).not.toHaveBeenCalled();
 
-        writeCookie('mino_cookies', '', -1);
-        setCookies('mino_consent=1', '_ga=GA1.1.1.1');
+        setCookies(choiceCookie([]), '_ga=GA1.1.1.1');
         document.dispatchEvent(new Event('visibilitychange'));
         expect(stopped).toHaveBeenCalledOnce();
         expect(changed).toHaveBeenCalledOnce();

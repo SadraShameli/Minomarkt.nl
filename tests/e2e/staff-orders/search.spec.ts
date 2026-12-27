@@ -109,19 +109,19 @@ test('scenario 14: the newest order stands first, and the choice stays after goi
     ).toHaveText('Ontvangen');
 });
 
-test('scenario 14: an order of the old shop is found by its old number', async ({
+test('scenario 14: an order is found by the number a customer knows', async ({
     desk,
     staffPage,
 }) => {
-    const old = orders.find(({ oldNumber }) => oldNumber !== undefined);
-    const number = String(old?.oldNumber);
+    const known = orders.find(({ givenNumber }) => givenNumber !== null);
+    const number = String(known?.givenNumber);
     await find(staffPage, { words: number });
     await expect(linkTo(staffPage, { number })).toBeVisible();
     await expect(
         staffPage.getByRole('link', { name: /^Bestelling #\d+ openen$/ }),
     ).toHaveCount(1);
     await linkTo(staffPage, { number }).click();
-    await expect(section(staffPage, 'Klant')).toContainText('Otto Oudewinkel');
+    await expect(section(staffPage, 'Klant')).toContainText('Otto Verzonnen');
     expect((await desk.read({ orderId: number })).number).toBe(number);
 });
 

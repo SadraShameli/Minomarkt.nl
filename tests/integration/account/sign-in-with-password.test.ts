@@ -1,42 +1,8 @@
-import {
-    createStep,
-    createWorkflow,
-    StepResponse,
-    type WorkflowData,
-    WorkflowResponse,
-} from '@medusajs/framework/workflows-sdk';
-import {
-    findPassword,
-    moveOldPassword,
-    type RightPassword,
-} from '@minomarkt/medusa/src/workflows/account/password-identity';
 import { SignedIn } from '@minomarkt/shared/shapes/sign-in';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
-import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
-
-const fail = createStep('fail-after-moving', async (fails: boolean) => {
-    if (fails) {
-        throw new Error('invented fault');
-    }
-    return new StepResponse(null);
-});
-
-const moveAndFail = createWorkflow(
-    'test-move-and-fail',
-    (
-        input: WorkflowData<{
-            email: string;
-            password: string;
-            right: RightPassword;
-        }>,
-    ) => {
-        const moved = moveOldPassword(input);
-        fail(true);
-        return new WorkflowResponse(moved);
-    },
-);
+import { accountsOf, newAddress, PASSWORD } from './accounts.ts';
 
 let shop: StartedShop;
 let accounts: ReturnType<typeof accountsOf>;
@@ -77,73 +43,37 @@ beforeEach(async () => {
 });
 
 describe('signing in with a password', () => {
-    it('1.4 moves an old password at the first time', async () => {
-        await accounts.addOldPassword(email, customerId);
-        const first = await signIn(` ${OLD_PASSWORD} `, email.toUpperCase());
-        expect(first).toMatchObject({
-            answer: { newAccount: false },
-            status: 200,
-        });
-        expect(SignedIn.parse(first.answer).keepUntil).not.toBeNull();
-        expect(await accounts.providersOf(customerId)).toEqual([
-            `emailpass:${email}`,
-        ]);
-        expect((await signIn(OLD_PASSWORD)).status).toBe(200);
-        expect((await accounts.profileOf(customerId))?.confirmed_email).toBe(
-            null,
+    it('1.4 opens the account, with spaces and capitals around it', async () => {
+        await accounts.addPassword(email, customerId, PASSWORD);
+        const { answer, status } = await signIn(
+            ` ${PASSWORD} `,
+            email.toUpperCase(),
         );
+        expect(status).toBe(200);
+        const { keepUntil, newAccount } = SignedIn.parse(answer);
+        expect(newAccount).toBe(false);
+        expect(keepUntil).not.toBeNull();
     });
 
-    it('opens after a crash between saving and removing', async () => {
-        await accounts.addOldPassword(email, customerId);
-        await accounts.addPassword(email, customerId, OLD_PASSWORD);
-        expect((await signIn(OLD_PASSWORD)).status).toBe(200);
-    });
-
-    it('opens after a crash before the new one had its account', async () => {
-        await accounts.addOldPassword(email, customerId);
-        await accounts.auth.register('emailpass', {
-            body: { email, password: OLD_PASSWORD },
-        });
-        expect((await signIn(OLD_PASSWORD)).status).toBe(200);
-        expect(await accounts.providersOf(customerId)).toEqual([
-            `emailpass:${email}`,
-        ]);
-    });
-
-    it('puts the old password back when a later step fails', async () => {
-        await accounts.addOldPassword(email, customerId);
-        const right = await findPassword(shop.scope, email, OLD_PASSWORD);
-        if (!right) {
-            throw new Error('The old password was not found.');
-        }
-        await expect(
-            moveAndFail(shop.scope).run({
-                input: { email, password: OLD_PASSWORD, right },
-            }),
-        ).rejects.toThrow('invented fault');
-        expect(await accounts.providersOf(customerId)).toEqual([
-            `old-password:${email}`,
-        ]);
-        expect((await signIn(OLD_PASSWORD)).status).toBe(200);
-    });
-
-    it('gives one answer for a wrong password and an unknown address', async () => {
+    it('gives one answer for a wrong password, none at all and an unknown address', async () => {
         await accounts.addPassword(email, customerId, 'ander-woord');
-        const wrong = await signIn(OLD_PASSWORD);
+        const wrong = await signIn(PASSWORD);
+        const withoutPassword = newAddress();
+        await accounts.makeAccount(withoutPassword, false);
+        expect(await signIn(PASSWORD, withoutPassword)).toEqual(wrong);
         expect(wrong).toEqual({
             answer: { code: 'sign_in_failed', values: {} },
             status: 401,
         });
-        expect(await signIn(OLD_PASSWORD, newAddress())).toEqual(wrong);
+        expect(await signIn(PASSWORD, newAddress())).toEqual(wrong);
     });
 
     it('refuses the right one after five wrong ones', async () => {
-        await accounts.addPassword(email, customerId, OLD_PASSWORD);
+        await accounts.addPassword(email, customerId, PASSWORD);
         for (let wrong = 0; wrong < 5; wrong += 1) {
             expect((await signIn('ander-woord')).status).toBe(401);
         }
-        expect(await signIn(OLD_PASSWORD)).toMatchObject({
+        expect(await signIn(PASSWORD)).toMatchObject({
             answer: {
                 code: 'too_many_attempts',
                 values: { limit: 'login_user' },
@@ -153,9 +83,9 @@ describe('signing in with a password', () => {
     });
 
     it('does not count the right one', async () => {
-        await accounts.addPassword(email, customerId, OLD_PASSWORD);
+        await accounts.addPassword(email, customerId, PASSWORD);
         for (let right = 0; right < 7; right += 1) {
-            expect((await signIn(OLD_PASSWORD)).status).toBe(200);
+            expect((await signIn(PASSWORD)).status).toBe(200);
         }
     });
 });

@@ -12,7 +12,7 @@ import { z } from 'zod';
 
 import { makeOwner } from '../catalogue/catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';
-import { accountsOf, newAddress, OLD_PASSWORD } from './accounts.ts';
+import { accountsOf, newAddress } from './accounts.ts';
 
 const STRANGER = 'password-of-a-stranger';
 const OWN = 'password-of-the-owner';
@@ -160,15 +160,6 @@ describe('a password that belongs to nobody', () => {
         expect(await signIn(email, STRANGER)).toBe(401);
     });
 
-    it('keeps no moved customer out, and lets no stranger in', async () => {
-        const id = await accounts.makeAccount(email);
-        await accounts.addOldPassword(email, id);
-        await leaveLoose(email);
-        expect(await signIn(email, STRANGER)).toBe(401);
-        expect(await signIn(email, OLD_PASSWORD)).toBe(200);
-        expect(await signIn(email, OLD_PASSWORD)).toBe(200);
-    });
-
     it('is gone when the owner of the address uses a link', async () => {
         await leaveLoose(email);
         const { code } = await accounts.people.makeLink({
@@ -189,11 +180,9 @@ describe('a password that belongs to nobody', () => {
 });
 
 describe('staff who are customers too', () => {
-    it('get in with both passwords', async () => {
+    it('get in with their staff password', async () => {
         await becomeStaff(email);
-        const id = await accounts.makeAccount(email);
-        await accounts.addOldPassword(email, id);
-        expect(await signIn(email, OLD_PASSWORD)).toBe(200);
+        await accounts.makeAccount(email);
         expect(await signIn(email, OWN)).toBe(200);
     });
 

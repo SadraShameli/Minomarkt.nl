@@ -83,9 +83,9 @@ beforeEach(() => {
 
 describe('a link in a mail', () => {
     it.each([
-        [LinkKind.SignIn, 'mino_auth'],
-        [LinkKind.EmailChange, 'mino_email_link'],
-        [LinkKind.EmailUndo, 'mino_email_undo'],
+        [LinkKind.SignIn, 'inloggen'],
+        [LinkKind.EmailChange, 'adres'],
+        [LinkKind.EmailUndo, 'herstel'],
         [LinkKind.SetPassword, 'code'],
         [LinkKind.ClaimOrders, 'code'],
         [LinkKind.Privacy, 'code'],
@@ -100,7 +100,7 @@ describe('a link in a mail', () => {
             input: { fails: false, link },
         });
         expect(result).toEqual({
-            address: '/account/link/open?mino_auth=invented',
+            address: '/account/link/open?inloggen=invented',
             code: 'invented',
             expiresAt: '2030-01-09T12:00:00.000Z',
             id: 'link_1',

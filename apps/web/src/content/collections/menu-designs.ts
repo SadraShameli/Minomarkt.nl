@@ -1,7 +1,6 @@
 import type { CollectionConfig, GroupField } from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access/content';
-import { oldRecord } from '~/content/fields/old-record';
 import { designs } from '~/content/lists/designs';
 import { VERSIONS_WITH_DRAFTS } from '~/content/utilities/versions';
 
@@ -74,7 +73,6 @@ export const menuDesigns: CollectionConfig = {
             name: slug,
             type: 'group',
         })),
-        oldRecord(),
     ],
     labels: { plural: 'Menu-ontwerpen', singular: 'Menu-ontwerp' },
     orderable: true,

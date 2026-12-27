@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { cleanOldAddress } from '~/content/utilities/redirect-values';
+import { cleanAddress } from '~/content/utilities/redirect-values';
 
-describe('cleanOldAddress', () => {
+describe('cleanAddress', () => {
     it.each([
         ['about', '/about/'],
         ['/About/', '/about/'],
@@ -16,6 +16,6 @@ describe('cleanOldAddress', () => {
         ['https://example.test', '/'],
         ['', '/'],
     ])('makes %o into %s', (typed, address) => {
-        expect(cleanOldAddress(typed)).toBe(address);
+        expect(cleanAddress(typed)).toBe(address);
     });
 });

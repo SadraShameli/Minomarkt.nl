@@ -86,7 +86,7 @@ Which points go first: spending and a minus by hand take the oldest. A refund ta
 
 ### Correcting
 
-On the page "Punten", in the customer's widget and in Telegram. A whole number from -100.000 to 100.000, not zero, and a reason of at most 120 characters that only the team sees. In the dashboard two fields may be filled in as well, as in WordPress today: the order it belongs to, and for added points the day on which they expire. Without a day the points follow the setting. The question shows customer, old and new balance. A result below zero is refused. The same confirmation books once. The customer sees "Correctie" in the account, without the reason.
+On the page "Punten", in the customer's widget and in Telegram. A whole number from -100.000 to 100.000, not zero, and a reason of at most 120 characters that only the team sees. In the dashboard two fields may be filled in as well: the order it belongs to, and for added points the day on which they expire. Without a day the points follow the setting. The question shows customer, old and new balance. A result below zero is refused. The same confirmation books once. The customer sees "Correctie" in the account, without the reason.
 
 ### Expiry
 

@@ -10,9 +10,9 @@ import {
 const SITE = 'https://shop.example.test';
 
 it.each([
-    ['mino_auth', AccountMoment.SignIn],
-    ['mino_email_link', AccountMoment.EmailChange],
-    ['mino_email_undo', AccountMoment.EmailUndo],
+    ['inloggen', AccountMoment.SignIn],
+    ['adres', AccountMoment.EmailChange],
+    ['herstel', AccountMoment.EmailUndo],
     ['code', null],
 ])('reads the code under the name %s', (name, moment) => {
     const link = readMailLink(

@@ -2,10 +2,8 @@ import {
     type ButtonContent,
     ButtonKind,
     readButton,
-    readOldButton,
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
-import { italic } from '@minomarkt/emails/chat/markup';
 import { Notice, Sign } from '@minomarkt/emails/chat/texts';
 import { Channel } from '@minomarkt/shared/values/people';
 import type { Middleware, MiddlewareFn } from 'grammy';
@@ -26,7 +24,6 @@ import { answerShort, closeMessage, deliver } from './deliver.ts';
 import { reportFault } from './faults.ts';
 import { formsMiddleware } from './forms/base.ts';
 import type { Screen } from './screen.ts';
-import { oldButtonScreen } from './screens/old-button.ts';
 
 function unknownCommand(
     typed: string,
@@ -90,26 +87,16 @@ async function openCommand(
     context: ShopContext,
     parts: Parts,
 ): Promise<Screen | null> {
-    const found = findCommand(typed);
-    if (found === null) {
+    const about = findCommand(typed);
+    if (about === null) {
         return unknownCommand(typed, context, parts);
     }
-    const { about, oldName } = found;
     await requireLowestRole(context.shop, about.role, about.name);
     const command = parts.commands.get(about.name);
     if (command === undefined) {
         return textScreen(Notice.ButtonUnknown);
     }
-    const screen = await orFailed(context, () => command.open(context));
-    return screen === null || oldName === null
-        ? screen
-        : {
-              ...screen,
-              sections: [
-                  ...screen.sections,
-                  { lines: [[italic(`Gebruik voortaan /${about.name}.`)]] },
-              ],
-          };
+    return orFailed(context, () => command.open(context));
 }
 
 async function press(
@@ -160,11 +147,8 @@ function answerWith(parts: Parts): MiddlewareFn<ShopContext> {
             screen = await openCommand(asked.name, context, parts);
         } else if (asked.kind === AskedKind.Tap) {
             const button = readButton(asked.data);
-            const old = button ? null : readOldButton(asked.data);
             if (button) {
                 screen = await press(button, context, parts);
-            } else if (old) {
-                screen = await oldButtonScreen(context, old);
             } else {
                 await answerShort(context, Notice.ButtonUnknown);
             }

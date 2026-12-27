@@ -11,13 +11,12 @@ const Answer = z.coerce.string();
 export type RequestRow = Omit<InferTypeOf<typeof FormRequest>, 'events'>;
 
 function shownAnswers(form: FormKind, answers: RequestRow['answers']) {
-    const { fields, oldFields } = RequestForms[form];
+    const { fields } = RequestForms[form];
+    const names = new Set<string>(fields.map(({ name }) => name));
+    const others = Object.keys(answers).filter((name) => !names.has(name));
     return [
         ...fields.map(({ label, name }) => ({ label, value: answers[name] })),
-        ...oldFields.map(({ label, oldNumber }) => ({
-            label,
-            value: answers[oldNumber],
-        })),
+        ...others.map((name) => ({ label: name, value: answers[name] })),
     ].flatMap(({ label, value }) =>
         value === undefined || value === null || value === ''
             ? []

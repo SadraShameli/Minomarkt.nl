@@ -24,7 +24,7 @@ export function unconfirmEmail(email: string) {
     );
 }
 
-export function keepAllergensOfOldShop(email: string, ids: readonly string[]) {
+export function keepAllergensWithoutConsent(email: string, ids: readonly string[]) {
     return inDatabase(
         (sql) =>
             sql`update "customer_profile" set "allergens" = string_to_array(${ids.join(',')}, ','), "allergens_consent_at" = null, "allergens_consent_text" = null where "customer_id" in (select "id" from "customer" where "email" = ${email} and "has_account")`,

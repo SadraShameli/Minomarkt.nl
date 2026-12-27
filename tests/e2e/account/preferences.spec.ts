@@ -11,7 +11,7 @@ import {
     expect,
     test,
 } from './customer-orders.ts';
-import { keepAllergensOfOldShop, readAllergens } from './customer-rows.ts';
+import { keepAllergensWithoutConsent, readAllergens } from './customer-rows.ts';
 
 const PREFERENCES = '/account/voorkeuren/';
 const PREFERRED = '18:00';
@@ -33,12 +33,12 @@ function question(page: Page): Locator {
     return page.getByRole('region', { name: QUESTION });
 }
 
-async function customerOfOldShop(
+async function customerWithoutConsent(
     account: AccountPage,
     orders: CustomerOrders,
 ): Promise<string> {
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
-    await keepAllergensOfOldShop(email, await orders.allergenIds(AVOIDED));
+    await keepAllergensWithoutConsent(email, await orders.allergenIds(AVOIDED));
     return email;
 }
 
@@ -100,9 +100,9 @@ test('the choices of messages stay as they were set', async ({
 });
 
 test(
-    '6.7 every page asks about allergens of the old shop, which still warn',
+    '6.7 every page asks about allergens without consent, which still warn',
     async ({ account, orders, page }) => {
-        const email = await customerOfOldShop(account, orders);
+        const email = await customerWithoutConsent(account, orders);
         for (const address of PAGES) {
             await page.goto(address);
             await expect(question(page), address).toBeVisible();
@@ -122,7 +122,7 @@ test(
 test(
     '6.8 "yes" keeps the allergens with time and text, and asks no more',
     async ({ account, orders, page }) => {
-        const email = await customerOfOldShop(account, orders);
+        const email = await customerWithoutConsent(account, orders);
         await account.open();
         await question(page)
             .getByRole('button', { name: 'Ja, bewaar ze' })
@@ -145,7 +145,7 @@ test(
 test(
     '6.8 "no" removes the allergens at once, and nothing warns',
     async ({ account, orders, page }) => {
-        const email = await customerOfOldShop(account, orders);
+        const email = await customerWithoutConsent(account, orders);
         await account.open();
         await question(page)
             .getByRole('button', { name: 'Nee, verwijder ze' })

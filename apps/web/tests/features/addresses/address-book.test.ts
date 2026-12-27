@@ -8,7 +8,6 @@ import {
 function bookOf(...live: string[]): StoredAddressBook {
     return {
         live,
-        oldNumbers: [[12, '/contact/']],
         redirects: [],
         removed: ['/voorbij/'],
         temporary: ['/actie/'],
@@ -87,14 +86,13 @@ describe('the list of addresses', () => {
         await vi.advanceTimersByTimeAsync(0);
         const book = keeper.read();
         expect(addressesOf(book)).toEqual(['/']);
-        expect(book?.oldNumbers.get(12)).toBe('/contact/');
         expect(book?.removed.has('/voorbij/')).toBe(true);
         expect(book?.temporary.has('/actie/')).toBe(true);
         expect(ask).toHaveBeenCalledTimes(1);
     });
 
     it('is good without the two newest lists, as an older site gives it', async () => {
-        ask.mockResolvedValue({ live: ['/'], oldNumbers: [], redirects: [] });
+        ask.mockResolvedValue({ live: ['/'], redirects: [] });
         const book = await keepAddressBook(ask).readAgain();
         expect(addressesOf(book)).toEqual(['/']);
         expect(book?.removed.size).toBe(0);

@@ -135,7 +135,7 @@ describe('sending a signup', () => {
         expect(brevo.invite).toHaveBeenCalledOnce();
         expect(brevo.invite).toHaveBeenCalledWith(
             { email: 'gast-1@example.test' },
-            'https://shop.example.test/?mino_nieuwsbrief=invented',
+            'https://shop.example.test/nieuwsbrief/bevestigd/?code=invented',
         );
     });
 

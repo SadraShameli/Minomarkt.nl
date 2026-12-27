@@ -1,17 +1,8 @@
 export const PRIVATE_PARAMETERS = [
     'key',
     'id',
-    'login',
     'email',
     'token',
-    'rm_key',
-    'rm_token',
-    '_wpnonce',
-    'mino_auth',
-    'mino_email_link',
-    'mino_email_undo',
-    'mino_nieuwsbrief',
-    'mino_review_optout',
     'code',
 ] as const;
 

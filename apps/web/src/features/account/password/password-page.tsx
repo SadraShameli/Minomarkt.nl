@@ -1,6 +1,5 @@
 import 'server-only';
 
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import type { ComponentProps } from 'react';
@@ -19,14 +18,6 @@ import { PasswordColumn } from './password-column';
 type PasswordStart = Omit<ComponentProps<typeof PasswordColumn>, 'undone'>;
 
 const NO_LINK: PasswordStart = { email: null, reason: null };
-
-const DEAD_LINK: PasswordStart = {
-    email: null,
-    reason: accountProblemText(
-        { code: ProblemCode.LinkUnknown, values: {} },
-        AccountMoment.SetPassword,
-    ),
-};
 
 async function readStart(): Promise<PasswordStart> {
     const code = await readLinkCode();
@@ -48,13 +39,12 @@ async function readStart(): Promise<PasswordStart> {
 }
 
 interface PasswordPageProps {
-    readonly hasOldLink: boolean;
     readonly undone: string | null;
 }
 
-export async function PasswordPage({ hasOldLink, undone }: PasswordPageProps) {
+export async function PasswordPage({ undone }: PasswordPageProps) {
     const [start, settings] = await Promise.all([
-        hasOldLink ? DEAD_LINK : readStart(),
+        readStart(),
         readSettings(),
     ]);
 

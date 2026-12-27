@@ -50,7 +50,7 @@ const BOT: TelegramSettings['bots'][number] = {
     localWebhookUrl: '',
     type: ChatService.Telegram,
 };
-const ADDRESS = 'https://example.test/wp-json/mino/v1/telegram/webhook/kitchen';
+const ADDRESS = 'https://example.test/api/webhooks/telegram/kitchen';
 const GROUP = '-1000000000001';
 const FIVE = { alerts: 12, forms: 14, log: 15, orders: 11, reports: 13 };
 
@@ -161,14 +161,10 @@ beforeEach(() => {
 });
 
 describe('the list of commands', () => {
-    it('has 33 commands and 12 old names, each once', () => {
-        const names = COMMANDS.flatMap((command) => [
-            command.name,
-            ...('oldNames' in command ? command.oldNames : []),
-        ]);
-        expect(COMMANDS).toHaveLength(33);
-        expect(names).toHaveLength(45);
-        expect(new Set(names).size).toBe(45);
+    it('has 33 commands, each once', () => {
+        const names = COMMANDS.map(({ name }) => name);
+        expect(names).toHaveLength(33);
+        expect(new Set(names).size).toBe(33);
     });
 
     it('fits Telegram, and hides the question in a group', () => {
@@ -201,7 +197,7 @@ describe('the address', () => {
         vi.stubEnv('SHOP_MODE', 'local');
         expect(webhookAddress(BOT)).toBe(ADDRESS);
         expect(webhookAddress(tunnel)).toBe(
-            'https://tunnel.example.test/wp-json/mino/v1/telegram/webhook/kitchen',
+            'https://tunnel.example.test/api/webhooks/telegram/kitchen',
         );
     });
 

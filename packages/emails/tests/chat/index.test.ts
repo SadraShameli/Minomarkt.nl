@@ -74,7 +74,7 @@ describe('every sample', () => {
     it.each(everySample)('$kind, $name: can be sent', (sample) => {
         const { buttons, text } = sample.message.write(sample.values, shop);
         expect(text.length).toBeLessThanOrEqual(LONGEST_TEXT);
-        expect(text).not.toMatch(/undefined|null|NaN|\[object|wp-admin/);
+        expect(text).not.toMatch(/undefined|null|NaN|\[object/);
         for (const button of buttons.flat()) {
             if ('data' in button) {
                 expect(readButton(button.data)).not.toBeNull();

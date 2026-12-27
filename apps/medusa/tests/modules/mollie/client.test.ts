@@ -251,7 +251,7 @@ describe('what is sent', () => {
             },
             method: 'creditcard',
             redirectUrl: `${SHOP}/bestelling`,
-            webhookUrl: `${SHOP}/wp-json/mollie/v1/webhook`,
+            webhookUrl: `${SHOP}/api/webhooks/mollie`,
         });
         await server.stop();
     });

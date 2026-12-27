@@ -1,4 +1,5 @@
 import { clearCookies, setCookies } from '@minomarkt/web/tests/cookies';
+import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -89,9 +90,9 @@ afterEach(() => {
 describe('when Tag Manager loads', () => {
     it.each([
         ['before a choice', [], true, false],
-        ['after a yes', ['mino_consent=1.statistics.marketing'], true, true],
-        ['with only marketing', ['mino_consent=1.marketing'], true, false],
-        ['after a refusal', ['mino_consent=1'], false, false],
+        ['after a yes', [choiceCookie(['statistics', 'marketing'])], true, true],
+        ['with only marketing', [choiceCookie(['marketing'])], true, false],
+        ['after a refusal', [choiceCookie([])], false, false],
     ])('%s', async (_, cookies, loads, startsClarity) => {
         await open({ cookies });
         expect(isLoaded()).toBe(loads);
@@ -109,7 +110,7 @@ describe('when Tag Manager loads', () => {
         ['on a private page', { path: '/afrekenen/order-received/1/' }],
         ['with a key in the address', { path: '/menu/?key=invented' }],
     ])('never %s', async (_, settings) => {
-        await open({ cookies: ['mino_consent=1.statistics'], ...settings });
+        await open({ cookies: [choiceCookie(['statistics'])], ...settings });
         expect(isLoaded()).toBe(false);
         expect(window.dataLayer).toEqual([]);
     });
@@ -187,7 +188,7 @@ describe('a yes after a refusal', () => {
     });
 
     it('leaves the first page view to the tags when they load now', async () => {
-        const { saveChoice } = await open({ cookies: ['mino_consent=1'] });
+        const { saveChoice } = await open({ cookies: [choiceCookie([])] });
         act(() => saveChoice(YES));
         expect(isLoaded()).toBe(true);
         expect(commands().map(([, name]) => name)).toEqual(['update']);

@@ -27,7 +27,7 @@ import { connectBot, readBots } from './connection.ts';
 import { isRefused } from './faults.ts';
 
 const GROUP_CHAT_PREFIX = '-';
-const WEBHOOK_PATH = '/wp-json/mino/v1/telegram/webhook/';
+const WEBHOOK_PATH = '/api/webhooks/telegram/';
 const UPDATES = ['message', 'callback_query', 'my_chat_member'] as const;
 const TOPIC_IS_GONE = /thread not found|topic_id_invalid|topic_deleted/i;
 

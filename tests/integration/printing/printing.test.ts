@@ -64,7 +64,7 @@ describe('the board', () => {
         expect(await jobsOf(shop, orderId)).toHaveLength(1);
     });
 
-    it('leaves an order alone that was moved from the old shop', async () => {
+    it('leaves an order alone that was received a moment ago', async () => {
         const orderId = await newSoupOrder(shop, dish);
         await loseEvent(orderId, new Date());
         await catchUpPrinting(shop.scope);

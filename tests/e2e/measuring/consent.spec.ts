@@ -492,7 +492,6 @@ test.describe('the cookie page', () => {
             }
             const text = (await service.textContent()) ?? '';
             expect(text).not.toMatch(/\b(?:u|uw)\b/i);
-            expect(text).not.toMatch(/WordPress|WooCommerce|LiteSpeed/);
         }
     });
 });

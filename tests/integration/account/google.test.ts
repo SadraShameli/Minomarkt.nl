@@ -9,7 +9,7 @@ import {
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
-import { accountsOf, newAddress, OLD_PASSWORD, problemOf } from './accounts.ts';
+import { accountsOf, newAddress, PASSWORD, problemOf } from './accounts.ts';
 
 let shop: StartedShop;
 let accounts: ReturnType<typeof accountsOf>;
@@ -76,63 +76,50 @@ describe('signing in with Google', () => {
         expect((await accounts.profileOf(id))?.confirmed_email).toBe(email);
     });
 
-    it.each([
-        [
-            'made here',
-            (id: string): Promise<void> =>
-                accounts.addPassword(email, id, OLD_PASSWORD),
-        ],
-        [
-            'of the old shop',
-            (id: string): Promise<void> => accounts.addOldPassword(email, id),
-        ],
-    ])(
-        'ends an unproven password %s when Google proves the address',
-        async (_, addPassword) => {
-            const id = await accounts.makeAccount(email, false);
-            await addPassword(id);
-            await accounts.addGoogle(newAddress(), randomUUID(), id);
-            const identity = await answerOfGoogle(email, id);
-            const earlier = await accounts.tokenOf(id);
-            const { passwordCode, token } = await signIn(identity);
-            const [provider] = identity.provider_identities ?? [];
-            expect(await accounts.providersOf(id)).toEqual([
-                `google:${provider?.entity_id}`,
-            ]);
-            expect((await accounts.profileOf(id))?.confirmed_email).toBe(email);
-            expect(await accounts.isSignedIn(token)).toBe(true);
-            expect(await accounts.isSignedIn(earlier)).toBe(false);
-            expect(await signInWith(OLD_PASSWORD)).toBe(401);
-            const chosen = await accounts.post('account/password/set', {
-                code: passwordCode,
-                password: 'een nieuw woord',
-            });
-            expect(chosen.status).toBe(200);
-            expect((await signIn(identity)).passwordCode).toBeNull();
-            expect(await signInWith('een nieuw woord')).toBe(200);
-        },
-    );
+    it('ends an unproven password when Google proves the address', async () => {
+        const id = await accounts.makeAccount(email, false);
+        await accounts.addPassword(email, id, PASSWORD);
+        await accounts.addGoogle(newAddress(), randomUUID(), id);
+        const identity = await answerOfGoogle(email, id);
+        const earlier = await accounts.tokenOf(id);
+        const { passwordCode, token } = await signIn(identity);
+        const [provider] = identity.provider_identities ?? [];
+        expect(await accounts.providersOf(id)).toEqual([
+            `google:${provider?.entity_id}`,
+        ]);
+        expect((await accounts.profileOf(id))?.confirmed_email).toBe(email);
+        expect(await accounts.isSignedIn(token)).toBe(true);
+        expect(await accounts.isSignedIn(earlier)).toBe(false);
+        expect(await signInWith(PASSWORD)).toBe(401);
+        const chosen = await accounts.post('account/password/set', {
+            code: passwordCode,
+            password: 'een nieuw woord',
+        });
+        expect(chosen.status).toBe(200);
+        expect((await signIn(identity)).passwordCode).toBeNull();
+        expect(await signInWith('een nieuw woord')).toBe(200);
+    });
 
     it('keeps the password of an address that was confirmed before', async () => {
         const id = await accounts.makeAccount(email);
-        await accounts.addPassword(email, id, OLD_PASSWORD);
+        await accounts.addPassword(email, id, PASSWORD);
         const earlier = await accounts.tokenOf(id);
         const { passwordCode } = await signIn(await answerOfGoogle(email, id));
         expect(passwordCode).toBeNull();
         expect(await accounts.isSignedIn(earlier)).toBe(true);
-        expect(await signInWith(OLD_PASSWORD)).toBe(200);
+        expect(await signInWith(PASSWORD)).toBe(200);
     });
 
     it('keeps the password when Google proves another address', async () => {
         const id = await accounts.makeAccount(email, false);
-        await accounts.addPassword(email, id, OLD_PASSWORD);
+        await accounts.addPassword(email, id, PASSWORD);
         const identity = await answerOfGoogle(newAddress(), id);
         expect((await signIn(identity)).passwordCode).toBeNull();
         expect((await accounts.profileOf(id))?.confirmed_email).toBeNull();
-        expect(await signInWith(OLD_PASSWORD)).toBe(200);
+        expect(await signInWith(PASSWORD)).toBe(200);
     });
 
-    it('knows an account of the old shop by the number alone', async () => {
+    it('knows an account by the number alone', async () => {
         const id = await accounts.makeAccount(email, false);
         const { id: identityId } = await accounts.auth.createAuthIdentities({
             app_metadata: { customer_id: id },

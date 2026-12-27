@@ -89,7 +89,7 @@ test('5.2 somebody on the list reads the same and gets no mail', async ({
 });
 
 test('5.4 a wrong link leads to the form', async ({ page }) => {
-    await page.goto('/?mino_nieuwsbrief=verzonnen');
+    await page.goto('/nieuwsbrief/bevestigd/?code=verzonnen');
     await expect(
         page.getByRole('heading', { level: 1, name: 'Aanmelden niet gelukt' }),
     ).toBeVisible();

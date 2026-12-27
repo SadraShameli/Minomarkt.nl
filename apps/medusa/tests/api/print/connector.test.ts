@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { describe, expect, it, vi } from 'vitest';
 
-import { POST } from '~/api/wp-json/mino/v1/print/connector/[action]/route';
+import { POST } from '~/api/print/connector/[action]/route';
 import { hashSecret } from '~/modules/printing/stations';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
