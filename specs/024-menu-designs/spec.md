@@ -65,7 +65,7 @@ The page, the designs and their files are in the language of the address (27 Dec
 | Seal, logo                                    | The same in every language                                                                                                                                                                                                                                        |
 
 - **From right to left** `Surface` has `lang` and `dir`. Columns, photos, badges, dotted lines and the order of the panels of the tri-fold mirror. The seal does not.
-- **A file** has the language in its address and its name: `/menu-scherm/fa/creme`, `menu-creme-pizzas-fa.png`. A Dutch screen is `/menu-scherm/nl/creme`; the name of a Dutch file has no language. Files are made anew each time and kept nowhere.
+- **A file** has the language in its address and its name: `/menu-scherm/fa/creme`, `menu-creme-pizzas-fa.png`. A Dutch screen is `/menu-scherm/nl/creme`; the name of a Dutch file has no language. "Donker" and the side or screen stand in the name in that language, in the plain letters of an address: `menu-tri-fold-a4-aussenseite-dunkel-de.png`. Files are made anew each time and kept nowhere.
 - **Longer words**: a title of a cover or a card shrinks until its longest word fits, and the names of sizes shrink to their column. Everything else goes to a next line, shrinks with its column or gets an extra screen on the TV, never an extra side on paper.
 
 ## Edge cases
