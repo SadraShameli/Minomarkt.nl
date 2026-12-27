@@ -75,3 +75,4 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C67 | No trace of the old shop in the code: no WordPress names, no old addresses, cookies, buttons or numbers. What must survive is data in ordinary tables. Also the old passwords: customers with an account choose a new one once, or use Google (27 December 2026). In part replaces C13 | Yes |
 | C68 | No seed and no invented shop in the repository. The live database moves over once, by hand (C36); a local shop and the browser tests use that data (27 December 2026) | Yes |
 | C69 | A stock number per sauce or topping stays, and so do both ways to make an offer: at the dish and on the page "Aanbiedingen" (27 December 2026) | Yes |
+| C70 | A password keeps its shortest length of 8 characters, and `docs/business` stays in the repository (27 December 2026) | Yes |
