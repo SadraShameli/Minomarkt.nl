@@ -1,6 +1,7 @@
 'use client';
 
 import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
+import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 
@@ -59,6 +60,8 @@ export function DetailsPart({
     saver,
     waysToConfirm,
 }: DetailsPartProps) {
+    const t = useTranslations('checkout.details');
+    const common = useTranslations('common');
     const { control, setValue } = useFormContext<CheckoutEntry>();
     const [firstName, lastName, phone] = useWatch({
         control,
@@ -82,7 +85,7 @@ export function DetailsPart({
         <CheckoutSection
             className={className}
             part={CheckoutPart.Details}
-            title="Klantgegevens"
+            title={t('title')}
         >
             {addresses.length > 0 && (
                 <SavedAddresses
@@ -96,22 +99,23 @@ export function DetailsPart({
                     autoComplete="given-name"
                     field={CheckoutField.FirstName}
                     isRequired
-                    label="Voornaam"
+                    label={t('firstName')}
                     onLeave={save}
                     onType={(value) => saver.type({ firstName: value })}
                 />
                 <DetailField
                     autoComplete="family-name"
                     field={CheckoutField.LastName}
-                    label="Achternaam"
+                    label={t('lastName')}
                     onLeave={save}
                     onType={(value) => saver.type({ lastName: value })}
                 />
                 <DetailField
                     autoComplete="tel"
+                    dir="ltr"
                     field={CheckoutField.Phone}
                     isRequired
-                    label="Telefoon"
+                    label={common('contact.phone')}
                     onLeave={save}
                     onType={(value) => saver.type({ phone: value })}
                     type="tel"
@@ -120,18 +124,28 @@ export function DetailsPart({
                     <DetailField
                         autoCapitalize="none"
                         autoComplete="email"
+                        dir="ltr"
                         field={CheckoutField.Email}
-                        label="E-mailadres"
+                        label={common('email')}
                         onLeave={save}
                         onType={(value) => saver.type({ email: value })}
                         type="email"
                     />
                 ) : (
                     <p className="col-span-full wrap-anywhere">
-                        {waysToConfirm.confirmsByMail
-                            ? 'Je bevestiging gaat naar'
-                            : 'Berichten over je bestelling gaan naar'}{' '}
-                        <strong className="font-bold">{accountEmail}</strong>.
+                        {t.rich(
+                            waysToConfirm.confirmsByMail
+                                ? 'confirmation'
+                                : 'news',
+                            {
+                                email: accountEmail,
+                                strong: (words) => (
+                                    <strong className="font-bold" dir="ltr">
+                                        {words}
+                                    </strong>
+                                ),
+                            },
+                        )}
                     </p>
                 )}
             </FieldGroup>

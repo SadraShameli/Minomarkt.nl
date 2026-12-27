@@ -5,11 +5,10 @@ import type { OrderAgain } from '@minomarkt/shared/shapes/order';
 import type { PassedMessage } from '~/components/messages/passed-message';
 import { cartProblemText } from '~/components/problem-text/cart';
 import { checkoutProblemTexts } from '~/components/problem-text/checkout';
+import type { ShopWords } from '~/components/problem-text/shop-words';
+import type { Translator } from '~/lib/i18n/translator';
+import { nameList } from '~/lib/name-list';
 import { routes } from '~/lib/routes';
-
-const NOT_ORDERED = 'Bestelling kon niet opnieuw worden geplaatst.';
-const NOTHING_LEFT =
-    'Geen producten uit deze bestelling konden opnieuw worden toegevoegd.';
 
 const NOT_AVAILABLE: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.DishGone,
@@ -18,13 +17,10 @@ const NOT_AVAILABLE: ReadonlySet<ProblemCode> = new Set([
 
 type NotAdded = OrderAgain['skipped'][number];
 
-function reasonOf(problem: ShopProblem): string {
-    if (problem.code === ProblemCode.PackageGone) {
-        return 'Dit pakket is niet meer beschikbaar.';
-    }
+function reasonOf(problem: ShopProblem, words: ShopWords): string {
     return (
-        cartProblemText(problem) ??
-        checkoutProblemTexts(problem)?.[0]?.text ??
+        cartProblemText(problem, words) ??
+        checkoutProblemTexts(problem, words)?.[0]?.text ??
         ''
     );
 }
@@ -33,18 +29,19 @@ function sentences(...parts: readonly string[]): string {
     return parts.filter(Boolean).join(' ');
 }
 
-function addedText({ added }: OrderAgain): string {
-    const pieces = added.reduce((sum, { quantity }) => sum + quantity, 0);
-    return pieces === 1
-        ? '1 product opnieuw toegevoegd.'
-        : `${pieces} producten opnieuw toegevoegd.`;
+function piecesOf({ added }: OrderAgain): number {
+    return added.reduce((sum, { quantity }) => sum + quantity, 0);
 }
 
 function isUnavailable({ problem }: NotAdded): boolean {
     return NOT_AVAILABLE.has(problem.code);
 }
 
-export function againMessages(again: OrderAgain): PassedMessage[] {
+export function againMessages(
+    again: OrderAgain,
+    t: Translator<'cart.again'>,
+    words: ShopWords,
+): PassedMessage[] {
     const { added, separated, skipped } = again;
     const kind = added.length > 0 ? 'info' : 'error';
     const unavailable = new Set(
@@ -57,18 +54,16 @@ export function againMessages(again: OrderAgain): PassedMessage[] {
                 address === null
                     ? {
                           address: routes.packages,
-                          text: 'Bekijk alle pakketten',
+                          text: words.common('allPackages'),
                       }
                     : {
                           address: routes.package(address),
-                          text: 'Bekijk het pakket',
+                          text: t('seePackage'),
                       },
             text: sentences(
-                `${name} kan niet als pakket worden toegevoegd.`,
-                reasonOf(problem),
-                added.length > 0
-                    ? `De producten uit ${name} staan los in je winkelmandje, zonder pakketkorting.`
-                    : '',
+                t('notAsPackage', { name }),
+                reasonOf(problem, words),
+                added.length > 0 ? t('apart', { name }) : '',
             ),
         })),
         ...skipped
@@ -80,32 +75,38 @@ export function againMessages(again: OrderAgain): PassedMessage[] {
                     : {
                           link: {
                               address: routes.dish(address),
-                              text: `Bekijk ${name}`,
+                              text: t('seeDish', { name }),
                           },
                       }),
                 text: sentences(
-                    `${name} is niet toegevoegd.`,
-                    reasonOf(problem),
+                    t('notAdded', { name }),
+                    reasonOf(problem, words),
                 ),
             })),
         ...(unavailable.size > 0
             ? [
                   {
                       kind,
-                      text: `Sommige producten zijn niet beschikbaar en zijn overgeslagen: ${[...unavailable].join(', ')}`,
+                      text: t('skipped', {
+                          names: nameList([...unavailable], words.locale),
+                      }),
                   } as const,
               ]
             : []),
         added.length > 0
-            ? { kind: 'success', text: addedText(again) }
-            : { kind: 'error', text: NOTHING_LEFT },
+            ? { kind: 'success', text: t('added', { count: piecesOf(again) }) }
+            : { kind: 'error', text: t('nothing') },
     ];
 }
 
-export function refusedMessages(problem: Refusal): PassedMessage[] {
+export function refusedMessages(
+    problem: Refusal,
+    t: Translator<'cart.again'>,
+    { shop }: ShopWords,
+): PassedMessage[] {
     const text =
         problem.code === ProblemCode.OrderingOff
-            ? 'Online bestellen staat op dit moment uit.'
-            : NOT_ORDERED;
+            ? shop('orderingOff')
+            : t('notPossible');
     return [{ kind: 'error', text }];
 }

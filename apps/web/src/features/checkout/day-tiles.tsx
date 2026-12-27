@@ -6,6 +6,7 @@ import {
     shortWeekdayText,
 } from '@minomarkt/shared/format';
 import type { Day } from '@minomarkt/shared/shapes/basics';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { FieldLegend, FieldSet } from '~/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
@@ -20,10 +21,13 @@ export function DayTiles({
     readonly days: readonly Day[];
     readonly onChoose: (day: Day) => void;
 }) {
+    const t = useTranslations('checkout.pickup');
+    const locale = useLocale();
+
     return (
         <FieldSet className="mb-space-16-20">
             <FieldLegend id="afhaaldag" variant="label">
-                Datum <span aria-hidden>*</span>
+                {t('day')} <span aria-hidden>*</span>
             </FieldLegend>
             <RadioGroup
                 aria-labelledby="afhaaldag"
@@ -47,16 +51,16 @@ export function DayTiles({
                         key={day}
                     >
                         <RadioGroupItem
-                            aria-label={dayWithoutYearText(day)}
+                            aria-label={dayWithoutYearText(day, locale)}
                             className="absolute size-px opacity-0"
                             value={day}
                         />
-                        <span aria-hidden>{shortWeekdayText(day)}</span>
+                        <span aria-hidden>{shortWeekdayText(day, locale)}</span>
                         <strong
                             aria-hidden
                             className="text-[16px] font-extrabold whitespace-nowrap desktop:text-[20px] [@media(min-width:1001px)_and_(max-width:1180px)]:text-[17px]"
                         >
-                            {shortDayMonthText(day)}
+                            {shortDayMonthText(day, locale)}
                         </strong>
                     </label>
                 ))}

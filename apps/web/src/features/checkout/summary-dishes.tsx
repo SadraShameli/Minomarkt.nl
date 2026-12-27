@@ -1,11 +1,12 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { EmptyPlate } from '~/components/drawings/empty-plate';
 import { Photo } from '~/components/photo/photo';
 import { Badge } from '~/components/ui/badge';
-import { DishChoices, unitOf } from '~/features/order';
+import { DishChoices } from '~/features/order';
 import { cn } from '~/lib/utils';
 
 const PHOTO_SIZES = '(max-width: 50em) 48px, 56px';
@@ -21,6 +22,7 @@ export interface SummaryDish extends Pick<
     | 'pieces'
     | 'position'
     | 'totalCents'
+    | 'unit'
 > {
     readonly choices: OrderedChoices;
 }
@@ -35,12 +37,15 @@ export interface SummaryPackage extends Pick<
 function Dish({
     className,
     isInPackage = false,
-    line: { choices, name, photo, pieceCents, pieces, totalCents },
+    line: { choices, name, photo, pieceCents, pieces, totalCents, unit },
 }: {
     readonly className?: string;
     readonly isInPackage?: boolean;
     readonly line: SummaryDish;
 }) {
+    const t = useTranslations('common.price');
+    const locale = useLocale();
+
     return (
         <li
             className={cn(
@@ -62,10 +67,10 @@ function Dish({
             <strong className={NAME}>
                 {pieces}× {name}
             </strong>
-            <span className={TOTAL}>{amountText(totalCents)}</span>
+            <span className={TOTAL}>{amountText(totalCents, { locale })}</span>
             {!isInPackage && (
                 <p className="col-span-2 col-start-2 mt-0.5">
-                    {amountText(pieceCents)} {unitOf(name)}
+                    {amountText(pieceCents, { locale })} {t(`unit.${unit}`)}
                 </p>
             )}
             <DishChoices
@@ -81,6 +86,9 @@ function Package({
 }: {
     readonly ordered: SummaryPackage;
 }) {
+    const t = useTranslations('common.package');
+    const locale = useLocale();
+
     return (
         <li
             className="grid gap-space-14-16 border-t-2 border-current/22 pt-space-14-16 first:border-t-0 first:pt-0"
@@ -90,10 +98,12 @@ function Package({
                 <strong className={NAME}>
                     {pieces}× {name}
                 </strong>
-                <span className={TOTAL}>{amountText(totalCents)}</span>
+                <span className={TOTAL}>{amountText(totalCents, { locale })}</span>
                 {savingCents > 0 && (
                     <Badge className="bg-primary-200 px-space-12-14 py-1 text-15-16 leading-[1.3] font-bold">
-                        Je bespaart {amountText(savingCents)}
+                        {t('saving', {
+                            amount: amountText(savingCents, { locale }),
+                        })}
                     </Badge>
                 )}
             </div>

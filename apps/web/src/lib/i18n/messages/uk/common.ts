@@ -13,11 +13,38 @@ export const common: Translated<typeof source> = {
         ofPackages: 'Кількість наборів',
         remove: 'Видалити з кошика',
     },
+    amounts: {
+        coupon: 'Промокод {code}',
+        deposit: 'Застава за тару',
+        depositInside: 'зокрема застава за тару',
+        points: 'Бали Mino',
+        subtotal: 'Сума',
+        total: 'Усього',
+        vatInside: 'зокрема ПДВ {percent}',
+    },
     back: 'Назад',
     busy: 'Завантаження',
     carousel: {
         label: 'карусель',
         slide: 'слайд',
+    },
+    cart: {
+        added: '{name}: додано до кошика',
+        addedPieces: '{pieces}× {name}: додано до кошика',
+        couponAdded: 'Промокод «{code}» застосовано.',
+        couponRemoved: 'Промокод «{code}» прибрано.',
+        pointsAdded: 'Знижку за бали Mino застосовано.',
+        pointsRemoved: 'Знижку за бали Mino прибрано.',
+        removed: '{name}: прибрано з кошика',
+        unpaid: {
+            cancel: 'Скасувати й змінити',
+            description: 'Скасувати його та змінити кошик?',
+            pay: 'Продовжити оплату',
+            title: 'У вас є неоплачене замовлення.',
+        },
+        view: 'Переглянути кошик',
+        welcomeAdded: 'Вашу вітальну знижку застосовано.',
+        welcomeAddedAmount: 'Вашу вітальну знижку {amount} застосовано.',
     },
     clearFilters: 'Скинути фільтри',
     clearSearch: 'Очистити пошук',
@@ -69,6 +96,7 @@ export const common: Translated<typeof source> = {
             'Це триває надто довго. Перевірте інтернет і спробуйте ще раз.',
     },
     loading: 'Завантаження…',
+    messages: 'Сповіщення',
     name: 'Ім’я',
     notice: {
         shop: 'Наш магазин',
@@ -80,6 +108,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {{count} у вашому кошику} few {{count} у вашому кошику} many {{count} у вашому кошику} other {{count} у вашому кошику}}',
     },
+    orderAgain: 'Замовити ще раз',
     package: {
         add: 'До кошика',
         addWhole: 'Весь набір до кошика',
@@ -98,6 +127,12 @@ export const common: Translated<typeof source> = {
         previous: 'Назад',
         previousPage: 'Попередня сторінка',
     },
+    period: {
+        both: '{days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}}, з кабінетом {accountDays, plural, one {{accountDays} день} few {{accountDays} дні} many {{accountDays} днів} other {{accountDays} дня}}',
+        same: '{days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}}',
+    },
+    pickupWindow:
+        'Під час оформлення ви обираєте час самовивозу: через кожні {slot, plural, one {{slot} хвилину} few {{slot} хвилини} many {{slot} хвилин} other {{slot} хвилини}}, щонайменше через {lead, plural, one {{lead} хвилину} few {{lead} хвилини} many {{lead} хвилин} other {{lead} хвилини}} після замовлення й не більше ніж за {days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}} наперед.',
     preorder: {
         closed: 'Попереднє замовлення завершено',
         full: 'Місць немає: {day}',

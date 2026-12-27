@@ -13,11 +13,38 @@ export const common: Translated<typeof source> = {
         ofPackages: 'Menü adedi',
         remove: 'Sepetten çıkar',
     },
+    amounts: {
+        coupon: 'İndirim kodu {code}',
+        deposit: 'Depozito',
+        depositInside: 'depozito dahil',
+        points: 'Mino Puan',
+        subtotal: 'Ara toplam',
+        total: 'Toplam',
+        vatInside: '{percent} KDV dahil',
+    },
     back: 'Geri',
     busy: 'Yükleniyor',
     carousel: {
         label: 'kaydırmalı liste',
         slide: 'öğe',
+    },
+    cart: {
+        added: '{name} sepete eklendi',
+        addedPieces: '{pieces}× {name} sepete eklendi',
+        couponAdded: '“{code}” indirim kodu uygulandı.',
+        couponRemoved: '“{code}” indirim kodu kaldırıldı.',
+        pointsAdded: 'Mino Puan indirimin uygulandı.',
+        pointsRemoved: 'Mino Puan indirimin kaldırıldı.',
+        removed: '{name} sepetten çıkarıldı',
+        unpaid: {
+            cancel: 'İptal et ve değiştir',
+            description: 'Onu iptal edip sepetini değiştirmek ister misin?',
+            pay: 'Ödemeye devam et',
+            title: 'Henüz ödemediğin bir siparişin var.',
+        },
+        view: 'Sepeti gör',
+        welcomeAdded: 'Hoş geldin indirimin uygulandı.',
+        welcomeAddedAmount: '{amount} hoş geldin indirimin uygulandı.',
     },
     clearFilters: 'Filtreleri temizle',
     clearSearch: 'Aramayı temizle',
@@ -69,6 +96,7 @@ export const common: Translated<typeof source> = {
             'Bu çok uzun sürüyor. İnternetini kontrol edip tekrar dene.',
     },
     loading: 'Yükleniyor…',
+    messages: 'Bildirimler',
     name: 'Ad',
     notice: {
         shop: 'Marketimiz',
@@ -80,6 +108,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {sepetinde {count} adet} other {sepetinde {count} adet}}',
     },
+    orderAgain: 'Tekrar sipariş ver',
     package: {
         add: 'Sepete ekle',
         addWhole: 'Menünün tamamını sepete ekle',
@@ -98,6 +127,12 @@ export const common: Translated<typeof source> = {
         previous: 'Geri',
         previousPage: 'Önceki sayfa',
     },
+    period: {
+        both: '{days, plural, one {{days} gün} other {{days} gün}}, hesapla {accountDays, plural, one {{accountDays} gün} other {{accountDays} gün}}',
+        same: '{days, plural, one {{days} gün} other {{days} gün}}',
+    },
+    pickupWindow:
+        'Ödeme sırasında bir teslim alma saati seçersin: {slot, plural, one {{slot} dakika} other {{slot} dakika}} aralıklarla, siparişinden en erken {lead, plural, one {{lead} dakika} other {{lead} dakika}} sonra, en fazla {days, plural, one {{days} gün} other {{days} gün}} öncesinden.',
     preorder: {
         closed: 'Ön sipariş kapandı',
         full: '{day} için yer kalmadı',

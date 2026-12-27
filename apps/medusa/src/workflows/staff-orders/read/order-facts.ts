@@ -4,7 +4,7 @@ import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
-import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { DishUnit, TermKind } from '@minomarkt/shared/values/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { AmountPart, BookingState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
@@ -126,7 +126,9 @@ export const ProductOfLine = z.object({
                 .nullish(),
         }),
     ),
-    dish_details: z.object({ mail_note: text }).nullish(),
+    dish_details: z
+        .object({ mail_note: text, unit: z.enum(DishUnit).nullish() })
+        .nullish(),
 });
 export type ProductOfLine = z.infer<typeof ProductOfLine>;
 
@@ -205,6 +207,7 @@ async function readProducts(
             'images.rank',
             'images.metadata',
             'dish_details.mail_note',
+            'dish_details.unit',
         ],
         filters: { id: ids },
     });

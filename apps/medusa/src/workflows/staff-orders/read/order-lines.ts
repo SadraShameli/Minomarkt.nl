@@ -4,6 +4,7 @@ import type { Amounts, LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
 import {
@@ -89,6 +90,7 @@ export function orderLines(facts: LineFacts): OrderLine[] {
                 allergens: checked?.allergens ?? [],
                 mailNote: product?.dish_details?.mail_note ?? '',
                 pieceCents: Math.round(goods.gross_cents / goods.amount),
+                unit: product?.dish_details?.unit ?? DishUnit.Piece,
                 amounts: own.map((row) => amountsOfRow(row, item)),
                 refundedPieces: goods.refunded_amount,
                 refunded: sumColumns(

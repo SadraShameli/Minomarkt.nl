@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 
 import { ButtonLink } from '~/components/page/button-link';
 import { toastActionStyle } from '~/components/ui/sonner';
+import { documentLocale } from '~/lib/i18n/document-locale';
+import { faultsIn } from '~/lib/i18n/faults-in';
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 
@@ -104,7 +106,7 @@ function actionOf(link: ScreenMessage['link'], button?: MessageButton) {
                 variant="link"
             >
                 <span className="link-line">{link.text}</span>
-                <ArrowRight />
+                <ArrowRight className="rtl:-scale-x-100" />
             </ButtonLink>
         )
     );
@@ -134,7 +136,10 @@ function put(message: ScreenMessage, button?: MessageButton): void {
 
 export function showMessage(message: ScreenMessage): void {
     const { undo } = message;
-    put(message, undo && { run: undo.run, text: 'Ongedaan maken' });
+    put(
+        message,
+        undo && { run: undo.run, text: faultsIn(documentLocale()).undo },
+    );
 }
 
 export function replaceMessages(
@@ -160,14 +165,15 @@ export function showMissingPart(): void {
         return;
     }
     missingPartAt = pathname;
+    const { missingPart, reload } = faultsIn(documentLocale());
     put(
         {
             kind: MessageType.Error,
-            text: 'Dit onderdeel kon niet worden geladen.',
+            text: missingPart,
         },
         {
             run: () => window.location.reload(),
-            text: 'Pagina vernieuwen',
+            text: reload,
         },
     );
 }

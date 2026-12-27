@@ -6,10 +6,12 @@ import { ActionKey } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { OrderedAgain } from '@minomarkt/shared/shapes/checkout';
 import type { OrderAgain } from '@minomarkt/shared/shapes/order';
+import { getTranslations } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
 import * as z from 'zod';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
+import { readShopWords } from '~/components/problem-text/read-shop-words';
 import { changeCart } from '~/features/cart/server/cart-calls';
 import {
     keepCart,
@@ -122,10 +124,14 @@ export async function submitOrderAgain(sent: AskedAgain): Promise<boolean> {
     } else if (answer.code === ProblemCode.Busy) {
         return false;
     }
+    const [t, words] = await Promise.all([
+        getTranslations('cart.again'),
+        readShopWords(),
+    ]);
     await passMessages(
         isProblem(answer)
-            ? refusedMessages(answer)
-            : againMessages(answer.again),
+            ? refusedMessages(answer, t, words)
+            : againMessages(answer.again, t, words),
         PassedFor.NextVisit,
     );
     return true;
