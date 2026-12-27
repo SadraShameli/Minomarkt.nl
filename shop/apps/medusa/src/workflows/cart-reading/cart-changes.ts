@@ -20,34 +20,32 @@ export interface PresentCart {
 }
 
 function changeOfLine(name: string, problem: ShopProblem): CartChange[] {
-    switch (problem.code) {
-        case ProblemCode.DishGone: {
-            return [{ subject: CartSubject.Dish, name, problem }];
-        }
-        case ProblemCode.ChoiceOff: {
-            return [
-                {
-                    subject: CartSubject.Choice,
-                    name: problem.values.choice.name,
-                    problem,
-                },
-            ];
-        }
-        case ProblemCode.ChoiceRequired:
-        case ProblemCode.ChoiceTooFew:
-        case ProblemCode.ChoiceTooMany: {
-            return [
-                {
-                    subject: CartSubject.Choice,
-                    name: problem.values.group.name,
-                    problem,
-                },
-            ];
-        }
-        default: {
-            return [];
-        }
+    if (problem.code === ProblemCode.DishGone) {
+        return [{ subject: CartSubject.Dish, name, problem }];
     }
+    if (problem.code === ProblemCode.ChoiceOff) {
+        return [
+            {
+                subject: CartSubject.Choice,
+                name: problem.values.choice.name,
+                problem,
+            },
+        ];
+    }
+    if (
+        problem.code === ProblemCode.ChoiceRequired ||
+        problem.code === ProblemCode.ChoiceTooFew ||
+        problem.code === ProblemCode.ChoiceTooMany
+    ) {
+        return [
+            {
+                subject: CartSubject.Choice,
+                name: problem.values.group.name,
+                problem,
+            },
+        ];
+    }
+    return [];
 }
 
 export function missingPoints(
