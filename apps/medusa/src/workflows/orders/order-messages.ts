@@ -59,6 +59,7 @@ function customerOrderOf(
         late: order.late,
         paidCents: order.paidCents,
         openCents: order.openCents,
+        owedCents: order.owedCents,
         points: order.points,
         collector: order.collector,
         note: order.notes

@@ -22,6 +22,7 @@ export function inventJob(changes: Partial<PrintJobView> = {}): PrintJobView {
             customerName: 'Sam Voorbeeld',
             totalCents: 1090,
             openCents: 0,
+            owedCents: 0,
             toCollectCents: 0,
             state: OrderState.Received,
             payState: PayState.Paid,

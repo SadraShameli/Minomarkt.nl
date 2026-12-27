@@ -1,6 +1,12 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { type OrderedLine, roundToCents, sumColumns } from '@minomarkt/money';
+import {
+    divideAmount,
+    type OrderedLine,
+    roundToCents,
+    sumColumns,
+    sumOf,
+} from '@minomarkt/money';
 import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import { AmountPart, RefundState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
@@ -61,6 +67,22 @@ export function couponsOfAdjustments(
     );
 }
 
+export function fitCoupons(
+    coupons: LineCoupons,
+    couponCents: number,
+): LineCoupons {
+    const weights = coupons.map(({ cents }) => cents);
+    if (sumOf(weights, (cents) => cents) === couponCents) {
+        return coupons;
+    }
+    const divided = weights.some((cents) => cents > 0)
+        ? divideAmount(couponCents, weights)
+        : [];
+    return coupons
+        .map(({ code }, index) => ({ code, cents: divided[index] ?? 0 }))
+        .filter(({ cents }) => cents > 0);
+}
+
 function sharesOfLine(
     shares: readonly LineAmounts[],
     line: Pick<LineAmounts, 'lineId' | 'part'>,
@@ -99,15 +121,17 @@ export function withCodes(
         const refundedCoupons = totalPerCode(
             sharesOfLine(refunded, line).flatMap(({ coupons }) => coupons),
         );
+        const onItem = couponsOnItems.get(line.lineId);
         return {
             ...line,
             coupons:
                 line.part === AmountPart.Goods
-                    ? (couponsOnItems.get(line.lineId) ??
-                      totalPerCode([
-                          ...refundedCoupons,
-                          ...line.chargedBack.coupons,
-                      ]))
+                    ? onItem
+                        ? fitCoupons(onItem, line.couponCents)
+                        : totalPerCode([
+                              ...refundedCoupons,
+                              ...line.chargedBack.coupons,
+                          ])
                     : [],
             refundedCoupons,
         };

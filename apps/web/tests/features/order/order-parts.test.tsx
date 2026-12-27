@@ -112,6 +112,15 @@ describe('the amounts', () => {
         ]);
         expect(amounts.slice(-2)).toEqual(['€7,50', '€22,86']);
     });
+
+    it('say what the shop still has to pay back', () => {
+        const view = { ...mixedOrder(), openCents: -550, owedCents: 550 };
+        const { container } = render(<OrderAmounts view={view} />);
+        const last = (name: string) =>
+            [...container.querySelectorAll(name)].at(-1)?.textContent;
+        expect(last('dt')).toBe('Je krijgt nog terug');
+        expect(last('dd')?.replaceAll('\u00A0', ' ')).toBe('€5,50');
+    });
 });
 
 describe('the steps', () => {

@@ -134,6 +134,7 @@ export const order: Translated<typeof source> = {
         done: 'Refunded',
         left: 'Total after refund',
         onItsWay: 'Refund on its way',
+        owed: 'We still owe you',
         removed: '{name} (taken off the order)',
     },
     steps: {

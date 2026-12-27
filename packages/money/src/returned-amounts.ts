@@ -88,20 +88,10 @@ export function takeOffReturned({
         if (netCents === 0) {
             return line;
         }
-        const money =
+        const gone =
             netCents === left.netCents
                 ? left
                 : withColumns(left, 0, shareOfNet(left, netCents));
-        const gone = isOnOrder(line)
-            ? {
-                  ...money,
-                  couponCents: 0,
-                  coupons: [],
-                  grossCents: netCents,
-                  packageCents: 0,
-                  pointsCents: 0,
-              }
-            : money;
         taken.push(gone);
         return {
             ...line,

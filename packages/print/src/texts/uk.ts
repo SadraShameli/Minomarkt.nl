@@ -27,6 +27,7 @@ export const ukrainianReceipt: Translated<typeof dutchReceipt> = {
     lowerOrder: 'Зменшення замовлення',
     note: 'Примітка',
     order: 'Замовлення',
+    owed: 'Ми ще маємо вам повернути',
     package: 'Набір',
     packageDiscount: 'Знижка на набір',
     paidBackBy: 'Спосіб повернення',

@@ -27,6 +27,7 @@ export const turkishReceipt: Translated<typeof dutchReceipt> = {
     lowerOrder: 'Sipariş azaltıldı',
     note: 'Not',
     order: 'Sipariş',
+    owed: 'Sana iade edeceğimiz tutar',
     package: 'Paket',
     packageDiscount: 'Paket indirimi',
     paidBackBy: 'İade yöntemi',

@@ -608,6 +608,7 @@ export async function readCustomerOrder(
         late: lateOf(record, booking, attempts),
         paidCents: money.paidCents,
         openCents: money.openCents,
+        owedCents: money.owedDifferenceCents,
         points,
         receipts: documents.map(({ id, kind, made_on, number: receipt }) => ({
             id,

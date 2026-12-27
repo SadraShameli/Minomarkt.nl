@@ -19,6 +19,7 @@ export const printing = {
         noPickup: 'Geen afhaaltijd',
         old: 'Deze lijst is van {{time}}. Vernieuwen lukt nu niet.',
         overdue: 'Afhaaltijd verstreken',
+        owed: 'Nog terug te betalen aan de klant {{amount}}',
         payment: 'Betaling',
         partPaid: '{{amount}} betaald',
         toPay: 'Nog te betalen {{amount}}',

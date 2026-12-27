@@ -31,6 +31,7 @@ export const PrintedOrder = z.object({
     customerName: z.string(),
     totalCents: Cents,
     openCents: SignedCents,
+    owedCents: Cents,
     toCollectCents: Cents,
     state: z.enum(OrderState),
     payState: z.enum(PayState),

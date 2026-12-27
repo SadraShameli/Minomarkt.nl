@@ -22,6 +22,7 @@ const inEveryMail = {
     late: true,
     paidCents: true,
     openCents: true,
+    owedCents: true,
     points: true,
 } as const;
 

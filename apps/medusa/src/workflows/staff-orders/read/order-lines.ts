@@ -13,6 +13,7 @@ import {
 } from '~/workflows/place/save-line-amounts';
 import {
     couponsOfAdjustments,
+    fitCoupons,
     totalPerCode,
     withCodes,
 } from '~/workflows/refunds/coded-lines';
@@ -50,7 +51,10 @@ export function lineAsOrdered(
     own: readonly LineRow[],
     adjustments: Parameters<typeof couponsOfAdjustments>[0],
 ) {
-    const coupons = couponsOfAdjustments(adjustments);
+    const coupons = fitCoupons(
+        couponsOfAdjustments(adjustments),
+        goods.coupon_cents,
+    );
     const ordered = own.map(orderedLineOf);
     return {
         name: goods.name,

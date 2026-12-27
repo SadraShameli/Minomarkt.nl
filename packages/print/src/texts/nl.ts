@@ -24,6 +24,7 @@ export const dutchReceipt = {
     lowerOrder: 'Verlaging van de bestelling',
     note: 'Opmerking',
     order: 'Bestelling',
+    owed: 'Je krijgt nog terug',
     package: 'Pakket',
     packageDiscount: 'Pakketkorting',
     paidBackBy: 'Terugbetaald via',

@@ -127,6 +127,7 @@ const shared = {
     late: z.enum(LatePayment).nullable(),
     paidCents: Cents,
     openCents: SignedCents,
+    owedCents: Cents.default(0),
     points: OrderPoints.nullable(),
     receipts: z.array(OrderReceipt),
 };

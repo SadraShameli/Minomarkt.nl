@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    type AmountsInput,
     type AmountsLine,
     calculateAmounts,
     priceOfPiece,
@@ -10,7 +11,7 @@ import { oppositeRows, subtractRows } from '../src/columns.ts';
 import { giveBackChargeback } from '../src/move-amounts.ts';
 import { refundAmounts, shareOfLines } from '../src/refund-amounts.ts';
 import { takeOffReturned } from '../src/returned-amounts.ts';
-import { cart, order, percentOff } from './examples.ts';
+import { amountOff, cart, order, percentOff } from './examples.ts';
 import {
     afterChange,
     afterChargeback,
@@ -32,21 +33,61 @@ function pricesOf(lines: readonly AmountsLine[]): Map<string, number> {
     return new Map(lines.map((line) => [line.lineId, priceOfPiece(line)]));
 }
 
+function brokenPackage() {
+    const grill = order('grill', 1, { lineId: 'grill', packageKey: 'p1' });
+    const soups = order('soup', 2, { lineId: 'soup', packageKey: 'p1' });
+    const packages = [
+        {
+            key: 'p1',
+            price: { rule: 'percent' as const, percentHundredths: 1000 },
+            items: [
+                { dishId: 'grill', pieces: 1 },
+                { dishId: 'soup', pieces: 2 },
+            ],
+        },
+    ];
+    return {
+        after: cart([grill], { packages }),
+        before: cart([grill, soups], { packages }),
+    };
+}
+
+function fixedCoupon() {
+    const discountsAsAdded = [amountOff(500)];
+    return {
+        after: cart([wine], { discountsAsAdded }),
+        before: cart([soup(1), wine], { discountsAsAdded }),
+    };
+}
+
 function returned(
     before: AmountsLine[],
     after: AmountsLine[],
     bankCents: number,
     percent = 0,
 ) {
-    const sold = calculateAmounts(orderOf(before, percent));
+    return returnedOf(
+        orderOf(before, percent),
+        orderOf(after, percent),
+        bankCents,
+    );
+}
+
+function returnedOf(
+    oldOrder: AmountsInput,
+    newOrder: AmountsInput,
+    bankCents: number,
+) {
+    const [before, after] = [oldOrder.lines, newOrder.lines];
+    const sold = calculateAmounts(oldOrder);
+    const { packages } = sold;
     const lines = ordered(sold, before);
     const shares = shareOfLines(lines, bankCents).map((share) => ({
         ...share,
         pieces: 0,
     }));
     const atBank = afterChargeback(lines, shares);
-    const newOrder = orderOf(after, percent);
-    const change = changeAmounts({ lines: atBank, newOrder, packages: [] });
+    const change = changeAmounts({ lines: atBank, newOrder, packages });
     const back = giveBackChargeback({
         lines: afterChange(atBank, change.amounts, [...before, ...after]),
         shares,
@@ -56,14 +97,14 @@ function returned(
         pieceCents: pricesOf(after),
         shares,
     });
-    const straight = changeAmounts({ lines, newOrder, packages: [] });
+    const straight = changeAmounts({ lines, newOrder, packages });
     const booked = [
         ...sold.rates,
         ...oppositeRows(shares),
         ...change.rows,
         ...shares,
     ];
-    return { booked, result, straight };
+    return { booked, result, sold, straight };
 }
 
 describe('money of a bank for dishes that are gone', () => {
@@ -167,6 +208,49 @@ describe('money of a bank for dishes that are gone', () => {
             }).rows,
         ).toMatchObject([{ netCents: -550, vatCents: -45, vatRate: 900 }]);
     });
+
+    it('owes nothing again when a second chargeback comes back', () => {
+        const [first, second] = [[soup(2), wine], [soup(1), wine]];
+        const { result } = returned(first, second, 2699, 1000);
+        expect(
+            result.lines.find(({ lineId }) => lineId === 'soup'),
+        ).toMatchObject({ couponCents: 55, grossCents: 550, netCents: 495 });
+        const shares = shareOfLines(result.lines, 2204).map((share) => ({
+            ...share,
+            pieces: 0,
+        }));
+        const back = giveBackChargeback({
+            lines: afterChargeback(result.lines, shares),
+            shares,
+        });
+        expect(
+            takeOffReturned({
+                lines: back.lines,
+                pieceCents: pricesOf(second),
+                shares,
+            }).rows,
+        ).toEqual([]);
+    });
+
+    it.each([
+        ['a broken package', brokenPackage(), 990, 865],
+        ['a fixed coupon', fixedCoupon(), 300, 550],
+    ])(
+        'known limit: %s keeps its share of the discount',
+        (_name, { after, before }, owedCents, exactCents) => {
+            const { result, sold, straight } = returnedOf(
+                before,
+                after,
+                calculateAmounts(before).total.netCents,
+            );
+            const kept = result.lines.reduce(
+                (sum, { netCents }) => sum + netCents,
+                0,
+            );
+            expect(sold.total.netCents - kept).toBe(owedCents);
+            expect(-straight.differenceCents).toBe(exactCents);
+        },
+    );
 
     it('takes nothing off when every dish is still there', () => {
         const same = [soup(2), wine];

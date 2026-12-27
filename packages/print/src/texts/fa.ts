@@ -27,6 +27,7 @@ export const persianReceipt: Translated<typeof dutchReceipt> = {
     lowerOrder: 'کاهش سفارش',
     note: 'توضیحات',
     order: 'سفارش',
+    owed: 'هنوز باید به شما برگردانیم',
     package: 'پک غذا',
     packageDiscount: 'تخفیف پک غذا',
     paidBackBy: 'روش بازپرداخت',

@@ -28,6 +28,7 @@ export type ReceiptOrder = Pick<
     | 'note'
     | 'number'
     | 'openCents'
+    | 'owedCents'
     | 'paidCents'
     | 'payState'
     | 'pickup'
@@ -225,6 +226,7 @@ function presentOf(
     | 'method'
     | 'note'
     | 'openCents'
+    | 'owedCents'
     | 'paidCents'
     | 'payState'
     | 'pickup'
@@ -238,6 +240,7 @@ function presentOf(
         method,
         note,
         openCents,
+        owedCents,
         paidCents,
         pickup,
         refunds,
@@ -254,6 +257,7 @@ function presentOf(
         payState: shownPayState(order),
         paidCents: Math.min(paidCents, amounts.total.netCents - openCents),
         openCents,
+        owedCents,
         refundedCents: shownRefunds(refunds).refundedCents,
         note: note.trim(),
     };

@@ -61,6 +61,7 @@ export const order: Translated<typeof source> = {
         method: 'طريقة الدفع',
         open: 'المبلغ المتبقي',
         openCash: 'يُدفع عند الاستلام',
+        owed: 'ما زال علينا أن نعيد إليك',
         packageDiscount: 'خصم الباقة',
         refund: 'المبلغ المطلوب ردّه',
         refundedEarlier: 'أُعيد إليك سابقًا',

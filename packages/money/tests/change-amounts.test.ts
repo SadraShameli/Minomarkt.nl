@@ -489,6 +489,37 @@ describe('openRows', () => {
     });
 });
 
+describe('a saving that is higher than the package gives today', () => {
+    const { copy, lines: inPackage } = firstPackage();
+    const amounts = calculateAmounts(cart(inPackage, { packages: [copy] }));
+    const higherCents = 21;
+    const lines = ordered(amounts, inPackage).map((line, place) =>
+        place === 0
+            ? {
+                  ...line,
+                  baseCents: line.baseCents - higherCents,
+                  netCents: line.netCents - higherCents,
+                  packageCents: line.packageCents + higherCents,
+              }
+            : line,
+    );
+    const packages = amounts.packages.map(({ key, savingCents }) => ({
+        key,
+        savingCents: savingCents + higherCents,
+    }));
+
+    it('stays when a change only adds a dish', () => {
+        const added = [...inPackage, order('fries')];
+        const changed = change(
+            lines,
+            cart(added, { packages: [copy] }),
+            packages,
+        );
+        expect(changed.amounts.packages).toEqual(packages);
+        expect(changed.differenceCents).toBe(333);
+    });
+});
+
 describe('any row of refunds and changes', () => {
     it('keeps every sum and never goes below zero', () => {
         const random = makeRandom(18);

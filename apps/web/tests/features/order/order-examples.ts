@@ -156,6 +156,7 @@ function orderWith(
         note: '',
         number: '1042',
         openCents: 0,
+        owedCents: 0,
         paidCents: 0,
         payState: PayState.ToPay,
         pickedUpAt: null,

@@ -62,6 +62,7 @@ export const order: Translated<typeof source> = {
         method: 'روش پرداخت',
         open: 'باقی‌مانده پرداخت',
         openCash: 'پرداخت هنگام تحویل',
+        owed: 'هنوز باید به شما برگردانیم',
         packageDiscount: 'تخفیف پک غذا',
         refund: 'برگشت پول',
         refundedEarlier: 'قبلاً برگشت داده شده',

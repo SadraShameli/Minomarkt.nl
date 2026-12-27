@@ -77,6 +77,7 @@ export const Receipt = z.object({
     payState: z.enum(PayState),
     paidCents: SignedCents.default(0),
     openCents: SignedCents.default(0),
+    owedCents: SignedCents.default(0),
     refundedCents: SignedCents.default(0),
     lines: z.array(
         z.object({
