@@ -136,7 +136,7 @@ export function offerNode({
             wasCents === null || wasCents === priceCents
                 ? null
                 : {
-                      '@type': 'UnitPriceSpecification',
+                      '@type': 'UnitPriceSpecification' as const,
                       price: toEuros(wasCents),
                       priceCurrency: CURRENCY,
                       priceType: 'https://schema.org/StrikethroughPrice',

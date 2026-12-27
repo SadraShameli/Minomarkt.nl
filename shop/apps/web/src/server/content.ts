@@ -7,8 +7,10 @@ import type { SearchPage } from '@minomarkt/shared/shapes/search';
 import type { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
 import { subDays } from 'date-fns';
 import {
+    type CollectionSlug,
     flattenAllFields,
     getPayload,
+    type GlobalSlug,
     type Payload,
     type SelectType,
     type Where,
@@ -85,7 +87,7 @@ const PAGE_PARTS = {
     meta: true,
     photo: true,
     text: true,
-};
+} as const;
 
 const PUBLISHED: Where = { _status: { equals: 'published' } };
 const BY_HAND = '_order';
@@ -108,6 +110,10 @@ const Password = z
     .string()
     .nullish()
     .transform((password) => password || null);
+
+const PageWithPassword = z.looseObject({ password: Password });
+
+const GlobalValues = z.record(z.string(), z.unknown());
 
 const SearchTexts = z
     .object({ description: Words, outOfGoogle: Tick, title: Words })
@@ -143,6 +149,11 @@ const ArticleRow = z.object({
     title: z.string(),
     topic: z.unknown().optional(),
     updatedAt: z.string(),
+});
+
+const WrittenArticle = z.looseObject({
+    summary: Words,
+    text: z.unknown().optional(),
 });
 
 const ListedArticle = ArticleRow.extend({ wordCount: z.int() });
@@ -391,7 +402,7 @@ export type Draft =
     { readonly article: ArticleView } | { readonly page: OpenPage };
 
 interface ListQuestion {
-    readonly collection: string;
+    readonly collection: CollectionSlug;
     readonly draft?: boolean;
     readonly select?: SelectType;
     readonly showHiddenFields?: boolean;
@@ -450,7 +461,7 @@ async function readLiveRows<Row extends z.ZodType>(
         .parse(await findAll(payload, { ...question, draft: true }));
 }
 
-const readGlobalDocument = cache((slug: string) =>
+const readGlobalDocument = cache((slug: GlobalSlug) =>
     readKept(`global ${slug}`, [CacheName.Site], (payload) =>
         payload.findGlobal({
             depth: 1,
@@ -497,10 +508,13 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
             sort: BY_HAND,
             where: PUBLISHED,
         });
-        return pages.map(({ password, ...page }) => ({
-            ...page,
-            needsPassword: Boolean(password),
-        }));
+        return z
+            .array(PageWithPassword)
+            .parse(pages)
+            .map(({ password, ...page }) => ({
+                ...page,
+                needsPassword: password !== null,
+            }));
     });
     return z
         .array(PageRow)
@@ -576,7 +590,7 @@ async function findLivePage(id: Id, select: SelectType) {
 
 export async function readPagePassword(id: Id): Promise<string | null> {
     const page = await findLivePage(id, { password: true });
-    return Password.parse(page?.password);
+    return page === undefined ? null : PageWithPassword.parse(page).password;
 }
 
 export async function readClosedPage(
@@ -613,14 +627,17 @@ export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
             sort: NEWEST_FIRST,
             where: PUBLISHED,
         });
-        return articles.map(({ text, ...article }) => {
-            const words = wordsIn(text);
-            return {
-                ...article,
-                summary: article.summary || startOf(words),
-                wordCount: words.length,
-            };
-        });
+        return z
+            .array(WrittenArticle)
+            .parse(articles)
+            .map(({ summary, text, ...article }) => {
+                const words = wordsIn(text);
+                return {
+                    ...article,
+                    summary: summary || startOf(words),
+                    wordCount: words.length,
+                };
+            });
     });
     return z
         .array(ListedArticle)
@@ -793,10 +810,11 @@ export const readSite = cache(async (): Promise<SiteView> => {
 });
 
 export const readPageLinks = cache(async (): Promise<PageLinksView> => {
-    const [chosen, pages] = await Promise.all([
+    const [stored, pages] = await Promise.all([
         readGlobalDocument('page-links'),
         readPages(),
     ]);
+    const chosen = GlobalValues.parse(stored);
     const recordOf = (link: PageLink): RecordView | null => {
         const record = recordFrom('pages', chosen[link]);
         if (record !== null) {
@@ -823,7 +841,7 @@ export const readPageLinks = cache(async (): Promise<PageLinksView> => {
 });
 
 export async function readGlobal<Shape extends z.ZodType>(
-    slug: string,
+    slug: GlobalSlug,
     shape: Shape,
 ): Promise<z.output<Shape>> {
     const { globals } = await config;
@@ -1086,7 +1104,7 @@ async function dropUnknownAddresses(payload: Payload): Promise<void> {
 
 async function deleteOld(
     payload: Payload,
-    collection: string,
+    collection: CollectionSlug,
     where: Where,
 ): Promise<number> {
     const { docs, errors } = await payload.delete({

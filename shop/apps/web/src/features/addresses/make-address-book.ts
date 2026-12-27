@@ -125,6 +125,7 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
         return null;
     }
     const places = placesOf(menu);
+    const welcomeAddress = links.welcome?.address;
     const live = new Set([
         PACKAGES_PAGE,
         ...pages.map(({ address }) => address),
@@ -146,9 +147,9 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
             .filter(({ isTemporary }) => isTemporary)
             .map(({ from }) => from),
         welcome:
-            settings.welcome.enabled && links.welcome
+            settings.welcome.enabled && welcomeAddress
                 ? {
-                      address: links.welcome.address,
+                      address: welcomeAddress,
                       days: {
                           cartDays: settings.ordering.cartDays,
                           cartDaysAccount: settings.ordering.cartDaysAccount,

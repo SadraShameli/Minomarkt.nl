@@ -7,10 +7,9 @@ interface PhotoPairProps {
     readonly items: readonly MenuItem[];
 }
 
-export function PhotoPair({
-    isStaggered = false,
-    items: [first = null, second = null],
-}: PhotoPairProps) {
+export function PhotoPair({ isStaggered = false, items }: PhotoPairProps) {
+    const [first = null, second = null] = items;
+
     return (
         <div
             className={cn(

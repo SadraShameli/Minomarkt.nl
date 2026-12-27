@@ -180,7 +180,12 @@ export async function submitDetails(
     return { newEmail, result: AddressResult.Done };
 }
 
-const NOBODY = { at: null, person: null, state: null } as const;
+const NOBODY = {
+    at: null,
+    person: null,
+    start: null,
+    state: null,
+} as const;
 
 async function requireOwner(owner: Id): Promise<Refusal | null> {
     const account = await readAccount();

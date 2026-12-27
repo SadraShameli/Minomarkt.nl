@@ -643,7 +643,9 @@ describe('the other doors', () => {
         await expect(
             readGlobal('footer', z.looseObject({ title: z.string() })),
         ).resolves.toEqual({ title: 'Volg ons' });
-        await expect(readGlobal('gone', z.unknown())).rejects.toThrow('gone');
+        await expect(readGlobal('error-pages', z.unknown())).rejects.toThrow(
+            'error-pages',
+        );
     });
 
     it('give designs that are on, with their own settings', async () => {

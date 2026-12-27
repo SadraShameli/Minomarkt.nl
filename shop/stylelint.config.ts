@@ -16,7 +16,6 @@ const TAILWIND_FUNCTIONS = ['--alpha', '--spacing', '--value', '--modifier'];
 
 const COLOR_FUNCTIONS = [
     'color',
-    'color-mix',
     'hsl',
     'hsla',
     'hwb',
@@ -27,6 +26,9 @@ const COLOR_FUNCTIONS = [
     'rgb',
     'rgba',
 ];
+
+const MIX_WITHOUT_TWO_COLOR_TOKENS =
+    /color-mix\((?!\s*in srgb,\s*var\(--color-[\w-]+\) \d+%,\s*var\(--color-[\w-]+\)\s*\))/i;
 
 const NOTHING = /(?!)/;
 
@@ -45,6 +47,7 @@ const config: Config = {
             rules: {
                 'color-named': null,
                 'color-no-hex': null,
+                'declaration-property-value-disallowed-list': null,
                 'function-disallowed-list': null,
             },
         },
@@ -60,6 +63,9 @@ const config: Config = {
         'declaration-block-no-duplicate-custom-properties': true,
         'declaration-block-no-duplicate-properties': true,
         'declaration-block-no-shorthand-property-overrides': true,
+        'declaration-property-value-disallowed-list': {
+            '/./': [MIX_WITHOUT_TWO_COLOR_TOKENS],
+        },
         'font-family-no-duplicate-names': true,
         'function-calc-no-unspaced-operator': true,
         'function-disallowed-list': COLOR_FUNCTIONS,
@@ -72,7 +78,8 @@ const config: Config = {
         'no-invalid-double-slash-comments': true,
         'no-irregular-whitespace': true,
         'property-no-unknown': true,
-        'selector-class-pattern': '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$',
+        'selector-class-pattern':
+            '^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*|nestedListItem)$',
         'selector-max-id': 0,
         'selector-pseudo-class-no-unknown': true,
         'selector-pseudo-element-no-unknown': true,

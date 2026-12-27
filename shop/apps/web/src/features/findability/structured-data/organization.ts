@@ -28,7 +28,7 @@ export function organizationNode(facts: ShopFacts): OrganizationLeaf {
             telephone === ''
                 ? null
                 : {
-                      '@type': 'ContactPoint',
+                      '@type': 'ContactPoint' as const,
                       availableLanguage: 'nl',
                       contactType: 'customer service',
                       telephone,
@@ -37,7 +37,11 @@ export function organizationNode(facts: ShopFacts): OrganizationLeaf {
         identifier:
             kvk === ''
                 ? null
-                : { '@type': 'PropertyValue', propertyID: 'KvK', value: kvk },
+                : {
+                      '@type': 'PropertyValue' as const,
+                      propertyID: 'KvK',
+                      value: kvk,
+                  },
         iso6523Code: kvk === '' ? null : `${KVK_SCHEME}:${kvk}`,
         logo:
             logo === null

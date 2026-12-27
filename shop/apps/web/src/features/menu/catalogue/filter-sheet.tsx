@@ -22,7 +22,7 @@ import { cn } from '~/lib/utils';
 import { showListStart, useCatalogueWish } from './catalogue-wish';
 import type { CatalogueFilter, FilterOption } from './filter-dishes';
 import { chosenIn, pressOption, TILE, TILES } from './filter-parts';
-import type { Selection } from './selection';
+import { EVERYTHING, type Selection } from './selection';
 
 export interface FilterSheetProps {
     readonly count: string;
@@ -128,7 +128,7 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
 
 export function FilterSheet({ count, filters }: FilterSheetProps) {
     const { choose, isFilterOpen, setFilterOpen, wished } = useCatalogueWish();
-    const { isWaiting, problem } = useList();
+    const { isWaiting } = useList();
     const title = useRef<HTMLHeadingElement>(null);
     const hasChanged = useRef(false);
 
@@ -177,14 +177,6 @@ export function FilterSheet({ count, filters }: FilterSheetProps) {
                             />
                         ))}
                     </div>
-                    {problem !== null && (
-                        <p
-                            className="mt-space-20 font-bold text-primary-800"
-                            role="alert"
-                        >
-                            {problem}
-                        </p>
-                    )}
                 </SheetBody>
                 <SheetFooter>
                     <button
