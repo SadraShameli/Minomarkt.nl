@@ -13,7 +13,7 @@ export const Preferences = z.object({
 });
 export type Preferences = z.infer<typeof Preferences>;
 
-export const PreferencesDraft = z.partial(Preferences);
+export const PreferencesDraft = z.exactPartial(Preferences);
 export type PreferencesDraft = z.infer<typeof PreferencesDraft>;
 
 export function preferencesOf({

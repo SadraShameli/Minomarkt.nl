@@ -46,7 +46,7 @@ export interface LinkView {
 
 export interface TextNode {
     readonly [key: string]: unknown;
-    readonly children?: TextNode[];
+    readonly children?: TextNode[] | undefined;
     readonly type: string;
 }
 

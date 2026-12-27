@@ -61,7 +61,7 @@ export const DetailsEntry = z.extend(AddressEntry, {
 });
 export type DetailsEntry = z.infer<typeof DetailsEntry>;
 
-export const DetailsDraft = z.partial(DetailsEntry);
+export const DetailsDraft = z.exactPartial(DetailsEntry);
 
 export function isSameEmail(one: string, other: string): boolean {
     return one.trim().toLowerCase() === other.trim().toLowerCase();

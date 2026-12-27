@@ -20,10 +20,15 @@ export const MessageSource = {
 
 export type MessageSource = (typeof MessageSource)[keyof typeof MessageSource];
 
+interface MessageLink {
+    readonly address: string;
+    readonly text: string;
+}
+
 export interface ScreenMessage {
     readonly kind: MessageType;
     readonly lines?: readonly string[];
-    readonly link?: { readonly address: string; readonly text: string };
+    readonly link?: MessageLink | undefined;
     readonly photo?: ReactNode;
     readonly source?: MessageSource;
     readonly stays?: boolean;

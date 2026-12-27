@@ -16,7 +16,7 @@ interface DishRowProps extends Pick<
 > {
     readonly depositMode: DepositMode;
     readonly dishes: readonly ShownDish[];
-    readonly link?: PageLink;
+    readonly link?: PageLink | undefined;
     readonly listName: ListName;
     readonly text?: string | undefined;
     readonly title: string;
