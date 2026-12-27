@@ -4,6 +4,7 @@ import { bold } from '@minomarkt/emails/chat/markup';
 import { answerLines } from '@minomarkt/emails/chat/request';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { shortMomentText } from '@minomarkt/shared/format';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { RequestForms } from '@minomarkt/shared/request-forms';
@@ -228,7 +229,14 @@ function requestLine(
         shortMomentText(request.sentAt),
         ...statusTexts(request, members),
         ...(first
-            ? [shorten(first.value.replaceAll(/\s+/g, ' '), LONGEST_PREVIEW)]
+            ? [
+                  fromPerson(
+                      shorten(
+                          first.value.replaceAll(/\s+/g, ' '),
+                          LONGEST_PREVIEW,
+                      ),
+                  ),
+              ]
             : []),
     ].join(BETWEEN)}`;
 }

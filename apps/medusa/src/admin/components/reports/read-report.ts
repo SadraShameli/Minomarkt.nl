@@ -43,7 +43,7 @@ export function useReport({
         queryFn: () => readFromShop(asked, ReportView),
         queryKey: [...REPORTS_KEY, asked],
         refetchInterval: everyMs ?? false,
-        refetchIntervalInBackground: true,
+        refetchOnWindowFocus: everyMs === null ? false : 'always',
         ...LIVE_QUERY,
     });
 }

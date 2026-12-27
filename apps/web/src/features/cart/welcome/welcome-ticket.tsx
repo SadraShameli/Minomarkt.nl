@@ -1,5 +1,6 @@
 'use client';
 
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -33,18 +34,18 @@ const COPY_LABELS = {
 
 function useWelcomeState(): WelcomeState {
     const { cart } = useCart();
-    const { isSignedIn } = useVisitor();
-    const [isUsed, setIsUsed] = useState(false);
+    const { customerId } = useVisitor();
+    const [usedBy, setUsedBy] = useState<Id | null>(null);
 
     useEffect(() => {
-        if (!isSignedIn) {
+        if (customerId === null) {
             return undefined;
         }
         let isLeft = false;
         hasOrderedBefore().then(
             (answer) => {
                 if (!isLeft) {
-                    setIsUsed(answer);
+                    setUsedBy(answer ? customerId : null);
                 }
             },
             (error: unknown) => {
@@ -54,10 +55,10 @@ function useWelcomeState(): WelcomeState {
         return () => {
             isLeft = true;
         };
-    }, [isSignedIn]);
+    }, [customerId]);
 
     return welcomeState({
-        hasOrderedBefore: isSignedIn && isUsed,
+        hasOrderedBefore: customerId !== null && usedBy === customerId,
         isApplied: cart?.welcome.applied ?? false,
     });
 }

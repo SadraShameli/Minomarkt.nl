@@ -53,7 +53,9 @@ beforeEach(() => {
 describe('a job in the list', () => {
     it('shows who, how much, when and where', () => {
         show();
-        expect(screen.getByText('#1234 Sam Voorbeeld')).toBeDefined();
+        expect(
+            screen.getByRole('button', { name: '#1234 Sam Voorbeeld' }),
+        ).toBeDefined();
         expect(screen.getByText(/10,90/)).toBeDefined();
         expect(screen.getByText(/Keuken/)).toBeDefined();
         expect(screen.queryByText('board.overdue')).toBeNull();

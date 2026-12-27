@@ -26,7 +26,11 @@ function term(id: string, kind: Term['kind'] = TermKind.Allergen): Term {
     };
 }
 
-const LISTS = { allergens: [term('gluten')], savedDishIds: ['pizza'] };
+const LISTS = {
+    allergens: [term('gluten')],
+    customerId: 'cus_1',
+    savedDishIds: ['pizza'],
+};
 
 function renderVisitor(
     isOrderingOn = true,
@@ -135,11 +139,39 @@ describe('the lists of a visitor', () => {
         await waitFor(() => expect(result.current.isSignedIn).toBe(true));
         readVisitorLists.mockResolvedValue({
             allergens: null,
+            customerId: 'cus_1',
             savedDishIds: [],
         });
         comeBack();
         await waitFor(() => expect(result.current.savedDishIds).toEqual([]));
         expect(result.current.allergens).toEqual(LISTS.allergens);
+    });
+
+    it('keeps nothing of the customer before', async () => {
+        const { result } = renderVisitor();
+        await waitFor(() => expect(result.current.isSignedIn).toBe(true));
+        readVisitorLists.mockResolvedValue({
+            allergens: null,
+            customerId: 'cus_2',
+            savedDishIds: null,
+        });
+        comeBack();
+        await waitFor(() => expect(result.current.customerId).toBe('cus_2'));
+        expect(result.current.allergens).toEqual([]);
+        expect(result.current.savedDishIds).toEqual([]);
+    });
+
+    it('changes nothing while it is unknown whose they are', async () => {
+        const { result } = renderVisitor();
+        await waitFor(() => expect(result.current.isSignedIn).toBe(true));
+        readVisitorLists.mockResolvedValue({
+            allergens: [],
+            customerId: null,
+            savedDishIds: [],
+        });
+        await act(() => result.current.reload());
+        expect(result.current.customerId).toBe('cus_1');
+        expect(result.current.savedDishIds).toEqual(['pizza']);
     });
 
     it('keeps a heart that was pressed while reading', async () => {

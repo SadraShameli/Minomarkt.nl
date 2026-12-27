@@ -12,6 +12,7 @@ import {
 } from '../define.ts';
 import { DashboardPage, inDashboard } from '../lib/addresses.ts';
 import type { AlertText } from '../lib/alert-texts.ts';
+import { fromPerson } from '../lib/dutch.ts';
 import { withShopName } from '../lib/subject.ts';
 import type { MailDish } from '../lib/values.ts';
 import {
@@ -42,7 +43,8 @@ export interface AlertContent extends AlertText {
 }
 
 function Opening({ line }: { line: OpeningLine }) {
-    const { href, isStrong, label, value } = line;
+    const { href, isStrong, label } = line;
+    const value = fromPerson(line.value);
 
     return (
         <Paragraph>

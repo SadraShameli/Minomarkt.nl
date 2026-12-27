@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
+import { pagePerson } from '~/admin/components/access/page-person';
 import { findInShop } from '~/admin/components/access/read-shop';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
 import { saveFile } from '~/admin/lib/save-file';
@@ -53,7 +54,7 @@ export function useFile() {
     const [isBusy, setIsBusy] = useState(false);
 
     async function ask(address: ReportAddress): Promise<void> {
-        const response = await fetch(address, { credentials: 'include' });
+        const response = await pagePerson.ask(address);
         if (response.status === IN_BACKGROUND) {
             const { id } = Started.parse(await response.json());
             const next = new URLSearchParams(parameters);

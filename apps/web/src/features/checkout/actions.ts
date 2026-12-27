@@ -3,7 +3,7 @@
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { TotalChange } from '@minomarkt/shared/shapes/amounts';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
-import { ActionInput, Cents } from '@minomarkt/shared/shapes/basics';
+import { ActionInput, Cents, Id } from '@minomarkt/shared/shapes/basics';
 import { CartDetails, ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
@@ -11,7 +11,7 @@ import { headers } from 'next/headers';
 import * as z from 'zod';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
-import { changeCart } from '~/features/cart/server/cart-calls';
+import { changeCart, refuseOther } from '~/features/cart/server/cart-calls';
 import {
     readCartId,
     readCartOfVisitor,
@@ -36,6 +36,7 @@ const SentOrder = ActionInput.extend({
     cardToken: z.string().min(1).max(500).nullable(),
     expectedTotalCents: Cents,
     method: z.enum(PayMethod).nullable(),
+    owner: Id.nullable(),
     pickup: ChosenTime,
     pickupConfirmed: z.boolean(),
     way: z.enum(WayToPay),
@@ -55,6 +56,11 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
             },
         };
     }
+    const { owner, ...order } = input.data;
+    const refused = await refuseOther(owner);
+    if (refused !== null) {
+        return refused;
+    }
     const [visitor, settings, incoming, orderPass] = await Promise.all([
         readCartOfVisitor(),
         readSettings(),
@@ -69,7 +75,7 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
     }
     const cookies = incoming.get('cookie') ?? '';
     const answer = await placeOrder(visitor.id, {
-        ...input.data,
+        ...order,
         measuring: readOrderMeasuring(
             cookies,
             isProblem(settings) ? '' : settings.google.measurementId,
@@ -95,25 +101,31 @@ export async function readTimes(): Promise<PickupForCart | Refusal> {
         : readPickup(cartId);
 }
 
-const SavedDetails = ActionInput.extend({ details: CartDetails });
+const SavedDetails = ActionInput.extend({
+    details: CartDetails,
+    owner: Id.nullable(),
+});
 type SavedDetails = z.infer<typeof SavedDetails>;
 
 export async function saveDetails(sent: SavedDetails): Promise<CartAnswer> {
     const input = SavedDetails.safeParse(sent);
-    return input.success
-        ? changeCart({
-              key: input.data.key,
-              send: (cartId) => setDetails(cartId, input.data),
-          })
-        : {
-              kept: undefined,
-              problem: {
-                  code: ProblemCode.DetailsMissing,
-                  values: {
-                      fields: [
-                          { fault: DetailFault.Invalid, field: 'details' },
-                      ],
-                  },
-              },
-          };
+    if (!input.success) {
+        return {
+            kept: undefined,
+            problem: {
+                code: ProblemCode.DetailsMissing,
+                values: {
+                    fields: [{ fault: DetailFault.Invalid, field: 'details' }],
+                },
+            },
+        };
+    }
+    const { details, key, owner } = input.data;
+    return (
+        (await refuseOther(owner)) ??
+        changeCart({
+            key,
+            send: (cartId) => setDetails(cartId, { details, key }),
+        })
+    );
 }

@@ -2,13 +2,15 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { ActionInput } from '@minomarkt/shared/shapes/basics';
+import { ActionInput, Id } from '@minomarkt/shared/shapes/basics';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { getLocale, getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { readShopWords } from '~/components/problem-text/read-shop-words';
+import { refusalForOther } from '~/features/account/server/own';
+import { refusalText } from '~/features/cart/cart-texts';
 import {
     keepCart,
     readCartOfVisitor,
@@ -42,7 +44,10 @@ const SentPayment = ActionInput.extend({
 });
 export type SentPayment = z.infer<typeof SentPayment>;
 
-const SentPress = ActionInput.extend({ order: AskedOrder });
+const SentPress = ActionInput.extend({
+    order: AskedOrder,
+    owner: Id.nullable(),
+});
 
 export type PaymentAnswer =
     { readonly next: string } | { readonly problem: ShopProblem } | null;
@@ -53,6 +58,17 @@ async function refused(problem: ShopProblem): Promise<PressAnswer> {
         readShopWords(),
     ]);
     return afterRefusal(problem, t, words);
+}
+
+async function refusedForOther(owner: Id | null): Promise<PressAnswer | null> {
+    const refusal = await refusalForOther(owner);
+    return (
+        refusal && {
+            after: AfterPress.Stay,
+            isUnknown: refusal.code === ProblemCode.Busy,
+            text: refusalText(refusal, await readShopWords()),
+        }
+    );
 }
 
 export async function claimReviewQuestion(sent: AskedOrder): Promise<boolean> {
@@ -87,7 +103,11 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
     if (!press.success) {
         return LOOK_AGAIN;
     }
-    const { key, order } = press.data;
+    const { key, order, owner } = press.data;
+    const other = await refusedForOther(owner);
+    if (other !== null) {
+        return other;
+    }
     const visitor = await readCartOfVisitor();
     const answer = await reopenCart(order, {
         cancelsOrder: true,
@@ -109,7 +129,11 @@ export async function submitCancel(sent: OrderPress): Promise<PressAnswer> {
     if (!press.success) {
         return LOOK_AGAIN;
     }
-    const { key, order } = press.data;
+    const { key, order, owner } = press.data;
+    const other = await refusedForOther(owner);
+    if (other !== null) {
+        return other;
+    }
     const answer = await cancelOrder(order, { key });
     return isProblem(answer) ? refused(answer) : LOOK_AGAIN;
 }
@@ -126,6 +150,7 @@ function newPress(sent: FormData): OrderPress {
             key: readText(sent, 'key') || null,
             number: readText(sent, 'number'),
         },
+        owner: readText(sent, 'owner') || null,
     };
 }
 

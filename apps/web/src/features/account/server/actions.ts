@@ -23,6 +23,7 @@ import { ChangePasswordInput } from '@minomarkt/shared/shapes/sign-in';
 import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
+import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import {
     checkedDetails,
     DetailsEntry,
@@ -44,7 +45,12 @@ import {
     saveDetails,
 } from '~/server/shop';
 
-import { readAccountOf, readOwnCustomer } from './own';
+import {
+    readAccountOf,
+    readCustomerOf,
+    readOwnCustomer,
+    refusalForOther,
+} from './own';
 import { keepSession } from './start-session';
 
 const SentDetails = z.object({ entry: DetailsEntry, owner: Id });
@@ -167,23 +173,26 @@ export async function submitGoogleEnd(owner: Id): Promise<Received | Refusal> {
 
 export async function submitAllergens(
     wish: SaveAllergensInput,
+    owner: Id,
 ): Promise<OwnAllergens | Refusal> {
     const input = SaveAllergensInput.safeParse(wish);
     if (!input.success) {
         return { code: ProblemCode.DetailsMissing, values: { fields: [] } };
     }
-    return (await readSession()) === null
-        ? { code: ProblemCode.NotAllowed, values: {} }
-        : saveAllergens(input.data);
+    const customer = await readCustomerOf(owner);
+    return isProblem(customer) ? customer : saveAllergens(input.data);
 }
 
 export async function submitClaim(
     claim: ActionInput,
+    owner: Id,
 ): Promise<ClaimedOrders | Refusal> {
     const input = ActionInput.safeParse(claim);
-    return input.success
-        ? claimOrders(input.data)
-        : { code: ProblemCode.Busy, values: {} };
+    if (!input.success) {
+        return { code: ProblemCode.Busy, values: {} };
+    }
+    const customer = await readCustomerOf(owner);
+    return isProblem(customer) ? customer : claimOrders(input.data);
 }
 
 export async function submitPrivacy(
@@ -205,10 +214,22 @@ export async function hasSessionEnded(owner: Id): Promise<boolean> {
         : own.customer.id !== Id.safeParse(owner).data;
 }
 
-export async function endSession(): Promise<void> {
+export async function endSession(
+    owner: Id | null,
+): Promise<Received | Refusal> {
+    const refusal = await refusalForOther(owner);
+    if (refusal?.code === ProblemCode.ChangedMeanwhile) {
+        const t = await getTranslations('account.frame');
+        await passMessages(
+            [{ kind: 'info', text: t('alreadySignedOut') }],
+            PassedFor.NextVisit,
+        );
+        return refusal;
+    }
     if ((await readSession()) !== null) {
         await endCustomerSession();
     }
     await clearSession();
     await forgetCart();
+    return { received: true };
 }

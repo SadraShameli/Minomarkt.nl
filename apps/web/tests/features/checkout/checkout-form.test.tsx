@@ -96,6 +96,7 @@ function openCheckout({
             firstPickup={EXAMPLE_PICKUP}
             loaded={LOADED}
             contactUrl="/bezoek/"
+            customerId="cus_1"
             privacyUrl="/privacybeleid/"
             waysToConfirm={{ confirmsByMail: true, confirmsBySms: false }}
             ways={ways}
@@ -125,6 +126,7 @@ beforeEach(() => {
         store: {
             read: () => snapshot.current,
             settled: () => Promise.resolve(true),
+            standOnPageOf: vi.fn(),
             take: vi.fn(),
         },
     };
@@ -163,6 +165,9 @@ describe('CheckoutForm', () => {
         await waitFor(() => expect(submitOrder).toHaveBeenCalledTimes(2));
         const keys = submitOrder.mock.calls.map(([sent]) => sent.key);
         expect(keys[0]).toBe(keys[1]);
+        expect(submitOrder.mock.calls[0]?.[0]).toMatchObject({
+            owner: 'cus_1',
+        });
         expect(box().getAttribute('aria-checked')).toBe('true');
         expect(
             screen.getByLabelText<HTMLTextAreaElement>('Opmerkingen').value,

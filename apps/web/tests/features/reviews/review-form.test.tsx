@@ -6,10 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReviewForm } from '~/features/reviews/review-form';
 import { ReviewPlace } from '~/features/reviews/review-place';
 
-const { hasCustomerSession, measureReviewSubmit, showMessage, submitReview } =
+const { measureReviewSubmit, readReviewer, showMessage, submitReview } =
     vi.hoisted(() => ({
-        hasCustomerSession: vi.fn(),
         measureReviewSubmit: vi.fn(),
+        readReviewer: vi.fn(),
         showMessage: vi.fn(),
         submitReview: vi.fn(),
     }));
@@ -28,7 +28,7 @@ vi.mock('~/components/messages/messages', () => ({
 vi.mock('~/components/messages', () => ({ showMissingPart: vi.fn() }));
 vi.mock('~/features/measuring', () => ({ measureReviewSubmit }));
 vi.mock('~/features/reviews/review-action', () => ({
-    hasCustomerSession,
+    readReviewer,
     submitReview,
 }));
 
@@ -62,7 +62,7 @@ function send(): void {
 }
 
 beforeEach(() => {
-    hasCustomerSession.mockResolvedValue(false);
+    readReviewer.mockResolvedValue(null);
     submitReview.mockResolvedValue({ isStaff: false, received: true });
 });
 
@@ -99,15 +99,18 @@ describe('ReviewForm', () => {
         send();
 
         await screen.findByText(/Bedankt voor je beoordeling!/);
-        expect(submitReview).toHaveBeenCalledWith({
-            dishId: 'dish',
-            email: 'gast@example.test',
-            name: 'Verzonnen Gast',
-            orderKey: 'invented-key',
-            stars: 4,
-            text: TEXT,
-            trap: '',
-        });
+        expect(submitReview).toHaveBeenCalledWith(
+            {
+                dishId: 'dish',
+                email: 'gast@example.test',
+                name: 'Verzonnen Gast',
+                orderKey: 'invented-key',
+                stars: 4,
+                text: TEXT,
+                trap: '',
+            },
+            null,
+        );
         expect(measureReviewSubmit).toHaveBeenCalledTimes(1);
     });
 
@@ -122,7 +125,7 @@ describe('ReviewForm', () => {
     });
 
     it('asks a customer for no name until the shop does', async () => {
-        hasCustomerSession.mockResolvedValue(true);
+        readReviewer.mockResolvedValue('cus_1');
         submitReview.mockResolvedValue({
             code: ProblemCode.DetailsMissing,
             values: {
@@ -139,6 +142,29 @@ describe('ReviewForm', () => {
 
         await screen.findByText('Vul je naam in.');
         expect(screen.getByDisplayValue(TEXT)).toBeDefined();
+    });
+
+    it('sends as a customer only after a guest has read it', async () => {
+        submitReview.mockResolvedValueOnce({
+            code: ProblemCode.ChangedMeanwhile,
+            values: {},
+        });
+        showForm();
+        fillAll();
+        readReviewer.mockResolvedValue('cus_1');
+        send();
+
+        await waitFor(() => {
+            expect(screen.queryByLabelText(/Naam/)).toBeNull();
+        });
+        expect(showMessage).toHaveBeenCalledWith({
+            kind: 'error',
+            source: 'form',
+            text: 'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.',
+        });
+        send();
+        await screen.findByText(/Bedankt voor je beoordeling!/);
+        expect(submitReview.mock.lastCall?.[1]).toBe('cus_1');
     });
 
     it.each([

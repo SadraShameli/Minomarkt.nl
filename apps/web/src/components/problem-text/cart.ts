@@ -9,9 +9,12 @@ import type { ShopWords } from './shop-words';
 
 export function cartProblemText(
     problem: ShopProblem,
-    { locale, shop }: ShopWords,
+    { account, locale, shop }: ShopWords,
 ): string | null {
     switch (problem.code) {
+        case ProblemCode.ChangedMeanwhile: {
+            return account('otherCustomer');
+        }
         case ProblemCode.DishOff: {
             return shop('off', { name: problem.values.dish.name });
         }

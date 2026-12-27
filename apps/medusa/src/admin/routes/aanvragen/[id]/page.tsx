@@ -36,7 +36,7 @@ function Row({
                 <dt>{label}</dt>
             </Text>
             <Text asChild className="whitespace-pre-wrap" size="small">
-                <dd>{children}</dd>
+                <dd dir="auto">{children}</dd>
             </Text>
         </div>
     );
@@ -165,7 +165,9 @@ export default function RequestPage() {
                     {t('back')}
                 </Link>
                 <div className="flex flex-wrap items-center gap-3">
-                    <Heading>{senderOf(request) ?? t('unknownSender')}</Heading>
+                    <Heading>
+                        <bdi>{senderOf(request) ?? t('unknownSender')}</bdi>
+                    </Heading>
                     <Badge size="2xsmall">{t(`forms.${request.form}`)}</Badge>
                     <Badge size="2xsmall">{t(`boxes.${request.box}`)}</Badge>
                     <RequestStatus request={request} />

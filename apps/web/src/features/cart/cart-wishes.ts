@@ -1,4 +1,4 @@
-import { ActionInput } from '@minomarkt/shared/shapes/basics';
+import { ActionInput, Id } from '@minomarkt/shared/shapes/basics';
 import {
     AddCouponInput,
     type CartView,
@@ -61,6 +61,7 @@ export type CartWish = z.infer<typeof CartWish>;
 
 export const SentWish = ActionInput.extend({
     cancelsOrder: z.boolean(),
+    owner: Id.nullable(),
     wish: CartWish,
 });
 export type SentWish = z.infer<typeof SentWish>;

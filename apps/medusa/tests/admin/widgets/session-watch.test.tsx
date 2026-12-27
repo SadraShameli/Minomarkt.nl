@@ -1,9 +1,10 @@
 import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { toast } from '@medusajs/ui';
 import { Role } from '@minomarkt/shared/values/people';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { askShop } from '~/admin/components/access/ask-shop';
 import SessionWatch from '~/admin/widgets/session-watch';
 
 const ask = vi.fn();
@@ -26,6 +27,9 @@ async function open(): Promise<void> {
         <>
             <SessionWatch />
             <input aria-label="Notitie" />
+            <div data-keeps-nothing>
+                <input aria-label="Aanvinken" type="checkbox" />
+            </div>
         </>,
     );
     await act(async () => undefined);
@@ -103,4 +107,67 @@ it('asks first when a field was changed', async () => {
     expect(warn).toHaveBeenCalledOnce();
     expect(document.documentElement.hidden).toBe(false);
     expect(reload).not.toHaveBeenCalled();
+});
+
+const BOARD = '/admin/shop/board';
+
+function answerBoardWith(status: number, me: () => Response): void {
+    ask.mockImplementation(async (address: string) =>
+        address === BOARD ? new Response('{}', { status }) : me(),
+    );
+}
+
+async function askBoard(): Promise<void> {
+    await act(async () => {
+        await askShop(BOARD);
+    });
+}
+
+function boardQuestions(): number {
+    return ask.mock.calls.filter(([address]) => address === BOARD).length;
+}
+
+it('says with every question whose page it is', async () => {
+    await open();
+    answerBoardWith(200, () => person('staff_1'));
+    await askBoard();
+    expect(ask).toHaveBeenLastCalledWith(
+        BOARD,
+        expect.objectContaining({ headers: { 'x-page-person': 'staff_1' } }),
+    );
+});
+
+it.each([
+    ['nobody', () => new Response(null, { status: 401 })],
+    ['somebody else', () => person('staff_2')],
+])(
+    'closes a screen in view when a question finds %s signed in',
+    async (_name, me) => {
+        await open();
+        fireEvent.click(screen.getByLabelText('Aanvinken'));
+        answerBoardWith(401, me);
+        await askBoard();
+        expect(document.documentElement.hidden).toBe(true);
+        expect(reload).toHaveBeenCalledOnce();
+        await askBoard();
+        expect(boardQuestions()).toBe(1);
+    },
+);
+
+it('asks on when the same person is still signed in', async () => {
+    await open();
+    answerBoardWith(401, () => person('staff_1'));
+    await askBoard();
+    await askBoard();
+    expect(reload).not.toHaveBeenCalled();
+    expect(boardQuestions()).toBe(2);
+});
+
+it('stays the page of the first person in a new top bar', async () => {
+    await open();
+    cleanup();
+    ask.mockImplementation(async () => person('staff_2'));
+    await open();
+    expect(document.documentElement.hidden).toBe(true);
+    expect(reload).toHaveBeenCalledOnce();
 });

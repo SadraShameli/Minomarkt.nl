@@ -2,6 +2,7 @@
 
 import { randomUUID } from 'node:crypto';
 
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
@@ -35,6 +36,7 @@ import {
     NOTHING_CHANGED,
     openOrderAgain,
     readCartAgain,
+    refuseOther,
 } from './cart-calls';
 
 export async function submitWish(sent: SentWish): Promise<CartAnswer> {
@@ -42,7 +44,11 @@ export async function submitWish(sent: SentWish): Promise<CartAnswer> {
     if (!input.success) {
         return NOTHING_CHANGED;
     }
-    const { cancelsOrder, key, wish } = input.data;
+    const { cancelsOrder, key, owner, wish } = input.data;
+    const refused = await refuseOther(owner);
+    if (refused !== null) {
+        return refused;
+    }
     const change = (send: CartCall['send'], makesCart = false) =>
         changeCart({ cancelsOrder, key, makesCart, send });
     switch (wish.kind) {
@@ -122,6 +128,7 @@ export async function submitDishForm(form: FormData): Promise<void> {
     const answer = await submitWish({
         cancelsOrder: false,
         key: randomUUID(),
+        owner: null,
         wish: {
             kind: WishKind.AddDish,
             order: { choices: [], dishId, pieces },
@@ -138,6 +145,6 @@ export async function submitDishForm(form: FormData): Promise<void> {
     redirect({ href: routes.cart, locale: await getLocale() });
 }
 
-export async function askCart(): Promise<CartAnswer> {
-    return readCartAgain();
+export async function askCart(owner: Id | null): Promise<CartAnswer> {
+    return (await refuseOther(owner)) ?? readCartAgain();
 }

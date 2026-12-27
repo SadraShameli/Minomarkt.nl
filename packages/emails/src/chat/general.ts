@@ -13,6 +13,7 @@ import {
     telegramText,
     type TelegramValues,
 } from '../lib/alert-texts.ts';
+import { fromPerson } from '../lib/dutch.ts';
 import { PAY_METHOD_NAMES } from '../lib/names.ts';
 import { untilExpired } from '../lib/useful.ts';
 import {
@@ -41,10 +42,10 @@ export const generalAlerts: readonly ChatMessage[] = [
         tell: ({ dish, name, realBuyer, stars, text }) => ({
             links: [toReviews()],
             paragraphs: [
-                `${stars} van 5 sterren van ${name || 'een bezoeker'}, ${
+                `${stars} van 5 sterren van ${fromPerson(name) || 'een bezoeker'}, ${
                     realBuyer ? 'een echte koper' : 'niet als koper herkend'
                 }.`,
-                ...(text === '' ? [] : [text]),
+                ...(text === '' ? [] : [fromPerson(text)]),
                 'Keur de beoordeling goed of af.',
             ],
             sign: Sign.Review,

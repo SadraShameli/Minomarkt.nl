@@ -15,6 +15,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { readOwnCustomer } from '~/features/account/server/own';
 import { SessionPlace } from '~/features/account/server/session-place';
 import { CartScreen } from '~/features/cart/page/on-demand';
 import { readToldCoupons } from '~/features/cart/server/cart-cookie';
@@ -63,17 +64,27 @@ export async function Cart({
 }: OuterBlockProps) {
     const { showsExtras, text, title } = Values.parse(block);
     const { blocks } = page;
-    const [favourites, links, loaded, menu, settings, t, told, trail] =
-        await Promise.all([
-            readFavourites(),
-            readPageLinks(),
-            loadCart(),
-            readMenu(),
-            readSettings(),
-            getTranslations(),
-            readToldCoupons(),
-            readPageBreadcrumb(page).then(trailOf),
-        ]);
+    const [
+        customer,
+        favourites,
+        links,
+        loaded,
+        menu,
+        settings,
+        t,
+        told,
+        trail,
+    ] = await Promise.all([
+        readOwnCustomer(),
+        readFavourites(),
+        readPageLinks(),
+        loadCart(),
+        readMenu(),
+        readSettings(),
+        getTranslations(),
+        readToldCoupons(),
+        readPageBreadcrumb(page).then(trailOf),
+    ]);
     const addressOf = (link: PageLink): string =>
         links[link]?.address ?? USUAL_ADDRESSES[link];
     const ordering = isProblem(settings) ? null : settings.ordering;
@@ -94,6 +105,9 @@ export async function Cart({
                 <PartMessages parts={['cart']}>
                     <CartScreen
                         contactAddress={addressOf(PageLink.Contact)}
+                        customerId={
+                            isProblem(customer) ? null : customer.customer.id
+                        }
                         depositMode={ordering?.depositMode ?? DepositMode.Off}
                         favourites={favourites}
                         introduction={text}

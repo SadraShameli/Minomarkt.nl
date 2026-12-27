@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { pickupText } from '@minomarkt/emails/lib/dutch';
+import { fromPerson, pickupText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
@@ -142,7 +142,7 @@ async function askToPlace(
     }
     const { firstName, lastName } = asked.contact;
     return ask(scope, asker, order, [
-        `Bestelling voor ${`${firstName} ${lastName}`.trim()} van ${amountText(newCents)}.`,
+        `Bestelling voor ${fromPerson(`${firstName} ${lastName}`.trim())} van ${amountText(newCents)}.`,
         `Afhalen op ${pickupText(asked.pickup)}.`,
         asked.way === WayToPay.Cash
             ? 'De klant betaalt bij het afhalen.'

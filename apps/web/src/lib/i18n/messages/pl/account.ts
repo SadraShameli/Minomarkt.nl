@@ -124,6 +124,8 @@ export const account: Translated<typeof source> = {
         title: 'Konto',
     },
     frame: {
+        alreadySignedOut:
+            'Twoje konto było tu już wylogowane. Teraz zalogowane jest inne konto.',
         everything: 'Wszystko',
         kind: 'Rodzaj',
         navigation: {

@@ -8,6 +8,7 @@ import type {
     OwnPoints,
     PointsQuestion,
 } from '@minomarkt/shared/shapes/account';
+import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { cache } from 'react';
@@ -48,6 +49,27 @@ export async function whenSignedIn<Own>(
 }
 
 export const readOwnCustomer = cache(() => whenSignedIn(readCustomer));
+
+export async function readCustomerOf(
+    owner: Id,
+): Promise<MedusaCustomer | Refusal> {
+    const own = await readOwnCustomer();
+    if (isProblem(own)) {
+        return own;
+    }
+    return own.customer.id === owner ? own.customer : OTHER_OWNER;
+}
+
+export async function refusalForOther(
+    owner: Id | null,
+): Promise<Refusal | null> {
+    const own = owner === null ? null : await readCustomerOf(owner);
+    return own !== null &&
+        isProblem(own) &&
+        own.code !== ProblemCode.NotAllowed
+        ? own
+        : null;
+}
 
 export const readAllergensOnce = cache(() => readOwnAllergens());
 

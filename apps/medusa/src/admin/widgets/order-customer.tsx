@@ -61,7 +61,9 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
         <>
             <div className="flex flex-wrap items-center gap-2">
                 <Text size="small" weight="plus">
-                    {`${firstName} ${lastName}`.trim() || t('order.erased')}
+                    <bdi>
+                        {`${firstName} ${lastName}`.trim() || t('order.erased')}
+                    </bdi>
                 </Text>
                 {marketingRefused && (
                     <Badge size="2xsmall">{t('order.marketingRefused')}</Badge>
@@ -115,9 +117,9 @@ function Customer({ order }: { readonly order: OrderForStaff }) {
                 )}
                 {collector !== null && (
                     <Fact label={t('order.collector')}>
-                        {[collector.name, collector.phone]
-                            .filter(Boolean)
-                            .join(BETWEEN)}
+                        <bdi>{collector.name}</bdi>
+                        {collector.phone !== '' &&
+                            `${BETWEEN}${collector.phone}`}
                     </Fact>
                 )}
                 <Fact label={t('order.origin')}>

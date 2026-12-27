@@ -8,6 +8,7 @@ import {
     Text,
     toast,
 } from '@medusajs/ui';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { useQuery } from '@tanstack/react-query';
 import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -149,7 +150,7 @@ function FoundData({
                                     htmlFor={`${form}-${order.id}`}
                                     size="small"
                                 >
-                                    #{order.number} {order.name}
+                                    #{order.number} <bdi>{order.name}</bdi>
                                     {order.isOpen && ` · ${t('data.open')}`}
                                 </Label>
                             </li>
@@ -162,7 +163,7 @@ function FoundData({
                     {t('data.samePhone', {
                         orders: samePhone
                             .map((order) =>
-                                `#${order.number} ${order.name}`.trim(),
+                                `#${order.number} ${fromPerson(order.name)}`.trim(),
                             )
                             .join(', '),
                     })}

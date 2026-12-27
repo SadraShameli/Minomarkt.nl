@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { PageOf } from '~/features/account/frame/page-owner';
 import { OrderAgainButton, OrderAgainFromLink } from '~/features/order-again';
 
 const { showMessage, submitOrderAgain } = vi.hoisted(() => ({
@@ -51,13 +52,14 @@ it('uses the same key again when no answer came', async () => {
 });
 
 it('stays on the page while it is unknown what happened', async () => {
-    submitOrderAgain.mockResolvedValue(false);
+    const text = 'Er ging iets mis. Probeer het opnieuw.';
+    submitOrderAgain.mockResolvedValue(text);
     render(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
     fireEvent.click(screen.getByRole('button'));
     await waitFor(() =>
         expect(showMessage).toHaveBeenCalledExactlyOnceWith({
             kind: 'error',
-            text: 'Er ging iets mis. Probeer het opnieuw.',
+            text,
         }),
     );
     expect(assign).not.toHaveBeenCalled();
@@ -89,4 +91,19 @@ it('knows a link that is loaded again before the answer', async () => {
     );
     expect(second).toBe(first);
     expect(later).not.toBe(first);
+});
+
+it('says whose page it stands on', async () => {
+    submitOrderAgain.mockResolvedValue(true);
+    render(
+        <PageOf customerId="cus_1">
+            <OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>
+        </PageOf>,
+    );
+    fireEvent.click(screen.getByRole('button'));
+    await waitFor(() =>
+        expect(submitOrderAgain).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ owner: 'cus_1' }),
+        ),
+    );
 });

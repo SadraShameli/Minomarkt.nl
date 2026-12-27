@@ -48,7 +48,9 @@ export function Row({
                 <dt>{label}</dt>
             </Text>
             <Text asChild size="small">
-                <dd>{children}</dd>
+                <dd>
+                    <bdi>{children}</bdi>
+                </dd>
             </Text>
         </div>
     );

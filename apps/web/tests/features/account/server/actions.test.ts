@@ -8,29 +8,36 @@ import {
     detailsOf,
 } from '~/features/account/details/schema';
 import {
+    submitAllergens,
+    submitClaim,
     submitDetails,
     submitGoogleEnd,
     submitPasswordChange,
     submitPrivacy,
 } from '~/features/account/server/actions';
 
-const { keepSession, shop } = vi.hoisted(() => ({
+const { keepSession, readSession, shop } = vi.hoisted(() => ({
     keepSession: vi.fn(),
+    readSession: vi.fn(),
     shop: {
         addAddress: vi.fn(),
         askEmailChange: vi.fn(),
         askPrivacy: vi.fn(),
         changeAddress: vi.fn(),
         changePassword: vi.fn(),
+        claimOrders: vi.fn(),
         disconnectGoogle: vi.fn(),
         findAddress: vi.fn(),
         readAccount: vi.fn(),
         readAddresses: vi.fn(),
+        readCustomer: vi.fn(),
+        saveAllergens: vi.fn(),
         saveDetails: vi.fn(),
     },
 }));
 
 vi.mock('~/features/account/server/start-session', () => ({ keepSession }));
+vi.mock('~/server/session', () => ({ clearSession: vi.fn(), readSession }));
 vi.mock('~/server/shop', () => shop);
 
 const ACCOUNT = {
@@ -53,6 +60,8 @@ function save(changes: Partial<DetailsEntry> = {}, owner = 'cus_1') {
 beforeEach(() => {
     vi.resetAllMocks();
     shop.readAccount.mockResolvedValue(ACCOUNT);
+    readSession.mockResolvedValue('invented-token');
+    shop.readCustomer.mockResolvedValue({ customer: { id: 'cus_1' } });
     shop.readAddresses.mockResolvedValue({ addresses: [] });
     for (const call of [
         shop.addAddress,
@@ -187,5 +196,30 @@ describe('password and Google', () => {
         expect(shop.changePassword).not.toHaveBeenCalled();
         expect(shop.disconnectGoogle).not.toHaveBeenCalled();
         expect(shop.askPrivacy).not.toHaveBeenCalled();
+    });
+});
+
+describe('allergens and earlier orders', () => {
+    const WISH = { consent: false } as const;
+    const CLAIM = { key: 'invented-key' };
+
+    it('are those of the customer of the page', async () => {
+        shop.saveAllergens.mockResolvedValue({ allergens: [] });
+        shop.claimOrders.mockResolvedValue({ linkSent: true });
+        await submitAllergens(WISH, 'cus_1');
+        await submitClaim(CLAIM, 'cus_1');
+        expect(shop.saveAllergens).toHaveBeenCalledExactlyOnceWith(WISH);
+        expect(shop.claimOrders).toHaveBeenCalledExactlyOnceWith(CLAIM);
+    });
+
+    it.each([
+        ['somebody else', ProblemCode.ChangedMeanwhile, 'invented-token'],
+        ['nobody', ProblemCode.NotAllowed, null],
+    ])('change nothing when %s is signed in', async (_, code, token) => {
+        readSession.mockResolvedValue(token);
+        expect(await submitAllergens(WISH, 'cus_2')).toMatchObject({ code });
+        expect(await submitClaim(CLAIM, 'cus_2')).toMatchObject({ code });
+        expect(shop.saveAllergens).not.toHaveBeenCalled();
+        expect(shop.claimOrders).not.toHaveBeenCalled();
     });
 });

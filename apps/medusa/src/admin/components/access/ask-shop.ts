@@ -1,5 +1,7 @@
 import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
+import { pagePerson } from './page-person';
+
 export type ShopAnswer =
     | { readonly answer: unknown; readonly isDone: true }
     | { readonly isDone: false; readonly problem: ShopProblem | null };
@@ -28,9 +30,8 @@ export async function askShop(
         readonly method?: 'DELETE' | 'GET' | 'POST';
     } = {},
 ): Promise<ShopAnswer> {
-    const response = await fetch(address, {
+    const response = await pagePerson.ask(address, {
         body: body === undefined ? undefined : JSON.stringify(body),
-        credentials: 'include',
         headers: {
             ...(body !== undefined && { 'content-type': 'application/json' }),
             ...(actionKey !== undefined && { 'x-action-key': actionKey }),

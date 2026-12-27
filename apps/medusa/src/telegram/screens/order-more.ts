@@ -2,6 +2,7 @@ import { ActionCode, ScreenCode } from '@minomarkt/emails/chat/buttons';
 import { italic, type Line } from '@minomarkt/emails/chat/markup';
 import { ButtonText, Sign } from '@minomarkt/emails/chat/texts';
 import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
+import { fromPerson } from '@minomarkt/emails/lib/dutch';
 import { fullName } from '@minomarkt/emails/lib/values';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import {
@@ -113,7 +114,7 @@ export function orderMoreScreen(
     const name = isFinished(order) ? '' : fullName(contact);
     const lines: Line[] = [
         ...timingLines(order),
-        ...(name === '' ? [] : [name]),
+        ...(name === '' ? [] : [fromPerson(name)]),
         [italic(ONLY_FOR_YOU)],
     ];
     return {

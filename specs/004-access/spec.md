@@ -22,6 +22,9 @@ It is part of the foundation. The pages for settings, staff and the log are P28.
 6. **Given** an address that a Medusa update or a plugin adds, **When** anybody opens it, **Then** it is refused until someone puts it on the list.
 7. **Given** a user of Medusa without a row in `staff_member`, **When** they sign in, **Then** they reach nothing.
 8. **Given** a dashboard that stays open, **When** the session ended elsewhere or somebody else signed in, and the person comes back to it, **Then** the page closes and asks to sign in; when a field was changed, it says so first and reloads only on the button.
+9. **Given** a dashboard that stays in view, such as the order board on a tablet, **When** the session ends, **Then** the first question that the shop refuses closes the page in the same way, and the page asks nothing more. Ticks and filters on the order board and the print queue are nothing to lose, so they do not keep the page open.
+10. **Given** a page of one staff member, **When** somebody else signs in in another tab, **Then** nothing that the first page asks is done or logged under the name of the second, and the page closes. Every question of our own screens names the person of the page, in one place (`page-person.ts`), and the guard compares it with the session. Medusa's own screens name nobody: they close as soon as the page looks or one of our questions is refused, but a press in between still counts for whoever is signed in.
+11. **Given** a session of 10 hours ago, **When** something uses it, **Then** it is over, also when a page asked on by itself all that time. Medusa keeps the stored session longer at every question, so the shop counts from the sign-in.
 
 ### Story 2: Confirm once (P1)
 

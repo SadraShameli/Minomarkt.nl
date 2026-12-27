@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
@@ -13,6 +14,7 @@ import {
     type SubmitEvent,
     useEffect,
     useEffectEvent,
+    useLayoutEffect,
     useRef,
     useState,
     useSyncExternalStore,
@@ -110,6 +112,7 @@ export interface CheckoutFormProps {
     readonly card: CardSettings | null;
     readonly collector: Collector;
     readonly contactUrl: string;
+    readonly customerId: Id | null;
     readonly firstCart: CartView;
     readonly firstPickup: PickupForCart;
     readonly loaded: CartAnswer;
@@ -130,8 +133,8 @@ function keptWay({
     return way === WayToPay.Cash ? way : method;
 }
 
-function draftedWay() {
-    const { method = null, way } = readDraft();
+function draftedWay(customerId: Id | null) {
+    const { method = null, way } = readDraft(customerId);
     return way && keptWay({ method, way });
 }
 
@@ -169,6 +172,7 @@ export function CheckoutForm({
     card,
     collector,
     contactUrl,
+    customerId,
     firstCart,
     firstPickup,
     loaded,
@@ -196,6 +200,7 @@ export function CheckoutForm({
                         replaceMessages(MessageSource.Checkout, lost);
                     }
                 },
+                owner: customerId,
                 save: saveDetails,
             }),
     );
@@ -221,7 +226,7 @@ export function CheckoutForm({
     );
     const drafted = useSyncExternalStore(
         neverChanges,
-        draftedWay,
+        () => draftedWay(customerId),
         () => undefined,
     );
     const [isDraftTaken, setIsDraftTaken] = useState(false);
@@ -248,7 +253,7 @@ export function CheckoutForm({
     const begin = useEffectEvent((): void => {
         store.take(loaded);
         measureBeginCheckout(firstCart);
-        const draft = readDraft();
+        const draft = readDraft(customerId);
         const { pickup: typedTime, ...typed } = draft;
         for (const [name, value] of Object.entries(typed)) {
             if (Object.hasOwn(getValues(), name)) {
@@ -266,6 +271,11 @@ export function CheckoutForm({
         };
         saver.choose({ ...missing, ...draft });
     });
+
+    useLayoutEffect(
+        () => store.standOnPageOf(customerId),
+        [customerId, store],
+    );
 
     useEffect(() => {
         begin();
@@ -370,6 +380,7 @@ export function CheckoutForm({
             expectedTotalCents: agreed.totalCents,
             key: key.current,
             method: payment.method,
+            owner: customerId,
             pickup: chosenTime,
             pickupConfirmed,
             way: payment.way,

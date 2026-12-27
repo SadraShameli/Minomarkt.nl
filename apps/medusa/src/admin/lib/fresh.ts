@@ -9,7 +9,7 @@ export const LIVE_QUERY = { networkMode: 'always', retry: false } as const;
 
 export const ASKS_AGAIN = {
     refetchInterval: LIVE_MS,
-    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: 'always',
 } as const;
 
 export function useIsOld(updatedAt: number, everyMs: number | null): boolean {
@@ -21,6 +21,9 @@ export function useIsOld(updatedAt: number, everyMs: number | null): boolean {
         }
         let wasOld = false;
         const timer = setInterval(() => {
+            if (document.visibilityState !== 'visible') {
+                return;
+            }
             const isOld = Date.now() - updatedAt > everyMs * TURNS_MISSED;
             if (isOld && wasOld) {
                 setOldAt(updatedAt);
