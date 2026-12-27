@@ -151,7 +151,7 @@ The numbers stand in `packages/shared/src/limits.ts`. What happens without a cou
 | Commands for: both reports | `report morning`, `evening`, `report.ts` | `test` shows the report and which chats would get it | built |
 | Commands for: forms | `requests recent`, `show`, `requests.ts` | Only reads | built |
 | Commands for: Google menu | `google-menu`, `google-menu.ts` | `test` prints the menu without calling Google | built |
-| Commands for: legal texts | `content:legal`, `command.ts` | `test` | built |
+| Commands for: legal texts | None: the owner edits both pages in Payload (C57) | none | different on purpose |
 | Commands for: points correction | `points correct`, `points.ts` | `test` | built |
 | Commands for: expiry and figures | `points expire`, `points figures`, `points.ts` | `test`; figures only reads | built |
 | Commands for: all mails as a test | `mails list`, `send`, `export`, `mails.ts` | `test`, or `export` to files | built |

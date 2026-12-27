@@ -186,10 +186,10 @@ Each command is one file in `scripts/shop/`, with its test next to it, and only 
   - Lines: "Commands for": Telegram commands and webhook, screens as text
   - Waits for: P28-T030, P17-T011, P17-T014, P17-T020 to P17-T025, P17-T029 to P17-T031
   - Done when: all 33 screens can be written as text, with the role of the named person
-- [x] **P28-T037** [P] **Content.** `shop/apps/web/src/content/tools/legal-texts.ts`, `photos.ts`, `legal-texts.test.ts`, `photos.test.ts`, and the three script names for the lead.
-  - Lines: "Commands for": content upgrade, legal texts, photos
+- [x] **P28-T037** [P] **Content.** `shop/apps/web/src/content/tools/photos.ts`, `photos.test.ts`, and the two script names for the lead.
+  - Lines: "Commands for": content upgrade, photos. Legal texts have no command: the owner edits them in Payload (C57)
   - Waits for: P06-T006, P06-T017, P23-T031
-  - Done when: `content:upgrade test` shows which changes wait, a text that the owner edited is never replaced, and `content:photos` can be stopped and goes on where it was
+  - Done when: `content:upgrade test` shows which changes wait, and `content:photos` can be stopped and goes on where it was
 
 ## Group G: Browser tests
 

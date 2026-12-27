@@ -60,8 +60,8 @@ Each task makes one export and one writer.
   - Waits for: P30-T006, P10-T006, P10-T012
   - Done when: group, dish and own price per dish give the same price as the old shop for every choice of every dish
 - [x] **P30-T009** Pages, articles, questions, quotes, logos, menus, designs and legal texts (row 6).
-  - Files: private `export/06`, `write/06`
-  - Holds: one mapping per block of the 26; drafts, passwords, planned dates; the two new legal texts of P29 take the place of the old ones
+  - Files: private `export/06`, `write/06`, `write/06-legal`, `write/legal`, `compare/06-legal`
+  - Holds: one mapping per block of the 26; drafts, passwords, planned dates; the two new legal texts of P29 take the place of the old ones, once, with their converter and comparison in the private folder (C57)
   - Lines: Pages, articles, questions, menus, photos with folders, menu designs, legal texts; Quotes, partner logos, preferred pickup times, personal refusal of measuring
   - Waits for: P30-T005, P30-T008, P29-T021
   - Done when: every text, link and photo of the old page is found back, and an unknown block stops the run

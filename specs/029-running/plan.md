@@ -12,7 +12,6 @@ shop/apps/medusa/        instrument.ts, src/workflows/running/, src/jobs/clean-u
 shop/apps/web/           src/instrumentation.ts, src/instrumentation-client.ts, src/app/global-error.tsx
 shop/infra/
 ├── release/             step.ts, publishable-key.ts
-├── legal/               services.ts, privacybeleid.html, cookiebeleid.html
 └── running.md           the guide for release, way back, restore and alarms
 shop/docker-compose.dokploy.yml, shop/docker-compose.production.yml
 ```
@@ -179,7 +178,7 @@ The periods stand in "How long data stays" of data-model.md; this table adds how
 
 An order that goes after 7 years takes along its payments, refunds, chargebacks, amounts, document, prints, notes, booking and coupon use. Its points entries stay without the link to the order as long as the account exists, so the balance stays right.
 
-**Outside the shop:** `services.ts` names per service what it gets, why, how long, in which country, and how old data goes there. Where a service has a setting for the period, the guide names it, and P30 checks it before the switch.
+**Outside the shop:** the privacy page in Payload names per service what it gets, why, how long and in which country (C57). Where a service has a setting for the period, the guide names it, and P30 checks it before the switch.
 
 ## Slow pages
 
@@ -213,5 +212,5 @@ The mode of P01 decides what may leave. This part checks that every outgoing cal
 | C26 | Own programs and scripts on Bun or Bash |
 | C40, C47 | Copies as the owner's other projects make them, by Dokploy; no second server |
 | C27, C32 | Only invented values in the repository; history stays |
-| C27, decision on "je" | The privacy and cookie texts of T021 say "je". The cookie notice and the cookie list are P26's, also in "je" |
+| C27, decision on "je" | The privacy and cookie texts of T021 say "je". They stand in Payload, not in the code (C57). The cookie notice and the cookie list are P26's, also in "je" |
 | C31 | The checks send no statistics |

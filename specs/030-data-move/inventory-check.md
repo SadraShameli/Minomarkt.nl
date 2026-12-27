@@ -2,7 +2,7 @@
 
 **Read on**: 27 December 2026, in the code of `nextjs-shop-build` at `fd3d56c2` | **By reading only** (C49): nothing was started and no test was run.
 
-All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md), with the numbers of [coverage.md](../001-nextjs-shop/coverage.md). **No line is missing in the code.** 594 are built, 25 are different on purpose, 8 have their rules built and wait for the moved data, and 19 are the moved data itself. This closes the reading. The task closes after the round, the rehearsals and the owner's yes.
+All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md), with the numbers of [coverage.md](../001-nextjs-shop/coverage.md). **No line is missing in the code.** 593 are built, 26 are different on purpose, 8 have their rules built and wait for the moved data, and 19 are the moved data itself. This closes the reading. The task closes after the round, the rehearsals and the owner's yes.
 
 ## How it was read
 
@@ -778,7 +778,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md), with the numbe
 | 844 | Commands for: both reports | `M/scripts/shop/report.ts` | built | `scripts/shop/report.test.ts` |
 | 845 | Commands for: forms | `M/scripts/shop/requests.ts` | built | **look** |
 | 846 | Commands for: Google menu | `M/scripts/shop/google-menu.ts` | built | `scripts/shop/report.test.ts` |
-| 847 | Commands for: legal texts | `W/content/tools/command.ts` | built | **look** |
+| 847 | Commands for: legal texts | none: the owner edits both pages in Payload (C57) | different on purpose | none |
 | 848 | Commands for: points correction | `M/scripts/shop/points.ts` | built | **look** |
 | 849 | Commands for: expiry and figures | `M/scripts/shop/points.ts` | built | **look** |
 | 850 | Commands for: all mails as a test | `M/scripts/shop/mails.ts` | built | `scripts/shop/mails.test.ts` |

@@ -99,7 +99,7 @@ Two parts never change the same file. The first column belongs to the second; th
 | Dashboard texts in Dutch | Each part, own file in `admin/i18n/` | P03 makes them empty |
 | Widgets on Medusa's order page | P16 | Printing (P18) and messages (P20) deliver a section |
 | Widgets on Medusa's customer page | P21 | |
-| The two legal texts and the list of services in them | P29-T021 | The cookie notice and the cookie list are P26's. Both say "je" |
+| The two legal texts and the list of services in them | P29-T021; P30-T009 puts them in Payload once (C57) | The cookie notice and the cookie list are P26's. Both say "je" |
 | `.github/workflows/` | The old deploy, P30 | |
 
 ## Exact waits

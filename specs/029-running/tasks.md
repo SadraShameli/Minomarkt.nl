@@ -126,11 +126,11 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Joined: `forget-card` and `forget-messages` of P17, orders, carts, guests, loose addresses, `forgetReceiver`, `clearOldContent`, the site's `POST /internal/clean-up`, requests, signups, stock alerts, privacy requests, links, confirmations, Telegram's sessions and messages, measuring, Mollie's messages, errors of copies, search words, report files, turns of jobs and the action log
   - Stays, with the reason: `message_refusal` and `blocked_address` hold a keyed hash and must keep working; `review` until the customer asks; `points_entry`, `customer_profile` and `saved_dish` as long as the account; `coupon_rule` as long as the coupon; `staff_member` and `staff_account`, so the log keeps the name; `telegram_chat` as long as the chat is used
 - [x] **P29-T021** [P] Write the list of services and the two legal texts.
-  - Files: `infra/legal/{services.ts,privacybeleid.html,cookiebeleid.html}`
+  - Files: private `write/legal/{privacybeleid,cookiebeleid}.html`; the move puts them into Payload once (C57). The privacy page itself is the list of services
   - Holds: the privacy text and the cookie text, both in "je". The cookie notice and the cookie list are P26's. From the current texts in `deployment/legal`, brought to the new shop: Mollie, Lettermint, Brevo, Bird, Telegram, Google with each of its services, Microsoft, Algolia, Sentry, Postcode.eu, the hosting and the second server; for each the data, purpose, period, country and link; the periods of C20; right to see, change and erase; the saved allergens with their consent, also the ones that moved and are asked once; Dutch with "je". Services that stop are out: WPMU DEV and the hosting of the old shop
   - Lines: FR-072, FR-071
   - Waits for: nothing
-  - Done when: every outside service in technical-direction.md stands in both list and text, and each fact has its source in the pull request. The owner reads it before the switch
+  - Done when: every outside service in technical-direction.md stands in the privacy text, and each fact has its source in the pull request. The owner reads it before the switch
 
 ## Slow pages
 

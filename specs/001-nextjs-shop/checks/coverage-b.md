@@ -53,7 +53,7 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-069 | `M/telegram/access.ts`, `M/modules/staff/access/print-station.ts` | built | Linked person and approved chat. Own key per station, kept as a hash, can be withdrawn |
 | FR-070 | `W/content/hooks/check-photo.ts` | built | Kind read from the content, size limit, written again as WebP without hidden data, scripts taken out of SVG. An order opens with its own key or the account Everybody else gets "not found". |
 | FR-071 | `M/workflows/running/clean-up/` | built | Orders 7 years, requests 1 year, technical data 90 days, also Telegram, prints and the site. Dokploy keeps 48 hourly and 30 nightly copies of the databases and 14 of the photos (C47), see `infra/running.md`. Periods at other services are set by hand, see `infra/running.md` |
-| FR-072 | `infra/legal/` | built | All 19 services of `services.ts` stand in the privacy text, and both texts say "je". Payload gets them with `legal-texts.ts` |
+| FR-072 | The two pages in Payload; the texts stand with the private scripts until the move | written, comes with the move | The privacy page names every outside service and is the list of them. Both texts say "je". The move puts them there once, with a comparison; then the owner edits them (C57) |
 | FR-073 | `shop/CLAUDE.md`, GitHub's push protection | built | Only invented values stand in the repository, and GitHub itself refuses a push with a real key. No search of our own (C56) |
 | FR-074 | private scripts | open | See above |
 | FR-075 | private scripts | open | Base ticked, most kinds missing |
