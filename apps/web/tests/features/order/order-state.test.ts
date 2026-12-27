@@ -340,7 +340,8 @@ describe('waiting for a payment', () => {
     it('promises no mail without an address', () => {
         const view = exampleOf(OrderRow.PaymentOpen);
         const contact = { ...view.contact, email: null };
-        expect(orderState({ ...view, contact }, around).text).toBe(
+        const unreachable = { ...view, contact, messagesBy: null };
+        expect(orderState(unreachable, around).text).toBe(
             'Zodra je betaling binnen is, bevestigen we je bestelling op deze pagina.',
         );
     });
