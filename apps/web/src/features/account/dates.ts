@@ -4,19 +4,30 @@ import { LANGUAGES, type Locale } from '@minomarkt/shared/values/locale';
 
 import type { AccountTexts } from './account-texts';
 
-interface PickupDay {
+interface AskedDay {
     readonly day: Day;
     readonly locale: Locale;
-    readonly today: Day;
 }
 
-export function pickupDayText(
+export interface PickupDayTexts {
+    readonly day: Day;
+    readonly now: string;
+    readonly other: string;
+    readonly today: string;
+}
+
+export function pickupDayTexts(
     t: AccountTexts,
-    { day, locale, today }: PickupDay,
-): string {
-    if (day === today) {
-        return t('orders.today');
-    }
+    { day, locale }: AskedDay,
+    sentence: (day: string) => string = (text) => text,
+): PickupDayTexts {
     const text = dayWithoutYearText(day, locale);
-    return `${text.charAt(0).toLocaleUpperCase(LANGUAGES[locale].tag)}${text.slice(1)}`;
+    return {
+        day,
+        now: new Date().toISOString(),
+        other: sentence(
+            `${text.charAt(0).toLocaleUpperCase(LANGUAGES[locale].tag)}${text.slice(1)}`,
+        ),
+        today: sentence(t('orders.today')),
+    };
 }

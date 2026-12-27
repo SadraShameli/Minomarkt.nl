@@ -1,4 +1,4 @@
-import { dayOf, timeOf } from '@minomarkt/shared/dates';
+import { timeOf } from '@minomarkt/shared/dates';
 import { dateText } from '@minomarkt/shared/format';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -18,7 +18,7 @@ import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
-import { pickupDayText } from '~/features/account/dates';
+import { pickupDayTexts } from '~/features/account/dates';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import {
     accountAddress,
@@ -26,6 +26,7 @@ import {
 } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import { orderNumberText } from '~/features/account/order-number';
+import { PickupDay } from '~/features/account/pickup-day';
 import {
     OrderAmounts,
     type OrderAround,
@@ -149,11 +150,12 @@ function OrderOpening({ order, state }: OrderPartProps) {
                             <Digits>{pickupClockText(pickup, locale)}</Digits>
                         </p>
                         <p className="self-start text-[16px] leading-[1.3] font-bold desktop:text-[20px]">
-                            {pickupDayText(t, {
-                                day: pickup.day,
-                                locale,
-                                today: dayOf(new Date()),
-                            })}
+                            <PickupDay
+                                {...pickupDayTexts(t, {
+                                    day: pickup.day,
+                                    locale,
+                                })}
+                            />
                         </p>
                     </Enter>
                 )}

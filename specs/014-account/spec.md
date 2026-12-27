@@ -47,7 +47,7 @@ This file says what the part does, every state and every text. It points to the 
 
 ### 4. Orders (P1)
 
-1. **Given** a customer with an order for today, **When** they open the account, **Then** the overview starts with its day, time, state and "Volg bestelling".
+1. **Given** a customer with an order for today, **When** they open the account, **Then** the overview starts with its day, time, state and "Volg bestelling". The browser chooses between "Vandaag" and the date, so a page that stays open is right after midnight.
 2. **Given** an unpaid order that can still be paid, **When** they look at the overview, the list or the order, **Then** "Nu betalen" is there.
 3. **Given** a number or part of the name of a dish, **When** they search, **Then** only their own orders with it are shown, and the address can be kept.
 4. **Given** the number of another person's order, **When** it is opened, **Then** the page says "Bestelling niet gevonden", the same as for a number that does not exist.
