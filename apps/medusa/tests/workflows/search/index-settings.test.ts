@@ -1,11 +1,14 @@
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import { AlgoliaOptions } from '~/modules/algolia/put-settings';
 import { COMPOUNDS } from '~/workflows/search/compounds';
 import {
-    ALGOLIA_OPTIONS,
+    algoliaOptionsFor,
     EXACT_WORDS,
 } from '~/workflows/search/index-settings';
+
+const ALGOLIA_OPTIONS = algoliaOptionsFor(Locale.Dutch);
 
 function partsOf(wanted: string): string[] | undefined {
     return COMPOUNDS.find(({ word }) => word === wanted)?.decomposition;
@@ -65,7 +68,23 @@ describe('the settings of the list at Algolia', () => {
     });
 
     it('are accepted by our own provider', () => {
-        expect(AlgoliaOptions.parse(ALGOLIA_OPTIONS)).toEqual(ALGOLIA_OPTIONS);
+        for (const language of LOCALES) {
+            const options = algoliaOptionsFor(language);
+            expect(AlgoliaOptions.parse(options)).toEqual(options);
+        }
+    });
+
+    it('take the words of their own language', () => {
+        const { compounds, settings, synonyms } = algoliaOptionsFor(
+            Locale.Turkish,
+        );
+        expect(settings).toMatchObject({
+            indexLanguages: ['tr'],
+            queryLanguages: ['tr'],
+        });
+        expect(settings).not.toHaveProperty('decompoundedAttributes');
+        expect(compounds).toEqual([]);
+        expect(synonyms).toEqual([]);
     });
 });
 

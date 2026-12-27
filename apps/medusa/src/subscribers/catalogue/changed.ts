@@ -4,6 +4,7 @@ import {
     ProductCategoryWorkflowEvents,
     ProductTagWorkflowEvents,
     ProductWorkflowEvents,
+    TranslationWorkflowEvents,
 } from '@medusajs/framework/utils';
 import { z } from 'zod';
 
@@ -13,6 +14,7 @@ import {
     dishesWithStockLevel,
 } from '~/workflows/catalogue/affected-dishes';
 import { readSubjects, sendDishChanged } from '~/workflows/catalogue/subjects';
+import { touchedByTranslation } from '~/workflows/catalogue/translated-dishes';
 
 const Changed = z.object({ id: z.string() });
 
@@ -23,6 +25,12 @@ const CATEGORY_EVENTS: ReadonlySet<string> = new Set([
     ProductCategoryWorkflowEvents.DELETED,
     ProductCategoryWorkflowEvents.UPDATED,
 ]);
+
+const TRANSLATION_EVENTS: readonly string[] = [
+    TranslationWorkflowEvents.CREATED,
+    TranslationWorkflowEvents.DELETED,
+    TranslationWorkflowEvents.UPDATED,
+];
 
 const ofProduct: FindProducts = async (_scope, id) => [id];
 
@@ -45,16 +53,21 @@ const SOURCES = new Map<string, FindProducts>([
 ]);
 
 const listener = listen(
-    [...SOURCES.keys()],
+    [...SOURCES.keys(), ...TRANSLATION_EVENTS],
     'catalogue/changed',
     async ({ content, event, scope }) => {
         const { id } = Changed.parse(content);
-        const productIds = (await SOURCES.get(event)?.(scope, id)) ?? [];
+        const { categoryIds, productIds } = TRANSLATION_EVENTS.includes(event)
+            ? await touchedByTranslation(scope, id)
+            : {
+                  categoryIds: CATEGORY_EVENTS.has(event) ? [id] : [],
+                  productIds: (await SOURCES.get(event)?.(scope, id)) ?? [],
+              };
         await sendDishChanged(
             scope,
             await readSubjects(scope, productIds, { withDeleted: true }),
             undefined,
-            CATEGORY_EVENTS.has(event) ? [id] : [],
+            categoryIds,
         );
     },
 );

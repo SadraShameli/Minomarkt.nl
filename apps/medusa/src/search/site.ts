@@ -1,22 +1,27 @@
 import { container } from '@medusajs/framework';
 import { defineSearchIndex } from '@medusajs/framework/utils';
 import { ShopEvent } from '@minomarkt/shared/events';
+import { LOCALES } from '@minomarkt/shared/values/locale';
 
 import {
     fillList,
     followDishes,
     LIST_FIELDS,
-    SearchList,
 } from '~/workflows/search/fill-list';
-import { ALGOLIA_OPTIONS } from '~/workflows/search/index-settings';
+import { algoliaOptionsFor } from '~/workflows/search/index-settings';
+import { SITE_LISTS } from '~/workflows/search/search-lists';
 
-export default defineSearchIndex({
-    name: SearchList.Site,
-    entity: 'product',
-    provider: 'algolia',
-    fields: LIST_FIELDS,
-    settings: { provider_options: { algolia: ALGOLIA_OPTIONS } },
-    events: [ShopEvent.DishChanged],
-    consume: (event) => followDishes(container, event),
-    seed: (context) => fillList(container, SearchList.Site, context),
-});
+export default LOCALES.map((language) =>
+    defineSearchIndex({
+        name: SITE_LISTS[language],
+        entity: 'product',
+        provider: 'algolia',
+        fields: LIST_FIELDS,
+        settings: {
+            provider_options: { algolia: algoliaOptionsFor(language) },
+        },
+        events: [ShopEvent.DishChanged],
+        consume: (event) => followDishes(container, event, language),
+        seed: (context) => fillList(container, SITE_LISTS[language], context),
+    }),
+);

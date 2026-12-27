@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { Locale } from '../values/locale.ts';
 import {
     DepositMode,
     PayMethod,
@@ -180,7 +181,7 @@ export const SiteSettings = z.object({
         enabled: z.boolean(),
         appId: z.string(),
         searchKey: z.string(),
-        listName: Id.nullable(),
+        listNames: z.partialRecord(z.enum(Locale), Id).default({}),
     }),
     keys: z.object({
         googleMapsKey: z.string(),

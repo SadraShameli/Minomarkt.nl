@@ -26,7 +26,10 @@ import {
     isSmsOn,
     readConfirmationWays,
 } from '~/modules/system/settings/services-on';
-import { readSearchList } from '~/workflows/search/read-search-list';
+import {
+    type ListNames,
+    readSearchLists,
+} from '~/workflows/search/read-search-lists';
 
 interface StoredMethod extends Pick<ApplicationMethodDTO, 'type'> {
     readonly value?: number | null;
@@ -88,23 +91,23 @@ async function readWelcome(
     };
 }
 
-async function readListName(
+async function readListNames(
     scope: MedusaContainer,
     { enabled }: SearchSettings,
-): Promise<string | null> {
+): Promise<ListNames> {
     if (!enabled) {
-        return null;
+        return {};
     }
     try {
-        return (await readSearchList(scope)) ?? null;
+        return await readSearchLists(scope);
     } catch (error) {
         scope
             .resolve(ContainerRegistrationKeys.LOGGER)
             .error(
-                'The name of the search list cannot be read.',
+                'The names of the search lists cannot be read.',
                 error instanceof Error ? error : undefined,
             );
-        return null;
+        return {};
     }
 }
 
@@ -151,9 +154,9 @@ export async function readSiteSettings(
         isSmsOn(now),
         readConfirmationWays(now),
     ]);
-    const [offer, listName] = await Promise.all([
+    const [offer, listNames] = await Promise.all([
         readWelcome(scope, welcome),
-        readListName(scope, search),
+        readListNames(scope, search),
     ]);
     return SiteSettings.parse({
         company,
@@ -170,7 +173,7 @@ export async function readSiteSettings(
             stockAlertConfirm: messages.kinds[MessageKind.StockAlertConfirm],
         },
         google,
-        search: { ...search, listName },
+        search: { ...search, listNames },
         keys: {
             ...keys,
             googleMapsKey: mapsKey.ok ? mapsKey.value : '',

@@ -6,6 +6,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { refreshSearch, statusOf } from '~/workflows/search/refresh-search';
+import { SEARCH_LISTS } from '~/workflows/search/search-lists';
 
 const { raised } = vi.hoisted(() => ({ raised: vi.fn() }));
 
@@ -59,16 +60,15 @@ beforeEach(() => {
 });
 
 describe('refreshing the search', () => {
-    it('makes both lists again, one after the other', async () => {
+    it('makes every list again, one after the other', async () => {
         await expect(refresh()).resolves.toEqual({
             failed: [],
-            rebuilt: ['dishes', 'site'],
+            rebuilt: SEARCH_LISTS,
             refused: [],
         });
-        expect(reindex.mock.calls).toEqual([
-            [{ index: 'dishes' }],
-            [{ index: 'site' }],
-        ]);
+        expect(reindex.mock.calls).toEqual(
+            SEARCH_LISTS.map((index) => [{ index }]),
+        );
         expect(raised).not.toHaveBeenCalled();
     });
 
@@ -80,7 +80,7 @@ describe('refreshing the search', () => {
         });
         await expect(refresh()).resolves.toEqual({
             failed: [],
-            rebuilt: ['dishes'],
+            rebuilt: SEARCH_LISTS.filter((list) => list !== 'site'),
             refused: [{ found: 3, list: 'site', present: 100 }],
         });
         expect(raised).toHaveBeenCalledExactlyOnceWith(
@@ -99,7 +99,7 @@ describe('refreshing the search', () => {
         });
         await expect(refresh()).resolves.toEqual({
             failed: [{ error: 'Error 403', list: 'dishes', status: 403 }],
-            rebuilt: ['site'],
+            rebuilt: SEARCH_LISTS.filter((list) => list !== 'dishes'),
             refused: [],
         });
         expect(error).toHaveBeenCalledTimes(1);

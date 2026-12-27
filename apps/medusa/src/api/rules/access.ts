@@ -86,7 +86,6 @@ export const access: PartRules = {
                 'core:settings-nav:/settings/secret-api-keys',
                 'core:settings-nav:/settings/store',
                 'core:settings-nav:/settings/tax-regions',
-                'core:settings-nav:/settings/translations',
                 'core:settings-nav:/settings/users',
                 'core:settings-nav:/settings/workflows',
             ),
@@ -94,7 +93,10 @@ export const access: PartRules = {
         },
         {
             roles: [Role.Staff],
-            widgets: hide('core:settings-nav:/settings/product-tags'),
+            widgets: hide(
+                'core:settings-nav:/settings/product-tags',
+                'core:settings-nav:/settings/translations',
+            ),
             zone: 'settings.sidebar',
         },
         {

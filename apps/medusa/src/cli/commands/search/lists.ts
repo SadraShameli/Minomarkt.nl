@@ -3,14 +3,20 @@ import { Modules } from '@medusajs/framework/utils';
 
 import algolia, { CHANGED_DOCUMENTS } from '~/integrations/algolia';
 import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
-import { fillList, SearchList } from '~/workflows/search/fill-list';
+import { fillList } from '~/workflows/search/fill-list';
+import { SEARCH_LISTS, SearchList } from '~/workflows/search/search-lists';
 
 export const LIST_NAMES = {
     [SearchList.Dishes]: 'Eigen zoeklijst',
     [SearchList.Site]: 'Zoeklijst bij Algolia',
+    [SearchList.SiteInEnglish]: 'Zoeklijst bij Algolia, Engels',
+    [SearchList.SiteInGerman]: 'Zoeklijst bij Algolia, Duits',
+    [SearchList.SiteInTurkish]: 'Zoeklijst bij Algolia, Turks',
+    [SearchList.SiteInArabic]: 'Zoeklijst bij Algolia, Arabisch',
+    [SearchList.SiteInPersian]: 'Zoeklijst bij Algolia, Perzisch',
+    [SearchList.SiteInPolish]: 'Zoeklijst bij Algolia, Pools',
+    [SearchList.SiteInUkrainian]: 'Zoeklijst bij Algolia, Oekraïens',
 } as const satisfies Readonly<Record<SearchList, string>>;
-
-export const LISTS = [SearchList.Dishes, SearchList.Site] as const;
 
 export type Filling = Parameters<typeof fillList>[2];
 
@@ -43,7 +49,7 @@ export async function changeLines(
     filling: Filling,
 ): Promise<string[]> {
     const lines: string[] = [];
-    for (const list of LISTS) {
+    for (const list of SEARCH_LISTS) {
         const { removed, written } = await countChanges(scope, list, filling);
         lines.push(
             `${LIST_NAMES[list]}: ${written} bijwerken, ${removed} verwijderen.`,
@@ -58,7 +64,7 @@ export async function syncLists(
 ): Promise<void> {
     const search = scope.resolve(Modules.SEARCH);
     if (dish !== undefined) {
-        for (const index of LISTS) {
+        for (const index of SEARCH_LISTS) {
             await search.reindex({ filters: { id: [dish] }, index });
         }
         return;

@@ -17,8 +17,8 @@ import {
     type SentCopy,
 } from '~/lib/outside-copy';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
-import { SearchList } from '~/workflows/search/fill-list';
 import { refreshSearch, statusOf } from '~/workflows/search/refresh-search';
+import { SEARCH_LISTS, SearchList } from '~/workflows/search/search-lists';
 
 const service = OutsideCopyService.Algolia;
 
@@ -62,7 +62,7 @@ async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
     });
     const faults: unknown[] = [];
     const missing: SearchList[] = [];
-    for (const index of [SearchList.Dishes, SearchList.Site]) {
+    for (const index of SEARCH_LISTS) {
         try {
             await scope.resolve(Modules.SEARCH).reindex({
                 index,

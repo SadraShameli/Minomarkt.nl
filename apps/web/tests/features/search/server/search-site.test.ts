@@ -70,7 +70,7 @@ function setSearch(values: object = {}): void {
         search: {
             appId: 'APP',
             enabled: true,
-            listName: 'test_site_v3',
+            listNames: { nl: 'test_site_v3' },
             searchKey: 'invented',
             ...values,
         },
@@ -169,9 +169,12 @@ describe('our own search takes over', () => {
 
     it.each([
         ['search is off', { enabled: false }],
-        ['there is no list', { listName: null }],
+        ['there is no list', { listNames: { tr: 'test_site_tr_v1' } }],
         ['there is no key', { searchKey: '' }],
-        ['the list is that of the live shop', { listName: 'live_site_v3' }],
+        [
+            'the list is that of the live shop',
+            { listNames: { nl: 'live_site_v3' } },
+        ],
     ])('when %s', async (_name, values) => {
         setSearch(values);
         await expect(searchSite('kip')).resolves.toEqual(OURS);

@@ -7,11 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import { readSiteSettings } from '~/workflows/settings/read/site-settings';
 
-const { readKey, readSearchList, saved } = vi.hoisted(() => {
+const { readKey, readSearchLists, saved } = vi.hoisted(() => {
     const saved: Record<string, Record<string, unknown>> = {};
     return {
         readKey: vi.fn(),
-        readSearchList: vi.fn(),
+        readSearchLists: vi.fn(),
         saved,
     };
 });
@@ -22,8 +22,8 @@ vi.mock('~/modules/system/settings/read', () => ({
         Settings[group].parse(saved[group] ?? {}),
 }));
 
-vi.mock('~/workflows/search/read-search-list', () => ({
-    readSearchList,
+vi.mock('~/workflows/search/read-search-lists', () => ({
+    readSearchLists,
 }));
 
 const logger = { error: vi.fn() };
@@ -70,7 +70,7 @@ beforeEach(() => {
     }
     saved.welcome = { enabled: true, promotionId: 'promo_1' };
     answerKeys({});
-    readSearchList.mockResolvedValue('test_site_v3');
+    readSearchLists.mockResolvedValue({ nl: 'test_site_v3' });
 });
 
 afterEach(() => {
@@ -159,7 +159,7 @@ describe('what leaves through the address of the site', () => {
                 'merchantAccountId',
                 'tagManagerId',
             ],
-            search: ['appId', 'enabled', 'listName', 'searchKey'],
+            search: ['appId', 'enabled', 'listNames', 'searchKey'],
             keys: [
                 'googleMapsKey',
                 'googleMapsPlaceId',
@@ -287,22 +287,22 @@ describe('the welcome offer', () => {
 });
 
 describe('the search list', () => {
-    it('gives the name of the list in use', async () => {
+    it('gives the names of the lists in use', async () => {
         const { search } = await readSiteSettings(makeScope());
-        expect(search.listName).toBe('test_site_v3');
+        expect(search.listNames).toEqual({ nl: 'test_site_v3' });
     });
 
     it('asks for no name when search is off', async () => {
         saved.search = { enabled: false };
         const { search } = await readSiteSettings(makeScope());
-        expect(search.listName).toBeNull();
-        expect(readSearchList).not.toHaveBeenCalled();
+        expect(search.listNames).toEqual({});
+        expect(readSearchLists).not.toHaveBeenCalled();
     });
 
     it('keeps the other settings when search does not answer', async () => {
-        readSearchList.mockRejectedValue(new Error('invented fault'));
+        readSearchLists.mockRejectedValue(new Error('invented fault'));
         const { pickup, search } = await readSiteSettings(makeScope());
-        expect(search.listName).toBeNull();
+        expect(search.listNames).toEqual({});
         expect(pickup.slotMinutes).toBe(15);
         expect(logger.error).toHaveBeenCalledOnce();
     });

@@ -4,6 +4,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { toEuros } from '@minomarkt/money';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import type { AlgoliaClick } from '@minomarkt/shared/shapes/measuring';
+import { StoredLocale } from '@minomarkt/shared/values/locale';
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import {
     OutsideCopyService,
@@ -17,7 +18,7 @@ import { z } from 'zod';
 
 import { fingerprintOf } from '~/lib/outside-copy';
 import { readSettings } from '~/modules/system/settings/read';
-import { readSearchList } from '~/workflows/search/read-search-list';
+import { readSearchLists } from '~/workflows/search/read-search-lists';
 
 import {
     EventAnswer,
@@ -174,7 +175,9 @@ async function prepareAlgoliaOrder(
         return withoutEvents(EventAnswer.Never);
     }
     const { lines } = await readPaidOrder(scope, orderId);
-    const listInUse = await readSearchList(scope);
+    const listInUse = (await readSearchLists(scope))[
+        StoredLocale.parse(record.language)
+    ];
     if (lines.length === 0 || !listInUse) {
         return withoutEvents(EventAnswer.Later);
     }

@@ -16,8 +16,8 @@ import {
     fillList,
     followDishes,
     type ListChange,
-    SearchList,
 } from '~/workflows/search/fill-list';
+import { SearchList } from '~/workflows/search/search-lists';
 
 import { makeCategory, makeMenu, makePackage } from './examples';
 

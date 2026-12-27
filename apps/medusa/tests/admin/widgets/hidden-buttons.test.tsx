@@ -35,6 +35,7 @@ const MADE_AT: Readonly<Record<string, string>> = {
     '/settings/sales-channels/create': '/admin/sales-channels',
     '/settings/secret-api-keys/create': '/admin/api-keys',
     '/settings/tax-regions/create': '/admin/tax-regions',
+    '/settings/translations/settings': '/admin/translations/settings/batch',
 };
 
 function hiddenAt(address: string): string {
@@ -60,7 +61,7 @@ describe('buttons of Medusa that nobody may use', () => {
 
     it('are hidden for the owner too', () => {
         const hidden = hiddenAt('/products/prod_1');
-        expect(hidden).toContain('/settings/translations');
+        expect(hidden).toContain('/settings/translations/add-locales');
         expect(hidden).toContain('/products/create');
         expect(hidden).not.toContain(MENU);
     });

@@ -4,7 +4,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { defineCommand } from 'citty';
 
-import { changeLines, LIST_NAMES, LISTS } from '~/cli/commands/search/lists';
+import { changeLines, LIST_NAMES } from '~/cli/commands/search/lists';
 import { logWork } from '~/cli/log-work';
 import { ui } from '~/cli/ui';
 import { change, CHANGE_ARGS, NoInput } from '~/cli/work';
@@ -12,6 +12,7 @@ import {
     refreshSearch,
     type SearchRefresh,
 } from '~/workflows/search/refresh-search';
+import { SEARCH_LISTS } from '~/workflows/search/search-lists';
 
 const SUBJECT = 'search-rebuild';
 
@@ -46,12 +47,12 @@ export const command = defineCommand({
                     async () =>
                         (await refreshSearch(context.scope).run()).result,
                     ({ rebuilt }) =>
-                        rebuilt.length === LISTS.length
+                        rebuilt.length === SEARCH_LISTS.length
                             ? ActionResult.Done
                             : ActionResult.Failed,
                 );
                 const text = refreshText(refresh);
-                if (refresh.rebuilt.length < LISTS.length) {
+                if (refresh.rebuilt.length < SEARCH_LISTS.length) {
                     throw new Error(text);
                 }
                 ui.lines([text]);

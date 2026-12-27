@@ -17,11 +17,11 @@ import {
     YES,
 } from './pretend-order';
 
-const { insightsClient, pushEvents, readSearchList, readSettings } = vi.hoisted(
+const { insightsClient, pushEvents, readSearchLists, readSettings } = vi.hoisted(
     () => ({
         insightsClient: vi.fn(),
         pushEvents: vi.fn(),
-        readSearchList: vi.fn(),
+        readSearchLists: vi.fn(),
         readSettings: vi.fn(),
     }),
 );
@@ -31,8 +31,8 @@ vi.mock('algoliasearch', () => ({ insightsClient }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
 }));
-vi.mock('~/workflows/search/read-search-list', () => ({
-    readSearchList,
+vi.mock('~/workflows/search/read-search-lists', () => ({
+    readSearchLists,
 }));
 
 const QUERY = 'a'.repeat(32);
@@ -48,7 +48,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
     vi.stubEnv('SHOP_MODE', 'live');
     insightsClient.mockReturnValue({ pushEvents });
-    readSearchList.mockResolvedValue('site_2');
+    readSearchLists.mockResolvedValue({ nl: 'site_2' });
     readSettings.mockResolvedValue({
         enabled: true,
         appId: 'INVENTED',
@@ -153,7 +153,7 @@ describe('an order for Algolia', () => {
     });
 
     it('waits without a list or while search is off', async () => {
-        readSearchList.mockResolvedValueOnce(null);
+        readSearchLists.mockResolvedValueOnce({});
         await send();
         readSettings.mockResolvedValueOnce({
             enabled: false,
