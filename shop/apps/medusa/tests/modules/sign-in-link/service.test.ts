@@ -15,13 +15,7 @@ const identities = {
     update: vi.fn(),
 } satisfies AuthIdentityProviderService;
 
-class OpenService extends SignInLinkService {
-    constructor() {
-        super({}, {});
-    }
-}
-
-const provider = new OpenService();
+const provider = new SignInLinkService();
 
 function register(email: string) {
     return provider.register({ body: { email } }, identities);

@@ -199,7 +199,7 @@ One function decides this for the private page, the pay page, the account (P14) 
 
 | # | State and situation | Title | Text | Can do |
 | --- | --- | --- | --- | --- |
-| 9 | `received`, paid | Bestelling geplaatst! | With email: "We hebben je bestelling ontvangen en gaan ermee aan de slag. Je ontvangt een bevestiging per e-mail." Without: "... Je krijgt geen e-mail of sms van ons. Deze pagina is je bewijs, dus bewaar de link.", with a card "Bewaar je link" that shows, copies and prints the private link; with SMS on (C45) "... Je ontvangt een sms met een link naar deze pagina." and no card (new) | Again |
+| 9 | `received`, paid | Bestelling geplaatst! | With email: "We hebben je bestelling ontvangen en gaan ermee aan de slag. Je ontvangt een bevestiging per e-mail." Without: "... Je krijgt hiervan geen bevestiging. Deze pagina is je bewijs, dus bewaar de link.", with a card "Bewaar je link" that shows, copies and prints the private link; with SMS on (C45) "... Je ontvangt een sms met een link naar deze pagina." and no card (new) | Again |
 | 10 | `received`, nothing to pay | Same | Same | Again |
 | 11 | `received`, to be paid in the shop | Same | Same, and "Je betaalt `<bedrag>` als je je bestelling ophaalt." (new) | "Nu online betalen" (new), again |
 | 12 | `received` or `preparing`, paid after the pickup time had begun | Betaling ontvangen | "Je betaling is binnen, maar je afhaalmoment was toen al voorbij. Bel ons op `<telefoon>`, dan spreken we een nieuw moment af." | Again |
@@ -231,7 +231,7 @@ Steps are shown in 9 to 16, each with its drawing: phone, grill, bag and wrap; u
 | An amount is open after an order change | "Nog te betalen: `<bedrag>`" with "Nu betalen", or "Je kunt dit ook betalen bij het afhalen." (new). It never ends the order |
 | A part was refunded | "Terugbetaald `<bedrag>`", or "Terugbetaling onderweg `<bedrag>`" (second new). State and title stay |
 | Everything was refunded after pickup | Same line with the whole amount. The state stays "Opgehaald" |
-| Paid twice, or paid after a cancel | "Je hebt `<bedrag>` te veel betaald. We hebben dit teruggestuurd." (new) |
+| Paid twice, or paid after a cancel | "Je hebt `<bedrag>` te veel betaald. We hebben dit teruggestuurd." (new) for what went back, and "Je hebt `<bedrag>` te veel betaald. Je krijgt dit nog van ons terug." (second new) for what still has to go back |
 | Chargeback | "Je bank heeft je betaling teruggehaald. Bel ons op `<telefoon>`." (new) |
 | A payment could not be booked and is only shown to staff | Nothing on the page; staff call |
 | Points | On their way, earned, taken back or returned, as in P14 |
