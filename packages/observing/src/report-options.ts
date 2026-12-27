@@ -1,8 +1,13 @@
 import type { BunOptions, ExhaustiveDataCollection } from '@sentry/bun';
 
-import { cleanReport } from './clean.ts';
+import { cleanReport, cleanSpan } from './clean.ts';
 
 const TRACES_SAMPLE_RATE = 0.1;
+
+type Integration = Extract<
+    BunOptions['integrations'],
+    readonly unknown[]
+>[number];
 
 export type ReportOptions = Pick<
     BunOptions,
@@ -10,14 +15,14 @@ export type ReportOptions = Pick<
     | 'beforeSend'
     | 'beforeSendLog'
     | 'beforeSendMetric'
-    | 'beforeSendTransaction'
+    | 'beforeSendSpan'
     | 'dataCollection'
     | 'dsn'
     | 'environment'
     | 'initialScope'
+    | 'integrations'
     | 'maxBreadcrumbs'
     | 'release'
-    | 'traceLifecycle'
     | 'tracesSampleRate'
 >;
 
@@ -42,6 +47,15 @@ const COLLECT_NOTHING = {
     userInfo: false,
 } satisfies ExhaustiveDataCollection;
 
+const TRACE_WITHOUT_ADDRESS: Integration = {
+    name: 'TraceWithoutAddress',
+    setup: (client) => {
+        client.on('createDsc', (trace) => {
+            delete trace.transaction;
+        });
+    },
+};
+
 export function makeReportOptions({
     commit,
     dsn,
@@ -51,21 +65,18 @@ export function makeReportOptions({
         beforeBreadcrumb: () => null,
         beforeSend: (event, hint) => {
             hint.attachments = [];
-            return { ...cleanReport(event), type: undefined };
+            return cleanReport(event);
         },
         beforeSendLog: () => null,
         beforeSendMetric: () => null,
-        beforeSendTransaction: (event, hint) => {
-            hint.attachments = [];
-            return { ...cleanReport(event), type: 'transaction' };
-        },
+        beforeSendSpan: cleanSpan,
         dataCollection: COLLECT_NOTHING,
         dsn,
         environment: process.env.NODE_ENV,
-        initialScope: { tags: { program } },
+        initialScope: { attributes: { program }, tags: { program } },
+        integrations: [TRACE_WITHOUT_ADDRESS],
         maxBreadcrumbs: 0,
         release: commit,
-        traceLifecycle: 'static',
         tracesSampleRate: TRACES_SAMPLE_RATE,
     };
 }

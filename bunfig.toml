@@ -859,12 +859,6 @@ files = ["apps/web/tests/features/measuring/early.test.tsx"]
 "@typescript-eslint/no-implied-eval" = "off"
 
 [[lint.overrides]]
-files = ["packages/observing/tests/sentry.test.ts"]
-
-[lint.overrides.rules]
-"@typescript-eslint/no-deprecated" = "off"
-
-[[lint.overrides]]
 files = ["infra/final-round/job/run.ts", "tests/money/stopped-program.ts"]
 
 [lint.overrides.rules]

@@ -1,7 +1,10 @@
+import type { getClient } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeReportOptions } from '../src/report-options.ts';
 import { startReports } from '../src/sentry.ts';
+
+type TraceClient = NonNullable<ReturnType<typeof getClient>>;
 
 const DSN = 'https://invented@errors.example.test/1';
 
@@ -16,11 +19,12 @@ afterEach(() => {
 });
 
 describe('the options', () => {
-    const { beforeSend, beforeSendTransaction } = makeReportOptions({
+    const options = makeReportOptions({
         commit: '0123abc',
         dsn: DSN,
         program: 'medusa',
     });
+    const { beforeSend, beforeSendSpan } = options;
     const user = { email: 'noor@example.test', id: 'cus_invented' };
 
     it('never name a person', async () => {
@@ -32,13 +36,32 @@ describe('the options', () => {
             },
             {},
         );
-        const measured = await beforeSendTransaction?.(
-            { type: 'transaction', user },
-            {},
-        );
+        const measured = beforeSendSpan?.({
+            attributes: { 'user.email': user.email, 'user.id': user.id },
+            is_segment: true,
+            name: `GET /afmelden/${user.email}`,
+            span_id: 'invented',
+            start_timestamp: 1,
+            status: 'ok',
+            trace_id: 'invented',
+        });
         expect(sent).toMatchObject({ message: 'No order for [email]' });
         expect(JSON.stringify([sent, measured])).not.toContain('noor');
         expect(JSON.stringify([sent, measured])).not.toContain('cus_invented');
+    });
+
+    it('leave the address out of the head of a trace', () => {
+        const trace = { trace_id: 'invented', transaction: 'GET /noor' };
+        const client = {
+            on: (_hook: string, clean: (head: object) => void) => clean(trace),
+        } as unknown as TraceClient;
+        const integrations = Array.isArray(options.integrations)
+            ? options.integrations
+            : [];
+        for (const integration of integrations) {
+            integration.setup?.(client);
+        }
+        expect(trace).toEqual({ trace_id: 'invented' });
     });
 
     it('take files away from a report', async () => {
