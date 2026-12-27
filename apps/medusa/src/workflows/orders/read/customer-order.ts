@@ -4,11 +4,6 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import type { CustomerOrder as MailOrder } from '@minomarkt/emails/lib/values';
-import { roundToCents, sumColumns } from '@minomarkt/money';
-import type {
-    AmountColumns,
-    LineAmounts,
-} from '@minomarkt/shared/shapes/amounts';
 import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
@@ -69,6 +64,8 @@ import {
     wayPaid,
 } from '~/workflows/reports/read/order-facts';
 import {
+    firstPhoto,
+    lineAsOrdered,
     orderAmounts,
     pointsToShow,
     removedDishesOf,
@@ -282,86 +279,26 @@ function joinItems(
         );
 }
 
-function couponsOf({ adjustments }: Item): LineAmounts['coupons'] {
-    const perCode = new Map<string, number>();
-    for (const { amount, code } of adjustments ?? []) {
-        if (code) {
-            perCode.set(code, (perCode.get(code) ?? 0) + roundToCents(amount));
-        }
-    }
-    return [...perCode].map(([code, cents]) => ({ code, cents }));
-}
-
-function amountsOfRow(row: LineRow, item: Item): LineAmounts {
-    return {
-        lineId: row.line_item_id,
-        part: row.part,
-        vatRate: row.vat_rate,
-        pieces: row.amount,
-        grossCents: row.gross_cents,
-        packageCents: row.package_cents,
-        couponCents: row.coupon_cents,
-        pointsCents: row.points_cents,
-        netCents: row.net_cents,
-        baseCents: row.net_cents - row.vat_cents,
-        vatCents: row.vat_cents,
-        coupons: row.part === AmountPart.Goods ? couponsOf(item) : [],
-    };
-}
-
-function refundedOf(rows: readonly LineRow[]): AmountColumns {
-    return sumColumns(
-        rows.map((row) => ({
-            grossCents: row.refunded_gross_cents,
-            packageCents: row.refunded_package_cents,
-            couponCents: row.refunded_coupon_cents,
-            pointsCents: row.refunded_points_cents,
-            netCents: row.refunded_net_cents,
-            baseCents: row.refunded_net_cents - row.refunded_vat_cents,
-            vatCents: row.refunded_vat_cents,
-        })),
-    );
-}
-
-function photoOf(product: Product | undefined): OrderLine['photo'] {
-    const [first] = (product?.images ?? []).toSorted(
-        (one, other) => one.rank - other.rank,
-    );
-    return first === undefined
-        ? null
-        : {
-              id: first.metadata?.photo_id ?? first.id,
-              address: first.url,
-              alternativeText: '',
-          };
-}
-
 function lineOf(
-    { choices, goods, item, rows }: OrderedItem,
+    { goods, item, rows }: OrderedItem,
     dish: DishFacts | undefined,
     allergens: Pick<OrderLine, 'allergens'> | undefined,
 ): OrderLine {
     const product = dish?.product;
     const variant = product?.variants?.find(({ id }) => id === item.variant_id);
     return {
+        ...lineAsOrdered(goods, rows, item.adjustments),
         id: item.id,
         dishId: item.product_id ?? null,
         googleId: product ? (product.metadata?.google_id ?? product.id) : null,
         address:
             product?.status === ProductStatus.PUBLISHED ? product.handle : null,
         productNumber: variant?.sku ?? null,
-        name: goods.name,
-        photo: photoOf(product),
-        pieces: goods.amount,
-        choices,
+        photo: firstPhoto(product?.images),
         package: item.metadata?.package ?? null,
         allergens: allergens?.allergens ?? [],
         mailNote: dish?.details?.mail_note ?? '',
-        pieceCents: Math.round(goods.gross_cents / goods.amount),
         unit: dish?.details?.unit ?? DishUnit.Piece,
-        amounts: rows.map((row) => amountsOfRow(row, item)),
-        refundedPieces: goods.refunded_amount,
-        refunded: refundedOf(rows),
     };
 }
 

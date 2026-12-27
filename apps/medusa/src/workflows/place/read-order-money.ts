@@ -70,6 +70,7 @@ export interface OrderMoney {
     readonly chargedBackCents: number;
     readonly backCents: number;
     readonly differenceBackCents: number;
+    readonly differenceOnTheWayCents: number;
     readonly onTheWayCents: number;
     readonly leftToRefundCents: number;
     readonly openCents: number;
@@ -141,7 +142,16 @@ function owedByLedger({ ledgerCents, state, totalCents }: MoneyFacts): number {
     return state === OrderState.Cancelled ? 0 : totalCents;
 }
 
-export function addUpMoney(facts: MoneyFacts): OrderMoney {
+export function owedDifference({
+    differenceOnTheWayCents,
+    openCents,
+}: Pick<OrderMoney, 'differenceOnTheWayCents' | 'openCents'>): number {
+    return Math.max(0, -openCents - differenceOnTheWayCents);
+}
+
+export function moneyPerPayment(
+    facts: Pick<MoneyFacts, 'cash' | 'chargebacks' | 'online' | 'refunds'>,
+): PaymentMoney[] {
     const online = facts.online
         .filter(({ outcome }) => outcome === PaymentOutcome.Booked)
         .map((row) =>
@@ -176,10 +186,14 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
                 [],
             ),
         );
-    const payments = [...online, ...cash].toSorted(
+    return [...online, ...cash].toSorted(
         (first, second) =>
             (second.paidAt?.getTime() ?? 0) - (first.paidAt?.getTime() ?? 0),
     );
+}
+
+export function addUpMoney(facts: MoneyFacts): OrderMoney {
+    const payments = moneyPerPayment(facts);
     const paidCents = sumOf(payments, (payment) => payment.paidCents);
     const refundedCents = sumOf(payments, (payment) => payment.refundedCents);
     const chargedBackCents = sumOf(
@@ -200,7 +214,7 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
     const differences = facts.refunds.filter(
         ({ purpose }) => purpose === RefundPurpose.Difference,
     );
-    const differenceOnTheWay = sumOf(
+    const differenceOnTheWayCents = sumOf(
         differences.filter(({ state }) => OPEN_REFUNDS.includes(state)),
         (row) => row.amount_cents,
     );
@@ -219,10 +233,14 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
         chargedBackCents,
         backCents,
         differenceBackCents,
+        differenceOnTheWayCents,
         onTheWayCents: sumOf(payments, (payment) => payment.onTheWayCents),
         leftToRefundCents: sumOf(payments, (payment) => payment.leftCents),
         openCents,
-        owedDifferenceCents: Math.max(0, -openCents - differenceOnTheWay),
+        owedDifferenceCents: owedDifference({
+            differenceOnTheWayCents,
+            openCents,
+        }),
         payState: payState(
             paidCents - differenceBackCents,
             refundedCents - differenceBackCents,

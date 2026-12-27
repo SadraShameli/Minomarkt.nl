@@ -28,9 +28,7 @@ import {
     BookingState,
     DepositMode,
     POINTS_DISCOUNT,
-    RefundPurpose,
 } from '@minomarkt/shared/values/order';
-import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
@@ -39,8 +37,6 @@ import type { CouponsService } from '~/modules/coupons/service';
 import { type OrderRow, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { PAYMENTS_MODULE } from '~/modules/payments/index';
-import type { PaymentsService } from '~/modules/payments/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { POINTS_MODULE } from '~/modules/points/index';
@@ -82,7 +78,6 @@ export interface OrderToChange {
     readonly deposit: { readonly cents: number; readonly id: string } | null;
     readonly depositCents: number;
     readonly depositMode: DepositMode;
-    readonly differenceOnTheWayCents: number;
     readonly discountsAsAdded: readonly string[];
     readonly lines: readonly LineOnOrder[];
     readonly money: OrderMoney;
@@ -349,7 +344,6 @@ export async function readOrderToChange(
         rows,
         codedLines,
         money,
-        refunds,
         entries,
         bookings,
         ordering,
@@ -363,11 +357,6 @@ export async function readOrderToChange(
         ),
         readCodedLines(scope, orderId),
         readOrderMoney(scope, orderId),
-        scope.resolve<PaymentsService>(PAYMENTS_MODULE).listRefundRecords({
-            order_id: orderId,
-            purpose: RefundPurpose.Difference,
-            state: [...OPEN_REFUNDS],
-        }),
         scope
             .resolve<PointsService>(POINTS_MODULE)
             .listPointsEntries(
@@ -460,10 +449,6 @@ export async function readOrderToChange(
                   },
         depositCents: depositOf(rows),
         depositMode: depositModeOf(rows, ordering.depositMode),
-        differenceOnTheWayCents: refunds.reduce(
-            (sum, { amount_cents: cents }) => sum + cents,
-            0,
-        ),
         discountsAsAdded: orderOfDiscounts(
             order.cart?.metadata?.shop?.discountOrder ?? [],
             [

@@ -1,10 +1,5 @@
 import { ProductStatus } from '@medusajs/framework/utils';
-import {
-    lineAmountsOf,
-    roundToCents,
-    sumColumns,
-    sumPerRate,
-} from '@minomarkt/money';
+import { lineAmountsOf, sumColumns, sumPerRate } from '@minomarkt/money';
 import type { Amounts, LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
@@ -16,7 +11,11 @@ import {
     type LineRow,
     orderedLineOf,
 } from '~/workflows/place/save-line-amounts';
-import { withCodes } from '~/workflows/refunds/coded-lines';
+import {
+    couponsOfAdjustments,
+    totalPerCode,
+    withCodes,
+} from '~/workflows/refunds/coded-lines';
 import { sharesAtBank } from '~/workflows/refunds/refund-shares';
 
 import type { MedusaOrder, OrderFacts, ProductOfLine } from './order-facts';
@@ -31,21 +30,10 @@ export function choicesOf({
     return OrderedChoices.parse(choices ?? []);
 }
 
-function couponsOf(item: Item | undefined): LineAmounts['coupons'] {
-    return (item?.adjustments ?? []).flatMap(({ amount, code }) =>
-        code ? [{ code, cents: roundToCents(amount) }] : [],
-    );
-}
+type Images = ProductOfLine['images'];
 
-function amountsOfRow(row: LineRow, item: Item | undefined): LineAmounts {
-    return {
-        ...lineAmountsOf(orderedLineOf(row)),
-        coupons: row.part === AmountPart.Goods ? couponsOf(item) : [],
-    };
-}
-
-function photoOf(product: ProductOfLine | undefined): Photo | null {
-    const [first] = (product?.images ?? []).toSorted(
+export function firstPhoto(images: Images | null | undefined): Photo | null {
+    const [first] = (images ?? []).toSorted(
         (one, other) => one.rank - other.rank,
     );
     return first
@@ -55,6 +43,27 @@ function photoOf(product: ProductOfLine | undefined): Photo | null {
               alternativeText: '',
           }
         : null;
+}
+
+export function lineAsOrdered(
+    goods: LineRow,
+    own: readonly LineRow[],
+    adjustments: Parameters<typeof couponsOfAdjustments>[0],
+) {
+    const coupons = couponsOfAdjustments(adjustments);
+    const ordered = own.map(orderedLineOf);
+    return {
+        name: goods.name,
+        pieces: goods.amount,
+        choices: choicesOf(goods),
+        pieceCents: Math.round(goods.gross_cents / goods.amount),
+        amounts: ordered.map((line) => ({
+            ...lineAmountsOf(line),
+            coupons: line.part === AmountPart.Goods ? coupons : [],
+        })),
+        refundedPieces: goods.refunded_amount,
+        refunded: sumColumns(ordered.map(({ refunded }) => refunded)),
+    } satisfies Partial<OrderLine>;
 }
 
 function itemsOf({ order }: LineFacts): ReadonlyMap<string, Item> {
@@ -73,6 +82,7 @@ export function orderLines(facts: LineFacts): OrderLine[] {
             const own = rows.filter((row) => row.line_item_id === lineId);
             const checked = facts.allergens.get(lineId);
             const line: OrderLine = {
+                ...lineAsOrdered(goods, own, item?.adjustments),
                 id: lineId,
                 dishId: product?.id ?? null,
                 googleId: product
@@ -83,20 +93,11 @@ export function orderLines(facts: LineFacts): OrderLine[] {
                         ? product.handle
                         : null,
                 productNumber: item?.variant_sku ?? null,
-                name: goods.name,
-                photo: photoOf(product),
-                pieces: goods.amount,
-                choices: choicesOf(goods),
+                photo: firstPhoto(product?.images),
                 package: item?.metadata?.package ?? null,
                 allergens: checked?.allergens ?? [],
                 mailNote: product?.dish_details?.mail_note ?? '',
-                pieceCents: Math.round(goods.gross_cents / goods.amount),
                 unit: product?.dish_details?.unit ?? DishUnit.Piece,
-                amounts: own.map((row) => amountsOfRow(row, item)),
-                refundedPieces: goods.refunded_amount,
-                refunded: sumColumns(
-                    own.map((row) => orderedLineOf(row).refunded),
-                ),
             };
             return { line, position: item?.metadata?.position ?? place };
         })
@@ -163,11 +164,9 @@ function packagesOf(lines: readonly OrderLine[]): Amounts['packages'] {
 }
 
 function couponTotals(amounts: readonly LineAmounts[]): Amounts['coupons'] {
-    const totals = new Map<string, number>();
-    for (const { cents, code } of amounts.flatMap(({ coupons }) => coupons)) {
-        totals.set(code, (totals.get(code) ?? 0) + cents);
-    }
-    return [...totals].map(([code, cents]) => ({ code, cents, pieces: null }));
+    return totalPerCode(amounts.flatMap(({ coupons }) => coupons)).map(
+        (coupon) => ({ ...coupon, pieces: null }),
+    );
 }
 
 interface PointsToShow {

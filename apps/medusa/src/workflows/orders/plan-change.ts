@@ -53,6 +53,7 @@ import {
     type PackageForSale,
 } from '~/workflows/cart/package-lines';
 import type { CartRow } from '~/workflows/cart/read-cart';
+import { owedDifference } from '~/workflows/place/read-order-money';
 import { totalPerCode } from '~/workflows/refunds/coded-lines';
 
 import type { LineOnOrder, OrderToChange } from './order-to-change';
@@ -609,15 +610,15 @@ function previewLines(
 }
 
 function refundsAfter(
-    { differenceOnTheWayCents, money }: OrderToChange,
+    { money }: OrderToChange,
     differenceCents: number,
 ): ChangePreview['refunds'] {
     const owedCents = Math.min(
         money.leftToRefundCents,
-        Math.max(
-            0,
-            -(money.openCents + differenceCents) - differenceOnTheWayCents,
-        ),
+        owedDifference({
+            ...money,
+            openCents: money.openCents + differenceCents,
+        }),
     );
     if (owedCents === 0) {
         return [];

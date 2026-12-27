@@ -37,6 +37,22 @@ export function totalPerCode(coupons: LineCoupons): LineCoupons {
     return [...totals].map(([code, cents]) => ({ code, cents }));
 }
 
+export function couponsOfAdjustments(
+    adjustments:
+        | readonly {
+              readonly amount: number | string;
+              readonly code?: string | null | undefined;
+          }[]
+        | null
+        | undefined,
+): LineCoupons {
+    return totalPerCode(
+        (adjustments ?? []).flatMap(({ amount, code }) =>
+            code ? [{ code, cents: roundToCents(amount) }] : [],
+        ),
+    );
+}
+
 function sharesOfLine(
     shares: readonly LineAmounts[],
     line: Pick<LineAmounts, 'lineId' | 'part'>,
@@ -113,11 +129,7 @@ export async function readCodedLines(
     const couponsOnItems = new Map(
         (order?.items ?? []).map(({ adjustments, id }) => [
             id,
-            totalPerCode(
-                (adjustments ?? []).flatMap(({ amount, code }) =>
-                    code ? [{ code, cents: roundToCents(amount) }] : [],
-                ),
-            ),
+            couponsOfAdjustments(adjustments),
         ]),
     );
     return withCodes(lines, couponsOnItems, refunds, atBank);

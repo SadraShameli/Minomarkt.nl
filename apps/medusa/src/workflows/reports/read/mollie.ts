@@ -24,6 +24,7 @@ import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { endOfRefund } from '~/workflows/payments/sync-refunds';
+import { moneyPerPayment } from '~/workflows/place/read-order-money';
 import {
     type MoneyRows,
     readMoneyRows,
@@ -365,31 +366,10 @@ function onlineOf(money: MoneyRows, period: Period | null): number {
 }
 
 function mollieOfAllDays(money: MoneyRows): number {
-    const booked = new Set(
-        money.online
-            .filter(({ outcome }) => outcome === PaymentOutcome.Booked)
-            .map(({ id }) => id),
-    );
-    return (
-        sumOf(
-            money.online.filter(({ id }) => booked.has(id)),
-            ({ amount_cents }) => amount_cents,
-        ) -
-        sumOf(
-            money.refunds.filter(
-                ({ mollie_payment_id: id, state, way }) =>
-                    id !== null &&
-                    booked.has(id) &&
-                    way === RefundWay.Online &&
-                    (state === RefundState.AtMollie ||
-                        state === RefundState.Done),
-            ),
-            ({ amount_cents }) => amount_cents,
-        ) -
-        sumOf(
-            money.chargebacks.filter(({ reversed_on }) => reversed_on === null),
-            ({ amount_cents }) => amount_cents,
-        )
+    return sumOf(
+        moneyPerPayment(money).filter(({ isOnline }) => isOnline),
+        ({ chargedBackCents, paidCents, refundedCents }) =>
+            paidCents - refundedCents - chargedBackCents,
     );
 }
 

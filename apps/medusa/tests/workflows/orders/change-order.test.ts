@@ -25,13 +25,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
 import type { OrderRow } from '~/modules/orders/history';
+import { depositOnOwnLine } from '~/workflows/cart/apply-amounts';
 import type { Coupon } from '~/workflows/cart/check-coupon';
 import {
     decideSettlement,
     Settlement,
 } from '~/workflows/orders/book-difference';
 import {
-    depositOnOwnLine,
     editDeposit,
     editLines,
     leftOnRemovedLines,
@@ -297,7 +297,6 @@ function orderFor({
         deposit: null,
         depositCents: 0,
         depositMode,
-        differenceOnTheWayCents: 0,
         discountsAsAdded: coupons.map(({ code }) => code),
         lines,
         money: addUpMoney({
