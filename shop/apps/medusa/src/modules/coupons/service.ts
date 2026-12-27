@@ -1,4 +1,3 @@
-import type { SqlEntityManager } from '@medusajs/framework/mikro-orm/knex';
 import type {
     Context,
     DAL,
@@ -9,6 +8,7 @@ import { MedusaService } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 
+import { inTransaction } from '~/lib/in-transaction';
 import { lockedTransaction } from '~/lib/locked-transaction';
 import { SmallLock } from '~/lib/locks';
 import type { personKeys } from '~/lib/person-key';
@@ -108,18 +108,16 @@ export class CouponsService extends MedusaService({ CouponRule, CouponUse }) {
             return new Map();
         }
         const places = promotionIds.map(() => '?').join(', ');
-        const rows: CountedUses[] =
-            await this.baseRepository_.transaction<SqlEntityManager>(
-                (manager) =>
-                    manager.execute<CountedUses[]>(
-                        `select "promotion_id", count(*)::int as "uses"
+        const rows = await inTransaction(this.baseRepository_, (manager) =>
+            manager.execute<CountedUses[]>(
+                `select "promotion_id", count(*)::int as "uses"
                     from "coupon_use"
                     where "promotion_id" in (${places})
                         and "state" <> ? and "deleted_at" is null
                     group by "promotion_id"`,
-                        [...promotionIds, CouponUseState.GivenBack],
-                    ),
-            );
+                [...promotionIds, CouponUseState.GivenBack],
+            ),
+        );
         return new Map(rows.map((row) => [row.promotion_id, row.uses]));
     }
 
