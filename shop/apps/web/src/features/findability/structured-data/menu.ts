@@ -69,7 +69,7 @@ function itemOf(
             priceCents === null
                 ? null
                 : {
-                      '@type': 'Offer',
+                      '@type': 'Offer' as const,
                       availability: stateOfDish(dish.availability),
                       price: toEuros(priceCents),
                       priceCurrency: CURRENCY,

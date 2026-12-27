@@ -82,7 +82,7 @@ export function dishNode(
             dish.weightGrams === null || dish.weightGrams === 0
                 ? null
                 : {
-                      '@type': 'QuantitativeValue',
+                      '@type': 'QuantitativeValue' as const,
                       unitCode: 'GRM',
                       value: dish.weightGrams,
                   },

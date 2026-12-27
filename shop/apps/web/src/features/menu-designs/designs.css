@@ -51,7 +51,7 @@
     [data-kit-panel] {
         --kit-heading: var(--color-primary-300);
         --kit-ink: var(--color-white);
-        --kit-line: color-mix(in srgb, var(--color-white) 20%, transparent);
+        --kit-line: --alpha(var(--color-white) / 20%);
         --kit-quiet: var(--color-primary-200);
         --kit-vegetarian: var(--color-primary-100);
     }

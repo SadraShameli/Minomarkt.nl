@@ -38,7 +38,6 @@ const { list, move } = vi.hoisted(() => {
             asked: null as string | null,
             isWaiting: false,
             move: moved,
-            problem: null,
         },
         move: moved,
     };
@@ -138,6 +137,13 @@ describe('the filter window', () => {
         ]);
         fireEvent.click(sheet.getByRole('checkbox', { name: 'kip' }));
         expect(lastMove()[1]).toBe('same');
+    });
+
+    it('clears every filter', async () => {
+        show({ ingredients: ['kip'], labels: [DishLabel.Spicy] }, true);
+        const sheet = within(await screen.findByRole('dialog'));
+        fireEvent.click(sheet.getByRole('button', { name: 'Wis filters' }));
+        expect(lastMove()).toEqual(['/producten/', 'new']);
     });
 
     it('builds on the wish that is still under way', async () => {

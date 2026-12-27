@@ -66,8 +66,7 @@
 
 @utility field-focus {
     border-color: var(--color-primary-700);
-    outline: 4px solid
-        color-mix(in srgb, var(--color-primary-500) 32%, transparent);
+    outline: 4px solid --alpha(var(--color-primary-500) / 32%);
     outline-offset: 0;
 }
 

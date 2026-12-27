@@ -34,7 +34,6 @@ const { list, move } = vi.hoisted(() => {
             asked: null as string | null,
             isWaiting: false,
             move: moved,
-            problem: null,
             setTyping: vi.fn(),
         },
         move: moved,

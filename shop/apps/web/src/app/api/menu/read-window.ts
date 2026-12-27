@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type {
     Dish,
     Package,
@@ -22,7 +22,7 @@ function hasReachedLimit(
     return isProblem(answer) && answer.code === ProblemCode.TooManyAttempts;
 }
 
-async function findDish(address: string): Promise<Dish | ShopProblem> {
+async function findDish(address: string): Promise<Dish | Refusal> {
     const page = await readDish(address);
     if (!hasReachedLimit(page)) {
         return isProblem(page) ? page : page.dish;
@@ -35,7 +35,7 @@ async function findDish(address: string): Promise<Dish | ShopProblem> {
 
 async function findPackage(
     address: string,
-): Promise<Pick<PackagePage, 'dishes' | 'package'> | ShopProblem> {
+): Promise<Pick<PackagePage, 'dishes' | 'package'> | Refusal> {
     const page = await readPackage(address);
     if (!hasReachedLimit(page)) {
         return page;

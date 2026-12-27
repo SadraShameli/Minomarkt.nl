@@ -91,7 +91,7 @@ function OrderButtonItem({
         );
     }
     const DoneHere = DONE_HERE[action];
-    const look = isText ? AS_TEXT : { variant };
+    const look: ButtonLook = isText ? AS_TEXT : { variant };
     return (
         DoneHere && (
             <DoneHere order={order} {...look}>

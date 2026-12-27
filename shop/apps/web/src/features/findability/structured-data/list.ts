@@ -26,7 +26,7 @@ export function listNode(
             items.length === 0
                 ? null
                 : {
-                      '@type': 'ItemList',
+                      '@type': 'ItemList' as const,
                       itemListElement: items.map((page, place) => ({
                           '@type': 'ListItem' as const,
                           name: page.name,
