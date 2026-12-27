@@ -46,7 +46,7 @@ Step 17 of the evening ended the old source. Look that one source is left, that 
 
 ## 4. Tag Manager and Analytics
 
-What the container must hold stands in [measuring.md](../../docs/measuring.md). **Publishing it needs the owner's word.** Look through every trigger, variable, audience and report for these words:
+What the container must hold stands in [measuring.md](../../docs/measuring.md). **Publishing it needs the owner's word.** First the trigger of Clarity and the word of a search, as written there: until then Clarity records nothing. Then look through every trigger, variable, audience and report for these words:
 
 | Old word                    | New                                                                                                              |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -54,6 +54,7 @@ What the container must hold stands in [measuring.md](../../docs/measuring.md). 
 | `/product/`                 | `/gerecht/`                                                                                                      |
 | `/product-category/`        | `/categorie/`                                                                                                    |
 | `/checkout/`                | `/afrekenen/`                                                                                                    |
+| `/?s=`                      | `/zoeken/?zoek=`                                                                                                 |
 | `order-received`            | Take the rule away: Tag Manager does not load on the page of an order, and the server counts `purchase`          |
 
 A rule on `/winkelmandje/` or `/afrekenen/` sees only the Dutch pages. The other languages have their own words ([P31](../031-languages/spec.md#addresses)), so an event such as `view_cart` or `begin_checkout` is better than a path.

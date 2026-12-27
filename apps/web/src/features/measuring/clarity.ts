@@ -1,6 +1,6 @@
 import { pushToDataLayer } from './connect';
 
-const START_EVENT = 'cmplz_event_statistics';
+const START_EVENT = 'statistics_allowed';
 
 declare global {
     interface Window {

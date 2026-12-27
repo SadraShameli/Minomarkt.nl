@@ -68,7 +68,14 @@ Google leaves the items out of `remove_from_wishlist`, because that name is not 
 
 ### Clarity
 
-The tag of Clarity fires on the custom event `cmplz_event_statistics`, and on nothing else. The site sends that event once per load, only after a yes to statistics. The name is old, but the container listens to it, so it stays.
+The tag of Clarity fires on the custom event `statistics_allowed`, and on nothing else. The site sends that event once per load, only after a yes to statistics.
+
+**To change at the switch, on the owner's word.** The live container still listens to the name of the old shop, `cmplz_event_statistics`. Until this is published, Clarity records nothing in the new shop. In one version of the container:
+
+1. The trigger of Clarity gets the event name `statistics_allowed`.
+2. Its rule on paths gets the new words: `/winkelmandje/` for `/cart/`, `/afrekenen/` for `/checkout/`. A rule on `order-received` goes away, because Tag Manager does not load on the page of an order. Remember the words of the other languages, such as `/en/cart/`.
+
+Publish it right after the address records point to the new shop, not before: the old shop needs the old name until then.
 
 ### Consent
 
@@ -157,7 +164,7 @@ Keep the four numbers and both shares outside this repository, with the owner.
 
 ## What waits for the owner's word
 
-- Publishing any change of the container, however small.
+- Publishing any change of the container, however small. The first one is the trigger of Clarity at the switch.
 - Changing a setting of Google Analytics, a key event or an own dimension.
 - A tag for ads, or a link with Google Ads.
 - Showing the dish at `remove_from_wishlist`, with own details on that tag.
