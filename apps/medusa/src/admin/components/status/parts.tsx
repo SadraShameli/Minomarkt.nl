@@ -97,7 +97,15 @@ export function Printers({
 }
 
 export function BotState({
-    bot: { connection, id, lastError, lastErrorAt, lastUpdateAt, name, waiting },
+    bot: {
+        connection,
+        id,
+        lastError,
+        lastErrorAt,
+        lastUpdateAt,
+        name,
+        waiting,
+    },
 }: {
     readonly bot: TelegramStatus['bots'][number];
 }) {

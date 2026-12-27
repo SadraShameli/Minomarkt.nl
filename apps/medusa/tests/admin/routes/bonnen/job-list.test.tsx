@@ -99,7 +99,9 @@ describe('a job in the list', () => {
     it('opens its order inside the dashboard', () => {
         show();
         expect(
-            screen.getByRole('link', { name: /board\.created/ }).getAttribute('href'),
+            screen
+                .getByRole('link', { name: /board\.created/ })
+                .getAttribute('href'),
         ).toBe('/orders/order_1');
     });
 

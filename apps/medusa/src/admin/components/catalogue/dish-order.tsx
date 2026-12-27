@@ -1,6 +1,5 @@
 import { Button, FocusModal, Tabs, Text, toast } from '@medusajs/ui';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
-import type { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,10 +14,11 @@ interface Listed {
 }
 
 interface OrderTabProps {
-    readonly query: Pick<
-        UseQueryResult<readonly Listed[]>,
-        'data' | 'isError' | 'refetch'
-    >;
+    readonly query: {
+        readonly data: readonly Listed[] | undefined;
+        readonly isError: boolean;
+        readonly refetch: () => unknown;
+    };
     readonly subject: VersionSubject;
 }
 

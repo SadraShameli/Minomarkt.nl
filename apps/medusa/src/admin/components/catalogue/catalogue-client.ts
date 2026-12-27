@@ -244,7 +244,7 @@ export function useCatalogueSave() {
     const queryClient = useQueryClient();
     const unanswered = useRef<UnansweredWork | null>(null);
 
-    function valuesOf(problem: ShopProblem) {
+    function valuesOf(problem: ShopProblem): Readonly<Record<string, string>> {
         switch (problem.code) {
             case ProblemCode.StillUsed: {
                 return { names: namesOf(problem.values.by) };

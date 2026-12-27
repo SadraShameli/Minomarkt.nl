@@ -163,7 +163,9 @@ export function PickupDays() {
                 ? { reason }
                 : {
                       hours: { closes, opens },
-                      seen: hoursOf(data?.planned.find((one) => one.day === day)),
+                      seen: hoursOf(
+                          data?.planned.find((one) => one.day === day),
+                      ),
                   },
             title: t('notices.pickup.save'),
         });
