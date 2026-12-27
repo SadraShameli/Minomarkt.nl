@@ -116,7 +116,8 @@ class PathOrder {
     }
 
     #book(kind: AmountRowKind, rows: readonly RateAmounts[]): void {
-        this.rows.push(...ledger(kind, `source_${this.#next()}`, rows));
+        const source = `source_${this.#next().toISOString()}`;
+        this.rows.push(...ledger(kind, source, rows));
     }
 
     online(
