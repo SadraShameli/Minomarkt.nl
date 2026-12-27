@@ -9,15 +9,10 @@ import type { OrderAnswer } from '~/features/menu';
 import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
 
 import { type CartAnswer, isLastDay, type KeptCart } from './cart-answer';
-import {
-    type CartEvent,
-    type CartWish,
-    submitWish,
-    WishKind,
-} from './cart-wishes';
+import { type CartEvent, type CartWish, WishKind } from './cart-wishes';
 import { ChangeQueue } from './change-queue';
 import { COUNT_COOKIE, countIn, countMark } from './count-cookie';
-import { askCart } from './server/cart-actions';
+import { askCart, submitWish } from './server/cart-actions';
 
 export const OrderChoice = {
     Cancel: 'cancel',
@@ -486,7 +481,7 @@ export class CartStore {
         const { key, wish } = attempt;
         this.unanswered = attempt;
         const answer = await inTime(
-            () => submitWish(wish, { cancelsOrder, key }),
+            () => submitWish({ cancelsOrder, key, wish }),
             LONGEST_WAIT_FOR_ORDER_MS,
         );
         if (answer.problem?.code !== ProblemCode.Busy) {

@@ -24,7 +24,6 @@ const { measuring } = vi.hoisted(() => ({
     },
 }));
 
-vi.mock('~/features/cart/server/cart-actions', () => ({}));
 vi.mock('~/features/measuring', async () => ({
     ...measuring,
     cartItems: (
