@@ -75,8 +75,8 @@ export const Receipt = z.object({
     way: z.enum(WayToPay),
     method: z.enum(PayMethod).nullable(),
     payState: z.enum(PayState),
-    paidCents: SignedCents,
-    openCents: SignedCents,
+    paidCents: SignedCents.default(0),
+    openCents: SignedCents.default(0),
     lines: z.array(
         z.object({
             name: z.string(),
