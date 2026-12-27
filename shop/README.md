@@ -20,6 +20,7 @@ The site for customers (Next.js, with Payload for the pages) and the shop system
 | `packages/` | What the apps share: types, money, theme, messages, printing |
 | `tests/` | Browser tests, example carts, load tests |
 | `infra/` | Local start, invented data, images, the final round |
+| `docker-compose.dokploy.yml`, `docker-compose.production.yml` | The shop on the server. Dokploy builds and starts it from these, see [running.md](infra/running.md) |
 
 ## Start
 
