@@ -12,7 +12,6 @@ export class Migration20261226200825 extends Migration {
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_points_entry_cart_id" ON "points_entry" ("cart_id") WHERE cart_id IS NOT NULL AND deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_points_entry_hold_until" ON "points_entry" ("hold_until") WHERE state = 'held' AND hold_until IS NOT NULL AND deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_points_entry_expires_at" ON "points_entry" ("expires_at") WHERE expires_at IS NOT NULL AND deleted_at IS NULL;`);
-    this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_points_entry_kind_created_at" ON "points_entry" ("kind", "created_at") WHERE deleted_at IS NULL;`);
   }
 
   override async down(): Promise<void> {

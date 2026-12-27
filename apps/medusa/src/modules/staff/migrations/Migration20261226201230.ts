@@ -21,7 +21,7 @@ export class Migration20261226201230 extends Migration {
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_confirmation_person_action_subject" ON "confirmation" ("person", "action", "subject") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_confirmation_expires_at" ON "confirmation" ("expires_at") WHERE deleted_at IS NULL;`);
 
-    this.addSql(`create table if not exists "staff_member" ("id" text not null, "user_id" text null, "email" text not null, "role" text check ("role" in ('owner', 'staff')) not null, "name" text not null, "on" boolean not null default true, "sessions_valid_after" timestamptz null, "removed_at" timestamptz null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "staff_member_pkey" primary key ("id"));`);
+    this.addSql(`create table if not exists "staff_member" ("id" text not null, "user_id" text null, "email" text not null, "role" text check ("role" in ('owner', 'staff')) not null, "name" text not null, "on" boolean not null default true, "sessions_valid_after" timestamptz null, "last_sign_in_at" timestamptz null, "removed_at" timestamptz null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "staff_member_pkey" primary key ("id"));`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_staff_member_deleted_at" ON "staff_member" ("deleted_at") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_staff_member_user_id_unique" ON "staff_member" ("user_id") WHERE user_id IS NOT NULL AND deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_staff_member_email" ON "staff_member" ("email") WHERE deleted_at IS NULL;`);
@@ -32,9 +32,47 @@ export class Migration20261226201230 extends Migration {
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_staff_account_deleted_at" ON "staff_account" ("deleted_at") WHERE deleted_at IS NULL;`);
 
     this.addSql(`alter table if exists "staff_account" add constraint "staff_account_staff_member_id_foreign" foreign key ("staff_member_id") references "staff_member" ("id") on update cascade;`);
+
+    this.addSql(`
+        create or replace function "keep_action_log"() returns trigger
+        language plpgsql as $$
+        begin
+            if tg_op = 'TRUNCATE' then
+                raise exception 'The action log cannot be emptied'
+                    using errcode = 'insufficient_privilege';
+            end if;
+            if old."time" > now() - interval '7 years' then
+                raise exception 'A row of the action log stays unchanged for 7 years'
+                    using errcode = 'insufficient_privilege';
+            end if;
+            if tg_op = 'DELETE' then
+                return old;
+            end if;
+            return new;
+        end
+        $$;
+    `);
+    this.addSql(`
+        create trigger "action_log_keep_rows"
+        before update or delete on "action_log"
+        for each row execute function "keep_action_log"();
+    `);
+    this.addSql(`
+        create trigger "action_log_keep_table"
+        before truncate on "action_log"
+        for each statement execute function "keep_action_log"();
+    `);
   }
 
   override async down(): Promise<void> {
+    this.addSql(
+        'drop trigger if exists "action_log_keep_table" on "action_log";',
+    );
+    this.addSql(
+        'drop trigger if exists "action_log_keep_rows" on "action_log";',
+    );
+    this.addSql('drop function if exists "keep_action_log"();');
+
     this.addSql(`alter table if exists "staff_account" drop constraint if exists "staff_account_staff_member_id_foreign";`);
 
     this.addSql(`drop table if exists "action_log" cascade;`);

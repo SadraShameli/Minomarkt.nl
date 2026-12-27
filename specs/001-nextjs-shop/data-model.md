@@ -16,7 +16,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Active rows | "Unique while active" means a unique index on only the rows that are not freed or given back |
 | Who may write | Only the module that owns the table, and only through the workflows in [contracts/workflows.md](contracts/workflows.md) |
 | Links | Own tables keep the id of the Medusa record, never a copy of its data, and are read through the service of their module. A link in `links/` is made only when a query needs it. Medusa keeps the names of links per module, not per record: two different links into one module with one name give an empty answer without an error, so such a link gets its own name |
-| Migrations | All modules share one migrations table, so a migration keeps Medusa's name `Migration<timestamp>.ts`. With an equal name in two modules the second one would be skipped |
+| Migrations | One first migration per module as long as the shop has never run: a change goes into that file and its snapshot, and every database starts empty. From the first real start on, a change is a new file. All modules share one migrations table, so a migration keeps Medusa's name `Migration<timestamp>.ts`. With an equal name in two modules the second one would be skipped |
 
 ## What Medusa keeps
 

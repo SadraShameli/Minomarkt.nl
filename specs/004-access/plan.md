@@ -46,7 +46,7 @@ All under `apps/medusa/src/`, unless another folder is named.
 | `modules/staff/access/print-station.ts` | `requireStation(scope, id, key)`, `requireOwnJob` |
 | `modules/people/access/require-customer.ts` | `requireCustomer(scope, auth)`: the one check of a customer. The rest of `people` is P14's |
 | `modules/staff/access/content-code.ts` | Code and handle for the content admin |
-| `modules/staff/migrations/Migration<timestamp>.ts`, one new file with a later timestamp than P02's | The lock on `action_log` |
+| The migration of `modules/staff/` | The lock on `action_log` |
 | `api/middlewares.ts` | The only file with middleware: people, addresses, limits, site key |
 | `api/rules/types.ts`, `index.ts`, `medusa-admin.ts`, `medusa-store.ts`, `medusa-auth.ts`, `access.ts` | The lists of open addresses |
 | `api/rules/<part>.ts` | One file per part, made empty here and then owned by that part |

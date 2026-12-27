@@ -19,8 +19,6 @@ export class Migration20261226200824 extends Migration {
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_coupon_use_promotion_id_email_key" ON "coupon_use" ("promotion_id", "email_key") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_coupon_use_promotion_id_phone_key" ON "coupon_use" ("promotion_id", "phone_key") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_coupon_use_customer_id" ON "coupon_use" ("customer_id") WHERE customer_id IS NOT NULL AND deleted_at IS NULL;`);
-    this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_coupon_use_email_key" ON "coupon_use" ("email_key") WHERE email_key IS NOT NULL AND deleted_at IS NULL;`);
-    this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_coupon_use_phone_key" ON "coupon_use" ("phone_key") WHERE phone_key IS NOT NULL AND deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_coupon_use_hold_until" ON "coupon_use" ("hold_until") WHERE state = 'held' AND hold_until IS NOT NULL AND deleted_at IS NULL;`);
   }
 

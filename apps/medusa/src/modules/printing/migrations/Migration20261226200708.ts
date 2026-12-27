@@ -15,11 +15,11 @@ export class Migration20261226200708 extends Migration {
     this.addSql(`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_print_job_in_hand_unique" ON "print_job" ("station_id") WHERE state IN ('claimed', 'submitting') AND deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_print_job_order_id" ON "print_job" ("order_id") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_print_job_state_created_at" ON "print_job" ("state", "created_at") WHERE deleted_at IS NULL;`);
+    this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_print_job_last_done" ON "print_job" ("updated_at") WHERE state IN ('submitted', 'cancelled') AND deleted_at IS NULL;`);
 
     this.addSql(`create table if not exists "print_job_event" ("id" text not null, "job_id" text not null, "state" text check ("state" in ('held', 'queued', 'claimed', 'submitting', 'submitted', 'failed', 'uncertain', 'cancelled')) not null, "attempt" integer not null, "time" timestamptz not null, "message" text null, "person" text null, "created_at" timestamptz not null default now(), "updated_at" timestamptz not null default now(), "deleted_at" timestamptz null, constraint "print_job_event_pkey" primary key ("id"));`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_print_job_event_job_id" ON "print_job_event" ("job_id") WHERE deleted_at IS NULL;`);
     this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_print_job_event_deleted_at" ON "print_job_event" ("deleted_at") WHERE deleted_at IS NULL;`);
-    this.addSql(`CREATE INDEX IF NOT EXISTS "IDX_print_job_event_job_id_time" ON "print_job_event" ("job_id", "time") WHERE deleted_at IS NULL;`);
 
     this.addSql(`alter table if exists "print_job" add constraint "print_job_station_id_foreign" foreign key ("station_id") references "print_station" ("id") on update cascade on delete set null;`);
 

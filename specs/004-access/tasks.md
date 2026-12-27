@@ -10,7 +10,7 @@ Paths without a folder in front are under `apps/medusa/src/`. `[P]` can run side
   - Lines: FR-040 (which actions ask)
   - Waits for: P02-T001
   - Done when: a missing `StaffAction` is a type error, and the test compares roles and confirmations with the table of the contract, row by row
-- [x] **P03-T002** [P] **Lock on the log.** One new migration, `modules/staff/migrations/Migration<timestamp>.ts`, with a later timestamp than P02's, because all modules share one migrations table and run by name: a trigger that refuses changing and deleting a row of `action_log` younger than 7 years, and refuses emptying the table. With its way back.
+- [x] **P03-T002** [P] **Lock on the log.** In the migration of `modules/staff/`: a trigger that refuses changing and deleting a row of `action_log` younger than 7 years, and refuses emptying the table. With its way back.
   - Lines: base for FR-042 (P28)
   - Waits for: P02-T010
   - Done when: also Medusa's own soft delete of such a row is refused
