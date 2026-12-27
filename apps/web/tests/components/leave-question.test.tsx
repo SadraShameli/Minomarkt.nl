@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LeaveQuestion } from '~/components/leave-question';
-import { askBeforeLeaving, letGo } from '~/lib/leaving';
+import { askBeforeAction, askBeforeLeaving, letGo } from '~/lib/leaving';
 
 const PAGE = '/catering/';
 const TITLE = 'Weet je zeker dat je weg wilt?';
@@ -145,9 +145,47 @@ describe('Back with typed text', () => {
         expect(screen.queryByRole('alertdialog')).toBeNull();
     });
 
+    it('asks once when two forms on the page are changed', async () => {
+        await show();
+        await show();
+        expect(await goBack()).toBe(false);
+        expect(screen.getAllByRole('alertdialog')).toHaveLength(1);
+    });
+
     it('goes on when nothing is typed', async () => {
         await show(false);
         expect(await goBack()).toBe(true);
+    });
+});
+
+describe('a form that has its own search in the address', () => {
+    it('is left as soon as that changes', async () => {
+        render(<LeaveQuestion hasOwnSearch isTyped />);
+        await act(() => vi.dynamicImportSettled());
+        expect(await ask(`${PAGE}#boven`)).toHaveBeenCalledOnce();
+        expect(await ask(`${PAGE}?add=1`)).not.toHaveBeenCalled();
+        expect(screen.getByRole('alertdialog', { name: TITLE })).toBeDefined();
+    });
+});
+
+describe('a button that leads away after an answer of the shop', () => {
+    it('goes on after the question, which closes at once', async () => {
+        await show();
+        const go = vi.fn();
+        await act(async () => askBeforeAction(go));
+        expect(go).not.toHaveBeenCalled();
+        press('Toch weggaan');
+        expect(go).toHaveBeenCalledOnce();
+        expect(closesAtOnce()).toBe(true);
+        await waitFor(() =>
+            expect(screen.queryByRole('alertdialog')).toBeNull(),
+        );
+    });
+
+    it('goes on at once when nothing is typed', () => {
+        const go = vi.fn();
+        askBeforeAction(go);
+        expect(go).toHaveBeenCalledOnce();
     });
 });
 
@@ -160,6 +198,13 @@ describe('closing or reloading the page', () => {
         expect(closesAtOnce()).toBe(false);
         rerender(<LeaveQuestion isTyped={false} />);
         expect(closesAtOnce()).toBe(true);
+    });
+
+    it('is not asked when an ended login hides the page', async () => {
+        await show();
+        document.documentElement.hidden = true;
+        expect(closesAtOnce()).toBe(true);
+        document.documentElement.hidden = false;
     });
 
     it('is not asked twice after another question', async () => {

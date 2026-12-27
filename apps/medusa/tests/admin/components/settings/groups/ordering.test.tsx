@@ -1,8 +1,17 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ask, expectRefused, fill, savedBody, showGroup } from './show-group';
+import { typedForms } from '~/admin/components/access/typed-forms';
+
+import {
+    ask,
+    expectRefused,
+    fill,
+    press,
+    savedBody,
+    showGroup,
+} from './show-group';
 
 afterEach(() => {
     cleanup();
@@ -63,4 +72,15 @@ describe('ordering', () => {
         fill(`fields.ordering.${field}.label`, value);
         await expectRefused();
     });
+});
+
+it('asks before a typed reason is left, until ordering has stopped', async () => {
+    await showGroup(SettingGroup.Ordering);
+    expect(typedForms.isAny()).toBe(false);
+    fireEvent.change(await screen.findByLabelText('ordering.reason'), {
+        target: { value: 'Oven stuk' },
+    });
+    expect(typedForms.isAny()).toBe(true);
+    press('ordering.stop');
+    await waitFor(() => expect(typedForms.isAny()).toBe(false));
 });
