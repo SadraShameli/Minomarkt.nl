@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
     ProductStatus,
@@ -12,7 +12,6 @@ import { z } from 'zod';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
-import type { CatalogueVersion } from '~/modules/dish/models/catalogue-version';
 import type { DishService } from '~/modules/dish/service';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
@@ -35,8 +34,6 @@ export {
     PackageVersion,
     VersionContent,
 } from './version-shapes.ts';
-
-export const KEPT_VERSIONS = 50;
 
 const Ids = z
     .array(z.object({ id: z.string() }).nullable())
@@ -92,14 +89,8 @@ const PRODUCT_FIELDS = [
     'variants.allow_backorder',
 ];
 
-type VersionRow = InferTypeOf<typeof CatalogueVersion>;
-
 export interface WrittenVersions {
     readonly madeIds: readonly string[];
-    readonly removed: readonly Omit<
-        VersionRow,
-        'created_at' | 'deleted_at' | 'updated_at'
-    >[];
 }
 
 async function readProduct(
@@ -214,21 +205,20 @@ async function writeOne(
     scope: MedusaContainer,
     { productId, subject }: Subject,
     person: string | null,
-): Promise<WrittenVersions> {
+): Promise<string | null> {
     const dishes = scope.resolve<DishService>(DISH_MODULE);
     const content =
         subject === VersionSubject.Package
             ? await readPackageContent(scope, productId)
             : await readDishContent(scope, productId);
-    const kept = await dishes.listCatalogueVersions(
+    const [last] = await dishes.listCatalogueVersions(
         { product_id: productId },
-        { order: { number: 'DESC' } },
+        { order: { number: 'DESC' }, take: 1 },
     );
-    const [last] = kept;
     if (last && isDeepStrictEqual(last.content, content)) {
-        return { madeIds: [], removed: [] };
+        return null;
     }
-    const made = await dishes.createCatalogueVersions({
+    const { id } = await dishes.createCatalogueVersions({
         subject,
         product_id: productId,
         number: (last?.number ?? 0) + 1,
@@ -236,30 +226,17 @@ async function writeOne(
         person,
         saved_at: new Date(),
     });
-    const removed = kept
-        .slice(KEPT_VERSIONS - 1)
-        .map(({ created_at, deleted_at, updated_at, ...row }) => row);
-    if (removed.length > 0) {
-        try {
-            await dishes.deleteCatalogueVersions(removed.map(({ id }) => id));
-        } catch (error) {
-            await dishes.deleteCatalogueVersions(made.id);
-            throw error;
-        }
-    }
-    return { madeIds: [made.id], removed };
+    return id;
 }
 
 export async function takeBackVersions(
     scope: MedusaContainer,
-    { madeIds, removed }: WrittenVersions,
+    { madeIds }: WrittenVersions,
 ): Promise<void> {
-    const dishes = scope.resolve<DishService>(DISH_MODULE);
     if (madeIds.length > 0) {
-        await dishes.deleteCatalogueVersions([...madeIds]);
-    }
-    if (removed.length > 0) {
-        await dishes.createCatalogueVersions([...removed]);
+        await scope
+            .resolve<DishService>(DISH_MODULE)
+            .deleteCatalogueVersions([...madeIds]);
     }
 }
 
@@ -270,21 +247,20 @@ export async function keepVersions(
     eventGroupId?: string,
 ): Promise<WrittenVersions> {
     const subjects = await readSubjects(scope, productIds);
-    let written: WrittenVersions = { madeIds: [], removed: [] };
+    const madeIds: string[] = [];
     try {
         for (const subject of subjects) {
-            const one = await writeOne(scope, subject, person);
-            written = {
-                madeIds: [...written.madeIds, ...one.madeIds],
-                removed: [...written.removed, ...one.removed],
-            };
+            const madeId = await writeOne(scope, subject, person);
+            if (madeId !== null) {
+                madeIds.push(madeId);
+            }
         }
         await sendDishChanged(scope, subjects, eventGroupId);
     } catch (error) {
-        await takeBackVersions(scope, written);
+        await takeBackVersions(scope, { madeIds });
         throw error;
     }
-    return written;
+    return { madeIds };
 }
 
 export const writeVersion = createStep(

@@ -12,6 +12,7 @@ import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
 import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
 import {
+    KEPT_VERSIONS,
     readLastVersionId,
     readVersions,
 } from '@minomarkt/medusa/src/workflows/catalogue/read-version';
@@ -21,6 +22,7 @@ import {
     readDishContent,
     readPackageContent,
 } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
+import { removeOldVersions } from '@minomarkt/medusa/src/workflows/running/clean-up/technical';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
@@ -459,4 +461,29 @@ describe('restoring a package', () => {
             ],
         });
     });
+});
+
+it('shows the last versions, and the clean-up removes the others', async () => {
+    const { scope } = shop;
+    const { productId } = await makeProduct(scope, 8);
+    const [first] = await dishesOf(scope).listCatalogueVersions({
+        product_id: productId,
+    });
+    await dishesOf(scope).createCatalogueVersions(
+        Array.from({ length: KEPT_VERSIONS + 1 }, (_, index) => ({
+            content: first?.content ?? {},
+            number: index + 2,
+            product_id: productId,
+            saved_at: new Date(),
+            subject: VersionSubject.Dish,
+        })),
+    );
+    expect(await readVersions(scope, productId)).toHaveLength(KEPT_VERSIONS);
+    expect(await removeOldVersions(scope)).toBe(2);
+    const left = await dishesOf(scope).listCatalogueVersions(
+        { product_id: productId },
+        { order: { number: 'ASC' } },
+    );
+    expect(left).toHaveLength(KEPT_VERSIONS);
+    expect(left[0]?.number).toBe(3);
 });
