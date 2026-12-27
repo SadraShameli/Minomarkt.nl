@@ -18,12 +18,12 @@ import {
     Sign,
     STATE_SIGNS,
 } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import {
     ORDER_STATE_NAMES,
     POINTS_BOOKING_NAMES,
 } from '@minomarkt/emails/lib/names';
 import { fullName } from '@minomarkt/emails/lib/values';
+import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';

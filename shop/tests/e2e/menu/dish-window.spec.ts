@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openWindow, OrderSteps } from './order-steps.ts';
-import { dishOf, dishPage } from './shop-data.ts';
+import { dishOf, dishPage, packagePage } from './shop-data.ts';
 
 const CATALOGUE = '/producten/';
 const CATEGORY = '/product-category/proef-pizzas/';
@@ -148,6 +148,22 @@ test('a dish is ordered with the keys only', async ({ page }) => {
     await steps.isGone();
     await steps.cartHolds(1);
 });
+
+for (const address of [dishPage('pizza-kompas'), packagePage('gezin')]) {
+    test(`a press before ${address} has come to life opens the window`, async ({
+        page,
+    }) => {
+        const steps = new OrderSteps(page);
+        await page.goto(address, { waitUntil: 'commit' });
+        const button = steps.orderButton();
+        await button.waitFor();
+        const place = await button.boundingBox();
+        expect(place).not.toBeNull();
+        const { height = 0, width = 0, x = 0, y = 0 } = place ?? {};
+        await page.mouse.click(x + width / 2, y + height / 2);
+        await steps.isReady();
+    });
+}
 
 test('a slow window opens at once and waits softly', async ({ page }) => {
     await page.route('**/api/menu/dishes/*', async (route) => {

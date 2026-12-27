@@ -6,8 +6,8 @@ export {
 } from './order-amounts';
 export { vatPerRate } from './order-contents';
 export { DishChoices, OrderLines, unitOf } from './order-lines';
-export { OrderSlot } from './order-slot';
 export {
+    differenceText,
     OrderAction,
     type OrderAround,
     type OrderButton,

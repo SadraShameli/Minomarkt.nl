@@ -2,7 +2,7 @@ import { LimitName } from '@minomarkt/shared/limits';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { hide } from '../../modules/staff/access/layouts.ts';
+import { hide, inOrder } from '../../modules/staff/access/layouts.ts';
 import { Access, Method } from './types.ts';
 import type { Address, PartRules, StaffRule } from './types.ts';
 
@@ -37,6 +37,27 @@ export const customers: PartRules = {
                 'core:PromotionGeneralSection',
             ),
             zone: 'promotion.details',
+        },
+        {
+            roles: Object.values(Role),
+            widgets: {
+                ...hide(
+                    'core:CustomerAddressSection',
+                    'core:CustomerGeneralSection',
+                    'core:CustomerGroupSection',
+                    'core:CustomerOrderSection',
+                    'core:JsonViewSection',
+                    'core:MetadataSection',
+                ),
+                ...inOrder(
+                    'customer-contact',
+                    'customer-orders',
+                    'customer-points',
+                    'customer-dishes',
+                    'customer-allergens',
+                ),
+            },
+            zone: 'customer.details',
         },
     ],
     rules: [

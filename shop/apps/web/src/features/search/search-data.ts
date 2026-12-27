@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Dish, Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
@@ -10,7 +11,6 @@ import type { DrawingName } from '~/components/drawings';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import {
     addressOfSelection,
-    amountText,
     canBeOrdered,
     categoryRows,
     dishCountText,

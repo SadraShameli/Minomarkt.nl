@@ -1,22 +1,17 @@
+import { AmountLook, amountText } from '@minomarkt/shared/amounts';
 import { momentOf } from '@minomarkt/shared/dates';
 import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import { PointsExpiry } from '@minomarkt/shared/values/order';
 
 import { DrawingName } from '~/components/drawings';
-import { amountText, dateText } from '~/lib/dutch';
+import { dateText } from '~/lib/dutch';
 
 import { discountCents, isRedeemable, pointsGoal } from './goal';
 
-const HUNDREDTHS_IN_EURO = 10_000;
+const HUNDREDTHS_IN_CENT = 100;
 
 const rate = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2 });
-const exactEuros = new Intl.NumberFormat('nl-NL', {
-    currency: 'EUR',
-    maximumFractionDigits: 4,
-    minimumFractionDigits: 2,
-    style: 'currency',
-});
 
 export interface PointsStep {
     readonly drawing: DrawingName;
@@ -67,10 +62,13 @@ function minimumText(settings: PointsForSite): string | null {
 }
 
 function redeemingText(settings: PointsForSite): string {
-    const value = settings.pointValueHundredths / HUNDREDTHS_IN_EURO;
+    const worth = amountText(
+        settings.pointValueHundredths / HUNDREDTHS_IN_CENT,
+        { look: AmountLook.Exact },
+    );
     return sentences(
         minimumText(settings),
-        `Elk punt is ${exactEuros.format(value)} waard.`,
+        `Elk punt is ${worth} waard.`,
         'Je wisselt ze in bij het afrekenen.',
     );
 }

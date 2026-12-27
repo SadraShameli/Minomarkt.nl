@@ -1,9 +1,9 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartPackage } from '@minomarkt/shared/shapes/cart';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PackageLine } from '~/features/cart/page/package-line';
-import { amountText } from '~/lib/dutch';
 
 import { sampleLine, samplePackage } from '../sample-cart';
 
@@ -89,8 +89,8 @@ describe('PackageLine', () => {
         expect(onRemove).toHaveBeenCalledOnce();
     });
 
-    it('opens the window when a dish has choices', () => {
-        show({ lines: [sampleLine('one', { hasChoices: true })] });
+    it('opens the window when a dish has a required choice', () => {
+        show({ hasChoices: true });
         fireEvent.click(
             screen.getByRole('button', { name: 'Wijzigen: Samen' }),
         );
@@ -101,9 +101,16 @@ describe('PackageLine', () => {
         });
     });
 
+    it('has nothing to change when every choice is optional', () => {
+        show({ lines: [sampleLine('one', { hasChoices: true })] });
+        expect(
+            screen.queryByRole('button', { name: 'Wijzigen: Samen' }),
+        ).toBeNull();
+    });
+
     it('explains a package that is gone', () => {
         const { textContent } = show({
-            lines: [sampleLine('one', { hasChoices: true })],
+            hasChoices: true,
             problems: [{ code: 'package_gone', values: {} }],
         });
         expect(textContent).toContain('Dit pakket is niet meer beschikbaar.');

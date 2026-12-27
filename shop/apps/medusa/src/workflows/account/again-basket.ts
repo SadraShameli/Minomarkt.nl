@@ -29,6 +29,7 @@ function rowOf(line: AcceptedLine, name: string, position: number): CartRow {
             choices,
             isCustomPrice: true,
             isTaxInclusive: true,
+            package: line.package,
             unitPrice: pieceCents / 100,
         },
         variantId,

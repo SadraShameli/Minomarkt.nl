@@ -144,7 +144,7 @@ describe('the question', () => {
         expect(lines).toEqual([
             'Code: VERZONNEN10.',
             'Korting: 10%.',
-            'Minimaal bestelbedrag: € 15,00.',
+            'Minimaal bestelbedrag: €15,00.',
             'Niet met aanbiedingen.',
             "Alleen voor: Pizza's.",
             'Alleen voor deze e-mailadressen: a@example.test, 1 gewist adres.',

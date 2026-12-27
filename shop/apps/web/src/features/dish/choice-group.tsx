@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { DishWithChoices } from '@minomarkt/shared/choices/check-choices';
 import {
     answersOf,
@@ -30,7 +31,7 @@ import {
 } from '~/components/ui/field';
 import { Label } from '~/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
-import { amountText, conflictTitle } from '~/features/menu';
+import { conflictTitle } from '~/features/menu';
 import { cn } from '~/lib/utils';
 
 import {
@@ -273,8 +274,11 @@ function layoutOf(
     }
     return cn(
         'grid grid-cols-2 gap-2 desktop:gap-space-10 large-text:grid-cols-1',
-        choices.length === THREE && 'min-[350px]:grid-cols-3',
         isDescribed && 'max-navigation:grid-cols-1',
+        choices.length === THREE &&
+            (isDescribed
+                ? 'navigation:grid-cols-3'
+                : 'min-[350px]:grid-cols-3'),
     );
 }
 

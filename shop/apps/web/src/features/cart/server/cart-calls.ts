@@ -13,6 +13,7 @@ import {
 } from '~/server/shop';
 
 import type { CartAnswer } from '../cart-answer';
+import { settleVisit } from './apply-visit';
 import {
     type CartOfVisitor,
     endsSoon,
@@ -157,6 +158,7 @@ async function changeInNewCart({ key, send }: CartCall): Promise<CartAnswer> {
         id: made.cartId,
         keptUntil: await keepCart(made.cartId, made.cart),
     };
+    await settleVisit(made.cartId);
     const answer = await send(made.cartId, NOT_MOVED);
     return isProblem(answer)
         ? refusedAt(visitor, answer)
@@ -169,6 +171,7 @@ export async function changeCart(call: CartCall): Promise<CartAnswer> {
     if (visitor === null) {
         return makesCart ? changeInNewCart(call) : NO_CART;
     }
+    await settleVisit(visitor.id);
     const answer = await send(visitor.id, NOT_MOVED);
     if (!isProblem(answer)) {
         return keptAnswer(visitor, answer);
@@ -201,10 +204,11 @@ export async function changeCart(call: CartCall): Promise<CartAnswer> {
 }
 
 export async function readCartAgain(): Promise<CartAnswer> {
-    const [visitor, loaded] = await Promise.all([
-        readCartOfVisitor(),
-        loadCart(),
-    ]);
+    const visitor = await readCartOfVisitor();
+    if (visitor !== null) {
+        await settleVisit(visitor.id);
+    }
+    const loaded = await loadCart();
     if (loaded.kept === null) {
         await forgetCart();
     }

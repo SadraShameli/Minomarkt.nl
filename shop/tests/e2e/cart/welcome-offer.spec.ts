@@ -12,7 +12,13 @@ import { signInAs } from '../settings/settings-page.ts';
 import { DiscountSteps, makeCoupon } from './discount-steps.ts';
 
 const WELCOME = '/welkom/';
-const COUNT_COOKIE = 'mino_cart_count';
+const VISIT_COOKIE = '__Host-mino_welcome';
+const SLOW_PHONE = {
+    downloadThroughput: 50_000,
+    latency: 400,
+    offline: false,
+    uploadThroughput: 50_000,
+};
 const PLAIN = dishOf('bak-driehoog');
 const APPLIED = 'De welkomstkorting zit al in je winkelmandje.';
 const ONLY_FIRST =
@@ -33,16 +39,15 @@ const { code: CODE, percent: PERCENT } = welcomeCoupon();
 const SAVING_CENTS = Math.floor((FULL_CENTS * PERCENT) / 100);
 
 class WelcomeSteps extends DiscountSteps {
+    public async isRemembered(): Promise<boolean> {
+        const cookies = await this.page.context().cookies();
+        return cookies.some(({ name }) => name === VISIT_COOKIE);
+    }
+
     public async visit(): Promise<void> {
         await this.page.goto(WELCOME);
         await this.says(AUTOMATIC);
-        await expect
-            .poll(async () =>
-                (await this.page.context().cookies()).some(
-                    ({ name }) => name === COUNT_COOKIE,
-                ),
-            )
-            .toBe(true);
+        expect(await this.isRemembered()).toBe(true);
     }
 }
 
@@ -68,8 +73,38 @@ test(
     },
 );
 
+test('5.1 a slow phone that leaves at once keeps the offer', async ({
+    context,
+    page,
+}) => {
+    test.setTimeout(WITH_OWNER);
+    const phone = await context.newCDPSession(page);
+    await phone.send('Network.enable');
+    await phone.send('Network.emulateNetworkConditions', SLOW_PHONE);
+    await phone.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    await page.goto(WELCOME, { waitUntil: 'commit' });
+    await phone.detach();
+    const steps = new WelcomeSteps(page);
+    await steps.order('bak-driehoog', 2);
+    await steps.openCart();
+    await expect(steps.takeOffButton(CODE)).toBeVisible();
+    await steps.costs(FULL_CENTS - SAVING_CENTS);
+});
+
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
+
+    test('5.1 the visit alone remembers the offer', async ({ page }) => {
+        await page.goto(WELCOME);
+        expect(await new WelcomeSteps(page).isRemembered()).toBe(true);
+    });
+});
+
+test.describe('a robot', () => {
+    test.use({
+        javaScriptEnabled: false,
+        userAgent: 'Googlebot/2.1 (example)',
+    });
 
     test('5.1 a robot remembers nothing', async ({ context, page }) => {
         await page.goto(WELCOME);
@@ -79,7 +114,7 @@ test.describe('without scripts', () => {
         ).toBeHidden();
         expect(
             (await context.cookies()).map(({ name }) => name),
-        ).not.toContain(COUNT_COOKIE);
+        ).not.toContain(VISIT_COOKIE);
     });
 });
 
@@ -93,7 +128,7 @@ test('5.3 the offer goes below the minimum and comes back', async ({
     await expect(steps.takeOffButton(CODE)).toBeVisible();
     await steps.lessOf(PLAIN.name);
     await steps.says(
-        'Je welkomstkorting geldt vanaf € 20,00. Kom je daar weer boven, dan krijg je de korting vanzelf terug.',
+        'Je welkomstkorting geldt vanaf €20,00. Kom je daar weer boven, dan krijg je de korting vanzelf terug.',
     );
     await expect(steps.takeOffButton(CODE)).toHaveCount(0);
     await steps.costs(PLAIN.priceCents);

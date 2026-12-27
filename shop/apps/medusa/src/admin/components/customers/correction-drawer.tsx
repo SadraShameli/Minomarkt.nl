@@ -10,6 +10,7 @@ import {
     type ConfirmedAction,
     useConfirmedAction,
 } from '../access/use-confirmed-action.tsx';
+import { CALM_WHEN_WRONG } from '../settings/field-frame.tsx';
 
 type Values = Readonly<Record<string, string>>;
 
@@ -80,6 +81,7 @@ function CorrectionForm({
                                     isWrong ? `${id}-fault` : undefined
                                 }
                                 aria-invalid={isWrong}
+                                className={CALM_WHEN_WRONG}
                                 id={id}
                                 maxLength={LONGEST_NAME}
                                 onChange={({ target }) =>

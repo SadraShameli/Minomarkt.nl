@@ -14,8 +14,11 @@ vi.mock('~/features/order-again', () => ({
 
 const around = { isSignedIn: true, phone: '020 000 1042', pointsAreOn: true };
 
-function show(row: OrderRow): void {
-    const example = ORDER_EXAMPLES.find((one) => one.row === row);
+function show(row: OrderRow, name?: string): void {
+    const example = ORDER_EXAMPLES.find(
+        (one) =>
+            one.row === row && (name === undefined || one.name === name),
+    );
     if (example === undefined) {
         throw new Error(`No example of row ${row}`);
     }
@@ -36,10 +39,16 @@ it('follows an order that is being made', () => {
     ).toBe('/account/bestelgegevens/1042/');
 });
 
+it('names what is still open after a change', () => {
+    show(OrderRow.ReceivedPaid, 'Verschil na een wijziging');
+    expect(screen.getByText(/Nog te betalen: €\s5,50/)).toBeDefined();
+});
+
 it('orders an ended one again', () => {
     show(OrderRow.PickedUp);
     expect(screen.getByRole('button', { name: /Opnieuw/ })).toBeDefined();
     expect(screen.queryByText('In voorbereiding')).toBeNull();
+    expect(screen.queryByText(/Nog te betalen/)).toBeNull();
 });
 
 it('pays an order that failed', () => {

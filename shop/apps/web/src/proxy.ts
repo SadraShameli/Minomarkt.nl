@@ -10,6 +10,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
 import { answerFor } from '~/features/addresses';
+import { keepWelcomeVisit } from '~/features/cart/welcome/keep-visit';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import {
     checkoutPolicy,
@@ -241,6 +242,7 @@ async function answer(request: NextRequest): Promise<NextResponse> {
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
     const response = await answer(request);
+    keepWelcomeVisit(request, response);
     if (isPrivateAddress(request.url)) {
         response.headers.set('Referrer-Policy', 'strict-origin');
     }

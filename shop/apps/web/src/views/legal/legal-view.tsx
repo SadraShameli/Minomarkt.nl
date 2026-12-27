@@ -133,7 +133,7 @@ export async function LegalView({ page, searchParams }: ViewProps) {
             >
                 <Contents sections={sections} />
                 <div
-                    className="min-w-0 wrap-break-word print:[&_thead_th]:bg-transparent! print:[&_thead_th]:text-primary-950!"
+                    className="min-w-0 wrap-break-word max-desktop:mt-[26px] print:[&_thead_th]:bg-transparent! print:[&_thead_th]:text-primary-950!"
                     {...{ [READING_TEXT_MARK]: '' }}
                 >
                     <LegalText page={shown} searchParams={searchParams} />

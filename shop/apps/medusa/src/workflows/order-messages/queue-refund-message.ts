@@ -12,7 +12,6 @@ import type { ShopEvent, ShopEventContent } from '@minomarkt/shared/events';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { PaymentOutcome } from '@minomarkt/shared/values/order';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
@@ -20,6 +19,7 @@ import type { SystemService } from '../../modules/system/service.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import type { RefundRow } from '../refunds/refund-shares.ts';
 import {
@@ -90,7 +90,7 @@ const prepareRefundMessage = createStep(
 export const queueRefundMessage = createWorkflow(
     'queue-refund-message',
     (input: WorkflowData<RefundOfOrder>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             const message = prepareRefundMessage(input);
             when(
                 'customer-hears-of-the-refund',

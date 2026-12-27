@@ -32,7 +32,9 @@ export {
     siteMetadata,
     tagMetadata,
     termMetadata,
+    topicMetadata,
 } from './metadata';
+export { hasOwnHead } from './own-head';
 export { StructuredData } from './structured-data';
 export { articleNode } from './structured-data/article';
 export { cateringNode } from './structured-data/catering';

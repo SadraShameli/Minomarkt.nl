@@ -99,15 +99,15 @@ describe('PackageCard', () => {
 
     it('shows what the package saves', () => {
         const text = show();
-        expect(text).toContain('Je bespaart € 3,00');
-        expect(text).toContain('€ 22,00');
-        expect(text).toContain('Oorspronkelijke prijs: € 25,00');
+        expect(text).toContain('Je bespaart €3,00');
+        expect(text).toContain('€22,00');
+        expect(text).toContain('Oorspronkelijke prijs: €25,00');
     });
 
     it('shows no struck price without a saving', () => {
         const text = show({ savingCents: 0 });
         expect(text).not.toContain('Je bespaart');
-        expect(text).not.toContain('€ 25,00');
+        expect(text).not.toContain('€25,00');
     });
 
     it('asks to compose only when a dish has a required choice', () => {

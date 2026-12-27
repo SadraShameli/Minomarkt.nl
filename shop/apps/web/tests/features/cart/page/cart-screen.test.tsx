@@ -1,10 +1,10 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { CartScreen } from '~/features/cart/page/cart-screen';
-import { amountText } from '~/lib/dutch';
 
 import { EXAMPLE_CART } from '../../checkout/example-cart';
 import { sampleLine } from '../sample-cart';
@@ -146,6 +146,16 @@ describe('CartScreen', () => {
         const text = show(UNREACHABLE);
         expect(document.querySelector('[data-slot="skeleton"]')).not.toBeNull();
         expect(text).not.toContain('leeg');
+    });
+
+    it('offers a link instead of waiting for ever without scripts', () => {
+        state.isWaiting = true;
+        show(UNREACHABLE);
+        expect(
+            screen
+                .getByRole('link', { name: 'Probeer het opnieuw' })
+                .getAttribute('href'),
+        ).toBe('/cart/');
     });
 
     it('offers another try when the cart cannot be read', () => {

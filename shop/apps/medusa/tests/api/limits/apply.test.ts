@@ -254,7 +254,18 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ['POST', '/store/shop/refusals', [LimitName.MeasuringRefusal]],
     ['GET', '/store/shop/search', [LimitName.OwnSearch]],
     ['POST', '/store/shop/search/words', [LimitName.OwnSearch]],
+    ['POST', '/admin/shop/people/find', [LimitName.AdminPersonalData]],
+    ['POST', '/admin/shop/people/export', [LimitName.AdminPersonalData]],
+    ['POST', '/admin/shop/requests/one/read', [LimitName.AdminPersonalData]],
 ];
+
+const ONLY_LOOKING = [
+    '/admin/shop/dishes/one/preview',
+    '/admin/shop/orders/one/change/preview',
+    '/admin/shop/orders/one/refund/preview',
+    '/admin/shop/orders/preview',
+    '/admin/shop/packages/price',
+] as const;
 
 const AUTOMATIC: readonly LimitName[] = [
     LimitName.AdminInteraction,
@@ -280,9 +291,10 @@ describe('the limits of every address', () => {
     });
 
     it('has no rule with a limit that is not in the table', () => {
-        const known = new Set(
-            EXPECTED.map(([method, address]) => findRule(method, address)),
-        );
+        const known = new Set([
+            ...EXPECTED.map(([method, address]) => findRule(method, address)),
+            ...ONLY_LOOKING.map((address) => findRule('POST', address)),
+        ]);
         expect(RULES.filter((rule) => rule.limit && !known.has(rule))).toEqual(
             [],
         );
@@ -593,6 +605,29 @@ describe('the dashboard', () => {
     it('counts every change and every view by itself', () => {
         expect(limits(delay)).toEqual([LimitName.AdminInteraction]);
         expect(limits(board)).toEqual([LimitName.AdminPersonalData]);
+    });
+
+    it.each(ONLY_LOOKING)('counts nothing at %s', async (address) => {
+        const rule = findRule('POST', address);
+        if (rule === null) {
+            throw new Error(`No rule for ${address}`);
+        }
+        expect(rule.role).toBe(Access.Owner);
+        for (let turn = 0; turn < 60; turn += 1) {
+            const { goesOn } = await ask(rule, { staffId: 'staff_1' });
+            expect(goesOn).toBe(true);
+        }
+        expect(counts.size).toBe(0);
+    });
+
+    it.each([
+        '/admin/shop/orders',
+        '/admin/shop/orders/one/change',
+        '/admin/shop/orders/one/refund',
+        '/admin/shop/packages/one',
+    ])('still counts the work itself at %s', (address) => {
+        const rule = findRule('POST', address);
+        expect(rule && limits(rule)).toEqual([LimitName.AdminInteraction]);
     });
 
     it('does not count a refresh that the page makes by itself', () => {

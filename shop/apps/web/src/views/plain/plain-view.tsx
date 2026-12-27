@@ -62,7 +62,7 @@ export async function PlainView({ page, searchParams }: ViewProps) {
                     className={cn(sections.length > 0 && CONTENTS_LAYOUT)}
                 >
                     <Contents sections={sections} />
-                    <div className="grid max-w-[800px] min-w-0 grid-cols-[minmax(0,1fr)] gap-[46px] wrap-break-word desktop:gap-[72px]">
+                    <div className="grid max-w-[800px] min-w-0 max-desktop:not-first:mt-[23px] grid-cols-[minmax(0,1fr)] gap-[46px] wrap-break-word desktop:gap-[72px]">
                         <PageText page={shown} searchParams={searchParams} />
                         <Blocks
                             blocks={shown.blocks}

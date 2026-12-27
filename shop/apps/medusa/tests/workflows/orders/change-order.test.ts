@@ -6,6 +6,7 @@ import {
 } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import {
     AmountPart,
@@ -24,14 +25,22 @@ import { readProblem } from '../../../src/lib/problem.ts';
 import type { OrderRow } from '../../../src/modules/orders/history.ts';
 import type { Coupon } from '../../../src/workflows/cart/check-coupon.ts';
 import {
+    decideSettlement,
+    Settlement,
+} from '../../../src/workflows/orders/book-difference.ts';
+import {
     depositOnOwnLine,
     editDeposit,
     editLines,
     leftOnRemovedLines,
+    openChangeOf,
     realIds,
     withRealIds,
 } from '../../../src/workflows/orders/change-order.ts';
+import { OpenChange } from '../../../src/workflows/orders/open-change.ts';
 import {
+    depositModeOf,
+    depositPerPiece,
     type LineOnOrder,
     orderOfDiscounts,
     type OrderToChange,
@@ -46,10 +55,6 @@ import {
 } from '../../../src/workflows/orders/plan-change.ts';
 import { dividedRows } from '../../../src/workflows/orders/save-changed-lines.ts';
 import {
-    decideSettlement,
-    Settlement,
-} from '../../../src/workflows/orders/settle-difference.ts';
-import {
     addUpMoney,
     type MoneyFacts,
 } from '../../../src/workflows/place/read-order-money.ts';
@@ -57,6 +62,9 @@ import type { LineRow } from '../../../src/workflows/place/save-line-amounts.ts'
 import { withCodes } from '../../../src/workflows/refunds/coded-lines.ts';
 import type { RefundRow } from '../../../src/workflows/refunds/refund-shares.ts';
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
@@ -162,7 +170,7 @@ function lineFor(
 ): LineOnOrder {
     return {
         choices: [],
-        depositCents: null,
+        depositCents: 0,
         dishCents: PRICES[dishId],
         dishId,
         id: `line_${dishId}`,
@@ -260,6 +268,7 @@ function netOf(lines: readonly ChangedLine[]): number {
 interface Situation {
     readonly allLines?: readonly ChangedLine[];
     readonly coupons?: readonly Coupon[];
+    readonly depositMode?: DepositMode;
     readonly facts?: Partial<MoneyFacts>;
     readonly lines?: readonly LineOnOrder[];
     readonly state?: OrderState;
@@ -268,6 +277,7 @@ interface Situation {
 
 function orderFor({
     coupons = [],
+    depositMode = DepositMode.Off,
     facts = {},
     lines = PATH_LINES,
     allLines = savedLines(lines, coupons),
@@ -281,10 +291,10 @@ function orderFor({
         coupons,
         customerId: null,
         deposit: null,
-        depositMode: DepositMode.Off,
+        depositCents: 0,
+        depositMode,
         differenceOnTheWayCents: 0,
         discountsAsAdded: coupons.map(({ code }) => code),
-        hasOpenEdit: false,
         lines,
         money: addUpMoney({
             ...NOT_PAID,
@@ -887,6 +897,17 @@ describe('what is refused', () => {
             .toBe(ProblemCode.NotEnoughStock);
     });
 
+    it('lets an order that went below stock keep what it has', () => {
+        const free = saleWith({ variant_soup: -2 });
+        const stock = withOwnStock(free.sale.stock, PATH_LINES, free.sale);
+        expect(stock.get('variant_soup')).toBe(1);
+        const facts = { ...free, sale: { ...free.sale, stock } };
+        const more = changeOf({ lines: [{ lineId: 'line_soup', pieces: 2 }] });
+        expect(problemOf(() => planChange(orderFor(), facts, more))).toBe(
+            ProblemCode.NotEnoughStock,
+        );
+    });
+
     it('adds a preorder dish only for the booked day', () => {
         const facts = (day: string) =>
             saleWith(
@@ -977,6 +998,136 @@ describe('what Medusa gets', () => {
         ]);
         expect(editDeposit(null, 0, null).added).toEqual([]);
         expect(depositOnOwnLine(plan.amounts.lines)).toBe(0);
+    });
+});
+
+describe('a deposit inside the price', () => {
+    const sold = [
+        lineFor('dish', { depositCents: 15, dishCents: 370, pieces: 2 }),
+    ];
+    const withDeposit = saleWith({}, { dish: { depositCents: 25 } });
+    const row = (changes: Partial<LineRow>) =>
+        ({
+            amount: 2,
+            deposit_in_price_cents: 0,
+            gross_cents: 740,
+            line_item_id: 'line_dish',
+            net_cents: 740,
+            part: AmountPart.Goods,
+            ...changes,
+        }) as LineRow;
+
+    it('counts as it was sold, for more pieces and new dishes', () => {
+        const order = orderFor({
+            depositMode: DepositMode.Included,
+            lines: sold,
+        });
+        const more = changeOf({ lines: [{ lineId: 'line_dish', pieces: 3 }] });
+        const plan = planChange(order, withDeposit, more);
+        expect(plan.amounts.depositCents).toBe(45);
+        const added = planChange(
+            order,
+            withDeposit,
+            changeOf({ newDishes: [{ choices: [], dishId: 'dish', pieces: 1 }] }),
+        );
+        expect(added.amounts.depositCents).toBe(55);
+        expect(
+            added.lines.map((line) => line.depositInPriceCents),
+        ).toEqual([15, 25]);
+    });
+
+    it('is read from the sold lines, not from the setting of today', () => {
+        const inPrice = [row({ deposit_in_price_cents: 15 })];
+        expect(depositPerPiece(inPrice, 'line_dish')).toBe(15);
+        expect(depositModeOf(inPrice, DepositMode.Off)).toBe(
+            DepositMode.Included,
+        );
+        const without = [row({})];
+        expect(depositPerPiece(without, 'line_dish')).toBe(0);
+        expect(depositModeOf(without, DepositMode.Included)).toBe(
+            DepositMode.Included,
+        );
+        const separate = [
+            row({}),
+            row({ gross_cents: 30, net_cents: 30, part: AmountPart.Deposit }),
+        ];
+        expect(depositPerPiece(separate, 'line_dish')).toBe(15);
+        expect(depositModeOf(separate, DepositMode.Off)).toBe(
+            DepositMode.Separate,
+        );
+    });
+
+    it('stays away from old lines when the setting is new', () => {
+        const order = orderFor({
+            depositMode: DepositMode.Included,
+            lines: [lineFor('dish', { pieces: 2 })],
+        });
+        const more = changeOf({ lines: [{ lineId: 'line_dish', pieces: 3 }] });
+        expect(
+            planChange(order, withDeposit, more).amounts.depositCents,
+        ).toBe(0);
+    });
+});
+
+describe('the plan that is saved before the confirm', () => {
+    const asked = {
+        ...REMOVE_SOUP,
+        actor: { kind: 'system' },
+        channel: 'system',
+        key: 'key-verzonnen',
+        payDifference: WayToPay.Online,
+        previewKey: 'preview',
+        tellCustomer: true,
+    } as ChangeOrderInput;
+    const before = PATH_LINES.map(({ id, pieces, variantId }) => ({
+        lineId: id,
+        pieces,
+        variantId,
+    }));
+    const saved = (state: OrderState) => {
+        const order = orderFor({ state });
+        const plan = planChange(order, saleWith(), REMOVE_SOUP);
+        return openChangeOf(
+            asked,
+            'ordch_verzonnen',
+            {
+                amounts: plan.amounts,
+                coupons: [],
+                edit: { added: [], updated: [] },
+                keptCents: 0,
+                lines: plan.lines,
+                newCents: plan.amounts.total.netCents,
+                oldCents: plan.preview.old.total.netCents,
+                preorderDay: plan.preorderDay,
+                rows: plan.rows,
+                state,
+                way: plan.preview.way,
+            },
+            { line_dish: 'line_dish' },
+            before,
+        );
+    };
+
+    it('holds everything that is left to do, also as saved text', () => {
+        const change = saved(OrderState.Received);
+        expect(change).toMatchObject({
+            choices: [
+                { lineId: 'line_dish', pieces: 1 },
+                { choiceIds: [], lineId: 'line_soup', pieces: 0 },
+            ],
+            dishesBefore: before,
+            isBooked: false,
+            newCents: 1950,
+            oldCents: 2500,
+            rows: [{ netCents: -550 }],
+        });
+        expect(OpenChange.parse(JSON.parse(JSON.stringify(change)))).toEqual(
+            change,
+        );
+    });
+
+    it('has no rows for an order that is not sold yet', () => {
+        expect(saved(OrderState.WaitingForPayment).rows).toEqual([]);
     });
 });
 

@@ -7,7 +7,7 @@ import { AlertLink } from './alert-link';
 import { AlertNotice, WrongAlertLink } from './alert-notice';
 
 export const metadata: Metadata = {
-    referrer: 'no-referrer',
+    referrer: 'strict-origin',
     robots: { follow: false, index: false },
     title: 'Voorraadmelding',
 };

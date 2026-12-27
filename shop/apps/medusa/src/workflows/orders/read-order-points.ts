@@ -1,7 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
-    AmountPart,
     AmountRowKind,
     type OrderState,
     PaymentOutcome,
@@ -15,7 +14,7 @@ import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import type { PointsCause } from '../../modules/points/service.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
-import { readLines } from '../place/save-line-amounts.ts';
+import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
 import { readRows, standingRows } from '../place/write-amount-rows.ts';
 import type { OrderPointsInput } from './order-points.ts';
 
@@ -48,11 +47,11 @@ export async function readOrderPoints(
     cause: PointsCause,
     nextState?: OrderState,
 ): Promise<OrderPointsInput> {
-    const [record, customerId, lines, rows, booked, settings] =
+    const [record, customerId, lines, ledger, booked, settings] =
         await Promise.all([
             readRecord(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
             readCustomerOf(scope, orderId),
-            readLines(scope, orderId),
+            readLineRows(scope, orderId),
             readRows(scope, orderId),
             scope.resolve<PaymentsService>(PAYMENTS_MODULE).listMolliePayments({
                 order_id: orderId,
@@ -69,14 +68,12 @@ export async function readOrderPoints(
         cause,
         state: nextState ?? record.state,
         isPaidOnline: booked.length > 0,
-        totalCents: total(({ netCents }) => netCents),
-        refundedCents: -standingRows(rows)
+        totalCents: total((line) => line.net_cents),
+        refundedCents: -standingRows(ledger)
             .filter(({ kind }) => REFUND_KINDS.includes(kind))
             .reduce((sum, row) => sum + row.net_cents, 0),
-        depositCents: total(({ netCents, part }) =>
-            part === AmountPart.Deposit ? netCents : 0,
-        ),
-        pointsDiscountCents: total(({ pointsCents }) => pointsCents),
+        depositCents: depositOf(lines),
+        pointsDiscountCents: total((line) => line.points_cents),
         holdUntil: record.hold_until,
         settings,
     };

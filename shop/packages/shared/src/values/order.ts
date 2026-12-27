@@ -345,6 +345,7 @@ export const AttentionKind = {
     LatePayment: 'late_payment',
     PaidOnlineAfterAll: 'paid_online_after_all',
     Chargeback: 'chargeback',
+    MoneyBack: 'money_back',
     OverTheLimit: 'over_the_limit',
     RefundWaiting: 'refund_waiting',
     RefundFailed: 'refund_failed',

@@ -1,6 +1,7 @@
+import { amountText } from '@minomarkt/shared/amounts';
+
 import { Button } from '~/components/ui/button';
 import { Spinner } from '~/components/ui/spinner';
-import { amountText } from '~/lib/dutch';
 
 import {
     type ChosenWay,

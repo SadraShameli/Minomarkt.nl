@@ -113,14 +113,14 @@ test('a coupon goes off and on again', async ({ newVisitor, request }) => {
     const { page } = await signInAs(Role.Owner, { newVisitor, request });
     const { code, id } = await makeByCall(page);
     await page.goto(dashboard(`/app/promotions/${id}`));
-    await page.getByRole('button', { name: 'Uitschakelen' }).click();
+    await page.getByRole('button', { exact: true, name: 'Uitschakelen' }).click();
     await expect(question(page)).toContainText(code);
     await question(page).getByRole('button', { name: 'Bevestigen' }).click();
     await expect(page.getByText('Uitgeschakeld').first()).toBeVisible();
     await page.getByRole('button', { name: 'Weer aanzetten' }).click();
     await question(page).getByRole('button', { name: 'Bevestigen' }).click();
     await expect(
-        page.getByRole('button', { name: 'Uitschakelen' }),
+        page.getByRole('button', { exact: true, name: 'Uitschakelen' }),
     ).toBeVisible();
 });
 
@@ -136,11 +136,7 @@ test('staff reach no coupon', async ({ newVisitor, request }) => {
         });
     }
     await page.goto(dashboard('/app/promotions'));
-    await expect(
-        page.getByText(
-            'Alleen de eigenaar kan kortingscodes zien en aanpassen.',
-        ),
-    ).toBeVisible();
+    await expect(page.getByText('Toegang geweigerd')).toBeVisible();
     await expect(
         page.getByRole('button', { name: 'Nieuwe kortingscode' }),
     ).toHaveCount(0);

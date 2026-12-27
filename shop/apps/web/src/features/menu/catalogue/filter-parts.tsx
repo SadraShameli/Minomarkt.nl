@@ -159,7 +159,9 @@ export function PlainFilters({ filters }: PlainFiltersProps) {
                     </fieldset>
                 ))}
                 <div className="flex flex-wrap items-center gap-space-12">
-                    <Button type="submit">Toon resultaten</Button>
+                    <Button type="submit" variant="dark">
+                        Toon resultaten
+                    </Button>
                     <a className="font-bold" href={book.orderPage}>
                         <span className="link-line-always">Wis filters</span>
                     </a>

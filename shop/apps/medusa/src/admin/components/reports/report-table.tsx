@@ -15,6 +15,9 @@ import { Link } from 'react-router-dom';
 
 const PER_PAGE = 50;
 const ORDER_COLUMN = 'Bestelling';
+const NUMBER_COLUMN = 'Nummer';
+const TOTAL = 'Totaal';
+const LONG_TEXT = 30;
 const ORDER_NUMBER = /^\d+$/;
 
 export interface Sorting {
@@ -34,13 +37,18 @@ interface ReportTableProps {
 
 function Cell({
     column,
+    isTotal,
     value,
 }: {
     readonly column: string;
+    readonly isTotal: boolean;
     readonly value: ReportCell;
 }) {
     const number = value === null ? '' : String(value.value);
-    if (column === ORDER_COLUMN && ORDER_NUMBER.test(number)) {
+    const isOrder =
+        column === ORDER_COLUMN ||
+        (column === NUMBER_COLUMN && isNumber(value));
+    if (isOrder && !isTotal && ORDER_NUMBER.test(number)) {
         return (
             <Link
                 className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
@@ -53,8 +61,11 @@ function Cell({
     return valueText(value);
 }
 
-function staysOnOneLine(value: ReportCell): boolean {
-    return isNumber(value) || value?.kind === ReportValueKind.Day;
+function looksOf(value: ReportCell): string {
+    if (isNumber(value) || value?.kind === ReportValueKind.Day) {
+        return 'whitespace-nowrap tabular-nums';
+    }
+    return valueText(value).length > LONG_TEXT ? 'min-w-64' : '';
 }
 
 function sortState(
@@ -130,16 +141,15 @@ export function ReportTable({ block, hidden, sorting }: ReportTableProps) {
                                     {shown.map(({ column, place }) => (
                                         <Table.Cell
                                             className={
-                                                staysOnOneLine(
-                                                    row[place] ?? null,
-                                                )
-                                                    ? 'whitespace-nowrap tabular-nums'
-                                                    : ''
+                                                looksOf(row[place] ?? null)
                                             }
                                             key={place}
                                         >
                                             <Cell
                                                 column={column}
+                                                isTotal={
+                                                    row[0]?.value === TOTAL
+                                                }
                                                 value={row[place] ?? null}
                                             />
                                         </Table.Cell>

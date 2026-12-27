@@ -42,13 +42,13 @@ describe('the menu', () => {
         'core:nav:/kenmerken',
         'core:nav:/keuzes',
         'core:nav:/pakketten',
-        'nav-child:/customers:/customer-groups',
     ])('hides %s for staff only', (id) => {
         expect(hiddenFor('sidebar', Role.Staff)).toContain(id);
         expect(hiddenFor('sidebar', Role.Owner)).not.toContain(id);
     });
 
     it.each([
+        ['sidebar', 'nav-child:/customers:/customer-groups'],
         ['sidebar', 'nav-child:/orders:/draft-orders'],
         ['sidebar', 'nav-child:/products:/collections'],
         ['sidebar', 'nav-child:/products:/product-options'],

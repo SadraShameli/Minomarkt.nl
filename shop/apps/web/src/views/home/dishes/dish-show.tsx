@@ -283,8 +283,8 @@ export function DishShow({
         <>
             <section
                 className={cn(
-                    'home-dishes h-[max(var(--layer-height),var(--stage-height)+var(--layer-peek))] min-h-0 overflow-clip bg-primary-200 p-0 desktop:pt-0',
                     className,
+                    'home-dishes h-[max(var(--layer-height),var(--stage-height)+var(--layer-peek))] min-h-0 overflow-clip bg-primary-200 p-0 desktop:p-0',
                 )}
                 data-bar-keeps=""
                 data-dishes={isTouched ? 'touched' : 'untouched'}

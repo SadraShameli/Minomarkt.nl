@@ -1,5 +1,5 @@
 import { InlineTip, Text } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import type {
     RefundPreview,

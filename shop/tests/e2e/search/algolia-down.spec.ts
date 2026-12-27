@@ -21,7 +21,7 @@ for (const state of [State.Off, State.Silent]) {
         const field = new SearchField(page);
         await field.openInHeader();
         await field.input.pressSequentially('kompas');
-        await expect(field.result('Pizza Kompas')).toContainText('€ 12,83');
+        await expect(field.result('Pizza Kompas')).toContainText('€12,83');
         await expect(field.result('Pizza Kompas').locator('mark')).toHaveText(
             'Kompas',
         );

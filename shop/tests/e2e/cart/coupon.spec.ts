@@ -85,10 +85,10 @@ test(
 
         const refusals = [
             [{ startsOn: FAR_AWAY }, 'is niet geldig.'],
-            [{ conditions: { minimumCents: 5000 } }, 'geldt vanaf € 50,00.'],
+            [{ conditions: { minimumCents: 5000 } }, 'geldt vanaf €50,00.'],
             [
                 { conditions: { maximumCents: 1000 } },
-                'geldt tot en met € 10,00.',
+                'geldt tot en met €10,00.',
             ],
             [
                 { conditions: { onlyDishIds: [saladId] } },
@@ -180,7 +180,7 @@ test(
         await steps.applied(code);
         await steps.lessOf(PLAIN.name);
         await steps.says(
-            `Kortingscode "${code}" geldt vanaf € 15,00 en is uit je bestelling gehaald.`,
+            `Kortingscode "${code}" geldt vanaf €15,00 en is uit je bestelling gehaald.`,
         );
         await expect(steps.takeOffButton(code)).toHaveCount(0);
         await steps.costs(PLAIN.priceCents);

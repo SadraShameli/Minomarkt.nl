@@ -1,9 +1,9 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PointsSummary } from '~/features/cart/page/points-summary';
-import { amountText } from '~/lib/dutch';
 
 const { change } = vi.hoisted(() => ({ change: vi.fn() }));
 

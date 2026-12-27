@@ -13,6 +13,7 @@ import type { ChoicesService } from '../../modules/choices/service.ts';
 import { reportStock } from './report-stock.ts';
 import {
     addFreePieces,
+    freePiecesAt,
     readFreePieces,
     readStockItems,
     type StockChange,
@@ -445,6 +446,7 @@ const holdChoiceStockStep = createStep(
         const previous = planned.map(({ current }) => current);
         const changes = await underStockLock(container, previous, async () => {
             const free = await readFreePieces(container, previous);
+            const freeBefore = new Map(free);
             const taken: StockChange[] = [];
             for (const { current, target } of planned) {
                 if (target.held < current.held) {
@@ -464,6 +466,7 @@ const holdChoiceStockStep = createStep(
                             },
                             extra,
                             allowBackorder,
+                            Math.max(0, -freePiecesAt(freeBefore, current)),
                         ),
                     );
                 }

@@ -26,6 +26,12 @@ interface CatalogueOpeningProps {
 const BAG_ROOM =
     'desktop:pr-[calc(var(--bag-width)+56px)] [--bag-width:clamp(92px,30vw,172px)] desktop:[--bag-width:clamp(170px,16vw,210px)]';
 
+const INTRO = [
+    'smallest:[&_[data-slot=opening-introduction]]:mt-2',
+    '[&_[data-slot=opening-text]]:max-w-[36em] min-[600px]:max-desktop:[&_[data-slot=opening-text]]:max-w-[calc(100%-var(--bag-width)-24px)]',
+    'max-desktop:[&_[data-slot=opening-text]]:leading-[1.35] smallest:[&_[data-slot=opening-text]]:leading-tight',
+].join(' ');
+
 export function CatalogueOpening({
     deliveryUrl,
     drawings,
@@ -42,14 +48,17 @@ export function CatalogueOpening({
                 <Enter
                     beat={beat}
                     className={cn(
-                        'mt-4 flex max-w-[calc(100%-var(--bag-width)-12px)] flex-col items-start gap-1.5 text-[16px] leading-[1.3] font-semibold desktop:mt-6 desktop:max-w-none desktop:gap-x-space-28 desktop:gap-y-0 min-[1341px]:flex-row min-[1341px]:flex-wrap min-[1341px]:items-center',
+                        'mt-4 flex max-w-[calc(100%-var(--bag-width)-12px)] flex-col items-start gap-1.5 font-semibold max-desktop:text-[16px] max-desktop:leading-[1.3] desktop:mt-6 desktop:max-w-none desktop:gap-x-space-28 desktop:gap-y-0 min-[1341px]:flex-row min-[1341px]:flex-wrap min-[1341px]:items-center',
                         hasIntro
                             ? 'max-[599px]:min-h-[max(92px,calc(var(--bag-width)*1.17-42px))]'
                             : 'max-desktop:min-h-[92px]',
                     )}
                     effect={EntranceEffect.Rise}
                 >
-                    <PickupStatus status={status} />
+                    <PickupStatus
+                        className="min-[1001px]:max-[1140px]:min-h-[2lh]"
+                        status={status}
+                    />
                     {deliveryUrl !== '' && (
                         <a
                             className="group inline-flex min-h-touch items-center gap-space-9 font-bold"
@@ -75,8 +84,7 @@ export function CatalogueOpening({
                 BAG_ROOM,
                 !hasIntro &&
                     'max-desktop:[&_h1]:max-w-[calc(100%-var(--bag-width)-8px)] max-desktop:[&_h1]:[--title-inset:calc(2*var(--spacing-gutter)+var(--bag-width)+8px)]',
-                hasIntro &&
-                    'min-[600px]:max-desktop:[&_[data-slot=opening-text]]:max-w-[calc(100%-var(--bag-width)-24px)]',
+                hasIntro && INTRO,
             )}
             layout={OpeningLayout.Plain}
             picture={

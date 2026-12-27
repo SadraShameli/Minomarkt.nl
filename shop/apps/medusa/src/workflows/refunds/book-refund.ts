@@ -43,6 +43,7 @@ import {
     writeAmountRows,
 } from '../place/write-amount-rows.ts';
 import {
+    areSharesRight,
     type CorrectedVat,
     refundedColumns,
     type RefundRow,
@@ -84,9 +85,10 @@ export function correctionOfFailure(
     refunds: readonly RefundRow[],
     stored: readonly StoredRow[],
 ): Pick<PlannedBooking, 'correctedVat' | 'rows'> {
-    const isCorrected =
-        rowsOfSource(stored, AmountRowKind.Sale, refund.id).length > 0;
-    if (refund.state !== RefundState.Failed || isCorrected) {
+    if (
+        refund.state !== RefundState.Failed ||
+        areSharesRight(lines, refunds)
+    ) {
         return { correctedVat: [], rows: [] };
     }
     const whileItCounted = [
@@ -201,10 +203,6 @@ export const bookRefund = createWorkflow(
     'book-refund',
     (input: WorkflowData<BookRefundInput>) => {
         const planned = planRefundBooking(input);
-        saveRefundedSharesStep({
-            orderId: planned.orderId,
-            correctedVat: planned.correctedVat,
-        });
         settleCouponUse({
             orderId: planned.orderId,
             refundId: input.refundId,
@@ -228,6 +226,10 @@ export const bookRefund = createWorkflow(
             data: { orderId: planned.orderId, refundId: input.refundId },
         });
         writeAmountRows(planned.rows);
+        saveRefundedSharesStep({
+            orderId: planned.orderId,
+            correctedVat: planned.correctedVat,
+        });
         return new WorkflowResponse(planned.orderId);
     },
 );

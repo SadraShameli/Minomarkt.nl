@@ -25,7 +25,6 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { MollieResult, readPayment } from '../../modules/mollie/client.ts';
 import type { PaymentAtMollie } from '../../modules/mollie/schemas.ts';
@@ -41,6 +40,7 @@ import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readMessageOrder } from '../orders/order-messages.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { receiveOrder } from '../place/finish-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { readLines } from '../place/save-line-amounts.ts';
@@ -499,7 +499,7 @@ function tellAboutAttempt(
 const settleLocked = createWorkflow(
     'settle-payment',
     (input: WorkflowData<SettlePaymentInput>) => {
-        const decision = withOrderLock(input.orderId, () => {
+        const decision = withWholeOrder(input.orderId, () => {
             const plan = planSettle(input);
             takeHoldsOfLatePayment(input, plan);
             const session = bookAtMedusa(input, plan);
