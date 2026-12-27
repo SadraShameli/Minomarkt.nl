@@ -14,9 +14,9 @@ import {
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { Refusal } from '../problem-text/orders.tsx';
 import { FormDrawer } from './form-drawer.tsx';
 import { Pickup } from './order-form/pickup.tsx';
-import { Refusal } from './refund-modal/refusal.tsx';
 
 interface MoveDrawerProps {
     readonly onClose: () => void;

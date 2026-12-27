@@ -1,3 +1,4 @@
+import type { AdminOrder } from '@medusajs/framework/types';
 import {
     callOf,
     type PretendFetch,
@@ -12,7 +13,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OrderMessages } from '~/admin/components/order-messages';
+import OrderMessages from '~/admin/widgets/order-messages-place';
 import type { OrderMessagesView } from '~/workflows/order-messages/shapes';
 
 const ask = vi.fn<PretendFetch>();
@@ -51,7 +52,7 @@ function show(changes: Partial<OrderMessagesView> = {}) {
     ask.mockResolvedValueOnce(Response.json({ ...VIEW, ...changes }));
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <OrderMessages orderId="order_1" />
+            <OrderMessages data={{ id: 'order_1' } as AdminOrder} />
         </QueryClientProvider>,
     );
 }

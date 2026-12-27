@@ -31,7 +31,7 @@ import { useQuestion } from '../components/reports/use-question.ts';
 import { ASKS_AGAIN, LIVE_MS, LIVE_QUERY } from '../lib/fresh.ts';
 import { FoundAnswer } from '../lib/orders/answers.ts';
 import { ORDER_ADDRESSES } from '../lib/orders/api.ts';
-import { ORDER_KEYS } from '../lib/orders/query-keys.ts';
+import { ORDER_KEYS } from '../lib/orders/use-order.ts';
 import {
     type Selection,
     Tick,

@@ -40,7 +40,7 @@ interface NumberFieldProps extends FieldProps {
     readonly step?: number;
 }
 
-export interface FieldChoice {
+interface FieldChoice {
     readonly label: string;
     readonly value: boolean | number | string | null;
 }

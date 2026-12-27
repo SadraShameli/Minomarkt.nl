@@ -33,7 +33,7 @@ import {
     OrderAction,
     whyNotNow,
 } from '../lib/orders/actions-per-state.ts';
-import { useNow } from '../lib/orders/use-now.ts';
+import { useNow } from '../lib/orders/use-order.ts';
 
 const NO_ANSWER_AFTER_MS = 20 * 60_000;
 const BETWEEN = ' · ';

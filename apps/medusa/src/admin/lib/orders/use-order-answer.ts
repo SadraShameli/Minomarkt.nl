@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { type OrderRefusal, refusalOf } from './api.ts';
-import { ORDER_KEYS } from './query-keys.ts';
+import { ORDER_KEYS } from './use-order.ts';
 
 export function useOrderAnswer() {
     const client = useQueryClient();

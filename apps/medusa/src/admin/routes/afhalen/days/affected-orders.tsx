@@ -16,7 +16,7 @@ import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { actionsFor, OrderAction } from '~/admin/lib/orders/actions-per-state';
 import { DayAnswer } from '~/admin/lib/orders/answers';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import type { BoardTabProps } from '../board/board-frame.tsx';

@@ -14,7 +14,7 @@ import {
 import { NotRead } from '~/admin/components/not-read';
 import { DaysAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 
 import { FieldFrame } from '../field-frame.tsx';
 

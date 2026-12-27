@@ -11,13 +11,13 @@ import {
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { Refusal } from '../problem-text/orders.tsx';
 import {
     ContactFields,
     type ContactTexts,
     readContact,
 } from './contact-fields.tsx';
 import { FormDrawer } from './form-drawer.tsx';
-import { Refusal } from './refund-modal/refusal.tsx';
 
 interface ContactDrawerProps {
     readonly onClose: () => void;

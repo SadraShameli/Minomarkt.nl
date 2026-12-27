@@ -4,11 +4,15 @@ import {
     CommandBar,
     createDataTableColumnHelper,
     type DataTableRowSelectionState,
+    StatusBadge,
     Text,
 } from '@medusajs/ui';
 import { momentText } from '@minomarkt/emails/lib/dutch';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
-import type { RequestAction } from '@minomarkt/shared/values/requests';
+import {
+    type RequestAction,
+    SignupState,
+} from '@minomarkt/shared/values/requests';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -18,8 +22,7 @@ import {
     type RequestView,
 } from '~/workflows/requests/request-views';
 
-import { previewOf, senderOf } from './read.ts';
-import { RequestStatus } from './status.tsx';
+import { previewOf, senderOf, statusOf } from './read.ts';
 
 const SHORTCUTS: Readonly<Partial<Record<RequestAction, string>>> = {
     delete: 'd',
@@ -29,6 +32,31 @@ const SHORTCUTS: Readonly<Partial<Record<RequestAction, string>>> = {
     trash: 'p',
     unread: 'o',
 };
+
+const COLORS: Readonly<Record<string, 'blue' | 'green' | 'grey' | 'orange'>> = {
+    closed: 'grey',
+    open: 'orange',
+    [SignupState.Accepted]: 'green',
+    [SignupState.Cancelled]: 'grey',
+    [SignupState.Confirming]: 'blue',
+    [SignupState.Failed]: 'orange',
+    [SignupState.Pending]: 'blue',
+    [SignupState.Processing]: 'blue',
+};
+
+export function RequestStatus({
+    request,
+}: {
+    readonly request: RequestForStaff;
+}) {
+    const { t } = useTranslation('requests');
+    const status = statusOf(request);
+    return status === null ? null : (
+        <StatusBadge color={COLORS[status] ?? 'grey'}>
+            {t(`status.${status}`)}
+        </StatusBadge>
+    );
+}
 
 const column = createDataTableColumnHelper<RequestForStaff>();
 

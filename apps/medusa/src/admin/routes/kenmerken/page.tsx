@@ -18,8 +18,8 @@ import {
     useCatalogueSave,
     useTerms,
 } from '~/admin/components/catalogue/catalogue-client';
+import { SaveBar } from '~/admin/components/catalogue/form-section';
 import { OrderList } from '~/admin/components/catalogue/order-list';
-import { SaveBar } from '~/admin/components/catalogue/save-bar';
 import { TermDrawer } from '~/admin/components/catalogue/term-form';
 import { NotRead } from '~/admin/components/not-read';
 import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';

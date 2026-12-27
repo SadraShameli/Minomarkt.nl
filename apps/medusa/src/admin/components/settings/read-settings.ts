@@ -64,3 +64,17 @@ export async function readVersions(
     const address = `${addressOf(group)}/versions` as const;
     return (await readFromShop(address, SettingVersions)).versions;
 }
+
+export function lastChangeOf(
+    versions: readonly SettingVersion[],
+    isOn: (version: SettingVersion) => boolean,
+): SettingVersion | null {
+    const [newest] = versions;
+    if (!newest) {
+        return null;
+    }
+    const other = versions.findIndex(
+        (version) => isOn(version) !== isOn(newest),
+    );
+    return (other === -1 ? versions.at(-1) : versions[other - 1]) ?? null;
+}

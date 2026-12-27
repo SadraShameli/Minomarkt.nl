@@ -18,8 +18,8 @@ import { useTranslation } from 'react-i18next';
 import { fromLocal } from '~/admin/lib/local-moment';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
-import { lastChangeOf } from './last-change.ts';
 import {
+    lastChangeOf,
     readSettings,
     readVersions,
     settingsKey,

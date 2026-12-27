@@ -8,14 +8,16 @@ import { KeysGroup } from './keys.tsx';
 import { MessagesGroup } from './messages.tsx';
 import { NewsletterGroup } from './newsletter.tsx';
 import { OrderingGroup } from './ordering.tsx';
-import { PickupGroup } from './pickup.tsx';
 import { PointsGroup } from './points.tsx';
 import { RestaurantGroup } from './restaurant.tsx';
-import { ReviewsGroup } from './reviews.tsx';
-import { RunningGroup } from './running.tsx';
-import { SearchGroup } from './search.tsx';
+import {
+    PickupGroup,
+    ReviewsGroup,
+    RunningGroup,
+    SearchGroup,
+    WelcomeGroup,
+} from './small.tsx';
 import { TelegramGroup } from './telegram.tsx';
-import { WelcomeGroup } from './welcome.tsx';
 
 export const GROUP_PAGES: Readonly<
     Partial<Record<SettingGroup, ComponentType>>

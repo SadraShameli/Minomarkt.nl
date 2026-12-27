@@ -1,4 +1,6 @@
-import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import {
+    showInDashboard,
+} from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import {
     callOf,
     type PretendFetch,
@@ -19,7 +21,7 @@ import {
     vi,
 } from 'vitest';
 
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import { Open } from '~/admin/routes/afhalen/board/open';
 
 const { prompt } = vi.hoisted(() => ({ prompt: vi.fn() }));

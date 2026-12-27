@@ -11,9 +11,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { placeOf } from '~/admin/components/status/attention';
-import { stateOf } from '~/admin/components/status/connections';
+import { stateOf } from '~/admin/components/status/parts';
 import type { ServiceStatus } from '~/admin/components/status/read-status';
-import { StatusPage } from '~/admin/components/status/status-page';
+import StatusPage from '~/admin/routes/settings/status/page';
 
 const ask = vi.fn();
 const NOW = '2030-01-09T12:00:00.000Z';

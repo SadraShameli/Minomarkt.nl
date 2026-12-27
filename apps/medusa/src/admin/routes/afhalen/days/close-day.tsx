@@ -5,9 +5,11 @@ import { LONGEST_SHORT_REASON } from '@minomarkt/shared/shapes/basics';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import {
+    useConfirmedAction,
+} from '~/admin/components/access/use-confirmed-action';
 import { FormDrawer } from '~/admin/components/orders/form-drawer';
-import { Refusal } from '~/admin/components/orders/refund-modal/refusal';
+import { Refusal } from '~/admin/components/problem-text/orders';
 import {
     ORDER_ADDRESSES,
     type OrderRefusal,

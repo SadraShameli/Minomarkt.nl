@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { BotState } from '../status/parts.tsx';
 import { STATUS_KEY, useShopStatus } from '../status/read-status.ts';
-import { BotState } from '../status/telegram.tsx';
 
 const Refreshed = z.object({
     bots: z.array(z.object({ fault: z.string().nullable() })),

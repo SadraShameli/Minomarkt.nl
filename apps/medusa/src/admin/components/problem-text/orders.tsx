@@ -1,12 +1,13 @@
+import { InlineTip } from '@medusajs/ui';
 import {
     isSaleProblem,
     saleProblemText,
 } from '@minomarkt/emails/lib/sale-problems';
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
-import type { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
-import { refusalOf } from '~/admin/lib/orders/api';
+import { type OrderRefusal, refusalOf } from '~/admin/lib/orders/api';
 
 type Translate = ReturnType<typeof useTranslation<'orders'>>['t'];
 
@@ -39,4 +40,33 @@ export function orderProblemText(
     }
     const { key, values } = refusalOf(problem);
     return t(key, values);
+}
+
+export interface Refused {
+    readonly isUnanswered?: boolean;
+    readonly problem: ShopProblem | null;
+}
+
+export function Problem({ refused }: { readonly refused: Refused | null }) {
+    const { t } = useTranslation('orders');
+    return refused === null ? null : (
+        <InlineTip label={t('entry.why')} role="alert" variant="warning">
+            {refused.isUnanswered
+                ? t('entry.unanswered')
+                : orderProblemText(refused.problem, t)}
+        </InlineTip>
+    );
+}
+
+export function Refusal({
+    refusal,
+}: {
+    readonly refusal: OrderRefusal | null;
+}) {
+    const { t } = useTranslation('orders');
+    return refusal === null ? null : (
+        <InlineTip label={t('refund.warning')} role="alert" variant="warning">
+            {t(refusal.key, refusal.values)}
+        </InlineTip>
+    );
 }

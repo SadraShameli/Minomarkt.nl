@@ -10,7 +10,7 @@ import { readFromShop } from '~/admin/components/access/read-shop';
 import { NotRead } from '~/admin/components/not-read';
 import { DayAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 
 interface PickupProps {
     readonly chosen: ChosenTime | null;

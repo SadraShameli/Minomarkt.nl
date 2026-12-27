@@ -4,7 +4,7 @@ import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { BoardAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 
 const BOARD_MS = 5000;
 

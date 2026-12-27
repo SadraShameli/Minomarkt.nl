@@ -20,7 +20,7 @@ import {
     REQUESTS_KEY,
     senderOf,
 } from '../parts/read.ts';
-import { RequestStatus } from '../parts/status.tsx';
+import { RequestStatus } from '../parts/table.tsx';
 
 const LIST = '/aanvragen';
 

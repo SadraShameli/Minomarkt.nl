@@ -15,13 +15,15 @@ import { useTranslation } from 'react-i18next';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
-import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import {
+    useConfirmedAction,
+} from '~/admin/components/access/use-confirmed-action';
 import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { DayAnswer, DaysAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import type { BoardTabProps } from '../board/board-frame.tsx';

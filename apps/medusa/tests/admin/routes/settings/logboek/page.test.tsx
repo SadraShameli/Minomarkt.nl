@@ -9,7 +9,11 @@ import {
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LogPage } from '~/admin/components/log/log-page';
+import LogPage from '~/admin/routes/settings/logboek/page';
+
+vi.mock('~/admin/components/access/use-staff', () => ({
+    useStaff: () => ({ isOwner: true, isPending: false }),
+}));
 
 const ask = vi.fn();
 const LINE = {

@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { OrderAction } from '~/admin/lib/orders/actions-per-state';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
-import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 
 import { readFromShop, RefusedReading } from '../access/read-shop.ts';
