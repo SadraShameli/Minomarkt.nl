@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, PayState, WayToPay } from '@minomarkt/shared/values/order';
 
-import { orderContent, type Row } from '../../src/lib/order-content.ts';
-import { MESSAGES } from '../../src/registry.ts';
+import { orderContent, type Row } from '@minomarkt/emails/lib/order-content';
+import { MESSAGES } from '@minomarkt/emails/registry';
 import {
     amountsOf,
     DISCOUNT_LINES,
@@ -13,7 +13,7 @@ import {
     inventShopOrder,
     PART_REFUNDED_LINES,
     PLAIN_LINES,
-} from '../../src/samples/orders.ts';
+} from '@minomarkt/emails/samples/orders';
 import { shop } from '../shop.ts';
 
 function valueOf(rows: readonly Row[], label: string): string | undefined {

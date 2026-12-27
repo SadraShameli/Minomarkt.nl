@@ -1,7 +1,7 @@
 import { AmountPart, VatClass } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { LedgerService } from '../../../src/modules/ledger/service.ts';
+import { LedgerService } from '~/modules/ledger/service';
 
 const RATES = [
     { class: VatClass.Low, rate: 900, valid_from: '2019-01-01' },

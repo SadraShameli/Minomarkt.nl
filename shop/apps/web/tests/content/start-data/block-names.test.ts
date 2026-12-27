@@ -12,7 +12,7 @@ import { fill } from '~/content/start-data/values';
 import {
     pages,
     siteTexts,
-} from '../../../../../infra/start-data/data/pages';
+} from '@minomarkt/infra/start-data/data/pages';
 
 vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/content/start-data/tools', () => ({
@@ -31,10 +31,12 @@ const invented = pages.flatMap(({ blocks: shown, title }) =>
 it.each(invented)('%s on %s finds a field for every part', async (...given) => {
     const [slug, , block] = given;
     const known = blocks.find((one) => one.slug === slug);
-    if (known === undefined) {
-        return;
-    }
-    const { left } = await fill(known.fields, namesOfBlock(block), finder);
+    expect(known, `the site has no block ${slug}`).toBeDefined();
+    const { left } = await fill(
+        known?.fields ?? [],
+        namesOfBlock(block),
+        finder,
+    );
     expect(left).toEqual([]);
 });
 

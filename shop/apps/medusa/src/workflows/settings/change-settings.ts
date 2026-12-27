@@ -13,17 +13,17 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
+} from '~/modules/staff/access/confirm';
 import {
     actorOf,
     writeLog,
     writeRefused,
-} from '../../modules/staff/access/log.ts';
-import { SettingOutcome } from '../../modules/system/service.ts';
+} from '~/modules/staff/access/log';
+import { SettingOutcome } from '~/modules/system/service';
 import {
     checkContent,
     checkKeys,
@@ -32,7 +32,7 @@ import {
     filledContent,
     KeyTexts,
     putBack,
-} from '../../modules/system/settings/change.ts';
+} from '~/modules/system/settings/change';
 import { changeMailbox } from '../shop-mailbox/change-mailbox.ts';
 import { afterSettings } from './after-settings.ts';
 import { checkSettings } from './check-settings.ts';

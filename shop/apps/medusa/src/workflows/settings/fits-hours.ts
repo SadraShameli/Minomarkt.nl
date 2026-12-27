@@ -1,7 +1,7 @@
 import type { HoursSettings } from '@minomarkt/shared/settings/hours';
 import type { ChosenTime, OtherDay } from '@minomarkt/shared/shapes/pickup';
 
-import { openHoursOf } from '../../modules/pickup/times.ts';
+import { openHoursOf } from '~/modules/pickup/times';
 
 export function fitsHours(
     { day, end, start }: ChosenTime,

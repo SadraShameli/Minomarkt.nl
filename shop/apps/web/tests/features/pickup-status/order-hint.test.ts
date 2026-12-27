@@ -23,7 +23,6 @@ const LIVE: ShopStatus = {
     daysAhead: 7,
     leadMinutes: 30,
     now: '2027-01-13T12:00:00Z',
-    onlyThisVisitor: false,
     orderingOn: true,
     otherDays: [],
     pickupHours: Object.values(Weekday).map((weekday) => ({
@@ -73,6 +72,23 @@ describe('openingWithHint', () => {
             'Nu open tot 18:00. Vandaag afhalen? Bestel dan voor 17:15.',
         );
         expect(textAt('2027-01-13T16:15:00Z', { otherDays })).toBe(
+            FOR_TOMORROW,
+        );
+    });
+
+    it('ends with the last time that fits before closing', () => {
+        const otherDays = [
+            {
+                closed: false,
+                closes: '20:40',
+                day: '2027-01-13',
+                opens: '12:00',
+            },
+        ];
+        expect(textAt('2027-01-13T18:44:00Z', { otherDays })).toBe(
+            'Nu open tot 20:40. Vandaag afhalen? Bestel dan voor 19:45.',
+        );
+        expect(textAt('2027-01-13T18:45:00Z', { otherDays })).toBe(
             FOR_TOMORROW,
         );
     });

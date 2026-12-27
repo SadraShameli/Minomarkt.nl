@@ -6,18 +6,18 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PointsCause } from '../../../src/modules/points/service.ts';
-import { causeOfCheck } from '../../../src/workflows/customers/check-order-points.ts';
+import { PointsCause } from '~/modules/points/service';
+import { causeOfCheck } from '~/workflows/customers/check-order-points';
 import {
     type OrderForPoints,
     type PointsPosition,
     readTarget,
-} from '../../../src/workflows/orders/order-points.ts';
+} from '~/workflows/orders/order-points';
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
 }));
 

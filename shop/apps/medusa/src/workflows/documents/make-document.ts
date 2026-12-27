@@ -12,13 +12,13 @@ import { Buyer } from '@minomarkt/shared/shapes/receipt';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { DOCUMENTS_MODULE } from '../../modules/documents/index.ts';
+import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type {
     DocumentsService,
     DocumentSubject,
     StoredDocument,
-} from '../../modules/documents/service.ts';
-import { PrintRefusal } from '../../modules/printing/refusals.ts';
+} from '~/modules/documents/service';
+import { PrintRefusal } from '~/modules/printing/refusals';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import {
     readReceivedOrder,

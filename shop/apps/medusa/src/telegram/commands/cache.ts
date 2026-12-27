@@ -3,9 +3,9 @@ import { ButtonText } from '@minomarkt/emails/chat/texts';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { requireRole } from '../../modules/staff/access/require-staff.ts';
-import { refreshSite } from '../../workflows/system/refresh-site.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireRole } from '~/modules/staff/access/require-staff';
+import { refreshSite } from '~/workflows/system/refresh-site';
 import { askFirst, resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';
 import { toScreen } from '../order-list.ts';

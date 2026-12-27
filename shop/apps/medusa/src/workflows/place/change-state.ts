@@ -5,7 +5,7 @@ import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { type CancelCause, OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import {
     columnsAfterStep,
     judgeStep,
@@ -14,15 +14,15 @@ import {
     type StateChangeRow,
     StateReason,
     type StepKind,
-} from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
 import type {
     OrdersService,
     StateColumns,
-} from '../../modules/orders/service.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { STAFF_MODULE } from '../../modules/staff/index.ts';
-import type { StaffService } from '../../modules/staff/service.ts';
+} from '~/modules/orders/service';
+import { actorOf } from '~/modules/staff/access/log';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { StaffService } from '~/modules/staff/service';
 
 export interface AskedChange {
     readonly orderId: string;

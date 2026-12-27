@@ -2,8 +2,8 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 
 export const ConsentText = {
     Account: 'Nieuwsbrief aangezet bij de voorkeuren van het account',

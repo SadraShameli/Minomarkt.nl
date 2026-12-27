@@ -6,7 +6,7 @@ import {
     LIVE_ADDRESS,
     LiveChange,
     type LiveKind,
-} from '../../lib/live-change.ts';
+} from '~/lib/live-change';
 
 const ASK_EVERY_MS = 10_000;
 const CONNECT_AGAIN_MS = 10_000;

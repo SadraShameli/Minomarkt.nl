@@ -5,31 +5,31 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem, throwProblem } from '../../src/lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     cancelConfirmation,
     readQuestion,
     useConfirmation,
-} from '../../src/modules/staff/access/confirm.ts';
+} from '~/modules/staff/access/confirm';
 import {
     askFirst,
     cancelWork,
     confirmWork,
-} from '../../src/telegram/confirm.ts';
-import type { ShopContext } from '../../src/telegram/context.ts';
-import { answerShort } from '../../src/telegram/deliver.ts';
-import { toText } from '../../src/telegram/screen-text.ts';
-import type { Screen } from '../../src/telegram/screen.ts';
+} from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
+import { answerShort } from '~/telegram/deliver';
+import { toText } from '~/telegram/screen-text';
+import type { Screen } from '~/telegram/screen';
 
-vi.mock('../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: vi.fn(),
     cancelConfirmation: vi.fn(),
     readQuestion: vi.fn(),
     useConfirmation: vi.fn(),
 }));
 
-vi.mock('../../src/telegram/deliver.ts', () => ({ answerShort: vi.fn() }));
+vi.mock('~/telegram/deliver', () => ({ answerShort: vi.fn() }));
 
 const SECRET = 'abcdefghijklmnopqrst_-';
 const person = { id: 'staff_1' };

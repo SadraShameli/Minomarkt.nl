@@ -12,17 +12,17 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { MoveOrderInput } from '@minomarkt/shared/shapes/order';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { chosenTimeOf, TimeRule } from '../../modules/pickup/times.ts';
+import { throwProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { chosenTimeOf, TimeRule } from '~/modules/pickup/times';
 import { logAction } from '../access/log-action.ts';
 import { idOfActor } from '../place/change-state.ts';
 import {
@@ -34,12 +34,6 @@ import {
 import { followTaxDay, readTaxDay } from './move-tax-day.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
 import { withWholeOrder } from './whole-order.ts';
-
-export const NOT_PICKED_UP_YET: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
 
 const OrderedDishes = z
     .array(
@@ -138,7 +132,7 @@ const moveToChosenTime = createStep(
                 const order = await readMovableOrder(
                     container,
                     input,
-                    NOT_PICKED_UP_YET,
+                    TO_BE_PICKED_UP,
                 );
                 await checkNewTime(container, order, input);
                 return moveBooking(container, order, {

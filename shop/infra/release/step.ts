@@ -5,11 +5,11 @@ import { setTimeout as wait } from 'node:timers/promises';
 
 import { z } from 'zod';
 
-import { readMode, ShopMode } from '../../packages/shared/src/mode.ts';
+import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import {
     PUBLISHABLE_KEY_QUESTION,
     PUBLISHABLE_KEY_SETTING,
-} from '../publishable-key.ts';
+} from './publishable-key.ts';
 import { Program, StepCommand } from './applications.ts';
 
 const SHOP = resolve(import.meta.dirname, '../..');

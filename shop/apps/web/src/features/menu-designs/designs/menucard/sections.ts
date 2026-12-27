@@ -1,8 +1,8 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
-import type { MenuCategory } from '../../menu/menu-data';
-import type { MenuIndex } from '../../menu/menu-index';
-import type { MenuItem } from '../../menu/menu-item';
+import type { MenuCategory } from '~/features/menu-designs/menu/menu-data';
+import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
+import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 
 export interface CardSection {
     readonly category: MenuCategory;

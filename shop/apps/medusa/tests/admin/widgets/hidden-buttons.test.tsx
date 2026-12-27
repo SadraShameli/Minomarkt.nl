@@ -4,15 +4,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import HiddenButtons, {
     CLOSED_PAGES,
-} from '../../../src/admin/widgets/hidden-buttons.tsx';
-import SecondStepReason from '../../../src/admin/widgets/second-step-reason.tsx';
-import { findRule } from '../../../src/api/rules/index.ts';
+} from '~/admin/widgets/hidden-buttons';
+import SecondStepReason from '~/admin/widgets/second-step-reason';
+import { findRule } from '~/api/rules/index';
 
 const { staff } = vi.hoisted(() => ({
     staff: { isOwner: true, person: { secondStepDone: true } },
 }));
 
-vi.mock('../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 

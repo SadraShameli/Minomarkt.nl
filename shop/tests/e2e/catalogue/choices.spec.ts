@@ -1,7 +1,7 @@
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Page } from '@playwright/test';
 
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { CheckoutPage } from '../checkout/checkout-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { OrderSteps } from '../menu/order-steps.ts';

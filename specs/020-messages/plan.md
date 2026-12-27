@@ -141,7 +141,7 @@ Heading in coverage.md: "To customers (34)". Receiver: the customer. Unless name
 | In de wacht | `order_on_hold` | On | On | `settle-payment` reads `pending` at Mollie: the customer has done their part and the bank has not confirmed yet | State is `waiting_for_payment` | `order:<id>:order_on_hold:<attempt>` | G, T "We hebben je bestelling ontvangen en verwerken deze zodra de betaling is bevestigd.", O |
 | Betaling mislukt | `payment_failed` | On | On | `settle-payment` reads `failed` at Mollie | The hold still runs, no other attempt is open or paid | `order:<id>:payment_failed:<attempt>` | G, T "Helaas is de betaling voor je bestelling mislukt. Probeer het opnieuw via onderstaande knop.", B "Bestelling betalen", O |
 | Betaallink | `payment_link` | On | On | `enter-order` or `change-order` with an amount to pay online; "send again" | There is an open amount | `order:<id>:payment_link:<attempt>` | G, T "Er is een bestelling voor je aangemaakt. Betaal via onderstaande link wanneer je er klaar voor bent:", or after a change "Je bestelling is gewijzigd. Betaal het verschil via onderstaande link of bij het afhalen:", B, O |
-| Bestelgegevens, betaald | `order_details` | Off by itself, sent by hand | On, only by hand | "Send again", or the owner ticks "stuur de klant de nieuwe gegevens" at a change | | `order:<id>:order_details:<change>`, or `again` | G, T "Hier zijn de details van je bestelling van <datum>:", O, A |
+| Bestelgegevens, betaald | `order_details` | Off by itself, sent by hand | The same: off, and a person who sends it by hand goes past the switch | "Send again", or the owner ticks "stuur de klant de nieuwe gegevens" at a change | | `order:<id>:order_details:<change>`, or `again` | G, T "Hier zijn de details van je bestelling van <datum>:", O, A |
 | Terugbetaald | `order_refunded` | On | On | `shop.refund.changed`: Mollie accepted the refund, or the owner recorded it by hand | Everything is refunded, and the refund belongs to the order | `order:<id>:order_refunded:<refund>` | G, T "Je bestelling is terugbetaald. Hieronder vind je de details.", O with crossed-out amounts, "De bon van je terugbetaling staat bij je bestelling zodra hij klaar is." with the link to the private order page |
 | Gedeeltelijk terugbetaald | `order_part_refunded` | On | On | Same | A part is refunded. Also when an order became cheaper and the difference goes back: then T "Je bestelling is gewijzigd. Het verschil van <bedrag> gaat naar je terug." Not for a payment that was sent back by itself: that has `payment_returned` | `order:<id>:order_part_refunded:<refund>` | G, T "Je bestelling is gedeeltelijk terugbetaald. Hieronder vind je de details.", O as above, the same line about the receipt |
 | Notitie bij bestelling | `order_note` | On | On | Staff send a note to the customer | The note is marked "visible to the customer" | `order:<id>:order_note:<note>` | G, T "Er is een notitie toegevoegd aan je bestelling:", Q, O |
@@ -264,14 +264,14 @@ Heading in coverage.md: "From WordPress, WooCommerce or plugins (29)". "Ends" me
 | Beheer: WordPress bijgewerkt | Ends | Same | | On | |
 | Beheer: technisch probleem | Replaced | The mail for alerts of the shop itself, see "Alerts to staff"; next to it Sentry for a new error and Uptime Kuma (FR-084, P29) | `shop_technical` | On, no switch | On |
 | Kassabon, gedeeltelijk terugbetaald | Replaced | As `receipt_refunded`, with "Je bestelling bij <winkel> is gedeeltelijk terugbetaald." | `receipt_part_refunded` | Off | Off |
-| Annulering aangevraagd | Replaced | Table H | `withdrawal_received` | Off | Off |
-| Beheer: annulering aangevraagd | Replaced | Table H | `shop_withdrawal` | Off | Off |
+| Annulering aangevraagd | Replaced | Table H | `withdrawal_received` | Off | With its button, no switch |
+| Beheer: annulering aangevraagd | Replaced | Table H | `shop_withdrawal` | Off | With its button, no switch |
 | Verzending aangemaakt | Ends | The shop sends no parcels: pickup only (FR-017), and own delivery is not included in the overall spec. "Klaar om op te halen" is the message for this moment | | Off | |
 | Verzending gewijzigd | Ends | Same; a changed time is told by `order_delayed_sms` | | Off | |
 | Verzending verwijderd | Ends | Same | | Off | |
 | Voorraadmelding bevestigen | Replaced | Table H | `stock_alert_confirm` | Off | Off |
-| Voorraadmelding bevestigd | Replaced | Table H | `stock_alert_confirmed` | Off | Off |
-| Weer op voorraad | Replaced | Table H | `stock_alert_back` | Off | Off |
+| Voorraadmelding bevestigd | Replaced | Table H | `stock_alert_confirmed` | Off | With `stock_alert_confirm`, no switch |
+| Weer op voorraad | Replaced | Table H | `stock_alert_back` | Off | With `stock_alert_confirm`, no switch |
 | Beoordeling vragen, van WooCommerce | Replaced | The shop's own request, table A. Two requests for one order would break FR-063 | `review_request` | Off | |
 
 ### H. The mails that table G and the requirements ask for
@@ -365,9 +365,10 @@ These have no line in the inventory. The contract names them, and they are built
 | --- | --- | --- | --- |
 | `password_changed` | Off | On | `shop_password_changed` |
 | `privacy_request` | Off | On | `shop_privacy_request` |
-| `withdrawal` | Off | Off | `shop_withdrawal` |
+| `withdrawal` | With its button, no switch | With its button, no switch | `shop_withdrawal` |
 | `mailbox_confirm`, `mailbox_changed` | Off | On | `shop_mailbox_confirm`, `shop_mailbox_changed` |
 | `payment_way_on` | Off | On | `shop_payment_way_on` |
+| `ordering_still_off` | On | On | `shop_setup_problem` |
 | `choice_stock_wrong`, `search_refresh_refused`, `google_failed`, `figures_differ`, `erase_failed`, `job_failed`, `backup_late`, `restore_check` | On; `figures_differ` and `erase_failed` only owners' chats | On | `shop_technical` |
 
 All of them use one template with title, text, rows and one button, as `admin-alert.twig` does today. Key: `alert:<kind>:<subject>:<id of the event>:<place>`; `raiseAlert` adds the place, for a mail `mailbox`. The keys in tables E and H that start with `alert:` end that way too. Who raises each alert is in the contract, "Alerts to staff".
@@ -382,7 +383,7 @@ A part that makes the change also queues the message, in the same workflow. This
 | P14 | Table B, except what P21 queues; `sign_in_link_staff`, `privacy_confirm_copy`, `privacy_confirm_erase`; the alerts `account_new`, `password_changed`, `email_by_hand`, `privacy_request` |
 | P21 | `email_changed` after a correction, `account_created_set_password`, `privacy_copy_ready`, `privacy_erased`; the alerts `review_new`, `erase_failed` and, with P02, those about points |
 | P22 | Table F, `newsletter_confirm` at Brevo; the alerts `request_new` and `opt_out_failed` |
-| P13 | `withdrawal_received` and the alert `withdrawal` |
+| P13 | `withdrawal_received`; the alerts `withdrawal` and `ordering_still_off` |
 | P18 | `receipt`, `receipt_refunded`, `receipt_part_refunded`, when the document is made |
 | P28 | `staff_invite`; the alert `payment_way_on` |
 | P11 | `stock_alert_confirm` |
@@ -396,7 +397,7 @@ Job `reminders`, every 5 minutes, through `defineJob`, starts `send-reminders`. 
 
 ## Review requests
 
-At `shop.order.picked_up` the workflow `plan-review-request` plans a row in `review_request`: end of the pickup time plus the waiting time of the settings. The job `review-requests` of 11:00 starts `send-review-requests`. It takes rows that are due and not older than 7 days after pickup, and checks again:
+At `shop.order.picked_up` the workflow `plan-review-request` plans a row in `review_request`: end of the pickup time plus the waiting time of the settings. The job `review-requests` of 11:00 starts `send-review-requests`. It takes rows that became due in the past 7 days, and checks again:
 
 | Check, in this order | Result when not met | Final |
 | --- | --- | --- |

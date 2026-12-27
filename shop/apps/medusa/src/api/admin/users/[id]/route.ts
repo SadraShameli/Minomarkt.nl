@@ -8,16 +8,16 @@ import { LONGEST_NAME } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
 import {
     runStaffChange,
     StaffWork,
-} from '../../../../workflows/staff/change-staff.ts';
+} from '~/workflows/staff/change-staff';
 import {
     findMemberOfUser,
     removeUser,
-} from '../../../../workflows/staff/medusa-staff.ts';
+} from '~/workflows/staff/medusa-staff';
 
 const NamePart = z.string().trim().max(LONGEST_NAME).nullish();
 const UserName = z.object({ first_name: NamePart, last_name: NamePart });
@@ -38,6 +38,7 @@ export async function POST(
     if (staffId !== null && name !== '') {
         await runStaffChange(scope, person, {
             changes: { name: name.slice(0, LONGEST_NAME) },
+            seen: null,
             staffId,
             work: StaffWork.Save,
         });

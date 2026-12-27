@@ -10,65 +10,65 @@ import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import printer, {
     printerScreen,
-} from '../../../src/telegram/commands/printer.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
+} from '~/telegram/commands/printer';
+import type { ShopContext } from '~/telegram/context';
 import {
     answerFirst,
     answerShort,
     deliverFile,
     isOnScreen,
-} from '../../../src/telegram/deliver.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+} from '~/telegram/deliver';
+import { toText } from '~/telegram/screen-text';
 import receipt, {
     receiptScreen,
     requestIdOf,
-} from '../../../src/telegram/screens/receipt.ts';
-import { downloadReceipt } from '../../../src/workflows/documents/render-document.ts';
-import { printAgain } from '../../../src/workflows/printing/print-receipt.ts';
-import type { PrintJobView } from '../../../src/workflows/printing/read/board-shape.ts';
-import { readPrinting } from '../../../src/workflows/printing/read/printing.ts';
+} from '~/telegram/screens/receipt';
+import { downloadReceipt } from '~/workflows/documents/render-document';
+import { printAgain } from '~/workflows/printing/print-receipt';
+import type { PrintJobView } from '~/workflows/printing/read/board-shape';
+import { readPrinting } from '~/workflows/printing/read/printing';
 import { inventShort } from '../invent-short.ts';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/access.ts', () => ({
+vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },
     openPersonal: vi.fn(),
 }));
-vi.mock('../../../src/telegram/deliver.ts', () => ({
+vi.mock('~/telegram/deliver', () => ({
     answerFirst: vi.fn(),
     answerShort: vi.fn(),
     deliverFile: vi.fn(),
     isOnScreen: vi.fn(),
 }));
-vi.mock('../../../src/workflows/documents/render-document.ts', () => ({
+vi.mock('~/workflows/documents/render-document', () => ({
     downloadReceipt: vi.fn(),
     FileKind: { Html: 'html', Pdf: 'pdf', Png: 'png' },
 }));
-vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
+vi.mock('~/workflows/messages/shop-details', () => ({
     readShopDetails: async () => ({
         dashboardUrl: 'https://dashboard.example.test/app',
     }),
 }));
-vi.mock('../../../src/workflows/printing/print-receipt.ts', () => ({
+vi.mock('~/workflows/printing/print-receipt', () => ({
     printAgain: vi.fn(),
 }));
-vi.mock('../../../src/workflows/printing/print-settings.ts', () => ({
+vi.mock('~/workflows/printing/print-settings', () => ({
     readPrintSettings: async () => ({ paper: 'thermal' }),
 }));
-vi.mock('../../../src/workflows/printing/read/printing.ts', () => ({
+vi.mock('~/workflows/printing/read/printing', () => ({
     readPrinting: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async (_scope: unknown, number: string) =>
         number === '9'
             ? throwProblem(ProblemCode.NotFound, {})
             : { order_id: 'order_1042' },
 }));
 vi.mock(
-    '../../../src/workflows/staff-orders/read/order-in-short.ts',
+    '~/workflows/staff-orders/read/order-in-short',
     () => ({ readInShort: async () => [inventShort(1042)] }),
 );
 

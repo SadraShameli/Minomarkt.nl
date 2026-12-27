@@ -6,7 +6,7 @@ import {
     Modules,
 } from '@medusajs/framework/utils';
 
-import { CHOICES_MODULE } from '../../../src/modules/choices/index.ts';
+import { CHOICES_MODULE } from '~/modules/choices/index';
 
 export const ORDER = 'order_invented';
 export const LINE = 'ordli_invented';

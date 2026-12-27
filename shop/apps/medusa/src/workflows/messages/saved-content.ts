@@ -4,7 +4,7 @@ import { z } from 'zod';
 import {
     decryptText,
     encryptText,
-} from '../../modules/system/settings/cipher.ts';
+} from '~/modules/system/settings/cipher';
 
 const SavedContent = z.object({
     mayBeSent: z.boolean().default(false),

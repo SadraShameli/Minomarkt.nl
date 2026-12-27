@@ -3,7 +3,7 @@ import { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { askShop } from '../../../components/access/ask-shop.ts';
+import { askShop } from '~/admin/components/access/ask-shop';
 
 export const REVIEWS = '/admin/shop/reviews';
 export const REVIEWS_KEY = ['shop', 'reviews'] as const;
@@ -41,8 +41,9 @@ export type FoundReviews = z.infer<typeof FoundReviews>;
 
 export async function readReviews(
     question: URLSearchParams,
+    isOwnRefresh: boolean,
 ): Promise<FoundReviews> {
-    const asked = await askShop(`${REVIEWS}?${question}`);
+    const asked = await askShop(`${REVIEWS}?${question}`, { isOwnRefresh });
     if (!asked.isDone) {
         throw new Error('The reviews could not be read');
     }

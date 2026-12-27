@@ -14,8 +14,8 @@ import { captureException } from '@sentry/bun';
 import { Api, GrammyError, InlineKeyboard } from 'grammy';
 import { z } from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
-import { keepMessage } from '../../lib/kept-message.ts';
+import { readEnvironment } from '~/environment';
+import { keepMessage } from '~/lib/kept-message';
 import {
     faultNamed,
     requireKey,
@@ -24,7 +24,7 @@ import {
     SendFaultName,
     throwSendFault,
     type WrittenFault,
-} from '../../lib/sending.ts';
+} from '~/lib/sending';
 
 const LONGEST_ANSWER_SECONDS = 10;
 const LONGEST_WAIT_SECONDS = 20;
@@ -206,12 +206,12 @@ async function noteChat(
         const input = { bot, chat };
         if (isBlocked) {
             const { reportBlockedChat } = await import(
-                '../../workflows/messages/report-blocked-chat.ts'
+                '~/workflows/messages/report-blocked-chat'
             );
             await reportBlockedChat(container).run({ input });
         } else {
             const { clearBlockedChat } = await import(
-                '../../workflows/messages/clear-blocked-chat.ts'
+                '~/workflows/messages/clear-blocked-chat'
             );
             await clearBlockedChat(container).run({ input });
         }

@@ -7,18 +7,18 @@ import {
 } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { DataFileType } from '../../../apps/medusa/src/workflows/customers/data-file.ts';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { DataFileType } from '@minomarkt/medusa/src/workflows/customers/data-file';
 import {
     exportForStaff,
     ExportPersonInput,
     exportPerson,
     readCopyByLink,
-} from '../../../apps/medusa/src/workflows/customers/export-person.ts';
-import { openContent } from '../../../apps/medusa/src/workflows/messages/saved-content.ts';
+} from '@minomarkt/medusa/src/workflows/customers/export-person';
+import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
 import { type StartedShop, startShop } from '../start.ts';
 import { makeStaff, problemOf } from './invented-owner.ts';
 import { makeCustomer, makeOrder } from './invented-people.ts';

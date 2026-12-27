@@ -9,7 +9,7 @@ import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     type DishStockOfOrder,
     freeDishStock,
@@ -20,7 +20,7 @@ import {
     moveDishStock,
     type MoveDishStock,
     reportDishStock,
-} from '../../../src/workflows/stock/dish-stock.ts';
+} from '~/workflows/stock/dish-stock';
 import {
     DISH_VARIANT,
     itemOf,
@@ -44,16 +44,16 @@ const alerts = vi.hoisted(() => ({
     }[],
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({ lowStockAt: 2 }),
 }));
 
-vi.mock('../../../src/workflows/messages/dish-photos.ts', () => ({
+vi.mock('~/workflows/messages/dish-photos', () => ({
     readDishPhotos: async (_: unknown, ids: readonly string[]) =>
         new Map(ids.map((id) => [id, PHOTO])),
 }));
 
-vi.mock('../../../src/workflows/messages/raise-alert.ts', async () => {
+vi.mock('~/workflows/messages/raise-alert', async () => {
     const { createStep, StepResponse } =
         await import('@medusajs/framework/workflows-sdk');
     const raise = createStep(

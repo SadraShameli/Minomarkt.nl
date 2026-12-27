@@ -17,9 +17,9 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
-import type { RequestsService } from '../../modules/requests/service.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { RequestsService } from '~/modules/requests/service';
 import { logAction } from '../access/log-action.ts';
 import { withStaffLock } from './staff-lock.ts';
 import {

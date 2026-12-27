@@ -11,7 +11,7 @@ import {
 } from '~/features/cart/server/cart-actions';
 import { loadCart } from '~/features/cart/server/load-cart';
 
-import { EXAMPLE_CART } from '../../checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { sampleLine, samplePackage } from '../sample-cart';
 
 const { cookie, shop } = vi.hoisted(() => ({

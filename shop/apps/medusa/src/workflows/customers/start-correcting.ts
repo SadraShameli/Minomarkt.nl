@@ -15,12 +15,13 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
+import { throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/staff/access/confirm';
+import { readSettings } from '~/modules/system/settings/read';
 import { type AccountContact, readContact } from '../account/contact.ts';
 import { cleanAddress, underAddressLocks } from '../account/email-address.ts';
 import { readLinkSubjects } from '../account/email-undo.ts';
@@ -35,7 +36,7 @@ import {
     correctAddress,
     readAddresses,
     removeAddress,
-    requireAddress,
+    requireSeenAddress,
 } from './correct-address.ts';
 import {
     correctCustomer,
@@ -146,18 +147,33 @@ function requireAccount({ kind }: OpenedPerson): void {
     }
 }
 
-async function describeDetails(
+function requireSeenDetails(
     { contact }: OpenedPerson,
-    { firstName, lastName, phone }: Work<typeof CorrectionWork.Details>,
+    { seen }: Work<typeof CorrectionWork.Details>,
+): void {
+    const { firstName, lastName, phone } = contact;
+    requireSameState(
+        [firstName, lastName, phone],
+        stateOf([seen.firstName, seen.lastName, seen.phone]),
+    );
+}
+
+async function describeDetails(
+    person: OpenedPerson,
+    correction: Work<typeof CorrectionWork.Details>,
 ): Promise<string[]> {
+    const { contact } = person;
+    const { firstName, lastName, phone } = correction;
     const lines = [
         ...changedLine('Voornaam', contact.firstName, firstName),
         ...changedLine('Achternaam', contact.lastName, lastName),
         ...changedLine('Telefoon', contact.phone, phone),
     ];
-    return lines.length === 0
-        ? refuseDone()
-        : [...lines, 'Geplaatste bestellingen houden hun gegevens.'];
+    if (lines.length === 0) {
+        refuseDone();
+    }
+    requireSeenDetails(person, correction);
+    return [...lines, 'Geplaatste bestellingen houden hun gegevens.'];
 }
 
 async function describeEmail(
@@ -227,7 +243,7 @@ async function describeGoogle(
 async function describeAddress(
     scope: MedusaContainer,
     customerId: string,
-    { address, addressId }: Work<typeof CorrectionWork.Address>,
+    { address, addressId, seen }: Work<typeof CorrectionWork.Address>,
 ): Promise<string[]> {
     const next = addressLine(address);
     const chosen = address.is_default_shipping
@@ -236,9 +252,10 @@ async function describeAddress(
     if (addressId === null) {
         return [`Nieuw adres: ${next}.`, ...chosen];
     }
-    const old = requireAddress(
+    const old = requireSeenAddress(
         await readAddresses(scope, customerId),
         addressId,
+        seen,
     );
     return [
         `Oud: ${addressLine(old)}.`,
@@ -268,9 +285,10 @@ async function describe(
         case CorrectionWork.Address:
             return describeAddress(scope, customerId, correction);
         case CorrectionWork.RemoveAddress: {
-            const old = requireAddress(
+            const old = requireSeenAddress(
                 await readAddresses(scope, customerId),
                 correction.addressId,
+                correction.seen,
             );
             return [
                 `Dit adres wordt gewist: ${addressLine(old)}.`,
@@ -383,7 +401,11 @@ async function carryOut(
         }
         switch (correction.work) {
             case CorrectionWork.Details: {
-                const { work: _, ...details } = correction;
+                requireSeenDetails(
+                    await readPerson(scope, customerId),
+                    correction,
+                );
+                const { seen: _seen, work: _work, ...details } = correction;
                 const { result } = await correctCustomer(scope).run({
                     input: {
                         ...base,
@@ -415,13 +437,18 @@ async function carryOut(
                         address: correction.address,
                         addressId: correction.addressId,
                         names: await readNames(scope, customerId),
+                        seen: correction.seen,
                     },
                 });
                 return result;
             }
             case CorrectionWork.RemoveAddress: {
                 const { result } = await removeAddress(scope).run({
-                    input: { ...base, addressId: correction.addressId },
+                    input: {
+                        ...base,
+                        addressId: correction.addressId,
+                        seen: correction.seen,
+                    },
                 });
                 return result;
             }

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { VersionList } from '../../../../src/admin/components/catalogue/version-list.tsx';
+import { VersionList } from '~/admin/components/catalogue/version-list';
 import { showWithShop } from '../coupons/show.tsx';
 
 const versions = Array.from({ length: 7 }, (_, index) => ({

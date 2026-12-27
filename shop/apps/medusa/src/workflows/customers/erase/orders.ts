@@ -9,7 +9,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { WayToPay } from '@minomarkt/shared/values/order';
 
-import { readOrder } from '../../staff-orders/read/read-order.ts';
+import { readOrder } from '~/workflows/staff-orders/read/read-order';
 import {
     done,
     ERASED_FIRST_NAME,

@@ -3,8 +3,8 @@ import { code } from '@minomarkt/emails/chat/markup';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { startCorrectingPoints } from '../../workflows/customers/correct-points.ts';
-import { findAccountId } from '../../workflows/customers/read/find-account.ts';
+import { startCorrectingPoints } from '~/workflows/customers/correct-points';
+import { findAccountId } from '~/workflows/customers/read/find-account';
 import { HOME_BUTTON } from '../answer.ts';
 import { resultScreen } from '../confirm.ts';
 import type { ShopContext } from '../context.ts';

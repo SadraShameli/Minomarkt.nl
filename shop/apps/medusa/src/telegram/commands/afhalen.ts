@@ -26,12 +26,12 @@ import type { PickupDay, PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readSettings } from '~/modules/system/settings/read';
 import {
     type PlannedDay,
     readClosings,
     readPickupDay,
-} from '../../workflows/staff-orders/read/pickup-days.ts';
+} from '~/workflows/staff-orders/read/pickup-days';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { readDay } from '../forms/values.ts';

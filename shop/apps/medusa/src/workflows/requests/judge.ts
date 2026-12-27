@@ -11,9 +11,9 @@ import {
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2';
 import { z } from 'zod';
 
-import { keyOf } from '../../api/limits/count.ts';
-import { readEnvironment } from '../../environment.ts';
-import { withRedis } from '../../lib/redis.ts';
+import { keyOf } from '~/api/limits/count';
+import { readEnvironment } from '~/environment';
+import { withRedis } from '~/lib/redis';
 
 const SECOND_IN_MS = 1000;
 const FASTEST_MS = 3 * SECOND_IN_MS;

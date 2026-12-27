@@ -9,7 +9,10 @@ import { readCookie } from '~/features/consent/choice';
 import { writeCookie } from '~/features/consent/write-cookie';
 import { openPrivatePage } from '~/features/measuring';
 import type { OrderAnswer } from '~/features/menu';
-import { answerInTime } from '~/lib/answer-in-time';
+import {
+    answerInTime,
+    LONGEST_WAIT_FOR_ORDER_MS,
+} from '~/lib/answer-in-time';
 
 import type { CartAnswer, KeptCart } from './cart-answer';
 import {
@@ -153,8 +156,11 @@ function unpaidOrderIn({ kept, problem }: CartAnswer): string | null {
         : null;
 }
 
-async function inTime(ask: () => Promise<CartAnswer>): Promise<CartAnswer> {
-    const answer = await answerInTime(ask);
+async function inTime(
+    ask: () => Promise<CartAnswer>,
+    longestWaitMs?: number,
+): Promise<CartAnswer> {
+    const answer = await answerInTime(ask, longestWaitMs);
     return typeof answer === 'string' ? NO_ANSWER : answer;
 }
 
@@ -438,9 +444,12 @@ export class CartStore {
             };
         }
         const key = crypto.randomUUID();
-        const answer = await inTime(() =>
-            submitWish(wish, { cancelsOrder: false, key }),
-        );
+        const submit = (cancelsOrder: boolean): Promise<CartAnswer> =>
+            inTime(
+                () => submitWish(wish, { cancelsOrder, key }),
+                LONGEST_WAIT_FOR_ORDER_MS,
+            );
+        const answer = await submit(false);
         const address = unpaidOrderIn(answer);
         if (address === null) {
             return { ...answer, before, isLeftAlone: false, wish };
@@ -451,9 +460,7 @@ export class CartStore {
         }
         return choice === OrderChoice.Cancel
             ? {
-                  ...(await inTime(() =>
-                      submitWish(wish, { cancelsOrder: true, key }),
-                  )),
+                  ...(await submit(true)),
                   before,
                   isLeftAlone: false,
                   wish,

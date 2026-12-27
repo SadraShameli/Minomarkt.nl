@@ -14,10 +14,10 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { LiveKind } from '../../../lib/live-change.ts';
-import { RequestView } from '../../../workflows/requests/request-views.ts';
-import { useStaff } from '../../components/access/use-staff.ts';
-import { useLive } from '../../lib/live.ts';
+import { LiveKind } from '~/lib/live-change';
+import { RequestView } from '~/workflows/requests/request-views';
+import { useStaff } from '~/admin/components/access/use-staff';
+import { useLive } from '~/admin/lib/live';
 import { useHandleMany } from './parts/actions.tsx';
 import { readRequests, REQUESTS_KEY } from './parts/read.ts';
 import { RequestsTable } from './parts/table.tsx';

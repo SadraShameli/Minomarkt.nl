@@ -6,8 +6,8 @@ import {
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
-import { RefundAnswer } from '../../../infra/local/mollie/store.ts';
-import { FlowTag } from '../../flows.ts';
+import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import {

@@ -6,7 +6,7 @@ import {
     RestartTurn,
     ShopProgram,
     startedKey,
-} from '../../../infra/docker/restart-turn.ts';
+} from '@minomarkt/infra/docker/restart-turn';
 
 const MINUTE = 60_000;
 const ORDER = [ShopProgram.Worker, ShopProgram.Web, ShopProgram.Medusa];

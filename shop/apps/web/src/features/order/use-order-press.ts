@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
-import { answerInTime } from '~/lib/answer-in-time';
+import {
+    answerInTime,
+    LONGEST_WAIT_FOR_ORDER_MS,
+} from '~/lib/answer-in-time';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
 import type { AskedOrder } from './order-address';
@@ -33,8 +36,9 @@ export function useOrderPress(
         }
         setIsBusy(true);
         const attempt = (key.current ??= crypto.randomUUID());
-        const answer = await answerInTime(() =>
-            submit({ key: attempt, order }),
+        const answer = await answerInTime(
+            () => submit({ key: attempt, order }),
+            LONGEST_WAIT_FOR_ORDER_MS,
         );
         if (typeof answer === 'string') {
             stay(answer);

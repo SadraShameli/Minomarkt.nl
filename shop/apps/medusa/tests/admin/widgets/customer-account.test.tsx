@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import CustomerAccount from '../../../src/admin/widgets/customer-account.tsx';
+import CustomerAccount from '~/admin/widgets/customer-account';
 
 const { askShop, run, staff } = vi.hoisted(() => ({
     askShop: vi.fn(),
@@ -13,14 +13,14 @@ const { askShop, run, staff } = vi.hoisted(() => ({
     staff: { isOwner: true, isPending: false },
 }));
 
-vi.mock('../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop,
 }));
-vi.mock('../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 vi.mock(
-    '../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 
@@ -38,6 +38,7 @@ const HOME = {
     last_name: 'Verzonnen',
     phone: '',
     postal_code: '1234AB',
+    savedState: 'seen_1',
 };
 
 const PERSON = {
@@ -159,10 +160,55 @@ describe('the block Account', () => {
                     body: expect.objectContaining({
                         city: 'Andere stad',
                         is_default_shipping: true,
+                        seen: 'seen_1',
                     }),
                 }),
             );
         });
+    });
+
+    it('sends the name and phone that were seen', async () => {
+        show();
+        await press('account.changeDetails');
+        fireEvent.change(screen.getByLabelText('account.fields.firstName'), {
+            target: { value: 'Sem' },
+        });
+        await press('account.next');
+        await waitFor(() => {
+            expect(run).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    body: {
+                        firstName: 'Sem',
+                        lastName: 'Verzonnen',
+                        phone: '',
+                        seen: {
+                            firstName: 'Noor',
+                            lastName: 'Verzonnen',
+                            phone: '',
+                        },
+                        work: 'details',
+                    },
+                }),
+            );
+        });
+    });
+
+    it('reads the customer again when an address was changed', async () => {
+        run.mockResolvedValue({
+            isDone: false,
+            problem: { code: ProblemCode.ChangedMeanwhile, values: {} },
+        });
+        show();
+        await press('account.address.remove');
+        await waitFor(() => {
+            expect(askShop).toHaveBeenCalledTimes(2);
+        });
+        expect(run).toHaveBeenCalledWith(
+            expect.objectContaining({
+                body: { seen: 'seen_1' },
+                method: 'DELETE',
+            }),
+        );
     });
 
     it('opens the window for an order of a guest', async () => {

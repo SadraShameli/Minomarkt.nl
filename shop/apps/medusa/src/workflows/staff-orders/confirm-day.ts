@@ -12,13 +12,13 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { openHoursOf } from '../../modules/pickup/times.ts';
-import { askConfirmation } from '../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { throwProblem } from '~/lib/problem';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { openHoursOf } from '~/modules/pickup/times';
+import { askConfirmation } from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
+import { readSettings } from '~/modules/system/settings/read';
 import { checkDayChange, reopenedDay } from '../orders/change-pickup-day.ts';
 import { closeDay } from '../orders/close-day.ts';
 import { reopenDay } from '../orders/reopen-day.ts';

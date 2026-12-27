@@ -1,9 +1,9 @@
 import type { SubscriberArgs } from '@medusajs/framework';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import listener, { config } from '../../../src/subscribers/site/refresh.ts';
+import listener, { config } from '~/subscribers/site/refresh';
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SITE_KEY: 'invented-key-of-this-test-only-1',
         SITE_URL: 'http://site.example.test',

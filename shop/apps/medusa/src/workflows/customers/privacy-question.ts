@@ -3,7 +3,7 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import type { PersonQuestion } from './read/person-data.ts';
 
 export const AskedPerson = z.object({

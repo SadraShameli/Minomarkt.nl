@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { packages } from '../../../infra/start-data/data/packages.ts';
+import { packages } from '@minomarkt/infra/start-data/data/packages';
 import { expect, test } from '../fixtures/shop.ts';
 import { categoryOf } from './catalogue-steps.ts';
 import { packageOf, packagePage } from './shop-data.ts';

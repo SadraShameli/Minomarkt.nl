@@ -11,9 +11,9 @@ import {
     it,
 } from 'vitest';
 
-import { requireCustomer } from '../../../apps/medusa/src/modules/people/access/require-customer.ts';
-import { underAddressLocks } from '../../../apps/medusa/src/workflows/account/email-address.ts';
-import { finishSignIn } from '../../../apps/medusa/src/workflows/account/finish-sign-in.ts';
+import { requireCustomer } from '@minomarkt/medusa/src/modules/people/access/require-customer';
+import { underAddressLocks } from '@minomarkt/medusa/src/workflows/account/email-address';
+import { finishSignIn } from '@minomarkt/medusa/src/workflows/account/finish-sign-in';
 import { type StartedShop, startShop } from '../start.ts';
 import { accountsOf, newAddress, problemOf } from './accounts.ts';
 

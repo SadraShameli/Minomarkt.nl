@@ -5,43 +5,43 @@ import { Role } from '@minomarkt/shared/values/people';
 import { Composer } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { requireLowestRole } from '../../../src/telegram/access.ts';
+import { requireLowestRole } from '~/telegram/access';
 import {
     findCommand,
     joinParts,
     nearestCommand,
-} from '../../../src/telegram/commands/index.ts';
+} from '~/telegram/commands/index';
 import hulp, {
     helpScreen,
-} from '../../../src/telegram/commands/hulp.ts';
+} from '~/telegram/commands/hulp';
 import menu, {
     type MenuFigures,
     menuScreen,
-} from '../../../src/telegram/commands/menu.ts';
-import { COMMANDS } from '../../../src/telegram/command-list.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
+} from '~/telegram/commands/menu';
+import { COMMANDS } from '~/telegram/command-list';
+import type { ShopContext } from '~/telegram/context';
 import {
     answerShort,
     closeMessage,
     deliver,
-} from '../../../src/telegram/deliver.ts';
-import { workOfParts } from '../../../src/telegram/handlers.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
-import type { Screen } from '../../../src/telegram/screen.ts';
+} from '~/telegram/deliver';
+import { workOfParts } from '~/telegram/handlers';
+import { toText } from '~/telegram/screen-text';
+import type { Screen } from '~/telegram/screen';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
-vi.mock('../../../src/telegram/access.ts', async (importOriginal) => ({
+vi.mock('~/telegram/access', async (importOriginal) => ({
     ...(await importOriginal<
-        typeof import('../../../src/telegram/access.ts')
+        typeof import('~/telegram/access')
     >()),
     requireLowestRole: vi.fn(),
 }));
-vi.mock('../../../src/telegram/deliver.ts', () => ({
+vi.mock('~/telegram/deliver', () => ({
     answerShort: vi.fn(),
     closeMessage: vi.fn(),
     deliver: vi.fn(),
 }));
-vi.mock('../../../src/telegram/forms/base.ts', () => ({
+vi.mock('~/telegram/forms/base', () => ({
     formsMiddleware: () => (_: unknown, next: () => Promise<void>) => next(),
 }));
 

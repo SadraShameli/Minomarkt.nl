@@ -4,17 +4,17 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Bot } from 'grammy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import { resultScreen } from '../../../src/telegram/confirm.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
+import { throwProblem } from '~/lib/problem';
+import { resultScreen } from '~/telegram/confirm';
+import type { ShopContext } from '~/telegram/context';
 import {
     answerOf,
     type Form,
     formsMiddleware,
     openForm,
-} from '../../../src/telegram/forms/base.ts';
-import { FieldKind } from '../../../src/telegram/forms/values.ts';
-import type { Screen } from '../../../src/telegram/screen.ts';
+} from '~/telegram/forms/base';
+import { FieldKind } from '~/telegram/forms/values';
+import type { Screen } from '~/telegram/screen';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 

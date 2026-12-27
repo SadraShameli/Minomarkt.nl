@@ -30,27 +30,27 @@ import {
     vi,
 } from 'vitest';
 
-import { COUPONS_MODULE } from '../../../apps/medusa/src/modules/coupons/index.ts';
-import type { CouponsService } from '../../../apps/medusa/src/modules/coupons/service.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { POINTS_MODULE } from '../../../apps/medusa/src/modules/points/index.ts';
-import type { PointsService } from '../../../apps/medusa/src/modules/points/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { encryptText } from '../../../apps/medusa/src/modules/system/settings/cipher.ts';
-import { readCartView } from '../../../apps/medusa/src/workflows/cart-reading/read-cart-view.ts';
-import { makeSession } from '../../../apps/medusa/src/workflows/account/customer-token.ts';
+import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
+import { readCartView } from '@minomarkt/medusa/src/workflows/cart-reading/read-cart-view';
+import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
 import {
     SubjectType,
     subjectText,
-} from '../../../apps/medusa/src/workflows/messages/person-message.ts';
-import { expireHold } from '../../../apps/medusa/src/workflows/payments/expire-hold.ts';
-import { startPayment } from '../../../apps/medusa/src/workflows/payments/start-payment.ts';
-import { startMollie } from '../../../infra/local/mollie/server.ts';
-import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
+} from '@minomarkt/medusa/src/workflows/messages/person-message';
+import { expireHold } from '@minomarkt/medusa/src/workflows/payments/expire-hold';
+import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import {
     makeCoupon,

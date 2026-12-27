@@ -17,6 +17,7 @@ import { StockAlert } from '../stock-alert';
 import { DishOrder, DishPieces, PagePrice } from './direct-order';
 import { DishBar } from './dish-bar';
 import { DishPhotos } from './dish-photos';
+import { pageDishOf } from './page-dish';
 import { PhotoOpening } from './photo-opening';
 
 interface DishOpeningProps {
@@ -99,6 +100,7 @@ export function DishOpening({
         factsBeat,
         orderBeat,
     ] = beatsOf([Rise, Title, Rise, Rise, Rise, Rise, Rise]);
+    const shown = pageDishOf(dish);
     const text = dish.description || dish.text;
     const ingredients = ingredientsOf(dish);
     const asksStockAlert =
@@ -108,11 +110,11 @@ export function DishOpening({
     return (
         <DishPieces>
             <PhotoOpening
-                bottom={<DishBar dish={dish} />}
+                bottom={<DishBar dish={shown} />}
                 className={
                     isLong ? `${PANEL} max-desktop:max-h-none` : PANEL
                 }
-                photo={<DishPhotos dish={dish} isLong={isLong} />}
+                photo={<DishPhotos dish={shown} isLong={isLong} />}
                 title={dish.name}
                 titleBeat={titleBeat ?? 0}
                 trail={trail}
@@ -133,7 +135,7 @@ export function DishOpening({
                     data-slot="notices"
                     effect={Rise}
                 >
-                    <DishNotices dish={dish} />
+                    <DishNotices dish={shown} />
                 </Enter>
                 {text !== '' && (
                     <Enter
@@ -155,19 +157,19 @@ export function DishOpening({
                             {ingredients}
                         </p>
                     )}
-                    <DishAllergens dish={dish} />
+                    <DishAllergens dish={shown} />
                 </Enter>
                 <Enter beat={orderBeat} className={ORDER} effect={Rise}>
-                    <PagePrice depositMode={depositMode} dish={dish} />
+                    <PagePrice depositMode={depositMode} dish={shown} />
                     <DishOrder
                         buttonClassName="min-w-size-220 max-desktop:hidden narrow:min-w-0"
                         className={DIRECT_ORDER}
-                        dish={dish}
+                        dish={shown}
                     />
                 </Enter>
                 {asksStockAlert && (
                     <div className="mt-5 max-w-[30em]">
-                        <StockAlert dish={dish} isEnabled />
+                        <StockAlert dish={shown} isEnabled />
                     </div>
                 )}
             </PhotoOpening>

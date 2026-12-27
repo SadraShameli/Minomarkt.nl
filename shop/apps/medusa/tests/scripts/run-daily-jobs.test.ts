@@ -1,15 +1,15 @@
 import type { ExecArgs } from '@medusajs/framework/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { JobAnswer } from '../../src/lib/jobs/run-job.ts';
-import runDailyJobs from '../../src/scripts/run-daily-jobs.ts';
+import type { JobAnswer } from '~/lib/jobs/run-job';
+import runDailyJobs from '~/scripts/run-daily-jobs';
 
 const { runJobOnce } = vi.hoisted(() => ({
     runJobOnce:
         vi.fn<(scope: unknown, name: string) => Promise<JobAnswer>>(),
 }));
 
-vi.mock('../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     JobOutcome: {
         AlreadyRan: 'already_ran',
         Done: 'done',

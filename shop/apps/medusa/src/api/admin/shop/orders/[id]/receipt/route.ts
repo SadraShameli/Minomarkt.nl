@@ -6,14 +6,14 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     downloadReceipt,
     ReceiptQuestion,
-} from '../../../../../../workflows/documents/render-document.ts';
-import { readBody } from '../../../../../../workflows/settings/input.ts';
-import { sendFile } from '../../../../../send-file.ts';
+} from '~/workflows/documents/render-document';
+import { readBody } from '~/workflows/settings/input';
+import { sendFile } from '~/api/send-file';
 
 export async function GET(
     { auth_context: auth, params, query, scope }: AuthenticatedMedusaRequest,

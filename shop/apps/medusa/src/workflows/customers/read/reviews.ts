@@ -5,10 +5,10 @@ import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { ReviewState } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { REVIEWS_MODULE } from '../../../modules/reviews/index.ts';
-import type { ReviewsService } from '../../../modules/reviews/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { REVIEWS_MODULE } from '~/modules/reviews/index';
+import type { ReviewsService } from '~/modules/reviews/service';
 import type { ReviewRow } from '../approve-review.ts';
 import { readStaffNames } from './staff-names.ts';
 
@@ -71,9 +71,9 @@ function reviewsOf(scope: MedusaContainer): ReviewsService {
 
 async function readDishNames(
     scope: MedusaContainer,
-    rows: readonly Pick<ReviewRow, 'dish_id'>[],
+    dishIds: readonly string[],
 ): Promise<ReadonlyMap<string, string>> {
-    const ids = [...new Set(rows.map((row) => row.dish_id))];
+    const ids = [...new Set(dishIds)];
     const products = await scope
         .resolve(Modules.PRODUCT)
         .listProducts(
@@ -128,7 +128,10 @@ export async function showReviews(
         return [];
     }
     const [dishes, orders, people] = await Promise.all([
-        readDishNames(scope, rows),
+        readDishNames(
+            scope,
+            rows.map((row) => row.dish_id),
+        ),
         readOrdersOfLines(scope, rows),
         readStaffNames(
             scope,
@@ -161,14 +164,11 @@ export async function showReviews(
 async function readReviewedDishes(
     scope: MedusaContainer,
 ): Promise<ReviewedDish[]> {
-    const rows = await reviewsOf(scope).listReviews(
-        {},
-        { select: ['id', 'dish_id'] },
-    );
-    if (rows.length === 0) {
+    const ids = await reviewsOf(scope).readDishIds();
+    if (ids.length === 0) {
         return [];
     }
-    const names = await readDishNames(scope, rows);
+    const names = await readDishNames(scope, ids);
     return [...names]
         .map(([id, name]) => ({ id, name }))
         .toSorted((one, other) => one.name.localeCompare(other.name, 'nl'));

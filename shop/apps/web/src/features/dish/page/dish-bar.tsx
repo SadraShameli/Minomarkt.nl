@@ -1,6 +1,5 @@
 'use client';
 
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
 
 import { PageBar } from '~/components/frame/page-bar';
@@ -8,8 +7,9 @@ import { DishPrice } from '~/features/menu';
 import { cn } from '~/lib/utils';
 
 import { DishAction, DishOrder, useDishAction } from './direct-order';
+import type { PageDish } from './page-dish';
 
-export function DishBar({ dish }: { readonly dish: Dish }) {
+export function DishBar({ dish }: { readonly dish: PageDish }) {
     const isDirect = useDishAction(dish) === DishAction.Direct;
 
     return (

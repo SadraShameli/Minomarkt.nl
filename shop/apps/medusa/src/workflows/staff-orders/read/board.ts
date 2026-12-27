@@ -8,14 +8,18 @@ import type {
 import { Day } from '@minomarkt/shared/shapes/basics';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
+import {
+    countsAsOrder,
+    TO_BE_PICKED_UP,
+} from '@minomarkt/shared/values/order-steps';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import type { OrderRow } from '../../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
+import type { OrderRow } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
 import { bookingOfNow } from './order-facts.ts';
 import { readInShort } from './order-in-short.ts';
 
@@ -92,12 +96,6 @@ export interface Board {
 
 const SOON_MINUTES = 120;
 
-export const OPEN_STATES: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
-
 type Placed = Pick<OrderInShort, 'pickup' | 'state'>;
 
 export function groupOf({ pickup, state }: Placed, now: Date): BoardGroup {
@@ -165,15 +163,11 @@ function sumOf(orders: readonly OrderInShort[]): Cents {
 }
 
 function isOpen({ state }: Placed): boolean {
-    return OPEN_STATES.includes(state);
+    return TO_BE_PICKED_UP.includes(state);
 }
 
 function hasValue({ payState, state }: OrderInShort): boolean {
-    return (
-        state !== OrderState.Cancelled &&
-        state !== OrderState.CancelRequested &&
-        payState !== PayState.Refunded
-    );
+    return countsAsOrder(state, payState === PayState.Refunded);
 }
 
 export function boardOfDay(
@@ -280,13 +274,13 @@ async function readRecords(
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
     const records = await orders.listOrderRecords({
         $or: [
-            { state: [...OPEN_STATES] },
+            { state: [...TO_BE_PICKED_UP] },
             { order_id: await readPlannedOn(scope, day) },
         ],
     });
     return records.filter(
         ({ received_at, state }) =>
-            OPEN_STATES.includes(state) || received_at !== null,
+            TO_BE_PICKED_UP.includes(state) || received_at !== null,
     );
 }
 

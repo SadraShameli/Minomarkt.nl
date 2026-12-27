@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { PRODUCT_STATUS } from '../../../workflows/catalogue/product-status.ts';
-import type { PackageForStaff } from '../../../workflows/catalogue/read/read-packages.ts';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
+import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
 import {
     type ChosenPhoto,
     PackageInput,
-} from '../../../workflows/catalogue/schemas.ts';
+} from '~/workflows/catalogue/schemas';
 import {
     useCatalogueSave,
     useDishes,

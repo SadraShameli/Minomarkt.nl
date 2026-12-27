@@ -9,23 +9,23 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { personKeys } from '../../../apps/medusa/src/lib/person-key.ts';
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { PEOPLE_MODULE } from '../../../apps/medusa/src/modules/people/index.ts';
-import type { PeopleService } from '../../../apps/medusa/src/modules/people/service.ts';
-import { REQUESTS_MODULE } from '../../../apps/medusa/src/modules/requests/index.ts';
-import type { RequestsService } from '../../../apps/medusa/src/modules/requests/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
-import { sendWaitingSignups } from '../../../apps/medusa/src/jobs/newsletter-signups.ts';
-import { confirmSignup } from '../../../apps/medusa/src/workflows/newsletter/confirm-signup.ts';
-import { forgetContact } from '../../../apps/medusa/src/workflows/newsletter/forget-contact.ts';
-import { startSignup } from '../../../apps/medusa/src/workflows/newsletter/signup.ts';
+import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
+import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { sendWaitingSignups } from '@minomarkt/medusa/src/jobs/newsletter-signups';
+import { confirmSignup } from '@minomarkt/medusa/src/workflows/newsletter/confirm-signup';
+import { forgetContact } from '@minomarkt/medusa/src/workflows/newsletter/forget-contact';
+import { startSignup } from '@minomarkt/medusa/src/workflows/newsletter/signup';
 import {
     eraseRequestsOfPerson,
     findRequestsOfPerson,
-} from '../../../apps/medusa/src/workflows/requests/person-requests.ts';
+} from '@minomarkt/medusa/src/workflows/requests/person-requests';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

@@ -11,7 +11,7 @@ import type {
     RestoreLineInput,
 } from '@minomarkt/shared/shapes/cart';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 import { addingLines, changeCartOnce, changeOf } from './change-cart.ts';
 import { answersFrom, requireLines } from './check-line.ts';
 import { readOpenCart } from './read-cart.ts';

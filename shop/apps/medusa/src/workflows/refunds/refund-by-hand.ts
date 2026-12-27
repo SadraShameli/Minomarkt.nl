@@ -28,18 +28,18 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { readLastChange, readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { writeRefused } from '../../modules/staff/access/log.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { readLastChange, readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { writeRefused } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
-import { bookRefund } from './book-refund.ts';
+import { bookRefund, takeBookingsBack } from './book-refund.ts';
 import { continueCancel } from './cancel-order.ts';
 import {
     type RefundToSave,
@@ -69,15 +69,6 @@ const checkDay = createStep(
         return new StepResponse(day);
     },
 );
-
-async function takeBookingsBack(
-    scope: MedusaContainer,
-    booked: readonly WorkflowTransaction[],
-): Promise<void> {
-    for (const transaction of booked.toReversed()) {
-        await bookRefund(scope).cancel({ transaction });
-    }
-}
 
 const bookRefunds = createStep(
     'book-refunds-by-hand',

@@ -1,6 +1,5 @@
 'use client';
 
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { useRef, useState } from 'react';
 
@@ -15,8 +14,10 @@ import {
 } from '~/features/menu';
 import { cn } from '~/lib/utils';
 
+import type { PageDish } from './page-dish';
+
 interface DishPhotosProps {
-    readonly dish: Dish;
+    readonly dish: PageDish;
     readonly isLong: boolean;
 }
 
@@ -43,7 +44,7 @@ const PHOTO_ABOVE_CHOICES =
 const CHOICE =
     'block size-12 rounded-[14px] bg-white p-1 transition-[background-color,box-shadow] hover:bg-primary-300 aria-pressed:bg-white aria-pressed:ring-3 aria-pressed:ring-primary-950 aria-pressed:hover:bg-primary-300 desktop:size-[72px] desktop:rounded-[22px] desktop:p-1.5 large-text:h-12';
 
-function isUnavailable({ availability }: Dish): boolean {
+function isUnavailable({ availability }: PageDish): boolean {
     return (
         !canBeOrdered({ availability }) &&
         availability !== DishAvailability.NoPrice

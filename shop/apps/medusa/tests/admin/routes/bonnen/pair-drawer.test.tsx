@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PairDrawer } from '../../../../src/admin/routes/bonnen/pair-drawer.tsx';
+import { PairDrawer } from '~/admin/routes/bonnen/pair-drawer';
 
 const KEY = 'a'.repeat(64);
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
@@ -9,7 +9,7 @@ const writeText = vi.fn();
 const onPaired = vi.fn(async () => undefined);
 
 vi.mock(
-    '../../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 

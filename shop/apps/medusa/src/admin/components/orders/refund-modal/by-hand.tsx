@@ -10,8 +10,8 @@ import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ORDER_ADDRESSES } from '../../../lib/orders/api.ts';
-import { useConfirmedAction } from '../../access/use-confirmed-action.tsx';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { readCents } from './target.ts';
 
 interface ByHandProps {

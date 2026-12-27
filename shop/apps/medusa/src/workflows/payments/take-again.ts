@@ -21,19 +21,19 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { readProblem } from '../../lib/problem.ts';
-import { COUPONS_MODULE } from '../../modules/coupons/index.ts';
-import type { CouponsService } from '../../modules/coupons/service.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
-import type { PickupService } from '../../modules/pickup/service.ts';
-import { type PickupRules, TimeRule } from '../../modules/pickup/times.ts';
-import { POINTS_MODULE } from '../../modules/points/index.ts';
+import { personKeys } from '~/lib/person-key';
+import { readProblem } from '~/lib/problem';
+import { COUPONS_MODULE } from '~/modules/coupons/index';
+import type { CouponsService } from '~/modules/coupons/service';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { type PickupRules, TimeRule } from '~/modules/pickup/times';
+import { POINTS_MODULE } from '~/modules/points/index';
 import {
     PointsCause,
     type PointsService,
-} from '../../modules/points/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+} from '~/modules/points/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
 import { readLines } from '../place/save-line-amounts.ts';

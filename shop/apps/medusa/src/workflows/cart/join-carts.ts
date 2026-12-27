@@ -15,8 +15,8 @@ import type {
 } from '@minomarkt/shared/shapes/cart';
 import { z } from 'zod';
 
-import { withCartLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { withCartLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
 import { codesOf } from './apply-amounts.ts';
 import {
     answerOnce,

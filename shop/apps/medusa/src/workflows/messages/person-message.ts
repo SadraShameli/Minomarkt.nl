@@ -6,10 +6,10 @@ import {
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { personKeys } from '../../lib/person-key.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import type { NewMessage } from '../../modules/system/service.ts';
+import { personKeys } from '~/lib/person-key';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import type { NewMessage } from '~/modules/system/service';
 import { type Contact, type Usable, usableOf } from './channels.ts';
 import { sealContent } from './saved-content.ts';
 

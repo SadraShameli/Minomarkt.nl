@@ -12,14 +12,14 @@ import * as z from 'zod';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     startOrdering,
     stopOrdering,
-} from '../../../../workflows/orders/switch-ordering.ts';
-import { readBody } from '../../../../workflows/settings/input.ts';
+} from '~/workflows/orders/switch-ordering';
+import { readBody } from '~/workflows/settings/input';
 
 const Wanted = z.discriminatedUnion('on', [
     z.strictObject({ on: z.literal(true) }),

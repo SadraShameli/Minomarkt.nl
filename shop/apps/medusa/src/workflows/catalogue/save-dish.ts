@@ -19,14 +19,14 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withCatalogueLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
+import { withCatalogueLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
+} from '~/modules/staff/access/confirm';
 import { logAction } from '../access/log-action.ts';
 import { readDishVariantId, requireSubject } from './dish-variant.ts';
 import {

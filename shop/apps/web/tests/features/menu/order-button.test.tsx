@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { packageToOrder } from '~/features/dish/package-choices';
 import {
     type OrderActions,
     OrderActionsContext,
@@ -13,7 +14,7 @@ import {
     sampleDish,
     sampleGroup,
     samplePackage,
-} from '../../sample-dish';
+} from '@minomarkt/web/tests/sample-dish';
 
 const { addDish, addPackage, openWindow, visitor } = vi.hoisted(() => ({
     addDish: vi.fn(),
@@ -34,9 +35,12 @@ const COLA = sampleDish('cola');
 const PIZZA = sampleDish('pizza', {
     choiceGroups: [sampleGroup('size', [sampleChoice('large')])],
 });
-const PACKAGE = samplePackage({
-    items: [{ dishId: 'pizza', id: 'item', pieces: 1, position: 0 }],
-});
+const PACKAGE = packageToOrder(
+    samplePackage({
+        items: [{ dishId: 'pizza', id: 'item', pieces: 1, position: 0 }],
+    }),
+    [PIZZA],
+);
 
 const actions: OrderActions = {
     addDish,
@@ -92,14 +96,13 @@ describe('the order button', () => {
     });
 
     it('opens a package only when something must be chosen', async () => {
-        const button = await press({ dishes: [PIZZA], offered: PACKAGE });
+        const button = await press({ offered: PACKAGE });
         expect(button.textContent).toContain('Stel samen');
         expect(openWindow).toHaveBeenCalledOnce();
     });
 
     it('lets the server name the dish that is off', async () => {
         await press({
-            dishes: [PIZZA],
             offered: { ...PACKAGE, available: false },
         });
         expect(openWindow).not.toHaveBeenCalled();

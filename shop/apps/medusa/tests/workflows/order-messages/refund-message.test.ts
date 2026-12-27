@@ -6,7 +6,7 @@ import {
     receiptAddress,
     refundMessage,
     type SavedRefund,
-} from '../../../src/workflows/order-messages/refund-message.ts';
+} from '~/workflows/order-messages/refund-message';
 
 const PAID = { chargedBackCents: 0, paidCents: 2500 };
 const AT = new Date('2027-01-09T12:00:00.000Z');

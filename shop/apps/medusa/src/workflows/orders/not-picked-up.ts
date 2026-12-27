@@ -11,8 +11,8 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderStepInput } from '@minomarkt/shared/shapes/order';
 import { AmountRowKind, OrderState } from '@minomarkt/shared/values/order';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PointsCause } from '../../modules/points/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { PointsCause } from '~/modules/points/service';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import {
     type NewAmountRows,

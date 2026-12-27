@@ -19,12 +19,12 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { withOrderLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';

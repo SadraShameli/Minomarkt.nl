@@ -1,4 +1,4 @@
-import { word } from '../../words';
+import { word } from '~/features/menu-designs/words';
 import { DrinksBox } from '../drinks';
 import { GroupedItems, SectionTitle } from '../items';
 import type { ExtraColumn } from './pack-columns';

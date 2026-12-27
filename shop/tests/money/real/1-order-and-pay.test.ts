@@ -2,6 +2,7 @@ import { Modules } from '@medusajs/framework/utils';
 import { updateProductVariantsWorkflow } from '@medusajs/medusa/core-flows';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
+    AmountRowKind,
     OrderState,
     PaymentState,
     PayMethod,
@@ -10,22 +11,27 @@ import {
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { changeWayOfPaying } from '../../apps/medusa/src/workflows/payments/change-way-of-paying.ts';
-import { retryPayment } from '../../apps/medusa/src/workflows/payments/retry-payment.ts';
-import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
-import { PaymentChoice } from '../../infra/local/mollie/store.ts';
-import type { TestMollie } from './mollie.ts';
-import { startMoneyShop } from './setup.ts';
-import type { MoneyShop, TestDish, TestOrder } from './shop.ts';
-import { together, waitFor } from './together.ts';
+import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
+import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
+import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import type { RealMollie } from '../mollie.ts';
+import { startMoneyShop } from '../setup.ts';
+import type { MoneyShop, TestDish, TestOrder } from '../shop.ts';
+import { together, waitFor } from '../together.ts';
 import {
-    readAlerts,
+    letTimePass,
     readMessages,
     readPayments,
     readRefunds,
-} from './watch.ts';
+    waitForAlert,
+    waitForMoney,
+} from '../watch.ts';
 
 const DISH_CENTS = 1950;
+const ODD_CENTS = 1995;
+const HOLD_IS_OVER = 16;
 
 const byCustomer = () => ({
     actor: { kind: ActorKind.Guest },
@@ -33,7 +39,7 @@ const byCustomer = () => ({
     key: crypto.randomUUID(),
 });
 
-let shop: MoneyShop<TestMollie>;
+let shop: MoneyShop<RealMollie>;
 let dish: TestDish;
 let checked: string[] = [];
 
@@ -124,23 +130,85 @@ describe('money check 1: order first, then pay', () => {
         );
     });
 
-    it('a payment that fails leaves the order open to pay again', async () => {
+    it('three messages of one payment count once', async () => {
         const { orderId } = await newOrder();
-        const failed = await shop.answerPayment(orderId, PaymentChoice.Failed);
-        await shop.sendMessage(failed);
-        await waitFor(
-            'The failed payment',
-            () => readPayments(shop, orderId),
-            ([attempt]) => attempt?.state === PaymentState.Failed,
-        );
-        expect(await shop.readState(orderId)).toBe(
-            OrderState.WaitingForPayment,
-        );
+        const mollieId = await shop.answerPayment(orderId, PaymentChoice.Paid);
+        await shop.sendMessage(mollieId, 3);
+        await waitForState(orderId, OrderState.Received);
+        await shop.sendMessage(mollieId);
+        expect(await shop.checkMoney(orderId)).toMatchObject({
+            backCents: 0,
+            openCents: 0,
+            paidCents: DISH_CENTS,
+        });
+        expect(await shop.readLedger(orderId)).toMatchObject([
+            { kind: AmountRowKind.Sale, netCents: DISH_CENTS },
+        ]);
         expect(
-            await readMessages(shop, orderId, MessageKind.PaymentFailed),
+            await readMessages(shop, orderId, MessageKind.OrderConfirmed),
         ).toHaveLength(1);
-        expect((await shop.checkMoney(orderId)).openCents).toBe(DISH_CENTS);
+        expect(await shop.mollie.read(mollieId)).toEqual({
+            amountCents: DISH_CENTS,
+            refundedCents: 0,
+            status: PaymentState.Paid,
+        });
+    });
 
+    it('asks Mollie for the total of the order, to the cent', async () => {
+        const odd = await shop.newDish({ priceCents: ODD_CENTS });
+        const { orderId } = await shop.order({
+            coupons: [await shop.newCoupon({ percent: 10 })],
+            dishes: [{ dishId: odd.id }],
+        });
+        checked.push(orderId);
+        const { amounts } = await readOrder(shop.scope, orderId);
+        const mollieId = await shop.pay(orderId);
+        await waitForState(orderId, OrderState.Received);
+        const { amountCents } = await shop.mollie.read(mollieId);
+        expect(amountCents).toBe(amounts.total.netCents);
+        expect((await shop.checkMoney(orderId)).paidCents).toBe(amountCents);
+    });
+
+    it.each([
+        [PaymentChoice.Failed, PaymentState.Failed, 1],
+        [PaymentChoice.Canceled, PaymentState.Canceled, 0],
+        [PaymentChoice.Expired, PaymentState.Expired, 0],
+    ])(
+        'a payment that is %s leaves the order open to pay again',
+        async (choice, state, mails) => {
+            const { orderId } = await newOrder();
+            await shop.sendMessage(await shop.answerPayment(orderId, choice));
+            await waitFor(
+                `The payment that is ${state}`,
+                () => readPayments(shop, orderId),
+                ([attempt]) => attempt?.state === state,
+            );
+            await waitFor(
+                'The mail about the payment',
+                () => readMessages(shop, orderId, MessageKind.PaymentFailed),
+                (messages) => messages.length === mails,
+            );
+            expect(await shop.readState(orderId)).toBe(
+                OrderState.WaitingForPayment,
+            );
+            expect((await shop.checkMoney(orderId)).openCents).toBe(DISH_CENTS);
+
+            await payAgain(orderId);
+            await shop.pay(orderId);
+            await waitForState(orderId, OrderState.Received);
+            expect(await shop.checkMoney(orderId)).toMatchObject({
+                openCents: 0,
+                paidCents: DISH_CENTS,
+            });
+            expect(await readPayments(shop, orderId)).toHaveLength(2);
+        },
+    );
+
+    it('an order whose time to pay is over can be paid again', async () => {
+        const { orderId } = await newOrder();
+        await letTimePass(shop, orderId, HOLD_IS_OVER);
+        await expireHolds(shop.scope);
+        expect(await shop.readState(orderId)).toBe(OrderState.PaymentExpired);
         await payAgain(orderId);
         await shop.pay(orderId);
         await waitForState(orderId, OrderState.Received);
@@ -148,7 +216,6 @@ describe('money check 1: order first, then pay', () => {
             openCents: 0,
             paidCents: DISH_CENTS,
         });
-        expect(await readPayments(shop, orderId)).toHaveLength(2);
     });
 
     it('scenario 14: paid online after choosing the shop', async () => {
@@ -162,20 +229,27 @@ describe('money check 1: order first, then pay', () => {
         });
         expect(await shop.readState(orderId)).toBe(OrderState.Received);
         expect((await shop.checkMoney(orderId)).openCents).toBe(DISH_CENTS);
+        const [old] = await readPayments(shop, orderId);
+        const { status } = await shop.mollie.read(oldId);
+        const isClosedByMollie = status === PaymentState.Canceled;
+        expect(old?.state).toBe(
+            isClosedByMollie ? PaymentState.Canceled : PaymentState.Replaced,
+        );
+        if (isClosedByMollie) {
+            return;
+        }
 
         await shop.mollie.answer(payAddressOf(first), PaymentChoice.Paid);
         await shop.sendMessage(oldId);
-        await waitFor(
-            'The online payment',
-            () => shop.checkMoney(orderId),
+        await waitForMoney(
+            shop,
+            orderId,
             ({ paidCents }) => paidCents === DISH_CENTS,
         );
         const order = await readOrder(shop.scope, orderId);
         expect(order.state).toBe(OrderState.Received);
         expect(order.toCollectCents).toBe(0);
-        expect(
-            await readAlerts(shop, orderId, AlertKind.PaidOnlineAfterAll),
-        ).toHaveLength(1);
+        await waitForAlert(shop, orderId, AlertKind.PaidOnlineAfterAll);
         expect(await readRefunds(shop, orderId)).toEqual([]);
     });
 });

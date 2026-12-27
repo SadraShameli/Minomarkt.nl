@@ -3,13 +3,13 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { personKeys } from '../../lib/person-key.ts';
-import { throwProblem } from '../../lib/problem.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { StockAlert } from '../../modules/people/models/stock-alert.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { StockAlert } from '~/modules/people/models/stock-alert';
+import type { PeopleService } from '~/modules/people/service';
+import { readSettings } from '~/modules/system/settings/read';
 
 export const STOCK_ALERT = 'stock_alert';
 

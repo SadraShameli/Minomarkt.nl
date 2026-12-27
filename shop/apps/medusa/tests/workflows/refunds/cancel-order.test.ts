@@ -9,35 +9,35 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     ledger,
     PATH_ORDER,
-} from '../../../../../packages/money/tests/orders.ts';
+} from '@minomarkt/money/tests/orders';
 import {
     NEVER_RECEIVED,
     orderCancelledAlert,
-} from '../../../src/workflows/orders/alerts.ts';
-import { unpaidKey } from '../../../src/workflows/orders/order-messages.ts';
-import { mayCancel } from '../../../src/workflows/refunds/cancel-order.ts';
+} from '~/workflows/orders/alerts';
+import { unpaidKey } from '~/workflows/orders/order-messages';
+import { mayCancel } from '~/workflows/refunds/cancel-order';
 import {
     cancellationOf,
     CancelMessage,
     messageOfCancel,
     rowsToReverse,
-} from '../../../src/workflows/refunds/finish-cancel.ts';
+} from '~/workflows/refunds/finish-cancel';
 
-vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
 }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', () => ({
+vi.mock('~/workflows/messages/queue-message', () => ({
     MESSAGE_OFF: 'off',
     queueMessage: vi.fn(() => ({ config: vi.fn() })),
 }));
-vi.mock('../../../src/workflows/payments/close-attempt.ts', () => ({
+vi.mock('~/workflows/payments/close-attempt', () => ({
     closeAttempt: vi.fn(),
 }));
-vi.mock('../../../src/workflows/staff-orders/read/read-order.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/read-order', () => ({
     readOrder: vi.fn(),
 }));
 

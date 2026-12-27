@@ -4,14 +4,14 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../modules/staff/access/require-staff.ts';
-import { readBody } from '../../../workflows/settings/input.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readBody } from '~/workflows/settings/input';
 import {
     runStaffChange,
     StaffWork,
-} from '../../../workflows/staff/change-staff.ts';
-import { wantedFromEmail } from '../../../workflows/staff/medusa-staff.ts';
-import { NewStaff } from '../../../workflows/staff/staff-input.ts';
+} from '~/workflows/staff/change-staff';
+import { wantedFromEmail } from '~/workflows/staff/medusa-staff';
+import { NewStaff } from '~/workflows/staff/staff-input';
 import { readInvites } from './read-invites.ts';
 
 const OnlyEmail = NewStaff.pick({ email: true }).loose();

@@ -5,12 +5,12 @@ import {
 } from '@medusajs/framework/utils';
 import { vi } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { PICKUP_MODULE } from '../../../src/modules/pickup/index.ts';
-import { SYSTEM_MODULE } from '../../../src/modules/system/index.ts';
-import { TELEGRAM_MODULE } from '../../../src/modules/telegram/index.ts';
-import type { MessageRow } from '../../../src/workflows/messages/message-row.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import { TELEGRAM_MODULE } from '~/modules/telegram/index';
+import type { MessageRow } from '~/workflows/messages/message-row';
 
 const LEASE_MS = 5 * 60_000;
 

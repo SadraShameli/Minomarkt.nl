@@ -8,9 +8,9 @@ import { MedusaService } from '@medusajs/framework/utils';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
 
-import { lockedTransaction } from '../../lib/locked-transaction.ts';
-import { SmallLock } from '../../lib/locks.ts';
-import { throwProblem } from '../../lib/problem.ts';
+import { lockedTransaction } from '~/lib/locked-transaction';
+import { SmallLock } from '~/lib/locks';
+import { throwProblem } from '~/lib/problem';
 import {
     balanceOf,
     type ExpiryRule,

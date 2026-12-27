@@ -5,25 +5,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     reportsOf,
     sendOwnerFigures,
-} from '../../src/jobs/google-figures.ts';
+} from '~/jobs/google-figures';
 
 const known = vi.hoisted(() => ({
     readOwnerFiguresWithFaults: vi.fn(),
     sendReport: vi.fn(),
 }));
 
-vi.mock('../../src/lib/jobs/run-job.ts', () => ({
+vi.mock('~/lib/jobs/run-job', () => ({
     defineJob: ({ name, times }: { name: string; times: string }) => ({
         config: { name, schedule: times },
     }),
 }));
-vi.mock('../../src/jobs/morning-report.ts', () => ({
+vi.mock('~/jobs/morning-report', () => ({
     config: { name: 'morning-report' },
 }));
-vi.mock('../../src/workflows/reports/read/owner-figures.ts', () => ({
+vi.mock('~/workflows/reports/read/owner-figures', () => ({
     readOwnerFiguresWithFaults: known.readOwnerFiguresWithFaults,
 }));
-vi.mock('../../src/workflows/reports/send-report.ts', () => ({
+vi.mock('~/workflows/reports/send-report', () => ({
     sendReport: known.sendReport,
 }));
 

@@ -12,11 +12,11 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { CategoryKind, CategoryPlace } from '@minomarkt/shared/values/catalogue';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import listener from '../../../apps/medusa/src/subscribers/catalogue/category-upkeep.ts';
-import { changeCategoryMetadata } from '../../../apps/medusa/src/workflows/catalogue/category-metadata.ts';
-import { readCategory } from '../../../apps/medusa/src/workflows/catalogue/read/read-category.ts';
-import { saveCategory } from '../../../apps/medusa/src/workflows/catalogue/save-category.ts';
-import type { CategoryInput } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
+import listener from '@minomarkt/medusa/src/subscribers/catalogue/category-upkeep';
+import { changeCategoryMetadata } from '@minomarkt/medusa/src/workflows/catalogue/category-metadata';
+import { readCategory } from '@minomarkt/medusa/src/workflows/catalogue/read/read-category';
+import { saveCategory } from '@minomarkt/medusa/src/workflows/catalogue/save-category';
+import type { CategoryInput } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
 import { type StartedShop, startShop } from '../start.ts';
 import { actOf, makeCategory, makeOwner, problemOf } from './catalogue.ts';
 

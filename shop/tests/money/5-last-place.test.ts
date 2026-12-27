@@ -14,24 +14,24 @@ import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { expireHolds } from '../../apps/medusa/src/jobs/expire-holds.ts';
-import { PICKUP_MODULE } from '../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../apps/medusa/src/modules/pickup/service.ts';
-import { addDish } from '../../apps/medusa/src/workflows/cart/add-dish.ts';
-import { againWhenShort } from '../../apps/medusa/src/workflows/cart/again-when-short.ts';
-import { changeLine } from '../../apps/medusa/src/workflows/cart/change-line.ts';
-import { readCart } from '../../apps/medusa/src/workflows/cart/read-cart.ts';
-import { CHECKED_LINES } from '../../apps/medusa/src/workflows/hooks/cart-lines.ts';
-import { changeOrder } from '../../apps/medusa/src/workflows/orders/change-order.ts';
-import { enterOrder } from '../../apps/medusa/src/workflows/orders/enter-order.ts';
-import type { OrderCartInput } from '../../apps/medusa/src/workflows/place/check-before-order.ts';
-import { startCancel } from '../../apps/medusa/src/workflows/refunds/cancel-order.ts';
-import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
+import { againWhenShort } from '@minomarkt/medusa/src/workflows/cart/again-when-short';
+import { changeLine } from '@minomarkt/medusa/src/workflows/cart/change-line';
+import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
+import { CHECKED_LINES } from '@minomarkt/medusa/src/workflows/hooks/cart-lines';
+import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
+import { enterOrder } from '@minomarkt/medusa/src/workflows/orders/enter-order';
+import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import {
     readFreePieces,
     readStockItems,
-} from '../../apps/medusa/src/workflows/stock/stock-levels.ts';
-import { PaymentChoice } from '../../infra/local/mollie/store.ts';
+} from '@minomarkt/medusa/src/workflows/stock/stock-levels';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import {
     changeDishes,

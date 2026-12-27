@@ -104,7 +104,7 @@ The balance is the sum of the final entries. What can be spent is that sum minus
 
 | Table | Fields |
 | --- | --- |
-| `order_record`, one per order | state (see below), visible number, access key of the private page, way of paying (`online`, `cash`), channel (`Channel`: `site` or `dashboard`), `email_key`, `phone_key`, origin with detail, `hold_until`, preorder day, ordered with notice of review requests, objected to them, confirmed that they collect it, handed over together with others (gets no review request), `OrderMeasuring` (90 days), asked for a Google review at, wants an account, withdrawal asked at, placed / received / picked up / ended at |
+| `order_record`, one per order | state (see below), visible number, access key of the private page, way of paying (`online`, `cash`), channel (`Channel`: `site` or `dashboard`), `email_key`, `phone_key`, origin (its kind stays; the detail, which names the site, 90 days), `hold_until`, preorder day, ordered with notice of review requests, objected to them, confirmed that they collect it, handed over together with others (gets no review request), `OrderMeasuring` (90 days), asked for a Google review at, wants an account, withdrawal asked at, placed / received / picked up / ended at |
 | `order_state_change` | order, from, to, person or system, channel, time, `cause` (`CancelCause`; empty when the step is no cancel), reason. `person` holds an id and `reason` a fixed reason, never a name or free text: a row is never changed, so nothing in it can be erased |
 | `order_note` | order, text, person, `from_customer` (the customer wrote it; `person` is then empty), visible to the customer |
 | `order_line_amount` | order, line, amount, name and choices at that time, VAT rate, part (`goods`, `deposit`), `gross_cents`, `package_cents`, `coupon_cents`, `points_cents`, `net_cents`, `vat_cents`, `deposit_in_price_cents` (the deposit per piece inside the price, for an order sold while the deposit was "included"; 0 otherwise), and what was refunded of it: number of pieces, `gross_cents`, `package_cents`, `coupon_cents`, `points_cents`, `net_cents`, `vat_cents`. The next refund counts on what is left in each of them. A refund counts here from the moment its record is written, and is taken off again when it fails |
@@ -281,10 +281,10 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Points entries | As long as the account. When an order goes after 7 years they lose the link to it, so the balance stays right (FR-031) | Same |
 | Receiver in `message` and in Medusa's notification | 90 days, then emptied; key, kind and times stay with the order | Same |
 | Form requests | 1 year after closing; untouched for 1 year closes by itself | Same |
-| Internet addresses, measuring ids, Mollie messages, error data, unknown addresses, search words, runs of jobs with the numbers of Lettermint's reports (`job_run`) | 90 days | Same |
+| Internet addresses, measuring ids, the site that an order came from (`origin_detail`), Mollie messages, error data, unknown addresses, search words, runs of jobs with the numbers of Lettermint's reports (`job_run`) | 90 days | Same |
 | Print receipts | Content 90 days, the event list as long as the order | Same |
 | Telegram cards with personal data | Made anonymous 90 days after the order ended, as far as Telegram allows changing them | Same |
-| Action log | 7 years, holds no personal data | Same |
+| Action log | 7 years. Holds the number of an order, request or customer, which points to one person while the account exists; no name, address or phone number | Same |
 | Used or expired links, confirmations, sessions, saved Telegram messages | 7 days, except `newsletter` links, which stay as long as their signup | Same |
 | Newsletter signups that were never confirmed | 30 days | Same |
 | Stock alerts | 30 days after sending; 1 year when never sent | Same |
@@ -297,6 +297,6 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Accounts, saved dishes, allergens | Until the customer deletes them | Customer or staff |
 | Report files made in the background | 24 hours | Same |
 | Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |
-| Backups | 35 days | Backup tool |
+| Backups, at Backblaze in the European Union (C47) | Database normally at most 30 days, photos 14 days: Dokploy keeps a number of copies (48 of every hour, 30 of every night, 14 of the photos), and the store must not keep old versions | Dokploy's own backup |
 
 Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo and Algolia as far as they hold them. Lettermint has no call to delete a message; what it holds goes by itself after 28 days. Amounts, VAT and dishes stay.

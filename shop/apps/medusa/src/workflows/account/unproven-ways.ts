@@ -8,8 +8,8 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import { endSessions } from './customer-token.ts';
 import { cleanAddress, isConfirmed } from './email-address.ts';
 import { findCustomerId } from './finish-sign-in.ts';
@@ -20,6 +20,7 @@ import {
 } from './move-identities.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
 import {
+    dropLoosePasswordsStep,
     isFromOldShop,
     isOfProvider,
     PASSWORD_PROVIDER,
@@ -90,6 +91,7 @@ export const dropWays = createStep(
 export function dropUnprovenWays(
     email: WorkflowData<string>,
 ): WorkflowData<string | null> {
+    dropLoosePasswordsStep(email);
     const dropped = dropWays(email);
     const customerId = transform(
         { dropped },

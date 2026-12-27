@@ -11,11 +11,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { PRODUCT_STATUS } from '../../../workflows/catalogue/product-status.ts';
-import type { ListedPackage } from '../../../workflows/catalogue/read/read-packages.ts';
-import { OwnerOnly } from '../../components/access/owner-only.tsx';
-import { useSiteAddress } from '../../components/catalogue/catalogue-client.ts';
-import { usePackages } from '../../components/catalogue/package-client.ts';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/product-status';
+import type { ListedPackage } from '~/workflows/catalogue/read/read-packages';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useSiteAddress } from '~/admin/components/catalogue/catalogue-client';
+import { usePackages } from '~/admin/components/catalogue/package-client';
 
 const COLUMNS = ['photo', 'name', 'status'] as const;
 

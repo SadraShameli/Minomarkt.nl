@@ -7,17 +7,17 @@ import { WayToPay } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PICKUP_MODULE } from '../../../apps/medusa/src/modules/pickup/index.ts';
-import type { PickupService } from '../../../apps/medusa/src/modules/pickup/service.ts';
-import { TimeRule } from '../../../apps/medusa/src/modules/pickup/times.ts';
-import { readSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
-import { addDish } from '../../../apps/medusa/src/workflows/cart/add-dish.ts';
-import { calculateCart } from '../../../apps/medusa/src/workflows/cart/apply-amounts.ts';
-import { makeCart } from '../../../apps/medusa/src/workflows/cart/make-cart.ts';
-import { readCart } from '../../../apps/medusa/src/workflows/cart/read-cart.ts';
-import { setDetails } from '../../../apps/medusa/src/workflows/cart/set-details.ts';
-import type { OrderCartInput } from '../../../apps/medusa/src/workflows/place/check-before-order.ts';
-import { placeOrder } from '../../../apps/medusa/src/workflows/place/place-order.ts';
+import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
+import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
+import { TimeRule } from '@minomarkt/medusa/src/modules/pickup/times';
+import { readSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
+import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
+import { makeCart } from '@minomarkt/medusa/src/workflows/cart/make-cart';
+import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
+import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
+import type { OrderCartInput } from '@minomarkt/medusa/src/workflows/place/check-before-order';
+import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
 
 let times = 0;
 

@@ -1,6 +1,6 @@
-import type { MenuCategory } from '../../menu/menu-data';
-import type { MenuIndex } from '../../menu/menu-index';
-import { type MenuItem, sizeGroups } from '../../menu/menu-item';
+import type { MenuCategory } from '~/features/menu-designs/menu/menu-data';
+import type { MenuIndex } from '~/features/menu-designs/menu/menu-index';
+import { type MenuItem, sizeGroups } from '~/features/menu-designs/menu/menu-item';
 
 export const COLUMNS = 3;
 export const LARGEST_SCALE = 1.6;

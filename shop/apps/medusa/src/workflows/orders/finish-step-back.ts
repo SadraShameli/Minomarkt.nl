@@ -18,9 +18,9 @@ import {
     readLastChange,
     type StateChangeRow,
     StateReason,
-} from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { readActorOfChange } from '../place/change-state.ts';
 import { findOpenFulfillment } from '../refunds/cancel-open-fulfillment.ts';

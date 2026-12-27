@@ -24,15 +24,15 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { readLastChange } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
-import type { RefundRecord } from '../../modules/payments/models/refund-record.ts';
-import type { PaymentsService } from '../../modules/payments/service.ts';
-import { askConfirmation } from '../../modules/staff/access/confirm.ts';
-import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
+import { throwProblem } from '~/lib/problem';
+import { readLastChange } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { RefundRecord } from '~/modules/payments/models/refund-record';
+import type { PaymentsService } from '~/modules/payments/service';
+import { askConfirmation } from '~/modules/staff/access/confirm';
+import { actorOf, writeLog } from '~/modules/staff/access/log';
 import { orRefuse } from '../orders/staff-step.ts';
 import { finishBeforeAction } from '../payments/stopped-work.ts';
 import { readStateOfNow } from '../place/change-state.ts';

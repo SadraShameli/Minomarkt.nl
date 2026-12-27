@@ -5,13 +5,13 @@ import type {
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     printAgain,
     PrintAgainInput,
-} from '../../../../../workflows/printing/print-receipt.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+} from '~/workflows/printing/print-receipt';
+import { readBody } from '~/workflows/settings/input';
 
 const PrintAgainBody = PrintAgainInput.pick({
     orderId: true,

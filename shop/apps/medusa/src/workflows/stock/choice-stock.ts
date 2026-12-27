@@ -8,8 +8,8 @@ import {
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import { z } from 'zod';
 
-import { CHOICES_MODULE } from '../../modules/choices/index.ts';
-import type { ChoicesService } from '../../modules/choices/service.ts';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import type { ChoicesService } from '~/modules/choices/service';
 import { reportStock } from './report-stock.ts';
 import {
     addFreePieces,

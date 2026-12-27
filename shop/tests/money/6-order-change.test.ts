@@ -13,18 +13,23 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { changeOrder } from '../../apps/medusa/src/workflows/orders/change-order.ts';
-import { startCancel } from '../../apps/medusa/src/workflows/refunds/cancel-order.ts';
-import { previewRefund } from '../../apps/medusa/src/workflows/refunds/preview-refund.ts';
-import { refundOrder } from '../../apps/medusa/src/workflows/refunds/refund-order.ts';
-import { readOrder } from '../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
+import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
+import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
+import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-order';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
 import { changeDishes, prepareChange } from './change.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
 import { together, waitFor } from './together.ts';
-import { changedMeanwhile, readPayments, readRefunds } from './watch.ts';
+import {
+    changedMeanwhile,
+    readPayments,
+    readRefunds,
+    waitForMoney,
+} from './watch.ts';
 
 const DISH_CENTS = 2000;
 const SOUP_CENTS = 500;
@@ -66,11 +71,7 @@ async function paidOrder(cart: NewCart): Promise<string> {
 
 async function payDifference(orderId: string): Promise<void> {
     await shop.pay(orderId);
-    await waitFor(
-        'The paid difference',
-        () => shop.checkMoney(orderId),
-        ({ openCents }) => openCents === 0,
-    );
+    await waitForMoney(shop, orderId, ({ openCents }) => openCents === 0);
 }
 
 async function lineOf(orderId: string, place: number): Promise<string> {

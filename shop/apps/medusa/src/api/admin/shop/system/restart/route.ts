@@ -13,22 +13,22 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { PICKUP_MODULE } from '../../../../../modules/pickup/index.ts';
-import type { PickupService } from '../../../../../modules/pickup/service.ts';
-import { openHoursOf } from '../../../../../modules/pickup/times.ts';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupService } from '~/modules/pickup/service';
+import { openHoursOf } from '~/modules/pickup/times';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../../../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../modules/staff/access/require-staff.ts';
-import { readSettings } from '../../../../../modules/system/settings/read.ts';
-import { readBody } from '../../../../../workflows/settings/input.ts';
+} from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readSettings } from '~/modules/system/settings/read';
+import { readBody } from '~/workflows/settings/input';
 import {
     readRestart,
     restart,
     type RestartProgress,
-} from '../../../../../workflows/system/restart.ts';
+} from '~/workflows/system/restart';
 
 const Body = z.strictObject({
     confirmation: z.string().min(1).max(200).optional(),

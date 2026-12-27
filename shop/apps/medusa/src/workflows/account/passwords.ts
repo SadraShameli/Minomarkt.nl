@@ -17,9 +17,9 @@ import type {
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { countAccountMail } from './allow-mail.ts';
@@ -37,6 +37,7 @@ import {
     useOneTimeLink,
 } from './one-time-links.ts';
 import {
+    dropLoosePasswordsStep,
     findPassword,
     requireNewPassword,
     savePassword,
@@ -139,6 +140,7 @@ const setByLink = createWorkflow(
             code: input.code,
             kind: LinkKind.SetPassword,
         });
+        dropLoosePasswordsStep(input.account.email);
         dropWays(input.account.email);
         noteConfirmedAddress(
             transform({ input }, ({ input: { account } }) => ({

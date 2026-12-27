@@ -4,8 +4,8 @@ import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
-import { askStockAlert } from '../../../src/workflows/menu/ask-stock-alert.ts';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import { askStockAlert } from '~/workflows/menu/ask-stock-alert';
 import { makeDish } from './examples.ts';
 
 const calls = vi.hoisted(() => ({
@@ -20,16 +20,16 @@ const calls = vi.hoisted(() => ({
     updateStockAlerts: vi.fn(),
 }));
 
-vi.mock('../../../src/lib/person-key.ts', () => ({
+vi.mock('~/lib/person-key', () => ({
     personKeys: () => ({ emailKey: 'invented-key' }),
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
-vi.mock('../../../src/workflows/menu/read-menu.ts', () => ({
+vi.mock('~/workflows/menu/read-menu', () => ({
     readMenu: calls.readMenu,
 }));
-vi.mock('../../../src/workflows/messages/queue-message.ts', async () => {
+vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         queueMessage: sdk.createStep('queue-message', async (message) => {

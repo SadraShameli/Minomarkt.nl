@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import TermsPage from '../../../../src/admin/routes/kenmerken/page.tsx';
-import { showWithShop } from '../../components/coupons/show.tsx';
+import TermsPage from '~/admin/routes/kenmerken/page';
+import { showWithShop } from '@minomarkt/medusa/tests/admin/components/coupons/show';
 
 const { prompt, success, warning } = vi.hoisted(() => ({
     prompt: vi.fn(),

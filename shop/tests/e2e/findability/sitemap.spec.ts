@@ -4,10 +4,10 @@ import {
     categories,
     dishes,
     tags,
-} from '../../../infra/start-data/data/dishes.ts';
-import { packages } from '../../../infra/start-data/data/packages.ts';
-import { articles } from '../../../infra/start-data/data/pages.ts';
-import { terms } from '../../../infra/start-data/data/terms.ts';
+} from '@minomarkt/infra/start-data/data/dishes';
+import { packages } from '@minomarkt/infra/start-data/data/packages';
+import { articles } from '@minomarkt/infra/start-data/data/pages';
+import { terms } from '@minomarkt/infra/start-data/data/terms';
 import { expect, test } from '../fixtures/shop.ts';
 import { PUBLIC_PAGES } from '../pages-of-the-site/page-addresses.ts';
 import { ONE_PROJECT, onSite, openOnce } from './look.ts';

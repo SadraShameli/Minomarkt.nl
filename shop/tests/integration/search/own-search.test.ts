@@ -1,10 +1,10 @@
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 
-import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
-import type { DishService } from '../../../apps/medusa/src/modules/dish/service.ts';
-import { fillList } from '../../../apps/medusa/src/workflows/search/fill-list.ts';
-import { searchShop } from '../../../apps/medusa/src/workflows/search/search-shop.ts';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
+import { fillList } from '@minomarkt/medusa/src/workflows/search/fill-list';
+import { searchShop } from '@minomarkt/medusa/src/workflows/search/search-shop';
 import { type StartedShop, startShop } from '../start.ts';
 
 const DISHES = [

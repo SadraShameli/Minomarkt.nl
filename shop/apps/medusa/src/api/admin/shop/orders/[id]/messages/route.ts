@@ -6,15 +6,15 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../../../../../modules/staff/access/log.ts';
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
-import { readOrderMessages } from '../../../../../../workflows/order-messages/read-order-messages.ts';
-import { sendOrderMessage } from '../../../../../../workflows/order-messages/send-order-message.ts';
+import { actorOf } from '~/modules/staff/access/log';
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { readOrderMessages } from '~/workflows/order-messages/read-order-messages';
+import { sendOrderMessage } from '~/workflows/order-messages/send-order-message';
 import {
     type OrderMessagesView,
     SendOrderMessageBody,
-} from '../../../../../../workflows/order-messages/shapes.ts';
-import { readBody } from '../../../../../../workflows/settings/input.ts';
+} from '~/workflows/order-messages/shapes';
+import { readBody } from '~/workflows/settings/input';
 
 export async function GET(
     { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,

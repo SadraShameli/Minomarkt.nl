@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GoogleMenuPreview } from '../../../../src/admin/components/google/menu-preview.tsx';
+import { GoogleMenuPreview } from '~/admin/components/google/menu-preview';
 
 const ask = vi.fn();
 

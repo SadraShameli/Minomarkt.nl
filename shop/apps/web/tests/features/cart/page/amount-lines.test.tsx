@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { AmountLines } from '~/features/cart/page/amount-lines';
 
-import { EXAMPLE_CART } from '../../checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 
 vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ changesDishes: false, isWaiting: false }),

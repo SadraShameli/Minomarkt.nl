@@ -8,7 +8,7 @@ import {
     isFree,
     PORT_NAMES,
     PortProblem,
-} from '../../../infra/local/ports.ts';
+} from '@minomarkt/infra/local/ports';
 
 const everythingFree = () => Promise.resolve(true);
 

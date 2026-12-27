@@ -5,8 +5,8 @@ import { CORRECT_STEPS } from '@minomarkt/shared/values/order-steps';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ORDER_ADDRESSES } from '../../lib/orders/api.ts';
-import { useOrderAnswer } from '../../lib/orders/use-order-answer.ts';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 
 interface CorrectStepProps {

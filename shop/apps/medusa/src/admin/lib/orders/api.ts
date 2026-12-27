@@ -8,8 +8,8 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
 
-import { askShop } from '../../components/access/ask-shop.ts';
-import { orders } from '../../i18n/orders.ts';
+import { askShop } from '~/admin/components/access/ask-shop';
+import { orders } from '~/admin/i18n/orders';
 
 export const RefusalKind = {
     Done: 'done',

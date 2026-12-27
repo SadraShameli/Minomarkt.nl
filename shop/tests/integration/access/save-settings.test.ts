@@ -4,22 +4,22 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../apps/medusa/src/lib/problem.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { encryptKeys } from '../../../apps/medusa/src/modules/system/settings/change.ts';
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/change';
 import {
     readKey,
     readSettings,
-} from '../../../apps/medusa/src/modules/system/settings/read.ts';
+} from '@minomarkt/medusa/src/modules/system/settings/read';
 import {
     readOwnerSettings,
     readSettingVersions,
-} from '../../../apps/medusa/src/workflows/settings/read/owner-settings.ts';
-import { restoreSettings } from '../../../apps/medusa/src/workflows/settings/restore-settings.ts';
-import { saveSettings } from '../../../apps/medusa/src/workflows/settings/save-settings.ts';
+} from '@minomarkt/medusa/src/workflows/settings/read/owner-settings';
+import { restoreSettings } from '@minomarkt/medusa/src/workflows/settings/restore-settings';
+import { saveSettings } from '@minomarkt/medusa/src/workflows/settings/save-settings';
 import { type StartedShop, startShop } from '../start.ts';
 
 let shop: StartedShop;

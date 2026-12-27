@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { throwProblem } from '../../lib/problem.ts';
+import { throwProblem } from '~/lib/problem';
 
 export function stateOf(content: unknown): string {
     return createHash('sha256').update(JSON.stringify(content)).digest('hex');

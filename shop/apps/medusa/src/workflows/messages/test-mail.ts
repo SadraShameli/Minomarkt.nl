@@ -9,12 +9,12 @@ import { senderOf } from '@minomarkt/emails/lib/sender';
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 import {
     LettermintService,
     type MailContent,
     type Picture,
-} from '../../modules/lettermint/service.ts';
+} from '~/modules/lettermint/service';
 
 const LONGEST_ANSWER_MS = 10_000;
 const AMPERSAND = '&amp;';

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
-import { loadNamedFiles } from '../../src/lib/load-folder.ts';
+import { loadNamedFiles } from '~/lib/load-folder';
 
 let folder: string;
 

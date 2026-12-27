@@ -2,17 +2,17 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { toEuros } from '@minomarkt/money';
+import { toCents, toEuros } from '@minomarkt/money';
 import { ShopMode, TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
 import { createMollieClient } from '@mollie/api-client';
 import { type Browser, chromium } from '@playwright/test';
 
-import { PageAction } from '../../infra/local/mollie/page.ts';
-import { startMollie } from '../../infra/local/mollie/server.ts';
+import { PageAction } from '@minomarkt/infra/local/mollie/page';
+import { startMollie } from '@minomarkt/infra/local/mollie/server';
 import type {
     PaymentChoice,
     RefundAnswer,
-} from '../../infra/local/mollie/store.ts';
+} from '@minomarkt/infra/local/mollie/store';
 import { MolliePage } from '../e2e/fixtures/mollie.ts';
 import { findFreePort } from '../integration/places.ts';
 import type { Settings } from '../integration/run-command.ts';
@@ -21,6 +21,12 @@ const KEY_SETTING = 'MOLLIE_TEST_KEY';
 const PRETEND_KEY = `${TEST_KEY_PREFIX}pretend_mollie_of_the_money_checks`;
 const ADDRESS_THAT_EXISTS = 'https://example.com';
 const CURRENCY = 'EUR';
+
+export interface SeenAtMollie {
+    readonly amountCents: number;
+    readonly refundedCents: number;
+    readonly status: string;
+}
 
 export interface TestMollie {
     readonly answer: (
@@ -85,6 +91,22 @@ export class RealMollie implements TestMollie {
             paymentId: mollieId,
         });
     };
+
+    public async read(mollieId: string): Promise<SeenAtMollie> {
+        const client = createMollieClient({ apiKey: this.key });
+        const [payment, refunds] = await Promise.all([
+            client.payments.get(mollieId),
+            client.paymentRefunds.page({ paymentId: mollieId }),
+        ]);
+        return {
+            amountCents: toCents(payment.amount.value),
+            refundedCents: refunds.reduce(
+                (sum, { amount }) => sum + toCents(amount.value),
+                0,
+            ),
+            status: payment.status,
+        };
+    }
 
     public readonly stop = (): Promise<void> => this.browser.close();
 }

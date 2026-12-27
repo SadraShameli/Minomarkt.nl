@@ -7,16 +7,16 @@ import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GET as FILE } from '../../../../../src/api/admin/shop/figures/file/route.ts';
-import { GET as OWNER } from '../../../../../src/api/admin/shop/figures/owner/route.ts';
-import { GET as REQUESTED } from '../../../../../src/api/admin/shop/figures/requests/[name]/route.ts';
-import { GET as FIGURES } from '../../../../../src/api/admin/shop/figures/route.ts';
-import { GET as STANDARD } from '../../../../../src/api/admin/shop/figures/standard/[name]/route.ts';
-import { GET as TAX_FILE } from '../../../../../src/api/admin/shop/tax/file/route.ts';
-import { GET as MOLLIE } from '../../../../../src/api/admin/shop/tax/mollie/route.ts';
-import { GET as TAX } from '../../../../../src/api/admin/shop/tax/route.ts';
-import { findRule } from '../../../../../src/api/rules/index.ts';
-import { readProblem } from '../../../../../src/lib/problem.ts';
+import { GET as FILE } from '~/api/admin/shop/figures/file/route';
+import { GET as OWNER } from '~/api/admin/shop/figures/owner/route';
+import { GET as REQUESTED } from '~/api/admin/shop/figures/requests/[name]/route';
+import { GET as FIGURES } from '~/api/admin/shop/figures/route';
+import { GET as STANDARD } from '~/api/admin/shop/figures/standard/[name]/route';
+import { GET as TAX_FILE } from '~/api/admin/shop/tax/file/route';
+import { GET as MOLLIE } from '~/api/admin/shop/tax/mollie/route';
+import { GET as TAX } from '~/api/admin/shop/tax/route';
+import { findRule } from '~/api/rules/index';
+import { readProblem } from '~/lib/problem';
 
 const calls = vi.hoisted(() => ({
     compareWithMollie: vi.fn(),
@@ -28,23 +28,23 @@ const calls = vi.hoisted(() => ({
     requireStaff: vi.fn(),
 }));
 
-vi.mock('../../../../../src/modules/staff/access/require-staff.ts', () => ({
+vi.mock('~/modules/staff/access/require-staff', () => ({
     requireStaff: calls.requireStaff,
 }));
-vi.mock('../../../../../src/workflows/reports/make-report.ts', () => ({
+vi.mock('~/workflows/reports/make-report', () => ({
     makeReport: calls.makeReport,
     noteStoredDownload: calls.noteStoredDownload,
 }));
-vi.mock('../../../../../src/workflows/reports/stored-file.ts', () => ({
+vi.mock('~/workflows/reports/stored-file', () => ({
     contentTypeOf: () => 'text/csv',
     openStoredFile: calls.openStoredFile,
     readFileState: calls.readFileState,
 }));
-vi.mock('../../../../../src/workflows/reports/read/mollie.ts', () => ({
+vi.mock('~/workflows/reports/read/mollie', () => ({
     compareWithMollie: calls.compareWithMollie,
 }));
 vi.mock(
-    import('../../../../../src/workflows/reports/asked-report.ts'),
+    import('~/workflows/reports/asked-report'),
     async (original) => ({
         ...(await original()),
         readAskedReport: calls.readAskedReport,

@@ -4,25 +4,25 @@ import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { ReportKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import avond from '../../../src/telegram/commands/avond.ts';
-import ochtend from '../../../src/telegram/commands/ochtend.ts';
-import reviews from '../../../src/telegram/commands/reviews.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import type { TelegramPart } from '../../../src/telegram/part.ts';
-import { toMessage } from '../../../src/telegram/screen.ts';
-import { reportScreen } from '../../../src/telegram/screens/report.ts';
-import { readAskedReport } from '../../../src/workflows/reports/asked-report.ts';
+import avond from '~/telegram/commands/avond';
+import ochtend from '~/telegram/commands/ochtend';
+import reviews from '~/telegram/commands/reviews';
+import type { ShopContext } from '~/telegram/context';
+import type { TelegramPart } from '~/telegram/part';
+import { toMessage } from '~/telegram/screen';
+import { reportScreen } from '~/telegram/screens/report';
+import { readAskedReport } from '~/workflows/reports/asked-report';
 
 vi.mock(
-    '../../../src/workflows/reports/asked-report.ts',
+    '~/workflows/reports/asked-report',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/workflows/reports/asked-report.ts')
+            typeof import('~/workflows/reports/asked-report')
         >()),
         readAskedReport: vi.fn(),
     }),
 );
-vi.mock('../../../src/workflows/messages/shop-details.ts', () => ({
+vi.mock('~/workflows/messages/shop-details', () => ({
     readShopDetails: async () => ({
         dashboardUrl: 'https://dashboard.example.test/app',
     }),

@@ -8,18 +8,18 @@ import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { PICKUP_MODULE } from '../../../modules/pickup/index.ts';
-import type { PickupDay as StoredPickupDay } from '../../../modules/pickup/models/pickup-day.ts';
-import type { PickupService } from '../../../modules/pickup/service.ts';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
+import type { PickupDay as StoredPickupDay } from '~/modules/pickup/models/pickup-day';
+import type { PickupService } from '~/modules/pickup/service';
 import {
     daysToOffer,
     type OfferedDay,
     type OfferedTime,
     openHoursOf,
     type PickupRules,
-} from '../../../modules/pickup/times.ts';
-import { readSettings } from '../../../modules/system/settings/read.ts';
-import { readPeople } from '../../settings/read/owner-settings.ts';
+} from '~/modules/pickup/times';
+import { readSettings } from '~/modules/system/settings/read';
+import { readPeople } from '~/workflows/settings/read/owner-settings';
 
 export type DayRow = InferTypeOf<typeof StoredPickupDay>;
 

@@ -8,12 +8,12 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Choices } from '../../../../../src/admin/components/orders/order-form/choices.tsx';
+import { Choices } from '~/admin/components/orders/order-form/choices';
 import {
     answersFromOrder,
     startAnswers,
-} from '../../../../../src/admin/components/orders/order-form/draft.ts';
-import { inventTerm } from '../../../../workflows/staff-orders/invent-facts.ts';
+} from '~/admin/components/orders/order-form/draft';
+import { inventTerm } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string) => key }),

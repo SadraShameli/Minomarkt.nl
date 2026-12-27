@@ -6,16 +6,16 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     type ReleasedAddress,
     startReleasingAddress,
-} from '../../../../../../workflows/customers/release-blocked-address.ts';
+} from '~/workflows/customers/release-blocked-address';
 import {
     NothingElse,
     readAct,
-} from '../../../../../../workflows/customers/staff-act.ts';
-import { readBody } from '../../../../../../workflows/settings/input.ts';
+} from '~/workflows/customers/staff-act';
+import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

@@ -6,12 +6,12 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { requireStaff } from '../../../../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     askToWithdraw,
     withdrawStation,
-} from '../../../../../../../workflows/printing/save-station.ts';
-import { readBody } from '../../../../../../../workflows/settings/input.ts';
+} from '~/workflows/printing/save-station';
+import { readBody } from '~/workflows/settings/input';
 
 const Body = z.object({
     confirmation: z.string().min(1).max(200).optional(),

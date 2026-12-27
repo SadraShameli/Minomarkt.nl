@@ -4,8 +4,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GoogleConnection } from '../../../../src/admin/components/google/connection.tsx';
-import { PermissionState } from '../../../../src/lib/google/permissions.ts';
+import { GoogleConnection } from '~/admin/components/google/connection';
+import { PermissionState } from '~/lib/google/permissions';
 
 const RETURN_ADDRESS =
     'https://dashboard.example.test/admin/shop/google/callback';

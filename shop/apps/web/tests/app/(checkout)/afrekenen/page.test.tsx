@@ -1,0 +1,31 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { generateMetadata } from '~/app/(checkout)/afrekenen/page';
+
+const { describeContentPage } = vi.hoisted(() => ({
+    describeContentPage: vi.fn(),
+}));
+
+vi.mock('~/server/content', () => ({ readPage: vi.fn() }));
+vi.mock('~/views/content-page', () => ({
+    describeContentPage,
+    OpenPageView: () => null,
+}));
+
+describe('the head of the checkout', () => {
+    it('comes from its page in Payload and stays out of Google', async () => {
+        describeContentPage.mockResolvedValue({
+            robots: { index: true },
+            title: 'Afrekenen',
+        });
+        const searchParams = Promise.resolve({});
+        await expect(generateMetadata({ searchParams })).resolves.toEqual({
+            robots: { follow: false, index: false },
+            title: 'Afrekenen',
+        });
+        expect(describeContentPage).toHaveBeenCalledExactlyOnceWith(
+            '/afrekenen/',
+            searchParams,
+        );
+    });
+});

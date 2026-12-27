@@ -3,13 +3,13 @@ import { LONGEST_REVIEW } from '@minomarkt/shared/shapes/people';
 import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OwnerOnly } from '../../../components/access/owner-only.tsx';
-import { useConfirmedAction } from '../../../components/access/use-confirmed-action.tsx';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { type ReviewForStaff, REVIEWS } from './read.ts';
 
 interface AnswerProps {
     readonly onDone: () => Promise<unknown>;
-    readonly review: Pick<ReviewForStaff, 'answer' | 'id' | 'state'>;
+    readonly review: Pick<ReviewForStaff, 'answer' | 'answeredAt' | 'id'>;
 }
 
 export function Answer({ onDone, review }: AnswerProps) {
@@ -22,14 +22,14 @@ export function Answer({ onDone, review }: AnswerProps) {
     async function save(answer: string | null): Promise<void> {
         const outcome = await run({
             address: `${REVIEWS}/${encodeURIComponent(review.id)}`,
-            body: { answer },
+            body: { answer, seen: review.answeredAt },
             title: t('reviews.answer.title'),
         });
         if (outcome.isDone) {
             setIsWriting(false);
             setText(answer ?? '');
-            await onDone();
         }
+        await onDone();
     }
 
     function send(event: FormEvent): void {

@@ -3,16 +3,16 @@ import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
 import { subDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { REQUESTS_MODULE } from '../../../apps/medusa/src/modules/requests/index.ts';
-import type { RequestsService } from '../../../apps/medusa/src/modules/requests/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
+import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
+import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import {
     readRequest,
     readRequests,
     RequestQuestion,
-} from '../../../apps/medusa/src/workflows/requests/read-requests.ts';
-import { RequestView } from '../../../apps/medusa/src/workflows/requests/request-views.ts';
+} from '@minomarkt/medusa/src/workflows/requests/read-requests';
+import { RequestView } from '@minomarkt/medusa/src/workflows/requests/request-views';
 import { type StartedShop, startShop } from '../start.ts';
 
 const NOW = new Date();

@@ -5,7 +5,7 @@ import {
     DishChange,
     NewDish,
     PackageInput,
-} from '../../../src/workflows/catalogue/schemas.ts';
+} from '~/workflows/catalogue/schemas';
 
 const pack = {
     description: null,

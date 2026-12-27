@@ -4,10 +4,10 @@ import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { OrderActions } from '../../../components/orders/order-actions.tsx';
-import { OrderCard } from '../../../components/orders/order-card.tsx';
-import type { OpenWindow } from '../../../components/orders/order-windows.tsx';
-import type { BoardAnswer } from '../../../lib/orders/answers.ts';
+import { OrderActions } from '~/admin/components/orders/order-actions';
+import { OrderCard } from '~/admin/components/orders/order-card';
+import type { OpenWindow } from '~/admin/components/orders/order-windows';
+import type { BoardAnswer } from '~/admin/lib/orders/answers';
 import type { BoardQuery } from './use-board.ts';
 
 const WAITING_CARDS = 3;

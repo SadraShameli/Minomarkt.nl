@@ -7,14 +7,14 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     CashWay,
     chooseCashWay,
-} from '../../../src/workflows/payments/cash-payment.ts';
+} from '~/workflows/payments/cash-payment';
 import {
     findOpenCollection,
     type PaymentAtMedusa,
     type PaymentCollection,
-} from '../../../src/workflows/payments/medusa-payments.ts';
+} from '~/workflows/payments/medusa-payments';
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

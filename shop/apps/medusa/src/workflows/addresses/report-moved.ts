@@ -6,8 +6,8 @@ import {
     MovedKind,
 } from '@minomarkt/shared/shapes/moved-address';
 
-import { readEnvironment } from '../../environment.ts';
-import { describeError } from '../../lib/describe-error.ts';
+import { readEnvironment } from '~/environment';
+import { describeError } from '~/lib/describe-error';
 import { markReported } from './mark-reported.ts';
 import {
     READ_THINGS,

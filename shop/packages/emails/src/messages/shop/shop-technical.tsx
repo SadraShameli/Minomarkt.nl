@@ -5,12 +5,12 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import type { ShopDetails } from '../../define.ts';
-import { defineAlertMail } from '../../layout/alert-mail.tsx';
-import { DashboardPage, inDashboard } from '../../lib/addresses.ts';
-import { technicalText, type TechnicalValues } from '../../lib/alert-texts.ts';
-import { ALERT_VALUES } from '../../lib/alerts.ts';
-import { always } from '../../lib/useful.ts';
+import type { ShopDetails } from '@minomarkt/emails/define';
+import { defineAlertMail } from '@minomarkt/emails/layout/alert-mail';
+import { DashboardPage, inDashboard } from '@minomarkt/emails/lib/addresses';
+import { technicalText, type TechnicalValues } from '@minomarkt/emails/lib/alert-texts';
+import { ALERT_VALUES } from '@minomarkt/emails/lib/alerts';
+import { always } from '@minomarkt/emails/lib/useful';
 
 function technicalPage(values: TechnicalValues, shop: ShopDetails): string {
     switch (values.alert) {

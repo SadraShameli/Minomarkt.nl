@@ -1,7 +1,7 @@
 import { AllergenConsent } from '@minomarkt/shared/shapes/own-dishes';
 import { describe, expect, it } from 'vitest';
 
-import { consentOf } from '../../../src/workflows/menu/save-allergens.ts';
+import { consentOf } from '~/workflows/menu/save-allergens';
 
 const AGREED = new Date('2027-01-09T12:00:00.000Z');
 

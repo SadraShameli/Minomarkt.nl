@@ -6,13 +6,14 @@ import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
+    noteAdmitted,
     requireStaff,
     requireStaffSettingUp,
-} from '../../../../src/modules/staff/access/require-staff.ts';
-import { STAFF_MODULE } from '../../../../src/modules/staff/index.ts';
-import type { NewLogRow } from '../../../../src/modules/staff/service.ts';
+} from '~/modules/staff/access/require-staff';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import type { NewLogRow } from '~/modules/staff/service';
 
 const ROLE_CHANGED_AT = new Date('2027-01-09T12:00:00.400Z');
 const SECOND_OF_CHANGE = Math.floor(ROLE_CHANGED_AT.getTime() / 1000);
@@ -56,6 +57,7 @@ const UNAUTHORIZED = { type: MedusaError.Types.UNAUTHORIZED };
 let factors: { id: string }[];
 let members: (typeof MEMBER)[];
 let rows: NewLogRow[];
+let passwordAt: string | null;
 let scope: MedusaContainer;
 let users: { id: string }[];
 
@@ -79,10 +81,16 @@ beforeEach(() => {
     vi.clearAllMocks();
     factors = [{ id: 'mfa_invented' }];
     members = [MEMBER];
+    passwordAt = null;
     rows = [];
     users = [{ id: 'user_invented' }];
     const modules: Readonly<Record<string, unknown>> = {
-        [Modules.AUTH]: { listAuthMfa: async () => factors },
+        [Modules.AUTH]: {
+            listAuthMfa: async () => factors,
+            listProviderIdentities: async () => [
+                { provider_metadata: { password_updated_at: passwordAt } },
+            ],
+        },
         [Modules.USER]: { listUsers: async () => users },
         [STAFF_MODULE]: {
             addLogRow: async (row: NewLogRow) => rows.push(row) > 0,
@@ -226,5 +234,55 @@ describe('requireStaff', () => {
             UNAUTHORIZED,
         );
         expect(listStaffMembers).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('a new password', () => {
+    const second = (seconds: number) =>
+        new Date(((AUTH.iat ?? 0) + seconds) * 1000).toISOString();
+
+    it('ends every sign-in from before it', async () => {
+        passwordAt = second(1);
+        await expect(requireStaff(scope, AUTH)).rejects.toMatchObject({
+            type: MedusaError.Types.UNAUTHORIZED,
+        });
+    });
+
+    it('keeps the sign-in that follows, also in the same second', async () => {
+        for (const seconds of [0, -60]) {
+            passwordAt = second(seconds);
+            expect((await requireStaff(scope, AUTH)).id).toBe(MEMBER.id);
+        }
+    });
+});
+
+describe('somebody whom the guard has just let in', () => {
+    it('is not looked up again by the route, and only once', async () => {
+        const auth = { ...AUTH };
+        const person = await requireStaff(scope, auth);
+        noteAdmitted(auth, person);
+        listStaffMembers.mockClear();
+        expect(await requireStaff(scope, auth)).toEqual(person);
+        expect(listStaffMembers).not.toHaveBeenCalled();
+        members = [];
+        await expect(requireStaff(scope, auth)).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
+    });
+
+    it('still needs the role of the action', async () => {
+        const auth = { ...AUTH };
+        noteAdmitted(auth, await requireStaff(scope, auth));
+        await expect(
+            requireStaff(scope, auth, StaffAction.SettingsChange),
+        ).rejects.toMatchObject({ code: 'shop:not_allowed' });
+    });
+
+    it('opens nothing for another request', async () => {
+        noteAdmitted({ ...AUTH }, PERSON);
+        members = [];
+        await expect(requireStaff(scope, { ...AUTH })).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
     });
 });

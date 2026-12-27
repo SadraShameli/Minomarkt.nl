@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { changedValues } from '../../../../src/admin/components/catalogue/changed-values.ts';
+import { changedValues } from '~/admin/components/catalogue/changed-values';
 
 const before = {
     details: { hidden: false, unit: 'piece' },

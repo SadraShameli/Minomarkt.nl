@@ -4,15 +4,15 @@ import type {
 } from '@medusajs/framework/http';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
-import { requireStaff } from '../../../../modules/staff/access/require-staff.ts';
+import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     NewOfferBody,
     OffersQuestion,
     readOffers,
     startMakingOffer,
-} from '../../../../workflows/catalogue/offer-overview.ts';
-import type { OfferForOwner } from '../../../../workflows/catalogue/offer-shapes.ts';
-import { readInput } from '../../../read-input.ts';
+} from '~/workflows/catalogue/offer-overview';
+import type { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
+import { readInput } from '~/api/read-input';
 
 export async function GET(
     { auth_context: auth, query, scope }: AuthenticatedMedusaRequest,

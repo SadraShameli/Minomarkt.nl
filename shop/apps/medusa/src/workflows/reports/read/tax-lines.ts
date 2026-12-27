@@ -3,12 +3,12 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import type { AmountPart, AmountRowKind } from '@minomarkt/shared/values/order';
 
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import {
     standingRows,
     type StoredRow,
-} from '../../place/write-amount-rows.ts';
+} from '~/workflows/place/write-amount-rows';
 import type { Period } from './period.ts';
 import { partName, readTaxRows } from './standard/vat.ts';
 import { AMOUNTS, KIND_NAMES } from './tax.ts';

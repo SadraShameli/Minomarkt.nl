@@ -5,10 +5,10 @@ import { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { readOrders } from '../../../src/workflows/account/read-orders.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { readOrders } from '~/workflows/account/read-orders';
 
-vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
+vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: async (_: unknown, orderId: string) => ({ orderId }),
 }));
 

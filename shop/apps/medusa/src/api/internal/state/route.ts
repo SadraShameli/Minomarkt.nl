@@ -2,7 +2,7 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { askStores } from '@minomarkt/observing/stores';
 import { readMode } from '@minomarkt/shared/mode';
 
-import { readEnvironment } from '../../../environment';
+import { readEnvironment } from '~/environment';
 
 export async function GET(
     _request: MedusaRequest,

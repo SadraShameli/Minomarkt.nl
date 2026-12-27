@@ -13,19 +13,19 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { addCoupon } from '../../../apps/medusa/src/workflows/cart/add-coupon.ts';
-import { addPackage } from '../../../apps/medusa/src/workflows/cart/add-package.ts';
-import { makeCart } from '../../../apps/medusa/src/workflows/cart/make-cart.ts';
-import { setDetails } from '../../../apps/medusa/src/workflows/cart/set-details.ts';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { addCoupon } from '@minomarkt/medusa/src/workflows/cart/add-coupon';
+import { addPackage } from '@minomarkt/medusa/src/workflows/cart/add-package';
+import { makeCart } from '@minomarkt/medusa/src/workflows/cart/make-cart';
+import { setDetails } from '@minomarkt/medusa/src/workflows/cart/set-details';
 import {
     ChangeBody,
     PreviewChangeBody,
     startChangePreview,
     startChanging,
-} from '../../../apps/medusa/src/workflows/staff-orders/confirm-change.ts';
-import { readOrder } from '../../../apps/medusa/src/workflows/staff-orders/read/read-order.ts';
+} from '@minomarkt/medusa/src/workflows/staff-orders/confirm-change';
+import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import {
     changePriceRule,
     makeCoupon,

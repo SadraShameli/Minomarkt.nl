@@ -1,8 +1,8 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { writeErrorSettings } from '../../workflows/running/write-error-settings.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { writeErrorSettings } from '~/workflows/running/write-error-settings';
 
 const listener = listen(
     ShopEvent.SettingsChanged,

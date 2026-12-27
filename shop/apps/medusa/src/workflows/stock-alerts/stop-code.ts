@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 import type { LinkAddress } from '@minomarkt/emails/lib/addresses';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 
 const PURPOSE = 'stock-alert-stop:';
 const BETWEEN = '.';

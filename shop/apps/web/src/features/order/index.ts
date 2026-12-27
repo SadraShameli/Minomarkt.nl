@@ -24,7 +24,7 @@ export {
 } from './pay/card-fields';
 export type { CardSettings } from './pay/mollie-script';
 export { PayPart } from './pay/pay-part';
-export type { Seller } from './pay/seller-details';
+export { type Seller, sellerOf } from './pay/seller-details';
 export { useWaysHere } from './pay/use-ways-here';
 export {
     type ChosenWay,

@@ -5,10 +5,10 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import type { MailOrSmsKind } from '../../../src/define.ts';
-import { MESSAGES } from '../../../src/registry.ts';
-import { renderMail } from '../../../src/render.tsx';
-import { shop } from '../../shop.ts';
+import type { MailOrSmsKind } from '@minomarkt/emails/define';
+import { MESSAGES } from '@minomarkt/emails/registry';
+import { renderMail } from '@minomarkt/emails/render';
+import { shop } from '@minomarkt/emails/tests/shop';
 
 const expiresAt = '2030-01-09T12:00:00.000Z';
 const person = { expiresAt, firstName: 'Verzonnen' };

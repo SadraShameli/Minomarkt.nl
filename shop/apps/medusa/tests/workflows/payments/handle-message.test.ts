@@ -2,9 +2,9 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { PaymentState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MollieResult } from '../../../src/modules/mollie/client.ts';
-import type { AttemptRow } from '../../../src/workflows/payments/attempts.ts';
-import { handleMessage } from '../../../src/workflows/payments/handle-message.ts';
+import { MollieResult } from '~/modules/mollie/client';
+import type { AttemptRow } from '~/workflows/payments/attempts';
+import { handleMessage } from '~/workflows/payments/handle-message';
 import { ORDER, pretendPayments } from './pretend-payments.ts';
 
 const { readPayment, settlePayment } = vi.hoisted(() => ({
@@ -12,14 +12,14 @@ const { readPayment, settlePayment } = vi.hoisted(() => ({
     settlePayment: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/mollie/client.ts', async (original) => ({
+vi.mock('~/modules/mollie/client', async (original) => ({
     ...(await original<object>()),
     readPayment,
 }));
-vi.mock('../../../src/workflows/payments/settle-payment.ts', () => ({
+vi.mock('~/workflows/payments/settle-payment', () => ({
     settlePayment,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));
