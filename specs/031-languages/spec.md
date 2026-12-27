@@ -49,6 +49,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 | No `generateStaticParams` yet                                                    | A build has no Medusa and no database. The addresses are ready for it: see [How a language reaches the code](#how-a-language-reaches-the-code)                                                                                                         |
 | The list of languages stands in `packages/shared`                                | Medusa and the mails need it too                                                                                                                                                                                                                       |
 | Dutch is the default and the source of the types                                 | sadra.nl has English                                                                                                                                                                                                                                   |
+| The language picker is a list of links in the browser's own `popover`            | sadra.nl has the menu of shadcn. Here that was 19 kB on every page, for this one list                                                                                                                                                                  |
 
 ## Decisions
 
