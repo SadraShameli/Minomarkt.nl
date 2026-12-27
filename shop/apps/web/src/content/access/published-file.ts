@@ -6,7 +6,10 @@ import * as z from 'zod';
 import { ownerOnly } from './owner';
 
 const AskedFile = z.object({
-    filename: z.string().refine((name) => basename(name) === name),
+    filename: z
+        .string()
+        .min(1)
+        .refine((name) => basename(name) === name),
 });
 
 export function ownerOrPublishedFile({
