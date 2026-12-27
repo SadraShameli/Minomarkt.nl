@@ -1,8 +1,10 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
 import { ShopMode } from '@minomarkt/shared/mode';
-import { $, RedisClient } from 'bun';
+import { RedisClient } from 'bun';
 import { z } from 'zod';
+
+import { readCommit } from '../commit.ts';
 
 const LONGEST_ANSWER = 10_000;
 const LONGEST_SILENCE = 90_000;
@@ -79,8 +81,7 @@ async function findFaults(
     }
 }
 
-const head = await $`git rev-parse HEAD`.text();
-const commit = head.trim();
+const commit = await readCommit();
 const programs = {
     Site: askProgram(settings.SITE_URL),
     Medusa: askProgram(settings.MEDUSA_URL),

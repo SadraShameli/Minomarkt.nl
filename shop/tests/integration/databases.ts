@@ -41,7 +41,9 @@ function newPassword(): string {
 }
 
 export async function choosePlace(): Promise<DatabasePlace> {
-    const project = `shop-tests-${randomBytes(4).toString('hex')}`;
+    const project =
+        process.env.TESTS_PROJECT ??
+        `shop-tests-${randomBytes(4).toString('hex')}`;
     const medusaPassword = newPassword();
     const postgresPort = await findFreePort();
     const redisPort = await findFreePort();

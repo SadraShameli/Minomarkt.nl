@@ -7,15 +7,17 @@ import { chromium, webkit } from '@playwright/test';
 import { $ } from 'bun';
 
 import { readKept } from '../local/settings.ts';
+import { Machine } from './machines.ts';
+import { askRoom, GIBIBYTE } from './memory.ts';
 import { SHOP_FOLDER } from './missing.ts';
-import { MOLLIE_NAMES, TEST_SHOP_NAMES, TEST_SHOP_SETTINGS } from './parts.ts';
+import { MACHINE_SETTING } from './order.ts';
+import { MOLLIE_NAMES, MOST_GB, RELEASE_SETTINGS } from './parts.ts';
 
-const GIBIBYTE = 1024 ** 3;
-const LEAST_DOCKER_MEMORY = 6 * GIBIBYTE;
+const LEAST_DOCKER_MEMORY = 7 * GIBIBYTE;
 const LEAST_DISK = 25 * GIBIBYTE;
 const FIRST_HOUR = 6;
 const LAST_HOUR = 17;
-const IMAGES = ['shop', 'render'] as const;
+const USER_IN_IMAGE = 1000;
 
 export interface Facts {
     readonly bun: string;
@@ -24,9 +26,10 @@ export interface Facts {
     readonly dockerBytes: number | null;
     readonly hour: number;
     readonly missingBrowsers: readonly string[];
-    readonly missingImages: readonly string[];
     readonly missingPrograms: readonly string[];
-    readonly testShop: Readonly<Record<string, string>> | null;
+    readonly missingSettings: readonly string[];
+    readonly roomGb: number;
+    readonly userNumber: number;
 }
 
 function inGigabytes(bytes: number): string {
@@ -40,14 +43,12 @@ export function findObstacles({
     dockerBytes,
     hour,
     missingBrowsers,
-    missingImages,
     missingPrograms,
-    testShop,
+    missingSettings,
+    roomGb,
+    userNumber,
 }: Facts): readonly string[] {
     const wantedBun = packageManager.replace('bun@', '');
-    const names = [...MOLLIE_NAMES, ...TEST_SHOP_NAMES].filter(
-        (name) => !testShop?.[name],
-    );
     return [
         ...(bun === wantedBun
             ? []
@@ -64,10 +65,16 @@ export function findObstacles({
                   `Er is ${inGigabytes(diskBytes)} GB vrij op de schijf. Maak ruimte tot ${inGigabytes(LEAST_DISK)} GB.`,
               ]
             : []),
-        ...missingImages.map(
-            (name) =>
-                `Het image ${name} van deze versie is er niet, of je mag het niet zien. Zet een tag shop-image-* op deze versie, wacht op GitHub, en log in met: docker login ghcr.io`,
-        ),
+        ...(roomGb < MOST_GB
+            ? [
+                  `Er is ruimte voor ${inGigabytes(roomGb * GIBIBYTE)} GB aan programma's. Sluit programma's tot er ruimte is voor ${MOST_GB} GB.`,
+              ]
+            : []),
+        ...(userNumber === USER_IN_IMAGE
+            ? []
+            : [
+                  `De gebruiker op deze computer heeft nummer ${userNumber}. De programma's in de images schrijven als nummer ${USER_IN_IMAGE}: gebruik de gebruiker met dat nummer.`,
+              ]),
         ...missingBrowsers.map(
             (name) =>
                 `De browser ${name} is er niet. Haal hem met: bunx --bun --no-install playwright install ${name}`,
@@ -77,11 +84,9 @@ export function findObstacles({
             : [
                   'Zet CURRENT_SHOP_FOLDER in .env.local, de map van de huidige winkel, en laat die winkel draaien.',
               ]),
-        ...(testShop === null
-            ? [
-                  'Er is geen .env.release. Dan blijven Mollie in testmodus en de 50 mensen tegelijk open.',
-              ]
-            : names.map((name) => `In .env.release ontbreekt ${name}.`)),
+        ...missingSettings.map(
+            (name) => `In ${RELEASE_SETTINGS} ontbreekt ${name}.`,
+        ),
         ...(hour < FIRST_HOUR || hour >= LAST_HOUR
             ? [
                   `Begin tussen ${FIRST_HOUR}:00 en ${LAST_HOUR}:00. Rond middernacht slaan tests over die een afhaaltijd van vandaag nodig hebben.`,
@@ -96,14 +101,6 @@ async function readDockerMemory(): Promise<number | null> {
     return exitCode === 0 ? Number(stdout.toString()) : null;
 }
 
-async function hasImage(name: string, commit: string): Promise<boolean> {
-    const image = `ghcr.io/sadrashameli/minomarkt-${name}:${commit}`;
-    const { exitCode } = await $`docker manifest inspect ${image}`
-        .nothrow()
-        .quiet();
-    return exitCode === 0;
-}
-
 async function doesCurrentShopRun(): Promise<boolean> {
     const folder = readKept().CURRENT_SHOP_FOLDER;
     if (!folder || !existsSync(folder) || !Bun.which('wp')) {
@@ -116,28 +113,32 @@ async function doesCurrentShopRun(): Promise<boolean> {
 }
 
 async function readFacts(): Promise<Facts> {
-    const commit = (await $`git rev-parse HEAD`.text()).trim();
-    const testShop = join(SHOP_FOLDER, TEST_SHOP_SETTINGS);
-    const [currentShop, dockerBytes, disk, images] = await Promise.all([
-        doesCurrentShopRun(),
-        readDockerMemory(),
+    const isMac = process.env[MACHINE_SETTING] !== Machine.Pc;
+    const kept = readKept(join(SHOP_FOLDER, RELEASE_SETTINGS));
+    const [currentShop, disk, dockerBytes, roomGb] = await Promise.all([
+        isMac ? doesCurrentShopRun() : true,
         statfs(SHOP_FOLDER),
-        Promise.all(IMAGES.map((name) => hasImage(name, commit))),
+        readDockerMemory(),
+        askRoom(),
     ]);
+    const programs = ['docker', 'k6', ...(isMac ? ['wp'] : [])];
     return {
         bun: Bun.version,
         currentShop,
         diskBytes: disk.bavail * disk.bsize,
         dockerBytes,
-        hour: new Date().getHours(),
+        hour: isMac ? new Date().getHours() : FIRST_HOUR,
         missingBrowsers: [chromium, webkit]
             .filter((browser) => !existsSync(browser.executablePath()))
             .map((browser) => browser.name()),
-        missingImages: IMAGES.filter((_, place) => !images[place]),
-        missingPrograms: ['docker', 'k6', 'wp'].filter(
-            (name) => !Bun.which(name),
-        ),
-        testShop: existsSync(testShop) ? readKept(testShop) : null,
+        missingPrograms: programs.filter((name) => !Bun.which(name)),
+        missingSettings: isMac
+            ? MOLLIE_NAMES.filter((name) => !kept[name])
+            : [],
+        roomGb,
+        userNumber: isMac
+            ? USER_IN_IMAGE
+            : (process.getuid?.() ?? USER_IN_IMAGE),
     };
 }
 

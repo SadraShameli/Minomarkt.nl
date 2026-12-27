@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
+import { Machine } from '@minomarkt/infra/final-round/machines';
 import {
+    describeJobs,
     describeSteps,
     PARTS,
-    Stage,
 } from '@minomarkt/infra/final-round/parts';
 import {
     isInOneGo,
+    joinResults,
     type Result,
     type Round,
     writeReport,
@@ -34,9 +36,9 @@ function roundWith(
     return {
         commit: COMMIT,
         missing,
-        results: steps.flatMap(({ id, stage }) => {
+        results: steps.flatMap(({ command, id }) => {
             const change = own[id];
-            const note = stage === Stage.ByHand ? { note: 'Gezien' } : {};
+            const note = command === undefined ? { note: 'Gezien' } : {};
             return change === null
                 ? []
                 : [resultOf(id, { ...note, ...change })];
@@ -46,7 +48,7 @@ function roundWith(
 }
 
 describe('the steps', () => {
-    it('cover all 14 parts', () => {
+    it('cover every part', () => {
         const parts = new Set(steps.map(({ part }) => part));
 
         expect([...parts].toSorted((one, other) => one - other)).toEqual([
@@ -59,19 +61,11 @@ describe('the steps', () => {
     });
 
     it('look at the version before anything else in a shop', () => {
-        for (const stage of [Stage.Shop, Stage.TestShop]) {
-            const first = steps.find((step) => step.stage === stage);
-
-            expect(first?.isGate).toBe(true);
+        for (const job of describeJobs()) {
+            expect(job.steps[0]?.isGate ?? false).toBe(
+                job.isWithShop ?? false,
+            );
         }
-    });
-
-    it('use the mode test only for money and many people at once', () => {
-        const parts = steps
-            .filter(({ inTestMode }) => inTestMode)
-            .map(({ part }) => part);
-
-        expect(new Set(parts)).toEqual(new Set([2, 7]));
     });
 
     it('can all be started or ticked by hand', () => {
@@ -84,7 +78,7 @@ describe('the steps', () => {
 describe('the minutes', () => {
     it('are added up per part', () => {
         const report = writeReport(
-            roundWith({ lint: { minutes: 1 }, typecheck: { minutes: 4 } }),
+            roundWith({ knip: { minutes: 4 }, lint: { minutes: 1 } }),
         );
 
         expect(report).toMatch(/\| 4 \| .* \| Goed \| 5 \|/);
@@ -150,11 +144,19 @@ describe('a round that is not green', () => {
         expect(report).toContain('--done backup');
     });
 
-    it('stays open while there is no shop in the mode test', () => {
+    it('stays open while a step did not run', () => {
         const report = writeReport(roundWith({ ordering: null }));
 
         expect(report).toMatch(/\| 7 \| .* \| Nog open \|/);
-        expect(report).toContain('shop/.env.release');
+        expect(report).toContain('Nog niet gedraaid.');
+    });
+
+    it('names the computer on which a step failed', () => {
+        const report = writeReport(
+            roundWith({ knip: { isGood: false, machine: Machine.Pc } }),
+        );
+
+        expect(report).toContain('Ongebruikte code** (pc)');
     });
 
     it('is not green when a flow has no test', () => {
@@ -168,7 +170,7 @@ describe('a round that is not green', () => {
     it('names a file of which nothing ran in any step', () => {
         const skipped = 'tests/e2e/findability/unknown.spec.ts';
         const round = roundWith({
-            chromium: { ran: { 'tests/e2e/cart/cart.spec.ts': 4 } },
+            'phone-chromium-flows': { ran: { 'tests/e2e/cart/cart.spec.ts': 4 } },
             'old-addresses': { ran: { [skipped]: 0 } },
         });
 
@@ -181,10 +183,30 @@ describe('a round that is not green', () => {
     it('says nothing of a file that ran in another browser', () => {
         const file = 'tests/e2e/checkout/under-two-minutes.spec.ts';
         const round = roundWith({
-            chromium: { ran: { [file]: 1 } },
-            webkit: { ran: { [file]: 0 } },
+            'phone-chromium-flows': { ran: { [file]: 1 } },
+            'phone-webkit-flows': { ran: { [file]: 0 } },
         });
 
         expect(isInOneGo(round)).toBe(true);
+    });
+});
+
+describe('a step that runs on every computer', () => {
+    it('is good only when it is good on each of them', () => {
+        const [joined] = joinResults([
+            resultOf('images', { machine: Machine.Mac, minutes: 9 }),
+            resultOf('images', {
+                isGood: false,
+                lastLines: 'no space',
+                machine: Machine.Pc,
+                minutes: 4,
+            }),
+        ]);
+
+        expect(joined).toMatchObject({
+            isGood: false,
+            lastLines: 'Op de pc:\nno space',
+            minutes: 9,
+        });
     });
 });

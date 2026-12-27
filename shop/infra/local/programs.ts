@@ -42,6 +42,7 @@ function answersWell(status: number): boolean {
 export function describePrograms(
     settings: LocalSettings & { readonly MEDUSA_PUBLISHABLE_KEY: string },
     image?: ReleaseImage,
+    bridge?: string,
 ): readonly Program[] {
     const shared = {
         ...settings,
@@ -152,7 +153,23 @@ export function describePrograms(
         return programs;
     }
     const inImage = Object.values(ImageProgram);
-    return programs.map((program) => {
+    const bridges: readonly Program[] =
+        bridge === undefined
+            ? []
+            : [
+                  {
+                      address: `http://${bridge}:${settings.MOLLIE_PORT}`,
+                      isUp: answersWell,
+                      shownName: 'Brug naar de containers',
+                      work: {
+                          command: ['bun', 'infra/local/bridge.ts'],
+                          folder: FOLDER,
+                          name: 'bridge',
+                          settings: shared,
+                      },
+                  },
+              ];
+    return [...bridges, ...programs].map((program) => {
         const name = inImage.find((one) => one === program.work.name);
         return name === undefined
             ? program
