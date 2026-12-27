@@ -8,7 +8,8 @@
         "./layout/*": "./src/layout/*.tsx",
         "./receipt/*": "./src/receipt/*.ts",
         "./report/*": "./src/report/*.tsx",
-        "./styles/*": "./src/styles/*.ts"
+        "./styles/*": "./src/styles/*.ts",
+        "./texts/*": "./src/texts/*.ts"
     },
     "scripts": {
         "make-files": "bun src/styles/compile.ts",

@@ -1,5 +1,6 @@
 import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import {
     DocumentKind,
     PayMethod,
@@ -7,95 +8,91 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
-export const RECEIPT_TEXTS = {
-    address: 'Adres',
-    alreadyPaid: 'Al betaald',
-    amountHeading: 'Bedrag',
-    belongsTo: 'Hoort bij',
-    buyer: 'Bedrijf',
-    buyerVat: 'Btw-nummer klant',
-    choice: 'Keuze',
-    coupon: 'Kortingscode',
-    customer: 'Klant',
-    date: 'Datum',
-    deposit: 'Statiegeld',
-    discount: 'Korting',
-    erased: 'Verwijderd',
-    itemHeading: 'Item',
-    kvk: 'KvK',
-    legalName: 'Bedrijfsnaam',
-    lowerOrder: 'Verlaging van de bestelling',
-    note: 'Opmerking',
-    order: 'Bestelling',
-    package: 'Pakket',
-    packageDiscount: 'Pakketkorting',
-    paidBackBy: 'Terugbetaald via',
-    payState: 'Betaalstatus',
-    payment: 'Betaling',
-    phone: 'Telefoon',
-    pickup: 'Afhaal',
-    points: 'Mino Punten',
-    quantityHeading: '#',
-    reference: 'Kenmerk',
-    refundOnItsWay: 'Terugbetaling onderweg',
-    refundBody: 'Dit bedrag hebben we terugbetaald.',
-    refundTotal: 'Totaal terugbetaald',
-    replaces: 'Vervangt',
-    test: 'TEST',
-    testBody: 'Bonprinter werkt.',
-    toPay: 'Nog te betalen',
-    total: 'Totaal',
-    vat: 'Btw-nummer',
-    vatAmount: 'Btw',
-    vatInside: 'Waarvan btw',
-    withoutVat: 'Zonder btw',
-} as const;
+import { receiptTextsIn } from '../texts/index.ts';
 
-export const DOCUMENT_NAMES = {
-    [DocumentKind.Receipt]: 'Bon',
-    [DocumentKind.RefundReceipt]: 'Terugbetaalbon',
-    [DocumentKind.Invoice]: 'Factuur',
+const DOCUMENTS = {
+    [DocumentKind.Receipt]: 'receipt',
+    [DocumentKind.RefundReceipt]: 'refundReceipt',
+    [DocumentKind.Invoice]: 'invoice',
 } as const satisfies Readonly<Record<DocumentKind, string>>;
 
-const PAY_STATE_NAMES = {
-    [PayState.ToPay]: 'Niet betaald',
-    [PayState.Paid]: 'Betaald',
-    [PayState.PartRefunded]: 'Gedeeltelijk terugbetaald',
-    [PayState.Refunded]: 'Terugbetaald',
-    [PayState.ChargedBack]: 'Teruggeboekt',
+const PAY_STATES = {
+    [PayState.ToPay]: 'toPay',
+    [PayState.Paid]: 'paid',
+    [PayState.PartRefunded]: 'partRefunded',
+    [PayState.Refunded]: 'refunded',
+    [PayState.ChargedBack]: 'chargedBack',
 } as const satisfies Readonly<Record<PayState, string>>;
 
-const METHOD_NAMES = {
+const METHOD_NAMES: Readonly<
+    Record<Exclude<PayMethod, typeof PayMethod.CreditCard>, string>
+> = {
     [PayMethod.Ideal]: 'iDEAL',
-    [PayMethod.CreditCard]: 'Creditcard',
     [PayMethod.Bancontact]: 'Bancontact',
     [PayMethod.ApplePay]: 'Apple Pay',
     [PayMethod.PayPal]: 'PayPal',
-} as const satisfies Readonly<Record<PayMethod, string>>;
+};
 
-const PARTLY_PAID = 'Gedeeltelijk betaald';
-const PAID_ONLINE = 'Online';
-const PAID_IN_SHOP = 'Contant bij afhalen';
-const PAID_BACK_IN_SHOP = 'Teruggegeven in de winkel';
 const FIXED_SPACE = '\u00A0';
 
-export function pickupText({ day, end, start }: ChosenTime): string {
-    return `${dayWithoutYearText(day)} · ${start}${FIXED_SPACE}-${FIXED_SPACE}${end}`;
+export function documentName(
+    kind: DocumentKind,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    return receiptTextsIn(locale).documents[DOCUMENTS[kind]];
 }
 
-export function payStateText(state: PayState, openCents: number): string {
+export function pickupText(
+    { day, end, start }: ChosenTime,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    return `${dayWithoutYearText(day, locale)} · ${start}${FIXED_SPACE}-${FIXED_SPACE}${end}`;
+}
+
+export function payStateText(
+    state: PayState,
+    openCents: number,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    const { payStates } = receiptTextsIn(locale);
     return state === PayState.Paid && openCents > 0
-        ? PARTLY_PAID
-        : PAY_STATE_NAMES[state];
+        ? payStates.partPaid
+        : payStates[PAY_STATES[state]];
 }
 
-export function wayText(way: WayToPay, method: PayMethod | null): string {
+export function wayText(
+    way: WayToPay,
+    method: PayMethod | null,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    const { ways } = receiptTextsIn(locale);
     if (way === WayToPay.Cash) {
-        return PAID_IN_SHOP;
+        return ways.cash;
     }
-    return method === null ? PAID_ONLINE : METHOD_NAMES[method];
+    if (method === null) {
+        return ways.online;
+    }
+    return method === PayMethod.CreditCard ? ways.card : METHOD_NAMES[method];
 }
 
-export function paidBackText(way: WayToPay, method: PayMethod | null): string {
-    return way === WayToPay.Cash ? PAID_BACK_IN_SHOP : wayText(way, method);
+export function paidBackText(
+    way: WayToPay,
+    method: PayMethod | null,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    return way === WayToPay.Cash
+        ? receiptTextsIn(locale).ways.backInShop
+        : wayText(way, method, locale);
+}
+
+export function savedText(
+    text: string,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    const saved = receiptTextsIn(DEFAULT_LOCALE);
+    const { erased, lowerOrder } = receiptTextsIn(locale);
+    if (text === saved.erased) {
+        return erased;
+    }
+    return text === saved.lowerOrder ? lowerOrder : text;
 }

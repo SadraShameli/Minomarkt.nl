@@ -1,17 +1,29 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 
 import { buyerRows, rateLabel } from '../receipt/connector-data.ts';
-import { DOCUMENT_NAMES, RECEIPT_TEXTS } from '../receipt/texts.ts';
+import { documentName } from '../receipt/texts.ts';
+import { receiptTextsIn } from '../texts/index.ts';
 
-export function InvoiceHeading({ buyer }: Pick<Receipt, 'buyer'>) {
+export const TEST_NUMBER = 'TEST';
+export const TEST_BODY = 'Bonprinter werkt.';
+
+interface PartProps {
+    readonly locale: Locale;
+}
+
+export function InvoiceHeading({
+    buyer,
+    locale,
+}: PartProps & Pick<Receipt, 'buyer'>) {
     return (
         <section className="my-[1em] break-inside-avoid">
             <h2 className="text-[1.3em] font-bold">
-                {DOCUMENT_NAMES[DocumentKind.Invoice]}
+                {documentName(DocumentKind.Invoice, locale)}
             </h2>
-            {buyerRows({ buyer }).map(({ label, value }) => (
+            {buyerRows({ buyer }, locale).map(({ label, value }) => (
                 <p className="wrap-anywhere" key={label}>
                     {label}: {value}
                 </p>
@@ -20,42 +32,46 @@ export function InvoiceHeading({ buyer }: Pick<Receipt, 'buyer'>) {
     );
 }
 
-export function RefundHeading() {
+export function RefundHeading({ locale }: PartProps) {
     return (
         <section className="my-[1em] break-inside-avoid">
             <h2 className="text-[1.3em] font-bold">
-                {DOCUMENT_NAMES[DocumentKind.RefundReceipt]}
+                {documentName(DocumentKind.RefundReceipt, locale)}
             </h2>
-            <p>{RECEIPT_TEXTS.refundBody}</p>
+            <p>{receiptTextsIn(locale).refundBody}</p>
         </section>
     );
 }
 
-export function VatTable({ rates }: Pick<Receipt, 'rates'>) {
+export function VatTable({
+    locale,
+    rates,
+}: PartProps & Pick<Receipt, 'rates'>) {
+    const texts = receiptTextsIn(locale);
     return (
         <table className="w-full tabular-nums">
             <thead>
                 <tr>
-                    <th className="text-left font-bold" scope="col">
-                        {RECEIPT_TEXTS.vatAmount}
+                    <th className="text-start font-bold" scope="col">
+                        {texts.vatAmount}
                     </th>
-                    <th className="text-right font-bold" scope="col">
-                        {RECEIPT_TEXTS.withoutVat}
+                    <th className="text-end font-bold" scope="col">
+                        {texts.withoutVat}
                     </th>
-                    <th className="text-right font-bold" scope="col">
-                        {RECEIPT_TEXTS.vatInside}
+                    <th className="text-end font-bold" scope="col">
+                        {texts.vatInside}
                     </th>
                 </tr>
             </thead>
             <tbody>
                 {rates.map((rate) => (
                     <tr key={`${rate.part}:${rate.vatRate}`}>
-                        <td className="text-left">{rateLabel(rate)}</td>
-                        <td className="text-right whitespace-nowrap">
-                            {amountText(rate.baseCents)}
+                        <td className="text-start">{rateLabel(rate, locale)}</td>
+                        <td className="text-end whitespace-nowrap">
+                            {amountText(rate.baseCents, { locale })}
                         </td>
-                        <td className="text-right whitespace-nowrap">
-                            {amountText(rate.vatCents)}
+                        <td className="text-end whitespace-nowrap">
+                            {amountText(rate.vatCents, { locale })}
                         </td>
                     </tr>
                 ))}

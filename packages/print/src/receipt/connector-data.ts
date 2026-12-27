@@ -1,25 +1,29 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { dateText, momentText, percentText } from '@minomarkt/shared/format';
+import { isolated } from '@minomarkt/shared/isolated';
 import type {
     DocumentReference,
     Receipt,
     ReceiptData,
 } from '@minomarkt/shared/shapes/receipt';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import {
     AmountPart,
     DocumentKind,
     PayState,
 } from '@minomarkt/shared/values/order';
 
+import { receiptTextsIn } from '../texts/index.ts';
 import {
-    DOCUMENT_NAMES,
+    documentName,
     paidBackText,
     payStateText,
     pickupText,
-    RECEIPT_TEXTS,
+    savedText,
     wayText,
 } from './texts.ts';
 
+const CHOICE = 'Keuze';
 const COLUMNS = 48;
 const SEPARATOR = ': ';
 const SPACES = /[ \t\r\n]+/;
@@ -29,46 +33,57 @@ export interface ReceiptRow {
     readonly value: string;
 }
 
-function referenceText({ madeOn, number }: DocumentReference): string {
-    return `${number} van ${dateText(madeOn)}`;
+function referenceText(
+    { madeOn, number }: DocumentReference,
+    locale: Locale,
+): string {
+    const { dated } = receiptTextsIn(locale);
+    return `${isolated(number, locale)} ${dated} ${dateText(madeOn, locale)}`;
 }
 
 function isFilled({ value }: ReceiptRow): boolean {
     return value.trim() !== '';
 }
 
-function paymentRows(content: Receipt): ReceiptRow[] {
+function isolatedRow({ label, value }: ReceiptRow, locale: Locale): ReceiptRow {
+    return { label, value: isolated(value, locale) };
+}
+
+function paymentRows(content: Receipt, locale: Locale): ReceiptRow[] {
+    const texts = receiptTextsIn(locale);
     const { kind, method, openCents, payState, way } = content;
     return kind === DocumentKind.RefundReceipt
         ? [
               {
-                  label: RECEIPT_TEXTS.paidBackBy,
-                  value: paidBackText(way, method),
+                  label: texts.paidBackBy,
+                  value: paidBackText(way, method, locale),
               },
           ]
         : [
-              { label: RECEIPT_TEXTS.payment, value: wayText(way, method) },
               {
-                  label: RECEIPT_TEXTS.payState,
-                  value: payStateText(payState, openCents),
+                  label: texts.payment,
+                  value: wayText(way, method, locale),
+              },
+              {
+                  label: texts.payState,
+                  value: payStateText(payState, openCents, locale),
               },
           ];
 }
 
-export function settledRows({
-    kind,
-    openCents,
-    paidCents,
-    payState,
-}: Receipt): ReceiptRow[] {
+export function settledRows(
+    { kind, openCents, paidCents, payState }: Receipt,
+    locale: Locale = DEFAULT_LOCALE,
+): ReceiptRow[] {
+    const texts = receiptTextsIn(locale);
     if (kind === DocumentKind.RefundReceipt || payState === PayState.ToPay) {
         return [];
     }
     if (openCents < 0) {
         return [
             {
-                label: RECEIPT_TEXTS.refundOnItsWay,
-                value: amountText(0 - openCents),
+                label: texts.refundOnItsWay,
+                value: amountText(0 - openCents, { locale }),
             },
         ];
     }
@@ -76,109 +91,149 @@ export function settledRows({
         ? []
         : [
               {
-                  label: RECEIPT_TEXTS.alreadyPaid,
-                  value: paidCents > 0 ? amountText(paidCents) : '',
+                  label: texts.alreadyPaid,
+                  value: paidCents > 0 ? amountText(paidCents, { locale }) : '',
               },
-              { label: RECEIPT_TEXTS.toPay, value: amountText(openCents) },
+              {
+                  label: texts.toPay,
+                  value: amountText(openCents, { locale }),
+              },
           ].filter(isFilled);
 }
 
-export function detailRows(content: Receipt): ReceiptRow[] {
+export function detailRows(
+    content: Receipt,
+    locale: Locale = DEFAULT_LOCALE,
+): ReceiptRow[] {
+    const texts = receiptTextsIn(locale);
+    const personText = (text = '') =>
+        isolated(savedText(text, locale), locale);
     const { belongsTo, customer, kind, pickup, replaces } = content;
     return [
-        { label: DOCUMENT_NAMES[kind], value: content.number },
-        { label: RECEIPT_TEXTS.date, value: dateText(content.madeOn) },
         {
-            label: RECEIPT_TEXTS.replaces,
-            value: replaces === null ? '' : referenceText(replaces),
+            label: documentName(kind, locale),
+            value: isolated(content.number, locale),
+        },
+        { label: texts.date, value: dateText(content.madeOn, locale) },
+        {
+            label: texts.replaces,
+            value: replaces === null ? '' : referenceText(replaces, locale),
         },
         ...belongsTo.map((reference) => ({
-            label: RECEIPT_TEXTS.belongsTo,
-            value: referenceText(reference),
+            label: texts.belongsTo,
+            value: referenceText(reference, locale),
         })),
-        { label: RECEIPT_TEXTS.customer, value: customer?.name ?? '' },
-        { label: RECEIPT_TEXTS.phone, value: customer?.phone ?? '' },
+        { label: texts.customer, value: personText(customer?.name) },
+        { label: texts.phone, value: personText(customer?.phone) },
         {
-            label: RECEIPT_TEXTS.pickup,
-            value: pickup === null ? '' : pickupText(pickup),
+            label: texts.pickup,
+            value: pickup === null ? '' : pickupText(pickup, locale),
         },
-        ...paymentRows(content),
+        ...paymentRows(content, locale),
     ].filter(isFilled);
 }
 
-export function buyerRows({ buyer }: Pick<Receipt, 'buyer'>): ReceiptRow[] {
+export function buyerRows(
+    { buyer }: Pick<Receipt, 'buyer'>,
+    locale: Locale = DEFAULT_LOCALE,
+): ReceiptRow[] {
+    const texts = receiptTextsIn(locale);
     return buyer === null
         ? []
         : [
-              { label: RECEIPT_TEXTS.buyer, value: buyer.company },
+              { label: texts.buyer, value: buyer.company },
               {
-                  label: RECEIPT_TEXTS.address,
+                  label: texts.address,
                   value: `${buyer.street}, ${buyer.postcode} ${buyer.city}`,
               },
-              { label: RECEIPT_TEXTS.buyerVat, value: buyer.vat ?? '' },
-              { label: RECEIPT_TEXTS.reference, value: buyer.reference ?? '' },
-          ].filter(isFilled);
+              { label: texts.buyerVat, value: buyer.vat ?? '' },
+              { label: texts.reference, value: buyer.reference ?? '' },
+          ]
+              .filter(isFilled)
+              .map((row) => isolatedRow(row, locale));
 }
 
-export function sellerRows({ seller }: Receipt): ReceiptRow[] {
+export function sellerRows(
+    { seller }: Receipt,
+    locale: Locale = DEFAULT_LOCALE,
+): ReceiptRow[] {
+    const texts = receiptTextsIn(locale);
     const { city, kvk, legalName, postcode, street, vat } = seller;
     return [
-        { label: RECEIPT_TEXTS.legalName, value: legalName ?? '' },
+        { label: texts.legalName, value: legalName ?? '' },
         {
-            label: RECEIPT_TEXTS.address,
+            label: texts.address,
             value: [street, `${postcode} ${city}`.trim()]
                 .filter(Boolean)
                 .join(', '),
         },
-        { label: RECEIPT_TEXTS.kvk, value: kvk },
-        { label: RECEIPT_TEXTS.vat, value: vat ?? '' },
-    ].filter(isFilled);
+        { label: texts.kvk, value: kvk },
+        { label: texts.vat, value: vat ?? '' },
+    ]
+        .filter(isFilled)
+        .map((row) => isolatedRow(row, locale));
 }
 
-export function discountRows(content: Receipt): ReceiptRow[] {
+export function discountRows(
+    content: Receipt,
+    locale: Locale = DEFAULT_LOCALE,
+): ReceiptRow[] {
+    const texts = receiptTextsIn(locale);
     const { coupons, depositCents, packageDiscounts, pointsCents } = content;
     return [
         ...packageDiscounts.map(({ cents, name }) => ({
             cents: 0 - cents,
-            label: `${RECEIPT_TEXTS.packageDiscount} ${name}`.trim(),
+            label: `${texts.packageDiscount} ${isolated(name, locale)}`.trim(),
         })),
         ...coupons.map(({ cents, code }) => ({
             cents: 0 - cents,
             label:
                 code === ''
-                    ? RECEIPT_TEXTS.discount
-                    : `${RECEIPT_TEXTS.coupon} ${code.toUpperCase()}`,
+                    ? texts.discount
+                    : `${texts.coupon} ${isolated(code.toUpperCase(), locale)}`,
         })),
-        { cents: 0 - pointsCents, label: RECEIPT_TEXTS.points },
-        { cents: depositCents, label: RECEIPT_TEXTS.deposit },
+        { cents: 0 - pointsCents, label: texts.points },
+        { cents: depositCents, label: texts.deposit },
     ]
         .filter(({ cents }) => cents !== 0)
-        .map(({ cents, label }) => ({ label, value: amountText(cents) }));
+        .map(({ cents, label }) => ({
+            label,
+            value: amountText(cents, { locale }),
+        }));
 }
 
-export function rateLabel({ part, vatRate }: Receipt['rates'][number]): string {
+export function rateLabel(
+    { part, vatRate }: Receipt['rates'][number],
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    const percent = percentText(vatRate, locale);
     return part === AmountPart.Deposit
-        ? `${percentText(vatRate)} (statiegeld)`
-        : percentText(vatRate);
+        ? `${percent} (${receiptTextsIn(locale).depositInside})`
+        : percent;
 }
 
 function vatRows({ rates }: Receipt): ReceiptRow[] {
+    const texts = receiptTextsIn(DEFAULT_LOCALE);
     return rates.flatMap((rate) => [
         {
-            label: `${RECEIPT_TEXTS.withoutVat} ${rateLabel(rate)}`,
+            label: `${texts.withoutVat} ${rateLabel(rate)}`,
             value: amountText(rate.baseCents),
         },
         {
-            label: `${RECEIPT_TEXTS.vatInside} ${rateLabel(rate)}`,
+            label: `${texts.vatInside} ${rateLabel(rate)}`,
             value: amountText(rate.vatCents),
         },
     ]);
 }
 
-export function totalLabel({ kind }: Pick<Receipt, 'kind'>): string {
+export function totalLabel(
+    { kind }: Pick<Receipt, 'kind'>,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    const texts = receiptTextsIn(locale);
     return kind === DocumentKind.RefundReceipt
-        ? RECEIPT_TEXTS.refundTotal
-        : RECEIPT_TEXTS.total;
+        ? texts.refundTotal
+        : texts.total;
 }
 
 function wrap(text: string, firstWidth: number, width: number): string[] {
@@ -229,14 +284,14 @@ export function connectorData(content: Receipt): ReceiptData {
             amount: amountText(line.grossCents),
             meta: [
                 ...line.choices.map(({ groupTitle, label }) => ({
-                    key: groupTitle || RECEIPT_TEXTS.choice,
+                    key: groupTitle || CHOICE,
                     value: label,
                 })),
                 ...(line.packageName === null
                     ? []
                     : [
                           {
-                              key: RECEIPT_TEXTS.package,
+                              key: receiptTextsIn(DEFAULT_LOCALE).package,
                               value: line.packageName,
                           },
                       ]),

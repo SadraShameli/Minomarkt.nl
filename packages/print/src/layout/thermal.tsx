@@ -2,6 +2,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import { momentText } from '@minomarkt/shared/format';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { DocumentKind } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
 
@@ -13,8 +14,14 @@ import {
     settledRows,
     totalLabel,
 } from '../receipt/connector-data.ts';
-import { RECEIPT_TEXTS } from '../receipt/texts.ts';
-import { InvoiceHeading, RefundHeading, VatTable } from './parts.tsx';
+import { dutchReceipt } from '../texts/nl.ts';
+import {
+    InvoiceHeading,
+    RefundHeading,
+    TEST_BODY,
+    TEST_NUMBER,
+    VatTable,
+} from './parts.tsx';
 
 export const THERMAL_BODY =
     'm-0 w-[80mm] bg-white p-[4mm] font-thermal text-[12px]/[1.35] wrap-anywhere text-black';
@@ -51,7 +58,7 @@ function Line({ line }: { readonly line: Receipt['lines'][number] }) {
             ))}
             {line.packageName !== null && (
                 <div className="pl-[18px] text-[10px]">
-                    {RECEIPT_TEXTS.package}: {line.packageName}
+                    {dutchReceipt.package}: {line.packageName}
                 </div>
             )}
         </>
@@ -93,9 +100,11 @@ export function ThermalReceipt({ receipt }: { readonly receipt: Receipt }) {
             createdLabel={momentText(receipt.orderedAt)}
             number={`#${receipt.orderNumber}`}
         >
-            {kind === DocumentKind.RefundReceipt && <RefundHeading />}
+            {kind === DocumentKind.RefundReceipt && (
+                <RefundHeading locale={Locale.Dutch} />
+            )}
             {kind === DocumentKind.Invoice && (
-                <InvoiceHeading buyer={receipt.buyer} />
+                <InvoiceHeading buyer={receipt.buyer} locale={Locale.Dutch} />
             )}
             {detailRows(receipt).map((row) => (
                 <Row key={`${row.label}:${row.value}`} {...row} />
@@ -124,13 +133,13 @@ export function ThermalReceipt({ receipt }: { readonly receipt: Receipt }) {
                 </div>
             ))}
             <div className="mt-[4px] text-[10px]">
-                <VatTable rates={rates} />
+                <VatTable locale={Locale.Dutch} rates={rates} />
             </div>
             {note !== '' && (
                 <>
                     <Divider />
                     <div className="mt-[2px] font-bold">
-                        {RECEIPT_TEXTS.note}
+                        {dutchReceipt.note}
                     </div>
                     <div className="text-[11px] whitespace-pre-wrap">
                         {note}
@@ -156,8 +165,8 @@ export function ThermalTest(props: {
     readonly createdLabel: string;
 }) {
     return (
-        <ThermalFrame {...props} number={RECEIPT_TEXTS.test}>
-            <div className="text-center">{RECEIPT_TEXTS.testBody}</div>
+        <ThermalFrame {...props} number={TEST_NUMBER}>
+            <div className="text-center">{TEST_BODY}</div>
         </ThermalFrame>
     );
 }
