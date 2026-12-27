@@ -14,7 +14,7 @@ import {
 } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
-import { Channel } from '@minomarkt/shared/values/people';
+import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -109,6 +109,9 @@ function visitorSubject(
     { request, rule }: LimitedCall,
 ): string | null {
     const visitor = readVisitor(request, rule.address, name);
+    if (rule.role === Access.StaffSignIn) {
+        return join(ActorKind.Staff, visitor);
+    }
     if (visitor !== null || rule.role !== Access.Machine) {
         return visitor;
     }
@@ -139,6 +142,15 @@ async function ownAddress({
     return emailOf(customer)?.toLowerCase() ?? null;
 }
 
+async function accountName(call: LimitedCall): Promise<string | null> {
+    const { role } = call.rule;
+    const kind =
+        role === Access.StaffSignIn ? ActorKind.Staff : ActorKind.Customer;
+    const name =
+        role === Access.Customer ? await ownAddress(call) : typedAddress(call);
+    return join(kind, name);
+}
+
 async function subjectOf(
     name: LimitName,
     call: LimitedCall,
@@ -153,8 +165,11 @@ async function subjectOf(
         case LimitSubject.VisitorAndForm: {
             return join(visitorSubject(name, call), formOf(call));
         }
+        case LimitSubject.VisitorAndAccount: {
+            return join(visitorSubject(name, call), await accountName(call));
+        }
         case LimitSubject.AccountName: {
-            return isCustomer ? ownAddress(call) : typedAddress(call);
+            return accountName(call);
         }
         case LimitSubject.Email: {
             return isCustomer && !rule.limit?.includes(LimitName.EmailChange)

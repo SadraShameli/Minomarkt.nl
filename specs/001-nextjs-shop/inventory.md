@@ -393,8 +393,11 @@ The names are the ones in the code. The last column is what happens when the cou
 | Counter view           | 300 in 1 minute   | Let through     |
 | New address mail ip    | 20 in 1 day       | Refuse          |
 | New address mail total | 100 in 1 day      | Refuse          |
+| Login user total       | 100 in 15 minutes | Refuse          |
 
 "Account mail total" is 300 in 1 day and counts only mails about an account that exists, and the one that tells a staff member where to sign in. The two limits "New address mail" count the link to make an account, so a stranger who types invented addresses never uses the room of customers. An order mail counts in none of them.
+
+"Login user" counts one account for one visitor, "Login user total" one account for all visitors. Both count staff apart from customers.
 
 A page that refreshes itself is not counted by "Admin personal data", so two open pages of the dashboard never block each other.
 

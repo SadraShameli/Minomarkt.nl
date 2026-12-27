@@ -12,7 +12,11 @@ export const medusaAuth: PartRules = {
         },
         {
             address: '/auth/user/emailpass',
-            limit: [LimitName.LoginIp, LimitName.LoginUser],
+            limit: [
+                LimitName.LoginIp,
+                LimitName.LoginUser,
+                LimitName.LoginUserTotal,
+            ],
             method: Method.Post,
             role: Access.StaffSignIn,
         },

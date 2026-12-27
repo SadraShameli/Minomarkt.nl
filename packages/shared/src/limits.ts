@@ -17,6 +17,7 @@ export const LimitName = {
     FormReceipt: 'form_receipt',
     LoginIp: 'login_ip',
     LoginUser: 'login_user',
+    LoginUserTotal: 'login_user_total',
     LostPasswordIp: 'lost_password_ip',
     LostPasswordIdentifier: 'lost_password_identifier',
     RegisterIp: 'register_ip',
@@ -77,6 +78,7 @@ export const LimitSubject = {
     StaffMember: 'staff_member',
     StaffScreen: 'staff_screen',
     Visitor: 'visitor',
+    VisitorAndAccount: 'visitor_and_account',
     VisitorAndForm: 'visitor_and_form',
 } as const;
 
@@ -209,6 +211,14 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
     [LimitName.LoginUser]: {
         counts: LimitCounts.Wrong,
         number: 5,
+        seconds: 15 * MINUTE,
+        subject: LimitSubject.VisitorAndAccount,
+        text: LimitText.SignIn,
+        withoutCounter: WithoutCounter.Refuse,
+    },
+    [LimitName.LoginUserTotal]: {
+        counts: LimitCounts.Wrong,
+        number: 100,
         seconds: 15 * MINUTE,
         subject: LimitSubject.AccountName,
         text: LimitText.SignIn,
