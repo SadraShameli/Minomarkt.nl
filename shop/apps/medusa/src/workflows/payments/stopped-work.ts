@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
 import { stoppedChange } from '../orders/stopped-change.ts';
+import { stoppedStepBack } from '../orders/stopped-step-back.ts';
 import { stoppedCancel } from '../refunds/stopped-cancel.ts';
 import type { SyncWork } from './sync-refunds.ts';
 
@@ -17,6 +18,7 @@ export interface StoppedWork {
 
 const STOPPED_WORK: readonly StoppedWork[] = [
     stoppedChange,
+    stoppedStepBack,
     stoppedCancel,
 ];
 
@@ -33,9 +35,10 @@ export async function planStoppedWork(
     return found.flat();
 }
 
-export function finishBeforeAction(
+export async function finishBeforeAction(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    return stoppedChange.finish(scope, orderId);
+    await stoppedChange.finish(scope, orderId);
+    await stoppedStepBack.finish(scope, orderId);
 }
