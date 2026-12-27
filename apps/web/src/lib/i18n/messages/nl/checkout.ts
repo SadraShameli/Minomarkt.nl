@@ -38,10 +38,6 @@ export const checkout = {
         timeChoice: 'Kies een tijdstip',
         title: 'Afhalen',
     },
-    pickupWindow:
-        'Je kiest bij het afrekenen een afhaalmoment in blokken van {slot, plural, one {{slot} minuut} other {{slot} minuten}}, op zijn vroegst {lead, plural, one {{lead} minuut} other {{lead} minuten}} na je bestelling en tot {days, plural, one {{days} dag} other {{days} dagen}} vooruit.',
-    pointsGone:
-        'Je Mino Punten-saldo is net gewijzigd en niet toereikend voor deze korting. We hebben de korting verwijderd; controleer het totaal en rond je bestelling opnieuw af.',
     steps: {
         details: 'Gegevens',
         filled: 'ingevuld',

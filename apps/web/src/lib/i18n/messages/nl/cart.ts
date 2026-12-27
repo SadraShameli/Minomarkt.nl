@@ -12,22 +12,14 @@ export const cart = {
         skipped:
             'Sommige producten zijn niet beschikbaar en zijn overgeslagen: {names}',
     },
-    amounts: {
-        coupon: 'Kortingscode {code}',
-        couponFor:
-            'Kortingscode {code} voor {pieces, plural, one {{pieces} product} other {{pieces} producten}}',
-        deposit: 'Statiegeld',
-        depositInside: 'waarvan statiegeld',
-        points: 'Mino Punten',
-        subtotal: 'Subtotaal',
-        total: 'Totaal',
-    },
     count: '<number>{count}</number> {count, plural, one {product} other {producten}}',
     coupon: {
         apply: 'Toepassen',
         label: 'Kortingscode',
         missing: 'Voer een kortingscode in.',
     },
+    couponFor:
+        'Kortingscode {code} voor {pieces, plural, one {{pieces} product} other {{pieces} producten}}',
     dish: 'Gerecht',
     empty: {
         button: 'Eten bestellen',
@@ -58,10 +50,6 @@ export const cart = {
         title: 'Overzicht',
     },
     packages: 'Bekijk onze pakketten',
-    period: {
-        both: '{days, plural, one {{days} dag} other {{days} dagen}}, met een account {accountDays, plural, one {{accountDays} dag} other {{accountDays} dagen}}',
-        same: '{days, plural, one {{days} dag} other {{days} dagen}}',
-    },
     placed: 'Bekijk je bestelling',
     points: {
         guest: 'Met een account spaar je Mino Punten bij elke bestelling.',

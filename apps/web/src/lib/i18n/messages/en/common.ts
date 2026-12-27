@@ -97,6 +97,7 @@ export const common: Translated<typeof source> = {
             'This is taking too long. Check your internet connection and try again.',
     },
     loading: 'Loading…',
+    messages: 'Messages',
     name: 'Name',
     notice: {
         shop: 'Our shop',
@@ -127,6 +128,12 @@ export const common: Translated<typeof source> = {
         previous: 'Previous',
         previousPage: 'Previous page',
     },
+    period: {
+        both: '{days, plural, one {{days} day} other {{days} days}}, or {accountDays, plural, one {{accountDays} day} other {{accountDays} days}} with an account',
+        same: '{days, plural, one {{days} day} other {{days} days}}',
+    },
+    pickupWindow:
+        'At checkout you pick a pickup time in slots of {slot, plural, one {{slot} minute} other {{slot} minutes}}, at least {lead, plural, one {{lead} minute} other {{lead} minutes}} after your order and up to {days, plural, one {{days} day} other {{days} days}} ahead.',
     preorder: {
         closed: 'Pre-orders are closed',
         full: 'Fully booked for {day}',

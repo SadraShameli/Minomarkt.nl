@@ -96,6 +96,7 @@ export const common: Translated<typeof source> = {
             'Bu çok uzun sürüyor. İnternetini kontrol edip tekrar dene.',
     },
     loading: 'Yükleniyor…',
+    messages: 'Bildirimler',
     name: 'Ad',
     notice: {
         shop: 'Marketimiz',
@@ -126,6 +127,12 @@ export const common: Translated<typeof source> = {
         previous: 'Geri',
         previousPage: 'Önceki sayfa',
     },
+    period: {
+        both: '{days, plural, one {{days} gün} other {{days} gün}}, hesapla {accountDays, plural, one {{accountDays} gün} other {{accountDays} gün}}',
+        same: '{days, plural, one {{days} gün} other {{days} gün}}',
+    },
+    pickupWindow:
+        'Ödeme sırasında bir teslim alma saati seçersin: {slot, plural, one {{slot} dakika} other {{slot} dakika}} aralıklarla, siparişinden en erken {lead, plural, one {{lead} dakika} other {{lead} dakika}} sonra, en fazla {days, plural, one {{days} gün} other {{days} gün}} öncesinden.',
     preorder: {
         closed: 'Ön sipariş kapandı',
         full: '{day} için yer kalmadı',

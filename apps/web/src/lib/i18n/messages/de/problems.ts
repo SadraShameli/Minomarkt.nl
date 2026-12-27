@@ -62,6 +62,8 @@ export const problems: Translated<typeof source> = {
         paymentWaits:
             'Wir bereiten deine Zahlung vor. Das dauert ein paar Sekunden.',
         points: 'Deine Mino Punkte lassen sich gerade nicht einlösen.',
+        pointsGone:
+            'Dein Stand an Mino Punkten hat sich gerade geändert und reicht für diesen Rabatt nicht aus. Wir haben den Rabatt entfernt. Prüf die Summe und bestell noch einmal.',
         preorderClosed: '{name} kann nicht mehr vorbestellt werden.',
         preorderDays:
             'In deinem Warenkorb sind Vorbestellungen für verschiedene Abholtage. Bestell für jeden Tag einzeln.',

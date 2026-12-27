@@ -14,22 +14,14 @@ export const cart: Translated<typeof source> = {
         seePackage: 'مشاهده پک',
         skipped: 'بعضی محصولات موجود نبود و اضافه نشد: {names}',
     },
-    amounts: {
-        coupon: 'کد تخفیف {code}',
-        couponFor:
-            'کد تخفیف {code} برای {pieces, plural, one {{pieces} محصول} other {{pieces} محصول}}',
-        deposit: 'ودیعه بطری',
-        depositInside: 'شامل ودیعه بطری',
-        points: 'امتیاز Mino',
-        subtotal: 'جمع جزء',
-        total: 'جمع کل',
-    },
     count: '<number>{count}</number> {count, plural, one {محصول} other {محصول}}',
     coupon: {
         apply: 'اعمال',
         label: 'کد تخفیف',
         missing: 'کد تخفیف را وارد کنید.',
     },
+    couponFor:
+        'کد تخفیف {code} برای {pieces, plural, one {{pieces} محصول} other {{pieces} محصول}}',
     dish: 'غذا',
     empty: {
         button: 'سفارش غذا',
@@ -60,10 +52,6 @@ export const cart: Translated<typeof source> = {
         title: 'خلاصه سفارش',
     },
     packages: 'پک‌های ما را ببینید',
-    period: {
-        both: '{days, plural, one {{days} روز} other {{days} روز}}، با حساب کاربری {accountDays, plural, one {{accountDays} روز} other {{accountDays} روز}}',
-        same: '{days, plural, one {{days} روز} other {{days} روز}}',
-    },
     placed: 'مشاهده سفارش',
     points: {
         guest: 'با حساب کاربری، با هر سفارش امتیاز Mino می‌گیرید.',

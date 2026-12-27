@@ -16,22 +16,14 @@ export const cart: Translated<typeof source> = {
         skipped:
             'Einige Artikel gibt es gerade nicht, wir haben sie weggelassen: {names}',
     },
-    amounts: {
-        coupon: 'Rabattcode {code}',
-        couponFor:
-            'Rabattcode {code} für {pieces, plural, one {{pieces} Artikel} other {{pieces} Artikel}}',
-        deposit: 'Pfand',
-        depositInside: 'davon Pfand',
-        points: 'Mino Punkte',
-        subtotal: 'Zwischensumme',
-        total: 'Gesamt',
-    },
     count: '<number>{count}</number> {count, plural, one {Artikel} other {Artikel}}',
     coupon: {
         apply: 'Einlösen',
         label: 'Rabattcode',
         missing: 'Gib einen Rabattcode ein.',
     },
+    couponFor:
+        'Rabattcode {code} für {pieces, plural, one {{pieces} Artikel} other {{pieces} Artikel}}',
     dish: 'Gericht',
     empty: {
         button: 'Essen bestellen',
@@ -62,10 +54,6 @@ export const cart: Translated<typeof source> = {
         title: 'Übersicht',
     },
     packages: 'Entdecke unsere Pakete',
-    period: {
-        both: '{days, plural, one {{days} Tag} other {{days} Tage}}, mit Konto {accountDays, plural, one {{accountDays} Tag} other {{accountDays} Tage}}',
-        same: '{days, plural, one {{days} Tag} other {{days} Tage}}',
-    },
     placed: 'Bestellung ansehen',
     points: {
         guest: 'Mit einem Konto sammelst du bei jeder Bestellung Mino Punkte.',

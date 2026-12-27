@@ -14,22 +14,14 @@ export const cart: Translated<typeof source> = {
         seePackage: 'Menüye bak',
         skipped: 'Bazı ürünler şu an yok ve eklenmedi: {names}',
     },
-    amounts: {
-        coupon: 'İndirim kodu {code}',
-        couponFor:
-            'İndirim kodu {code} ({pieces, plural, one {{pieces} ürün} other {{pieces} ürün}})',
-        deposit: 'Depozito',
-        depositInside: 'depozito dahil',
-        points: 'Mino Puan',
-        subtotal: 'Ara toplam',
-        total: 'Toplam',
-    },
     count: '<number>{count}</number> {count, plural, one {ürün} other {ürün}}',
     coupon: {
         apply: 'Uygula',
         label: 'İndirim kodu',
         missing: 'Bir indirim kodu gir.',
     },
+    couponFor:
+        'İndirim kodu {code} ({pieces, plural, one {{pieces} ürün} other {{pieces} ürün}})',
     dish: 'Yemek',
     empty: {
         button: 'Yemek sipariş et',
@@ -60,10 +52,6 @@ export const cart: Translated<typeof source> = {
         title: 'Özet',
     },
     packages: 'Fırsat menülerimize göz at',
-    period: {
-        both: '{days, plural, one {{days} gün} other {{days} gün}}, hesapla {accountDays, plural, one {{accountDays} gün} other {{accountDays} gün}}',
-        same: '{days, plural, one {{days} gün} other {{days} gün}}',
-    },
     placed: 'Siparişine bak',
     points: {
         guest: 'Hesabınla her siparişte Mino Puan kazanırsın.',

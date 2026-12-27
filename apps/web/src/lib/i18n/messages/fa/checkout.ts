@@ -41,10 +41,6 @@ export const checkout: Translated<typeof source> = {
         timeChoice: 'ساعت را انتخاب کنید',
         title: 'تحویل حضوری',
     },
-    pickupWindow:
-        'هنگام ثبت سفارش، زمان تحویل را در بازه‌های {slot, plural, one {{slot} دقیقه} other {{slot} دقیقه}}‌ای انتخاب می‌کنید؛ زودترین زمان {lead, plural, one {{lead} دقیقه} other {{lead} دقیقه}} پس از سفارش و حداکثر تا {days, plural, one {{days} روز} other {{days} روز}} بعد.',
-    pointsGone:
-        'امتیاز Mino شما همین الان تغییر کرد و برای این تخفیف کافی نیست. تخفیف را برداشتیم؛ مبلغ را ببینید و سفارش را دوباره ثبت کنید.',
     steps: {
         details: 'اطلاعات',
         filled: 'پر شده',

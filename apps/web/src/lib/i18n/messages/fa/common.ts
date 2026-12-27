@@ -96,6 +96,7 @@ export const common: Translated<typeof source> = {
             'خیلی طول کشید. اینترنت خود را بررسی کنید و دوباره امتحان کنید.',
     },
     loading: 'در حال بارگذاری…',
+    messages: 'پیام‌ها',
     name: 'نام',
     notice: {
         shop: 'فروشگاه ما',
@@ -126,6 +127,12 @@ export const common: Translated<typeof source> = {
         previous: 'قبلی',
         previousPage: 'صفحه قبلی',
     },
+    period: {
+        both: '{days, plural, one {{days} روز} other {{days} روز}}، با حساب کاربری {accountDays, plural, one {{accountDays} روز} other {{accountDays} روز}}',
+        same: '{days, plural, one {{days} روز} other {{days} روز}}',
+    },
+    pickupWindow:
+        'هنگام ثبت سفارش، زمان تحویل را در بازه‌های {slot, plural, one {{slot} دقیقه} other {{slot} دقیقه}}‌ای انتخاب می‌کنید؛ زودترین زمان {lead, plural, one {{lead} دقیقه} other {{lead} دقیقه}} پس از سفارش و حداکثر تا {days, plural, one {{days} روز} other {{days} روز}} بعد.',
     preorder: {
         closed: 'پیش‌سفارش بسته شده است',
         full: 'ظرفیت {day} پر شده است',

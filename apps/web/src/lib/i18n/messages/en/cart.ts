@@ -14,22 +14,14 @@ export const cart: Translated<typeof source> = {
         seePackage: 'See the deal',
         skipped: 'Some items aren’t available and were left out: {names}',
     },
-    amounts: {
-        coupon: 'Discount code {code}',
-        couponFor:
-            'Discount code {code} for {pieces, plural, one {{pieces} item} other {{pieces} items}}',
-        deposit: 'Deposit',
-        depositInside: 'of which deposit',
-        points: 'Mino Points',
-        subtotal: 'Subtotal',
-        total: 'Total',
-    },
     count: '<number>{count}</number> {count, plural, one {item} other {items}}',
     coupon: {
         apply: 'Apply',
         label: 'Discount code',
         missing: 'Enter a discount code.',
     },
+    couponFor:
+        'Discount code {code} for {pieces, plural, one {{pieces} item} other {{pieces} items}}',
     dish: 'Dish',
     empty: {
         button: 'Order food',
@@ -60,10 +52,6 @@ export const cart: Translated<typeof source> = {
         title: 'Summary',
     },
     packages: 'See our meal deals',
-    period: {
-        both: '{days, plural, one {{days} day} other {{days} days}}, or {accountDays, plural, one {{accountDays} day} other {{accountDays} days}} with an account',
-        same: '{days, plural, one {{days} day} other {{days} days}}',
-    },
     placed: 'See your order',
     points: {
         guest: 'With an account you earn Mino Points on every order.',

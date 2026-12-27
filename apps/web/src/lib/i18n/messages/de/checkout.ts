@@ -42,10 +42,6 @@ export const checkout: Translated<typeof source> = {
         timeChoice: 'Uhrzeit wählen',
         title: 'Abholung',
     },
-    pickupWindow:
-        'An der Kasse wählst du deine Abholzeit. Zeitfenster: {slot, plural, one {{slot} Minute} other {{slot} Minuten}}, frühestens {lead, plural, one {{lead} Minute} other {{lead} Minuten}} nach der Bestellung, bis zu {days, plural, one {{days} Tag} other {{days} Tage}} im Voraus.',
-    pointsGone:
-        'Dein Stand an Mino Punkten hat sich gerade geändert und reicht für diesen Rabatt nicht aus. Wir haben den Rabatt entfernt. Prüf die Summe und bestell noch einmal.',
     steps: {
         details: 'Daten',
         filled: 'ausgefüllt',

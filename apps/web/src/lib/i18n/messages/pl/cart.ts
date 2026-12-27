@@ -16,22 +16,14 @@ export const cart: Translated<typeof source> = {
         skipped:
             'Niektórych produktów teraz nie ma, więc je pominęliśmy: {names}',
     },
-    amounts: {
-        coupon: 'Kod rabatowy {code}',
-        couponFor:
-            'Kod rabatowy {code} ({pieces, plural, one {{pieces} produkt} few {{pieces} produkty} many {{pieces} produktów} other {{pieces} produktu}})',
-        deposit: 'Kaucja',
-        depositInside: 'w tym kaucja',
-        points: 'Punkty Mino',
-        subtotal: 'Suma częściowa',
-        total: 'Razem',
-    },
     count: '<number>{count}</number> {count, plural, one {produkt} few {produkty} many {produktów} other {produktu}}',
     coupon: {
         apply: 'Zastosuj',
         label: 'Kod rabatowy',
         missing: 'Wpisz kod rabatowy.',
     },
+    couponFor:
+        'Kod rabatowy {code} ({pieces, plural, one {{pieces} produkt} few {{pieces} produkty} many {{pieces} produktów} other {{pieces} produktu}})',
     dish: 'Danie',
     empty: {
         button: 'Zamów jedzenie',
@@ -62,10 +54,6 @@ export const cart: Translated<typeof source> = {
         title: 'Podsumowanie',
     },
     packages: 'Zobacz nasze zestawy',
-    period: {
-        both: '{days, plural, one {{days} dzień} few {{days} dni} many {{days} dni} other {{days} dnia}}, z kontem {accountDays, plural, one {{accountDays} dzień} few {{accountDays} dni} many {{accountDays} dni} other {{accountDays} dnia}}',
-        same: '{days, plural, one {{days} dzień} few {{days} dni} many {{days} dni} other {{days} dnia}}',
-    },
     placed: 'Zobacz zamówienie',
     points: {
         guest: 'Z kontem zbierasz punkty Mino przy każdym zamówieniu.',

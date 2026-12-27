@@ -42,10 +42,6 @@ export const checkout: Translated<typeof source> = {
         timeChoice: 'Bir saat seç',
         title: 'Gel al',
     },
-    pickupWindow:
-        'Ödeme sırasında bir teslim alma saati seçersin: {slot, plural, one {{slot} dakika} other {{slot} dakika}} aralıklarla, siparişinden en erken {lead, plural, one {{lead} dakika} other {{lead} dakika}} sonra, en fazla {days, plural, one {{days} gün} other {{days} gün}} öncesinden.',
-    pointsGone:
-        'Mino Puan bakiyen az önce değişti ve bu indirim için yetmiyor. İndirimi kaldırdık; toplamı kontrol et ve siparişini tekrar ver.',
     steps: {
         details: 'Bilgiler',
         filled: 'dolduruldu',

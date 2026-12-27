@@ -39,7 +39,7 @@ export function cartProblemText(
             } = problem.values;
             return left === 0
                 ? shop('stockGone', { name })
-                : shop('stockLow', { left: String(left), name });
+                : shop('stockLow', { left, name });
         }
         case ProblemCode.HasYourAllergen: {
             const { allergens, choice, dish } = problem.values;
@@ -68,15 +68,10 @@ export function cartProblemText(
         }
         case ProblemCode.TooManyOfDish: {
             const { dish, maximum } = problem.values;
-            return shop('dishMaximum', {
-                maximum: String(maximum),
-                name: dish.name,
-            });
+            return shop('dishMaximum', { maximum, name: dish.name });
         }
         case ProblemCode.TooHeavy: {
-            return shop('weightMaximum', {
-                maximum: String(problem.values.maximumKg),
-            });
+            return shop('weightMaximum', { maximum: problem.values.maximumKg });
         }
         case ProblemCode.TooManyAttempts: {
             return shop('tooMany');

@@ -14,22 +14,14 @@ export const cart: Translated<typeof source> = {
         seePackage: 'عرض الوجبة',
         skipped: 'بعض المنتجات غير متوفرة ولم تُضف: {names}',
     },
-    amounts: {
-        coupon: 'رمز الخصم {code}',
-        couponFor:
-            'رمز الخصم {code} على {pieces, plural, zero {{pieces} منتجات} one {منتج واحد} two {منتجان} few {{pieces} منتجات} many {{pieces} منتجًا} other {{pieces} منتج}}',
-        deposit: 'تأمين العبوة',
-        depositInside: 'منها تأمين العبوة',
-        points: 'نقاط Mino',
-        subtotal: 'المجموع الفرعي',
-        total: 'المجموع',
-    },
     count: '<number>{count}</number> {count, plural, zero {منتجات} one {منتج} two {منتج} few {منتجات} many {منتجًا} other {منتج}}',
     coupon: {
         apply: 'تطبيق',
         label: 'رمز الخصم',
         missing: 'أدخل رمز الخصم.',
     },
+    couponFor:
+        'رمز الخصم {code} على {pieces, plural, zero {{pieces} منتجات} one {منتج واحد} two {منتجان} few {{pieces} منتجات} many {{pieces} منتجًا} other {{pieces} منتج}}',
     dish: 'الطبق',
     empty: {
         button: 'اطلب الطعام',
@@ -60,10 +52,6 @@ export const cart: Translated<typeof source> = {
         title: 'الملخص',
     },
     packages: 'اكتشف وجبات التوفير',
-    period: {
-        both: '{days, plural, zero {{days} أيام} one {يوم واحد} two {يومان} few {{days} أيام} many {{days} يومًا} other {{days} يوم}}، ومع حساب {accountDays, plural, zero {{accountDays} أيام} one {يوم واحد} two {يومان} few {{accountDays} أيام} many {{accountDays} يومًا} other {{accountDays} يوم}}',
-        same: '{days, plural, zero {{days} أيام} one {يوم واحد} two {يومان} few {{days} أيام} many {{days} يومًا} other {{days} يوم}}',
-    },
     placed: 'عرض طلبك',
     points: {
         guest: 'مع حساب تجمع نقاط Mino مع كل طلب.',

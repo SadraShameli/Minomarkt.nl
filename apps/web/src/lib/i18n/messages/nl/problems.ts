@@ -59,6 +59,8 @@ export const problems = {
         paymentWaits:
             'We maken je betaling klaar. Dit duurt een paar seconden.',
         points: 'Je Mino Punten kunnen op dit moment niet worden ingewisseld.',
+        pointsGone:
+            'Je Mino Punten-saldo is net gewijzigd en niet toereikend voor deze korting. We hebben de korting verwijderd; controleer het totaal en rond je bestelling opnieuw af.',
         preorderClosed: 'Voorbestellen van {name} is gesloten.',
         preorderDays:
             'Je winkelmandje bevat voorbestellingen voor verschillende afhaaldagen. Plaats per afhaaldag een aparte bestelling.',

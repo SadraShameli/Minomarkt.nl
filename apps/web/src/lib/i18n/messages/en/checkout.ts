@@ -42,10 +42,6 @@ export const checkout: Translated<typeof source> = {
         timeChoice: 'Pick a time',
         title: 'Pickup',
     },
-    pickupWindow:
-        'At checkout you pick a pickup time in slots of {slot, plural, one {{slot} minute} other {{slot} minutes}}, at least {lead, plural, one {{lead} minute} other {{lead} minutes}} after your order and up to {days, plural, one {{days} day} other {{days} days}} ahead.',
-    pointsGone:
-        'Your Mino Points balance has just changed and isn’t enough for this discount. We’ve removed the discount, so check the total and place your order again.',
     steps: {
         details: 'Details',
         filled: 'filled in',

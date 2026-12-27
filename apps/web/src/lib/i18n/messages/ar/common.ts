@@ -95,6 +95,7 @@ export const common: Translated<typeof source> = {
         tooLong: 'يستغرق هذا وقتًا طويلًا. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
     },
     loading: 'جارٍ التحميل…',
+    messages: 'الإشعارات',
     name: 'الاسم',
     notice: {
         shop: 'متجرنا',
@@ -125,6 +126,12 @@ export const common: Translated<typeof source> = {
         previous: 'السابق',
         previousPage: 'الصفحة السابقة',
     },
+    period: {
+        both: '{days, plural, zero {{days} أيام} one {يوم واحد} two {يومان} few {{days} أيام} many {{days} يومًا} other {{days} يوم}}، ومع حساب {accountDays, plural, zero {{accountDays} أيام} one {يوم واحد} two {يومان} few {{accountDays} أيام} many {{accountDays} يومًا} other {{accountDays} يوم}}',
+        same: '{days, plural, zero {{days} أيام} one {يوم واحد} two {يومان} few {{days} أيام} many {{days} يومًا} other {{days} يوم}}',
+    },
+    pickupWindow:
+        'عند إتمام الطلب تختار وقت الاستلام على فترات من {slot, plural, zero {{slot} دقائق} one {دقيقة واحدة} two {دقيقتين} few {{slot} دقائق} many {{slot} دقيقة} other {{slot} دقيقة}}، بعد {lead, plural, zero {{lead} دقائق} one {دقيقة واحدة} two {دقيقتين} few {{lead} دقائق} many {{lead} دقيقة} other {{lead} دقيقة}} على الأقل من طلبك، وحتى {days, plural, zero {{days} أيام} one {يوم واحد} two {يومين} few {{days} أيام} many {{days} يومًا} other {{days} يوم}} مقدمًا.',
     preorder: {
         closed: 'انتهى الطلب المسبق',
         full: 'اكتمل الحجز ليوم {day}',

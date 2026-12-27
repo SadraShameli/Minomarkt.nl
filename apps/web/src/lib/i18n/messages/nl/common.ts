@@ -93,6 +93,7 @@ export const common = {
             'Dit duurt te lang. Controleer je internet en probeer het opnieuw.',
     },
     loading: 'Laden…',
+    messages: 'Meldingen',
     name: 'Naam',
     notice: {
         shop: 'Onze winkel',
@@ -123,6 +124,12 @@ export const common = {
         previous: 'Vorige',
         previousPage: 'Vorige pagina',
     },
+    period: {
+        both: '{days, plural, one {{days} dag} other {{days} dagen}}, met een account {accountDays, plural, one {{accountDays} dag} other {{accountDays} dagen}}',
+        same: '{days, plural, one {{days} dag} other {{days} dagen}}',
+    },
+    pickupWindow:
+        'Je kiest bij het afrekenen een afhaalmoment in blokken van {slot, plural, one {{slot} minuut} other {{slot} minuten}}, op zijn vroegst {lead, plural, one {{lead} minuut} other {{lead} minuten}} na je bestelling en tot {days, plural, one {{days} dag} other {{days} dagen}} vooruit.',
     preorder: {
         closed: 'Voorbestellen is gesloten',
         full: 'Volgeboekt voor {day}',

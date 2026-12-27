@@ -40,10 +40,6 @@ export const checkout: Translated<typeof source> = {
         timeChoice: 'اختر وقتًا',
         title: 'الاستلام',
     },
-    pickupWindow:
-        'عند إتمام الطلب تختار وقت الاستلام على فترات من {slot, plural, zero {{slot} دقائق} one {دقيقة واحدة} two {دقيقتين} few {{slot} دقائق} many {{slot} دقيقة} other {{slot} دقيقة}}، بعد {lead, plural, zero {{lead} دقائق} one {دقيقة واحدة} two {دقيقتين} few {{lead} دقائق} many {{lead} دقيقة} other {{lead} دقيقة}} على الأقل من طلبك، وحتى {days, plural, zero {{days} أيام} one {يوم واحد} two {يومين} few {{days} أيام} many {{days} يومًا} other {{days} يوم}} مقدمًا.',
-    pointsGone:
-        'تغيّر رصيدك من نقاط Mino قبل لحظات ولم يعد يكفي لهذا الخصم. أزلنا الخصم، فتحقق من المجموع وأرسل طلبك مرة أخرى.',
     steps: {
         details: 'بياناتك',
         filled: 'مكتمل',

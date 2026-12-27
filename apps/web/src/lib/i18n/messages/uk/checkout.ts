@@ -42,10 +42,6 @@ export const checkout: Translated<typeof source> = {
         timeChoice: 'Оберіть час',
         title: 'Самовивіз',
     },
-    pickupWindow:
-        'Під час оформлення ви обираєте час самовивозу: через кожні {slot, plural, one {{slot} хвилину} few {{slot} хвилини} many {{slot} хвилин} other {{slot} хвилини}}, щонайменше через {lead, plural, one {{lead} хвилину} few {{lead} хвилини} many {{lead} хвилин} other {{lead} хвилини}} після замовлення й не більше ніж за {days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}} наперед.',
-    pointsGone:
-        'Кількість ваших балів Mino щойно змінилася, і на цю знижку їх не вистачає. Ми прибрали знижку: перевірте суму й замовте ще раз.',
     steps: {
         details: 'Дані',
         filled: 'заповнено',

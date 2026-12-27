@@ -61,6 +61,8 @@ export const problems: Translated<typeof source> = {
             'Ödeme başlatılamadı. Tekrar dene ya da başka bir ödeme yöntemi seç. Sorun sürerse bizimle iletişime geç.',
         paymentWaits: 'Ödemeni hazırlıyoruz. Birkaç saniye sürer.',
         points: 'Mino Puanların şu an kullanılamıyor.',
+        pointsGone:
+            'Mino Puan bakiyen az önce değişti ve bu indirim için yetmiyor. İndirimi kaldırdık; toplamı kontrol et ve siparişini tekrar ver.',
         preorderClosed: '{name} için ön sipariş kapandı.',
         preorderDays:
             'Sepetinde farklı günler için ön siparişler var. Her gün için ayrı sipariş ver.',

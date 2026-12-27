@@ -63,6 +63,8 @@ export const problems: Translated<typeof source> = {
         paymentWaits:
             'We’re getting your payment ready. This takes a few seconds.',
         points: 'You can’t use your Mino Points right now.',
+        pointsGone:
+            'Your Mino Points balance has just changed and isn’t enough for this discount. We’ve removed the discount, so check the total and place your order again.',
         preorderClosed: 'Pre-orders for {name} are closed.',
         preorderDays:
             'Your cart has pre-orders for different pickup days. Place a separate order for each day.',

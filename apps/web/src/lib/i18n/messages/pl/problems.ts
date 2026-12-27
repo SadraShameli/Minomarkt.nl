@@ -62,6 +62,8 @@ export const problems: Translated<typeof source> = {
             'Nie udało się rozpocząć płatności. Spróbuj ponownie lub wybierz inną metodę. Jeśli to nie pomoże, skontaktuj się z nami.',
         paymentWaits: 'Przygotowujemy Twoją płatność. To potrwa kilka sekund.',
         points: 'Punktów Mino nie można teraz wymienić.',
+        pointsGone:
+            'Liczba Twoich punktów Mino właśnie się zmieniła i nie wystarcza na ten rabat. Usunęliśmy rabat: sprawdź sumę i zamów ponownie.',
         preorderClosed: '{name}: przedsprzedaż jest już zamknięta.',
         preorderDays:
             'W koszyku masz dania na różne dni odbioru. Złóż osobne zamówienie na każdy dzień.',

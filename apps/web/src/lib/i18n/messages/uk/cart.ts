@@ -14,22 +14,14 @@ export const cart: Translated<typeof source> = {
         seePackage: 'Переглянути набір',
         skipped: 'Деяких товарів зараз немає, тому ми їх пропустили: {names}',
     },
-    amounts: {
-        coupon: 'Промокод {code}',
-        couponFor:
-            'Промокод {code} ({pieces, plural, one {{pieces} товар} few {{pieces} товари} many {{pieces} товарів} other {{pieces} товару}})',
-        deposit: 'Застава за тару',
-        depositInside: 'з них застава за тару',
-        points: 'Бали Mino',
-        subtotal: 'Проміжний підсумок',
-        total: 'Разом',
-    },
     count: '<number>{count}</number> {count, plural, one {товар} few {товари} many {товарів} other {товару}}',
     coupon: {
         apply: 'Додати',
         label: 'Промокод',
         missing: 'Введіть промокод.',
     },
+    couponFor:
+        'Промокод {code} ({pieces, plural, one {{pieces} товар} few {{pieces} товари} many {{pieces} товарів} other {{pieces} товару}})',
     dish: 'Страва',
     empty: {
         button: 'Замовити їжу',
@@ -60,10 +52,6 @@ export const cart: Translated<typeof source> = {
         title: 'Підсумок',
     },
     packages: 'Перегляньте наші набори',
-    period: {
-        both: '{days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}}, з кабінетом {accountDays, plural, one {{accountDays} день} few {{accountDays} дні} many {{accountDays} днів} other {{accountDays} дня}}',
-        same: '{days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}}',
-    },
     placed: 'Переглянути замовлення',
     points: {
         guest: 'З кабінетом ви збираєте бали Mino з кожним замовленням.',

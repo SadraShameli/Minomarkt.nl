@@ -99,6 +99,7 @@ export const common: Translated<typeof source> = {
             'Das dauert zu lange. Prüf deine Internetverbindung und versuch es noch einmal.',
     },
     loading: 'Lädt…',
+    messages: 'Hinweise',
     name: 'Name',
     notice: {
         shop: 'Unser Laden',
@@ -129,6 +130,12 @@ export const common: Translated<typeof source> = {
         previous: 'Zurück',
         previousPage: 'Vorherige Seite',
     },
+    period: {
+        both: '{days, plural, one {{days} Tag} other {{days} Tage}}, mit Konto {accountDays, plural, one {{accountDays} Tag} other {{accountDays} Tage}}',
+        same: '{days, plural, one {{days} Tag} other {{days} Tage}}',
+    },
+    pickupWindow:
+        'An der Kasse wählst du deine Abholzeit. Zeitfenster: {slot, plural, one {{slot} Minute} other {{slot} Minuten}}, frühestens {lead, plural, one {{lead} Minute} other {{lead} Minuten}} nach der Bestellung, bis zu {days, plural, one {{days} Tag} other {{days} Tage}} im Voraus.',
     preorder: {
         closed: 'Vorbestellen ist nicht mehr möglich',
         full: 'Ausgebucht für {day}',

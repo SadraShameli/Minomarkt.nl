@@ -96,6 +96,7 @@ export const common: Translated<typeof source> = {
             'Це триває надто довго. Перевірте інтернет і спробуйте ще раз.',
     },
     loading: 'Завантаження…',
+    messages: 'Сповіщення',
     name: 'Ім’я',
     notice: {
         shop: 'Наш магазин',
@@ -126,6 +127,12 @@ export const common: Translated<typeof source> = {
         previous: 'Назад',
         previousPage: 'Попередня сторінка',
     },
+    period: {
+        both: '{days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}}, з кабінетом {accountDays, plural, one {{accountDays} день} few {{accountDays} дні} many {{accountDays} днів} other {{accountDays} дня}}',
+        same: '{days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}}',
+    },
+    pickupWindow:
+        'Під час оформлення ви обираєте час самовивозу: через кожні {slot, plural, one {{slot} хвилину} few {{slot} хвилини} many {{slot} хвилин} other {{slot} хвилини}}, щонайменше через {lead, plural, one {{lead} хвилину} few {{lead} хвилини} many {{lead} хвилин} other {{lead} хвилини}} після замовлення й не більше ніж за {days, plural, one {{days} день} few {{days} дні} many {{days} днів} other {{days} дня}} наперед.',
     preorder: {
         closed: 'Попереднє замовлення завершено',
         full: 'Місць немає: {day}',

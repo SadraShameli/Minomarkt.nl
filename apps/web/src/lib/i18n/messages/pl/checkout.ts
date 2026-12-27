@@ -42,10 +42,6 @@ export const checkout: Translated<typeof source> = {
         timeChoice: 'Wybierz godzinę',
         title: 'Odbiór',
     },
-    pickupWindow:
-        'Przy kasie wybierasz godzinę odbioru: co {slot, plural, one {{slot} minutę} few {{slot} minuty} many {{slot} minut} other {{slot} minuty}}, najwcześniej {lead, plural, one {{lead} minutę} few {{lead} minuty} many {{lead} minut} other {{lead} minuty}} po zamówieniu, z wyprzedzeniem do: {days, plural, one {{days} dzień} few {{days} dni} many {{days} dni} other {{days} dnia}}.',
-    pointsGone:
-        'Liczba Twoich punktów Mino właśnie się zmieniła i nie wystarcza na ten rabat. Usunęliśmy rabat: sprawdź sumę i zamów ponownie.',
     steps: {
         details: 'Dane',
         filled: 'wypełnione',
