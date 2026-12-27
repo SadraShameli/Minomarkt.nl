@@ -34,7 +34,9 @@ const TEXT = {
 };
 
 function effectOf(element: Element | null): string | null {
-    return element?.getAttribute('data-enter') ?? null;
+    return element instanceof HTMLElement
+        ? (element.dataset.enter ?? null)
+        : null;
 }
 
 describe('the entrances in a text', () => {

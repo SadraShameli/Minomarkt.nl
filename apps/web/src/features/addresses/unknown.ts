@@ -23,7 +23,7 @@ export function addressToRemember(pathname: string): string | null {
 export function rememberUnknown(
     send: (address: string) => Promise<unknown>,
 ): (pathname: string) => Promise<void> {
-    let startedAt = Number.NEGATIVE_INFINITY;
+    let startedAt = -Infinity;
     let seen = new Set<string>();
 
     return async (pathname) => {

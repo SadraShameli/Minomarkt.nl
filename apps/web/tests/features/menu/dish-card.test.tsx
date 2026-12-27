@@ -110,12 +110,11 @@ beforeEach(() => {
     inCart = 0;
     visitor.conflicts = [];
     visitor.mayOrder = true;
-    setAmount.mockImplementation(
-        () =>
-            new Promise((resolve) => {
-                answer = resolve;
-            }),
-    );
+    setAmount.mockImplementation(() => {
+        const { promise, resolve } = Promise.withResolvers<OrderAnswer>();
+        answer = resolve;
+        return promise;
+    });
 });
 
 afterEach(() => {

@@ -58,7 +58,7 @@ afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.clearAllMocks();
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
 });
 
 describe('a field that gets the focus after a mistake', () => {

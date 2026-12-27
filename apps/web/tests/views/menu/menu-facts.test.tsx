@@ -52,6 +52,6 @@ describe('the facts of the menu and the order page', () => {
         const { container } = render(
             <MenuFacts block={factsOf(0)} id={undefined} />,
         );
-        expect(container.innerHTML).toBe('');
+        expect(container.getHTML()).toBe('');
     });
 });

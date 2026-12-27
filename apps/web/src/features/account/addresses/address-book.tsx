@@ -123,7 +123,7 @@ function Addresses({
             </div>
             <ul className="grid gap-[11px] desktop:grid-cols-2 desktop:gap-5">
                 {addresses
-                    .toSorted((one, other) => (one.id < other.id ? -1 : 1))
+                    .toSorted((one, other) => one.id.localeCompare(other.id))
                     .map((address) => (
                         <AddressCard
                             address={address}

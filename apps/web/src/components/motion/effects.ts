@@ -236,7 +236,7 @@ function timeWords(element: HTMLElement): void {
     const words = [...element.querySelectorAll<HTMLElement>('[data-letters]')];
     const tops = words.map((word) => word.parentElement?.offsetTop ?? 0);
     let line = -1;
-    let lineTop = Number.NEGATIVE_INFINITY;
+    let lineTop = -Infinity;
     let place = 0;
     for (const [index, word] of words.entries()) {
         const top = tops[index] ?? 0;

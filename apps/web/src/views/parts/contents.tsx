@@ -65,7 +65,7 @@ function scrollBeforeLeaving(contents: HTMLElement): number {
     const resting = restingTop(contents);
     const around = contents.parentElement;
     return around === null || Number.isNaN(resting)
-        ? Number.POSITIVE_INFINITY
+        ? Infinity
         : around.getBoundingClientRect().bottom -
               resting -
               contents.offsetHeight;

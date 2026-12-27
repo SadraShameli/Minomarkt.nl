@@ -113,12 +113,8 @@ describe('links to the cart and the checkout', () => {
     });
 
     it('waits as long as the customer thinks about a question', async () => {
-        let decide: (isAccepted: boolean) => void = () => undefined;
-        settled.mockReturnValue(
-            new Promise((resolve) => {
-                decide = resolve;
-            }),
-        );
+        const { promise, resolve } = Promise.withResolvers<boolean>();
+        settled.mockReturnValue(promise);
         state = {
             ...state,
             askedOrder: { address: '/order/', choose: vi.fn() },
@@ -127,7 +123,7 @@ describe('links to the cart and the checkout', () => {
         await act(() => vi.advanceTimersByTimeAsync(20_000));
         expect(showMessage).not.toHaveBeenCalled();
         await act(async () => {
-            decide(true);
+            resolve(true);
         });
         expect(push).toHaveBeenCalledWith('/cart/');
     });

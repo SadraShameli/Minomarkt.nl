@@ -117,12 +117,8 @@ describe('CartProvider', () => {
 
     it('knows the number from the cookie before the cart is read', async () => {
         setCookie('3.abc');
-        let answer: (loaded: CartAnswer) => void = () => undefined;
-        actions.askCart.mockReturnValue(
-            new Promise((resolve) => {
-                answer = resolve;
-            }),
-        );
+        const { promise, resolve } = Promise.withResolvers<CartAnswer>();
+        actions.askCart.mockReturnValue(promise);
         render(
             <CartProvider>
                 <Page />
@@ -132,7 +128,7 @@ describe('CartProvider', () => {
         expect(cart.count).toBe(3);
         expect(cart.cart).toBeNull();
         await act(async () => {
-            answer(kept(3));
+            resolve(kept(3));
         });
         await pass(0);
         expect(order.amountOf('kapsalon')).toBe(3);
