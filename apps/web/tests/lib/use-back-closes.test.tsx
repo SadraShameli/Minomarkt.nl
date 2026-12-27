@@ -1,6 +1,6 @@
 import { isAtWindow } from '@minomarkt/web/tests/at-window';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useBackCloses } from '~/lib/use-back-closes';
 
@@ -21,6 +21,19 @@ async function goBack(): Promise<void> {
         window.history.back();
     });
 }
+
+function markPageBelow(): void {
+    History.prototype.replaceState.call(
+        window.history,
+        { minoWindow: true, page: 'menu' },
+        '',
+        PAGE,
+    );
+}
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
 
 beforeEach(() => {
     window.history.pushState({ page: 'before' }, '', '/');
@@ -61,6 +74,50 @@ describe('the back button', () => {
         expect(closeBehind).toHaveBeenCalledTimes(1);
         expect(address()).toBe(PAGE);
     });
+});
+
+describe('a page that carries the mark of a window by mistake', () => {
+    it('is not left as well when the window closes', async () => {
+        const back = vi.spyOn(window.history, 'back');
+        markPageBelow();
+        const { rerender } = open();
+        rerender({ isOpen: false });
+        await waitFor(() => expect(isAtWindow()).toBe(false));
+        expect(back).toHaveBeenCalledOnce();
+        expect(address()).toBe(PAGE);
+    });
+
+    it('is not left as well by the back button', async () => {
+        const close = vi.fn();
+        const back = vi.spyOn(window.history, 'back');
+        markPageBelow();
+        open(close);
+        await act(async () => {
+            window.history.go(-1);
+        });
+        expect(close).toHaveBeenCalledOnce();
+        expect(back).not.toHaveBeenCalled();
+        expect(address()).toBe(PAGE);
+        expect(isAtWindow()).toBe(false);
+    });
+
+    it('never gets it from a state that is written again', () => {
+        window.history.replaceState({ minoWindow: true }, '', PAGE);
+        expect(isAtWindow()).toBe(false);
+    });
+});
+
+it('leaves an empty step again after the forward button', async () => {
+    const { rerender } = open();
+    rerender({ isOpen: false });
+    await waitFor(() => expect(isAtWindow()).toBe(false));
+    const back = vi.spyOn(window.history, 'back');
+    await act(async () => {
+        window.history.forward();
+    });
+    await waitFor(() => expect(isAtWindow()).toBe(false));
+    expect(back).toHaveBeenCalledOnce();
+    expect(address()).toBe(PAGE);
 });
 
 describe('an address that changes in between', () => {

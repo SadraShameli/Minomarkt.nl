@@ -75,6 +75,21 @@ for (const [way, close] of Object.entries(WAYS_TO_CLOSE)) {
     });
 }
 
+test('ordering takes the step of the window away, and no other', async ({
+    own,
+    page,
+}) => {
+    const steps = new OrderSteps(page);
+    await page.goto('/');
+    await steps.open(dishPage(own.otherPizza));
+    await steps.submit.click();
+    await steps.isGone();
+    await steps.cartHolds(1);
+    await expect(page).toHaveURL(dishPage(own.otherPizza));
+    await page.goBack();
+    await expect(page).toHaveURL('/');
+});
+
 test('opens again after going back and forward', async ({ own, page }) => {
     const steps = new OrderSteps(page);
     await page.goto('/');
