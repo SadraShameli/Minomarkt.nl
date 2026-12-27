@@ -9,19 +9,10 @@ import { readInput } from '~/api/read-input';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import {
     OfferChangeBody,
-    readOneOffer,
     startChangingOffer,
     startEndingOffer,
 } from '~/workflows/catalogue/offer-overview';
 import type { OfferForOwner } from '~/workflows/catalogue/offer-shapes';
-
-export async function GET(
-    { auth_context: auth, params, scope }: AuthenticatedMedusaRequest,
-    response: MedusaResponse<OfferForOwner>,
-): Promise<void> {
-    await requireStaff(scope, auth, StaffAction.CatalogueEdit);
-    response.json(await readOneOffer(scope, readInput(Id, params.id)));
-}
 
 export async function POST(
     { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,

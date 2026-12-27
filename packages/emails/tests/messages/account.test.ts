@@ -16,7 +16,6 @@ describe('mails about an account', () => {
     it.each([
         [MessageKind.SignInLink, LINK_MINUTES[LinkKind.SignIn]],
         [MessageKind.SignInLinkNew, LINK_MINUTES[LinkKind.SignIn]],
-        [MessageKind.SignInLinkCheckout, LINK_MINUTES[LinkKind.SignIn]],
         [MessageKind.PasswordReset, LINK_MINUTES[LinkKind.SetPassword]],
         [
             MessageKind.AccountCreatedSetPassword,

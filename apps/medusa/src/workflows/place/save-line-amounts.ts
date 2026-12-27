@@ -1,6 +1,6 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
-import type { OrderedLine } from '@minomarkt/money';
+import { NOTHING_CHARGED_BACK, type OrderedLine } from '@minomarkt/money';
 import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import { AmountPart } from '@minomarkt/shared/values/order';
@@ -50,6 +50,7 @@ export function orderedLineOf(row: LineRow): OrderedLine {
             vatCents: row.refunded_vat_cents,
         },
         refundedCoupons: [],
+        chargedBack: NOTHING_CHARGED_BACK,
     };
 }
 

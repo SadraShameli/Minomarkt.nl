@@ -28,15 +28,15 @@ it('goes back to where Google was started', () => {
             purpose: GooglePurpose.Connect,
             returnTo: AccountPlace.Details,
         }),
-    ).toBe('/account/bewerken/?google=google_in_use');
+    ).toBe('/account/bewerken/?google=google-bezet');
     expect(
         refusedAddress(ProblemCode.SignInFailed, {
             purpose: GooglePurpose.SignIn,
             returnTo: AccountPlace.Checkout,
         }),
-    ).toBe('/account/?mino_return=checkout&google=sign_in_failed');
+    ).toBe('/account/?terug=afrekenen&google=mislukt');
     expect(refusedAddress(ProblemCode.SignInFailed, null)).toBe(
-        '/account/?google=sign_in_failed',
+        '/account/?google=mislukt',
     );
 });
 

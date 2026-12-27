@@ -4,11 +4,12 @@ import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
 import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { addBlock } from '@minomarkt/medusa/src/workflows/messages/blocked-addresses';
 import { startChanging } from '@minomarkt/medusa/src/workflows/staff-orders/confirm-change';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { WayToPay } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
+import { BlockReason, Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { accountsOf, newAddress } from '../account/accounts.ts';
@@ -170,6 +171,27 @@ describe('entering an order for a guest', () => {
         expect((await readOrder(shop.scope, orderId)).state).toBe(
             'waiting_for_payment',
         );
+    });
+
+    it('promises nothing to an address that is blocked', async () => {
+        const email = newAddress();
+        const contact = { ...PIET, email };
+        const order = desk.wanted({ contact, dishes: dishes() });
+        expect((await desk.look(order)).confirmedBy).toBe('email');
+        await addBlock(shop.scope, {
+            at: new Date(),
+            email,
+            reason: BlockReason.DoesNotExist,
+        });
+        expect((await desk.look(order)).confirmedBy).toBeNull();
+        expect(
+            await problemOf(desk.look({ ...order, way: WayToPay.Online })),
+        ).toMatchObject({
+            code: ProblemCode.DetailsMissing,
+            values: { fields: [{ field: 'email' }] },
+        });
+        const orderId = await desk.enter({ contact, dishes: dishes() });
+        expect((await readOrder(shop.scope, orderId)).messagesBy).toBeNull();
     });
 });
 

@@ -3,8 +3,10 @@ import { createServer } from 'node:http';
 
 import { expect, it, vi } from 'vitest';
 
+const { startReports } = vi.hoisted(() => ({ startReports: vi.fn() }));
+
 vi.mock('@minomarkt/observability/logs', () => ({ cleanLogs: vi.fn() }));
-vi.mock('@minomarkt/observability/sentry', () => ({ startReports: vi.fn() }));
+vi.mock('@minomarkt/observability/sentry', () => ({ startReports }));
 
 it('keeps a quiet connection as long as it is told', async () => {
     vi.stubEnv('KEEP_ALIVE_TIMEOUT', '95000');
@@ -12,5 +14,9 @@ it('keeps a quiet connection as long as it is told', async () => {
     const server = createServer();
     channel('tracing:net.server.listen:asyncStart').publish({ server });
     expect(server.keepAliveTimeout).toBe(95_000);
+    expect(startReports).toHaveBeenCalledExactlyOnceWith(
+        'medusa',
+        expect.arrayContaining(['store', 'orders']),
+    );
     vi.unstubAllEnvs();
 });

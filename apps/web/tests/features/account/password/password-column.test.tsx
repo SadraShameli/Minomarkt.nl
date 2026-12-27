@@ -49,7 +49,7 @@ describe('asking a link', () => {
         render(<PasswordColumn email={null} reason={null} undone={null} />);
         fill(/E-mailadres/, EMAIL);
         press('Stuur de link');
-        await screen.findByText(/Als er een account bestaat/);
+        await screen.findByText(/Misschien is er geen account/);
         expect(submitPasswordLink).toHaveBeenCalledExactlyOnceWith({
             email: EMAIL,
         });

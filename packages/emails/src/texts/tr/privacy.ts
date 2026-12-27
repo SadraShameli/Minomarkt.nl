@@ -136,7 +136,6 @@ export const privacy: Translated<typeof source> = {
             receipt_refunded: 'Fiş, para iade edildi',
             review_request: 'Yorum isteği',
             sign_in_link: 'Giriş bağlantısı',
-            sign_in_link_checkout: 'Siparişten sonra giriş bağlantısı',
             sign_in_link_new: 'Hesabını oluştur',
             sign_in_link_staff: 'Hesabına giriş',
             stock_alert_back: 'Yine sipariş edilebilir',

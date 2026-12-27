@@ -1,3 +1,4 @@
+import { lowestPackagePrice, lowestPrice } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import { isolated } from '@minomarkt/shared/isolated';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
@@ -6,7 +7,6 @@ import type { ReactNode } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { priceNow } from '~/features/menu';
 import { cn } from '~/lib/utils';
 
 import type { PackedDish } from './package-contents';
@@ -43,11 +43,13 @@ function ReceiptLine({ amount, className, label }: ReceiptLineProps) {
 
 export function PackageReceipt({
     children,
-    offered: { dishesCents, priceCents, savingCents },
+    offered,
     packed,
 }: PackageReceiptProps) {
     const t = useTranslations('dish.receipt');
     const locale = useLocale();
+    const { savingCents } = offered;
+    const price = lowestPackagePrice(offered);
 
     return (
         <Enter
@@ -63,7 +65,7 @@ export function PackageReceipt({
             </h3>
             <dl>
                 {packed.map(({ dish, id, pieces }) => {
-                    const cents = priceNow(dish);
+                    const cents = lowestPrice(dish);
                     return (
                         <ReceiptLine
                             amount={
@@ -77,14 +79,14 @@ export function PackageReceipt({
                     );
                 })}
             </dl>
-            {priceCents !== null && (
+            {price !== null && (
                 <dl className="mt-space-12-14 border-t-2 border-primary-300 pt-space-12-14">
-                    {savingCents > 0 && dishesCents !== null && (
+                    {savingCents > 0 && (
                         <>
                             <ReceiptLine
                                 amount={
                                     <del>
-                                        {amountText(dishesCents, { locale })}
+                                        {amountText(price.wasCents, { locale })}
                                     </del>
                                 }
                                 label={t('apart')}
@@ -100,7 +102,7 @@ export function PackageReceipt({
                         </>
                     )}
                     <ReceiptLine
-                        amount={amountText(priceCents, { locale })}
+                        amount={amountText(price.nowCents, { locale })}
                         className="items-end text-18-20 font-bold [&>dd]:text-35-42 [&>dd]:leading-none [&>dd]:font-extrabold [&>dd]:tracking-[-0.02em]"
                         label={t('price')}
                     />

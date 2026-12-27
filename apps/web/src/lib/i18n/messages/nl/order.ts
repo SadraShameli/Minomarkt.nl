@@ -66,7 +66,7 @@ export const order = {
         copied: 'Gekopieerd',
         copy: 'Link kopiëren',
         selected: 'Geselecteerd',
-        text: 'Je krijgt geen bevestiging van ons. Met deze link zie je altijd hoe het met je bestelling staat. Bewaar hem goed en deel hem niet: wie de link heeft, ziet je bestelling. Verandert er iets, dan bellen we je.',
+        text: 'Je krijgt geen bevestiging van ons. Met deze link zie je altijd hoe het met je bestelling staat. Bewaar hem goed en deel hem niet: wie de link heeft, ziet je bestelling. Verandert er iets, dan hoor je dat van ons.',
     },
     pay: {
         button: {
@@ -127,8 +127,12 @@ export const order = {
         refund: 'Bon van terugbetaling bekijken',
     },
     refunds: {
+        difference: 'Terugbetaald verschil na een wijziging',
+        differenceOnItsWay: 'Verschil na een wijziging, onderweg naar je',
         done: 'Terugbetaald',
+        left: 'Totaal na terugbetaling',
         onItsWay: 'Terugbetaling onderweg',
+        removed: '{name} (van de bestelling gehaald)',
     },
     steps: {
         done: 'Klaar',

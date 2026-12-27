@@ -17,7 +17,10 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { readKey } from '~/modules/system/settings/read';
 import { isSmsOn } from '~/modules/system/settings/services-on';
-import { hasOwnSwitch } from '~/workflows/messages/message-switches';
+import {
+    hasOwnSwitch,
+    ON_THE_CARD,
+} from '~/workflows/messages/message-switches';
 
 const LIVE_KEY_PREFIX = 'live_';
 const BREVO_PATH = '/api/webhooks/brevo';
@@ -115,20 +118,29 @@ const ABOUT_SMS: ReadonlySet<string> = new Set([
 
 async function readSwitches() {
     const alerts: readonly string[] = Object.values(AlertKind);
+    const staffLog = CHAT_MESSAGES.find(MessageKind.StaffLog);
     const hasSms = await isSmsOn({ fresh: true });
     const isShown = (kind: string): boolean => hasSms || !ABOUT_SMS.has(kind);
     return {
         alertSwitches: CHAT_MESSAGES.entries
-            .filter(({ kind }) => alerts.includes(kind) && isShown(kind))
-            .map(({ kind, label }) => ({ group: null, kind, label })),
-        messageSwitches: MESSAGES.entries
             .filter(
-                ({ channel, kind }) =>
-                    hasOwnSwitch(kind) &&
-                    isShown(kind) &&
-                    (hasSms || channel !== MessageChannel.Sms),
+                ({ kind }) =>
+                    alerts.includes(kind) &&
+                    !ON_THE_CARD.has(kind) &&
+                    isShown(kind),
             )
-            .map(({ group, kind, label }) => ({ group, kind, label })),
+            .map(({ kind, label }) => ({ group: null, kind, label })),
+        messageSwitches: [
+            ...MESSAGES.entries
+                .filter(
+                    ({ channel, kind }) =>
+                        hasOwnSwitch(kind) &&
+                        isShown(kind) &&
+                        (hasSms || channel !== MessageChannel.Sms),
+                )
+                .map(({ group, kind, label }) => ({ group, kind, label })),
+            { group: 'Telegram', kind: staffLog.kind, label: staffLog.label },
+        ],
     };
 }
 

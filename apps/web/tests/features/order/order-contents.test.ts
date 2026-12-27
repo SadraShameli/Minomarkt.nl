@@ -1,5 +1,9 @@
 import type { OrderView } from '@minomarkt/shared/shapes/order';
-import { DepositMode } from '@minomarkt/shared/values/order';
+import {
+    DepositMode,
+    RefundPurpose,
+    RefundState,
+} from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -36,6 +40,7 @@ function addsUp(view: OrderView): void {
     const coupons = sums.coupons.reduce((sum, { cents }) => sum + cents, 0);
     expect(
         sums.subtotalCents +
+            sums.removed.reduce((sum, { cents }) => sum + cents, 0) +
             deposit -
             sums.looseSavingCents -
             coupons -
@@ -112,12 +117,61 @@ describe('the amounts of an order', () => {
         });
     });
 
+    it('keeps a difference on its way apart from a refund on its way', () => {
+        const view = mixedOrder();
+        const refunds = view.refunds.map((refund) => ({
+            ...refund,
+            purpose:
+                refund.state === RefundState.Done
+                    ? refund.purpose
+                    : RefundPurpose.Difference,
+        }));
+        expect(orderSums({ ...view, refunds })).toMatchObject({
+            differenceOnItsWayCents: 250,
+            refundOnItsWayCents: 0,
+            refundedCents: 500,
+        });
+    });
+
+    it('names the difference after a change by itself', () => {
+        const view = mixedOrder();
+        const refunds = view.refunds.map((refund) => ({
+            ...refund,
+            purpose: RefundPurpose.Difference,
+            state: RefundState.Done,
+        }));
+        expect(orderSums({ ...view, refunds })).toMatchObject({
+            differenceBackCents: 750,
+            refundedCents: 0,
+        });
+    });
+
     it('names the saving when no dish says its package', () => {
         expect(orderSums(withoutPackages(mixedOrder()))).toMatchObject({
             looseSavingCents: 324,
             subtotalCents: 4330,
             totalCents: 3036,
         });
+    });
+
+    it('gives a dish that was taken off a row of its own', () => {
+        const view = mixedOrder();
+        const soup = view.lines.find(({ id }) => id === 'soup');
+        if (soup === undefined) {
+            throw new Error('The order has no soup');
+        }
+        const { amounts, id, name, refunded } = soup;
+        const changed = {
+            ...view,
+            lines: view.lines.filter((line) => line !== soup),
+            removedDishes: [{ amounts, id, name, refunded }],
+        };
+        expect(orderSums(changed)).toMatchObject({
+            removed: [{ cents: 1100, name: 'Soep' }],
+            subtotalCents: 2906,
+            totalCents: 3036,
+        });
+        addsUp(changed);
     });
 
     it('knows a deposit that is inside the price', () => {

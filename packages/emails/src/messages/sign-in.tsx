@@ -39,24 +39,6 @@ export const signInLink = defineLinkMail({
     isStillUseful: untilExpired,
 });
 
-export const signInLinkCheckout = defineLinkMail({
-    kind: MessageKind.SignInLinkCheckout,
-    label: 'Inloglink na afrekenen',
-    values: LinkValues,
-    subject: (_values, _shop, locale) => subjectOf(locale),
-    content: ({ address }, shop, locale) => {
-        const t = textIn(locale, 'signIn');
-        return {
-            button: t('button'),
-            href: pageOnSite(address, shop, locale),
-            smallPrint: expiryIn(locale),
-            text: t('textAfterOrder'),
-            title: t('title'),
-        };
-    },
-    isStillUseful: untilExpired,
-});
-
 export const signInLinkNew = defineLinkMail({
     kind: MessageKind.SignInLinkNew,
     label: 'Maak je account aan',

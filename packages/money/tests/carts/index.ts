@@ -115,11 +115,7 @@ function toMoneyDiscount(
 ): Discount | SpentPoints {
     switch (discount.kind) {
         case DiscountKind.Points: {
-            return {
-                kind: POINTS_DISCOUNT,
-                points: discount.points,
-                isOnOrder: false,
-            };
+            return { kind: POINTS_DISCOUNT, points: discount.points };
         }
         case DiscountKind.PerProduct: {
             return {
@@ -392,6 +388,7 @@ function orderedLines(
         return {
             ...line,
             refundedPieces: before.reduce((sum, part) => sum + part.pieces, 0),
+            chargedBack: { ...NOTHING_REFUNDED, coupons: [] },
             refunded: before.reduce(plus, NOTHING_REFUNDED),
             refundedCoupons: line.coupons
                 .map(({ code }) => ({
@@ -445,6 +442,7 @@ function answerOf(refund: ExampleRefund): RefundAmounts {
         lines: orderedLines(cart, amounts, refunded),
         target: targetOf(refund),
         owedCents: 0,
+        triedLines: [],
         paymentsNewestFirst: [
             {
                 paymentId: 'payment-1',

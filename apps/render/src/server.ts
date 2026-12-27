@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
+import { CHOICES } from '@minomarkt/observability/choices';
 import { logger } from '@minomarkt/observability/logger';
 import { cleanLogs } from '@minomarkt/observability/logs';
 import { cleanText } from '@minomarkt/observability/scrub';
@@ -131,7 +132,7 @@ function answerProblem(problem: RenderProblem): Response {
     return Response.json(
         {
             ...(problem.code === RenderError.Failed && {
-                cause: cleanText(String(problem.cause)),
+                cause: cleanText(String(problem.cause), CHOICES.addressWords),
             }),
             code: problem.code,
             text: problem.message,

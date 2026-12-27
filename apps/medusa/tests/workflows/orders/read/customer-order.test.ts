@@ -7,6 +7,7 @@ import {
     BookingState,
     OrderState,
     PaymentState,
+    PayState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -257,8 +258,8 @@ beforeEach(() => {
         chargedBackCents: 0,
         openCents: 0,
         paidCents: 1030,
+        payState: PayState.Paid,
         paymentsNewestFirst: [{ paidAt: ATTEMPT.paid_at }],
-        refundedCents: 0,
     };
 });
 
@@ -266,10 +267,10 @@ describe('an order as its customer sees it', () => {
     it('fits the shape of the contract', async () => {
         const order = await read();
         const { address, againAddress, paidAt, ...view } = order;
-        expect(OrderView.parse(view)).toEqual(view);
+        expect(OrderView.parse(view)).toEqual({ ...view, messagesBy: null });
         expect({ address, againAddress, paidAt }).toEqual({
-            address: '/afrekenen/bestelling-ontvangen/1042/?key=secret-key',
-            againAddress: '/account/opnieuw/?order=1042&key=secret-key',
+            address: '/afrekenen/bestelling-ontvangen/1042/?code=secret-key',
+            againAddress: '/account/opnieuw/?bestelling=1042&code=secret-key',
             paidAt: '2027-01-09T16:01:00.000Z',
         });
     });
@@ -312,10 +313,13 @@ describe('an order as its customer sees it', () => {
             refunded_vat_cents: 19,
             vat_cents: 19,
         };
-        const { amounts, lines } = await read({
+        const { amounts, lines, removedDishes } = await read({
             rows: [GOODS, DEPOSIT, removed],
         });
         expect(lines).toHaveLength(1);
+        expect(removedDishes).toMatchObject([
+            { id: 'line_removed', refunded: { netCents: 234 } },
+        ]);
         expect(amounts.total.netCents).toBe(1030 + 234);
     });
 
@@ -482,6 +486,8 @@ describe('payments', () => {
 describe('around the order', () => {
     it('gives points only with an account', async () => {
         const entries = [
+            { kind: 'redeemed', points: -50, state: 'final' },
+            { kind: 'restored', points: 50, state: 'final' },
             { kind: 'redeemed', points: -50, state: 'final' },
             { kind: 'earned', points: 12, state: 'pending' },
             { kind: 'earned', points: 9, state: 'void' },

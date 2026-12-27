@@ -97,7 +97,9 @@ test(
         );
         await expect.poll(() => new OrderSteps(page).count()).toBe(0);
         const link = await page
-            .getByText(/^https?:\/\/\S+\/bestelling-ontvangen\/\d+\/\?key=\S+$/)
+            .getByText(
+                /^https?:\/\/\S+\/bestelling-ontvangen\/\d+\/\?code=\S+$/,
+            )
             .innerText();
         await page.context().clearCookies();
         await page.goto(link);

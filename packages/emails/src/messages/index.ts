@@ -83,12 +83,7 @@ import {
     shopOrderFailed,
     shopOrderNew,
 } from './shop-order.tsx';
-import {
-    signInLink,
-    signInLinkCheckout,
-    signInLinkNew,
-    signInLinkStaff,
-} from './sign-in.tsx';
+import { signInLink, signInLinkNew, signInLinkStaff } from './sign-in.tsx';
 import {
     orderCancelledSms,
     orderConfirmedSms,
@@ -139,7 +134,6 @@ export const messages: readonly (MailMessage | SmsMessage)[] = [
     privacyErased,
     reviewRequest,
     signInLink,
-    signInLinkCheckout,
     signInLinkNew,
     signInLinkStaff,
     stockAlertConfirm,

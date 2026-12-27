@@ -75,6 +75,7 @@ describe('the alert about used mails', () => {
         [MailMonth.Accounts, '90 mails'],
         [MailMonth.Strangers, '60 mails'],
         [MailMonth.Shop, '50 meldingen'],
+        [MailMonth.Reviews, '40 mails'],
         [MailMonth.All, '240 van de 300 mails'],
     ])('names the number of %s', (limit, number) => {
         expect(textOf(limit)).toContain(number);

@@ -14,6 +14,7 @@ const inEveryMail = {
     way: true,
     method: true,
     lines: true,
+    removedDishes: true,
     amounts: true,
     pickup: true,
     contact: true,

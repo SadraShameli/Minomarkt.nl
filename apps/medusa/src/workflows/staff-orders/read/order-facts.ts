@@ -2,7 +2,7 @@ import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import type { Term } from '@minomarkt/shared/shapes/choices';
-import type { OrderLine } from '@minomarkt/shared/shapes/order';
+import type { MessagesWay, OrderLine } from '@minomarkt/shared/shapes/order';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { DishUnit, TermKind } from '@minomarkt/shared/values/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
@@ -39,18 +39,14 @@ import type { StaffService } from '~/modules/staff/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { Message } from '~/modules/system/models/message';
 import type { SystemService } from '~/modules/system/service';
-import { isSmsOn } from '~/modules/system/settings/services-on';
 import { lineAllergens } from '~/workflows/menu/line-allergens';
 import { toTerm } from '~/workflows/menu/read-catalogue';
 import {
     type MessageForStaff,
     readMessagesOfOrder,
 } from '~/workflows/messages/message-overview';
-import {
-    readUsable,
-    subjectText,
-    SubjectType,
-} from '~/workflows/messages/person-message';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
+import { subjectText, SubjectType } from '~/workflows/messages/person-message';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
 import { AddressNotes } from '~/workflows/orders/read/collector';
@@ -146,9 +142,9 @@ export interface OrderFacts {
         InferTypeOf<typeof Document>,
         'id' | 'kind' | 'made_on' | 'number'
     >[];
-    readonly getsMessages: boolean;
     readonly logs: readonly LogRow[];
     readonly messages: readonly MessageForStaff[];
+    readonly messagesBy: MessagesWay;
     readonly money: MoneyRows;
     readonly notes: readonly NoteRow[];
     readonly order: MedusaOrder;
@@ -291,16 +287,6 @@ async function readAlerts(
     );
 }
 
-async function readGetsMessages(
-    scope: MedusaContainer,
-    { email, shipping_address: address }: MedusaOrder,
-): Promise<boolean> {
-    const usable = await readUsable(scope, { email, phone: address?.phone });
-    return (
-        usable.email !== null || (usable.phone !== null && (await isSmsOn()))
-    );
-}
-
 async function readPrints(
     scope: MedusaContainer,
     orderId: string,
@@ -395,9 +381,9 @@ export async function readOrderFacts(
         changes,
         coupons,
         documents,
-        getsMessages,
         logs,
         messages,
+        messagesBy,
         notes,
         points,
         prints,
@@ -417,7 +403,6 @@ export async function readOrderFacts(
                 order: { made_on: 'ASC', id: 'ASC' },
                 select: ['id', 'kind', 'made_on', 'number'],
             }),
-        readGetsMessages(scope, order),
         scope.resolve<StaffService>(STAFF_MODULE).listActionLogs(
             {
                 action: { $ne: LoggedAction.PersonView },
@@ -426,6 +411,10 @@ export async function readOrderFacts(
             { order: { time: 'ASC', id: 'ASC' } },
         ),
         readMessagesOfOrder(scope, orderId),
+        readMessagesWay(scope, {
+            email: order.email,
+            phone: order.shipping_address?.phone,
+        }),
         orders.listOrderNotes(ofOrder, inOrder),
         scope
             .resolve<PointsService>(POINTS_MODULE)
@@ -454,9 +443,9 @@ export async function readOrderFacts(
         coupons,
         customerId,
         documents,
-        getsMessages,
         logs,
         messages,
+        messagesBy,
         money,
         notes,
         order,

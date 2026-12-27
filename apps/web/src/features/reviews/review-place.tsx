@@ -6,10 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import { MissingPart } from '~/components/late-part';
 import { onDemand, useLatePart } from '~/lib/on-demand';
+import { Parameter } from '~/lib/parameters';
 
 import type { ReviewFormProps } from './review-form';
 
-const KEY_PARAMETER = 'key';
 const NEAR_VIEW = '600px 0px';
 
 const form = onDemand(() => import('./review-form'));
@@ -20,10 +20,10 @@ function useOrderKey(): string | undefined {
     useEffect(() => {
         const afterRouter = window.setTimeout(() => {
             const address = new URL(window.location.href);
-            const key = address.searchParams.get(KEY_PARAMETER);
+            const key = address.searchParams.get(Parameter.Key);
             if (key !== null) {
                 setOrderKey(key);
-                address.searchParams.delete(KEY_PARAMETER);
+                address.searchParams.delete(Parameter.Key);
                 window.history.replaceState(null, '', address);
             }
         }, 0);

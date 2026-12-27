@@ -3,6 +3,7 @@ import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountPart,
     LatePayment,
@@ -124,10 +125,12 @@ function orderWith(
             lastName: 'Voorbeeld',
             phone: '0612345678',
         },
+        messagesBy: MessageChannel.Email,
         endedAt: null,
         heldUntil: null,
         lastAttempt: null,
         late: null,
+        removedDishes: [],
         lines: [
             {
                 address: 'kapsalon',
@@ -420,6 +423,7 @@ export const ORDER_EXAMPLES: readonly OrderExample[] = [
                 lastName: '',
                 phone: '0612345678',
             },
+            messagesBy: null,
         }),
     },
     {

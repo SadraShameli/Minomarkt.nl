@@ -1,4 +1,4 @@
-import type { OrderedLine } from '@minomarkt/money';
+import { NOTHING_CHARGED_BACK, type OrderedLine } from '@minomarkt/money';
 import { AmountPart, VatClass } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
@@ -30,6 +30,7 @@ function line(
 ): OrderedLine {
     return {
         ...AMOUNTS,
+        chargedBack: NOTHING_CHARGED_BACK,
         coupons: [],
         lineId,
         part: AmountPart.Goods,
@@ -57,6 +58,14 @@ describe('newRates', () => {
     it('keeps the percentage of a removed line without money left', () => {
         const rates = newRates([line('removed', AMOUNTS)], [], RATES);
         expect(rates.get('removed')).toBe(900);
+    });
+
+    it('keeps the percentage of a line that the bank emptied', () => {
+        const emptied = {
+            ...line('emptied'),
+            chargedBack: { ...AMOUNTS, coupons: [] },
+        };
+        expect(newRates([emptied], [], RATES).get('emptied')).toBe(900);
     });
 
     it('invents no percentage for a line that still has money', () => {

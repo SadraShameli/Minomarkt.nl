@@ -1,7 +1,10 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { captureError } from '@minomarkt/observability/logger';
 import { MailMonth } from '@minomarkt/shared/mail-month';
+import { MailLimitPeriod, ProblemCode } from '@minomarkt/shared/problems';
 import type { MessageKind } from '@minomarkt/shared/values/message-kinds';
+
+import { throwProblem } from '~/lib/problem';
 
 import {
     findUsedUp,
@@ -36,6 +39,15 @@ export async function hasMonthRoom(
         await tellMailLimit(scope, usedUp);
     }
     return usedUp === null;
+}
+
+export async function requireMonthRoom(
+    scope: MedusaContainer,
+    kind: MessageKind,
+): Promise<void> {
+    if (!(await hasMonthRoom(scope, kind))) {
+        throwProblem(ProblemCode.MailLimit, { period: MailLimitPeriod.Month });
+    }
 }
 
 export async function tellNearlyUsed(scope: MedusaContainer): Promise<void> {

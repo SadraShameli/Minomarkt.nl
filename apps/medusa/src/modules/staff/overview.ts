@@ -1,9 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
-import {
-    MessageKind,
-    type MessageState,
-} from '@minomarkt/shared/values/message-kinds';
+import type { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { type Channel, Role } from '@minomarkt/shared/values/people';
 
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -13,6 +10,7 @@ import { stateOf } from '~/workflows/catalogue/state-of';
 import { logView, type StaffActor } from './access/log';
 import { hasSecondStep } from './access/second-step';
 import { STAFF_MODULE } from './index';
+import { inviteMailKey } from './invite-key';
 import type { StaffService } from './service';
 
 const SCREEN = 'staff';
@@ -80,20 +78,19 @@ async function hasOwnSecondStep(
 
 async function readInvitation(
     scope: MedusaContainer,
-    { email, id }: { readonly email: string; readonly id: string },
+    { email }: { readonly email: string },
 ): Promise<OpenInvitation> {
-    const [[invite], [mail]] = await Promise.all([
-        scope
-            .resolve(Modules.USER)
-            .listInvites({ email }, { select: ['expires_at'], take: 1 }),
-        scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
-            {
-                kind: MessageKind.StaffInvite,
-                subject: `staff_member:${id}`,
-            },
-            { order: { created_at: 'DESC' }, select: ['state'], take: 1 },
-        ),
-    ]);
+    const [invite] = await scope
+        .resolve(Modules.USER)
+        .listInvites({ email }, { select: ['id', 'expires_at'], take: 1 });
+    const [mail] = invite
+        ? await scope
+              .resolve<SystemService>(SYSTEM_MODULE)
+              .listMessages(
+                  { key: inviteMailKey(invite) },
+                  { select: ['state'], take: 1 },
+              )
+        : [];
     const end = invite ? new Date(invite.expires_at) : null;
     return {
         expiresAt: end?.toISOString() ?? null,

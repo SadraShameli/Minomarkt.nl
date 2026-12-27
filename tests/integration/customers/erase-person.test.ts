@@ -13,6 +13,7 @@ import {
     startErasing,
 } from '@minomarkt/medusa/src/workflows/customers/start-erasing';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     AlertKind,
     MessageChannel,
@@ -238,6 +239,7 @@ describe('staff who erase', () => {
             };
             const contact = newPhone();
             await makeOrder(shop.scope, {
+                language: Locale.Ukrainian,
                 phone: contact,
                 state: OrderState.Ready,
             });
@@ -255,6 +257,9 @@ describe('staff who erase', () => {
                 confirmation: code,
             });
             expect(asked.waitsForOrders).toBe(true);
+            expect((await requestOf(asked.requestId))?.language).toBe(
+                Locale.Ukrainian,
+            );
             const again = await questionOf(start({ contact, isChecked: true }));
             const problem = await problemOf(
                 startErasing(shop.scope, act, { confirmation: again.code }),

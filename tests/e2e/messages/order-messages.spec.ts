@@ -13,7 +13,7 @@ import {
     StaffOrder,
 } from './ordering.ts';
 
-const PRIVATE_PAGE = /\/afrekenen\/bestelling-ontvangen\/\d+\/\?key=/;
+const PRIVATE_PAGE = /\/afrekenen\/bestelling-ontvangen\/\d+\/\?code=/;
 
 function textOf({ text }: KeptMessage): string {
     return text.replaceAll(/\s+/g, ' ');

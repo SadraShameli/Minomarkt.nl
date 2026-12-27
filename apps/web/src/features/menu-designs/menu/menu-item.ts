@@ -1,4 +1,4 @@
-import { priceOfPiece } from '@minomarkt/money';
+import { lowestPrice, surchargeOf } from '@minomarkt/money';
 import { AmountLook, amountText } from '@minomarkt/shared/amounts';
 import { disjunctionText } from '@minomarkt/shared/format';
 import type { Cents, Id } from '@minomarkt/shared/shapes/basics';
@@ -71,20 +71,21 @@ function namesOf({ terms }: Dish, kind: TermKind): string[] {
 }
 
 function optionsOf(
-    { choices }: ChoiceGroup,
-    dishCents: Cents,
+    group: ChoiceGroup,
+    { choiceGroups }: Dish,
+    lowestCents: Cents,
     locale: Locale,
 ): MenuOption[] {
-    return choices
+    return group.choices
         .filter(({ available }) => available)
-        .map(({ label, priceCents }) => ({
-            label,
-            price: amountText(
-                priceOfPiece({ choices: [{ priceCents }], dishCents }),
-                { locale },
-            ),
-            surcharge: surchargeText(priceCents, locale),
-        }));
+        .map((choice) => {
+            const cents = surchargeOf(choice, group, choiceGroups);
+            return {
+                label: choice.label,
+                price: amountText(lowestCents + cents, { locale }),
+                surcharge: surchargeText(cents, locale),
+            };
+        });
 }
 
 function plainLetters(text: string): string {
@@ -118,7 +119,7 @@ export function toMenuItem(
         const known = knownGroupOf(group);
         return known === null ? [] : [{ group, known }];
     });
-    const nowCents = offer?.priceCents ?? dish.priceCents;
+    const nowCents = lowestPrice(dish);
     const wasCents = offer?.wasCents ?? null;
     return {
         allergens: nameList(namesOf(dish, TermKind.Allergen), locale),
@@ -135,13 +136,16 @@ export function toMenuItem(
                 : Object.fromEntries(
                       groups.map(({ group, known }) => [
                           known,
-                          optionsOf(group, nowCents, locale),
+                          optionsOf(group, dish, nowCents, locale),
                       ]),
                   ),
         price: {
             deposit: depositText(dish.depositCents, depositMode, words),
             now: nowCents === null ? '' : amountText(nowCents, { locale }),
-            was: wasCents === null ? '' : amountText(wasCents, { locale }),
+            was:
+                wasCents === null
+                    ? ''
+                    : amountText(wasCents + dish.requiredCents, { locale }),
         },
         title: dish.name.replaceAll(
             NUMBER_BEFORE_WORD,

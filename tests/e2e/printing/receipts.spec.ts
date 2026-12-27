@@ -83,5 +83,5 @@ test('a receipt stays closed without the private key (scenario 23)', async ({
     const unknown = await ask('999999999', '');
     expect(unknown.status).toBe(404);
     expect(await ask(number, '')).toEqual(unknown);
-    expect(await ask(number, '?key=verkeerd')).toEqual(unknown);
+    expect(await ask(number, '?code=verkeerd')).toEqual(unknown);
 });

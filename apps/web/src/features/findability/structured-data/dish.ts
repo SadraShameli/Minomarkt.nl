@@ -1,3 +1,4 @@
+import { lowestPrice } from '@minomarkt/money';
 import type {
     Category,
     Dish,
@@ -6,7 +7,7 @@ import type {
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { ProductLeaf } from 'schema-dts';
 
-import { lowestPrice, offerNode, stateOfDish } from './offer';
+import { offerNode, stateOfDish } from './offer';
 import { ratingNode, reviewNodes } from './reviews';
 import { fullAddress, type Site, withoutEmpty } from './shop-facts';
 

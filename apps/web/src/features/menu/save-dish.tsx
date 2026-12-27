@@ -19,6 +19,7 @@ import { Toggle } from '~/components/ui/toggle';
 import {
     dishItem,
     measureAddToWishlist,
+    type MeasuredDish,
     measureRemoveFromWishlist,
 } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
@@ -30,10 +31,7 @@ import { DishPhoto } from './dish-photo';
 import { PHOTO_SIZES } from './photo-sizes';
 import { useVisitor, type Visitor } from './visitor';
 
-type SavableDish = Pick<
-    DishCard,
-    'googleId' | 'googleName' | 'id' | 'name' | 'offer' | 'photo' | 'priceCents'
->;
+type SavableDish = MeasuredDish & Pick<DishCard, 'id' | 'photo'>;
 
 interface Keeper extends Pick<
     Visitor,

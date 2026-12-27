@@ -22,6 +22,7 @@ import { isOrderable } from '~/workflows/menu/dish-state';
 import { readCatalogue } from '~/workflows/menu/read-catalogue';
 import {
     MESSAGE_OFF,
+    NO_MAIL_ROOM,
     type QueueAnswer,
     queueMessage,
 } from '~/workflows/messages/queue-message';
@@ -82,7 +83,11 @@ const saveResultStep = createStep(
         { alertId, answer }: { alertId: string; answer: QueueAnswer | null },
         { container },
     ) => {
-        if (answer === null || answer === MESSAGE_OFF) {
+        if (
+            answer === null ||
+            answer === MESSAGE_OFF ||
+            answer === NO_MAIL_ROOM
+        ) {
             return new StepResponse(false, null);
         }
         const now = new Date();

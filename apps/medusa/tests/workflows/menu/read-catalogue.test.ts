@@ -21,6 +21,8 @@ import type {
     StoredDish,
 } from '~/workflows/menu/stored-catalogue';
 
+import { makeDish } from './examples';
+
 const NOW = new Date('2027-03-01T12:00:00.000Z');
 const LONG_AGO = new Date('2026-06-01T12:00:00.000Z');
 const LAST_WEEK = new Date('2027-02-22T12:00:00.000Z');
@@ -344,6 +346,12 @@ describe('the choices of a dish', () => {
         expect(readChoice().dish?.choiceGroups[0]?.isSize).toBe(false);
     });
 
+    it('tell the dish what its cheapest required answer costs', () => {
+        expect(readChoice().dish?.requiredCents).toBe(75);
+        const isFree = { required: false };
+        expect(readChoice({}, [], isFree).dish?.requiredCents).toBe(0);
+    });
+
     it('take the price and label of the dish, also a price of zero', () => {
         const change = { label: 'Extra knoflook', price_cents: 0 };
         expect(readChoice(change).choice).toMatchObject({
@@ -374,40 +382,38 @@ describe('the choices of a dish', () => {
 });
 
 describe('a package', () => {
-    function readPackage(stored: Partial<StoredCatalogue> = {}) {
-        return assembleCatalogue(
+    const STORED: StoredCatalogue = {
+        ...ONE_DISH,
+        packageDetails: [
             {
-                ...ONE_DISH,
-                packageDetails: [
-                    {
-                        ...ROW,
-                        id: 'details',
-                        product_id: 'pack',
-                        subtitle: null,
-                        square_photo: null,
-                        price_rule: PriceRule.Percent,
-                        value: 1250,
-                        position: 0,
-                        publish_at: null,
-                        search_title: null,
-                        search_description: null,
-                        sales_rank: null,
-                        raw_sales_rank: null,
-                    },
-                ],
-                packageItems: ['one', 'two'].map((id, position) => ({
-                    ...ROW,
-                    amount: 2,
-                    id,
-                    package_id: 'pack',
-                    position,
-                    product_id: 'pizza',
-                })),
-                packages: [makeProduct('pack')],
-                ...stored,
+                ...ROW,
+                id: 'details',
+                product_id: 'pack',
+                subtitle: null,
+                square_photo: null,
+                price_rule: PriceRule.Percent,
+                value: 1250,
+                position: 0,
+                publish_at: null,
+                search_title: null,
+                search_description: null,
+                sales_rank: null,
+                raw_sales_rank: null,
             },
-            NOW,
-        ).packages[0];
+        ],
+        packageItems: ['one', 'two'].map((id, position) => ({
+            ...ROW,
+            amount: 2,
+            id,
+            package_id: 'pack',
+            position,
+            product_id: 'pizza',
+        })),
+        packages: [makeProduct('pack')],
+    };
+
+    function readPackage(stored: Partial<StoredCatalogue> = {}) {
+        return assembleCatalogue({ ...STORED, ...stored }, NOW).packages[0];
     }
 
     it('has the price of its rule', () => {
@@ -415,6 +421,17 @@ describe('a package', () => {
             available: true,
             dishesCents: 4000,
             priceCents: 3500,
+            requiredCents: 0,
+            savingCents: 500,
+        });
+    });
+
+    it('counts the required choices of every piece apart', () => {
+        const dishes = [makeDish('pizza', { requiredCents: 100 })];
+        expect(assemblePackages(dishes, STORED)[0]).toMatchObject({
+            dishesCents: 4000,
+            priceCents: 3500,
+            requiredCents: 400,
             savingCents: 500,
         });
     });

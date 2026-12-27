@@ -47,6 +47,7 @@ export function makePackage(
         price: { rule: PriceRule.Sum },
         priceCents: 1000,
         dishesCents: 1000,
+        requiredCents: 0,
         savingCents: 0,
         available: true,
         unavailableDishIds: [],

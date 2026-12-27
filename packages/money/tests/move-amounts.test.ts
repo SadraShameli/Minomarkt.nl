@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { calculateAmounts } from '../src/calculate-amounts.ts';
 import { oppositeRows, subtractRows } from '../src/columns.ts';
 import { giveBackRefund, moveAmounts } from '../src/move-amounts.ts';
-import { refundAmounts } from '../src/refund-amounts.ts';
+import { refundAmounts, shareOfLines } from '../src/refund-amounts.ts';
 import { cart, order } from './examples.ts';
 import {
+    afterChargeback,
     afterRefund,
     ledger,
     ordered,
@@ -83,6 +84,21 @@ describe('moveAmounts', () => {
         expect(moved.saleRows).toMatchObject([
             { vatRate: 900, netCents: 550, vatCents: 45 },
             { vatRate: 1000, netCents: 1950, vatCents: 177 },
+        ]);
+    });
+
+    it('leaves what the bank took back at the old percentage', () => {
+        const back = shareOfLines(lines, 1000);
+        const moved = moveAmounts({
+            lines: afterChargeback(lines, back),
+            rows: [...sale, ...ledger('chargeback', 'one', oppositeRows(back))],
+            newVatRates,
+        });
+        expect(moved.reversedRows).toMatchObject([
+            { vatRate: 900, netCents: -1500, vatCents: -124 },
+        ]);
+        expect(moved.saleRows).toMatchObject([
+            { vatRate: 1000, netCents: 1500, vatCents: 136 },
         ]);
     });
 

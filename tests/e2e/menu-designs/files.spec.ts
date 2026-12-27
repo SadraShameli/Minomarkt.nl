@@ -36,7 +36,7 @@ interface TwoScreens {
 function twoScreensOf({ address }: BoardDesign): TwoScreens {
     return {
         grill: `menu-${address}-grill.png`,
-        question: `?selection=${address}:grill,${address}:snacks`,
+        question: `?keuze=${address}:grill,${address}:snacks`,
         snacks: `menu-${address}-snacks.png`,
     };
 }
@@ -110,7 +110,7 @@ test('3.2 only what is on the receipt comes, as the chosen kinds', async ({
     const { address } = designOf(DesignKind.Table);
     const classic = designOf(DesignKind.Classic).address;
     await board.open(
-        `?selection=${classic}:1,${address}:grill,${address}:kapsalon`,
+        `?keuze=${classic}:1,${address}:grill,${address}:kapsalon`,
     );
     await board.choosePrintKind('PNG');
     await expect(board.receipt).toContainText('1 PDF en 2 PNG');
@@ -122,7 +122,7 @@ test('3.2 only what is on the receipt comes, as the chosen kinds', async ({
         `menu-${address}.pdf`,
     ]);
     expect(asked.at(-1)?.searchParams.get('screens')).toBe('grill,kapsalon');
-    await expect(board.page).toHaveURL(/print=pdf(,|%2C)png/);
+    await expect(board.page).toHaveURL(/bestand=pdf(,|%2C)png/);
 
     await board.choosePrintKind('PDF');
     await board.choosePrintKind('PNG');
@@ -136,7 +136,7 @@ test('2.1 the files are dark too', async ({ designOf, staffBoard: board }) => {
         designOf(DesignKind.Creme),
     );
     const asked = await board.pretendFiles(ready);
-    await board.open(`${question}&theme=dark`);
+    await board.open(`${question}&thema=donker`);
     await saved(board.page, () => board.downloadButton().first().click());
     expect(asked.map(fileName)).toEqual([
         grill.replace('.png', '-donker.png'),
@@ -284,7 +284,7 @@ test.describe('from the render service', () => {
         staffBoard: board,
     }) => {
         const { address } = designOf(DesignKind.Table);
-        await board.open(`?selection=${address}:grill,${address}:kapsalon`);
+        await board.open(`?keuze=${address}:grill,${address}:kapsalon`);
         const download = await saved(
             board.page,
             () => board.downloadButton('Download 2 pagina’s').click(),
@@ -308,9 +308,7 @@ test.describe('from the render service', () => {
         staffBoard: board,
     }) => {
         const { grill } = twoScreensOf(designOf(DesignKind.Creme));
-        await board.open(
-            `?selection=${designOf(DesignKind.Creme).address}:grill`,
-        );
+        await board.open(`?keuze=${designOf(DesignKind.Creme).address}:grill`);
         const download = await saved(
             board.page,
             () => board.downloadButton().first().click(),

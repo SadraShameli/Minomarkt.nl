@@ -33,6 +33,16 @@ const OUTCOMES = [
         'omdat de bestelling was geannuleerd',
     ],
     [
+        AlertKind.PaymentSentBack,
+        'Dubbel betaald',
+        'De klant krijgt hierover een e-mail. Je hoeft niets te doen.',
+    ],
+    [
+        AlertKind.PaymentSentBack,
+        'Geannuleerde bestelling betaald',
+        'De klant krijgt geen bericht. Bel de klant zelf.',
+    ],
+    [
         AlertKind.PaymentCheck,
         'Ander bedrag',
         'Er is niets geboekt. Controleer de betaling bij Mollie en bel de klant.',

@@ -21,7 +21,7 @@ vi.mock('~/features/consent/consent', () => ({
     },
 }));
 
-const PRIVATE = '/afrekenen/bestelling-ontvangen/1/?key=invented';
+const PRIVATE = '/afrekenen/bestelling-ontvangen/1/?code=invented';
 
 const stop = vi.fn();
 const addIntegration = vi.fn();
@@ -120,11 +120,11 @@ it('cleans the addresses of a recording', async () => {
     const { cleanRecording } = await import('~/features/error-reports/replay');
     const event = Object.assign(
         {
-            request: { url: 'https://shop.example.test/?key=invented' },
+            request: { url: 'https://shop.example.test/?code=invented' },
             type: 'replay_event' as const,
             user: { ip_address: '192.0.2.1' },
         },
-        { urls: ['https://shop.example.test/account/?key=invented'] },
+        { urls: ['https://shop.example.test/account/?code=invented'] },
     );
     expect(cleanRecording(event)).toEqual({
         request: undefined,

@@ -1,5 +1,6 @@
 'use client';
 
+import { nameVisitor } from '@minomarkt/observability/browser-reports';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { useEffect, useEffectEvent, useRef } from 'react';
 
@@ -64,6 +65,13 @@ export function SessionWatch({ customerId, signIn, text }: SessionWatchProps) {
 
     const lookNow = useEffectEvent(look);
     useSeenAgain(look);
+
+    useEffect(() => {
+        nameVisitor(customerId);
+        return () => {
+            nameVisitor(null);
+        };
+    }, [customerId]);
 
     useEffect(() => {
         const ended = new AbortController();

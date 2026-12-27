@@ -135,7 +135,6 @@ export const privacy: Translated<typeof source> = {
             receipt_refunded: 'Paragon, zwrot pieniędzy',
             review_request: 'Prośba o opinię',
             sign_in_link: 'Link do logowania',
-            sign_in_link_checkout: 'Link do logowania po zamówieniu',
             sign_in_link_new: 'Załóż konto',
             sign_in_link_staff: 'Logowanie na konto',
             stock_alert_back: 'Znów w sprzedaży',

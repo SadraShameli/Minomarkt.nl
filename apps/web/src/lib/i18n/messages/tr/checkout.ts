@@ -14,11 +14,9 @@ export const checkout: Translated<typeof source> = {
         'Siparişimi kendim almam gerektiğini biliyorum. Biz teslimat yapmıyoruz. Sipariş vererek <link>gizlilik politikamızı</link> kabul edersin.',
     details: {
         addresses: 'Kayıtlı bir adres seç',
-        confirmation:
-            'Sipariş onayını <strong>{email}</strong> adresine göndereceğiz.',
         firstName: 'Ad',
         lastName: 'Soyad',
-        news: 'Siparişinle ilgili mesajlar şu adrese gidiyor: <strong>{email}</strong>.',
+        orderedAs: 'Siparişi <strong>{email}</strong> hesabınla veriyorsun.',
         otherAddress: 'Başka adres',
         title: 'Bilgilerin',
     },

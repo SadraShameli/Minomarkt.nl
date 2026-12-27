@@ -3,6 +3,7 @@ import { dateText, momentText, percentText } from '@minomarkt/shared/format';
 import { isolated } from '@minomarkt/shared/isolated';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
+import { shownSums } from '@minomarkt/shared/shown-sums';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import {
     AmountPart,
@@ -93,7 +94,7 @@ function sum(numbers: readonly number[]): number {
     return numbers.reduce((total, one) => total + one, 0);
 }
 
-function goodsOf(line: OrderLine) {
+function goodsOf(line: Pick<OrderLine, 'amounts'>) {
     return line.amounts.filter(({ part }) => part === AmountPart.Goods);
 }
 
@@ -188,8 +189,10 @@ function separateDeposit({ amounts }: MailOrder): number {
     );
 }
 
-function refundedOf({ lines }: MailOrder): number {
-    return sum(lines.map(({ refunded }) => refunded.netCents));
+function refundedOf({ lines, removedDishes }: MailOrder): number {
+    return sum(
+        [...lines, ...removedDishes].map(({ refunded }) => refunded.netCents),
+    );
 }
 
 function paidOn(order: MailOrder): string | null {
@@ -302,20 +305,20 @@ function factRows(order: MailOrder, wording: Wording): Row[] {
 }
 
 function vatText(
-    { amounts, lines }: MailOrder,
+    { amounts, lines, removedDishes }: MailOrder,
     { amount, locale, t }: Wording,
 ): string {
     const parts = amounts.rates
         .filter(({ vatCents }) => vatCents > 0)
         .map(({ vatCents, vatRate }) => {
             const refunded = sum(
-                lines
-                    .filter((line) =>
-                        goodsOf(line).some(
+                [...lines, ...removedDishes]
+                    .filter((dish) =>
+                        goodsOf(dish).some(
                             (goods) => goods.vatRate === vatRate,
                         ),
                     )
-                    .map((line) => line.refunded.vatCents),
+                    .map(({ refunded: back }) => back.vatCents),
             );
             return t('vatPart', {
                 amount: amount(vatCents - refunded),
@@ -346,13 +349,13 @@ function payMethodText(
 }
 
 function totalRows(order: MailOrder, wording: Wording): TotalRow[] {
-    const { amount, t } = wording;
+    const { amount, locale, t } = wording;
     const { amounts, method, openCents, way } = order;
-    const { couponCents, grossCents, netCents, packageCents, pointsCents } =
-        amounts.total;
+    const { couponCents, netCents, pointsCents } = amounts.total;
+    const { looseSavingCents, removed, subtotalCents } = shownSums(order);
+    const refunded = refundedOf(order);
     const discount = couponCents + pointsCents;
     const deposit = separateDeposit(order);
-    const refunded = refundedOf(order);
     const wayName = way === WayToPay.Cash ? way : method;
     const plain = (label: string, value: string): TotalRow => ({
         details: '',
@@ -363,7 +366,17 @@ function totalRows(order: MailOrder, wording: Wording): TotalRow[] {
     });
 
     return [
-        plain(t('totals.goods'), amount(grossCents - deposit - packageCents)),
+        plain(t('totals.goods'), amount(subtotalCents)),
+        ...removed.map(({ cents, name }) =>
+            plain(
+                t('totals.removed', { name: isolated(name, locale) }),
+                amount(cents),
+            ),
+        ),
+        plain(
+            t('totals.packageDiscount'),
+            looseSavingCents > 0 ? amount(-looseSavingCents) : '',
+        ),
         plain(t('totals.discount'), discount > 0 ? amount(-discount) : ''),
         plain(t('totals.deposit'), deposit > 0 ? amount(deposit) : ''),
         plain(t('totals.refund'), refunded > 0 ? amount(-refunded) : ''),

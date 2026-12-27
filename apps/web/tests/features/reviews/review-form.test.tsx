@@ -93,7 +93,7 @@ describe('ReviewForm', () => {
         window.history.replaceState(
             null,
             '',
-            '/gerecht/kapsalon/?utm_medium=email&key=invented-key#reviews',
+            '/gerecht/kapsalon/?utm_medium=email&code=invented-key#reviews',
         );
         render(<ReviewPlace dishId="dish" privacyUrl="/privacybeleid/" />);
         await screen.findByRole('radio', { name: '4 sterren' });

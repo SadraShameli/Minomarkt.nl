@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { lowestPackagePrice, lowestPrice } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Menu, Photo } from '@minomarkt/shared/shapes/catalogue';
@@ -23,7 +24,6 @@ import {
     inCategories,
     listedDishes,
     type PricedDish,
-    priceNow,
     ShownDish,
 } from '~/features/menu';
 import type { Translator } from '~/lib/i18n/translator';
@@ -93,7 +93,7 @@ export const readFavourites = cache(async (): Promise<ShownDish[]> => {
 });
 
 function priceText(dish: PricedDish, { locale, t }: InLanguage): string | null {
-    const cents = priceNow(dish);
+    const cents = lowestPrice(dish);
     if (cents === null) {
         return null;
     }
@@ -110,9 +110,12 @@ function pricesOf(
             const price = priceText(dish, language);
             return price === null ? [] : [[dish.id, price]];
         }),
-        ...packages.flatMap(({ id, priceCents }): [string, string][] =>
-            priceCents === null ? [] : [[id, amountText(priceCents, language)]],
-        ),
+        ...packages.flatMap((offered): [string, string][] => {
+            const price = lowestPackagePrice(offered);
+            return price === null
+                ? []
+                : [[offered.id, amountText(price.nowCents, language)]];
+        }),
     ]);
 }
 

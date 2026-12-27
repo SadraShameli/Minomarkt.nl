@@ -80,13 +80,20 @@ describe('what a settings page knows besides the settings', () => {
 
     it('is every switch, except of messages that go with a button', async () => {
         calls.listOneTimeLinks.mockResolvedValue([]);
-        const { messageSwitches } = await readOwnerFacts(
+        const { alertSwitches, messageSwitches } = await readOwnerFacts(
             scope,
             SettingGroup.Messages,
         );
         const kinds = messageSwitches.map(({ kind }) => kind);
         expect(kinds).toContain('stock_alert_confirm');
+        expect(kinds).toContain('staff_log');
         expect(kinds).not.toContain('stock_alert_back');
+        expect(kinds).not.toContain('newsletter_confirm');
+        const alerts = alertSwitches.map(({ kind }) => kind);
+        expect(alerts).toContain('stock_out');
+        for (const kind of ['order_new', 'order_cancelled', 'welcome_twice']) {
+            expect(alerts).not.toContain(kind);
+        }
     });
 
     it('names SMS only when there is a key', async () => {

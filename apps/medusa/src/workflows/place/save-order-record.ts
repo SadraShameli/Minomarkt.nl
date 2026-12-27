@@ -28,7 +28,6 @@ export interface NewOrderRecord {
     readonly holdUntil: Date | Moment | null;
     readonly placedAt: Date | Moment;
     readonly preorderDay: Day | null;
-    readonly wantsAccount: boolean;
     readonly note: string;
     readonly language: Locale;
 }
@@ -72,7 +71,6 @@ export const saveOrderRecord = createStep(
                     input.holdUntil === null ? null : new Date(input.holdUntil),
                 preorder_day: input.preorderDay,
                 measuring: input.measuring,
-                wants_account: input.wantsAccount,
                 language: input.language,
                 placed_at: new Date(input.placedAt),
             });

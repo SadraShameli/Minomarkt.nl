@@ -45,7 +45,7 @@ const ROWS = [
         MessageKind.OrderReminder,
         'Gewoon',
         '[Voorbeeldwinkel] Vandaag 18:00–18:15 → bestelling #1042 ophalen',
-        'We laten het je weten zodra je bestelling klaarstaat.',
+        'Een korte herinnering aan je afhaalmoment van vandaag.',
     ],
     [
         MessageKind.OrderReady,

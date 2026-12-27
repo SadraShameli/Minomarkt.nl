@@ -162,7 +162,7 @@ export const common: Translated<typeof source> = {
     },
     shoppingCentre: 'Einkaufszentrum {name}',
     stockAlert: {
-        asked: 'Schau in deine E-Mails. Falls du diese Benachrichtigung noch nicht eingerichtet hast, findest du dort einen Link zum Bestätigen.',
+        asked: 'Schau in deine E-Mails. Falls du diese Benachrichtigung noch nicht eingerichtet hast, klick auf den Link, um sie zu bestätigen. Keine E-Mail bekommen? Schau im Spam-Ordner nach oder melde dich bei uns.',
         gone: 'Dieses Gericht ist wieder da oder steht nicht mehr auf der Seite. Lade die Seite neu.',
         off: 'Du kannst dich gerade nicht benachrichtigen lassen.',
         placeholder: 'Deine E-Mail-Adresse',

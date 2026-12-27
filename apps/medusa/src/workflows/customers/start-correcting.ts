@@ -29,7 +29,9 @@ import {
     readIdentitiesOf,
 } from '~/workflows/account/password-identity';
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
+import { languageOfPerson } from '~/workflows/messages/language-of';
 import { releaseAddress } from '~/workflows/messages/release-address';
+import { requireMailOn } from '~/workflows/messages/require-mail';
 import { sendMovedNewsletter } from '~/workflows/newsletter/move-newsletter';
 
 import {
@@ -124,12 +126,13 @@ async function requireFreeEmail(
     }
 }
 
-async function requireMailOn(kind: MessageKind): Promise<void> {
-    const { kinds } = await readSettings(SettingGroup.Messages);
-    const isMailOn = kinds[kind];
-    if (!isMailOn) {
-        throwProblem(ProblemCode.MessageOff, { kind });
-    }
+function mailLine(
+    { blockedAddress, contact }: OpenedPerson,
+    promise: string,
+): string {
+    return blockedAddress === null
+        ? promise
+        : `Er gaat geen e-mail naar ${contact.email}, want dat adres is geblokkeerd. Geef het adres eerst vrij.`;
 }
 
 async function requirePasswordLink(customerId: string): Promise<void> {
@@ -174,24 +177,32 @@ async function describeDetails(
 
 async function describeEmail(
     scope: MedusaContainer,
-    { contact }: OpenedPerson,
+    { blockedAddress, contact }: OpenedPerson,
     { email }: Work<typeof CorrectionWork.Email>,
 ): Promise<string[]> {
     if (cleanAddress(contact.email) === email) {
         refuseDone();
     }
     await requireFreeEmail(scope, email);
+    const { kinds } = await readSettings(SettingGroup.Messages);
+    const isOldAddressTold =
+        contact.email !== null &&
+        blockedAddress === null &&
+        kinds[MessageKind.EmailChanged];
     return [
         ...changedLine('E-mailadres', contact.email ?? '', email),
         'De klant logt daarna in met het nieuwe adres en hetzelfde wachtwoord, en wordt overal uitgelogd.',
-        'Het nieuwe adres telt als niet bevestigd. Het oude adres krijgt een mail.',
+        isOldAddressTold
+            ? 'Het nieuwe adres telt als niet bevestigd. Het oude adres krijgt een mail.'
+            : 'Het nieuwe adres telt als niet bevestigd. Het oude adres krijgt geen mail.',
     ];
 }
 
 async function describeNewAccount(
     scope: MedusaContainer,
-    { contact, kind }: OpenedPerson,
+    person: OpenedPerson,
 ): Promise<string[]> {
+    const { contact, kind } = person;
     if (kind !== ActorKind.Guest || contact.email === null) {
         return throwProblem(ProblemCode.NotPossibleNow, {
             at: null,
@@ -203,7 +214,10 @@ async function describeNewAccount(
     await requireMailOn(MessageKind.AccountCreatedSetPassword);
     return [
         `Account voor ${[contact.firstName, contact.lastName].filter(Boolean).join(' ') || 'deze gast'}, met ${contact.email}.`,
-        'De klant krijgt een mail om een wachtwoord te kiezen.',
+        mailLine(
+            person,
+            'De klant krijgt een mail om een wachtwoord te kiezen.',
+        ),
         'Eerdere bestellingen komen er niet vanzelf bij.',
     ];
 }
@@ -230,7 +244,10 @@ async function describeGoogle(
         'De klant kan daarna niet meer inloggen met Google.',
         ...(withPasswordLink
             ? [
-                  `Er gaat een link om een wachtwoord te kiezen naar ${person.contact.email}.`,
+                  mailLine(
+                      person,
+                      `Er gaat een link om een wachtwoord te kiezen naar ${person.contact.email}.`,
+                  ),
               ]
             : []),
     ];
@@ -313,7 +330,10 @@ async function describe(
         case CorrectionWork.PasswordLink: {
             await requirePasswordLink(customerId);
             return [
-                `Er gaat een link om een wachtwoord te kiezen naar ${person.contact.email}. De link werkt 24 uur.`,
+                mailLine(
+                    person,
+                    `Er gaat een link om een wachtwoord te kiezen naar ${person.contact.email}. De link werkt 24 uur.`,
+                ),
             ];
         }
         case CorrectionWork.SignOut: {
@@ -346,6 +366,11 @@ async function runGuestAccount(
                 ...base,
                 email,
                 firstName: contact.firstName,
+                language: await languageOfPerson(scope, {
+                    customerId: null,
+                    email,
+                    phone: contact.phone,
+                }),
                 lastName: contact.lastName,
                 phone: contact.phone,
             },

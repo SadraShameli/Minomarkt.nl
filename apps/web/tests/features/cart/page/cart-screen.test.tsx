@@ -195,14 +195,14 @@ describe('CartScreen', () => {
     });
 
     it('links to an order that was placed in another tab', () => {
-        const address = '/afrekenen/bestelling-ontvangen/1042/?key=test';
+        const address = '/afrekenen/bestelling-ontvangen/1042/?code=test';
         state.orderAddress = address;
         expect(show(NO_CART)).toContain('Je winkelmandje is leeg');
         expect(
             screen
                 .getByRole('link', { name: 'Bekijk je bestelling' })
                 .getAttribute('href'),
-        ).toBe('/afrekenen/bestelling-ontvangen/1042/?key=test');
+        ).toBe('/afrekenen/bestelling-ontvangen/1042/?code=test');
     });
 
     it('reads the new number and total out', () => {

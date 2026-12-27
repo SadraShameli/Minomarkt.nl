@@ -1,4 +1,5 @@
 import { refundAmounts, type RefundPart } from '@minomarkt/money';
+import { subtractRows } from '@minomarkt/money/src/columns';
 import {
     afterRefund,
     ordered,
@@ -24,11 +25,14 @@ import type {
 import {
     leftAfterReversal,
     rowsOfChargeback,
+    sharesToBook,
 } from '~/workflows/refunds/book-chargeback';
 import { rowsOfRefund } from '~/workflows/refunds/book-refund';
+import { withChargedBack } from '~/workflows/refunds/coded-lines';
 import {
     refundedColumns,
     type RefundRow,
+    sharesAtBank,
 } from '~/workflows/refunds/refund-shares';
 
 vi.mock('~/workflows/messages/raise-alert', () => ({
@@ -52,6 +56,7 @@ function partOf(
         target,
         owedCents,
         paymentsNewestFirst: [paid(2500)],
+        triedLines: [],
     });
     const [part] = parts;
     if (!part) {
@@ -213,6 +218,7 @@ describe('rowsOfChargeback', () => {
         amount_cents: 2500,
         charged_back_on: '2027-01-20',
         reversed_on: null,
+        lines: null,
         created_at: DAY,
         updated_at: DAY,
         deleted_at: null,
@@ -220,7 +226,13 @@ describe('rowsOfChargeback', () => {
     const book = (
         row: Parameters<typeof rowsOfChargeback>[0],
         stored: readonly StoredRow[],
-    ) => rowsOfChargeback(row, 'order_invented', LINES, stored);
+    ) =>
+        rowsOfChargeback(
+            row,
+            'order_invented',
+            sharesToBook(row, LINES, stored),
+            stored,
+        );
 
     it('books it on its day, and its return on that day (26)', () => {
         const booked = book(chargeback, SALE);
@@ -238,6 +250,40 @@ describe('rowsOfChargeback', () => {
         const refund = rowsOfRefund(refundOf('a', partOf(SOUP)), true, SALE);
         const { rows } = book(chargeback, [...SALE, ...store(refund)]);
         expect(rows.reduce((sum, row) => sum + row.netCents, 0)).toBe(-1950);
+    });
+
+    it('divides the second one over what the first left', () => {
+        const first = { ...chargeback, amount_cents: 1000 };
+        const shares = sharesToBook(first, LINES, SALE);
+        const booked = rowsOfChargeback(first, 'order_invented', shares, SALE);
+        const second = { ...chargeback, id: 'chargeb_second' };
+        const rest = sharesToBook(second, withChargedBack(LINES, shares), [
+            ...SALE,
+            ...store(booked),
+        ]);
+        expect(shares.every(({ pieces }) => pieces === 0)).toBe(true);
+        expect(subtractRows([...shares, ...rest], LINES)).toEqual([]);
+    });
+
+    it('books the shares it saved before the work stopped', () => {
+        const shares = sharesToBook(
+            { ...chargeback, amount_cents: 1000 },
+            LINES,
+            SALE,
+        );
+        const stopped = { ...chargeback, amount_cents: 1000, lines: shares };
+        expect(
+            sharesToBook(stopped, withChargedBack(LINES, shares), SALE),
+        ).toEqual(shares);
+    });
+
+    it('counts a chargeback until the bank gives it back', () => {
+        const shares = sharesToBook(chargeback, LINES, SALE);
+        const standing = { lines: shares, reversed_on: null };
+        expect(sharesAtBank([standing])).toEqual(shares);
+        expect(
+            sharesAtBank([{ ...standing, reversed_on: '2027-02-10' }]),
+        ).toEqual([]);
     });
 
     it('writes nothing when it was reversed before it was booked', () => {

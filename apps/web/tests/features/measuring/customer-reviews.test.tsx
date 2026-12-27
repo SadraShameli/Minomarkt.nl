@@ -55,7 +55,7 @@ beforeEach(() => {
     cleanAddress.mockImplementation(() => {
         window.history.replaceState(null, '', ORDER_PAGE);
     });
-    window.history.replaceState(null, '', `${ORDER_PAGE}?key=invented`);
+    window.history.replaceState(null, '', `${ORDER_PAGE}?code=invented`);
     Object.assign(window, {
         gapi: {
             load: (_: string, ready: () => void) => ready(),

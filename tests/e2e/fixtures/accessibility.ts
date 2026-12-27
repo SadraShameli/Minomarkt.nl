@@ -6,6 +6,8 @@ const CONTROLS =
 const GROUPS =
     ':is([role=tablist], [role=radiogroup], [role=toolbar], [role=menubar], [role=grid], [role=listbox], [role=group][data-slot=toggle-group])';
 const LISTS = ':is(ul, ol)';
+const IN_PARTS =
+    'input:is([type=date], [type=datetime-local], [type=month], [type=time], [type=week])';
 const LEVELS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const WHOLE_PAGE = [...LEVELS, 'best-practice'];
 const STILL_LOADING = '[aria-busy="true"]:visible';
@@ -17,6 +19,7 @@ const Step = {
     Again: 'again',
     Found: 'found',
     Guard: 'guard',
+    NextPart: 'next part',
     Outside: 'outside',
     Stuck: 'stuck',
 } as const;
@@ -84,7 +87,7 @@ function lookAtFocus(
     seen: JSHandle<Set<Element>>,
 ): Promise<FocusedPart> {
     return page.evaluate(
-        async ({ known, longest, steps }) => {
+        async ({ inParts, known, longest, steps }) => {
             const nextFrame = () =>
                 new Promise((resolve) => {
                     requestAnimationFrame(resolve);
@@ -124,6 +127,14 @@ function lookAtFocus(
                     isPlainlyNamed: false,
                     place,
                     step: steps.Guard,
+                };
+            }
+            if (element.matches(inParts) && [...known].at(-1) === element) {
+                return {
+                    faults: [],
+                    isPlainlyNamed: false,
+                    place,
+                    step: steps.NextPart,
                 };
             }
             if (known.has(element)) {
@@ -175,8 +186,11 @@ function lookAtFocus(
                     .filter(({ style }) => isDrawn(style)),
             );
             const field = element.closest('[data-slot=input-group]');
+            const isOnPartOfBrowser =
+                element.matches(inParts) && !element.matches(':focus');
             const hasVisibleFocus =
                 rings.length > 0 ||
+                isOnPartOfBrowser ||
                 (field !== null &&
                     getComputedStyle(field).boxShadow !== 'none');
 
@@ -209,6 +223,7 @@ function lookAtFocus(
                 const isOwn =
                     wanted === null ||
                     element.matches('[aria-invalid="true"]') ||
+                    element.closest('[data-invalid="true"]') !== null ||
                     opaque(wanted) === opaque(outlineColor);
                 const grow = ring.isInside
                     ? 0
@@ -221,15 +236,22 @@ function lookAtFocus(
                     parent !== null && cutBy === null;
                     parent = parent.parentElement
                 ) {
-                    const { overflowX, overflowY } = getComputedStyle(parent);
+                    const { overflowClipMargin, overflowX, overflowY } =
+                        getComputedStyle(parent);
+                    const isClipped =
+                        overflowX === 'clip' && overflowY === 'clip';
+                    const beyond = isClipped
+                        ? Number(overflowClipMargin.replace('px', '')) || 0
+                        : 0;
+                    const reach = grow - beyond - 0.5;
                     const area = parent.getBoundingClientRect();
                     const doesCut =
                         (overflowX !== 'visible' || overflowY !== 'visible') &&
                         box.height <= area.height &&
-                        (box.left - grow < area.left - 0.5 ||
-                            box.top - grow < area.top - 0.5 ||
-                            box.right + grow > area.right + 0.5 ||
-                            box.bottom + grow > area.bottom + 0.5);
+                        (box.left - reach < area.left ||
+                            box.top - reach < area.top ||
+                            box.right + reach > area.right ||
+                            box.bottom + reach > area.bottom);
                     cutBy = doesCut ? parent : null;
                 }
                 return [
@@ -291,7 +313,12 @@ function lookAtFocus(
                 step: steps.Found,
             };
         },
-        { known: seen, longest: LONGEST_MOVEMENT_MS, steps: Step },
+        {
+            inParts: IN_PARTS,
+            known: seen,
+            longest: LONGEST_MOVEMENT_MS,
+            steps: Step,
+        },
     );
 }
 
@@ -354,7 +381,7 @@ async function walk(
         await page.keyboard.press(key);
         const part = await lookAtFocus(page, seen);
         last = part.place;
-        if (part.step === Step.Guard) {
+        if (part.step === Step.Guard || part.step === Step.NextPart) {
             continue;
         }
         if (part.step === Step.Outside && timesOutside === 0) {

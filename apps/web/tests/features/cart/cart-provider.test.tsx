@@ -561,7 +561,7 @@ describe('CartProvider', () => {
 
     it('goes to the order that was paid meanwhile', async () => {
         await open(1);
-        const orderAddress = '/afrekenen/bestelling-ontvangen/1042/?key=test';
+        const orderAddress = '/afrekenen/bestelling-ontvangen/1042/?code=test';
         actions.submitWish.mockResolvedValue({
             kept: null,
             problem: {
@@ -584,7 +584,7 @@ describe('CartProvider', () => {
 });
 
 describe('a change while an order is being paid', () => {
-    const orderAddress = '/afrekenen/bestelling-ontvangen/1042/?key=test';
+    const orderAddress = '/afrekenen/bestelling-ontvangen/1042/?code=test';
     const answer = vi.fn();
 
     async function choose(name: string): Promise<void> {

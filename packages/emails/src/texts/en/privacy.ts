@@ -137,7 +137,6 @@ export const privacy: Translated<typeof source> = {
             receipt_refunded: 'Receipt, refunded',
             review_request: 'Review request',
             sign_in_link: 'Sign-in link',
-            sign_in_link_checkout: 'Sign-in link after ordering',
             sign_in_link_new: 'Create your account',
             sign_in_link_staff: 'Sign in to your account',
             stock_alert_back: 'Back on the menu',

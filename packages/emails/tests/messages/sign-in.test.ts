@@ -30,7 +30,6 @@ describe.each(LOCALES)('a link to sign in, in %s', (locale) => {
 
     it.each([
         [MessageKind.SignInLink, signIn.title, signIn.button],
-        [MessageKind.SignInLinkCheckout, signIn.title, signIn.button],
         [MessageKind.SignInLinkNew, signIn.newTitle, signIn.newButton],
     ])('%s is whole', async (kind, title, button) => {
         const { html, subject, text } = await mailIn(kind, locale);

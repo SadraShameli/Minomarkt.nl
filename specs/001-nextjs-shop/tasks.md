@@ -6,7 +6,6 @@ Only what is still to do. What is done stands in the git history. Nothing here i
 
 - [ ] The shop's VAT number. Every receipt shows it.
 - [ ] The bookkeeper's three answers: which day counts for the VAT, the VAT on deposits, receipt or invoice. Until then today's rules count.
-- [ ] Approve the privacy page, the cookie page, and the lines that came into [differences.md](differences.md) after 26 December 2026.
 - [ ] Look at every page on a phone and a computer, next to today's page, after a rehearsal so both show the same dishes (SC-007): home, order page, category, diet, ingredient, allergen and tag, dish, packages, package, menu, shop, catering, about us, contact, articles, article, search, privacy, cookies, cookie notice, a plain page, a page behind a password, not found, a page with a fault, cart, checkout, order placed, pay again, account signed out and signed in, the pages behind a link in a mail, menu board, welcome page. Everything that differs and is not in [differences.md](differences.md) is a fault.
 - [ ] Look at the six menu designs on paper: one print of each held in the hand and measured with a ruler, the tri-fold also folded; one TV file of Klassiek and of Crème on the TV in the shop (C43).
 - [ ] The date of the switch.
@@ -14,15 +13,13 @@ Only what is still to do. What is done stands in the git history. Nothing here i
 ## Before the test round
 
 - [ ] Per language one person who speaks it from home reads the main pages and one of each mail: [what is left of the languages](../031-languages/spec.md#what-is-left).
-- [ ] Lay the privacy page next to what the code really calls: every service, period and country, "je" everywhere.
 
 ## The test round
 
 On the owner's word, on the Windows VPS, never on the server (C50, C54). In turns: one run of all tests and one of all lint, then every fault is repaired at once, then the same run again (C53).
 
-- [ ] Read all parts together once more, by people who did not write them: the owner's decisions, the money rules against the code, contradictions between parts.
 - [ ] Prepare test accounts: Mollie in test mode, an own account at Algolia, a test chat in Telegram, a test sender at Lettermint, a test place at Sentry.
-- [ ] Types, lint, format, unused code, unit tests.
+- [ ] Unit tests. Types, lint, format and unused code are green on the last commit, and stay part of the last run.
 - [ ] Modules and workflows against a started Medusa, and the money tests with the pretend Mollie and with Mollie's test mode.
 - [ ] The 112 example carts, equal to the old shop to the cent, except the differences that the owner approved.
 - [ ] Browser tests on phone and computer with the check for WCAG. When WebKit does not start on Bun, the main flows by hand in Safari on an iPhone and a Mac.

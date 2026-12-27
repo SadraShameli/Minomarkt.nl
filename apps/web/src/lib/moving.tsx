@@ -40,6 +40,11 @@ export function useSaidWaiting(isWaiting = true): void {
     }, [isWaiting, setWaiting]);
 }
 
+export function SaidWaiting(): null {
+    useSaidWaiting();
+    return null;
+}
+
 export function MovingProvider({ children }: { readonly children: ReactNode }) {
     const t = useTranslations('common');
     const [isMoving, startMoving] = useTransition();

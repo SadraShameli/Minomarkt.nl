@@ -49,5 +49,5 @@ The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie, Tel
 - One page of every kind in Google's test for rich results.
 - On the server: `www.` and the second domain, four certificates, and 404 for `/store`, `/static` and `/internal` at the staff address.
 - On the server: an address with double slashes, such as `//contact//`, goes to the right page in one step.
-- On the server: a build that fails keeps the old version, going back one version works, and a copy of Dokploy can be put back.
+- On the server: a build that fails keeps the old version, and a copy of Dokploy can be put back.
 - Read the lines marked "look" in [inventory-check.md](../specs/030-data-move/inventory-check.md) and try each one.

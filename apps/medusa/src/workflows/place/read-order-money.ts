@@ -3,10 +3,11 @@ import {
     AmountRowKind,
     OrderState,
     PaymentOutcome,
+    type PayState,
     RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
-import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
+import { OPEN_REFUNDS, payState } from '@minomarkt/shared/values/order-steps';
 
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { CashPayment } from '~/modules/payments/models/cash-payment';
@@ -68,10 +69,13 @@ export interface OrderMoney {
     readonly refundedCents: number;
     readonly chargedBackCents: number;
     readonly backCents: number;
+    readonly differenceBackCents: number;
+    readonly differenceOnTheWayCents: number;
     readonly onTheWayCents: number;
     readonly leftToRefundCents: number;
     readonly openCents: number;
     readonly owedDifferenceCents: number;
+    readonly payState: PayState;
     readonly paymentsNewestFirst: readonly PaymentMoney[];
 }
 
@@ -138,7 +142,16 @@ function owedByLedger({ ledgerCents, state, totalCents }: MoneyFacts): number {
     return state === OrderState.Cancelled ? 0 : totalCents;
 }
 
-export function addUpMoney(facts: MoneyFacts): OrderMoney {
+export function owedDifference({
+    differenceOnTheWayCents,
+    openCents,
+}: Pick<OrderMoney, 'differenceOnTheWayCents' | 'openCents'>): number {
+    return Math.max(0, -openCents - differenceOnTheWayCents);
+}
+
+export function moneyPerPayment(
+    facts: Pick<MoneyFacts, 'cash' | 'chargebacks' | 'online' | 'refunds'>,
+): PaymentMoney[] {
     const online = facts.online
         .filter(({ outcome }) => outcome === PaymentOutcome.Booked)
         .map((row) =>
@@ -173,10 +186,14 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
                 [],
             ),
         );
-    const payments = [...online, ...cash].toSorted(
+    return [...online, ...cash].toSorted(
         (first, second) =>
             (second.paidAt?.getTime() ?? 0) - (first.paidAt?.getTime() ?? 0),
     );
+}
+
+export function addUpMoney(facts: MoneyFacts): OrderMoney {
+    const payments = moneyPerPayment(facts);
     const paidCents = sumOf(payments, (payment) => payment.paidCents);
     const refundedCents = sumOf(payments, (payment) => payment.refundedCents);
     const chargedBackCents = sumOf(
@@ -194,11 +211,19 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
     );
     const openCents =
         owedByLedger(facts) - paidCents + backCents + bookedOnTheWay;
-    const differenceOnTheWay = sumOf(
-        facts.refunds.filter(
-            ({ purpose, state }) =>
-                purpose === RefundPurpose.Difference &&
-                OPEN_REFUNDS.includes(state),
+    const differences = facts.refunds.filter(
+        ({ purpose }) => purpose === RefundPurpose.Difference,
+    );
+    const differenceOnTheWayCents = sumOf(
+        differences.filter(({ state }) => OPEN_REFUNDS.includes(state)),
+        (row) => row.amount_cents,
+    );
+    const paymentIds = new Set(payments.map(({ paymentId }) => paymentId));
+    const differenceBackCents = sumOf(
+        differences.filter(
+            ({ cash_payment_id: cashId, mollie_payment_id: onlineId, state }) =>
+                BACK_STATES.includes(state) &&
+                paymentIds.has(onlineId ?? cashId ?? ''),
         ),
         (row) => row.amount_cents,
     );
@@ -207,10 +232,20 @@ export function addUpMoney(facts: MoneyFacts): OrderMoney {
         refundedCents,
         chargedBackCents,
         backCents,
+        differenceBackCents,
+        differenceOnTheWayCents,
         onTheWayCents: sumOf(payments, (payment) => payment.onTheWayCents),
         leftToRefundCents: sumOf(payments, (payment) => payment.leftCents),
         openCents,
-        owedDifferenceCents: Math.max(0, -openCents - differenceOnTheWay),
+        owedDifferenceCents: owedDifference({
+            differenceOnTheWayCents,
+            openCents,
+        }),
+        payState: payState(
+            paidCents - differenceBackCents,
+            refundedCents - differenceBackCents,
+            chargedBackCents,
+        ),
         paymentsNewestFirst: payments,
     };
 }

@@ -9,6 +9,7 @@ import {
     deleteAuthIdentityStep,
     updateCustomersWorkflow,
 } from '@medusajs/medusa/core-flows';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import {
@@ -79,6 +80,7 @@ interface CorrectEmailInput extends CorrectionBase {
 interface MakeGuestAccountInput extends CorrectionBase {
     readonly email: string;
     readonly firstName: string;
+    readonly language: Locale;
     readonly lastName: string;
     readonly phone: string;
 }
@@ -161,7 +163,7 @@ export const makeGuestAccount = createWorkflow(
                 phone: given.input.phone,
             })),
         );
-        changeProfile({ change: {}, customerId });
+        changeProfile({ change: { language: input.language }, customerId });
         mailPasswordLink(
             transform({ customerId, input }, (given) => ({
                 customerId: given.customerId,

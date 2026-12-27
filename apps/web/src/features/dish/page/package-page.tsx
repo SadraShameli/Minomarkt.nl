@@ -1,3 +1,4 @@
+import { lowestPackagePrice, lowestPrice } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import {
     type Category,
@@ -29,7 +30,6 @@ import {
     PackageRow,
     PackageSaving,
     PHOTO_SIZES,
-    priceNow,
     RowTitle,
 } from '~/features/menu';
 import { Link } from '~/lib/i18n/navigation';
@@ -123,6 +123,7 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
     ]);
     const [priceBeat, orderBeat] = beats.slice(drawn.length);
     const photo = offered.squarePhoto ?? offered.photo;
+    const price = lowestPackagePrice(offered);
 
     return (
         <PhotoOpening
@@ -131,9 +132,9 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
                     aria-label={offered.name}
                     className="items-center gap-3.5 ps-space-18-22 desktop:hidden"
                 >
-                    {offered.priceCents !== null && (
+                    {price !== null && (
                         <span className="text-22-24 font-extrabold tabular-nums">
-                            {amountText(offered.priceCents, { locale })}
+                            {amountText(price.nowCents, { locale })}
                         </span>
                     )}
                     <PackageOrder
@@ -208,7 +209,7 @@ function DishInContents({ dish, isAvailable, pieces }: PackedDish) {
     const locale = useLocale();
     const address = routes.dish(dish);
     const card = DishCard.parse(dish);
-    const cents = priceNow(dish);
+    const cents = lowestPrice(dish);
 
     return (
         <Enter

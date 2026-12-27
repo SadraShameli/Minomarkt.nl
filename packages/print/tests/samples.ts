@@ -111,7 +111,9 @@ export function inventOrder(
     lines: OrderLine[],
     order: Partial<ReceiptOrder> = {},
 ): ReceiptOrder {
-    const all = lines.flatMap(({ amounts }) => amounts);
+    const all = [...lines, ...(order.removedDishes ?? [])].flatMap(
+        ({ amounts }) => amounts,
+    );
     const rates = Map.groupBy(all, ({ part, vatRate }) => `${part}:${vatRate}`);
     const coupons = new Map<string, number>();
     for (const { cents, code } of all.flatMap((row) => row.coupons)) {
@@ -124,6 +126,8 @@ export function inventOrder(
     return {
         number: '1234',
         lines,
+        refunds: [],
+        removedDishes: [],
         amounts: {
             lines: all,
             rates: [...rates.values()].flatMap((rows) =>
@@ -163,6 +167,7 @@ export function inventOrder(
         method: PayMethod.Ideal,
         note: '',
         openCents: 0,
+        paidCents: addColumns(all).netCents,
         payState: PayState.Paid,
         pickup: { day: '2027-01-09', start: '17:00', end: '17:15' },
         placedAt: '2027-01-09T14:05:00.000Z',

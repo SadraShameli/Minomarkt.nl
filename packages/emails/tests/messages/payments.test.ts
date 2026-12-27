@@ -73,7 +73,7 @@ const ROWS = [
     ],
 ] as const;
 
-const PAY_LINK = 'https://example.test/afrekenen/betalen/1042/?key=voorbeeld';
+const PAY_LINK = 'https://example.test/afrekenen/betalen/1042/?code=voorbeeld';
 
 function plain(text: string): string {
     return text.replaceAll('\u00A0', ' ');
@@ -139,7 +139,7 @@ describe('mails about paying, cancelling and money back', () => {
         async (kind) => {
             const { text } = await writtenMail(kind);
             expect(text).toContain(
-                'Bekijk je bestelling https://example.test/afrekenen/bestelling-ontvangen/1042/?key=voorbeeld',
+                'Bekijk je bestelling https://example.test/afrekenen/bestelling-ontvangen/1042/?code=voorbeeld',
             );
             expect(text).not.toContain('/bon/');
         },

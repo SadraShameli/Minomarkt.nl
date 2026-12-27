@@ -1,6 +1,5 @@
 'use client';
 
-import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 import { useFormContext, useFormState, useWatch } from 'react-hook-form';
@@ -23,7 +22,6 @@ interface DetailsPartProps {
     readonly addresses: readonly SavedAddress[];
     readonly className?: string;
     readonly saver: Pick<DetailsSaver, 'choose' | 'saveNow' | 'type'>;
-    readonly waysToConfirm: ConfirmationWays;
 }
 
 interface DetailFieldProps extends Omit<
@@ -58,7 +56,6 @@ export function DetailsPart({
     addresses,
     className,
     saver,
-    waysToConfirm,
 }: DetailsPartProps) {
     const t = useTranslations('checkout.details');
     const common = useTranslations('common');
@@ -133,19 +130,14 @@ export function DetailsPart({
                     />
                 ) : (
                     <p className="col-span-full wrap-anywhere">
-                        {t.rich(
-                            waysToConfirm.confirmsByMail
-                                ? 'confirmation'
-                                : 'news',
-                            {
-                                email: accountEmail,
-                                strong: (words) => (
-                                    <strong className="font-bold" dir="ltr">
-                                        {words}
-                                    </strong>
-                                ),
-                            },
-                        )}
+                        {t.rich('orderedAs', {
+                            email: accountEmail,
+                            strong: (words) => (
+                                <strong className="font-bold" dir="ltr">
+                                    {words}
+                                </strong>
+                            ),
+                        })}
                     </p>
                 )}
             </FieldGroup>

@@ -1,3 +1,4 @@
+import { lowestPrice } from '@minomarkt/money';
 import { coolingOff } from '@minomarkt/shared/cooling-off';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
@@ -94,7 +95,11 @@ function hasStarted({ from }: Offer, now: Date): boolean {
     return from === null || from <= now;
 }
 
-function salePriceOf(offers: readonly Offer[], now: Date): SalePrice {
+function salePriceOf(
+    { requiredCents }: Dish,
+    offers: readonly Offer[],
+    now: Date,
+): SalePrice {
     const running = offers
         .filter((offer) => hasStarted(offer, now))
         .toSorted((one, other) => one.offerCents - other.offerCents);
@@ -111,7 +116,7 @@ function salePriceOf(offers: readonly Offer[], now: Date): SalePrice {
     }
     const { from, offerCents, to } = offer;
     return {
-        salePrice: priceOf(offerCents),
+        salePrice: priceOf(offerCents + requiredCents),
         ...(from &&
             to && {
                 salePriceEffectiveDate: {
@@ -155,7 +160,8 @@ export function buildProduct({
     offers,
     siteAddress,
 }: ProductSource): GoogleProduct {
-    if (dish.priceCents === null) {
+    const priceCents = lowestPrice({ ...dish, offer: null });
+    if (priceCents === null) {
         throw new Error(`Dish ${dish.id} has no price for Google`);
     }
     const onSite = (address: string): string =>
@@ -178,14 +184,14 @@ export function buildProduct({
             ),
             ...(photo !== undefined && { imageLink: photo }),
             link: onSite(`/gerecht/${dish.address}/`),
-            price: priceOf(dish.priceCents),
+            price: priceOf(priceCents),
             productTypes: categories
                 .slice(0, MOST_CATEGORIES)
                 .map(({ name, parentNames }) =>
                     [...parentNames, name].join(' > '),
                 ),
             returns: [returnsOf(dish, categories)],
-            ...salePriceOf(offers, now),
+            ...salePriceOf(dish, offers, now),
             title: cutText(dish.name, LONGEST_TITLE),
         },
     };

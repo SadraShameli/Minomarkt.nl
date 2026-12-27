@@ -94,7 +94,6 @@ export const catalogue: PartRules = {
             '/admin/shop/dishes/export',
             '/admin/shop/local-addresses/:kind/:id',
             '/admin/shop/offers',
-            '/admin/shop/offers/:id',
             '/admin/shop/price-history',
             '/admin/shop/terms',
             '/admin/shop/terms/:id',

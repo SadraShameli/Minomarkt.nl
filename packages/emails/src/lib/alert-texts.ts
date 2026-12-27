@@ -122,7 +122,9 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
                             ? 'de bestelling al was betaald'
                             : 'de bestelling was geannuleerd'
                     }.`,
-                    'De klant krijgt hierover bericht. Je hoeft niets te doen.',
+                    values.tellsCustomer
+                        ? 'De klant krijgt hierover een e-mail. Je hoeft niets te doen.'
+                        : 'De klant krijgt geen bericht. Bel de klant zelf. Je hoeft niets terug te betalen.',
                 ],
             };
         }
@@ -297,6 +299,15 @@ function mailLimitText(limit: MailLimit): AlertText {
                 paragraphs: [
                     `Er zijn ${numberText(MAIL_MONTHS[limit])} meldingen aan de winkel gemaild in ${DAYS_OF_MAIL_MONTH} dagen. Meldingen die je ook in Telegram krijgt, komen voorlopig niet meer per mail.`,
                     'Meldingen over bestellingen en betalingen blijven ook per mail komen.',
+                ],
+            };
+        }
+        case MailMonth.Reviews: {
+            return {
+                title: 'Voorlopig geen vraag om een beoordeling',
+                paragraphs: [
+                    `Er zijn ${numberText(MAIL_MONTHS[limit])} mails met de vraag om een beoordeling verstuurd in ${DAYS_OF_MAIL_MONTH} dagen. De volgende wachten tot er weer ruimte is, of gaan niet meer als dat langer dan een week duurt.`,
+                    'Alle andere mails gaan gewoon door.',
                 ],
             };
         }

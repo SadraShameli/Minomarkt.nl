@@ -1,3 +1,4 @@
+import type { MessagesWay } from '@minomarkt/shared/shapes/order';
 import {
     MessageChannel,
     MessageKind,
@@ -12,7 +13,7 @@ import { hasSmsKind, type Usable } from '~/workflows/messages/channels';
 import type { CustomerOrder } from '~/workflows/orders/read/customer-order';
 
 import type { RefundKind } from './refund-message';
-import type { SendableKind, Way } from './shapes';
+import type { SendableKind } from './shapes';
 
 export type OrderToTellAbout = Pick<
     CustomerOrder,
@@ -93,7 +94,7 @@ export function wayOf(
     kind: SendableKind | typeof MessageKind.OrderNote,
     { email, phone }: Usable,
     smsEnabled: boolean,
-): Way {
+): MessagesWay {
     if (email !== null) {
         return MessageChannel.Email;
     }

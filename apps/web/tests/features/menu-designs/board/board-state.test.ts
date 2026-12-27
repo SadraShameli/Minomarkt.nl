@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+    BOARD_KEYS,
     BOARD_PARSERS,
     chosenValue,
     DownloadPhase,
@@ -33,11 +34,11 @@ const DESIGNS = [
 
 describe('a choice of the menu board', () => {
     it.each([
-        ['dark', 'light', ScreenTheme.Dark],
-        ['light', 'dark', ScreenTheme.Light],
+        ['donker', 'light', ScreenTheme.Dark],
+        ['licht', 'dark', ScreenTheme.Light],
         [null, 'dark', ScreenTheme.Dark],
-        ['blue', 'dark', ScreenTheme.Dark],
-        ['blue', 'green', ScreenTheme.Light],
+        ['blauw', 'dark', ScreenTheme.Dark],
+        ['dark', 'green', ScreenTheme.Light],
         [null, null, ScreenTheme.Light],
     ])('reads %s before %s', (address, memory, theme) => {
         const inAddress =
@@ -56,6 +57,16 @@ describe('a choice of the menu board', () => {
         expect(
             chosenValue(BOARD_PARSERS.print.parse(address), null, PRINT),
         ).toEqual(kinds);
+    });
+
+    it('stands in the address in Dutch', () => {
+        expect(BOARD_PARSERS.theme.serialize(ScreenTheme.Dark)).toBe('donker');
+        expect(BOARD_KEYS).toEqual({
+            print: 'bestand',
+            selection: 'keuze',
+            theme: 'thema',
+            view: 'ontwerp',
+        });
     });
 
     it('leaves the start value out of the address', () => {

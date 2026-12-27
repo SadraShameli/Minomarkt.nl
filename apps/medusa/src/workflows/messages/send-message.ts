@@ -33,10 +33,11 @@ import {
 } from './notification';
 import { readOpenChats } from './open-chats';
 import { readUsable, subjectOf } from './person-message';
+import { isRefused } from './refused';
 import { openContent, type SavedContent, sealContent } from './saved-content';
 import { switchToSms } from './switch-to-sms';
 import { tellNearlyUsed } from './tell-mail-limit';
-import { readPresent, withPresentPickup } from './useful';
+import { readPresent, waitedTooLong, withPresentPickup } from './useful';
 
 const UNKNOWN_FAULT = 'unknown';
 const NO_SENDER = 'no_sender';
@@ -46,6 +47,7 @@ const MINUTES_FOR_ROOM = 60;
 const NotNeeded = {
     Late: 'late',
     PlaceIsOff: 'place_is_off',
+    Refused: 'refused',
     SmsIsOff: 'sms_is_off',
 } as const;
 
@@ -323,8 +325,15 @@ async function trySending(
             return;
         }
         const present = await readPresent(scope, subjectOf(row.subject));
-        if (!messageOf(row).isStillUseful(content.values, present)) {
+        if (
+            !messageOf(row).isStillUseful(content.values, present) ||
+            waitedTooLong(row, present)
+        ) {
             await closeNotNeeded(scope, attempt, NotNeeded.Late);
+            return;
+        }
+        if (await isRefused(scope, row)) {
+            await closeNotNeeded(scope, attempt, NotNeeded.Refused);
             return;
         }
         const sending = await (row.channel === MessageChannel.Telegram

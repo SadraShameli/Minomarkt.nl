@@ -19,10 +19,10 @@ const dish = {
 const stopAddress = '/voorraadmelding/?stop=voorbeeld';
 const review = {
     ...person,
-    againAddress: '/account/opnieuw/?order=1042&key=voorbeeld',
+    againAddress: '/account/opnieuw/?bestelling=1042&code=voorbeeld',
     number: '1042',
-    stopAddress: '/afmelden/?key=voorbeeld',
-    stopAtOnceAddress: '/api/afmelden?key=voorbeeld',
+    stopAddress: '/afmelden/?code=voorbeeld',
+    stopAtOnceAddress: '/api/afmelden?code=voorbeeld',
 };
 const reviewed = [
     {
@@ -50,7 +50,6 @@ export const customerSamples: Samples<MailOrSmsKind> = {
     ],
     [MessageKind.SignInLink]: usual(link),
     [MessageKind.SignInLinkNew]: usual(link),
-    [MessageKind.SignInLinkCheckout]: usual(link),
     [MessageKind.SignInLinkStaff]: usual({}),
     [MessageKind.PasswordReset]: usual(personalLink),
     [MessageKind.EmailConfirm]: usual({

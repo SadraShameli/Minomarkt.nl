@@ -46,11 +46,14 @@ import {
 import { chatMessage, prepareAlert } from './raise-alert';
 import { saveMessages, undoMessages } from './save-messages';
 import { readShopDetails } from './shop-details';
+import { hasMonthRoom } from './tell-mail-limit';
 
 export const MESSAGE_OFF = 'off';
+export const NO_MAIL_ROOM = 'no_mail_room';
 
 export type QueueAnswer =
     | typeof MESSAGE_OFF
+    | typeof NO_MAIL_ROOM
     | typeof MessageResult.NoAddress
     | { readonly id: string };
 
@@ -144,6 +147,7 @@ async function contactFor(
 
 interface Prepared {
     readonly keys: readonly string[];
+    readonly mail: MailOrSmsKind | null;
     readonly messages: readonly NewMessage[];
 }
 
@@ -237,6 +241,11 @@ async function prepareForPerson(
     }
     return {
         keys: smsKind ? [key, keyForKind(key, kind, smsKind)] : [key],
+        mail:
+            route.message.channel === MessageChannel.Email &&
+            route.receiver !== null
+                ? route.message.kind
+                : null,
         messages,
     };
 }
@@ -266,7 +275,7 @@ async function prepareForChat(
         subject,
         values: CHAT_MESSAGES.find(kind).values.parse(values),
     });
-    return { keys: [key], messages: [message] };
+    return { keys: [key], mail: null, messages: [message] };
 }
 
 function isForChat(input: QueueMessageInput): input is ForChat {
@@ -305,6 +314,12 @@ export const queueMessage = createStep(
         const queuedBefore = await readQueued(container, prepared.keys);
         if (queuedBefore !== null) {
             return new StepResponse<QueueAnswer, string[]>(queuedBefore, []);
+        }
+        if (
+            prepared.mail !== null &&
+            !(await hasMonthRoom(container, prepared.mail))
+        ) {
+            return new StepResponse<QueueAnswer, string[]>(NO_MAIL_ROOM, []);
         }
         const added = await saveMessages(step, prepared.messages);
         const answer = await readQueued(container, prepared.keys);

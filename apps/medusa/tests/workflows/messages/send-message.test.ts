@@ -256,6 +256,82 @@ describe('sending', () => {
     });
 });
 
+describe('a mail that its receiver refused while it waited', () => {
+    const PERSON = 'invented-email-key';
+
+    function addWaiting(
+        kind:
+            | 'order_reminder'
+            | 'review_request'
+            | 'stock_alert_back'
+            | 'stock_alert_confirmed',
+        subject = 'order:order_1',
+    ): MessageRow {
+        return addMail({
+            key: `test:${kind}`,
+            kind,
+            last_error: SendFaultName.MailsRefused,
+            person: PERSON,
+            subject,
+            values: sealContent({ shop, sms: null, values: valuesOf(kind) }),
+        });
+    }
+
+    function pickedUp(days: number): void {
+        road.order.state = 'picked_up';
+        road.order.picked_up_at = minutesLater(-days * 24 * 60);
+    }
+
+    it('does not go when it asks for a review', async () => {
+        pickedUp(1);
+        road.refusals.push({ email_key: PERSON, kind: 'review' });
+        const row = addWaiting('review_request');
+        expect(await send()).toBe('not_needed');
+        expect(row).toMatchObject({ last_error: 'refused', values: null });
+        expect(road.provider).not.toHaveBeenCalled();
+    });
+
+    it('does not go when it is a reminder', async () => {
+        road.order.state = 'received';
+        road.bookings.push({
+            ends_at: minutesLater(135),
+            starts_at: minutesLater(120),
+        });
+        road.refusals.push({ email_key: PERSON, kind: 'reminder' });
+        addWaiting('order_reminder');
+        expect(await send()).toBe('not_needed');
+    });
+
+    it.each(['stock_alert_back', 'stock_alert_confirmed'] as const)(
+        'does not go when it is %s of an alert that was stopped',
+        async (kind) => {
+            road.stockAlert.stopped_at = NOW;
+            addWaiting(kind, 'stock_alert:stockal_1');
+            expect(await send()).toBe('not_needed');
+        },
+    );
+
+    it('goes when only another kind was refused', async () => {
+        pickedUp(1);
+        road.refusals.push({ email_key: PERSON, kind: 'reminder' });
+        addWaiting('review_request');
+        expect(await send()).toBe('sent');
+    });
+
+    it('asks for no review when 7 days are over', async () => {
+        pickedUp(8);
+        const row = addWaiting('review_request');
+        expect(await send()).toBe('not_needed');
+        expect(row.last_error).toBe('late');
+    });
+
+    it('asks for a review at once when staff want it later', async () => {
+        pickedUp(20);
+        addWaiting('review_request').last_error = null;
+        expect(await send()).toBe('sent');
+    });
+});
+
 describe('a message that waited while the pickup time changed', () => {
     const EARLIER_TIME = /18:00/;
     const PRESENT_TIME = /18:30/;

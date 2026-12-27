@@ -198,12 +198,14 @@ export const alertSamples: AlertSamples = {
             alert: AlertKind.PaymentSentBack,
             amountCents: 2830,
             cause: SentBackCause.PaidTwice,
+            tellsCustomer: true,
         }),
         named('Geannuleerde bestelling betaald', {
             ...order,
             alert: AlertKind.PaymentSentBack,
             amountCents: 2830,
             cause: SentBackCause.OrderCancelled,
+            tellsCustomer: false,
         }),
     ],
     [AlertKind.PaymentCheck]: [
@@ -442,6 +444,10 @@ export const alertSamples: AlertSamples = {
         named('Meldingen deze maand', {
             alert: AlertKind.MailLimitReached,
             limit: MailMonth.Shop,
+        }),
+        named('Beoordelingen deze maand', {
+            alert: AlertKind.MailLimitReached,
+            limit: MailMonth.Reviews,
         }),
         named('Bijna alles deze maand', {
             alert: AlertKind.MailLimitReached,

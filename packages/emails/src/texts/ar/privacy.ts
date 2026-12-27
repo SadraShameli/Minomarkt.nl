@@ -134,7 +134,6 @@ export const privacy: Translated<typeof source> = {
             receipt_refunded: 'إيصال، أُعيد المبلغ',
             review_request: 'طلب تقييم',
             sign_in_link: 'رابط تسجيل الدخول',
-            sign_in_link_checkout: 'رابط الدخول بعد الطلب',
             sign_in_link_new: 'أنشئ حسابك',
             sign_in_link_staff: 'تسجيل الدخول إلى حسابك',
             stock_alert_back: 'متوفر من جديد',

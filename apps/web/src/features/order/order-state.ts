@@ -1,4 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
+import { confirmationWay } from '@minomarkt/shared/confirmation-way';
 import { timeOf } from '@minomarkt/shared/dates';
 import { isolated } from '@minomarkt/shared/isolated';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -6,6 +7,7 @@ import type { Cents, Moment } from '@minomarkt/shared/shapes/basics';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import type { Locale } from '@minomarkt/shared/values/locale';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import {
     LatePayment,
     OrderState,
@@ -333,27 +335,30 @@ function payInShopText({ openCents }: OrderView, words: OrderWords): string {
     return words.t('texts.payAtPickup', { amount: amountIn(words, openCents) });
 }
 
-export function isConfirmed(
-    { contact }: Pick<OrderView, 'contact'>,
-    { confirmsByMail, confirmsBySms }: ConfirmationWays,
-): boolean {
-    return contact.email ? confirmsByMail : confirmsBySms;
-}
-
-function confirmationText(view: OrderView, { t, ways }: OrderAround): string {
-    if (!isConfirmed(view, ways)) {
+function confirmationText(
+    { messagesBy }: OrderView,
+    { t, ways }: OrderAround,
+): string {
+    const way = confirmationWay(messagesBy, ways);
+    if (way === null) {
         return t('texts.notConfirmed');
     }
     return t(
-        view.contact.email ? 'texts.confirmedByMail' : 'texts.confirmedBySms',
+        way === MessageChannel.Email
+            ? 'texts.confirmedByMail'
+            : 'texts.confirmedBySms',
     );
 }
 
 const receivedText: RowText = (view, around) =>
     `${around.t('texts.received')} ${confirmationText(view, around)}`;
 
-const openPaymentText: RowText = ({ contact }, { t, ways }) =>
-    t(contact.email && ways.confirmsByMail ? 'texts.openByMail' : 'texts.open');
+const openPaymentText: RowText = ({ messagesBy }, { t, ways }) =>
+    t(
+        confirmationWay(messagesBy, ways) === MessageChannel.Email
+            ? 'texts.openByMail'
+            : 'texts.open',
+    );
 
 const failedText: RowText = ({ heldUntil }, { t }) => {
     const unpaid = t('texts.failed');

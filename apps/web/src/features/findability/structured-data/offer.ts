@@ -1,8 +1,6 @@
-import { priceOfPiece, toEuros } from '@minomarkt/money';
+import { toEuros } from '@minomarkt/money';
 import { coolingOff, type CoolingOffLine } from '@minomarkt/shared/cooling-off';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
-import type { ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { CoolingOff } from '@minomarkt/shared/values/order';
 import type { MerchantReturnPolicy, OfferLeaf } from 'schema-dts';
@@ -25,8 +23,6 @@ export const OfferState = {
 
 export type OfferState = (typeof OfferState)[keyof typeof OfferState];
 
-type PricedDish = Pick<Dish, 'choiceGroups' | 'offer' | 'priceCents'>;
-
 interface OfferDetails {
     readonly address: string;
     readonly lines: readonly CoolingOffLine[];
@@ -34,53 +30,6 @@ interface OfferDetails {
     readonly siteAddress: string;
     readonly state: OfferState;
     readonly wasCents: Cents | null;
-}
-
-function lowestOfGroup(
-    group: ChoiceGroup,
-    groups: readonly ChoiceGroup[],
-): Cents {
-    const prices = group.choices
-        .filter(({ available }) => available)
-        .map(({ id, priceCents }) =>
-            groups
-                .filter(
-                    ({ required, shownWhen }) =>
-                        required &&
-                        shownWhen?.groupId === group.id &&
-                        shownWhen.choiceIds.includes(id),
-                )
-                .reduce(
-                    (total, next) => total + lowestOfGroup(next, groups),
-                    priceCents,
-                ),
-        )
-        .toSorted((one, other) => one - other);
-    return prices
-        .slice(0, Math.max(1, group.minimum))
-        .reduce((total, price) => total + price, 0);
-}
-
-export function requiredChoicesCents(
-    groups: readonly ChoiceGroup[],
-): readonly { readonly priceCents: Cents }[] {
-    return groups
-        .filter(({ required, shownWhen }) => required && shownWhen === null)
-        .map((group) => ({ priceCents: lowestOfGroup(group, groups) }));
-}
-
-export function lowestPrice({
-    choiceGroups,
-    offer,
-    priceCents,
-}: PricedDish): Cents | null {
-    const dishCents = offer?.priceCents ?? priceCents;
-    return dishCents === null
-        ? null
-        : priceOfPiece({
-              choices: requiredChoicesCents(choiceGroups),
-              dishCents,
-          });
 }
 
 export function stateOfDish(availability: DishAvailability): OfferState {

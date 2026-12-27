@@ -3,6 +3,7 @@ import { Modules } from '@medusajs/framework/utils';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 
@@ -10,6 +11,7 @@ export interface InventedOrder {
     readonly customerId?: string;
     readonly email?: string;
     readonly firstName?: string;
+    readonly language?: Locale;
     readonly lastName?: string;
     readonly phone?: string;
     readonly placedAt?: Date;
@@ -24,6 +26,7 @@ export async function makeOrder(
         customerId,
         email,
         firstName = 'Noor',
+        language = DEFAULT_LOCALE,
         lastName = 'Verzonnen',
         phone = '',
         placedAt = new Date(),
@@ -47,6 +50,7 @@ export async function makeOrder(
         access_key: `invented-key-${number}`,
         channel: Channel.Site,
         email_key: emailKey ?? null,
+        language,
         order_id: id,
         phone_key: phoneKey ?? null,
         placed_at: placedAt,

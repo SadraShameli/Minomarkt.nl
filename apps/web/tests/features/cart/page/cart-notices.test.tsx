@@ -59,7 +59,7 @@ describe('CartNotices', () => {
     });
 
     it('leads to an order that is not paid', () => {
-        const address = '/afrekenen/bestelling-ontvangen/1042/?key=test';
+        const address = '/afrekenen/bestelling-ontvangen/1042/?code=test';
         expect(text({ openOrder: { address, heldUntil: null } })).toContain(
             'Je hebt deze bestelling nog niet betaald.',
         );
@@ -67,7 +67,7 @@ describe('CartNotices', () => {
             screen
                 .getByRole('link', { name: 'Verder met betalen' })
                 .getAttribute('href'),
-        ).toBe('/afrekenen/bestelling-ontvangen/1042/?key=test');
+        ).toBe('/afrekenen/bestelling-ontvangen/1042/?code=test');
     });
 
     it('says that the points did not come along', () => {

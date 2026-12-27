@@ -41,7 +41,6 @@ export const FilterName = {
     ProductCategory: 'product_category',
     ProductIngredients: 'product_ingredients',
     ProductLabels: 'product_labels',
-    ProductAllergens: 'product_allergens',
     MenuLabel: 'menu_label',
     SiteType: 'site_type',
     BundleSearch: 'bundle_search',

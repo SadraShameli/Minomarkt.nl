@@ -33,7 +33,7 @@ import type { NewMessage } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { findUsedUp, mailLimitAlert } from './mail-month';
-import { isMessageOn } from './message-switches';
+import { isMessageOn, ON_THE_CARD } from './message-switches';
 import { type OpenChat, readOpenChats } from './open-chats';
 import { peopleIn } from './people-in-content';
 import {
@@ -54,12 +54,6 @@ export const AlertPlace = {
 } as const;
 
 export type AlertPlace = (typeof AlertPlace)[keyof typeof AlertPlace];
-
-const ON_THE_CARD: ReadonlySet<AlertKind> = new Set([
-    AlertKind.OrderCancelled,
-    AlertKind.OrderNew,
-    AlertKind.WelcomeTwice,
-]);
 
 export interface AlertSubject extends Subject {
     readonly event?: string;
@@ -88,12 +82,16 @@ export function alertKey(kind: AlertKind, { event, id }: AlertSubject): string {
         .join(':');
 }
 
-function dashboardMessage({ key, kind, now, subject }: Alert): NewMessage {
+export function dashboardKey(kind: AlertKind, subject: AlertSubject): string {
+    return `${alertKey(kind, subject)}:${AlertPlace.Dashboard}`;
+}
+
+function dashboardMessage({ kind, now, subject }: Alert): NewMessage {
     return {
         about: [],
         channel: MessageChannel.Dashboard,
         dueAt: now,
-        key: `${key}:${AlertPlace.Dashboard}`,
+        key: dashboardKey(kind, subject),
         kind,
         person: null,
         place: AlertPlace.Dashboard,

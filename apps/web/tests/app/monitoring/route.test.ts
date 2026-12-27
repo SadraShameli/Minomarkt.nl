@@ -1,48 +1,66 @@
 import { startServerReports } from '@minomarkt/observability/server-sentry';
+import { takeReports } from '@minomarkt/observability/tunnel';
 import { getCurrentScope } from '@sentry/nextjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const OWN = 'https://invented@errors.example.test/1';
+const SITE = 'https://shop.example.test';
 const FORGED = '198.51.100.1';
 const VISITOR = '192.0.2.7';
+const RELEASE = '20261227-invented';
+const OWN_FRAME = {
+    filename: `${SITE}/_next/static/chunks/a1.js`,
+    function: 'draw',
+    lineno: 1,
+};
+const BROKEN = {
+    exception: {
+        values: [{ stacktrace: { frames: [OWN_FRAME] }, type: 'TypeError' }],
+    },
+};
 
 const send =
     vi.fn<
         (address: string | URL, options?: RequestInit) => Promise<Response>
     >();
-
 const readCustomerId = vi.hoisted(() => vi.fn<() => Promise<null | string>>());
 
 vi.mock('~/server/shop', () => ({ readCustomerId }));
 
-let POST: (request: Request) => Promise<Response>;
+let door: (request: Request) => Promise<Response>;
 
-function envelope(dsn: string, type = 'event', more = {}): string {
-    return [{ dsn }, { type }, { platform: 'javascript', ...more }]
+function envelope(more: object = BROKEN, type = 'event', dsn = OWN): string {
+    return [{ dsn }, { type }, more]
         .map((line) => JSON.stringify(line))
         .join('\n');
 }
 
-function report(
-    body = envelope(OWN),
-    bytes = new TextEncoder().encode(body).length,
-    address = VISITOR,
+function post(
+    body: BodyInit = envelope(),
+    headers: Record<string, string> = {},
 ): Promise<Response> {
-    return POST(
-        new Request('https://shop.example.test/monitoring', {
+    return door(
+        new Request(`${SITE}/monitoring`, {
             body,
             headers: {
                 'cf-connecting-ip': FORGED,
-                'content-length': String(bytes),
+                'content-length': String(new Blob([body as string]).size),
                 cookie: 'invented=secret',
-                origin: 'https://shop.example.test',
-                referer: 'https://shop.example.test/?q=secret',
+                host: new URL(SITE).host,
+                origin: SITE,
+                referer: `${SITE}/en/menu/planted?q=secret`,
+                'sec-fetch-site': 'same-origin',
                 'user-agent': 'Invented Browser',
-                'x-forwarded-for': `${FORGED}, ${address}`,
+                'x-forwarded-for': `${FORGED}, ${VISITOR}`,
+                ...headers,
             },
             method: 'POST',
         }),
     );
+}
+
+function postFrom(address: string, body = envelope()): Promise<Response> {
+    return post(body, { 'x-forwarded-for': `${FORGED}, ${address}` });
 }
 
 async function passedOn(): Promise<{ headers: string; items: unknown[] }> {
@@ -56,10 +74,11 @@ async function passedOn(): Promise<{ headers: string; items: unknown[] }> {
 
 beforeEach(async () => {
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', OWN);
+    vi.stubEnv('SENTRY_RELEASE', RELEASE);
     getCurrentScope().setClient(undefined);
     readCustomerId.mockReset().mockResolvedValue(null);
     vi.resetModules();
-    ({ POST } = await import('~/app/monitoring/route'));
+    ({ POST: door } = await import('~/app/monitoring/route'));
     send.mockReset().mockImplementation(() =>
         Promise.resolve(
             new Response('{"id":"invented"}', {
@@ -71,12 +90,14 @@ beforeEach(async () => {
         ),
     );
     vi.stubGlobal('fetch', send);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
     getCurrentScope().setClient(undefined);
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
 });
 
 describe('a report of a visitor', () => {
@@ -85,7 +106,7 @@ describe('a report of a visitor', () => {
     });
 
     it('goes to our own address at Sentry', async () => {
-        const answer = await report();
+        const answer = await post();
 
         expect(answer.status).toBe(200);
         expect(answer.headers.get('x-sentry-rate-limits')).toBe('60:error');
@@ -95,50 +116,103 @@ describe('a report of a visitor', () => {
         );
     });
 
-    it.each([
-        ['who is signed in', () => Promise.resolve('cus_1'), { id: 'cus_1' }],
-        ['nobody without an account', () => Promise.resolve(null), {}],
-        [
-            'nobody when that is unknown',
-            () => Promise.reject(new Error('away')),
-            {},
-        ],
-    ])('names %s, whatever the browser says', async (_, known, person) => {
-        readCustomerId.mockImplementation(known);
-        await report(
-            envelope(OWN, 'event', {
-                message: 'invented words',
-                user: { email: 'a@b.test', id: 'cus_2', ip_address: FORGED },
+    it('says of itself only what the server cannot know better', async () => {
+        await post(
+            envelope({
+                ...BROKEN,
+                environment: 'invented words',
+                message: 'Call 06 00000012',
+                release: 'invented words',
+                tags: { note: 'invented words', program: 'web' },
+                user: { email: 'a@b.test', ip_address: FORGED },
             }),
         );
         const { headers, items } = await passedOn();
 
         expect(items[2]).toEqual({
             contexts: {},
-            message: 'invented words',
-            platform: 'javascript',
-            user: { ...person, ip_address: VISITOR },
+            environment: process.env.NODE_ENV,
+            exception: BROKEN.exception,
+            message: 'Call [number]',
+            release: RELEASE,
+            tags: { door: '/en/menu/*', program: 'browser' },
+            user: { ip_address: VISITOR },
         });
         for (const secret of [FORGED, VISITOR, 'secret']) {
             expect(headers).not.toContain(secret);
         }
     });
 
+    it('keeps the version of a page that was open during a deploy', async () => {
+        await post(envelope({ ...BROKEN, release: '20261226-older' }));
+        const { items } = await passedOn();
+
+        expect(items[2]).toMatchObject({ release: '20261226-older' });
+    });
+
+    it.each([
+        ['who is signed in', 'cus_1', undefined, 'cus_1'],
+        ['for whom the page was made', 'cus_1', 'cus_1', 'cus_1'],
+        ['nobody on a page of somebody else', 'cus_1', 'cus_2', undefined],
+        ['nobody without a login', null, 'cus_2', undefined],
+        ['nobody when the login is unknown', new Error('away'), 'cus_2', null],
+    ])('names %s', async (_, login, claimed, named) => {
+        readCustomerId.mockImplementation(() =>
+            login instanceof Error
+                ? Promise.reject(login)
+                : Promise.resolve(login),
+        );
+        await post(envelope({ ...BROKEN, user: { id: claimed } }));
+        const { items } = await passedOn();
+
+        expect(items[2]).toHaveProperty('user', {
+            ...(named && { id: named }),
+            ip_address: VISITOR,
+        });
+    });
+
+    it.each([
+        ['an extension of the browser', 'chrome-extension://a1/_next/b.js'],
+        ['no code at all', undefined],
+    ])('stays here when it comes from %s', async (_, filename) => {
+        const stacktrace = { frames: [{ ...OWN_FRAME, filename }] };
+        const values = [{ stacktrace, type: 'TypeError' }];
+
+        expect((await post(envelope({ exception: { values } }))).status).toBe(
+            204,
+        );
+        expect(send).not.toHaveBeenCalled();
+    });
+
+    it('stays here when the server has told it already', async () => {
+        const [value] = BROKEN.exception.values;
+        const values = [{ ...value, type: 'TRPCClientError' }];
+
+        expect((await post(envelope({ exception: { values } }))).status).toBe(
+            204,
+        );
+    });
+
     it('keeps times that are times, and names nobody in them', async () => {
-        await report(
-            envelope(OWN, 'span', {
-                items: [
-                    {
-                        attributes: {
-                            'browser.web_vital.lcp.value': { value: 12 },
-                            planted: { value: 'planted' },
+        const text = (value: string) => ({ type: 'string', value });
+        await post(
+            envelope(
+                {
+                    items: [
+                        {
+                            attributes: {
+                                'browser.web_vital.lcp.value': { value: 12 },
+                                planted: text('planted'),
+                                program: text('planted'),
+                            },
+                            name: '/menu/planted',
+                            span_id: 'a1',
                         },
-                        name: '/bestelling/1042',
-                        span_id: 'a1',
-                    },
-                ],
-                version: 2,
-            }),
+                    ],
+                    planted: 'planted',
+                },
+                'span',
+            ),
         );
         const { items } = await passedOn();
 
@@ -150,39 +224,107 @@ describe('a report of a visitor', () => {
                 type: 'span',
             },
             {
+                ingest_settings: {
+                    infer_ip: 'never',
+                    infer_user_agent: 'never',
+                },
                 items: [
                     {
                         attributes: {
                             'browser.web_vital.lcp.value': { value: 12 },
+                            program: text('browser'),
+                            'sentry.environment': text(process.env.NODE_ENV),
                         },
-                        name: '/bestelling/*',
+                        name: '/menu/*',
                         span_id: 'a1',
                     },
                 ],
-                platform: 'javascript',
                 version: 2,
             },
         ]);
     });
 
-    it('lets a recording through as it is, and asks nobody about it', async () => {
-        const recording = envelope(OWN, 'replay_event', { urls: ['/menu/'] });
+    it('has only so many parts', async () => {
+        const items = Array.from({ length: 500 }, () => ({
+            attributes: {},
+            name: '/[a]',
+        }));
+        const [head = '', about = '', said = ''] = envelope(
+            { items },
+            'span',
+        ).split('\n');
+        await post([head, about, said, about, said].join('\n'));
+        const { items: times } = await passedOn();
+        expect(times).toHaveLength(3);
+        expect(times[2]).toMatchObject({ items: { length: 100 } });
 
-        expect((await report(recording)).status).toBe(200);
-        expect((await passedOn()).items).toEqual(
-            recording.split('\n').map((line): unknown => JSON.parse(line)),
+        send.mockClear();
+        const errors = Array.from({ length: 50 }, () =>
+            envelope().split('\n').slice(1),
         );
-        expect(readCustomerId).not.toHaveBeenCalled();
+        await post([head, ...errors.flat()].join('\n'));
+        expect((await passedOn()).items).toHaveLength(21);
+    });
+});
+
+describe('a recording', () => {
+    const data = new Uint8Array([123, 10, 0, 255, 10, 7]);
+
+    function recording(length = data.length, after = ''): Blob {
+        const lines = [
+            { dsn: OWN },
+            { type: 'replay_event' },
+            { replay_id: 'a1', user: { id: 'cus_2' } },
+            { length, type: 'replay_recording' },
+        ].map((line) => JSON.stringify(line));
+        return new Blob([`${lines.join('\n')}\n`, data, after]);
+    }
+
+    beforeEach(() => {
+        startServerReports(OWN);
     });
 
-    it('passes nothing on that is no error, time or recording', async () => {
-        expect((await report(envelope(OWN, 'feedback'))).status).toBe(204);
+    it('goes on byte for byte, but names only whom the server knows', async () => {
+        readCustomerId.mockResolvedValue('cus_1');
+        expect((await post(recording())).status).toBe(200);
+        const sent = new Uint8Array(
+            await new Response(send.mock.calls[0]?.[1]?.body).arrayBuffer(),
+        );
+
+        expect(sent.slice(-data.length)).toEqual(data);
+        const event = new TextDecoder().decode(sent).split('\n').at(2);
+        expect(JSON.parse(event ?? '')).toEqual({
+            replay_id: 'a1',
+            user: { ip_address: VISITOR },
+        });
+    });
+
+    it('brings nothing else along', async () => {
+        const more = `\n${envelope().split('\n').slice(1).join('\n')}`;
+
+        expect((await post(recording(data.length, more))).status).toBe(400);
+        expect((await post(recording(3))).status).toBe(400);
+        expect(send).not.toHaveBeenCalled();
+    });
+
+    it('may be larger than another report', async () => {
+        const large = { 'content-length': String(1024 ** 2) };
+        expect((await post(recording(), large)).status).toBe(200);
+        expect(
+            (await post(envelope({ message: 'a'.repeat(200_000) }))).status,
+        ).toBe(413);
+    });
+
+    it('stays here where a site has none', async () => {
+        door = takeReports();
+
+        expect((await post(recording())).status).not.toBe(200);
         expect(send).not.toHaveBeenCalled();
     });
 });
 
 describe('many reports', () => {
-    const times = envelope(OWN, 'span', { items: [] });
+    const times = envelope({ items: [] }, 'span');
 
     beforeEach(() => {
         vi.useFakeTimers({ toFake: ['Date'] });
@@ -193,35 +335,52 @@ describe('many reports', () => {
         vi.useRealTimers();
     });
 
-    it('of one visitor stop for a minute, and never stop another', async () => {
-        for (let sent = 0; sent < 30; sent += 1) await report(times);
-        const refused = await report(times);
-        expect(refused.status).toBe(429);
-        expect(refused.headers.get('retry-after')).toBe('60');
-        expect((await report(times, undefined, '192.0.2.8')).status).toBe(200);
-
-        vi.advanceTimersByTime(60_000);
-        expect((await report(times)).status).toBe(200);
-        expect(send).toHaveBeenCalledTimes(32);
-    });
-
-    it('of all visitors together stop too', async () => {
-        for (let sent = 0; sent < 300; sent += 1) {
-            await report(times, undefined, `192.0.2.${sent}`);
+    async function postMany(
+        count: number,
+        address: (sent: number) => string,
+        body = times,
+    ): Promise<void> {
+        for (let sent = 0; sent < count; sent += 1) {
+            await postFrom(address(sent), body);
         }
+    }
 
-        expect((await report(times, undefined, 'late')).status).toBe(429);
+    it.each([
+        ['one address', () => VISITOR],
+        ['one network', (sent: number) => `2001:db8:1:2:${sent}::1`],
+        ['one short network', (sent: number) => `2001:db8::${sent}`],
+    ])(
+        'from %s stop for a minute, and never stop another',
+        async (_, address) => {
+            await postMany(30, address);
+            const refused = await postFrom(address(31), times);
+            expect(refused.status).toBe(429);
+            expect(refused.headers.get('retry-after')).toBe('60');
+            expect((await postFrom('192.0.2.8', times)).status).toBe(200);
+
+            vi.advanceTimersByTime(60_000);
+            expect((await postFrom(address(32), times)).status).toBe(200);
+            expect(send).toHaveBeenCalledTimes(32);
+        },
+    );
+
+    it('of all visitors together stop too, and the log says so', async () => {
+        await postMany(300, (sent) => `192.0.2.${sent}`);
+
+        expect((await postFrom('late', times)).status).toBe(429);
+        expect((await postFrom('later', times)).status).toBe(429);
         expect(send).toHaveBeenCalledTimes(300);
+        expect(console.warn).toHaveBeenCalledOnce();
     });
 
     it('of errors use up only a part of the month in a day', async () => {
         for (let minute = 0; minute < 3; minute += 1) {
-            for (let sent = 0; sent < 25; sent += 1) await report();
+            await postMany(25, () => VISITOR, envelope());
             vi.advanceTimersByTime(60_000);
         }
 
         expect(send).toHaveBeenCalledTimes(50);
-        expect((await report(times)).status).toBe(200);
+        expect((await post(times)).status).toBe(200);
     });
 });
 
@@ -235,10 +394,22 @@ describe('a Sentry that never answers', () => {
         vi.useRealTimers();
     });
 
+    it('holds no more than twenty reports in memory', async () => {
+        send.mockImplementation(() => new Promise(() => undefined));
+        const answers = Array.from({ length: 25 }, () => post());
+        await vi.advanceTimersByTimeAsync(5000);
+        const statuses = await Promise.all(
+            answers.map(async (answer) => (await answer).status),
+        );
+
+        expect(send).toHaveBeenCalledTimes(20);
+        expect(statuses.filter((status) => status === 429)).toHaveLength(5);
+    });
+
     it('holds a visitor, and so the end of the site, for five seconds', async () => {
         send.mockImplementation(() => new Promise(() => undefined));
         const answered = vi.fn<(status: number) => void>();
-        void report().then(({ status }) => {
+        void post().then(({ status }) => {
             answered(status);
         });
 
@@ -259,18 +430,30 @@ describe('nothing goes to Sentry', () => {
         startServerReports(OWN);
         vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', '');
 
-        expect((await report()).status).toBe(404);
+        expect((await post()).status).toBe(404);
     });
 
     it('before the reports of the server have started', async () => {
-        expect((await report()).status).toBe(404);
+        expect((await post()).status).toBe(404);
     });
 
     it('for the address of somebody else', async () => {
         startServerReports(OWN);
-        const other = envelope('https://other@errors.example.test/2');
+        const other = 'https://other@errors.example.test/2';
 
-        expect((await report(other)).status).toBe(403);
+        expect((await post(envelope(BROKEN, 'event', other))).status).toBe(403);
+    });
+
+    it.each([
+        ['another site', { origin: 'https://other.example.test' }],
+        ['another site by its own word', { 'sec-fetch-site': 'cross-site' }],
+        ['no page', { origin: 'null' }],
+    ])('from %s, and it is not even read', async (_, headers) => {
+        startServerReports(OWN);
+        const read = vi.spyOn(Request.prototype, 'arrayBuffer');
+
+        expect((await post(envelope(), headers)).status).toBe(403);
+        expect(read).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -278,21 +461,15 @@ describe('nothing goes to Sentry', () => {
         [1024 ** 2 + 1, 413],
     ])('with a length of %s', async (bytes, status) => {
         startServerReports(OWN);
+        const headers = { 'content-length': String(bytes) };
 
-        expect((await report(undefined, bytes)).status).toBe(status);
-    });
-
-    it('of more than 200 kB that is no recording', async () => {
-        startServerReports(OWN);
-        const long = envelope(OWN, 'event', { message: 'a'.repeat(200_000) });
-
-        expect((await report(long)).status).toBe(413);
+        expect((await post(envelope(), headers)).status).toBe(status);
     });
 
     it('when it cannot be read', async () => {
         startServerReports(OWN);
         const broken = `${JSON.stringify({ dsn: OWN })}\n{"type":"event"}\n{`;
 
-        expect((await report(broken)).status).toBe(400);
+        expect((await post(broken)).status).toBe(400);
     });
 });

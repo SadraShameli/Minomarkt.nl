@@ -68,9 +68,7 @@ test('2.2 who has no password is mailed a link to choose one', async ({
     await account.button('Stuur de link').click();
     await expect(
         page.getByText(
-            said(
-                'We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.',
-            ),
+            said('Klik op de link in de e-mail om je wachtwoord te kiezen.'),
         ),
     ).toBeVisible();
     await account.open(

@@ -3,13 +3,18 @@ import {
     inventBooking,
     inventChange,
     inventFacts,
+    inventPayment,
     inventRecord,
     inventRefund,
     inventTerm,
     ORDER,
 } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
-import { OrderState } from '@minomarkt/shared/values/order';
+import {
+    OrderState,
+    PaymentOutcome,
+    RefundPurpose,
+} from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -63,12 +68,12 @@ function buttonsOf(state: OrderState, now = BEFORE): string[] {
 
 describe('the card of an open order', () => {
     it('says that a customer who gets no messages must be called', () => {
-        const textFor = (getsMessages: boolean) =>
+        const textFor = (messagesBy: OrderForStaff['messagesBy']) =>
             toText(
-                cardOf(orderIn(OrderState.Received, { getsMessages }), BEFORE),
+                cardOf(orderIn(OrderState.Received, { messagesBy }), BEFORE),
             );
-        expect(textFor(false)).toContain('De klant krijgt geen berichten.');
-        expect(textFor(true)).not.toContain('krijgt geen berichten');
+        expect(textFor(null)).toContain('De klant krijgt geen berichten.');
+        expect(textFor('email')).not.toContain('krijgt geen berichten');
     });
 
     it('names the language of a customer who does not read Dutch', () => {
@@ -201,7 +206,44 @@ describe('a finished order', () => {
             { money: { refunds: [inventRefund()] } },
             at('18:00'),
         );
-        expect(toText(cardOf(order, AFTER))).toMatch(/5,45 terugbetaald/);
+        expect(toText(cardOf(order, AFTER))).toMatch(
+            /5,45 terugbetaald, .*5,45 blijft over/,
+        );
+    });
+
+    it('names the difference after a change by itself', () => {
+        const purpose = RefundPurpose.Difference;
+        const order = orderIn(
+            OrderState.PickedUp,
+            { money: { refunds: [inventRefund({ purpose })] } },
+            at('18:00'),
+        );
+        expect(toText(cardOf(order, AFTER))).toMatch(
+            /5,45 terugbetaald na een wijziging/,
+        );
+    });
+
+    it('is silent about a second payment that went back', () => {
+        const second = inventPayment({
+            id: 'molpay_two',
+            outcome: PaymentOutcome.PaidBack,
+        });
+        const order = orderIn(
+            OrderState.PickedUp,
+            {
+                money: {
+                    online: [inventPayment(), second],
+                    refunds: [
+                        inventRefund({
+                            amount_cents: 1090,
+                            mollie_payment_id: second.id,
+                        }),
+                    ],
+                },
+            },
+            at('18:00'),
+        );
+        expect(toText(cardOf(order, AFTER))).not.toContain('terugbetaald');
     });
 });
 

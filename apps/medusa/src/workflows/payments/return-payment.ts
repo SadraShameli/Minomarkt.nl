@@ -8,11 +8,19 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { SentBackCause } from '@minomarkt/emails/lib/alerts';
-import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    AlertKind,
+    MessageChannel,
+    MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { readSettings } from '~/modules/system/settings/read';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
+import { dashboardKey } from '~/workflows/messages/raise-alert';
 import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
 import { readMessageOrder } from '~/workflows/orders/order-messages';
 import { readRefundRecord } from '~/workflows/refunds/refund-shares';
@@ -23,14 +31,31 @@ import {
     type SentRefund,
 } from '~/workflows/refunds/send-refund';
 
+interface ReturnToTell {
+    readonly orderId: string;
+    readonly refundId: string;
+}
+
+function subjectOf({ orderId, refundId }: ReturnToTell) {
+    return { type: SubjectType.Order, id: orderId, event: refundId };
+}
+
+export function keyOfToldReturn(returned: ReturnToTell): string {
+    return dashboardKey(AlertKind.PaymentSentBack, subjectOf(returned));
+}
+
 const readReturn = createStep(
     'read-returned-payment',
     async ({ orderId, refundId }: ReturnToTell, { container }) => {
         const refund = await readRefundRecord(container, refundId);
         const { customer } = await readMessageOrder(container, orderId);
+        const [{ kinds }, way] = await Promise.all([
+            readSettings(SettingGroup.Messages),
+            readMessagesWay(container, customer.contact),
+        ]);
         const alert: OrderAlert = {
             kind: AlertKind.PaymentSentBack,
-            subject: { type: SubjectType.Order, id: orderId, event: refundId },
+            subject: subjectOf({ orderId, refundId }),
             values: {
                 alert: AlertKind.PaymentSentBack,
                 orderId,
@@ -40,6 +65,9 @@ const readReturn = createStep(
                     customer.state === OrderState.Cancelled
                         ? SentBackCause.OrderCancelled
                         : SentBackCause.PaidTwice,
+                tellsCustomer:
+                    way === MessageChannel.Email &&
+                    kinds[MessageKind.PaymentReturned],
             },
         };
         return new StepResponse({
@@ -62,11 +90,6 @@ const readReturn = createStep(
         });
     },
 );
-
-interface ReturnToTell {
-    readonly orderId: string;
-    readonly refundId: string;
-}
 
 const tellReturn = createWorkflow(
     'return-payment',

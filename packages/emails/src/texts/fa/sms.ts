@@ -13,7 +13,7 @@ export const sms: Translated<typeof source> = {
     moment: '{day} ساعت {time}',
     noMoment: 'هنوز مشخص نشده',
     note: 'پیام {shop} درباره سفارش {number}:',
-    noteRest: '... برای ادامه تماس بگیرید: ⁦{phone}⁩',
+    noteRest: '... برای شنیدن بقیهٔ پیام با ما تماس بگیرید: ⁦{phone}⁩',
     ready: 'سفارش {number} در {shop} آماده تحویل است.',
     unpaid: 'سفارش {number} لغو شد چون پرداخت انجام نشد. پولی کم نشده است.',
 };

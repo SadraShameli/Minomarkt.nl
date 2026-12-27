@@ -7,8 +7,8 @@ export const payments = {
     },
     link: {
         changed:
-            'Je bestelling is gewijzigd. Betaal het verschil via onderstaande link of bij het "afhalen": ',
-        text: 'Er is een bestelling voor je aangemaakt. Betaal via onderstaande link wanneer je er klaar voor "bent": ',
+            'Je bestelling is gewijzigd. Betaal het verschil via onderstaande link of bij het afhalen:',
+        text: 'Er is een bestelling voor je aangemaakt. Betaal via onderstaande link wanneer je er klaar voor bent:',
     },
     onHold: 'We hebben je bestelling ontvangen en verwerken deze zodra de betaling is bevestigd.',
     partRefunded: {
@@ -23,7 +23,7 @@ export const payments = {
     refunded: {
         subject: 'Je bestelling {number} bij {shop} is terugbetaald',
         text: 'Je bestelling is terugbetaald. Hieronder vind je de details.',
-        title: 'Bestelling "terugbetaald": {number}',
+        title: 'Bestelling terugbetaald: {number}',
     },
     returned: {
         subject: 'We betalen {amount} aan je terug',

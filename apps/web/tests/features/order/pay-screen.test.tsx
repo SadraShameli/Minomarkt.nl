@@ -20,7 +20,8 @@ import { ORDER_EXAMPLES } from './order-examples';
 import { orderWordsIn } from './order-words-in';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
-const PRIVATE_PAGE = '/afrekenen/bestelling-ontvangen/1001/?key=invented-key-1';
+const PRIVATE_PAGE =
+    '/afrekenen/bestelling-ontvangen/1001/?code=invented-key-1';
 
 const { submitPayment } = vi.hoisted(() => ({
     submitPayment: vi.fn<(sent: SentPayment) => Promise<PaymentAnswer>>(),

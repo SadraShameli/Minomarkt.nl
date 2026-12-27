@@ -11,6 +11,7 @@ import {
     EmptyTitle,
 } from '~/components/ui/empty';
 import { Skeleton } from '~/components/ui/skeleton';
+import { useSaidWaiting } from '~/lib/moving';
 
 import { BoardPanel } from './board-panel';
 import type { WholeBoardProps } from './whole-board';
@@ -18,14 +19,11 @@ import type { WholeBoardProps } from './whole-board';
 const WAITING_CARDS = [1, 2] as const;
 
 function WaitingBoard() {
-    const waiting = useTranslations('common')('wait');
     const t = useTranslations('menuBoard');
+    useSaidWaiting();
 
     return (
         <BoardPanel aria-busy>
-            <span className="sr-only noscript:hidden" role="status">
-                {waiting}
-            </span>
             <p className="not-noscript:hidden">{t('withoutScripts')}</p>
             <div
                 aria-hidden

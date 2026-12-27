@@ -17,6 +17,7 @@ const DISH: PricedDish = {
     offer: null,
     priceCents: 950,
     priceFrom: false,
+    requiredCents: 0,
     unit: DishUnit.Piece,
 };
 
@@ -48,6 +49,15 @@ describe('DishPrice', () => {
 
     it('says "vanaf" when the price depends on a choice', () => {
         expect(textOf({ priceFrom: true })).toBe('vanaf €9,50');
+    });
+
+    it('counts a required choice that costs money', () => {
+        const offer = { endsAt: null, priceCents: 800, wasCents: 950 };
+
+        expect(textOf({ requiredCents: 100 })).toBe('€10,50');
+        expect(textOf({ offer, priceFrom: true, requiredCents: 100 })).toBe(
+            'vanaf Oorspronkelijke prijs: €10,50 €9,00',
+        );
     });
 
     it('shows an offer with the old price for a screen reader', () => {

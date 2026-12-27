@@ -5,6 +5,7 @@ import {
     changeAmounts,
     type Discount,
     DiscountKind,
+    lineAmountsOf,
     pointsEarned,
     priceOfPiece,
     refundAmounts,
@@ -52,6 +53,7 @@ import {
     type PackageForSale,
 } from '~/workflows/cart/package-lines';
 import type { CartRow } from '~/workflows/cart/read-cart';
+import { owedDifference } from '~/workflows/place/read-order-money';
 import { totalPerCode } from '~/workflows/refunds/coded-lines';
 
 import type { LineOnOrder, OrderToChange } from './order-to-change';
@@ -418,11 +420,7 @@ function discountsOf(
     const rows = lines.map((line) => cartRowOf(line, facts));
     return order.discountsAsAdded.map((name) => {
         if (name === POINTS_DISCOUNT) {
-            return {
-                isOnOrder: true,
-                kind: POINTS_DISCOUNT,
-                points: order.pointsSpent,
-            };
+            return { kind: POINTS_DISCOUNT, points: order.pointsSpent };
         }
         const coupon = order.coupons.find(({ code }) => code === name);
         const discount: Discount =
@@ -502,14 +500,8 @@ function amountsBefore({
     pointsSpent,
 }: OrderToChange): Amounts {
     const lines = allLines.map(
-        ({
-            dishId: _dishId,
-            packageKey: _packageKey,
-            refunded: _refunded,
-            refundedCoupons: _refundedCoupons,
-            refundedPieces: _refundedPieces,
-            ...line
-        }) => line,
+        ({ dishId: _dishId, packageKey: _packageKey, ...line }) =>
+            lineAmountsOf(line),
     );
     const total = sumColumns(lines);
     return {
@@ -618,15 +610,15 @@ function previewLines(
 }
 
 function refundsAfter(
-    { differenceOnTheWayCents, money }: OrderToChange,
+    { money }: OrderToChange,
     differenceCents: number,
 ): ChangePreview['refunds'] {
     const owedCents = Math.min(
         money.leftToRefundCents,
-        Math.max(
-            0,
-            -(money.openCents + differenceCents) - differenceOnTheWayCents,
-        ),
+        owedDifference({
+            ...money,
+            openCents: money.openCents + differenceCents,
+        }),
     );
     if (owedCents === 0) {
         return [];
@@ -636,6 +628,7 @@ function refundsAfter(
         owedCents,
         paymentsNewestFirst: money.paymentsNewestFirst,
         target: { amountCents: owedCents, what: RefundWhat.Amount },
+        triedLines: [],
     });
     return parts.map(({ amountCents, paymentId }) => ({
         amountCents,

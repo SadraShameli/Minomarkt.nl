@@ -39,9 +39,3 @@ export function piecesLeft({
 }: Pick<OrderLine, 'pieces' | 'refundedPieces'>): number {
     return Math.max(0, pieces - refundedPieces);
 }
-
-export function netPerPiece(line: OrderLine): number {
-    const left = piecesLeft(line);
-    const net = line.amounts.reduce((sum, { netCents }) => sum + netCents, 0);
-    return left === 0 ? 0 : Math.round((net - line.refunded.netCents) / left);
-}

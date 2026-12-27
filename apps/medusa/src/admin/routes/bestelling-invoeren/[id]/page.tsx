@@ -13,6 +13,7 @@ import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import type { OrderForStaff, OrderLine } from '@minomarkt/shared/shapes/order';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { ChangePreview } from '@minomarkt/shared/shapes/refund';
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -251,6 +252,7 @@ function Change({
         tellCustomer,
     } = useChange(order, () => void navigate(`/orders/${order.id}`));
     const { added, changed, payDifference } = draft;
+    const hasMail = order.messagesBy === MessageChannel.Email;
     const mustChooseWay =
         preview !== null &&
         preview.differenceCents > 0 &&
@@ -332,7 +334,7 @@ function Change({
                         <div className="flex items-center gap-x-3">
                             <Checkbox
                                 checked={tellCustomer}
-                                disabled={order.contact.email === null}
+                                disabled={!hasMail}
                                 id={id}
                                 onCheckedChange={(isOn) =>
                                     setTellCustomer(isOn === true)
@@ -342,7 +344,7 @@ function Change({
                                 {t('entry.tellCustomer')}
                             </Label>
                         </div>
-                        {order.contact.email === null && (
+                        {!hasMail && (
                             <Text size="small">{t('entry.needsEmail')}</Text>
                         )}
                         <Button

@@ -72,6 +72,19 @@ export const OrderLine = z.object({
 });
 export type OrderLine = z.infer<typeof OrderLine>;
 
+export const MessagesWay = z
+    .enum([MessageChannel.Email, MessageChannel.Sms])
+    .nullable();
+export type MessagesWay = z.infer<typeof MessagesWay>;
+
+export const RemovedDish = OrderLine.pick({
+    id: true,
+    name: true,
+    amounts: true,
+    refunded: true,
+});
+export type RemovedDish = z.infer<typeof RemovedDish>;
+
 export const OrderReceipt = z.object({
     id: Id,
     kind: z.enum(DocumentKind),
@@ -100,9 +113,11 @@ const shared = {
     way: z.enum(WayToPay),
     method: z.enum(PayMethod).nullable(),
     lines: z.array(OrderLine),
+    removedDishes: z.array(RemovedDish).default([]),
     amounts: Amounts,
     pickup: z.nullable(ChosenTime),
     contact: Contact,
+    messagesBy: MessagesWay.default(null),
     collector: z.object({ name: z.string(), phone: z.string() }).nullable(),
     placedAt: Moment,
     receivedAt: Moment.nullable(),
@@ -255,12 +270,11 @@ export const OrderForStaff = z.object({
     enteredBy: NamedPerson.nullable(),
     origin: OrderOrigin,
     language: StoredLocale,
-    marketingRefused: z.boolean(),
-    getsMessages: z.boolean(),
     allergensToAvoid: z.array(Term),
     linesToAvoid: z.array(Id),
     toCollectCents: Cents,
     leftToRefundCents: Cents,
+    nextPieceCents: z.record(Id, Cents).default({}),
     payments: z.array(
         z.object({
             id: Id,

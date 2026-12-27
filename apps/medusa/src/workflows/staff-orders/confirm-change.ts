@@ -10,6 +10,7 @@ import {
     type OrderForStaff,
 } from '@minomarkt/shared/shapes/order';
 import type { ChangePreview } from '@minomarkt/shared/shapes/refund';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
@@ -17,6 +18,10 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf } from '~/modules/staff/access/log';
+import {
+    requireMailOn,
+    requireUsableEmail,
+} from '~/workflows/messages/require-mail';
 import { changeContact } from '~/workflows/orders/change-contact';
 import { changeOrder } from '~/workflows/orders/change-order';
 import { previewChange } from '~/workflows/orders/preview-change';
@@ -25,7 +30,7 @@ import { orRefuse } from '~/workflows/orders/staff-step';
 import { refuseOrder } from '~/workflows/place/change-state';
 
 import { changeMoneyText, lostPackageTexts, needsNewLink } from './change-text';
-import { type Asker, askThenDo, Confirmed, requireEmail } from './confirmation';
+import { type Asker, askThenDo, Confirmed } from './confirmation';
 import { findRecord } from './read/find-record';
 import { readOrder } from './read/read-order';
 import { ChangeWork } from './shapes';
@@ -126,8 +131,13 @@ async function linesOf(
     if (preview.key !== change.previewKey) {
         return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
     }
-    if (change.tellCustomer || needsNewLink(preview, state)) {
-        requireEmail((await readOrder(scope, orderId)).contact.email);
+    const isLinkNeeded = needsNewLink(preview, state);
+    if (change.tellCustomer || isLinkNeeded) {
+        const { contact } = await readOrder(scope, orderId);
+        await requireUsableEmail(scope, contact.email);
+    }
+    if (isLinkNeeded) {
+        await requireMailOn(MessageKind.PaymentLink);
     }
     return [
         `Het totaal wordt ${amountText(preview.new.total.netCents)} (was ${amountText(preview.old.total.netCents)}).`,

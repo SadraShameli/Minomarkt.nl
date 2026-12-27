@@ -1,3 +1,4 @@
+import { requiredChoicesCents } from '@minomarkt/money';
 import type { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
 import type { Choice, ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import {
@@ -71,6 +72,7 @@ export function sampleDish(id: string, changes: Partial<Dish> = {}): Dish {
         preorder: null,
         priceCents: 1000,
         priceFrom: false,
+        requiredCents: requiredChoicesCents(changes.choiceGroups ?? []),
         productNumber: null,
         rating: null,
         relatedButton: null,
@@ -110,6 +112,7 @@ export function samplePackage(changes: Partial<Package> = {}): Package {
         price: { rule: PriceRule.Sum },
         priceCents: 3000,
         salesRank: null,
+        requiredCents: 0,
         savingCents: 0,
         searchDescription: '',
         searchTitle: '',

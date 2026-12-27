@@ -9,6 +9,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { problemInLanguage } from '~/workflows/menu/problem-in-language';
 import { languageOfOrder } from '~/workflows/messages/language-of';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
 import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
@@ -65,7 +66,10 @@ export async function viewOfOrder(
         languageOfOrder(scope, orderId),
         readCustomerOrder(scope, orderId),
     ]);
-    const order = await asCustomerRead(scope, orderId, dutch);
+    const [order, messagesBy] = await Promise.all([
+        asCustomerRead(scope, orderId, dutch),
+        readMessagesWay(scope, dutch.contact),
+    ]);
     const possible = await Promise.all(
         Object.entries(order.possible).map(
             async ([action, answer]) =>
@@ -86,6 +90,7 @@ export async function viewOfOrder(
     );
     return OrderView.parse({
         ...order,
+        messagesBy,
         possible: Object.fromEntries(possible),
     });
 }

@@ -25,7 +25,7 @@ export const payments: Translated<typeof source> = {
     refunded: {
         subject: 'Zwrot za zamówienie {number} w {shop}',
         text: 'Zwróciliśmy Ci pieniądze za zamówienie. Szczegóły znajdziesz poniżej.',
-        title: 'Zwrot za zamówienie {number}',
+        title: 'Zwróciliśmy pieniądze za zamówienie {number}',
     },
     returned: {
         subject: 'Zwracamy Ci {amount}',

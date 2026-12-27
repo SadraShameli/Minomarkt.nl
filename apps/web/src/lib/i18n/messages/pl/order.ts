@@ -66,7 +66,7 @@ export const order: Translated<typeof source> = {
         copied: 'Skopiowano',
         copy: 'Kopiuj link',
         selected: 'Zaznaczono',
-        text: 'Nie wyślemy Ci potwierdzenia. Pod tym linkiem zawsze sprawdzisz, co z Twoim zamówieniem. Zachowaj go i nie udostępniaj: kto ma link, ten widzi zamówienie. Jeśli coś się zmieni, zadzwonimy.',
+        text: 'Nie wyślemy Ci potwierdzenia. Pod tym linkiem zawsze sprawdzisz, co z Twoim zamówieniem. Zachowaj go i nie udostępniaj: kto ma link, ten widzi zamówienie. Jeśli coś się zmieni, damy Ci znać.',
     },
     pay: {
         button: {
@@ -127,8 +127,12 @@ export const order: Translated<typeof source> = {
         refund: 'Zobacz potwierdzenie zwrotu',
     },
     refunds: {
+        difference: 'Zwrócona różnica po zmianie',
+        differenceOnItsWay: 'Różnica po zmianie, w drodze do Ciebie',
         done: 'Zwrócono',
+        left: 'Razem po zwrocie',
         onItsWay: 'Zwrot w drodze',
+        removed: '{name} (usunięto z zamówienia)',
     },
     steps: {
         done: 'Gotowe',

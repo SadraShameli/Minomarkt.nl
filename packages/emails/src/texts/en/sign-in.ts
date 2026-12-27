@@ -11,7 +11,5 @@ export const signIn: Translated<typeof source> = {
         'Welcome! Click the button below to create your account. You’ll be signed in right away.',
     newTitle: 'Create your account',
     text: 'Click the button below to sign in to your account at {shop}.',
-    textAfterOrder:
-        'Welcome! We’ve created an account for you. Click the button below to sign in.',
     title: 'Your sign-in link',
 };

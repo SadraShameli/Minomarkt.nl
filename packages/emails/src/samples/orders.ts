@@ -297,6 +297,7 @@ function paidOrder({
         way: WayToPay.Online,
         method: PayMethod.Ideal,
         lines,
+        removedDishes: [],
         amounts: counted,
         pickup: PICKUP,
         contact: {
@@ -321,8 +322,8 @@ export function inventOrder(
         ...paidOrder(change),
         note: '',
         paidAt: PAID_AT,
-        address: '/afrekenen/bestelling-ontvangen/1042/?key=voorbeeld',
-        againAddress: '/account/opnieuw/?order=1042&key=voorbeeld',
+        address: '/afrekenen/bestelling-ontvangen/1042/?code=voorbeeld',
+        againAddress: '/account/opnieuw/?bestelling=1042&code=voorbeeld',
         ...change,
     };
 }

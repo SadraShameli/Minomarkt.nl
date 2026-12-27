@@ -125,6 +125,10 @@ export function makeFinder(parts: readonly PartRules[]): FindRule {
 
 export const RULES = PARTS.flatMap(({ rules }) => rules);
 
+export const ADDRESS_WORDS: readonly string[] = [
+    ...new Set(RULES.flatMap(({ address }) => address.split('/'))),
+].filter((part) => part !== '' && !part.startsWith(PARAMETER));
+
 export const LAYOUTS = PARTS.flatMap(({ layouts = [] }) => layouts);
 
 export const findRule = makeFinder(PARTS);

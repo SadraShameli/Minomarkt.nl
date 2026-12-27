@@ -19,7 +19,7 @@ vi.mock('~/server/shop', () => shop);
 
 const ORDERED = {
     code: ProblemCode.CartAlreadyOrdered,
-    values: { address: '/afrekenen/bestelling-ontvangen/1042/?key=secret' },
+    values: { address: '/afrekenen/bestelling-ontvangen/1042/?code=secret' },
 };
 const BUSY = { code: ProblemCode.Busy, values: {} };
 

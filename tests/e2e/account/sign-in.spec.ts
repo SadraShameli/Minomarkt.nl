@@ -126,7 +126,7 @@ test('1.10 who came from the checkout goes back to it', async ({
     await account.choosePassword(MessageKind.PasswordReset, email, password);
     await account.open();
     await account.signOut();
-    await account.open('/account/?mino_return=checkout');
+    await account.open('/account/?terug=afrekenen');
     await account.button('Liever inloggen met een wachtwoord?').click();
     await account.email.fill(email);
     await account.passwordField().fill(password);
@@ -200,7 +200,7 @@ test('signing in works with the keyboard alone', async ({ messages, page }) => {
     await page.keyboard.type(email);
     await page.keyboard.press('Enter');
     await expect(
-        page.getByRole('heading', { name: said('E-mail verzonden') }),
+        page.getByRole('heading', { name: said('Kijk in je e-mail') }),
     ).toBeVisible();
 });
 

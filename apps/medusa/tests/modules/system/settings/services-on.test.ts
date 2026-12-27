@@ -42,6 +42,15 @@ describe('SMS', () => {
 });
 
 describe('the confirmation of an order', () => {
+    it('also goes out as the short mail', async () => {
+        calls.readKey.mockResolvedValue(MISSING);
+        calls.readSettings.mockResolvedValue({
+            kinds: { order_confirmed: false, order_received_short: true },
+            smsEnabled: false,
+        });
+        expect((await readConfirmationWays()).confirmsByMail).toBe(true);
+    });
+
     it.each([
         [true, true, SET, { confirmsByMail: true, confirmsBySms: true }],
         [true, true, MISSING, { confirmsByMail: true, confirmsBySms: false }],
@@ -49,7 +58,11 @@ describe('the confirmation of an order', () => {
     ])('mail %s, SMS %s', async (mail, sms, key, ways) => {
         calls.readKey.mockResolvedValue(key);
         calls.readSettings.mockResolvedValue({
-            kinds: { order_confirmed: mail, order_confirmed_sms: sms },
+            kinds: {
+                order_confirmed: mail,
+                order_confirmed_sms: sms,
+                order_received_short: false,
+            },
             smsEnabled: true,
         });
         expect(await readConfirmationWays()).toEqual(ways);

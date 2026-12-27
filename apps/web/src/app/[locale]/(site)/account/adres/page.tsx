@@ -12,6 +12,7 @@ import {
 } from '~/features/account/frame/sections';
 import { SignedIn } from '~/features/account/frame/signed-in';
 import { whenSignedIn } from '~/features/account/server/own';
+import { Parameter } from '~/lib/parameters';
 import { readCustomer } from '~/server/shop';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const ADDRESS = accountAddress(AccountSection.Addresses);
-const KEPT_PARAMETERS = ['add', 'edit'] as const;
+const KEPT_PARAMETERS = [Parameter.Add, Parameter.Edit] as const;
 
 async function OwnAddresses({
     asked,

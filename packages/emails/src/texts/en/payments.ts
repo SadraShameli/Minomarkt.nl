@@ -11,7 +11,7 @@ export const payments: Translated<typeof source> = {
     link: {
         changed:
             'Your order has been changed. Pay the difference with the link below or at pickup:',
-        text: 'We’ve made an order for you. Pay with the link below whenever you’re ready:',
+        text: 'We’ve created an order for you. Pay with the link below whenever you’re ready:',
     },
     onHold: 'We’ve received your order. We’ll start on it as soon as your payment is confirmed.',
     partRefunded: {

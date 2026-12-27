@@ -32,7 +32,7 @@ export const orders: Translated<typeof source> = {
     },
     note: {
         subject: 'Eine Nachricht zu deiner Bestellung bei {shop}',
-        text: 'Wir haben eine Nachricht zu deiner Bestellung für dich:',
+        text: 'Wir haben deiner Bestellung eine Notiz hinzugefügt:',
         title: 'Eine Nachricht zu deiner Bestellung',
     },
     ready: {
@@ -47,7 +47,7 @@ export const orders: Translated<typeof source> = {
     reminder: {
         subject: 'Heute {time} → Bestellung {number} abholen',
         subjectWithoutTime: 'Heute → Bestellung {number} abholen',
-        text: 'Kleine Erinnerung: Heute holst du deine Bestellung ab. Wir sagen dir Bescheid, sobald sie fertig ist.',
+        text: 'Kleine Erinnerung: Heute holst du deine Bestellung ab.',
         title: 'Erinnerung: heute abholen',
     },
     thanks: 'Danke für deine Bestellung',

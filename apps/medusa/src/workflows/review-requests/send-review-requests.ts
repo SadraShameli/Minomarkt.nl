@@ -27,6 +27,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import { SubjectType } from '~/workflows/messages/person-message';
 import {
     MESSAGE_OFF,
+    NO_MAIL_ROOM,
     type QueueAnswer,
     queueMessage,
     type QueueMessageInput,
@@ -211,7 +212,8 @@ const prepareRequest = createStep(
 function stateAfter(answer: QueueAnswer | null): ReviewRequestState | null {
     switch (answer) {
         case null:
-        case MESSAGE_OFF: {
+        case MESSAGE_OFF:
+        case NO_MAIL_ROOM: {
             return null;
         }
         case MessageResult.NoAddress: {

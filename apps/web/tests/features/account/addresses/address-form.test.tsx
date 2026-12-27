@@ -46,7 +46,7 @@ vi.mock('~/features/account/form-draft', () => ({
 }));
 
 const SEARCH_PAUSE = 350;
-const DRAFT_OWNER = { address: '/account/adres/?add=1', customerId: 'cus_1' };
+const DRAFT_OWNER = { address: '/account/adres/?nieuw=1', customerId: 'cus_1' };
 
 const input = (label: RegExp) => screen.getByLabelText<HTMLInputElement>(label);
 

@@ -3,6 +3,7 @@ import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import {
     AmountRowKind,
     RefundPurpose,
+    RefundSource,
     RefundState,
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it, vi } from 'vitest';
@@ -15,6 +16,7 @@ import {
     givenWithoutRows,
     isDueAgain,
     unfinishedFailures,
+    untoldReturns,
     wasRefused,
 } from '~/workflows/payments/sync-refunds';
 import type { LineRow } from '~/workflows/place/save-line-amounts';
@@ -106,6 +108,41 @@ describe('wasRefused', () => {
             retry_of: 'refrec_1',
         };
         expect(wasRefused([failed, retry], minutesAgo(20))).toBe(false);
+    });
+});
+
+describe('untoldReturns', () => {
+    const returned = {
+        accepted_at: minutesAgo(10),
+        id: 'refrec_1',
+        order_id: 'order_1',
+        source: RefundSource.System,
+        state: RefundState.AtMollie,
+    } as RefundRow;
+    const find = (changes: Partial<RefundRow> = {}, told: string[] = []) =>
+        untoldReturns(
+            [{ ...returned, ...changes }],
+            new Set(told),
+            minutesAgo(2),
+        );
+
+    it('finds a payment that went back without a word', () => {
+        expect(find()).toHaveLength(1);
+        expect(find({ state: RefundState.Done })).toHaveLength(1);
+    });
+
+    it('is silent once the alert stands in the dashboard', () => {
+        const key = 'alert:payment_sent_back:order_1:refrec_1:dashboard';
+        expect(find({}, [key])).toEqual([]);
+    });
+
+    it.each([
+        ['is on its way', { state: RefundState.Requested }],
+        ['failed', { state: RefundState.Failed }],
+        ['went back just now', { accepted_at: minutesAgo(1) }],
+        ['was made in Mollie itself', { source: RefundSource.MollieScreen }],
+    ])('leaves a payment that %s', (_name, changes) => {
+        expect(find(changes)).toEqual([]);
     });
 });
 

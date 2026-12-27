@@ -48,6 +48,7 @@ vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
     return {
         MESSAGE_OFF: 'off',
+        NO_MAIL_ROOM: 'no_mail_room',
         queueMessage: sdk.createStep(
             'queue-message',
             async (input: unknown) =>
@@ -88,7 +89,6 @@ function record(changes: object = {}) {
         order_id: ORDER_ID,
         phone_key: 'phone-key',
         picked_up_at: subDays(NOW, 1),
-        review_objection: false,
         state: OrderState.PickedUp,
         ...changes,
     };
@@ -207,14 +207,14 @@ describe('asking for a review', () => {
                 dishes: [
                     {
                         address:
-                            '/gerecht/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&key=a%2Fb%2Bc#reviews',
+                            '/gerecht/pizza-voorbeeld/?utm_source=review_request&utm_medium=email&code=a%2Fb%2Bc#reviews',
                         name: 'Pizza Voorbeeld',
                         photo: null,
                     },
                 ],
                 googleUrl: null,
-                stopAddress: '/afmelden/?key=a%2Fb%2Bc',
-                stopAtOnceAddress: '/api/afmelden?key=a%2Fb%2Bc',
+                stopAddress: '/afmelden/?code=a%2Fb%2Bc',
+                stopAtOnceAddress: '/api/afmelden?code=a%2Fb%2Bc',
             }) as unknown,
         });
         expect(requests[0]).toMatchObject({
@@ -316,13 +316,6 @@ describe('a customer who is not asked', () => {
             },
         ],
         [
-            ReviewSkip.NoConsent,
-            ReviewRequestState.NoConsent,
-            () => {
-                records = [record({ review_objection: true })];
-            },
-        ],
-        [
             ReviewSkip.Stopped,
             ReviewRequestState.Stopped,
             () => {
@@ -381,8 +374,11 @@ describe('a customer who is not asked', () => {
         expect(calls.queue).toHaveBeenCalledOnce();
     });
 
-    it('stays planned while the message is off', async () => {
-        calls.queue.mockResolvedValue('off');
+    it.each([
+        ['the message is off', 'off'],
+        ['the month has no room', 'no_mail_room'],
+    ])('stays planned while %s', async (_name, answer) => {
+        calls.queue.mockResolvedValue(answer);
         await sendReviewRequests(scope, NOW);
         expect(requests[0]?.state).toBe(ReviewRequestState.Planned);
     });

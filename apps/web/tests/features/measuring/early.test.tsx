@@ -107,7 +107,7 @@ describe('the script before everything', () => {
         '/afrekenen/',
         '/afrekenen/bestelling-ontvangen/12/',
         '/account/link',
-        '/menu/?key=invented',
+        '/menu/?code=invented',
         '/menu/?utm_source=qr',
     ])('knows whether %s is private', (address) => {
         expect(visit('', address).page.isPrivateLanding).toBe(

@@ -31,6 +31,7 @@ export function documentFingerprint({
     packageDiscounts,
     pointsCents,
     rates,
+    removedDishes,
     total,
 }: Receipt): string {
     return fingerprintOf({
@@ -43,5 +44,6 @@ export function documentFingerprint({
         pointsCents,
         rates,
         total,
+        ...(removedDishes.length > 0 && { removedDishes }),
     });
 }

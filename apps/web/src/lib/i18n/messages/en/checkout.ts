@@ -14,10 +14,10 @@ export const checkout: Translated<typeof source> = {
         'I understand that I must pick up my order myself. We don’t deliver. By placing your order you agree to our <link>privacy policy</link>.',
     details: {
         addresses: 'Choose a saved address',
-        confirmation: 'Your confirmation goes to <strong>{email}</strong>.',
         firstName: 'First name',
         lastName: 'Last name',
-        news: 'Messages about your order go to <strong>{email}</strong>.',
+        orderedAs:
+            'You’re ordering with your account <strong>{email}</strong>.',
         otherAddress: 'Another address',
         title: 'Your details',
     },

@@ -39,7 +39,9 @@ async function askErasing(account: AccountPage): Promise<void> {
     await expect(question).toHaveCount(0);
     await expect(
         page.getByText(
-            said('Pas als je daarop klikt, verwijderen we je account.'),
+            said(
+                'We verwijderen je account pas als je op de link in de e-mail klikt.',
+            ),
         ),
     ).toBeVisible();
 }
@@ -72,7 +74,9 @@ test('8.1 a copy comes by mail after a confirmation', async ({
     await account.open(DETAILS);
     await account.button('Vraag een kopie van je gegevens aan').click();
     await expect(
-        page.getByText(said('Klik daarop om je kopie aan te vragen.')),
+        page.getByText(
+            said('Klik op de link in de e-mail om je kopie aan te vragen.'),
+        ),
     ).toBeVisible();
     await account.open(
         await account.linkInMail(MessageKind.PrivacyConfirmCopy, email),

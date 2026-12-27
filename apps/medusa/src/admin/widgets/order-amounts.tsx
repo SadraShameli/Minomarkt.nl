@@ -4,7 +4,8 @@ import { Badge, Heading, Table, Text } from '@medusajs/ui';
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { OrderForStaff, OrderLine } from '@minomarkt/shared/shapes/order';
-import { AmountPart } from '@minomarkt/shared/values/order';
+import { paidBack } from '@minomarkt/shared/shown-sums';
+import { AmountPart, RefundPurpose } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
 import { AmountFacts } from '~/admin/components/orders/order-form/amounts';
@@ -97,10 +98,27 @@ function DishCell({
     );
 }
 
+function AmountCells({
+    part,
+}: {
+    readonly part: OrderLine['amounts'][number];
+}) {
+    return (
+        <>
+            <Table.Cell>{amountText(part.grossCents)}</Table.Cell>
+            <Table.Cell>{discountText(part.packageCents)}</Table.Cell>
+            <Table.Cell>{discountText(part.couponCents)}</Table.Cell>
+            <Table.Cell>{discountText(part.pointsCents)}</Table.Cell>
+            <Table.Cell>{amountText(part.netCents)}</Table.Cell>
+        </>
+    );
+}
+
 function Lines({
     lines,
     linesToAvoid,
-}: Pick<OrderForStaff, 'lines' | 'linesToAvoid'>) {
+    removedDishes,
+}: Pick<OrderForStaff, 'lines' | 'linesToAvoid' | 'removedDishes'>) {
     const { t } = useTranslation('orders');
     return (
         <div className="overflow-x-auto">
@@ -136,27 +154,42 @@ function Lines({
                                         line.name
                                     )}
                                 </Table.Cell>
+                                <AmountCells part={part} />
+                            </Table.Row>
+                        )),
+                    )}
+                    {removedDishes.flatMap(({ amounts, id, name, refunded }) =>
+                        amounts.map((part) => (
+                            <Table.Row key={`${id}-${part.part}`}>
                                 <Table.Cell>
-                                    {amountText(part.grossCents)}
+                                    {t('order.removed', {
+                                        amount: amountText(refunded.netCents),
+                                        name,
+                                    })}
                                 </Table.Cell>
-                                <Table.Cell>
-                                    {discountText(part.packageCents)}
-                                </Table.Cell>
-                                <Table.Cell>
-                                    {discountText(part.couponCents)}
-                                </Table.Cell>
-                                <Table.Cell>
-                                    {discountText(part.pointsCents)}
-                                </Table.Cell>
-                                <Table.Cell>
-                                    {amountText(part.netCents)}
-                                </Table.Cell>
+                                <AmountCells part={part} />
                             </Table.Row>
                         )),
                     )}
                 </Table.Body>
             </Table>
         </div>
+    );
+}
+
+function LeftAfterRefund({
+    amounts,
+    refunds,
+}: Pick<OrderForStaff, 'amounts' | 'refunds'>) {
+    const { t } = useTranslation('orders');
+    const refunded = paidBack(refunds, RefundPurpose.Order);
+    return refunded === 0 ? null : (
+        <dl className="flex flex-col gap-y-1">
+            <Fact label={t('payStates.refunded')}>{amountText(refunded)}</Fact>
+            <Fact label={t('order.totalAfterRefund')}>
+                <strong>{amountText(amounts.total.netCents - refunded)}</strong>
+            </Fact>
+        </dl>
     );
 }
 
@@ -188,7 +221,15 @@ export default function OrderAmounts({
     const { t } = useTranslation('orders');
     return (
         <OrderSection orderId={id} title="amounts">
-            {({ allergensToAvoid, amounts, lines, linesToAvoid, points }) => (
+            {({
+                allergensToAvoid,
+                amounts,
+                lines,
+                linesToAvoid,
+                points,
+                refunds,
+                removedDishes,
+            }) => (
                 <>
                     {allergensToAvoid.length > 0 && (
                         <Text size="small" weight="plus">
@@ -199,7 +240,11 @@ export default function OrderAmounts({
                             })}
                         </Text>
                     )}
-                    <Lines lines={lines} linesToAvoid={linesToAvoid} />
+                    <Lines
+                        lines={lines}
+                        linesToAvoid={linesToAvoid}
+                        removedDishes={removedDishes}
+                    />
                     <AmountFacts amounts={amounts}>
                         {amounts.coupons.map(({ cents, code }) => (
                             <Fact
@@ -210,6 +255,7 @@ export default function OrderAmounts({
                             </Fact>
                         ))}
                     </AmountFacts>
+                    <LeftAfterRefund amounts={amounts} refunds={refunds} />
                     {points !== null &&
                         POINTS.some(([kind]) => points[kind] > 0) && (
                             <Points points={points} />

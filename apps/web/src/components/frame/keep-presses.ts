@@ -17,19 +17,28 @@ export function keepPresses({
     const SCRIPTED =
         'button[type="button"], form[method="post" i]:not([action]) [type="submit"], [role="button"], [data-press-waits], [role="checkbox"], [role="radio"], [role="switch"]';
     const FOLLOWERS = 'a[href], [type="submit"]';
+    const OPENERS = '[aria-haspopup], [role="combobox"], [data-press-waits]';
     const COUNTING = '[data-slot="button-group"] button';
     const PRESSABLE =
         'a[href], button, input, label, select, summary, textarea';
     const SITE_SCRIPTS = '/_next/';
+    const WAITING = '[aria-busy="true"]';
     const LONGEST_WAIT = 20_000;
     const LONGEST_SENDING = 30_000;
     const UNTIL_CLICK = 100;
+    const REFUSED = 400;
+    const HARMLESS = 'pointercancel';
+    const ASK_AGAIN = 50;
 
     const sending = new Set<EventTarget>();
+    const fetchedAgain = new Set<string>();
     let kept: Element[] = [];
     let halted: Animation[] = [];
     let isReady = false;
     let isMissing = false;
+    let isScriptLost = false;
+    let endsAt = 0;
+    let nextTry = 0;
 
     const missingPart = (): HTMLElement | null =>
         document.querySelector<HTMLElement>(`#${missingPartId}`);
@@ -52,6 +61,18 @@ export function keepPresses({
         return taken;
     };
 
+    const isAnswering = (control: Element): boolean => {
+        let hasArrived = false;
+        const arrive = (): void => {
+            hasArrived = true;
+        };
+        control.addEventListener(HARMLESS, arrive, { capture: true });
+        control.dispatchEvent(new PointerEvent(HARMLESS));
+        control.removeEventListener(HARMLESS, arrive, { capture: true });
+
+        return hasArrived;
+    };
+
     const press = (control: Element): void => {
         if (control instanceof HTMLElement && control.isConnected) {
             control.click();
@@ -65,10 +86,30 @@ export function keepPresses({
         }
     };
 
+    const answerKept = (): void => {
+        window.clearTimeout(nextTry);
+        const isWaiting = kept.some(
+            (control) => control.isConnected && !isAnswering(control),
+        );
+        if (!isWaiting) {
+            const opener = kept.findLast((control) => control.matches(OPENERS));
+            pressInTurn(
+                takeKept().filter(
+                    (control) =>
+                        control === opener || !control.matches(OPENERS),
+                ),
+            );
+        } else if (performance.now() < endsAt) {
+            nextTry = window.setTimeout(answerKept, ASK_AGAIN);
+        } else {
+            takeKept();
+            explain();
+        }
+    };
+
     const keep = (event: MouseEvent): void => {
         const { target } = event;
         if (
-            isReady ||
             !event.isTrusted ||
             event.button !== 0 ||
             event.metaKey ||
@@ -84,6 +125,13 @@ export function keepPresses({
         if (!control) {
             return;
         }
+        if (isReady && (performance.now() > endsAt || isAnswering(control))) {
+            if (control.matches(OPENERS)) {
+                kept = kept.filter((earlier) => !earlier.matches(OPENERS));
+            }
+
+            return;
+        }
         event.preventDefault();
         event.stopImmediatePropagation();
         if (isMissing) {
@@ -95,6 +143,9 @@ export function keepPresses({
             kept = kept.filter((earlier) => earlier !== control);
         }
         kept.push(control);
+        if (isReady) {
+            answerKept();
+        }
     };
 
     const reload = (message: HTMLElement): void => {
@@ -137,13 +188,63 @@ export function keepPresses({
         }
     };
 
+    const explainShape = (): void => {
+        if (isScriptLost && document.querySelector(WAITING)) {
+            explain();
+        }
+    };
+
+    const loseScript = (lost: HTMLScriptElement): void => {
+        const src = lost.getAttribute('src') ?? lost.src;
+        lost.remove();
+        if (!fetchedAgain.has(src)) {
+            fetchedAgain.add(src);
+            const script = document.createElement('script');
+            script.async = true;
+            script.nonce = lost.nonce;
+            script.src = src;
+            document.head.append(script);
+        } else if (!isReady) {
+            isScriptLost = true;
+            fail();
+            explainShape();
+        }
+    };
+
+    const early = document.querySelectorAll<HTMLScriptElement>(
+        `script[src*="${SITE_SCRIPTS}"]:not([nomodule])`,
+    );
+
+    const entriesOf = ({ src }: HTMLScriptElement): PerformanceEntryList =>
+        performance.getEntriesByName(src, 'resource');
+
+    const hasFailed = (script: HTMLScriptElement): boolean =>
+        entriesOf(script).some(
+            (entry) =>
+                'responseStatus' in entry &&
+                typeof entry.responseStatus === 'number' &&
+                (entry.responseStatus === 0 || entry.responseStatus >= REFUSED),
+        );
+
+    const hasNeverCome = (script: HTMLScriptElement): boolean =>
+        entriesOf(script).length === 0;
+
+    const lookBack = (isLost: (script: HTMLScriptElement) => boolean): void => {
+        for (const script of early) {
+            if (script.isConnected && isLost(script)) {
+                loseScript(script);
+            }
+        }
+    };
+
     const start = (): void => {
         isReady = true;
+        endsAt = performance.now() + LONGEST_WAIT;
         const message = missingPart();
         if (message) {
             message.hidden = true;
         }
-        pressInTurn(takeKept());
+        answerKept();
     };
 
     const sendOnce = (event: SubmitEvent): void => {
@@ -197,6 +298,7 @@ export function keepPresses({
     };
 
     document.addEventListener(readyEvent, start);
+    document.addEventListener(readyEvent, explainShape);
     window.addEventListener('click', keep, { capture: true });
     window.addEventListener('click', answerMissingPart);
     window.addEventListener('submit', sendOnce);
@@ -217,10 +319,13 @@ export function keepPresses({
                 target instanceof HTMLScriptElement &&
                 target.src.includes(SITE_SCRIPTS)
             ) {
-                fail();
+                loseScript(target);
             }
         },
         { capture: true },
     );
+    window.addEventListener('DOMContentLoaded', explainShape);
+    window.addEventListener('load', () => lookBack(hasNeverCome));
+    lookBack(hasFailed);
     window.setTimeout(fail, LONGEST_WAIT);
 }

@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isPhone } from '@minomarkt/shared/phone';
-import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import {
     act,
     fireEvent,
@@ -35,11 +34,9 @@ const HOME: SavedAddress = {
 function Part({
     accountEmail = null,
     addresses = [],
-    waysToConfirm = { confirmsByMail: true, confirmsBySms: false },
 }: {
     accountEmail?: string | null;
     addresses?: SavedAddress[];
-    waysToConfirm?: ConfirmationWays;
 }) {
     const form = useForm<CheckoutEntry>({
         defaultValues: {
@@ -60,7 +57,6 @@ function Part({
                 accountEmail={accountEmail}
                 addresses={addresses}
                 saver={saver}
-                waysToConfirm={waysToConfirm}
             />
         </FormProvider>
     );
@@ -93,23 +89,13 @@ describe('DetailsPart', () => {
         expect(phone.getAttribute('aria-describedby')).toContain(alert.id);
     });
 
-    it('names the address of an account instead of a field', () => {
+    it('names the address of an account without a promise', () => {
         render(<Part accountEmail="noor@example.test" />);
         expect(screen.queryByLabelText(/E-mailadres/)).toBeNull();
         expect(screen.getByText('noor@example.test')).toBeTruthy();
-        expect(screen.getByText(/^Je bevestiging gaat naar/)).toBeTruthy();
-    });
-
-    it('promises no confirmation to an account when none goes out', () => {
-        render(
-            <Part
-                accountEmail="noor@example.test"
-                waysToConfirm={{ confirmsByMail: false, confirmsBySms: false }}
-            />,
+        expect(screen.getByText(/^Je bestelt met je account/).textContent).toBe(
+            'Je bestelt met je account noor@example.test.',
         );
-        expect(
-            screen.getByText(/^Berichten over je bestelling gaan naar/),
-        ).toBeTruthy();
     });
 
     it('chooses the address that is filled in and can empty it', async () => {

@@ -11,7 +11,5 @@ export const signIn: Translated<typeof source> = {
         'Hoş geldin! Hesabını oluşturmak için aşağıdaki düğmeye tıkla. Hemen giriş yapmış olacaksın.',
     newTitle: 'Hesabını oluştur',
     text: '{shop} hesabına giriş yapmak için aşağıdaki düğmeye tıkla.',
-    textAfterOrder:
-        'Hoş geldin! Senin için bir hesap oluşturduk. Giriş yapmak için aşağıdaki düğmeye tıkla.',
     title: 'Giriş bağlantın',
 };

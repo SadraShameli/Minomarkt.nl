@@ -164,6 +164,8 @@ export const orders = {
             'Dit tijdstip is vol. Bij het plaatsen vragen we of je toch wilt inplannen.',
         getsLink:
             'De klant krijgt eerst een betaallink per e-mail, en na het betalen een bevestiging.',
+        getsLinkOnly:
+            'De klant krijgt een betaallink per e-mail, maar na het betalen geen bevestiging.',
         getsMail: 'De klant krijgt een bevestiging per e-mail.',
         getsNothing:
             'De klant krijgt geen bevestiging. Geef het bestelnummer en de afhaaltijd zelf door.',
@@ -173,7 +175,7 @@ export const orders = {
             'Er is nog niets vastgehouden. Dat gebeurt pas als je de bestelling plaatst.',
         moved: 'Afhaaltijd en contactgegevens wijzig je bij de bestelling zelf.',
         needsEmail:
-            'Vul bij de contactgegevens een e-mailadres in. De betaallink en de nieuwe gegevens gaan per e-mail.',
+            'Vul bij de contactgegevens een e-mailadres in dat werkt. De betaallink en de nieuwe gegevens gaan per e-mail.',
         noChoice: 'Geen keuze',
         note: 'Opmerking van de klant',
         orderAsItIs: 'Het totaal is nu {{amount}}.',
@@ -270,7 +272,6 @@ export const orders = {
         language: 'Taal klant',
         mail: 'Mailen',
         mailNote: 'Uitleg bij de bestelling: {{text}}',
-        marketingRefused: 'Bezwaar marketing',
         message: 'Bericht via {{way}}: {{state}}',
         messageStates: {
             failed: 'mislukt',
@@ -300,9 +301,12 @@ export const orders = {
         refund: 'Terugbetaling',
         refunded: '{{count}} terugbetaald, {{amount}}',
         refundedAmount: '{{amount}} terugbetaald',
+        removed:
+            '{{name}}, van de bestelling gehaald ({{amount}} terugbetaald)',
         system: 'systeem',
         toCollect: 'Bij het ophalen nog {{amount}} contant ontvangen',
         total: 'Totaal',
+        totalAfterRefund: 'Totaal na terugbetaling',
         vat: 'Btw {{rate}}%',
         welcomeTwice: 'Welkomstkorting op een extra bestelling.',
         sections: {
@@ -337,6 +341,8 @@ export const orders = {
         details_missing: 'Vul alle velden goed in.',
         general:
             'Dat is niet gelukt. Ververs de pagina en probeer het opnieuw.',
+        message_off:
+            'De mail met de betaallink staat uit bij de instellingen. Zet hem aan, of laat de klant bij het afhalen betalen.',
         no_answer:
             'Geen antwoord van de winkel. Kijk eerst hoe de bestelling er nu voor staat.',
         not_allowed: 'Hiervoor heb je eigenaarsrechten nodig',

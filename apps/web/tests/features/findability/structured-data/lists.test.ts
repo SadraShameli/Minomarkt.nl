@@ -38,7 +38,10 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
         availability: DishAvailability.Available,
         id,
         name: id,
+        offer: null,
         photo: null,
+        priceCents: 950,
+        requiredCents: 0,
         terms: [],
         ...changes,
     } as Dish;
@@ -46,11 +49,7 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
 
 function shown(id: string, ...dishIds: string[]) {
     return {
-        dishes: dishIds.map((dishId) => ({
-            id: dishId,
-            priceCents: 950,
-            text: '',
-        })),
+        dishes: dishIds.map((dishId) => ({ id: dishId, text: '' })),
         id,
     };
 }
@@ -78,7 +77,7 @@ describe('the menu for search engines', () => {
         };
         const page = [
             {
-                dishes: [{ id: 'klein', priceCents: 950, text: 'Met kaas' }],
+                dishes: [{ id: 'klein', text: 'Met kaas' }],
                 id: 'kapsalon',
             },
         ];
@@ -134,12 +133,12 @@ describe('the menu for search engines', () => {
     it('says only what the page shows', () => {
         const menu = {
             categories: [category('a'), category('b')],
-            dishes: [dish('one'), dish('two')],
+            dishes: [dish('one', { priceCents: null }), dish('two')],
         };
         const node = menuNode(
             [
                 {
-                    dishes: [{ id: 'one', priceCents: null, text: '' }],
+                    dishes: [{ id: 'one', text: '' }],
                     id: 'b',
                 },
             ],

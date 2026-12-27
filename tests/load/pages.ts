@@ -73,7 +73,7 @@ async function orderOneDish(
     browser: Browser,
     addresses: readonly string[],
 ): Promise<Cookie[]> {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ locale: 'nl-NL' });
     try {
         const page = await context.newPage();
         for (const address of addresses) {
@@ -124,7 +124,10 @@ async function look(
     address: string,
     cookies: readonly Cookie[],
 ): Promise<Look> {
-    const context = await browser.newContext({ ...devices['Pixel 7'] });
+    const context = await browser.newContext({
+        ...devices['Pixel 7'],
+        locale: 'nl-NL',
+    });
     try {
         await context.addCookies([...cookies]);
         const page = await context.newPage();

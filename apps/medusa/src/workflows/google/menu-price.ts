@@ -1,4 +1,4 @@
-import { priceOfPiece, toEuros } from '@minomarkt/money';
+import { lowestPrice, toEuros } from '@minomarkt/money';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { Choice, ChoiceGroup } from '@minomarkt/shared/shapes/choices';
@@ -11,7 +11,7 @@ export const NANOS_PER_CENT = 10_000_000;
 
 type PricedDish = Pick<
     Dish,
-    'choiceGroups' | 'id' | 'name' | 'offer' | 'priceCents'
+    'choiceGroups' | 'id' | 'name' | 'offer' | 'priceCents' | 'requiredCents'
 >;
 
 type Answers = readonly [Choice, ...Choice[]];
@@ -67,29 +67,21 @@ function findDriver(groups: readonly Answers[]): Answers | null {
 export function menuPricesOf(
     dish: PricedDish,
 ): readonly [MenuPrice, ...MenuPrice[]] {
-    const dishCents = dish.offer?.priceCents ?? dish.priceCents;
-    if (dishCents === null) {
+    const lowestCents = lowestPrice(dish);
+    if (lowestCents === null) {
         return throwMenuFault(MenuFault.NoFixedPrice, dish);
     }
     const groups = dish.choiceGroups
         .filter(({ required }) => required)
         .map((group) => answersByPrice(dish, group));
     const driver = findDriver(groups);
-    const cheapestOfOthers = groups
-        .filter((answers) => answers !== driver)
-        .map(([cheapest]) => cheapest);
-    const priceWith = (choices: readonly Choice[]): Cents =>
-        priceOfPiece({
-            choices: [...cheapestOfOthers, ...choices],
-            dishCents,
-        });
     if (driver === null) {
-        return [{ choice: null, priceCents: priceWith([]) }];
+        return [{ choice: null, priceCents: lowestCents }];
     }
-    const toPrice = (choice: Choice): MenuPrice => ({
-        choice: choice.label,
-        priceCents: priceWith([choice]),
-    });
     const [cheapest, ...others] = driver;
+    const toPrice = ({ label, priceCents }: Choice): MenuPrice => ({
+        choice: label,
+        priceCents: lowestCents + priceCents - cheapest.priceCents,
+    });
     return [toPrice(cheapest), ...others.map(toPrice)];
 }

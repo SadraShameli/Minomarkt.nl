@@ -35,7 +35,6 @@ const kinds = {
     [MessageKind.OrderNoteSms]: on,
     [MessageKind.SignInLink]: on,
     [MessageKind.SignInLinkNew]: on,
-    [MessageKind.SignInLinkCheckout]: on,
     [MessageKind.PasswordReset]: on,
     [MessageKind.EmailConfirm]: on,
     [MessageKind.EmailChangeConfirm]: on,

@@ -67,7 +67,7 @@ export const order: Translated<typeof source> = {
         copied: 'Kopyalandı',
         copy: 'Bağlantıyı kopyala',
         selected: 'Seçildi',
-        text: 'Sana onay mesajı göndermeyeceğiz. Bu bağlantıyla siparişinin durumunu her zaman görebilirsin. İyi sakla ve paylaşma: bağlantıya sahip olan siparişini görür. Bir değişiklik olursa seni ararız.',
+        text: 'Sana onay mesajı göndermeyeceğiz. Bu bağlantıyla siparişinin durumunu her zaman görebilirsin. Bağlantıyı iyi sakla ve kimseyle paylaşma. Bu bağlantıya sahip herkes senin siparişini görebilir. Bir değişiklik olursa sana haber veririz.',
     },
     pay: {
         button: {
@@ -128,8 +128,12 @@ export const order: Translated<typeof source> = {
         refund: 'İade fişini gör',
     },
     refunds: {
+        difference: 'Değişiklikten sonra iade edilen fark',
+        differenceOnItsWay: 'Değişiklikten sonraki fark, sana doğru yolda',
         done: 'İade edildi',
+        left: 'İade sonrası toplam',
         onItsWay: 'İade yolda',
+        removed: '{name} (siparişten çıkarıldı)',
     },
     steps: {
         done: 'Tamam',

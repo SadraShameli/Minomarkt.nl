@@ -25,13 +25,16 @@ import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
-import { AmountPart, OrderState } from '@minomarkt/shared/values/order';
+import { OrderState } from '@minomarkt/shared/values/order';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { HiddenProduct } from '~/lib/hidden-products';
 import { readProblem } from '~/lib/problem';
-import { adjustmentsOf } from '~/workflows/cart/apply-amounts';
+import {
+    adjustmentsOf,
+    depositOnOwnLine,
+} from '~/workflows/cart/apply-amounts';
 import { newCopyKey } from '~/workflows/cart/package-lines';
 import { LineKind } from '~/workflows/cart/read-cart';
 import { closeAttempt } from '~/workflows/payments/attempts';
@@ -101,12 +104,6 @@ const DepositProduct = z.object({
 });
 
 const PlaceOfItem = z.object({ position: z.number() });
-
-export function depositOnOwnLine(lines: readonly LineAmounts[]): number {
-    return lines
-        .filter(({ part }) => part === AmountPart.Deposit)
-        .reduce((sum, { netCents }) => sum + netCents, 0);
-}
 
 export function leftOnRemovedLines(
     amounts: readonly LineAmounts[],

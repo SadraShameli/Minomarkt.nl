@@ -134,7 +134,6 @@ export const privacy: Translated<typeof source> = {
             receipt_refunded: 'Чек, гроші повернено',
             review_request: 'Прохання про відгук',
             sign_in_link: 'Посилання для входу',
-            sign_in_link_checkout: 'Посилання для входу після замовлення',
             sign_in_link_new: 'Створіть свій кабінет',
             sign_in_link_staff: 'Вхід до кабінету',
             stock_alert_back: 'Знову в продажу',

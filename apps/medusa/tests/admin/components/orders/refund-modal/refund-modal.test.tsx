@@ -20,7 +20,6 @@ import { z } from 'zod';
 import { ByHand } from '~/admin/components/orders/refund-modal/by-hand';
 import { RefundModal } from '~/admin/components/orders/refund-modal/refund-modal';
 import {
-    netPerPiece,
     readCents,
     targetOf,
 } from '~/admin/components/orders/refund-modal/target';
@@ -163,8 +162,7 @@ describe('what is given back', () => {
     });
 
     it('shows the price of one piece after discount', () => {
-        const [line] = order.lines;
-        expect(line && netPerPiece(line)).toBe(545);
+        expect(Object.values(order.nextPieceCents)).toEqual([545]);
     });
 });
 

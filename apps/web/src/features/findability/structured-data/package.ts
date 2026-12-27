@@ -1,3 +1,4 @@
+import { lowestPackagePrice } from '@minomarkt/money';
 import type {
     Category,
     Dish,
@@ -7,7 +8,7 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import type { ProductLeaf } from 'schema-dts';
 
 import { categoriesOf, SHOP_BRAND } from './dish';
-import { offerNode, OfferState, requiredChoicesCents } from './offer';
+import { offerNode, OfferState } from './offer';
 import {
     fullAddress,
     photoAddress,
@@ -37,28 +38,17 @@ export function packageNode(
     { address, categories, dishes, shownPackage }: ShownPackage,
     site: Site,
 ): ProductLeaf | null {
-    const { description, dishesCents, items, name, priceCents, subtitle } =
-        shownPackage;
+    const { description, items, name, subtitle } = shownPackage;
+    const price = lowestPackagePrice(shownPackage);
     const contents = items.flatMap(({ dishId, pieces }) =>
         dishes
             .filter(({ id }) => id === dishId)
             .map((dish) => ({ dish, pieces })),
     );
-    if (
-        priceCents === null ||
-        dishesCents === null ||
-        contents.length !== items.length
-    ) {
+    if (price === null || contents.length !== items.length) {
         return null;
     }
     const url = fullAddress(address, site);
-    const choicesCents = contents
-        .flatMap(({ dish, pieces }) =>
-            requiredChoicesCents(dish.choiceGroups).map(
-                (choice) => choice.priceCents * pieces,
-            ),
-        )
-        .reduce((total, cents) => total + cents, 0);
     return withoutEmpty({
         '@id': `${url}#product`,
         '@type': 'Product',
@@ -75,13 +65,13 @@ export function packageNode(
                 name: dish.name,
                 packaged: dish.packaged,
             })),
-            priceCents: priceCents + choicesCents,
+            priceCents: price.nowCents,
             siteAddress: site.siteAddress,
             state: stateOf(
                 shownPackage,
                 contents.map(({ dish }) => dish),
             ),
-            wasCents: dishesCents + choicesCents,
+            wasCents: price.wasCents,
         }),
         sku: shownPackage.googleId,
         url,

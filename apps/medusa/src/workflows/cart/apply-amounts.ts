@@ -10,6 +10,7 @@ import {
     readPointsRules,
     roundToCents,
     type SpentPoints,
+    sumOf,
     toEuros,
 } from '@minomarkt/money';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
@@ -139,7 +140,6 @@ export function amountsOf(
                         {
                             kind: POINTS_DISCOUNT,
                             points: cart.notes.pointsWanted,
-                            isOnOrder: false,
                         },
                     ];
                 }
@@ -331,10 +331,11 @@ function missingLinks(
     );
 }
 
-function depositOnOwnLine({ lines }: Amounts): number {
-    return lines
-        .filter(({ part }) => part === AmountPart.Deposit)
-        .reduce((sum, { netCents }) => sum + netCents, 0);
+export function depositOnOwnLine(lines: Amounts['lines']): number {
+    return sumOf(
+        lines.filter(({ part }) => part === AmountPart.Deposit),
+        ({ netCents }) => netCents,
+    );
 }
 
 function isSameOrder(
@@ -476,7 +477,7 @@ export async function applyAmounts(
         written.deposit = await writeDeposit(
             scope,
             cart,
-            depositOnOwnLine(amounts),
+            depositOnOwnLine(amounts.lines),
         );
         const links = missingLinks(cart, coupons);
         if (links.length > 0) {

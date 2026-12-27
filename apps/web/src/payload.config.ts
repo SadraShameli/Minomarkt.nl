@@ -31,7 +31,10 @@ import {
     nameFoldersInDutch,
 } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/refuse-file';
-import { reportLostConnections } from '~/content/hooks/report-lost-connections';
+import {
+    dropEmptyRefusal,
+    reportLostConnections,
+} from '~/content/hooks/report-lost-connections';
 import { globals } from '~/content/lists/globals';
 import { refresh } from '~/content/plugins/refresh';
 import { seo } from '~/content/plugins/seo';
@@ -118,14 +121,16 @@ const built = buildConfig({
     ],
     cors: [],
     csrf: [environment.SITE_ADDRESS],
-    db: postgresAdapter({
-        migrationDir: path.join(source, 'migrations'),
-        pool: {
-            connectionString: environment.PAYLOAD_DATABASE_URL,
-            max: CONTENT_CONNECTIONS,
-        },
-        push: false,
-    }),
+    db: dropEmptyRefusal(
+        postgresAdapter({
+            migrationDir: path.join(source, 'migrations'),
+            pool: {
+                connectionString: environment.PAYLOAD_DATABASE_URL,
+                max: CONTENT_CONNECTIONS,
+            },
+            push: false,
+        }),
+    ),
     editor: lexicalEditor(),
     folders: FOLDER_SETTINGS,
     globals,

@@ -92,6 +92,22 @@ describe('the page of staff', () => {
         expect(screen.getByText('staff.never')).toBeTruthy();
     });
 
+    it('shows an invitation without a mail', async () => {
+        staff = [
+            COOK,
+            {
+                ...INVITED,
+                invitation: {
+                    expiresAt: '2099-01-09T12:00:00.000Z',
+                    isExpired: false,
+                    mail: null,
+                },
+            },
+        ];
+        await show();
+        expect(screen.getByText('staff.invitation.mailNotSent')).toBeTruthy();
+    });
+
     it('invites, explains the Telegram number and gives the link', async () => {
         await show();
         fireEvent.click(screen.getByRole('button', { name: 'staff.add' }));

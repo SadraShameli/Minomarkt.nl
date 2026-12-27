@@ -1,3 +1,4 @@
+import { requiredChoicesCents } from '@minomarkt/money';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { Choice, ChoiceGroup } from '@minomarkt/shared/shapes/choices';
 import {
@@ -17,6 +18,7 @@ export function makeDish(id: string, values: Partial<Dish> = {}): Dish {
         categoryIds: [],
         priceCents: 1000,
         priceFrom: false,
+        requiredCents: requiredChoicesCents(values.choiceGroups ?? []),
         offer: null,
         unit: DishUnit.Piece,
         depositCents: 0,

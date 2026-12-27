@@ -22,7 +22,7 @@ export const signIn: Translated<typeof source> = {
         forgotten: 'Forgot your password?',
         google: 'Continue with Google',
         next: 'Continue',
-        nextText: 'We’ll email you a link to sign in or create an account.',
+        nextText: 'You sign in or create an account with a link in an email.',
         orByEmail: 'or with your email address',
         password: 'Password',
         signIn: 'Sign in',
@@ -45,7 +45,7 @@ export const signIn: Translated<typeof source> = {
     newPassword: {
         ask: {
             button: 'Send the link',
-            text: 'Enter your email address. We’ll send you a link to create a new password.',
+            text: 'Enter your email address and ask for a link to choose a new password.',
             title: 'Forgot your password',
         },
         changed: 'Your password has been changed.',
@@ -60,7 +60,7 @@ export const signIn: Translated<typeof source> = {
             title: 'Password saved',
             toAccount: 'Go to your account',
         },
-        sent: 'If there’s an account for this email address, you’ll get an email with a link to reset your password.',
+        sent: 'Click the link in the email to reset your password. No email? Check your spam folder. There may be no account for this email address. If it still doesn’t work, contact us.',
         undone: {
             cancelled:
                 'The change is cancelled and all devices are signed out. Now choose a new password.',
@@ -72,8 +72,8 @@ export const signIn: Translated<typeof source> = {
     },
     sent: {
         back: 'Back to sign in',
-        text: 'You’ll get an email with a link within a minute. Click it to continue.',
-        title: 'Email sent',
+        text: 'Click the link in the email to continue. No email? Check your spam folder or contact us.',
+        title: 'Check your email',
     },
     sessionEnded:
         'You were signed out in the meantime. Sign in and pick up where you left off.',

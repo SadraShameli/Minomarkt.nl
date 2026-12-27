@@ -1,11 +1,13 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { fromPerson, pickupText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
+import { confirmationWay } from '@minomarkt/shared/confirmation-way';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     EnterOrderInput,
     type PlacedOrder,
 } from '@minomarkt/shared/shapes/order';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { PickupTimeState, WayToPay } from '@minomarkt/shared/values/order';
 import {
     SettingGroup,
@@ -19,6 +21,11 @@ import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { readConfirmationWays } from '~/modules/system/settings/services-on';
 import { findOrderOfCart } from '~/workflows/cart/read-cart';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
+import {
+    requireMailOn,
+    requireUsableEmail,
+} from '~/workflows/messages/require-mail';
 import {
     enterOrder,
     findEnteredCart,
@@ -26,12 +33,7 @@ import {
 } from '~/workflows/orders/enter-order';
 import { readBody } from '~/workflows/settings/input';
 
-import {
-    type Asker,
-    Confirmed,
-    readConfirmed,
-    requireEmail,
-} from './confirmation';
+import { type Asker, Confirmed, readConfirmed } from './confirmation';
 import type { EnteredPreview } from './shapes';
 
 const { shape } = EnterOrderInput;
@@ -99,12 +101,13 @@ async function fullLine(): Promise<string> {
         : `Alle ${ordersPerSlot} plaatsen op dit tijdstip zijn bezet. Toch inplannen?`;
 }
 
-function requireLinkAddress({
-    contact,
-    way,
-}: Pick<OrderToPlace, 'contact' | 'way'>): void {
+async function requireLinkMail(
+    scope: MedusaContainer,
+    { contact, way }: Pick<OrderToPlace, 'contact' | 'way'>,
+): Promise<void> {
     if (way === WayToPay.Online) {
-        requireEmail(contact.email);
+        await requireUsableEmail(scope, contact.email);
+        await requireMailOn(MessageKind.PaymentLink);
     }
 }
 
@@ -125,7 +128,7 @@ async function askToPlace(
     if (await isEntered(scope, asked.key)) {
         return enterOrder(scope, inputOf(asker, order));
     }
-    requireLinkAddress(asked);
+    await requireLinkMail(scope, asked);
     const { amounts, pickupState } = await previewEnteredOrder(
         scope,
         inputOf(asker, { ...order, key: crypto.randomUUID() }),
@@ -198,7 +201,7 @@ export async function startEntryPreview(
     asker: Asker,
     asked: AskedOrder,
 ): Promise<EnteredPreview> {
-    requireLinkAddress(asked);
+    await requireLinkMail(scope, asked);
     const { lines, ...preview } = await previewEnteredOrder(
         scope,
         inputOf(asker, {
@@ -208,9 +211,13 @@ export async function startEntryPreview(
             overTheLimit: false,
         }),
     );
+    const [messagesBy, ways] = await Promise.all([
+        readMessagesWay(scope, asked.contact),
+        readConfirmationWays(),
+    ]);
     return {
         ...preview,
-        ...(await readConfirmationWays()),
+        confirmedBy: confirmationWay(messagesBy, ways),
         lines: [...lines],
     };
 }

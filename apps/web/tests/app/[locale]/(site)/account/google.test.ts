@@ -74,7 +74,7 @@ it.each([
         `${SITE}${address}`,
     );
     expect(await comeBack('error=access_denied&state=state-1')).toBe(
-        `${SITE}/${language}/account/?mino_return=checkout&google=sign_in_failed`,
+        `${SITE}/${language}/account/?terug=afrekenen&google=mislukt`,
     );
 });
 
@@ -89,7 +89,7 @@ it('asks a new password when an unproven one was removed', async () => {
         token: 'invented',
     });
     expect(await comeBack('code=invented&state=state-1')).toBe(
-        `${SITE}/account/wachtwoord-vergeten/?hersteld=confirmed`,
+        `${SITE}/account/wachtwoord-vergeten/?hersteld=bevestigd`,
     );
     expect(startSession).toHaveBeenCalledOnce();
     expect(writeLinkCode).toHaveBeenCalledExactlyOnceWith('next-code');
@@ -101,7 +101,7 @@ it.each([
     ['after stopping at Google', START, 'error=access_denied&state=state-1'],
 ])('signs nobody in %s', async (_name, start, query) => {
     takeGoogleStart.mockResolvedValue(start);
-    expect(await comeBack(query)).toContain('google=sign_in_failed');
+    expect(await comeBack(query)).toContain('google=mislukt');
     expect(finishGoogle).not.toHaveBeenCalled();
     expect(startSession).not.toHaveBeenCalled();
 });

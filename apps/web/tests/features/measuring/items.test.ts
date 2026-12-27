@@ -10,9 +10,8 @@ const names = { googleId: '1434', googleName: 'Kaas', name: 'Cheese' };
 
 describe('the name that Google gets', () => {
     it('is Dutch in every language', () => {
-        expect(dishItem({ ...names, offer: null, priceCents: 1000 }).name).toBe(
-            'Kaas',
-        );
+        const price = { offer: null, priceCents: 1000, requiredCents: 0 };
+        expect(dishItem({ ...names, ...price }).name).toBe('Kaas');
         expect(
             cartLineItem({ ...names, pieceCents: 1000, pieces: 1 }).name,
         ).toBe('Kaas');
@@ -22,12 +21,14 @@ describe('the name that Google gets', () => {
     });
 
     it('is the name itself on a Dutch page', () => {
-        const { name } = dishItem({
+        const { name, priceCents } = dishItem({
             googleId: '1434',
             name: 'Kaas',
             offer: null,
             priceCents: 1000,
+            requiredCents: 100,
         });
         expect(name).toBe('Kaas');
+        expect(priceCents).toBe(1100);
     });
 });

@@ -4,15 +4,14 @@ import {
     FileType,
     ScreenTheme,
 } from '~/features/menu-designs/format/screen-format';
+import { Parameter } from '~/lib/parameters';
 
 import type { BoardScreen } from './screens';
 
-const BoardParameter = {
-    Print: 'print',
-    Selection: 'selection',
-    Theme: 'theme',
-    View: 'view',
-} as const;
+const THEME_WORDS = {
+    [ScreenTheme.Dark]: 'donker',
+    [ScreenTheme.Light]: 'licht',
+} as const satisfies Readonly<Record<ScreenTheme, string>>;
 
 export const MemoryName = {
     LastDownload: 'mino-board-last-download',
@@ -122,22 +121,32 @@ function sameText<Value>(serialize: (value: Value) => string) {
 }
 
 export const BOARD_PARSERS = {
-    [BoardParameter.Print]: createParser({
+    print: createParser({
         eq: sameText(PRINT.serialize),
         parse: PRINT.parse,
         serialize: PRINT.serialize,
     }),
-    [BoardParameter.Selection]: createParser<readonly string[]>({
+    selection: createParser<readonly string[]>({
         eq: sameText(textOf),
         parse: listOf,
         serialize: textOf,
     }),
-    [BoardParameter.Theme]: createParser({
-        parse: THEME.parse,
-        serialize: THEME.serialize,
+    theme: createParser({
+        parse: (word) =>
+            Object.values(ScreenTheme).find(
+                (theme) => THEME_WORDS[theme] === word,
+            ) ?? null,
+        serialize: (theme: ScreenTheme) => THEME_WORDS[theme],
     }),
-    [BoardParameter.View]: parseAsString,
+    view: parseAsString,
 };
+
+export const BOARD_KEYS = {
+    print: Parameter.File,
+    selection: Parameter.Selection,
+    theme: Parameter.Theme,
+    view: Parameter.Design,
+} as const satisfies Readonly<Record<keyof typeof BOARD_PARSERS, string>>;
 
 export function chosenValue<Value>(
     inAddress: null | Value,

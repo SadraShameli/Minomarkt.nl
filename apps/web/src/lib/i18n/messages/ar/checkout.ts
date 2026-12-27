@@ -14,10 +14,9 @@ export const checkout: Translated<typeof source> = {
         'أعلم أن عليّ استلام طلبي بنفسي. لا نقدم خدمة التوصيل. بإرسال طلبك فإنك توافق على <link>سياسة الخصوصية</link>.',
     details: {
         addresses: 'اختر عنوانًا محفوظًا',
-        confirmation: 'سنرسل التأكيد إلى <strong>{email}</strong>.',
         firstName: 'الاسم الأول',
         lastName: 'اسم العائلة',
-        news: 'سنرسل الرسائل عن طلبك إلى <strong>{email}</strong>.',
+        orderedAs: 'أنت تطلب من حسابك <strong>{email}</strong>.',
         otherAddress: 'عنوان آخر',
         title: 'بياناتك',
     },

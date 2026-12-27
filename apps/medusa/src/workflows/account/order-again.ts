@@ -7,7 +7,6 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { packageSaving } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type {
     OrderAgainInput,
@@ -140,7 +139,7 @@ function isStillThePackage(
 }
 
 function measuredPackage(
-    { googleId, name, price }: SalePackage,
+    { googleId, name, savingCents }: SalePackage,
     lines: readonly AcceptedLine[],
 ): MeasuredItem {
     const dishesCents = lines.reduce(
@@ -150,7 +149,7 @@ function measuredPackage(
     return {
         googleId: `${PACKAGE_START}${googleId}`,
         name,
-        priceCents: dishesCents - packageSaving(dishesCents, price),
+        priceCents: dishesCents - savingCents,
         quantity: 1,
     };
 }
