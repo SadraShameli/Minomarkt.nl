@@ -5,13 +5,10 @@ export {
     type BreadcrumbPage,
     categoriesAbove,
     type Crumb,
-    
 } from './breadcrumb';
 export {
     categoryDescription,
-    
     inSentence,
-    
     tagDescription,
     termDescription,
     textDescription,
@@ -42,7 +39,7 @@ export {
     contactPageNode,
 } from './structured-data/information-page';
 export { listNode } from './structured-data/list';
-export { menuNode,  } from './structured-data/menu';
+export { menuNode } from './structured-data/menu';
 export { organizationNode } from './structured-data/organization';
 export { packageNode } from './structured-data/package';
 export {
@@ -53,11 +50,5 @@ export {
 } from './structured-data/pages';
 export { restaurantNode } from './structured-data/restaurant';
 export type { ShopFacts } from './structured-data/shop-facts';
-export {  storeNode } from './structured-data/store';
-export {
-    
-    
-    pageTitle,
-    
-    
-} from './titles';
+export { storeNode } from './structured-data/store';
+export { pageTitle } from './titles';

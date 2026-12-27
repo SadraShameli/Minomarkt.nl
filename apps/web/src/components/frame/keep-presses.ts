@@ -156,9 +156,7 @@ export function keepPresses({
             isOnTheWay(part.parentElement));
 
     const moveOn = (): void => {
-        const paused = halted.filter(
-            ({ playState }) => playState === 'paused',
-        );
+        const paused = halted.filter(({ playState }) => playState === 'paused');
         for (const animation of paused) {
             animation.play();
         }

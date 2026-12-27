@@ -1,41 +1,24 @@
 export {
     type AmountsInput,
-    
     calculateAmounts,
     priceOfPiece,
     type SpentPoints,
 } from './calculate-amounts.ts';
 export {
-    
     changeAmounts,
     type ChangedLine,
-    
     type LedgerRow,
     openRows,
 } from './change-amounts.ts';
 export { roundToCents, toCents, toEuros } from './cents.ts';
 export { oppositeRows, sumColumns, sumPerRate } from './columns.ts';
-export {
-    type Discount,
-    DiscountKind,
-    
-    
-    
-} from './discounts.ts';
-export { divideAmount, sumOf,  } from './divide.ts';
-export {
-    
-    giveBackRefund,
-    
-    moveAmounts,
-    
-} from './move-amounts.ts';
-export {  packageSaving } from './packages.ts';
+export { type Discount, DiscountKind } from './discounts.ts';
+export { divideAmount, sumOf } from './divide.ts';
+export { giveBackRefund, moveAmounts } from './move-amounts.ts';
+export { packageSaving } from './packages.ts';
 export {
     pointsAfterRefund,
-    
     pointsEarned,
-    
     type PointsRules,
     pointsSpent,
     readPointsRules,
@@ -43,10 +26,8 @@ export {
 } from './points.ts';
 export {
     type OrderedLine,
-    
     type RefundAmounts,
     refundAmounts,
-    
     type RefundPart,
     shareOfLines,
 } from './refund-amounts.ts';

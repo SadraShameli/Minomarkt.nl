@@ -32,9 +32,7 @@ const Fulfillments = z.array(
         .nullish(),
 );
 
-const FoundOrders = z.array(
-    z.object({ fulfillments: Fulfillments.nullish() }),
-);
+const FoundOrders = z.array(z.object({ fulfillments: Fulfillments.nullish() }));
 
 const takeCashBack = createStep(
     'take-cash-back',

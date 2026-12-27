@@ -88,7 +88,7 @@ export function basicPricesInCopy(
         needed.set(line.dishId, stillNeeded - counted);
         return counted * line.dishCents;
     });
-    const isComplete = needed.values().every((pieces) => pieces === 0);
+    const isComplete = Array.from(needed).every(([, pieces]) => pieces === 0);
     return isComplete ? prices : null;
 }
 

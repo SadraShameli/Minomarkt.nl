@@ -4,8 +4,9 @@ import { isReading } from '~/lib/requests';
 const OWN_PLACES: ReadonlySet<string | null> = new Set(['same-origin', 'none']);
 
 function isLinkFromElsewhere(headers: Headers): boolean {
+    const isTold = headers.has('sec-fetch-site');
     return (
-        headers.has('sec-fetch-site') &&
+        isTold &&
         headers.get('sec-fetch-mode') === 'navigate' &&
         headers.get('sec-fetch-dest') === 'document'
     );

@@ -179,13 +179,11 @@ test.describe('the menu on Google', () => {
         await google.runJob();
         const item = itemOf(await google.sentMenu(), dish);
         expect(
-            [item, ...item.options].map(
-                ({ attributes: { price }, labels }) => [
-                    labels[0].displayName,
-                    price.units,
-                    price.nanos,
-                ],
-            ),
+            [item, ...item.options].map(({ attributes: { price }, labels }) => [
+                labels[0].displayName,
+                price.units,
+                price.nanos,
+            ]),
         ).toEqual([
             [`${dish.name} (Dun)`, '12', 830_000_000],
             [`${dish.name} (Dik)`, '13', 430_000_000],

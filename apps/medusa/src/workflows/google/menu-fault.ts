@@ -41,10 +41,7 @@ export function throwMenuFault(
     fault: MenuFault,
     dish: FaultyDish | null = null,
 ): never {
-    throw new GoogleMenuFault(
-        fault,
-        dish && { id: dish.id, name: dish.name },
-    );
+    throw new GoogleMenuFault(fault, dish && { id: dish.id, name: dish.name });
 }
 
 export function readMenuFault(error: unknown): ThrownMenuFault | null {

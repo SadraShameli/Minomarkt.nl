@@ -395,12 +395,45 @@ typeAware = true
 "unicorn/text-encoding-identifier-case" = "error"
 "unicorn/throw-new-error" = "error"
 "@next/next-js/no-location-assign-relative-destination" = "error"
-"jsx-a11y-js/interactive-supports-focus" = ["error", { tabbable = ["button", "checkbox", "link", "searchbox", "spinbutton", "switch", "textbox"] }]
-"jsx-a11y-js/no-interactive-element-to-noninteractive-role" = ["error", { canvas = ["img"], tr = ["none", "presentation"] }]
-"jsx-a11y-js/no-noninteractive-element-interactions" = ["error", { alert = ["onKeyUp", "onKeyDown", "onKeyPress"], body = ["onError", "onLoad"], dialog = ["onKeyUp", "onKeyDown", "onKeyPress"], handlers = ["onClick", "onError", "onLoad", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"], iframe = ["onError", "onLoad"], img = ["onError", "onLoad"] }]
-"jsx-a11y-js/no-noninteractive-element-to-interactive-role" = ["error", { fieldset = ["radiogroup", "presentation"], li = ["menuitem", "menuitemradio", "menuitemcheckbox", "option", "row", "tab", "treeitem"], ol = ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"], table = ["grid"], td = ["gridcell"], ul = ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"] }]
-"jsx-a11y-js/no-noninteractive-tabindex" = ["error", { allowExpressionValues = true, roles = ["tabpanel"], tags = [] }]
-"jsx-a11y-js/no-static-element-interactions" = ["error", { allowExpressionValues = true, handlers = ["onClick", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"] }]
+"jsx-a11y-js/interactive-supports-focus" = [
+    "error",
+    { tabbable = [
+        "button",
+        "checkbox",
+        "link",
+        "searchbox",
+        "spinbutton",
+        "switch",
+        "textbox",
+    ] },
+]
+"jsx-a11y-js/no-interactive-element-to-noninteractive-role" = [
+    "error",
+    { canvas = ["img"], tr = ["none", "presentation"] },
+]
+"jsx-a11y-js/no-noninteractive-element-interactions" = [
+    "error",
+    { alert = ["onKeyUp", "onKeyDown", "onKeyPress"], body = ["onError", "onLoad"], dialog = ["onKeyUp", "onKeyDown", "onKeyPress"], handlers = ["onClick", "onError", "onLoad", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"], iframe = ["onError", "onLoad"], img = ["onError", "onLoad"] },
+]
+"jsx-a11y-js/no-noninteractive-element-to-interactive-role" = [
+    "error",
+    { fieldset = ["radiogroup", "presentation"], li = ["menuitem", "menuitemradio", "menuitemcheckbox", "option", "row", "tab", "treeitem"], ol = ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"], table = ["grid"], td = ["gridcell"], ul = ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"] },
+]
+"jsx-a11y-js/no-noninteractive-tabindex" = [
+    "error",
+    { allowExpressionValues = true, roles = ["tabpanel"], tags = [] },
+]
+"jsx-a11y-js/no-static-element-interactions" = [
+    "error",
+    { allowExpressionValues = true, handlers = [
+        "onClick",
+        "onMouseDown",
+        "onMouseUp",
+        "onKeyPress",
+        "onKeyDown",
+        "onKeyUp",
+    ] },
+]
 "nextjs/google-font-display" = "error"
 "nextjs/google-font-preconnect" = "error"
 "nextjs/inline-script-id" = "error"
@@ -833,19 +866,28 @@ files = ["apps/web/src/components/ui/input-group.tsx"]
 files = ["apps/web/src/views/parts/site-text.tsx"]
 
 [lint.overrides.rules]
-"jsx-a11y-js/no-noninteractive-tabindex" = ["error", { allowExpressionValues = true, roles = ["region", "tabpanel"], tags = [] }]
+"jsx-a11y-js/no-noninteractive-tabindex" = [
+    "error",
+    { allowExpressionValues = true, roles = ["region", "tabpanel"], tags = [] },
+]
 
 [[lint.overrides]]
 files = ["apps/web/src/features/findability/structured-data/restaurant.ts"]
 
 [lint.overrides.rules]
-"unicorn-js/prefer-https" = ["error", { ignore = ["http://purl.org/goodrelations/v1#DeliveryModePickUp"] }]
+"unicorn-js/prefer-https" = [
+    "error",
+    { ignore = ["http://purl.org/goodrelations/v1#DeliveryModePickUp"] },
+]
 
 [[lint.overrides]]
 files = ["apps/web/tests/features/order/pay/pay-address.test.ts"]
 
 [lint.overrides.rules]
-"unicorn-js/prefer-https" = ["error", { ignore = ["http://www.mollie.com/checkout"] }]
+"unicorn-js/prefer-https" = [
+    "error",
+    { ignore = ["http://www.mollie.com/checkout"] },
+]
 
 [[lint.overrides]]
 files = ["apps/web/src/components/icons/brands.tsx"]
