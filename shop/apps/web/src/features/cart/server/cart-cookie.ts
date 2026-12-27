@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { Id } from '@minomarkt/shared/shapes/basics';
+import { ActionKey, type Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { cookies } from 'next/headers';
 import * as z from 'zod';
@@ -9,6 +9,7 @@ import { readCartDays } from '~/server/cart-days';
 import { readSession } from '~/server/session';
 
 import { COUNT_COOKIE, countMark } from '../count-cookie';
+import { VISIT_COOKIE } from '../welcome/visit-cookie';
 
 export interface CartOfVisitor {
     readonly id: Id;
@@ -30,6 +31,8 @@ const TOLD = { ...CART, name: '__Host-mino_told_coupons' } as const;
 const SECONDS_OF_VISIT = 1800;
 
 const Codes = z.array(z.string());
+
+const VISIT = { ...CART, httpOnly: false, name: VISIT_COOKIE } as const;
 
 const COUNT = { ...CART, httpOnly: false, name: COUNT_COOKIE } as const;
 
@@ -73,6 +76,16 @@ export async function forgetCart(): Promise<void> {
     const store = await cookies();
     store.set({ ...CART, maxAge: 0, value: '' });
     store.set({ ...COUNT, maxAge: 0, value: '' });
+}
+
+export async function readVisit(): Promise<ActionKey | null> {
+    const store = await cookies();
+    return ActionKey.safeParse(store.get(VISIT.name)?.value).data ?? null;
+}
+
+export async function forgetVisit(): Promise<void> {
+    const store = await cookies();
+    store.set({ ...VISIT, maxAge: 0, value: '' });
 }
 
 export async function keepToldCoupons(

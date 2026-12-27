@@ -28,6 +28,7 @@ import {
     type ChangePreview,
     RefundWhat,
 } from '@minomarkt/shared/shapes/refund';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
     DepositMode,
@@ -62,6 +63,7 @@ export type OrderChange = Pick<
 export interface PlannedLine {
     readonly choices: LineChoices;
     readonly depositCents: number;
+    readonly depositInPriceCents: number;
     readonly dishCents: number;
     readonly dishId: string;
     readonly id: string;
@@ -249,7 +251,7 @@ function cartRowOf(
     return {
         categoryIds: categoryIds.get(dishId) ?? [],
         choices,
-        depositCents: line.depositCents ?? 0,
+        depositCents: line.depositCents,
         dishCents,
         dishId,
         id: line.id,
@@ -327,6 +329,8 @@ function planLines(
 ): PlannedLine[] {
     const depositOf = (dishId: string): number =>
         sale.dishes.get(dishId)?.dish.depositCents ?? 0;
+    const inPrice = (depositCents: number): number =>
+        order.depositMode === DepositMode.Included ? depositCents : 0;
     const kept = wishes.flatMap(({ answers, line, pieces }): PlannedLine[] => {
         const left = answers === null ? pieces : line.refundedPieces;
         const { orderedChoices: _choices, refundedPieces: _pieces, ...same } =
@@ -336,11 +340,7 @@ function planLines(
             : [
                   {
                       ...same,
-                      depositCents:
-                          line.depositCents ??
-                          (order.depositMode === DepositMode.Included
-                              ? depositOf(line.dishId)
-                              : 0),
+                      depositInPriceCents: inPrice(line.depositCents),
                       isNew: false,
                       pieces: left,
                       replacesId: null,
@@ -357,6 +357,8 @@ function planLines(
             throw new Error(`Dish ${line.dishId} has no VAT class.`);
         }
         const { preorder } = dish;
+        const depositCents =
+            place.replaces?.depositCents ?? depositOf(line.dishId);
         if (
             preorder !== null &&
             order.bookedDay !== null &&
@@ -370,7 +372,8 @@ function planLines(
         return [
             {
                 ...priceAsOrdered(line, place.replaces),
-                depositCents: depositOf(line.dishId),
+                depositCents,
+                depositInPriceCents: inPrice(depositCents),
                 dishId: line.dishId,
                 id: `new-${index}`,
                 isNew: true,
@@ -453,6 +456,11 @@ function newOrderOf(
             copy === null ? [] : [[copy.key, copy] as const],
         ),
     );
+    const withoutSaving = new Set(
+        order.packages
+            .filter(({ savingCents }) => savingCents === 0)
+            .map(({ key }) => key),
+    );
     return {
         depositMode: order.depositMode,
         discountsAsAdded: discountsOf(order, lines, facts),
@@ -469,7 +477,7 @@ function newOrderOf(
         packages: [...packages.values()].map(({ items, key, price }) => ({
             items,
             key,
-            price,
+            price: withoutSaving.has(key) ? { rule: PriceRule.Sum } : price,
         })),
         points: order.points,
     };
@@ -477,6 +485,7 @@ function newOrderOf(
 
 export function amountsBefore({
     allLines,
+    depositCents,
     packages,
     points,
     pointsSpent,
@@ -492,9 +501,6 @@ export function amountsBefore({
         }) => line,
     );
     const total = addColumns(lines);
-    const depositCents = addColumns(
-        lines.filter(({ part }) => part === AmountPart.Deposit),
-    ).netCents;
     return {
         coupons: totalPerCode(lines.flatMap(({ coupons }) => coupons)).map(
             (coupon) => ({ ...coupon, pieces: null }),

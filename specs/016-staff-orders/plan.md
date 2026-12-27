@@ -28,7 +28,7 @@ All under `shop/apps/medusa/src/`, tests next to the code.
 api/rules/staff-orders.ts                       this part's rows for ADMIN_RULES, and what is hidden on the order page
 api/admin/shop/
 ├── board/route.ts                              GET
-├── orders/route.ts                             POST  enter
+├── orders/route.ts, orders/preview/route.ts    POST  enter
 ├── orders/search/route.ts                      GET
 ├── orders/hand-over/route.ts                   POST
 ├── orders/{steps,cancel}/route.ts              POST  one step, or cancelling, for several orders

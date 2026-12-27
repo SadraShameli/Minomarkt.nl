@@ -7,7 +7,7 @@ import * as z from 'zod';
 import { LinkKind } from '~/content/fields/link';
 import { packagesTexts } from '~/content/packages-page-texts';
 import { environment } from '~/environment';
-import { readPageFacts } from '~/features/dish/page/page-facts';
+import { readPageFacts, trailOf } from '~/features/dish/page/page-facts';
 import {
     BreadcrumbKind,
     breadcrumbNode,
@@ -99,7 +99,7 @@ export default async function PackagesPage({
     const breadcrumb = breadcrumbOf(
         {
             above: [],
-            current: { address: PACKAGES_PATH, name: texts.title },
+            current: { address: PACKAGES_PATH, name: 'Pakketten' },
             kind: BreadcrumbKind.Page,
         },
         orderPage,
@@ -112,6 +112,7 @@ export default async function PackagesPage({
                 photo={photo}
                 text={texts.text}
                 title={texts.title}
+                trail={trailOf(breadcrumb)}
                 view={view}
             />
             <StructuredData

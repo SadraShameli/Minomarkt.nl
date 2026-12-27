@@ -9,6 +9,7 @@ import {
     submitRemovedPackage,
     submitWelcome,
 } from '~/features/cart/server/cart-actions';
+import { loadCart } from '~/features/cart/server/load-cart';
 
 import { EXAMPLE_CART } from '../../checkout/example-cart';
 import { sampleLine, samplePackage } from '../sample-cart';
@@ -17,8 +18,10 @@ const { cookie, shop } = vi.hoisted(() => ({
     cookie: {
         endsSoon: vi.fn(),
         forgetCart: vi.fn(),
+        forgetVisit: vi.fn(),
         keepCart: vi.fn(),
         readCartOfVisitor: vi.fn(),
+        readVisit: vi.fn(),
     },
     shop: {
         addDish: vi.fn(),
@@ -37,6 +40,7 @@ vi.mock('~/server/shop', () => shop);
 const KEY = 'press-0001';
 const VISITOR = { id: 'cart_1', keptUntil: 100 };
 const ADDRESS = '/afrekenen/order-received/1042/?key=secret';
+const VISIT = 'visit-0001';
 const DISH = { choices: [], dishId: 'kapsalon', key: KEY, pieces: 1 };
 const ORDERED = {
     code: 'cart_already_ordered',
@@ -67,6 +71,7 @@ const REOPENED = {
 beforeEach(() => {
     cookie.readCartOfVisitor.mockResolvedValue(VISITOR);
     cookie.keepCart.mockResolvedValue(200);
+    cookie.readVisit.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -237,15 +242,16 @@ describe('a cart that was ordered', () => {
     });
 
     it('is left alone by the welcome page', async () => {
-        for (const refusal of [ORDERED, { ...ORDERED, cart: UNPAID }]) {
-            shop.rememberWelcome.mockResolvedValue(refusal);
-            expect(await submitWelcome({ key: KEY })).toEqual({
-                kept: undefined,
-                problem: null,
-            });
-        }
+        cookie.readVisit.mockResolvedValue(VISIT);
+        shop.rememberWelcome.mockResolvedValue({ ...ORDERED, cart: UNPAID });
+        shop.readCart.mockResolvedValue(ORDERED);
+        expect(await submitWelcome({ key: KEY })).toEqual({
+            kept: undefined,
+            problem: null,
+        });
         expect(shop.reopenCart).not.toHaveBeenCalled();
         expect(cookie.forgetCart).not.toHaveBeenCalled();
+        expect(cookie.forgetVisit).not.toHaveBeenCalled();
     });
 
     it('is opened again for the checkout', async () => {
@@ -255,6 +261,63 @@ describe('a cart that was ordered', () => {
             cart: REOPENED.cart,
             keptUntil: 200,
         });
+    });
+});
+
+describe('a visit to the welcome page', () => {
+    beforeEach(() => {
+        cookie.readVisit.mockResolvedValueOnce(VISIT);
+        cookie.readVisit.mockResolvedValue(null);
+        shop.rememberWelcome.mockResolvedValue(CHANGED);
+    });
+
+    it('is on a new cart before its first dish', async () => {
+        cookie.readCartOfVisitor.mockResolvedValue(null);
+        shop.makeCart.mockResolvedValue({
+            cart: EXAMPLE_CART,
+            cartId: 'cart_9',
+        });
+        shop.addDish.mockResolvedValue(CHANGED);
+        await submitDish(DISH);
+        expect(shop.rememberWelcome).toHaveBeenCalledExactlyOnceWith(
+            'cart_9',
+            { key: VISIT },
+        );
+        expect(shop.rememberWelcome).toHaveBeenCalledBefore(shop.addDish);
+        expect(cookie.forgetVisit).toHaveBeenCalledOnce();
+    });
+
+    it('counts once when the script tells it as well', async () => {
+        shop.readCart.mockResolvedValue(CHANGED);
+        expect((await submitWelcome({ key: KEY })).kept?.cart).toBe(CHANGED);
+        expect(shop.rememberWelcome).toHaveBeenCalledExactlyOnceWith(
+            'cart_1',
+            { key: VISIT },
+        );
+    });
+
+    it('makes no cart by itself', async () => {
+        cookie.readCartOfVisitor.mockResolvedValue(null);
+        await submitWelcome({ key: KEY });
+        expect(shop.makeCart).not.toHaveBeenCalled();
+        expect(cookie.forgetVisit).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['waits when nothing answered', BUSY, 0],
+        ['waits when the cart is unknown', NOT_FOUND, 0],
+        ['ends when the offer is over', { ...NOT_FOUND, cart: CHANGED }, 1],
+    ])('%s', async (_, refusal, times) => {
+        shop.rememberWelcome.mockResolvedValue(refusal);
+        shop.readCart.mockResolvedValue(CHANGED);
+        expect((await askCart()).kept?.cart).toBe(CHANGED);
+        expect(cookie.forgetVisit).toHaveBeenCalledTimes(times);
+    });
+
+    it('shows in a cart that the page itself reads', async () => {
+        expect((await loadCart()).kept?.cart).toBe(CHANGED);
+        expect(shop.readCart).not.toHaveBeenCalled();
+        expect(cookie.forgetVisit).not.toHaveBeenCalled();
     });
 });
 

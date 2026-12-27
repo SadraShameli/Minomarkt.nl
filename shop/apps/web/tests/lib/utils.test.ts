@@ -25,6 +25,19 @@ describe('cn', () => {
         expect(cn(last, first)).toBe(first);
     });
 
+    it('keeps a line height that stands before a text size', () => {
+        expect(cn('leading-[1.3]', 'text-[15px]')).toBe(
+            'leading-[1.3] text-[15px]',
+        );
+        expect(cn('leading-none desktop:leading-tight', 'text-20')).toBe(
+            'leading-none desktop:leading-tight text-20',
+        );
+    });
+
+    it('lets a text size with its own line height win', () => {
+        expect(cn('leading-[1.3]', 'text-19/6')).toBe('text-19/6');
+    });
+
     it.each([
         'text-19 text-primary-950',
         'p-space-24 size-size-52 rounded-corner-28',

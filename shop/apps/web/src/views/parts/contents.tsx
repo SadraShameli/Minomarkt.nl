@@ -192,7 +192,7 @@ export function Contents({
     return (
         <Enter
             className={cn(
-                'mb-7 rounded-[23px] bg-primary-100 px-2 desktop:sticky desktop:top-[120px] desktop:order-1 desktop:mb-0 desktop:max-h-[calc(100dvh-240px)] desktop:self-start desktop:overflow-x-hidden desktop:overflow-y-auto desktop:rounded-[32px] desktop:px-3 desktop:pt-5.5 desktop:pb-3.5 desktop:transition-[opacity,visibility] low:max-h-[calc(100dvh-208px)] low:pt-4 low:pb-2.5 print:hidden',
+                'rounded-[23px] bg-primary-100 px-2 desktop:sticky desktop:top-[120px] desktop:order-1 desktop:max-h-[calc(100dvh-240px)] desktop:self-start desktop:overflow-x-hidden desktop:overflow-y-auto desktop:rounded-[32px] desktop:px-3 desktop:pt-5.5 desktop:pb-3.5 desktop:transition-[opacity,visibility] low:max-h-[calc(100dvh-208px)] low:pt-4 low:pb-2.5 print:hidden',
                 isLeaving && 'desktop:invisible desktop:opacity-0',
             )}
             effect={EntranceEffect.Contents}

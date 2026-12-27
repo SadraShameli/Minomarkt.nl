@@ -109,15 +109,19 @@ function staffActions(state: OrderState): OrderAction[] {
 function ownerActions(
     state: OrderState,
     hasFailedRefund: boolean,
+    hasMoneyBack: boolean,
 ): OrderAction[] {
-    const isUnfinished = state === OrderState.Cancelled && hasFailedRefund;
+    const isCancelled = state === OrderState.Cancelled;
+    const isUnfinished = isCancelled && hasFailedRefund;
+    const mustRefund = isCancelled && hasMoneyBack;
     return [
         ...OWNER_ACTIONS.flatMap(([action, states]) =>
             states.includes(state) ? [action] : [],
         ),
         ...(CORRECT_STEPS[state].length > 0 ? [OrderAction.CorrectStep] : []),
         ...(isUnfinished ? [OrderAction.RefundAgain] : []),
-        ...(isUnfinished || state === OrderState.CancelRequested
+        ...(mustRefund ? [OrderAction.Refund] : []),
+        ...(isUnfinished || mustRefund || state === OrderState.CancelRequested
             ? [OrderAction.RecordRefund]
             : []),
     ];
@@ -127,10 +131,13 @@ export function actionsFor(
     state: OrderState,
     role: Role,
     hasFailedRefund = false,
+    hasMoneyBack = false,
 ): OrderAction[] {
     return [
         ...staffActions(state),
-        ...(role === Role.Owner ? ownerActions(state, hasFailedRefund) : []),
+        ...(role === Role.Owner
+            ? ownerActions(state, hasFailedRefund, hasMoneyBack)
+            : []),
     ];
 }
 

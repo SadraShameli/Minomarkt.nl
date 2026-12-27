@@ -2,8 +2,10 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { WayToPay } from '@minomarkt/shared/values/order';
 
 import {
+    AskedOrder,
     EnterBody,
     startEntering,
+    startEntryPreview,
 } from '../../../apps/medusa/src/workflows/staff-orders/confirm-enter.ts';
 import { problemOf } from '../money/invented-order.ts';
 import { nextTime } from '../money/ordering.ts';
@@ -24,6 +26,9 @@ export function entering(scope: MedusaContainer, owner: InventedPerson) {
     const send = (body: unknown) =>
         startEntering(scope, askerOf(owner), EnterBody.parse(body));
 
+    const look = (body: unknown) =>
+        startEntryPreview(scope, askerOf(owner), AskedOrder.parse(body));
+
     const wanted = (changes: Record<string, unknown> = {}) => ({
         contact: PIET,
         pickup: nextTime(),
@@ -32,26 +37,19 @@ export function entering(scope: MedusaContainer, owner: InventedPerson) {
     });
 
     async function previewed(order: ReturnType<typeof wanted>) {
-        const preview = await send({ ...order, work: 'preview' });
-        if (!('amounts' in preview)) {
-            throw new Error('The preview placed an order.');
-        }
+        const preview = await look(order);
         return {
             body: {
                 ...order,
                 expectedTotalCents: preview.amounts.total.netCents,
-                work: 'place',
             },
             preview,
         };
     }
 
     async function confirmed(code: unknown): Promise<string> {
-        const answer = await send(code);
-        if (!('orderId' in answer)) {
-            throw new Error('The order was not placed.');
-        }
-        return answer.orderId;
+        const { orderId } = await send(code);
+        return orderId;
     }
 
     async function enter(changes: Record<string, unknown>): Promise<string> {
@@ -59,7 +57,7 @@ export function entering(scope: MedusaContainer, owner: InventedPerson) {
         return confirmed(codeOf(await problemOf(send(body))));
     }
 
-    return { confirmed, enter, previewed, send, wanted };
+    return { confirmed, enter, look, previewed, send, wanted };
 }
 
 export type Entering = ReturnType<typeof entering>;

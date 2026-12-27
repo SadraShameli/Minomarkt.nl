@@ -33,6 +33,7 @@ const SAUCE: AvailabilityItem = {
     state: 'off_until_tomorrow',
 };
 
+let deliveryUrl: string;
 let off: AvailabilityItem[];
 
 function show(refusal?: object) {
@@ -47,7 +48,7 @@ function show(refusal?: object) {
             const words = new URL(address, 'https://winkel.example.test')
                 .searchParams.get('words');
             return {
-                deliveryUrl: 'https://bezorgen.example.test/',
+                deliveryUrl,
                 found: words === 'soep' ? [SOUP] : [],
                 off,
             };
@@ -69,6 +70,7 @@ async function search(words: string): Promise<void> {
 }
 
 beforeEach(() => {
+    deliveryUrl = 'https://bezorgen.example.test/';
     off = [SAUCE];
 });
 
@@ -91,6 +93,15 @@ describe('what is off', () => {
                 .getByRole('link', { name: 'dish.stock.openDelivery' })
                 .getAttribute('href'),
         ).toBe('https://bezorgen.example.test/');
+    });
+
+    it('reminds without a link when the settings have no address', async () => {
+        deliveryUrl = '';
+        show();
+        expect(await screen.findByText('dish.stock.delivery')).toBeDefined();
+        expect(
+            screen.queryByRole('link', { name: 'dish.stock.openDelivery' }),
+        ).toBeNull();
     });
 
     it('names a dish without stock that nobody switched off', async () => {

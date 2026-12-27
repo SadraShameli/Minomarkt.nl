@@ -40,6 +40,7 @@ function show(changed: Partial<ComponentProps<typeof SiteFooter>> = {}) {
         <SiteFooter
             company={COMPANY}
             hours={null}
+            largeLogo={COMPANY.logo}
             legalLinks={[]}
             links={[]}
             newsletter={{ text: '', title: 'Nieuwsbrief' }}
@@ -49,7 +50,6 @@ function show(changed: Partial<ComponentProps<typeof SiteFooter>> = {}) {
             ]}
             routeAddress={null}
             shopName="Voorbeeldwinkel"
-            showsLogo
             showsSocials
             year="2027"
             {...changed}
@@ -98,11 +98,28 @@ describe('SiteFooter', () => {
         expect(screen.queryByText('Formulier')).toBeNull();
         document.body.replaceChildren();
 
-        show({ showsLogo: false });
+        show({ largeLogo: null });
         expect(titles()).toHaveLength(5);
         expect(
             screen.queryByRole('img', { name: 'Voorbeeldwinkel' }),
         ).toBeNull();
+    });
+
+    it('shows a pin at a map and an arrow at an unknown link', () => {
+        const url = 'https://kaart.example.test/';
+        show({
+            company: {
+                ...COMPANY,
+                socials: [
+                    { icon: 'map', name: 'Kaart', url },
+                    { icon: null, name: 'Elders', url: `${url}elders` },
+                ],
+            },
+        });
+        const signOf = (name: string) =>
+            screen.getByRole('link', { name }).innerHTML;
+        expect(signOf('Kaart')).toContain('<svg');
+        expect(signOf('Kaart')).not.toBe(signOf('Elders'));
     });
 
     it('stands without the company', () => {

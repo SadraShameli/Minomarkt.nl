@@ -4,7 +4,7 @@ import { cn } from '~/lib/utils';
 
 const LAYER = [
     'relative nth-2:z-6 nth-3:z-5 nth-4:z-4 nth-5:z-3 nth-6:z-2',
-    'motion-reduce:nth-[n+3]:-mt-(--layer-round) motion-reduce:nth-3:-mt-[calc(var(--layer-round)+var(--layer-peek)+100lvh-100svh)]',
+    'motion-reduce:nth-[n+4]:-mt-(--layer-round) motion-reduce:nth-3:-mt-[calc(var(--layer-round)+var(--layer-peek)+100lvh-100svh)]',
     'motion-safe:nth-[n+3]:-mt-(--layer-height) motion-safe:nth-[n+3]:after:block motion-safe:nth-[n+3]:after:h-[calc(var(--layer-height)*(1+var(--layer-pause)))]',
 ].join(' ');
 

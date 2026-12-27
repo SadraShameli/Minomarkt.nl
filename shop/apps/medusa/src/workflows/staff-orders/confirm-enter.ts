@@ -31,11 +31,10 @@ import {
     readConfirmed,
     requireEmail,
 } from './confirmation.ts';
-import { EntryWork } from './shapes.ts';
 
 const { shape } = EnterOrderInput;
 
-const AskedOrder = z.strictObject({
+export const AskedOrder = z.strictObject({
     contact: shape.contact,
     couponCode: shape.couponCode.default(null),
     customerId: shape.customerId.default(null),
@@ -48,6 +47,8 @@ const AskedOrder = z.strictObject({
     way: shape.way,
 });
 
+export type AskedOrder = z.infer<typeof AskedOrder>;
+
 const OrderToPlace = AskedOrder.extend({
     expectedTotalCents: shape.expectedTotalCents,
 });
@@ -59,13 +60,7 @@ const AgreedOrder = OrderToPlace.extend({
 });
 type AgreedOrder = z.infer<typeof AgreedOrder>;
 
-export const EnterBody = z.union([
-    Confirmed,
-    z.discriminatedUnion('work', [
-        AskedOrder.extend({ work: z.literal(EntryWork.Preview) }),
-        OrderToPlace.extend({ work: z.literal(EntryWork.Place) }),
-    ]),
-]);
+export const EnterBody = z.union([Confirmed, OrderToPlace]);
 export type EnterBody = z.infer<typeof EnterBody>;
 
 function inputOf(
@@ -171,25 +166,27 @@ export async function startEntering(
     scope: MedusaContainer,
     asker: Asker,
     body: EnterBody,
-): Promise<EnteredOrderPreview | PlacedOrder> {
-    if ('confirmation' in body) {
-        return placeAgreed(
-            scope,
-            asker,
-            await readConfirmed(
-                scope,
-                asker,
-                StaffAction.OrderEnter,
-                body,
-                AgreedOrder,
-            ),
-        );
-    }
-    if (body.work === EntryWork.Place) {
-        const { work: _work, ...asked } = body;
-        return askToPlace(scope, asker, asked);
-    }
-    const { work: _work, ...asked } = body;
+): Promise<PlacedOrder> {
+    return 'confirmation' in body
+        ? placeAgreed(
+              scope,
+              asker,
+              await readConfirmed(
+                  scope,
+                  asker,
+                  StaffAction.OrderEnter,
+                  body,
+                  AgreedOrder,
+              ),
+          )
+        : askToPlace(scope, asker, body);
+}
+
+export async function startEntryPreview(
+    scope: MedusaContainer,
+    asker: Asker,
+    asked: AskedOrder,
+): Promise<EnteredOrderPreview> {
     requireLinkAddress(asked);
     return previewEnteredOrder(
         scope,
