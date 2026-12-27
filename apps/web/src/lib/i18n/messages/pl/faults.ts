@@ -5,6 +5,8 @@ import type { faults as source } from '~/lib/i18n/messages/nl/faults';
 export const faults: Translated<typeof source> = {
     call: 'Zadzwoń: {phone}',
     general: 'Coś poszło nie tak. Spróbuj ponownie.',
+    leaveAnyway: 'Opuść mimo to',
+    leaveTitle: 'Opuścić tę stronę?',
     missingPart: 'Nie udało się wczytać tej części.',
     outdated:
         'Właśnie zaktualizowaliśmy sklep. Odśwież stronę i spróbuj jeszcze raz.',
@@ -12,6 +14,7 @@ export const faults: Translated<typeof source> = {
     reload: 'Odśwież stronę',
     reloadAnyway: 'Odśwież mimo to',
     retry: 'Spróbuj ponownie',
+    stay: 'Zostań',
     title: 'Coś poszło nie tak',
     tooSlow: 'To trwa zbyt długo. Sprawdź internet i spróbuj ponownie.',
     typedIsLost: 'Stracisz to, co zostało wpisane.',

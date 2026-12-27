@@ -209,6 +209,7 @@ export function useRequestForm({
             formState.errors[name]?.message ?? earlierTexts[name],
         firstEarlierFault: firstWith(form, earlierTexts),
         isSending: formState.isSubmitting,
+        isTyped: formState.isDirty,
         keepElement: (name: string, element: HTMLElement | null) => {
             if (element) {
                 elements.current.set(name, element);

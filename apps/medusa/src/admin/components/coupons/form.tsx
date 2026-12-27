@@ -295,15 +295,16 @@ export function CouponDrawer({
     const [isEdited, setIsEdited] = useState(false);
     const prompt = usePrompt();
     const { t } = useTranslation('coupons');
+    const { t: access } = useTranslation('access');
 
     async function leave(): Promise<void> {
         const mayLeave =
             !isEdited ||
             (await prompt({
-                cancelText: t('form.stay'),
-                confirmText: t('form.leave'),
-                description: t('form.leaveText'),
-                title: t('form.leaveTitle'),
+                cancelText: access('leave.stay'),
+                confirmText: access('leave.leave'),
+                description: access('leave.text'),
+                title: access('leave.title'),
                 variant: 'confirmation',
             }));
         if (mayLeave) {

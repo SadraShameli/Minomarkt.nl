@@ -94,6 +94,11 @@ function settle(): void {
     }
 }
 
+function isPlaceOnPage(): boolean {
+    const { href } = window.location;
+    return href !== opened && href.split('#')[0] === opened.split('#')[0];
+}
+
 function arrive(event: PopStateEvent): void {
     if (isAtWindow()) {
         isReturning = false;
@@ -104,7 +109,7 @@ function arrive(event: PopStateEvent): void {
         if (openWindows.length > 0) {
             addStep();
         }
-    } else if (openWindows.length > 0) {
+    } else if (openWindows.length > 0 && !isPlaceOnPage()) {
         const front = openWindows.pop();
         settle();
         if (openWindows.length > 0) {

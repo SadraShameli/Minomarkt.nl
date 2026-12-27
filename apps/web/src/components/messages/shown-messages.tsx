@@ -7,6 +7,7 @@ import { TYPED_FIELD } from '~/components/frame/keep-presses';
 import { ButtonLink } from '~/components/page/button-link';
 import { toastActionStyle } from '~/components/ui/sonner';
 import { pageFaults } from '~/lib/i18n/page-faults';
+import { letGo } from '~/lib/leaving';
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 
@@ -154,7 +155,10 @@ export function askToReload(
 ): void {
     const { reload, reloadAnyway, typedIsLost } = pageFaults();
     const reason = { kind: MessageType.Error, text } as const;
-    const load = (): void => window.location.reload();
+    const load = (): void => {
+        letGo();
+        window.location.reload();
+    };
     if (standing.some(({ key }) => key === keyOf(reason))) {
         return;
     }

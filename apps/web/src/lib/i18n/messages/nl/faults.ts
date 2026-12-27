@@ -1,6 +1,8 @@
 export const faults = {
     call: 'Bel {phone}',
     general: 'Er ging iets mis. Probeer het opnieuw.',
+    leaveAnyway: 'Toch weggaan',
+    leaveTitle: 'Weet je zeker dat je weg wilt?',
     missingPart: 'Dit onderdeel kon niet worden geladen.',
     outdated:
         'De winkel is net vernieuwd. Laad de pagina opnieuw en probeer het nog een keer.',
@@ -8,6 +10,7 @@ export const faults = {
     reload: 'Pagina vernieuwen',
     reloadAnyway: 'Toch vernieuwen',
     retry: 'Opnieuw proberen',
+    stay: 'Blijven',
     title: 'Er ging iets mis',
     tooSlow:
         'Dit duurt te lang. Controleer je internet en probeer het opnieuw.',

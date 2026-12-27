@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { NotRead } from '~/admin/components/not-read';
 import { readContact } from '~/admin/components/orders/contact-fields';
 import { AmountFacts } from '~/admin/components/orders/order-form/amounts';
@@ -62,6 +63,21 @@ function emptyDraft(): Draft {
         payment: { couponCode: '', points: '', way: WayToPay.Cash },
         pickup: null,
     };
+}
+
+function isBegun({ customer, lines, payment, pickup }: Draft): boolean {
+    const texts = [
+        customer.note,
+        payment.couponCode,
+        payment.points,
+        ...Object.values(customer.texts),
+    ];
+    return (
+        customer.customerId !== null ||
+        lines.length > 0 ||
+        pickup !== null ||
+        texts.some((text) => text.trim() !== '')
+    );
 }
 
 function toBody({ customer, lines, payment, pickup }: Draft) {
@@ -161,11 +177,13 @@ function Entry({
     draft,
     menu,
     onChange,
+    onPlaced,
     person,
 }: {
     readonly draft: Draft;
     readonly menu: OrderMenu;
     readonly onChange: (draft: Draft) => void;
+    readonly onPlaced: () => void;
     readonly person: PersonPage | null;
 }) {
     const navigate = useNavigate();
@@ -234,6 +252,7 @@ function Entry({
                 toast.info(t('entry.placedOnce'));
             }
             refresh();
+            onPlaced();
             void navigate(`/orders/${orderId}`);
         } else if ('isUnanswered' in placed) {
             setIsUnanswered(true);
@@ -310,28 +329,37 @@ function CustomerEntry({
     draft,
     menu,
     onChange,
+    onPlaced,
     customerId,
 }: {
     readonly customerId: string;
     readonly draft: Draft;
     readonly menu: OrderMenu;
     readonly onChange: (draft: Draft) => void;
+    readonly onPlaced: () => void;
 }) {
     const { data = null } = usePerson(customerId);
     return (
-        <Entry draft={draft} menu={menu} onChange={onChange} person={data} />
+        <Entry
+            draft={draft}
+            menu={menu}
+            onChange={onChange}
+            onPlaced={onPlaced}
+            person={data}
+        />
     );
 }
 
 function NewOrder() {
     const [draft, setDraft] = useState(emptyDraft);
+    const letGo = useLeaveQuestion(isBegun(draft));
     const query = useMenu();
     const { data: menu } = query;
     const { customerId } = draft.customer;
     if (menu === undefined) {
         return <NotRead query={query} />;
     }
-    const entry = { draft, menu, onChange: setDraft };
+    const entry = { draft, menu, onChange: setDraft, onPlaced: letGo };
     return customerId === null ? (
         <Entry {...entry} person={null} />
     ) : (

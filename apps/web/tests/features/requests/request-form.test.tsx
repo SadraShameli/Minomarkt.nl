@@ -179,3 +179,19 @@ describe('RequestForm', () => {
         expect(mocks.measureGenerateLead).not.toHaveBeenCalled();
     });
 });
+
+describe('leaving a request', () => {
+    const closesAtOnce = (): boolean =>
+        window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+
+    it('is asked while something is typed, and no more after sending', async () => {
+        showForm();
+        expect(closesAtOnce()).toBe(true);
+        fillAll();
+        await act(() => vi.dynamicImportSettled());
+        expect(closesAtOnce()).toBe(false);
+        send();
+        await screen.findByText('Bedankt!');
+        expect(closesAtOnce()).toBe(true);
+    });
+});

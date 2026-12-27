@@ -132,4 +132,6 @@ The current `card-pile`, `moving-row`, `toast`, `header-bar` focus code, `popove
 
 **A window gives the focus back only when nobody took it elsewhere** (`lib/focus-elsewhere.ts`): Base UI asks a `finalFocus` function after the closing movement, and then always moves the focus.
 
+**A form with typed text is not left without a question.** `LeaveQuestion`, in a request form and a review, asks "Weet je zeker dat je weg wilt?" for a link, another language and Back; closing or reloading gets the browser's own question. It has one place, `lib/leaving.ts`: Back counts typed text as an open window (`use-back-closes.ts`). Not for the search, the cart, a form that keeps a draft, or a place on the same page. In the dashboard `useLeaveQuestion` does the same for entering and changing an order, with the blocker of the router, as Medusa's own forms: `useConfirmedAction` only asks what the server answers.
+
 **The scrollbar of the page always stays** (owner, 27 December 2026). No window, menu or search switches scrolling off, so nothing jumps: every window opens with `trap-focus` through `lib/use-window-root.ts`, never with the `modal` of Base UI, and the dark layer behind it holds the scrolling (`holds-scroll`). A test browser hides scrollbars: start Playwright without `--hide-scrollbars` to see a jump.

@@ -7,6 +7,7 @@ import { type ComponentProps, useEffect, useEffectEvent, useRef } from 'react';
 import { MessageSource, MessageType, showMessage } from '~/components/messages';
 import { WaitingLimit } from '~/components/page/waiting';
 import { Link, useRouter } from '~/lib/i18n/navigation';
+import { askBeforeLeaving } from '~/lib/leaving';
 import { useMove } from '~/lib/moving';
 import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
@@ -88,7 +89,9 @@ export function useWaitingLinks(store: CartStore): void {
             release();
             const isEmpty = store.read().count === 0;
             if (mayLeave && !(pathname === routes.checkout.index && isEmpty)) {
-                move(() => router.push(`${pathname}${search}${hash}`));
+                askBeforeLeaving(pathname, () => {
+                    move(() => router.push(`${pathname}${search}${hash}`));
+                });
             }
         },
     );

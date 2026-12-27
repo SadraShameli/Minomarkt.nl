@@ -137,6 +137,30 @@ test('1.7 nothing typed is lost when the shop is silent', async ({ page }) => {
     await expect(form.getByLabel('Naam')).toHaveValue(name);
 });
 
+test('typed text is not lost by a link or Back', async ({ page }) => {
+    await page.goto('/contact/');
+    await page.goto('/catering/');
+    const wishes = formWith(page, SEND_CATERING).getByLabel('Wensen');
+    await wishes.fill('Blijft staan');
+    const question = page.getByRole('alertdialog', {
+        name: 'Weet je zeker dat je weg wilt?',
+    });
+    const homeLink = page.getByRole('banner').getByRole('link').first();
+    for (const leave of [() => homeLink.click(), () => page.goBack()]) {
+        await leave();
+        await expect(question).toBeVisible();
+        await expectAccessible(page);
+        await question.getByRole('button', { name: 'Blijven' }).click();
+        await expect(question).toBeHidden();
+        await expect(page).toHaveURL(/\/catering\/$/);
+        await expect(wishes).toHaveValue('Blijft staan');
+    }
+    await homeLink.click();
+    await question.getByRole('button', { name: 'Toch weggaan' }).click();
+    await expect(page).toHaveURL((address) => address.pathname === '/');
+    await expect(question).toBeHidden();
+});
+
 test('1.9 the start box fills the form', async ({ isMobile, page }) => {
     test.skip(isMobile, 'The start box has no fields on a phone');
     await page.goto('/catering/');

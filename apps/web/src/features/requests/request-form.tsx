@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 import { Controller } from 'react-hook-form';
 
+import { LeaveQuestion } from '~/components/leave-question';
 import { PlainLink } from '~/components/page/plain-link';
 import { Alert, AlertContent } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
@@ -41,6 +42,7 @@ export function RequestForm({
         errorOf,
         firstEarlierFault,
         isSending,
+        isTyped,
         keepElement,
         outcome,
         spamCheck,
@@ -129,6 +131,7 @@ export function RequestForm({
                     </p>
                 </FieldGroup>
             </form>
+            <LeaveQuestion isTyped={isTyped} />
             <SpamCheck ref={spamCheck} />
             <StartWithoutScripts />
         </RequestCard>
