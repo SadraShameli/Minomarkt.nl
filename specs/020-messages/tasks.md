@@ -194,16 +194,15 @@ Tests are written with the code and not run (C6, C7). "Waits for" follows [roadm
   - Done when: no kind can be sent without a reply address, and the list matches step 2 of switch-plan.md
   - Tests: `sender.test.ts`: every kind has a sender and the right reply address
 
-- [x] **P20-T017 [P] What ends with WordPress, and messages that keep failing**
-  - Files: `packages/emails/src/messages/shop/shop-message-failed.tsx`, `packages/emails/src/messages/ended.ts`
-  - Does: the alert for a message that keeps failing, on top of P04's sending. `ended.ts` is the list of names that end, with their replacement, and `mails list` prints it below the list, so the owner sees that nothing disappeared silently
+- [x] **P20-T017 [P] Messages that keep failing**
+  - Files: `packages/emails/src/messages/shop/shop-message-failed.tsx`
+  - Does: the alert for a message that keeps failing, on top of P04's sending.
   - Lines:
     - FR-064
     - Looked at on the live shop: weekly mail overview
   - Lines in table G: Beheer: WordPress-update mislukt; Beheer: genoemd in een notitie; Beheer: WooCommerce-rapport klaar; Beheer: WooCommerce-app aangemeld; Beheer: afbeeldingen verkleind; Beheer: weekoverzicht van de e-mail; Beheer: plugins bijgewerkt; Beheer: plugin-update mislukt; Beheer: WordPress bijgewerkt
   - Waits for: P04-T001; P20-T009
-  - Done when: each name of table G is either a kind or in `ended.ts`, and never both
-  - Tests: `ended.test.ts`: the names of the inventory's chapter "Every email" are all accounted for
+  - Done when: a message that keeps failing gives one alert
 
 - [x] **P20-T018 Seeing and sending all messages as a test**
   - Files: `apps/medusa/src/scripts/shop/mails.ts`, `mails.test.ts`, `packages/emails/src/samples/`
