@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 describe('readRenderRefusal', () => {
     it('tells what went wrong and why', async () => {
         const response = Response.json(
-            { cause: 'Error: too long', code: 'failed', text: 'No file' },
+            { cause: 'Error: slow', code: 'failed', text: 'No file' },
             { status: 500 },
         );
         await expect(readRenderRefusal(response)).resolves.toEqual({
-            message: 'The render service answered 500: No file: Error: too long',
+            message: 'The render service answered 500: No file: Error: slow',
             text: 'No file',
         });
     });

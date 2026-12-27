@@ -49,14 +49,14 @@ x-app-environment: &app-environment
 x-web-environment: &web-environment
     MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY:?set pk_ and 64 random letters and digits}
     MEDUSA_URL: http://medusa:9000
-    PAYLOAD_DATABASE_URL: postgresql://minomarkt:${POSTGRES_PASSWORD:?set a password of letters and digits only}@minomarkt-database:5432/payload
+    PAYLOAD_DATABASE_URL: postgresql://site:${SITE_DATABASE_PASSWORD:?set a password of letters and digits only}@minomarkt-database:5432/payload
     PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set a random secret of at least 32 characters}
     MEDIA_FOLDER: /media
 
 x-medusa-environment: &medusa-environment
     COOKIE_SECRET: ${COOKIE_SECRET:?set a random secret of at least 32 characters}
     JWT_SECRET: ${JWT_SECRET:?set a random secret of at least 32 characters}
-    MEDUSA_DATABASE_URL: postgresql://minomarkt:${POSTGRES_PASSWORD}@minomarkt-database:5432/medusa
+    MEDUSA_DATABASE_URL: postgresql://medusa:${MEDUSA_DATABASE_PASSWORD:?set a password of letters and digits only}@minomarkt-database:5432/medusa
     MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?set a random secret of at least 32 characters}
     PERSON_KEY: ${PERSON_KEY:?set the key for the hashes of people}
     SETTINGS_KEY: ${SETTINGS_KEY:?set a random secret of at least 32 characters}
@@ -71,9 +71,14 @@ services:
                 bun --bun /app/apps/medusa/node_modules/.bin/medusa db:migrate --execute-safe-links --execute-safe-search
                 cd /app/apps/web
                 bun run content:upgrade
+                bun /app/scripts/database-logins.ts
         restart: 'no'
         environment:
             <<: [*app-environment, *web-environment, *medusa-environment]
+            MEDUSA_DATABASE_PASSWORD: ${MEDUSA_DATABASE_PASSWORD}
+            MEDUSA_DATABASE_URL: postgresql://minomarkt:${POSTGRES_PASSWORD:?set a password of letters and digits only}@minomarkt-database:5432/medusa
+            PAYLOAD_DATABASE_URL: postgresql://minomarkt:${POSTGRES_PASSWORD}@minomarkt-database:5432/payload
+            SITE_DATABASE_PASSWORD: ${SITE_DATABASE_PASSWORD}
             WORKER_MODE: server
         volumes:
             - media:/media
@@ -236,7 +241,7 @@ services:
         environment:
             POSTGRES_DB: medusa
             POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C --locale-provider=builtin --builtin-locale=C.UTF-8
-            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a password of letters and digits only}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
             POSTGRES_USER: minomarkt
         shm_size: 128m
         volumes:

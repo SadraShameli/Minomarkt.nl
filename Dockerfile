@@ -52,6 +52,7 @@ ENV MEDUSA_DISABLE_TELEMETRY=true \
     PORT=9000
 COPY --link --from=packages /app ./
 COPY --link --from=build /app/tsconfig.json ./
+COPY --link --from=build /app/scripts ./scripts
 COPY --link --from=build --exclude=**/node_modules /app/packages ./packages
 COPY --link --from=build /app/apps/medusa/.medusa/server ./apps/medusa/.medusa/server
 COPY --link --from=build /app/apps/web/.env /app/apps/medusa/bunfig.toml ./apps/medusa/.medusa/server/

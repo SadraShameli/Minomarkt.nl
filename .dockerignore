@@ -19,6 +19,5 @@
 docker-compose*.yml
 docs
 playwright-report
-scripts
 specs
 test-results
