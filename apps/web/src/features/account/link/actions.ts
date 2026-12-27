@@ -25,7 +25,7 @@ import {
 import { clearLinkCode, readLinkCode, writeLinkCode } from './link-cookie';
 
 export type LinkAnswer =
-    { readonly address: string } | { readonly done: string } | Refusal;
+    Refusal | { readonly address: string } | { readonly done: string };
 
 const BY_HAND =
     'Alle apparaten zijn uitgelogd, maar we konden je oude e-mailadres niet terugzetten. Neem contact met ons op.';

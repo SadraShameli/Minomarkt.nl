@@ -213,10 +213,8 @@ export function DishShow({
     };
 
     const isFree = (target: EventTarget | null): boolean =>
-        !(
-            target instanceof Element &&
-            target.closest('[data-dish-categories]') !== null
-        );
+        !(target instanceof Element) ||
+        target.closest('[data-dish-categories]') === null;
 
     const loadNear = useEffectEvent(() => {
         const near = slides.slice(

@@ -39,12 +39,11 @@ export function unplacedCategories(
 
 export function extraPages({
     drinks = NO_DRINKS,
-    format: {
-        extraPage: { columns: columnsPerPage, rowsPerColumn },
-    },
+    format: { extraPage },
     menu,
     placement,
 }: ExtraPagesInput): ExtraPage[] {
+    const { columns: columnsPerPage, rowsPerColumn } = extraPage;
     const columns = packColumns(
         unplacedCategories(menu, placement).map(({ id, name }) => ({
             categoryId: id,

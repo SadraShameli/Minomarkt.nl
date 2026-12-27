@@ -126,7 +126,7 @@ export function Words({
         >
             <motion.div
                 className="flex h-full flex-col"
-                style={isCurrent ? { x: hold } : { x: 0 }}
+                style={{ x: isCurrent ? hold : 0 }}
             >
                 {children}
             </motion.div>

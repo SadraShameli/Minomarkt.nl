@@ -168,9 +168,10 @@ function fits(row: Row, where: Row): boolean {
             return (rule as Row[]).some((one) => fits(row, one));
         }
         const value: unknown = row[name] ?? null;
+        const isThere = value !== null;
         return Object.entries(rule as Row).every(([test, wanted]) =>
             test === 'exists'
-                ? (value !== null) === wanted
+                ? isThere === wanted
                 : String(value) === String(wanted),
         );
     });

@@ -19,7 +19,7 @@ const Trap = z.object({ trap: z.string() });
 
 export type ReviewForm = SentReview & z.infer<typeof Trap>;
 export type ReviewAnswer =
-    { readonly isStaff: boolean; readonly received: true } | ShopProblem;
+    ShopProblem | { readonly isStaff: boolean; readonly received: true };
 
 export async function hasCustomerSession(): Promise<boolean> {
     return (await readSession()) !== null;

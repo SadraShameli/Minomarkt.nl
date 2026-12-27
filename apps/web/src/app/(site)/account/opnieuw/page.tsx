@@ -16,8 +16,9 @@ export const metadata: Metadata = {
 export default async function OrderAgainPage({
     searchParams,
 }: PageProps<'/account/opnieuw'>) {
-    const { [Parameter.Key]: key, [Parameter.Order]: number } =
-        await searchParams;
+    const asked = await searchParams;
+    const key = asked[Parameter.Key];
+    const number = asked[Parameter.Order];
     if (typeof number !== 'string' || number === '') {
         redirect('/cart/');
     }
