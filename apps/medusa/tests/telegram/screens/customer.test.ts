@@ -135,6 +135,17 @@ describe('/klant', () => {
         );
     });
 
+    it('cuts a long name at 48 signs', () => {
+        const contact = {
+            ...account.contact,
+            firstName: 'a'.repeat(60),
+            lastName: '',
+        };
+        expect(
+            personScreen({ ...account, contact }, [], Role.Staff).title,
+        ).toBe(`${'a'.repeat(47)}…`);
+    });
+
     it('shows a guest without points', () => {
         const text = toText(personScreen(guest, [], Role.Owner));
         expect(text).toContain('Gast, zonder account');

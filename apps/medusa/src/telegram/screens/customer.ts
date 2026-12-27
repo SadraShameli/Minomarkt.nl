@@ -78,6 +78,7 @@ function idOf({
 function nameOf({ contact }: Pick<FoundPerson, 'contact'>): string {
     return shorten(
         [fullName(contact), contact.email].find(Boolean) ?? 'Zonder naam',
+        LONGEST_NAME,
     );
 }
 
