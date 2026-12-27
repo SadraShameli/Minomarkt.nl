@@ -6,7 +6,6 @@ import type { KeptMessage } from '../fixtures/messages.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
 import {
-    DISH,
     Inbox,
     inventCustomer,
     orderInCash,
@@ -37,6 +36,7 @@ test.beforeEach(({}, { project }) => {
 });
 
 test('1.1 and 1.3 a paid order is followed until it is picked up', async ({
+    menu,
     messages,
     mollie,
     page,
@@ -44,10 +44,11 @@ test('1.1 and 1.3 a paid order is followed until it is picked up', async ({
 }) => {
     const customer = inventCustomer(true);
     const inbox = new Inbox(messages, customer);
-    await orderOnline(page, mollie, customer, PaymentChoice.Paid);
+    const dish = await menu.dish();
+    await orderOnline(page, mollie, customer, PaymentChoice.Paid, dish);
     const confirmed = await inbox.oneMail(MessageKind.OrderConfirmed);
     expect(textOf(confirmed)).toContain('Bedankt voor je bestelling');
-    expect(textOf(confirmed)).toContain(DISH.name);
+    expect(textOf(confirmed)).toContain(dish.name);
     expect(confirmed.html).toMatch(PRIVATE_PAGE);
     expect(confirmed.html).not.toContain(encodeURIComponent('@example.test'));
 
@@ -68,10 +69,10 @@ test('1.1 and 1.3 a paid order is followed until it is picked up', async ({
 
 test(
     '1.2 and 1.4 without an address and without SMS nothing is promised or sent',
-    async ({ messages, page, staffPage }) => {
+    async ({ menu, messages, page, staffPage }) => {
         const customer = inventCustomer(false);
         const inbox = new Inbox(messages, customer);
-        const number = await orderInCash(page, customer);
+        const number = await orderInCash(page, customer, await menu.dish());
         const order = new StaffOrder(staffPage, number);
         await order.delay();
         const { id } = await order.read();
@@ -94,6 +95,7 @@ test(
 );
 
 test('1.5 a cancelled order gives one mail about it and one about the money', async ({
+    menu,
     messages,
     mollie,
     page,
@@ -101,7 +103,8 @@ test('1.5 a cancelled order gives one mail about it and one about the money', as
 }) => {
     const customer = inventCustomer(true);
     const inbox = new Inbox(messages, customer);
-    await orderOnline(page, mollie, customer, PaymentChoice.Paid);
+    const dish = await menu.dish();
+    await orderOnline(page, mollie, customer, PaymentChoice.Paid, dish);
     const number = numberIn(await inbox.oneMail(MessageKind.OrderConfirmed));
     await new StaffOrder(staffPage, number).cancel();
     expect(textOf(await inbox.oneMail(MessageKind.OrderCancelled))).toContain(
@@ -115,6 +118,7 @@ test('1.5 a cancelled order gives one mail about it and one about the money', as
 });
 
 test('1.6 an order that is never paid says that nothing was charged', async ({
+    menu,
     messages,
     mollie,
     page,
@@ -122,7 +126,8 @@ test('1.6 an order that is never paid says that nothing was charged', async ({
 }) => {
     const customer = inventCustomer(true);
     const inbox = new Inbox(messages, customer);
-    await orderOnline(page, mollie, customer, PaymentChoice.Failed);
+    const dish = await menu.dish();
+    await orderOnline(page, mollie, customer, PaymentChoice.Failed, dish);
     const failed = await inbox.oneMail(MessageKind.PaymentFailed);
     expect(textOf(failed)).toContain('Probeer het opnieuw');
     await new StaffOrder(staffPage, numberIn(failed)).cancel();
@@ -139,18 +144,21 @@ test('1.6 an order that is never paid says that nothing was charged', async ({
 });
 
 test('a payment that Mollie reports twice is confirmed once', async ({
+    menu,
     messages,
     mollie,
     page,
 }) => {
     const customer = inventCustomer(true);
     const inbox = new Inbox(messages, customer);
-    await orderOnline(page, mollie, customer, PaymentChoice.Double);
+    const dish = await menu.dish();
+    await orderOnline(page, mollie, customer, PaymentChoice.Double, dish);
     await inbox.oneMail(MessageKind.OrderConfirmed);
     expect(await inbox.mails(MessageKind.PaymentReturned)).toEqual([]);
 });
 
 test('a part that is refunded gives its own mail, per refund', async ({
+    menu,
     messages,
     mollie,
     ownerPage,
@@ -158,7 +166,8 @@ test('a part that is refunded gives its own mail, per refund', async ({
 }) => {
     const customer = inventCustomer(true);
     const inbox = new Inbox(messages, customer);
-    await orderOnline(page, mollie, customer, PaymentChoice.Paid);
+    const dish = await menu.dish();
+    await orderOnline(page, mollie, customer, PaymentChoice.Paid, dish);
     const number = numberIn(await inbox.oneMail(MessageKind.OrderConfirmed));
     const order = new StaffOrder(ownerPage, number);
     await order.refundAmount(100);
