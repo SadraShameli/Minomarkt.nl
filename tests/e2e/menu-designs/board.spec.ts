@@ -63,25 +63,24 @@ test('1.1 the designs stand in three groups', async ({ designOf, page }) => {
 test('1.2 a changed price is on the designs a minute later', async ({
     content,
     make,
-    menu,
     page,
 }, { project }) => {
     test.skip(project.name !== ONE_PROJECT, 'It makes a dish for the shop.');
     test.setTimeout(240_000);
-    const [category] = await menu.categories();
+    const category = await make.hiddenCategory();
     const dish = await make.dish({
-        change: { category_ids: [category?.id] },
+        change: { category_ids: [category.id] },
         details: { hidden: false },
         priceCents: 777,
     });
     const design = await makeCreme(content, {
-        creme_special_categories: [category?.id],
+        creme_special_categories: [category.id],
     });
     const board = new BoardSteps(page);
     const untilItShows = (price: string): Promise<void> =>
         expect(async () => {
             await board.open();
-            const screen = await board.goToScreen(design, category?.name ?? '');
+            const screen = await board.goToScreen(design, category.name);
             await expect(screen).toContainText(dish.name, { timeout: 1000 });
             await expect(screen).toContainText(price, { timeout: 1000 });
         }).toPass({

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
+    CategoryPlace,
     ChoiceKind,
     type PriceRule,
     TermKind,
@@ -35,6 +36,10 @@ const MadeOffer = z.object({ id: z.string() });
 const Category = z.object({ id: z.string() });
 const Categories = z.object({ product_categories: z.array(Category) });
 const MadeCategory = z.object({ product_category: Category });
+const OwnCategory = z.object({
+    category: z.record(z.string(), z.unknown()),
+    state: z.string(),
+});
 const Variants = z.object({
     product: z.object({
         variants: z.array(z.object({ id: z.string() })).min(1),
@@ -345,19 +350,24 @@ export class CatalogueMaker {
         if (known[0] !== undefined) {
             return known[0].id;
         }
-        const name = ownName('Verzonnen categorie');
-        const { product_category: made } = await this.make(
-            '/admin/product-categories',
-            {
-                handle: addressFor(name),
-                is_active: true,
-                is_internal: false,
-                name,
+        return (await this.makeCategory()).id;
+    }
+
+    public async hiddenCategory(): Promise<{
+        readonly id: string;
+        readonly name: string;
+    }> {
+        const made = await this.makeCategory();
+        const path = `/admin/shop/categories/${made.id}`;
+        const { category, state } = await read(this.page, path, OwnCategory);
+        await this.do(path, {
+            category: {
+                ...category,
+                hidden_places: Object.values(CategoryPlace),
             },
-            MadeCategory,
-        );
-        this.keep(`/admin/product-categories/${made.id}`);
-        return made.id;
+            state,
+        });
+        return made;
     }
 
     public keep(path: string): void {
@@ -386,6 +396,22 @@ export class CatalogueMaker {
         shape: z.ZodType<Answer>,
     ): Promise<Answer> {
         return shape.parse(await (await this.do(path, data)).json());
+    }
+
+    private async makeCategory() {
+        const name = ownName('Verzonnen categorie');
+        const { product_category: made } = await this.make(
+            '/admin/product-categories',
+            {
+                handle: addressFor(name),
+                is_active: true,
+                is_internal: false,
+                name,
+            },
+            MadeCategory,
+        );
+        this.keep(`/admin/product-categories/${made.id}`);
+        return { id: made.id, name };
     }
 
     private async variantId({ id }: OwnDish): Promise<string> {

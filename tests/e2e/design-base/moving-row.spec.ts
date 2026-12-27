@@ -1,4 +1,5 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
 import type { FoundMenu } from '../fixtures/found-menu.ts';
@@ -22,23 +23,27 @@ async function openPhotos(page: Page): Promise<Locator> {
 
 async function dishInPackages(
     menu: FoundMenu,
-    fits: (count: number) => boolean,
+    wanted: number,
 ): Promise<Dish> {
     const { dishes, packages } = await menu.read();
     const known = packages.filter(
         ({ address }) => !address.startsWith(OWN_ADDRESS),
     );
-    const found = dishes.find(({ id }) =>
-        fits(
+    const found = dishes.find(
+        ({ id }) =>
             known.filter(({ items }) =>
                 items.some(({ dishId }) => dishId === id),
-            ).length,
-        ),
+            ).length === wanted,
     );
-    if (found === undefined) {
-        throw new Error('No dish stands in that many packages.');
+    if (found !== undefined) {
+        return found;
     }
-    return found;
+    const make = await menu.open();
+    const dish = await menu.shown(await make.dish());
+    for (let count = 0; count < wanted; count += 1) {
+        await make.package([{ amount: 1, dish }], { rule: PriceRule.Sum });
+    }
+    return dish;
 }
 
 async function placeOf(card: Locator): Promise<number> {
@@ -64,7 +69,7 @@ test('the buttons stop at both ends', async ({ page }) => {
 });
 
 test('a row that fits has no buttons', async ({ menu, page }) => {
-    await page.goto(dishPage(await dishInPackages(menu, (count) => count === 1)));
+    await page.goto(dishPage(await dishInPackages(menu, 1)));
     const row = rowOf(page, 'Onderdeel van dit pakket');
     await row.scrollIntoViewIfNeeded();
     await expect(row.getByRole('button', { name: /pakketten$/ })).toHaveCount(
@@ -78,7 +83,7 @@ test('a card out of view comes into view with the focus', async ({
     page,
 }) => {
     test.skip(!isMobile, 'Both packages fit on a computer');
-    await page.goto(dishPage(await dishInPackages(menu, (count) => count > 1)));
+    await page.goto(dishPage(await dishInPackages(menu, 2)));
     const row = rowOf(page, 'Onderdeel van deze pakketten');
     await row.scrollIntoViewIfNeeded();
     const last = row.getByRole('listitem').last().getByRole('link').first();

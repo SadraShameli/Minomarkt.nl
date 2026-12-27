@@ -9,7 +9,7 @@ import { OWN_ADDRESS } from '../fixtures/store.ts';
 
 export const ORDER_PAGE = '/producten/';
 const STACKED_BELOW = 1001;
-const DISHES_ON_PAGE = 12;
+export const DISHES_ON_PAGE = 12;
 
 export interface ChosenDishes {
     readonly category: Category;

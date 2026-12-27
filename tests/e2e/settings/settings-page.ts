@@ -13,6 +13,8 @@ import {
 } from '../access/own-staff.ts';
 import { expect } from '../fixtures/shop.ts';
 
+type Asker = Pick<Page, 'request'>;
+
 const DAYS = '/admin/shop/pickup/days';
 
 export const ON_SITE_WITHIN_MS = 75_000;
@@ -53,7 +55,7 @@ function addressOf(group: SettingGroup): string {
 }
 
 export async function readGroup(
-    page: Page,
+    page: Asker,
     group: SettingGroup,
 ): Promise<z.infer<typeof Stored>> {
     const answer = await page.request.get(addressOf(group));
@@ -61,7 +63,7 @@ export async function readGroup(
 }
 
 export async function sendConfirmed(
-    page: Page,
+    page: Asker,
     path: string,
     data: object,
 ): Promise<void> {
@@ -77,7 +79,7 @@ export async function sendConfirmed(
 }
 
 export async function saveGroup(
-    page: Page,
+    page: Asker,
     group: SettingGroup,
     content: object,
     keys: Readonly<Record<string, string>> = {},

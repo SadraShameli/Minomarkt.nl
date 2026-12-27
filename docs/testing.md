@@ -16,6 +16,7 @@ The last four need `docker compose up -d --wait` and a `.env`; the browser and l
 - They know no name, price or text beforehand. They ask the running shop: `menu`, `pages` and `settings` in `tests/e2e/fixtures/`. What the shop does not have, or what a test changes, the test makes itself with `make` or `content`, and removes it.
 - Staff, customers, orders and coupons are invented, with `example.test`. The two people who sign in are made at the start and removed at the end. No test opens or changes an order or account of a real customer, but lists of staff show them: what stands in `test-results/` after a failure stays on this computer.
 - Ordering must be on. A moved shop starts with ordering off: switch it on under "Instellingen", "Online bestellen".
+- The pretend Mollie takes only a key that starts with `test_`. The setup saves one and the end puts the moved key back. After a run that was broken off, the next run does that. The own mailbox of the shop must be filled in; the test of the Telegram bot is skipped without a bot.
 - Orders, accounts and sent forms of the tests stay in the database, as the shop keeps them. So run the tests on a copy of the databases, and put it back afterwards.
 
 The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie on port 4100, Telegram on 4200, and Google and Brevo on 4300. The first two have a page to choose what they answer.

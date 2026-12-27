@@ -2,6 +2,7 @@ import { Role } from '@minomarkt/shared/values/people';
 import { expect, test as setup } from '@playwright/test';
 
 import { makePerson, signInByCall } from '../access/own-staff.ts';
+import { useTestKey } from './mollie-key.ts';
 import { readSetting } from './settings.ts';
 import { sessionFile, signInAtSite, STAFF_NAMES } from './staff.ts';
 import { openStore } from './store.ts';
@@ -23,6 +24,9 @@ for (const role of Object.values(Role)) {
             await makePerson(request, role, STAFF_NAMES[role]),
         );
         await signInAtSite(request);
+        if (role === Role.Owner) {
+            await useTestKey(request);
+        }
         await request.storageState({ path: sessionFile(role) });
     });
 }

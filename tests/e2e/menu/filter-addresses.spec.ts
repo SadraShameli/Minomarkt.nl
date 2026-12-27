@@ -4,7 +4,9 @@ import { type FoundMenu, searchWordOf } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     CatalogueSteps,
+    DISHES_ON_PAGE,
     namesIn,
+    namesWhere,
     namesWith,
     narrowed,
     ORDER_PAGE,
@@ -19,7 +21,26 @@ interface FilterAddress {
     readonly right: string;
 }
 
-async function filterAddresses(menu: FoundMenu): Promise<readonly FilterAddress[]> {
+async function labelAddresses(
+    menu: FoundMenu,
+): Promise<readonly FilterAddress[]> {
+    for (const { address, id } of (await menu.listed()).flatMap(
+        ({ tags }) => tags,
+    )) {
+        const names = await namesWhere(menu, ({ tags }) =>
+            tags.some((tag) => tag.id === id),
+        );
+        if (names.length <= DISHES_ON_PAGE) {
+            const asked = `${ORDER_PAGE}?_product_labels=${address}`;
+            return [{ asked, names, right: asked }];
+        }
+    }
+    return [];
+}
+
+async function filterAddresses(
+    menu: FoundMenu,
+): Promise<readonly FilterAddress[]> {
     const [first, second] = await twoCategories(menu);
     const [ofFirst, ofBoth] = [
         await namesIn(menu, first),
@@ -63,6 +84,7 @@ async function filterAddresses(menu: FoundMenu): Promise<readonly FilterAddress[
             right: `${ORDER_PAGE}?_product_allergens=${allergen.address}`,
         },
         { asked: divided, names: fitting, right: divided },
+        ...(await labelAddresses(menu)),
     ];
 }
 
