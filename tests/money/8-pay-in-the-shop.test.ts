@@ -8,10 +8,7 @@ import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
-import {
-    handOver,
-    handOverTogether,
-} from '@minomarkt/medusa/src/workflows/orders/hand-over';
+import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
 import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
@@ -236,11 +233,12 @@ describe('money check 8: paying in the shop', () => {
             }
             const gone = orderIds[4] ?? '';
             await cancel(gone);
-            const answers = await handOverTogether(shop.scope, {
-                ...askedBy(sam),
-                orders: orderIds.map((orderId) => ({ orderId })),
-            });
-            const skipped = answers.filter(({ isDone }) => !isDone);
+            const { asker, content } = handingOver(sam, orderIds);
+            const { done, skipped } = await carryOutHandOver(
+                shop.scope,
+                asker,
+                content,
+            );
             expect(skipped).toMatchObject([
                 {
                     orderId: gone,
@@ -250,9 +248,7 @@ describe('money check 8: paying in the shop', () => {
                     },
                 },
             ]);
-            expect(answers.filter(({ isDone }) => isDone)).toHaveLength(
-                TOGETHER - 1,
-            );
+            expect(done).toHaveLength(TOGETHER - 1);
         },
         LONG_TEST,
     );

@@ -15,14 +15,12 @@ import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
-import {
-    handOver,
-    handOverTogether,
-} from '@minomarkt/medusa/src/workflows/orders/hand-over';
+import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
 import { recordCash } from '@minomarkt/medusa/src/workflows/orders/record-cash';
 import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
 import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
+import { carryOutHandOver } from '@minomarkt/medusa/src/workflows/staff-orders/step-many';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
@@ -37,7 +35,12 @@ import { subMinutes } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
-import { askedBy, inventStaff, problemOf } from './invented-order.ts';
+import {
+    askedBy,
+    handingOver,
+    inventStaff,
+    problemOf,
+} from './invented-order.ts';
 import {
     cook,
     guest,
@@ -195,14 +198,21 @@ describe('handing over', () => {
         const [today, tomorrow] = [await readyOrder(), await readyOrder()];
         const { id } = await bookingOf(today.orderId);
         await pickup.updatePickupBookings({ day: dayOf(new Date()), id });
-        const answers = await handOverTogether(shop.scope, {
-            ...askedBy(sam),
-            orders: [today, tomorrow].map(({ orderId }) => ({ orderId })),
-        });
-        expect(answers).toMatchObject([
-            { isDone: true, problem: null },
-            { isDone: false, problem: { code: ProblemCode.NotPossibleNow } },
+        const { asker, content } = handingOver(sam, [
+            today.orderId,
+            tomorrow.orderId,
         ]);
+        expect(
+            await carryOutHandOver(shop.scope, asker, content),
+        ).toMatchObject({
+            done: [today.orderId],
+            skipped: [
+                {
+                    orderId: tomorrow.orderId,
+                    problem: { code: ProblemCode.NotPossibleNow },
+                },
+            ],
+        });
         expect((await recordOf(today.orderId))?.handed_over_together).toBe(
             true,
         );

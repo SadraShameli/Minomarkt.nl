@@ -5,7 +5,10 @@ import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { ShopProblem } from '@minomarkt/shared/problems';
 import { ActionKey } from '@minomarkt/shared/shapes/basics';
-import type { OrderInShort } from '@minomarkt/shared/shapes/order';
+import type {
+    OrderInShort,
+    OrderStepInput,
+} from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import {
     ActionResult,
@@ -21,8 +24,9 @@ import type { OrdersService } from '~/modules/orders/service';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
 
-import { handOverTogether, requireReadyForToday } from '../orders/hand-over.ts';
+import { handOverOne, requireReadyForToday } from '../orders/hand-over.ts';
 import { requireTimePassed } from '../orders/not-picked-up.ts';
+import { orRefuse } from '../orders/staff-step.ts';
 import { readAllowedStep } from '../place/change-state.ts';
 import {
     type Asker,
@@ -226,6 +230,40 @@ export function askToHandOver(
     });
 }
 
+async function takeEach(
+    scope: MedusaContainer,
+    { channel, person }: Asker,
+    { key, orders }: Pick<AgreedOrders, 'key' | 'orders'>,
+    take: (input: OrderStepInput) => Promise<void>,
+): Promise<SeveralAnswer> {
+    return eachOrder(await readOrders(scope, orders), orders, (order) =>
+        take({
+            ...order,
+            actor: actorOf(person),
+            channel,
+            key: `${key}:${order.orderId}`,
+        }),
+    );
+}
+
+function logLineOf(
+    { channel, person }: Asker,
+    key: ActionKey,
+    { done, skipped }: SeveralAnswer,
+) {
+    return {
+        channel,
+        details: {
+            orders: done,
+            skipped: skipped.map(({ orderId }) => orderId),
+        },
+        key,
+        person: actorOf(person),
+        result: ActionResult.Done,
+        subject: null,
+    };
+}
+
 export async function stepMany(
     scope: MedusaContainer,
     asker: Asker,
@@ -242,71 +280,54 @@ export async function stepMany(
         body,
         AgreedSteps,
     );
-    const actor = actorOf(asker.person);
-    const { channel } = asker;
-    const taken = await eachOrder(
-        await readOrders(scope, orders),
-        orders,
-        (order) =>
-            takeStep(scope, to, {
-                ...order,
-                actor,
-                channel,
-                key: `${key}:${order.orderId}`,
-            }),
+    const taken = await takeEach(scope, asker, { key, orders }, (input) =>
+        takeStep(scope, to, input),
     );
-    const answer: SeveralAnswer = {
+    const answer = {
         done: taken.done,
         skipped: [...skipped, ...taken.skipped],
     };
+    const line = logLineOf(asker, key, answer);
     await writeLog(scope, {
+        ...line,
         action,
-        channel,
-        details: {
-            orders: answer.done,
-            skipped: answer.skipped.map(({ orderId }) => orderId),
-            to,
-        },
-        key,
-        person: actor,
-        result: ActionResult.Done,
-        subject: null,
+        details: { ...line.details, to },
     });
     return answer;
 }
 
 export async function carryOutHandOver(
     scope: MedusaContainer,
-    { channel, person }: Asker,
+    asker: Asker,
     content: unknown,
 ): Promise<SeveralAnswer> {
     const { key, orders, skipped } = AgreedOrders.parse(content);
-    const known = await readOrders(scope, orders);
-    const answers = await handOverTogether(scope, {
-        actor: actorOf(person),
-        channel,
-        key,
-        orders,
-    });
-    return {
-        done: answers.flatMap(({ isDone, orderId }) =>
-            isDone ? [orderId] : [],
-        ),
-        skipped: [
-            ...skipped,
-            ...answers.flatMap(({ isDone, orderId, problem }) =>
-                isDone
-                    ? []
-                    : [
-                          {
-                              number: known.get(orderId)?.number ?? '',
-                              orderId,
-                              problem,
-                          },
-                      ],
-            ),
-        ],
-    };
+    const action = StaffAction.OrderHandOverMany;
+    return orRefuse(
+        scope,
+        {
+            action,
+            actor: actorOf(asker.person),
+            channel: asker.channel,
+            subject: null,
+        },
+        async () => {
+            const answer = await takeEach(
+                scope,
+                asker,
+                { key, orders },
+                (input) => handOverOne(scope, { ...input, together: true }),
+            );
+            await writeLog(scope, {
+                ...logLineOf(asker, key, answer),
+                action,
+            });
+            return {
+                done: answer.done,
+                skipped: [...skipped, ...answer.skipped],
+            };
+        },
+    );
 }
 
 export async function handOverMany(

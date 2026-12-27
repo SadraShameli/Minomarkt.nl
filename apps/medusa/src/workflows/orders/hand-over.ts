@@ -18,26 +18,15 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
-import type { ShopProblem } from '@minomarkt/shared/problems';
-import type {
-    HandOverInput,
-    OrderStepInput,
-} from '@minomarkt/shared/shapes/order';
+import type { OrderStepInput } from '@minomarkt/shared/shapes/order';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { AmountRowKind, OrderState } from '@minomarkt/shared/values/order';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { readProblem } from '~/lib/problem';
 import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PointsCause } from '~/modules/points/service';
-import { writeLog } from '~/modules/staff/access/log';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
@@ -58,16 +47,10 @@ import { readMessageOrderStep } from './order-messages.ts';
 import { settleOrderPoints } from './order-points.ts';
 import { readOrderPoints } from './read-order-points.ts';
 import { recordCash } from './record-cash.ts';
-import { finishStaffStep, orRefuse, requireStaffStep } from './staff-step.ts';
+import { finishStaffStep, requireStaffStep } from './staff-step.ts';
 
-export interface HandOverOne extends OrderStepInput {
+interface HandOverOne extends OrderStepInput {
     readonly together: boolean;
-}
-
-export interface HandedOver {
-    readonly isDone: boolean;
-    readonly orderId: string;
-    readonly problem: ShopProblem | null;
 }
 
 export const DeliveryWay = {
@@ -297,7 +280,7 @@ const handOverLocked = createWorkflow(
         ),
 );
 
-async function handOverOne(
+export async function handOverOne(
     scope: MedusaContainer,
     input: HandOverOne,
 ): Promise<void> {
@@ -311,71 +294,4 @@ export async function handOver(
     input: OrderStepInput,
 ): Promise<void> {
     await handOverOne(scope, { ...input, together: false });
-}
-
-async function tryHandOver(
-    scope: MedusaContainer,
-    input: HandOverOne,
-): Promise<HandedOver> {
-    const { orderId } = input;
-    try {
-        await handOverOne(scope, input);
-        return { isDone: true, orderId, problem: null };
-    } catch (error) {
-        const problem = readProblem(error);
-        if (problem === null) {
-            captureException(
-                new Error('One of several orders was not handed over', {
-                    cause: error,
-                }),
-            );
-        }
-        return { isDone: false, orderId, problem };
-    }
-}
-
-export async function handOverTogether(
-    scope: MedusaContainer,
-    { actor, channel, key, orders }: HandOverInput,
-): Promise<HandedOver[]> {
-    return orRefuse(
-        scope,
-        {
-            action: StaffAction.OrderHandOverMany,
-            actor,
-            channel,
-            subject: null,
-        },
-        async () => {
-            const answers: HandedOver[] = [];
-            for (const order of orders) {
-                answers.push(
-                    await tryHandOver(scope, {
-                        ...order,
-                        actor,
-                        channel,
-                        key: `${key}:${order.orderId}`,
-                        together: true,
-                    }),
-                );
-            }
-            await writeLog(scope, {
-                action: StaffAction.OrderHandOverMany,
-                channel,
-                details: {
-                    orders: answers
-                        .filter(({ isDone }) => isDone)
-                        .map(({ orderId }) => orderId),
-                    skipped: answers
-                        .filter(({ isDone }) => !isDone)
-                        .map(({ orderId }) => orderId),
-                },
-                key,
-                person: actor,
-                result: ActionResult.Done,
-                subject: null,
-            });
-            return answers;
-        },
-    );
 }
