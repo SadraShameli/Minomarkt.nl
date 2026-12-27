@@ -32,6 +32,11 @@ export const CLOSED_PAGES = [
 
 const READ_BY_STAFF =
     /^\/(?:categories|inventory|product-options|products|settings\/product-tags)(?<item>\/.+)?$/;
+const OFFER_FORM = /^\/price-lists\/(?:create|[^/]+\/(?:configuration|edit))$/;
+const OFFER_FIELDS = [
+    'form div:has(>[role="radiogroup"])',
+    'form div:has(>[role="application"].shadow-elevation-card-rest)',
+];
 const MENU = 'button[aria-haspopup="menu"]';
 const CHANGES = ['main a[href$="/create"]', 'main a[href$="/organize"]'];
 
@@ -54,6 +59,7 @@ export default function HiddenButtons() {
     const hidden = [
         ...CLOSED_PAGES.map((page) => `a[href*="${page}"]`),
         `button[aria-label=${customize}]`,
+        ...(OFFER_FORM.test(pathname) ? OFFER_FIELDS : []),
         ...(isOwner ? [] : closedForStaff(pathname)),
     ];
     return <style>{`${hidden.join(',')}{display:none}`}</style>;

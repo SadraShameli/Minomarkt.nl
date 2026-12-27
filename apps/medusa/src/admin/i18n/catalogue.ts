@@ -747,13 +747,6 @@ export const offerTexts = {
             successToast: 'Aanbieding {{title}} is opgeslagen.',
         },
         fields: {
-            customerAvailability: {
-                attribute: 'Klantengroepen',
-                header: 'Kies klantengroepen',
-                hint: 'Laat dit leeg. Een aanbieding geldt altijd voor iedereen.',
-                label: 'Voor wie',
-                placeholder: 'Zoek een klantengroep',
-            },
             endsAt: {
                 hint: 'Na deze datum geldt vanzelf weer de normale prijs.',
                 label: 'Heeft de aanbieding een einddatum?',
@@ -773,20 +766,6 @@ export const offerTexts = {
                     draft: 'Concept',
                     expired: 'Afgelopen',
                     scheduled: 'Gepland',
-                },
-            },
-            type: {
-                hint: 'Kies altijd "Aanbieding".',
-                label: 'Soort',
-                options: {
-                    override: {
-                        description: 'Dit gebruikt de winkel niet.',
-                        label: 'Overschrijving',
-                    },
-                    sale: {
-                        description: 'Een tijdelijke lagere prijs.',
-                        label: 'Aanbieding',
-                    },
                 },
             },
         },

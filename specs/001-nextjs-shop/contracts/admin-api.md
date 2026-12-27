@@ -187,7 +187,7 @@ Own pages (`src/admin/routes`) and widgets (`src/admin/widgets`), only with Medu
 | Aanvragen | Form requests with table, filters and bulk bar | Staff read, owner handles | P22 |
 | Beoordelingen | Approving and answering | Staff read, owner changes | P21 |
 | Punten | Points per customer, history and correcting | Staff read, owner changes | P21 |
-| Klantgegevens | Find, download, erase | Staff | P21 |
+| Zoeken en privacy | Find, download, erase | Staff | P21 |
 | Instellingen | Every group of settings, including opening hours | Owner | P28 |
 | Medewerkers, Logboek | Staff, action log | Owner | P28 |
 | Status | Jobs and connections; messages that keep failing; the block "Snelheidsmeting" | Owner; staff: only the messages. Trying again: owner | P28 |

@@ -52,10 +52,19 @@ describe('the menu', () => {
         ['settings.sidebar', 'core:settings-nav:/settings/refund-reasons'],
         ['settings.sidebar', 'core:settings-nav:/settings/return-reasons'],
         ['settings.sidebar', 'core:settings-nav:/settings/translations'],
+        ['settings.sidebar', 'core:settings-nav:/settings/store'],
+        ['settings.sidebar', 'core:settings-nav:/settings/regions'],
+        ['settings.sidebar', 'core:settings-nav:/settings/workflows'],
     ])('hides in %s the item %s for everyone', (zone, id) => {
         for (const role of Object.values(Role)) {
             expect(hiddenFor(zone, role)).toContain(id);
         }
+    });
+
+    it('keeps the tags of dishes for the owner', () => {
+        const tags = 'core:settings-nav:/settings/product-tags';
+        expect(hiddenFor('settings.sidebar', Role.Staff)).toContain(tags);
+        expect(hiddenFor('settings.sidebar', Role.Owner)).not.toContain(tags);
     });
 
     it('has one order, with pickup first', () => {

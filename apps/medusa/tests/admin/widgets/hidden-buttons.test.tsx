@@ -75,6 +75,24 @@ describe('buttons of Medusa that nobody may use', () => {
     );
 });
 
+describe('fields of an offer that the shop does not use', () => {
+    it.each(['create', 'plist_1/edit', 'plist_1/configuration'])(
+        'are hidden at %s',
+        (page) => {
+            const hidden = hiddenAt(`/price-lists/${page}`);
+            expect(hidden).toContain('radiogroup');
+            expect(hidden).toContain('application');
+        },
+    );
+
+    it.each(['/price-lists/plist_1', '/promotions/create'])(
+        'are not touched at %s',
+        (address) => {
+            expect(hiddenAt(address)).not.toContain('radiogroup');
+        },
+    );
+});
+
 describe('buttons of Medusa that staff may not use', () => {
     beforeEach(() => {
         staff.isOwner = false;

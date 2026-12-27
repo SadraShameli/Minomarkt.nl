@@ -27,7 +27,7 @@ Nothing. Line 382, "Stuur PII mee", was open at `214f25f7` and is built since: w
 | 328 | Points: Aantal dagen | admin/components/settings/groups/points.tsx `expiryDays`, hidden at never | 365 = today | modules/points/lots.ts | built |
 | 329 | Points: Punten terugdraaien bij annulering of terugbetaling | admin/components/settings/groups/points.tsx `reverseOnCancel` | on = today | workflows/orders/order-points.ts | built |
 | 330 | Newsletter: Nieuwsbrief inschakelen | admin/components/settings/groups/newsletter.tsx `enabled` | on = today | lib/brevo/client.ts, workflows/newsletter/{send-signup,confirm-signup,update-contact}.ts | built, repaired in `19d1f359`: a pickup and a confirmation still reached Brevo while it was off |
-| 331 | Newsletter: E-mailprovider | admin/components/settings/groups/newsletter.tsx `provider` | Brevo = today | lib/brevo/client.ts `openBrevo` | built, repaired in `19d1f359`: nothing read it |
+| 331 | Newsletter: E-mailprovider | No field: there is one choice, so the stored value stays Brevo | Brevo = today | lib/brevo/client.ts `openBrevo` | built, repaired in `19d1f359`: nothing read it |
 | 332 | Newsletter: Webhook secret | admin/components/settings/groups/newsletter.tsx shows its state | made by the shop, or the current value, by the move | api/wp-json/mino/v1/newsletter/brevo/route.ts | built |
 | 333 | Newsletter: Webhook-URL voor je e-mailprovider | admin/components/settings/groups/newsletter.tsx with a copy button | from the secret | workflows/settings/read/owner-facts.ts | built |
 | 334 | Telegram and staff: Notificaties | admin/components/settings/groups/telegram.tsx | page | - | built |

@@ -202,7 +202,7 @@ test('scenario 34: a price list with five dishes counts whole or not at all', as
     }
 });
 
-test('scenario 35: groups, amounts and overrides are refused, and the text stays', async ({
+test('scenario 35: groups, amounts and overrides are refused', async ({
     make,
     owner,
 }) => {
@@ -213,13 +213,16 @@ test('scenario 35: groups, amounts and overrides are refused, and the text stays
     await owner.open(`/price-lists/${id}/edit`);
     const drawer = page.getByRole('dialog');
     await drawer.locator('input[name="title"]').fill(typed);
-    await drawer.getByRole('radio', { name: /Overschrijving/ }).click();
+    await expect(drawer.getByRole('radio')).toHaveCount(0);
     await owner.save(drawer);
-    await expect(
-        owner.says('Kies het type aanbieding. Een overschrijving kan niet.'),
-    ).toBeVisible();
-    await expect(drawer.locator('input[name="title"]')).toHaveValue(typed);
+    await expect(drawer).toBeHidden();
 
+    const asOverride = await send(page, `${LISTS}/${id}`, {
+        type: 'override',
+    });
+    expect((await refusalOf(asOverride)).message).toContain(
+        'Kies het type aanbieding. Een overschrijving kan niet.',
+    );
     const forGroup = await send(page, `${LISTS}/${id}`, {
         rules: { 'customer.groups.id': ['cusgroup_invented'] },
     });

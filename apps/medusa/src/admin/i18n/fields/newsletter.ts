@@ -1,5 +1,3 @@
-import { NewsletterProvider } from '@minomarkt/shared/settings/newsletter';
-
 export const newsletter = {
     blocks: { brevo: 'Brevo', general: 'Nieuwsbrief', webhook: 'Webhook' },
     fields: {
@@ -19,12 +17,6 @@ export const newsletter = {
         enabled: {
             hint: 'Kan alleen aan met een sleutel en een lijst.',
             label: 'Nieuwsbrief inschakelen',
-        },
-        provider: {
-            choices: {
-                [NewsletterProvider.Brevo]: 'Brevo',
-            } satisfies Readonly<Record<NewsletterProvider, string>>,
-            label: 'E-mailprovider',
         },
         webhookSecret: {
             hint: 'De winkel maakt dit geheim zelf.',

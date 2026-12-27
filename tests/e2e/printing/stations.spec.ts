@@ -8,17 +8,17 @@ test('the owner pairs a station, sees its key once and withdraws it (scenarios 1
     const name = `Proefprinter ${randomUUID().slice(0, 8)}`;
     await ownerPage.goto('/app/bonnen');
     const pair = ownerPage.getByRole('button', {
-        name: 'Printerstation koppelen',
+        name: 'Printer koppelen',
     });
     await pair.click();
     const drawer = ownerPage.getByRole('dialog');
-    await drawer.getByLabel('Naam van dit printerstation').fill(name);
+    await drawer.getByLabel('Naam van deze printer').fill(name);
     await drawer
-        .getByRole('button', { name: 'Printerstation koppelen' })
+        .getByRole('button', { name: 'Printer koppelen' })
         .click();
     await ownerPage
         .getByRole('alertdialog')
-        .getByRole('button', { name: 'Printerstation koppelen' })
+        .getByRole('button', { name: 'Printer koppelen' })
         .click();
     const key = drawer.getByLabel(/Kopieer deze sleutel nu/);
     await expect(key).toHaveAttribute('type', 'password');
@@ -28,13 +28,13 @@ test('the owner pairs a station, sees its key once and withdraws it (scenarios 1
     await drawer.getByRole('button', { name: 'Sluiten' }).click();
     await pair.click();
     await expect(
-        drawer.getByLabel('Naam van dit printerstation'),
+        drawer.getByLabel('Naam van deze printer'),
     ).toBeVisible();
     expect(await ownerPage.content()).not.toContain(secret);
     await drawer.getByRole('button', { name: 'Sluiten' }).click();
 
     const station = ownerPage.getByRole('listitem').filter({ hasText: name });
-    await expect(station).toContainText('Connector offline');
+    await expect(station).toContainText('Printer niet verbonden');
     await station.getByRole('button', { name: 'Koppeling intrekken' }).click();
     await ownerPage
         .getByRole('alertdialog')
@@ -48,7 +48,7 @@ test('another paper clears the default station (scenario 15)', async ({
     station,
 }) => {
     await ownerPage.goto('/app/bonnen');
-    const chosen = ownerPage.getByLabel('Standaard printerstation');
+    const chosen = ownerPage.getByLabel('Vaste printer');
     await expect(chosen).toContainText(station.name);
     await ownerPage.getByLabel('Bonformaat', { exact: true }).click();
     await ownerPage.getByRole('option', { name: 'A4' }).click();
@@ -66,7 +66,7 @@ test('staff see the stations without the buttons of the owner', async ({
 }) => {
     await staffPage.goto('/app/bonnen');
     await expect(staffPage.getByText(station.name).first()).toBeVisible();
-    for (const name of ['Printerstation koppelen', 'Koppeling intrekken']) {
+    for (const name of ['Printer koppelen', 'Koppeling intrekken']) {
         await expect(staffPage.getByRole('button', { name })).toHaveCount(0);
     }
     await expect(staffPage.getByText('Printerinstellingen')).toHaveCount(0);

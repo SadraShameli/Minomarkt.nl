@@ -1,4 +1,3 @@
-import { ChatService } from '@minomarkt/shared/settings/telegram';
 import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import { FormKind } from '@minomarkt/shared/values/requests';
 
@@ -16,12 +15,6 @@ export const telegram = {
             token: {
                 fault: 'Telegram weigert deze sleutel.',
                 label: 'Sleutel van de bot',
-            },
-            type: {
-                choices: {
-                    [ChatService.Telegram]: 'Telegram',
-                } satisfies Readonly<Record<ChatService, string>>,
-                label: 'Soort',
             },
             webhookSecret: { label: 'Geheim van de webhook' },
         },

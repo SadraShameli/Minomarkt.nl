@@ -19,7 +19,7 @@ De namen, adressen en stationcodes hieronder zijn voorbeelden.
 
 ## Een computer koppelen
 
-1. Open in het dashboard de pagina "Bonnen" als eigenaar en kies "Printerstation koppelen".
+1. Open in het dashboard de pagina "Bonnen" als eigenaar en kies "Printer koppelen".
 2. Geef het station een naam en kies het papier.
 3. Kopieer de stationcode en de sleutel. De sleutel zie je maar één keer.
 4. Start het koppelen op de computer in de winkel, in de map `shop/`.
@@ -115,7 +115,7 @@ Een computer die met de vorige winkel is gekoppeld, blijft gekoppeld: het adres 
 1. Haal de nieuwste versie op en voer `bun install` uit in `shop/`.
 2. Stop de oude taak of LaunchAgent.
 3. Verander het pad van het programma en de werkmap zoals hierboven. Laat `--site`, `--station` en `--printer` precies zoals ze waren.
-4. Start de taak en kijk of de pagina "Bonnen" binnen 45 seconden "Connector online" zegt.
+4. Start de taak en kijk of de pagina "Bonnen" binnen 45 seconden "Printer verbonden" zegt.
 
 Doe dit op elke computer voordat de oude map wordt verwijderd. Opnieuw koppelen is niet nodig. Laat het lijstje van het programma staan, in `~/Library/Application Support/MinoPrintConnector/` of `%LOCALAPPDATA%\MinoPrintConnector\`.
 
@@ -127,7 +127,7 @@ Doe dit op elke computer voordat de oude map wordt verwijderd. Opnieuw koppelen 
 | "De printer reageert niet."                      | Kijk naar stroom, papier, netwerk en het adres van de printer                                                               |
 | "Printserver heeft de aanvraag geweigerd (401)." | Het station is ingetrokken of de sleutel klopt niet. Koppel een nieuw station                                               |
 | "Mislukt"                                        | De bon is zeker niet afgedrukt. Kies "Opnieuw proberen"                                                                     |
-| "Controleer de printer"                          | De bon is misschien wel afgedrukt. Kijk eerst bij de printer. Ligt hij er niet, kies dan "Opnieuw proberen" en bevestig het |
+| "Kijk of de bon eruit kwam"                          | De bon is misschien wel afgedrukt. Kijk eerst bij de printer. Ligt hij er niet, kies dan "Opnieuw proberen" en bevestig het |
 | "Bestelling gewijzigd"                           | Annuleer de taak en kies "Nieuwe afdrukopdracht"                                                                            |
 | "De bon kon niet als PDF worden voorbereid."     | Werk Chrome of Edge bij, of geef het pad op met `--browser`                                                                 |
 
