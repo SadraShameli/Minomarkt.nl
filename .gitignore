@@ -13,3 +13,4 @@ payload-types.ts
 /test-results/
 /playwright-report/
 /.local/
+/apps/medusa/.local/

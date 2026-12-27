@@ -4,7 +4,7 @@ import { ReviewState } from '@minomarkt/shared/values/people';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 import { readSubjects, sendDishChanged } from '~/workflows/catalogue/subjects';
-import { readDishNames } from '~/workflows/customers/read/dish-names';
+import { dishNamesInLanguage } from '~/workflows/customers/read/dish-names';
 
 import { keysOf } from './people';
 import {
@@ -53,8 +53,9 @@ export const reviews: PersonSource = {
     export: async (scope, person, words) => {
         const { t } = words;
         const found = await findReviews(scope, person);
-        const titles = await readDishNames(
+        const titles = await dishNamesInLanguage(
             scope,
+            words.locale,
             found.map(({ dish_id }) => dish_id),
         );
         return part(
@@ -65,7 +66,7 @@ export const reviews: PersonSource = {
                     name: review.name,
                     stars: review.stars,
                     text: review.text,
-                    state: review.state,
+                    state: t(`file.reviewStates.${review.state}`),
                     answer: review.answer,
                     answeredOn: momentText(words, review.answered_at),
                 }),

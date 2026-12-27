@@ -132,18 +132,20 @@ export class DiscountSteps {
     }
 
     public async openCart(): Promise<void> {
+        await this.page.clock.install();
         await this.page.goto(CART);
         await expect(this.field).toBeVisible();
     }
 
     public async openCheckout(): Promise<void> {
+        await this.page.clock.install();
         await this.page.goto(CHECKOUT);
         await expect(this.field).toBeVisible();
     }
 
     public async use(code: string): Promise<void> {
         await this.field.fill(code);
-        await this.page.waitForTimeout(REST_AFTER_PRESS_MS);
+        await this.page.clock.fastForward(REST_AFTER_PRESS_MS);
         await this.apply.click();
     }
 

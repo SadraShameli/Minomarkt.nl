@@ -95,7 +95,9 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 
 ## 8. Tests
 
-- **Unit**, Vitest: `tests/` of the app or package, under the path of the code in `src/`. A screen part ends in `.test.tsx` and gets happy-dom.
+- **Unit**, Vitest, at most 10 seconds: `tests/` of the app or package, under the path of the code in `src/`; about the whole repository `tests/unit/`. A screen part ends in `.test.tsx` and gets happy-dom.
 - **Modules and workflows against a started Medusa**: `tests/integration/<part>/`, `tests/money/`, `tests/telegram/`. **Browser**, Playwright: `tests/e2e/<part>/`. **Load**, k6: `tests/load/`.
-- Integration and money tests start from an empty database. Browser and load tests run on a local shop with the moved data and know nothing of it beforehand: they ask `menu`, `pages` and `settings` of `tests/e2e/fixtures/`, and make and remove the rest themselves. Never an order or account of a real customer.
+- Integration and money tests start from an empty database. Browser tests run on the built shop, which Playwright starts on ports of the checkout, load tests on a running one. Both use the moved data and know nothing of it beforehand: they ask `menu`, `pages` and `settings` of `tests/e2e/fixtures/`, and make and remove the rest themselves. Never an order or account of a real customer.
+- No retries, no `only`, no fixed wait: wait for what the page shows, or for what would have caused it ([how](docs/testing.md#how-a-browser-test-waits)). An address or port comes from the settings, never from the test. A `skip` has a condition and a reason.
+- Every kind of page and window: `expectAccessible` and `walkWithTab` of `tests/e2e/fixtures/accessibility.ts`, the file all projects share. A finding is repaired in the site.
 - Test our own rules, not Medusa, Payload or a library, and never read a document in a test. Report them as "written, not run".

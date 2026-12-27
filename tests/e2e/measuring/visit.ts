@@ -11,7 +11,9 @@ import { dishPage } from '../menu/shop-data.ts';
 import { expect, type PretendServices } from './measuring-test.ts';
 
 export const YEAR_SECONDS = 365 * 24 * 60 * 60;
-export const SETTLED_MS = 1500;
+const LATER_MS = 1500;
+const LOOK_AGAIN_MS = 1000;
+const OPENER = 'data-consent-open';
 
 export interface Kinds {
     readonly marketing: boolean;
@@ -35,6 +37,34 @@ export function noticeOf(page: Page): Locator {
 
 export function cardOf(page: Page): Locator {
     return noticeOf(page).locator('[data-current]');
+}
+
+export async function letTimePass(
+    page: Page,
+    services: PretendServices,
+): Promise<void> {
+    await page.clock.runFor(LATER_MS);
+    await services.hearAll(page);
+}
+
+export async function knowsTheChoice(page: Page): Promise<void> {
+    const card = cardOf(page);
+    await expect(async () => {
+        if (!(await card.isVisible())) {
+            await page.evaluate((mark) => {
+                const opener = document.createElement('button');
+                opener.setAttribute(mark, '');
+                document.body.append(opener);
+                opener.click();
+                opener.remove();
+            }, OPENER);
+        }
+        await expect(card).toContainText('Je keuze', {
+            timeout: LOOK_AGAIN_MS,
+        });
+    }).toPass();
+    await press(card, 'Sluiten');
+    await expect(noticeOf(page)).toHaveCount(0);
 }
 
 export async function chooseBefore(
@@ -64,7 +94,7 @@ export async function chooseBefore(
     ]);
 }
 
-export async function followLink(page: Page): Promise<string> {
+export async function followLink(page: Page): Promise<void> {
     const { pathname } = new URL(page.url());
     const link = page
         .locator('main a[href^="/"], footer a[href^="/"]')
@@ -74,7 +104,6 @@ export async function followLink(page: Page): Promise<string> {
     const address = (await link.getAttribute('href')) ?? '';
     await link.click();
     await expect(page).toHaveURL(address);
-    return address;
 }
 
 export async function press(place: Locator, name: string): Promise<void> {

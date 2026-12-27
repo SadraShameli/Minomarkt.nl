@@ -36,10 +36,12 @@ function TermRow({
     const { t } = useTranslation('catalogue');
 
     return (
-        <button
-            className="w-full rounded-md py-1 text-left"
+        <Button
+            className="w-full flex-col items-start gap-y-0 px-2 text-left"
             onClick={onOpen}
+            size="small"
             type="button"
+            variant="transparent"
         >
             <Text as="span" className="block" size="small" weight="plus">
                 {name}
@@ -47,7 +49,7 @@ function TermRow({
             <Text as="span" className="text-ui-fg-subtle block" size="small">
                 {t('terms.usedBy', { choices: choiceCount, dishes: dishCount })}
             </Text>
-        </button>
+        </Button>
     );
 }
 

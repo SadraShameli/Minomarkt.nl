@@ -17,7 +17,7 @@ vi.mock('~/environment', () => ({
     },
 }));
 
-const Sent = z.object({ names: z.unknown() });
+const Sent = z.object({ all: z.unknown(), names: z.unknown() });
 
 const ask =
     vi.fn<(address: string, options: { readonly body: string }) => unknown>();
@@ -46,8 +46,12 @@ function change(
     } as unknown as Parameters<typeof refreshAfterChange>[0]);
 }
 
+function sent(): z.infer<typeof Sent> {
+    return Sent.parse(JSON.parse(ask.mock.calls[0]?.[1].body ?? ''));
+}
+
 function names(): unknown {
-    return Sent.parse(JSON.parse(ask.mock.calls[0]?.[1].body ?? '')).names;
+    return sent().names;
 }
 
 beforeEach(() => {
@@ -72,6 +76,25 @@ describe('the hook', () => {
         void change(slug, { _status: 'published' });
         await vi.waitFor(() => expect(ask).toHaveBeenCalledOnce());
         expect(names()).toEqual(wanted);
+    });
+
+    it('empties everything when an old file is gone', async () => {
+        void change(
+            'media',
+            { filename: 'pizza-2.webp' },
+            { filename: 'pizza.webp' },
+        );
+        await vi.waitFor(() => expect(ask).toHaveBeenCalledOnce());
+        expect(sent()).toEqual({ all: true });
+    });
+
+    it.each([
+        ['another description', { filename: 'pizza.webp' }],
+        ['a first file', {}],
+    ])('only makes the content old after %s', async (_, before) => {
+        void change('media', { filename: 'pizza.webp' }, before);
+        await vi.waitFor(() => expect(ask).toHaveBeenCalledOnce());
+        expect(sent()).toEqual({ names: ['content'] });
     });
 
     it('refreshes when a page goes offline or is deleted', async () => {

@@ -57,10 +57,3 @@ export function startOutside({ port, redisAddress }: Settings): PretendOutside {
         stop: () => server.stop(true),
     };
 }
-
-export function outsideSettings(address: string) {
-    return {
-        BREVO_API_ROOT: `${address}/brevo`,
-        GOOGLE_API_ROOT: `${address}/google`,
-    };
-}

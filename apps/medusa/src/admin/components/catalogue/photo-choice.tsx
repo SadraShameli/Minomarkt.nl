@@ -82,11 +82,12 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
             <ul className="grid grid-cols-2 gap-3">
                 {data?.photos.map((photo) => (
                     <li key={photo.id}>
-                        <button
-                            className="w-full disabled:opacity-50"
+                        <Button
+                            className="w-full flex-col p-0 disabled:opacity-50"
                             disabled={photo.alternativeText.trim() === ''}
                             onClick={() => onChoose(photo)}
                             type="button"
+                            variant="transparent"
                         >
                             <img
                                 alt={photo.alternativeText}
@@ -98,7 +99,7 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
                                 {photo.alternativeText.trim() ||
                                     t('photos.needsText')}
                             </Text>
-                        </button>
+                        </Button>
                     </li>
                 ))}
             </ul>

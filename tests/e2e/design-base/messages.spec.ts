@@ -8,6 +8,8 @@ const ERROR = { kind: 'error', text: 'Er is iets verzonnens misgegaan.' };
 const DONE = { kind: 'success', text: 'Het verzonnen adres is bewaard.' };
 const NO_INTERNET = 'Er is geen internet. Probeer het zo nog eens.';
 
+const LONGER_THAN_OTHERS_MS = 60_000;
+
 type Passed = typeof ERROR;
 
 function messagesOf(page: Page): Locator {
@@ -32,11 +34,13 @@ async function openWith(
 
 test('keeps an error until it is closed', async ({ context, page }) => {
     const messages = messagesOf(page);
+    await page.clock.install();
     await page.goto('/kennisbank/');
     await context.setOffline(true);
     await page.getByRole('link', { exact: true, name: 'Koken' }).click();
     await expect(messages).toContainText(NO_INTERNET);
-    await page.waitForTimeout(7000);
+    await page.clock.runFor(LONGER_THAN_OTHERS_MS);
+    await expect(messages).toContainText(NO_INTERNET);
     await messages.getByRole('button', { name: 'Sluiten' }).click();
     await expect(messages).toHaveCount(0);
 });

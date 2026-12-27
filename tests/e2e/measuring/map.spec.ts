@@ -6,8 +6,9 @@ import { expect, Outside, test } from './measuring-test.ts';
 import {
     chooseBefore,
     cookieNames,
+    knowsTheChoice,
+    letTimePass,
     NOTHING,
-    SETTLED_MS,
     YEAR_SECONDS,
 } from './visit.ts';
 
@@ -51,6 +52,7 @@ test('4.1 without a yes a drawing stands there, and Google gets nothing', async 
     page,
     services,
 }) => {
+    await page.clock.install();
     await chooseBefore(context, NOTHING);
     await openShopPage(page);
     await expect(mapOf(page).locator('[data-map-pin]')).toBeVisible();
@@ -58,7 +60,8 @@ test('4.1 without a yes a drawing stands there, and Google gets nothing', async 
     await expect(
         mapOf(page).getByRole('link', { name: 'Routebeschrijving' }),
     ).toHaveAttribute('href', /^https:\/\/google\.com\/maps\/dir\//);
-    await page.waitForTimeout(SETTLED_MS);
+    await knowsTheChoice(page);
+    await letTimePass(page, services);
     expect(services.asked).toEqual([]);
 });
 

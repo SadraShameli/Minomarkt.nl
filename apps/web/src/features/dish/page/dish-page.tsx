@@ -1,4 +1,4 @@
-import { keptTogether } from '@minomarkt/shared/amounts';
+import { isolated } from '@minomarkt/shared/isolated';
 import type {
     Dish,
     DishReview,
@@ -93,7 +93,7 @@ function DishUsage({
                     render={<p />}
                 >
                     {t('productNumber', {
-                        number: keptTogether(productNumber, locale),
+                        number: isolated(productNumber, locale),
                     })}
                 </Enter>
             )}

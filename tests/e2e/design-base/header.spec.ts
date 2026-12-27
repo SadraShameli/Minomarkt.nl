@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 const WIDE = { height: 800, width: 1081 };
+const LONGEST_HOVER_MS = 2000;
 
 test.use({ viewport: WIDE });
 
@@ -32,8 +33,11 @@ test('the page has one banner', async ({ page }) => {
 
 test('a click opens the panel, pointing does not', async ({ page }) => {
     const { first, panel, second } = partsOf(page);
+    await page.clock.install();
+    await page.reload();
+    await expect(first).toHaveAttribute('aria-expanded', 'false');
     await first.hover();
-    await page.waitForTimeout(400);
+    await page.clock.runFor(LONGEST_HOVER_MS);
     await expect(panel).toHaveCount(0);
     await first.click();
     await expect(panel.getByRole('link').first()).toBeVisible();

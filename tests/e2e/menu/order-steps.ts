@@ -44,7 +44,7 @@ export class OrderSteps {
     }
 
     public async submitAgain(): Promise<void> {
-        await this.page.waitForTimeout(PRESS_RESTS_MS);
+        await this.page.clock.fastForward(PRESS_RESTS_MS);
         await this.submit.click();
     }
 

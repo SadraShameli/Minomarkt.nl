@@ -4,10 +4,10 @@ import { z } from 'zod';
 
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
+import { knowsTheChoice, noticeOf } from '../measuring/visit.ts';
 
 const GOOGLE_SETTINGS = '/admin/shop/settings/google';
 const PROJECT = 'computer chromium';
-const SETTLED_MS = 3000;
 
 const PAGES = ['/', '/producten/', '/contact/', '/winkel/'] as const;
 
@@ -90,9 +90,10 @@ test.describe('a shop that is not live, with the numbers of the live one', () =>
     }) => {
         await page.goto('/');
         await page.getByRole('button', { name: 'Accepteren' }).click();
+        await expect(noticeOf(page)).toHaveCount(0);
         for (const path of PAGES) {
             await page.goto(path);
-            await page.waitForTimeout(SETTLED_MS);
+            await knowsTheChoice(page);
             for (const script of await scriptsOf(page)) {
                 expect(script, path).not.toMatch(OUTSIDE_SCRIPTS);
             }

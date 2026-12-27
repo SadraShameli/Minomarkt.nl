@@ -2,6 +2,7 @@ export const MEASUREMENT_ID = 'G-PROEF1234';
 export const VISITOR_NUMBER = '123456789.1700000000';
 export const HIT_ADDRESS = 'https://www.google-analytics.com/g/collect';
 export const RECORDING_ADDRESS = 'https://b.clarity.ms/collect';
+export const LAST_CALL = 'https://www.google-analytics.com/last-call';
 const WAITING_HIT = 'user_engagement';
 
 interface TagSettings {

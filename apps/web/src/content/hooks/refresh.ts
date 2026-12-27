@@ -14,9 +14,15 @@ import { CacheName, pageCacheName } from '~/server/cache-names';
 export const NO_REFRESH = { withoutRefresh: true } as const;
 
 const DRAFT = 'draft';
-const Earlier = z.object({ _status: z.string().nullish() }).nullish();
+const Earlier = z
+    .object({
+        _status: z.string().nullish(),
+        filename: z.string().nullish(),
+    })
+    .nullish();
 const Saved = z.object({
     _status: z.string().nullish(),
+    filename: z.string().nullish(),
     id: z.union([z.number(), z.string()]),
 });
 
@@ -27,6 +33,10 @@ const TIME_BETWEEN_LOOKS_MS = 20;
 const OWN_NAMES: Readonly<Record<string, CacheName>> = {
     menus: CacheName.Menus,
 };
+
+const EVERYTHING = { all: true } as const;
+
+type Change = typeof EVERYTHING | { readonly names: readonly string[] };
 
 async function waitForStorage({
     payload,
@@ -44,11 +54,11 @@ async function waitForStorage({
     await wait(TIME_BETWEEN_LOOKS_MS);
 }
 
-async function refreshSite(names: readonly string[]): Promise<void> {
+async function refreshSite(change: Change): Promise<void> {
     const answer = await fetch(
         new URL('/internal/refresh', environment.SITE_URL),
         {
-            body: JSON.stringify({ names }),
+            body: JSON.stringify(change),
             headers: {
                 'content-type': 'application/json',
                 'x-site-key': environment.SITE_KEY,
@@ -62,13 +72,10 @@ async function refreshSite(names: readonly string[]): Promise<void> {
     }
 }
 
-async function refresh(
-    req: PayloadRequest,
-    names: readonly string[],
-): Promise<void> {
+async function refresh(req: PayloadRequest, change: Change): Promise<void> {
     try {
         await waitForStorage(req);
-        await refreshSite(names);
+        await refreshSite(change);
     } catch (error) {
         req.payload.logger.error({
             err: error,
@@ -77,9 +84,9 @@ async function refresh(
     }
 }
 
-function start(req: PayloadRequest, names: readonly string[]): void {
+function start(req: PayloadRequest, change: Change): void {
     if (req.context.withoutRefresh !== true) {
-        void refresh(req, names);
+        void refresh(req, change);
     }
 }
 
@@ -94,12 +101,19 @@ export const refreshAfterChange: CollectionAfterChangeHook = ({
     previousDoc,
     req,
 }) => {
-    const { _status, id } = Saved.parse(doc);
+    const { _status, filename, id } = Saved.parse(doc);
+    const before = Earlier.parse(previousDoc);
     const isOnlyDraft =
-        _status === DRAFT &&
-        (Earlier.parse(previousDoc)?._status ?? DRAFT) === DRAFT;
+        _status === DRAFT && (before?._status ?? DRAFT) === DRAFT;
+    const isOldFileGone =
+        Boolean(before?.filename) && before?.filename !== filename;
     if (!isOnlyDraft) {
-        start(req, namesOf(collection.slug, id));
+        start(
+            req,
+            isOldFileGone
+                ? EVERYTHING
+                : { names: namesOf(collection.slug, id) },
+        );
     }
 };
 
@@ -108,9 +122,9 @@ export const refreshAfterDelete: CollectionAfterDeleteHook = ({
     id,
     req,
 }) => {
-    start(req, namesOf(collection.slug, id));
+    start(req, { names: namesOf(collection.slug, id) });
 };
 
 export const refreshAfterGlobal: GlobalAfterChangeHook = ({ req }) => {
-    start(req, [CacheName.Content, CacheName.Site]);
+    start(req, { names: [CacheName.Content, CacheName.Site] });
 };

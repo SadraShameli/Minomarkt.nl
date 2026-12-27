@@ -1,5 +1,6 @@
-import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { amountText } from '@minomarkt/shared/amounts';
 import { timeOf } from '@minomarkt/shared/dates';
+import { isolated } from '@minomarkt/shared/isolated';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents, Moment } from '@minomarkt/shared/shapes/basics';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
@@ -706,7 +707,7 @@ export function orderState(
     given: OrderAround,
 ): OrderStateView {
     const { locale, t } = given;
-    const around = { ...given, phone: keptTogether(given.phone, locale) };
+    const around = { ...given, phone: isolated(given.phone, locale) };
     const row = ROW_OF[view.state](view);
     const isSure = isPlaced(row) && !isMissed(row);
     return {
