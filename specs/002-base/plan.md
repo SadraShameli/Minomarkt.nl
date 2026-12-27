@@ -19,7 +19,6 @@ shop/
 ├── packages/shared/src/mode.ts
 ├── tests/            e2e/ (config, fixtures, pages), load/, flows.ts
 └── infra/            local/, start-data/, final-round/, docker/, redis/
-.github/workflows/shop-images.yml
 ```
 
 The first version of `medusa-config.ts`, `proxy.ts`, `turbo.json` and the packages is made here. After that they belong to the owners in the roadmap. The first `package.json` of a package and the first layout of the site go over to the part that fills them: P02, P04, P05 and P18.
@@ -37,7 +36,7 @@ The first version of `medusa-config.ts`, `proxy.ts`, `turbo.json` and the packag
 | Databases while building | Official images `postgres:18.7-trixie` and `redis:8.12.2-trixie`, both seen on Docker Hub on 26 December 2026 | Docker Hub |
 | Pretend Mollie | The option `apiEndpoint` of `@mollie/api-client` 4.7.0, read in `dist/types/Options.d.ts` | The package itself |
 | PDF and image | `puppeteer-core` 26.3.0 with Chromium from Debian | research.md, section 2 |
-| Images | `oven/bun:1.5.0-slim`, built by GitHub Actions, kept in GitHub's registry | research.md, section 4 |
+| Images | `oven/bun:1.5.0-slim`, built by Dokploy on the server and kept there (C51) | research.md, section 4 |
 | Tests | Vitest, Playwright, k6 | research.md, section 4 |
 
 No shadcn and no Payload screen is in this part.
@@ -75,7 +74,7 @@ The two rows with keys and signing in are there because the owner and staff prep
 
 **One shop image.** `web`, `medusa` and `worker` run from one image with another start command. They share one lockfile and most packages, so the server keeps one set of layers, and the three can never be of different versions. `render` has its own image because of Chromium.
 
-**Nothing about a place in the image.** Keys, addresses and the mode are read when a container starts. No `NEXT_PUBLIC_` value depends on a place: the site's server gives the browser what it needs. No page asks Medusa or Payload for data while the image is built, because GitHub Actions has neither. Pages are made at every visit, from data that the running site keeps for at most 60 seconds (plan of P06, "When a page is made"). So the image that passed the final round is the one that goes live.
+**Nothing about a place in the image.** Keys, addresses and the mode are read when a container starts. No `NEXT_PUBLIC_` value depends on a place: the site's server gives the browser what it needs. No page asks Medusa or Payload for data while the image is built, because a build reaches neither. Pages are made at every visit, from data that the running site keeps for at most 60 seconds (plan of P06, "When a page is made"). So the image does not depend on the place that builds it: the final round builds the same commit with the same Dockerfiles as Dokploy.
 
 **No Next.js "standalone" output.** The image keeps the installed packages, because the commands that change tables need them, and because the trial ran this way.
 

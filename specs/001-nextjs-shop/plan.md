@@ -45,11 +45,11 @@ Medusa worker: jobs, messages, Telegram, Google, Algolia ──> render containe
 | `medusa` | Medusa server with dashboard | 1.5 GB |
 | `worker` | Medusa worker: events, jobs, messages | 1 GB |
 | `render` | Bun with `puppeteer-core` and Chromium; inside only | 1.5 GB |
-| `postgres` | PostgreSQL 18, Dokploy's own service with its own backup (C47) | 2 GB |
+| `database` | PostgreSQL 18 with both databases, copied by Dokploy's own backup (C47) | 2 GB |
 | `redis` | Redis 8 | 0.75 GB |
-| `step` | The image of `medusa` or `web`, only during a release: changes the tables and asks each program which version it runs. Serves nobody (P29) | 1 GB |
+| `save`, `migrate`, `look`, `open-pages` | Only during a release: save the databases, change the tables, look at the shop, open its pages. They serve nobody (P29) | 1 GB for `migrate`, 0.25 GB for the others |
 
-The final round sets the final limits. Images are built by GitHub Actions from `oven/bun:1.5.0-slim`, also in the build step, so there is no Node.js anywhere (C26).
+The final round sets the final limits. All of them are one Compose service in Dokploy, `docker-compose.production.yml`. Dokploy builds the images from the repository (C51), from `oven/bun:1.5.0-slim`, also in the build step, so there is no Node.js anywhere (C26).
 
 ### The contracts
 

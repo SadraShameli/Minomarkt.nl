@@ -120,8 +120,8 @@ Starts on the owner's word, after every line is written, refactored and merged (
   - Does: Makes the file `.claude/final-round`, which opens the hook and the command. Removes `.claude/building`, which must never reach `release`: it would block the checks of the current shop too
   - Waits for: L019, L020, L006, L014
   - Done when: The checks may run, and only on this branch
-- [ ] **L022** Build the release image once (1)
-  - Does: Through P01-T023. This image goes live. The image is made again only when a fault is fixed
+- [ ] **L022** Build both images of the commit once (1)
+  - Does: On the owner's computer, from the same Dockerfiles that Dokploy uses. Dokploy builds the same commit again on the server when it goes live (C51). The images are made again only when a fault is fixed
   - Waits for: L021
   - Done when: It starts and is healthy
 - [ ] **L023** Money checks 1 to 8 (2)
@@ -211,7 +211,7 @@ The work is in P30; these tasks are what the lead decides and joins around it. E
   - Waits for: L039
   - Done when: The order was on the board, in Telegram and on paper, the confirmation arrived, and Mollie accepted the refund. That the money is back on the account is seen in L041
 - [ ] **L040** Open ordering before 12:00 (steps 21 to 24)
-  - Does: Missed jobs run in the order of switch-plan.md, then ordering opens, planned at 09:45 and at 11:15 at the latest. After the first real order the branch is merged into `release`, and `SHOP_LIVE` goes on
+  - Does: Missed jobs run in the order of switch-plan.md, then ordering opens, planned at 09:45 and at 11:15 at the latest. After the first real order the branch is merged into `release`, and Dokploy builds from `release`, with "Auto Deploy" on
   - Waits for: L053
   - Done when: The first real order reached staff in the dashboard, in Telegram and on paper
 
@@ -249,7 +249,7 @@ After day 8 and on the owner's word. The git history stays (C32).
 - [ ] **L047** Take the old shop's code out of the repository
   - Does: One pull request: `src/`, `views/`, `assets/`, `deployment/`, `tests/e2e`, and the theme's files in the root. The old deploy file is already gone (P30-T035). Before that a search that nothing under `shop/` or in a start command uses them
   - Waits for: L045, L046, P30-T035
-  - Done when: The new shop builds and releases from what is left, and the images under `shop/` are the same
+  - Done when: The new shop builds and releases from what is left, and nothing under `shop/` changed, so Dokploy starts no release
 - [ ] **L048** Write the rules for what is left
   - Does: Root `CLAUDE.md` and `README.md` without WordPress; the rules of `shop/` count for the whole repository
   - Waits for: L047

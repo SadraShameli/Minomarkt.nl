@@ -17,7 +17,7 @@ It also carries what the roadmap gives P01 without a line of its own: folder, Bu
 | Who | For what |
 | --- | --- |
 | Agents of all other parts | Start the shop, see their page, write tests in a fixed place |
-| Lead | Start and read the final round, let GitHub Actions build images |
+| Lead | Start and read the final round, let Dokploy build the shop |
 | Owner | Look at finished pages on the local shop |
 
 ## Scenarios
@@ -32,7 +32,7 @@ It also carries what the roadmap gives P01 without a line of its own: folder, Bu
 8. **Given** the building time, **When** someone runs `bun run final-round`, **Then** it refuses, because the lead has not opened the round.
 9. **Given** the lead has opened the final round, **When** it runs, **Then** all its parts run side by side and one report names every finding, and which parts must run again.
 10. **Given** a part without a test, or a flow of [quickstart.md](../001-nextjs-shop/quickstart.md) without a browser test, **When** the final round runs, **Then** the round is red and names it.
-11. **Given** a tag for an image, **When** GitHub Actions builds it, **Then** the image holds no Node.js, no secret and no address of a server, and the same image can run as a test shop and as the live shop.
+11. **Given** a commit, **When** Dokploy builds it, **Then** the build asks for no database and no secret, the image holds no Node.js, no secret and no address of a server, and the same image can run as a test shop and as the live shop.
 
 ## Edge cases
 

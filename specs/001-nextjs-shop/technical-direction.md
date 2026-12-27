@@ -67,7 +67,7 @@ Left out: Payload's ecommerce plugin (beta, only Stripe listed, no refund code f
 - **Own rules as Medusa modules and workflows.** The website, the admin, Telegram and background work start the same workflows, such as cancel, refund and move pickup time.
 - **Refunds.** Every refund passes Medusa's `idempotency_key`, which the Mollie provider sends on to Mollie. Mollie forgets a key after one hour, so a later retry first looks the refund up at Mollie. Cancelling, paying again, late payments and the rest follow [money-rules.md](money-rules.md).
 - **Server.** Medusa runs as a server and a worker and asks for at least 2 GB of memory, next to Next.js with Payload, PostgreSQL and Redis. Bun ignores a memory limit of its own on Linux ([issue 34917](https://github.com/oven-sh/bun/issues/34917)), so each part gets a container limit with room to spare, a process limit, automatic restart and a memory alert.
-- **Releases.** GitHub Actions builds the images, never the live server, as Dokploy advises. Database changes only add; removing comes one release later, so the previous version keeps working. One separate step runs them. Going back needs Dokploy's "Failure action: Rollback" and a health check in the image. The worker stops before the new one starts; the site and the server start the new one first.
+- **Releases.** Dokploy builds the shop from the repository, from one compose file, as at the owner's other projects (C51). Database changes only add; removing comes one release later, so the previous version keeps working. A service of its own saves the data and another one changes the tables before the programs start. Going back is a "Revert" at GitHub that Dokploy builds. Compose stops the old programs before the new ones start, so each release closes the shop for a short time.
 - **Timed work and events.** See M2, M7 and M12 in [money-rules.md](money-rules.md).
 - **Staff dashboard.** Decided: Medusa's own, on a separate address, with its own sign-in. No own dashboard is built (C25). Its built-in buttons follow our roles and money rules (M11).
 - **shadcn first, for the site's own screens.** Not for Medusa's or Payload's admin. Order: block, component, components together, own component with a reason. Expected use:
@@ -136,8 +136,8 @@ The owner wants none (C37). What earlier short trials already showed is in [rese
 
 | Subject | Checked in |
 | --- | --- |
-| Bun on Linux with memory limits, for a day and under load, with all packages | Final round, on the release image |
-| Dokploy: a bad version goes back by itself; a restore loses at most 5 minutes and is open within 2 hours | Final round, before the first rehearsal of the switch |
+| Bun on Linux with memory limits, for a day and under load, with all packages | Final round, on the images built from the same Dockerfiles |
+| Dokploy: a version that does not build, or whose tables do not change, leaves the old one running; a restore loses at most 5 minutes and is open within 2 hours | Final round, before the first rehearsal of the switch |
 | Certificates through DNS, and mail arriving at the large providers | Days before the switch ([switch-plan.md](switch-plan.md)), on the owner's word |
 | Moving the data and going back | The early run and the two rehearsals |
 | The print connector, unchanged | Final round, with a pretend printer, then a real receipt in the shop |

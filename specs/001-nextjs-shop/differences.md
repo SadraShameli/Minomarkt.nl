@@ -178,6 +178,18 @@ This follows from your choice for no second server (27 December 2026).
 | Nobody looks at the shop from outside | When the whole server is away, no message comes. You or a customer notice it first |
 | Dokploy sends no message about a full disk | Somebody has to look now and then; the guide says when |
 
+## New versions of the shop
+
+This follows from your choice to let Dokploy build the shop, as at your other projects (27 December 2026).
+
+| What | What it means for you |
+| --- | --- |
+| Each new version closes the shop for a short time, about one to a few minutes. The final round measures it | Dokploy stops the old programs before it starts the new ones. So new versions go live at a quiet hour, never at lunch or dinner time |
+| A version that does not build, or whose tables do not change, changes nothing for visitors | The old version runs on |
+| A version that builds but does not work is **not** taken back by itself. The shop stays closed or faulty until somebody presses "Revert" at GitHub and Dokploy has built the version before | It takes as long as one build and one start. Orders stay. Dokploy sends a message when a new version fails, when you switched that on |
+| A program that hangs without stopping is not started again by itself | Dokploy shows it as unhealthy, and somebody presses "Restart". A program that stops does start again by itself |
+| Building happens on your own server, beside your other projects | It gets the lowest priority and four processors at most. Its memory cannot be limited, so look at the free memory first; the guide says how |
+
 ## Needs your answer
 
 These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, no second server and nothing that watches the shop from outside, no accounts at Bird and Postcode.eu, the code on GitHub on its own branch, and that Dokploy builds the shop.

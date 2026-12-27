@@ -90,4 +90,4 @@ Fields stand in `blocks/<name>/config.ts`. A field that a known page does not us
 | Search when Algolia is down | `features/search/server/search-fallback.ts` | built | Page and suggestions. Fewer words: differences.md, "Customers: looking and choosing" |
 | The hint "order before ... for today" | `features/pickup-status/order-hint.ts` | built | Last 75 minutes, as today. Also on days with other hours: differences.md |
 | Light and dark on the menu board | `features/menu-designs/board/theme-choice.tsx` | built | In the address and remembered |
-| The owner's second domain | `shop/infra/release/make-applications.ts` | built | Temporary redirect. It starts to work when the domain points to the new server (L049) |
+| The owner's second domain | `shop/docker-compose.production.yml` | built | Temporary redirect. It starts to work when the domain points to the new server (L049) |
