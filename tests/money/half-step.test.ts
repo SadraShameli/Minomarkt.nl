@@ -105,7 +105,9 @@ async function loseItsPlace(variantId: string): Promise<void> {
         .deleteInventoryLevel(item?.itemId ?? '', item?.locationId ?? '');
 }
 
-async function readyThatCannotBeFinished(): Promise<string> {
+async function readyThatCannotBeFinished(
+    beforeTheStop: (orderId: string) => Promise<unknown> = async () => null,
+): Promise<string> {
     const [dish, soup] = await Promise.all([
         shop.newDish({ priceCents: DISH_CENTS }),
         shop.newDish({ priceCents: SOUP_CENTS }),
@@ -120,6 +122,7 @@ async function readyThatCannotBeFinished(): Promise<string> {
     await changeDishes(shop, owner, orderId, {
         newDishes: [{ choices: [], dishId: soup.id, pieces: 1 }],
     });
+    await beforeTheStop(orderId);
     await loseItsPlace(dish.variantId);
     await stopActionAt(
         shop,
@@ -151,8 +154,9 @@ describe('money of an order with a half step that cannot be finished', () => {
     it(
         'books a payment',
         async () => {
-            const orderId = await readyThatCannotBeFinished();
-            await shop.startPaying(orderId);
+            const orderId = await readyThatCannotBeFinished((id) =>
+                shop.startPaying(id),
+            );
             await shop.pay(orderId);
             await waitFor(
                 'The booked payment',
