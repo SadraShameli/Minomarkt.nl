@@ -91,12 +91,13 @@ export function todayScreen(
     wantedPage: number,
     now: Date,
 ): Screen {
+    const isOpenTab = tab === BoardShown.Open;
     const listed = day.times
         .flatMap(({ orders }) => orders)
         .filter(
             ({ state }) =>
                 tab === BoardShown.All ||
-                TO_BE_PICKED_UP.includes(state) === (tab === BoardShown.Open),
+                TO_BE_PICKED_UP.includes(state) === isOpenTab,
         );
     const { items, page, total } = pageOf(listed, wantedPage);
     const tabs = Object.values(BoardShown).map((one): ScreenButton => ({
