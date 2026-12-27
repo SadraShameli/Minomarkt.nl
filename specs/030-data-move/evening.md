@@ -127,7 +127,27 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | `SHOP_LIVE` is `false`, and the description of `step` in Dokploy holds no `live` | Read at GitHub and in Dokploy | Lead |
 | Staff know: nobody works in the old dashboard after 20:45, and all tabs of it are closed | Said | **OWNER** |
 | The owner is signed in at Google Merchant Center, GitHub and the staff address in the browser that is used on the evening | Each page opens without a password | **OWNER**, once, before the evening |
+| **Google goes over without the owner.** Export 01 has to read today's connection inside the old shop, and writer 01 has to lock it again with the new `SETTINGS_KEY`; both are private and were not looked at when this was written. See "The connection with Google" below | "Status" in the prepared shop shows all four permissions as working | Lead |
 | The hour that visitors read (`OPENS`) is chosen. Planned opening is 09:45, and 11:15 is the latest of the plan, so best not earlier than 11:15 | In writing | **OWNER** |
+
+### The connection with Google
+
+Read on 27 December 2026, in the old shop and in Google's console: customers sign in, and the shop reads its own services, through **one and the same Google client**. Today's lasting token has all four permissions of the new shop: business profile, Analytics, Search Console and Merchant Center. A lasting token belongs to the client and the account, not to an address to return to. So the new shop can go on with it, and the owner does not connect again.
+
+| What | From the old shop | To the group `google` |
+| --- | --- | --- |
+| Client for the shop's own services | `google_oauth_client_id`, `google_oauth_client_secret` | `clientId`, key `clientSecret` |
+| Client for customers | `nsl_google`, with its secret unlocked by the old shop itself | `customerClientId`, key `customerClientSecret` |
+| Lasting token | `mino_google_oauth_connection`, unlocked by the old shop itself | Key `refreshToken` |
+| Permissions | The scopes that stand with it, only the four that the new shop knows | `permissions.given` |
+| Mark of the client | Not taken over: made in the new shop with `fingerprintOfClient`, in the place where it runs | `permissions.fingerprint` |
+
+- **The mark holds the staff address.** With the mark of another place the connection counts as ended. So the writer makes it again in every run, also when the row comes from the prepared shop.
+- **Nobody withdraws the token**, not on the evening and not on day 8: both shops use the same one, so "withdrawn" for the old shop also ends the new one. On day 8 the old shop only loses its copy.
+- **Address to return to for customers:** `/account/google/` on the shop's address was added at the client on 27 December 2026. Those of the old shop stay until day 8, for the way back. The one on `localhost`, for trying it out, can go before the evening.
+- **Address to return to for staff:** `/admin/shop/google/callback` on the staff address is not there yet. It is needed only when somebody presses "Verbind Google" again. The lead adds it before the evening, so that this always works.
+- **Not tried yet:** the new shop has not used the token, because the old shop needs it. The rehearsal proves it. If Google refuses it there, the owner connects once more in the prepared shop.
+- **Customers' sign-in was not tried with the real Google either.** Do it on the place `test` of the new server, whose own `/account/google/` has to be added at the client first: a new customer; the same one again; connect Google to an existing account and disconnect it; an address with an unconfirmed account; close Google's window halfway; go back; use one return address twice.
 
 ### The small pull request
 

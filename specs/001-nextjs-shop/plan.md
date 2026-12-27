@@ -305,7 +305,7 @@ Asked once, together (L005). Nothing else is a question to the owner.
 | 5 | The bookkeeper's three answers: the date for VAT, VAT on deposits, receipt or invoice | The money part is finished, if possible. Until then today's rules count |
 | 6 | The shop's VAT number | The first rehearsal, because every receipt shows it |
 | 7 | Nothing: no accounts at Bird and Postcode.eu (C45). Both parts are off without a key | |
-| 8 | Google connected once more, with the extra permission for Merchant Center, and the new return address added at Google | The first rehearsal. The evening takes the connection over |
+| 8 | Nothing for Google, as long as today's connection works in the rehearsal: it has every permission, and the new return address for customers was added on 27 December 2026. If Google refuses it, connect once more | The first rehearsal. The evening takes the connection over |
 | 9 | The word for putting the code on GitHub, for the test round, for working on the server and with DNS, for a copy of the live data, for the date of the switch, for the one real order on the evening, and for every deploy | Each of these steps |
 
 ## Verification and Acceptance

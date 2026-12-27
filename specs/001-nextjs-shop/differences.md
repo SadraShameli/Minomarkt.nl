@@ -150,7 +150,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | While ordering is off, you can make a link that allows one test order. It works for 60 minutes; for everybody else ordering stays off | Today off means off for everybody, so you cannot try whether ordering works before you open it |
 | You can restart the shop from the settings, on the block "Onderhoud" | Needed after a new address of Sentry or new keys for signing in with Google. Today this does not exist |
 | Every message can be switched on or off apart | You asked for it. At the start they stand as today |
-| Google is connected once more | The new shop has another address to return to, and needs one more permission for the products, which a plugin sends today |
+| Google stays connected | The new shop goes on with today's connection, which already has every permission it needs. Only when Google refuses it in the rehearsal is it connected once more |
 | Google also reads closed days and days with other hours | Today it only sees the normal week |
 | One mail about a new review instead of two | Every review waits for approval, so there is one moment |
 | The Google figures go to owners only | Today every chat gets them, also when staff read along. **Your choice** |
@@ -181,7 +181,7 @@ These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give),
 1. GitHub: putting the code of the new shop there.
 2. The test round at the end.
 3. A copy of the live data for the rehearsals.
-4. Connecting Google once more, before the first rehearsal.
+4. Connecting Google once more, only when Google refuses today's connection in the rehearsal.
 5. Working on the server and with DNS.
 6. Every deploy.
 7. The one real order on the evening of the switch.
