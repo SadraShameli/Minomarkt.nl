@@ -13,7 +13,7 @@ import { z } from 'zod';
 
 import { DIGITS_OF_PHONE } from '~/workflows/customers/read/person-rows';
 
-type Value = Date | number | string | readonly string[];
+type Value = Date | number | string | string[];
 
 export interface OrderFilter {
     readonly sql: string;
@@ -80,7 +80,7 @@ function partOf(text: string): string {
 }
 
 export function byIds(ids: readonly string[]): OrderFilter {
-    return { sql: '"record"."order_id" = any(?::text[])', values: [ids] };
+    return { sql: '"record"."order_id" = any(?::text[])', values: [[...ids]] };
 }
 
 function byName(word: string): OrderFilter {

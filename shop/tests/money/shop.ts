@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
-import type { MedusaContainer } from '@medusajs/framework/types';
+import type {
+    InferTypeOf,
+    MedusaContainer,
+    OrderLineItemDTO,
+} from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
     Modules,
@@ -15,6 +19,7 @@ import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
 import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
+import type { CouponRule } from '@minomarkt/medusa/src/modules/coupons/models/coupon-rule';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
 import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
 import type { DishService } from '@minomarkt/medusa/src/modules/dish/service';
@@ -51,9 +56,8 @@ import {
     readRows,
     standingRows,
 } from '@minomarkt/medusa/src/workflows/place/write-amount-rows';
-import { toEuros } from '@minomarkt/money';
+import { type LedgerRow, toEuros } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
-import type { RateAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { DishOrder } from '@minomarkt/shared/shapes/cart';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
@@ -118,9 +122,8 @@ export interface NewCoupon {
     readonly amountCents?: number;
     readonly isPerProduct?: boolean;
     readonly percent?: number;
-    readonly rule?: Omit<
-        Parameters<CouponsService['createCouponRules']>[0] & object,
-        'promotion_id'
+    readonly rule?: Partial<
+        Pick<InferTypeOf<typeof CouponRule>, 'minimum_cents' | 'stands_alone'>
     >;
 }
 
@@ -590,7 +593,14 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
         return money;
     }
 
-    public async readLedger(orderId: string): Promise<RateAmounts[]> {
+    public async readItems(orderId: string): Promise<OrderLineItemDTO[]> {
+        const { items = [] } = await this.scope
+            .resolve(Modules.ORDER)
+            .retrieveOrder(orderId, { relations: ['items'] });
+        return items;
+    }
+
+    public async readLedger(orderId: string): Promise<LedgerRow[]> {
         const rows = await readRows(this.scope, orderId);
         return standingRows(rows).map(ledgerRowOf);
     }

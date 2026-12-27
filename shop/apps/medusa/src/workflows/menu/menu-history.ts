@@ -46,11 +46,11 @@ const Ratings = z.object({
 async function ask(
     scope: MedusaContainer,
     sql: string,
-    values: readonly unknown[],
+    values: readonly (Date | string | string[])[],
 ): Promise<unknown> {
     return scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-        .raw(sql, [...values] as never);
+        .raw(sql, values);
 }
 
 function toMoments(found: unknown): ReadonlyMap<string, Date> {
@@ -69,7 +69,7 @@ export async function readLastVersions(
         onlyIds === null
             ? await ask(scope, LAST_VERSIONS(''), [])
             : await ask(scope, LAST_VERSIONS('and "product_id" = any(?)'), [
-                  onlyIds,
+                  [...onlyIds],
               ]),
     );
 }
@@ -79,7 +79,9 @@ export async function readLastPrices(
     variantIds: readonly string[],
     now: Date,
 ): Promise<ReadonlyMap<string, Date>> {
-    return toMoments(await ask(scope, LAST_PRICES, [now, now, variantIds]));
+    return toMoments(
+        await ask(scope, LAST_PRICES, [now, now, [...variantIds]]),
+    );
 }
 
 export async function readRatings(
@@ -91,7 +93,7 @@ export async function readRatings(
             ? await ask(scope, RATINGS(''), [ReviewState.Approved])
             : await ask(scope, RATINGS('and "dish_id" = any(?)'), [
                   ReviewState.Approved,
-                  onlyIds,
+                  [...onlyIds],
               ]);
     return new Map(
         Ratings.parse(found).rows.map(({ count, dish_id, total }) => [

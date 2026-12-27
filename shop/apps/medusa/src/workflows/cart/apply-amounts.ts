@@ -83,7 +83,10 @@ const DepositProduct = z.object({
     variants: z.array(z.object({ id: z.string() })).min(1),
 });
 
-export function codesOf({ notes, promotions }: ShopCart): string[] {
+export function codesOf({
+    notes,
+    promotions,
+}: Pick<ShopCart, 'notes' | 'promotions'>): string[] {
     return [
         ...new Set([
             ...notes.discountOrder.filter((code) => code !== POINTS_DISCOUNT),

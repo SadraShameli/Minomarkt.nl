@@ -34,6 +34,7 @@ async function check(
     const child = spawn('bash', [script], {
         env: {
             ...settings,
+            NODE_ENV: 'production',
             PATH: process.env.PATH ?? '',
             SHOP_PROGRAM: program,
             SHOP_STATE: state,

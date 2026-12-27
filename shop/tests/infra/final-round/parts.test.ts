@@ -38,8 +38,8 @@ it('opens a test for computers in Chromium on a computer', () => {
     );
     const onComputer = new Set(
         steps
-            .filter(({ command = [] }) =>
-                command.includes('--project=computer chromium'),
+            .filter(({ command }) =>
+                command?.includes('--project=computer chromium'),
             )
             .flatMap(({ needs = [] }) => needs),
     );

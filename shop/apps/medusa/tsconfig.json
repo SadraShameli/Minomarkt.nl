@@ -4,7 +4,6 @@
         "module": "NodeNext",
         "moduleResolution": "NodeNext",
         "noEmit": false,
-        "outDir": ".medusa/server",
         "paths": {
             "@minomarkt/infra/*": ["../../infra/*"],
             "@minomarkt/medusa/*": ["./*"],
@@ -15,7 +14,6 @@
             "~/*": ["./src/*", "./src/*.ts"]
         },
         "rewriteRelativeImportExtensions": true,
-        "rootDir": ".",
         "verbatimModuleSyntax": false
     },
     "include": ["*.ts", "*.mts", "src", "tests", ".medusa/types"],

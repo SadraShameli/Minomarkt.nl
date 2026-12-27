@@ -1,6 +1,13 @@
 import { readAuthority } from '@minomarkt/infra/local/certificate';
 import { openDoor } from '@minomarkt/infra/local/gateway';
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import { z } from 'zod';
+
+const SocketOfBun = z
+    .custom<new (address: string, options: Bun.WebSocketOptions) => WebSocket>(
+        (value) => typeof value === 'function',
+    )
+    .parse(WebSocket);
 
 let program: ReturnType<typeof startProgram>;
 let door: Awaited<ReturnType<typeof openDoor>>;
@@ -60,7 +67,7 @@ it('says https to the program and keeps the address', async () => {
 });
 
 it('passes a live connection through', async () => {
-    const socket = new WebSocket(door.address.replace('https:', 'wss:'), {
+    const socket = new SocketOfBun(door.address.replace('https:', 'wss:'), {
         tls,
     });
     const answer = await new Promise((resolve, reject) => {

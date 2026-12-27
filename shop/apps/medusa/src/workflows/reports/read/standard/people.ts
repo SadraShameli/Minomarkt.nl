@@ -180,7 +180,7 @@ export async function readPeopleOfOrders(
     }
     const found: unknown = await scope
         .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-        .raw(ORDERS_OF_SAME_PEOPLE, [NEVER_RECEIVED, orderIds] as never);
+        .raw(ORDERS_OF_SAME_PEOPLE, [[...NEVER_RECEIVED], [...orderIds]]);
     const { rows } = OrdersOfPeople.parse(found);
     const people = new People();
     for (const { account, email_key, order_id, phone_key } of rows) {

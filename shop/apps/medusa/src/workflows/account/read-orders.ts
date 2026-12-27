@@ -7,6 +7,7 @@ import {
 } from '@minomarkt/shared/shapes/account';
 import { OrderView } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { z } from 'zod';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -31,6 +32,22 @@ const KIND_OF: Readonly<Record<OrderState, OwnOrderKind>> = {
     [OrderState.CancelRequested]: OwnOrderKind.Cancelled,
     [OrderState.Cancelled]: OwnOrderKind.Cancelled,
 };
+
+const OrdersWithDishes = z.array(
+    z.object({
+        id: z.string(),
+        items: z
+            .array(
+                z
+                    .object({
+                        product_title: z.string().nullish(),
+                        title: z.string().nullish(),
+                    })
+                    .nullable(),
+            )
+            .nullish(),
+    }),
+);
 
 export interface OwnOrder {
     readonly dishes: string;
@@ -85,7 +102,7 @@ export async function readOwnOrders(
         return [];
     }
     const dishes = new Map(
-        data.map(({ id, items }) => [
+        OrdersWithDishes.parse(data).map(({ id, items }) => [
             id,
             plain(
                 (items ?? [])

@@ -210,7 +210,7 @@ export function OrderActions({ onOpen, order }: OrderActionsProps) {
                         </Button>
                         {reason !== null && (
                             <Text className="text-ui-fg-subtle" size="small">
-                                {t(reason.key, reason.values)}
+                                {t(reason.key, reason.values ?? {})}
                             </Text>
                         )}
                     </div>
@@ -237,7 +237,7 @@ export function OrderActions({ onOpen, order }: OrderActionsProps) {
                                     {t(`actions.${action}`)}
                                     {reason !== null && (
                                         <span className="txt-small text-ui-fg-subtle">
-                                            {t(reason.key, reason.values)}
+                                            {t(reason.key, reason.values ?? {})}
                                         </span>
                                     )}
                                 </span>

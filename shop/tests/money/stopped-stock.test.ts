@@ -282,9 +282,7 @@ async function makeFulfillment(orderId: string): Promise<string> {
     const [location] = await shop.scope
         .resolve(Modules.STOCK_LOCATION)
         .listStockLocations({}, { take: 1 });
-    const items = await shop.scope
-        .resolve(Modules.ORDER)
-        .listOrderLineItems({ order_id: orderId });
+    const items = await shop.readItems(orderId);
     const held = await shop.scope
         .resolve(Modules.INVENTORY)
         .listReservationItems({ line_item_id: items.map(({ id }) => id) });
@@ -320,9 +318,7 @@ async function linkFulfillment(orderId: string): Promise<string> {
 
 async function registerFulfillment(orderId: string): Promise<void> {
     const id = await linkFulfillment(orderId);
-    const items = await shop.scope
-        .resolve(Modules.ORDER)
-        .listOrderLineItems({ order_id: orderId });
+    const items = await shop.readItems(orderId);
     await shop.scope.resolve(Modules.ORDER).registerFulfillment({
         items: items.map((item) => ({
             id: item.id,
@@ -461,9 +457,7 @@ describe('a step back from ready that stops halfway', () => {
             },
         });
         await finishBeforeAction(shop.scope, orderId);
-        const items = await shop.scope
-            .resolve(Modules.ORDER)
-            .listOrderLineItems({ order_id: orderId });
+        const items = await shop.readItems(orderId);
         await createOrderFulfillmentWorkflow(shop.scope).run({
             input: {
                 items: items.map(({ id, quantity }) => ({
@@ -482,9 +476,7 @@ describe('a step back from ready that stops halfway', () => {
 });
 
 async function readFulfillments(orderId: string) {
-    const items = await shop.scope
-        .resolve(Modules.ORDER)
-        .listOrderLineItems({ order_id: orderId });
+    const items = await shop.readItems(orderId);
     const { data } = await shop.scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({

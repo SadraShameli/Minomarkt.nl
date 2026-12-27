@@ -78,6 +78,8 @@ function Many<Choice extends string>({
 }: ManyProps<Choice>) {
     const id = useId();
     const { t } = useTranslation('settings');
+    const labelOf = (choice: string): string =>
+        t(`${TEXTS}.${name}.choices.${choice}`);
     return (
         <fieldset className="flex flex-col gap-y-2">
             <Text asChild size="small" weight="plus">
@@ -99,7 +101,7 @@ function Many<Choice extends string>({
                         }
                     />
                     <Label htmlFor={`${id}-${choice}`} size="small">
-                        {t(`${TEXTS}.${name}.choices.${choice}`)}
+                        {labelOf(choice)}
                     </Label>
                 </div>
             ))}

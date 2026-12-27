@@ -19,6 +19,7 @@ import type { CustomerReview } from '@minomarkt/shared/shapes/people';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, ReviewState } from '@minomarkt/shared/values/people';
 import { subHours } from 'date-fns';
+import { z } from 'zod';
 
 import { SmallLock, underSmallLock, withOrderLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
@@ -32,6 +33,23 @@ import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
 
 const REPEAT_HOURS = 24;
+
+const OrdersWithLines = z.array(
+    z.object({
+        id: z.string(),
+        items: z
+            .array(
+                z
+                    .object({
+                        id: z.string(),
+                        product_id: z.string().nullish(),
+                        quantity: z.coerce.number(),
+                    })
+                    .nullable(),
+            )
+            .nullish(),
+    }),
+);
 
 export type Reviewer =
     | { kind: typeof ActorKind.Customer; customerId: string }
@@ -109,19 +127,20 @@ async function findFreeLine(
     if (orderIds.length === 0) {
         return null;
     }
-    const { data: orders } = await scope
+    const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
             entity: 'order',
             fields: ['id', 'items.id', 'items.product_id', 'items.quantity'],
             filters: { id: [...orderIds] },
         });
+    const orders = OrdersWithLines.parse(data);
     const bought = orderIds.flatMap((orderId) =>
         (orders.find(({ id }) => id === orderId)?.items ?? []).flatMap(
             (item) =>
                 item !== null &&
                 item.product_id === dishId &&
-                Number(item.quantity) > 0
+                item.quantity > 0
                     ? [{ lineId: item.id, orderId }]
                     : [],
         ),

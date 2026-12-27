@@ -52,7 +52,7 @@ interface AnyHeard {
 function isAbout<Event extends string>(
     heard: AnyHeard,
     events: readonly string[],
-): heard is Heard<Event> {
+): heard is AnyHeard & Heard<Event> {
     return events.includes(heard.event);
 }
 
