@@ -434,7 +434,8 @@ bun -e 'const { report: { payments }, data } = await Bun.file("export/out/unpaid
 
 - **Good:** `ASKED`; `asked` is `answered` plus `skipped`; every one that was skipped "has no payment at Mollie" (in `unpaid.json`). It only reads (`GET`). The answers stand next to the copy, never in the old shop. Step 9 asks once more, so its answers are the ones that count.
 - **An order without an answer** is asked three times and then named. It moves as "waiting for payment"; when its hold is over it becomes "payment expired", and when its pickup time has passed "cancelled". Step 19 asks about each of them again.
-- **When it fails:** read `evening/out/unpaid.log`. When Mollie refuses the key, look at the key first. A payment that Mollie does not know is named and counts as expired; it stops nothing.
+- **Money that went back** is asked in the same step: all refunds and all chargebacks at Mollie, the two lists that `sync-payments` reads in step 19. A refund without Mollie's number would be booked there a second time, with a mail to the customer. So the number that the old shop did not keep comes from Mollie, and the step stops when both sides do not agree.
+- **When it fails:** read `evening/out/unpaid.log`. When Mollie refuses the key, look at the key first. A payment that Mollie does not know is named and counts as expired; it stops nothing. "Mollie and the old shop do not agree about money that went back" names each one: a refund that only Mollie knows is written down in the old shop by hand, without paying again, and the copy is made again. A difference in an amount is read by hand first.
 
 ## B. The data moves
 
@@ -784,11 +785,12 @@ Planned 08:30 | at most 15 min | ready by 10:05 | measured: – | decides: lead
 ```bash
 cli "jobs run --name sync-payments --person $OWNER --confirm"
 ask medusa <<<"SELECT r.visible_number, r.state FROM order_record r WHERE r.state = 'waiting_for_payment' AND r.deleted_at IS NULL ORDER BY 1"
+ask medusa <<<"SELECT count(*) FROM refund_record WHERE source = 'mollie_screen' AND deleted_at IS NULL"
 ```
 
 Put that list next to the payments of the last three days in Mollie's own screens. Those of step 6 are in it too, because they moved with their number at Mollie.
 
-- **Good:** no payment at Mollie without an order, and no order that is paid there and open here.
+- **Good:** no payment at Mollie without an order, and no order that is paid there and open here. The last count is 0: no old refund was booked a second time.
 - **When it fails:** read the difference by hand, repair it, and run `sync-payments` again. One that is not understood keeps ordering closed until it is.
 
 ### 20. One real order
