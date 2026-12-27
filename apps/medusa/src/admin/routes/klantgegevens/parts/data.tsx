@@ -53,10 +53,7 @@ function Downloads({
     async function download(type: 'html' | 'json'): Promise<void> {
         setIsBusy(true);
         try {
-            const problem = await downloadData(person, type);
-            if (problem !== null) {
-                toast.warning(t('data.downloadFailed'));
-            }
+            await downloadData(person, type);
         } catch {
             toast.warning(t('data.downloadFailed'));
         } finally {

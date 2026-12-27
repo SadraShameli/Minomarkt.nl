@@ -10,6 +10,7 @@ import type { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { PayState } from '@minomarkt/shared/values/order';
 import { createContext, useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
 import { StateBadge } from '~/admin/components/orders/state-badge';
 import { JobBadge } from '~/admin/components/printing/job-badge';
@@ -106,13 +107,13 @@ function OrderCell({ job: { id, order, orderId } }: CellProps) {
                     <Text size="small" weight="plus">
                         {amountText(order.totalCents)}
                     </Text>
-                    <a
+                    <Link
                         className="txt-small underline"
-                        href={`/app/orders/${orderId}`}
                         onClick={(event) => event.stopPropagation()}
+                        to={`/orders/${orderId}`}
                     >
                         {t('board.created')}: {momentText(order.placedAt)}
-                    </a>
+                    </Link>
                     <Text size="xsmall">
                         {t('board.ago', { time: ageText(order.placedAt, now) })}
                     </Text>

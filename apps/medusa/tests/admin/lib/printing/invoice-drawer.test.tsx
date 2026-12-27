@@ -1,10 +1,12 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { InvoiceDrawer } from '~/admin/lib/printing/invoice-drawer';
 
-const { makeInvoice, toast } = vi.hoisted(() => ({
-    makeInvoice: vi.fn(),
+const { run, toast } = vi.hoisted(() => ({
+    run: vi.fn(),
     toast: { success: vi.fn() },
 }));
 const onMade = vi.fn(async () => undefined);
@@ -13,7 +15,9 @@ vi.mock('@medusajs/ui', async (load) => ({
     ...(await load<object>()),
     toast,
 }));
-vi.mock('~/admin/lib/printing/api', () => ({ makeInvoice }));
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run }),
+}));
 
 const TYPED = {
     'invoice.city': 'Voorbeeldstad',
@@ -42,7 +46,7 @@ beforeEach(() => {
 
 describe('the form for an invoice', () => {
     it('sends the company, and nothing for what was left empty', async () => {
-        makeInvoice.mockResolvedValue({
+        run.mockResolvedValue({
             answer: { id: 'doc_1', number: 'FACTUUR-2027-00001' },
             isDone: true,
         });
@@ -50,22 +54,32 @@ describe('the form for an invoice', () => {
         await waitFor(() => {
             expect(onMade).toHaveBeenCalledOnce();
         });
-        expect(makeInvoice).toHaveBeenCalledExactlyOnceWith('order_1', {
-            city: 'Voorbeeldstad',
-            company: 'Voorbeeld B.V.',
-            postcode: '1234 AB',
-            reference: null,
-            street: 'Voorbeeldweg 2',
-            vat: null,
-        });
+        expect(run).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                address: '/admin/shop/orders/order_1/invoice',
+                body: {
+                    buyer: {
+                        city: 'Voorbeeldstad',
+                        company: 'Voorbeeld B.V.',
+                        postcode: '1234 AB',
+                        reference: null,
+                        street: 'Voorbeeldweg 2',
+                        vat: null,
+                    },
+                },
+            }),
+        );
         expect(toast.success).toHaveBeenCalledOnce();
     });
 
     it('stays open with the reason when the shop refuses', async () => {
-        makeInvoice.mockResolvedValue({
-            isAnswered: true,
-            isDone: false,
-            problem: { key: 'reasons.no_vat_number', values: {} },
+        run.mockImplementation(async ({ onRefused }: ConfirmedAction) => {
+            const problem = {
+                code: ProblemCode.NotPossibleNow,
+                values: { at: null, person: null, state: 'no_vat_number' },
+            } as const;
+            onRefused?.(problem, false);
+            return { isDone: false, problem };
         });
         await fill(TYPED);
         expect(await screen.findByText('reasons.no_vat_number')).toBeDefined();
@@ -77,6 +91,6 @@ describe('the form for an invoice', () => {
         expect(
             await screen.findByText('problems.details_missing'),
         ).toBeDefined();
-        expect(makeInvoice).not.toHaveBeenCalled();
+        expect(run).not.toHaveBeenCalled();
     });
 });

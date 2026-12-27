@@ -11,6 +11,7 @@ import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
 import { LIVE_QUERY } from '~/admin/lib/fresh';
+import { saveFile } from '~/admin/lib/save-file';
 
 import { findInShop } from '../access/read-shop.ts';
 import {
@@ -24,7 +25,6 @@ import { FILE } from './use-question.ts';
 const STORED_FILE = '/admin/shop/figures/file';
 const ASK_EVERY_MS = 3000;
 const IN_BACKGROUND = 202;
-const FILE_NAME = /filename="([^"]+)"/;
 
 const Started = z.object({ id: z.string() });
 const Stored = z.object({ state: z.enum(ReportFileState) });
@@ -46,15 +46,6 @@ function faultOf(answer: unknown): string {
         : 'files.failed';
 }
 
-function saveFile(name: string, content: Blob): void {
-    const address = URL.createObjectURL(content);
-    const link = document.createElement('a');
-    link.download = name;
-    link.href = address;
-    link.click();
-    URL.revokeObjectURL(address);
-}
-
 export function useFile() {
     const { t } = useTranslation('reports');
     const [parameters, setParameters] = useSearchParams();
@@ -74,10 +65,7 @@ export function useFile() {
             toast.warning(t(faultOf(answer)));
             return;
         }
-        const [, name = 'cijfers'] =
-            FILE_NAME.exec(response.headers.get('content-disposition') ?? '') ??
-            [];
-        saveFile(name, await response.blob());
+        await saveFile(response, 'cijfers');
     }
 
     async function make(

@@ -1,4 +1,4 @@
-import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { Moment } from '@minomarkt/shared/shapes/basics';
 import { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
@@ -6,6 +6,8 @@ import { z } from 'zod';
 
 import { askShop } from '~/admin/components/access/ask-shop';
 import { readFromShop } from '~/admin/components/access/read-shop';
+
+import { saveFile } from '../save-file.ts';
 
 const PEOPLE = '/admin/shop/people';
 
@@ -87,7 +89,7 @@ export function readPrivacyRequests(page: number) {
 export async function downloadData(
     person: PersonToHandle,
     type: 'html' | 'json',
-): Promise<ProblemCode | null> {
+): Promise<void> {
     const response = await fetch(`${PEOPLE}/export`, {
         body: JSON.stringify({ ...person, type }),
         credentials: 'include',
@@ -95,15 +97,7 @@ export async function downloadData(
         method: 'POST',
     });
     if (!response.ok) {
-        const answer: unknown = await response.json().catch(() => null);
-        const problem = ShopProblem.safeParse(answer);
-        return problem.success ? problem.data.code : ProblemCode.Busy;
+        throw new Error('The data could not be downloaded');
     }
-    const address = URL.createObjectURL(await response.blob());
-    const link = document.createElement('a');
-    link.href = address;
-    link.download = `gegevens-van-klant.${type}`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(address), 60_000);
-    return null;
+    await saveFile(response, `gegevens-van-klant.${type}`);
 }

@@ -1,6 +1,14 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
-import { Alert, Button, Container, Heading, Label, Text } from '@medusajs/ui';
+import {
+    Alert,
+    Button,
+    Container,
+    Heading,
+    Label,
+    Text,
+    toast,
+} from '@medusajs/ui';
 import type {
     OrderForStaff,
     OrderReceipt,
@@ -29,7 +37,6 @@ import {
     forgetShownRequests,
     PRINT_ADDRESSES,
     PRINT_KEYS,
-    printAgain,
     readPrintBoard,
 } from '../lib/printing/api.ts';
 import { InvoiceDrawer } from '../lib/printing/invoice-drawer.tsx';
@@ -49,13 +56,27 @@ function Receipts({
 }) {
     const { t } = useTranslation('printing');
     const paperId = useId();
-    const { isBusy, work } = usePrintWork();
+    const [isBusy, setIsBusy] = useState(false);
     const [paper, setPaper] = useState<PaperLayout>(PaperLayout.A4);
     const shown: readonly ShownReceipt[] = receipts.some(
         ({ kind }) => kind === DocumentKind.Receipt,
     )
         ? receipts
         : [{ kind: DocumentKind.Receipt }, ...receipts];
+
+    async function download(
+        kind: FileKind,
+        documentId: string | undefined,
+    ): Promise<void> {
+        setIsBusy(true);
+        const problem = await downloadFile(
+            PRINT_ADDRESSES.receipt(orderId, { documentId, kind, paper }),
+        );
+        setIsBusy(false);
+        if (problem !== null) {
+            toast.warning(t(problem.key, problem.values));
+        }
+    }
 
     return (
         <div className="flex flex-col gap-y-4 px-6 py-4">
@@ -89,18 +110,7 @@ function Receipts({
                                             disabled={isBusy}
                                             key={file}
                                             onClick={() =>
-                                                void work(() =>
-                                                    downloadFile(
-                                                        PRINT_ADDRESSES.receipt(
-                                                            orderId,
-                                                            {
-                                                                documentId: id,
-                                                                kind: file,
-                                                                paper,
-                                                            },
-                                                        ),
-                                                    ),
-                                                )
+                                                void download(file, id)
                                             }
                                             size="small"
                                             variant="secondary"
@@ -127,7 +137,7 @@ function Prints({
 }) {
     const { t } = useTranslation('printing');
     const reasonId = useId();
-    const { isBusy, work } = usePrintWork();
+    const { isRunning, printAgain } = usePrintWork();
     const whyNot = mayPrint(order.state)
         ? board.settings.stationId === null
             ? WhyNot.NoStation
@@ -160,8 +170,8 @@ function Prints({
             <div className="flex flex-col items-start gap-y-1">
                 <Button
                     aria-describedby={whyNot ? reasonId : undefined}
-                    disabled={isBusy || whyNot !== null}
-                    onClick={() => void work(() => printAgain(order.id))}
+                    disabled={isRunning || whyNot !== null}
+                    onClick={() => void printAgain(order.id)}
                     size="small"
                     variant="secondary"
                 >
