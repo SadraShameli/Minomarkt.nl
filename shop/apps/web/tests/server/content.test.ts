@@ -524,6 +524,7 @@ describe('articles', () => {
                 title: 'Kebab',
                 topic: { address: 'eten', id: '2', name: 'Eten' },
                 updatedAt: DAY,
+                wordCount: 4,
             },
         ]);
     });

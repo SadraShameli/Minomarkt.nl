@@ -18,8 +18,8 @@ import {
 import { readMenu, readSettings } from '~/server/shop';
 
 import { ArticleCards } from '../parts/article-card';
+import { cardsOf } from '../parts/article-cards';
 import { changedOn, readingTime } from '../parts/article-facts';
-import { readCards } from '../parts/read-cards';
 import { readArticleBreadcrumb, trailOf } from '../parts/read-trail';
 import { ReadingLine } from '../parts/reading-line';
 import type { SearchParams } from '../types';
@@ -82,7 +82,7 @@ async function ArticleEnd({ article }: { readonly article: Article }) {
 }
 
 function ArticleFacts({ article }: { readonly article: Article }) {
-    const { date, text } = article;
+    const { date, wordCount } = article;
     const changed = changedOn(article);
 
     return (
@@ -100,7 +100,7 @@ function ArticleFacts({ article }: { readonly article: Article }) {
                             </time>
                         </span>
                     ),
-                    readingTime(text),
+                    readingTime(wordCount),
                 ].filter((part) => part !== false)}
             />
         </p>
@@ -119,7 +119,7 @@ export async function ArticleView({
         readMenu(),
         readArticleBreadcrumb(article),
         readArticles().then((articles) =>
-            readCards(relatedArticles(article, articles)),
+            cardsOf(relatedArticles(article, articles)),
         ),
     ]);
 

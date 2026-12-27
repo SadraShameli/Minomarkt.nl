@@ -24,7 +24,7 @@ import {
     readSearchPages,
 } from '~/server/content';
 import { readMenu, readSettings } from '~/server/shop';
-import { readCards } from '~/views/parts/read-cards';
+import { cardsOf } from '~/views/parts/article-cards';
 
 import {
     readFavourites,
@@ -195,12 +195,10 @@ async function Results({
         chosen === null ? 1 : page,
         TEXTS_PER_PAGE,
     );
-    const [depositMode, cards] = await Promise.all([
-        readDepositMode(),
-        shown.includes(ListGroup.Articles)
-            ? readCards(articlePage.shown)
-            : [],
-    ]);
+    const depositMode = await readDepositMode();
+    const cards = shown.includes(ListGroup.Articles)
+        ? cardsOf(articlePage.shown)
+        : [];
     const found: FoundResults = {
         ...findings,
         articles: { ...articlePage, early: [], late: [], shown: cards },

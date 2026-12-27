@@ -149,6 +149,8 @@ const ArticleRow = z.object({
     updatedAt: z.string(),
 });
 
+const ListedArticle = ArticleRow.extend({ wordCount: z.int() });
+
 const ArticleDocument = ArticleRow.extend({
     summary: Words,
     text: z.unknown().optional(),
@@ -293,6 +295,7 @@ export interface ArticleSummary {
     readonly title: string;
     readonly topic: RecordView | null;
     readonly updatedAt: string;
+    readonly wordCount: number;
 }
 
 export interface ArticleView extends ArticleSummary {
@@ -472,11 +475,17 @@ function notNull<Value>(value: Value | null): value is Value {
     return value !== null;
 }
 
-function firstWords(text: unknown): string {
-    const { root } = z
+function wordsIn(text: unknown): string[] {
+    const written = z
         .object({ root: z.looseObject({ type: z.string() }) })
+        .nullish()
         .parse(text);
-    const words = plainText(root).split(/\s+/).filter(Boolean);
+    return written
+        ? plainText(written.root).split(/\s+/).filter(Boolean)
+        : [];
+}
+
+function startOf(words: readonly string[]): string {
     const start = words.slice(0, WORDS_OF_SUMMARY).join(' ');
     return words.length > WORDS_OF_SUMMARY ? `${start}…` : start;
 }
@@ -605,19 +614,23 @@ export const readPageById = cache((id: Id) =>
 );
 
 export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
-    const rows = await readKept('articles', [], async (payload) => {
+    const rows = await readKept('articles with words', [], async (payload) => {
         const articles = await findAll(payload, {
             collection: 'articles',
             sort: NEWEST_FIRST,
             where: PUBLISHED,
         });
-        return articles.map(({ text, ...article }) => ({
-            ...article,
-            summary: article.summary || firstWords(text),
-        }));
+        return articles.map(({ text, ...article }) => {
+            const words = wordsIn(text);
+            return {
+                ...article,
+                summary: article.summary || startOf(words),
+                wordCount: words.length,
+            };
+        });
     });
     return z
-        .array(ArticleRow)
+        .array(ListedArticle)
         .parse(rows)
         .map(({ meta, ...row }) => ({
             ...row,
@@ -986,6 +999,7 @@ export async function readDraft(
     }
     const { address, meta, photo, summary, text, topic, ...article } =
         ArticleDraft.parse(found);
+    const words = wordsIn(text);
     return {
         article: {
             ...article,
@@ -994,9 +1008,10 @@ export async function readDraft(
             photo: photoOf(photo),
             searchDescription: meta.description,
             searchTitle: meta.title,
-            summary: summary || (text ? firstWords(text) : ''),
+            summary: summary || startOf(words),
             text: await textFrom(text, fieldsOfBlock),
             topic: recordFrom('topics', topic),
+            wordCount: words.length,
         },
     };
 }
