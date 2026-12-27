@@ -124,9 +124,7 @@ describe('a message', () => {
         const run = vi.fn();
         showMessage({ ...SAVED, undo: { key: 'a', run } });
         pass(100);
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Ongedaan maken' }),
-        );
+        fireEvent.click(screen.getByRole('button', { name: 'Ongedaan maken' }));
         pass(1000);
         expect(run).toHaveBeenCalledOnce();
         expect(shown()).toEqual([]);

@@ -58,8 +58,8 @@ function bringIntoView(
     const row = element.closest<HTMLElement>(ROW) ?? element;
     const box = row.getBoundingClientRect();
     const top = headerBottom(box) + GAP;
-    const bottom =
-        window.innerHeight - Math.max(heightOfBars(box), keyboardHeight()) - GAP;
+    const covered = Math.max(heightOfBars(box), keyboardHeight());
+    const bottom = window.innerHeight - covered - GAP;
     if (box.top >= top && box.bottom <= bottom) {
         return;
     }
