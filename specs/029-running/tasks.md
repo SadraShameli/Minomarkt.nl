@@ -108,11 +108,11 @@ Paths start in `shop/` unless they start with `.github/`. Nobody runs a test, li
   - Waits for: P01-T022
   - Done when: `compose.test.ts` compares the paths of the staff address with machine-addresses.md and finds `/static`, `/store`, `/internal`, `/hooks` and `/health` closed; no port is open; a missing setting stops the deploy
 - [x] **P29-T016** [P] Write the steps of a release.
-  - Files: `infra/release/{step,publishable-key}.ts`, `docker-compose.production.yml`, `tests/infra/release/step.test.ts`
+  - Files: `infra/release/{step,publishable-key}.ts`, `infra/docker/{health,remember,start-render}.sh`, `docker-compose.production.yml`, `tests/infra/release/{step,command}.test.ts`, `tests/infra/docker/health.test.ts`
   - Holds: `save`, `migrate`, `look` and `open-pages` in the order of the plan; the fixed key of the site; output without addresses. The release script and `go-back` are gone (C51): going back is a "Revert" that Dokploy builds
   - Lines: FR-085
   - Waits for: P29-T006, P29-T015
-  - Done when: the tables change only after the save, the programs start only after the tables, and a program in the wrong mode or a broken checkout makes the deploy red
+  - Done when: the tables change only after the save, the programs start only after the tables, a new copy gets no visitors before its checkout opens, and a program in the wrong mode makes the deploy red
 - [x] **P29-T017** Start releases from Dokploy.
   - Files: `infra/running.md`, "Setting up a place"
   - Holds: "Auto Deploy" with the watch path `shop/**`, off until step 24 of the switch; the field "Command"; no workflow, tag or key at GitHub (C51)

@@ -66,7 +66,7 @@ Everything of the shop stands under `shop/`. `M/` is `apps/medusa/src/`, `W/` is
 | FR-082 | `.github/workflows/deploy-theme.yml` | built | `shop/`, `specs/` and `.github/` start no deploy |
 | FR-083 | `docker-compose.production.yml`, `infra/running.md` | built | Dokploy copies both databases every hour and the photos every night (C47); the entries are made once in the panel. Missing payments in `M/workflows/running/missing-payments.ts`. The proof is part 13 of the final round |
 | FR-084 | `M/modules/system/status/collect.ts` | built | The shop's own alerts and Dokploy's notifications. Nothing watches from outside (C47) |
-| FR-085 | `docker-compose.production.yml`, `infra/release/step.ts` | built, with less than was asked | Saves, stops at a fault before the programs change, and looks at the shop. Going back is a "Revert" at GitHub that Dokploy builds, no longer by itself (C51, differences.md) |
+| FR-085 | `docker-compose.production.yml`, `infra/running.md`, `infra/docker/health.sh`, `infra/release/step.ts` | built | Saves, stops at a fault before the programs change, and gives a new copy visitors only when home page, menu, cart and checkout open; otherwise the old one stays (C51) |
 | FR-086 | `packages/shared/src/mode.ts` | built | Without a setting the mode is `test`: only named receivers, only a test key, `noindex` on every answer |
 | FR-087 | `specs/001-nextjs-shop/coverage.md` | open | Closes when no line is open |
 | FR-088 | `specs/030-data-move/emergency-changes.md` | built | Empty: no emergency change was written down since 26 December 2026 |

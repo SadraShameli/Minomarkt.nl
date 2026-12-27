@@ -345,7 +345,7 @@ bun copy/shop.ts wp eval-file "$MOVE/evening/newest.php"
 
 Planned 22:25 | at most 15 min | ready by 05:05 | measured: – | decides: lead
 
-1. In Dokploy, tab "Containers" of the prepared shop: "Stop" at `worker`, `medusa` and `render`, in that order. `web` is removed, on Dokploy's page "Docker", "Remove Container", so no page of `test` stays behind. `database` and `redis` stay on. **Not the "Stop" of the whole service**, which stops the databases too.
+1. In Dokploy, tab "Containers" of the prepared shop: "Stop" at `web`, `worker`, `medusa` and `render`, in that order. Do not start them again there: step 13 removes stopped containers and makes new ones, so no page and no setting of `test` stays behind. `database` and `redis` stay on. **Not the "Stop" of the whole service**, which stops the databases too.
 2. Take the prepared databases from the server. **Never `write/databases.ts keep`**: that keeps the last run on this computer, without what staff and owner did.
 
 ```bash
@@ -483,15 +483,14 @@ Planned 01:05 | at most 40 min | ready by 08:10 | measured: – | decides: lead,
 test "$(git -C "$REPO" ls-remote origin "$BRANCH" | cut -f1)" = "$COMMIT" && echo 'BRANCH IS GOOD'
 ```
 
-Then, in Dokploy, the button "Deploy". Follow the log under "Deployments". Dokploy builds `COMMIT`, `save` writes both new databases to the disk `saved`, `migrate` changes the tables and gives Medusa its key, the four programs start, and `look` asks each of them for its mode, database and Redis and opens the home page, menu, cart and checkout from inside the server. That ordering is off is seen in step 14.
+Then, in Dokploy, the button "Deploy". Follow the log under "Deployments". Dokploy builds `COMMIT`, `save` writes both new databases to the disk `saved`, `migrate` changes the tables and gives Medusa its key, the four programs start one after the other, `web` only counts as good when home page, menu, cart and checkout open, and `look` asks each program for its mode, database and Redis. That ordering is off is seen in step 14.
 
 ```bash
 ssh -n "$NEW" "git -C /etc/dokploy/compose/$APP/code rev-parse HEAD"
-ssh -n "$NEW" "docker logs ${APP}-look-1"
 ssh -n "$NEW" "docker ps --filter label=com.docker.compose.project=$APP --format '{{.Names}} {{.Status}}'"
 ```
 
-- **Good:** the deploy is green; the first answer is `COMMIT`; `look` says of `render`, `medusa`, `web`, `worker` and the four pages that each is good; six containers are healthy. Then start the hourly copies of `medusa` and `payload` under "Backups" by hand: both are good, so tonight's data stands outside the server.
+- **Good:** the deploy is green; the first answer is `COMMIT`; near the end of its log `look` says of `render`, `medusa`, `web` and `worker` that each is good; six containers are healthy. Then start the hourly copies of `medusa` and `payload` under "Backups" by hand: both are good, so tonight's data stands outside the server.
 - **"Medusa made no publishable key":** look whether step 10 loaded `medusa` on the server (`ask medusa <<<"SELECT count(*) FROM api_key WHERE type = 'publishable'"`), and try again.
 - **The build stops, or the server is slow:** `ssh -n "$NEW" 'free -g; df -h /'`. Nothing of the shop runs yet, so press "Deploy" again when there is room.
 - **When it fails:** the programs that started stay on. Nobody sees them, ordering is off and the jobs are stopped. Read the step that the log names, repair a setting, and "Deploy" **once** more. Still wrong: way back 1.
@@ -684,7 +683,7 @@ cd "$REPO" && git fetch origin
 merged=$(git merge-tree --write-tree origin/release "$COMMIT") && git show "$merged:.github/workflows/deploy-theme.yml" | sed -n '/^on:/,/^concurrency:/p'
 ```
 
-**`push:` may not stand in that last answer, and "Auto Deploy" must still be off in Dokploy.** Otherwise the merge starts the old deploy, which can open the old shop, or a release that closes the new one for some minutes. When `push:` is there, or the two do not merge by themselves: first take it out on the branch of the new shop too, and look again.
+**`push:` may not stand in that last answer, and "Auto Deploy" must still be off in Dokploy.** Otherwise the merge starts the old deploy, which can open the old shop, or a release that nobody planned. When `push:` is there, or the two do not merge by themselves: first take it out on the branch of the new shop too, and look again.
 
 - **OWNER says yes to the merge.** It is a merge commit, never a squash: `COMMIT` itself must be on `release`.
 
@@ -743,7 +742,7 @@ SQL
 inside redis 'redis-cli flushall'
 ```
 
-Remove the container `web` as in step 8, and press "Deploy", in the mode `test`. It gives the prepared database the same key again and starts all programs.
+Press "Deploy", in the mode `test`; the four programs were stopped in part 1. It gives the prepared database the same key again and starts all programs.
 
 **The old shop does not open.** `open-old.sh` opens it also when both kept pages are gone, because it knows `0-pause.php` of the move by its text. It refuses only when something else closed the shop, or when a deploy, backup or restore still works. By hand, when the script itself cannot run: look that `wp-content/mu-plugins/0-pause.php` says "closed for the move"; remove `.maintenance` in the folder of the site; remove `0-pause.php`. Then go on at 3. **After way back 2 or 3** its last line can say that the home page answers something else than 200, because the server may still find the new shop at the address: look with a browser.
 

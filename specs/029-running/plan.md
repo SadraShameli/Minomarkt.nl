@@ -36,7 +36,7 @@ shop/docker-compose.dokploy.yml, shop/docker-compose.production.yml
 
 Patterns taken from the owner's projects, all from sadra.nl: the two compose files, `migrate` before the programs, addresses as labels, the inside network, the copies through Dokploy, one user for the database, and the health check in Bash. Not taken: own machines as GitHub runners, because this repository is public.
 
-**What is still our own, and why.** `step.ts change-tables`: Medusa and Payload each have their own command, and the site needs Medusa's key before it starts. `save`: Dokploy's copy cannot be made a condition of a deploy, and a wrong change of the tables needs the data from just before it. `step.ts look`: a healthy program can still run in the wrong mode or show a broken checkout. `step.ts open-pages`: the first visitor would wait for each page. `restart-watch.ts`: the restart button of the dashboard must bring the programs back one after the other, and Compose only starts a program that stopped.
+**What is still our own, and why.** `step.ts change-tables`: Medusa and Payload each have their own command, and the site needs Medusa's key before it starts. `save`: Dokploy's copy cannot be made a condition of a deploy, and a wrong change of the tables needs the data from just before it. `step.ts look`: a healthy program can still run in the wrong mode. `health.sh`: Docker does not start a program again that hangs, and a new site may only get visitors when home page, menu, cart and checkout open. `step.ts open-pages`: the first visitor would wait for each page. `restart-watch.ts`: the restart button of the dashboard must bring the programs back one after the other, and Compose only starts a program that stopped.
 
 ## Saving
 
@@ -51,8 +51,8 @@ Patterns taken from the owner's projects, all from sadra.nl: the two compose fil
 - Before each release `save` writes both databases to the disk `saved` of the same server, for a wrong change of the tables. A schedule of Dokploy removes files after 14 days, so nothing in them is older than in the copies (C20).
 - Dokploy keeps a number, not an age. When copies fail, the old ones stay. The rule of the bucket decides how long a deleted file still exists.
 - **What this costs, and the owner knows it** (C47): at most one hour of orders is lost when the disk breaks, and nobody outside sees that the whole server is away. That is less than FR-083 and FR-084 asked.
-- **Compose stops the old container before it starts the new one.** That is needed for `database` and `redis`, where two programs would open the same files, and for `worker`: when an old and a new worker run side by side, the old one gets a job that only the new version has, does not know it, and takes its schedule away for good (read in `executeScheduledJob` of `workflow-orchestrator-storage.js`). For `web`, `medusa` and `render` it means that each release closes the shop for a short time.
-- Every program has `restart: unless-stopped`, also after a normal stop, because the restart button counts on that. Docker does not start a program again that is unhealthy but still runs.
+- **Compose stops the old container before it starts the new one.** That is needed for `database` and `redis`, where two programs would open the same files, and for `worker`: when an old and a new worker run side by side, the old one gets a job that only the new version has, does not know it, and takes its schedule away for good (read in `executeScheduledJob` of `workflow-orchestrator-storage.js`). For `web`, `medusa` and `render` it would close the shop, so these get a second copy first, see "The field Command".
+- Every program has `restart: unless-stopped`, also after a normal stop, because the restart button counts on that. Docker does not start a program again that is unhealthy but still runs. So `health.sh` ends a program that answered before and then gives no answer three times. `init: true` is needed for that: Linux protects the first process of a container against its own container. `restart-watch.ts` cannot do it, because it runs inside the program that hangs.
 - Redis writes only its log of changes (`appendonly`). A snapshot next to it (`save`) is never read when that log is there, and each one needs room in memory for a second process. Its data may take 512 MB of the 768 MB of the container; the rest is for rewriting the log.
 - Redis is not copied. After its loss people sign in again and limits start at zero. Orders, messages and jobs stand in PostgreSQL, and the jobs `repair-orders` and `messages` go on from there.
 
@@ -75,12 +75,12 @@ More is asked than there are connections, and that is fine: a question takes a f
 
 | At the busiest moment of a release | Connections |
 | --- | --- |
-| `medusa`, one copy: Compose stops the old one first | 20 |
+| `medusa`, 20 for the old and 20 for the new copy | 40 |
 | `worker` | 10 |
-| `web`, Payload | 10 |
+| `web`, Payload. Its second copy starts after the old one of `medusa` is gone, and counts less | 10 |
 | One command, or the step that changes the tables | 20 |
 | Short ones: health and state of the programs 5, settings read at a start 3, Dokploy's copy 1, the publishable key 1 | 10 |
-| **Together** | **70** |
+| **Together** | **90** |
 | Allowed: `max_connections` 100, less 3 that PostgreSQL keeps for its administrator | **97** |
 
 `max_connections` stays 100. Memory: 512 MB is shared, and `work_mem` is 8 MB for each sort. `random_page_cost` is 1.1, because nearly all data stays in memory and the usual 4 is for turning disks, and `jit` is off, because compiling a question takes longer than the short questions of a shop. In part 13 of the final round the use of the container is looked at under load, within its limit of 2 GB.
@@ -102,19 +102,32 @@ A merge to `release` that touches `shop/` starts a release, as the owner is used
 | Step | What | When it fails |
 | --- | --- | --- |
 | Build | Dokploy fetches the newest commit of the branch and builds both images. No database and no secret is needed | The old version runs on |
-| `save` | Writes both databases to the disk `saved` | The first time the old version runs on, see "The field Command" |
-| `migrate` | Makes the database `payload` when it is not there, runs `medusa db:migrate --execute-safe-links` and `content:upgrade` (Payload's `migrate`, which fails when a migration did not run), and in between gives Medusa the key of `MEDUSA_PUBLISHABLE_KEY`. It runs with a lock wait of 5 seconds | The first time the old version runs on, because changes only add |
-| Start | Compose stops the old programs, starts the new ones and waits until each is healthy. **The shop is closed for that time** | The deploy is red and the shop stays closed |
-| `look` | Asks every program inside the network for its mode, database and Redis (`GET /internal/state`, and the note that P01's job `worker-state` writes in Redis), and opens home page, menu, cart and checkout | The deploy is red; the new version runs |
+| `save` | Writes both databases to the disk `saved` | The old version runs on |
+| `migrate` | Makes the database `payload` when it is not there, runs `medusa db:migrate --execute-safe-links` and `content:upgrade` (Payload's `migrate`, which fails when a migration did not run), and in between gives Medusa the key of `MEDUSA_PUBLISHABLE_KEY`. It runs with a lock wait of 5 seconds | The old version runs on, because changes only add |
+| `render`, `medusa`, `web` | One after the other, `web` last: a new copy starts beside the old one. When it is healthy the old one stops | The old copy stays and keeps the visitors |
+| `worker` | After the new `medusa` has proven that the version starts: the old one stops, then the new one starts | The shop is open; jobs and messages wait |
+| `look` | Asks every program inside the network for its mode, database and Redis (`GET /internal/state`, and the note that P01's job `worker-state` writes in Redis) | The deploy is red; the new version runs |
 | `open-pages` | Opens every category, dish and package once, so the first visitor does not wait | Named in the log, stops nothing |
 
-**The field "Command" in Dokploy.** Dokploy's own command is one `docker compose up --build`. That stops the old programs before `migrate` is done, so a failed change of the tables would close the shop. The command of `running.md` builds first, runs `migrate` while the old version still runs, and only then starts the new one. `up` then stops the old programs and runs `save` and `migrate` a second time before it starts the new ones. That changes no table, but it makes the closed time longer, and a fault in it leaves the shop closed. How long is measured in part 13. The disk `saved` gets two pairs of files per release; only the first is from before the change of the tables, and `running.md` says how to find it.
+**The field "Command" in Dokploy.** Dokploy's own command is one `docker compose up --build`. Read in the source of Compose 5.8.1, the version in Dokploy 0.32.0: one `up` is one plan in two halves, and "the Create phase is a hard barrier" (`executor.go`). In the first half every changed service gets a new container and **its old one is stopped and removed** (`planRecreateContainer`). Only then the second half starts, and there each `depends_on` is waited for. So with our file the site would be gone during `save`, `migrate` and the start of all programs. No order of `depends_on` changes that.
+
+Therefore the field holds a chain of small commands, each for one service and with `--no-deps`. Dokploy allows a chain of `docker compose` with `&&`, which stops at the first fault.
+
+| Part | Does | Why it is safe |
+| --- | --- | --- |
+| `build`, `up database redis`, `run save`, `run migrate` | What must be ready first. The log of `save` and `migrate` stands in the log of the deploy | No program of the shop is touched; `database` and `redis` stay as they are while their own lines are unchanged |
+| `rm --force`, `up --no-recreate` | Takes away stopped containers and a bad copy that an earlier deploy left | With one copy wanted and nothing seen as outdated, Compose removes the highest number, the newest (`sortContainers`) |
+| `up --wait --no-recreate --scale <service>=2` | Leaves the old copy alone, starts a new one and waits until it is healthy | A copy that is not healthy ends the chain with the old one still running |
+| `up --wait <service>` | Back to one copy | Outdated containers go first (`sortContainers`), so the old one stops |
+| `up --wait worker` | Replaces the worker | Two workers may never run side by side |
+
+**What visitors get in between.** Dokploy's proxy leaves out a container that is not healthy (`docker/config.go` of Traefik 3.8.3), and its own `retry` sends a request that no program took to the other copy, also a `POST`, because nothing was sent yet. Calls between our programs find both copies under one name: Bun connects to all addresses of a name at once and uses the one that answers (`context.cpp` of Bun's sockets). Its memory of names is set to 5 seconds. For a moment old and new pages are served side by side; a file of the other version that is missing makes the page load itself again, as below.
 
 **The key of the site.** Medusa makes a publishable key of its own in each new database, and the site needs it before it starts. So the key is a fixed setting, and `migrate` puts it in Medusa's own row. Without this somebody would have to copy the key by hand after each new or restored database.
 
 **The version.** Dokploy gives a build no commit. So the build writes its moment in the file `version`, and that is the `deploymentId` of Next.js and the release in Sentry. A build that is given `SHOP_COMMIT`, as in the final round, uses the commit.
 
-**Going back** is "Revert" at GitHub: Dokploy builds and starts the version before. Tables stay as they are, so orders stay. A change that removes a table or field may only be in a release after the one that stopped using it; the list of changes shows that to the lead. Dokploy has no way back of its own for Compose (read in 0.32.0).
+**Going back** is "Revert" at GitHub: Dokploy builds and starts the version before. Tables stay as they are, so orders stay. A change that removes a table or field may only be in a release after the one that stopped using it; the list of changes shows that to the lead. Dokploy has no way back of its own for Compose (read in 0.32.0), but a version that does not become healthy never replaces the old one. The programs before it in the chain do run the new version then, so an address between our programs is taken away only one release later, as with tables.
 
 **The first release** (step 13 of [switch-plan.md](../001-nextjs-shop/switch-plan.md)) is the same button. The address of the shop still points to the old server, so a fault closes nothing for visitors.
 
@@ -134,7 +147,8 @@ Nothing looks from outside (C47). What there is:
 
 | Who | Sees | Tells |
 | --- | --- | --- |
-| Docker | A program that stops | Starts it again. One that hangs is only shown as unhealthy in Dokploy |
+| Docker | A program that stops | Starts it again |
+| The health check of each program | A program that hangs, after three questions in about two minutes | Ends it, so Docker starts it again |
 | The shop itself | The alerts of [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md), such as an order that waits, a job that failed or a key that is refused | Staff, by Telegram, mail and dashboard |
 | Dokploy | A deploy or copy that failed, its own restart, processor and memory above a limit | The owner, by Telegram, when that is switched on. `running.md` says how |
 

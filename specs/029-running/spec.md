@@ -33,14 +33,14 @@ This part keeps the shop running and its data safe: saving and putting back, wat
 
 **Watching**
 
-5. **Given** a program that stops, **When** Docker sees it, **Then** it is started again. One that hangs without stopping is shown as unhealthy in Dokploy and started again by hand.
+5. **Given** a program that stops, or does not answer its health check any more, **When** Docker sees it, **Then** it is started again.
 6. **Given** an order that is not accepted in time, **When** its moment has passed, **Then** staff have an alert.
 8. **Given** an error on a page where a customer typed a phone number, **When** it reaches Sentry, **Then** the number, name, address, cookies and private links are not in it.
 
 **Releasing**
 
 9. **Given** a new version that does not build, or whose tables do not change, **When** a release starts, **Then** it stops and the old version runs on.
-10. **Given** a new version that does not start, or fails the check of home page, menu, cart or checkout, **When** the release sees it, **Then** the deploy is red, Dokploy tells it, and "Revert" at GitHub brings the previous version back, while orders placed meanwhile stay.
+10. **Given** a new version that does not start, or whose home page, menu, cart or checkout does not open, **When** it is released, **Then** the old copy keeps the visitors, the deploy is red and Dokploy tells it, and orders placed meanwhile stay.
 11. **Given** two merges shortly after each other, **When** the first release still runs, **Then** the second one waits for it and goes on after it.
 17. **Given** the first release on the new server, while the shop's address still points to the old one, **When** it looks at itself, **Then** it does so inside its own network, and a fault touches neither the old shop nor a visitor.
 18. **Given** a visitor with an open page, **When** a new version went live, **Then** the page keeps working or loads itself again, and what was typed in the checkout is still there.

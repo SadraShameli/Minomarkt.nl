@@ -184,10 +184,10 @@ This follows from your choice to let Dokploy build the shop, as at your other pr
 
 | What | What it means for you |
 | --- | --- |
-| Each new version closes the shop for a short time. A few minutes is an estimate until the final round has measured it | Dokploy stops the old programs before it starts the new ones. So new versions go live at a quiet hour, never at lunch or dinner time |
-| A version that does not build, or whose tables do not change, changes nothing for visitors | The old version runs on |
-| A version that builds but does not work is **not** taken back by itself. The shop stays closed or faulty until somebody presses "Revert" at GitHub and Dokploy has built the version before | It takes as long as one build and one start. Orders stay. Dokploy sends a message when a new version fails, when you switched that on |
-| A program that hangs without stopping is not started again by itself | Dokploy shows it as unhealthy, and somebody presses "Restart". A program that stops does start again by itself |
+| A new version goes live while the shop stays open | The new one starts beside the old one and takes over when it works. Only the part that sends messages stops for a moment, so a message can come a little later |
+| A new version that does not build, does not start, or whose home page, menu, cart or checkout does not open, gets no visitors | The old one stays. Dokploy sends a message, when you switched that on |
+| A new version that opens but does something wrong is not taken back by itself | Somebody presses "Revert" at GitHub, and Dokploy builds the version before. Orders stay |
+| A new version of the database program itself still stops ordering for some seconds | That happens a few times a year, at night |
 | Building happens on your own server, beside your other projects | It gets the lowest priority and four processors at most. Its memory cannot be limited, so look at the free memory first; the guide says how |
 
 ## Needs your answer
