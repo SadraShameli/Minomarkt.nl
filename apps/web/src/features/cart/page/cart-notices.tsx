@@ -4,6 +4,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { CartSubject } from '@minomarkt/shared/values/order';
 import { Calendar, ExclamationMark } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { BareInfo } from '~/components/icons';
@@ -60,6 +61,8 @@ export function CartNotices({
     readonly cart: Pick<CartView, 'changes' | 'openOrder' | 'preorder'>;
     readonly toldCoupons: readonly string[];
 }) {
+    const t = useTranslations('common');
+    const locale = useLocale();
     const { openOrder, preorder } = cart;
     const changes = useChangesSinceLastTime(cart.changes, toldCoupons);
 
@@ -99,9 +102,9 @@ export function CartNotices({
                     <Calendar />
                     <AlertContent className="gap-0">
                         <strong className="text-18-20 leading-[1.25] font-extrabold">
-                            {unbroken(preorderTitle(ordered) ?? '')}
+                            {unbroken(preorderTitle(ordered, t, locale) ?? '')}
                         </strong>
-                        {unbroken(orderUntilText(ordered) ?? '')}
+                        {unbroken(orderUntilText(ordered, t, locale) ?? '')}
                     </AlertContent>
                 </Alert>
             )}

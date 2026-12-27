@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
 
 import {
@@ -46,6 +47,8 @@ export function ConfirmDialog({
     open,
     title,
 }: ConfirmDialogProps) {
+    const t = useTranslations('common');
+
     return (
         <AlertDialog
             onOpenChange={(isOpen) => {
@@ -69,7 +72,7 @@ export function ConfirmDialog({
                         onClick={onConfirm}
                         variant={confirmVariant}
                     >
-                        {isBusy ? 'Even geduld' : confirmLabel}
+                        {isBusy ? t('wait') : confirmLabel}
                     </AlertDialogAction>
                     {onCancel ? (
                         <AlertDialogAction

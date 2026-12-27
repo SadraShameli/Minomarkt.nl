@@ -1,10 +1,12 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
-import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { cva } from 'class-variance-authority';
+import { useLocale, useTranslations } from 'next-intl';
 
+import type { Translator } from '~/lib/i18n/translator';
 import { cn } from '~/lib/utils';
 
 export const PriceLook = {
@@ -29,11 +31,6 @@ interface DishPriceProps {
     readonly pieces?: number;
     readonly showsUnit?: boolean;
 }
-
-const UNIT_TEXTS: Readonly<Record<DishUnit, string>> = {
-    [DishUnit.Kilo]: 'per kilo',
-    [DishUnit.Piece]: 'per stuk',
-};
 
 const priceVariants = cva('tabular-nums', {
     variants: {
@@ -84,12 +81,16 @@ export function priceNow({
 export function depositText(
     depositCents: Cents,
     mode: DepositMode,
+    t: Translator<'common.price'>,
+    locale: Locale,
 ): string | null {
     if (mode === DepositMode.Off || depositCents === 0) {
         return null;
     }
-    const sign = mode === DepositMode.Included ? 'incl.' : '+';
-    return `${sign} ${amountText(depositCents)} statiegeld`;
+    return t(
+        mode === DepositMode.Included ? 'depositIncluded' : 'depositSeparate',
+        { amount: amountText(depositCents, { locale }) },
+    );
 }
 
 export function DishPrice({
@@ -100,33 +101,35 @@ export function DishPrice({
     pieces = 1,
     showsUnit = false,
 }: DishPriceProps) {
+    const t = useTranslations('common.price');
+    const locale = useLocale();
     const nowCents = priceNow(dish);
     if (nowCents === null) {
         return null;
     }
     const wasCents = dish.offer?.wasCents ?? null;
-    const deposit = depositText(dish.depositCents, depositMode);
+    const deposit = depositText(dish.depositCents, depositMode, t, locale);
 
     return (
         <span className={cn(priceVariants({ look }), className)}>
             {dish.priceFrom && (
                 <>
-                    <span className={fromVariants({ look })}>vanaf</span>{' '}
+                    <span className={fromVariants({ look })}>{t('from')}</span>{' '}
                 </>
             )}
             {wasCents !== null && (
                 <>
                     <del className={wasVariants({ look })}>
-                        <span className="sr-only">Oorspronkelijke prijs: </span>
-                        {amountText(wasCents * pieces)}
+                        <span className="sr-only">{t('was')} </span>
+                        {amountText(wasCents * pieces, { locale })}
                     </del>{' '}
                 </>
             )}
-            <span>{amountText(nowCents * pieces)}</span>
+            <span>{amountText(nowCents * pieces, { locale })}</span>
             {showsUnit && (
                 <span className={noteVariants({ look })}>
                     {' '}
-                    {UNIT_TEXTS[dish.unit]}
+                    {t(`unit.${dish.unit}`)}
                 </span>
             )}
             {deposit !== null && (

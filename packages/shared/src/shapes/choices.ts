@@ -33,6 +33,7 @@ export const ChoiceGroup = z.object({
     helpText: z.string(),
     kind: z.enum(ChoiceKind),
     required: z.boolean(),
+    isSize: z.boolean().default(false),
     minimum: z.int().nonnegative(),
     maximum: z.int().nonnegative(),
     shownWhen: z

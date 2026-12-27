@@ -15,6 +15,7 @@ const LOOSE_WORDS = [
     'aus|auf|das|der|die|ein|eine|für|im|mit|oder|und|vom|von|zu',
     've|veya|ile|bir',
     'أو|على|عن|في|مع|من|إلى',
+    'از|با|به|در|و|یا',
     'albo|dla|do|i|lub|na|od|oraz|w|z|ze',
     'або|в|для|до|з|зі|із|і|й|на|та|у',
 ].join('|');

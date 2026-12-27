@@ -4,6 +4,7 @@ import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalog
 import type { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { Plus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -94,9 +95,12 @@ const LOOKS: Readonly<Record<LabelPlace, CardLook>> = {
 };
 
 function OrderWords({ name }: { readonly name: string }) {
+    const t = useTranslations('common.order');
+
     return (
         <>
-            Bestellen<span className="sr-only"> {name}</span>
+            {t('action')}
+            <span className="sr-only"> {name}</span>
         </>
     );
 }
@@ -114,6 +118,7 @@ export function DishCard({
     photoPlace,
     place = LabelPlace.Row,
 }: DishCardProps) {
+    const t = useTranslations('common.order');
     const media = useRef<HTMLDivElement>(null);
     const { conflictsOf, mayOrder } = useVisitor();
     const { amountOf } = useOrderActions();
@@ -258,7 +263,7 @@ export function DishCard({
                                     {inCart}
                                 </span>
                                 <span className="sr-only">
-                                    , {inCart} in je winkelmandje
+                                    , {t('inCart', { count: inCart })}
                                 </span>
                             </>
                         )}

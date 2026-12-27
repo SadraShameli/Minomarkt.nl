@@ -4,7 +4,7 @@ import { Weekday } from '@minomarkt/shared/values/order';
 
 import type { PageLink } from '~/components/page/arrow-link';
 import { phoneInGroups } from '~/components/page/contact-details';
-import { DAY_NAMES } from '~/components/page/opening-text';
+import { weekdayName } from '~/components/page/opening-text';
 import {
     payOptions,
     wayInSentence,
@@ -62,7 +62,7 @@ function pickupHours({ hours: { groups } }: FactSettings): string {
         return `dagelijks ${first.range}`;
     }
     return open
-        .map(({ range, weekday }) => `${DAY_NAMES[weekday]} ${range}`)
+        .map(({ range, weekday }) => `${weekdayName(weekday)} ${range}`)
         .join(', ');
 }
 

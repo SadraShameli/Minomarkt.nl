@@ -14,6 +14,7 @@ describe('words of the shop in a sentence', () => {
     it('stand behind each other with the comma of the language', () => {
         expect(nameList(['Kaas', 'Ui'], 'nl')).toBe('Kaas, Ui');
         expect(nameList(['جبن', 'بصل'], 'ar')).toBe('جبن، بصل');
+        expect(nameList(['پنیر', 'پیاز'], 'fa')).toBe('پنیر، پیاز');
     });
 });
 
