@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -24,6 +23,7 @@ import { readConfirmationWays } from '~/modules/system/settings/services-on';
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
 import {
     enterOrder,
+    findEnteredCart,
     previewEnteredOrder,
 } from '../orders/enter-order.ts';
 import { readBody } from '../settings/input.ts';
@@ -113,13 +113,8 @@ async function isEntered(
     scope: MedusaContainer,
     key: string,
 ): Promise<boolean> {
-    const [cart] = await scope
-        .resolve(Modules.CART)
-        .listCarts(
-            { metadata: { entered: key } },
-            { select: ['id'], take: 1 },
-        );
-    return cart !== undefined && (await findOrderOfCart(scope, cart.id)) !== null;
+    const cartId = await findEnteredCart(scope, key);
+    return cartId !== null && (await findOrderOfCart(scope, cartId)) !== null;
 }
 
 async function askToPlace(

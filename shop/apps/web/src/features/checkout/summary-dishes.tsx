@@ -3,7 +3,7 @@ import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 
-import { DrawingName, DRAWINGS } from '~/components/drawings';
+import { EmptyPlate } from '~/components/drawings/empty-plate';
 import { Photo } from '~/components/photo/photo';
 import { Badge } from '~/components/ui/badge';
 import { unitOf } from '~/features/order';
@@ -12,8 +12,6 @@ import { cn } from '~/lib/utils';
 const PHOTO_SIZES = '(max-width: 50em) 48px, 56px';
 const NAME = 'text-18 font-bold wrap-break-word max-[349px]:text-[14px]';
 const TOTAL = 'text-right text-18 font-bold tabular-nums';
-
-const { Picture: EmptyPlate } = DRAWINGS[DrawingName.EmptyPlate];
 
 export interface SummaryDish extends Pick<
     CartLine,

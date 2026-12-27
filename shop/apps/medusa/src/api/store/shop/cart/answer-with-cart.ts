@@ -81,7 +81,10 @@ export async function changeCart<Input>(
     { mayLoseCoupons = true }: { readonly mayLoseCoupons?: boolean } = {},
 ): Promise<void> {
     const { body, scope } = request;
-    const cartId = await requireCartOfVisitor(request);
+    const [cartId, { discountOrder }] = await Promise.all([
+        requireCartOfVisitor(request),
+        readNotes(scope, request.params.id ?? ''),
+    ]);
     await answerWithCart(scope, response, cartId, async () => {
         const input = readInput(schema, {
             ...fieldsOf(body),
@@ -89,7 +92,6 @@ export async function changeCart<Input>(
             ...fromVisitor(request),
             cartId,
         });
-        const { discountOrder } = await readNotes(scope, cartId);
         await againWhenShort(() => start(input));
         return readCartView(
             scope,

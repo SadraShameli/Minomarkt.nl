@@ -12,6 +12,7 @@ import {
     rememberShown,
     removeOldForm,
     saveArgument,
+    saveArguments,
 } from '~/telegram/session-store';
 
 interface Row {
@@ -20,6 +21,8 @@ interface Row {
     id: string;
     key: string;
 }
+
+type NewRow = Omit<Row, 'id'>;
 
 interface Wanted {
     expires_at?: { $gt?: Date; $lte?: Date };
@@ -49,11 +52,13 @@ function fits({ expires_at, key }: Row, wanted: Wanted): boolean {
 }
 
 const service = {
-    createTelegramSessions: async (row: Omit<Row, 'id'>) => {
-        if (rows.some(({ key }) => key === row.key)) {
-            throw new Error('This key exists');
+    createTelegramSessions: async (made: NewRow | NewRow[]) => {
+        for (const row of [made].flat()) {
+            if (rows.some(({ key }) => key === row.key)) {
+                throw new Error('This key exists');
+            }
+            rows.push({ ...row, id: `tgses_${rows.length + 1}` });
         }
-        rows.push({ ...row, id: `tgses_${rows.length + 1}` });
     },
     deleteTelegramSessions: async (wanted: Wanted) => {
         rows = rows.filter((row) => !fits(row, wanted));
@@ -143,6 +148,16 @@ describe('a long argument', () => {
         expect(await readArgument(scope, subject)).toBe('Anna de Vries');
         vi.advanceTimersByTime(7 * DAY_IN_MS);
         expect(await readArgument(scope, subject)).toBeNull();
+    });
+
+    it('is saved for a whole list at once, in its order', async () => {
+        const subjects = await saveArguments(scope, ['Anna', 'Bram']);
+        expect(new Set(subjects).size).toBe(2);
+        expect(
+            await Promise.all(
+                subjects.map((subject) => readArgument(scope, subject)),
+            ),
+        ).toEqual(['Anna', 'Bram']);
     });
 
     it('is not needed for a short one', async () => {

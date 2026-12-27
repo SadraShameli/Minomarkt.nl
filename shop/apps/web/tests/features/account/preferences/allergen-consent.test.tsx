@@ -68,7 +68,7 @@ describe('the question about allergens that moved', () => {
         show();
         press('Ja, bewaar ze');
         await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
-        const [[wish]] = submitAllergens.mock.calls;
+        const wish = submitAllergens.mock.calls[0]?.[0];
         expect(wish).toMatchObject({
             allergenIds: ['one', 'two'],
             consent: true,

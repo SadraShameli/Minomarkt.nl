@@ -11,7 +11,7 @@ import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { cache } from 'react';
 import * as z from 'zod';
 
-import type { DrawingName } from '~/components/drawings';
+import type { DrawingName } from '~/components/drawings/names';
 import { HOME_ADDRESS } from '~/content/fields/address';
 import {
     addressOfSelection,

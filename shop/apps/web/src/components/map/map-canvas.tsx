@@ -1,11 +1,10 @@
 'use client';
 
-import { APIProvider, Map } from '@vis.gl/react-google-maps';
 import { useInView } from 'motion/react';
+import dynamic from 'next/dynamic';
 import {
     useCallback,
     useEffect,
-    useEffectEvent,
     useRef,
     useState,
     useSyncExternalStore,
@@ -13,19 +12,26 @@ import {
 
 import { showMissingPart } from '~/components/messages';
 import { allowMap, isMapAllowed, useConsent } from '~/features/consent';
-import { cn } from '~/lib/utils';
 
-import { MAP_BACKGROUND, MAP_STYLES } from './map-colors';
 import { MapWaiting } from './map-waiting';
-import { PlacePin } from './pin';
+import type { Coordinates, StartedMapProps } from './started-map';
 
-const LIBRARIES = ['places'];
-const LONGEST_LOAD_MS = 15_000;
-const FADE_MS = 400;
 const NEAR = '600px 0px';
-const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 
-type Coordinates = { readonly lat: number; readonly lng: number };
+function MapNotLoaded({ onFail }: StartedMapProps) {
+    useEffect(() => onFail(), [onFail]);
+
+    return null;
+}
+
+const StartedMap = dynamic<StartedMapProps>(
+    () =>
+        import('./started-map').then(
+            (loaded) => loaded.StartedMap,
+            () => MapNotLoaded,
+        ),
+    { ssr: false },
+);
 
 export type MapCanvasProps = {
     readonly apiKey: string;
@@ -120,92 +126,5 @@ export function MapCanvas({
                 />
             )}
         </div>
-    );
-}
-
-type StartedMapProps = Pick<
-    MapCanvasProps,
-    'apiKey' | 'name' | 'placeId' | 'zoom'
-> & {
-    readonly center: Coordinates;
-    readonly onFail: () => void;
-    readonly onGone: () => void;
-    readonly onShown: () => void;
-};
-
-function StartedMap({
-    apiKey,
-    center,
-    name,
-    onFail,
-    onGone,
-    onShown,
-    placeId,
-    zoom,
-}: StartedMapProps) {
-    const [isDrawn, setIsDrawn] = useState(false);
-    const show = useEffectEvent(onShown);
-    const leave = useEffectEvent(onGone);
-
-    useEffect(() => () => leave(), []);
-
-    useEffect(() => {
-        const timer = isDrawn
-            ? window.setTimeout(() => show(), FADE_MS)
-            : window.setTimeout(onFail, LONGEST_LOAD_MS);
-        return () => window.clearTimeout(timer);
-    }, [isDrawn, onFail]);
-
-    return (
-        <div
-            className={cn(
-                'absolute inset-0 transition-opacity duration-400 motion-reduce:transition-none',
-                !isDrawn && 'pointer-events-none opacity-0',
-            )}
-            inert={!isDrawn}
-        >
-            <APIProvider
-                apiKey={apiKey}
-                libraries={LIBRARIES}
-                onError={onFail}
-                version="weekly"
-            >
-                <GoogleMap
-                    center={center}
-                    name={name}
-                    onDrawn={() => setIsDrawn(true)}
-                    placeId={placeId}
-                    zoom={zoom}
-                />
-            </APIProvider>
-        </div>
-    );
-}
-
-type GoogleMapProps = Pick<MapCanvasProps, 'name' | 'placeId' | 'zoom'> & {
-    readonly center: Coordinates;
-    readonly onDrawn: () => void;
-};
-
-function GoogleMap({ center, name, onDrawn, placeId, zoom }: GoogleMapProps) {
-    const [hasMouse] = useState(
-        () => window.matchMedia(FINE_POINTER).matches,
-    );
-
-    return (
-        <Map
-            backgroundColor={MAP_BACKGROUND}
-            className="size-full"
-            defaultCenter={center}
-            defaultZoom={zoom}
-            disableDefaultUI
-            gestureHandling={hasMouse ? 'greedy' : 'auto'}
-            keyboardShortcuts={false}
-            onTilesLoaded={onDrawn}
-            scrollwheel={!hasMouse}
-            styles={MAP_STYLES}
-        >
-            <PlacePin fallback={center} name={name} placeId={placeId} />
-        </Map>
     );
 }

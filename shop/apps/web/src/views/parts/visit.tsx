@@ -1,8 +1,7 @@
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
-import * as z from 'zod';
 
-import { contactPartsOf } from '~/blocks/google-map/google-map';
+import { contactPartsOf, MapValues } from '~/blocks/google-map/google-map';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import {
@@ -14,24 +13,9 @@ import { OpeningStatus } from '~/components/page/opening-status';
 import type { ContentBlock, TextView } from '~/server/content';
 import { readSettings, readStatus } from '~/server/shop';
 
-import { TextValue, Words } from './block-values';
 import { PanelText } from './panel-text';
 import { PanelTitle } from './panel-title';
 import { answerOrNull } from './shop-answer';
-
-const Shown = z.boolean().nullish();
-
-const MapValues = z.object({
-    showAddress: Shown,
-    showContact: Shown,
-    showContent: Shown,
-    showEmail: Shown,
-    showHours: Shown,
-    showMap: Shown,
-    showPhone: Shown,
-    text: TextValue,
-    title: Words,
-});
 
 export interface Visit {
     readonly company: CompanyForSite | null;

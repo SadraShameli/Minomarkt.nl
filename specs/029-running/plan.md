@@ -53,6 +53,7 @@ Patterns taken from the owner's projects, all from sadra.nl: the two compose fil
 - **What this costs, and the owner knows it** (C47): at most one hour of orders is lost when the disk breaks, and nobody outside sees that the whole server is away. That is less than FR-083 and FR-084 asked.
 - **Compose stops the old container before it starts the new one.** That is needed for `database` and `redis`, where two programs would open the same files, and for `worker`: when an old and a new worker run side by side, the old one gets a job that only the new version has, does not know it, and takes its schedule away for good (read in `executeScheduledJob` of `workflow-orchestrator-storage.js`). For `web`, `medusa` and `render` it means that each release closes the shop for a short time.
 - Every program has `restart: unless-stopped`, also after a normal stop, because the restart button counts on that. Docker does not start a program again that is unhealthy but still runs.
+- Redis writes only its log of changes (`appendonly`). A snapshot next to it (`save`) is never read when that log is there, and each one needs room in memory for a second process. Its data may take 512 MB of the 768 MB of the container; the rest is for rewriting the log.
 - Redis is not copied. After its loss people sign in again and limits start at zero. Orders, messages and jobs stand in PostgreSQL, and the jobs `repair-orders` and `messages` go on from there.
 
 ## Connections to PostgreSQL
@@ -82,7 +83,7 @@ More is asked than there are connections, and that is fine: a question takes a f
 | **Together** | **70** |
 | Allowed: `max_connections` 100, less 3 that PostgreSQL keeps for its administrator | **97** |
 
-`max_connections` stays 100. Memory: 512 MB is shared, and `work_mem` is 8 MB for each sort. In part 13 of the final round the use of the container is looked at under load, within its limit of 2 GB.
+`max_connections` stays 100. Memory: 512 MB is shared, and `work_mem` is 8 MB for each sort. `random_page_cost` is 1.1, because nearly all data stays in memory and the usual 4 is for turning disks, and `jit` is off, because compiling a question takes longer than the short questions of a shop. In part 13 of the final round the use of the container is looked at under load, within its limit of 2 GB.
 
 **Settings use the pool of Medusa.** They had a pool of their own: 2 connections, and an error after 5 seconds. When the server stood still for longer, as in development mode while it builds a page, that pool failed although PostgreSQL had nothing to do. The own pool is now only used before Medusa has started.
 

@@ -33,7 +33,7 @@ function Logo({
     return (
         <Photo
             className="block h-[38px] w-auto max-w-none max-[349px]:h-7 desktop:h-[46px]"
-            isFirst
+            isEarly
             photo={{ ...logo, alternativeText: '' }}
             sizes={LOGO_SIZES}
         />

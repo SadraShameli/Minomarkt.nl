@@ -85,14 +85,19 @@ async function takePlace(
     if (chosen === null) {
         return throwProblem(ProblemCode.TimeMissing, {});
     }
+    const [pickup, hours, onlyDay] = await Promise.all([
+        readSettings(SettingGroup.Pickup),
+        readSettings(SettingGroup.Hours),
+        readPreorderDay(scope, cart),
+    ]);
     await scope.resolve<PickupService>(PICKUP_MODULE).take(scope, {
-        pickup: await readSettings(SettingGroup.Pickup),
-        hours: await readSettings(SettingGroup.Hours),
+        pickup,
+        hours,
         owner: { cartId: cart.id },
         wanted: {
             rule: TimeRule.Offered,
             chosen,
-            onlyDay: await readPreorderDay(scope, cart),
+            onlyDay,
         },
         holdUntil,
         mayGoOver: overTheLimitBy === null ? null : { person: overTheLimitBy },
@@ -163,10 +168,12 @@ export async function takeForCheckout(
         return null;
     }
     const cart = await readCart(scope, cartId);
-    const calculated = await calculateCart(scope, cart);
-    const holdUntil = addMinutes(new Date(), CHECKOUT_MINUTES);
     const owner: HoldOwner = { cartId, orderId: null };
-    const before = await readHolds(scope, owner);
+    const [calculated, before] = await Promise.all([
+        calculateCart(scope, cart),
+        readHolds(scope, owner),
+    ]);
+    const holdUntil = addMinutes(new Date(), CHECKOUT_MINUTES);
     try {
         await takePlace(scope, cart, overTheLimitBy ?? null, holdUntil);
         await takeCoupons(scope, cart, calculated, holdUntil);

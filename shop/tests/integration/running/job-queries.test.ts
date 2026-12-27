@@ -67,11 +67,70 @@ const QUERIES = [
             and "sent_at" < now() and "deleted_at" is null`,
     ],
     [
-        'IDX_message_sms_to_follow',
+        'IDX_message_last_sent',
         `select "id" from "message"
-        where "channel" = 'sms' and "state" = 'sent' and "result" is null
-            and "service_number" is not null and "sent_at" > now()
+        where "channel" = 'telegram' and "state" = 'sent'
+            and "deleted_at" is null
+        order by "sent_at" desc limit 1`,
+    ],
+    [
+        'IDX_message_last_error',
+        `select "id" from "message"
+        where "channel" = 'email' and "last_error" is not null
+            and "deleted_at" is null
+        order by "updated_at" desc limit 1`,
+    ],
+    [
+        'IDX_message_created_at',
+        `select "id" from "message"
+        where "created_at" >= now() and "deleted_at" is null
+        order by "created_at" desc limit 100`,
+    ],
+    [
+        'IDX_message_service_number',
+        `select "id" from "message"
+        where "place" = 'chat' and "service_number" = '1'
             and "deleted_at" is null`,
+    ],
+    [
+        'IDX_job_run_job_complete_started_at',
+        `select "id" from "job_run"
+        where "job" = 'messages' and "complete" = true
+            and "deleted_at" is null
+        order by "started_at" desc limit 1`,
+    ],
+    [
+        'IDX_order_note_created_at',
+        `select "id" from "order_note"
+        where "created_at" >= now() and "deleted_at" is null`,
+    ],
+    [
+        'IDX_order_state_change_changed_at',
+        `select "id" from "order_state_change"
+        where "changed_at" >= now() and "deleted_at" is null`,
+    ],
+    [
+        'IDX_mollie_payment_updated_at',
+        `select "id" from "mollie_payment"
+        where ("updated_at" >= now() or "id" in ('one', 'two'))
+            and "deleted_at" is null`,
+    ],
+    [
+        'IDX_refund_record_updated_at',
+        `select "id" from "refund_record"
+        where "updated_at" >= now() and "deleted_at" is null`,
+    ],
+    [
+        'IDX_customer_profile_updated_at',
+        `select "id" from "customer_profile"
+        where "updated_at" >= now() and "deleted_at" is null`,
+    ],
+    [
+        'IDX_print_job_last_done',
+        `select "id" from "print_job"
+        where "state" in ('submitted', 'cancelled')
+            and "deleted_at" is null
+        order by "updated_at" desc limit 100`,
     ],
     [
         'IDX_outside_copy_service_lease_until',
@@ -84,6 +143,45 @@ const QUERIES = [
         `select "id" from "mollie_payment"
         where "outcome" = 'none' and "state" in ('open', 'paid')
             and "deleted_at" is null`,
+    ],
+] as const;
+
+const EXPRESSION_QUERIES = [
+    [
+        'IDX_reservation_item_external_id_words',
+        `select "id" from "reservation_item"
+        where ("external_id" like 'ordli_01INVENTED:%'
+                or "external_id" like 'ordli_02INVENTED:%')
+            and "deleted_at" is null`,
+    ],
+    [
+        'IDX_cart_entered',
+        `select "id" from "cart"
+        where "metadata"->>'entered' = 'invented' and "deleted_at" is null`,
+    ],
+    [
+        'IDX_auth_identity_customer',
+        `select "id" from "auth_identity"
+        where "app_metadata"->>'customer_id' = 'cus_invented'
+            and "deleted_at" is null`,
+    ],
+    [
+        'IDX_order_record_visitor',
+        `select "id" from "order_record"
+        where "measuring"->>'clientId' = '1.2' and "deleted_at" is null`,
+    ],
+    [
+        'IDX_action_log_details',
+        `select "id" from "action_log"
+        where ("subject" = 'order_1'
+                or "details" @> '{"orderId":"order_1"}'
+                or "details" @> '{"orders":["order_1"]}')
+            and "deleted_at" is null`,
+    ],
+    [
+        'IDX_document_number_series',
+        `select max(split_part("number", '-', 3)::int) from "document"
+        where "kind" = 'receipt' and "number" like 'BON-2026-%'`,
     ],
 ] as const;
 
@@ -112,19 +210,28 @@ async function makeOrder(metadata: Record<string, unknown> | null) {
     return id;
 }
 
+async function planOf(query: string): Promise<string> {
+    const found: unknown = await database().transaction(
+        async (transaction) => {
+            await transaction.raw('set local enable_seqscan = off');
+            await transaction.raw('set local enable_sort = off');
+            return transaction.raw(`explain ${query}`);
+        },
+    );
+    return Plan.parse(found)
+        .rows.map((row) => row['QUERY PLAN'])
+        .join(' ');
+}
+
+describe('what customers and staff ask', () => {
+    it.each(EXPRESSION_QUERIES)('can use %s', async (index, query) => {
+        expect(await planOf(query)).toContain(index);
+    });
+});
+
 describe('what the jobs read every few minutes', () => {
     it.each(QUERIES)('can use %s', async (index, query) => {
-        const found: unknown = await database().transaction(
-            async (transaction) => {
-                await transaction.raw('set local enable_seqscan = off');
-                await transaction.raw('set local enable_sort = off');
-                return transaction.raw(`explain ${query}`);
-            },
-        );
-        const plan = Plan.parse(found)
-            .rows.map((row) => row['QUERY PLAN'])
-            .join(' ');
-        expect(plan).toContain(index);
+        expect(await planOf(query)).toContain(index);
     });
 
     it('knows how rare an unfinished order is', async () => {

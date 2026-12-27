@@ -60,7 +60,7 @@ import {
     type Screen,
     type ScreenButton,
 } from '../screen.ts';
-import { readArgument, saveArgument } from '../session-store.ts';
+import { readArgument, saveArguments } from '../session-store.ts';
 
 const BETWEEN = ' · ';
 const PIECE = '.';
@@ -522,21 +522,20 @@ function showPeople(
               )
             : [];
         const { items, page, total } = pageOf(people, wanted);
-        const buttons = await Promise.all(
-            items.map(async ({ id: assignTo, name }) => ({
-                data: writeButton({
-                    code: ActionCode.RequestHandle,
-                    kind: ButtonKind.Action,
-                    subject: await saveArgument(
-                        scope,
-                        [id, RequestAction.Assign, revision, assignTo].join(
-                            PIECE,
-                        ),
-                    ),
-                }),
-                text: name,
-            })),
+        const subjects = await saveArguments(
+            scope,
+            items.map(({ id: assignTo }) =>
+                [id, RequestAction.Assign, revision, assignTo].join(PIECE),
+            ),
         );
+        const buttons = items.map(({ name }, place) => ({
+            data: writeButton({
+                code: ActionCode.RequestHandle,
+                kind: ButtonKind.Action,
+                subject: subjects[place],
+            }),
+            text: name,
+        }));
         return {
             back: [toScreen(ScreenCode.Request, ButtonText.Back, id), HOME_BUTTON],
             isPrivate: true,

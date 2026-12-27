@@ -5,7 +5,8 @@ import { Role } from '@minomarkt/shared/values/people';
 
 import { readProblem } from '~/lib/problem';
 import { findRecord } from '~/workflows/staff-orders/read/find-record';
-import { readOrder } from '~/workflows/staff-orders/read/read-order';
+import { readOrderFacts } from '~/workflows/staff-orders/read/order-facts';
+import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import { orderScreen } from '../card.ts';
@@ -41,10 +42,10 @@ export async function showOrder(
     list: ScreenButton | null = null,
 ): Promise<Screen> {
     try {
-        const { order_id: orderId } = await findRecord(shop.scope, number);
-        await openPersonal(shop, ScreenCode.Order, orderId);
+        const record = await findRecord(shop.scope, number);
+        await openPersonal(shop, ScreenCode.Order, record.order_id);
         return orderScreen(
-            await readOrder(shop.scope, orderId),
+            assembleOrder(await readOrderFacts(shop.scope, record)),
             new Date(),
             list,
         );

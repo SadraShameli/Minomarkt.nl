@@ -34,13 +34,11 @@ let system: SystemService;
 let dishId: string;
 
 async function saveSender(): Promise<void> {
-    const [row] = await system.listSettings({ group: SettingGroup.Company });
     await system.changeSetting({
         change: (stored) => ({ ...stored, email: 'shop@example.test' }),
         encryptedKeys: {},
         group: SettingGroup.Company,
         person: 'staff_invented',
-        version: row?.version ?? null,
     });
     forgetSettings(SettingGroup.Company);
 }

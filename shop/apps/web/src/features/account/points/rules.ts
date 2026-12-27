@@ -4,7 +4,7 @@ import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import { PointsExpiry } from '@minomarkt/shared/values/order';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { dateText } from '~/lib/dutch';
 
 import { discountCents, isRedeemable, pointsGoal } from './goal';

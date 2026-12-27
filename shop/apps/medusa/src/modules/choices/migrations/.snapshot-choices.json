@@ -263,33 +263,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_choice_group_deleted_at\" ON \"choice_group\" (\"deleted_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_choice_group_position",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_choice_group_position\" ON \"choice_group\" (\"position\") WHERE deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_choice_group_shown_when_group_id",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_choice_group_shown_when_group_id\" ON \"choice_group\" (\"shown_when_group_id\") WHERE shown_when_group_id IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_choice_group_old_id",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_choice_group_old_id\" ON \"choice_group\" (\"old_id\") WHERE old_id IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
           "keyName": "choice_group_pkey",
           "columnNames": [
             "id"
@@ -562,15 +535,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_choice_variant_id\" ON \"choice\" (\"variant_id\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_choice_available",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_choice_available\" ON \"choice\" (\"available\") WHERE available = false AND deleted_at IS NULL"
-        },
-        {
           "keyName": "IDX_choice_off_until",
           "columnNames": [],
           "composite": false,
@@ -578,15 +542,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_choice_off_until\" ON \"choice\" (\"off_until\") WHERE off_until IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_choice_old_short_name",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_choice_old_short_name\" ON \"choice\" (\"old_short_name\") WHERE old_short_name IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "choice_pkey",
@@ -850,15 +805,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_choice_variant_id\" ON \"dish_choice\" (\"variant_id\") WHERE variant_id IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_dish_choice_available",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_choice_available\" ON \"dish_choice\" (\"available\") WHERE available = false AND deleted_at IS NULL"
         },
         {
           "keyName": "IDX_dish_choice_off_until",

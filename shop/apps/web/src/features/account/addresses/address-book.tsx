@@ -1,6 +1,6 @@
 import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
 
-import { DrawingName } from '~/components/drawings';
+import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';

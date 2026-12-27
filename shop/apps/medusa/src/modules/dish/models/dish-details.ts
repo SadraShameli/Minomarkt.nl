@@ -33,10 +33,6 @@ export const DishDetails = model
         sales_rank: model.number().nullable(),
     })
     .indexes([
-        { on: ['available'], where: 'available = false' },
         { on: ['off_until'], where: 'off_until IS NOT NULL' },
         { on: ['publish_at'], where: 'publish_at IS NOT NULL' },
-        { on: ['preorder_day'], where: 'preorder_day IS NOT NULL' },
-        { on: ['position'] },
-        { on: ['sales_rank'], where: 'sales_rank IS NOT NULL' },
     ]);

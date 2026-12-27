@@ -1,4 +1,4 @@
-import type { DrawingName } from '~/components/drawings';
+import type { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';

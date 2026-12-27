@@ -2,15 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isSamePage } from '~/features/measuring/page-views';
 
-const { captureException, startCheckoutAgain, startListsAgain } = vi.hoisted(
+const { tellFault, startCheckoutAgain, startListsAgain } = vi.hoisted(
     () => ({
-        captureException: vi.fn(),
+        tellFault: vi.fn(),
         startCheckoutAgain: vi.fn(),
         startListsAgain: vi.fn(),
     }),
 );
 
-vi.mock('@sentry/nextjs', () => ({ captureException }));
 vi.mock('~/features/measuring/events', () => ({ startCheckoutAgain }));
 vi.mock('~/features/measuring/list-views', () => ({ startListsAgain }));
 
@@ -78,6 +77,7 @@ beforeEach(() => {
     vi.resetModules();
     browser = new PretendBrowser();
     vi.stubGlobal('window', browser);
+    vi.stubGlobal('reportError', tellFault);
 });
 
 afterEach(() => {
@@ -156,7 +156,7 @@ describe('the gate', () => {
             'push /menu/',
             'push /menu/?utm_source=qr',
         ]);
-        expect(captureException).toHaveBeenCalledExactlyOnceWith(fault);
+        expect(tellFault).toHaveBeenCalledExactlyOnceWith(fault);
     });
 
     it('starts the counts again at each real page', async () => {

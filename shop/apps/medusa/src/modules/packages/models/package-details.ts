@@ -17,8 +17,4 @@ export const PackageDetails = model
         search_description: model.text().nullable(),
         sales_rank: model.number().nullable(),
     })
-    .indexes([
-        { on: ['position'] },
-        { on: ['publish_at'], where: 'publish_at IS NOT NULL' },
-        { on: ['sales_rank'], where: 'sales_rank IS NOT NULL' },
-    ]);
+    .indexes([{ on: ['publish_at'], where: 'publish_at IS NOT NULL' }]);

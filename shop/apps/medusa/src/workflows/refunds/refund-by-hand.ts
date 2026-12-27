@@ -7,6 +7,7 @@ import {
     createWorkflow,
     StepResponse,
     transform,
+    when,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
@@ -45,7 +46,19 @@ import {
     type RefundToSave,
     saveRefundRecords,
 } from './save-refund-records.ts';
-import { leftAtMedusa, readAtMedusa } from './send-refund.ts';
+import {
+    leftAtMedusa,
+    type MedusaRefund,
+    readAtMedusa,
+    readRefund,
+    readRefundAtMedusa,
+    writeRefundTransaction,
+} from './send-refund.ts';
+
+interface OwnRefund {
+    readonly orderId: string;
+    readonly refundId: string;
+}
 
 export function isPossibleDay(day: Day, placedOn: Day, today: Day): boolean {
     return day >= placedOn && day <= today;
@@ -136,44 +149,115 @@ const recordRefund = createWorkflow(
     },
 );
 
-export async function tellMedusa(
+interface Telling {
+    readonly atMedusa: MedusaRefund | null;
+}
+
+async function planAtMedusa(
     scope: MedusaContainer,
     refundId: string,
+): Promise<MedusaRefund | null> {
+    const refund = await readRefund(scope, refundId);
+    const [cash] =
+        refund.cash_payment_id === null || refund.refund_id !== null
+            ? []
+            : await scope
+                  .resolve<PaymentsService>(PAYMENTS_MODULE)
+                  .listCashPayments({ id: refund.cash_payment_id });
+    if (!cash) {
+        return null;
+    }
+    const payment = await readAtMedusa(scope, cash.payment_id);
+    const mayRefund =
+        payment !== null &&
+        !payment.refunds.some((row) => row.idempotency_key === refund.key) &&
+        leftAtMedusa(payment, new Set()) >= refund.amount_cents;
+    return mayRefund
+        ? {
+              amount: toEuros(refund.amount_cents),
+              idempotency_key: refund.key,
+              payment_id: cash.payment_id,
+          }
+        : null;
+}
+
+const planTelling = createStep(
+    'plan-telling-medusa',
+    async ({ refundId }: OwnRefund, { container }) =>
+        new StepResponse<Telling>({
+            atMedusa: await planAtMedusa(container, refundId),
+        }),
+);
+
+const refundAtMedusa = createWorkflow(
+    'refund-by-hand-at-medusa',
+    (input: WorkflowData<OwnRefund>) => {
+        withWholeOrder(input.orderId, () => {
+            const plan = planTelling(input);
+            when(
+                'medusa-does-not-know-the-refund',
+                { plan },
+                (given) => given.plan.atMedusa !== null,
+            ).then(() => {
+                refundPaymentWorkflow.runAsStep({
+                    input: transform({ plan }, (given) => {
+                        const { atMedusa } = given.plan;
+                        if (atMedusa === null) {
+                            throw new Error('Medusa knows this refund.');
+                        }
+                        return atMedusa;
+                    }),
+                });
+            });
+        });
+        return new WorkflowResponse(input.refundId);
+    },
+);
+
+const saveMedusaId = createStep(
+    'save-medusa-refund',
+    async ({ refundId }: OwnRefund, { container }) => {
+        const { refund_id: before } = await readRefund(container, refundId);
+        const known = await readRefundAtMedusa(container, refundId);
+        if (known !== null) {
+            await container
+                .resolve<PaymentsService>(PAYMENTS_MODULE)
+                .updateRefundRecords({ id: refundId, refund_id: known.id });
+        }
+        return new StepResponse(refundId, { before, refundId });
+    },
+    async (saved, { container }) => {
+        if (saved) {
+            await container
+                .resolve<PaymentsService>(PAYMENTS_MODULE)
+                .updateRefundRecords({
+                    id: saved.refundId,
+                    refund_id: saved.before,
+                });
+        }
+    },
+);
+
+const keepMedusaRefund = createWorkflow(
+    'keep-refund-of-medusa',
+    (input: WorkflowData<OwnRefund>) => {
+        withWholeOrder(input.orderId, () => {
+            writeRefundTransaction({
+                orderId: input.orderId,
+                refundId: input.refundId,
+            });
+            saveMedusaId(input);
+        });
+        return new WorkflowResponse(input.refundId);
+    },
+);
+
+export async function tellMedusa(
+    scope: MedusaContainer,
+    input: OwnRefund,
 ): Promise<void> {
-    const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
-    const [refund] = await payments.listRefundRecords({ id: refundId });
-    const [cash] = refund?.cash_payment_id
-        ? await payments.listCashPayments({ id: refund.cash_payment_id })
-        : [];
-    if (!refund || !cash || refund.refund_id !== null) {
-        return;
-    }
-    const findAtMedusa = async () => {
-        const payment = await readAtMedusa(scope, cash.payment_id);
-        return {
-            known: payment?.refunds.find(
-                (row) => row.idempotency_key === refund.key,
-            ),
-            leftCents: payment ? leftAtMedusa(payment, new Set()) : 0,
-        };
-    };
-    let atMedusa = await findAtMedusa();
-    if (!atMedusa.known && atMedusa.leftCents >= refund.amount_cents) {
-        await refundPaymentWorkflow(scope).run({
-            input: {
-                payment_id: cash.payment_id,
-                amount: toEuros(refund.amount_cents),
-                idempotency_key: refund.key,
-            },
-        });
-        atMedusa = await findAtMedusa();
-    }
-    if (atMedusa.known) {
-        await payments.updateRefundRecords({
-            id: refund.id,
-            refund_id: atMedusa.known.id,
-        });
-    }
+    await refundAtMedusa(scope).run({ input });
+    await keepMedusaRefund(scope).run({ input });
 }
 
 async function finishWaitingCancel(
@@ -226,7 +310,7 @@ export async function refundByHand(
     const refundIds = await saveByOwner(scope, input);
     for (const refundId of refundIds) {
         try {
-            await tellMedusa(scope, refundId);
+            await tellMedusa(scope, { orderId: input.orderId, refundId });
         } catch (error) {
             captureException(
                 new Error('Medusa did not take a refund by hand', {

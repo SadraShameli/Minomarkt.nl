@@ -27,8 +27,10 @@ const planAddedPackage = createStep(
         { cartId, items, packageId, pieces }: AddPackageInput,
         { container },
     ) => {
-        const cart = await readOpenCart(container, cartId);
-        const forSale = await readPackageForSale(container, packageId);
+        const [cart, forSale] = await Promise.all([
+            readOpenCart(container, cartId),
+            readPackageForSale(container, packageId),
+        ]);
         const keys = Array.from({ length: pieces }, newCopyKey);
         const lines = await requireLines(
             container,

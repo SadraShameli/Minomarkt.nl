@@ -299,6 +299,8 @@ services:
             - -cshared_buffers=512MB
             - -ceffective_cache_size=1GB
             - -cwork_mem=8MB
+            - -crandom_page_cost=1.1
+            - -cjit=off
             - -cmax_parallel_workers_per_gather=0
             - -cmax_parallel_maintenance_workers=0
             - -clog_error_verbosity=terse

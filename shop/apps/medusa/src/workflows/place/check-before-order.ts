@@ -314,18 +314,23 @@ async function checkCartToOrder(
         fresh: true,
     });
     const needsPass = await needsOrderPass(scope, input, ordering);
-    const cart = await readCart(scope, cartId);
+    const [cart, stored] = await Promise.all([
+        readCart(scope, cartId),
+        readStoredCart(scope, cartId),
+    ]);
     if (cart.lines.length === 0) {
         throwProblem(ProblemCode.CartEmpty, {});
     }
-    const stored = await readStoredCart(scope, cartId);
     requireDetails(stored);
     if (channel === Channel.Site && !pickupConfirmed) {
         throwProblem(ProblemCode.PickupNotConfirmed, {});
     }
     requireWayThatIsOn({ method, way }, ordering);
-    await requireLinesToOrder(scope, cart);
-    const { coupons } = await calculateCart(scope, cart);
+    const [{ coupons }, preorderDay] = await Promise.all([
+        calculateCart(scope, cart),
+        readPreorderDay(scope, cart),
+        requireLinesToOrder(scope, cart),
+    ]);
     const waiting = coupons.find(
         ({ problem }) => problem?.code === ProblemCode.CouponEmail,
     )?.problem;
@@ -334,7 +339,7 @@ async function checkCartToOrder(
     }
     return {
         needsPass,
-        preorderDay: await readPreorderDay(scope, cart),
+        preorderDay,
         shown: shownCartOf(stored),
     };
 }

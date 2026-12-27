@@ -7,10 +7,13 @@ const ClassOfRule = z.enum(VatClass);
 
 export async function readVatClasses(
     scope: MedusaContainer,
-    productIds: readonly string[],
+    productIds: readonly string[] | null,
 ): Promise<ReadonlyMap<string, VatClass>> {
     const rules = await scope.resolve(Modules.TAX).listTaxRateRules(
-        { reference: 'product', reference_id: [...productIds] },
+        {
+            reference: 'product',
+            ...(productIds !== null && { reference_id: [...productIds] }),
+        },
         { relations: ['tax_rate'] },
     );
     const classes = new Map<string, VatClass>();

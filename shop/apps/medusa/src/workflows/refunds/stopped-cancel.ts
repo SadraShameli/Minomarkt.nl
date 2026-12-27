@@ -38,16 +38,16 @@ async function find(
             { select: ['id', 'order_id'] },
         ),
     ]);
+    const notCancelled = {
+        id: cancelled.map((record) => record.order_id),
+        status: { $ne: OrderStatus.CANCELED },
+    };
     const stillOpen =
         cancelled.length === 0
             ? []
-            : await scope.resolve(Modules.ORDER).listOrders(
-                  {
-                      id: cancelled.map((record) => record.order_id),
-                      status: { $ne: OrderStatus.CANCELED },
-                  },
-                  { select: ['id'] },
-              );
+            : await scope
+                  .resolve(Modules.ORDER)
+                  .listOrders(notCancelled, { select: ['id'] });
     return [
         ...requested.map((record) => record.order_id),
         ...stillOpen.map(({ id }) => id),

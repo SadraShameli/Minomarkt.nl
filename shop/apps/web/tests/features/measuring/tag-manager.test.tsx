@@ -8,7 +8,6 @@ vi.mock('@next/third-parties/google', () => ({
         </i>
     ),
 }));
-vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
 
 const OPT_OUT = 'ga-disable-G-INVENTED1';
 const HIT = 'https://region1.google-analytics.com/g/collect?v=2';

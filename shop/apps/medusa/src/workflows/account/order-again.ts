@@ -1,9 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-    ProductStatus,
-} from '@medusajs/framework/utils';
+import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -35,14 +31,11 @@ import { answerOnce } from '../cart/change-cart.ts';
 import {
     type AcceptedLine,
     answersFrom,
-    requireLines,
+    readShopNow,
+    requireLinesNow,
     type WantedLine,
 } from '../cart/check-line.ts';
-import {
-    linesOfCopy,
-    newCopyKey,
-    readPackageForSale,
-} from '../cart/package-lines.ts';
+import { linesOfCopy, newCopyKey } from '../cart/package-lines.ts';
 import { readOpenCart, type ShopCart } from '../cart/read-cart.ts';
 import { readCartView } from '../cart-reading/read-cart-view.ts';
 import { startCart } from '../cart-reading/start-cart.ts';
@@ -260,32 +253,25 @@ export async function planAgain(
     return { again, change: basket.change() };
 }
 
-async function readPackageAddress(
-    scope: MedusaContainer,
-    packageId: string,
-): Promise<string | null> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'product',
-            fields: ['handle'],
-            filters: { id: packageId, status: ProductStatus.PUBLISHED },
-        });
-    return data[0]?.handle ?? null;
-}
-
 const planAgainStep = createStep(
     'plan-order-again',
-    async ({ cartId, lines }: AgainInCart, { container }) =>
-        new StepResponse(
-            await planAgain(await readOpenCart(container, cartId), lines, {
-                addressOf: (packageId) =>
-                    readPackageAddress(container, packageId),
-                check: (cart, wanted) => requireLines(container, cart, wanted),
-                packageForSale: (packageId) =>
-                    readPackageForSale(container, packageId),
+    async ({ cartId, lines }: AgainInCart, { container }) => {
+        const open = await readOpenCart(container, cartId);
+        const shop = await readShopNow(container, open);
+        const packageOf = (packageId: string) =>
+            shop.packages.find(({ id }) => id === packageId);
+        return new StepResponse(
+            await planAgain(open, lines, {
+                addressOf: async (packageId) =>
+                    packageOf(packageId)?.address ?? null,
+                check: (cart, wanted) =>
+                    requireLinesNow(container, shop, cart, wanted),
+                packageForSale: async (packageId) =>
+                    packageOf(packageId) ??
+                    throwProblem(ProblemCode.PackageGone, {}),
             }),
-        ),
+        );
+    },
 );
 
 const addAgain = createWorkflow(
@@ -332,8 +318,10 @@ export async function orderAgain(
     request: AskedAgain,
 ): Promise<OrderedAgain> {
     const { asked, input } = request;
-    const orderId = await findAskedOrder(scope, asked);
-    const ordering = await readSettings(SettingGroup.Ordering);
+    const [orderId, ordering] = await Promise.all([
+        findAskedOrder(scope, asked),
+        readSettings(SettingGroup.Ordering),
+    ]);
     if (!ordering.enabled) {
         return throwProblem(ProblemCode.OrderingOff, {
             reopensAt: comingOpening(ordering),
