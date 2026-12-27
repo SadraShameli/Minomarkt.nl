@@ -94,7 +94,7 @@
 @keyframes enter-card {
     from {
         opacity: 0;
-        transform: translateY(var(--enter-y));
+        transform: translate(var(--enter-x), var(--enter-y));
     }
 
     8% {

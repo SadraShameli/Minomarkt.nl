@@ -50,13 +50,20 @@ const LONGEST_ROUND = 600;
 const BEAT = 40;
 const LAST_BEAT = 24;
 
+const WHOLE_TITLE = {
+    from: 'translateY(30px)',
+    step: 0,
+    time: 750,
+    wait: 0,
+} as const;
+
 const FIELD =
     ':is([data-field-part], [data-slot="field"], [data-slot="input-group"], label, legend, button, a, input:not([type="hidden"]), select, textarea)';
 
 export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
     [EntranceEffect.Card]: {
         classes:
-            'entering:animate-enter-card [--enter-y:70px] in-data-[slot=carousel-content]:[--enter-y:0px]',
+            'entering:animate-enter-card [--enter-y:70px] in-data-[slot=carousel-content]:[--enter-x:90px] in-data-[slot=carousel-content]:[--enter-y:0px] rtl:in-data-[slot=carousel-content]:[--enter-x:-90px]',
         drawingWait: 260,
         step: 110,
         time: 850,
@@ -254,8 +261,11 @@ function drawLine(element: HTMLElement, delay: number): Animation[] {
     ];
 }
 
-function timeWords(element: HTMLElement): void {
-    const words = [...element.querySelectorAll<HTMLElement>('[data-letters]')];
+function wordsOf(element: HTMLElement): HTMLElement[] {
+    return [...element.querySelectorAll<HTMLElement>('[data-letters]')];
+}
+
+function timeWords(words: readonly HTMLElement[]): void {
     const tops = words.map((word) => word.parentElement?.offsetTop ?? 0);
     let line = -1;
     let lineTop = -Infinity;
@@ -279,7 +289,11 @@ export function moveInside(
 ): Animation[] {
     const { hasLine = false, moves = [] } = ENTRANCES[effect];
     if (effect === EntranceEffect.Title) {
-        timeWords(element);
+        const words = wordsOf(element);
+        if (words.length === 0) {
+            return playParts([element], wait, WHOLE_TITLE);
+        }
+        timeWords(words);
     }
 
     return [
