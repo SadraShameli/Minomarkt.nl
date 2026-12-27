@@ -136,6 +136,7 @@ export const order: Translated<typeof source> = {
         done: 'بازپرداخت شده',
         left: 'جمع کل پس از بازپرداخت',
         onItsWay: 'بازپرداخت در راه است',
+        owed: 'هنوز باید به شما برگردانیم',
         removed: '{name} (از سفارش حذف شد)',
     },
     steps: {

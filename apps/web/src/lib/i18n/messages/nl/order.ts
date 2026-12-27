@@ -132,6 +132,7 @@ export const order = {
         done: 'Terugbetaald',
         left: 'Totaal na terugbetaling',
         onItsWay: 'Terugbetaling onderweg',
+        owed: 'Je krijgt nog terug',
         removed: '{name} (van de bestelling gehaald)',
     },
     steps: {

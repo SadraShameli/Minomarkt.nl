@@ -91,6 +91,11 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
                     {text(differenceOnItsWayCents)}
                 </AmountRow>
             )}
+            {view.owedCents > 0 && (
+                <AmountRow label={refunds('owed')}>
+                    {text(view.owedCents)}
+                </AmountRow>
+            )}
             {refundOnItsWayCents > 0 && (
                 <AmountRow label={refunds('onItsWay')}>
                     {text(refundOnItsWayCents)}

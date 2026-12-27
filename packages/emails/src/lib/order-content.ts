@@ -358,7 +358,7 @@ function totalRows(
     refundedEarlierCents = 0,
 ): TotalRow[] {
     const { amount, locale, t } = wording;
-    const { amounts, method, openCents, way } = order;
+    const { amounts, method, openCents, owedCents, way } = order;
     const { couponCents, netCents, pointsCents } = amounts.total;
     const { looseSavingCents, removed, subtotalCents } = shownSums(order);
     const refunded = refundedOf(order);
@@ -408,6 +408,7 @@ function totalRows(
             way === WayToPay.Cash ? t('totals.openCash') : t('totals.open'),
             openCents > 0 ? amount(openCents) : '',
         ),
+        plain(t('totals.owed'), owedCents > 0 ? amount(owedCents) : ''),
     ].filter(({ value }) => value !== '');
 }
 

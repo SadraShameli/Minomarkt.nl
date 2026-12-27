@@ -134,6 +134,7 @@ export const order: Translated<typeof source> = {
         done: 'Повернено',
         left: 'Разом після повернення',
         onItsWay: 'Кошти повертаються на рахунок',
+        owed: 'Ми ще маємо вам повернути',
         removed: '{name} (прибрано із замовлення)',
     },
     steps: {

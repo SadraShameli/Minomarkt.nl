@@ -59,6 +59,7 @@ export const order = {
         method: 'Betaalmethode',
         open: 'Nog te betalen',
         openCash: 'Te betalen bij afhalen',
+        owed: 'Je krijgt nog terug',
         packageDiscount: 'Pakketkorting',
         refund: 'Terugbetalen',
         refundedEarlier: 'Eerder terugbetaald',

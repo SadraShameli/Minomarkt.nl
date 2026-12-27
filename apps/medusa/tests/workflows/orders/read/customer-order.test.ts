@@ -257,6 +257,7 @@ beforeEach(() => {
     money.current = {
         chargedBackCents: 0,
         openCents: 0,
+        owedDifferenceCents: 0,
         paidCents: 1030,
         payState: PayState.Paid,
         paymentsNewestFirst: [{ paidAt: ATTEMPT.paid_at }],

@@ -27,6 +27,7 @@ export const englishReceipt: Translated<typeof dutchReceipt> = {
     lowerOrder: 'Order reduced',
     note: 'Note',
     order: 'Order',
+    owed: 'We still owe you',
     package: 'Meal deal',
     packageDiscount: 'Meal deal discount',
     paidBackBy: 'Refunded via',

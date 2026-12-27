@@ -383,6 +383,22 @@ describe('the open amount', () => {
         });
     });
 
+    it.each([
+        [550, undefined, '€5,50'],
+        [200, '€3,50', '€2,00'],
+    ])(
+        'says what the shop still has to pay back: %i cents',
+        (owedCents, onItsWay, owed) => {
+            const { rows } = connectorData(
+                inventReceipt(
+                    inventOrder([SOUP], { openCents: -550, owedCents }),
+                ),
+            );
+            expect(valueOf(rows, 'Terugbetaling onderweg')).toBe(onItsWay);
+            expect(valueOf(rows, 'Je krijgt nog terug')).toBe(owed);
+        },
+    );
+
     it('is the whole amount again after a chargeback', () => {
         expect(
             read({ openCents: 1090, payState: PayState.ChargedBack }),

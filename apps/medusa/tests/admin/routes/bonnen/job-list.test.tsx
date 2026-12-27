@@ -68,10 +68,18 @@ describe('a job in the list', () => {
             'board.toPay',
         ],
         ['money that goes back', { openCents: -200 }, 'board.toReturn'],
+        [
+            'money that staff still pay back',
+            { openCents: -200, owedCents: 200 },
+            'board.owed',
+        ],
     ])('names %s', (_name, changes, text) => {
         const { order } = inventJob();
         show({ order: order && { ...order, ...changes } });
         expect(screen.getByText(text)).toBeDefined();
+        expect(
+            screen.queryAllByText(/board\.(?:owed|toPay|toReturn)/),
+        ).toHaveLength(1);
         expect(screen.queryAllByText(/board\.partPaid/)).toHaveLength(
             text === 'board.toPay' ? 1 : 0,
         );

@@ -1,6 +1,7 @@
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
 import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { changeOrder } from '@minomarkt/medusa/src/workflows/orders/change-order';
+import { readCustomerOrder } from '@minomarkt/medusa/src/workflows/orders/read/customer-order';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readCodedLines } from '@minomarkt/medusa/src/workflows/refunds/coded-lines';
@@ -348,6 +349,10 @@ describe('money check 6: an order that changes', () => {
         }
         const order = await readOrder(shop.scope, orderId);
         expect(order.amounts.total.netCents).toBe(DISH_CENTS);
+        expect(order.owedCents).toBe(SOUP_CENTS);
+        expect(await readCustomerOrder(shop.scope, orderId)).toMatchObject({
+            owedCents: SOUP_CENTS,
+        });
         expect(order.attention).toEqual([
             {
                 amountCents: SOUP_CENTS,

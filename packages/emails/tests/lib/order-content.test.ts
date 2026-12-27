@@ -46,6 +46,16 @@ describe('the order in a mail', () => {
         expect(valueOf(totals, 'Nog te betalen')).toBe('€13,70');
     });
 
+    it('says what the shop still has to pay back', () => {
+        const label = 'Je krijgt nog terug';
+        const order = inventOrder({ openCents: -550, owedCents: 550 });
+        const { totals } = orderContent(order, shop);
+        expect(valueOf(totals, label)).toBe('€5,50');
+        expect(
+            valueOf(orderContent(inventOrder(), shop).totals, label),
+        ).toBeUndefined();
+    });
+
     it('shows a package once, with its dishes, price and saving', () => {
         const { rows } = orderContent(
             inventOrder({ lines: DISCOUNT_LINES }),

@@ -62,6 +62,7 @@ export const order: Translated<typeof source> = {
         method: 'Payment method',
         open: 'Still to pay',
         openCash: 'To pay at pickup',
+        owed: 'We still owe you',
         packageDiscount: 'Meal deal discount',
         refund: 'Refund',
         refundedEarlier: 'Refunded earlier',

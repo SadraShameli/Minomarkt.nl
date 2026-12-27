@@ -130,6 +130,7 @@ export const order: Translated<typeof source> = {
         done: 'المبلغ المسترد',
         left: 'المجموع بعد الاسترداد',
         onItsWay: 'مبلغ في طريقه إليك',
+        owed: 'ما زال علينا أن نعيد إليك',
         removed: '{name} (أُزيل من الطلب)',
     },
     steps: {

@@ -329,6 +329,7 @@ function paidOrder({
         late: null,
         paidCents: counted.total.netCents,
         openCents: 0,
+        owedCents: 0,
         points: null,
         collector: null,
     };

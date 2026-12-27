@@ -21,6 +21,7 @@ const PRESENT: Partial<Receipt>[] = [
     { method: PayMethod.PayPal },
     { payState: PayState.PartRefunded },
     { openCents: 340 },
+    { owedCents: 550 },
     { paidCents: 750 },
     { refundedCents: 200 },
     { note: 'Zonder ui' },

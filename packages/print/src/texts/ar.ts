@@ -27,6 +27,7 @@ export const arabicReceipt: Translated<typeof dutchReceipt> = {
     lowerOrder: 'تخفيض الطلب',
     note: 'ملاحظة',
     order: 'الطلب',
+    owed: 'ما زال علينا أن نعيد إليك',
     package: 'وجبة توفير',
     packageDiscount: 'خصم وجبة التوفير',
     paidBackBy: 'طريقة رد المبلغ',

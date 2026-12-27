@@ -132,6 +132,7 @@ export const order: Translated<typeof source> = {
         done: 'Zwrócono',
         left: 'Razem po zwrocie',
         onItsWay: 'Zwrot w drodze',
+        owed: 'Jeszcze Ci zwrócimy',
         removed: '{name} (usunięto z zamówienia)',
     },
     steps: {

@@ -27,6 +27,7 @@ export const polishReceipt: Translated<typeof dutchReceipt> = {
     lowerOrder: 'Zmniejszenie zamówienia',
     note: 'Uwagi',
     order: 'Zamówienie',
+    owed: 'Jeszcze Ci zwrócimy',
     package: 'Zestaw',
     packageDiscount: 'Rabat na zestaw',
     paidBackBy: 'Sposób zwrotu',

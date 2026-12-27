@@ -55,8 +55,15 @@ function useQueue(): Queue {
 }
 
 function Payment({ order }: { readonly order: PrintedOrder }) {
-    const { method, openCents, payState, toCollectCents, totalCents, way } =
-        order;
+    const {
+        method,
+        openCents,
+        owedCents,
+        payState,
+        toCollectCents,
+        totalCents,
+        way,
+    } = order;
     const { t } = useTranslation(['printing', 'orders']);
     const isPartPaid = payState === PayState.Paid && toCollectCents > 0;
     return (
@@ -75,9 +82,16 @@ function Payment({ order }: { readonly order: PrintedOrder }) {
                     {t('board.toPay', { amount: amountText(toCollectCents) })}
                 </Text>
             )}
-            {openCents < 0 && (
+            {-openCents > owedCents && (
                 <Text size="xsmall">
-                    {t('board.toReturn', { amount: amountText(0 - openCents) })}
+                    {t('board.toReturn', {
+                        amount: amountText(-openCents - owedCents),
+                    })}
+                </Text>
+            )}
+            {owedCents > 0 && (
+                <Text size="small" weight="plus">
+                    {t('board.owed', { amount: amountText(owedCents) })}
                 </Text>
             )}
         </>

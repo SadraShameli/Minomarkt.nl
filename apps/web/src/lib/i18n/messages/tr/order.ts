@@ -133,6 +133,7 @@ export const order: Translated<typeof source> = {
         done: 'İade edildi',
         left: 'İade sonrası toplam',
         onItsWay: 'İade yolda',
+        owed: 'Sana iade edeceğimiz tutar',
         removed: '{name} (siparişten çıkarıldı)',
     },
     steps: {
