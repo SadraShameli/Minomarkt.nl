@@ -1,6 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { captureError } from '@minomarkt/observability/logger';
 import { LimitName } from '@minomarkt/shared/limits';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { countAttempt } from '~/api/limits/count';
@@ -53,7 +53,7 @@ export async function POST(
         await saveMessage(scope).run({ input: { mollieId: message.data.id } });
         response.sendStatus(SAVED);
     } catch (error) {
-        captureException(
+        captureError(
             new Error('A message of Mollie was not saved', { cause: error }),
         );
         response.sendStatus(SEND_AGAIN);

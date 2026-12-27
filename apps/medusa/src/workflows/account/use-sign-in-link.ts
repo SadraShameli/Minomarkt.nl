@@ -8,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     AccountPlace,
@@ -15,7 +16,6 @@ import {
     type SignedInByLink,
 } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind, SignInWay } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/bun';
 
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -169,7 +169,7 @@ async function countAddedOrders(
         const claimed = await claimOrders(scope, { customerId, key });
         return claimed.linkSent ? 0 : claimed.orders;
     } catch (error) {
-        captureException(error);
+        captureError(error);
         return 0;
     }
 }

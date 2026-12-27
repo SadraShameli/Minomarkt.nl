@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import { ActionKey } from '@minomarkt/shared/shapes/basics';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { SmallLock, underSmallLock } from './locks.ts';
@@ -33,7 +33,7 @@ export async function makeOnce<Answer>(
         const answer = await make();
         await cache
             .set({ data: { answer }, key, tags: [TAG], ttl: keptSeconds })
-            .catch(captureException);
+            .catch(captureError);
         return answer;
     });
 }

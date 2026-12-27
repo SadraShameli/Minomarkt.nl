@@ -7,6 +7,7 @@ import {
     pointsSpent,
     readPointsRules,
 } from '@minomarkt/money';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PointsSettings } from '@minomarkt/shared/settings/points';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
@@ -17,7 +18,6 @@ import {
     PointsState,
 } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
@@ -408,11 +408,11 @@ function alertOfFailure(
 ): OrderAlert {
     const isLockTaken = readProblem(error)?.code === ProblemCode.Busy;
     if (!isLockTaken) {
-        captureException(
+        captureError(
             new Error('The points of an order were not booked', {
                 cause: error,
             }),
-            { tags: { booking, cause } },
+            { fields: { booking, cause }, tag: 'points' },
         );
     }
     return {

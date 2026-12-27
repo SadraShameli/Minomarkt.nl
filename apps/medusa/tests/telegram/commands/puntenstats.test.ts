@@ -18,7 +18,7 @@ import {
     readPointsFacts,
 } from '~/workflows/reports/read/points';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },
     openPersonal: vi.fn(),

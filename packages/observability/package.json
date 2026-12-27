@@ -7,6 +7,7 @@
     "exports": {
         "./clean": "./src/clean.ts",
         "./limit-counters": "./src/limit-counters.ts",
+        "./logger": "./src/logger.ts",
         "./redis": "./src/redis.ts",
         "./report-options": "./src/report-options.ts",
         "./sentry": "./src/sentry.ts"
@@ -17,6 +18,8 @@
     "dependencies": {
         "@minomarkt/shared": "workspace:*",
         "@sentry/bun": "catalog:",
+        "@sentry/core": "11.29.0",
+        "pino": "10.4.0",
         "rate-limiter-flexible": "11.9.0",
         "redis": "6.4.0"
     },

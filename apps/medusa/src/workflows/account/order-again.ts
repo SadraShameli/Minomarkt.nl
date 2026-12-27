@@ -9,6 +9,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { packageSaving } from '@minomarkt/money';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import {
     type OrderAgainInput,
@@ -20,7 +21,6 @@ import type { OrderAgain, OrderLine } from '@minomarkt/shared/shapes/order';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 
 import { withCartLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
@@ -359,6 +359,6 @@ export async function orderAgain(
             tags: [],
             ttl: ANSWER_KEPT_SECONDS,
         })
-        .catch(captureException);
+        .catch(captureError);
     return answer;
 }

@@ -13,7 +13,7 @@ import { FieldKind } from '~/telegram/forms/values';
 import { wordsOf } from '~/telegram/order-list';
 import type { Screen } from '~/telegram/screen';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command', Tap: 'tap', Text: 'text' },
     requireLowestRole: vi.fn(),

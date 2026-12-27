@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import {
@@ -176,7 +177,7 @@ beforeEach(() => {
     readHeaders.mockResolvedValue(incoming);
     readSession.mockResolvedValue('token-of-customer');
     vi.stubGlobal('fetch', ask);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
@@ -388,7 +389,7 @@ describe('a refusal', () => {
         });
         expect(answer).toEqual(problem);
         expect(isProblem(answer)).toBe(true);
-        expect(console.error).not.toHaveBeenCalled();
+        expect(logger.error).not.toHaveBeenCalled();
     });
 
     it('keeps the cart that came with it', async () => {
@@ -448,7 +449,7 @@ describe('no good answer', () => {
         ask.mockImplementation(answer);
         const result = await makeCart(ACTION);
         expect(result).toEqual({ code: ProblemCode.Busy, values: {} });
-        expect(console.error).toHaveBeenCalledOnce();
+        expect(logger.error).toHaveBeenCalledOnce();
     });
 
     it('gives up after ten seconds', async () => {
@@ -506,7 +507,7 @@ describe('no good answer', () => {
             password: SECRET,
             staySignedIn: false,
         });
-        const lines = vi.mocked(console.error).mock.calls.flat().join('\n');
+        const lines = vi.mocked(logger.error).mock.calls.flat().join('\n');
         expect(lines).toContain('/store/shop/orders/:id');
         expect(lines).not.toContain(SECRET);
         expect(lines).not.toContain('1001');

@@ -1,4 +1,4 @@
-import { captureException } from '@sentry/bun';
+import { captureError } from '@minomarkt/observability/logger';
 import { BotError, GrammyError, HttpError } from 'grammy';
 
 function withoutContent(error: unknown): unknown {
@@ -24,5 +24,5 @@ export function isRefused(error: unknown): error is GrammyError {
 }
 
 export function reportFault(error: unknown, bot: string): void {
-    captureException(withoutContent(error), { tags: { bot } });
+    captureError(withoutContent(error), { fields: { bot }, tag: 'telegram' });
 }

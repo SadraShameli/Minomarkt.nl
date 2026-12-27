@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -64,7 +65,7 @@ function setSearch(values: object = {}): void {
 
 beforeEach(() => {
     vi.stubEnv('SHOP_MODE', 'test');
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     liteClient.mockReset().mockReturnValue({ searchForHits });
     setSearch();
     searchForHits.mockReset().mockResolvedValue({

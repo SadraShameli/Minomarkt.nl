@@ -18,7 +18,7 @@ import { startCorrectingPoints } from '~/workflows/customers/correct-points';
 import { findPeople } from '~/workflows/customers/read/find-people';
 import { readPerson } from '~/workflows/customers/read/person';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/access', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     openPersonal: vi.fn(),

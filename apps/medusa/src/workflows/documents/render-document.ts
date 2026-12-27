@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
 import {
     receiptFileName,
     receiptPage,
@@ -22,7 +23,6 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
@@ -137,7 +137,7 @@ async function toFile(
                   });
         return { content, kind, name: `${name}.${kind}`, type };
     } catch (error) {
-        captureException(error);
+        captureError(error);
         return refusePrint(PrintRefusal.RenderFailed);
     }
 }

@@ -1,8 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import type { OrderOrigin } from '@minomarkt/shared/shapes/measuring';
 import { OrderSource } from '@minomarkt/shared/values/order';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 const COUNTS_FOR_SECONDS = 2 * 60 * 60;
@@ -25,7 +25,7 @@ export async function rememberLink(
             ttl: COUNTS_FOR_SECONDS,
         });
     } catch (error) {
-        captureException(error);
+        captureError(error);
     }
 }
 
@@ -42,7 +42,7 @@ export async function originOf(
             ? { detail: '', source: OrderSource.ReorderLink }
             : origin;
     } catch (error) {
-        captureException(error);
+        captureError(error);
         return origin;
     }
 }

@@ -6,6 +6,7 @@ import {
     LimitCounters,
     secondsToWait,
 } from '@minomarkt/observability/limit-counters';
+import { logger } from '@minomarkt/observability/logger';
 import { type LimitName, LIMITS } from '@minomarkt/shared/limits';
 
 import { environment } from '~/environment';
@@ -40,7 +41,7 @@ export async function startTry(name: LimitName, visitor: string): Promise<Try> {
                 : 0;
         return { giveBack, waitSeconds };
     } catch (error) {
-        console.error(`The limit ${name} could not be counted.`, error);
+        logger.error(`The limit ${name} could not be counted.`, error);
         return { giveBack, waitSeconds: WAIT_WITHOUT_COUNTER_SECONDS };
     }
 }

@@ -15,10 +15,10 @@ import {
     ContainerRegistrationKeys,
     MedusaError,
 } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { asError } from '../lib/as-error.ts';
@@ -426,7 +426,7 @@ export async function guard(
         if (readProblem(error) || isUnauthorized(error)) {
             throw error;
         }
-        captureException(error);
+        captureError(error);
         response.status(UNAVAILABLE).json({ message: UNAVAILABLE_TEXT });
         return;
     }

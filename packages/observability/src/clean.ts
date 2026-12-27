@@ -43,6 +43,8 @@ const PERSONAL_FIELD =
     '(?:(?:first|last|full|customer|voor|achter)?[ _]?na(?:me|am)|address(?:_[12])?|adres|street|straat|city|plaats|postcode|postal_code|phone|telefoon|telefoonnummer|e-?mail|password|wachtwoord|token|secret)';
 
 const HIDDEN_IN_TEXT: readonly (readonly [RegExp, string])[] = [
+    [/^\s*\{\s*".*$/s, '[values]'],
+    [/\nparams: .*$/s, ''],
     [/\b(?:set-)?cookie\b["']?\s*[:=][^\n]*/gi, '[cookie]'],
     [/\bauthorization\b["']?\s*[:=][^\n]*/gi, '[key]'],
     [/\b(?:bearer|basic)\s+[\w.~+/=-]{8,}/gi, '[key]'],
@@ -255,7 +257,7 @@ export function cleanReport(report: ErrorReport): ErrorReport {
         sdkProcessingMetadata: sampling && {
             dynamicSamplingContext: { ...sampling, transaction: undefined },
         },
-        tags: tags && { program: tags.program },
+        tags: tags && { program: tags.program, tag: tags.tag },
         timestamp: report.timestamp,
         transaction: cleanOptional(report.transaction, cleanPlace),
         type: undefined,

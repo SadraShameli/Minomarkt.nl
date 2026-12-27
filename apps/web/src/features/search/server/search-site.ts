@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { logger } from '@minomarkt/observability/logger';
 import { ListGroup } from '@minomarkt/shared/shapes/search';
 
 import {
@@ -34,7 +35,7 @@ function idsPerKind(found: readonly FoundDocument[]): FoundOnSite {
 
 function report(source: string, error: unknown): void {
     const reason = error instanceof Error ? error.name : 'unknown';
-    console.error(`${source} did not answer a search: ${reason}`);
+    logger.error(`${source} did not answer a search: ${reason}`);
 }
 
 async function askAlgoliaFirst(

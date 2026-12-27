@@ -1,6 +1,7 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { worthOfPoints } from '@minomarkt/money';
+import { captureError } from '@minomarkt/observability/logger';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import type { PointsSettings } from '@minomarkt/shared/settings/points';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
@@ -11,7 +12,6 @@ import {
     PointsState,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { POINTS_MODULE } from '~/modules/points/index';
@@ -162,7 +162,7 @@ function expiriesOf(
             }
         } catch (error) {
             unknown += 1;
-            captureException(
+            captureError(
                 new Error('The next expiry of points is unknown', {
                     cause: error,
                 }),

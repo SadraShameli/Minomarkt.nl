@@ -2,10 +2,10 @@ import path from 'node:path';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
@@ -130,7 +130,7 @@ async function noteFailure(
     const { id, job } = started;
     const error = describeError(fault);
     const failedAt = new Date();
-    captureException(fault, { tags: { job } });
+    captureError(fault, { fields: { job }, tag: 'jobs' });
     scope
         .resolve(ContainerRegistrationKeys.LOGGER)
         .error(`The job ${job} failed: ${error}`);
@@ -138,11 +138,11 @@ async function noteFailure(
     try {
         await alertWhenBroken(scope, started, failedAt);
     } catch (error) {
-        captureException(
+        captureError(
             new Error('The alert about a failed job was not queued', {
                 cause: error,
             }),
-            { tags: { job } },
+            { fields: { job }, tag: 'jobs' },
         );
     }
     return error;

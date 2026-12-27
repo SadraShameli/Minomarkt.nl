@@ -4,6 +4,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { fullName } from '@minomarkt/emails/lib/values';
+import { captureError } from '@minomarkt/observability/logger';
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { ActionKey, type Cents, Id } from '@minomarkt/shared/shapes/basics';
@@ -23,7 +24,6 @@ import {
     SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { pointsText } from '~/lib/count-text';
@@ -394,7 +394,7 @@ async function carryOutOne(
         problem = readProblem(error);
         if (problem === null) {
             isFault = true;
-            captureException(
+            captureError(
                 new Error('One of several cancels stopped', { cause: error }),
             );
         }

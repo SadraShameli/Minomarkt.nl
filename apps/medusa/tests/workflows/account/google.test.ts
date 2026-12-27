@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readProblem } from '~/lib/problem';
 import { finishGoogle, startGoogle } from '~/workflows/account/google';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 const STATE = 'ab'.repeat(32);
 const LOCATION = `https://accounts.google.com/o/oauth2/v2/auth?state=${STATE}`;

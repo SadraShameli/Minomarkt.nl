@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { captureError } from '@minomarkt/observability/logger';
 import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { isSameSecret } from '~/lib/same-secret';
@@ -47,7 +47,7 @@ export async function POST(
             await optOut(scope).run({ input: { emails } });
         }
     } catch (error) {
-        captureException(
+        captureError(
             new Error('An opt-out from Brevo was not stored', {
                 cause: error,
             }),

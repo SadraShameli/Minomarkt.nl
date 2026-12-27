@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { MedusaError } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { STATION_HEADER, STATION_KEY_HEADER } from '~/api/rules/printing';
@@ -129,7 +129,7 @@ function answerError(response: MedusaResponse, error: unknown): void {
         );
         return;
     }
-    captureException(error);
+    captureError(error);
     answerFault(response, Fault.Unavailable, UNAVAILABLE_TEXT);
 }
 

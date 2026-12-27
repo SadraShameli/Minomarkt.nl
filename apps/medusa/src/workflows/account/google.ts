@@ -13,6 +13,7 @@ import {
     setAuthAppMetadataStep,
     validateAuthCallbackWorkflow,
 } from '@medusajs/medusa/core-flows';
+import { captureError } from '@minomarkt/observability/logger';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
@@ -25,7 +26,6 @@ import {
     type SignedInWithProof,
 } from '@minomarkt/shared/shapes/sign-in';
 import { ActorKind, SignInWay } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
@@ -92,7 +92,7 @@ export async function startGoogle(
         .authenticate(GOOGLE_PROVIDER, {});
     const state = location ? new URL(location).searchParams.get('state') : null;
     if (!location || !state) {
-        captureException(
+        captureError(
             new Error('Google sign-in did not start', { cause: error }),
         );
         return throwProblem(ProblemCode.SignInFailed, {});
@@ -140,7 +140,7 @@ async function readGoogleIdentity(
     if (error?.startsWith(NOT_VERIFIED)) {
         return throwProblem(ProblemCode.GoogleUnconfirmed, {});
     }
-    captureException(new Error('Google sign-in did not finish'));
+    captureError(new Error('Google sign-in did not finish'));
     return throwProblem(ProblemCode.SignInFailed, {});
 }
 
@@ -190,7 +190,7 @@ export async function signInWithGoogle(
             });
             return result;
         } catch (error) {
-            await forgetUnlinked(scope, id).catch(captureException);
+            await forgetUnlinked(scope, id).catch(captureError);
             throw error;
         }
     });

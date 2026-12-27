@@ -1,5 +1,5 @@
+import { captureError } from '@minomarkt/observability/logger';
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
-import { captureException } from '@sentry/bun';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import algoliaOrders from '~/integrations/algolia-orders';
@@ -26,7 +26,7 @@ const { insightsClient, pushEvents, readSearchList, readSettings } = vi.hoisted(
     }),
 );
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('algoliasearch', () => ({ insightsClient }));
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings,
@@ -176,7 +176,7 @@ describe('an order for Algolia', () => {
             Object.assign(new Error('invented'), { status }),
         );
         expect(await send()).toBe(result);
-        expect(captureException).toHaveBeenCalledTimes(reports);
+        expect(captureError).toHaveBeenCalledTimes(reports);
     });
 });
 

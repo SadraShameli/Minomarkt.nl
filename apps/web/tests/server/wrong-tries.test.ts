@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { redis, rows } from '@minomarkt/tests/stubs/limit-redis';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -24,7 +25,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });
     rows.clear();
     redis.isReady = true;
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 });
 
 afterEach(() => {

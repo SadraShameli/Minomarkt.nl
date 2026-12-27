@@ -6,6 +6,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
@@ -16,7 +17,6 @@ import {
     PointsKind,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import { subDays } from 'date-fns';
 
 import { readProblem } from '~/lib/problem';
@@ -153,7 +153,7 @@ function isBusy(cause: unknown): boolean {
 
 function report(text: string, cause: unknown): void {
     if (!isBusy(cause)) {
-        captureException(new Error(text, { cause }));
+        captureError(new Error(text, { cause }));
     }
 }
 

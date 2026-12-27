@@ -10,6 +10,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { withStylesheet } from '@minomarkt/print/layout/render';
 import { reportPage } from '@minomarkt/print/report/page';
 import { readReportStylesheet } from '@minomarkt/print/styles/stylesheets';
@@ -23,7 +24,6 @@ import {
     SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 
 import { throwProblem } from '~/lib/problem';
 import { type StaffActor, writeLog } from '~/modules/staff/access/log';
@@ -110,7 +110,7 @@ async function askFile(
         ) {
             return refuseFile(FileRefusal.ChoosePdf);
         }
-        captureException(error);
+        captureError(error);
         return refuseFile(FileRefusal.RenderFailed);
     }
 }
@@ -218,7 +218,7 @@ const fillFile = createStep(
                 type,
             });
         } catch (error) {
-            captureException(error);
+            captureError(error);
             await markFileFailed(container, id);
         }
         return new StepResponse(id);

@@ -1,9 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { captureError } from '@minomarkt/observability/logger';
 import { dayOf, SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
 import { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
-import { captureException } from '@sentry/bun';
 import * as z from 'zod';
 
 import { readGoogleFault } from '~/lib/google/errors';
@@ -248,7 +248,10 @@ async function readSource(
             readSourceFault(error) === null &&
             readGoogleFault(error) === null
         ) {
-            captureException(error, { tags: { source: source.name } });
+            captureError(error, {
+                fields: { source: source.name },
+                tag: 'reports',
+            });
         }
         return {
             blocks: [unavailableBlock(source, error)],

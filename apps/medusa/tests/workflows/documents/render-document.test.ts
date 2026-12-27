@@ -49,7 +49,7 @@ const DOCUMENT = {
     number: receipt.number,
 };
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('@minomarkt/print/styles/stylesheets', () => ({
     readStylesheet: async () => '@page{margin:0}',
 }));

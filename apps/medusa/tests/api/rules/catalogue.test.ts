@@ -31,10 +31,8 @@ const doubles = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({
-    captureException: vi.fn(),
-    getIsolationScope: () => null,
-    withIsolationScope: (work: () => unknown) => work(),
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureError: vi.fn(),
 }));
 
 vi.mock('@medusajs/framework/http', async (load) => ({

@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import * as z from 'zod';
 
 import type { AddressBook } from './types';
@@ -53,7 +54,7 @@ export function keepAddressBook(
             };
             takenAt = Date.now();
         } catch (error) {
-            console.error(
+            logger.error(
                 `The list of addresses was not renewed: ${error instanceof Error ? error.name : 'unknown'}`,
             );
         }

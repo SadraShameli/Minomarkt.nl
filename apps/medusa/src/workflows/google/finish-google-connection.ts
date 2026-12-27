@@ -9,6 +9,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { OutsideService } from '@minomarkt/shared/mode';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { GooglePermission } from '@minomarkt/shared/settings/google';
@@ -19,7 +20,6 @@ import {
     SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { captureException } from '@sentry/bun';
 import type { Credentials } from 'google-auth-library';
 
 import { makeClient, requireLeave } from '~/lib/google/client';
@@ -177,7 +177,7 @@ async function explainFault(
 ): Promise<ConnectionOutcome> {
     const problem = readProblem(error)?.code;
     if (problem === undefined) {
-        captureException(error);
+        captureError(error);
         await writeUnfinished(scope, person, ActionResult.Failed);
         return ConnectionOutcome.Failed;
     }

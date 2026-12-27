@@ -1,9 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
 import type {
     PlacedOrder,
     PlaceOrderInput,
 } from '@minomarkt/shared/shapes/order';
-import { captureException } from '@sentry/bun';
 
 import { describeError } from '~/lib/describe-error';
 import { readProblem } from '~/lib/problem';
@@ -34,7 +34,7 @@ export async function orderAndPay(
         return { ...placed, payAddress: result.payAddress };
     } catch (error) {
         if (readProblem(error) === null) {
-            captureException(
+            captureError(
                 new Error(
                     `The payment of a new order did not start: ${describeError(error)}`,
                 ),

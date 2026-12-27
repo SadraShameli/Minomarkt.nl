@@ -11,14 +11,14 @@ import {
     noteStart,
 } from '~/workflows/requests/judge';
 
-const { captureException, redis, rows, state } = vi.hoisted(() => {
+const { captureError, redis, rows, state } = vi.hoisted(() => {
     const kept = new Map<string, { ends: number; value: string }>();
     const read = (key: string) => {
         const row = kept.get(key);
         return row && row.ends > Date.now() ? row.value : null;
     };
     return {
-        captureException: vi.fn(),
+        captureError: vi.fn(),
         rows: kept,
         state: { isSilent: false },
         redis: {
@@ -44,7 +44,7 @@ const { captureException, redis, rows, state } = vi.hoisted(() => {
     };
 });
 
-vi.mock('@sentry/bun', () => ({ captureException }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/lib/redis', () => ({
     withRedis: async (work: (client: typeof redis) => Promise<unknown>) => {
         if (state.isSilent) {
@@ -104,7 +104,7 @@ beforeEach(() => {
     });
     rows.clear();
     state.isSilent = false;
-    captureException.mockClear();
+    captureError.mockClear();
 });
 
 afterEach(() => {
@@ -284,6 +284,6 @@ describe('when Redis is silent', () => {
                 visitor: VISITOR,
             }),
         ).toEqual(doubtful);
-        expect(captureException).toHaveBeenCalledOnce();
+        expect(captureError).toHaveBeenCalledOnce();
     });
 });

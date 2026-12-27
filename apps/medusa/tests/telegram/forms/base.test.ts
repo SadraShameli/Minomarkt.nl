@@ -21,7 +21,7 @@ import {
 import { FieldKind } from '~/telegram/forms/values';
 import type { Screen } from '~/telegram/screen';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 const CODE = {
     check: vi.fn(async (_: ShopContext, value: unknown) =>

@@ -4,9 +4,9 @@ import {
     LimitCounters,
     secondsToWait,
 } from '@minomarkt/observability/limit-counters';
+import { captureError } from '@minomarkt/observability/logger';
 import { LIMITS, LimitSubject, WithoutCounter } from '@minomarkt/shared/limits';
 import type { LimitName } from '@minomarkt/shared/limits';
-import { captureException } from '@sentry/bun';
 
 import { readEnvironment } from '~/environment';
 
@@ -43,11 +43,11 @@ function reportOncePerMinute(name: LimitName, fault: unknown): void {
         return;
     }
     reportedInMinute.set(name, minute);
-    captureException(
+    captureError(
         new Error(`The limit ${name} could not be counted`, {
             cause: counters.fault ?? fault,
         }),
-        { tags: { limit: name } },
+        { fields: { limit: name }, tag: 'limits' },
     );
 }
 

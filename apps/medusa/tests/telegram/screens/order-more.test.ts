@@ -25,7 +25,7 @@ import {
 } from '~/workflows/staff-orders/confirm-cancel';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/deliver', () => ({
     answerFirst: vi.fn(),
     answerShort: vi.fn(),

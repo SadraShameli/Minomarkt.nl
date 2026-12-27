@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openBot } from '~/telegram/bot';
 import { handleSaved, readLeftOpen } from '~/telegram/updates';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/bot', () => ({ openBot: vi.fn() }));
 
 interface Row {

@@ -9,11 +9,11 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
@@ -447,7 +447,7 @@ async function checkOrder(
         if (readProblem(error)?.code === ProblemCode.Busy) {
             return 'right';
         }
-        captureException(
+        captureError(
             new Error('The stock of a choice was not repaired', {
                 cause: error,
             }),

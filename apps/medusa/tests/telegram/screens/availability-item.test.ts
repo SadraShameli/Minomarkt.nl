@@ -22,7 +22,7 @@ import type { AvailabilityItem } from '~/workflows/catalogue/availability';
 import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import { startSettingAvailability } from '~/workflows/catalogue/set-availability';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/telegram/deliver', () => ({
     answerShort: vi.fn(),
     deliver: vi.fn(),

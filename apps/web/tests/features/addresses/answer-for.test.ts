@@ -1,3 +1,4 @@
+import { logger } from '@minomarkt/observability/logger';
 import type * as NextServer from 'next/server';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -63,7 +64,7 @@ async function start(isFilled = true) {
 beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', ask);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     ask.mockReset();
     later.length = 0;
     ask.mockImplementation(() => Promise.resolve(Response.json(BOOK)));

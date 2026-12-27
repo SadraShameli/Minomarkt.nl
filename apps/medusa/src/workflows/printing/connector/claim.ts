@@ -6,11 +6,11 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
 import { receiptPage } from '@minomarkt/print/layout/render';
 import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
 import type { ReceiptData } from '@minomarkt/shared/shapes/receipt';
 import { JobState, type PaperLayout } from '@minomarkt/shared/values/order';
-import { captureException } from '@sentry/bun';
 import { subMinutes } from 'date-fns';
 
 import { readEnvironment } from '~/environment';
@@ -143,7 +143,7 @@ export async function claimNextJob(
                 return { job: claimed };
             }
         } catch (error) {
-            captureException(error);
+            captureError(error);
             faults.push(error);
             await noteUnreadable(scope, job);
         }

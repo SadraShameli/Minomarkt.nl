@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { POST } from '~/api/wp-json/mino/v1/print/connector/[action]/route';
 import { hashSecret } from '~/modules/printing/stations';
 
-vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
 const KEY = 'a'.repeat(64);
 const STATION = {

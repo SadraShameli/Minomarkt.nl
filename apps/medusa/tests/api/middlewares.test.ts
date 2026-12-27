@@ -45,7 +45,7 @@ const doubles = vi.hoisted(() => ({
         }) => unknown
     >(),
     authenticate: vi.fn(),
-    captureException: vi.fn(),
+    captureError: vi.fn(),
     logView: vi.fn(),
     readCustomer: vi.fn(),
     readToken: vi.fn(),
@@ -56,11 +56,8 @@ const doubles = vi.hoisted(() => ({
     writeRefused: vi.fn(),
 }));
 
-vi.mock('@sentry/bun', () => ({
-    captureException: doubles.captureException,
-    getIsolationScope: () => null,
-    setUser: vi.fn(),
-    withIsolationScope: (work: () => unknown) => work(),
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureError: doubles.captureError,
 }));
 
 vi.mock('@medusajs/framework/http', async (load) => ({
@@ -311,7 +308,7 @@ describe('staff', () => {
         });
         expect(passed).toBe(false);
         expect(response.status).toHaveBeenCalledWith(503);
-        expect(doubles.captureException).toHaveBeenCalledOnce();
+        expect(doubles.captureError).toHaveBeenCalledOnce();
     });
 });
 

@@ -9,7 +9,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import { attemptSignup } from '~/workflows/newsletter/send-signup';
 import { started } from '~/workflows/newsletter/states';
 
-const { brevo, captureException, counts, state } = vi.hoisted(() => ({
+const { brevo, captureError, counts, state } = vi.hoisted(() => ({
     brevo: {
         addToList: vi.fn(),
         canInvite: true,
@@ -17,12 +17,12 @@ const { brevo, captureException, counts, state } = vi.hoisted(() => ({
         list: '7',
         readStanding: vi.fn(),
     },
-    captureException: vi.fn(),
+    captureError: vi.fn(),
     counts: new Map<string, number>(),
     state: { isOpen: true },
 }));
 
-vi.mock('@sentry/bun', () => ({ captureException }));
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/lib/brevo/client', () => ({
     openBrevo: async () => (state.isOpen ? brevo : null),
 }));
@@ -114,7 +114,7 @@ beforeEach(() => {
     state.isOpen = true;
     brevo.canInvite = true;
     counts.clear();
-    captureException.mockClear();
+    captureError.mockClear();
     people.makeLink.mockClear();
     brevo.addToList.mockReset().mockResolvedValue(answer(BrevoResult.Accepted));
     brevo.invite.mockReset().mockResolvedValue(answer(BrevoResult.Invited));
@@ -212,8 +212,8 @@ describe('sending a signup', () => {
         }
         expect(await attemptSignup(scope, id)).toBe(SignupState.Failed);
         expect(counts.get(TOTAL)).toBe(0);
-        expect(captureException).toHaveBeenCalledOnce();
-        expect(String(captureException.mock.calls[0]?.[0])).not.toContain('@');
+        expect(captureError).toHaveBeenCalledOnce();
+        expect(String(captureError.mock.calls[0]?.[0])).not.toContain('@');
     });
 
     it('counts a mail that may have gone out, and stops after three', async () => {
