@@ -43,12 +43,17 @@ interface DescribedError {
     readonly type: string;
 }
 
+function timeOfLine(): string {
+    const now = new Date(performance.timeOrigin + performance.now());
+    return `,"time":"${now.toISOString()}"`;
+}
+
 const output = pino({
     base: null,
     formatters: { level: (label) => ({ level: label }) },
     redact: { censor: '[hidden]', paths: HIDDEN_FIELDS },
     serializers: { err: (error: unknown) => describe(error) },
-    timestamp: pino.stdTimeFunctions.isoTime,
+    timestamp: timeOfLine,
 });
 
 function messageOf(error: unknown): string {
@@ -119,7 +124,7 @@ export function captureError(
 const toldAt = new Map<string, number>();
 
 export function captureRepeated(error: unknown, context: CaptureContext): void {
-    const now = Date.now();
+    const now = performance.now();
     for (const [told, moment] of toldAt) {
         if (now - moment >= TOLD_AGAIN_AFTER_MS) {
             toldAt.delete(told);
