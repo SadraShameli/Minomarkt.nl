@@ -1,9 +1,8 @@
 @theme static {
     --font-sans:
-        var(--font-gabarito-extended), var(--font-rubik),
-        var(--font-baloo-bhaijaan), var(--font-gabarito), -apple-system,
-        BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell,
-        'Helvetica Neue', sans-serif;
+        'Gabarito Extended', 'Rubik', 'Baloo Bhaijaan 2', var(--font-gabarito),
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans,
+        Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
     --font-heading: var(--font-sans);
 }
 

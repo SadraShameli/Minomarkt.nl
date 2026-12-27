@@ -14,6 +14,7 @@ import { ConsentPlace } from '~/features/consent/consent-place';
 import { EarlyScript } from '~/features/measuring/early-script';
 import { VisitorPlace } from '~/features/menu/visitor-place';
 import { LETTERS } from '~/fonts/fonts';
+import { OtherLetters } from '~/fonts/other-letters';
 import { PARTS_OF_EVERY_PAGE, pickParts } from '~/lib/i18n/message-parts';
 import { cn } from '~/lib/utils';
 
@@ -42,6 +43,7 @@ export async function PageBase({
             lang={locale}
         >
             <head>
+                <OtherLetters locale={locale} />
                 <EarlyScript nonce={nonce} />
                 <EarlyPresses nonce={nonce} />
             </head>

@@ -7,6 +7,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 import { Button } from '~/components/ui/button';
 import { LETTERS } from '~/fonts/fonts';
+import { OtherLetters } from '~/fonts/other-letters';
 import { documentLocale } from '~/lib/i18n/document-locale';
 import { faultsIn } from '~/lib/i18n/faults-in';
 
@@ -34,6 +35,9 @@ export default function GlobalError({ error }: Fault) {
 
     return (
         <html className={LETTERS} dir={directionOf(locale)} lang={locale}>
+            <head>
+                <OtherLetters locale={locale} />
+            </head>
             <body>
                 <title>{title}</title>
                 <main className="mx-auto flex min-h-dvh max-w-prose flex-col items-center justify-center gap-space-20-24 px-space-16-20 text-center">
