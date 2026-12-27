@@ -28,6 +28,7 @@ import {
     refuseOneself,
     refuseUsedEmail,
     requireMember,
+    requireSeenMember,
     type StaffAct,
     staffOf,
 } from './staff-rules.ts';
@@ -37,6 +38,7 @@ const CODE_PROVIDER = 'token';
 
 export interface SaveStaffInput extends StaffAct {
     readonly changes: StaffChanges;
+    readonly seen: string | null;
     readonly staffId: string;
 }
 
@@ -50,10 +52,11 @@ interface AskedEmail {
 const saveMemberStep = createStep(
     'save-staff-member',
     async (
-        { changes, person, staffId }: SaveStaffInput,
+        { changes, person, seen, staffId }: SaveStaffInput,
         { container },
     ) => {
         const member = await requireMember(container, staffId);
+        requireSeenMember(member, seen);
         const role = changes.role ?? member.role;
         const on = changes.on ?? member.on;
         const losesPower =
