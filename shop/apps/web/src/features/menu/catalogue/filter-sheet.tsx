@@ -22,7 +22,7 @@ import { cn } from '~/lib/utils';
 import { showListStart, useCatalogueWish } from './catalogue-wish';
 import type { CatalogueFilter, FilterOption } from './filter-dishes';
 import { chosenIn, pressOption, TILE, TILES } from './filter-parts';
-import type { Selection } from './selection';
+import { EVERYTHING, type Selection } from './selection';
 
 export interface FilterSheetProps {
     readonly count: string;
