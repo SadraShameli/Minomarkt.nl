@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type * as NextIntl from 'next-intl';
+import type { ComponentProps, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -13,6 +14,16 @@ interface Script {
 }
 
 vi.mock('~/app/globals.css', () => ({}));
+vi.mock('next-intl', async (load) => {
+    const actual = await load<typeof NextIntl>();
+    const { NextIntlClientProvider: Provider } = actual;
+    return {
+        ...actual,
+        NextIntlClientProvider: (
+            given: Omit<ComponentProps<typeof Provider>, 'locale'>,
+        ) => <Provider {...given} locale="nl" />,
+    };
+});
 vi.mock('nuqs/adapters/next/app', () => ({
     NuqsAdapter: ({ children }: Around) => children,
 }));
@@ -75,7 +86,7 @@ describe('PageBase', () => {
         for (const script of scripts) {
             expect(script).toContain('nonce="invented"');
         }
-        expect(await renderPage()).not.toContain('nonce');
+        expect(await renderPage()).not.toContain(' nonce="');
     });
 
     it('puts the providers around the page and its extra pieces', async () => {

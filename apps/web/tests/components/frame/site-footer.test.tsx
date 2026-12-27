@@ -29,6 +29,7 @@ const COMPANY: CompanyForSite = {
     vat: '',
 };
 
+vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
 vi.mock('~/components/photo/photo', () => ({
     Photo: ({ photo }: { photo: { alternativeText: string } }) => (
         <span role="img" aria-label={photo.alternativeText} />
