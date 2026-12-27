@@ -3,6 +3,15 @@
     "compilerOptions": {
         "incremental": true,
         "paths": {
+            "@minomarkt/infra/*": [
+                "../../infra/*"
+            ],
+            "@minomarkt/tests/*": [
+                "../../tests/*"
+            ],
+            "@minomarkt/web/*": [
+                "./*"
+            ],
             "~/*": [
                 "./src/*"
             ]

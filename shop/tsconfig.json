@@ -22,6 +22,39 @@
         "noUncheckedIndexedAccess": true,
         "noUnusedLocals": true,
         "noUnusedParameters": true,
+        "paths": {
+            "@minomarkt/infra/*": [
+                "./infra/*"
+            ],
+            "@minomarkt/medusa/*": [
+                "./apps/medusa/*"
+            ],
+            "@minomarkt/money/tests/*": [
+                "./packages/money/tests/*"
+            ],
+            "@minomarkt/print/src/*": [
+                "./packages/print/src/*"
+            ],
+            "@minomarkt/print/tests/*": [
+                "./packages/print/tests/*"
+            ],
+            "@minomarkt/render/*": [
+                "./apps/render/*"
+            ],
+            "@minomarkt/shop/package.json": [
+                "./package.json"
+            ],
+            "@minomarkt/tests/*": [
+                "./tests/*"
+            ],
+            "@minomarkt/web/*": [
+                "./apps/web/*"
+            ],
+            "~/*": [
+                "./apps/medusa/src/*",
+                "./apps/web/src/*"
+            ]
+        },
         "resolveJsonModule": true,
         "skipLibCheck": true,
         "strict": true,
