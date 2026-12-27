@@ -104,6 +104,8 @@ Going back means: all four programs get the previous commit, also those that wer
 
 **Headers that are only for inside.** When the site passes a machine address on to Medusa, Next.js puts Medusa's inside address in the answer, in `x-middleware-rewrite`. `make-applications.ts` writes a rule in a Traefik file of its own (`dynamic/shop-<place>-headers.yml`, through Dokploy's `settings.updateTraefikFile`) and names it at both domains of the site, so the server in front removes that header. The key of Dokploy needs the permission for Traefik files.
 
+**Networks and passwords.** The owner's server also runs other projects in Dokploy, and all of those share `dokploy-network`. So each place has an overlay network of its own, made with Dokploy's own `network.create` and closed for containers that want to join by hand. Only `web` and `medusa` also stand in `dokploy-network`, for the proxy. Redis asks for `REDIS_PASSWORD`, as PostgreSQL does for its roles. The network is not `internal`, because `worker` calls Mollie and `postgres` sends the copies.
+
 ## Watching
 
 Two checks look from the second server, so they also work when the shop's server is gone. The alert goes through an own Telegram bot and by mail, not through the shop.

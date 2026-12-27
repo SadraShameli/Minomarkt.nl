@@ -63,6 +63,15 @@ One Dokploy application per program. Their whole description, with disks, memory
 | `redis` | Sessions, limits, locks and the schedule of the jobs. Not copied | **Stop first** |
 | `step` | Changes tables and asks the programs. Runs only during a release | Stop first |
 
+**Who can reach what.** Dokploy also runs other programs on this server, and all of them share its network `dokploy-network`. The shop has networks of its own: `shop-live` and `shop-test`. `make-applications.ts` makes them through Dokploy, and no other program may join them.
+
+| Network | Who is in it |
+| --- | --- |
+| `shop-live` or `shop-test` | All programs of that place. PostgreSQL, Redis, `render`, `worker` and `step` stand **only** here, so no program of another project and not the other place can open them |
+| `dokploy-network` | `web` and `medusa` as well, because the proxy must reach them |
+
+Never give another program one of the shop's networks in the panel, and never add `dokploy-network` to PostgreSQL or Redis. Both also ask for a password. The passwords stand inside addresses, so they hold only letters and figures: `openssl rand -hex 32`.
+
 Settings and passwords stand in Dokploy, in the environment of the shop, and with the owner. A changed setting counts only after the program is deployed again. **Without the two passphrases `PGBACKREST_REPO1_CIPHER_PASS` and `RESTIC_PASSWORD` no copy can be read**, so the owner keeps them outside the server.
 
 "Terminal" in this guide is the tab of that name of an application in Dokploy, with `bash`. "Start the command" means: the tab "Schedules" of that application, the button that runs it once, and then reading its log until it says that it is done.
@@ -257,6 +266,7 @@ Keys of outside services, such as Mollie, Lettermint and Bird, are changed in th
 | `PAYLOAD_SECRET` | `web` | Pages behind a password ask for it again |
 | `ALTCHA_SECRET` | `medusa`, `worker`, `web` | A form that is open at that moment has to be sent again |
 | Password of a database | First `ALTER ROLE <name> PASSWORD` in `postgres`, then the programs that use it | Faults until the programs are deployed |
+| `REDIS_PASSWORD` | `redis`, then `render`, `worker`, `medusa`, `web`, close after each other | Some minutes of faults. Do it at night. Its disk stays, so nobody signs in again |
 | `COPIES_KEY` | The new public key goes on the second server first. Then `postgres`. Take the old key away after a good copy | The shop is closed for about a minute |
 | `RESTIC_PASSWORD` | `restic key passwd` in `postgres`, then the setting, then `postgres` | The same |
 | `PGBACKREST_REPO1_CIPHER_PASS` | Cannot change on copies that exist. Give a new `PGBACKREST_REPO1_PATH` too, deploy `postgres`, start `save-database`, and keep the old folder and passphrase for 35 days | The same |
