@@ -86,14 +86,19 @@ afterEach(() => {
 describe('another page', () => {
     it.each([
         ['/producten/', '/menu/', false],
-        ['/producten/', '/producten/?_product_labels=halal', true],
+        ['/producten/', '/producten/?kenmerk=halal', true],
         ['/producten/?_sort=price', '/producten/', true],
         ['/producten/', '/producten/#pizza', true],
-        ['/producten/', '/producten/?_paged=2', false],
-        ['/producten/?_paged=2', '/producten/?_paged=3', false],
-        ['/producten/?_paged=2', '/producten/?_product_labels=halal', true],
-        ['/?s=wrap', '/?s=pizza', false],
-        ['/?s=wrap&_type=a', '/?s=wrap&_type=b', true],
+        ['/producten/', '/producten/?pagina=2', false],
+        ['/producten/?pagina=2', '/producten/?pagina=3', false],
+        ['/producten/?pagina=2', '/producten/?kenmerk=halal', true],
+        ['/zoeken/?zoek=wrap', '/zoeken/?zoek=pizza', false],
+        ['/producten/?zoek=wrap', '/producten/?zoek=pizza', true],
+        [
+            '/zoeken/?zoek=wrap&soort=gerecht',
+            '/zoeken/?zoek=wrap&soort=artikel',
+            true,
+        ],
     ])('from %s to %s is the same page: %s', (from, to, isSame) => {
         expect(isSamePage(SITE + from, SITE + to)).toBe(isSame);
     });
@@ -103,12 +108,12 @@ describe('the gate', () => {
     it('gives the tag pages only, and Next.js everything', async () => {
         await guard();
         const seen = browser.wrapAsTag();
-        push('/producten/?_product_labels=halal');
+        push('/producten/?kenmerk=halal');
         push('/menu/');
         browser.history.replaceState({}, '', '/menu/?utm_source=qr');
         expect(seen).toEqual(['/menu/']);
         expect(browser.changes).toEqual([
-            'push /producten/?_product_labels=halal',
+            'push /producten/?kenmerk=halal',
             'push /menu/',
             'replace /menu/?utm_source=qr',
         ]);

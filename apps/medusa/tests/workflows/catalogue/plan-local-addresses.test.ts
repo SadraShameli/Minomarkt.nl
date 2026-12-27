@@ -19,7 +19,6 @@ function row(
     return {
         address,
         id: `${locale}-${address}`,
-        is_current: true,
         kind: KIND,
         locale,
         thing_id: SALAD.id,
@@ -38,7 +37,7 @@ function plan(
     });
 }
 
-const NOTHING = { made: [], refused: [], updated: [] };
+const NOTHING = { made: [], refused: [], removed: [], updated: [] };
 
 describe('the address of an ingredient in a language', () => {
     it('is made once', () => {
@@ -55,18 +54,20 @@ describe('the address of an ingredient in a language', () => {
         expect(plan('salade', Locale.German)).toEqual(NOTHING);
     });
 
-    it('stays known after a change, and can come back', () => {
+    it('takes the place of the one before', () => {
         const first = row('salad', Locale.English);
-        const changed = plan('mixed-salad', Locale.English, [first]);
-        expect(changed.updated).toEqual([{ ...first, is_current: false }]);
-        expect(changed.made).toHaveLength(1);
-        const second = row('mixed-salad', Locale.English);
-        const back = plan('salad', Locale.English, [
-            { ...first, is_current: false },
-            second,
-        ]);
-        expect(back.made).toEqual([]);
-        expect(back.updated).toEqual([{ ...second, is_current: false }, first]);
+        expect(plan('mixed-salad', Locale.English, [first])).toEqual({
+            ...NOTHING,
+            updated: [{ ...first, address: 'mixed-salad' }],
+        });
+    });
+
+    it('goes away when it is emptied', () => {
+        const first = row('salad', Locale.English);
+        expect(plan(null, Locale.English, [first])).toEqual({
+            ...NOTHING,
+            removed: [first],
+        });
     });
 
     it.each([
@@ -83,13 +84,13 @@ describe('the address of an ingredient in a language', () => {
         });
     });
 
-    it.each([
-        ['has another one now', { is_current: false, thing_id: LETTUCE.id }],
-        ['is gone', { thing_id: 'removed' }],
-    ])('can be that of another that %s', (_name, values) => {
-        const known = row('salata', Locale.Turkish, values);
-        expect(plan('salata', Locale.Turkish, [known]).updated).toEqual([
-            { ...known, is_current: true, thing_id: SALAD.id },
-        ]);
+    it('can be that of something that is gone', () => {
+        const left = row('salata', Locale.Turkish, { thing_id: 'removed' });
+        const { id: _, ...made } = row('salata', Locale.Turkish);
+        expect(plan('salata', Locale.Turkish, [left])).toEqual({
+            ...NOTHING,
+            made: [made],
+            removed: [left],
+        });
     });
 });

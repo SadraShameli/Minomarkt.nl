@@ -21,8 +21,8 @@ the Business Profile.
 | Ad group | Keywords (phrase and exact)                                                | Landing page                        |
 | -------- | -------------------------------------------------------------------------- | ----------------------------------- |
 | Brand    | `mino grill & toast`, `minomarkt alkmaar`                                  | `/menu/`                            |
-| Kapsalon | `kapsalon alkmaar`, `kapsalon bestellen alkmaar`, `kapsalon afhalen`       | `/product-category/kapsalon/`       |
-| Pizza    | `pizza alkmaar afhalen`, `turkse pizza alkmaar`, `pizza bestellen alkmaar` | `/product-category/` pizza category |
+| Kapsalon | `kapsalon alkmaar`, `kapsalon bestellen alkmaar`, `kapsalon afhalen`       | `/categorie/kapsalon/`              |
+| Pizza    | `pizza alkmaar afhalen`, `turkse pizza alkmaar`, `pizza bestellen alkmaar` | `/categorie/` pizza category        |
 | Döner    | `döner alkmaar`, `shoarma alkmaar afhalen`                                 | `/menu/`                            |
 
 Negative keywords: `recept`, `zelf maken`, `vacature`, `bezorgen`, `thuisbezorgd`, `uber eats`,

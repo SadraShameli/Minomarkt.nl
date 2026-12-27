@@ -2,29 +2,33 @@ import 'server-only';
 
 import type { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
 import { subDays } from 'date-fns';
-import type { CollectionSlug, Payload, Where } from 'payload';
+import type { Payload } from 'payload';
 
 import { passOnPhoto } from '~/content/hooks/photo-changed';
 
 import { openPayload } from './read';
 
 const DAYS_OF_JOBS = 7;
-const DAYS_OF_UNKNOWN_ADDRESSES = 90;
 
-async function deleteOld(
-    payload: Payload,
-    collection: CollectionSlug,
-    where: Where,
-): Promise<number> {
+async function deleteOldJobs(payload: Payload, now: Date): Promise<number> {
+    const before = subDays(now, DAYS_OF_JOBS).toISOString();
     const { docs, errors } = await payload.delete({
-        collection,
+        collection: 'payload-jobs',
         depth: 0,
-        where,
+        where: {
+            and: [
+                {
+                    or: [
+                        { completedAt: { exists: true } },
+                        { hasError: { equals: true } },
+                    ],
+                },
+                { updatedAt: { less_than: before } },
+            ],
+        },
     });
     if (errors.length > 0) {
-        throw new Error(
-            `${errors.length} old records of ${collection} are still there.`,
-        );
+        throw new Error(`${errors.length} old jobs are still there.`);
     }
     return docs.length;
 }
@@ -48,22 +52,8 @@ async function passOnWaitingPhotos(
 
 export async function cleanUpContent(now: Date): Promise<SiteCleanUp> {
     const payload = await openPayload();
-    const before = (days: number) => subDays(now, days).toISOString();
     return {
         ...(await passOnWaitingPhotos(payload)),
-        finishedJobs: await deleteOld(payload, 'payload-jobs', {
-            and: [
-                {
-                    or: [
-                        { completedAt: { exists: true } },
-                        { hasError: { equals: true } },
-                    ],
-                },
-                { updatedAt: { less_than: before(DAYS_OF_JOBS) } },
-            ],
-        }),
-        unknownAddresses: await deleteOld(payload, 'unknown-addresses', {
-            lastSeen: { less_than: before(DAYS_OF_UNKNOWN_ADDRESSES) },
-        }),
+        finishedJobs: await deleteOldJobs(payload, now),
     };
 }

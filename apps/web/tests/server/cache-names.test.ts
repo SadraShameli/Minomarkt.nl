@@ -18,7 +18,6 @@ describe('cache names', () => {
             'content',
             'menus',
             'site',
-            'redirects',
         ]);
         expect(dishCacheName('1')).toBe('dish:1');
         expect(packageCacheName('1')).toBe('package:1');

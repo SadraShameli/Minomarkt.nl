@@ -262,11 +262,14 @@ function addressField(
 const IN_OTHER_LANGUAGES =
     'In een andere taal: het adres in de woorden van die taal, in gewone letters. Leeg: het Nederlandse adres.';
 
+const AFTER_A_CHANGE =
+    'Na een wijziging werken links naar het oude adres niet meer.';
+
 export function pageAddress(): TextField {
     return addressField(
         cleanAddress,
         'title',
-        `Het deel achter de naam van de site, bijvoorbeeld over-ons. De homepage heeft alleen een /. Laat leeg om de titel te gebruiken. ${IN_OTHER_LANGUAGES}`,
+        `Het deel achter de naam van de site, bijvoorbeeld over-ons. De homepage heeft alleen een /. Laat leeg om de titel te gebruiken. ${IN_OTHER_LANGUAGES} ${AFTER_A_CHANGE}`,
         true,
     );
 }
@@ -275,7 +278,7 @@ export function articleAddress(): TextField {
     return addressField(
         cleanName,
         'title',
-        `Het laatste deel van het adres. Laat leeg om de naam te gebruiken. ${IN_OTHER_LANGUAGES}`,
+        `Het laatste deel van het adres. Laat leeg om de naam te gebruiken. ${IN_OTHER_LANGUAGES} ${AFTER_A_CHANGE}`,
         true,
     );
 }
@@ -284,7 +287,7 @@ export function topicAddress(): TextField {
     return addressField(
         cleanName,
         'name',
-        'Het laatste deel van het adres, in elke taal hetzelfde. Laat leeg om de naam te gebruiken.',
+        `Het laatste deel van het adres, in elke taal hetzelfde. Laat leeg om de naam te gebruiken. ${AFTER_A_CHANGE}`,
         false,
     );
 }

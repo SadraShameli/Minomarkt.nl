@@ -112,7 +112,7 @@ describe('when Tag Manager loads', () => {
         const started = window.dataLayer?.filter(
             (entry) =>
                 (entry as { event?: string }).event ===
-                'cmplz_event_statistics',
+                'statistics_allowed',
         );
         expect(started).toHaveLength(startsClarity ? 1 : 0);
     });

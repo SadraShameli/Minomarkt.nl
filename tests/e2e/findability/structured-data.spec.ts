@@ -191,7 +191,7 @@ const WITHOUT = [
     '/winkelmandje/',
     '/afrekenen/',
     '/account/',
-    '/?s=pizza',
+    '/zoeken/?zoek=pizza',
     '/dit-adres-is-er-niet/',
 ];
 

@@ -26,7 +26,6 @@ const TIME_BETWEEN_LOOKS_MS = 20;
 
 const OWN_NAMES: Readonly<Record<string, CacheName>> = {
     menus: CacheName.Menus,
-    redirects: CacheName.Redirects,
 };
 
 async function waitForStorage({

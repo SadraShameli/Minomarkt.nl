@@ -126,7 +126,7 @@ test('a chosen filter goes away with its cross', async ({ menu, page }) => {
     const steps = new CatalogueSteps(page);
     const { category, fitting, names, term } = await narrowed(menu);
     const address = categoryPage(category);
-    await page.goto(`${address}?_product_ingredients=${term.address}`);
+    await page.goto(`${address}?ingredient=${term.address}`);
     await steps.shows(fitting);
     await page
         .getByRole('link', { name: `Verwijder filter ${term.name}` })
@@ -144,10 +144,10 @@ test('a word finds a dish, and an unknown word says what to do', async ({
     const dish = await menu.dish();
     const word = searchWordOf(dish);
     await steps.search(word);
-    await expect(page).toHaveURL(new RegExp(`_product_search=${word}`));
+    await expect(page).toHaveURL(new RegExp(`zoek=${word}`));
     await expect(steps.card(dish.name)).toBeVisible();
 
-    await page.goto(`${ORDER_PAGE}?_product_search=qqzzxx`);
+    await page.goto(`${ORDER_PAGE}?zoek=qqzzxx`);
     await expect(
         page.getByRole('heading', { name: 'Geen gerechten gevonden' }),
     ).toBeVisible();
@@ -172,7 +172,7 @@ test('filters without a result can be cleared', async ({ menu, page }) => {
             ),
     );
     await page.goto(
-        `${categoryPage(category)}?_product_ingredients=${missing?.address}`,
+        `${categoryPage(category)}?ingredient=${missing?.address}`,
     );
     await expect(
         page.getByText(
@@ -195,7 +195,7 @@ test('without any search a category can still be chosen', async ({
     const refused = await keepInside(context, visitor);
     await useUpOwnSearch(visitor);
     const steps = new CatalogueSteps(await context.newPage());
-    await steps.page.goto(`${ORDER_PAGE}?_product_search=qqzzxx`);
+    await steps.page.goto(`${ORDER_PAGE}?zoek=qqzzxx`);
     await expect(
         steps.page.getByRole('heading', { name: 'Zoeken lukt nu even niet' }),
     ).toBeVisible();
@@ -245,7 +245,7 @@ test('the next page shows other dishes', async ({ menu, page }) => {
     const first = await steps.shownNames();
     expect(first).toHaveLength(12);
     await page.getByRole('link', { exact: true, name: 'Pagina 2' }).click();
-    await expect(page).toHaveURL(`${ORDER_PAGE}?_paged=2`);
+    await expect(page).toHaveURL(`${ORDER_PAGE}?pagina=2`);
     await expect
         .poll(async () =>
             (await steps.shownNames()).filter((name) => first.includes(name)),

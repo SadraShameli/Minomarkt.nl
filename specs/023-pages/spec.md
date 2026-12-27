@@ -69,7 +69,7 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 | A quote without text, or with emoji                                     | Skipped; emoji are not shown on the home page                                                         |
 | Fewer dish photos chosen than asked                                     | The menu opening shows what is chosen; none: no photos                                                |
 | A page number that is too high                                          | The last page                                                                                         |
-| A topic without articles                                                | Not offered. Its old address goes to the articles with that topic chosen, which shows the empty state |
+| A topic without articles                                                | Not offered. Its address, `/kennisbank/?onderwerp=<topic>`, shows the empty state |
 | The search service gives no answer                                      | Kennisbank says so and keeps topics and pages working                                                 |
 | Company data or hours missing                                           | That line is left out                                                                                 |
 | A page is unpublished                                                   | 404, and its links in menus are left out                                                              |

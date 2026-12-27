@@ -14,7 +14,7 @@ describe('the language of an address', () => {
         ['/winkelmandje/', null, '/winkelmandje/'],
         ['/en', 'en', '/'],
         ['/en/', 'en', '/'],
-        ['/en?s=pizza', 'en', '/?s=pizza'],
+        ['/en?utm_source=qr', 'en', '/?utm_source=qr'],
         ['/tr/sepet/?a=1', 'tr', '/winkelmandje/?a=1'],
         ['/tr/cart/', 'tr', '/cart/'],
         ['/tr/winkelmandje/', 'tr', '/winkelmandje/'],
@@ -43,7 +43,7 @@ describe('the language of an address', () => {
 
     it.each([
         ['/', Locale.English, '/en'],
-        ['/?s=pizza', Locale.English, '/en?s=pizza'],
+        ['/?utm_source=qr', Locale.English, '/en?utm_source=qr'],
         ['/#vragen', Locale.English, '/en#vragen'],
         ['/winkelmandje/', Locale.Arabic, '/ar/cart/'],
         ['/winkelmandje/', Locale.Dutch, '/winkelmandje/'],
@@ -71,7 +71,7 @@ describe('the language of an address', () => {
         'https://other.example.test/cart/',
         '//other.example.test/',
         '#gerechten',
-        '?s=pizza',
+        '?utm_source=qr',
         '/api/media/file/kaart.pdf',
         '/admin',
         '/menu-bestanden/kaart?type=pdf',
@@ -120,8 +120,8 @@ describe('the language of an address', () => {
         expect(insideLocalePath('/winkelmandje/', Locale.Polish)).toBe(
             '/pl/winkelmandje/',
         );
-        expect(insideLocalePath('/?s=pizza', Locale.Polish)).toBe(
-            '/pl?s=pizza',
+        expect(insideLocalePath('/?utm_source=qr', Locale.Polish)).toBe(
+            '/pl?utm_source=qr',
         );
     });
 });

@@ -22,7 +22,7 @@ afterEach(() => {
 
 it('keeps the old list when the shop cannot read the new one', () => {
     const { rerender } = render(<List>Tien artikelen</List>);
-    window.history.replaceState(null, '', '/kennisbank/?_kb_category=koken');
+    window.history.replaceState(null, '', '/kennisbank/?onderwerp=koken');
     rerender(<List hasFailed>Niets</List>);
     expect(screen.getByText('Tien artikelen')).toBeTruthy();
     expect(screen.queryByText('Niets')).toBeNull();
@@ -48,12 +48,12 @@ it('cannot choose what gives nothing', () => {
                             isActive: false,
                             isAvailable: false,
                             label: 'Winkel',
-                            url: '/kennisbank/?_kb_category=winkel',
+                            url: '/kennisbank/?onderwerp=winkel',
                             value: 'winkel',
                         },
                     ],
                     label: 'Onderwerp',
-                    parameter: '_kb_category',
+                    parameter: 'onderwerp',
                 }}
                 url="/kennisbank/"
             />

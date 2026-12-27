@@ -55,14 +55,14 @@ test('a category narrows the list, and back shows all again', async ({
     await page.goto(PACKAGES);
     const category = page
         .getByRole('region', { name: 'Pakketten' })
-        .locator('a[href*="_bundle_category="]')
+        .locator('a[href*="categorie="]')
         .first();
     test.skip(
         (await category.count()) === 0,
         'The packages of this shop have one category or none.',
     );
     await category.click();
-    await expect(page).toHaveURL(/_bundle_category=/);
+    await expect(page).toHaveURL(/categorie=/);
     await expect
         .poll(async () => {
             const names = await shownNames(page);
@@ -81,7 +81,7 @@ test('a word also finds the dishes inside', async ({ menu, page }) => {
     const word = searchWordOf(await menu.dishOf(item));
     await page.goto(PACKAGES);
     await field(page).fill(word);
-    await expect(page).toHaveURL(new RegExp(`_bundle_search=${word}`));
+    await expect(page).toHaveURL(new RegExp(`zoek=${word}`));
     await expect(
         shown(page).filter({ hasText: pack.name }).first(),
     ).toBeVisible();

@@ -59,6 +59,7 @@ export interface SavedLocalAddresses {
 interface UndoAddresses {
     readonly before: readonly LocalAddressRow[];
     readonly madeIds: readonly string[];
+    readonly removedIds: readonly string[];
 }
 
 const REFERENCES: Readonly<Record<AddressKind, string>> = {
@@ -82,7 +83,7 @@ const writeAddresses = createStep(
             requireThing(container, kind, thingId),
             dishes.listLocalAddresses({ kind }),
         ]);
-        const { made, refused, updated } = planLocalAddresses(
+        const { made, refused, removed, updated } = planLocalAddresses(
             thing,
             kind,
             OTHER_LOCALES.map((locale) => ({
@@ -102,22 +103,25 @@ const writeAddresses = createStep(
         const updatedIds = new Set(updated.map(({ id }) => id));
         const before = rows
             .filter(({ id }) => updatedIds.has(id))
-            .map(({ address, id, is_current, locale, thing_id }) => ({
+            .map(({ address, id, locale, thing_id }) => ({
                 address,
                 id,
-                is_current,
                 kind,
                 locale,
                 thing_id,
             }));
+        const removedIds = removed.map(({ id }) => id);
+        await dishes.softDeleteLocalAddresses(removedIds);
         await dishes.updateLocalAddresses([...updated]);
         const created = await dishes.createLocalAddresses([...made]);
         const fields = [
-            ...new Set([...made, ...updated].map(({ locale }) => locale)),
+            ...new Set(
+                [...made, ...removed, ...updated].map(({ locale }) => locale),
+            ),
         ];
         return new StepResponse<SavedLocalAddresses, UndoAddresses>(
             { fields },
-            { before, madeIds: created.map(({ id }) => id) },
+            { before, madeIds: created.map(({ id }) => id), removedIds },
         );
     },
     async (written, { container }) => {
@@ -127,6 +131,7 @@ const writeAddresses = createStep(
         const dishes = container.resolve<DishService>(DISH_MODULE);
         await dishes.deleteLocalAddresses([...written.madeIds]);
         await dishes.updateLocalAddresses([...written.before]);
+        await dishes.restoreLocalAddresses([...written.removedIds]);
     },
 );
 

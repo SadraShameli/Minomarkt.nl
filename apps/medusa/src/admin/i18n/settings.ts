@@ -239,7 +239,6 @@ const status = {
         messages: 'Berichten versturen',
         'missing-documents': 'Ontbrekende bonnen',
         'morning-report': 'Ochtendrapport',
-        'moved-addresses': 'Verhuisde adressen',
         'newsletter-signups': 'Aanmeldingen voor de nieuwsbrief',
         offers: 'Aanbiedingen',
         'order-accounts': 'Accounts bij bestellingen',

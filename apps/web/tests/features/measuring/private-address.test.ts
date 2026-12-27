@@ -47,8 +47,8 @@ describe('private addresses', () => {
         '/afrekenen/',
         '/account/',
         '/account/bestellingen/',
-        '/?s=code',
-        '/producten/?_product_category=pizza',
+        '/zoeken/?zoek=code',
+        '/producten/?categorie=pizza',
         '/?utm_source=qr',
         '/account/linkerhand/',
     ])('leaves %s open', (address) => {

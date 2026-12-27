@@ -45,7 +45,7 @@ async function sharedWord(menu: FoundMenu, pages: FoundPages) {
 
 test('a word shows its results per kind', async ({ menu, page, pages }) => {
     const { article, dish, word } = await sharedWord(menu, pages);
-    await page.goto(`/?s=${word}`);
+    await page.goto(`/zoeken/?zoek=${word}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         new RegExp(`^\\d+ resultaten voor “${word}”$`),
     );
@@ -62,10 +62,10 @@ test('a chosen kind stands alone, and in the address', async ({
     pages,
 }) => {
     const { word } = await sharedWord(menu, pages);
-    await page.goto(`/?s=${word}`);
+    await page.goto(`/zoeken/?zoek=${word}`);
     const kinds = page.getByRole('group', { name: 'Soort' });
     await kinds.getByRole('link', { name: 'Kennisbank' }).click();
-    await expect(page).toHaveURL(/_site_type=article/);
+    await expect(page).toHaveURL(/soort=artikel/);
     await expect(page.getByRole('region', { name: 'Gerechten' })).toHaveCount(
         0,
     );
@@ -87,7 +87,7 @@ test('a chosen kind stands alone, and in the address', async ({
 });
 
 test('without a word it asks what you look for', async ({ page }) => {
-    await page.goto('/?s=');
+    await page.goto('/zoeken/');
     await expect(
         page.getByRole('heading', {
             level: 1,
@@ -114,7 +114,7 @@ test('without a word it asks what you look for', async ({ page }) => {
 
 test.describe('words that type themselves', () => {
     test('stop when the visitor does something', async ({ page }) => {
-        await page.goto('/?s=');
+        await page.goto('/zoeken/');
         const input = page.locator('main input[name=s][type=search]');
         await expect(input).not.toHaveAttribute('placeholder', 'Zoeken');
         await input.click();
@@ -125,7 +125,7 @@ test.describe('words that type themselves', () => {
 
     test('never start with reduced motion', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await page.goto('/?s=');
+        await page.goto('/zoeken/');
         await page.waitForTimeout(LONGEST_TYPING_MS / 2);
         await expect(
             page.locator('main input[name=s][type=search]'),
@@ -134,7 +134,7 @@ test.describe('words that type themselves', () => {
 });
 
 test('nothing found gives another way on', async ({ page }) => {
-    await page.goto('/?s=xyzxyz');
+    await page.goto('/zoeken/?zoek=xyzxyz');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'Geen resultaten voor “xyzxyz”',
     );
@@ -148,11 +148,11 @@ test('nothing found gives another way on', async ({ page }) => {
 });
 
 test('signs alone find nothing, and code stays text', async ({ page }) => {
-    await page.goto('/?s=%21%3F');
+    await page.goto('/zoeken/?zoek=%21%3F');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'Geen resultaten voor “!?”',
     );
-    await page.goto(`/?s=${encodeURIComponent('<b>xyz</b>')}`);
+    await page.goto(`/zoeken/?zoek=${encodeURIComponent('<b>xyz</b>')}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'Geen resultaten voor “<b>xyz</b>”',
     );
@@ -161,7 +161,7 @@ test('signs alone find nothing, and code stays text', async ({ page }) => {
 test('the back button brings the word back', async ({ page }) => {
     const input = page.locator('main input[name=s][type=search]');
     const words = page.getByRole('list', { name: 'Probeer een zoekwoord' });
-    await page.goto('/?s=');
+    await page.goto('/zoeken/');
     await words.getByRole('link', { name: 'pizza' }).click();
     await expect(resultsOf(page).first()).toBeVisible();
     await expect(input).toHaveValue('pizza');
@@ -176,7 +176,7 @@ test('the page stays out of Google, and the home page stays itself', async ({
     page,
 }) => {
     await page.goto('/zoeken/');
-    await expect(page).toHaveURL(/\/\?s=$/);
+    await expect(page).toHaveURL(/\/zoeken\/$/);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute(
         'content',
         /noindex/,
@@ -189,11 +189,11 @@ test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 
     test('the form gives the same page', async ({ page }) => {
-        await page.goto('/?s=');
+        await page.goto('/zoeken/');
         const input = page.locator('main input[name=s][type=search]');
         await input.fill('pizza');
         await input.press('Enter');
-        await expect(page).toHaveURL(/\/\?s=pizza$/);
+        await expect(page).toHaveURL(/\/zoeken\/\?zoek=pizza$/);
         await expect(resultsOf(page).first()).toBeVisible();
         await expect(new SearchField(page).results).toHaveCount(0);
     });
@@ -226,7 +226,7 @@ test('many dishes come in pages, and page 9 is the last one', async ({
         .filter({ visible: true });
     await expect(cards).toHaveCount(DISHES_PER_PAGE);
     await page.getByRole('link', { name: 'Pagina 2' }).click();
-    await expect(page).toHaveURL(/_paged=2/);
+    await expect(page).toHaveURL(/pagina=2/);
     await expect(cards.last()).toBeVisible();
     await expect(
         page
@@ -236,7 +236,7 @@ test('many dishes come in pages, and page 9 is the last one', async ({
             .first()
             .locator(':focus'),
     ).toHaveCount(1);
-    await page.goto(`/?s=${word}&_site_type=product&_paged=9`);
+    await page.goto(`/zoeken/?zoek=${word}&soort=gerecht&pagina=9`);
     await expect(page.getByRole('link', { name: 'Pagina 2' })).toHaveAttribute(
         'aria-current',
         'page',

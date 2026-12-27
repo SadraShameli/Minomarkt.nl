@@ -83,7 +83,6 @@ describe('a dish in another language', () => {
             STORED,
         );
         expect(listLocalAddresses).toHaveBeenCalledWith({
-            is_current: true,
             locale: Locale.English,
         });
         expect(ownAddresses?.get('dish_1')).toBe('fries');

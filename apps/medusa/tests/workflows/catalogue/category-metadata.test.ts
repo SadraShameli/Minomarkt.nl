@@ -6,8 +6,8 @@ it('keeps what is not changed and takes out what is emptied', () => {
     expect(
         mergedMetadata(
             { home_name: 'Pizza', kind: 'pizza' },
-            { home_name: null, reported_address: 'pizzas' },
+            { home_name: null, photo_id: '7' },
         ),
-    ).toEqual({ kind: 'pizza', reported_address: 'pizzas' });
+    ).toEqual({ kind: 'pizza', photo_id: '7' });
     expect(mergedMetadata(null, { kind: 'pizza' })).toEqual({ kind: 'pizza' });
 });
