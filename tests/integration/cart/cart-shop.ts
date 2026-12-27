@@ -29,6 +29,7 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subHours } from 'date-fns';
+import { z } from 'zod';
 
 import {
     dishesOf,
@@ -53,6 +54,13 @@ export interface MadePackage {
     readonly itemIds: readonly string[];
     readonly packageId: string;
 }
+
+const StoredCart = z.object({
+    metadata: z.looseObject({
+        shop: z.looseObject({ keptUntil: z.string() }),
+    }),
+    updated_at: z.coerce.date(),
+});
 
 const NO_CONDITIONS: CouponConditions = {
     allowedEmails: [],
@@ -383,7 +391,7 @@ export async function passHours(
 ): Promise<void> {
     const database = scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
     const cart = () => database('cart').where({ id: cartId });
-    const { metadata, updated_at } = await cart().first();
+    const { metadata, updated_at } = StoredCart.parse(await cart().first());
     await cart().update({
         metadata: {
             ...metadata,
