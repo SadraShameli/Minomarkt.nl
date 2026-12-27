@@ -1,4 +1,4 @@
-import { type Locale, LOCALES } from './values/locale.ts';
+import { DEFAULT_LOCALE, type Locale, LOCALES } from './values/locale.ts';
 
 type Words = Readonly<Record<Locale, string>>;
 
@@ -194,6 +194,18 @@ function translate(
             return entry === undefined ? part : wordOf(entry);
         })
         .join('/');
+}
+
+export function hasOnlyFixedWords(dutchPath: string): boolean {
+    let folder = TOP;
+    return dutchPath.split('/').every((part) => {
+        if (part === '') {
+            return true;
+        }
+        const isFixed = entryOf(part, folder, [DEFAULT_LOCALE]) !== undefined;
+        folder = folder === TOP ? part : `${folder}/${part}`;
+        return isFixed;
+    });
 }
 
 export function dutchWords(

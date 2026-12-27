@@ -75,7 +75,7 @@ export const PAGE_KINDS: readonly PageKind[] = [
             '/[locale]/winkelmail',
         ],
     },
-    { limit: null, name: 'screen', routes: ['/menu-scherm/[design]'] },
+    { limit: null, name: 'screen', routes: ['/menu-scherm/[locale]/[design]'] },
     {
         limit: null,
         name: 'preview',

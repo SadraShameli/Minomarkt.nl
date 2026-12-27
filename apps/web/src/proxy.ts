@@ -35,10 +35,6 @@ import {
     POLICY_HEADER,
 } from '~/lib/checkout-policy';
 import { chosenLocale, localeOfBrowser } from '~/lib/i18n/choose-locale';
-import {
-    hasLanguageChoice,
-    withoutLanguageChoice,
-} from '~/lib/i18n/language-switch-url';
 import { LOCALE_COOKIE, LOCALE_COOKIE_SECONDS } from '~/lib/i18n/locale-cookie';
 import { LOCALE_HEADER } from '~/lib/i18n/locale-header';
 import { MISSING_PAGE } from '~/lib/missing-page';
@@ -172,7 +168,6 @@ function showInside(
 function sendTo({ plain }: Asked, path: string, status: number): NextResponse {
     const target = new URL(plain.url);
     target.pathname = path;
-    target.search = withoutLanguageChoice(target.search);
     return NextResponse.redirect(target, status);
 }
 
@@ -194,10 +189,7 @@ function showAtHome(asked: Asked): NextResponse | null {
 
 function languageToGoTo({ named, plain }: Asked): Locale | null {
     if (named !== null) {
-        return named === DEFAULT_LOCALE ||
-            hasLanguageChoice(plain.nextUrl.search)
-            ? named
-            : null;
+        return named === DEFAULT_LOCALE ? named : null;
     }
     if (
         !isPersonOpeningPage(plain) ||

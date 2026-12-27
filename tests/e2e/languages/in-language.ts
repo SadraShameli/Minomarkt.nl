@@ -1,11 +1,10 @@
-import { localizedPath } from '@minomarkt/shared/locale-path';
+import { explicitLocalePath, localizedPath } from '@minomarkt/shared/locale-path';
 import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import {
     directionOf,
     LANGUAGES,
     type Locale,
 } from '@minomarkt/shared/values/locale';
-import { languageSwitchUrl } from '@minomarkt/web/src/lib/i18n/language-switch-url';
 import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
 import type { Locator, Page } from '@playwright/test';
 
@@ -82,13 +81,28 @@ export function pageIn(menu: Menu, address: string, locale: Locale): string {
     );
 }
 
+async function addressIn(
+    page: Page,
+    locale: Locale,
+    address: string,
+): Promise<string> {
+    const answer = await page.request.get(onSite(address));
+    const link = new RegExp(
+        `<link[^>]*hreflang="${locale}"[^>]*href="([^"]+)"`,
+        'i',
+    ).exec(await answer.text());
+    return link?.[1] === undefined
+        ? onSite(explicitLocalePath(address, locale))
+        : onSite(new URL(link[1]).pathname);
+}
+
 export async function openIn(
     page: Page,
     locale: Locale,
     address: string,
 ): Promise<number> {
     const answer = await page.goto(
-        languageSwitchUrl(new URL(onSite(address)), locale),
+        await addressIn(page, locale, address),
     );
     await isIn(page, locale);
     return answer?.status() ?? 0;
