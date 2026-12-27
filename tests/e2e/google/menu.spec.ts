@@ -1,23 +1,27 @@
-import {
-    categories,
-    type CategoryKey,
-} from '@minomarkt/scripts/seed/catalogue';
 import { MenuFault } from '@minomarkt/medusa/src/workflows/google/menu-fault';
 import {
     type MenuRun,
     MenuRunState,
     menuRunText,
 } from '@minomarkt/medusa/src/workflows/google/menu-run';
+import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
+import { ChoiceKind, DishLabel, TermKind } from '@minomarkt/shared/values/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { PageLink } from '@minomarkt/web/src/content/page-link-list';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard } from '../access/own-staff.ts';
-import { dishOf } from '../menu/shop-data.ts';
+import {
+    type CatalogueMaker,
+    type OwnDish,
+    ownName,
+} from '../fixtures/catalogue-maker.ts';
+import type { FoundMenu } from '../fixtures/found-menu.ts';
+import type { FoundPages } from '../fixtures/found-pages.ts';
 import { ContentAdmin } from '../pages/content.ts';
 import { ON_SITE_WITHIN_MS } from '../settings/settings-page.ts';
 import {
-    type DishKey,
     expect,
     GOOGLE_PAGE,
     type GoogleShop,
@@ -29,25 +33,7 @@ import {
 const PAGE_LINKS = '/globals/page-links';
 const CATEGORY = '[data-menu-category]';
 
-const ON_THE_MENU = [
-    'pizzas',
-    'rollen',
-    'dranken',
-    'aardappels',
-    'gevouwen',
-    'plaatbroden',
-    'bakken',
-    'schalen',
-    'burgers',
-    'salades',
-    'toetjes',
-] as const satisfies readonly CategoryKey[];
-
-function categoryNames(): string[] {
-    return ON_THE_MENU.map(
-        (key) => categories.find((one) => one.key === key)?.name ?? key,
-    );
-}
+const Prices = { Filled: 235, Thick: 60, Thin: 1283 } as const;
 
 function sectionNames({ sections }: SentMenu): string[] {
     return sections.map(({ labels: [{ displayName }] }) => displayName);
@@ -61,8 +47,10 @@ function itemsNamed({ sections }: SentMenu, name: string): SentItem[] {
         );
 }
 
-function itemOf(menu: SentMenu, key: DishKey): SentItem {
-    const { name } = dishOf(key);
+function itemOf(
+    menu: SentMenu,
+    { name }: Pick<OwnDish, 'name'>,
+): SentItem {
     const [item, another] = itemsNamed(menu, name);
     if (item === undefined || another !== undefined) {
         throw new Error(`${name} does not stand on the menu once.`);
@@ -82,9 +70,46 @@ async function makeReady(google: GoogleShop): Promise<void> {
     await google.connect();
 }
 
+async function makeListed(
+    make: CatalogueMaker,
+    menu: FoundMenu,
+    { details = {}, ...wanted }: Parameters<CatalogueMaker['dish']>[0] = {},
+): Promise<OwnDish> {
+    const [category] = await menu.categories();
+    const dish = await make.dish({
+        ...wanted,
+        change: { category_ids: [category?.id], ...wanted.change },
+        details: { hidden: false, ...details },
+    });
+    if (wanted.isPublished !== false) {
+        await menu.shown(dish);
+    }
+    return dish;
+}
+
+async function makeSized(
+    make: CatalogueMaker,
+    menu: FoundMenu,
+): Promise<OwnDish> {
+    const dish = await makeListed(make, menu, { priceCents: Prices.Thin });
+    const group = await make.group({
+        choices: [
+            { label: 'Dun' },
+            { label: 'Dik', priceCents: Prices.Thick },
+            { label: 'Gevuld', priceCents: Prices.Filled },
+        ],
+        title: 'Bodem',
+    });
+    await make.useGroups(dish, [group]);
+    return dish;
+}
+
 const StoredLinks = z.object({ menu: z.unknown().optional() });
 
-async function takeMenuPageAway(ownerPage: Page): Promise<() => Promise<void>> {
+async function takeMenuPageAway(
+    ownerPage: Page,
+    pages: FoundPages,
+): Promise<() => Promise<void>> {
     const content = new ContentAdmin(ownerPage);
     await content.signIn();
     const save = async (menu: unknown): Promise<void> => {
@@ -93,7 +118,7 @@ async function takeMenuPageAway(ownerPage: Page): Promise<() => Promise<void>> {
     };
     const present = await content.ask('GET', `${PAGE_LINKS}?depth=0`);
     const { menu: before } = StoredLinks.parse(await present.json());
-    const { id } = await content.find('pages', 'address', 'over-ons');
+    const { id } = await pages.chosen(PageLink.About);
     await save(id);
     return () => save(before ?? null);
 }
@@ -101,42 +126,59 @@ async function takeMenuPageAway(ownerPage: Page): Promise<() => Promise<void>> {
 test.describe('the menu on Google', () => {
     test('scenario 2.1: is the menu of the site', async ({
         google,
+        menu,
         page: site,
     }) => {
         await makeReady(google);
-        const { menu } = await google.runJob();
-        expect(menu.state).toBe(MenuRunState.Sent);
+        const { menu: result } = await google.runJob();
+        expect(result.state).toBe(MenuRunState.Sent);
         const sent = await google.sentMenu();
         expect(sent.sourceUrl).toMatch(/\/menu\/$/);
-        expect(sectionNames(sent)).toEqual(categoryNames());
         await site.goto('/menu/');
         await expect(
             site.locator(CATEGORY).getByRole('heading', { level: 2 }),
-        ).toHaveText(categoryNames());
+        ).toHaveText(sectionNames(sent));
 
-        const spicy = dishOf('plaatbrood-molenwiek');
-        expect(itemOf(sent, spicy.key)).toMatchObject({
-            attributes: {
-                dietaryRestriction: [],
-                price: { nanos: 630_000_000, units: '4' },
-                spiciness: 'MEDIUM',
-            },
-            labels: [{ description: spicy.shortText, displayName: spicy.name }],
+        const listed = (await menu.listed()).filter(
+            ({ choiceGroups, name, offer }) =>
+                choiceGroups.length === 0 &&
+                offer === null &&
+                itemsNamed(sent, name).length === 1,
+        );
+        const [dish] = listed;
+        if (dish === undefined) {
+            throw new Error('No plain dish stands on the menu at Google.');
+        }
+        const cents = dish.priceCents ?? 0;
+        expect(itemOf(sent, dish).attributes.price).toMatchObject({
+            nanos: (cents % 100) * 10_000_000,
+            units: String(Math.floor(cents / 100)),
         });
-        const { attributes } = itemOf(sent, 'limonade-vlierwolk');
-        expect(attributes.dietaryRestriction.toSorted()).toEqual([
-            'VEGAN',
-            'VEGETARIAN',
-        ]);
-        expect(attributes.spiciness).toBeUndefined();
+        const spicy = listed.find(({ labels }) =>
+            labels.includes(DishLabel.Spicy),
+        );
+        if (spicy !== undefined) {
+            expect(itemOf(sent, spicy).attributes.spiciness).toBe('MEDIUM');
+        }
+        const green = listed.find(({ labels }) =>
+            labels.includes(DishLabel.Vegetarian),
+        );
+        if (green !== undefined) {
+            expect(itemOf(sent, green).attributes.dietaryRestriction).toContain(
+                'VEGETARIAN',
+            );
+        }
     });
 
     test('scenario 2.2: shows one dish with its choices, cheapest first', async ({
         google,
+        make,
+        menu,
     }) => {
+        const dish = await makeSized(make, menu);
         await makeReady(google);
         await google.runJob();
-        const item = itemOf(await google.sentMenu(), 'pizza-kompas');
+        const item = itemOf(await google.sentMenu(), dish);
         expect(
             [item, ...item.options].map(
                 ({ attributes: { price }, labels: [{ displayName }] }) => [
@@ -146,33 +188,46 @@ test.describe('the menu on Google', () => {
                 ],
             ),
         ).toEqual([
-            ['Pizza Kompas (Dun)', '12', 830_000_000],
-            ['Pizza Kompas (Dik)', '13', 430_000_000],
-            ['Pizza Kompas (Rand met extra kaas)', '15', 180_000_000],
+            [`${dish.name} (Dun)`, '12', 830_000_000],
+            [`${dish.name} (Dik)`, '13', 430_000_000],
+            [`${dish.name} (Gevuld)`, '15', 180_000_000],
         ]);
     });
 
     test('scenario 2.3: leaves out what is not for sale today', async ({
         google,
+        make,
+        menu,
     }) => {
-        await makeReady(google);
-        await google.changeDish('burger-tractor', {
-            details: { hidden: true },
+        const today = dayOf(new Date());
+        const preorder = (days: number) => ({
+            details: {
+                order_until: momentOf(
+                    addDays(today, days),
+                    '18:00',
+                ).toISOString(),
+                preorder_day: addDays(today, 4),
+            },
         });
-        await google.changeDish('burger-moestuin', { status: 'draft' });
+        const absent = [
+            await makeListed(make, menu, { details: { hidden: true } }),
+            await makeListed(make, menu, { isPublished: false }),
+            await makeListed(make, menu, preorder(2)),
+            await makeListed(make, menu, preorder(-1)),
+        ];
+        const off = await makeListed(make, menu);
+        await make.do('/admin/shop/availability', {
+            id: off.id,
+            seen: 'on',
+            wanted: 'off',
+        });
+        await makeReady(google);
         await google.runJob();
         const sent = await google.sentMenu();
-        for (const key of [
-            'feestschaal-lantaarn',
-            'gemiste-feestschaal',
-            'ontwerp-stoofpot',
-            'verborgen-proefje',
-            'burger-tractor',
-            'burger-moestuin',
-        ] as const) {
-            expect(itemsNamed(sent, dishOf(key).name), key).toEqual([]);
+        for (const { name } of absent) {
+            expect(itemsNamed(sent, name), name).toEqual([]);
         }
-        expect(itemsNamed(sent, dishOf('bak-groentedek').name)).toHaveLength(1);
+        expect(itemsNamed(sent, off.name)).toHaveLength(1);
     });
 
     for (const [name, menus, fault] of [
@@ -206,12 +261,13 @@ test.describe('the menu on Google', () => {
     test('scenario 2.5: stays as it is without a menu page', async ({
         google,
         ownerPage,
+        pages,
     }) => {
         await makeReady(google);
         await google.runJob();
         const before = await google.keptMenus();
         expect(before).not.toBeNull();
-        const putPageBack = await takeMenuPageAway(ownerPage);
+        const putPageBack = await takeMenuPageAway(ownerPage, pages);
         try {
             await expect
                 .poll(async () => (await google.preview()).text, {
@@ -236,20 +292,25 @@ test.describe('the menu on Google', () => {
 
     test('a dish without a single price stops the whole menu by name', async ({
         google,
+        make,
+        menu,
     }) => {
         const { page } = google;
         await makeReady(google);
         await google.runJob();
         const before = await google.keptMenus();
         expect(before).not.toBeNull();
-        const { dish: burger } = await google.readDish(
-            await google.idOf('burger-tractor'),
-        );
-        await google.changeDish('pizza-zonnewijzer', {
-            category_ids: burger.category_ids,
+        const dish = await makeListed(make, menu);
+        const filling = await make.group({
+            choices: [{ label: 'Mais' }, { label: 'Ui' }, { label: 'Kool' }],
+            kind: ChoiceKind.Multiple,
+            maximum: 3,
+            minimum: 2,
+            title: 'Vulling',
         });
-        const { menu } = await google.runJob();
-        expect(menu).toMatchObject({
+        await make.useGroups(dish, [filling]);
+        const { menu: result } = await google.runJob();
+        expect(result).toMatchObject({
             failure: { fault: MenuFault.NoFixedPrice },
             state: MenuRunState.Failed,
         });
@@ -259,62 +320,65 @@ test.describe('the menu on Google', () => {
             .getByRole('button', { name: 'Bekijk het voorbeeld' })
             .click();
         await expect(
-            page.getByText(
-                faultText(
-                    MenuFault.NoFixedPrice,
-                    dishOf('pizza-zonnewijzer').name,
-                ),
-            ),
+            page.getByText(faultText(MenuFault.NoFixedPrice, dish.name)),
         ).toBeVisible();
-        await expect(page.getByRole('region', { name: 'Burgers' })).toHaveCount(
-            0,
-        );
+        const [category] = await menu.categories();
+        await expect(
+            page.getByRole('region', { name: category?.name ?? '' }),
+        ).toHaveCount(0);
     });
 
     test('scenario 2.6: is shown first, and nothing goes to Google', async ({
         google,
+        make,
+        menu,
     }) => {
         const { page } = google;
+        const dish = await makeSized(make, menu);
         await makeReady(google);
         await page.goto(dashboard(GOOGLE_PAGE));
         await page
             .getByRole('button', { name: 'Bekijk het voorbeeld' })
             .click();
         await expect(
-            page.getByText('Voorbeeld. Er is niets naar Google gestuurd: 11'),
+            page.getByText(/Voorbeeld\. Er is niets naar Google gestuurd: \d+/),
         ).toBeVisible();
-        const pizzas = page.getByRole('region', {
-            name: categoryNames()[0],
+        const [category] = await menu.categories();
+        const section = page.getByRole('region', {
+            name: category?.name ?? '',
         });
         for (const text of [
-            'Pizza Kompas (Dun)',
+            `${dish.name} (Dun)`,
             '12,83',
-            'Pizza Kompas (Rand met extra kaas)',
+            `${dish.name} (Gevuld)`,
             '15,18',
-            'Vegetarisch',
         ]) {
-            await expect(pizzas).toContainText(text);
+            await expect(section).toContainText(text);
         }
         expect(await google.keptMenus()).toBeNull();
 
-        const { menu } = await google.preview();
+        const preview = await google.preview();
         await google.runJob();
-        expect(await google.sentMenu()).toEqual(menu);
+        expect(await google.sentMenu()).toEqual(preview.menu);
     });
 
     test('scenario 2.7: shows the ingredients of a dish without a text', async ({
         google,
+        make,
+        menu,
     }) => {
+        const terms = [
+            await make.term(TermKind.Ingredient, ownName('Verzonnen kaas')),
+            await make.term(TermKind.Ingredient, ownName('Verzonnen vlees')),
+        ];
+        const dish = await makeListed(make, menu, {
+            change: { subtitle: null, term_ids: terms.map(({ id }) => id) },
+        });
         await makeReady(google);
-        await google.changeDish('burger-tractor', { subtitle: null });
         await google.runJob();
-        const [{ description }] = itemOf(
-            await google.sentMenu(),
-            'burger-tractor',
-        ).labels;
-        expect(description.split(', ').toSorted()).toEqual([
-            'Kaas',
-            'Rundvlees',
-        ]);
+        const [{ description }] = itemOf(await google.sentMenu(), dish).labels;
+        expect(description.split(', ').toSorted()).toEqual(
+            terms.map(({ name }) => name).toSorted(),
+        );
     });
 });

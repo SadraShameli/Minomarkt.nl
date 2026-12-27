@@ -20,9 +20,9 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
+import type { OwnDish } from '../fixtures/catalogue-maker.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
-import { dishOf } from '../menu/shop-data.ts';
 import {
     saveGroup,
     sendConfirmed,
@@ -46,8 +46,6 @@ const PENDING = 'google-connection:*';
 const SHOP_FOLDER = fileURLToPath(new URL('../../../', import.meta.url));
 
 const execute = promisify(execFile);
-
-export type DishKey = Parameters<typeof dishOf>[0];
 
 const Start = z.object({ address: z.url() });
 
@@ -111,10 +109,6 @@ const Result = z.object({
 export type JobResult = z.infer<typeof Result>;
 
 const Preview = z.object({ menu: SentMenu.nullable(), text: z.string() });
-
-const Dishes = z.object({
-    dishes: z.array(z.object({ address: z.string(), id: z.string() })),
-});
 
 const Fields = z.record(z.string(), z.unknown());
 
@@ -304,12 +298,14 @@ export class GoogleShop {
         return kept.map((text) => Product.parse(JSON.parse(text)));
     }
 
-    public async productOf(key: DishKey): Promise<SentProduct | null> {
-        const ending = `/product/${dishOf(key).address}/`;
+    public async productOf({
+        address,
+    }: Pick<OwnDish, 'address'>): Promise<SentProduct | null> {
+        const ending = `/product/${address}/`;
         const found = (await this.products()).filter(
             ({ productAttributes: { link } }) => link.endsWith(ending),
         );
-        expect(found.length, `${key} stands there once`).toBeLessThan(2);
+        expect(found.length, `${address} stands there once`).toBeLessThan(2);
         return found[0] ?? null;
     }
 
@@ -335,20 +331,10 @@ export class GoogleShop {
         });
     }
 
-    public async idOf(key: DishKey): Promise<string> {
-        const answer = await this.page.request.get(dashboard(DISHES));
-        const { address } = dishOf(key);
-        const dish = Dishes.parse(await answer.json()).dishes.find(
-            (one) => one.address === address,
-        );
-        if (dish === undefined) {
-            throw new Error(`The shop has no ${key}.`);
-        }
-        return dish.id;
-    }
-
-    public async changeDish(key: DishKey, change: DishChange): Promise<void> {
-        const id = await this.idOf(key);
+    public async changeDish(
+        { id }: Pick<OwnDish, 'id'>,
+        change: DishChange,
+    ): Promise<void> {
         const before = await this.saveDish(id, change);
         this.undo.push(async () => {
             await this.saveDish(id, valuesBefore(before, change));
