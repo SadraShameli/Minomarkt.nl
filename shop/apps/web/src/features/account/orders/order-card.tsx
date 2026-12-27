@@ -99,7 +99,8 @@ function CardPhotos({
                         >
                             <Photo
                                 boxShape={1}
-                                isFirst={isOpen}
+                                isEarly={isOpen}
+                                isFirst={isOpen && place === 0}
                                 photo={{ ...photo, alternativeText: '' }}
                                 sizes={
                                     isOpen
