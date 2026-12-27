@@ -109,6 +109,7 @@ ignorePatterns = ["next-env.d.ts", "**/payload-types.ts", "apps/web/src/app/(pay
 "@typescript-eslint/prefer-return-this-type" = "error"
 "@typescript-eslint/prefer-string-starts-ends-with" = "error"
 "@typescript-eslint/related-getter-setter-pairs" = "error"
+"@typescript-eslint/require-array-sort-compare" = ["error", { ignoreStringArrays = true }]
 "@typescript-eslint/require-await" = "off"
 "@typescript-eslint/restrict-plus-operands" = ["error", { allowAny = false, allowBoolean = false, allowNullish = false, allowNumberAndString = false, allowRegExp = false }]
 "@typescript-eslint/restrict-template-expressions" = ["error", { allowBoolean = true, allowNumber = true }]
