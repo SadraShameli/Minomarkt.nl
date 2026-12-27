@@ -1,5 +1,7 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 
+import { textOrNull } from '~/lib/text-or-null';
+
 import { checkLimits, type OrderLimits } from '../cart/check-limits.ts';
 import {
     answersFrom,
@@ -64,7 +66,10 @@ function withSavedName(problem: ShopProblem, row: CartRow): ShopProblem {
         ...problem,
         values: {
             ...problem.values,
-            choice: { id: choice.id, name: choice.name || saved?.label || '' },
+            choice: {
+                id: choice.id,
+                name: textOrNull(choice.name) ?? saved?.label ?? '',
+            },
         },
     };
 }
