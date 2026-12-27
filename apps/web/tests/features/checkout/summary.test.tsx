@@ -1,5 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { CartLine, CartView } from '@minomarkt/shared/shapes/cart';
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -40,6 +41,7 @@ const DISH: CartLine = {
     totalCents: 2100,
     hasChoices: true,
     preorder: null,
+    unit: DishUnit.Piece,
     wasPieceCents: null,
 };
 

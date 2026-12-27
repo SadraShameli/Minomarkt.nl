@@ -1,8 +1,11 @@
 import { addDays, dayOf, timeOf } from '@minomarkt/shared/dates';
+import { weekdayText } from '@minomarkt/shared/format';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { DayHours, OtherDay } from '@minomarkt/shared/shapes/pickup';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { Weekday } from '@minomarkt/shared/values/order';
 
+import { pickupClockText } from '~/lib/dutch';
 import type { Translator } from '~/lib/i18n/translator';
 import { unbroken } from '~/lib/unbroken';
 
@@ -34,19 +37,22 @@ export interface HoursRow {
 
 export type OpeningTranslator = Translator<'opening'>;
 
+interface Words {
+    readonly locale: Locale;
+    readonly t: Translator<'common.hours'>;
+}
+
 type Hours = Pick<DayHours, 'closed' | 'closes' | 'opens'>;
 
-const CLOSED = 'Gesloten';
 const WEEKDAYS = Object.values(Weekday);
-export const DAY_NAMES: Readonly<Record<Weekday, string>> = {
-    [Weekday.Monday]: 'maandag',
-    [Weekday.Tuesday]: 'dinsdag',
-    [Weekday.Wednesday]: 'woensdag',
-    [Weekday.Thursday]: 'donderdag',
-    [Weekday.Friday]: 'vrijdag',
-    [Weekday.Saturday]: 'zaterdag',
-    [Weekday.Sunday]: 'zondag',
-};
+const ANY_MONDAY = '2027-01-04';
+
+export function weekdayName(
+    weekday: Weekday,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    return weekdayText(addDays(ANY_MONDAY, WEEKDAYS.indexOf(weekday)), locale);
+}
 
 export function weekdayOf(day: Day): Weekday {
     const number = new Date(`${day}T12:00:00Z`).getUTCDay();
@@ -117,27 +123,32 @@ export function openingOfDay(
     return unbroken(today ? t('openToday', { ...today }) : t('closedToday'));
 }
 
-function rangeOf(hours: DayHours | undefined): string {
+function rangeOf(hours: DayHours | undefined, words: Words): string {
     const times = openTimes(hours);
 
-    return times ? `${times.opens}–${times.closes}` : CLOSED;
+    return times
+        ? pickupClockText({ end: times.closes, start: times.opens }, words.locale)
+        : words.t('closed');
 }
 
-function labelOf(weekdays: readonly Weekday[]): string {
+function labelOf(weekdays: readonly Weekday[], { locale, t }: Words): string {
     const [first] = weekdays;
     const last = weekdays.at(-1);
     if (!first || !last) {
         return '';
     }
-    const name = DAY_NAMES[first];
-    const label = name.charAt(0).toUpperCase() + name.slice(1);
+    const name = weekdayName(first, locale);
+    const label = name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 
-    return first === last ? label : `${label} t/m ${DAY_NAMES[last]}`;
+    return first === last
+        ? label
+        : t('range', { first: label, last: weekdayName(last, locale) });
 }
 
 export function hoursRows(
     pickup: readonly DayHours[],
     shop: readonly DayHours[],
+    words: Words,
 ): HoursRow[] {
     const rows: HoursRow[] = [];
     for (const weekday of WEEKDAYS) {
@@ -147,7 +158,10 @@ export function hoursRows(
         if (!pickupDay && !shopDay) {
             continue;
         }
-        const hours = { pickup: rangeOf(pickupDay), shop: rangeOf(shopDay) };
+        const hours = {
+            pickup: rangeOf(pickupDay, words),
+            shop: rangeOf(shopDay, words),
+        };
         const previous = rows.at(-1);
         const isSame =
             previous?.pickup === hours.pickup && previous.shop === hours.shop;
@@ -155,7 +169,7 @@ export function hoursRows(
         if (isSame) {
             rows.pop();
         }
-        rows.push({ ...hours, label: labelOf(weekdays), weekdays });
+        rows.push({ ...hours, label: labelOf(weekdays, words), weekdays });
     }
 
     return rows;

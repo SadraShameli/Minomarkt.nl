@@ -1,5 +1,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { CartEvent } from '~/features/cart/cart-wishes';
@@ -23,6 +25,7 @@ const FACTS: MessageFacts = {
     isCartPage: false,
     undo,
     welcomeAmount: '10%',
+    words: shopWordsIn(Locale.Dutch),
 };
 
 const COUPON = {
@@ -190,10 +193,12 @@ describe('messages of the cart', () => {
             ],
         });
         const before = cart({ coupons: [WELCOME] });
-        expect(lostCoupons({ after, before }).map(({ text }) => text)).toEqual([
+        expect(
+            lostCoupons({ after, before }, FACTS.words).map(({ text }) => text),
+        ).toEqual([
             'De welkomstkorting geldt alleen voor je eerste online bestelling. We hebben de code verwijderd; controleer het nieuwe totaal en bestel opnieuw.',
         ]);
-        expect(lostCoupons({ after, before: after })).toEqual([]);
+        expect(lostCoupons({ after, before: after }, FACTS.words)).toEqual([]);
     });
 
     it.each([

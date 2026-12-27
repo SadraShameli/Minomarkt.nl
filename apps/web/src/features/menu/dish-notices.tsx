@@ -2,7 +2,9 @@
 
 import { conjunctionText } from '@minomarkt/shared/format';
 import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { Calendar, ExclamationMark, type LucideIcon } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import {
     Alert,
@@ -10,6 +12,9 @@ import {
     AlertDescription,
     AlertTitle,
 } from '~/components/ui/alert';
+import type { Translator } from '~/lib/i18n/translator';
+import { inSentence } from '~/lib/in-sentence';
+import { nameList } from '~/lib/name-list';
 
 import {
     type DishState,
@@ -27,8 +32,19 @@ interface NoticeProps {
     readonly title: string;
 }
 
-export function conflictTitle(names: readonly string[]): string {
-    return `Bevat ${conjunctionText(names).toLocaleLowerCase('nl-NL')}`;
+export function conflictNames(
+    names: readonly string[],
+    locale: Locale,
+): string {
+    return inSentence(conjunctionText(names, locale), locale);
+}
+
+export function conflictTitle(
+    names: readonly string[],
+    t: Translator<'common'>,
+    locale: Locale,
+): string {
+    return t('dish.contains', { names: conflictNames(names, locale) });
 }
 
 function Notice({ icon: Icon, text, title }: NoticeProps) {
@@ -53,33 +69,40 @@ interface DishNoticesProps {
 }
 
 export function DishNotices({ dish, saysSoldOut = true }: DishNoticesProps) {
+    const t = useTranslations('common');
+    const locale = useLocale();
     const conflicts = useVisitor().conflictsOf(dish);
-    const preorder = preorderTitle(dish);
+    const preorder = preorderTitle(dish, t, locale);
 
     return (
         <>
             {conflicts.length > 0 && (
                 <Notice
                     icon={ExclamationMark}
-                    text="Je wilt dit vermijden"
-                    title={conflictTitle(conflicts)}
+                    text={t('dish.avoided')}
+                    title={conflictTitle(conflicts, t, locale)}
                 />
             )}
             {preorder !== null && (
                 <Notice
                     icon={Calendar}
-                    text={orderUntilText(dish)}
+                    text={orderUntilText(dish, t, locale)}
                     title={preorder}
                 />
             )}
             {saysSoldOut && dish.availability === DishAvailability.SoldOut && (
-                <Notice icon={ExclamationMark} title="Niet op voorraad" />
+                <Notice
+                    icon={ExclamationMark}
+                    title={t('dish.outOfStock')}
+                />
             )}
         </>
     );
 }
 
 export function DishAllergens({ dish }: { readonly dish: DishWithAllergens }) {
+    const t = useTranslations('common.dish');
+    const locale = useLocale();
     const names = dish.terms
         .filter(({ kind }) => kind === TermKind.Allergen)
         .map(({ name }) => name);
@@ -89,8 +112,8 @@ export function DishAllergens({ dish }: { readonly dish: DishWithAllergens }) {
 
     return (
         <p>
-            <strong className="font-bold">Allergenen:</strong>{' '}
-            {names.join(', ')}
+            <strong className="font-bold">{t('allergens')}</strong>{' '}
+            {nameList(names, locale)}
         </p>
     );
 }

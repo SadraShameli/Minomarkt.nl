@@ -4,6 +4,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { Check, ExclamationMark } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
     useEffect,
     useEffectEvent,
@@ -21,7 +22,7 @@ import { Panel, PanelTone } from '~/components/page/panels';
 import { PlainLink } from '~/components/page/plain-link';
 import { Trail, type TrailLink } from '~/components/page/trail';
 import { GlidingNumber, Waiting, WaitingLook } from '~/components/page/waiting';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { useShopWords } from '~/components/problem-text/shop-words';
 import { Alert, AlertContent, AlertTitle } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
@@ -91,10 +92,6 @@ interface ShownCart {
     readonly state: ScreenState;
 }
 
-function countText(count: number): string {
-    return `${count} ${count === 1 ? 'product' : 'producten'}`;
-}
-
 function useShownCart(loaded: CartAnswer): ShownCart {
     const {
         count,
@@ -146,6 +143,8 @@ function useMeasuredPage(cart: CartView | null, isReading: boolean): void {
 }
 
 function ChangeStatus() {
+    const t = useTranslations('cart');
+    const locale = useLocale();
     const { store } = useCart();
     const [text, setText] = useState('');
 
@@ -153,12 +152,13 @@ function ChangeStatus() {
         if (problem !== null) {
             return;
         }
-        const total = amountText(after?.amounts.total.netCents ?? 0);
+        const updated = t('updated', {
+            count: after?.count ?? 0,
+            total: amountText(after?.amounts.total.netCents ?? 0, { locale }),
+        });
         setText('');
         window.requestAnimationFrame(() => {
-            setText(
-                `Winkelmandje bijgewerkt: ${countText(after?.count ?? 0)}, Totaal ${total}`,
-            );
+            setText(updated);
         });
     });
 
@@ -180,6 +180,8 @@ function Heading({
     readonly introduction: string;
     readonly title: string;
 }) {
+    const t = useTranslations('cart');
+
     return (
         <header className="mb-5 grid gap-x-space-26-32 gap-y-2 desktop:mb-9 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
             <PageTitle
@@ -196,8 +198,12 @@ function Heading({
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    <GlidingNumber>{String(count)}</GlidingNumber>{' '}
-                    {count === 1 ? 'product' : 'producten'}
+                    {t.rich('count', {
+                        count,
+                        number: () => (
+                            <GlidingNumber>{String(count)}</GlidingNumber>
+                        ),
+                    })}
                 </Enter>
             )}
             {introduction !== '' && (
@@ -231,13 +237,16 @@ function WaitingCart() {
 }
 
 function UnreadCart() {
+    const t = useTranslations('cart');
+    const faults = useTranslations('faults');
+
     return (
         <Alert className="hidden noscript:flex" variant="destructive">
             <ExclamationMark />
             <AlertContent>
-                <p>{GENERAL_FAULT}</p>
+                <p>{faults('general')}</p>
                 <PlainLink className="self-start" href={routes.cart}>
-                    Probeer het opnieuw
+                    {t('retry')}
                 </PlainLink>
             </AlertContent>
         </Alert>
@@ -245,13 +254,15 @@ function UnreadCart() {
 }
 
 function FailedCart() {
+    const t = useTranslations('cart');
+    const faults = useTranslations('faults');
     const { store } = useCart();
 
     return (
         <Alert variant="destructive">
             <ExclamationMark />
             <AlertContent>
-                <p>{GENERAL_FAULT}</p>
+                <p>{faults('general')}</p>
                 <Button
                     className="self-start"
                     onClick={() => {
@@ -259,7 +270,7 @@ function FailedCart() {
                     }}
                     size="sm"
                 >
-                    Probeer het opnieuw
+                    {t('retry')}
                 </Button>
             </AlertContent>
         </Alert>
@@ -267,6 +278,8 @@ function FailedCart() {
 }
 
 function OrderedElsewhere() {
+    const t = useTranslations('cart');
+    const shop = useTranslations('problems.shop');
     const { orderAddress } = useCart();
 
     return (
@@ -274,11 +287,9 @@ function OrderedElsewhere() {
             <Alert className="mb-space-20-24" variant="info">
                 <Check />
                 <AlertContent>
-                    <AlertTitle>
-                        Je hebt deze bestelling al geplaatst.
-                    </AlertTitle>
+                    <AlertTitle>{shop('alreadyOrdered')}</AlertTitle>
                     <PlainLink className="self-start" href={orderAddress}>
-                        Bekijk je bestelling
+                        {t('placed')}
                     </PlainLink>
                 </AlertContent>
             </Alert>
@@ -297,6 +308,9 @@ function FilledCart({
     readonly orderUrl: string;
     readonly toldCoupons: readonly string[];
 }) {
+    const t = useTranslations('cart');
+    const words = useShopWords();
+
     return (
         <Waiting isWaiting={isReading} look={WaitingLook.Contents}>
             <CartNotices cart={cart} toldCoupons={toldCoupons} />
@@ -306,7 +320,7 @@ function FilledCart({
                     <ArrowLink
                         className="mt-space-16-20"
                         isBack
-                        link={{ title: 'Verder winkelen', url: orderUrl }}
+                        link={{ title: t('goOn'), url: orderUrl }}
                     />
                 </Enter>
                 <div className="min-w-0 min-[1001px]:sticky min-[1001px]:top-29">
@@ -314,7 +328,7 @@ function FilledCart({
                 </div>
             </div>
             <CartBar
-                canCheckOut={closedText(cart) === null}
+                canCheckOut={closedText(cart, words) === null}
                 totalCents={cart.amounts.total.netCents}
             />
         </Waiting>
@@ -333,9 +347,10 @@ export function CartScreen({
     trail,
     ...overview
 }: CartScreenProps) {
+    const common = useTranslations('common');
     const { cart, isReading, state } = useShownCart(loaded);
     const allDishes: PageLink = {
-        title: 'Bekijk alle gerechten',
+        title: common('allDishes'),
         url: orderUrl,
     };
     const isEmpty = state === ScreenState.Empty;

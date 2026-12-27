@@ -2,10 +2,12 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import type { PassedMessage } from '~/components/messages/passed-message';
+import { readShopWords } from '~/components/problem-text/read-shop-words';
+import type { ShopWords } from '~/components/problem-text/shop-words';
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { addedText, refusalText } from '~/features/cart/cart-texts';
 import { SentWish, WishKind } from '~/features/cart/cart-wishes';
@@ -99,14 +101,16 @@ function messageAfter(
     { kept, problem }: CartAnswer,
     dishId: string,
     pieces: number,
+    words: ShopWords,
+    someDish: string,
 ): PassedMessage {
     if (problem !== null) {
-        return { kind: 'error', text: refusalText(problem) };
+        return { kind: 'error', text: refusalText(problem, words) };
     }
     const line = kept?.cart.lines.findLast((one) => one.dishId === dishId);
     return {
         kind: 'success',
-        text: addedText(line?.name ?? 'Gerecht', pieces),
+        text: addedText(line?.name ?? someDish, pieces, words.common),
     };
 }
 
@@ -122,8 +126,12 @@ export async function submitDishForm(form: FormData): Promise<void> {
             order: { choices: [], dishId, pieces },
         },
     });
+    const [t, words] = await Promise.all([
+        getTranslations('cart'),
+        readShopWords(),
+    ]);
     await passMessages(
-        [messageAfter(answer, dishId, pieces)],
+        [messageAfter(answer, dishId, pieces, words, t('dish'))],
         PassedFor.NextPage,
     );
     redirect({ href: routes.cart, locale: await getLocale() });

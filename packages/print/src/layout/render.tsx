@@ -1,6 +1,11 @@
 import { dayOf } from '@minomarkt/shared/dates';
 import { momentText } from '@minomarkt/shared/format';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
+import {
+    DEFAULT_LOCALE,
+    directionOf,
+    type Locale,
+} from '@minomarkt/shared/values/locale';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -68,9 +73,10 @@ export function toPage(
     className: string,
     content: ReactNode,
     paper?: PaperLayout,
+    locale: Locale = DEFAULT_LOCALE,
 ): string {
     const page = renderToStaticMarkup(
-        <html lang="nl">
+        <html dir={directionOf(locale)} lang={locale}>
             <head>
                 <meta charSet="utf-8" />
                 <meta
@@ -87,16 +93,22 @@ export function toPage(
     return `<!DOCTYPE html>${page}`;
 }
 
-export function receiptPage(receipt: Receipt, paper: PaperLayout): string {
+export function receiptPage(
+    receipt: Receipt,
+    paper: PaperLayout,
+    wanted: Locale = DEFAULT_LOCALE,
+): string {
+    const locale = paper === PaperLayout.Thermal ? DEFAULT_LOCALE : wanted;
     return toPage(
         receiptFileName(receipt, paper),
         BODIES[paper],
         paper === PaperLayout.Thermal ? (
             <ThermalReceipt receipt={receipt} />
         ) : (
-            <A4Receipt receipt={receipt} />
+            <A4Receipt locale={locale} receipt={receipt} />
         ),
         paper,
+        locale,
     );
 }
 

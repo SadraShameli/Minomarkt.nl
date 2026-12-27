@@ -4,7 +4,7 @@
 @source '../layout';
 
 @theme {
-    --font-thermal: 'Courier New', monospace;
+    --font-thermal: Vazirmatn, 'Courier New', monospace;
 }
 
 @page {

@@ -1,6 +1,7 @@
 import * as z from 'zod';
 
 import { ShopProblem } from '../problems.ts';
+import { DishUnit } from '../values/catalogue.ts';
 import { StoredLocale } from '../values/locale.ts';
 import {
     AlertKind,
@@ -63,6 +64,7 @@ export const OrderLine = z.object({
     allergens: z.array(Term),
     mailNote: z.string(),
     pieceCents: Cents,
+    unit: z.enum(DishUnit).default(DishUnit.Piece),
     amounts: z.array(LineAmounts),
     refundedPieces: z.int().nonnegative(),
     refunded: AmountColumns,

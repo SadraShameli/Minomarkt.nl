@@ -18,6 +18,7 @@ export interface StepButtonsProps extends ComponentProps<'div'> {
     readonly onPrevious: () => void;
 }
 
+const MIRRORED = 'rtl:-scale-x-100';
 const BUTTON =
     'touch-manipulation disabled:bg-(--step-disabled,var(--color-primary-100))';
 
@@ -50,7 +51,7 @@ export function StepButtons({
                 size="icon"
                 variant="step"
             >
-                <ArrowLeft />
+                <ArrowLeft className={cn(!isVertical && MIRRORED)} />
             </Button>
             {children}
             <Button
@@ -61,7 +62,12 @@ export function StepButtons({
                 size="icon"
                 variant="step"
             >
-                <ArrowRight className="[stroke-width:2.2]" />
+                <ArrowRight
+                    className={cn(
+                        '[stroke-width:2.2]',
+                        !isVertical && MIRRORED,
+                    )}
+                />
             </Button>
         </div>
     );

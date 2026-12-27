@@ -2,6 +2,7 @@
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
+import { useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     type MouseEvent,
@@ -28,7 +29,6 @@ import { useOrderActions } from './order-actions';
 import { useVisitor } from './visitor';
 
 const REST_MS = 80;
-const ADD_ALL = 'Hele pakket in winkelmandje';
 
 type OrderedDish = Pick<DishCard, 'address' | 'availability' | 'id'>;
 type OrderedPackage = Omit<PackageToOrder, 'priceCents'>;
@@ -137,11 +137,13 @@ function OpeningButton({
 }
 
 function OrderDish({
-    children = 'Bestellen',
+    children,
     dish,
     startChoiceId,
     ...look
 }: OrderDishProps) {
+    const t = useTranslations('common.order');
+
     return canBeOrdered(dish) ? (
         <OpeningButton
             {...look}
@@ -151,7 +153,7 @@ function OrderDish({
             onOrder={null}
             startChoiceId={startChoiceId}
         >
-            {children}
+            {children ?? t('action')}
         </OpeningButton>
     ) : null;
 }
@@ -162,6 +164,7 @@ function OrderPackage({
     picture,
     ...look
 }: OrderPackageProps) {
+    const t = useTranslations('common.package');
     const { addPackage } = useOrderActions();
     const { address, available, id, itemIds, needsChoices } = offered;
 
@@ -186,7 +189,7 @@ function OrderPackage({
                           })
             }
         >
-            {children ?? (needsChoices ? 'Stel samen' : ADD_ALL)}
+            {children ?? t(needsChoices ? 'compose' : 'addWhole')}
         </OpeningButton>
     );
 }

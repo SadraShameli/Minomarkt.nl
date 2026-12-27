@@ -1,12 +1,23 @@
 import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { OrderAgain } from '@minomarkt/shared/shapes/order';
+import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
+import { readPassed, writePassed } from '~/components/messages/passed-message';
 import {
-    againMessages,
+    againMessages as messagesIn,
     refusedMessages,
 } from '~/features/order-again/result-messages';
+
+const AGAIN = translatorIn(Locale.Dutch, 'cart.again');
+const DUTCH = shopWordsIn(Locale.Dutch);
+
+function againMessages(again: OrderAgain) {
+    return messagesIn(again, AGAIN, DUTCH);
+}
 
 const KAPSALON = {
     googleId: '1',
@@ -101,6 +112,19 @@ describe('what came of ordering again', () => {
     });
 });
 
+it.each(LOCALES)('fits in the cookie that brings it, in %s', (locale) => {
+    const messages = messagesIn(
+        {
+            added: [AYRAN],
+            separated: [PACKAGE],
+            skipped: [CHOICE_GONE, GONE],
+        },
+        translatorIn(locale, 'cart.again'),
+        shopWordsIn(locale),
+    );
+    expect(readPassed(writePassed(messages))).toEqual(messages);
+});
+
 describe('an order that cannot be ordered again', () => {
     it.each([
         [
@@ -119,6 +143,8 @@ describe('an order that cannot be ordered again', () => {
             'Online bestellen staat op dit moment uit.',
         ],
     ] as const)('explains %o', (problem, text) => {
-        expect(refusedMessages(problem)).toEqual([{ kind: 'error', text }]);
+        expect(refusedMessages(problem, AGAIN, DUTCH)).toEqual([
+            { kind: 'error', text },
+        ]);
     });
 });

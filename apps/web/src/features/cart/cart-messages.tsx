@@ -7,6 +7,7 @@ import {
     replaceMessages,
     showMessage,
 } from '~/components/messages';
+import { useShopWords } from '~/components/problem-text/shop-words';
 import { usePathname } from '~/lib/i18n/navigation';
 import { folders, routes } from '~/lib/routes';
 
@@ -20,6 +21,7 @@ export function CartMessages({
     welcomeAmount,
 }: Pick<MessageFacts, 'welcomeAmount'>) {
     const { store } = useCart();
+    const words = useShopWords();
     const isCartPage = CART_PAGES.has(usePathname());
 
     const show = useEffectEvent((event: CartEvent) => {
@@ -29,6 +31,7 @@ export function CartMessages({
                 void store.change({ kind: WishKind.Restore, removedKey });
             },
             welcomeAmount,
+            words,
         });
         replaceMessages(MessageSource.Cart, standing);
         for (const confirmation of confirmations) {

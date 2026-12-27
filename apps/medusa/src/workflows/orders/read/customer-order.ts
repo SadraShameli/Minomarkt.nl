@@ -13,7 +13,7 @@ import type {
 import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
-import { CategoryKind } from '@minomarkt/shared/values/catalogue';
+import { CategoryKind, DishUnit } from '@minomarkt/shared/values/catalogue';
 import {
     AmountPart,
     BookingState,
@@ -167,6 +167,7 @@ interface DishFacts {
         | {
               readonly mail_note: string | null;
               readonly packaged: boolean | null;
+              readonly unit: DishUnit;
           }
         | undefined;
     readonly product: Product | undefined;
@@ -373,6 +374,7 @@ function lineOf(
         allergens: allergens?.allergens ?? [],
         mailNote: dish?.details?.mail_note ?? '',
         pieceCents: Math.round(goods.gross_cents / goods.amount),
+        unit: dish?.details?.unit ?? DishUnit.Piece,
         amounts: rows.map((row) => amountsOfRow(row, item)),
         refundedPieces: goods.refunded_amount,
         refunded: refundedOf(rows),

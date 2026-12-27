@@ -2,7 +2,7 @@ import 'server-only';
 
 import { localizedPath } from '@minomarkt/shared/locale-path';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { FlattenedField } from 'payload';
 import * as z from 'zod';
 
@@ -280,7 +280,10 @@ async function wordsFromSettings({ fields }: TextNode): Promise<TextNode[]> {
                   format: 0,
                   mode: 'normal',
                   style: '',
-                  text: cartPeriod(await readCartDays()),
+                  text: cartPeriod(
+                      await readCartDays(),
+                      await getTranslations('common'),
+                  ),
                   type: 'text',
                   version: 1,
               },

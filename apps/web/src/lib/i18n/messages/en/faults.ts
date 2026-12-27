@@ -4,6 +4,11 @@ import type { faults as source } from '~/lib/i18n/messages/nl/faults';
 
 export const faults: Translated<typeof source> = {
     general: 'Something went wrong. Please try again.',
+    missingPart: 'This part couldn’t be loaded.',
+    outdated: 'The shop has just been updated. Reload the page and try again.',
+    reload: 'Reload the page',
     retry: 'Try again',
     title: 'Something went wrong',
+    tooSlow: 'This is taking too long. Check your internet and try again.',
+    undo: 'Undo',
 };

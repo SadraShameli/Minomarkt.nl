@@ -34,7 +34,7 @@ vi.mock('~/features/order', async () => {
     const lines = await vi.importActual<typeof OrderLines>(
         '~/features/order/order-lines',
     );
-    return { DishChoices: lines.DishChoices, unitOf: lines.unitOf };
+    return { DishChoices: lines.DishChoices };
 });
 
 const dish = { id: 'kapsalon', name: 'Kapsalon' };

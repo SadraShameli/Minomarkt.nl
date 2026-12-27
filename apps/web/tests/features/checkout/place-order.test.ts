@@ -5,6 +5,9 @@ import {
     type ShopProblem,
 } from '@minomarkt/shared/problems';
 import { WayToPay } from '@minomarkt/shared/values/order';
+import { Locale } from '@minomarkt/shared/values/locale';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -18,6 +21,9 @@ import {
 } from '~/features/checkout/place-order';
 
 import { EXAMPLE_CART } from './example-cart';
+
+const DUTCH = shopWordsIn(Locale.Dutch);
+const CHECKOUT = translatorIn(Locale.Dutch, 'checkout');
 
 const SENT = {
     agreedChanges: [],
@@ -81,8 +87,10 @@ describe('askForOrder', () => {
     });
 
     it('says to look at the bank only when paying online', () => {
-        expect(noAnswerText(WayToPay.Online)).toContain('afgeschreven');
-        expect(noAnswerText(WayToPay.Cash)).toContain('Bel ons');
+        expect(noAnswerText(WayToPay.Online, CHECKOUT)).toContain(
+            'afgeschreven',
+        );
+        expect(noAnswerText(WayToPay.Cash, CHECKOUT)).toContain('Bel ons');
     });
 });
 
@@ -115,7 +123,7 @@ describe('shownRefusal', () => {
             'email',
         ],
     ])('puts %o at its field', (problem, field) => {
-        const { faults, messages } = shownRefusal(problem);
+        const { faults, messages } = shownRefusal(problem, DUTCH);
         expect(faults.map((fault) => fault.field)).toEqual([field]);
         expect(messages).toEqual([]);
     });
@@ -132,7 +140,7 @@ describe('shownRefusal', () => {
         [BUSY, /Het is erg druk/],
         [{ code: ProblemCode.NotAllowed, values: {} }, /Er ging iets mis/],
     ])('shows %o as a message', (problem, text) => {
-        const { faults, messages } = shownRefusal(problem);
+        const { faults, messages } = shownRefusal(problem, DUTCH);
         expect(faults).toEqual([]);
         expect(messages.join(' ')).toMatch(text);
     });
@@ -151,17 +159,20 @@ describe('shownRefusal', () => {
 describe('the cart beside it', () => {
     it('names each problem once, but not a coupon that waits', () => {
         expect(
-            cartFaults({
-                ...EXAMPLE_CART,
-                problems: [
-                    { code: ProblemCode.DishOff, values: { dish: DISH } },
-                    { code: ProblemCode.DishOff, values: { dish: DISH } },
-                    {
-                        code: ProblemCode.CouponEmail,
-                        values: { address: CouponAddress.Missing, code: 'X' },
-                    },
-                ],
-            }),
+            cartFaults(
+                {
+                    ...EXAMPLE_CART,
+                    problems: [
+                        { code: ProblemCode.DishOff, values: { dish: DISH } },
+                        { code: ProblemCode.DishOff, values: { dish: DISH } },
+                        {
+                            code: ProblemCode.CouponEmail,
+                            values: { address: CouponAddress.Missing, code: 'X' },
+                        },
+                    ],
+                },
+                DUTCH,
+            ),
         ).toEqual(['Kapsalon is niet beschikbaar.']);
     });
 

@@ -1,20 +1,18 @@
-import { timeOf } from '@minomarkt/shared/dates';
+import { keptTogether } from '@minomarkt/shared/amounts';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
-import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
-export function dayAndTimeText(moment: Moment): string {
-    return `${dayWithoutYearText(moment)} om ${timeOf(new Date(moment))}`;
+export function pickupClockText(
+    { end, start }: Pick<ChosenTime, 'end' | 'start'>,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    return keptTogether(`${start}–${end}`, locale);
 }
 
-export function pickupClockText({ end, start }: ChosenTime): string {
-    return `${start}–${end}`;
-}
-
-export function pickupText(time: ChosenTime): string {
-    return `${dayWithoutYearText(time.day)}, ${pickupClockText(time)}`;
-}
-
-export function startText({ day, start }: ChosenTime): string {
-    return `${dayWithoutYearText(day)} · ${start}`;
+export function pickupText(
+    time: ChosenTime,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    return `${dayWithoutYearText(time.day, locale)}, ${pickupClockText(time, locale)}`;
 }

@@ -8,13 +8,14 @@ import {
     checkoutProblemTexts,
     ProblemPlace,
 } from '~/components/problem-text/checkout';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import type { ShopWords } from '~/components/problem-text/shop-words';
 import type { KeptCart } from '~/features/cart/cart-answer';
 import {
     measureAddPaymentInfo,
     measureCheckoutRejected,
 } from '~/features/measuring';
 import type { ChosenWay } from '~/features/order';
+import type { Translator } from '~/lib/i18n/translator';
 
 import type { CheckoutEntry } from './schema';
 
@@ -39,16 +40,6 @@ export interface ShownRefusal {
 
 const MOST_TRIES = 2;
 const REST_BEFORE_ASKING_AGAIN_MS = 2000;
-
-const POINTS_GONE =
-    'Je Mino Punten-saldo is net gewijzigd en niet toereikend voor deze korting. We hebben de korting verwijderd; controleer het totaal en rond je bestelling opnieuw af.';
-
-const NO_ANSWER_TEXTS: Readonly<Record<WayToPay, string>> = {
-    [WayToPay.Cash]:
-        'Er ging iets mis. Probeer het opnieuw. Twijfel je of je bestelling binnen is? Bel ons dan even.',
-    [WayToPay.Online]:
-        'Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw bestelt.',
-};
 
 const TIME_CODES: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.DayClosed,
@@ -93,8 +84,11 @@ export async function askForOrder<Sent, Answer extends AnyAnswer>(
     }
 }
 
-export function noAnswerText(way: WayToPay): string {
-    return NO_ANSWER_TEXTS[way];
+export function noAnswerText(
+    way: WayToPay,
+    t: Translator<'checkout'>,
+): string {
+    return t(way === WayToPay.Cash ? 'noAnswer.cash' : 'noAnswer.online');
 }
 
 export function changesTimes({ code }: ShopProblem): boolean {
@@ -105,26 +99,30 @@ function entryFieldOf(field: CheckoutField): EntryField {
     return field === CheckoutField.Time ? CheckoutField.Pickup : field;
 }
 
-export function shownRefusal(problem: ShopProblem): ShownRefusal {
+export function shownRefusal(
+    problem: ShopProblem,
+    words: ShopWords,
+): ShownRefusal {
+    const general = words.faults('general');
     if (problem.code === ProblemCode.CouponEmail) {
         return {
             faults: [
                 {
                     field: CheckoutField.Email,
-                    text: cartProblemText(problem) ?? GENERAL_FAULT,
+                    text: cartProblemText(problem, words) ?? general,
                 },
             ],
             messages: [],
         };
     }
     if (problem.code === ProblemCode.PointsTooFew) {
-        return { faults: [], messages: [POINTS_GONE] };
+        return { faults: [], messages: [words.shop('pointsGone')] };
     }
-    const texts = checkoutProblemTexts(problem);
+    const texts = checkoutProblemTexts(problem, words);
     if (texts === null) {
         return {
             faults: [],
-            messages: [cartProblemText(problem) ?? GENERAL_FAULT],
+            messages: [cartProblemText(problem, words) ?? general],
         };
     }
     return {
@@ -139,11 +137,14 @@ export function shownRefusal(problem: ShopProblem): ShownRefusal {
     };
 }
 
-export function cartFaults({
-    lines,
-    packages,
-    problems,
-}: Pick<CartView, 'lines' | 'packages' | 'problems'>): string[] {
+export function cartFaults(
+    {
+        lines,
+        packages,
+        problems,
+    }: Pick<CartView, 'lines' | 'packages' | 'problems'>,
+    words: ShopWords,
+): string[] {
     const all = [
         ...problems,
         ...lines.flatMap((line) => line.problems),
@@ -157,7 +158,7 @@ export function cartFaults({
             all
                 .filter(({ code }) => code !== ProblemCode.CouponEmail)
                 .flatMap((problem) => {
-                    const { faults, messages } = shownRefusal(problem);
+                    const { faults, messages } = shownRefusal(problem, words);
                     return [...faults.map(({ text }) => text), ...messages];
                 }),
         ),

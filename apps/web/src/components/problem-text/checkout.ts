@@ -1,3 +1,5 @@
+import { timeOf } from '@minomarkt/shared/dates';
+import { dayWithoutYearText } from '@minomarkt/shared/format';
 import {
     DetailFault,
     ProblemCode,
@@ -6,7 +8,7 @@ import {
 } from '@minomarkt/shared/problems';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 
-import { dayAndTimeText } from '~/lib/dutch';
+import type { ShopWords } from './shop-words';
 
 export const ProblemPlace = {
     Field: 'field',
@@ -45,18 +47,12 @@ type MissingDetail = ProblemValues<
     typeof ProblemCode.DetailsMissing
 >['fields'][number];
 
-const INVALID_PHONE = 'Vul een geldig telefoonnummer in.';
-const INVALID_EMAIL = 'Vul een geldig e-mailadres in.';
-const CHECK_DETAILS = 'Controleer je gegevens en probeer het opnieuw.';
-const TIME_NOT_AVAILABLE =
-    'Dit afhaalmoment is niet beschikbaar. Kies een ander tijdstip.';
-
 const TYPED_FIELDS = [
-    { field: CheckoutField.FirstName, label: 'Voornaam' },
-    { field: CheckoutField.LastName, label: 'Achternaam' },
-    { field: CheckoutField.Phone, label: 'Telefoon' },
-    { field: CheckoutField.Email, label: 'E-mailadres' },
-    { field: CheckoutField.Note, label: 'Opmerkingen' },
+    CheckoutField.FirstName,
+    CheckoutField.LastName,
+    CheckoutField.Phone,
+    CheckoutField.Email,
+    CheckoutField.Note,
 ] as const;
 
 function atField(field: CheckoutField, text: string): CheckoutProblemText {
@@ -71,141 +67,119 @@ function onPage(text: string): CheckoutProblemText {
     return { place: ProblemPlace.Page, text };
 }
 
-export function orderingOffText(reopensAt: Moment | null): string {
-    const off = 'Online bestellen staat op dit moment uit.';
+export function orderingOffText(
+    reopensAt: Moment | null,
+    { common, locale, shop }: ShopWords,
+): string {
     return reopensAt === null
-        ? off
-        : `${off} Je kunt weer bestellen vanaf ${dayAndTimeText(reopensAt)}.`;
+        ? shop('orderingOff')
+        : shop('orderingOffUntil', {
+              moment: common('dayAndTime', {
+                  day: dayWithoutYearText(reopensAt, locale),
+                  time: timeOf(new Date(reopensAt)),
+              }),
+          });
 }
 
-function invalidText(field: CheckoutField): string {
+function invalidText(
+    field: CheckoutField,
+    { common, shop }: ShopWords,
+): string {
     if (field === CheckoutField.Phone) {
-        return INVALID_PHONE;
+        return shop('validPhone');
     }
-    return field === CheckoutField.Email ? INVALID_EMAIL : CHECK_DETAILS;
+    return field === CheckoutField.Email
+        ? common('invalidEmail')
+        : shop('checkDetails');
 }
 
-function detailText(detail: MissingDetail): CheckoutProblemText {
-    const typed = TYPED_FIELDS.find(({ field }) => field === detail.field);
-    if (typed === undefined) {
-        return asMessage(CHECK_DETAILS);
+function detailText(
+    detail: MissingDetail,
+    words: ShopWords,
+): CheckoutProblemText {
+    const { shop } = words;
+    const field = TYPED_FIELDS.find((typed) => typed === detail.field);
+    if (field === undefined) {
+        return asMessage(shop('checkDetails'));
     }
-    const { field, label } = typed;
     switch (detail.fault) {
         case DetailFault.Required: {
-            return atField(field, `${label} is een verplicht veld.`);
+            return atField(field, shop(`required.${field}`));
         }
         case DetailFault.TooLong: {
-            return atField(field, `Gebruik maximaal ${detail.maximum} tekens.`);
+            return atField(field, shop('tooLong', { maximum: detail.maximum }));
         }
         case DetailFault.Invalid: {
-            return atField(field, invalidText(field));
+            return atField(field, invalidText(field, words));
         }
     }
 }
 
 export function checkoutProblemTexts(
     problem: ShopProblem,
+    words: ShopWords,
 ): readonly CheckoutProblemText[] | null {
+    const { common, shop } = words;
     switch (problem.code) {
         case ProblemCode.OrderingOff: {
-            return [asMessage(orderingOffText(problem.values.reopensAt))];
-        }
-        case ProblemCode.TotalChanged: {
             return [
-                {
-                    place: ProblemPlace.Window,
-                    text: 'Je bestelling is gewijzigd',
-                },
+                asMessage(orderingOffText(problem.values.reopensAt, words)),
             ];
         }
+        case ProblemCode.TotalChanged: {
+            return [{ place: ProblemPlace.Window, text: shop('totalChanged') }];
+        }
         case ProblemCode.CartEmpty: {
-            return [onPage('Je winkelmandje is leeg')];
+            return [onPage(shop('cartEmpty'))];
         }
         case ProblemCode.CartAlreadyOrdered: {
-            return [onPage('Je hebt deze bestelling al geplaatst.')];
+            return [onPage(shop('alreadyOrdered'))];
         }
         case ProblemCode.DetailsMissing: {
-            return problem.values.fields.map(detailText);
+            return problem.values.fields.map((detail) =>
+                detailText(detail, words),
+            );
         }
         case ProblemCode.InvalidPhone: {
-            return [atField(CheckoutField.Phone, INVALID_PHONE)];
+            return [atField(CheckoutField.Phone, shop('validPhone'))];
         }
         case ProblemCode.InvalidEmail: {
-            return [atField(CheckoutField.Email, INVALID_EMAIL)];
+            return [atField(CheckoutField.Email, common('invalidEmail'))];
         }
         case ProblemCode.PickupNotConfirmed: {
             return [
-                atField(
-                    CheckoutField.PickupConfirmed,
-                    'Bevestig dat je begrijpt dat dit een afhaalbestelling is voordat je doorgaat.',
-                ),
+                atField(CheckoutField.PickupConfirmed, shop('confirmPickup')),
             ];
         }
         case ProblemCode.TimeMissing: {
-            return [
-                atField(
-                    CheckoutField.Time,
-                    'Kies een afhaalmoment om af te ronden.',
-                ),
-            ];
+            return [atField(CheckoutField.Time, shop('timeMissing'))];
         }
         case ProblemCode.TimeFull: {
-            return [
-                atField(
-                    CheckoutField.Time,
-                    'Dit afhaalmoment is helaas net volgeboekt. Kies een ander tijdstip.',
-                ),
-            ];
+            return [atField(CheckoutField.Time, shop('timeFull'))];
         }
         case ProblemCode.TimeInvalid:
         case ProblemCode.TimeNotOffered:
         case ProblemCode.DayClosed: {
-            return [atField(CheckoutField.Time, TIME_NOT_AVAILABLE)];
+            return [atField(CheckoutField.Time, shop('timeOff'))];
         }
         case ProblemCode.PreorderOtherDay: {
-            return [
-                atField(
-                    CheckoutField.Pickup,
-                    'Je winkelmandje bevat voorbestellingen voor verschillende afhaaldagen. Plaats per afhaaldag een aparte bestelling.',
-                ),
-            ];
+            return [atField(CheckoutField.Pickup, shop('preorderDays'))];
         }
         case ProblemCode.PreorderTooLate: {
-            return [
-                asMessage(
-                    `Voorbestellen van ${problem.values.dish.name} is gesloten.`,
-                ),
-            ];
+            const { name } = problem.values.dish;
+            return [asMessage(shop('preorderClosed', { name }))];
         }
         case ProblemCode.NoTimeLeft: {
-            return [
-                atField(
-                    CheckoutField.Pickup,
-                    'Er zijn nu geen afhaaltijden. Neem contact met ons op.',
-                ),
-            ];
+            return [atField(CheckoutField.Pickup, shop('noTimes'))];
         }
         case ProblemCode.PaymentNotPossible: {
-            return [
-                onPage(
-                    'Het is niet gelukt om de betaling te starten. Probeer het opnieuw of kies een andere betaalmethode. Neem contact met ons op als het probleem blijft.',
-                ),
-            ];
+            return [onPage(shop('paymentFailed'))];
         }
         case ProblemCode.PaymentUnanswered: {
-            return [
-                onPage(
-                    'We maken je betaling klaar. Dit duurt een paar seconden.',
-                ),
-            ];
+            return [onPage(shop('paymentWaits'))];
         }
         case ProblemCode.Busy: {
-            return [
-                asMessage(
-                    'Het is erg druk. Probeer het over een paar seconden opnieuw.',
-                ),
-            ];
+            return [asMessage(shop('busy'))];
         }
         default: {
             return null;

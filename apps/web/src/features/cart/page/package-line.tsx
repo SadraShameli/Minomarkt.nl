@@ -3,6 +3,7 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Waiting, WaitingPart } from '~/components/page/waiting';
 import { Badge } from '~/components/ui/badge';
@@ -48,6 +49,7 @@ function DishInPackage({
     readonly isWaiting: boolean;
     readonly line: CartLine;
 }) {
+    const t = useTranslations('cart.line');
     const { address, name, photo, pieces, problems, totalCents } = line;
     const isGone = problems.some(({ code }) => code === ProblemCode.DishGone);
     const words = (
@@ -57,7 +59,7 @@ function DishInPackage({
                     <WaitingPart>{pieces}×</WaitingPart>
                 </Waiting>{' '}
             </span>
-            <span className="sr-only">Aantal: {pieces} </span>
+            <span className="sr-only">{t('pieces', { pieces })} </span>
             <span className={isGone ? undefined : 'link-line link-line-strong'}>
                 {unbroken(name)}
             </span>
@@ -99,6 +101,9 @@ export function PackageLine({
     readonly onRemove: () => void;
     readonly ordered: CartPackage;
 }) {
+    const t = useTranslations('cart.line');
+    const common = useTranslations('common');
+    const locale = useLocale();
     const { busyIds, store, waitsForGoods } = useCart();
     const {
         address,
@@ -124,20 +129,30 @@ export function PackageLine({
                     </h2>
                     <p className="col-span-full mt-2 flex flex-wrap items-center gap-x-space-11-12 gap-y-1.5 text-[15px] desktop:text-[17px]">
                         <span>
-                            {amountText(cartPackageItem(ordered).priceCents)}{' '}
-                            per stuk
+                            {amountText(cartPackageItem(ordered).priceCents, {
+                                locale,
+                            })}{' '}
+                            {common('price.unit.piece')}
                         </span>
                         {savingCents > 0 && (
                             <Badge className="h-[max(var(--spacing-size-28-32),1.45em)] gap-[0.3em] bg-primary-200 px-2.75 text-15-16 leading-none font-bold whitespace-nowrap desktop:px-3.5">
-                                Je bespaart{' '}
-                                <Waiting
-                                    isWaiting={isWaiting}
-                                    render={<span />}
-                                >
-                                    <WaitingPart>
-                                        {amountText(savingCents)}
-                                    </WaitingPart>
-                                </Waiting>
+                                <span>
+                                    {t.rich('saving', {
+                                        amount: amountText(savingCents, {
+                                            locale,
+                                        }),
+                                        sum: (words) => (
+                                            <Waiting
+                                                isWaiting={isWaiting}
+                                                render={<span />}
+                                            >
+                                                <WaitingPart>
+                                                    {words}
+                                                </WaitingPart>
+                                            </Waiting>
+                                        ),
+                                    })}
+                                </span>
                             </Badge>
                         )}
                     </p>
@@ -166,7 +181,7 @@ export function PackageLine({
                     }}
                     onRemove={onRemove}
                     pieces={pieces}
-                    removeText={`Verwijder pakket ${name}`}
+                    removeText={t('removePackage', { name })}
                 />
                 <LineTotal
                     cents={totalCents}

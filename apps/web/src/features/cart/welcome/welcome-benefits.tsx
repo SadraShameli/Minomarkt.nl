@@ -1,3 +1,5 @@
+import { useLocale } from 'next-intl';
+
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -18,7 +20,7 @@ interface WelcomeBenefitsProps {
 }
 
 function Benefit({ text }: { readonly text: string }) {
-    const drawing = drawingOfBenefit(text);
+    const drawing = drawingOfBenefit(text, useLocale());
 
     return (
         <Enter
