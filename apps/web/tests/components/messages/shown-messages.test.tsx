@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    askToReload,
     replaceMessages,
     showMessage,
     showMissingPart,
@@ -197,4 +198,20 @@ describe('a missing part', () => {
         }
         reload.mockRestore();
     });
+});
+
+it('asks twice before a changed choice is lost', () => {
+    const reload = vi
+        .spyOn(window.location, 'reload')
+        .mockImplementation(() => undefined);
+    askToReload('Je was intussen uitgelogd.', true);
+    askToReload('Je was intussen uitgelogd.', true);
+    pass(100);
+    expect(shown()).toEqual(['Je was intussen uitgelogd.']);
+    fireEvent.click(screen.getByRole('button', { name: 'Pagina vernieuwen' }));
+    pass(1000);
+    expect(reload).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Toch vernieuwen' }));
+    expect(reload).toHaveBeenCalledOnce();
+    reload.mockRestore();
 });

@@ -227,6 +227,7 @@ A link in a mail opens `/account/link/open` with its code under the name `inlogg
 
 - A customer signs in while a guest order is being paid: the order stays a guest order and can be added afterwards.
 - Signed out elsewhere while a form is open: nothing is saved, the text stays on the page, and signing in brings the customer back.
+- Signed out elsewhere, or the session is over, while a private page is open: the page asks the shop again when it opens, comes back into view or gets the focus, and after Back or Forward. It then closes and shows the sign-in. That goes for the account, the cart, the checkout, and the pages of an order that were opened without its key. When a field was changed, or card fields are open, nothing is reloaded: the customer reads that they were signed out and chooses when to go on. Until the answer comes the page stays, and without a connection too.
 - Mail address in capitals, or with a space: it is the same account.
 - A staff member with a customer account signs in here as a customer. That never opens the dashboard. Without a customer account, a link is not sent, and the mail says to use the staff address (P20).
 - Google sends another address than before: the connection goes by Google's number, not by the address, so the same account opens. The address of the account does not change by itself.

@@ -18,6 +18,7 @@ export const MessageSource = {
     List: 'list',
     Page: 'page',
     SavedDishes: 'saved-dishes',
+    Session: 'session',
 } as const;
 
 export type MessageSource = (typeof MessageSource)[keyof typeof MessageSource];
@@ -61,6 +62,12 @@ export function replaceMessages(
     }
     void inTurn((messages) => {
         messages.replaceMessages(source, wanted);
+    });
+}
+
+export function askToReload(text: string, isFilledIn: boolean): void {
+    void inTurn((messages) => {
+        messages.askToReload(text, isFilledIn);
     });
 }
 

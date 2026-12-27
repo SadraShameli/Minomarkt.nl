@@ -1,4 +1,9 @@
 import { PartMessages } from '~/components/part-messages';
+import {
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
+import { SessionPlace } from '~/features/account/server/session-place';
 
 import { FollowOrder } from './follow-order';
 import { type AskedOrder, privateAddress } from './order-address';
@@ -36,6 +41,11 @@ export async function OrderPage({
                     </FollowOrder>
                 )}
             </PartMessages>
+            {isShown(answer) && order?.key === null && (
+                <SessionPlace
+                    signInAddress={accountAddress(AccountSection.Orders)}
+                />
+            )}
         </main>
     );
 }

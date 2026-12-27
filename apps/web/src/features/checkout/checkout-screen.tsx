@@ -4,6 +4,7 @@ import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import { ExclamationMark } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -21,6 +22,8 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
+import { readOwnCustomer } from '~/features/account/server/own';
+import { SessionPlace } from '~/features/account/server/session-place';
 import { readCartId } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { cardSettingsOf } from '~/features/order/pay/card-settings';
@@ -29,10 +32,8 @@ import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content/page-links';
-import { readSession } from '~/server/session';
 import {
     readCurrentStatus,
-    readCustomer,
     readPickup,
     readSettings,
 } from '~/server/shop';
@@ -47,10 +48,7 @@ import { savedAddressesOf, startCollector } from './start-contact';
 type FormStart = Omit<CheckoutFormProps, 'firstCart' | 'loaded'>;
 
 async function readAccount(): Promise<MedusaCustomer | null> {
-    if ((await readSession()) === null) {
-        return null;
-    }
-    const answer = await readCustomer();
+    const answer = await readOwnCustomer();
     return isProblem(answer) ? null : answer.customer;
 }
 
@@ -244,11 +242,19 @@ export async function CheckoutScreen({
             {kept === undefined || 'code' in start ? (
                 'code' in start && <Closed problem={start} />
             ) : (
-                <CheckoutForm
-                    {...start}
-                    firstCart={kept.cart}
-                    loaded={loaded}
-                />
+                <>
+                    <SessionPlace
+                        signInAddress={accountAddress(
+                            AccountSection.Overview,
+                            AccountPlace.Checkout,
+                        )}
+                    />
+                    <CheckoutForm
+                        {...start}
+                        firstCart={kept.cart}
+                        loaded={loaded}
+                    />
+                </>
             )}
         </CheckoutPanel>
     );

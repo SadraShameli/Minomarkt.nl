@@ -22,6 +22,9 @@ vi.mock('~/blocks/product-selection/product-selection', () => ({
 vi.mock('~/components/messages/passed-messages', () => ({
     PassedMessages: () => null,
 }));
+vi.mock('~/features/account/server/session-place', () => ({
+    SessionPlace: () => null,
+}));
 vi.mock('~/features/cart/page/on-demand', () => ({ CartScreen }));
 vi.mock('~/features/cart/server/cart-cookie', () => ({
     readToldCoupons: () => Promise.resolve(['WELKOM']),

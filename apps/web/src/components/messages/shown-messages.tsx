@@ -145,17 +145,16 @@ function hasTyped(): boolean {
     return document.querySelector(TYPED_FIELD) !== null;
 }
 
-export function showMissingPart(): void {
-    const { missingPart, reload, reloadAnyway, typedIsLost } =
-        faultsIn(documentLocale());
-    const missing = { kind: MessageType.Error, text: missingPart } as const;
+export function askToReload(text: string, isFilledIn = false): void {
+    const { reload, reloadAnyway, typedIsLost } = faultsIn(documentLocale());
+    const reason = { kind: MessageType.Error, text } as const;
     const load = (): void => window.location.reload();
-    if (standing.some(({ key }) => key === keyOf(missing))) {
+    if (standing.some(({ key }) => key === keyOf(reason))) {
         return;
     }
-    put(missing, {
+    put(reason, {
         run: () => {
-            if (hasTyped()) {
+            if (isFilledIn || hasTyped()) {
                 put(
                     { kind: MessageType.Error, text: typedIsLost },
                     { run: load, text: reloadAnyway },
@@ -166,4 +165,8 @@ export function showMissingPart(): void {
         },
         text: reload,
     });
+}
+
+export function showMissingPart(): void {
+    askToReload(faultsIn(documentLocale()).missingPart);
 }
