@@ -12,10 +12,8 @@ import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { personKeys } from '~/lib/person-key';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
-import type { MessageRow } from './message-row.ts';
 import { forgetOldSendings, forgetSendings } from './notification.ts';
 import { subjectText, SubjectType } from './person-message.ts';
-import { openContent } from './saved-content.ts';
 
 const MESSAGES_AT_ONCE = 500;
 
@@ -48,38 +46,6 @@ function addressesOf({ email, phone }: ForgetReceiverInput): string[] {
     );
 }
 
-function speaksOf(
-    values: string | null,
-    addresses: readonly string[],
-): boolean {
-    if (values === null) {
-        return false;
-    }
-    const { sms, values: own } = openContent(values);
-    const content = JSON.stringify([own, sms]).toLowerCase();
-    return addresses.some((address) =>
-        content.includes(address.toLowerCase()),
-    );
-}
-
-async function readAll(
-    scope: MedusaContainer,
-    filters: Parameters<SystemService['listMessages']>[0],
-): Promise<MessageRow[]> {
-    const all: MessageRow[] = [];
-    let found = MESSAGES_AT_ONCE;
-    while (found === MESSAGES_AT_ONCE) {
-        const rows = await systemOf(scope).listMessages(filters, {
-            order: { id: 'ASC' },
-            skip: all.length,
-            take: MESSAGES_AT_ONCE,
-        });
-        all.push(...rows);
-        found = rows.length;
-    }
-    return all;
-}
-
 async function forgetPerson(
     scope: MedusaContainer,
     input: ForgetReceiverInput,
@@ -96,19 +62,22 @@ async function forgetPerson(
             subjectText({ id, type: SubjectType.Order }),
         ),
     };
-    const [own, saved] = await Promise.all([
-        readAll(scope, {
+    const rows = await systemOf(scope).listMessages(
+        {
             ...within,
-            $or: [{ person: keys }, { receiver: addresses }],
-        }),
-        readAll(scope, { ...within, values: { $ne: null } }),
-    ]);
-    const speaking = saved.filter(({ values }) =>
-        speaksOf(values, addresses),
+            $or: [
+                { person: keys },
+                { receiver: addresses },
+                { about: { $overlap: keys } },
+            ],
+        },
+        { select: ['id', 'key', 'person', 'receiver', 'state'], take: null },
     );
-    const rows = [
-        ...new Map([...own, ...speaking].map((row) => [row.id, row])).values(),
-    ];
+    const own = rows.filter(
+        ({ person, receiver }) =>
+            (person !== null && keys.includes(person)) ||
+            (receiver !== null && addresses.includes(receiver)),
+    );
     const notifications = await forgetSendings(
         scope,
         own.map(({ key }) => key),
@@ -116,6 +85,7 @@ async function forgetPerson(
     );
     await systemOf(scope).updateMessages(
         rows.map(({ id, state }) => ({
+            about: [],
             id,
             lease_until: null,
             person: null,

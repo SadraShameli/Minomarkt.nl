@@ -90,6 +90,8 @@ describe('findPeople', () => {
         const [person] = await findPeople(shop.scope, 'voorbeeld sem');
         expect(person?.customerId).toBe(accountId);
         expect(await findPeople(shop.scope, 'sem niemand')).toEqual([]);
+        const [guest] = await findPeople(shop.scope, 'example verzonnen sem');
+        expect(guest?.kind).toBe(ActorKind.Guest);
     });
 
     it('reads signs of a pattern as plain signs', async () => {

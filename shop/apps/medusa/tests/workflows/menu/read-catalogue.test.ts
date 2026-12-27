@@ -98,9 +98,10 @@ const NOTHING: StoredCatalogue = {
     packageDetails: [],
     packageItems: [],
     packages: [],
+    priceMoments: new Map(),
     priceRows: new Map(),
     prices: new Map(),
-    stars: [],
+    ratings: new Map(),
     stock: new Map(),
     terms: [],
     vatClasses: new Map(),
@@ -454,15 +455,7 @@ describe('a category', () => {
 
 describe('the last change', () => {
     const YESTERDAY = new Date('2027-02-28T12:00:00.000Z');
-    const TOMORROW = new Date('2027-03-02T12:00:00.000Z');
     const later = { ...ROW, updated_at: YESTERDAY };
-    const priceRow = {
-        created_at: LONG_AGO,
-        offer_cents: 800,
-        price_cents: 1000,
-        valid_from: LONG_AGO,
-        valid_to: null,
-    };
     const term = {
         ...later,
         id: 'cheese',
@@ -489,23 +482,11 @@ describe('the last change', () => {
     it.each<[string, object]>([
         [
             'a saved version',
-            { versionMoments: new Map([['pizza', [YESTERDAY]]]) },
+            { versionMoments: new Map([['pizza', YESTERDAY]]) },
         ],
         [
-            'an offer that began',
-            {
-                priceRows: new Map([
-                    ['pizza-variant', [{ ...priceRow, valid_from: YESTERDAY }]],
-                ]),
-            },
-        ],
-        [
-            'an offer that ended',
-            {
-                priceRows: new Map([
-                    ['pizza-variant', [{ ...priceRow, valid_to: YESTERDAY }]],
-                ]),
-            },
+            'another price',
+            { priceMoments: new Map([['pizza-variant', YESTERDAY]]) },
         ],
         [
             'a term',
@@ -527,20 +508,11 @@ describe('the last change', () => {
         expect(readOne(stored)?.updatedAt).toBe(YESTERDAY.toISOString());
     });
 
-    it('leaves out what is still to come, and the sales rank', () => {
+    it('leaves out the sales rank', () => {
         const dish = readOne({
             details: [
                 { ...makeDetails('pizza'), sales_rank: 1, updated_at: NOW },
             ],
-            priceRows: new Map([
-                [
-                    'pizza-variant',
-                    [
-                        { ...priceRow, valid_to: TOMORROW },
-                        { ...priceRow, valid_from: TOMORROW },
-                    ],
-                ],
-            ]),
         });
         expect(dish?.updatedAt).toBe(LONG_AGO.toISOString());
     });

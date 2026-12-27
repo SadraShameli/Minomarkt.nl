@@ -9,7 +9,6 @@ import type {
     Package,
     PackagePrice,
     Photo,
-    Rating,
 } from '@minomarkt/shared/shapes/catalogue';
 import type {
     Choice,
@@ -32,11 +31,10 @@ import {
 import { offerNow } from './dish-price.ts';
 import { availabilityOf, isOrderable, preorderOf } from './dish-state.ts';
 import { dishText } from './dish-text.ts';
-import { lastOf, momentsOf, priceMoments } from './last-change.ts';
+import { lastOf, momentsOf } from './last-change.ts';
 import {
     type PhotoFacts,
     readStoredCatalogue,
-    type Stars,
     type StoredCatalogue,
     type StoredCategory,
     type StoredProduct,
@@ -96,12 +94,6 @@ function photosOf({ images }: StoredProduct): Photo[] {
         .map(({ id, metadata, url }) =>
             toPhoto(metadata?.photo_id ?? id, url, metadata ?? {}),
         );
-}
-
-function ratingOf(reviews: readonly Stars[]): Rating | null {
-    const count = reviews.length;
-    const total = reviews.reduce((sum, { stars }) => sum + stars, 0);
-    return count === 0 ? null : { average: total / count, count };
 }
 
 function toChoices(
@@ -208,6 +200,10 @@ function choiceMoments(dishId: string, stored: StoredCatalogue): Date[] {
     ]);
 }
 
+function knownMoments(...moments: readonly (Date | undefined)[]): Date[] {
+    return moments.filter((moment) => moment !== undefined);
+}
+
 function relatedButtonOf(
     details: StoredCatalogue['details'][number] | undefined,
 ): Dish['relatedButton'] {
@@ -307,9 +303,7 @@ function toDish(
         hasChoices: choiceGroups.length > 0,
         onePerOrder: details?.one_per_order ?? false,
         hiddenFromList: details?.hidden ?? false,
-        rating: ratingOf(
-            stored.stars.filter(({ dishId }) => dishId === product.id),
-        ),
+        rating: stored.ratings.get(product.id) ?? null,
         position: details?.position ?? 0,
         description: product.description ?? '',
         usage: details?.usage_text ?? '',
@@ -330,8 +324,10 @@ function toDish(
         searchTitle: details?.search_title ?? '',
         searchDescription: details?.search_description ?? '',
         updatedAt: lastOf(product.updated_at, [
-            ...(stored.versionMoments.get(product.id) ?? []),
-            ...priceMoments(stored.priceRows.get(variant?.id ?? '') ?? [], now),
+            ...knownMoments(
+                stored.versionMoments.get(product.id),
+                stored.priceMoments.get(variant?.id ?? ''),
+            ),
             ...momentsOf(stored.terms.filter(({ id }) => termIds.has(id))),
             ...choiceMoments(product.id, stored),
         ]),
@@ -437,7 +433,7 @@ function toPackage(
         searchTitle: details?.search_title ?? '',
         searchDescription: details?.search_description ?? '',
         updatedAt: lastOf(product.updated_at, [
-            ...(stored.versionMoments.get(product.id) ?? []),
+            ...knownMoments(stored.versionMoments.get(product.id)),
             ...momentsOf(items),
             ...items.flatMap(
                 ({ product_id }) => dishes.get(product_id)?.updatedAt ?? [],

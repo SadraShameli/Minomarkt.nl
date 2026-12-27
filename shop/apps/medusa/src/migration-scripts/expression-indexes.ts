@@ -1,6 +1,8 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 
+import { PERSON_INDEXES } from '../workflows/customers/read/person-rows.ts';
+
 const EXPRESSION_INDEXES: readonly string[] = [
     'create extension if not exists pg_trgm',
     `create index if not exists "IDX_reservation_item_external_id_words"
@@ -22,6 +24,7 @@ const EXPRESSION_INDEXES: readonly string[] = [
         where "deleted_at" is null`,
     `create index if not exists "IDX_document_number_series"
         on "document" ("kind", "number" text_pattern_ops)`,
+    ...PERSON_INDEXES,
 ];
 
 export default async function makeExpressionIndexes({

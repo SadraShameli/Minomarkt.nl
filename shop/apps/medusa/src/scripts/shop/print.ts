@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 import { isActive, mayPrint } from '~/modules/printing/job-machine';
 import { PrintRefusal } from '~/modules/printing/refusals';
-import { printerScreen } from '~/telegram/commands/printer';
+import { printerScreen, readPrinterPage } from '~/telegram/commands/printer';
 import {
     jobText,
     REFUSAL_TEXTS,
@@ -40,7 +40,7 @@ async function statusLines(
     page: number,
 ): Promise<string[]> {
     if (order === undefined) {
-        const { sections } = printerScreen(await readPrinting(scope), page);
+        const { sections } = printerScreen(await readPrinterPage(scope, page));
         return writePlain(sections).split('\n');
     }
     const { order_id: orderId } = await findRecord(scope, order);

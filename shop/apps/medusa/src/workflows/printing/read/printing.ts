@@ -3,7 +3,6 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import {
     BookingState,
-    type JobState,
     PaymentOutcome,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -18,12 +17,8 @@ import type {
     Booking,
     PickupService,
 } from '~/modules/pickup/service';
-import {
-    isActive,
-    NEEDS_ATTENTION,
-} from '~/modules/printing/job-machine';
 import type {
-    JobRow,
+    BoardJob,
     JobsForBoard,
 } from '~/modules/printing/service';
 import { STAFF_MODULE } from '~/modules/staff/index';
@@ -159,7 +154,7 @@ async function readOrders(
 
 async function readPeople(
     scope: MedusaContainer,
-    jobs: readonly JobRow[],
+    jobs: readonly BoardJob[],
 ): Promise<ReadonlyMap<string, NamedPerson>> {
     const ids = new Set(
         jobs.flatMap(({ events }) =>
@@ -175,40 +170,18 @@ async function readPeople(
     return new Map(members.map(({ id, name }) => [id, { id, name }]));
 }
 
-async function readJobsOfOrder(
+export async function readBoard(
     scope: MedusaContainer,
-    orderId: string,
-): Promise<JobsForBoard> {
-    const jobs = await printingOf(scope).listPrintJobs(
-        { order_id: orderId },
-        {
-            order: { created_at: 'DESC', id: 'DESC' },
-            relations: ['events'],
-        },
-    );
-    return {
-        attention: jobs.filter(({ state }) => NEEDS_ATTENTION.includes(state))
-            .length,
-        jobs,
-        waiting: jobs.filter(isActive).length,
-    };
-}
-
-export async function readPrinting(
-    scope: MedusaContainer,
-    orderId: string | null = null,
-    state: JobState | null = null,
+    asked: Promise<JobsForBoard>,
 ): Promise<PrintBoard> {
     const printing = printingOf(scope);
     const [stations, settings, { vat }, found] = await Promise.all([
         printing.listPrintStations({ on: true }, { order: { name: 'ASC' } }),
         readSettings(SettingGroup.Printing),
         readSettings(SettingGroup.Company),
-        orderId === null
-            ? printing.listJobsForBoard()
-            : readJobsOfOrder(scope, orderId),
+        asked,
     ]);
-    const jobs = found.jobs.filter((job) => state === null || job.state === state);
+    const { jobs } = found;
     const [orders, people, papers] = await Promise.all([
         readOrders(scope, [...new Set(jobs.map(({ order_id }) => order_id))]),
         readPeople(scope, jobs),
@@ -216,7 +189,7 @@ export async function readPrinting(
     ]);
     const working = settingsThatWork(settings, stations);
     const paperOf = new Map(papers.map(({ id, paper }) => [id, paper]));
-    const toView = (job: JobRow): PrintJobView => ({
+    const toView = (job: BoardJob): PrintJobView => ({
         id: job.id,
         requestId: job.request_id,
         orderId: job.order_id,
@@ -255,4 +228,17 @@ export async function readPrinting(
         waiting: found.waiting,
         attention: found.attention,
     };
+}
+
+export function readPrinting(
+    scope: MedusaContainer,
+    orderId: string | null = null,
+): Promise<PrintBoard> {
+    const printing = printingOf(scope);
+    return readBoard(
+        scope,
+        orderId === null
+            ? printing.listJobsForBoard()
+            : printing.listJobsOfOrder(orderId),
+    );
 }

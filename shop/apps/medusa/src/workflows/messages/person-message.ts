@@ -11,6 +11,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import type { NewMessage } from '~/modules/system/service';
 import { type Contact, type Usable, usableOf } from './channels.ts';
+import { peopleIn } from './people-in-content.ts';
 import { sealContent } from './saved-content.ts';
 
 export const SubjectType = {
@@ -85,7 +86,7 @@ export function personMessage({
     subject,
     values,
 }: PersonMessage): NewMessage {
-    const about = {
+    const message = {
         channel,
         dueAt,
         key,
@@ -98,13 +99,15 @@ export function personMessage({
     };
     return receiver === null
         ? {
-              ...about,
+              ...message,
+              about: [],
               result: MessageResult.NoAddress,
               state: MessageState.NotNeeded,
               values: null,
           }
         : {
-              ...about,
+              ...message,
+              about: peopleIn(values, sms),
               result: null,
               state: MessageState.Open,
               values: sealContent({ shop, sms, values }),

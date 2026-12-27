@@ -21,10 +21,20 @@ const ALL_ACCOUNTS = `
     select "customer"."id" as "person" from "customer"
     where "customer"."has_account" and "customer"."deleted_at" is null`;
 
-const NAMES_OF_CUSTOMER = `concat_ws(' ', "customer"."first_name",
-    "customer"."last_name", "customer"."email", "customer"."company_name")`;
+const NAMED_IN_CUSTOMER = `("customer"."first_name" ilike ?
+    or "customer"."last_name" ilike ?
+    or "customer"."email" ilike ?
+    or "customer"."company_name" ilike ?)`;
 
-const NAMES_OF_ORDER = `concat_ws(' ', "first_name", "last_name", "email")`;
+const NAMED_IN_ORDER = `"id" in (
+    select "id" from "order"
+    where "email" ilike ? and "deleted_at" is null
+    union
+    select "order"."id" from "order_address" as "address"
+    join "order" on "order"."shipping_address_id" = "address"."id"
+        and "order"."deleted_at" is null
+    where "address"."first_name" ilike ? or "address"."last_name" ilike ?
+)`;
 
 export type FoundPerson = Pick<
     PersonForStaff,
@@ -51,40 +61,39 @@ function likeText(word: string): string {
 }
 
 function matchPeople(
-    inOrder: string,
-    inCustomer: string,
-    values: readonly string[],
+    inOrder: MatchedPeople,
+    inCustomer: MatchedPeople,
 ): MatchedPeople {
     return {
         sql: `
-            select "person" from "person_order" where ${inOrder}
+            select "person" from "person_order" where ${inOrder.sql}
             union
             select ${PERSON_OF_CUSTOMER} from "customer"
             where "customer"."deleted_at" is null
                 and ("customer"."has_account"
                     or "customer"."email" is not null)
-                and ${inCustomer}`,
-        values: [...values, ...values],
+                and ${inCustomer.sql}`,
+        values: [...inOrder.values, ...inCustomer.values],
     };
 }
 
 function matchPhone(digits: string): MatchedPeople {
-    return matchPeople(
-        `${DIGITS_OF_PHONE('"phone"')} like ?`,
-        `${DIGITS_OF_PHONE('"customer"."phone"')} like ?`,
-        [`%${digits}%`],
-    );
+    const has = (phone: string): MatchedPeople => ({
+        sql: `${DIGITS_OF_PHONE(phone)} like ?`,
+        values: [`%${digits}%`],
+    });
+    return matchPeople(has('"phone"'), has('"customer"."phone"'));
 }
 
 function matchWords(words: string): MatchedPeople {
-    const tokens = words.split(/\s+/);
-    const every = (names: string): string =>
-        tokens.map(() => `${names} ilike ?`).join(' and ');
-    return matchPeople(
-        every(NAMES_OF_ORDER),
-        every(NAMES_OF_CUSTOMER),
-        tokens.map(likeText),
-    );
+    const tokens = words.split(/\s+/).map(likeText);
+    const every = (named: string, columns: number): MatchedPeople => ({
+        sql: tokens.map(() => named).join(' and '),
+        values: tokens.flatMap((token) =>
+            Array.from({ length: columns }, () => token),
+        ),
+    });
+    return matchPeople(every(NAMED_IN_ORDER, 3), every(NAMED_IN_CUSTOMER, 4));
 }
 
 export function toFoundPerson(row: PersonRow): FoundPerson {

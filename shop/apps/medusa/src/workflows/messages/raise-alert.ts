@@ -28,6 +28,7 @@ import type { NewMessage } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { isChatAlertOn, isMessageOn } from './message-switches.ts';
 import { type OpenChat, readOpenChats } from './open-chats.ts';
+import { peopleIn } from './people-in-content.ts';
 import {
     personMessage,
     readUsable,
@@ -82,6 +83,7 @@ export function alertKey(kind: AlertKind, { event, id }: AlertSubject): string {
 
 function dashboardMessage({ key, kind, now, subject }: Alert): NewMessage {
     return {
+        about: [],
         channel: MessageChannel.Dashboard,
         dueAt: now,
         key: `${key}:${AlertPlace.Dashboard}`,
@@ -202,6 +204,7 @@ export function chatMessage({
     readonly values: unknown;
 }): NewMessage {
     return {
+        about: peopleIn(values),
         channel: MessageChannel.Telegram,
         dueAt,
         key,

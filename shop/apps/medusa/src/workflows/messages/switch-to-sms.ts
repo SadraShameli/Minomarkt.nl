@@ -14,6 +14,7 @@ import { isSmsOn } from '~/modules/system/settings/services-on';
 import { hasSmsKind, keyForKind, SMS_WITHOUT_ADDRESS } from './channels.ts';
 import { raiseSmsFailed } from './message-alerts.ts';
 import type { MessageRow } from './message-row.ts';
+import { peopleIn } from './people-in-content.ts';
 import { type SavedContent, sealContent } from './saved-content.ts';
 
 async function smsFor(
@@ -58,6 +59,7 @@ export async function switchToSms(
             id: row.id,
             result: MessageResult.NoAddress,
             state: MessageState.NotNeeded,
+            about: [],
             values: null,
         });
         return true;
@@ -72,6 +74,7 @@ export async function switchToSms(
         sent_at: null,
         service_number: null,
         state: MessageState.Open,
+        about: peopleIn(values),
         values: sealContent({ shop, sms: null, values }),
     });
     return true;

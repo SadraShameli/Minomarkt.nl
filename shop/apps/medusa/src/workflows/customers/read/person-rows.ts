@@ -18,7 +18,7 @@ export const DIGITS_OF_PHONE = (column: string): string =>
         '${COUNTRY_OR_ZERO}', ''
     )`;
 
-const EMAIL_OF_ORDER = (column: string): string =>
+export const EMAIL_OF_ORDER = (column: string): string =>
     `lower(nullif(trim(${column}), ''))`;
 
 const PERSON_ORDERS = `"person_order" as not materialized (
@@ -49,12 +49,14 @@ const NAMED = (kind: 'email' | 'order' | 'phone'): string => `
 const ORDERS_OF_MATCHED = `"candidate" as (
     select "id" from "order"
     where "customer_id" in (select "person" from "matched")
+        and "deleted_at" is null
     union
     select "id" from "order"
     where ${EMAIL_OF_ORDER('"email"')} in (${NAMED('email')})
     union
     select "order"."id" from "order_address" as "address"
     join "order" on "order"."shipping_address_id" = "address"."id"
+        and "order"."deleted_at" is null
     where ${DIGITS_OF_PHONE('"address"."phone"')} in (${NAMED('phone')})
     union ${NAMED('order')}
 )`;
@@ -234,4 +236,13 @@ export const SEARCH_INDEXES: readonly string[] = [
         on "order" ((${EMAIL_OF_ORDER('"email"')}))`,
     `create index if not exists "IDX_customer_lower_email"
         on "customer" ((lower("email")))`,
+];
+
+export const PERSON_INDEXES: readonly string[] = [
+    `create index if not exists "IDX_customer_clean_email"
+        on "customer" ((${EMAIL_OF_ORDER('"email"')}))`,
+    ...['first_name', 'last_name', 'email', 'company_name'].map(
+        (column) => `create index if not exists "IDX_customer_${column}_words"
+        on "customer" using gin ("${column}" gin_trgm_ops)`,
+    ),
 ];
