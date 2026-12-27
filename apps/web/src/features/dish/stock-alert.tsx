@@ -7,18 +7,17 @@ import { LONGEST_EMAIL } from '@minomarkt/shared/shapes/basics';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { StockAlertInput } from '@minomarkt/shared/shapes/own-dishes';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type * as z from 'zod';
 
 import { FormTextField } from '~/components/form-fields';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
+import type { Translator } from '~/lib/i18n/translator';
 
 import { submitStockAlert } from './stock-alert-action';
-
-const INVALID_EMAIL = 'Vul een geldig e-mailadres in.';
 
 const StockAlertEntry = StockAlertInput.pick({ email: true });
 type StockAlertEntry = z.infer<typeof StockAlertEntry>;
@@ -28,33 +27,39 @@ interface StockAlertProps {
     readonly isEnabled: boolean;
 }
 
-function textOfProblem({ code }: Refusal): string {
+function textOfProblem(
+    { code }: Refusal,
+    t: Translator<'common'>,
+    fault: string,
+): string {
     switch (code) {
         case ProblemCode.DetailsMissing: {
-            return INVALID_EMAIL;
+            return t('invalidEmail');
         }
         case ProblemCode.NotFound: {
-            return 'Dit gerecht is niet meer uitverkocht of staat niet meer op de site. Vernieuw de pagina.';
+            return t('stockAlert.gone');
         }
         case ProblemCode.MessageOff: {
-            return 'Je kunt nu geen melding aanvragen.';
+            return t('stockAlert.off');
         }
         case ProblemCode.TooManyAttempts: {
-            return 'Je hebt dit net al een paar keer gevraagd. Probeer het later opnieuw.';
+            return t('stockAlert.tooMany');
         }
         default: {
-            return GENERAL_FAULT;
+            return fault;
         }
     }
 }
 
 function StockAlertForm({ dishId }: { readonly dishId: string }) {
+    const t = useTranslations('common');
+    const faults = useTranslations('faults');
     const [isAsked, setIsAsked] = useState(false);
     const { formState, handleSubmit, register, setError } =
         useForm<StockAlertEntry>({
             defaultValues: { email: '' },
             resolver: zodResolver(StockAlertEntry, {
-                error: () => INVALID_EMAIL,
+                error: () => t('invalidEmail'),
             }),
         });
     const { errors, isSubmitting } = formState;
@@ -68,7 +73,7 @@ function StockAlertForm({ dishId }: { readonly dishId: string }) {
         } else if (isProblem(answer)) {
             setError(
                 'email',
-                { message: textOfProblem(answer) },
+                { message: textOfProblem(answer, t, faults('general')) },
                 { shouldFocus: true },
             );
         } else {
@@ -77,12 +82,7 @@ function StockAlertForm({ dishId }: { readonly dishId: string }) {
     }
 
     if (isAsked) {
-        return (
-            <p role="status">
-                Kijk in je e-mail. Had je deze melding nog niet, dan staat daar
-                een link om hem te bevestigen.
-            </p>
-        );
+        return <p role="status">{t('stockAlert.asked')}</p>;
     }
 
     return (
@@ -105,9 +105,9 @@ function StockAlertForm({ dishId }: { readonly dishId: string }) {
                 autoComplete="email"
                 error={errors.email?.message}
                 errorProps={{ className: 'text-primary-800' }}
-                label="Wil je een e-mail als dit gerecht er weer is?"
+                label={t('stockAlert.question')}
                 maxLength={LONGEST_EMAIL}
-                placeholder="Je e-mailadres"
+                placeholder={t('stockAlert.placeholder')}
                 type="email"
             />
             <Button
@@ -116,7 +116,7 @@ function StockAlertForm({ dishId }: { readonly dishId: string }) {
                 type="submit"
                 variant="dark"
             >
-                Mail mij
+                {t('stockAlert.send')}
             </Button>
         </form>
     );

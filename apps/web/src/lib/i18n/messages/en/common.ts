@@ -115,6 +115,7 @@ export const common: Translated<typeof source> = {
         was: 'Original price:',
     },
     stockAlert: {
+        asked: 'Check your email. If you didn’t have this alert yet, you’ll find a link there to confirm it.',
         gone: 'This dish is back in stock or no longer on our site. Please refresh the page.',
         off: 'You can’t ask for an alert right now.',
         placeholder: 'Your email address',

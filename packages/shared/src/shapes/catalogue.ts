@@ -94,6 +94,7 @@ export const Dish = DishCard.extend({
     searchTitle: z.string(),
     searchDescription: z.string(),
     updatedAt: Moment,
+    textIsIngredients: z.boolean().default(false),
 });
 export type Dish = z.infer<typeof Dish>;
 

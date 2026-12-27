@@ -2,6 +2,7 @@
 
 import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { OrderPageLink } from '~/components/page/order-page-link';
@@ -33,7 +34,8 @@ export function WindowFoot({
     pieces,
     submitText,
 }: WindowFootProps) {
-    const totalCents = pieceCents * pieces;
+    const locale = useLocale();
+    const total = amountText(pieceCents * pieces, { locale });
 
     return (
         <>
@@ -50,28 +52,31 @@ export function WindowFoot({
             >
                 <span>{submitText}</span>
                 <span className="font-extrabold tabular-nums">
-                    <GlidingNumber>{amountText(totalCents)}</GlidingNumber>
+                    <GlidingNumber>{total}</GlidingNumber>
                 </span>
             </Button>
             <p aria-live="polite" className="sr-only">
-                {amountText(totalCents)}
+                {total}
             </p>
         </>
     );
 }
 
 export function ClosedFoot({ reason, totalCents }: ClosedFootProps) {
+    const t = useTranslations('common');
+    const locale = useLocale();
+
     return (
         <div className="flex flex-auto flex-wrap items-center justify-between gap-x-space-16-20 gap-y-2">
             <p className="min-w-0 text-15-16 leading-[1.1] font-semibold">
                 {reason}
                 {totalCents !== null && (
                     <span className="block text-[24px] font-extrabold tracking-[-0.02em] tabular-nums desktop:text-30-36">
-                        {amountText(totalCents)}
+                        {amountText(totalCents, { locale })}
                     </span>
                 )}
             </p>
-            <OrderPageLink size="bar">Bekijk alle gerechten</OrderPageLink>
+            <OrderPageLink size="bar">{t('allDishes')}</OrderPageLink>
         </div>
     );
 }
