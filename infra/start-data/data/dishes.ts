@@ -69,7 +69,7 @@ export type Dish = {
     availability: Availability;
     isHidden: boolean;
     isPackaged: boolean | null;
-    depositCents: number | null;
+    depositCents: 15 | 25 | null;
     preorder: { pickupInDays: number; orderUntil: Moment } | null;
     terms: readonly TermKey[];
     areAllergensChecked: boolean;

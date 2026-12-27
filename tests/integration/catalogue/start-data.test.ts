@@ -24,10 +24,9 @@ import loadCatalogue from '@minomarkt/medusa/src/start-data/020-catalogue';
 import loadCustomers from '@minomarkt/medusa/src/start-data/030-customers';
 import loadStaff from '@minomarkt/medusa/src/start-data/040-staff';
 import loadSettings from '@minomarkt/medusa/src/start-data/045-settings';
-import loadTerms from '@minomarkt/medusa/src/start-data/110-terms';
 import loadChoices from '@minomarkt/medusa/src/start-data/120-choices';
 import loadPackages from '@minomarkt/medusa/src/start-data/130-packages';
-import loadDishDetails from '@minomarkt/medusa/src/start-data/140-dish-details';
+import loadOffers from '@minomarkt/medusa/src/start-data/140-offers';
 import loadCoupons from '@minomarkt/medusa/src/start-data/145-coupons';
 import { readCouponRows } from '@minomarkt/medusa/src/workflows/customers/read/coupon-rows';
 import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
@@ -45,10 +44,9 @@ const LOADERS = [
     loadCustomers,
     loadStaff,
     loadSettings,
-    loadTerms,
     loadChoices,
     loadPackages,
-    loadDishDetails,
+    loadOffers,
     loadCoupons,
 ];
 

@@ -5,16 +5,20 @@ import {
     type Customer,
     customers,
 } from '@minomarkt/infra/start-data/data/customers';
+import { ActorKind } from '@minomarkt/shared/values/people';
 
 import { PEOPLE_MODULE } from '../modules/people';
 import type { PeopleService } from '../modules/people/service';
-import { readDishIds } from './example-shop';
+import { saveAllergens } from '../workflows/menu/save-allergens';
+import { pick, readDishIds, readTermIds } from './example-shop';
 import { Account, ensureSignIn, readPassword } from './sign-in';
 
 type Container = ExecArgs['container'];
 
 const PASSWORD_SETTING = 'LOCAL_CUSTOMER_PASSWORD';
-const CONSENT_TEXT = 'Ja, stuur mij de nieuwsbrief van de proefkeuken.';
+const NEWSLETTER_TEXT = 'Ja, stuur mij de nieuwsbrief van de proefkeuken.';
+const ALLERGENS_TEXT =
+    'Ja, bewaar mijn allergenen. Dit zijn verzonnen gegevens van de proefkeuken.';
 
 async function ensureCustomer(
     container: Container,
@@ -72,10 +76,35 @@ async function ensureProfile(
         customer_id: customerId,
         newsletter_consent: customer.wantsNewsletter,
         newsletter_consent_at: customer.wantsNewsletter ? new Date() : null,
-        newsletter_consent_text: customer.wantsNewsletter ? CONSENT_TEXT : null,
+        newsletter_consent_text: customer.wantsNewsletter
+            ? NEWSLETTER_TEXT
+            : null,
         preferred_pickup_time: customer.preferredPickupTime,
         refused_measuring: customer.refusesMeasuring,
     });
+}
+
+async function ensureAvoidedAllergens(
+    container: Container,
+    service: PeopleService,
+    customerId: string,
+    allergenIds: string[],
+): Promise<void> {
+    const [profile] = await service.listCustomerProfiles({
+        customer_id: customerId,
+    });
+    if (allergenIds.length > 0 && (profile?.allergens ?? null) === null) {
+        await saveAllergens(container).run({
+            input: {
+                actor: { customerId, kind: ActorKind.Customer },
+                wish: {
+                    allergenIds,
+                    consent: true,
+                    consentText: ALLERGENS_TEXT,
+                },
+            },
+        });
+    }
 }
 
 async function ensureSavedDishes(
@@ -100,6 +129,7 @@ export default async function loadCustomers({
         { allowUnregistered: true },
     );
     const dishIds = await readDishIds(container);
+    const termIds = await readTermIds(container);
     for (const customer of customers) {
         const id = await ensureCustomer(container, customer);
         if (customer.hasPassword) {
@@ -112,6 +142,12 @@ export default async function loadCustomers({
         }
         if (service) {
             await ensureProfile(service, id, customer);
+            await ensureAvoidedAllergens(
+                container,
+                service,
+                id,
+                pick(termIds, customer.avoidedAllergens),
+            );
             await ensureSavedDishes(
                 service,
                 id,

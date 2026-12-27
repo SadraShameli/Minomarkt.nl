@@ -1,57 +1,62 @@
 import {
-    createInventoryLevelsWorkflow,
     createProductCategoriesWorkflow,
-    createProductsWorkflow,
     createProductTagsWorkflow,
+    updateProductCategoriesWorkflow,
 } from '@medusajs/core-flows';
 import type { ExecArgs } from '@medusajs/framework/types';
-import {
-    ContainerRegistrationKeys,
-    Modules,
-    ProductStatus,
-} from '@medusajs/framework/utils';
+import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { Availability } from '@minomarkt/infra/start-data/data/choices';
 import {
     categories,
     type CategoryKey,
     type Dish,
     dishes,
-    type DishKey,
     PublishState,
     type TagKey,
     tags,
 } from '@minomarkt/infra/start-data/data/dishes';
-import { toEuros } from '@minomarkt/money';
-import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
-import { VatClass } from '@minomarkt/shared/values/order';
-import { z } from 'zod';
+import type { PhotoKey } from '@minomarkt/infra/start-data/data/photos';
+import { type TermKey, terms } from '@minomarkt/infra/start-data/data/terms';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
 
-import { DISH_MODULE } from '../modules/dish';
-import type { DishService } from '../modules/dish/service';
-import { dateOf, pick, readDishIds } from './example-shop';
+import { AvailabilityState } from '../workflows/catalogue/availability';
+import { readLastVersionId } from '../workflows/catalogue/read-version';
+import { saveDish } from '../workflows/catalogue/save-dish';
+import { saveTerm } from '../workflows/catalogue/save-term';
+import type { DishChange } from '../workflows/catalogue/schemas';
+import { setAvailability } from '../workflows/catalogue/set-availability';
+import { setDishStock } from '../workflows/catalogue/set-dish-stock';
+import { readDishContent } from '../workflows/catalogue/write-version';
+import {
+    dateOf,
+    type KnownPhoto,
+    newAct,
+    pick,
+    readDishIds,
+    readPhotos,
+    readTermIds,
+} from './example-shop';
 
 type Container = ExecArgs['container'];
+type Photos = ReadonlyMap<PhotoKey, KnownPhoto>;
 
-const ONLY_OPTION = 'Uitvoering';
-const ONLY_VALUE = 'Standaard';
-const MIDNIGHT = '00:00';
+const FIRST_OLD_NUMBER = 1001;
 
 const PRODUCT_STATES = {
     [PublishState.Draft]: ProductStatus.DRAFT,
     [PublishState.Published]: ProductStatus.PUBLISHED,
 } as const satisfies Record<PublishState, ProductStatus>;
 
-const ProductsFound = z.array(
-    z.object({
-        id: z.string(),
-        shipping_profile: z.object({ id: z.string() }).nullish(),
-    }),
-);
+const SWITCHES = {
+    [Availability.Off]: AvailabilityState.Off,
+    [Availability.OffUntilTomorrow]: AvailabilityState.OffUntilTomorrow,
+    [Availability.On]: AvailabilityState.On,
+} as const satisfies Record<Availability, AvailabilityState>;
 
 interface Places {
     readonly categoryIds: ReadonlyMap<CategoryKey, string>;
-    readonly salesChannelId: string;
     readonly tagIds: ReadonlyMap<TagKey, string>;
+    readonly termIds: ReadonlyMap<TermKey, string>;
 }
 
 async function ensureCategories(
@@ -77,6 +82,7 @@ async function ensureCategories(
                     metadata: {
                         hidden_places: category.hiddenPlaces,
                         home_name: category.homeName,
+                        home_name_of: category.homeName && category.name,
                         home_position: category.homePosition,
                         kind: category.kind,
                         search_description: category.searchDescription,
@@ -95,6 +101,36 @@ async function ensureCategories(
             return id ? [[key, id] as const] : [];
         }),
     );
+}
+
+async function ensureCategoryPhotos(
+    container: Container,
+    photos: Photos,
+): Promise<void> {
+    const rows = await container
+        .resolve(Modules.PRODUCT)
+        .listProductCategories(
+            { handle: categories.map(({ address }) => address) },
+            { select: ['handle', 'id', 'metadata'], take: categories.length },
+        );
+    for (const { address, photo: key } of categories) {
+        const row = rows.find(({ handle }) => handle === address);
+        const photo = key && photos.get(key);
+        if (row && photo && !row.metadata?.photo_id) {
+            await updateProductCategoriesWorkflow(container).run({
+                input: {
+                    selector: { id: row.id },
+                    update: {
+                        metadata: {
+                            ...row.metadata,
+                            photo_address: photo.address,
+                            photo_id: photo.photo_id,
+                        },
+                    },
+                },
+            });
+        }
+    }
 }
 
 async function ensureTags(
@@ -125,98 +161,41 @@ async function ensureTags(
     );
 }
 
-async function readSalesChannel(container: Container): Promise<string> {
-    const [store] = await container.resolve(Modules.STORE).listStores();
-    const id = store?.default_sales_channel_id;
-    if (!id) {
-        throw new Error('The shop has no sales channel');
-    }
-    return id;
-}
-
-const FIRST_OLD_NUMBER = 1001;
-
-function describeProduct(dish: (typeof dishes)[number], places: Places) {
-    return {
-        category_ids: pick(places.categoryIds, dish.categories),
-        description: dish.text,
-        handle: dish.address,
-        metadata: {
-            google_id: String(FIRST_OLD_NUMBER + dishes.indexOf(dish)),
-        },
-        options: [{ title: ONLY_OPTION, values: [ONLY_VALUE] }],
-        sales_channels: [{ id: places.salesChannelId }],
-        status: PRODUCT_STATES[dish.state],
-        subtitle: dish.shortText,
-        tag_ids: pick(places.tagIds, dish.tags),
-        title: dish.name,
-        variants: [
-            {
-                allow_backorder: dish.allowBackorder,
-                manage_inventory: dish.stock !== null,
-                options: { [ONLY_OPTION]: ONLY_VALUE },
-                prices: [
-                    {
-                        amount: Number(toEuros(dish.priceCents)),
-                        currency_code: 'eur',
-                    },
-                ],
-                sku: dish.number,
-                title: dish.name,
-                weight: dish.weightGrams ?? undefined,
-            },
-        ],
-    };
-}
-
-async function ensureDishes(
-    container: Container,
-    places: Places,
-): Promise<void> {
-    const known = await container
-        .resolve(Modules.PRODUCT)
-        .listProducts(
-            { handle: dishes.map(({ address }) => address) },
-            { select: ['handle'], take: dishes.length },
-        );
-    const handles = new Set(known.map(({ handle }) => handle));
-    const missing = dishes.filter(({ address }) => !handles.has(address));
-    if (missing.length > 0) {
-        await createProductsWorkflow(container).run({
+async function ensureTerms(container: Container): Promise<void> {
+    const known = await readTermIds(container);
+    const missing = terms.filter(({ key }) => !known.has(key));
+    for (const term of missing) {
+        const { address, description, kind, name, position } = term;
+        await saveTerm(container).run({
             input: {
-                products: missing.map((dish) => describeProduct(dish, places)),
+                ...newAct(),
+                target: { kind, termId: null },
+                wanted: { address, description, name, position },
             },
         });
     }
 }
 
-function describeDetails(
-    dish: Dish,
-    position: number,
-    dishIds: ReadonlyMap<DishKey, string>,
-    now: Date,
-) {
-    const today = dayOf(now);
+function photosOf({ photos: keys }: Dish, photos: Photos): KnownPhoto[] {
+    return keys.flatMap((key) => photos.get(key) ?? []);
+}
+
+function describeDetails(dish: Dish): DishChange['details'] {
     return {
-        allergens_checked_at: dish.areAllergensChecked ? now : null,
-        available: dish.availability !== Availability.Off,
         deposit_cents: dish.depositCents ?? 0,
-        extras: pick(dishIds, dish.extras),
         hidden: dish.isHidden,
         low_stock_at: dish.lowStockAt,
         mail_note: dish.noteInMail || null,
-        off_until:
-            dish.availability === Availability.OffUntilTomorrow
-                ? momentOf(addDays(today, 1), MIDNIGHT)
-                : null,
         one_per_order: dish.isOncePerOrder,
-        order_until: dish.preorder ? dateOf(dish.preorder.orderUntil) : null,
-        packaged: dish.isPackaged,
-        position,
-        preorder_day: dish.preorder
-            ? addDays(today, dish.preorder.pickupInDays)
+        order_until: dish.preorder
+            ? dateOf(dish.preorder.orderUntil).toISOString()
             : null,
-        publish_at: dish.publishAt ? dateOf(dish.publishAt) : null,
+        packaged: dish.isPackaged,
+        position: dishes.findIndex(({ key }) => key === dish.key),
+        preorder_day: dish.preorder
+            ? addDays(dayOf(new Date()), dish.preorder.pickupInDays)
+            : null,
+        publish_at: dish.publishAt && dateOf(dish.publishAt).toISOString(),
         related_address: dish.related?.button.address ?? null,
         related_button: dish.related?.button.text ?? null,
         related_new_tab: dish.related?.button.opensNewTab ?? false,
@@ -229,156 +208,126 @@ function describeDetails(
     };
 }
 
-async function ensureDetails(
-    container: Container,
-    dishIds: ReadonlyMap<DishKey, string>,
-): Promise<void> {
-    const service = container.resolve<DishService>(DISH_MODULE);
-    const known = await service.listDishDetails(
-        { product_id: [...dishIds.values()] },
-        { select: ['id', 'product_id'], take: dishes.length },
-    );
-    const withDetails = new Set(known.map((row) => row.product_id));
-    const now = new Date();
-    await service.createDishDetails(
-        dishes.flatMap((dish, position) => {
-            const id = dishIds.get(dish.key);
-            return id === undefined || withDetails.has(id)
-                ? []
-                : [
-                      {
-                          ...describeDetails(dish, position, dishIds, now),
-                          product_id: id,
-                      },
-                  ];
-        }),
-    );
+function describeDish(dish: Dish, places: Places, photos: Photos): DishChange {
+    return {
+        allergens_checked: dish.areAllergensChecked,
+        allow_backorder: dish.allowBackorder,
+        category_ids: pick(places.categoryIds, dish.categories),
+        description: dish.text || null,
+        details: describeDetails(dish),
+        handle: dish.address,
+        photos: photosOf(dish, photos),
+        price_cents: dish.priceCents,
+        product_number: dish.number,
+        status: PRODUCT_STATES[dish.state],
+        subtitle: dish.shortText,
+        tag_ids: pick(places.tagIds, dish.tags),
+        term_ids: pick(places.termIds, dish.terms),
+        title: dish.name,
+        ...(dish.vat !== null && { vat_class: dish.vat }),
+        weight: dish.weightGrams,
+    };
 }
 
-async function ensureVat(
+async function makeDish(
     container: Container,
-    dishIds: ReadonlyMap<DishKey, string>,
+    dish: Dish,
+    change: DishChange,
 ): Promise<void> {
-    const service = container.resolve(Modules.TAX);
-    const rates = await service.listTaxRates({
-        code: Object.values(VatClass),
+    const { result } = await saveDish(container).run({
+        input: { ...newAct(), change, productId: null, version: null },
     });
-    const known = await service.listTaxRateRules(
-        { reference_id: [...dishIds.values()] },
-        { take: dishes.length },
-    );
-    const withVat = new Set(known.map((rule) => rule.reference_id));
-    const missing = dishes.flatMap(({ key, vat }) => {
-        const id = dishIds.get(key);
-        const rate = rates.find(({ code }) => code === vat);
-        return id === undefined || rate === undefined || withVat.has(id)
-            ? []
-            : [
-                  {
-                      reference: 'product',
-                      reference_id: id,
-                      tax_rate_id: rate.id,
-                  },
-              ];
-    });
-    if (missing.length > 0) {
-        await service.createTaxRateRules(missing);
-    }
-}
-
-async function ensureShippingProfile(
-    container: Container,
-    shippingProfileId: string,
-): Promise<void> {
-    const { data: products } = await container
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'product',
-            fields: ['id', 'shipping_profile.id'],
-            filters: { handle: dishes.map(({ address }) => address) },
-        });
-    const missing = ProductsFound.parse(products).filter(
-        ({ shipping_profile: profile }) => !profile,
-    );
-    if (missing.length > 0) {
-        await container.resolve(ContainerRegistrationKeys.LINK).create(
-            missing.map(({ id }) => ({
-                [Modules.PRODUCT]: { product_id: id },
-                [Modules.FULFILLMENT]: {
-                    shipping_profile_id: shippingProfileId,
+    const { productId } = result;
+    const oldNumber =
+        FIRST_OLD_NUMBER + dishes.findIndex(({ key }) => key === dish.key);
+    await container
+        .resolve(Modules.PRODUCT)
+        .updateProducts(productId, { metadata: { google_id: `${oldNumber}` } });
+    if (dish.stock !== null) {
+        await setDishStock(container).run({
+            input: {
+                ...newAct(),
+                productId,
+                stock: {
+                    number: dish.stock,
+                    version: await readLastVersionId(container, productId),
                 },
-            })),
-        );
+            },
+        });
+    }
+    if (dish.availability !== Availability.On) {
+        await setAvailability(container).run({
+            input: {
+                ...newAct(),
+                id: productId,
+                seen: AvailabilityState.On,
+                wanted: SWITCHES[dish.availability],
+            },
+        });
     }
 }
 
-async function ensureStock(
+async function changeDish(
     container: Container,
-    locationId: string,
+    productId: string,
+    change: DishChange,
 ): Promise<void> {
-    const counted = dishes.flatMap(({ number, stock }) =>
-        stock === null ? [] : [{ number, stock }],
-    );
-    const inventory = container.resolve(Modules.INVENTORY);
-    const items = await inventory.listInventoryItems(
-        { sku: counted.map(({ number }) => number) },
-        { take: counted.length },
-    );
-    const levels = await inventory.listInventoryLevels(
-        {
-            inventory_item_id: items.map(({ id }) => id),
-            location_id: locationId,
+    await saveDish(container).run({
+        input: {
+            ...newAct(),
+            change,
+            productId,
+            version: await readLastVersionId(container, productId),
         },
-        { take: counted.length },
-    );
-    const known = new Set(levels.map(({ inventory_item_id: id }) => id));
-    const missing = items.flatMap(({ id, sku }) => {
-        const dish = counted.find(({ number }) => number === sku);
-        return dish && !known.has(id)
-            ? [
-                  {
-                      inventory_item_id: id,
-                      location_id: locationId,
-                      stocked_quantity: dish.stock,
-                  },
-              ]
-            : [];
     });
-    if (missing.length > 0) {
-        await createInventoryLevelsWorkflow(container).run({
-            input: { inventory_levels: missing },
-        });
+}
+
+async function ensureDishes(
+    container: Container,
+    places: Places,
+    photos: Photos,
+): Promise<void> {
+    const known = await readDishIds(container);
+    for (const dish of dishes) {
+        const productId = known.get(dish.key);
+        if (productId === undefined) {
+            await makeDish(container, dish, describeDish(dish, places, photos));
+            continue;
+        }
+        const wanted = photosOf(dish, photos);
+        const stored = await readDishContent(container, productId);
+        if (stored.photos.length === 0 && wanted.length > 0) {
+            await changeDish(container, productId, { photos: wanted });
+        }
+    }
+}
+
+async function ensureExtras(container: Container): Promise<void> {
+    const dishIds = await readDishIds(container);
+    for (const { extras: keys, key } of dishes) {
+        const productId = dishIds.get(key);
+        const extras = pick(dishIds, keys);
+        if (productId === undefined || extras.length === 0) {
+            continue;
+        }
+        const { details } = await readDishContent(container, productId);
+        if (details?.extras.length === 0) {
+            await changeDish(container, productId, { details: { extras } });
+        }
     }
 }
 
 export default async function loadCatalogue({
     container,
 }: ExecArgs): Promise<void> {
-    const [shippingProfile] = await container
-        .resolve(Modules.FULFILLMENT)
-        .listShippingProfiles();
-    const [location] = await container
-        .resolve(Modules.STOCK_LOCATION)
-        .listStockLocations({});
-    await ensureDishes(container, {
+    const photos = await readPhotos(container);
+    await ensureTerms(container);
+    const places = {
         categoryIds: await ensureCategories(container),
-        salesChannelId: await readSalesChannel(container),
         tagIds: await ensureTags(container),
-    });
-    const dishIds = await readDishIds(container);
-    await ensureDetails(container, dishIds);
-    await ensureVat(container, dishIds);
-    if (shippingProfile) {
-        await ensureShippingProfile(container, shippingProfile.id);
-    }
-    if (location) {
-        await ensureStock(container, location.id);
-    }
-    if (!location || !shippingProfile) {
-        container
-            .resolve(ContainerRegistrationKeys.LOGGER)
-            .warn(
-                'Overgeslagen: voorraad en afhalen, want shop-base.ts is er nog niet',
-            );
-    }
+        termIds: await readTermIds(container),
+    };
+    await ensureCategoryPhotos(container, photos);
+    await ensureDishes(container, places, photos);
+    await ensureExtras(container);
 }
