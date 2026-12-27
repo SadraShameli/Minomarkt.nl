@@ -372,26 +372,13 @@ const status = {
 
 const system = {
     away: 'De winkel start nu opnieuw. Dit scherm kijkt vanzelf weer.',
-    back: '{{program}} is terug.',
     emptied: 'De site is geleegd en toont nu alles opnieuw.',
-    missing:
-        '{{program}} is na 5 minuten nog niet terug. De andere onderdelen blijven aan. Kijk op de server.',
-    programs: {
-        medusa: 'Dashboard en bestellingen',
-        web: 'Site',
-        worker: 'Berichten en taken',
-    },
-    ready: 'Alles is opnieuw gestart.',
     refresh: 'Site opnieuw laden',
     refreshExplanation:
         'Zie je op de site nog iets ouds? Dan maakt de site alle pagina’s opnieuw.',
-    restart: 'Winkel opnieuw starten',
-    restartExplanation:
-        'Nodig na een nieuw Sentry-adres of nieuwe sleutels voor inloggen met Google.',
     title: 'Onderhoud',
     unanswered:
         'De site gaf geen antwoord en is niet geleegd. Probeer het zo nog eens.',
-    waiting: '{{program}} is nog niet opnieuw gestart.',
 };
 
 const log = {

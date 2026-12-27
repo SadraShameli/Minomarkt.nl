@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('error reports', () => {
-    it('offer the restart for another server address', async () => {
+    it('say that another server address needs a restart', async () => {
         await showGroup(SettingGroup.Errors);
         expect(screen.queryByText(RESTART)).toBeNull();
         fill(
@@ -26,9 +26,6 @@ describe('error reports', () => {
             'https://key@errors.example.test/1',
         );
         expect(screen.getByText(RESTART)).toBeTruthy();
-        expect(
-            screen.getByRole('button', { name: 'system.restart' }),
-        ).toHaveProperty('type', 'button');
         expect(await savedBody()).toMatchObject({
             content: { serverDsn: 'https://key@errors.example.test/1' },
         });

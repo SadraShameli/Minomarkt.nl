@@ -43,12 +43,7 @@ const MACHINE_PATHS = [
     '/store',
     '/wp-json',
 ];
-const SKIPPED_PATHS = [
-    '/_next',
-    '/health',
-    '/internal/alive',
-    '/internal/state',
-];
+const SKIPPED_PATHS = ['/_next', '/health', '/robots.txt'];
 
 export interface MeasuringPlace {
     readonly folder: string;

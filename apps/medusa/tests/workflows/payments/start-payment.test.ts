@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import {
     PaymentOutcome,
     PaymentState,

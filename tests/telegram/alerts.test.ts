@@ -17,7 +17,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { FORUM_CHAT } from './pretend/server.ts';
+import { FORUM_CHAT } from '../fakes/telegram/server.ts';
 import {
     READY_CHAT,
     soon,

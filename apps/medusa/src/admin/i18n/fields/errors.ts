@@ -39,6 +39,7 @@ export const errors = {
         },
     },
     notices: {
-        restart: 'Sla het nieuwe adres op en start de winkel daarna opnieuw.',
+        restart:
+            'Het nieuwe adres telt pas als de winkel in Dokploy opnieuw is gestart.',
     },
 };

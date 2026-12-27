@@ -162,7 +162,7 @@ describe('what is open', () => {
         ['GET', '/store/products/prod_1', Access.Site],
         ['GET', '/store/customers/me', Access.Customer],
         ['DELETE', '/store/customers/me/addresses/one', Access.Customer],
-        ['GET', '/internal/state', Access.Site],
+        ['GET', '/internal/photos', Access.Site],
         ['GET', '/store/shop/pickup', Access.GuestOrCustomer],
         ['GET', '/health', Access.Open],
     ])('%s %s for %s', (method, address, role) => {

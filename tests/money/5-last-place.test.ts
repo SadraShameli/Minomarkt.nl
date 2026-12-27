@@ -1,6 +1,6 @@
 import { Modules } from '@medusajs/framework/utils';
 import { addToCartWorkflow } from '@medusajs/medusa/core-flows';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';

@@ -1,4 +1,3 @@
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
@@ -7,7 +6,6 @@ const AT_ONCE_MS = 5000;
 
 test(
     'a change is on the site at the next visit',
-    { tag: FlowTag.EverydayChanges },
     async ({ content, newVisitor }) => {
         const [before, after] = [ownName('Oude kop'), ownName('Nieuwe kop')];
         const { address, id } = await content.make('pages', {

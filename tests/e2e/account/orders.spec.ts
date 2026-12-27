@@ -1,6 +1,5 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 
 import { OrderSteps } from '../menu/order-steps.ts';
@@ -193,7 +192,6 @@ test("4.4 somebody else's order looks the same as none", async ({
 
 test(
     '4.5 ordering again adds to the cart and names what is missing',
-    { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
         const order = theOnly(
             await ordersOfNewCustomer(account, page, orders, [

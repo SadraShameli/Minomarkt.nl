@@ -64,7 +64,7 @@ export class ConnectorConfig {
         }
         const site = new URL(values.site);
         if (
-            site.protocol !== 'https:' ||
+            (site.protocol !== 'https:' && site.hostname !== 'localhost') ||
             site.username ||
             site.password ||
             site.search ||

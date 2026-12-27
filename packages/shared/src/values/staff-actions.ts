@@ -1,7 +1,6 @@
 export const StaffAction = {
     AvailabilitySet: 'availability.set',
     SystemRefresh: 'system.refresh',
-    SystemRestart: 'system.restart',
     JobRun: 'job.run',
     TelegramCommands: 'telegram.commands',
     TelegramConnect: 'telegram.connect',

@@ -1,5 +1,5 @@
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { endUnpaidOrders } from '@minomarkt/medusa/src/jobs/end-unpaid';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';

@@ -1,9 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { PageAction } from '@minomarkt/infra/local/mollie/page';
+import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
 import {
     PaymentChoice,
     RefundAnswer as MollieRefundAnswer,
-} from '@minomarkt/infra/local/mollie/store';
+} from '@minomarkt/tests/fakes/mollie/store';
 import {
     PaymentAnswer,
     RefundAnswer,

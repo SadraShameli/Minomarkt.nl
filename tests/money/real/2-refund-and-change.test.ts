@@ -1,4 +1,4 @@
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { makeReady } from '@minomarkt/medusa/src/workflows/orders/make-ready';
 import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-preparing';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';

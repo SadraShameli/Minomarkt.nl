@@ -1,6 +1,5 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
 import { AccountPage } from '../account/account-page.ts';
@@ -34,7 +33,6 @@ async function startMember(
 
 test(
     '4.5 points are exchanged, seen in the checkout and taken off',
-    { tag: FlowTag.LowerPrices },
     async ({ messages, newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
         const steps = await startMember(page, messages, owner, 80);
@@ -61,7 +59,6 @@ test(
 
 test(
     '4.4 points go with a package and a code, not with one that stands alone',
-    { tag: FlowTag.LowerPrices },
     async ({ messages, newVisitor, page, request }) => {
         const owner = await signInAs(Role.Owner, { newVisitor, request });
         const code = await makeCoupon(owner.page);

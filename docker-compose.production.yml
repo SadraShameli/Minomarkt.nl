@@ -11,111 +11,80 @@ x-service-defaults: &service-defaults
             max-size: '10m'
             max-file: '3'
 
-x-once: &once
-    restart: 'no'
-    healthcheck:
-        disable: true
+x-build: &build
+    context: .
+    args:
+        SENTRY_ORG: ${SENTRY_ORG:-}
+        SENTRY_PROJECT: ${SENTRY_PROJECT:-}
+    secrets:
+        - SENTRY_AUTH_TOKEN
 
-x-shop: &shop
+x-app: &app
     <<: *service-defaults
-    build:
-        context: .
-        dockerfile: infra/docker/shop.Dockerfile
-        args:
-            SENTRY_ORG: ${SENTRY_ORGANIZATION:-}
-            SENTRY_PROJECT: ${SENTRY_PROJECT:-}
-        secrets:
-            - SENTRY_AUTH_TOKEN
-    image: localhost/minomarkt/shop:current
     init: true
     cap_drop:
         - ALL
 
-x-shared-settings: &shared-settings
-    BUN_CONFIG_DNS_TIME_TO_LIVE_SECONDS: '5'
-    REDIS_URL: redis://default:${REDIS_PASSWORD:?set a password of letters and digits only}@redis:6379
-    SHOP_MODE: ${SHOP_MODE:?set test or live}
-    SITE_KEY: ${SITE_KEY:?set a random secret of at least 32 characters}
-    SITE_URL: http://web:3000
-    TZ: UTC
+x-medusa: &medusa
+    <<: *app
+    build:
+        <<: *build
+        target: medusa
+    image: localhost/minomarkt/medusa:current
 
-x-program-settings: &program-settings
+x-app-environment: &app-environment
     ALTCHA_SECRET: ${ALTCHA_SECRET:?set a random secret of at least 32 characters}
     DASHBOARD_ADDRESS: https://${DASHBOARD_HOST:?set the host name for staff, such as staff.example.org}
     MEASUREMENTS_FOLDER: /measurements
+    REDIS_URL: redis://redis:6379
     RENDER_URL: http://render:4000
+    SHOP_MODE: ${SHOP_MODE:?set test or live}
     SITE_ADDRESS: https://${SITE_HOST:?set the public host name, such as example.org}
+    SITE_KEY: ${SITE_KEY:?set a random secret of at least 32 characters}
+    SITE_URL: http://web:3000
     TEST_RECEIVERS: ${TEST_RECEIVERS:-}
+    TZ: UTC
 
-x-site-settings: &site-settings
+x-web-environment: &web-environment
     MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY:?set pk_ and 64 random letters and digits}
     MEDUSA_URL: http://medusa:9000
-    PAYLOAD_DATABASE_URL: postgres://shop:${DATABASE_PASSWORD:?set a password of letters and digits only}@database:5432/payload
+    PAYLOAD_DATABASE_URL: postgresql://minomarkt:${POSTGRES_PASSWORD:?set a password of letters and digits only}@minomarkt-database:5432/payload
     PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set a random secret of at least 32 characters}
     PHOTOS_FOLDER: /photos
 
-x-medusa-settings: &medusa-settings
+x-medusa-environment: &medusa-environment
     COOKIE_SECRET: ${COOKIE_SECRET:?set a random secret of at least 32 characters}
     JWT_SECRET: ${JWT_SECRET:?set a random secret of at least 32 characters}
-    MEDUSA_DATABASE_URL: postgres://shop:${DATABASE_PASSWORD}@database:5432/medusa
+    MEDUSA_DATABASE_URL: postgresql://minomarkt:${POSTGRES_PASSWORD}@minomarkt-database:5432/medusa
     MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?set a random secret of at least 32 characters}
     PERSON_KEY: ${PERSON_KEY:?set the key of the old shop}
-    SENTRY_ORGANIZATION: ${SENTRY_ORGANIZATION:-}
+    SENTRY_ORGANIZATION: ${SENTRY_ORG:-}
     SENTRY_READ_KEY: ${SENTRY_READ_KEY:-}
     SETTINGS_KEY: ${SETTINGS_KEY:?set a random secret of at least 32 characters}
 
 services:
-    save:
-        <<: [*once, *service-defaults]
-        image: postgres:18.7-trixie
-        environment:
-            PGHOST: database
-            PGPASSWORD: ${DATABASE_PASSWORD}
-            PGUSER: shop
+    migrate:
+        <<: *medusa
         command:
             - bash
-            - -euo
-            - pipefail
-            - -c
+            - -ec
             - |
-                moment=$$(date --utc +%Y%m%d-%H%M%S)
-                names=$$(psql --dbname=medusa --tuples-only --no-align --command="SELECT datname FROM pg_database WHERE datname IN ('medusa', 'payload')")
-                for name in $$names; do
-                    pg_dump --format=custom --no-owner --no-acl --file="/saved/$$name.part" "$$name"
-                    mv "/saved/$$name.part" "/saved/$$moment-$$name.dump"
-                done
-        volumes:
-            - saved:/saved
+                bun --bun /app/apps/medusa/node_modules/.bin/medusa db:migrate --execute-safe-links --execute-safe-search
+                cd /app/apps/web
+                bun run content:upgrade
+        restart: 'no'
+        environment:
+            <<: [*app-environment, *web-environment, *medusa-environment]
+            WORKER_MODE: server
         depends_on:
             database:
                 condition: service_healthy
-        networks:
-            - backend
-        deploy:
-            resources:
-                limits:
-                    cpus: '1.0'
-                    memory: 256M
-
-    migrate:
-        <<: [*once, *shop]
-        command: [bun, infra/release/step.ts, change-tables]
-        environment:
-            <<:
-                [
-                    *shared-settings,
-                    *program-settings,
-                    *site-settings,
-                    *medusa-settings,
-                ]
-            WORKER_MODE: server
-        depends_on:
             redis:
                 condition: service_healthy
-            save:
-                condition: service_completed_successfully
         networks:
             - backend
+        healthcheck:
+            disable: true
         deploy:
             resources:
                 limits:
@@ -123,10 +92,13 @@ services:
                     memory: 1G
 
     web:
-        <<: *shop
-        command: [infra/docker/start.sh, web]
+        <<: *app
+        build:
+            <<: *build
+            target: web
+        image: localhost/minomarkt/web:current
         environment:
-            <<: [*shared-settings, *program-settings, *site-settings]
+            <<: [*app-environment, *web-environment]
         volumes:
             - measurements:/measurements
             - photos:/photos
@@ -140,44 +112,35 @@ services:
             - edge
         stop_grace_period: 30s
         labels:
-            - traefik.enable=true
+            - traefik.enable=${TRAEFIK_ENABLE:-true}
             - traefik.docker.network=${APP_NAME:?Dokploy sets the name of the service}
-            - traefik.http.services.${APP_NAME}-web.loadbalancer.server.port=3000
-            - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.scheme=https
-            - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.permanent=true
-            - traefik.http.middlewares.${APP_NAME}-headers.headers.customresponseheaders.x-middleware-rewrite=
-            - traefik.http.middlewares.${APP_NAME}-retry.retry.attempts=4
-            - traefik.http.middlewares.${APP_NAME}-retry.retry.initialinterval=100ms
-            - traefik.http.middlewares.${APP_NAME}-www.redirectregex.regex=^https://www\.(.*)
-            - traefik.http.middlewares.${APP_NAME}-www.redirectregex.replacement=https://$${1}
-            - traefik.http.middlewares.${APP_NAME}-www.redirectregex.permanent=true
-            - traefik.http.middlewares.${APP_NAME}-second.redirectregex.regex=^https://.*
-            - traefik.http.middlewares.${APP_NAME}-second.redirectregex.replacement=https://${SITE_HOST}/
-            - traefik.http.middlewares.${APP_NAME}-second.redirectregex.permanent=false
-            - traefik.http.routers.${APP_NAME}-http.rule=Host(`${SITE_HOST}`) || Host(`www.${SITE_HOST}`) || Host(`${SECOND_HOST:?set the second domain, without https://}`) || Host(`${DASHBOARD_HOST}`)
-            - traefik.http.routers.${APP_NAME}-http.entrypoints=web
-            - traefik.http.routers.${APP_NAME}-http.middlewares=${APP_NAME}-https
-            - traefik.http.routers.${APP_NAME}-http.service=noop@internal
-            - traefik.http.routers.${APP_NAME}-web.rule=Host(`${SITE_HOST}`)
-            - traefik.http.routers.${APP_NAME}-web.entrypoints=websecure
-            - traefik.http.routers.${APP_NAME}-web.tls.certresolver=${CERTIFICATE_RESOLVER:-letsencrypt}
-            - traefik.http.routers.${APP_NAME}-web.middlewares=${APP_NAME}-headers,${APP_NAME}-retry
-            - traefik.http.routers.${APP_NAME}-web.service=${APP_NAME}-web
-            - traefik.http.routers.${APP_NAME}-www.rule=Host(`www.${SITE_HOST}`)
-            - traefik.http.routers.${APP_NAME}-www.entrypoints=websecure
-            - traefik.http.routers.${APP_NAME}-www.tls.certresolver=${CERTIFICATE_RESOLVER:-letsencrypt}
-            - traefik.http.routers.${APP_NAME}-www.middlewares=${APP_NAME}-www
-            - traefik.http.routers.${APP_NAME}-www.service=noop@internal
-            - traefik.http.routers.${APP_NAME}-second.rule=Host(`${SECOND_HOST}`)
-            - traefik.http.routers.${APP_NAME}-second.entrypoints=websecure
-            - traefik.http.routers.${APP_NAME}-second.tls.certresolver=${CERTIFICATE_RESOLVER:-letsencrypt}
-            - traefik.http.routers.${APP_NAME}-second.middlewares=${APP_NAME}-second
-            - traefik.http.routers.${APP_NAME}-second.service=noop@internal
-            - traefik.http.routers.${APP_NAME}-photos.rule=Host(`${DASHBOARD_HOST}`) && PathPrefix(`/api/media/file/`)
-            - traefik.http.routers.${APP_NAME}-photos.entrypoints=websecure
-            - traefik.http.routers.${APP_NAME}-photos.tls.certresolver=${CERTIFICATE_RESOLVER:-letsencrypt}
-            - traefik.http.routers.${APP_NAME}-photos.middlewares=${APP_NAME}-headers,${APP_NAME}-retry
-            - traefik.http.routers.${APP_NAME}-photos.service=${APP_NAME}-web
+            - traefik.http.services.minomarkt.loadbalancer.server.port=3000
+            - traefik.http.routers.minomarkt.rule=Host(`${SITE_HOST}`)
+            - traefik.http.routers.minomarkt.entrypoints=websecure
+            - traefik.http.routers.minomarkt.tls.certresolver=letsencrypt
+            - traefik.http.routers.minomarkt.service=minomarkt
+            - traefik.http.routers.minomarkt-www.rule=Host(`www.${SITE_HOST}`)
+            - traefik.http.routers.minomarkt-www.entrypoints=websecure
+            - traefik.http.routers.minomarkt-www.tls.certresolver=letsencrypt
+            - traefik.http.routers.minomarkt-www.middlewares=minomarkt-www
+            - traefik.http.routers.minomarkt-www.service=noop@internal
+            - traefik.http.routers.minomarkt-second.rule=Host(`${SECOND_HOST:?set the second domain, without https://}`)
+            - traefik.http.routers.minomarkt-second.entrypoints=websecure
+            - traefik.http.routers.minomarkt-second.tls.certresolver=letsencrypt
+            - traefik.http.routers.minomarkt-second.middlewares=minomarkt-second
+            - traefik.http.routers.minomarkt-second.service=noop@internal
+            - traefik.http.routers.minomarkt-http.rule=Host(`${SITE_HOST}`) || Host(`www.${SITE_HOST}`) || Host(`${SECOND_HOST}`) || Host(`${DASHBOARD_HOST}`)
+            - traefik.http.routers.minomarkt-http.entrypoints=web
+            - traefik.http.routers.minomarkt-http.middlewares=minomarkt-https
+            - traefik.http.routers.minomarkt-http.service=noop@internal
+            - traefik.http.middlewares.minomarkt-https.redirectscheme.scheme=https
+            - traefik.http.middlewares.minomarkt-https.redirectscheme.permanent=true
+            - traefik.http.middlewares.minomarkt-www.redirectregex.regex=^https://www\.(.*)
+            - traefik.http.middlewares.minomarkt-www.redirectregex.replacement=https://$${1}
+            - traefik.http.middlewares.minomarkt-www.redirectregex.permanent=true
+            - traefik.http.middlewares.minomarkt-second.redirectregex.regex=^https://.*
+            - traefik.http.middlewares.minomarkt-second.redirectregex.replacement=https://${SITE_HOST}/
+            - traefik.http.middlewares.minomarkt-second.redirectregex.permanent=false
         deploy:
             resources:
                 limits:
@@ -185,10 +148,9 @@ services:
                     memory: 1536M
 
     medusa:
-        <<: *shop
-        command: [infra/docker/start.sh, medusa]
+        <<: *medusa
         environment:
-            <<: [*shared-settings, *program-settings, *medusa-settings]
+            <<: [*app-environment, *medusa-environment]
             WORKER_MODE: server
         volumes:
             - measurements:/measurements
@@ -202,19 +164,15 @@ services:
             - edge
         stop_grace_period: 120s
         labels:
-            - traefik.enable=true
+            - traefik.enable=${TRAEFIK_ENABLE:-true}
             - traefik.docker.network=${APP_NAME}
-            - traefik.http.services.${APP_NAME}-medusa.loadbalancer.server.port=9000
-            - traefik.http.middlewares.${APP_NAME}-staff.headers.customresponseheaders.Strict-Transport-Security=max-age=15811200
-            - traefik.http.middlewares.${APP_NAME}-staff.headers.customresponseheaders.X-Content-Type-Options=nosniff
-            - traefik.http.middlewares.${APP_NAME}-staff.headers.customresponseheaders.X-Frame-Options=SAMEORIGIN
-            - traefik.http.routers.${APP_NAME}-staff.rule=Host(`${DASHBOARD_HOST}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/auth/user`) || PathPrefix(`/auth/session`) || PathPrefix(`/auth/token/refresh`) || PathPrefix(`/auth/mfa`) || PathPrefix(`/auth/verification`))
-            - traefik.http.routers.${APP_NAME}-staff.entrypoints=websecure
-            - traefik.http.routers.${APP_NAME}-staff.tls.certresolver=${CERTIFICATE_RESOLVER:-letsencrypt}
-            - traefik.http.middlewares.${APP_NAME}-staff-retry.retry.attempts=4
-            - traefik.http.middlewares.${APP_NAME}-staff-retry.retry.initialinterval=100ms
-            - traefik.http.routers.${APP_NAME}-staff.middlewares=${APP_NAME}-staff,${APP_NAME}-staff-retry
-            - traefik.http.routers.${APP_NAME}-staff.service=${APP_NAME}-medusa
+            - traefik.http.services.minomarkt-staff.loadbalancer.server.port=9000
+            - traefik.http.routers.minomarkt-staff.rule=Host(`${DASHBOARD_HOST}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/api/media/file/`) || PathPrefix(`/auth/user`) || PathPrefix(`/auth/session`) || PathPrefix(`/auth/token/refresh`) || PathPrefix(`/auth/mfa`) || PathPrefix(`/auth/verification`))
+            - traefik.http.routers.minomarkt-staff.entrypoints=websecure
+            - traefik.http.routers.minomarkt-staff.tls.certresolver=letsencrypt
+            - traefik.http.routers.minomarkt-staff.middlewares=minomarkt-staff
+            - traefik.http.routers.minomarkt-staff.service=minomarkt-staff
+            - traefik.http.middlewares.minomarkt-staff.headers.stsseconds=15811200
         deploy:
             resources:
                 limits:
@@ -222,11 +180,10 @@ services:
                     memory: 1536M
 
     worker:
-        <<: *shop
-        command: [infra/docker/start.sh, worker]
+        <<: *medusa
         environment:
-            <<: [*shared-settings, *program-settings, *medusa-settings]
-            DASHBOARD: 'off'
+            <<: [*app-environment, *medusa-environment]
+            WORKER_MODE: worker
         volumes:
             - measurements:/measurements
         depends_on:
@@ -243,15 +200,17 @@ services:
                     memory: 1G
 
     render:
-        <<: *service-defaults
+        <<: *app
         build:
             context: .
-            dockerfile: infra/docker/render.Dockerfile
+            dockerfile: apps/render/Dockerfile
         image: localhost/minomarkt/render:current
-        cap_drop:
-            - ALL
         environment:
-            <<: *shared-settings
+            REDIS_URL: redis://redis:6379
+            SHOP_MODE: ${SHOP_MODE}
+            SITE_KEY: ${SITE_KEY}
+            SITE_URL: http://web:3000
+            TZ: UTC
         depends_on:
             redis:
                 condition: service_healthy
@@ -263,69 +222,25 @@ services:
                 limits:
                     cpus: '2.0'
                     memory: 1536M
-                    pids: 1024
-
-    look:
-        <<: [*once, *shop]
-        command: [bun, infra/release/step.ts, look]
-        environment: &look-settings
-            <<: [*shared-settings, *program-settings]
-            MEDUSA_URL: http://medusa:9000
-        depends_on:
-            medusa:
-                condition: service_healthy
-            render:
-                condition: service_healthy
-            web:
-                condition: service_healthy
-            worker:
-                condition: service_healthy
-        networks:
-            - backend
-        deploy:
-            resources:
-                limits:
-                    cpus: '0.5'
-                    memory: 256M
-
-    open-pages:
-        <<: [*once, *shop]
-        command: [bun, infra/release/step.ts, open-pages]
-        environment: *look-settings
-        depends_on:
-            look:
-                condition: service_completed_successfully
-        networks:
-            - backend
-        deploy:
-            resources:
-                limits:
-                    cpus: '0.5'
-                    memory: 256M
 
     database:
         <<: *service-defaults
-        image: postgres:18.7-trixie
-        environment:
-            POSTGRES_DB: medusa
-            POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
-            POSTGRES_USER: shop
+        image: postgres:19.0-alpine
         command:
             - postgres
-            - -cmax_connections=100
-            - -cshared_buffers=512MB
-            - -ceffective_cache_size=1GB
-            - -cwork_mem=8MB
-            - -crandom_page_cost=1.1
-            - -cjit=off
-            - -cmax_parallel_workers_per_gather=0
-            - -cmax_parallel_maintenance_workers=0
             - -clog_error_verbosity=terse
             - -clog_min_error_statement=panic
+        environment:
+            POSTGRES_DB: medusa
+            POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C --locale-provider=builtin --builtin-locale=C.UTF-8
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a password of letters and digits only}
+            POSTGRES_USER: minomarkt
         shm_size: 128m
         volumes:
-            - database:/var/lib/postgresql
-            - saved:/saved
+            - postgres_data:/var/lib/postgresql
+        configs:
+            - source: payload
+              target: /docker-entrypoint-initdb.d/payload.sql
         cap_drop:
             - ALL
         cap_add:
@@ -335,22 +250,24 @@ services:
             - SETGID
             - SETUID
         networks:
-            - backend
+            backend:
+                aliases:
+                    - minomarkt-database
         healthcheck:
             test:
                 [
-                    CMD,
-                    pg_isready,
-                    --host=127.0.0.1,
-                    --username=shop,
-                    --dbname=medusa,
+                    'CMD',
+                    'pg_isready',
+                    '--host=127.0.0.1',
+                    '--username=minomarkt',
+                    '--dbname=medusa',
                 ]
-            interval: 1m
+            interval: 15m
             timeout: 5s
             retries: 3
             start_period: 5m
             start_interval: 2s
-        stop_grace_period: 120s
+        stop_grace_period: 60s
         deploy:
             resources:
                 limits:
@@ -359,26 +276,38 @@ services:
 
     redis:
         <<: *service-defaults
-        image: redis:8.12.2-trixie
+        image: redis:8.12.2-alpine
         command:
             - redis-server
-            - /usr/local/etc/redis/redis.conf
-            - --requirepass
-            - ${REDIS_PASSWORD}
-        environment:
-            REDISCLI_AUTH: ${REDIS_PASSWORD}
+            - --appendonly
+            - 'yes'
+            - --appendfsync
+            - everysec
+            - --save
+            - ''
+            - --maxmemory
+            - 512mb
+            - --maxmemory-policy
+            - noeviction
+            - --tcp-keepalive
+            - '60'
         volumes:
-            - redis:/data
-            - ./infra/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+            - redis_data:/data
+        cap_drop:
+            - ALL
+        cap_add:
+            - CHOWN
+            - SETGID
+            - SETUID
         networks:
             - backend
         healthcheck:
-            test: [CMD, redis-cli, -e, ping]
-            interval: 1m
-            timeout: 5s
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 15m
+            timeout: 3s
             retries: 3
-            start_period: 1m
-            start_interval: 2s
+            start_period: 5m
+            start_interval: 1s
         stop_grace_period: 30s
         deploy:
             resources:
@@ -390,6 +319,10 @@ secrets:
     SENTRY_AUTH_TOKEN:
         environment: SENTRY_AUTH_TOKEN
 
+configs:
+    payload:
+        content: CREATE DATABASE payload;
+
 networks:
     backend:
         internal: true
@@ -398,8 +331,7 @@ networks:
         name: ${APP_NAME}
 
 volumes:
-    database:
     measurements:
     photos:
-    redis:
-    saved:
+    postgres_data:
+    redis_data:

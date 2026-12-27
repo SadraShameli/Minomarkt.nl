@@ -14,7 +14,7 @@ import {
     createInventoryLevelsWorkflow,
     createProductsWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';

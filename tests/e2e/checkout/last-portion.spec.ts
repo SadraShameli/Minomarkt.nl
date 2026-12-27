@@ -1,4 +1,3 @@
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
 import { OrderSteps } from '../menu/order-steps.ts';
@@ -29,7 +28,6 @@ function isReceived({ page }: CheckoutPage): boolean {
 
 test(
     'two customers want the last portion and one gets it',
-    { tag: FlowTag.LastPlace },
     async ({ make, newVisitor, onSite, page }) => {
         test.setTimeout(LONGEST_MS);
         const dish = await make.dish();

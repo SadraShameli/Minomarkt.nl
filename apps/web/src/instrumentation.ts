@@ -21,4 +21,6 @@ export async function register(): Promise<void> {
     const { startObserving } =
         await import('~/features/error-reports/start-server');
     await startObserving();
+    const { startPlannedPages } = await import('~/content/planned-pages');
+    void startPlannedPages();
 }

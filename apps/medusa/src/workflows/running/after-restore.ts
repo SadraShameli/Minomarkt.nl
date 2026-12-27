@@ -4,12 +4,10 @@ import {
     createStep,
     createWorkflow,
     StepResponse,
-    transform,
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { JobOutcome, runJobOnce } from '~/lib/jobs/run-job';
@@ -21,7 +19,6 @@ import type { SystemService } from '~/modules/system/service';
 import { forgetSettings } from '~/modules/system/settings/read';
 
 import { SYNC_PAYMENTS } from '../payments/sync-payments.ts';
-import { restart } from '../system/restart.ts';
 import { readMissingPayments } from './missing-payments.ts';
 import { writeErrorSettings } from './write-error-settings.ts';
 
@@ -119,13 +116,6 @@ export const afterRestore = createWorkflow(
         const missing = findMissingPaymentsStep(input);
         bookPaymentsStep(input);
         startJobsStep(input);
-        restart.runAsStep({
-            input: transform({ input }, ({ input: { restoredAt } }) => ({
-                actor: { kind: ActorKind.System },
-                channel: Channel.System,
-                key: `after-restore:${restoredAt}`,
-            })),
-        });
         return new WorkflowResponse(missing);
     },
 );

@@ -1,5 +1,4 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 
 import { OrderSteps } from '../menu/order-steps.ts';
@@ -121,7 +120,6 @@ test('the choices of messages stay as they were set', async ({
 
 test(
     '6.7 every page asks about allergens of the old shop, which still warn',
-    { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
         const email = await customerOfOldShop(account, orders);
         for (const address of PAGES) {
@@ -142,7 +140,6 @@ test(
 
 test(
     '6.8 "yes" keeps the allergens with time and text, and asks no more',
-    { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
         const email = await customerOfOldShop(account, orders);
         await account.open();
@@ -166,7 +163,6 @@ test(
 
 test(
     '6.8 "no" removes the allergens at once, and nothing warns',
-    { tag: FlowTag.Account },
     async ({ account, orders, page }) => {
         const email = await customerOfOldShop(account, orders);
         await account.open();

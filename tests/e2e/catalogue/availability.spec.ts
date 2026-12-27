@@ -1,5 +1,4 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { dashboard } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
@@ -43,7 +42,6 @@ test(
                 '1, after midnight: tests/integration/catalogue/availability.test.ts',
             type: 'scenario in an integration test',
         },
-        tag: FlowTag.EverydayChanges,
     },
     async ({ make, onSite, staff: { page, person } }) => {
         const dish = await make.dish();
@@ -68,7 +66,7 @@ test(
         ).toBeVisible();
         await expect(
             page.getByRole('link', { name: 'Open Thuisbezorgd' }).first(),
-        ).toHaveAttribute('href', /^https:/);
+        ).toHaveAttribute('href', /^https?:/);
         await expectAccessible(page, { within: 'main' });
         await visitor.canBeOrdered(false);
 

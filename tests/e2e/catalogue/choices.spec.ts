@@ -1,5 +1,4 @@
 import { TermKind } from '@minomarkt/shared/values/catalogue';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
 import { CheckoutPage } from '../checkout/checkout-page.ts';
@@ -135,7 +134,6 @@ test('scenario 18: the answer that belongs to an ingredient starts as chosen', a
 
 test(
     'scenarios 4, 19 and 21: an own name, price and stock count for one dish',
-    { tag: FlowTag.EverydayChanges },
     async ({ make, onSite, owner }) => {
         const group = await make.group({
             choices: [

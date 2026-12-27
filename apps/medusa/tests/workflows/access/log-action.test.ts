@@ -194,7 +194,7 @@ describe('logAction', () => {
     it.each([
         [
             'another action',
-            { ...REFRESH, action: LoggedAction.SystemRestart, details: {} },
+            { ...REFRESH, action: LoggedAction.JobRun, details: {} },
         ],
         ['a refused action', { ...REFRESH, result: ActionResult.Refused }],
         [

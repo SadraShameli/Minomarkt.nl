@@ -2,12 +2,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { PageAction } from '@minomarkt/infra/local/mollie/page';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
 import type {
     PaymentChoice,
     RefundAnswer,
-} from '@minomarkt/infra/local/mollie/store';
+} from '@minomarkt/tests/fakes/mollie/store';
 import { toCents, toEuros } from '@minomarkt/money';
 import { ShopMode, TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
 import { createMollieClient } from '@mollie/api-client';

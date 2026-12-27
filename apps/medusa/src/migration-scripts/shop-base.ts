@@ -24,6 +24,7 @@ import { VatClass } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { readEnvironment } from '../environment.ts';
 import { HiddenProduct } from '../lib/hidden-products.ts';
 import { MOLLIE_PROVIDER_ID } from '../modules/mollie/index.ts';
 import { readSettings } from '../modules/system/settings/read.ts';
@@ -285,12 +286,25 @@ async function makeHiddenProducts(
     }
 }
 
+async function givePublishableKey(container: MedusaContainer): Promise<void> {
+    const { MEDUSA_PUBLISHABLE_KEY: key } = readEnvironment();
+    if (key !== undefined) {
+        await container
+            .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+            .raw(
+                `update "api_key" set "token" = ?, "redacted" = ? where "type" = 'publishable'`,
+                [key, `${key.slice(0, 6)}***${key.slice(-3)}`],
+            );
+    }
+}
+
 export default async function makeShopBase({
     container,
 }: {
     container: MedusaContainer;
 }): Promise<void> {
     await createDefaultsWorkflow(container).run();
+    await givePublishableKey(container);
     const [found] = await container.resolve(Modules.STORE).listStores();
     const store = StoreWithChannel.parse(found);
     await updateSalesChannelsWorkflow(container).run({

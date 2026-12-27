@@ -3,19 +3,17 @@ import { randomBytes } from 'node:crypto';
 import type { TestProject } from 'vitest/node';
 
 import {
-    askPreparedDatabase,
-    choosePlace,
     type DatabasePlace,
-    preparedDatabase,
+    emptyRedis,
+    makePreparedDatabase,
+    readPlace,
     removeDatabases,
-    startDatabases,
 } from './databases.ts';
 import { MEDUSA_FOLDER } from './places.ts';
 import { runCommand } from './run-command.ts';
 import { medusaSettings, type ShopKeys } from './settings.ts';
 
-const FIND_PUBLISHABLE_KEY =
-    "SELECT token FROM api_key WHERE type = 'publishable' AND revoked_at IS NULL AND deleted_at IS NULL LIMIT 1";
+const REDIS_DATABASE = 1;
 
 export interface PreparedShop {
     readonly keys: ShopKeys;
@@ -46,43 +44,24 @@ function makeKeys(): ShopKeys {
 }
 
 async function prepareShop(place: DatabasePlace): Promise<PreparedShop> {
-    await startDatabases(place);
     const keys = makeKeys();
-    if (process.env.FILES_ARE_MADE !== 'yes') {
-        await runCommand('bun', ['run', 'make-files'], MEDUSA_FOLDER, {});
-    }
-    await runCommand(
-        'bun',
-        [
-            '--bun',
-            'medusa',
-            'db:migrate',
-            '--execute-safe-links',
-            '--execute-safe-search',
-        ],
-        MEDUSA_FOLDER,
-        medusaSettings({
-            databaseAddress: preparedDatabase(place),
+    const publishableKey = `pk_${newKey()}`;
+    await runCommand('bun', ['run', 'make-files'], MEDUSA_FOLDER, {});
+    await runCommand('bun', ['run', 'migrate'], MEDUSA_FOLDER, {
+        ...medusaSettings({
+            databaseAddress: await makePreparedDatabase(place),
             keys,
-            redisAddress: `${place.redisAddress}/0`,
+            redisAddress: await emptyRedis(place, REDIS_DATABASE),
         }),
-    );
-    const publishableKey = await askPreparedDatabase(
-        place,
-        FIND_PUBLISHABLE_KEY,
-    );
-    if (publishableKey === '') {
-        throw new Error(
-            'The new shop has no publishable key. shop-base.ts makes it.',
-        );
-    }
+        MEDUSA_PUBLISHABLE_KEY: publishableKey,
+    });
     return { keys, place, publishableKey };
 }
 
 export default async function prepare(
     project: TestProject,
 ): Promise<() => Promise<void>> {
-    const place = await choosePlace();
+    const place = readPlace();
     try {
         project.provide('preparedShop', await prepareShop(place));
     } catch (error) {

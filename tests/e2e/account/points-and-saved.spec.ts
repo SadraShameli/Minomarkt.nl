@@ -1,5 +1,4 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Locator, Page } from '@playwright/test';
 
 import { dishPage } from '../menu/shop-data.ts';
@@ -110,7 +109,6 @@ test('7.1 balance, value, goal and history agree', async ({
 
 test(
     '7.4 undo puts a removed dish back in its place',
-    { tag: FlowTag.Account },
     async ({ account, page }) => {
         await account.makeAccount(MessageKind.SignInLinkNew);
         await account.open(SAVED);

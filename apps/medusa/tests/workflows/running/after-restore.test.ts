@@ -46,14 +46,6 @@ vi.mock('~/workflows/running/missing-payments', () => ({
 vi.mock('~/workflows/running/write-error-settings', () => ({
     writeErrorSettings: vi.fn(),
 }));
-vi.mock('~/workflows/system/restart', async () => {
-    const sdk = await import('@medusajs/framework/workflows-sdk');
-    const step = sdk.createStep('restart', async () => {
-        calls.done.push('restart');
-        return new sdk.StepResponse(null);
-    });
-    return { restart: { runAsStep: () => step() } };
-});
 
 function run() {
     const container = createMedusaContainer();
@@ -103,7 +95,6 @@ describe('after a restore', () => {
             'list',
             'sync-payments',
             'jobs on',
-            'restart',
         ]);
         expect(result).toEqual(calls.missing);
     });
@@ -112,7 +103,6 @@ describe('after a restore', () => {
         calls.outcome = 'failed';
         await expect(run()).rejects.toThrow('not booked');
         expect(calls.done).not.toContain('jobs on');
-        expect(calls.done).not.toContain('restart');
     });
 });
 

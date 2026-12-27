@@ -1,4 +1,3 @@
-import { FlowTag } from '@minomarkt/tests/flows';
 import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
@@ -42,7 +41,6 @@ async function knowPriceLongAgo({ id }: OwnDish): Promise<void> {
 
 test(
     'scenario 25: a new offer says which price customers see crossed out',
-    { tag: FlowTag.EverydayChanges },
     async ({ make, onSite, owner }) => {
         const { page } = owner;
         const dish = await make.dish({ priceCents: NORMAL_CENTS });

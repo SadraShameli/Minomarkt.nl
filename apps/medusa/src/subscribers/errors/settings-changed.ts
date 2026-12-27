@@ -12,7 +12,7 @@ const listener = listen(
             await writeErrorSettings();
         }
     },
-    { foundBy: FinderJob.WorkerState },
+    { foundBy: FinderJob.ErrorSettings },
 );
 
 export default listener;

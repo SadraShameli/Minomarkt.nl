@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 
 import { pickupDays } from '@minomarkt/infra/start-data/data/settings';
 import { addMinutes, momentOf } from '@minomarkt/shared/dates';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { TestInfo } from '@playwright/test';
 
 import { inDatabase } from '../access/own-staff.ts';
@@ -111,7 +110,6 @@ test('a full time is in the list and cannot be chosen', async ({
 
 test(
     'two customers want the last place and one gets it',
-    { tag: FlowTag.LastPlace },
     async ({ newVisitor, page }, info) => {
         const start = ownTime(info, 2);
         const both = [page, await newVisitor()].map(
@@ -162,7 +160,6 @@ test(
             description: '2.5 with two preorder days: pickup-part.test.tsx',
             type: 'scenario in a unit test',
         },
-        tag: FlowTag.Preorder,
     },
     async ({ page }) => {
         const checkout = new CheckoutPage(page);

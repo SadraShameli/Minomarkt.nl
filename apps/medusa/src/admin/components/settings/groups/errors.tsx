@@ -5,7 +5,6 @@ import { NumberField, SwitchField, TextField } from '../fields.tsx';
 import { Notice } from '../notice.tsx';
 import type { SettingsFormValues } from '../settings-context.ts';
 import { Block, SettingsForm } from '../settings-form.tsx';
-import { RestartAction } from '../system-actions.tsx';
 
 const SHARE_STEP = 0.01;
 
@@ -17,7 +16,6 @@ function ServerBlock() {
         <Block name="errors.server">
             <TextField name="serverDsn" type="url" />
             <Notice name="restart" when={isChanged} />
-            <RestartAction />
             <NumberField name="serverTraces" step={SHARE_STEP} />
         </Block>
     );

@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { Modules } from '@medusajs/framework/utils';
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { withRedis } from '@minomarkt/medusa/src/lib/redis';
 import {
     createPayment,
@@ -20,7 +20,6 @@ import {
     afterRestore,
     NUMBERS_SKIPPED,
 } from '@minomarkt/medusa/src/workflows/running/after-restore';
-import { RESTART_WANTED } from '@minomarkt/medusa/src/workflows/system/restart';
 import { PaymentState, PayMethod } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subHours, subMinutes } from 'date-fns';
@@ -127,11 +126,8 @@ describe('after a restore', () => {
         );
     });
 
-    it('Redis is empty, the jobs are on and the programs restart', async () => {
+    it('Redis is empty, and the jobs are on', async () => {
         expect(await withRedis((redis) => redis.get('invented'))).toBeNull();
-        expect(
-            await withRedis((redis) => redis.get(RESTART_WANTED)),
-        ).not.toBeNull();
         expect(
             await readSettings(SettingGroup.Running, { fresh: true }),
         ).toEqual({ jobsStopped: false });

@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { startMollie } from '@minomarkt/infra/local/mollie/server';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
 import { orders } from '@minomarkt/infra/start-data/data/orders';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';

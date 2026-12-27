@@ -11,8 +11,7 @@
         "./profile": "./src/profile.ts",
         "./redis": "./src/redis.ts",
         "./report-options": "./src/report-options.ts",
-        "./sentry": "./src/sentry.ts",
-        "./stores": "./src/stores.ts"
+        "./sentry": "./src/sentry.ts"
     },
     "scripts": {
         "typecheck": "bun check --no-script --no-pretty"

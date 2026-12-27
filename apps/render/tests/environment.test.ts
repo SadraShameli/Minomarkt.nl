@@ -7,7 +7,6 @@ const siteKey = 'invented-key-of-32-letters-or-more';
 const complete = {
     CHROMIUM_PATH: '/usr/bin/chromium',
     RENDER_PORT: '4000',
-    SHOP_COMMIT: 'abc123',
     SITE_KEY: siteKey,
     SITE_URL: 'http://site.example.test:3000',
 };
@@ -16,7 +15,6 @@ describe('readEnvironment', () => {
     it('reads every setting', () => {
         expect(readEnvironment(complete)).toEqual({
             chromiumPath: '/usr/bin/chromium',
-            commit: 'abc123',
             port: 4000,
             siteKey,
             siteUrl: new URL('http://site.example.test:3000'),
@@ -29,10 +27,8 @@ describe('readEnvironment', () => {
             const environment = readEnvironment({
                 ...complete,
                 CHROMIUM_PATH: none,
-                SHOP_COMMIT: none,
             });
             expect(environment.chromiumPath).toBeNull();
-            expect(environment.commit).toBeNull();
         },
     );
 

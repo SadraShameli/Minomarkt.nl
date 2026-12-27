@@ -1,14 +1,11 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
-import { readAuthority } from '@minomarkt/infra/local/certificate';
-import type { Behaviour } from '@minomarkt/infra/local/printer/page';
-import { startPrinter } from '@minomarkt/infra/local/printer/server';
 import { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import {
     JobState,
@@ -18,6 +15,11 @@ import {
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
+import {
+    type Behaviour,
+    type PretendPrinter,
+    startPrinter,
+} from '../../fakes/printer.ts';
 import { OUTPUT_FOLDER, readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 
@@ -164,31 +166,23 @@ export async function printOrder(
     return id;
 }
 
-class PretendPrinter {
+class TestPrinter {
     private constructor(
         private readonly folder: string,
-        private readonly printer: Awaited<ReturnType<typeof startPrinter>>,
-        private readonly authority: string,
+        private readonly printer: PretendPrinter,
     ) {}
 
-    static async start(): Promise<PretendPrinter> {
+    static async start(): Promise<TestPrinter> {
         const folder = await mkdtemp(join(tmpdir(), 'pretend-printer-'));
-        const authority = join(folder, 'authority.pem');
-        await writeFile(authority, await readAuthority());
-        const printer = await startPrinter({ escPosPort: 0, folder, port: 0 });
-        return new PretendPrinter(folder, printer, authority);
+        return new TestPrinter(folder, await startPrinter());
     }
 
-    async behave(behaviour: Behaviour): Promise<void> {
-        await fetch(this.printer.page, {
-            body: new URLSearchParams({ behaviour }),
-            method: 'POST',
-        });
+    behave(behaviour: Behaviour): void {
+        this.printer.behave(behaviour);
     }
 
-    async readReceipt(number: number): Promise<string | null> {
-        const answer = await fetch(`${this.printer.page}/receipts/${number}`);
-        return answer.ok ? answer.text() : null;
+    readReceipt(number: number): string | null {
+        return this.printer.receipts[number - 1] ?? null;
     }
 
     async connect(
@@ -212,7 +206,6 @@ class PretendPrinter {
                     HOME: process.env.HOME,
                     MINO_PRINT_KEY: key,
                     NODE_ENV: 'production',
-                    NODE_EXTRA_CA_CERTS: this.authority,
                     PATH: process.env.PATH,
                     TMPDIR: this.folder,
                 },
@@ -249,13 +242,13 @@ async function takeDefaultPrinter(): Promise<void> {
 }
 
 interface PrintFixtures {
-    readonly printer: PretendPrinter;
+    readonly printer: TestPrinter;
     readonly station: Station;
 }
 
 export const test = base.extend<PrintFixtures>({
     printer: async ({}, use) => {
-        const printer = await PretendPrinter.start();
+        const printer = await TestPrinter.start();
         await use(printer);
         await printer.stop();
     },

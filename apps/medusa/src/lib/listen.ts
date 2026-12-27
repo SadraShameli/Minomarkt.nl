@@ -8,6 +8,7 @@ import {
 } from '@minomarkt/shared/events';
 
 export const FinderJob = {
+    ErrorSettings: 'error-settings',
     ExpirePoints: 'expire-points',
     GoogleMenu: 'google-menu',
     Invitations: 'invitations',
@@ -23,7 +24,6 @@ export const FinderJob = {
     Reminders: 'reminders',
     ReviewRequests: 'review-requests',
     SyncPayments: 'sync-payments',
-    WorkerState: 'worker-state',
 } as const;
 
 export type FinderJob = (typeof FinderJob)[keyof typeof FinderJob];

@@ -1,5 +1,4 @@
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
-import { FlowTag } from '@minomarkt/tests/flows';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
 
 import { inDatabase } from '../access/own-staff.ts';
@@ -77,7 +76,6 @@ test(
             description: '1.4: start-contact.test.ts and details-part.test.tsx',
             type: 'scenario in a unit test',
         },
-        tag: FlowTag.PayInTheShop,
     },
     async ({ page }) => {
         const checkout = new CheckoutPage(page);
@@ -112,7 +110,6 @@ test(
 
 test(
     'an order with choices is paid online',
-    { tag: FlowTag.PayOnline },
     async ({ mollie, page }) => {
         const steps = new OrderSteps(page);
         await steps.open(dishPage('rol-noorderwind'));

@@ -1,7 +1,6 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
@@ -46,7 +45,6 @@ async function orderOnSite(page: Page, dish: OwnDish): Promise<CartPage> {
 
 test(
     'scenario 8: a new dish is a draft that no visitor sees, until it is online',
-    { tag: FlowTag.EverydayChanges },
     async ({ make, onSite, owner }) => {
         const { page } = owner;
         const name = ownName('Verzonnen ovenschotel');
@@ -141,7 +139,6 @@ test('scenario 10: unchecked allergens are asked first, and told to customers', 
 
 test(
     'scenario 11: a new price counts, stands in the history, and leaves orders',
-    { tag: FlowTag.EverydayChanges },
     async ({ make, onSite, owner, playwright }) => {
         const dish = await make.dish({ priceCents: 1111 });
         const visitor = await onSite(sitePage(dish));
@@ -396,7 +393,6 @@ test('scenario 33: a dish below zero is accepted, and staff hear it', async ({
 
 test(
     'a new place in the list is saved for every dish',
-    { tag: FlowTag.EverydayChanges },
     async ({ make, owner }) => {
         const dish = await make.dish();
         const { page } = owner;

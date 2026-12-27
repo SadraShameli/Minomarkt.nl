@@ -27,11 +27,11 @@ it('writes one file per message in the folder of this computer', async () => {
     await keepMessage('msg_1', MESSAGE);
     await keepMessage('msg_1', MESSAGE);
     expect(mkdir).toHaveBeenCalledWith(
-        expect.stringMatching(/\/shop\/\.local\/messages$/),
+        expect.stringMatching(/\/\.local\/messages$/),
         expect.objectContaining({ recursive: true }),
     );
     const [first, second] = vi.mocked(writeFile).mock.calls;
-    expect(first?.[0]).toMatch(/\/shop\/\.local\/messages\/msg_1\.json$/);
+    expect(first?.[0]).toMatch(/\/\.local\/messages\/msg_1\.json$/);
     expect(second?.[0]).toBe(first?.[0]);
     expect(JSON.parse(String(first?.[1]))).toEqual({
         ...MESSAGE,

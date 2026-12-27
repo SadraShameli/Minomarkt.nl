@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises';
 
-import { FlowTag } from '@minomarkt/tests/flows';
 import type { Download, Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
@@ -55,7 +54,6 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test(
     '3.1 and 3.4 everything comes in one bundle',
-    { tag: FlowTag.MenuDesigns },
     async ({ page }) => {
         const board = new BoardSteps(page);
         const asked = await board.pretendFiles(ready);

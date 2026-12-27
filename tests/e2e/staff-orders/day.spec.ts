@@ -1,7 +1,6 @@
-import { RefundAnswer } from '@minomarkt/infra/local/mollie/store';
+import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { heldByUnitTests } from '../account/unit-tests.ts';
@@ -53,7 +52,6 @@ heldByUnitTests([
 
 test(
     'scenarios 1 and 2: an order is prepared and made ready, and the customer hears it once',
-    { tag: FlowTag.OrderSteps },
     async ({ desk, messages, ownerPage, staffPage }) => {
         const order = await desk.order({ hasEmail: true });
         const inbox = new Inbox(messages, order.customer);
@@ -206,7 +204,6 @@ test('scenario 7: a customer who comes after all still gets the order', async ({
 
 test(
     'scenario 8: a delay moves the order by 15 minutes, unless that time is full',
-    { tag: FlowTag.OrderSteps },
     async ({ desk, staffPage }) => {
         const order = await desk.order({ chooseTime: withTimeAfter });
         const later = order.pickup.end;
@@ -231,7 +228,6 @@ test(
 
 test(
     'scenario 12: a cancelled order gives everything back once',
-    { tag: FlowTag.OrderSteps },
     async ({ desk, messages, mollie, page, staffPage }) => {
         const order = await desk.paid(page, mollie);
         const inbox = new Inbox(messages, order.customer);
@@ -354,7 +350,6 @@ test('scenario 27: every line names its allergens, also in a package', async ({
 
 test(
     'scenario 28: the owner puts "Opgehaald" back',
-    { tag: FlowTag.OrderSteps },
     async ({ desk, messages, ownerPage }) => {
         const order = await desk.order({ hasEmail: true });
         const inbox = new Inbox(messages, order.customer);

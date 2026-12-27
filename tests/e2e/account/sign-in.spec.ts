@@ -1,5 +1,4 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { FlowTag } from '@minomarkt/tests/flows';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -22,7 +21,6 @@ const MOST_TABS = 60;
 
 test(
     '1.2 a link makes the account of a new address after one press',
-    { tag: FlowTag.Account },
     async ({ messages, page }) => {
         const account = new AccountPage(page, messages);
         const email = inventEmail();

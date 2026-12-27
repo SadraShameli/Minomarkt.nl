@@ -92,7 +92,7 @@ vi.mock('@minomarkt/web/src/environment', () => ({
 }));
 
 const JOBS_TIME = 240_000;
-const JOB_WITHOUT_TURNS = 'worker-state';
+const JOB_WITHOUT_TURNS = 'error-settings';
 
 const BOT = 'main';
 const CUSTOMER = {

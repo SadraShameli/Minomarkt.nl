@@ -1,4 +1,4 @@
-import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import {
     MessageChannel,
     MessageKind,

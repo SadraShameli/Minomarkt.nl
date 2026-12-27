@@ -15,12 +15,11 @@ import {
 import { createMollieClient } from '@mollie/api-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { FlowTag } from '../flows.ts';
 import { PretendMollie } from '../money/mollie.ts';
 import { saveMollieKey } from '../money/setup.ts';
 import { MoneyShop, type TestDish } from '../money/shop.ts';
 import { readMessages, readRefunds, readStates } from '../money/watch.ts';
-import { FORUM_CHAT, type PretendMessage } from './pretend/server.ts';
+import { FORUM_CHAT, type PretendMessage } from '../fakes/telegram/server.ts';
 import {
     OWNER,
     soon,
@@ -111,7 +110,7 @@ afterAll(async () => {
     await mollie.stop();
 });
 
-describe(`cancelling a paid order in Telegram ${FlowTag.OrderSteps}`, () => {
+describe('cancelling a paid order in Telegram', () => {
     it('names the amount, pays it back once and tells everybody', async () => {
         const { cardsIn, press, telegram } = telegramShop;
         const order = await paidOrder();

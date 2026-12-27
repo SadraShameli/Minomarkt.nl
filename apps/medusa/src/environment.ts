@@ -22,6 +22,10 @@ const environmentSchema = z.object({
     WORKER_MODE: z.enum(WorkerMode),
     DASHBOARD: z.enum(Dashboard).default(Dashboard.On),
     MEDUSA_DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    MEDUSA_PUBLISHABLE_KEY: z
+        .string()
+        .regex(/^pk_\w{32,}$/)
+        .optional(),
     REDIS_URL: z.url({ protocol: /^rediss?$/ }),
     SITE_ADDRESS: webAddress,
     DASHBOARD_ADDRESS: webAddress,
@@ -50,11 +54,6 @@ const environmentSchema = z.object({
 });
 
 export type Environment = z.infer<typeof environmentSchema>;
-
-export function readCommit(): string | null {
-    const { SHOP_COMMIT: commit = '' } = process.env;
-    return commit === '' ? null : commit;
-}
 
 export function readEnvironment(
     source: Readonly<Record<string, string | undefined>> = process.env,

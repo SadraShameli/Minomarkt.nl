@@ -20,7 +20,7 @@ export const ADDRESS_WORDS: ReadonlySet<string> = new Set(
         'preview price print printing privacy privacybeleid product',
         'product-categories product-category product-tag product-tags producten',
         'products promotions rates read receipt refresh refund refusal refusals',
-        'regions release remove reopen requests restart restore result retry',
+        'regions release remove reopen requests restore result retry',
         'returned returns review-question reviews revoke robots.txt search',
         'search-pages second-step session settings shipping-options shop',
         'sign-in sign-out sitemap.xml speed staff start state',

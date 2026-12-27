@@ -12,7 +12,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { subDays } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { FORUM_CHAT } from './pretend/server.ts';
+import { FORUM_CHAT } from '../fakes/telegram/server.ts';
 import {
     type InventedOrder,
     OWNER,
