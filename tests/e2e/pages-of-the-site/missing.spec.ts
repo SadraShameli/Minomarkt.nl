@@ -39,6 +39,21 @@ test('an unknown address answers 404 with a way on', async ({ page }) => {
     await expect(categories.last()).toHaveAttribute('href', '/pakketten/');
 });
 
+for (const [address, locale] of [
+    ['/gerecht/kapsalon-%C3', 'nl'],
+    ['/en/%E0%A4%A', 'en'],
+] as const) {
+    test(`the cut-off ${address} gets the page in its language`, async ({
+        page,
+    }) => {
+        const answer = await page.goto(address);
+        expect(answer?.status()).toBe(404);
+        await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+        await expect(page.locator('main').getByRole('search')).toBeVisible();
+    });
+}
+
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 

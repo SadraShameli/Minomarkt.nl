@@ -23,6 +23,7 @@ const NOW = Date.UTC(2027, 0, 9) / 1000;
 const DAY = 86_400;
 const GUARDS = { path: '/', sameSite: 'lax', secure: true };
 const CART = { ...GUARDS, httpOnly: true, name: '__Host-mino_cart' };
+const TOLD = { ...CART, name: '__Host-mino_told_coupons' };
 const COUNT = { ...GUARDS, httpOnly: false, name: 'mino_cart_size' };
 
 beforeEach(() => {
@@ -71,11 +72,12 @@ describe('the cookies of the cart', () => {
         expect(endsSoon(cart(1.5))).toBe(false);
     });
 
-    it('takes both cookies away', async () => {
+    it('goes with its number and the coupons that were told', async () => {
         await forgetCart();
         expect(store.set.mock.calls).toEqual([
             [{ ...CART, maxAge: 0, value: '' }],
             [{ ...COUNT, maxAge: 0, value: '' }],
+            [{ ...TOLD, maxAge: 0, value: '' }],
         ]);
     });
 

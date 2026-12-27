@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import { describe, expect, it } from 'vitest';
 
+import { MISSING_PAGE } from '~/lib/missing-page';
 import { isUnder } from '~/lib/paths';
 import { apiRoutes, folders, routes } from '~/lib/routes';
 
@@ -97,6 +98,10 @@ describe('the fixed addresses', () => {
         ),
     )('has a page or a route in the folder %s', (folder) => {
         expect(files.some((file) => isUnder(file, folder))).toBe(true);
+    });
+
+    it('has a page of its own for what is not there', () => {
+        expect(files).toContain(withoutEnd(MISSING_PAGE));
     });
 
     it('encodes a changing part where the page expects it', () => {

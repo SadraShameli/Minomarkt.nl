@@ -92,7 +92,8 @@ export const pages: Translated<typeof source> = {
             days10: '10 Tage',
             days14: '14 Tage',
             hour: '1 Stunde',
-            hourOrTab: '1 Stunde oder bis du den Tab schließt',
+            hourOrTab:
+                '1 Stunde oder bis du dich abmeldest oder den Tab schließt',
             hours10: '10 Stunden',
             link: 'Bis du den Link benutzt, höchstens 1 Stunde',
             minutes10: '10 Minuten',
@@ -100,7 +101,8 @@ export const pages: Translated<typeof source> = {
             minutes20: '20 Minuten',
             minutes30: '30 Minuten',
             months6: '6 Monate',
-            orderOrTab: 'Bis du bestellst oder den Tab schließt',
+            orderOrTab:
+                'Bis du bestellst, dich abmeldest oder den Tab schließt',
             refusal: 'Bis du Statistik ablehnst oder es selbst löschst',
             seen: 'Bis du sie gesehen hast, höchstens 10 Minuten',
             signedIn: 'So lange, wie du angemeldet bleibst',

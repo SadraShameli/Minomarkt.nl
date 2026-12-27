@@ -34,6 +34,11 @@ function press(): HTMLElement {
 
 beforeEach(() => {
     vi.stubGlobal('location', { assign });
+    window.sessionStorage.clear();
+    window.sessionStorage.setItem(
+        'mino-checkout-draft',
+        '{"note":"Zonder ui","owner":null}',
+    );
 });
 
 afterEach(() => {
@@ -53,6 +58,18 @@ it.each([
     press();
     await waitFor(() => expect(assign).toHaveBeenCalledWith(address));
     expect(endSession).toHaveBeenCalledExactlyOnceWith('cus_1');
+    expect(window.sessionStorage).toHaveLength(0);
+});
+
+it('keeps what was typed when signing out did not work', async () => {
+    endSession.mockRejectedValue(new Error('Offline'));
+    const button = press();
+    await waitFor(() => expect(showMessage).toHaveBeenCalledOnce());
+    expect(assign).not.toHaveBeenCalled();
+    expect(window.sessionStorage).toHaveLength(1);
+    await waitFor(() =>
+        expect(button.getAttribute('aria-disabled')).toBe('false'),
+    );
 });
 
 it('waits until the next page is there, and asks once', async () => {
@@ -68,14 +85,4 @@ it('waits until the next page is there, and asks once', async () => {
     });
     await waitFor(() => expect(assign).toHaveBeenCalledOnce());
     expect(button.getAttribute('aria-disabled')).toBe('true');
-});
-
-it('can be pressed again after a fault', async () => {
-    endSession.mockRejectedValue(new TypeError('Failed to fetch'));
-    const button = press();
-    await waitFor(() => expect(showMessage).toHaveBeenCalledOnce());
-    expect(assign).not.toHaveBeenCalled();
-    await waitFor(() =>
-        expect(button.getAttribute('aria-disabled')).toBe('false'),
-    );
 });

@@ -44,12 +44,10 @@ export function splitLocale(address: string): LocalizedPath {
 
 export function isInOneLanguage(address: string): boolean {
     const { locale, rest } = takePrefix(address);
-    return (
-        rest ===
-        changePath(rest, (path) =>
-            pathInWords(dutchWords(path), locale ?? DEFAULT_LOCALE),
-        )
+    const right = changePath(rest, (path) =>
+        pathInWords(dutchWords(path), locale ?? DEFAULT_LOCALE),
     );
+    return rest.toLowerCase() === right.toLowerCase();
 }
 
 function outsidePath(address: string, locale: Locale): string {

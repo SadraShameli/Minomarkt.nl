@@ -13,6 +13,14 @@ import { routes } from '~/lib/routes';
 import { usePageOwner } from './page-owner';
 import { accountAddress, AccountSection } from './sections';
 
+function emptyTab(): void {
+    try {
+        window.sessionStorage.clear();
+    } catch (error) {
+        reportError(error);
+    }
+}
+
 export function SignOut({
     children,
     className,
@@ -34,6 +42,7 @@ export function SignOut({
             showMessage({ kind: 'error', text: answer });
             return;
         }
+        emptyTab();
         openAddress(
             isProblem(answer)
                 ? routes.home

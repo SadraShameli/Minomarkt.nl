@@ -5,7 +5,7 @@ import { headers } from 'next/headers';
 import { MenuScreen } from '~/components/drawings/menu-screen';
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
-import { NoOrderBar } from '~/components/frame/page-bar';
+import { NoOrderBar } from '~/components/frame/no-order-bar';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';

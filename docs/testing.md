@@ -6,10 +6,10 @@
 | `bun run test`                        | The unit tests, without a database, network or build. One takes at most 10 seconds; one above 300 ms is named                                                                                                                            |
 | `bun run test:integration`            | Workflows against a started Medusa, and Telegram                                                                                                                                                                                         |
 | `bun run test:money`                  | Paying, refunds and rounding. `tests/money/kills` stops a program before every write and takes hours; `tests/money/real` needs internet and `MOLLIE_TEST_KEY`, and fails without it. For a part: `bun run test:money tests/money/<name>` |
-| `bun run test:e2e`                    | Builds the shop, then runs the browser on that build. For a part of the last build: `bunx --bun --no-install playwright test tests/e2e/<name>`                                                                                           |
+| `bun run test:e2e`                    | Builds the shop, then runs the browser on that build. For a part of the last build: `bun run playwright test tests/e2e/<name>`                                                                                                           |
 | `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js`, `bun tests/load/check-after.ts` and `bun tests/load/fill-stock.ts away`                                               |
 
-The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bunx --bun --no-install playwright install chromium`.
+The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bun run playwright install chromium`.
 
 Every test file belongs to exactly one of these commands: `tests/unit/test-scripts.test.ts`.
 
