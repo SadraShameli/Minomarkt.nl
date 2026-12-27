@@ -34,6 +34,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
     const followRefusal = useRefusal();
     const answerPlace = useRef<HTMLParagraphElement>(null);
     const [asked, setAsked] = useState<PrivacyAsked | null>(null);
+    const [isCopying, setIsCopying] = useState(false);
     const [isQuestionOpen, setIsQuestionOpen] = useState(false);
     const [isBusy, startAsking] = useTransition();
 
@@ -47,6 +48,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
         if (isBusy) {
             return;
         }
+        setIsCopying(kind === PrivacyKind.Copy);
         startAsking(async () => {
             const answer = await answerInTime(() =>
                 submitPrivacy({ kind }, customerId),
@@ -69,6 +71,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
                 <p>{wholeEmailWord(t('ownData.text'))}</p>
                 <div className="flex flex-wrap gap-space-11-12">
                     <Button
+                        aria-busy={isBusy && isCopying}
                         aria-disabled={isBusy}
                         onClick={() => ask(PrivacyKind.Copy)}
                         variant="dark"
@@ -76,6 +79,7 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
                         {t('ownData.copy')}
                     </Button>
                     <Button
+                        aria-busy={false}
                         aria-disabled={isBusy}
                         onClick={() => {
                             if (!isBusy) {

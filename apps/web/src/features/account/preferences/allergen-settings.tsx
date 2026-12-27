@@ -64,11 +64,13 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
     );
     const [hasAgreed, setHasAgreed] = useState(false);
     const [isConsentMissing, setIsConsentMissing] = useState(false);
+    const [isAgreeing, setIsAgreeing] = useState(false);
     const [isSending, startSending] = useTransition();
     const hasConsent = consent === AllergenConsent.Given;
     const mayWithdraw = consent !== AllergenConsent.None;
 
     function send(wish: SaveAllergensInput): void {
+        setIsAgreeing(wish.consent);
         startSending(async () => {
             const answer = await answerInTime(() => submitAllergens(wish));
             if (typeof answer === 'string') {
@@ -183,6 +185,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                 </div>
                 <div className="flex flex-wrap items-center gap-space-11-12">
                     <Button
+                        aria-busy={isSending && isAgreeing}
                         aria-disabled={isSending}
                         type="submit"
                         variant="dark"
@@ -191,6 +194,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                     </Button>
                     {mayWithdraw && (
                         <Button
+                            aria-busy={isSending && !isAgreeing}
                             aria-disabled={isSending}
                             onClick={() => {
                                 if (!isSending) {

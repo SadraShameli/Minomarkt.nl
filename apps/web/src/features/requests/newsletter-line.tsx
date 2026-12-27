@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import { type ComponentProps, type Ref, useId } from 'react';
 
 import { Button } from '~/components/ui/button';
-import { Spinner } from '~/components/ui/spinner';
 import { cn } from '~/lib/utils';
 
 import { HiddenFields } from './hidden-parts';
@@ -77,7 +76,6 @@ export function NewsletterLine({
                 type="submit"
                 variant="dark"
             >
-                {isSending && <Spinner className="size-[1em] border-2" />}
                 {t('send.newsletter')}
             </Button>
         </form>

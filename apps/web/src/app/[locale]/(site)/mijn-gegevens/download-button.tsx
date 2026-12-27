@@ -39,7 +39,6 @@ function saveFile(content: string, kind: OwnDataKind, name: string): void {
 }
 
 export function DownloadButton({ code }: { readonly code: string }) {
-    const common = useTranslations('common');
     const faults = useTranslations('faults');
     const t = useTranslations('pages');
     const [text, setText] = useState<string | null>(null);
@@ -71,6 +70,7 @@ export function DownloadButton({ code }: { readonly code: string }) {
             <div className="flex flex-wrap gap-2">
                 {[OwnDataKind.Readable, OwnDataKind.ForMachines].map((kind) => (
                     <Button
+                        aria-busy={isBusy && asked === kind}
                         disabled={isBusy}
                         key={kind}
                         onClick={() => download(kind)}
@@ -79,13 +79,11 @@ export function DownloadButton({ code }: { readonly code: string }) {
                             kind === OwnDataKind.Readable ? 'dark' : 'secondary'
                         }
                     >
-                        {isBusy && asked === kind
-                            ? common('wait')
-                            : t(
-                                  kind === OwnDataKind.Readable
-                                      ? 'ownData.readable'
-                                      : 'ownData.machine',
-                              )}
+                        {t(
+                            kind === OwnDataKind.Readable
+                                ? 'ownData.readable'
+                                : 'ownData.machine',
+                        )}
                     </Button>
                 ))}
             </div>

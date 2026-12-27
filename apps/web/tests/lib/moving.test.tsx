@@ -8,7 +8,7 @@ import {
 import { use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { MovingProvider, useMove } from '~/lib/moving';
+import { MovingProvider, useMove, useSaidWaiting } from '~/lib/moving';
 
 const SAID_AFTER_MS = 700;
 
@@ -63,6 +63,35 @@ it('marks the page that is left, and says it when it takes long', async () => {
     });
     expect(screen.getByRole('heading').textContent).toBe('Contact');
     expect(dataset.pageLeaving).toBeUndefined();
+    expect(status.textContent).toBe('');
+});
+
+function Busy() {
+    useSaidWaiting();
+    return null;
+}
+
+it('says that a button takes long, and leaves the page as it is', () => {
+    const { rerender } = render(
+        <MovingProvider>
+            <Busy />
+            <Busy />
+        </MovingProvider>,
+    );
+    const status = screen.getByRole('status');
+    pass(SAID_AFTER_MS - 1);
+    expect(status.textContent).toBe('');
+    pass(1);
+    expect(status.textContent).toBe('Even geduld');
+    expect(document.documentElement.dataset.pageLeaving).toBeUndefined();
+
+    rerender(
+        <MovingProvider>
+            <Busy />
+        </MovingProvider>,
+    );
+    expect(status.textContent).toBe('Even geduld');
+    rerender(<MovingProvider>{null}</MovingProvider>);
     expect(status.textContent).toBe('');
 });
 
