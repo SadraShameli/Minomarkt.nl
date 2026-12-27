@@ -19,7 +19,7 @@ function kindOf(thing: Thing): AddressKind | null {
     if ('value' in thing) {
         return AddressKind.Tag;
     }
-    if (!('variants' in thing)) {
+    if ('is_active' in thing) {
         return AddressKind.Category;
     }
     if (HIDDEN.includes(thing.handle)) {
