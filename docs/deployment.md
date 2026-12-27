@@ -88,6 +88,8 @@ As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `ap
 
 The program has no `prepareRuntime.ts` of sadra.nl. That repairs the clock for `cacheComponents`, which this site does not use. Next.js therefore writes one harmless line at the start, "Failed to install `Date` class extension".
 
+`compile-site.ts` does not name `node_modules/@img` as sadra.nl does: here that folder holds only links, which the compiler skips. `sharp` names its own library, and the compiler takes it along.
+
 **Why Medusa is not compiled** (2.25.5). Medusa finds its routes, jobs, subscribers, links, modules and migrations by listing folders and loading each file by its path (`@medusajs/framework/dist/utils/resource-loader.js:59`, `@medusajs/utils/dist/common/dynamic-import.js:30`). A compiled program only has the files that were named to it, so all files of Medusa's own packages would have to be listed by hand and kept right at every update. Medusa's own `medusa build --bundle` makes one file, but replaces Node's loader while it runs (`@medusajs/bundler/dist/runtime/entry.js:73` and `:122`), and Bun's compiler does not support that. That file also has no `medusa exec`, which `bun run cli` needs.
 
 **Why `render` and the print connector are not compiled.** `render` is a few files around Chromium, which decides its size, memory and speed. The print connector runs on Windows and macOS, and the compiler only builds for the system it runs on: every update would need a build on both.

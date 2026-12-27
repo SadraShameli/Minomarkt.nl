@@ -12,6 +12,8 @@ type Value = NonNullable<Found>['value'];
 type Image = Extract<Value, { readonly upstreamEtag: string }>;
 type Writing = Parameters<FileSystemCache['set']>;
 
+const IMAGE = 'IMAGE';
+
 const StoredImage = z.object({
     buffer: z
         .instanceof(Uint8Array)
@@ -30,7 +32,7 @@ function isImage(value: unknown): value is Image {
         typeof value === 'object' &&
         value !== null &&
         'kind' in value &&
-        value.kind === 'IMAGE'
+        value.kind === IMAGE
     );
 }
 
@@ -41,7 +43,7 @@ function placeOf(key: string): string {
 async function readImage(key: string): Promise<Found> {
     const stored: unknown = deserialize(await readFile(placeOf(key)));
     const { lastModified, ...image } = StoredImage.parse(stored);
-    const value: unknown = { ...image, kind: 'IMAGE' };
+    const value: unknown = { ...image, kind: IMAGE };
     return isImage(value) ? { lastModified, value } : null;
 }
 
@@ -71,7 +73,7 @@ async function writeImage(key: string, image: Image): Promise<void> {
 
 export default class ImageCache extends FileSystemCache {
     override get(...[key, context]: Reading): Promise<Found> {
-        return String(context.kind) === 'IMAGE'
+        return String(context.kind) === IMAGE
             ? readImage(key)
             : super.get(key, context);
     }
