@@ -1,4 +1,5 @@
 import type { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
+import { useTranslations } from 'next-intl';
 
 import { PhotoMark } from '~/components/motion/photo-opens';
 import { measureTitle } from '~/components/page/title-measure';
@@ -153,6 +154,7 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
 }
 
 export function PackageCard({ dishes, look, offered }: PackageCardProps) {
+    const t = useTranslations('common.package');
     const { isAlone, isInRow, isWide, photoPlace, tone } = look;
     const address = routes.package(offered.address);
     const packed = offered.items
@@ -224,7 +226,7 @@ export function PackageCard({ dishes, look, offered }: PackageCardProps) {
                     </Link>
                 </h3>
                 <ul
-                    aria-label="In dit pakket"
+                    aria-label={t('contents')}
                     className={cn(
                         'mt-auto mb-4 flex flex-wrap gap-(--card-dish-gap) desktop:mb-6',
                         isWide
@@ -265,9 +267,7 @@ export function PackageCard({ dishes, look, offered }: PackageCardProps) {
                             tone === PackageTone.Terra ? 'dark' : 'default'
                         }
                     >
-                        {toOrder.needsChoices
-                            ? 'Stel samen'
-                            : 'In winkelmandje'}
+                        {t(toOrder.needsChoices ? 'compose' : 'add')}
                         <span className="sr-only"> {offered.name}</span>
                     </OrderButton>
                 </div>

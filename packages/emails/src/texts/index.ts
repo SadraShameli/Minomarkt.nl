@@ -4,6 +4,7 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 import { arabicTexts } from './ar/index.ts';
 import { germanTexts } from './de/index.ts';
 import { englishTexts } from './en/index.ts';
+import { persianTexts } from './fa/index.ts';
 import { dutchTexts } from './nl/index.ts';
 import { polishTexts } from './pl/index.ts';
 import { turkishTexts } from './tr/index.ts';
@@ -17,6 +18,7 @@ const TEXTS: Readonly<Record<Locale, Translated<Texts>>> = {
     de: germanTexts,
     tr: turkishTexts,
     ar: arabicTexts,
+    fa: persianTexts,
     pl: polishTexts,
     uk: ukrainianTexts,
 };

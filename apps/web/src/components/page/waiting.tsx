@@ -2,11 +2,13 @@
 
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
+import { useTranslations } from 'next-intl';
 import {
     type AnimationEvent,
     createContext,
     useContext,
     useEffect,
+    useEffectEvent,
     useLayoutEffect,
     useRef,
     useState,
@@ -14,7 +16,6 @@ import {
 
 import { MessageType, showMessage } from '~/components/messages';
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { TOO_SLOW } from '~/components/problem-text/general';
 import { cn } from '~/lib/utils';
 
 export const WaitingLook = {
@@ -71,9 +72,14 @@ const SHAPES: Readonly<
 const IsShown = createContext(false);
 
 function useShownWaiting(isWaiting: boolean, longest: WaitingLimit): boolean {
+    const t = useTranslations('common.list');
     const startedAt = useRef(0);
     const [isHeld, setIsHeld] = useState(false);
     const [isEnded, setIsEnded] = useState(false);
+
+    const complain = useEffectEvent(() => {
+        showMessage({ kind: MessageType.Error, text: t('tooLong') });
+    });
 
     useEffect(() => {
         if (!isWaiting) {
@@ -92,7 +98,7 @@ function useShownWaiting(isWaiting: boolean, longest: WaitingLimit): boolean {
         setIsHeld(true);
         const clock = window.setTimeout(() => {
             end();
-            showMessage({ kind: MessageType.Error, text: TOO_SLOW });
+            complain();
         }, longest);
         window.addEventListener('pageshow', endAfterReturn);
 
@@ -146,6 +152,7 @@ export function Waiting({
     ...props
 }: WaitingProps) {
     const isShown = useShownWaiting(isWaiting, longest);
+    const t = useTranslations('common');
     const fades = look === WaitingLook.Contents;
     const element = useRender({
         defaultTagName: 'div',
@@ -169,7 +176,7 @@ export function Waiting({
         <IsShown value={isShown}>
             {element}
             <span className="sr-only" role="status">
-                {isShown && 'Even geduld'}
+                {isShown && t('wait')}
             </span>
         </IsShown>
     );

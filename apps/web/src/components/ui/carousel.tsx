@@ -5,9 +5,11 @@ import { useRender } from '@base-ui/react/use-render';
 import useEmblaCarousel, {
     type UseEmblaCarouselType,
 } from 'embla-carousel-react';
+import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
+import { forwardOf } from '~/lib/i18n/forward';
 import { cn } from '~/lib/utils';
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -53,9 +55,12 @@ function Carousel({
     children,
     ...props
 }: React.ComponentProps<'div'> & CarouselProps) {
+    const t = useTranslations('common.carousel');
+    const forward = forwardOf(useLocale());
     const [carouselRef, api] = useEmblaCarousel(
         {
             align: 'start',
+            direction: forward === 1 ? 'ltr' : 'rtl',
             ...opts,
             axis: orientation === 'horizontal' ? 'x' : 'y',
         },
@@ -82,15 +87,17 @@ function Carousel({
 
     const handleKeyDown = React.useCallback(
         (event: React.KeyboardEvent<HTMLDivElement>) => {
-            if (event.key === 'ArrowLeft') {
-                event.preventDefault();
-                scrollPrev();
-            } else if (event.key === 'ArrowRight') {
-                event.preventDefault();
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+                return;
+            }
+            event.preventDefault();
+            if ((event.key === 'ArrowRight') === (forward === 1)) {
                 scrollNext();
+            } else {
+                scrollPrev();
             }
         },
-        [scrollPrev, scrollNext],
+        [forward, scrollPrev, scrollNext],
     );
 
     React.useEffect(() => {
@@ -128,7 +135,7 @@ function Carousel({
                 onKeyDownCapture={handleKeyDown}
                 className={cn('relative', className)}
                 role="region"
-                aria-roledescription="carrousel"
+                aria-roledescription={t('label')}
                 data-slot="carousel"
                 {...props}
             >
@@ -178,11 +185,13 @@ function CarouselItem({
     render,
     ...props
 }: useRender.ComponentProps<'div'>) {
+    const t = useTranslations('common.carousel');
+
     return useRender({
         defaultTagName: 'div',
         props: mergeProps<'div'>(
             {
-                'aria-roledescription': 'dia',
+                'aria-roledescription': t('slide'),
                 className: cn('min-w-0 flex-none', className),
                 role: 'group',
             },

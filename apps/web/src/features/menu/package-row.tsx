@@ -1,5 +1,7 @@
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
+import { useTranslations } from 'next-intl';
+
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
@@ -22,8 +24,6 @@ interface PackageRowProps {
     readonly tones?: readonly PackageTone[];
 }
 
-const NAMES = { next: 'Volgende pakketten', previous: 'Vorige pakketten' };
-
 const CARD_WIDTH =
     'w-[calc((100vw-var(--spacing-gutter))/1.11-12px)] flex-[1_0_auto] only:w-full min-[480px]:max-desktop:not-only:w-[calc((100vw-var(--spacing-gutter))/1.5-12px)] min-[640px]:max-desktop:not-only:w-[calc((100vw-var(--spacing-gutter))/1.75-12px)] desktop:not-only:w-[calc((100vw-var(--spacing-gutter))/2.3-20px)] min-[1100px]:not-only:w-[calc((100vw-var(--spacing-gutter))/2.8-20px)] min-[1600px]:not-only:w-[calc((100vw-var(--spacing-gutter))/3.3-20px)] min-[2200px]:not-only:w-[calc((100vw-var(--spacing-gutter))/3.7-20px)]';
 
@@ -35,6 +35,7 @@ export function PackageRow({
     title,
     tones,
 }: PackageRowProps) {
+    const t = useTranslations('common.package');
     if (packages.length === 0) {
         return null;
     }
@@ -47,7 +48,7 @@ export function PackageRow({
             heading={<RowTitle>{title}</RowTitle>}
             label={title}
             link={link}
-            names={NAMES}
+            names={{ next: t('next'), previous: t('previous') }}
             text={text}
         >
             {packages.flatMap((offered, index) => {

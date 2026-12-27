@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import {
     Pagination,
     PaginationContent,
@@ -34,6 +36,7 @@ function samePage(first: string, second: string): boolean {
 }
 
 export function Pager({ addresses, className, current, label }: PagerProps) {
+    const t = useTranslations('common');
     const { asked, turnTo } = useList();
     if (addresses.length < 2) {
         return null;
@@ -81,7 +84,9 @@ export function Pager({ addresses, className, current, label }: PagerProps) {
                                 <PaginationEllipsis />
                             ) : (
                                 <PaginationLink
-                                    aria-label={`Pagina ${page}`}
+                                    aria-label={t('pager.page', {
+                                        page: String(page),
+                                    })}
                                     isActive={page === chosen}
                                     render={linkTo(page)}
                                 >

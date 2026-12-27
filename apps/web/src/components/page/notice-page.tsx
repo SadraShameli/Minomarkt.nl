@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Groceries } from '~/components/drawings/groceries';
@@ -22,19 +23,19 @@ const LINKS = [
         movement: MovementName.CutPizza,
         page: 'menu',
         Picture: Pizza,
-        title: 'Menu',
+        title: 'frame.menu',
     },
     {
         movement: MovementName.Groceries,
         page: 'shop',
         Picture: Groceries,
-        title: 'Onze winkel',
+        title: 'common.notice.shop',
     },
     {
         movement: MovementName.Phone,
         page: 'contact',
         Picture: Phone,
-        title: 'Contact',
+        title: 'frame.contact',
     },
 ] as const;
 
@@ -53,14 +54,16 @@ const LINK = [
 ].join(' ');
 
 function OtherPages({ enters }: { readonly enters: boolean }) {
+    const t = useTranslations();
     const pages = useChosenPages();
+    const heading = t('common.notice.title');
 
     return (
         <Panel className="pt-[calc(var(--spacing-panel)+var(--radius-panel)+var(--sign-overhang))]">
             {enters ? (
-                <SplitTitle className={HEADING}>Verder op de site</SplitTitle>
+                <SplitTitle className={HEADING}>{heading}</SplitTitle>
             ) : (
-                <h2 className={HEADING}>Verder op de site</h2>
+                <h2 className={HEADING}>{heading}</h2>
             )}
             <ul className="mt-5 grid gap-[9px] desktop:mt-8 desktop:grid-cols-3 desktop:gap-5">
                 {LINKS.map(({ movement, page, Picture, title }) => {
@@ -77,8 +80,8 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
                                 <Picture className="size-full" />
                             </MovingDrawing>
                             <span className="flex items-center gap-space-9-10 text-[21px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]">
-                                {title}
-                                <ArrowRight className="size-[0.8em] flex-none transition-[translate] duration-450 ease-soft motion-safe:group-hover/notice-link:translate-x-[0.25em]" />
+                                {t(title)}
+                                <ArrowRight className="size-[0.8em] flex-none transition-[translate] duration-450 ease-soft motion-safe:group-hover/notice-link:translate-x-[0.25em] rtl:-scale-x-100 motion-safe:rtl:group-hover/notice-link:translate-x-[-0.25em]" />
                             </span>
                         </Link>
                     );

@@ -3,6 +3,7 @@ import { format, type Locale as DateLocale } from 'date-fns';
 import { arMA } from 'date-fns/locale/ar-MA';
 import { de } from 'date-fns/locale/de';
 import { enGB } from 'date-fns/locale/en-GB';
+import { faIR } from 'date-fns/locale/fa-IR';
 import { nl } from 'date-fns/locale/nl';
 import { pl } from 'date-fns/locale/pl';
 import { tr } from 'date-fns/locale/tr';
@@ -37,6 +38,7 @@ const DATES: Readonly<Record<Locale, Dates>> = {
     de: { day: 'd.', names: de, withWeekday: afterComma },
     tr: { names: tr, withWeekday: (date) => `${date} EEEE` },
     ar: { names: arMA },
+    fa: { names: faIR },
     pl: { names: pl, withWeekday: afterComma },
     uk: { names: uk, withWeekday: afterComma },
 };
