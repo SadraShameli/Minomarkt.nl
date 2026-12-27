@@ -9,8 +9,10 @@ export const faults: Translated<typeof source> = {
     outdated: 'Site az önce yenilendi. Sayfayı yenile ve tekrar dene.',
     page: 'Bu sayfa açılamadı. Tekrar dene ya da bizi ara.',
     reload: 'Sayfayı yenile',
+    reloadAnyway: 'Yine de yenile',
     retry: 'Tekrar dene',
     title: 'Bir şeyler ters gitti',
     tooSlow: 'Bu çok uzun sürüyor. İnternetini kontrol et ve tekrar dene.',
+    typedIsLost: 'Yazdıkların silinecek.',
     undo: 'Geri al',
 };

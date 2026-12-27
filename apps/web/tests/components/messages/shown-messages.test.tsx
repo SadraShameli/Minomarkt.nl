@@ -10,6 +10,7 @@ import {
 } from '~/components/messages/shown-messages';
 
 const SAVED = { kind: 'success', text: 'Opgeslagen.' } as const;
+const MISSING = 'Dit onderdeel kon niet worden geladen.';
 const FAILED = { kind: 'error', text: 'Er ging iets mis.' } as const;
 
 function pass(milliseconds: number): void {
@@ -154,16 +155,46 @@ describe('messages of one source', () => {
     });
 });
 
-it('names a missing part once per page', () => {
-    showMissingPart();
-    pass(100);
-    fireEvent.click(screen.getByRole('button', { name: 'Sluiten' }));
-    pass(1000);
-    showMissingPart();
-    pass(100);
-    expect(shown()).toEqual([]);
-    window.history.pushState(null, '', '/another-page/');
-    showMissingPart();
-    pass(100);
-    expect(shown()).toEqual(['Dit onderdeel kon niet worden geladen.']);
+describe('a missing part', () => {
+    it('is named once at a time, and again after closing', () => {
+        showMissingPart();
+        showMissingPart();
+        pass(100);
+        expect(shown()).toEqual([MISSING]);
+        fireEvent.click(screen.getByRole('button', { name: 'Sluiten' }));
+        pass(1000);
+        expect(shown()).toEqual([]);
+        showMissingPart();
+        pass(100);
+        expect(shown()).toEqual([MISSING]);
+    });
+
+    it.each([
+        ['reloads at once when nothing is typed', null, 1],
+        ['asks first when a form is filled in', document.body, 0],
+    ])('%s', (_name, typed, reloads) => {
+        const reload = vi
+            .spyOn(window.location, 'reload')
+            .mockImplementation(() => undefined);
+        showMissingPart();
+        pass(100);
+        const again = screen.getByRole('button', { name: 'Pagina vernieuwen' });
+        const find = vi
+            .spyOn(document, 'querySelector')
+            .mockReturnValueOnce(typed);
+        fireEvent.click(again);
+        find.mockRestore();
+        pass(1000);
+        expect(reload).toHaveBeenCalledTimes(reloads);
+        if (typed !== null) {
+            expect(shown()).toEqual([
+                'Wat je hebt ingevuld, ben je dan kwijt.',
+            ]);
+            fireEvent.click(
+                screen.getByRole('button', { name: 'Toch vernieuwen' }),
+            );
+            expect(reload).toHaveBeenCalledOnce();
+        }
+        reload.mockRestore();
+    });
 });
