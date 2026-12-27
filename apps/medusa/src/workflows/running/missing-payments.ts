@@ -81,7 +81,8 @@ export async function readMissingPayments(
 ): Promise<PaymentToFind[]> {
     const answer = await readRowsSince(
         PaymentToFind,
-        (mollie, part) => mollie.payments.page(part),
+        (mollie, part) => mollie.payments.list(part),
+        (page) => page.result.embedded.payments,
         subMinutes(restoredAt, MINUTES_BEFORE),
     );
     if (answer.result !== MollieResult.Done) {

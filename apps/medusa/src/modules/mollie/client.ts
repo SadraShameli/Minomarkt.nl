@@ -5,12 +5,12 @@ import {
     TEST_KEY_PREFIX,
 } from '@minomarkt/shared/mode';
 import type { PayMethod } from '@minomarkt/shared/values/order';
-import {
-    createMollieClient,
-    type MollieClient,
-    PaymentMethod,
-} from '@mollie/api-client';
 import { subMinutes } from 'date-fns';
+import { Client as MollieClient } from 'mollie-api-typescript';
+import {
+    ClientError,
+    ErrorResponse,
+} from 'mollie-api-typescript/models/errors';
 import { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
@@ -32,9 +32,9 @@ const ROWS_PER_PAGE = 250;
 const CLOCK_DIFFERENCE_MINUTES = 5;
 const CURRENCY = 'EUR';
 const MESSAGE_PATH = '/wp-json/mollie/v1/webhook';
-const API_PATH = '/v2/';
 
 const HttpStatus = {
+    Redirect: 300,
     BadRequest: 400,
     NotFound: 404,
     RequestTimeout: 408,
@@ -104,13 +104,10 @@ type Fault = {
 
 type Answer<Value> = Done<Value> | Fault;
 
-type Page<Row> = { rows: Row[]; next: string | null };
-
-type PageAtMollie = readonly unknown[] & { nextPageCursor?: string };
-
-type PagePart = { limit: number; from: string | undefined };
-
-const RefusedByMollie = z.object({ statusCode: z.number() });
+type OpenList<Page> = (
+    mollie: MollieClient,
+    part: { limit: number },
+) => Promise<AsyncIterable<Page>>;
 
 function done<Value>(value: Value): Done<Value> {
     return { result: MollieResult.Done, value };
@@ -132,25 +129,14 @@ function fault(
 }
 
 function readFault(error: unknown): Fault {
-    const refused = RefusedByMollie.safeParse(error);
-    return fault(
-        error instanceof Error ? error.message : String(error),
-        true,
-        refused.success ? refused.data.statusCode : null,
-    );
-}
-
-async function withinTime<Value>(work: Promise<Value>): Promise<Value> {
-    const { promise, reject } = Promise.withResolvers<never>();
-    const timer = setTimeout(
-        () => reject(new Error('Mollie gave no answer in time')),
-        ANSWER_TIME,
-    );
-    try {
-        return await Promise.race([work, promise]);
-    } finally {
-        clearTimeout(timer);
+    if (error instanceof ErrorResponse) {
+        return fault(error.detail, true, error.statusCode);
     }
+    if (error instanceof ClientError) {
+        const { name, statusCode } = error;
+        return fault(`${name}, status ${statusCode}`, true, statusCode);
+    }
+    return fault(error instanceof Error ? error.message : String(error), true);
 }
 
 function mayUse(key: string): boolean {
@@ -174,28 +160,54 @@ async function openMollie(): Promise<Answer<MollieClient>> {
     }
     const { MOLLIE_API_ENDPOINT: pretendMollie } = readEnvironment();
     return done(
-        createMollieClient({
-            apiKey: key.value,
+        new MollieClient({
+            security: { apiKey: key.value },
+            retryConfig: { strategy: 'none' },
+            timeoutMs: ANSWER_TIME,
             ...(pretendMollie !== undefined && {
-                apiEndpoint: new URL(API_PATH, pretendMollie).href,
+                serverURL: new URL(pretendMollie).origin,
             }),
         }),
     );
 }
 
 async function ask<Value>(
-    schema: z.ZodType<Value>,
-    call: (mollie: MollieClient) => Promise<unknown>,
+    work: (mollie: MollieClient) => Promise<Value>,
 ): Promise<Answer<Value>> {
     try {
         const mollie = await openMollie();
-        if (mollie.result !== MollieResult.Done) {
-            return mollie;
-        }
-        return done(schema.parse(await withinTime(call(mollie.value))));
+        return mollie.result === MollieResult.Done
+            ? done(await work(mollie.value))
+            : mollie;
     } catch (error) {
         return readFault(error);
     }
+}
+
+async function readAccepted(call: Promise<unknown>): Promise<unknown> {
+    try {
+        return await call;
+    } catch (error) {
+        if (
+            !(error instanceof ClientError) ||
+            error.statusCode >= HttpStatus.Redirect
+        ) {
+            throw error;
+        }
+        const { _links: links, ...answer } = z
+            .looseObject({ _links: z.unknown() })
+            .parse(JSON.parse(error.body));
+        return { ...answer, links };
+    }
+}
+
+function askOne<Value>(
+    schema: z.ZodType<Value>,
+    call: (mollie: MollieClient) => Promise<unknown>,
+): Promise<Answer<Value>> {
+    return ask(async (mollie) =>
+        schema.parse(await readAccepted(call(mollie))),
+    );
 }
 
 function toReadAnswer<Value>(answer: Answer<Value>): ReadAnswer<Value> {
@@ -232,46 +244,37 @@ function toWriteAnswer<Value>(answer: Answer<Value>): WriteAnswer<Value> {
     );
 }
 
-async function readRows<Row>(
+async function readRows<Row, Page>(
     schema: z.ZodType<Row>,
-    readPage: (mollie: MollieClient, part: PagePart) => Promise<PageAtMollie>,
+    openList: OpenList<Page>,
+    rowsOf: (page: Page) => unknown,
     isEnough: (rows: readonly Row[]) => boolean = () => false,
 ): Promise<ReadAnswer<Row[]>> {
-    const pageSchema: z.ZodType<Page<Row>> = z.object({
-        rows: z.array(schema),
-        next: z.string().nullable(),
-    });
-    const rows: Row[] = [];
-    let from: string | undefined;
-    do {
-        const part = { limit: ROWS_PER_PAGE, from };
-        const page = toReadAnswer(
-            await ask(pageSchema, async (mollie) => {
-                const found = await readPage(mollie, part);
-                return {
-                    rows: [...found],
-                    next: found.nextPageCursor ?? null,
-                };
-            }),
-        );
-        if (page.result !== MollieResult.Done) {
-            return page;
-        }
-        rows.push(...page.value.rows);
-        from = isEnough(page.value.rows)
-            ? undefined
-            : (page.value.next ?? undefined);
-    } while (from !== undefined);
-    return done(rows);
+    const pageSchema = z.array(schema);
+    return toReadAnswer(
+        await ask(async (mollie) => {
+            const rows: Row[] = [];
+            const pages = await openList(mollie, { limit: ROWS_PER_PAGE });
+            for await (const page of pages) {
+                const found = pageSchema.parse(rowsOf(page));
+                rows.push(...found);
+                if (isEnough(found)) {
+                    break;
+                }
+            }
+            return rows;
+        }),
+    );
 }
 
-export async function readRowsSince<Row extends { createdAt: string }>(
+export async function readRowsSince<Row extends { createdAt: string }, Page>(
     schema: z.ZodType<Row>,
-    readPage: (mollie: MollieClient, part: PagePart) => Promise<PageAtMollie>,
+    openList: OpenList<Page>,
+    rowsOf: (page: Page) => unknown,
     since: Date,
 ): Promise<ReadAnswer<Row[]>> {
     const start = since.toISOString();
-    const answer = await readRows(schema, readPage, (rows) =>
+    const answer = await readRows(schema, openList, rowsOf, (rows) =>
         rows.some((row) => row.createdAt < start),
     );
     return answer.result === MollieResult.Done
@@ -300,16 +303,18 @@ export async function createPayment(
     const amount = { currency: CURRENCY, value: toEuros(payment.amountCents) };
     const webhookUrl = new URL(MESSAGE_PATH, readEnvironment().SITE_ADDRESS);
     return toWriteAnswer(
-        await ask(PaymentAtMollie, (mollie) =>
+        await askOne(PaymentAtMollie, (mollie) =>
             mollie.payments.create({
-                amount,
-                description: `Bestelling ${payment.orderNumber}`,
-                redirectUrl: payment.returnAddress,
-                webhookUrl: webhookUrl.href,
-                metadata: { key, orderId, attemptId },
-                method: method === null ? undefined : PaymentMethod[method],
-                cardToken: cardToken ?? undefined,
                 idempotencyKey: key,
+                paymentRequest: {
+                    amount,
+                    description: `Bestelling ${payment.orderNumber}`,
+                    redirectUrl: payment.returnAddress,
+                    webhookUrl: webhookUrl.href,
+                    metadata: { key, orderId, attemptId },
+                    method: method ?? undefined,
+                    cardToken: cardToken ?? undefined,
+                },
             }),
         ),
     );
@@ -322,7 +327,9 @@ export async function readPayment(
         return notDone(MollieResult.NotFound, 'Not a payment number');
     }
     return toReadAnswer(
-        await ask(PaymentAtMollie, (mollie) => mollie.payments.get(paymentId)),
+        await askOne(PaymentAtMollie, (mollie) =>
+            mollie.payments.get({ paymentId }),
+        ),
     );
 }
 
@@ -331,7 +338,8 @@ export function readPaymentsSince(
 ): Promise<ReadAnswer<PaymentAtMollie[]>> {
     return readRowsSince(
         PaymentAtMollie,
-        (mollie, part) => mollie.payments.page(part),
+        (mollie, part) => mollie.payments.list(part),
+        (page) => page.result.embedded.payments,
         since,
     );
 }
@@ -351,8 +359,8 @@ export async function closePayment(
     paymentId: string,
 ): Promise<WriteAnswer<PaymentAtMollie>> {
     return toWriteAnswer(
-        await ask(PaymentAtMollie, (mollie) =>
-            mollie.payments.cancel(paymentId),
+        await askOne(PaymentAtMollie, (mollie) =>
+            mollie.payments.cancel({ paymentId }),
         ),
     );
 }
@@ -362,8 +370,10 @@ async function findRefund({
     key,
 }: NewRefund): Promise<ReadAnswer<RefundAtMollie>> {
     return findRow(
-        await readRows(RefundAtMollie, (mollie, part) =>
-            mollie.paymentRefunds.page({ paymentId, ...part }),
+        await readRows(
+            RefundAtMollie,
+            (mollie, part) => mollie.refunds.list({ paymentId, ...part }),
+            (page) => page.result.embedded.refunds,
         ),
         (refund) => refund.key === key,
     );
@@ -389,12 +399,11 @@ export async function refundPayment(refund: NewRefund): Promise<RefundAnswer> {
     if (earlier.result === MollieResult.NoAnswer) {
         return earlier;
     }
-    const sent = await ask(RefundAtMollie, (mollie) =>
-        mollie.paymentRefunds.create({
+    const sent = await askOne(RefundAtMollie, (mollie) =>
+        mollie.refunds.create({
             paymentId,
-            amount,
-            metadata: { key },
             idempotencyKey: key,
+            refundRequest: { amount, metadata: { key } },
         }),
     );
     if (sent.result === MollieResult.Done) {
@@ -417,8 +426,8 @@ export async function readRefund(
     refundId: string,
 ): Promise<ReadAnswer<RefundAtMollie>> {
     return toReadAnswer(
-        await ask(RefundAtMollie, (mollie) =>
-            mollie.paymentRefunds.get(refundId, { paymentId }),
+        await askOne(RefundAtMollie, (mollie) =>
+            mollie.refunds.get({ paymentId, refundId }),
         ),
     );
 }
@@ -428,7 +437,8 @@ export function readRefundsSince(
 ): Promise<ReadAnswer<RefundAtMollie[]>> {
     return readRowsSince(
         RefundAtMollie,
-        (mollie, part) => mollie.refunds.page(part),
+        (mollie, part) => mollie.refunds.all(part),
+        (page) => page.result.embedded.refunds,
         since,
     );
 }
@@ -438,8 +448,8 @@ export async function readChargeback(
     chargebackId: string,
 ): Promise<ReadAnswer<ChargebackAtMollie>> {
     return toReadAnswer(
-        await ask(ChargebackAtMollie, (mollie) =>
-            mollie.paymentChargebacks.get(chargebackId, { paymentId }),
+        await askOne(ChargebackAtMollie, (mollie) =>
+            mollie.chargebacks.get({ paymentId, chargebackId }),
         ),
     );
 }
@@ -449,7 +459,8 @@ export function readChargebacksSince(
 ): Promise<ReadAnswer<ChargebackAtMollie[]>> {
     return readRowsSince(
         ChargebackAtMollie,
-        (mollie, part) => mollie.chargebacks.page(part),
+        (mollie, part) => mollie.chargebacks.all(part),
+        (page) => page.result.embedded.chargebacks,
         since,
     );
 }
