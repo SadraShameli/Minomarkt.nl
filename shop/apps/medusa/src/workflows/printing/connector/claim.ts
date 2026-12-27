@@ -11,12 +11,15 @@ import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
 import type { ReceiptData } from '@minomarkt/shared/shapes/receipt';
 import { JobState, type PaperLayout } from '@minomarkt/shared/values/order';
 import { captureException } from '@sentry/bun';
+import { subMinutes } from 'date-fns';
 
 import { readEnvironment } from '../../../environment.ts';
 import type { ClaimRequest } from '../../../modules/printing/claim.ts';
 import {
     cancel,
+    JOB_MESSAGES,
     LEASE_SECONDS,
+    reject,
 } from '../../../modules/printing/job-machine.ts';
 import type { JobRow } from '../../../modules/printing/service.ts';
 import {
@@ -29,6 +32,7 @@ import { catchUpPrinting } from '../print-receipt.ts';
 import { printingOf } from '../print-settings.ts';
 
 const LOOKS_AT_MOST = 5;
+const MINUTES_TO_KEEP_TRYING = 10;
 const MILLISECONDS = 1000;
 
 export interface ClaimedJob {
@@ -108,6 +112,20 @@ async function claimOne(
         : null;
 }
 
+async function giveUpUnreadable(
+    scope: MedusaContainer,
+    { id, updated_at: queuedAt }: JobRow,
+): Promise<void> {
+    const now = new Date();
+    if (queuedAt > subMinutes(now, MINUTES_TO_KEEP_TRYING)) {
+        return;
+    }
+    await printingOf(scope).changeJob(id, {
+        person: null,
+        step: (job) => reject(job, now, JOB_MESSAGES.unreadable),
+    });
+}
+
 export async function claimNextJob(
     scope: MedusaContainer,
     station: KnownStation,
@@ -126,6 +144,7 @@ export async function claimNextJob(
         } catch (error) {
             captureException(error);
             faults.push(error);
+            await giveUpUnreadable(scope, job);
         }
     }
     if (faults.length > 0 && faults.length === queued.length) {

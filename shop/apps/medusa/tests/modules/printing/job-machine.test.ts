@@ -242,14 +242,37 @@ describe('a job', () => {
         expect(outcome(step)).toBe(JobRefusal.OtherPrinter);
     });
 
-    it('keeps the content of the moment it was first released', () => {
-        const step = release(inState(JobState.Failed), {
+    it.each([JobState.Failed, JobState.Uncertain])(
+        'that was %s gets the content of now, and is given out with it',
+        (state) => {
+            const step = release(inState(state), {
+                confirmed: true,
+                fingerprint: 'newer',
+                now: NOW,
+                stationId: 'station',
+            });
+            const given = claim(step.ok ? step.job : inState(state), {
+                fingerprint: 'newer',
+                leaseHash: 'new',
+                now: NOW,
+            });
+            expect(outcome(given)).toBe(JobState.Claimed);
+        },
+    );
+
+    it.each([
+        ['another content', { fingerprint: 'newer', stationId: 'station' }],
+        ['another station', { fingerprint: 'content', stationId: 'other' }],
+    ])('that still waits is released again for %s', (_name, wanted) => {
+        const step = release(inState(JobState.Queued), {
             confirmed: false,
-            fingerprint: 'newer',
             now: NOW,
-            stationId: 'station',
+            ...wanted,
         });
-        expect(step.ok && step.job.fingerprint).toBe('content');
+        expect(step).toMatchObject({
+            job: { ...wanted, state: JobState.Queued },
+            ok: true,
+        });
     });
 
     it('is not given out with another content', () => {

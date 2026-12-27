@@ -1,9 +1,6 @@
-import { randomUUID } from 'node:crypto';
-
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { JobState } from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
@@ -14,17 +11,13 @@ import {
     expire,
     type Job,
 } from '../../../apps/medusa/src/modules/printing/job-machine.ts';
-import { actorOf } from '../../../apps/medusa/src/modules/staff/access/log.ts';
 import {
     cancelJobsOfOrder,
     handleJob,
     JobWork,
     stopChangedJobs,
 } from '../../../apps/medusa/src/workflows/printing/handle-print-job.ts';
-import {
-    printAgain,
-    printFirst,
-} from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
+import { printFirst } from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
 import {
     inventDish,
     type InventedDish,
@@ -153,17 +146,8 @@ describe('a print job', () => {
         const code = await questionOf(handle(sam, jobId, JobWork.Retry));
         await handle(sam, jobId, JobWork.Retry, code);
         await stopChangedJobs(shop.scope, orderId);
-        const [stopped] = await jobsOf(shop, orderId);
-        expect(stopped?.state).toBe(JobState.Failed);
-        await handle(sam, jobId, JobWork.Cancel);
-        const again = await printAgain(shop.scope, {
-            actor: actorOf(sam),
-            channel: Channel.Dashboard,
-            key: randomUUID(),
-            orderId,
-            requestId: randomUUID(),
-        });
-        expect(again.id).not.toBe(jobId);
+        const [again] = await jobsOf(shop, orderId);
+        expect(again?.state).toBe(JobState.Queued);
     });
 
     it('ends with its order', async () => {
