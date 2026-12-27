@@ -36,7 +36,7 @@ const StaffEntry = z.object({
         .transform((text) =>
             text.split(BETWEEN_NUMBERS).filter((number) => number !== ''),
         )
-        .pipe(NewStaff.shape.telegramNumbers),
+        .pipe(NewStaff.shape.telegramNumbers.unwrap()),
 });
 
 type Entry = z.input<typeof StaffEntry>;
