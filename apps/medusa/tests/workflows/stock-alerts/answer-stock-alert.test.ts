@@ -51,7 +51,7 @@ function confirm() {
 }
 
 function stopCode(): string {
-    const [, query] = stopAddressOf('stockal_1', KEY).split('?');
+    const [, query] = stopAddressOf('stockal_1', KEY).split('?', 2);
     return new URLSearchParams(query).get('stop') ?? '';
 }
 

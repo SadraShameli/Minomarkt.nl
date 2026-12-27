@@ -72,7 +72,7 @@ const themeColors = new Set(
 );
 
 function checkClasses({ html }: RenderedMail): void {
-    const [head = '', body = ''] = html.split('</head>');
+    const [head = '', body = ''] = html.split('</head>', 2);
     const left = valuesOf(body, 'class').flatMap((names) => names.split(' '));
     for (const name of left) {
         expect(head).toContain(`.${name}{`);

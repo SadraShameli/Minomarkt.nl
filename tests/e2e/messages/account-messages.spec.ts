@@ -38,7 +38,7 @@ function expectNoPersonInLinks(
     const links = `${html ?? ''} ${text}`.match(ADDRESS) ?? [];
     expect(links.length).toBeGreaterThan(0);
     for (const email of emails) {
-        const [name = ''] = email.split('@');
+        const [name = ''] = email.split('@', 1);
         expect(links.filter((link) => link.includes(name))).toEqual([]);
     }
 }

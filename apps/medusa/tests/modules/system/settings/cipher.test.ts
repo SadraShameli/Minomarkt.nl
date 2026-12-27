@@ -63,7 +63,7 @@ describe('encryptText and decryptText', () => {
         const [version, mark, start, tag = '', content] = encryptText(
             VALUE,
             MAIN_KEY,
-        ).split(':');
+        ).split(':', 5);
         const stored = [version, mark, start, tag.slice(0, 6), content];
         expect(() => decryptText(stored.join(':'), MAIN_KEY)).toThrow(
             WRONG_FORM,

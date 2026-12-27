@@ -123,6 +123,6 @@ export default forEachPerson((shop, person) => {
             },
         })
         .json() as { readonly address: string; readonly number: string };
-    const [, key = ''] = placed.address.split('?key=');
+    const [, key = ''] = placed.address.split('?key=', 2);
     shop.read('order', `/orders/${placed.number}?key=${key}`);
 });

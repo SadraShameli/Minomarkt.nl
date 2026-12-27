@@ -206,8 +206,11 @@ describe('the screen that a person opens', () => {
         });
         const screen = orderScreen(order, BEFORE);
         expect(screen.isPrivate).toBe(true);
-        const [, activity = ''] = toText(screen).split('Recente activiteit\n');
-        expect(activity.split('\n\n')[0]?.split('\n')).toHaveLength(3);
+        const [, activity = ''] = toText(screen).split(
+            'Recente activiteit\n',
+            2,
+        );
+        expect(activity.split('\n\n', 1)[0]?.split('\n')).toHaveLength(3);
         expect(activity).toContain('Klaar voor afhalen');
     });
 });

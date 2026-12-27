@@ -104,7 +104,7 @@ export async function showFreeTimes(
     context: ShopContext,
     { page, subject }: Pressed,
 ): Promise<Screen> {
-    const [number = '', wanted] = subject.split('.');
+    const [number = '', wanted] = subject.split('.', 2);
     const order = await readMovable(context, number);
     if (order === null) {
         return cannotMove(number);
@@ -132,7 +132,7 @@ async function startMoving(
     context: ShopContext,
     { subject }: Pressed,
 ): Promise<Screen | null> {
-    const [number = '', seconds] = subject.split('.');
+    const [number = '', seconds] = subject.split('.', 2);
     if (seconds === undefined) {
         await requireLowestRole(context.shop, Role.Owner, ActionCode.OrderMove);
         await findRecord(context.shop.scope, number);

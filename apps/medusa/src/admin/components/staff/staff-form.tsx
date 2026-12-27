@@ -132,7 +132,9 @@ export function StaffForm({ member, onSaved }: StaffFormProps) {
         }
         if (saved.problem?.code === ProblemCode.DetailsMissing) {
             for (const { fault, field } of saved.problem.values.fields) {
-                const place = StaffEntry.keyof().safeParse(field.split('.')[0]);
+                const place = StaffEntry.keyof().safeParse(
+                    field.split('.', 1)[0],
+                );
                 if (place.success) {
                     setError(place.data, { type: fault });
                 }

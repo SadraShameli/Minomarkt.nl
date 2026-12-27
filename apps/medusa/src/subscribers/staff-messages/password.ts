@@ -22,7 +22,7 @@ const TokenContent = z.object({
 });
 
 function readToken(token: string): z.infer<typeof TokenContent> {
-    const [, content = ''] = token.split('.');
+    const [, content = ''] = token.split('.', 2);
     return TokenContent.parse(
         JSON.parse(Buffer.from(content, 'base64url').toString()),
     );
