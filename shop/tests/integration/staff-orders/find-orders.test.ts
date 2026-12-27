@@ -30,8 +30,13 @@ import {
 } from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { type StartedShop, startShop } from '../start.ts';
+
+const Plan = z.object({
+    rows: z.array(z.object({ 'QUERY PLAN': z.string() })),
+});
 
 interface Invented {
     readonly dish: string;
@@ -226,7 +231,7 @@ describe('the state of payment', () => {
         ['nothing', [], PayState.ToPay],
         ['a refund on its way', [['waiting', 'order', 500]], PayState.Paid],
         ['a part back', [['done', 'order', 200]], PayState.PartRefunded],
-        ['all back', [['at_mollie', 'cancel', 500]], PayState.Refunded],
+        ['all back', [['at_mollie', 'order', 500]], PayState.Refunded],
         ['a refund that failed', [['failed', 'order', 500]], PayState.Paid],
         ['a difference back', [['done', 'difference', 100]], PayState.Paid],
         [
@@ -311,14 +316,24 @@ describe('a search that finds much', () => {
         const database = shop.scope.resolve(
             ContainerRegistrationKeys.PG_CONNECTION,
         );
-        const plan = await database.transaction(async (transaction) => {
-            await transaction.raw('set local enable_seqscan = off');
-            return transaction.raw(
-                `explain select 1 from "order_record" as "record" where ${sql}`,
-                [...values],
-            );
-        });
-        expect(JSON.stringify(plan.rows)).toContain(index);
+        const bindings = values.map((value) =>
+            typeof value === 'object' && !(value instanceof Date)
+                ? [...value]
+                : value,
+        );
+        const found: unknown = await database.transaction(
+            async (transaction) => {
+                await transaction.raw('set local enable_seqscan = off');
+                return transaction.raw(
+                    `explain select 1 from "order_record" as "record" where ${sql}`,
+                    bindings,
+                );
+            },
+        );
+        const plan = Plan.parse(found)
+            .rows.map((row) => row['QUERY PLAN'])
+            .join(' ');
+        expect(plan).toContain(index);
     });
 });
 

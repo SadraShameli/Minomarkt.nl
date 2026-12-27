@@ -2,6 +2,7 @@ import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
@@ -12,6 +13,8 @@ const TODAY = dayOf(new Date());
 const TOTAL = 'Totaal, grondslag en btw om aan te geven';
 const NET = 6;
 const SMALL_REFUND_CENTS = 100;
+
+const Numbered = z.object({ visible_number: z.coerce.number() });
 
 function taxOf(from: string, to: string): string {
     return `/admin/shop/tax?from=${from}&to=${to}`;
@@ -136,13 +139,16 @@ test('scenario 16: an order made cheaper is lower once', async ({
     ownerPage,
 }) => {
     const cheaper = await inDatabase(async (sql) => {
-        const rows = await sql`select distinct "record"."visible_number"
+        const rows: unknown = await sql`select distinct "record"."visible_number"
             from "refund_record" as "refund"
             join "order_record" as "record"
                 on "record"."order_id" = "refund"."order_id"
             where "refund"."purpose" = 'difference'
                 and "refund"."state" in ('at_mollie', 'done')`;
-        return rows.map((row) => Number(row.visible_number));
+        return z
+            .array(Numbered)
+            .parse(rows)
+            .map((row) => row.visible_number);
     });
     test.skip(
         cheaper.length === 0,

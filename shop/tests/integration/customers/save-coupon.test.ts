@@ -209,7 +209,7 @@ describe('making a coupon', () => {
         expect(
             await shop.scope
                 .resolve(Modules.PROMOTION)
-                .listCampaigns({ name: coupon.code }),
+                .listCampaigns({ q: coupon.code }),
         ).toEqual([]);
     });
 });

@@ -43,7 +43,10 @@ function expectNoPersonInLinks(
     }
 }
 
-function expectValidity(mail: KeptMessage, kind: LinkKind): void {
+function expectValidity(
+    mail: KeptMessage,
+    kind: Exclude<LinkKind, typeof LinkKind.Newsletter>,
+): void {
     expect(textOf(mail)).toContain(validityText(LINK_MINUTES[kind]));
 }
 

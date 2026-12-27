@@ -95,7 +95,7 @@ it('names the dishes of a category and of a price list', async () => {
     await updateProductsWorkflow(shop.scope).run({
         input: {
             selector: { id: dish.productId },
-            update: { categories: [{ id: categoryId }] },
+            update: { category_ids: [categoryId] },
         },
     });
     expect(await hear('product-category.updated', categoryId)).toEqual(

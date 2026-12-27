@@ -6,7 +6,7 @@
         "noEmit": false,
         "outDir": ".medusa/server",
         "paths": {
-            "@minomarkt/infra/*": ["../../infra/*"],
+            "@minomarkt/infra/*": ["../../infra/*", "../../infra/*.ts"],
             "@minomarkt/medusa/*": ["./*"],
             "@minomarkt/money/src/*": ["../../packages/money/src/*"],
             "@minomarkt/money/tests/*": ["../../packages/money/tests/*"],

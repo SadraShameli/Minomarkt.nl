@@ -233,7 +233,10 @@ describe('one step for several orders', () => {
 
     it('does each order once when two people confirm at once', async () => {
         const orderId = await order('13:15', '13:30');
-        const body = { orders: [seen(orderId)], to: Preparing } as const;
+        const body: StepManyBody = {
+            orders: [seen(orderId)],
+            to: Preparing,
+        };
         const byNoor = () => stepMany(shop.scope, by(noor), body);
         const [one, other] = [
             await questionOf(many(body)),

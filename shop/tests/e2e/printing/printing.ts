@@ -211,6 +211,7 @@ class PretendPrinter {
                 env: {
                     HOME: process.env.HOME,
                     MINO_PRINT_KEY: key,
+                    NODE_ENV: 'production',
                     NODE_EXTRA_CA_CERTS: this.authority,
                     PATH: process.env.PATH,
                     TMPDIR: this.folder,

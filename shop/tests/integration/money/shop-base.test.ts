@@ -133,7 +133,7 @@ describe('the first set-up of a shop', () => {
     it('has one free way of pickup at the one location', async () => {
         const [location] = await shop.scope
             .resolve(Modules.STOCK_LOCATION)
-            .listStockLocations();
+            .listStockLocations({});
         const [profile] = await shop.scope
             .resolve(Modules.FULFILLMENT)
             .listShippingProfiles();
@@ -167,7 +167,7 @@ describe('the first set-up of a shop', () => {
             .listSalesChannels();
         const [location] = await shop.scope
             .resolve(Modules.STOCK_LOCATION)
-            .listStockLocations();
+            .listStockLocations({});
         const [region] = await shop.scope.resolve(Modules.REGION).listRegions();
         expect(otherChannels).toEqual([]);
         expect(await read(shop.scope, 'sales_channel')).toEqual([

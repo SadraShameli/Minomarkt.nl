@@ -1,3 +1,4 @@
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
 import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
 import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
@@ -81,11 +82,14 @@ beforeAll(async () => {
         {
             ...row,
             answers: { message: 'Oude vraag', name: 'Sem Voorbeeld' },
-            created_at: subDays(new Date(), 20),
             id: 'formreq_old',
             name: 'Sem Voorbeeld',
         },
     ]);
+    await shop.scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)('form_request')
+        .where({ id: 'formreq_old' })
+        .update({ created_at: subDays(new Date(), 20) });
 });
 
 afterAll(() => shop?.stop());

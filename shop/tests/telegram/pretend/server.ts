@@ -196,11 +196,16 @@ async function readPayload(request: Request): Promise<unknown> {
         return {};
     }
     const form = await request.formData();
-    const entries = [...form.entries()].map(([name, value]) => [
+    const fields = [...form.keys()].map(
+        (name) => [name, form.get(name)] as const,
+    );
+    const entries = fields.map(([name, value]) => [
         name,
         typeof value === 'string' ? parseField(value) : value,
     ]);
-    const file = [...form.values()].find((value) => typeof value !== 'string');
+    const file = fields
+        .map(([, value]) => value)
+        .find((value) => value !== null && typeof value !== 'string');
     return {
         ...Object.fromEntries(entries),
         text: file ? `📎 ${file.name}` : '',

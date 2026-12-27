@@ -268,7 +268,7 @@ export async function inventOrder(
     return order.id;
 }
 
-export function askedBy(actor: Actor) {
+export function askedBy<By extends Actor>(actor: By) {
     return { actor, channel: Channel.Dashboard, key: randomUUID() };
 }
 

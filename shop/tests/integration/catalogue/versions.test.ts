@@ -288,7 +288,7 @@ describe('restoring a dish', () => {
         await updateProductsWorkflow(scope).run({
             input: {
                 selector: { id: productId },
-                update: { categories: [{ id: categoryId }] },
+                update: { category_ids: [categoryId] },
             },
         });
         const earlier = await keep(productId);
@@ -297,7 +297,7 @@ describe('restoring a dish', () => {
         await updateProductsWorkflow(scope).run({
             input: {
                 selector: { id: productId },
-                update: { categories: [], title: 'Nieuwe naam' },
+                update: { category_ids: [], title: 'Nieuwe naam' },
             },
         });
         await scope

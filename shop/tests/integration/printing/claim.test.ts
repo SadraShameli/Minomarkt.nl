@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     begin,
     cancel,
@@ -119,10 +120,13 @@ describe('the queue', () => {
             step: (job) => cancel(job, new Date()),
         });
         await printing.updatePrintJobs({
-            created_at: new Date('2026-01-01T12:00:00.000Z'),
             id: jobId,
             receipt: { invented: true },
         });
+        await shop.scope
+            .resolve(ContainerRegistrationKeys.PG_CONNECTION)('print_job')
+            .where({ id: jobId })
+            .update({ created_at: new Date('2026-01-01T12:00:00.000Z') });
         const before = new Date('2026-06-01T12:00:00.000Z');
         expect(await printing.clearOldContent(before, 500)).toBe(1);
         const [job] = await printing.listPrintJobs(

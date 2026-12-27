@@ -37,22 +37,25 @@ describe('searching for people', () => {
                     `IDX_customer_${column}_words`,
                 ] as const,
         ),
-    ])('in %s by %s can use its index', async (table, condition, index) => {
-        const database = shop.scope.resolve(
-            ContainerRegistrationKeys.PG_CONNECTION,
-        );
-        const found: unknown = await database.transaction(
-            async (transaction) => {
-                await transaction.raw('set local enable_seqscan = off');
-                return transaction.raw(
-                    `explain select 1 from "${table}"
-                    where ${condition}`,
-                );
-            },
-        );
-        const plan = Plan.parse(found)
-            .rows.map((row) => row['QUERY PLAN'])
-            .join(' ');
-        expect(plan).toContain(index);
-    });
+    ] as const)(
+        'in %s by %s can use its index',
+        async (table, condition, index) => {
+            const database = shop.scope.resolve(
+                ContainerRegistrationKeys.PG_CONNECTION,
+            );
+            const found: unknown = await database.transaction(
+                async (transaction) => {
+                    await transaction.raw('set local enable_seqscan = off');
+                    return transaction.raw(
+                        `explain select 1 from "${table}"
+                        where ${condition}`,
+                    );
+                },
+            );
+            const plan = Plan.parse(found)
+                .rows.map((row) => row['QUERY PLAN'])
+                .join(' ');
+            expect(plan).toContain(index);
+        },
+    );
 });
