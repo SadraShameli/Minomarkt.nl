@@ -1094,6 +1094,7 @@
         "address": "/product/mino-chicken-pesto/",
         "answer": "moved",
         "goesTo": "/product/mino-chicken-pesto-special/",
+        "isNewAtSwitch": true,
         "sources": ["search_console"]
     },
     {
