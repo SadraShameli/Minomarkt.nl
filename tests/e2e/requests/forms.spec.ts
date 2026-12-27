@@ -89,7 +89,7 @@ test(
             page.getByText('We bellen je zo snel mogelijk.'),
         ).toBeVisible();
         await expectAccessible(page);
-        await openList(staffPage, { words: name });
+        await openList(staffPage, { q: name });
         await expect(staffPage.getByText(name)).toBeVisible();
     },
 );
@@ -157,7 +157,7 @@ test('2.1 a filled trap gives the normal thanks, and lands in spam', async ({
         .getByRole('button', { name: 'Versturen' })
         .click();
     await expect(page.getByText('Bedankt!')).toBeVisible();
-    await openList(ownerPage, { view: 'spam', words: name });
+    await openList(ownerPage, { view: 'spam', q: name });
     await expect(ownerPage.getByText(name)).toBeVisible();
 });
 
@@ -169,10 +169,10 @@ test('2.2 and 3.2 a request without a proof is checked, until a valid one comes'
     const content = { email: inventEmail(), name: inventName() };
     await page.route('**/api/requests/challenge', (route) => route.abort());
     await sendContact(page, content);
-    await openList(ownerPage, { view: 'doubtful', words: content.name });
+    await openList(ownerPage, { view: 'doubtful', q: content.name });
     await expect(ownerPage.getByText(content.name)).toBeVisible();
     await sendContact(await newVisitor(), content);
-    await openList(ownerPage, { words: content.name });
+    await openList(ownerPage, { q: content.name });
     await expect(ownerPage.getByText(content.name)).toHaveCount(1);
 });
 
@@ -190,7 +190,7 @@ test('3.3 a valid request after spam is a new one', async ({
     await expect(page.getByText('Bedankt!')).toBeVisible();
     await sendContact(await newVisitor(), content);
     for (const view of ['spam', 'inbox']) {
-        await openList(ownerPage, { view, words: content.name });
+        await openList(ownerPage, { view, q: content.name });
         await expect(ownerPage.getByText(content.name)).toHaveCount(1);
     }
 });
@@ -203,7 +203,7 @@ test('3.1 the same message twice stays one request', async ({
     const content = { email: inventEmail(), name: inventName() };
     await sendContact(page, content);
     await sendContact(await newVisitor(), content);
-    await openList(staffPage, { words: content.name });
+    await openList(staffPage, { q: content.name });
     await expect(staffPage.getByText(content.name)).toHaveCount(1);
 });
 
@@ -268,9 +268,9 @@ test('2.4 without scripts a plain text goes to the inbox, one with a link is che
     }
     await context.close();
     expect(refused).toEqual([]);
-    await openList(ownerPage, { words: plain });
+    await openList(ownerPage, { q: plain });
     await expect(ownerPage.getByText(plain)).toBeVisible();
-    await openList(ownerPage, { view: 'doubtful', words: linked });
+    await openList(ownerPage, { view: 'doubtful', q: linked });
     await expect(ownerPage.getByText(linked)).toBeVisible();
 });
 
@@ -286,9 +286,9 @@ test('2.3 a proof counts once', async ({ newVisitor, ownerPage, page }) => {
         route.fulfill({ body, contentType: 'application/json' }),
     );
     await sendContact(visitor, second);
-    await openList(ownerPage, { words: first.name });
+    await openList(ownerPage, { q: first.name });
     await expect(ownerPage.getByText(first.name)).toBeVisible();
-    await openList(ownerPage, { view: 'doubtful', words: second.name });
+    await openList(ownerPage, { view: 'doubtful', q: second.name });
     await expect(ownerPage.getByText(second.name)).toBeVisible();
 });
 
