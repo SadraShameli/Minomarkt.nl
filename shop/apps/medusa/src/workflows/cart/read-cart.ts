@@ -45,6 +45,10 @@ export const NEW_NOTES: CartNotes = {
     note: '',
 };
 
+export const StoredNotes = CartNotes.partial().transform(
+    (notes): CartNotes => ({ ...NEW_NOTES, ...notes }),
+);
+
 export const LineNotes = z.object({
     choices: LineChoices,
     package: PackageLine.nullable(),
@@ -77,7 +81,7 @@ const StoredCart = z.object({
     email: z.string().nullable(),
     region_id: z.string(),
     currency_code: z.string(),
-    metadata: z.object({ shop: CartNotes.optional() }).nullable(),
+    metadata: z.object({ shop: StoredNotes.optional() }).nullable(),
     customer: z
         .object({
             id: z.string(),

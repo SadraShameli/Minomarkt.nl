@@ -1,0 +1,629 @@
+[
+    {
+        "kind": "receipt",
+        "number": "BON-2027-00001",
+        "madeOn": "2027-01-09T14:06:00.000Z",
+        "replaces": null,
+        "belongsTo": [],
+        "buyer": null,
+        "seller": {
+            "name": "Voorbeeldzaak",
+            "legalName": "Voorbeeld Eten B.V.",
+            "street": "Voorbeeldstraat 1",
+            "postcode": "1234 AB",
+            "city": "Voorbeeldstad",
+            "phone": "+31200000000",
+            "email": "zaak@example.test",
+            "kvk": "00000000",
+            "vat": "NL000000000B00"
+        },
+        "customer": {
+            "name": "Sam Voorbeeld",
+            "phone": "+31600000000"
+        },
+        "pickup": {
+            "day": "2027-01-09",
+            "start": "17:00",
+            "end": "17:15"
+        },
+        "way": "online",
+        "method": "ideal",
+        "payState": "paid",
+        "note": "",
+        "lines": [
+            {
+                "name": "Linzensoep",
+                "pieces": 2,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 1090
+            },
+            {
+                "name": "Limonade",
+                "pieces": 1,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 242
+            }
+        ],
+        "packageDiscounts": [],
+        "coupons": [],
+        "pointsCents": 0,
+        "depositCents": 15,
+        "rates": [
+            {
+                "part": "goods",
+                "vatRate": 900,
+                "grossCents": 1090,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 1090,
+                "baseCents": 1000,
+                "vatCents": 90
+            },
+            {
+                "part": "goods",
+                "vatRate": 2100,
+                "grossCents": 242,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 242,
+                "baseCents": 200,
+                "vatCents": 42
+            },
+            {
+                "part": "deposit",
+                "vatRate": 0,
+                "grossCents": 15,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 15,
+                "baseCents": 15,
+                "vatCents": 0
+            }
+        ],
+        "total": {
+            "grossCents": 1347,
+            "packageCents": 0,
+            "couponCents": 0,
+            "pointsCents": 0,
+            "netCents": 1347,
+            "baseCents": 1215,
+            "vatCents": 132
+        },
+        "orderNumber": "1234",
+        "orderedAt": "2027-01-09T14:05:00.000Z",
+        "data": {
+            "brand": "Voorbeeldzaak",
+            "number": "1234",
+            "createdLabel": "9 januari 2027 · 15:05",
+            "rows": [
+                {
+                    "label": "Bon",
+                    "value": "BON-2027-00001"
+                },
+                {
+                    "label": "Datum",
+                    "value": "9 januari 2027"
+                },
+                {
+                    "label": "Klant",
+                    "value": "Sam Voorbeeld"
+                },
+                {
+                    "label": "Telefoon",
+                    "value": "+31600000000"
+                },
+                {
+                    "label": "Afhaal",
+                    "value": "zaterdag 9 januari · 17:00 - 17:15"
+                },
+                {
+                    "label": "Betaling",
+                    "value": "iDEAL"
+                },
+                {
+                    "label": "Betaalstatus",
+                    "value": "Betaald"
+                },
+                {
+                    "label": "Bedrijfsnaam",
+                    "value": "Voorbeeld Eten B.V."
+                },
+                {
+                    "label": "Adres",
+                    "value": "Voorbeeldstraat 1, 1234 AB Voorbeeldstad"
+                },
+                {
+                    "label": "KvK",
+                    "value": "00000000"
+                },
+                {
+                    "label": "Btw-nummer",
+                    "value": "NL000000000B00"
+                }
+            ],
+            "items": [
+                {
+                    "qty": 2,
+                    "name": "Linzensoep",
+                    "amount": "€10,90",
+                    "meta": []
+                },
+                {
+                    "qty": 1,
+                    "name": "Limonade",
+                    "amount": "€2,42",
+                    "meta": []
+                }
+            ],
+            "fees": [
+                {
+                    "label": "Statiegeld",
+                    "amount": "€0,15"
+                },
+                {
+                    "label": "Zonder btw 9%",
+                    "amount": "€10,00"
+                },
+                {
+                    "label": "Waarvan btw 9%",
+                    "amount": "€0,90"
+                },
+                {
+                    "label": "Zonder btw 21%",
+                    "amount": "€2,00"
+                },
+                {
+                    "label": "Waarvan btw 21%",
+                    "amount": "€0,42"
+                },
+                {
+                    "label": "Zonder btw 0% (statiegeld)",
+                    "amount": "€0,15"
+                },
+                {
+                    "label": "Waarvan btw 0% (statiegeld)",
+                    "amount": "€0,00"
+                }
+            ],
+            "total": "€13,47",
+            "note": "",
+            "i18n": {
+                "totalLabel": "Totaal"
+            }
+        }
+    },
+    {
+        "kind": "refund_receipt",
+        "number": "TERUG-2027-00001",
+        "madeOn": "2027-01-09T14:06:00.000Z",
+        "replaces": null,
+        "belongsTo": [
+            {
+                "number": "BON-2027-00001",
+                "madeOn": "2027-01-09T14:06:00.000Z"
+            }
+        ],
+        "buyer": null,
+        "seller": {
+            "name": "Voorbeeldzaak",
+            "legalName": "Voorbeeld Eten B.V.",
+            "street": "Voorbeeldstraat 1",
+            "postcode": "1234 AB",
+            "city": "Voorbeeldstad",
+            "phone": "+31200000000",
+            "email": "zaak@example.test",
+            "kvk": "00000000",
+            "vat": "NL000000000B00"
+        },
+        "customer": {
+            "name": "Sam Voorbeeld",
+            "phone": "+31600000000"
+        },
+        "pickup": {
+            "day": "2027-01-09",
+            "start": "17:00",
+            "end": "17:15"
+        },
+        "way": "online",
+        "method": "ideal",
+        "payState": "paid",
+        "note": "",
+        "lines": [
+            {
+                "name": "Linzensoep",
+                "pieces": 2,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 1090
+            },
+            {
+                "name": "Limonade",
+                "pieces": 1,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 242
+            }
+        ],
+        "packageDiscounts": [],
+        "coupons": [],
+        "pointsCents": 0,
+        "depositCents": 15,
+        "rates": [
+            {
+                "part": "goods",
+                "vatRate": 900,
+                "grossCents": 1090,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 1090,
+                "baseCents": 1000,
+                "vatCents": 90
+            },
+            {
+                "part": "goods",
+                "vatRate": 2100,
+                "grossCents": 242,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 242,
+                "baseCents": 200,
+                "vatCents": 42
+            },
+            {
+                "part": "deposit",
+                "vatRate": 0,
+                "grossCents": 15,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 15,
+                "baseCents": 15,
+                "vatCents": 0
+            }
+        ],
+        "total": {
+            "grossCents": 1347,
+            "packageCents": 0,
+            "couponCents": 0,
+            "pointsCents": 0,
+            "netCents": 1347,
+            "baseCents": 1215,
+            "vatCents": 132
+        },
+        "orderNumber": "1234",
+        "orderedAt": "2027-01-09T14:05:00.000Z",
+        "data": {
+            "brand": "Voorbeeldzaak",
+            "number": "1234",
+            "createdLabel": "9 januari 2027 · 15:05",
+            "rows": [
+                {
+                    "label": "Terugbetaalbon",
+                    "value": "TERUG-2027-00001"
+                },
+                {
+                    "label": "Datum",
+                    "value": "9 januari 2027"
+                },
+                {
+                    "label": "Hoort bij",
+                    "value": "BON-2027-00001 van 9 januari 2027"
+                },
+                {
+                    "label": "Klant",
+                    "value": "Sam Voorbeeld"
+                },
+                {
+                    "label": "Telefoon",
+                    "value": "+31600000000"
+                },
+                {
+                    "label": "Afhaal",
+                    "value": "zaterdag 9 januari · 17:00 - 17:15"
+                },
+                {
+                    "label": "Terugbetaald via",
+                    "value": "iDEAL"
+                },
+                {
+                    "label": "Bedrijfsnaam",
+                    "value": "Voorbeeld Eten B.V."
+                },
+                {
+                    "label": "Adres",
+                    "value": "Voorbeeldstraat 1, 1234 AB Voorbeeldstad"
+                },
+                {
+                    "label": "KvK",
+                    "value": "00000000"
+                },
+                {
+                    "label": "Btw-nummer",
+                    "value": "NL000000000B00"
+                }
+            ],
+            "items": [
+                {
+                    "qty": 2,
+                    "name": "Linzensoep",
+                    "amount": "€10,90",
+                    "meta": []
+                },
+                {
+                    "qty": 1,
+                    "name": "Limonade",
+                    "amount": "€2,42",
+                    "meta": []
+                }
+            ],
+            "fees": [
+                {
+                    "label": "Statiegeld",
+                    "amount": "€0,15"
+                },
+                {
+                    "label": "Zonder btw 9%",
+                    "amount": "€10,00"
+                },
+                {
+                    "label": "Waarvan btw 9%",
+                    "amount": "€0,90"
+                },
+                {
+                    "label": "Zonder btw 21%",
+                    "amount": "€2,00"
+                },
+                {
+                    "label": "Waarvan btw 21%",
+                    "amount": "€0,42"
+                },
+                {
+                    "label": "Zonder btw 0% (statiegeld)",
+                    "amount": "€0,15"
+                },
+                {
+                    "label": "Waarvan btw 0% (statiegeld)",
+                    "amount": "€0,00"
+                }
+            ],
+            "total": "€13,47",
+            "note": "",
+            "i18n": {
+                "totalLabel": "Totaal terugbetaald"
+            }
+        }
+    },
+    {
+        "kind": "invoice",
+        "number": "FACTUUR-2027-00001",
+        "madeOn": "2027-01-09T14:06:00.000Z",
+        "replaces": null,
+        "belongsTo": [
+            {
+                "number": "BON-2027-00001",
+                "madeOn": "2027-01-09T14:06:00.000Z"
+            }
+        ],
+        "buyer": {
+            "company": "Voorbeeld Kantoor B.V.",
+            "street": "Voorbeeldweg 2",
+            "postcode": "1234 AB",
+            "city": "Voorbeeldstad",
+            "vat": null,
+            "reference": "Lunch"
+        },
+        "seller": {
+            "name": "Voorbeeldzaak",
+            "legalName": "Voorbeeld Eten B.V.",
+            "street": "Voorbeeldstraat 1",
+            "postcode": "1234 AB",
+            "city": "Voorbeeldstad",
+            "phone": "+31200000000",
+            "email": "zaak@example.test",
+            "kvk": "00000000",
+            "vat": "NL000000000B00"
+        },
+        "customer": {
+            "name": "Sam Voorbeeld",
+            "phone": "+31600000000"
+        },
+        "pickup": {
+            "day": "2027-01-09",
+            "start": "17:00",
+            "end": "17:15"
+        },
+        "way": "online",
+        "method": "ideal",
+        "payState": "paid",
+        "note": "",
+        "lines": [
+            {
+                "name": "Linzensoep",
+                "pieces": 2,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 1090
+            },
+            {
+                "name": "Limonade",
+                "pieces": 1,
+                "choices": [],
+                "packageName": null,
+                "grossCents": 242
+            }
+        ],
+        "packageDiscounts": [],
+        "coupons": [],
+        "pointsCents": 0,
+        "depositCents": 15,
+        "rates": [
+            {
+                "part": "goods",
+                "vatRate": 900,
+                "grossCents": 1090,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 1090,
+                "baseCents": 1000,
+                "vatCents": 90
+            },
+            {
+                "part": "goods",
+                "vatRate": 2100,
+                "grossCents": 242,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 242,
+                "baseCents": 200,
+                "vatCents": 42
+            },
+            {
+                "part": "deposit",
+                "vatRate": 0,
+                "grossCents": 15,
+                "packageCents": 0,
+                "couponCents": 0,
+                "pointsCents": 0,
+                "netCents": 15,
+                "baseCents": 15,
+                "vatCents": 0
+            }
+        ],
+        "total": {
+            "grossCents": 1347,
+            "packageCents": 0,
+            "couponCents": 0,
+            "pointsCents": 0,
+            "netCents": 1347,
+            "baseCents": 1215,
+            "vatCents": 132
+        },
+        "orderNumber": "1234",
+        "orderedAt": "2027-01-09T14:05:00.000Z",
+        "data": {
+            "brand": "Voorbeeldzaak",
+            "number": "1234",
+            "createdLabel": "9 januari 2027 · 15:05",
+            "rows": [
+                {
+                    "label": "Factuur",
+                    "value": "FACTUUR-2027-00001"
+                },
+                {
+                    "label": "Datum",
+                    "value": "9 januari 2027"
+                },
+                {
+                    "label": "Hoort bij",
+                    "value": "BON-2027-00001 van 9 januari 2027"
+                },
+                {
+                    "label": "Klant",
+                    "value": "Sam Voorbeeld"
+                },
+                {
+                    "label": "Telefoon",
+                    "value": "+31600000000"
+                },
+                {
+                    "label": "Afhaal",
+                    "value": "zaterdag 9 januari · 17:00 - 17:15"
+                },
+                {
+                    "label": "Betaling",
+                    "value": "iDEAL"
+                },
+                {
+                    "label": "Betaalstatus",
+                    "value": "Betaald"
+                },
+                {
+                    "label": "Bedrijf",
+                    "value": "Voorbeeld Kantoor B.V."
+                },
+                {
+                    "label": "Adres",
+                    "value": "Voorbeeldweg 2, 1234 AB Voorbeeldstad"
+                },
+                {
+                    "label": "Kenmerk",
+                    "value": "Lunch"
+                },
+                {
+                    "label": "Bedrijfsnaam",
+                    "value": "Voorbeeld Eten B.V."
+                },
+                {
+                    "label": "Adres",
+                    "value": "Voorbeeldstraat 1, 1234 AB Voorbeeldstad"
+                },
+                {
+                    "label": "KvK",
+                    "value": "00000000"
+                },
+                {
+                    "label": "Btw-nummer",
+                    "value": "NL000000000B00"
+                }
+            ],
+            "items": [
+                {
+                    "qty": 2,
+                    "name": "Linzensoep",
+                    "amount": "€10,90",
+                    "meta": []
+                },
+                {
+                    "qty": 1,
+                    "name": "Limonade",
+                    "amount": "€2,42",
+                    "meta": []
+                }
+            ],
+            "fees": [
+                {
+                    "label": "Statiegeld",
+                    "amount": "€0,15"
+                },
+                {
+                    "label": "Zonder btw 9%",
+                    "amount": "€10,00"
+                },
+                {
+                    "label": "Waarvan btw 9%",
+                    "amount": "€0,90"
+                },
+                {
+                    "label": "Zonder btw 21%",
+                    "amount": "€2,00"
+                },
+                {
+                    "label": "Waarvan btw 21%",
+                    "amount": "€0,42"
+                },
+                {
+                    "label": "Zonder btw 0% (statiegeld)",
+                    "amount": "€0,15"
+                },
+                {
+                    "label": "Waarvan btw 0% (statiegeld)",
+                    "amount": "€0,00"
+                }
+            ],
+            "total": "€13,47",
+            "note": "",
+            "i18n": {
+                "totalLabel": "Totaal"
+            }
+        }
+    }
+]
