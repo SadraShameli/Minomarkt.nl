@@ -2,8 +2,9 @@ import type { Page } from '@playwright/test';
 
 import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
+import { readKindsOfPage } from '../languages/in-language.ts';
 import { chooseBefore, NOTHING } from '../measuring/visit.ts';
-import { readAllPages, readPublicPages } from './page-addresses.ts';
+import { readPublicPages } from './page-addresses.ts';
 
 const FAILED_LOAD = 'Failed to load resource';
 
@@ -145,11 +146,15 @@ test.describe('without scripts and without style', () => {
 });
 
 test('a page of every kind opens whole and without faults', async ({
+    menu,
     page,
     pages,
 }) => {
     const faults = collectFaults(page);
-    for (const { address, name, status } of await readAllPages(pages)) {
+    for (const { address, name, status } of await readKindsOfPage(
+        menu,
+        pages,
+    )) {
         await test.step(name, async () => {
             const answer = await page.goto(address);
             expect.soft(answer?.status(), name).toBe(status);
@@ -170,10 +175,14 @@ test.describe('for everybody', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
     test('a page of every kind has no accessibility faults', async ({
+        menu,
         page,
         pages,
     }) => {
-        for (const { address, name } of await readAllPages(pages)) {
+        for (const { address, name } of await readKindsOfPage(
+            menu,
+            pages,
+        )) {
             await test.step(name, async () => {
                 await page.goto(address);
                 await scrollDown(page);
@@ -184,11 +193,15 @@ test.describe('for everybody', () => {
 
     test('a page of every kind can be walked with Tab', async ({
         context,
+        menu,
         page,
         pages,
     }) => {
         await chooseBefore(context, NOTHING);
-        for (const { address, name } of await readAllPages(pages)) {
+        for (const { address, name } of await readKindsOfPage(
+            menu,
+            pages,
+        )) {
             await test.step(name, async () => {
                 await page.goto(address);
                 await walkWithTab(page);
