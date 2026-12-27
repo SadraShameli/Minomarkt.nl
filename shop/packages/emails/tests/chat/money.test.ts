@@ -49,6 +49,11 @@ const OUTCOMES = [
         'Betaal dit bedrag niet ook nog terug.',
     ],
     [
+        AlertKind.Chargeback,
+        'Terug van de bank na een annulering',
+        'terugbetalen aan de klant',
+    ],
+    [
         AlertKind.OutsideRefund,
         'Terugbetaald bij Mollie',
         'Betaal dit bedrag niet nog een keer terug.',

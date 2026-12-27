@@ -9,7 +9,12 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Metadata } from 'next';
 
 import { isPrivateAddress } from '~/features/measuring';
-import type { ArticleView, OpenPage, SiteView } from '~/server/content';
+import type {
+    ArticleView,
+    OpenPage,
+    SiteView,
+    TopicView,
+} from '~/server/content';
 import type { PhotoView } from '~/server/photo';
 
 import {
@@ -132,7 +137,12 @@ export function siteMetadata({
 export function contentPageMetadata(
     page: Pick<
         OpenPage,
-        'address' | 'photo' | 'searchDescription' | 'searchTitle' | 'title'
+        | 'address'
+        | 'isOutOfGoogle'
+        | 'photo'
+        | 'searchDescription'
+        | 'searchTitle'
+        | 'title'
     >,
     text: string,
     facts: MetadataFacts,
@@ -147,9 +157,35 @@ export function contentPageMetadata(
                 summary: '',
                 text,
             }),
+            isInSearch: !page.isOutOfGoogle,
             pageNumber,
             photos: [photo],
             title: pageTitle({ name: title, searchTitle }),
+        },
+        facts,
+    );
+}
+
+export function topicMetadata(
+    topic: Omit<TopicView, 'id'>,
+    page: Pick<OpenPage, 'isOutOfGoogle' | 'photo'>,
+    text: string,
+    facts: MetadataFacts,
+    pageNumber = 1,
+): Metadata {
+    const { address, isOutOfGoogle, searchDescription } = topic;
+    return describe(
+        {
+            address,
+            description: textDescription({
+                searchDescription,
+                summary: '',
+                text,
+            }),
+            isInSearch: !isOutOfGoogle && !page.isOutOfGoogle,
+            pageNumber,
+            photos: [page.photo],
+            title: pageTitle(topic),
         },
         facts,
     );
@@ -176,6 +212,7 @@ export function articleMetadata(
             address,
             article: { changed: updatedAt, made: date },
             description: textDescription({ ...article, text: '' }),
+            isInSearch: !article.isOutOfGoogle,
             photos: [photo],
             title: pageTitle({ name: title, searchTitle }),
         },

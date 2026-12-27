@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { LineAmounts } from '@minomarkt/shared/shapes/amounts';
@@ -39,6 +41,19 @@ export function sharesOf({ lines, purpose }: RefundRow): LineAmounts[] {
         : [];
 }
 
+function refundedOf(line: LineRow): RefundedColumns {
+    return {
+        id: line.id,
+        refunded_amount: line.refunded_amount,
+        refunded_gross_cents: line.refunded_gross_cents,
+        refunded_package_cents: line.refunded_package_cents,
+        refunded_coupon_cents: line.refunded_coupon_cents,
+        refunded_points_cents: line.refunded_points_cents,
+        refunded_net_cents: line.refunded_net_cents,
+        refunded_vat_cents: line.refunded_vat_cents,
+    };
+}
+
 export function refundedColumns(
     line: Pick<LineRow, 'id' | 'line_item_id' | 'part'>,
     refunds: readonly RefundRow[],
@@ -62,6 +77,18 @@ export function refundedColumns(
         refunded_net_cents: total(({ netCents }) => netCents),
         refunded_vat_cents: total(({ vatCents }) => vatCents),
     };
+}
+
+export function areSharesRight(
+    lines: readonly LineRow[],
+    refunds: readonly RefundRow[],
+): boolean {
+    return lines.every((line) =>
+        isDeepStrictEqual(
+            refundedColumns(line, refunds),
+            refundedOf(line),
+        ),
+    );
 }
 
 export interface CorrectedVat {
@@ -102,15 +129,8 @@ export async function saveRefundedShares(
         })),
     );
     return lines.map((line) => ({
-        id: line.id,
+        ...refundedOf(line),
         vat_cents: line.vat_cents,
-        refunded_amount: line.refunded_amount,
-        refunded_gross_cents: line.refunded_gross_cents,
-        refunded_package_cents: line.refunded_package_cents,
-        refunded_coupon_cents: line.refunded_coupon_cents,
-        refunded_points_cents: line.refunded_points_cents,
-        refunded_net_cents: line.refunded_net_cents,
-        refunded_vat_cents: line.refunded_vat_cents,
     }));
 }
 

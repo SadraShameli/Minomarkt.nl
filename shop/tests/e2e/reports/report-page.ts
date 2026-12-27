@@ -51,14 +51,18 @@ export function rowsOf(
         : [];
 }
 
+export async function readOrder(page: Page, id: string): Promise<FoundOrder> {
+    const answer = await page.request.get(`/admin/shop/orders/${id}`);
+    return Order.parse(await answer.json());
+}
+
 export async function findOrder(
     page: Page,
     isWanted: (order: FoundOrder) => boolean,
 ): Promise<FoundOrder> {
     const list = await page.request.get('/admin/orders?fields=id&limit=100');
     for (const { id } of Orders.parse(await list.json()).orders) {
-        const answer = await page.request.get(`/admin/shop/orders/${id}`);
-        const order = Order.parse(await answer.json());
+        const order = await readOrder(page, id);
         if (isWanted(order)) {
             return order;
         }

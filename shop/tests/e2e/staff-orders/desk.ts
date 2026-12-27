@@ -261,8 +261,8 @@ export class Desk {
 
     public async enter(content: object): Promise<string> {
         await forgetSharedLimits();
-        const preview = await this.owner.request.post(ORDERS, {
-            data: { ...content, work: 'preview' },
+        const preview = await this.owner.request.post(`${ORDERS}/preview`, {
+            data: content,
         });
         expect(preview.ok(), `preview: ${preview.status()}`).toBe(true);
         const { amounts } = z
@@ -273,7 +273,6 @@ export class Desk {
         const placed = await this.confirmed('', {
             ...content,
             expectedTotalCents: amounts.total.netCents,
-            work: 'place',
         });
         return PlacedOrder.parse(placed).orderId;
     }

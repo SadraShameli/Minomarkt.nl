@@ -66,6 +66,12 @@ export function hasFailedRefund({
     return attention.some(({ kind }) => kind === AttentionKind.RefundFailed);
 }
 
+export function hasMoneyBack({
+    attention = [],
+}: Pick<OrderToAct, 'attention'>): boolean {
+    return attention.some(({ kind }) => kind === AttentionKind.MoneyBack);
+}
+
 export function OrderActions({ onOpen, order }: OrderActionsProps) {
     const [isCorrecting, setIsCorrecting] = useState(false);
     const [running, setRunning] = useState<OrderAction | null>(null);
@@ -179,6 +185,7 @@ export function OrderActions({ onOpen, order }: OrderActionsProps) {
         state,
         person.role === Role.Owner ? Role.Owner : Role.Staff,
         hasFailedRefund(order),
+        hasMoneyBack(order),
     ).map((action) => ({ action, reason: whyNotNow(action, order, now) }));
     const inMenu = actions.filter(({ action }) => !isOnCard(action));
 

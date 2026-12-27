@@ -39,15 +39,17 @@ async function heardBy(page: Page) {
 }
 
 async function savePause(page: Page, change: number): Promise<void> {
-    const response = await page.request.get(REVIEWS);
-    const { content, version } = Reviews.parse(await response.json());
-    const saved = await page.request.post(REVIEWS, {
-        data: {
-            content: { pauseDays: content.pauseDays + change },
-            version,
-        },
-    });
-    expect(saved.ok()).toBe(true);
+    await expect(async () => {
+        const response = await page.request.get(REVIEWS);
+        const { content, version } = Reviews.parse(await response.json());
+        const saved = await page.request.post(REVIEWS, {
+            data: {
+                content: { pauseDays: content.pauseDays + change },
+                version,
+            },
+        });
+        expect(saved.ok()).toBe(true);
+    }).toPass(WITHIN);
 }
 
 test('a change is on two dashboards within 10 seconds', async ({

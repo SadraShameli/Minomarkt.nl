@@ -6,8 +6,10 @@ import { cache } from 'react';
 import {
     closedMetadata,
     contentPageMetadata,
+    hasOwnHead,
     menuBoardMetadata,
     missingMetadata,
+    topicMetadata,
 } from '~/features/findability';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { askedPage } from '~/features/menu/catalogue/selection';
@@ -16,11 +18,13 @@ import {
     type PageView,
     readPage,
     readPageLinks,
+    readTopics,
 } from '~/server/content';
 import { readOpenedPage } from '~/server/page-password';
 
 import { BlockBoundary } from './block-boundary';
 import { pickView, VIEWS } from './index';
+import { articlesAddress, askedArticles } from './knowledge-base/list-address';
 import { PageRecords } from './page-records';
 import { readMetadataFacts } from './parts/metadata-facts';
 import { wordsOf } from './parts/page-words';
@@ -32,7 +36,8 @@ const MissingView = dynamic(async () =>
 );
 
 const MENU_BOARD = 'menu-board';
-const LIST_BLOCKS: readonly string[] = ['knowledge-base', 'product-overview'];
+const KNOWLEDGE_BASE = 'knowledge-base';
+const LIST_BLOCKS: readonly string[] = [KNOWLEDGE_BASE, 'product-overview'];
 
 const readShownPage = cache(
     async (address: string): Promise<PageView | null> => {
@@ -42,6 +47,15 @@ const readShownPage = cache(
             : page;
     },
 );
+
+async function readAskedTopic(searchParams: SearchParams) {
+    const asked = askedArticles(await searchParams).topic;
+    const topic =
+        asked === ''
+            ? undefined
+            : (await readTopics()).find(({ address }) => address === asked);
+    return topic !== undefined && hasOwnHead(topic) ? topic : null;
+}
 
 export async function describeContentPage(
     address: string,
@@ -63,6 +77,16 @@ export async function describeContentPage(
     const pageNumber = slugs.some((slug) => LIST_BLOCKS.includes(slug))
         ? askedPage(await searchParams)
         : 1;
+    const topic = slugs.includes(KNOWLEDGE_BASE)
+        ? await readAskedTopic(searchParams)
+        : null;
+    if (topic !== null) {
+        const shown = {
+            ...topic,
+            address: articlesAddress(address, { topic: topic.address }),
+        };
+        return topicMetadata(shown, page, words, facts, pageNumber);
+    }
     return contentPageMetadata(page, words, facts, pageNumber);
 }
 

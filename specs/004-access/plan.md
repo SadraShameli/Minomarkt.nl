@@ -212,8 +212,8 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Newsletter invite | 3 in 1 day | Refuse | Email address | In the work: P22, before a confirmation mail |
 | Newsletter invite total | 100 in 1 day | Refuse | Everybody together | Same |
 | Pickup slots | 120 in 1 hour | Let through | Visitor | By address: `pickup` |
-| Admin interaction | 10 in 1 minute | Refuse | Person, channel and action | By address: every change under `/admin/shop` whose rule names no `limit` and no `view`; P17 for Telegram |
-| Admin personal data | 20 in 1 minute | Refuse | Person, channel and screen | By address: every rule with `view`, and a search sent as `POST` whose rule names this limit. An address counts once, as what its rule says; P17 for Telegram |
+| Admin interaction | 10 in 1 minute | Refuse | Person, channel and action | By address: every change under `/admin/shop` whose rule names no `limit` and no `view`; P17 for Telegram. An address that only calculates or shows a preview has `limit: []` and counts nothing, like other reading: `/packages/price`, `/dishes/:id/preview`, `/orders/preview`, `/orders/:id/change/preview`, `/orders/:id/refund/preview` |
+| Admin personal data | 20 in 1 minute | Refuse | Person, channel and screen | By address: every rule with `view`, and a search sent as `POST` whose rule names this limit, and `POST /requests/:id/read`, which belongs to opening a request. An address counts once, as what its rule says; P17 for Telegram |
 | Measuring refusal | 30 in 1 hour | Let through | Visitor | By address: `refusals` |
 | Own search | 300 in 1 hour | Let through | Visitor | By address: `GET /store/shop/search`, `search/words` |
 | Menu files | 120 in 10 minutes | Refuse | Visitor | In the work: P24, on the site, for `/menu-bestanden/` |

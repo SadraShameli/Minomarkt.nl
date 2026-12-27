@@ -3,6 +3,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { Role } from '@minomarkt/shared/values/people';
 import type { APIRequestContext } from '@playwright/test';
 
+import { AccountPage } from '../account/account-page.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { dashboard, fillPassword, makePerson } from './own-staff.ts';
@@ -118,16 +119,17 @@ test('wrong secrets of one caller leave Telegram alone', async ({
     expect(await call(`${newNetwork()}::1`)).toBe(401);
 });
 
-test('a customer reads the same sentence', async ({ page }) => {
-    await page.goto('/account/');
-    const form = page.locator('form', { has: page.getByLabel('Wachtwoord') });
-    await form.getByLabel('E-mailadres').fill(`${randomUUID()}@example.test`);
+test('a customer reads the same sentence', async ({ messages, page }) => {
+    const account = new AccountPage(page, messages);
+    const button = page
+        .getByRole('main')
+        .getByRole('button', { exact: true, name: 'Inloggen' });
+    await account.typePassword(`${randomUUID()}@example.test`, 'verkeerd-woord');
     for (let turn = 0; turn <= TRIES; turn += 1) {
-        await form.getByLabel('Wachtwoord').first().fill('verkeerd-woord');
-        await form.getByRole('button', { name: 'Inloggen' }).click();
-        await expect(
-            form.getByRole('button', { name: 'Inloggen' }),
-        ).toBeEnabled();
+        await account.passwordField().fill('verkeerd-woord');
+        await button.click();
+        await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
+        await expect(button).toBeEnabled();
     }
     await expect(page.getByText(TOO_MANY)).toBeVisible();
 });

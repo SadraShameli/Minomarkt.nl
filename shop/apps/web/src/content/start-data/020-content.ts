@@ -13,9 +13,13 @@ const LIVE = { _status: 'published' } as const;
 
 await load(async (payload) => {
     const find = makeRecordFinder(payload);
-    for (const { address, name } of topics) {
+    for (const { address, name, searchTitle } of topics) {
         const where = { address: { equals: address } };
-        await ensure(payload, 'topics', where, { address, name });
+        await ensure(payload, 'topics', where, {
+            address,
+            meta: { title: searchTitle },
+            name,
+        });
     }
     for (const { name } of questionGroups) {
         const where = { name: { equals: name } };

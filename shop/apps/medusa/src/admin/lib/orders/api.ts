@@ -52,6 +52,7 @@ export const ORDER_ADDRESSES = {
     closeDay: (day: string) => `${DAYS}/${day}/close` as const,
     reopenDay: (day: string) => `${DAYS}/${day}/reopen` as const,
     enter: ORDERS,
+    enterPreview: `${ORDERS}/preview`,
     handOverMany: `${ORDERS}/hand-over`,
     menu: `${ORDERS}/menu`,
     search: (question: URLSearchParams) =>

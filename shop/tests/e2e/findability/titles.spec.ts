@@ -12,7 +12,7 @@ import {
     packagePage,
 } from '../menu/shop-data.ts';
 import { PUBLIC_PAGES } from '../pages-of-the-site/page-addresses.ts';
-import { ONE_PROJECT, onSite } from './look.ts';
+import { ONE_PROJECT, onSite, ownAddressOf } from './look.ts';
 
 const LONGEST_DESCRIPTION = 160;
 const NOT_FOR_SEARCH: readonly string[] = ['/?s=pizza', '/menu-tv/'];
@@ -27,7 +27,7 @@ const FOR_SEARCH = [
     dishPage('burger-tractor'),
     packagePage('duo'),
     `/product-category/${PIZZAS.address}/`,
-    '/product-tag/proef-pittig/',
+    '/product-tag/pittig/',
 ];
 
 function meta(page: Page, name: string) {
@@ -52,7 +52,7 @@ for (const address of FOR_SEARCH) {
         await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
             'href',
-            onSite(address),
+            ownAddressOf(address),
         );
         await expect(meta(page, 'description')).toHaveCount(1);
         await expect(meta(page, 'description')).toHaveAttribute(
@@ -62,7 +62,7 @@ for (const address of FOR_SEARCH) {
         await expect(meta(page, 'og:title')).toHaveAttribute('content', title);
         await expect(meta(page, 'og:url')).toHaveAttribute(
             'content',
-            onSite(address),
+            ownAddressOf(address),
         );
         await expect(meta(page, 'og:description')).toHaveAttribute(
             'content',
