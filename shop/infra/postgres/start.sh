@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+readonly ROOM_FOR_CHANGES=$((2 * 1024 ** 3))
+
 fail() {
     printf '%s\n' "$1" >&2
     exit 1
@@ -41,6 +43,37 @@ holds_data() {
     [ -d "$PGDATA" ] && [ -n "$(ls -A "$PGDATA")" ]
 }
 
+require_room() {
+    local free used
+    used=$(du --summarize --block-size=1 "$PGDATA" | cut -f 1)
+    free=$(df --output=avail --block-size=1 "$disk" | tail -n 1)
+    [ "$free" -gt $((used + ROOM_FOR_CHANGES)) ] ||
+        fail 'The disk has no room for the copy next to the old files, so nothing was changed'
+}
+
+is_ready() {
+    [ "$(gosu postgres psql --no-psqlrc --host=127.0.0.1 --dbname=postgres --tuples-only --no-align \
+        --command='SELECT NOT pg_is_in_recovery()' 2>/dev/null)" = t ]
+}
+
+set_passwords() {
+    until is_ready; do
+        sleep 2
+    done
+    gosu postgres psql --no-psqlrc --host=127.0.0.1 --dbname=postgres --set=ON_ERROR_STOP=1 --quiet <<'SQL'
+\getenv postgres_password POSTGRES_PASSWORD
+\getenv medusa_password MEDUSA_DATABASE_PASSWORD
+\getenv payload_password PAYLOAD_DATABASE_PASSWORD
+\getenv monitor_password MONITOR_DATABASE_PASSWORD
+
+ALTER ROLE postgres PASSWORD :'postgres_password';
+ALTER ROLE medusa PASSWORD :'medusa_password';
+ALTER ROLE payload PASSWORD :'payload_password';
+ALTER ROLE monitor PASSWORD :'monitor_password';
+SQL
+    touch "$COPIES_FOLDER/passwords-are-set"
+}
+
 put_back() {
     local target=()
     if [ -n "${RESTORE_TO:-}" ]; then
@@ -58,6 +91,7 @@ put_back() {
 
     if [ ! -e "$unfinished" ]; then
         if holds_data; then
+            require_room
             mv "$PGDATA" "$restores/replaced-$(date -u +%Y%m%dT%H%M%SZ)"
         fi
         gosu postgres touch "$unfinished"
@@ -80,4 +114,6 @@ fi
 [ ! -e "$unfinished" ] ||
     fail 'A restore did not finish. Start again with a RESTORE_ID'
 
+rm -f "$COPIES_FOLDER/passwords-are-set"
+set_passwords &
 exec docker-entrypoint.sh "$@"

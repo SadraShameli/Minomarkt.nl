@@ -6,6 +6,8 @@ if [ "${COPIES_LOCKED:-}" != yes ]; then
         "$COPIES_FOLDER/lock" "$0" "$@"
 fi
 
+readonly MINUTES_UNTIL_SAVED=180
+
 fail() {
     printf '%s\n' "$1" >&2
     exit 1
@@ -24,8 +26,11 @@ make_store_once() {
 save() {
     make_store_once
     cd "$PHOTOS_FOLDER"
-    if [ -z "$(find . -type f -print -quit)" ] && [ "$(restic snapshots --json --latest 1)" != '[]' ]; then
-        fail 'The photo disk is empty, but an earlier copy has photos'
+    if [ -z "$(find . -type f -print -quit)" ]; then
+        [ "$(restic snapshots --json --latest 1)" = '[]' ] ||
+            fail 'The photo disk is empty, but an earlier copy has photos'
+        printf 'There is no photo yet, so there is nothing to save\n'
+        return
     fi
     restic backup .
     if [ "$(date -u +%H)" = 03 ]; then
@@ -35,7 +40,21 @@ save() {
 }
 
 put_back() {
-    restic restore "latest:$PHOTOS_FOLDER" --target "$PHOTOS_FOLDER"
+    restic restore latest --target "$PHOTOS_FOLDER"
+}
+
+list_photos() {
+    (cd "$1" && shift && find . -type f "$@" -exec cksum {} +) | LC_ALL=C sort
+}
+
+try_out() {
+    local missing
+    if [ "$(restic snapshots --json --latest 1)" != '[]' ]; then
+        restic restore latest --target "$1"
+    fi
+    mkdir -p "$1"
+    missing=$(LC_ALL=C comm -23 <(list_photos "$PHOTOS_FOLDER" -mmin "+$MINUTES_UNTIL_SAVED") <(list_photos "$1") | wc -l)
+    [ "$missing" -eq 0 ] || fail "$((missing)) photos are missing or different in the newest copy"
 }
 
 mountpoint --quiet "$PHOTOS_FOLDER" || fail 'The photo disk is not there'
@@ -43,5 +62,6 @@ mountpoint --quiet "$PHOTOS_FOLDER" || fail 'The photo disk is not there'
 case "${1:-}" in
     save) save ;;
     put-back) put_back ;;
-    *) fail 'Use: photos.sh save or photos.sh put-back' ;;
+    try-out) try_out "${2:?The folder is missing}" ;;
+    *) fail 'Use: photos.sh save, photos.sh put-back or photos.sh try-out <folder>' ;;
 esac
