@@ -1,46 +1,15 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import type { ErrorInfo } from 'next/error';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
-import { Phone } from '~/components/drawings/phone';
-import { ArrowLink } from '~/components/page/arrow-link';
-import { NoticePage } from '~/components/page/notice-page';
-import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
-import { Button } from '~/components/ui/button';
-import { neverChanges } from '~/lib/never-changes';
-import { routes } from '~/lib/routes';
-
-const PHONE_IN_FOOTER = '[data-site-footer] a[href^="tel:"]';
-
-interface ShopPhone {
-    readonly address: string;
-    readonly shown: string;
-}
+import { FaultView } from '~/views/fault/on-demand';
 
 function isReportedByServer(error: unknown): boolean {
     return error instanceof Error && 'digest' in error;
 }
 
-function phoneInFooter(): HTMLAnchorElement | null {
-    return document.querySelector<HTMLAnchorElement>(PHONE_IN_FOOTER);
-}
-
-function useShopPhone(): ShopPhone | null {
-    const link = useSyncExternalStore(neverChanges, phoneInFooter, () => null);
-    const shown = link?.textContent.trim() ?? '';
-
-    return link && shown !== '' ? { address: link.href, shown } : null;
-}
-
 export default function SiteFault({ error, retry }: ErrorInfo) {
-    const common = useTranslations('common');
-    const t = useTranslations('faults');
-    const phone = useShopPhone();
-
     useEffect(() => {
         if (!isReportedByServer(error)) {
             reportError(error);
@@ -48,40 +17,8 @@ export default function SiteFault({ error, retry }: ErrorInfo) {
     }, [error]);
 
     return (
-        <main>
-            <NoticePage
-                trail={[
-                    { title: common('home'), url: routes.home },
-                    { title: t('title') },
-                ]}
-            >
-                <NoticeSign
-                    face={{
-                        action: (
-                            <NoticeActions>
-                                <Button onClick={retry}>{t('retry')}</Button>
-                                {phone && (
-                                    <ArrowLink
-                                        link={{
-                                            title: t('call', {
-                                                phone: phone.shown,
-                                            }),
-                                            url: phone.address,
-                                        }}
-                                    />
-                                )}
-                            </NoticeActions>
-                        ),
-                        drawing: (
-                            <MovingDrawing movement={MovementName.Phone}>
-                                <Phone />
-                            </MovingDrawing>
-                        ),
-                        text: t('page'),
-                        title: t('title'),
-                    }}
-                />
-            </NoticePage>
+        <main className="min-h-svh has-[>[role=alert]]:px-gutter has-[>[role=alert]]:pt-[97px] desktop:has-[>[role=alert]]:pt-[148px]">
+            <FaultView retry={retry} />
         </main>
     );
 }

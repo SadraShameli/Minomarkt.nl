@@ -14,7 +14,7 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-it('offers the phone number of the footer', () => {
+it('offers the phone number of the footer', async () => {
     vi.stubGlobal('reportError', vi.fn());
     render(
         <ChosenPages addresses={USUAL_ADDRESSES}>
@@ -32,7 +32,22 @@ it('offers the phone number of the footer', () => {
             />
         </ChosenPages>,
     );
-    expect(
-        screen.getByRole('link', { name: /^Bel/ }).getAttribute('href'),
-    ).toBe('tel:+31200001234');
+    const link = await screen.findByRole('link', { name: /^Bel/ });
+    expect(link.getAttribute('href')).toBe('tel:+31200001234');
+});
+
+it('reports the fault before its look is there, and once', () => {
+    const report = vi.fn();
+    vi.stubGlobal('reportError', report);
+    const error = new Error('Invented fault');
+    render(<SiteFault error={error} reset={vi.fn()} retry={vi.fn()} />);
+    expect(report).toHaveBeenCalledExactlyOnceWith(error);
+});
+
+it('leaves a fault of the server to the server', () => {
+    const report = vi.fn();
+    vi.stubGlobal('reportError', report);
+    const error = Object.assign(new Error('Invented'), { digest: '1' });
+    render(<SiteFault error={error} reset={vi.fn()} retry={vi.fn()} />);
+    expect(report).not.toHaveBeenCalled();
 });

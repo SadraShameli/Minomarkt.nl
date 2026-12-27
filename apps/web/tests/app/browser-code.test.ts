@@ -98,6 +98,15 @@ describe('the code that a page loads at once', () => {
         ).toEqual([]);
     });
 
+    it.each(pages)('has no look of a broken page on $name', ({ starts }) => {
+        const { files } = browserCode(browserStarts(starts), {
+            withLate: false,
+        });
+        expect([...files].map(shortName)).not.toContain(
+            'src/views/fault/fault-view.tsx',
+        );
+    });
+
     it('is looked at for every page', () => {
         expect(pages.map(({ name }) => name)).toContain(
             '[locale]/(checkout)/afrekenen',
