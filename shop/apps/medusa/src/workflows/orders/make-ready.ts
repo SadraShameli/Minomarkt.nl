@@ -16,6 +16,7 @@ import { z } from 'zod';
 
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
+import { readReadyTurn, readyKey } from '../order-messages/ready-turn.ts';
 import { useChoiceStock } from '../stock/choice-stock.ts';
 import { holdDishStock } from '../stock/dish-stock.ts';
 import { readMessageOrderStep, smsValuesOf } from './order-messages.ts';
@@ -86,20 +87,29 @@ function fulfil(orderId: WorkflowData<string>): void {
 
 function tellCustomer(orderId: WorkflowData<string>): void {
     const order = readMessageOrderStep({ orderId, state: OrderState.Ready });
+    const turn = readReadyTurn({ orderId });
     queueMessage(
-        transform({ order }, ({ order: { customer, orderId: id } }) => ({
-            key: `order:${id}:${MessageKind.OrderReady}`,
+        transform({ order, turn }, (given) => ({
+            key: readyKey(
+                given.order.orderId,
+                MessageKind.OrderReady,
+                given.turn,
+            ),
             kind: MessageKind.OrderReady,
-            subject: { type: SubjectType.Order, id },
-            values: { order: customer },
+            subject: { type: SubjectType.Order, id: given.order.orderId },
+            values: { order: given.order.customer },
         })),
     ).config({ name: 'queue-order-ready' });
     queueMessage(
-        transform({ order }, ({ order: { customer, orderId: id } }) => ({
-            key: `order:${id}:${MessageKind.OrderReadySms}`,
+        transform({ order, turn }, (given) => ({
+            key: readyKey(
+                given.order.orderId,
+                MessageKind.OrderReadySms,
+                given.turn,
+            ),
             kind: MessageKind.OrderReadySms,
-            subject: { type: SubjectType.Order, id },
-            values: smsValuesOf(customer),
+            subject: { type: SubjectType.Order, id: given.order.orderId },
+            values: smsValuesOf(given.order.customer),
         })),
     ).config({ name: 'queue-order-ready-sms' });
 }

@@ -11,6 +11,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '~/lib/problem';
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
@@ -37,6 +38,8 @@ const NewRate = SetVatRateInput.pick({
     vatClass: true,
 });
 type NewRate = z.infer<typeof NewRate>;
+
+const AskedRate = NewRate.extend({ before: NewRate.shape.rate });
 
 const RateBody = z.union([
     z.strictObject({ confirmation: z.string().min(1).max(200) }),
@@ -89,7 +92,7 @@ async function askRate(
         scope,
         person,
         StaffAction.TaxRate,
-        { rate, validFrom, vatClass },
+        { before: before[vatClass], rate, validFrom, vatClass },
         [
             `Het ${CLASS_NAMES[vatClass]} gaat van ${percentText(before[vatClass])} naar ${percentText(rate)} vanaf ${shortDayText(validFrom)}.`,
             'Eerdere bestellingen houden hun btw.',
@@ -108,12 +111,16 @@ export async function POST(
     if (!('confirmation' in asked)) {
         return askRate(request, person, asked);
     }
-    const confirmed = NewRate.parse(
+    const { before, ...confirmed } = AskedRate.parse(
         await useConfirmation(scope, person, asked.confirmation, {
             action: StaffAction.TaxRate,
             channel: Channel.Dashboard,
         }),
     );
+    const now = await scope
+        .resolve<LedgerService>(LEDGER_MODULE)
+        .readRates(confirmed.validFrom);
+    requireSameState(now[confirmed.vatClass], stateOf(before));
     const { result } = await setVatRate(scope).run({
         input: {
             ...confirmed,

@@ -23,6 +23,7 @@ const COOK: StaffMember = {
     name: 'Invented Cook',
     on: true,
     role: Role.Staff,
+    savedState: 'seen_1',
     secondStepDone: true,
     telegramNumbers: ['1001'],
     userId: 'user_cook',

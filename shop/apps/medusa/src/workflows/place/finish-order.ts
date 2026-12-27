@@ -22,6 +22,7 @@ import { throwProblem } from '~/lib/problem';
 import { readLastChange } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
+import { comingOpening } from '~/modules/system/settings/coming-opening';
 import {
     putOrderPassBack,
     useOrderPass,
@@ -166,8 +167,10 @@ const useOrderPassStep = createStep(
                 ? null
                 : await useOrderPass(container, orderPass);
         if (pass === null) {
-            const { reopensAt } = await readSettings(SettingGroup.Ordering);
-            return throwProblem(ProblemCode.OrderingOff, { reopensAt });
+            const ordering = await readSettings(SettingGroup.Ordering);
+            return throwProblem(ProblemCode.OrderingOff, {
+                reopensAt: comingOpening(ordering),
+            });
         }
         return new StepResponse(undefined, pass);
     },

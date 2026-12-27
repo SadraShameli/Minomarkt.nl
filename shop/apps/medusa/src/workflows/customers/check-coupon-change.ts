@@ -7,6 +7,7 @@ import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { refuseOtherState, stateOf } from '~/workflows/catalogue/state-of';
 import { throwProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
 import { readSubjects } from '../catalogue/subjects.ts';
@@ -36,6 +37,7 @@ export type CouponChange =
     | {
           readonly coupon: CouponInput;
           readonly promotionId: string;
+          readonly seen: string;
           readonly switchOn: boolean;
           readonly work: typeof CouponWork.Change;
       }
@@ -81,6 +83,10 @@ export function changedCouponFields(
     );
 }
 
+export function savedStateOf(row: CouponRow): string {
+    return stateOf({ ...fieldsOf(row), isOn: row.isOn });
+}
+
 function refuseFields(...fields: readonly string[]): never {
     return throwProblem(ProblemCode.DetailsMissing, {
         fields: fields.map((field) => ({ fault: DetailFault.Invalid, field })),
@@ -95,10 +101,10 @@ function refuseNow(): never {
     });
 }
 
-async function isCodeTaken(
+export async function isCodeTaken(
     scope: MedusaContainer,
     code: string,
-    ownId: string | null,
+    ownId: string | null = null,
 ): Promise<boolean> {
     const found = await scope.resolve(Modules.PROMOTION).listPromotions(
         { code: { $ilike: code.replaceAll('_', String.raw`\_`) } },
@@ -226,6 +232,7 @@ export async function requirePossible(
     const isChosen = promotionId === before.promotionId;
     switch (change.work) {
         case CouponWork.Change:
+            refuseOtherState(savedStateOf(before), change.seen);
             if (isChosen && enabled && !change.coupon.isWelcome) {
                 refuseFields('isWelcome');
             }

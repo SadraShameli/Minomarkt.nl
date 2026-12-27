@@ -170,9 +170,9 @@ A row is written for: every change, refused, cancelled and expired, and every vi
 - The command line writes the channel `system` with the person who was named.
 - The database refuses to change, delete or empty the table for rows younger than 7 years, with a trigger in a migration. Only `clean-up` removes older rows.
 
-## The 40 limits
+## The limits
 
-One table, `LIMITS`, with the numbers of today. The last three rows are new. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
+One table, `LIMITS`, with the numbers of today. Three rows came with the review of safety: Admin person list, Admin own refresh and Unknown payment. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
 
 The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on the staff address it is the address that the proxy gives. The site's `proxy.ts` (L010) removes both headers from every request that comes in and sets them itself on every rewrite, also for Telegram, Brevo, Lettermint, Mollie and the print connector. A machine address that arrives without a visitor counts each caller apart by its own proof and is never counted together with others, so a mistake there can never lock out Telegram. IPv4 counts whole, IPv6 by its first 64 bits, as today. A page that the site makes for its cache has no visitor and is not counted.
 
@@ -214,6 +214,9 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Pickup slots | 120 in 1 hour | Let through | Visitor | By address: `pickup` |
 | Admin interaction | 10 in 1 minute | Refuse | Person, channel and action | By address: every change under `/admin/shop` whose rule names no `limit` and no `view`; P17 for Telegram. An address that only calculates or shows a preview has `limit: []` and counts nothing, like other reading: `/packages/price`, `/dishes/:id/preview`, `/orders/preview`, `/orders/:id/change/preview`, `/orders/:id/refund/preview` |
 | Admin personal data | 20 in 1 minute | Refuse | Person, channel and screen | By address: every rule with `view`, and a search sent as `POST` whose rule names this limit, and `POST /requests/:id/read`, which belongs to opening a request. An address counts once, as what its rule says; P17 for Telegram |
+| Admin person list | 60 in 1 minute | Refuse | Person, channel and screen | By address: Medusa's own lists of customers, customer groups and orders. The rule also names `mostRows`: more than 100 people or orders in one answer is refused |
+| Admin own refresh | 120 in 1 minute | Refuse | Person, channel and screen | By address: every rule with `view`, when the page refreshes by itself and says so with `x-own-refresh` |
+| Unknown payment | 60 in 1 minute | Let through | Visitor | In the work: P11, at Mollie's address, only for a payment number that the shop does not know. Above it Mollie hears 503 and sends again |
 | Measuring refusal | 30 in 1 hour | Let through | Visitor | By address: `refusals` |
 | Own search | 300 in 1 hour | Let through | Visitor | By address: `GET /store/shop/search`, `search/words` |
 | Menu files | 120 in 10 minutes | Refuse | Visitor | In the work: P24, on the site, for `/menu-bestanden/` |
@@ -252,7 +255,7 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 
 | Constraint | Kept by |
 | --- | --- |
-| C1 | All 40 limits have a place; no limit is left to "the framework" |
+| C1 | All limits have a place; no limit is left to "the framework" |
 | C2, C3, C4 | "What exists and is used", "Own code, and why" |
 | C5, C25 | Only Medusa's dashboard, layouts and components |
 | C6, C7, C37 | Tests stand next to the code in tasks.md and none is run |

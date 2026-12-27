@@ -16,7 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
     });
 }
 
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({
+    children,
+}: {
+    children: ReactNode;
+}) {
+    await connection();
     return (
         <PageBase>
             <SiteFrame>{children}</SiteFrame>

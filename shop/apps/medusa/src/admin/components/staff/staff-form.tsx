@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Input, Select, Switch } from '@medusajs/ui';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
+import { useQueryClient } from '@tanstack/react-query';
 import {
     type FieldPath,
     useController,
@@ -18,7 +19,12 @@ import {
     type ControlProps,
     FieldFrame,
 } from '../settings/field-frame.tsx';
-import { STAFF_LIST, StaffAnswer, type StaffMember } from './read-staff.ts';
+import {
+    STAFF_LIST,
+    STAFF_LIST_KEY,
+    StaffAnswer,
+    type StaffMember,
+} from './read-staff.ts';
 
 const BETWEEN_NUMBERS = /[\s,]+/;
 
@@ -59,6 +65,7 @@ function changesOf(
 
 export function StaffForm({ member, onSaved }: StaffFormProps) {
     const { t } = useTranslation('settings');
+    const client = useQueryClient();
     const { isRunning, run } = useConfirmedAction();
     const { control, handleSubmit, setError } = useForm<
         Entry,
@@ -96,7 +103,10 @@ export function StaffForm({ member, onSaved }: StaffFormProps) {
         const saved = await run({
             address:
                 member === null ? STAFF_LIST : `${STAFF_LIST}/${member.id}`,
-            body: member === null ? wanted : changesOf(entry, member),
+            body:
+                member === null
+                    ? wanted
+                    : { ...changesOf(entry, member), seen: member.savedState },
             title: t(member === null ? 'staff.add' : 'staff.change'),
         });
         if (saved.isDone) {
@@ -105,6 +115,9 @@ export function StaffForm({ member, onSaved }: StaffFormProps) {
         }
         if ('isCancelled' in saved) {
             return;
+        }
+        if (saved.problem?.code === ProblemCode.ChangedMeanwhile) {
+            await client.invalidateQueries({ queryKey: STAFF_LIST_KEY });
         }
         if (saved.problem?.code === ProblemCode.AddressInUse) {
             setError('email', { type: 'inUse' });

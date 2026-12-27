@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { ShopPart } from '@minomarkt/shared/shapes/shop-check';
 import { describe, expect, it } from 'vitest';
 
 const SHOP = resolve(import.meta.dirname, '../../..');
@@ -82,6 +83,31 @@ describe('the monitors of the jobs', () => {
     });
 });
 
+describe('the monitors of the parts of the shop', () => {
+    const rows = rowsUnder(text, '## The shop');
+    const asked = rows.flatMap(([, , address = '']) => {
+        const parts = /shop-check\?parts=([a-z,]+)`/.exec(address)?.[1];
+        return parts === undefined ? [] : [parts.split(',')];
+    });
+
+    it('look at every part once', () => {
+        expect(asked.flat().sort()).toEqual(Object.values(ShopPart).sort());
+    });
+
+    it('never let another part hide an order that staff do not know', () => {
+        expect(asked).toContainEqual([ShopPart.Orders]);
+        expect(asked).toContainEqual([ShopPart.Mollie]);
+        expect(asked).toContainEqual([ShopPart.Worker]);
+    });
+
+    it('sound again while something stays wrong', () => {
+        expect(rows.length).toBeGreaterThan(0);
+        for (const [name, , , , , , , repeat] of rows) {
+            expect(Number(repeat), name).toBeGreaterThan(0);
+        }
+    });
+});
+
 describe('an alert within 5 minutes', () => {
     it('comes when menu, cart or checkout fails', () => {
         const { answer, extra } = findMonitor('Bestellen in een echte browser');
@@ -91,7 +117,7 @@ describe('an alert within 5 minutes', () => {
         ).toBeLessThanOrEqual(LONGEST_SECONDS);
     });
 
-    it.each(['Winkel controleren', 'Dashboard'])(
+    it.each(['Winkel controleren', 'Betalen bij Mollie', 'Dashboard'])(
         'comes when "%s" fails',
         (name) => {
             const { again, answer, every, extra } = findMonitor(name);
@@ -104,7 +130,7 @@ describe('an alert within 5 minutes', () => {
 
     it('comes when staff were not told of an order', () => {
         const { again, answer, every, extra } =
-            findMonitor('Winkel controleren');
+            findMonitor('Personeel weet niet van een bestelling');
         expect(
             SECONDS_TO_TELL_STAFF +
                 every +

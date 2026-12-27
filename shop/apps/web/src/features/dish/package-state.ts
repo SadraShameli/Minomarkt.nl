@@ -2,11 +2,7 @@ import { mustChoose } from '@minomarkt/shared/choices/must-choose';
 import { priceOfPiece } from '@minomarkt/money';
 import type { Cents, Id } from '@minomarkt/shared/shapes/basics';
 import type { CartPackage, PackageOrder } from '@minomarkt/shared/shapes/cart';
-import type {
-    Dish,
-    Package,
-    PackageItem,
-} from '@minomarkt/shared/shapes/catalogue';
+import type { Package, PackageItem } from '@minomarkt/shared/shapes/catalogue';
 import type { LineChoices } from '@minomarkt/shared/shapes/choices';
 
 import {
@@ -21,9 +17,10 @@ import {
     startChoices,
     withoutChoices,
 } from './choice-state';
+import type { WindowDish } from './window-shapes';
 
 export interface PackagePart {
-    readonly dish: Dish;
+    readonly dish: WindowDish;
     readonly item: PackageItem;
 }
 
@@ -57,7 +54,7 @@ type AvoidedIds = readonly Id[];
 
 export function partsOf(
     { items }: Pick<Package, 'items'>,
-    dishes: readonly Dish[],
+    dishes: readonly WindowDish[],
 ): PackagePart[] {
     return items
         .toSorted((one, other) => one.position - other.position)

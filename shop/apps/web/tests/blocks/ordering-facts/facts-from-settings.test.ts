@@ -82,6 +82,11 @@ describe('the practical facts', () => {
         );
     });
 
+    it('speak of one day ahead', () => {
+        const pickup = { ...settings().pickup, daysAhead: 1 };
+        expect(textOf('Bestellen', { pickup })).toContain('tot 1 dag vooruit.');
+    });
+
     it.each([
         [[PayMethod.Ideal], [WayToPay.Online], 'Met iDEAL of Wero'],
         [

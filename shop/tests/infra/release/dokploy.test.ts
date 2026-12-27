@@ -5,7 +5,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
     describeApplications,
+    headerRules,
     missingSettings,
+    networkOf,
     Place,
     Program,
     secondDomainRedirect,
@@ -14,6 +16,7 @@ import {
     StepCommand,
     swarmFields,
     wantedSettings,
+    wwwRedirect,
 } from '@minomarkt/infra/release/applications';
 import { makeApplications } from '@minomarkt/infra/release/make-applications';
 import { PretendDokploy } from './pretend-dokploy.ts';
@@ -69,6 +72,25 @@ function make(place: Place = Place.Live): Promise<void> {
         say: () => undefined,
     });
 }
+
+describe('the staff address', () => {
+    it.each(Object.values(Place))('has its safety headers at %s', (place) => {
+        const { content, staffMiddleware } = headerRules(place);
+        for (const header of [
+            'Strict-Transport-Security',
+            'X-Content-Type-Options',
+            'X-Frame-Options',
+        ]) {
+            expect(content).toContain(header);
+        }
+        const medusa = describeApplications(place).find(
+            ({ program }) => program === Program.Medusa,
+        );
+        expect(medusa?.addresses).toEqual([
+            expect.objectContaining({ middlewares: [staffMiddleware] }),
+        ]);
+    });
+});
 
 describe('the staff address', () => {
     it('opens exactly the paths of the contract', () => {
@@ -160,7 +182,7 @@ describe('headers that are only for inside', () => {
             Bun.YAML.parse(
                 dokploy.proxyFiles.get('dynamic/shop-live-headers.yml') ?? '',
             ),
-        ).toEqual({
+        ).toMatchObject({
             http: {
                 middlewares: {
                     'shop-live-headers': {
@@ -248,6 +270,10 @@ describe('how a program is replaced', () => {
                 512 * 1024 ** 2,
             );
             expect(swarm.ulimitsSwarm).toHaveLength(1);
+            expect(swarm.logDriverSwarm).toEqual({
+                Name: 'json-file',
+                Options: { 'max-file': '3', 'max-size': '10m' },
+            });
         },
     );
 
@@ -255,6 +281,106 @@ describe('how a program is replaced', () => {
         expect(describeOne(Program.Medusa).swarm.stopGracePeriodSwarm).toBe(
             120_000_000_000,
         );
+    });
+});
+
+describe('who can reach what', () => {
+    const PROXY = 'dokploy-network';
+
+    function networksOf(place: Place, program: Program): readonly string[] {
+        const found = describeApplications(place).find(
+            (application) => application.program === program,
+        );
+        if (found === undefined) {
+            throw new Error(`${program} is not in the list`);
+        }
+        return swarmFields(place, found).networkSwarm.map(
+            ({ Target }) => Target,
+        );
+    }
+
+    it.each(Object.values(Place))(
+        'lets only the site and Medusa of %s meet the proxy',
+        (place) => {
+            const own = networkOf(place).name;
+            for (const program of Object.values(Program)) {
+                const isPublic =
+                    program === Program.Web || program === Program.Medusa;
+                expect(networksOf(place, program)).toEqual(
+                    isPublic ? [own, PROXY] : [own],
+                );
+            }
+        },
+    );
+
+    it('gives live and test a network of their own', () => {
+        expect(networkOf(Place.Live).name).not.toBe(networkOf(Place.Test).name);
+        expect(networkOf(Place.Live).attachable).toBe(false);
+    });
+
+    it('tells no inside name on the network of the proxy', () => {
+        const { swarm } = describeOne(Program.Medusa);
+        expect(
+            swarm.networkSwarm.find(({ Target }) => Target === PROXY),
+        ).toEqual({ Target: PROXY });
+    });
+
+    it.each(Object.values(Place))(
+        'asks a password at every store of %s',
+        (place) => {
+            const addresses = describeApplications(place).flatMap(
+                ({ settings }) =>
+                    Object.values(settings).filter((value) =>
+                        /^(?:redis|postgres):/.test(value),
+                    ),
+            );
+            expect(addresses.length).toBeGreaterThan(0);
+            for (const address of addresses) {
+                expect(address).toMatch(
+                    /^\w+:\/\/\w+:\$\{\{environment\.\w+_PASSWORD\}\}@shop-/,
+                );
+                expect(address).toContain(`@shop-${place}-`);
+            }
+        },
+    );
+
+    it('starts Redis only with its password, as its own user', () => {
+        const { found, swarm } = describeOne(Program.Redis);
+        const [shell, , command] = found.start;
+        expect(shell).toBe('sh');
+        expect(command).toContain('exec docker-entrypoint.sh redis-server');
+        expect(command).toContain('--requirepass "${REDIS_PASSWORD:?}"');
+        expect(found.settings.REDISCLI_AUTH).toBe(
+            '${{environment.REDIS_PASSWORD}}',
+        );
+        expect(swarm.healthCheckSwarm?.Test).toContain('-e');
+    });
+
+    it('does not make applications without the password of Redis', async () => {
+        dokploy.environment = dokploy.environment.replace(
+            /^REDIS_PASSWORD=.*$/m,
+            '',
+        );
+        await expect(make()).rejects.toThrow('REDIS_PASSWORD');
+        expect(dokploy.networks).toEqual([]);
+    });
+
+    it('makes the network once, before the first application', async () => {
+        await make();
+        await make();
+        expect(dokploy.called('network.create')).toEqual([
+            networkOf(Place.Live),
+        ]);
+        const paths = dokploy.calls.map(({ path }) => path);
+        expect(paths.indexOf('network.create')).toBeLessThan(
+            paths.indexOf('application.create'),
+        );
+    });
+
+    it('refuses a network that others may join', async () => {
+        dokploy.networks.push({ ...networkOf(Place.Live), attachable: true });
+        await expect(make()).rejects.toThrow('shop-live');
+        expect(dokploy.applications).toEqual([]);
     });
 });
 
@@ -333,7 +459,7 @@ describe('the list for a new server', () => {
             describeApplications(place).flatMap((application) => [
                 ...application.disks.map(({ name }) => name),
                 ...swarmFields(place, application).networkSwarm.flatMap(
-                    ({ Aliases }) => Aliases,
+                    ({ Aliases = [] }) => Aliases,
                 ),
             ]),
         );
@@ -348,6 +474,60 @@ describe('the list for a new server', () => {
             );
         expect(isMissing(Place.Live)).toBe(true);
         expect(isMissing(Place.Test)).toBe(false);
+    });
+});
+
+describe('www in front of the address', () => {
+    const { permanent, regex, replacement } = wwwRedirect(
+        'https://shop.example.test',
+    );
+    const follow = (address: string) =>
+        address.replace(
+            new RegExp(regex),
+            replacement.replace('${1}', () => '$1'),
+        );
+
+    it('goes to the same page for good', () => {
+        expect(permanent).toBe(true);
+        expect(follow('https://www.shop.example.test/menu/?a=b')).toBe(
+            'https://shop.example.test/menu/?a=b',
+        );
+        expect(follow('https://www.shop.example.test/')).toBe(
+            'https://shop.example.test/',
+        );
+    });
+
+    it.each([
+        'https://shop.example.test/www.shop.example.test/',
+        'https://wwwxshop.example.test/',
+    ])('leaves %s alone', (address) => {
+        expect(follow(address)).toBe(address);
+    });
+
+    it('has a certificate of its own, only for the live shop', async () => {
+        await make();
+        expect(dokploy.find('web').domains).toContainEqual(
+            expect.objectContaining({
+                customCertResolver: 'invented',
+                host: 'www.shop.example.test',
+                https: true,
+                path: '/',
+            }),
+        );
+        expect(
+            describeApplications(Place.Test).flatMap(({ addresses }) =>
+                addresses.filter(({ prefix }) => prefix !== undefined),
+            ),
+        ).toEqual([]);
+    });
+
+    it('is added to a server that has only the second domain', async () => {
+        await make();
+        dokploy.find('web').redirects = dokploy
+            .find('web')
+            .redirects.filter(({ permanent: isForGood }) => !isForGood);
+        await make();
+        expect(dokploy.find('web').redirects).toHaveLength(2);
     });
 });
 

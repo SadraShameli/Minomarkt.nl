@@ -92,6 +92,11 @@ export const account: PartRules = {
             role: Access.Site,
         },
         {
+            address: '/store/shop/account/sign-out',
+            method: Method.Post,
+            role: Access.Customer,
+        },
+        {
             address: '/store/shop/account/password',
             limit: [
                 LimitName.LostPasswordIp,

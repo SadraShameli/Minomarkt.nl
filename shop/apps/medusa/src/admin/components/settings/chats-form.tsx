@@ -45,15 +45,17 @@ const Chat = z.object({
 
 type Chat = z.infer<typeof Chat>;
 
-const Chats = z.object({ chats: z.array(Chat) });
+const Chats = z.object({ chats: z.array(Chat), savedState: z.string() });
+
+type Chats = z.infer<typeof Chats>;
 const Saved = z.object({ isFollowedUp: z.boolean() });
 
-async function readChats(): Promise<readonly Chat[]> {
+async function readChats(): Promise<Chats> {
     const asked = await askShop(CHATS);
     if (!asked.isDone) {
         throw new Error('The chats could not be read');
     }
-    return Chats.parse(asked.answer).chats;
+    return Chats.parse(asked.answer);
 }
 
 async function readBotIds(): Promise<readonly string[]> {
@@ -222,11 +224,11 @@ function ChatFields({
 interface LoadedChatsProps {
     readonly bots: readonly string[];
     readonly onSaved: () => Promise<unknown>;
-    readonly stored: readonly Chat[];
+    readonly stored: Chats;
 }
 
 function LoadedChats({ bots, onSaved, stored }: LoadedChatsProps) {
-    const [chats, setChats] = useState(stored);
+    const [chats, setChats] = useState<readonly Chat[]>(stored.chats);
     const [wrong, setWrong] = useState<readonly string[]>([]);
     const { isRunning, run } = useConfirmedAction();
     const { t } = useTranslation('settings');
@@ -252,7 +254,10 @@ function LoadedChats({ bots, onSaved, stored }: LoadedChatsProps) {
         setWrong([]);
         const saved = await run({
             address: CHATS,
-            body: { chats: chats.map(({ topics: _topics, ...chat }) => chat) },
+            body: {
+                chats: chats.map(({ topics: _topics, ...chat }) => chat),
+                seen: stored.savedState,
+            },
             title: t('notices.telegram.saveChats'),
         });
         if (saved.isDone) {

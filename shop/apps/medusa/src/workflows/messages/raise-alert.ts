@@ -26,6 +26,7 @@ import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import type { NewMessage } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { isChatAlertOn, isMessageOn } from './message-switches.ts';
 import { type OpenChat, readOpenChats } from './open-chats.ts';
 import {
     personMessage,
@@ -111,7 +112,7 @@ async function mailboxMessages(
     const mailKind = ALERT_MAILS[kind];
     if (
         mailKind === null ||
-        !settings.kinds[mailKind] ||
+        !isMessageOn(settings, mailKind) ||
         isAboutMail(alert)
     ) {
         return [];
@@ -221,7 +222,7 @@ async function chatMessages(
     alert: Alert,
 ): Promise<NewMessage[]> {
     const { key, kind, now, settings, shop, subject, values } = alert;
-    if (ON_THE_CARD.has(kind) || !settings.chatAlerts[kind]) {
+    if (ON_THE_CARD.has(kind) || !isChatAlertOn(settings, kind)) {
         return [];
     }
     const chats = await readChats(scope, alert);

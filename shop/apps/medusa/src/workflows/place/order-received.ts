@@ -37,6 +37,7 @@ import {
     readOrderPoints,
 } from '../orders/read-order-points.ts';
 import { changeState, checkState } from './change-state.ts';
+import { keepReviewRefusal } from './keep-review-refusal.ts';
 import { readFirstSale, writeAmountRows } from './write-amount-rows.ts';
 
 export interface OrderReceivedInput {
@@ -227,6 +228,7 @@ export function orderReceived(input: WorkflowData<OrderReceivedInput>): void {
     }));
     checkState(step);
     keepHolds({ orderId: input.orderId });
+    keepReviewRefusal({ orderId: input.orderId });
     settleOrderPoints(readPointsStep(input));
     const welcome = noteSecondWelcome({ orderId: input.orderId });
     const order = readMessageOrderStep({

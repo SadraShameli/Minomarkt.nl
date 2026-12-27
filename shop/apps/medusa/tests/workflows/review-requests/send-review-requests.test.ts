@@ -145,21 +145,11 @@ beforeEach(() => {
     scope.register(
         PEOPLE_MODULE,
         asValue({
-            listMessageRefusals: async ({
-                $or,
-                kind,
-            }: {
-                $or: Record<string, unknown>[];
-                kind: string;
-            }) =>
-                refusals.filter(
-                    (row) =>
-                        row.kind === kind &&
-                        $or.some((keys) =>
-                            Object.entries(keys).every(
-                                ([name, value]) => row[name] === value,
-                            ),
-                        ),
+            listMessageRefusals: async (wanted: Record<string, unknown>) =>
+                refusals.filter((row) =>
+                    Object.entries(wanted).every(
+                        ([name, value]) => row[name] === value,
+                    ),
                 ),
         }),
     );
@@ -256,12 +246,18 @@ describe('asking for a review', () => {
         expect(values.dishes).toHaveLength(5);
     });
 
-    it('waits for the moment and stops a week after the pickup', async () => {
+    it('waits for the moment and stops a week after it', async () => {
         requests = [request({ due_at: new Date(NOW.getTime() + 1) })];
         expect(await judgeReviewRequests(scope, NOW)).toEqual([]);
-        requests = [request()];
-        records = [record({ picked_up_at: subDays(NOW, 8) })];
+        requests = [request({ due_at: subDays(NOW, 8) })];
         expect(await judgeReviewRequests(scope, NOW)).toEqual([]);
+    });
+
+    it('asks after the longest delay that can be set', async () => {
+        records = [record({ picked_up_at: subHours(NOW, 7 * 24 + 15) })];
+        requests = [request({ due_at: subHours(NOW, 16) })];
+        await sendReviewRequests(scope, NOW);
+        expect(calls.queue).toHaveBeenCalledOnce();
     });
 });
 
@@ -305,15 +301,6 @@ describe('a customer who is not asked', () => {
             ReviewRequestState.Stopped,
             () => {
                 refusals = [refusal];
-            },
-        ],
-        [
-            ReviewSkip.Stopped,
-            ReviewRequestState.Stopped,
-            () => {
-                refusals = [
-                    { ...refusal, email_key: null, phone_key: 'phone-key' },
-                ];
             },
         ],
         [

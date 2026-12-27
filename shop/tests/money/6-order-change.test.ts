@@ -24,7 +24,12 @@ import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
 import { together, waitFor } from './together.ts';
-import { changedMeanwhile, readPayments, readRefunds } from './watch.ts';
+import {
+    changedMeanwhile,
+    readPayments,
+    readRefunds,
+    waitForMoney,
+} from './watch.ts';
 
 const DISH_CENTS = 2000;
 const SOUP_CENTS = 500;
@@ -66,11 +71,7 @@ async function paidOrder(cart: NewCart): Promise<string> {
 
 async function payDifference(orderId: string): Promise<void> {
     await shop.pay(orderId);
-    await waitFor(
-        'The paid difference',
-        () => shop.checkMoney(orderId),
-        ({ openCents }) => openCents === 0,
-    );
+    await waitForMoney(shop, orderId, ({ openCents }) => openCents === 0);
 }
 
 async function lineOf(orderId: string, place: number): Promise<string> {

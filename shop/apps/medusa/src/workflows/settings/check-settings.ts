@@ -193,15 +193,28 @@ const checkHours: Check<typeof SettingGroup.Hours> = async ({
     ];
 };
 
-const checkOrdering: Check<typeof SettingGroup.Ordering> = ({
+async function hasMailbox(scope: MedusaContainer): Promise<boolean> {
+    const row = await readSettingRow(scope, SettingGroup.Messages);
+    return Boolean(row?.content.shopMailbox);
+}
+
+const checkOrdering: Check<typeof SettingGroup.Ordering> = async ({
     after,
     changed,
+    scope,
 }) => {
     if (
         changed.has('depositMode') &&
         after.depositMode === DepositMode.Separate
     ) {
         refuse(DetailFault.Invalid, 'depositMode');
+    }
+    if (
+        changed.has('withdrawalEnabled') &&
+        after.withdrawalEnabled &&
+        !(await hasMailbox(scope))
+    ) {
+        refuse(DetailFault.Invalid, 'withdrawalEnabled');
     }
     return changed.has('vatDay')
         ? [
@@ -417,7 +430,7 @@ const checkSearch: Check<typeof SettingGroup.Search> = ({
 const checkErrors: Check<typeof SettingGroup.Errors> = ({ after, before }) =>
     after.sendPersonalData && !before.sendPersonalData
         ? [
-              'Bij een fout gaan dan het accountnummer en e-mailadres van de ingelogde klant of medewerker mee naar Sentry. Controleer of dit in je privacytekst staat.',
+              'Bij een fout gaan dan het accountnummer en e-mailadres van de ingelogde klant of medewerker mee naar Sentry. Je privacytekst zegt nu dat we die er eerst uit halen. Pas daarom eerst op de pagina Privacybeleid de tekst bij Sentry aan: "Bij een fout krijgt Sentry ook je accountnummer en e-mailadres als je bent ingelogd."',
           ]
         : [];
 

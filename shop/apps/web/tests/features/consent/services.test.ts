@@ -169,6 +169,29 @@ describe('what a refusal clears', () => {
     });
 });
 
+describe('what goes to Google', () => {
+    it('names Tag Manager, which runs until a refusal', () => {
+        const manager = SERVICES.find(
+            ({ name }) => name === 'Google Tag Manager',
+        );
+        expect(manager?.start).toBe(ServiceStart.UntilRefused);
+        expect(manager?.use).toContain('IP-adres');
+    });
+
+    it('says that a yes to marketing allows advertising', () => {
+        const ads = SERVICES.find(
+            ({ name }) => name === 'Google-advertenties',
+        );
+        expect([ads?.kind, ads?.start]).toEqual([
+            ConsentKind.Marketing,
+            ServiceStart.AfterYes,
+        ]);
+        expect(texts.KIND_EXPLANATIONS[ConsentKind.Marketing]).toContain(
+            'profiel voor reclame, ook op andere sites',
+        );
+    });
+});
+
 describe('the sentence on statistics', () => {
     it('names every service that waits for a yes', () => {
         const sentence = texts.KIND_EXPLANATIONS[ConsentKind.Statistics];

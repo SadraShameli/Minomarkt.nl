@@ -1,7 +1,7 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { DishCard, Package } from '@minomarkt/shared/shapes/catalogue';
+import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import {
     type ComponentProps,
     type MouseEvent,
@@ -12,10 +12,9 @@ import {
 
 import { Button } from '~/components/ui/button';
 import {
-    type DishInPackage,
     OPENER_MARK,
     openWindow,
-    packageNeedsChoices,
+    type PackageToOrder,
     prepareWindow,
     WindowKind,
 } from '~/features/dish';
@@ -31,7 +30,7 @@ const REST_MS = 80;
 const ADD_ALL = 'Hele pakket in winkelmandje';
 
 type OrderedDish = Pick<DishCard, 'address' | 'availability' | 'id'>;
-type OrderedPackage = Pick<Package, 'address' | 'available' | 'id' | 'items'>;
+type OrderedPackage = Omit<PackageToOrder, 'priceCents'>;
 
 type ButtonLook = Omit<
     ComponentProps<typeof Button>,
@@ -44,7 +43,6 @@ interface OrderDishProps extends ButtonLook {
 }
 
 interface OrderPackageProps extends ButtonLook {
-    readonly dishes: readonly DishInPackage[];
     readonly offered: OrderedPackage;
 }
 
@@ -156,29 +154,28 @@ function OrderDish({
 
 function OrderPackage({
     children,
-    dishes,
     offered,
     ...look
 }: OrderPackageProps) {
     const { addPackage } = useOrderActions();
-    const needsChoices = packageNeedsChoices(offered, dishes);
+    const { address, available, id, itemIds, needsChoices } = offered;
 
     return (
         <OpeningButton
             {...look}
-            address={offered.address}
-            id={offered.id}
+            address={address}
+            id={id}
             kind={WindowKind.Package}
             onOrder={
-                needsChoices && offered.available
+                needsChoices && available
                     ? null
                     : () =>
                           addPackage({
-                              items: offered.items.map(({ id }) => ({
+                              items: itemIds.map((itemId) => ({
                                   choices: [],
-                                  itemId: id,
+                                  itemId,
                               })),
-                              packageId: offered.id,
+                              packageId: id,
                               pieces: LEAST_PIECES,
                           })
             }

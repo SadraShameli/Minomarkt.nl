@@ -12,6 +12,7 @@ import {
     makePerson,
     nextCode,
     readLog,
+    savedStateAt,
     signInByCall,
 } from './own-staff.ts';
 
@@ -115,8 +116,10 @@ test('another role counts at the next click', async ({
     await signInByCall(other, person);
     const keys = dashboard('/admin/api-keys');
     expect((await other.request.get(keys)).ok()).toBe(true);
-    await doConfirmed(owner, `/admin/shop/staff/${person.id}`, {
+    const address = `/admin/shop/staff/${person.id}`;
+    await doConfirmed(owner, address, {
         role: Role.Staff,
+        seen: await savedStateAt(owner, address),
     });
     expect((await other.request.get(keys)).status()).toBe(401);
 });

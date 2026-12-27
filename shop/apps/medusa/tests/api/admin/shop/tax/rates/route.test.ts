@@ -35,6 +35,7 @@ vi.mock('~/workflows/vat/set-vat-rate', () => ({
 
 const OWNER = { id: 'staff_1', name: 'Sam', role: Role.Owner };
 const NEW_RATE = { rate: 1000, validFrom: '2027-02-01', vatClass: 'low' };
+const ASKED_RATE = { ...NEW_RATE, before: 900 };
 const CODE = 'invented-confirmation';
 const ledger = {
     listVatRates: async () => [
@@ -90,7 +91,7 @@ describe('the VAT percentages', () => {
         expect([person, action, content]).toEqual([
             OWNER,
             StaffAction.TaxRate,
-            NEW_RATE,
+            ASKED_RATE,
         ]);
         expect(lines[0]).toBe(
             'Het lage tarief gaat van 9% naar 10% vanaf 1 feb 2027.',
@@ -99,13 +100,25 @@ describe('the VAT percentages', () => {
     });
 
     it('are saved with the key of the confirmation', async () => {
-        calls.useConfirmation.mockResolvedValue(NEW_RATE);
+        calls.useConfirmation.mockResolvedValue(ASKED_RATE);
         calls.run.mockResolvedValue({ result: NEW_RATE });
         await ask(POST, { confirmation: CODE });
         expect(calls.run).toHaveBeenCalledWith({
             input: expect.objectContaining({ ...NEW_RATE, key: CODE }),
         });
         expect(response.json).toHaveBeenCalledWith(NEW_RATE);
+    });
+
+    it('are not saved over a rate that changed after the question', async () => {
+        calls.useConfirmation.mockResolvedValue({
+            ...ASKED_RATE,
+            before: 800,
+        });
+        const fault = await ask(POST, { confirmation: CODE }).catch(
+            (error: unknown) => error,
+        );
+        expect(readProblem(fault)?.code).toBe(ProblemCode.ChangedMeanwhile);
+        expect(calls.run).not.toHaveBeenCalled();
     });
 
     it('change nothing when a confirmation was used before', async () => {

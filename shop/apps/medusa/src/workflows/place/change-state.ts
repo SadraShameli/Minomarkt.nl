@@ -20,6 +20,7 @@ import type {
     OrdersService,
     StateColumns,
 } from '~/modules/orders/service';
+import { actorOf } from '~/modules/staff/access/log';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 
@@ -75,6 +76,19 @@ export async function readStateOfNow(
         at: change?.changed_at.toISOString() ?? null,
         start: null,
     };
+}
+
+export async function readActorOfChange(
+    scope: MedusaContainer,
+    { person }: Pick<StateChangeRow, 'person'>,
+): Promise<Actor> {
+    const [member] =
+        person === null
+            ? []
+            : await scope
+                  .resolve<StaffService>(STAFF_MODULE)
+                  .listStaffMembers({ id: person }, { take: 1 });
+    return member ? actorOf(member) : { kind: ActorKind.System };
 }
 
 function momentOf(moment: Date | Moment | null): Date | null {

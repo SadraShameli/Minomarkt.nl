@@ -23,6 +23,7 @@ import {
     askMedusaCouponChange,
 } from '@minomarkt/medusa/src/workflows/customers/medusa-coupon';
 import { findCouponRow } from '@minomarkt/medusa/src/workflows/customers/read/coupon-rows';
+import { readCoupon } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
 import {
     startChangingCoupon,
     startDeletingCoupon,
@@ -78,9 +79,17 @@ async function make(coupon: CouponInput): Promise<string> {
     return id;
 }
 
+async function seenOf(id: string): Promise<string> {
+    return (await readCoupon(shop.scope, id)).savedState;
+}
+
 async function change(id: string, coupon: CouponInput, switchOn = false) {
     const { code } = await questionOf(
-        startChangingCoupon(shop.scope, act(), id, { coupon, switchOn }),
+        startChangingCoupon(shop.scope, act(), id, {
+            coupon,
+            seen: await seenOf(id),
+            switchOn,
+        }),
     );
     return startChangingCoupon(shop.scope, act(), id, { confirmation: code });
 }
@@ -225,6 +234,7 @@ describe('changing a coupon', () => {
                     code: newCode(),
                     discount: { amountCents: 500, kind: DiscountKind.Fixed },
                 },
+                seen: await seenOf(id),
                 switchOn: false,
             }),
         );
@@ -239,6 +249,38 @@ describe('changing a coupon', () => {
         });
         const row = await findCouponRow(shop.scope, id);
         expect(row?.conditions.minimumCents).toBe(2000);
+    });
+
+    it('refuses a change of a coupon that another owner changed', async () => {
+        const coupon = couponOf();
+        const id = await make(coupon);
+        const seen = await seenOf(id);
+        const withNote = (note: string) => ({
+            coupon: { ...coupon, note },
+            seen,
+            switchOn: false,
+        });
+        const { code } = await questionOf(
+            startChangingCoupon(shop.scope, act(), id, withNote('Mijn')),
+        );
+        await change(id, { ...coupon, note: 'Van de ander' });
+        const answers = [
+            await problemOf(
+                startChangingCoupon(shop.scope, act(), id, {
+                    confirmation: code,
+                }),
+            ),
+            await problemOf(
+                startChangingCoupon(shop.scope, act(), id, withNote('Mijn')),
+            ),
+        ];
+        expect(answers.map((answer) => answer?.code)).toEqual([
+            ProblemCode.ChangedMeanwhile,
+            ProblemCode.ChangedMeanwhile,
+        ]);
+        expect((await findCouponRow(shop.scope, id))?.note).toBe(
+            'Van de ander',
+        );
     });
 
     it('switches off and on again', async () => {

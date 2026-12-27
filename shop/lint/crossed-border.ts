@@ -7,7 +7,8 @@ export const Border = {
 
 export type Border = (typeof Border)[keyof typeof Border];
 
-const SITE_FOLDER = 'apps/web/src/';
+const APP = /^apps\/(?:medusa|web)\//;
+const SITE_FOLDER = 'apps/web/';
 const FEATURE = /^apps\/web\/(?:src|tests)\/features\/([^/]+)/;
 const MODULE = /^apps\/medusa\/(?:src|tests)\/modules\/([^/]+)\//;
 const FILE_ENDING = /(?:\/index)?(?:\.[cm]?[jt]sx?)?$/;
@@ -24,7 +25,8 @@ const OPEN_TO_MODULES: ReadonlySet<string> = new Set([
 
 function findTarget(file: string, source: string): string | undefined {
     if (source.startsWith('~/')) {
-        return `${SITE_FOLDER}${source.slice(2)}`;
+        const app = APP.exec(file)?.[0] ?? SITE_FOLDER;
+        return `${app}src/${source.slice(2)}`;
     }
     return source.startsWith('.')
         ? posix.join(posix.dirname(file), source)

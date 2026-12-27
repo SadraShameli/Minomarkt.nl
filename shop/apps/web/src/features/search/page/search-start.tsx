@@ -1,4 +1,4 @@
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { ListName } from '@minomarkt/shared/shapes/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 
@@ -26,7 +26,7 @@ export interface SearchNotice {
 interface SearchStartProps {
     readonly categories: readonly SearchCategory[];
     readonly depositMode: DepositMode;
-    readonly favourites: readonly Dish[];
+    readonly favourites: readonly DishCard[];
     readonly notice: SearchNotice | null;
 }
 

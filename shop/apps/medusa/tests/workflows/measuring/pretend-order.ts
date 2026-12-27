@@ -93,6 +93,7 @@ export class PretendOrder {
     payments: Row[] = [
         { method: PayMethod.Ideal, state: PaymentState.Paid, attempt: 1 },
     ];
+    cash: Row[] = [];
     recordFilters: Row = {};
 
     constructor() {
@@ -105,6 +106,7 @@ export class PretendOrder {
                 listOrderLineAmounts: async () => this.amounts,
             }),
             [PAYMENTS_MODULE]: asValue({
+                listCashPayments: async () => this.cash,
                 listMolliePayments: async () => this.payments,
             }),
             [SYSTEM_MODULE]: asValue({

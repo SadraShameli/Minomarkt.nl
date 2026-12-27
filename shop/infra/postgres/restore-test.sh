@@ -80,8 +80,9 @@ clear_scratch
 gosu postgres mkdir -m 700 "$scratch" "$scratch"/{data,socket,spool,lock}
 
 size=$(ask --dbname=postgres --command='SELECT sum(pg_database_size(oid))::bigint FROM pg_database')
+photos=$(du --summarize --block-size=1 "$PHOTOS_FOLDER" | cut -f 1)
 free=$(df --output=avail --block-size=1 "$scratch" | tail -n 1)
-[ "$free" -gt $((2 * size + ROOM_FOR_CHANGES)) ] || fail 'The disk has no room for a second database'
+[ "$free" -gt $((2 * size + photos + ROOM_FOR_CHANGES)) ] || fail 'The disk has no room for a second database and the photos'
 
 compare read "$LIVE_PORT" >"$scratch/before.json"
 ask --dbname=postgres --set=point="$point" >/dev/null <<<"SELECT pg_create_restore_point(:'point');"
@@ -121,3 +122,7 @@ compare read "$SCRATCH_PORT" >"$scratch/restored.json"
 differences=$(compare compare "$scratch/before.json" "$scratch/after.json" "$scratch/restored.json")
 [ -z "$differences" ] || fail "The copy differs from the live database:
 $differences"
+
+differences='photos'
+photos.sh try-out "$scratch/photos"
+differences=''

@@ -88,6 +88,44 @@ export async function readIdentitiesOf(
         );
 }
 
+export function hasPerson({ app_metadata }: AuthIdentityDTO): boolean {
+    return Object.values(app_metadata ?? {}).some(Boolean);
+}
+
+export async function dropLoosePasswords(
+    scope: MedusaContainer,
+    email: string,
+): Promise<AuthIdentityDTO[]> {
+    const auth = scope.resolve(Modules.AUTH);
+    const loose = (
+        await auth.listAuthIdentities(
+            {
+                provider_identities: {
+                    entity_id: email,
+                    provider: PASSWORD_PROVIDER,
+                },
+            },
+            { relations: ['provider_identities'] },
+        )
+    ).filter((identity) => !hasPerson(identity));
+    await auth.deleteAuthIdentities(loose.map(({ id }) => id));
+    return loose;
+}
+
+export const dropLoosePasswordsStep = createStep(
+    'drop-loose-passwords',
+    async (email: string, { container }) =>
+        new StepResponse(
+            undefined,
+            await dropLoosePasswords(container, email),
+        ),
+    async (loose, { container }) => {
+        if (loose) {
+            await container.resolve(Modules.AUTH).createAuthIdentities(loose);
+        }
+    },
+);
+
 export function isOfProvider(
     { provider_identities }: AuthIdentityDTO,
     provider: string,

@@ -86,7 +86,7 @@ import { type StartedShop, startShop } from '../start.ts';
 import { CALLERS, findCallers } from './callers.ts';
 import { Outside } from './outside.ts';
 
-vi.mock('~/environment', () => ({
+vi.mock('@minomarkt/web/src/environment', () => ({
     environment: {
         MEDUSA_URL: 'http://medusa.example.test:9000',
         SITE_KEY: 'invented-key-of-this-test-only-1',

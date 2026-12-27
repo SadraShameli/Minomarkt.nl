@@ -18,11 +18,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CorrectStepInput } from '@minomarkt/shared/shapes/order';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import { CORRECT_STEPS } from '@minomarkt/shared/values/order-steps';
-import { ActorKind } from '@minomarkt/shared/values/people';
-import {
-    ActionResult,
-    StaffAction,
-} from '@minomarkt/shared/values/staff-actions';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
 import { readLastChange, StepKind } from '~/modules/orders/history';
@@ -40,15 +36,12 @@ import {
     readAllowedStep,
     readStateOfNow,
 } from '../place/change-state.ts';
-import {
-    cancelOpenFulfillment,
-    findOpenFulfillment,
-} from '../refunds/cancel-open-fulfillment.ts';
-import { addNote } from '../staff-orders/add-note.ts';
-import { freeChoiceStock, holdChoiceStock } from '../stock/choice-stock.ts';
+import { findOpenFulfillment } from '../refunds/cancel-open-fulfillment.ts';
+import { readLineOfStepBack } from './finish-step-back.ts';
 import { settleOrderPoints } from './order-points.ts';
 import { readOrderPoints } from './read-order-points.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
+import { undoReady } from './undo-ready.ts';
 import { withWholeOrder } from './whole-order.ts';
 
 interface CorrectionPlan {
@@ -198,35 +191,11 @@ const takePickupBack = createWorkflow(
     },
 );
 
-const holdStockAgain = createWorkflow(
-    'hold-choice-stock-again',
-    (input: WorkflowData<{ orderId: string }>) => {
-        freeChoiceStock(input);
-        holdChoiceStock(
-            transform({ input }, (given) => ({
-                allowBackorder: true,
-                lines: null,
-                orderId: given.input.orderId,
-            })),
-        );
-        return new WorkflowResponse(input.orderId);
-    },
-);
-
 function noteOf(
-    { actor, channel, key, orderId, reason, seenState }: CorrectStepInput,
+    { reason, seenState }: CorrectStepInput,
     to: OrderState,
-) {
-    if (actor.kind !== ActorKind.Staff) {
-        throw new Error('Only a person puts a step back.');
-    }
-    return {
-        actor,
-        channel,
-        key,
-        orderId,
-        text: `Stap teruggezet van ‘${ORDER_STATE_NAMES[seenState]}’ naar ‘${ORDER_STATE_NAMES[to]}’: ${reason}`,
-    };
+): string {
+    return `Stap teruggezet van ‘${ORDER_STATE_NAMES[seenState]}’ naar ‘${ORDER_STATE_NAMES[to]}’: ${reason}`;
 }
 
 export const correctStep = createWorkflow(
@@ -254,18 +223,6 @@ export const correctStep = createWorkflow(
                     })),
                 });
             });
-            when(
-                'ready-was-a-mistake',
-                { input },
-                (given) => given.input.seenState === OrderState.Ready,
-            ).then(() => {
-                holdStockAgain.runAsStep({ input: { orderId } });
-            });
-            addNote.runAsStep({
-                input: transform({ input, plan }, (given) =>
-                    noteOf(given.input, given.plan.to),
-                ),
-            });
             emitEventStep({
                 eventName: ShopEvent.OrderChanged,
                 data: { orderId },
@@ -277,27 +234,26 @@ export const correctStep = createWorkflow(
                     channel: given.input.channel,
                     holdUntil: null,
                     kind: StepKind.Correction,
+                    note: noteOf(given.input, given.plan.to),
                     orderId: given.input.orderId,
                     reason: null,
                     seenState: given.input.seenState,
                     to: given.plan.to,
                 })),
             );
-            logAction(
-                transform({ input, step }, (given) => ({
-                    action: StaffAction.OrderCorrectStep,
-                    channel: given.input.channel,
-                    details: {
-                        from: given.step.from ?? undefined,
-                        to: given.step.to,
+            logAction(readLineOfStepBack({ orderId }));
+            when(
+                'ready-was-a-mistake',
+                { input },
+                (given) => given.input.seenState === OrderState.Ready,
+            ).then(() => {
+                undoReady.runAsStep({
+                    input: {
+                        fulfillmentId: plan.fulfillmentToCancel,
+                        orderId,
                     },
-                    key: given.input.key,
-                    person: given.input.actor,
-                    result: ActionResult.Done,
-                    subject: given.input.orderId,
-                })),
-            );
-            cancelOpenFulfillment(orderId, plan.fulfillmentToCancel);
+                });
+            });
             return step;
         });
         return new WorkflowResponse(changed);

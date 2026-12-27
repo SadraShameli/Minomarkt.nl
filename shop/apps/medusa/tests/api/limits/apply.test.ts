@@ -659,8 +659,10 @@ describe('the dashboard', () => {
         expect(rule && limits(rule)).toEqual([LimitName.AdminInteraction]);
     });
 
-    it('does not count a refresh that the page makes by itself', () => {
-        expect(limits(board, { 'x-own-refresh': '1' })).toEqual([]);
+    it('counts a refresh that the page makes by itself more widely', () => {
+        expect(limits(board, { 'x-own-refresh': '1' })).toEqual([
+            LimitName.AdminOwnRefresh,
+        ]);
         expect(limits(delay, { 'x-own-refresh': '1' })).toEqual([
             LimitName.AdminInteraction,
         ]);

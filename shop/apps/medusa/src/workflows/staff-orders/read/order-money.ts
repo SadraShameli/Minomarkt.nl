@@ -8,7 +8,10 @@ import {
     RefundPurpose,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { payState } from '@minomarkt/shared/values/order-steps';
+import {
+    payState,
+    TO_BE_PICKED_UP,
+} from '@minomarkt/shared/values/order-steps';
 
 import { LEDGER_MODULE } from '~/modules/ledger/index';
 import type { LedgerService } from '~/modules/ledger/service';
@@ -54,12 +57,6 @@ export interface MoneyForStaff extends OrderMoney {
     readonly payState: PayState;
     readonly toCollectCents: number;
 }
-
-const COLLECTED_AT_PICKUP: readonly OrderState[] = [
-    OrderState.Received,
-    OrderState.Preparing,
-    OrderState.Ready,
-];
 
 function differenceBack(facts: MoneyFacts): number {
     return addUpMoney({
@@ -132,7 +129,7 @@ export function moneyForStaff(
         payState: payStateOf(rows),
         toCollectCents: Math.max(
             0,
-            COLLECTED_AT_PICKUP.includes(state)
+            TO_BE_PICKED_UP.includes(state)
                 ? money.openCents
                 : owedAfterAll,
         ),

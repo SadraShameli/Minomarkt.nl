@@ -50,7 +50,6 @@ export function pointsOf(
         spendable: maySpend ? atMost.pointsSpent : 0,
         spendableCents: maySpend ? atMost.total.pointsCents : 0,
         spent: amounts.pointsSpent,
-        spentCents: amounts.total.pointsCents,
         earned: amounts.pointsEarned,
         earnedCents: worthOfPoints(
             amounts.pointsEarned,
