@@ -33,6 +33,7 @@
         "@minomarkt/print": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@sentry/bun": "catalog:",
+        "@t3-oss/env-core": "0.13.11",
         "@tanstack/react-query": "5.107.1",
         "algoliasearch": "catalog:",
         "altcha-lib": "catalog:",

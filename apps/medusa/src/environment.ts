@@ -1,4 +1,5 @@
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
+import { createEnv } from '@t3-oss/env-core';
 import { z } from 'zod';
 
 export const WorkerMode = {
@@ -18,50 +19,40 @@ export type Dashboard = (typeof Dashboard)[keyof typeof Dashboard];
 const webAddress = z.url({ protocol: /^https?$/ });
 const key = z.string().min(32);
 
-const environmentSchema = z.object({
-    WORKER_MODE: z.enum(WorkerMode),
+function pretend(service: string) {
+    return webAddress
+        .refine(() => readMode() === ShopMode.Local, {
+            error: `The pretend ${service} works only with SHOP_MODE=local`,
+        })
+        .optional();
+}
+
+const SETTINGS = {
+    ALTCHA_SECRET: key,
+    BREVO_API_ROOT: pretend('Brevo'),
+    COOKIE_SECRET: key,
     DASHBOARD: z.enum(Dashboard).default(Dashboard.On),
+    DASHBOARD_ADDRESS: webAddress,
+    GOOGLE_API_ROOT: pretend('Google'),
+    JWT_SECRET: key,
     MEDUSA_DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     MEDUSA_PUBLISHABLE_KEY: z
         .string()
         .regex(/^pk_\w{32,}$/)
         .optional(),
-    REDIS_URL: z.url({ protocol: /^rediss?$/ }),
-    SITE_ADDRESS: webAddress,
-    DASHBOARD_ADDRESS: webAddress,
-    SITE_URL: webAddress,
-    RENDER_URL: webAddress,
-    SITE_KEY: key,
-    SETTINGS_KEY: key,
-    PERSON_KEY: key,
-    JWT_SECRET: key,
-    COOKIE_SECRET: key,
     MFA_ENCRYPTION_KEY: key,
-    ALTCHA_SECRET: key,
-    MOLLIE_API_ENDPOINT: webAddress
-        .refine(() => readMode() === ShopMode.Local, {
-            error: 'The pretend Mollie works only with SHOP_MODE=local',
-        })
-        .optional(),
-    TELEGRAM_API_ROOT: webAddress
-        .refine(() => readMode() === ShopMode.Local, {
-            error: 'The pretend Telegram works only with SHOP_MODE=local',
-        })
-        .optional(),
-    BREVO_API_ROOT: webAddress
-        .refine(() => readMode() === ShopMode.Local, {
-            error: 'The pretend Brevo works only with SHOP_MODE=local',
-        })
-        .optional(),
-    GOOGLE_API_ROOT: webAddress
-        .refine(() => readMode() === ShopMode.Local, {
-            error: 'The pretend Google works only with SHOP_MODE=local',
-        })
-        .optional(),
+    MOLLIE_API_ENDPOINT: pretend('Mollie'),
+    PERSON_KEY: key,
+    REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+    RENDER_URL: webAddress,
     SENTRY_DSN: z.string().optional(),
-});
-
-export type Environment = z.infer<typeof environmentSchema>;
+    SETTINGS_KEY: key,
+    SITE_ADDRESS: webAddress,
+    SITE_KEY: key,
+    SITE_URL: webAddress,
+    TELEGRAM_API_ROOT: pretend('Telegram'),
+    WORKER_MODE: z.enum(WorkerMode),
+};
 
 export function readCommit(): string | null {
     const { SHOP_COMMIT: commit = '' } = process.env;
@@ -70,15 +61,19 @@ export function readCommit(): string | null {
 
 export function readEnvironment(
     source: Readonly<Record<string, string | undefined>> = process.env,
-): Environment {
-    const filled = Object.fromEntries(
-        Object.entries(source).filter(([, value]) => value !== ''),
-    );
-    const result = environmentSchema.safeParse(filled);
-    if (!result.success) {
-        throw new Error(
-            `Settings are missing or wrong:\n${z.prettifyError(result.error)}`,
-        );
-    }
-    return result.data;
+) {
+    return createEnv({
+        emptyStringAsUndefined: true,
+        isServer: true,
+        onValidationError: (issues) => {
+            const faults = issues.map(
+                ({ message, path = [] }) => `${path.join('.')}: ${message}`,
+            );
+            throw new Error(
+                `Settings are missing or wrong:\n${faults.join('\n')}`,
+            );
+        },
+        runtimeEnv: { ...source },
+        server: SETTINGS,
+    });
 }
