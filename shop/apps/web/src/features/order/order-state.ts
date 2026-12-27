@@ -192,7 +192,7 @@ const ATTEMPTS_FAILED: readonly PaymentState[] = [
     PaymentState.Expired,
 ];
 
-const ATTEMPTS_BEING_MADE: readonly PaymentState[] = new Set([
+const ATTEMPTS_BEING_MADE: ReadonlySet<PaymentState> = new Set([
     PaymentState.Creating,
     PaymentState.Replaced,
 ]);
