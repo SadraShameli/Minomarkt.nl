@@ -8,6 +8,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { findMissingDocuments } from '@minomarkt/medusa/src/jobs/missing-documents';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
@@ -90,6 +92,21 @@ describe('the job for missing documents', () => {
     it('prints an order once of which the event was lost', async () => {
         const orderId = await lostOrder(minutesAgo(11));
         await runTwice();
+        expect(await jobsOf(shop, orderId)).toHaveLength(1);
+    });
+
+    it('prints also when the search for refunds fails', async () => {
+        const orderId = await lostOrder(minutesAgo(11));
+        const search = vi
+            .spyOn(
+                shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE),
+                'listRefundRecords',
+            )
+            .mockRejectedValueOnce(new Error('invented fault'));
+        await expect(findMissingDocuments(shop.scope)).rejects.toThrow(
+            AggregateError,
+        );
+        search.mockRestore();
         expect(await jobsOf(shop, orderId)).toHaveLength(1);
     });
 

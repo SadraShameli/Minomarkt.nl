@@ -144,15 +144,18 @@ export async function findMissingDocuments(
     const now = new Date();
     const since = subDays(now, DAYS_BACK);
     const until = subMinutes(now, MINUTES_FOR_THE_LISTENER);
-    const works = (
-        await Promise.all([
-            findPrints(scope, since),
-            findWaiting(scope),
-            findRefunds(scope, since, until),
-            findMails(scope, since, until),
-        ])
-    ).flat();
-    const faults: unknown[] = [];
+    const searches = await Promise.allSettled([
+        findPrints(scope, since),
+        findWaiting(scope),
+        findRefunds(scope, since, until),
+        findMails(scope, since, until),
+    ]);
+    const works = searches.flatMap((search) =>
+        search.status === 'fulfilled' ? search.value : [],
+    );
+    const faults: unknown[] = searches.flatMap((search): unknown[] =>
+        search.status === 'rejected' ? [search.reason] : [],
+    );
     for (const work of works) {
         try {
             await work();
