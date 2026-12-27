@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('before a choice', () => {
-    it('asks for both kinds, with nothing chosen', () => {
+    it('asks for both kinds, with both on', () => {
         show(NotChosen, NotChosen);
         const answers = screen.getAllByRole('button', { name: /^(Aan|Uit)$/ });
         expect(answers).toHaveLength(4);
@@ -55,23 +55,17 @@ describe('before a choice', () => {
             answers.filter(
                 (answer) => answer.getAttribute('aria-pressed') === 'true',
             ),
-        ).toEqual([]);
+        ).toHaveLength(2);
         expect(screen.queryAllByRole('switch')).toEqual([]);
     });
 
-    it('saves both together, and nothing while one is missing', () => {
+    it('saves both together, and nothing before the press', () => {
         show(NotChosen, NotChosen);
-        const [statistics] = screen.getAllByRole('button', { name: 'Aan' });
         const [, marketing] = screen.getAllByRole('button', { name: 'Uit' });
         const save = screen.getByRole('button', { name: 'Keuze bewaren' });
-        assert(statistics);
         assert(marketing);
-        fireEvent.click(statistics);
-        fireEvent.click(save);
-        expect(saveChoice).not.toHaveBeenCalled();
-        expect(screen.getAllByRole('alert')).toHaveLength(1);
-
         fireEvent.click(marketing);
+        expect(saveChoice).not.toHaveBeenCalled();
         fireEvent.click(save);
         expect(saveChoice).toHaveBeenCalledExactlyOnceWith({
             marketing: false,

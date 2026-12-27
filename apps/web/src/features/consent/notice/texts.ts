@@ -39,7 +39,6 @@ export const NOTICE_TEXTS = {
     on: 'Aan',
     off: 'Uit',
     alwaysOn: 'Altijd aan',
-    chooseFirst: 'Kies eerst "Aan" of "Uit".',
     chosenTitle: 'Je keuze',
     open: 'Beheer toestemming',
 } as const;

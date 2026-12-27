@@ -52,8 +52,8 @@ function title(): string | null | undefined {
     return openCard().querySelector('h2')?.textContent;
 }
 
-function pressedAnswers(): number {
-    return openCard().querySelectorAll('[aria-pressed="true"]').length;
+function pressedAnswer(): string | undefined {
+    return openCard().querySelector('[aria-pressed="true"]')?.textContent;
 }
 
 beforeEach(() => {
@@ -91,13 +91,13 @@ describe('the first card', () => {
 });
 
 describe('choosing per kind', () => {
-    it('chooses nothing beforehand and goes on with every answer', () => {
+    it('has Aan chosen beforehand and goes on with every answer', () => {
         show();
         press('Kies per soort');
         expect(title()).toBe('Functioneel');
         press('Verder');
         expect(title()).toBe('Statistieken');
-        expect(pressedAnswers()).toBe(0);
+        expect(pressedAnswer()).toBe('Aan');
 
         press('Aan');
         expect(title()).toBe('Marketing');
@@ -105,6 +105,20 @@ describe('choosing per kind', () => {
         press('Uit');
         expect(onSave).toHaveBeenCalledExactlyOnceWith({
             marketing: false,
+            statistics: true,
+        });
+    });
+
+    it('saves both as on when nobody changes them', () => {
+        show();
+        press('Kies per soort');
+        press('Verder');
+        press('Verder');
+        expect(title()).toBe('Marketing');
+        expect(onSave).not.toHaveBeenCalled();
+        press('Keuze bewaren');
+        expect(onSave).toHaveBeenCalledExactlyOnceWith({
+            marketing: true,
             statistics: true,
         });
     });
@@ -123,12 +137,12 @@ describe('choosing per kind', () => {
         show();
         press('Kies per soort');
         press('Verder');
-        press('Aan');
+        press('Uit');
         fireEvent.keyDown(document, { key: 'Escape' });
         expect(title()).toBe('Wij gebruiken cookies');
         press('Kies per soort');
         press('Verder');
-        expect(pressedAnswers()).toBe(0);
+        expect(pressedAnswer()).toBe('Aan');
     });
 });
 

@@ -22,7 +22,7 @@ import { cn } from '~/lib/utils';
 
 import type { AskedKind, Choice } from './choice';
 import { saveChoice, useConsent } from './consent';
-import { type Answers, KindChoice } from './kind-choice';
+import { KindChoice } from './kind-choice';
 import {
     KIND_EXPLANATIONS,
     KIND_TITLES,
@@ -31,7 +31,7 @@ import {
 } from './notice/texts';
 
 const KINDS = Object.values(ConsentKind);
-const UNANSWERED: Answers = { marketing: null, statistics: null };
+const EVERYTHING: Choice = { marketing: true, statistics: true };
 const CRUMB_ANGLES = [-150, -110, -75, -40, -10, 160] as const;
 const CRUMB_START = 12;
 const CRUMB_TIME = 0.7;
@@ -44,8 +44,7 @@ function save(choice: Choice): void {
 
 export function ConsentSwitches() {
     const { marketing, statistics } = useConsent();
-    const [answers, setAnswers] = useState<Answers>(UNANSWERED);
-    const [isAsking, setIsAsking] = useState(false);
+    const [answers, setAnswers] = useState(EVERYTHING);
     const isChosen =
         statistics !== MeasuringChoice.NotChosen &&
         marketing !== MeasuringChoice.NotChosen;
@@ -55,16 +54,8 @@ export function ConsentSwitches() {
     };
 
     const saveBoth = (): void => {
-        if (answers.marketing === null || answers.statistics === null) {
-            setIsAsking(true);
-            return;
-        }
-        save({
-            marketing: answers.marketing,
-            statistics: answers.statistics,
-        });
-        setAnswers(UNANSWERED);
-        setIsAsking(false);
+        save(answers);
+        setAnswers(EVERYTHING);
     };
 
     return (
@@ -77,11 +68,8 @@ export function ConsentSwitches() {
                 {KINDS.map((kind) => (
                     <KindRow
                         answer={
-                            kind === ConsentKind.Functional
-                                ? null
-                                : answers[kind]
+                            kind === ConsentKind.Functional || answers[kind]
                         }
-                        isAsking={isAsking}
                         isChosen={isChosen}
                         isOn={kind === ConsentKind.Functional || choice[kind]}
                         key={kind}
@@ -111,8 +99,7 @@ export function ConsentSwitches() {
 }
 
 type RowProps = {
-    readonly answer: boolean | null;
-    readonly isAsking: boolean;
+    readonly answer: boolean;
     readonly isChosen: boolean;
     readonly isOn: boolean;
     readonly kind: ConsentKind;
@@ -122,7 +109,6 @@ type RowProps = {
 
 function KindRow({
     answer,
-    isAsking,
     isChosen,
     isOn,
     kind,
@@ -186,7 +172,6 @@ function KindRow({
                     <div className="px-4 pb-4 desktop:px-6.5 desktop:pb-5">
                         <KindChoice
                             answer={answer}
-                            isMissing={isAsking && answer === null}
                             labelledBy={titleId}
                             onAnswer={(given) => onAnswer(kind, given)}
                         />
