@@ -10,6 +10,7 @@ export const order: Translated<typeof source> = {
         noMoment: 'Henüz belli değil',
     },
     cash: 'Teslim alırken nakit',
+    comma: ', ',
     contact: 'Bilgilerin',
     coupon: 'İndirim kodu {code}',
     creditCard: 'Kredi kartı',

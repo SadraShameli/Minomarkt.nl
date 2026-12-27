@@ -7,6 +7,7 @@ export const order = {
         noMoment: 'Niet vastgelegd',
     },
     cash: 'Contant bij afhalen',
+    comma: ', ',
     contact: 'Factuuradres',
     coupon: 'Kortingscode {code}',
     creditCard: 'Creditcard',

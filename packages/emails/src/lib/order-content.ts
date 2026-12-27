@@ -1,4 +1,4 @@
-import { amountText, keptTogether } from '@minomarkt/shared/amounts';
+import { amountText } from '@minomarkt/shared/amounts';
 import { dateText, momentText, percentText } from '@minomarkt/shared/format';
 import { POINTS_DISCOUNT } from '@minomarkt/shared/shapes/cart';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
@@ -22,6 +22,7 @@ import { type CustomerOrder, fullName, type ShopOrder } from './values.ts';
 export type MailOrder = CustomerOrder | ShopOrder;
 
 export interface Row {
+    isLatin?: boolean;
     label: string;
     value: string;
 }
@@ -99,18 +100,18 @@ function changed(was: string, now: string): Changed {
     return { now, was: was === now ? null : was };
 }
 
-function choiceLines({ choices }: OrderLine): string[] {
+function choiceLines({ choices }: OrderLine, { t }: Wording): string[] {
     const groups = Map.groupBy(choices, ({ groupTitle }) => groupTitle);
     return [...groups].map(
         ([title, chosen]) =>
-            `${title}: ${chosen.map(({ label }) => label).join(', ')}`,
+            `${title}: ${chosen.map(({ label }) => label).join(t('comma'))}`,
     );
 }
 
 function dishRow(
     line: OrderLine,
     order: MailOrder,
-    { amount }: Wording,
+    wording: Wording,
 ): DishRow {
     const gross = sum(goodsOf(line).map(({ grossCents }) => grossCents));
     const number =
@@ -120,8 +121,8 @@ function dishRow(
 
     return {
         key: line.id,
-        amount: amount(gross),
-        choices: choiceLines(line),
+        amount: wording.amount(gross),
+        choices: choiceLines(line, wording),
         inPackage: line.package !== null,
         mailNote: order.payState === PayState.ToPay ? '' : line.mailNote,
         name: `${line.name}${number}`,
@@ -266,11 +267,9 @@ function factRows(order: MailOrder, wording: Wording): Row[] {
             value: (collector?.name ?? '') || fullName(contact),
         },
         {
+            isLatin: true,
             label: t('facts.phone'),
-            value: keptTogether(
-                (collector?.phone ?? '') || contact.phone,
-                locale,
-            ),
+            value: (collector?.phone ?? '') || contact.phone,
         },
         {
             label: t('facts.placedOn'),
@@ -326,7 +325,7 @@ function vatText(
                 rate: percentText(vatRate, locale),
             });
         });
-    return parts.length > 0 ? t('vat', { parts: parts.join(', ') }) : '';
+    return parts.length > 0 ? t('vat', { parts: parts.join(t('comma')) }) : '';
 }
 
 function payMethodText(
@@ -407,11 +406,9 @@ export function orderContent(
                     : t('card.noMoment'),
             },
             {
+                isLatin: true,
                 label: t('card.address'),
-                value: [
-                    street,
-                    keptTogether(`${postcode} ${city}`.trim(), locale),
-                ]
+                value: [street, `${postcode} ${city}`.trim()]
                     .filter(Boolean)
                     .join('\n'),
             },

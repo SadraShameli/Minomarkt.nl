@@ -314,7 +314,11 @@ export const withdrawalReceived = defineMessage({
                 <Facts
                     locale={locale}
                     rows={[
-                        { label: facts('facts.order'), value: `#${number}` },
+                        {
+                            isLatin: true,
+                            label: facts('facts.order'),
+                            value: `#${number}`,
+                        },
                         {
                             label: facts('facts.placedOn'),
                             value: momentText(placedAt, locale),

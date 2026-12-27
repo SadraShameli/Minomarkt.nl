@@ -260,6 +260,7 @@ export const paymentReturned = defineMessage({
                     locale={locale}
                     rows={[
                         {
+                            isLatin: true,
                             label: textIn(locale, 'order')('facts.order'),
                             value: `#${number}`,
                         },

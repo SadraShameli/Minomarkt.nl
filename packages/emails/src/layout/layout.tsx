@@ -25,6 +25,7 @@ import {
     MAIL_LETTERS_EXTENDED,
     onSite,
 } from '../lib/addresses.ts';
+import { LeftToRight } from './blocks.tsx';
 import { MailTailwind } from './tailwind.tsx';
 
 const OUTLOOK_LETTERS =
@@ -87,7 +88,7 @@ function Brand({ shop }: { shop: ShopDetails }) {
     );
 }
 
-function Foot({ shop }: { shop: ShopDetails }) {
+function Foot({ locale, shop }: { locale: Locale; shop: ShopDetails }) {
     const { address, email, kvk, name, phone } = shop;
     const where = [address.street, address.city].filter(Boolean).join(', ');
 
@@ -96,10 +97,14 @@ function Foot({ shop }: { shop: ShopDetails }) {
             <Text className="font-mail m-0 mb-1 text-[17px] leading-[1.5] font-bold text-primary-950 dark:text-primary-50">
                 {name}
             </Text>
-            {where && <Text className={FOOT}>{where}</Text>}
+            {where && (
+                <Text className={FOOT}>
+                    <LeftToRight locale={locale} text={where} />
+                </Text>
+            )}
             {(phone || email) && (
                 <Text className={FOOT}>
-                    {phone && <span dir="ltr">{phone}</span>}
+                    {phone && <LeftToRight locale={locale} text={phone} />}
                     {phone && email && ' · '}
                     {email && (
                         <Link
@@ -111,7 +116,11 @@ function Foot({ shop }: { shop: ShopDetails }) {
                     )}
                 </Text>
             )}
-            {kvk && <Text className={FOOT}>KvK {kvk}</Text>}
+            {kvk && (
+                <Text className={FOOT}>
+                    <LeftToRight locale={locale} text={`KvK ${kvk}`} />
+                </Text>
+            )}
         </Section>
     );
 }
@@ -192,7 +201,7 @@ export function Mail({
                             >
                                 {children}
                             </Section>
-                            <Foot shop={shop} />
+                            <Foot locale={locale} shop={shop} />
                         </Container>
                     </Section>
                 </Body>

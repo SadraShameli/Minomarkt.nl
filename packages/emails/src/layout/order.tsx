@@ -21,6 +21,7 @@ import { textIn } from '../lib/text-in.ts';
 import {
     DishPhoto,
     Facts,
+    LeftToRight,
     LETTERS,
     LINE,
     Lines,
@@ -71,7 +72,7 @@ function Card({ locale, rows }: { locale: Locale; rows: readonly Row[] }) {
             <tbody>
                 <tr>
                     <td className="phone:px-5 phone:pb-[18px] phone:pt-5 rounded-[24px] bg-primary-200 px-[26px] pt-6 pb-[22px] dark:bg-primary-900">
-                        {rows.map(({ label, value }, position) => (
+                        {rows.map(({ isLatin, label, value }, position) => (
                             <div
                                 className={position > 0 ? 'pt-[18px]' : 'pt-0'}
                                 key={label}
@@ -88,7 +89,14 @@ function Card({ locale, rows }: { locale: Locale; rows: readonly Row[] }) {
                                             : 'text-[23px]'
                                     } ${LETTERS}`}
                                 >
-                                    <Lines text={value} />
+                                    {isLatin ? (
+                                        <LeftToRight
+                                            locale={locale}
+                                            text={value}
+                                        />
+                                    ) : (
+                                        <Lines text={value} />
+                                    )}
                                 </p>
                             </div>
                         ))}

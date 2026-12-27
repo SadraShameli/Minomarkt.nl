@@ -10,6 +10,7 @@ export const order: Translated<typeof source> = {
         noMoment: 'Noch offen',
     },
     cash: 'Bar bei Abholung',
+    comma: ', ',
     contact: 'Deine Daten',
     coupon: 'Rabattcode {code}',
     creditCard: 'Kreditkarte',

@@ -52,6 +52,7 @@ interface ToOrder extends InLanguage {
 
 export interface Fact {
     href?: string;
+    isLatin?: boolean;
     label: string;
     value: string;
 }
@@ -69,6 +70,19 @@ export function Lines({ text }: { text: string }) {
             {line}
         </Fragment>
     ));
+}
+
+export function LeftToRight({
+    locale = DEFAULT_LOCALE,
+    text,
+}: InLanguage & { text: string }) {
+    const lines = text.split('\n').map((line) => keptTogether(line, locale));
+
+    return (
+        <span dir="ltr">
+            <Lines text={lines.join('\n')} />
+        </span>
+    );
 }
 
 export function Paragraph({ children }: Children) {
@@ -211,7 +225,7 @@ export function Facts({
             width="100%"
         >
             <tbody>
-                {rows.map(({ href, label, value }, position) => (
+                {rows.map(({ href, isLatin, label, value }, position) => (
                     <tr key={position}>
                         <td
                             className={`phone:w-[36%] w-[46%] py-[11px] ${paddingAt(Edge.End, '3', locale)} align-top text-[17px] leading-[1.35] ${QUIET} ${LINE}`}
@@ -223,6 +237,8 @@ export function Facts({
                         >
                             {href ? (
                                 <TextLink href={href}>{value}</TextLink>
+                            ) : isLatin ? (
+                                <LeftToRight locale={locale} text={value} />
                             ) : (
                                 <Lines text={value} />
                             )}
@@ -330,13 +346,8 @@ export function ContactDetails({
     contact,
     locale = DEFAULT_LOCALE,
 }: InLanguage & { contact: Contact }) {
-    const lines = [
-        fullName(contact),
-        keptTogether(contact.phone, locale),
-        contact.email,
-    ]
-        .filter(Boolean)
-        .join('\n');
+    const name = fullName(contact);
+    const reach = [contact.phone, contact.email].filter(Boolean).join('\n');
 
     return (
         <>
@@ -344,7 +355,9 @@ export function ContactDetails({
             <Text
                 className={`m-0 mb-[18px] text-[18px] leading-[1.5] ${LETTERS}`}
             >
-                <Lines text={lines} />
+                {name && <span dir="auto">{name}</span>}
+                {name && reach && <br />}
+                {reach && <LeftToRight locale={locale} text={reach} />}
             </Text>
         </>
     );

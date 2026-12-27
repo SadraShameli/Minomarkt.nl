@@ -10,6 +10,7 @@ export const order: Translated<typeof source> = {
         noMoment: 'Ще не визначено',
     },
     cash: 'Готівкою при отриманні',
+    comma: ', ',
     contact: 'Ваші дані',
     coupon: 'Код знижки {code}',
     creditCard: 'Кредитна картка',

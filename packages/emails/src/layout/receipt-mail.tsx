@@ -7,7 +7,14 @@ import type { ShopDetails } from '../define.ts';
 import { pageOnSite } from '../lib/addresses.ts';
 import type { ReceiptValues } from '../lib/receipt-values.ts';
 import { textIn } from '../lib/text-in.ts';
-import { Action, Facts, Paragraph, ReplyHelp, Subheading } from './blocks.tsx';
+import {
+    Action,
+    Facts,
+    LeftToRight,
+    Paragraph,
+    ReplyHelp,
+    Subheading,
+} from './blocks.tsx';
 import { CustomerOrderMail } from './order-mail.tsx';
 
 interface ReceiptMailProps {
@@ -28,7 +35,6 @@ export function ReceiptMail({
     const { order, receipt, receiptAddress } = values;
     const { seller } = receipt;
     const t = textIn(locale, 'receipts');
-    const phone = keptTogether(seller.phone, locale);
 
     return (
         <CustomerOrderMail
@@ -37,7 +43,11 @@ export function ReceiptMail({
                     <Facts
                         locale={locale}
                         rows={[
-                            { label: t('number'), value: receipt.number },
+                            {
+                                isLatin: true,
+                                label: t('number'),
+                                value: receipt.number,
+                            },
                             {
                                 label: t('date'),
                                 value: dateText(receipt.madeOn, locale),
@@ -67,18 +77,23 @@ export function ReceiptMail({
                     />
                     <Subheading>{seller.name}</Subheading>
                     <Paragraph>
-                        {keptTogether(
-                            `${seller.street}, ${seller.postcode} ${seller.city}`,
-                            locale,
-                        )}
+                        <LeftToRight
+                            locale={locale}
+                            text={`${seller.street}, ${seller.postcode} ${seller.city}`}
+                        />
                     </Paragraph>
                     <Paragraph>
-                        {phone} · {seller.email}
+                        <LeftToRight
+                            locale={locale}
+                            text={`${seller.phone} · ${seller.email}`}
+                        />
                     </Paragraph>
                     <Paragraph>
-                        KvK {seller.kvk}
+                        <LeftToRight locale={locale} text={`KvK ${seller.kvk}`} />
                         {seller.vat &&
-                            ` · ${t('vatNumber', { number: seller.vat })}`}
+                            ` · ${t('vatNumber', {
+                                number: keptTogether(seller.vat, locale),
+                            })}`}
                     </Paragraph>
                     <ReplyHelp locale={locale} />
                 </>
