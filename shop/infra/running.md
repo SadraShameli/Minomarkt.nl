@@ -347,7 +347,7 @@ Before the switch P30 compares this table with what each service shows. A period
 
 ## Part 13 of the final round
 
-On the server, in the place `test`, with **invented data and the keys of test accounts only**. No copy of live data. It runs alone, after everything else. Write down what you saw and how long it took, then: `bun run final-round --done <step> "what you saw"`. The steps are `first-release` (rows 1 to 5), `worker-order` (6), `bad-version` (7 and 8), `restart-button` (9), `backup` (10 to 12), `staff-address` (13), `large-photo` (14) and `day-under-load` (15).
+On the server, in the place `test`, with **invented data and the keys of test accounts only**. No copy of live data. It runs alone, after everything else. Write down what you saw and how long it took, then: `bun run final-round --done <step> "what you saw"`. The steps are `first-release` (rows 1 to 5), `worker-order` (6), `bad-version` (7 and 8), `restart-button` (9), `backup` (10 to 12 and 18), `staff-address` (13), `large-photo` (14) and `day-under-load` (15). Rows 16, 17, 19 and 20 belong to `first-release`. Row 15 is the only one on the PC: a test under load never runs on the server (C50).
 
 | # | Do | Good when |
 | --- | --- | --- |
@@ -365,5 +365,10 @@ On the server, in the place `test`, with **invented data and the keys of test ac
 | 12 | The photos: remove `web`, restore the disk, and "Deploy" | Every photo is there |
 | 13 | At the staff address ask for `/static/x`, `/store/products`, `/internal/state`, `/hooks/x` and `/health` | 404 each, from the server in front. `/app` opens |
 | 14 | A photo of 19 MB through the site | It is stored and shown |
-| 15 | A day under load, within the memory limits | No restart that nobody asked for, and steady memory |
-| 16 | Set `SHOP_MODE` to `test`, "Deploy", then "Stop", and remove the invented data | Nothing of it is left |
+| 15 | On the owner's PC, with the shop of the final round and the limits of `docker-compose.production.yml` in `infra/local/image.yaml` and `compose.yaml`: a day under load | No restart that nobody asked for, and steady memory |
+| 16 | In the log of the first build and of one more: the time, `free -g`, and how the images get their names | Six services share two images, nowhere stands "already exists", and the other projects keep their memory. The measured time and memory go in "Release" |
+| 17 | Ask for a page at `www.` and at the second domain, over http and https | `www.` goes to the same page for good, and the second domain to the shop for now, each in one step after https |
+| 18 | Restore both databases from the first pair of files in `/saved`, as in "Restore" | The shop of before that release opens |
+| 19 | With a token of a test organization at Sentry, "Deploy" and make a test error on the site and on its server, in a browser with and without an ad blocker. Then look with `docker history` and in the log of the build | Both errors name our own `.ts` file and line and hold no IP address. The token stands nowhere |
+| 20 | While the shop says `live` (row 4), with a Tag Manager and Analytics of a test account: say yes to statistics, take it back, and watch the network panel | No more `/g/collect` after the refusal, and the requests of the site itself still work |
+| 21 | Set `SHOP_MODE` to `test`, "Deploy", then "Stop", and remove the invented data | Nothing of it is left |
