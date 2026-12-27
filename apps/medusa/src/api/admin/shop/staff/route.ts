@@ -9,7 +9,10 @@ import { actorOf } from '~/modules/staff/access/log';
 import { requireStaff } from '~/modules/staff/access/require-staff';
 import { readStaff, type StaffOverview } from '~/modules/staff/overview';
 import { readAct } from '~/workflows/customers/staff-act';
-import { type StaffAnswer, startInviting } from '~/workflows/staff/change-staff';
+import {
+    type StaffAnswer,
+    startInviting,
+} from '~/workflows/staff/change-staff';
 import { NewStaff } from '~/workflows/staff/staff-input';
 
 export async function GET(

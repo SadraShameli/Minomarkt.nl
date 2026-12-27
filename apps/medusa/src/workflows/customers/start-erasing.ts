@@ -23,8 +23,8 @@ import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
-import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 
 import { logAction } from '../access/log-action.ts';
 import { readOpenOrderIds } from '../account/privacy-request.ts';

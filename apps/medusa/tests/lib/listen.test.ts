@@ -90,9 +90,14 @@ describe('listen', () => {
 
     it('passes the content of an event of Medusa on unchecked', async () => {
         const handler = vi.fn();
-        const listener = listen('product.created', 'catalogue/changed', handler, {
-            foundBy: FinderJob.OutsideCopies,
-        });
+        const listener = listen(
+            'product.created',
+            'catalogue/changed',
+            handler,
+            {
+                foundBy: FinderJob.OutsideCopies,
+            },
+        );
         await listener(start('product.created', { id: 'prod_1' }));
         expect(handler).toHaveBeenCalledWith(
             expect.objectContaining({ content: { id: 'prod_1' } }),

@@ -34,8 +34,8 @@ import {
     askConfirmation,
     useConfirmation,
 } from '~/modules/staff/access/confirm';
-import { logFault } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
+import { logFault } from '~/modules/staff/access/log-fault';
 import { findMember } from '~/modules/staff/access/staff-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';

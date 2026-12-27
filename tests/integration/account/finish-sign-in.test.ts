@@ -4,9 +4,7 @@ import { getAuthContextFromJwtToken } from '@medusajs/framework/http';
 import { requireCustomer } from '@minomarkt/medusa/src/modules/people/access/require-customer';
 import { underAddressLocks } from '@minomarkt/medusa/src/workflows/account/email-address';
 import { finishSignIn } from '@minomarkt/medusa/src/workflows/account/finish-sign-in';
-import {
-    SIGN_IN_LINK_PROVIDER,
-} from '@minomarkt/medusa/src/workflows/account/move-identities';
+import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/workflows/account/move-identities';
 import { SignInWay } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 

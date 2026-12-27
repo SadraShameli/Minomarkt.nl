@@ -7,8 +7,8 @@ import { z } from 'zod';
 import { pointsText } from '~/lib/count-text';
 import { throwProblem } from '~/lib/problem';
 import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
-import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 
 import {
     claimOrder,

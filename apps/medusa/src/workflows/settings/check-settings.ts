@@ -169,12 +169,10 @@ const checkHours: Check<typeof SettingGroup.Hours> = async ({
         return [];
     }
     const numbers = await readOrderNumbers(scope, outside);
-    const named = outside
-        .slice(0, MOST_NAMED_ORDERS)
-        .map((id) => {
-            const number = numbers.get(id);
-            return number === undefined ? id : `#${number}`;
-        });
+    const named = outside.slice(0, MOST_NAMED_ORDERS).map((id) => {
+        const number = numbers.get(id);
+        return number === undefined ? id : `#${number}`;
+    });
     const others = outside.length - named.length;
     const list = [...named, ...(others > 0 ? [`en nog ${others}`] : [])].join(
         ', ',

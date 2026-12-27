@@ -14,9 +14,7 @@ import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service
 import { REVIEWS_MODULE } from '@minomarkt/medusa/src/modules/reviews/index';
 import type { ReviewsService } from '@minomarkt/medusa/src/modules/reviews/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
-import type {
-    SystemService,
-} from '@minomarkt/medusa/src/modules/system/service';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
     type Reviewer,
     sendReview,

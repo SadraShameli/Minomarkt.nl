@@ -161,10 +161,7 @@ export function change<Input>(
     return attempt(async () => {
         const given = readInput(input, flags);
         if (flags['dry-run'] === true) {
-            if (
-                flags.person !== undefined ||
-                holdsPersonalData(action)
-            ) {
+            if (flags.person !== undefined || holdsPersonalData(action)) {
                 await requirePerson(flags, action);
             }
             await preview(container, given);

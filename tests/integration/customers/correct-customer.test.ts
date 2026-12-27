@@ -13,9 +13,7 @@ import {
     CorrectionWork,
 } from '@minomarkt/medusa/src/workflows/customers/correction-input';
 import { readPerson } from '@minomarkt/medusa/src/workflows/customers/read/person';
-import {
-    startCorrecting,
-} from '@minomarkt/medusa/src/workflows/customers/start-correcting';
+import { startCorrecting } from '@minomarkt/medusa/src/workflows/customers/start-correcting';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';

@@ -7,8 +7,8 @@ import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import type { PeopleService } from '~/modules/people/service';
+import { readOpenOrderIds } from '~/workflows/account/privacy-request';
 
-import { readOpenOrderIds } from '../../account/privacy-request.ts';
 import { SourceStates } from '../erase-person.ts';
 import { questionOf } from '../privacy-question.ts';
 import { findPersonData } from './person-data.ts';

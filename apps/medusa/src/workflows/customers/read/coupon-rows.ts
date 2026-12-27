@@ -29,10 +29,7 @@ function discountOf({ kind, value }: StoredCoupon): CouponDiscount {
         : { amountCents: value, kind };
 }
 
-function conditionsOf({
-    allowedEmails,
-    rule,
-}: StoredCoupon): CouponConditions {
+function conditionsOf({ allowedEmails, rule }: StoredCoupon): CouponConditions {
     return {
         allowedEmails: [...allowedEmails],
         maximumCents: rule.maximum_cents,

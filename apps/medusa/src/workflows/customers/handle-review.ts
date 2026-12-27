@@ -25,8 +25,8 @@ import { throwProblem } from '~/lib/problem';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { Review } from '~/modules/reviews/models/review';
 import type { ReviewsService } from '~/modules/reviews/service';
-import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 
 import { logAction } from '../access/log-action.ts';
 import { readStaffNames } from './read/staff-names.ts';

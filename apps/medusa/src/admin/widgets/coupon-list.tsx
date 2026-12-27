@@ -17,7 +17,6 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { CouponDrawer } from '../components/coupons/form.tsx';
 import {

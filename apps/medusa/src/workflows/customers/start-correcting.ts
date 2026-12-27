@@ -13,8 +13,8 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import type { ReleaseResult } from '~/modules/lettermint/service';
 import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
-import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { readSettings } from '~/modules/system/settings/read';
 import { requireSameState, stateOf } from '~/workflows/catalogue/state-of';
 

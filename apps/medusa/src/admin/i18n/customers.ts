@@ -11,7 +11,6 @@ import {
     SignInWay,
 } from '@minomarkt/shared/values/people';
 
-
 export const customers = {
     failed: 'Dit kan nu niet worden geladen.',
     gone: 'Deze klant bestaat niet meer.',

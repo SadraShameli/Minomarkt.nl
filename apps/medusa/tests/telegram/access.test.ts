@@ -9,8 +9,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { countAttempt } from '~/api/limits/count';
 import { readProblem } from '~/lib/problem';
-import { TelegramRefusal } from '~/modules/staff/access/log-details';
 import { logView, writeLog, writeRefused } from '~/modules/staff/access/log';
+import { TelegramRefusal } from '~/modules/staff/access/log-details';
 import { readTelegramPerson } from '~/modules/staff/access/telegram-person';
 import { openPersonal, requireLowestRole } from '~/telegram/access';
 import { makeBot } from '~/telegram/bot';

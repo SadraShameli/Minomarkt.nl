@@ -9,7 +9,6 @@ import { readSettings } from '~/modules/system/settings/read';
 
 import type { RequestMailKind } from './request-views.ts';
 
-
 type MailedRequest = Pick<MailRequest, 'box' | 'email' | 'form'>;
 
 export interface CountedLimit {

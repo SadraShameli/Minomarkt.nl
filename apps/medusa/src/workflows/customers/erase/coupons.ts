@@ -130,8 +130,7 @@ export const coupons: PersonSource = {
             [...onlyForYou, ...uses].map((row) => row.promotion_id),
         );
         const nameOf = (promotionId: string) =>
-            textOrNull(codes.get(promotionId)) ??
-            'Een kortingscode van eerder';
+            textOrNull(codes.get(promotionId)) ?? 'Een kortingscode van eerder';
         return [
             ...part(
                 'Gebruikte kortingscodes',

@@ -6,7 +6,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { LimitName } from '@minomarkt/shared/limits';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import type { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
 import { countAttempt, giveBackAttempt, isReached } from '~/api/limits/count';

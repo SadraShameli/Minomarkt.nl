@@ -6,9 +6,7 @@ import {
     askSignInLink,
     writeTarget,
 } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
-import {
-    SIGN_IN_LINK_PROVIDER,
-} from '@minomarkt/medusa/src/workflows/account/move-identities';
+import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/workflows/account/move-identities';
 import { AccountPlace, SignedInByLink } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import {

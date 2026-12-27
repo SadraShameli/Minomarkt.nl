@@ -177,7 +177,9 @@ export function readLog({ id }: OwnPerson) {
         z
             .array(LogRow)
             .parse([
-                ...(await sql<unknown[]>`select "action", "result" from "action_log" where "person" = ${id} order by "time"`),
+                ...(await sql<
+                    unknown[]
+                >`select "action", "result" from "action_log" where "person" = ${id} order by "time"`),
             ]),
     );
 }

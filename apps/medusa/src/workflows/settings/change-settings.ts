@@ -30,7 +30,7 @@ import { changeMailbox } from '../shop-mailbox/change-mailbox.ts';
 import { afterSettings } from './after-settings.ts';
 import { checkSettings } from './check-settings.ts';
 import { readSettingRow } from './read/owner-settings.ts';
-import { saveSettings, type SaveSettingsResult } from './save-settings.ts';
+import { saveSettings } from './save-settings.ts';
 
 const Confirmed = z.strictObject({ confirmation: z.string().min(1) });
 
@@ -71,8 +71,6 @@ function wantedMailbox(
         mailbox !== (stored.shopMailbox ?? '')
         ? mailbox
         : null;
-}
-
 }
 
 async function followUp(

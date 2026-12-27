@@ -144,9 +144,7 @@ async function findFreeLine(
     const bought = orderIds.flatMap((orderId) =>
         (orders.find(({ id }) => id === orderId)?.items ?? []).flatMap(
             (item) =>
-                item !== null &&
-                item.product_id === dishId &&
-                item.quantity > 0
+                item !== null && item.product_id === dishId && item.quantity > 0
                     ? [{ lineId: item.id, orderId }]
                     : [],
         ),

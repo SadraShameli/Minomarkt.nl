@@ -33,8 +33,8 @@ import { throwProblem } from '~/lib/problem';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { askOrRun, type Confirmed } from '~/modules/staff/access/ask-or-run';
-import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { readSettings } from '~/modules/system/settings/read';
 
 import { logAction } from '../access/log-action.ts';

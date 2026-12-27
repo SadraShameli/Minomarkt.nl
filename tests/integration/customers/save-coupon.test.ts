@@ -96,8 +96,8 @@ async function change(id: string, coupon: CouponInput, switchOn = false) {
 async function stop(id: string) {
     const { code } = await questionOf(
         startChangingCoupon(shop.scope, act(), id, {
-                work: CouponWork.Stop,
-            }),
+            work: CouponWork.Stop,
+        }),
     );
     return startChangingCoupon(shop.scope, act(), id, { confirmation: code });
 }

@@ -6,9 +6,7 @@ import { COMMANDS } from '@minomarkt/medusa/src/telegram/command-list';
 import { readParts } from '@minomarkt/medusa/src/telegram/commands/index';
 import { readAsText } from '@minomarkt/medusa/src/telegram/read-as-text';
 import { readCoupons } from '@minomarkt/medusa/src/workflows/customers/read/coupons';
-import {
-    STAFF_TABLE,
-} from '@minomarkt/medusa/tests/modules/staff/access/staff-table';
+import { STAFF_TABLE } from '@minomarkt/medusa/tests/modules/staff/access/staff-table';
 import { Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,

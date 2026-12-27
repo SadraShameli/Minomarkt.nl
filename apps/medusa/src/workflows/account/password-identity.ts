@@ -9,7 +9,6 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 
-
 const OfCustomer = z.object({ customer_id: z.string().min(1) });
 
 export function customerIdOf(

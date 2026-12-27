@@ -19,7 +19,6 @@ import type { NextExpiry } from '~/modules/points/lots';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-
 const BALANCES_PER_PAGE = 20;
 const CUSTOMERS_AT_ONCE = 10;
 

@@ -85,9 +85,7 @@ function matchPhone(digits: string): MatchedPeople {
 }
 
 function matchWords(words: string): MatchedPeople {
-    const tokens = words
-        .split(/\s+/)
-        .map((word) => `%${escapeLike(word)}%`);
+    const tokens = words.split(/\s+/).map((word) => `%${escapeLike(word)}%`);
     const every = (named: string, columns: number): MatchedPeople => ({
         sql: tokens.map(() => named).join(' and '),
         values: tokens.flatMap((token) =>

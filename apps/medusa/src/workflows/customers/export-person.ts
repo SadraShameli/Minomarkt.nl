@@ -28,8 +28,8 @@ import { z } from 'zod';
 import { throwProblem } from '~/lib/problem';
 import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
 import { peopleOf } from '~/modules/people/people-of';
-import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
+import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 
 import { queueMessage } from '../messages/queue-message.ts';

@@ -118,8 +118,8 @@ describe('the addresses of coupons', () => {
         await ask(CHANGE, { body: { work: 'delete' } });
         await ask(CHANGE, { body: { confirmation: 'invented-code' } });
         expect(
-            calls.startChangingCoupon.mock.calls.map(
-                (given): unknown => given.at(-1),
+            calls.startChangingCoupon.mock.calls.map((given): unknown =>
+                given.at(-1),
             ),
         ).toEqual([
             body,

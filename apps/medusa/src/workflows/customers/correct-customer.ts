@@ -16,8 +16,8 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { actorOf } from '~/modules/staff/access/log';
+import type { StaffAct } from '~/modules/staff/access/log-fault';
 
 import { logAction } from '../access/log-action.ts';
 import { changeProfile } from '../account/change-profile.ts';

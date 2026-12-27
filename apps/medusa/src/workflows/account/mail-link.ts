@@ -19,9 +19,11 @@ interface LinkMail {
     readonly values?: object;
 }
 
+const STEP_NAMES = { link: 'make-one-time-link', mail: 'queue-message' };
+
 export function mailLink(
     mail: WorkflowData<LinkMail>,
-    names = { link: 'make-one-time-link', mail: 'queue-message' },
+    names = STEP_NAMES,
 ): WorkflowData<string> {
     const link = makeOneTimeLink(mail.link).config({ name: names.link });
     queueMessage(

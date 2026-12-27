@@ -33,56 +33,42 @@ const NewCoupon = z
         minimum: z.string().optional(),
         until: z.string().optional(),
     })
-    .transform(
-        ({ amount, code, kind, limit, minimum, until }, context) => {
-            const now = new Date();
-            const read = (
-                name: string,
-                field: AskedField,
-                typed = '',
-            ): FieldValue | null => {
-                const answer = readAnswer(field, typed, now);
-                if (!answer.isValid) {
-                    context.addIssue({ code: 'custom', path: [name] });
-                    return null;
-                }
-                return answer.value;
-            };
-            const isOptional = true;
-            return {
-                code,
-                discount:
-                    kind === DiscountKind.Percent
-                        ? read(
-                              'amount',
-                              { kind: FieldKind.Discount },
-                              `${amount.replace(PERCENT_AT_END, '')}%`,
-                          )
-                        : toDiscount(
-                              read(
-                                  'amount',
-                                  { kind: FieldKind.Amount },
-                                  amount,
-                              ),
-                          ),
-                lastDay: read(
-                    'until',
-                    { isOptional, kind: FieldKind.Day },
-                    until,
-                ),
-                minimum: read(
-                    'minimum',
-                    { isOptional, kind: FieldKind.Amount },
-                    minimum,
-                ),
-                times: read(
-                    'limit',
-                    { isOptional, kind: FieldKind.Whole },
-                    limit,
-                ),
-            };
-        },
-    );
+    .transform(({ amount, code, kind, limit, minimum, until }, context) => {
+        const now = new Date();
+        const read = (
+            name: string,
+            field: AskedField,
+            typed = '',
+        ): FieldValue | null => {
+            const answer = readAnswer(field, typed, now);
+            if (!answer.isValid) {
+                context.addIssue({ code: 'custom', path: [name] });
+                return null;
+            }
+            return answer.value;
+        };
+        const isOptional = true;
+        return {
+            code,
+            discount:
+                kind === DiscountKind.Percent
+                    ? read(
+                          'amount',
+                          { kind: FieldKind.Discount },
+                          `${amount.replace(PERCENT_AT_END, '')}%`,
+                      )
+                    : toDiscount(
+                          read('amount', { kind: FieldKind.Amount }, amount),
+                      ),
+            lastDay: read('until', { isOptional, kind: FieldKind.Day }, until),
+            minimum: read(
+                'minimum',
+                { isOptional, kind: FieldKind.Amount },
+                minimum,
+            ),
+            times: read('limit', { isOptional, kind: FieldKind.Whole }, limit),
+        };
+    });
 
 type NewCoupon = z.infer<typeof NewCoupon>;
 

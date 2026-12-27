@@ -14,8 +14,8 @@ import type { PeopleService } from '~/modules/people/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { SIGN_IN_LINK_PROVIDER } from '~/workflows/account/move-identities';
 
-import { SIGN_IN_LINK_PROVIDER } from '../../account/move-identities.ts';
 import { toFoundPerson } from './find-people.ts';
 import { readPersonRow } from './person-rows.ts';
 
