@@ -26,6 +26,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
+import { z } from 'zod';
 
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { personKeys } from '~/lib/person-key';
@@ -50,6 +51,14 @@ import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { isConfirmed } from './email-address.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
+
+const OrdersWithCustomer = z.array(
+    z.object({
+        customer: z.object({ has_account: z.boolean().nullish() }).nullish(),
+        customer_id: z.string().nullish(),
+        id: z.string(),
+    }),
+);
 
 const ANSWER_KEPT_SECONDS = 60 * 60;
 
@@ -91,7 +100,7 @@ async function isStillGuestOrder(
                 { select: ['id'], take: 1 },
             ),
     ]);
-    const order = data[0];
+    const [order] = OrdersWithCustomer.parse(data);
     if (!order || !account) {
         return throwProblem(ProblemCode.NotFound, {});
     }
@@ -239,7 +248,9 @@ export async function readOrdersToClaim(
             filters: { id: records.map(({ order_id }) => order_id) },
         });
     const ofGuests = new Set(
-        data.flatMap(({ customer, id }) => (customer?.has_account ? [] : id)),
+        OrdersWithCustomer.parse(data).flatMap(({ customer, id }) =>
+            customer?.has_account ? [] : id,
+        ),
     );
     return records.flatMap(({ order_id }) =>
         ofGuests.has(order_id) ? order_id : [],
