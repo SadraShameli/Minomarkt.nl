@@ -136,6 +136,7 @@ export const AlertKind = {
     FiguresDiffer: 'figures_differ',
     EraseFailed: 'erase_failed',
     JobFailed: 'job_failed',
+    MailLimitReached: 'mail_limit_reached',
 } as const;
 
 export type AlertKind = (typeof AlertKind)[keyof typeof AlertKind];

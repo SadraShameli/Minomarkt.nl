@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
+import {
+    countAttempt,
+    isReached,
+} from '@minomarkt/medusa/src/api/limits/count';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { Session } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
@@ -61,25 +65,6 @@ describe('asking a link for a password', () => {
         expect(
             await accounts.post('account/password', { email: newAddress() }),
         ).toEqual(known);
-        await vi.waitFor(async () => {
-            expect(await accounts.kindsAbout(customerId)).toEqual([
-                'password_reset',
-            ]);
-        });
-    });
-});
-
-describe('the mails for accounts of one day', () => {
-    it('are not used up by addresses without an account', async () => {
-        const most = LIMITS[LimitName.AccountMailTotal].number;
-        for (let asked = 0; asked <= most; asked += 1) {
-            expect(
-                await accounts.post('account/password', {
-                    email: newAddress(),
-                }),
-            ).toMatchObject({ status: 200 });
-        }
-        await accounts.post('account/password', { email });
         await vi.waitFor(async () => {
             expect(await accounts.kindsAbout(customerId)).toEqual([
                 'password_reset',
@@ -217,5 +202,29 @@ describe('changing a password', () => {
         ).toMatchObject({ answer: { code: 'wrong_password' }, status: 401 });
         expect(await accounts.isSignedIn(token)).toBe(true);
         expect((await signIn(PASSWORD)).status).toBe(200);
+    });
+});
+
+describe('the mails for accounts of one day', () => {
+    it('are not used up by addresses without an account', async () => {
+        const total = LimitName.AccountMailTotal;
+        const { number } = LIMITS[total];
+        for (let counted = 1; counted < number; counted += 1) {
+            await countAttempt(total);
+        }
+        for (let asked = 0; asked < 3; asked += 1) {
+            expect(
+                await accounts.post('account/password', {
+                    email: newAddress(),
+                }),
+            ).toMatchObject({ status: 200 });
+        }
+        expect((await isReached(total)).allowed).toBe(true);
+        await accounts.post('account/password', { email });
+        await vi.waitFor(async () => {
+            expect(await accounts.kindsAbout(customerId)).toEqual([
+                'password_reset',
+            ]);
+        });
     });
 });

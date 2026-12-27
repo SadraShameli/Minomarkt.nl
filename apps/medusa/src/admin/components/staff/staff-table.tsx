@@ -99,6 +99,16 @@ export function StaffTable({ onWork, ownId, staff }: StaffTableProps) {
                                 >
                                     {member.email}
                                 </Text>
+                                {member.askedEmail !== null && (
+                                    <Text
+                                        className="text-ui-fg-subtle"
+                                        size="small"
+                                    >
+                                        {t('staff.askedEmail', {
+                                            email: member.askedEmail,
+                                        })}
+                                    </Text>
+                                )}
                             </Table.Cell>
                             <Table.Cell>
                                 {t(`staff.roles.${member.role}`)}

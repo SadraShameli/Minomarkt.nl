@@ -22,7 +22,7 @@ export async function POST(
         request.path,
         LimitName.RegisterIp,
     );
-    await requireRoomForMail(MessageKind.SignInLink);
+    await requireRoomForMail(request.scope, MessageKind.SignInLink);
     await answerFirst(response, () =>
         askSignInLink(request.scope, { ...asked, language, visitor }),
     );

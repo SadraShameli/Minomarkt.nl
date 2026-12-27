@@ -55,8 +55,9 @@ function changesOf(
     const isSameList =
         telegramNumbers.toSorted().join(',') ===
         member.telegramNumbers.toSorted().join(',');
+    const isAsked = member.askedEmail !== null;
     return {
-        ...(email !== member.email && { email }),
+        ...((isAsked || email !== member.email) && { email }),
         ...(name !== member.name && { name }),
         ...(on !== member.on && { on }),
         ...(role !== member.role && { role }),
@@ -74,7 +75,7 @@ export function StaffForm({ member, onSaved }: StaffFormProps) {
         Checked
     >({
         defaultValues: {
-            email: member?.email ?? '',
+            email: member?.askedEmail ?? member?.email ?? '',
             name: member?.name ?? '',
             on: member?.on ?? true,
             role: member?.role ?? Role.Staff,
