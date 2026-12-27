@@ -37,9 +37,13 @@ RUN address=http://build.example.test \
     bun run build
 WORKDIR /shop/apps/web
 ARG SHOP_COMMIT
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
 RUN --mount=type=cache,target=/shop/apps/web/.next/cache \
+    --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN \
     test -n "$SHOP_COMMIT" \
     && NEXT_DEPLOYMENT_ID=$SHOP_COMMIT bun run build
+RUN test -z "$(find .next/static -name '*.map')"
 
 FROM oven/bun:1.5.0-slim AS shop
 WORKDIR /shop

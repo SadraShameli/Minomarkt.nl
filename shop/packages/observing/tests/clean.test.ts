@@ -96,6 +96,39 @@ describe('an address', () => {
     });
 });
 
+it('keeps a file and its source map under the same name', () => {
+    const file = 'app:///_next/static/chunks/invented.js';
+    const { debug_meta, exception } = cleanReport(
+        makeReport({
+            debug_meta: {
+                images: [
+                    {
+                        code_file: `${file}?dpl=0123abc`,
+                        debug_id: 'invented',
+                        type: 'sourcemap',
+                    },
+                ],
+            },
+            exception: {
+                values: [
+                    {
+                        stacktrace: {
+                            frames: [{ filename: `${file}?dpl=0123abc` }],
+                        },
+                    },
+                ],
+            },
+        }),
+        false,
+    );
+    expect(debug_meta?.images).toEqual([
+        { code_file: file, debug_id: 'invented', type: 'sourcemap' },
+    ]);
+    expect(exception?.values?.[0]?.stacktrace?.frames?.[0]?.filename).toBe(
+        file,
+    );
+});
+
 describe('a report', () => {
     const report = makeReport({
         breadcrumbs: [{ message: PRIVATE.name }],
