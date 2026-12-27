@@ -53,6 +53,7 @@ const MONEY_TESTS = [
     '7-choices',
     '8-pay-in-the-shop',
     '9-expiry-and-vat',
+    '10-stopped-change',
 ].map((name) => `tests/money/${name}.test.ts`);
 
 const ACCESSIBILITY = `${BROWSER_TESTS}/design-base/accessibility.spec.ts`;
