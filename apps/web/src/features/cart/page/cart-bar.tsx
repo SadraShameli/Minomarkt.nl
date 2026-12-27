@@ -23,11 +23,11 @@ export function CartBar({
     return (
         <PageBar
             aria-label="Overzicht"
-            className="items-center gap-3.5 pl-space-24 desktop:gap-6 min-[1001px]:hidden"
+            className="items-center gap-3.5 pl-space-20-24 desktop:gap-6 min-[1001px]:hidden"
         >
-            <p className="text-15 leading-[1.15]">
+            <p className="text-14-15 leading-[1.15]">
                 Totaal
-                <strong className="block text-22 leading-[1.1] font-extrabold tabular-nums">
+                <strong className="block text-20-22 leading-[1.1] font-extrabold tabular-nums">
                     <Waiting isWaiting={isWaiting} render={<span />}>
                         <WaitingPart>
                             <GlidingNumber>
@@ -40,7 +40,7 @@ export function CartBar({
             {mayOrder && canCheckOut && (
                 <ButtonLink
                     as={WaitingLink}
-                    className="h-size-52 px-space-26 text-18 max-[379px]:px-4 max-[379px]:text-[16px]"
+                    className="h-size-44-52 px-space-21-26 text-16-18 max-[379px]:px-4 max-[379px]:text-[16px]"
                     href={CHECKOUT_ADDRESS}
                 >
                     Naar afrekenen

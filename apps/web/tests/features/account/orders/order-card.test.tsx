@@ -1,9 +1,9 @@
+import { ORDER_EXAMPLES } from '@minomarkt/web/tests/features/order/order-examples';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';
 
 import { OrderCard } from '~/features/account/orders/order-card';
-import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { OrderRow } from '~/features/order/order-state';
 
 vi.mock('~/features/order-again', () => ({

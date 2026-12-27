@@ -7,6 +7,13 @@ import {
     useState,
 } from 'react';
 
+import {
+    followPage,
+    onNextFrame,
+    partsOf,
+    sharesColumn,
+    whenAtRest,
+} from '~/lib/follow-page';
 import { pixelsOf } from '~/lib/pixels-of';
 
 import {
@@ -35,7 +42,6 @@ interface BarRoom {
 
 type KnownTops = Map<Element, null | number>;
 
-const SETTLED_MS = 150;
 const NEARLY = 1;
 const FOCUSED = ':focus-visible';
 const FOOTER = '[data-site-footer]';
@@ -87,22 +93,18 @@ function restingTop(part: HTMLElement, known: KnownTops): null | number {
 }
 
 function operatedRegions(bar: HTMLElement): Region[] {
-    const { left, right } = bar.getBoundingClientRect();
+    const column = bar.getBoundingClientRect();
     const barTop = bar.offsetTop;
     const barBottom = barTop + bar.offsetHeight;
     const known: KnownTops = new Map();
 
-    return [...document.querySelectorAll<HTMLElement>(`main :is(${OPERATED})`)]
-        .filter((part) => {
-            const box = part.getBoundingClientRect();
-
-            return (
-                part.offsetHeight > NEARLY &&
-                box.left < right &&
-                box.right > left &&
-                part.closest(KEEPS_BAR) === null
-            );
-        })
+    return partsOf(
+        `main :is(${OPERATED})`,
+        (part, box) =>
+            part.offsetHeight > NEARLY &&
+            sharesColumn(box, column) &&
+            part.closest(KEEPS_BAR) === null,
+    )
         .flatMap((part) => {
             const top = restingTop(part, known);
 
@@ -130,8 +132,7 @@ function readView(held: number): View {
 }
 
 function rivalRegions(): Region[] {
-    return [...document.querySelectorAll(RIVALS)]
-        .filter((rival) => rival.closest(KEEPS_BAR) === null)
+    return partsOf(RIVALS, (rival) => rival.closest(KEEPS_BAR) === null)
         .map((rival) =>
             blockRegion(
                 rival.getBoundingClientRect(),
@@ -218,34 +219,34 @@ export function useBarRoom(
 
     useEffect(() => {
         retreat.current = null;
-        let frame = 0;
-        let settling = 0;
-        const follow = () => {
-            frame ||= window.requestAnimationFrame(() => {
-                frame = 0;
-                look();
-            });
-        };
-        const change = () => {
-            follow();
-            window.clearTimeout(settling);
-            settling = window.setTimeout(() => measure(), SETTLED_MS);
-        };
-        const watching = new AbortController();
-        const options = { passive: true, signal: watching.signal };
-        window.addEventListener('scroll', follow, options);
-        window.addEventListener('resize', change, options);
-        window.addEventListener('touchmove', () => leaveFocus(), options);
-        const sizes = new ResizeObserver(change);
-        sizes.observe(document.body);
+        const looking = onNextFrame(() => look());
+        const measuring = whenAtRest(() => measure());
+        const stops = [
+            followPage({
+                hear: looking.plan,
+                hearsInside: false,
+                moves: ['scroll'],
+            }),
+            followPage({
+                hear: () => leaveFocus(),
+                hearsInside: false,
+                moves: ['touchmove'],
+            }),
+            followPage({
+                hear: () => {
+                    looking.plan();
+                    measuring.plan();
+                },
+                hearsInside: false,
+                moves: ['resize'],
+                seesLength: true,
+            }),
+            looking.cancel,
+            measuring.cancel,
+        ];
         measure();
 
-        return () => {
-            watching.abort();
-            sizes.disconnect();
-            window.cancelAnimationFrame(frame);
-            window.clearTimeout(settling);
-        };
+        return () => stops.forEach((stop) => stop());
     }, [pathname]);
 
     return isShown;

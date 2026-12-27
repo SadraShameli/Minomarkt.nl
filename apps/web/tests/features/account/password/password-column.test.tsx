@@ -1,6 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { fireEvent, render, screen } from '@testing-library/react';
 import { setCookies } from '@minomarkt/web/tests/cookies';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PasswordColumn } from '~/features/account/password/password-column';
@@ -13,7 +13,10 @@ const { showMessage, submitNewPassword, submitPasswordLink } = vi.hoisted(
     }),
 );
 
-vi.mock('~/components/messages', () => ({ showMessage }));
+vi.mock('~/components/messages', () => ({
+    MessageSource: { Page: 'page' },
+    showMessage,
+}));
 vi.mock('~/features/account/password/actions', () => ({
     submitNewPassword,
     submitPasswordLink,
@@ -109,7 +112,7 @@ describe('choosing a new password', () => {
         const text = 'De korting is vervallen.';
         submitNewPassword.mockImplementation(async () => {
             setCookies(
-                `mino_messages=${encodeURIComponent(JSON.stringify([text]))}`,
+                `mino_messages=${encodeURIComponent(JSON.stringify([{ kind: 'info', text }]))}`,
             );
             return { received: true };
         });

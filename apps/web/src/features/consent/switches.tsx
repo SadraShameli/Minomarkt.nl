@@ -70,7 +70,7 @@ export function ConsentSwitches() {
     return (
         <>
             <div
-                className="grid scroll-mt-42.5 grid-cols-1 gap-space-10 desktop:scroll-mt-57.5 noscript:hidden"
+                className="grid scroll-mt-42.5 grid-cols-1 gap-space-9-10 desktop:scroll-mt-57.5 noscript:hidden"
                 data-consent-switches=""
                 data-not-typeset=""
             >
@@ -167,7 +167,7 @@ function KindRow({
                     )}
                     <CollapsibleTrigger
                         aria-labelledby={titleId}
-                        className="grid size-touch flex-none place-items-center rounded-full after:absolute after:inset-0 after:rounded-[21px] desktop:after:rounded-[28px] [&>svg]:size-size-22 [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none"
+                        className="grid size-touch flex-none place-items-center rounded-full after:absolute after:inset-0 after:rounded-[21px] desktop:after:rounded-[28px] [&>svg]:size-size-20-22 [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none"
                     >
                         <Icon name={IconName.Chevron} />
                     </CollapsibleTrigger>
@@ -207,7 +207,7 @@ function SwitchWithCrumbs({ isOn, labelledBy, onSwitch }: SwitchProps) {
     const [throws, setThrows] = useState(0);
 
     return (
-        <span className="relative z-1 grid h-touch w-size-64 flex-none place-items-center">
+        <span className="relative z-1 grid h-touch w-size-56-64 flex-none place-items-center">
             <Switch
                 aria-labelledby={labelledBy}
                 checked={isOn}

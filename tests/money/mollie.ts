@@ -10,8 +10,8 @@ import type {
 } from '@minomarkt/tests/fakes/mollie/store';
 import { toCents, toEuros } from '@minomarkt/money';
 import { ShopMode, TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
-import { createMollieClient } from '@mollie/api-client';
 import { type Browser, chromium } from '@playwright/test';
+import { Client } from 'mollie-api-typescript';
 
 import { MolliePage } from '../e2e/fixtures/mollie.ts';
 import { findFreePort } from '../integration/places.ts';
@@ -56,9 +56,13 @@ export function mollieClient({
     key,
     settings,
 }: Pick<TestMollie, 'key' | 'settings'>) {
-    return createMollieClient({
-        apiEndpoint: settings.MOLLIE_API_ENDPOINT,
-        apiKey: key,
+    const { MOLLIE_API_ENDPOINT: pretendMollie } = settings;
+    return new Client({
+        retryConfig: { strategy: 'none' },
+        security: { apiKey: key },
+        ...(pretendMollie !== undefined && {
+            serverURL: new URL(pretendMollie).origin,
+        }),
     });
 }
 
@@ -68,12 +72,12 @@ async function readAtMollie(
 ): Promise<SeenAtMollie> {
     const client = mollieClient(mollie);
     const [payment, refunds] = await Promise.all([
-        client.payments.get(mollieId),
-        client.paymentRefunds.page({ paymentId: mollieId }),
+        client.payments.get({ paymentId: mollieId }),
+        client.refunds.list({ paymentId: mollieId }),
     ]);
     return {
         amountCents: toCents(payment.amount.value),
-        refundedCents: refunds.reduce(
+        refundedCents: refunds.result.embedded.refunds.reduce(
             (sum, { amount }) => sum + toCents(amount.value),
             0,
         ),
@@ -117,9 +121,11 @@ export class RealMollie implements TestMollie {
         mollieId: string,
         amountCents: number,
     ): Promise<void> => {
-        await mollieClient(this).paymentRefunds.create({
-            amount: { currency: CURRENCY, value: toEuros(amountCents) },
+        await mollieClient(this).refunds.create({
             paymentId: mollieId,
+            refundRequest: {
+                amount: { currency: CURRENCY, value: toEuros(amountCents) },
+            },
         });
     };
 

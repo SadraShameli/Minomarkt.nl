@@ -55,7 +55,7 @@ const DETAILS =
     'mt-[9px] text-[16px] desktop:mt-3.5 desktop:text-[19px] [&_span]:whitespace-normal [&_strong]:font-bold';
 
 const ACTION =
-    'mt-[calc(9px+var(--account-room)*0.032)] h-[calc(var(--spacing-size-50)+var(--account-room)*0.032)] w-full desktop:mt-[calc(12px+var(--account-room)*0.053)] desktop:h-[calc(52px+var(--account-room)*0.027)] desktop:w-auto';
+    'mt-[calc(9px+var(--account-room)*0.032)] h-[calc(var(--spacing-size-44-50)+var(--account-room)*0.032)] w-full desktop:mt-[calc(12px+var(--account-room)*0.053)] desktop:h-[calc(52px+var(--account-room)*0.027)] desktop:w-auto';
 
 const BURGER =
     'absolute inset-x-0 top-0 h-[104px] desktop:relative desktop:inset-auto desktop:h-auto desktop:min-h-[calc(190px+var(--account-room)*0.37)] desktop:w-[clamp(300px,33vw,480px)] desktop:self-stretch [&_svg]:absolute [&_svg]:-top-[22px] [&_svg]:-right-2.5 [&_svg]:h-auto [&_svg]:w-[min(50%,240px)] desktop:[&_svg]:-top-32 desktop:[&_svg]:-right-6 desktop:[&_svg]:w-[78%] [@media(max-width:800px)_and_(max-height:700px)]:[&_svg]:w-2/5';

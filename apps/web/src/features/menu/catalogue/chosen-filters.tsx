@@ -55,7 +55,7 @@ export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
             {chosen.map(({ key, name, without }, place) => (
                 <li key={key}>
                     <Badge
-                        className="h-11 gap-2 bg-primary-200 pr-space-12 pl-space-18 text-[16px] font-bold transition-colors hover:bg-primary-300 focus-visible:rounded-pill desktop:text-[18px] [&>svg]:size-size-18"
+                        className="h-11 gap-2 bg-primary-200 pr-space-11-12 pl-space-16-18 text-[16px] font-bold transition-colors hover:bg-primary-300 focus-visible:rounded-pill desktop:text-[18px] [&>svg]:size-size-16-18"
                         render={
                             <Link
                                 aria-label={`Verwijder filter ${name}`}

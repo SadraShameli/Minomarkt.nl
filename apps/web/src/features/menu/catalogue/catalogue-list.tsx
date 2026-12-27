@@ -75,7 +75,7 @@ export function CatalogueList({
         >
             <ListStatus
                 className={cn(
-                    'mt-0 mb-space-18 min-h-0 text-19 leading-[1.1] desktop:mt-0 desktop:mb-space-18 desktop:text-19 min-[1001px]:hidden',
+                    'mt-0 mb-space-16-18 min-h-0 text-17-19 leading-[1.1] desktop:mt-0 desktop:mb-space-16-18 desktop:text-17-19 min-[1001px]:hidden',
                     isEmpty && 'sr-only',
                 )}
                 count={count}
@@ -92,7 +92,7 @@ export function CatalogueList({
                         <ListEmpty heading={<h2 />} {...notice} />
                     </div>
                 ) : (
-                    <ul className="grid grid-cols-2 gap-space-10 min-[600px]:grid-cols-3 min-[600px]:gap-space-14 min-[1001px]:gap-4 min-[1181px]:grid-cols-4 large-text:grid-cols-1">
+                    <ul className="grid grid-cols-2 gap-space-9-10 min-[600px]:grid-cols-3 min-[600px]:gap-space-12-14 min-[1001px]:gap-4 min-[1181px]:grid-cols-4 large-text:grid-cols-1">
                         {dishes.map(({ category, dish }, index) => (
                             <li key={dish.id}>
                                 <DishCard

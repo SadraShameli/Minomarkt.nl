@@ -54,17 +54,17 @@ export async function GoogleMap({ block }: BlockProps) {
             {values.showContent !== false && (
                 <>
                     {values.title && (
-                        <h2 className="mb-space-16 text-[calc(clamp(30px,3.3vw,48px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em]">
+                        <h2 className="mb-space-14-16 text-[calc(clamp(30px,3.3vw,48px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em]">
                             {values.title}
                         </h2>
                     )}
                     <SiteText
-                        className="typeset-answer mb-space-24 max-w-[38em]"
+                        className="typeset-answer mb-space-20-24 max-w-[38em]"
                         text={values.text}
                     />
                 </>
             )}
-            <div className="grid gap-space-28">
+            <div className="grid gap-space-23-28">
                 {known && parts.length > 0 && (
                     <ContactDetails company={known.company} parts={parts} />
                 )}

@@ -58,9 +58,10 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 | `/voorraadmelding/` | Confirm or stop a stock alert; one button | P20 |
 | `/winkelmail/` | Confirm the shop's new mailbox; one button, calls `POST /store/shop/mailbox/confirm` | P20 |
 | `/mijn-gegevens/` | Download the copy of the own data with the code of the mail; one button for a file to read (HTML) and one for a file for other programs (JSON), both call `POST /store/shop/privacy/file` | P21 |
-| `/menu-bestanden/<file>` | PNG or PDF of a menu design, without a slash at the end | P24 |
+| `/menu-bestanden/<file>` | PNG or PDF of a menu design, without a slash at the end. For signed-in staff | P24 |
+| `/menu-scherm/<design>?screens=&theme=` | Screens of a menu design without the frame, for everyone and for the render service | P24 |
 | `/admin` | Payload, for the owner | P06 |
-| `/staff/start`, `/staff/callback`, `/staff/leave` | Hand-over between dashboard and Payload | P06 |
+| `/staff/start`, `/staff/callback`, `/staff/leave` | Hand-over between dashboard and Payload. `/staff/start?return=<path>` comes back to that page of the site, such as Menu TV | P06 |
 | `/voorbeeld/<collection>/<id>/`, `/voorbeeld/?code=&kind=&address=` | Preview of a page or article; of a dish or package, only with the owner's session or a preview code; never cached | P06 |
 | `/api/<collection>/...` of Payload | One published photo by its name is open to everyone. Everything else only for the owner. `/api/media` stands outside the `matcher` of `proxy.ts`: where a proxy runs, Next.js keeps only the first 10 MB of a body and cuts off the rest without an error (read in `body-streams.js`), and a photo may be 20 MB | P06 |
 | `/api/requests/challenge`, `/api/requests/start` | Spam check of the forms | P22 |

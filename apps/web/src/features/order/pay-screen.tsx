@@ -94,7 +94,7 @@ function Closed({
                     <p>{unbroken(text)}</p>
                 </AlertContent>
             </Alert>
-            <div className="flex flex-wrap items-center gap-x-space-28 gap-y-space-12">
+            <div className="flex flex-wrap items-center gap-x-space-23-28 gap-y-space-11-12">
                 <OrderButtonItems buttons={buttons} order={order} />
             </div>
         </Card>
@@ -108,7 +108,7 @@ function Moment({
 }) {
     return (
         <Card className="gap-1">
-            <h2 className="text-17">Afhaalmoment</h2>
+            <h2 className="text-16-17">Afhaalmoment</h2>
             <p className="text-[clamp(26px,3vw,34px)] leading-[1.1] font-extrabold tracking-[-0.02em]">
                 <span className="inline-block first-letter:uppercase">
                     {unbroken(pickupDateText(pickup))}
@@ -175,7 +175,7 @@ export function payScreen({
                     part={CheckoutPart.Payment}
                     title="Betaalmethode"
                 >
-                    <p className="mb-space-20 not-noscript:hidden">
+                    <p className="mb-space-16-20 not-noscript:hidden">
                         Voor betalen heeft deze pagina JavaScript nodig. Zet het
                         aan, of bel ons op {phoneInGroups(company.phone)}.
                     </p>

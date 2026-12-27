@@ -7,38 +7,15 @@ import {
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 
-export const WAY_FIELD = 'way';
-
-export const SignInWay = {
-    Link: 'link',
-    Password: 'password',
-    ShowLink: 'show-link',
-    ShowPassword: 'show-password',
-} as const;
-
 const NO_LINK_TODAY: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.MailLimit,
     ProblemCode.MessageOff,
 ]);
 
-export interface SignInFault {
+interface SignInFault {
     readonly field: 'email' | 'password';
     readonly text: string;
 }
-
-export interface SignInState {
-    readonly email: string;
-    readonly fault: SignInFault | null;
-    readonly isPasswordShown: boolean;
-    readonly isSent: boolean;
-}
-
-export const NOTHING_SENT: SignInState = {
-    email: '',
-    fault: null,
-    isPasswordShown: false,
-    isSent: false,
-};
 
 export function signInFault(problem: Refusal): SignInFault {
     return {

@@ -10,7 +10,7 @@ const PhotoFault = z.object({ photo: z.string() });
 type AskFault = Omit<DownloadFault, 'screens'>;
 
 const LONGEST_WAIT_MS = 30_000;
-const TOO_MANY = 429;
+const SIGNED_OUT = 401;
 
 class FileNotMade extends Error {
     public constructor(public readonly fault: AskFault) {
@@ -19,8 +19,8 @@ class FileNotMade extends Error {
 }
 
 async function faultOf(answer: Response): Promise<AskFault> {
-    if (answer.status === TOO_MANY) {
-        return { reason: FaultReason.Limit };
+    if (answer.status === SIGNED_OUT) {
+        return { reason: FaultReason.SignedOut };
     }
     const told = PhotoFault.safeParse(await answer.json().catch(() => null));
 

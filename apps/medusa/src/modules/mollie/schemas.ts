@@ -75,7 +75,7 @@ export const PaymentAtMollie = z
         failedAt: momentOrNull,
         canceledAt: momentOrNull,
         expiredAt: momentOrNull,
-        _links: z.object({
+        links: z.object({
             checkout: z.object({ href: z.url() }).nullish(),
         }),
     })
@@ -86,7 +86,7 @@ export const PaymentAtMollie = z
         method: payment.method,
         metadata: payment.metadata,
         canBeClosed: payment.isCancelable ?? false,
-        payAddress: payment._links.checkout?.href ?? null,
+        payAddress: payment.links.checkout?.href ?? null,
         createdAt: payment.createdAt,
         paidAt: payment.paidAt,
         endedAt: payment.failedAt ?? payment.canceledAt ?? payment.expiredAt,

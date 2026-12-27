@@ -12,14 +12,14 @@ import {
     OrderState,
     PaperLayout,
 } from '@minomarkt/shared/values/order';
-import type { Page } from '@playwright/test';
-import { z } from 'zod';
-
 import {
     type Behaviour,
     type PretendPrinter,
     startPrinter,
-} from '../../fakes/printer.ts';
+} from '@minomarkt/tests/fakes/printer';
+import type { Page } from '@playwright/test';
+import { z } from 'zod';
+
 import { OUTPUT_FOLDER, readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 

@@ -40,7 +40,10 @@ export default async function TestOrderPage({
         <main>
             <Panels>
                 <Panel tone={PanelTone.Light}>
-                    <PageTitle className="mb-space-24" title="Testbestelling" />
+                    <PageTitle
+                        className="mb-space-20-24"
+                        title="Testbestelling"
+                    />
                     {link && fault === null ? (
                         <TestOrderForm code={link.code} />
                     ) : (

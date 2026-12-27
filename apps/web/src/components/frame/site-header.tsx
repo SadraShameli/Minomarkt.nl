@@ -1,7 +1,9 @@
 import type { Photo as PhotoView } from '@minomarkt/shared/shapes/catalogue';
 
-import { SLOTS } from '~/app/(site)/slots';
 import { Photo } from '~/components/photo/photo';
+import { HeaderAccount } from '~/features/account';
+import { CartCount } from '~/features/cart/cart-count';
+import { HeaderSearch } from '~/features/search/header-search';
 
 import { HeaderBar, type HeaderBarProps } from './header-bar';
 import { PlaceBoundary } from './place-boundary';
@@ -24,7 +26,7 @@ function Logo({
 }) {
     if (!logo?.width || !logo.height) {
         return (
-            <span className="block text-[clamp(14px,4.4vw,20px)] leading-tight font-extrabold tracking-[-0.03em] wrap-anywhere max-[349px]:text-[12px] desktop:text-22">
+            <span className="block text-[clamp(14px,4.4vw,20px)] leading-tight font-extrabold tracking-[-0.03em] wrap-anywhere max-[349px]:text-[12px] desktop:text-20-22">
                 {shopName}
             </span>
         );
@@ -47,35 +49,25 @@ export function SiteHeader({
     shopName,
     visit,
 }: SiteHeaderProps) {
-    const { account: Account, cartCount: CartCount, search: Search } = SLOTS;
-
     return (
         <HeaderBar
             account={
-                Account ? (
-                    <PlaceBoundary>
-                        <Account />
-                    </PlaceBoundary>
-                ) : (
-                    'Account'
-                )
+                <PlaceBoundary>
+                    <HeaderAccount />
+                </PlaceBoundary>
             }
             cartCount={
-                CartCount && (
-                    <PlaceBoundary>
-                        <CartCount />
-                    </PlaceBoundary>
-                )
+                <PlaceBoundary>
+                    <CartCount />
+                </PlaceBoundary>
             }
             contactUrl={contactUrl}
             items={items}
             logo={<Logo logo={logo} shopName={shopName} />}
             search={
-                Search && (
-                    <PlaceBoundary>
-                        <Search />
-                    </PlaceBoundary>
-                )
+                <PlaceBoundary>
+                    <HeaderSearch />
+                </PlaceBoundary>
             }
             shopName={shopName}
             visit={visit}

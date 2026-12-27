@@ -80,9 +80,10 @@ async function silenceMollie(isSilent: boolean): Promise<void> {
 }
 
 async function countAtMollie(orderId: string): Promise<number> {
-    const found = await mollieClient(shop.mollie).payments.page({ limit: 250 });
-    return found.filter(({ metadata }) =>
-        JSON.stringify(metadata).includes(orderId),
+    const found = await mollieClient(shop.mollie).payments.list({ limit: 250 });
+    const { payments: rows = [] } = found.result.embedded;
+    return rows.filter(({ metadata }) =>
+        JSON.stringify(metadata ?? null).includes(orderId),
     ).length;
 }
 

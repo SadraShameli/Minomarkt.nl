@@ -115,7 +115,7 @@ test('1.3 arrows, a swipe and the keys show the next screen', async ({
     await page.mouse.move(box.x + box.width * 0.2, height, { steps: 8 });
     await page.mouse.up();
     await isAt(3);
-    await expect(board.viewer).toBeHidden();
+    expect(page.context().pages()).toHaveLength(1);
 });
 
 test('screens far away are not drawn yet', async ({ page }) => {
@@ -131,93 +131,21 @@ test('screens far away are not drawn yet', async ({ page }) => {
     ).toHaveCount(Math.min(2, names.length));
 });
 
-test('1.4 the viewer makes a page larger and goes to the next', async ({
+test('1.4 a screen opens as a plain picture of its own size', async ({
     isMobile,
     page,
 }) => {
     const board = new BoardSteps(page);
     await board.open();
-    await board.view(DESIGN.MenuCard);
-    const total = (await board.screenNames(DESIGN.MenuCard)).length;
-    await expect(board.viewer).toContainText('A4 staand');
-    await expect.poll(() => board.place()).toEqual({ at: 1, total });
-
-    const zoom = board.zoom();
-    const larger = board.viewer.getByRole('button', { name: 'Groter' });
-    const smaller = board.viewer.getByRole('button', { name: 'Kleiner' });
-    await expect(smaller).toBeDisabled();
-    for (const share of ['150%', '200%', '250%', '300%', '350%', '400%']) {
-        await larger.click();
-        await expect(zoom).toHaveText(share);
+    const picture = await board.view(DESIGN.MenuCard);
+    const screen = picture.locator('[data-screen-format]');
+    await expect(screen).toHaveCount(1);
+    await expect(screen).toHaveCSS('width', '794px');
+    await expect(screen).toHaveCSS('height', '1123px');
+    if (isMobile) {
+        expect(await picture.evaluate(() => innerWidth)).toBe(794);
     }
-    await expect(larger).toBeDisabled();
-    await zoom.click();
-    await expect(zoom).toHaveText('100%');
-    await zoom.click();
-    await expect(zoom).toHaveText('200%');
-    await zoom.click();
-
-    const film = board.viewer.getByRole('group', { name: /Proefmenukaart/ });
-    const shown = film.locator('[data-film-page="0"]');
-    await shown.click({ position: { x: 40, y: 40 } });
-    await expect(zoom).toHaveText(isMobile ? '300%' : '200%');
-    await page.waitForTimeout(350);
-    await shown.click();
-    await expect(zoom).toHaveText('100%');
-
-    await board.viewer.getByRole('button', { name: 'Volgende' }).click();
-    await expect.poll(() => board.place()).toEqual({ at: 2, total });
-
-    await page.keyboard.press('Escape');
-    await expect(board.viewer).toBeHidden();
-    await expect(board.currentScreen(DESIGN.MenuCard)).toBeFocused();
-});
-
-test('1.4 the viewer listens to the wheel, a drag and the keys', async ({
-    isMobile,
-    page,
-}) => {
-    test.skip(isMobile, 'A phone has no wheel and no keys');
-    const board = new BoardSteps(page);
-    await board.open();
-    await board.view(DESIGN.MenuCard);
-    const total = (await board.screenNames(DESIGN.MenuCard)).length;
-    const zoom = board.zoom();
-    const film = board.viewer.getByRole('group', { name: /Proefmenukaart/ });
-    const shown = film.locator('[data-film-page="0"]');
-    await expect(film).toBeFocused();
-
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => board.place()).toEqual({ at: 2, total });
-    await page.keyboard.press('ArrowLeft');
-    await expect.poll(() => board.place()).toEqual({ at: 1, total });
-    await page.keyboard.press('+');
-    await expect(zoom).toHaveText('150%');
-    await page.keyboard.press('-');
-    await expect(zoom).toHaveText('100%');
-
-    await shown.hover();
-    await page.keyboard.down('Control');
-    for (let turn = 0; turn < 8; turn += 1) {
-        await page.mouse.wheel(0, -100);
-    }
-    await expect(zoom).not.toHaveText('100%');
-    const before = await shown.boundingBox();
-    await page.keyboard.up('Control');
-    await page.mouse.down();
-    await page.mouse.move(300, 260, { steps: 6 });
-    await page.mouse.up();
-    const after = await shown.boundingBox();
-    expect([after?.x, after?.y]).not.toEqual([before?.x, before?.y]);
-    await expect(zoom).not.toHaveText('100%');
-
-    await page.keyboard.down('Control');
-    for (let turn = 0; turn < 20; turn += 1) {
-        await page.mouse.wheel(0, 100);
-    }
-    await page.keyboard.up('Control');
-    await expect(zoom).toHaveText('100%');
-    await expect.poll(() => board.place()).toEqual({ at: 1, total });
+    await expect(board.card(DESIGN.MenuCard)).toBeVisible();
 });
 
 test('1.5 an address with a design shows it in the middle', async ({
@@ -258,11 +186,11 @@ test('2.1 and 2.2 dark counts everywhere and is remembered', async ({
 
     await board.open();
     await expect.poll(themes).toEqual(['dark']);
-    await board.view(DESIGN.Classic);
-    await expect(
-        board.viewer.locator('[data-screen-format][data-screen-theme="light"]'),
-    ).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    const picture = await board.view(DESIGN.Classic);
+    await expect(picture.locator('[data-screen-format]')).toHaveAttribute(
+        'data-screen-theme',
+        'dark',
+    );
 
     await board.open('?theme=light');
     await expect.poll(themes).toEqual(['light']);
@@ -296,18 +224,10 @@ test('a screen that is gone falls off the receipt', async ({ page }) => {
     await expect(board.receipt).toContainText('1 gekozen');
 });
 
-test('the receipt and the viewer have no accessibility faults', async ({
-    page,
-}) => {
+test('the receipt has no accessibility faults', async ({ page }) => {
     const board = new BoardSteps(page);
     await board.open(`?selection=${DESIGN.Table.address}:grill`);
     await board.unfoldReceipt();
-    expect(await faultsOf(page)).toEqual([]);
-    await board.receipt
-        .getByRole('button', { name: /^Bekijk/ })
-        .first()
-        .click();
-    await expect(board.viewer).toBeVisible();
     expect(await faultsOf(page)).toEqual([]);
 });
 

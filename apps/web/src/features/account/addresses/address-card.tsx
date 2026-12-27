@@ -18,12 +18,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 
-import {
-    makeDefaultWithoutScripts,
-    removeWithoutScripts,
-    submitDefault,
-    submitRemoval,
-} from './actions';
+import { submitDefault, submitRemoval } from './actions';
 import { ADDRESS_REMOVED, DEFAULT_CHANGED } from './answers';
 import { expectFocus, OpeningLink } from './opened-title';
 import { shownPostcode } from './schema';
@@ -32,7 +27,7 @@ import { useAddressChange } from './use-address-change';
 const ADDRESSES = accountAddress(AccountSection.Addresses);
 
 const ACTIONS =
-    'mt-auto flex min-h-size-48 flex-wrap items-center gap-space-10';
+    'mt-auto flex min-h-size-44-48 flex-wrap items-center gap-space-9-10';
 
 const SMALL = 'max-desktop:px-4 max-desktop:text-[15px]';
 
@@ -56,15 +51,6 @@ function linesOf(address: MedusaAddress): string[] {
         joined(shownPostcode(address.postal_code ?? ''), address.city),
         address.phone ?? '',
     ].filter((line) => line !== '');
-}
-
-function HiddenAddress({ id, owner }: Record<'id' | 'owner', Id>) {
-    return (
-        <>
-            <input name="id" type="hidden" value={id} />
-            <input name="owner" type="hidden" value={owner} />
-        </>
-    );
 }
 
 export function AddressCard({
@@ -130,18 +116,18 @@ export function AddressCard({
             effect={EntranceEffect.Card}
             render={<li />}
         >
-            <div className="flex min-h-size-48 items-center gap-space-14">
+            <div className="flex min-h-size-44-48 items-center gap-space-12-14">
                 <h3 className="-mb-[0.12em] line-clamp-2 min-w-0 pb-[0.12em] text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] wrap-anywhere desktop:text-[28px]">
                     {name}
                 </h3>
                 {isDefault && (
-                    <span className="text-16 font-bold text-primary-700">
+                    <span className="text-15-16 font-bold text-primary-700">
                         Standaard
                     </span>
                 )}
                 <Link
                     aria-label={`Verwijder adres: ${name}`}
-                    className="-mr-space-12 ml-auto grid size-size-48 flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full [&>svg]:size-size-24"
+                    className="-mr-space-11-12 ml-auto grid size-size-44-48 flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full [&>svg]:size-size-22-24"
                     href={`${ADDRESSES}?delete=${query}`}
                     onNavigate={(event) => {
                         event.preventDefault();
@@ -166,7 +152,7 @@ export function AddressCard({
                     role="group"
                 >
                     <strong
-                        className="mr-auto text-20 font-bold max-desktop:w-full"
+                        className="mr-auto text-18-20 font-bold max-desktop:w-full"
                         id={questionId}
                     >
                         Adres verwijderen?
@@ -186,24 +172,15 @@ export function AddressCard({
                     >
                         Annuleren
                     </ButtonLink>
-                    <form
-                        action={removeWithoutScripts}
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            remove();
-                        }}
+                    <Button
+                        aria-disabled={isBusy}
+                        className={SMALL}
+                        onClick={remove}
+                        size="sm"
+                        variant="dark"
                     >
-                        <HiddenAddress id={id} owner={owner} />
-                        <Button
-                            aria-disabled={isBusy}
-                            className={SMALL}
-                            size="sm"
-                            type="submit"
-                            variant="dark"
-                        >
-                            Verwijderen
-                        </Button>
-                    </form>
+                        Verwijderen
+                    </Button>
                 </div>
             ) : (
                 <div className={ACTIONS}>
@@ -218,25 +195,16 @@ export function AddressCard({
                         Bewerken
                     </ButtonLink>
                     {!isDefault && (
-                        <form
-                            action={makeDefaultWithoutScripts}
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                makeDefault();
-                            }}
+                        <Button
+                            aria-disabled={isBusy}
+                            aria-label={`Maak ${name} het standaardadres`}
+                            className={SMALL}
+                            onClick={makeDefault}
+                            size="sm"
+                            variant="secondary"
                         >
-                            <HiddenAddress id={id} owner={owner} />
-                            <Button
-                                aria-disabled={isBusy}
-                                aria-label={`Maak ${name} het standaardadres`}
-                                className={SMALL}
-                                size="sm"
-                                type="submit"
-                                variant="secondary"
-                            >
-                                Maak standaard
-                            </Button>
-                        </form>
+                            Maak standaard
+                        </Button>
                     )}
                 </div>
             )}

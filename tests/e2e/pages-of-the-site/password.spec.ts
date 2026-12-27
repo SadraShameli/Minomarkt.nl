@@ -37,7 +37,20 @@ test('refuses a wrong word and gives nothing away', async ({ page }) => {
     await expect(page.getByRole('alert')).toContainText(
         /Dit wachtwoord klopt niet\.\s+Probeer het opnieuw\./,
     );
-    await expect(page.getByLabel('Wachtwoord')).toBeFocused();
+    const field = page.getByLabel('Wachtwoord');
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAccessibleDescription(
+        /Dit wachtwoord klopt niet/,
+    );
+    await expect(field).toBeInViewport({ ratio: 1 });
+    const isBelowHeader = await field.evaluate(
+        (element) =>
+            element.getBoundingClientRect().top >=
+            (document
+                .querySelector('header:not(main header)')
+                ?.getBoundingClientRect().bottom ?? 0),
+    );
+    expect(isBelowHeader).toBe(true);
 
     const texts = await Promise.all(answers);
     expect(texts.length).toBeGreaterThan(1);

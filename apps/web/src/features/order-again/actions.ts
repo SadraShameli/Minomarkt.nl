@@ -9,7 +9,7 @@ import type { OrderAgain } from '@minomarkt/shared/shapes/order';
 import { cookies, headers } from 'next/headers';
 import * as z from 'zod';
 
-import type { PassedMessage } from '~/components/messages/passed-message';
+import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import { changeCart } from '~/features/cart/server/cart-calls';
 import {
     keepCart,
@@ -116,19 +116,19 @@ async function measure({ again, cart }: OrderedAgain): Promise<void> {
     }
 }
 
-export async function submitOrderAgain(
-    sent: AskedAgain,
-): Promise<readonly PassedMessage[] | null> {
+export async function submitOrderAgain(sent: AskedAgain): Promise<boolean> {
     const asked = AskedAgain.safeParse(sent);
-    if (!asked.success) {
-        return refusedMessages(NOT_THIS_ORDER);
+    const answer = asked.success ? await addToCart(asked.data) : NOT_THIS_ORDER;
+    if (!isProblem(answer)) {
+        await measure(answer);
+    } else if (answer.code === ProblemCode.Busy) {
+        return false;
     }
-    const answer = await addToCart(asked.data);
-    if (isProblem(answer)) {
-        return answer.code === ProblemCode.Busy
-            ? null
-            : refusedMessages(answer);
-    }
-    await measure(answer);
-    return againMessages(answer.again);
+    await passMessages(
+        isProblem(answer)
+            ? refusedMessages(answer)
+            : againMessages(answer.again),
+        PassedFor.NextVisit,
+    );
+    return true;
 }

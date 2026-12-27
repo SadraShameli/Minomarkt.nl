@@ -7,9 +7,7 @@ export interface FileFault {
 
 export const NOT_MADE: FileFault = { text: word('failed_other') };
 
-export const TOO_MANY_FILES: FileFault = {
-    text: word('failed_limit'),
-};
+export const SIGNED_OUT: FileFault = { text: word('failed_signed_out') };
 
 export function photoFault(photo: string): FileFault {
     return {

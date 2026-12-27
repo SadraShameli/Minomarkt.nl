@@ -25,6 +25,7 @@ import {
 import type { AskedKind, Choice } from '~/features/consent/choice';
 import { type Answers, KindChoice } from '~/features/consent/kind-choice';
 import { holdPress } from '~/lib/press-guard';
+import { followFinger, isSwiped } from '~/lib/swipe';
 import { useIsMobile } from '~/lib/use-mobile';
 import { cn } from '~/lib/utils';
 
@@ -38,7 +39,7 @@ import {
     Steps,
     Words,
 } from './card-parts';
-import { BEHIND, followFinger, isSwiped, leanTo, startsSwipe } from './pile';
+import { BEHIND, leanTo, startsSwipe } from './pile';
 import {
     chosenText,
     KIND_EXPLANATIONS,
@@ -139,16 +140,14 @@ export function ConsentNotice({
         }
     };
 
-    const release = (distance: number, speed: number): void => {
-        const width = notice.current?.offsetWidth ?? 0;
-        if (isSwiped(distance, speed, width)) {
-            if (distance > 0) {
+    const turnCard = (info: PanInfo): void => {
+        if (isSwiped(info, notice.current?.offsetWidth ?? 0)) {
+            if (info.offset.x > 0) {
                 goTo(position - 1);
             } else if (position < LAST) {
                 goOn();
             }
         }
-        void animate(hold, 0, FADE);
     };
 
     const followPan = (event: PointerEvent, { offset }: PanInfo): void => {
@@ -168,8 +167,10 @@ export function ConsentNotice({
         window.setTimeout(() => {
             isPanned.current = false;
         }, CLICK_MS);
-        const isStopped = event.type === 'pointercancel';
-        release(isStopped ? 0 : info.offset.x, isStopped ? 0 : info.velocity.x);
+        if (event.type !== 'pointercancel') {
+            turnCard(info);
+        }
+        void animate(hold, 0, FADE);
     };
 
     const leave = useEffectEvent((event: KeyboardEvent): void => {
@@ -287,7 +288,7 @@ export function ConsentNotice({
                                     key={name}
                                     label={`${id}-${name}`}
                                 >
-                                    <CardHeader className="flex h-13 items-center justify-between gap-space-12 desktop:h-17 short:h-6.5 large-text:h-auto large-text:min-h-13">
+                                    <CardHeader className="flex h-13 items-center justify-between gap-space-11-12 desktop:h-17 short:h-6.5 large-text:h-auto large-text:min-h-13">
                                         <CardTitle className="text-[23px] leading-none tracking-[-0.03em] whitespace-nowrap desktop:text-[29px] desktop:max-[1100px]:text-[25px] short:text-[21px] large-text:whitespace-normal">
                                             <h2
                                                 className="rounded-[10px] focus-visible:outline-offset-6"
@@ -343,7 +344,7 @@ export function ConsentNotice({
                                             </div>
                                         )}
                                         {name === ConsentKind.Functional && (
-                                            <p className="flex h-touch items-center gap-2 text-17 font-bold whitespace-nowrap desktop:h-13.5 [&_svg]:size-size-22">
+                                            <p className="flex h-touch items-center gap-2 text-16-17 font-bold whitespace-nowrap desktop:h-13.5 [&_svg]:size-size-20-22">
                                                 <Icon name={IconName.Check} />
                                                 {NOTICE_TEXTS.alwaysOn}
                                             </p>
@@ -365,7 +366,7 @@ export function ConsentNotice({
                                             />
                                         )}
                                     </CardContent>
-                                    <CardFooter className="mt-3 min-h-touch flex-nowrap justify-between gap-space-12 text-16 font-medium desktop:mt-4 desktop:min-h-12 short:mt-2 large-text:flex-wrap">
+                                    <CardFooter className="mt-3 min-h-touch flex-nowrap justify-between gap-space-11-12 text-15-16 font-medium desktop:mt-4 desktop:min-h-12 short:mt-2 large-text:flex-wrap">
                                         {name === START ? (
                                             <>
                                                 <Button
@@ -408,7 +409,7 @@ export function ConsentNotice({
                                                 </Button>
                                                 <Steps step={order} />
                                                 <Button
-                                                    className="min-w-size-112 px-space-22"
+                                                    className="min-w-size-96-112 px-space-18-22"
                                                     onClick={
                                                         order === LAST
                                                             ? save

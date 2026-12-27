@@ -69,7 +69,7 @@ export function RequestPanel({
 }) {
     return (
         <Panel
-            className="grid grid-cols-[minmax(0,1fr)] gap-space-24 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[auto_1fr] xl:gap-x-space-72 xl:gap-y-space-44"
+            className="grid grid-cols-[minmax(0,1fr)] gap-space-20-24 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[auto_1fr] xl:gap-x-space-59-72 xl:gap-y-space-36-44"
             data-bar-rival=""
             id={anchor}
             tone={PanelTone.Dark}

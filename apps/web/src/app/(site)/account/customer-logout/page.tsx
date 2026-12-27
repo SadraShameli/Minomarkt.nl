@@ -26,7 +26,7 @@ export default function OldSignOutPage() {
                         <AccountPart>
                             <PartTitle>Wil je uitloggen?</PartTitle>
                             <div>
-                                <p className="mb-space-14">
+                                <p className="mb-space-12-14">
                                     Je bent ingelogd als {account.email}.
                                 </p>
                                 <SignOut />

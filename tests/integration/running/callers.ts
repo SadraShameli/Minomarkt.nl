@@ -11,7 +11,7 @@ const PRINTER = 'printer';
 type Reach = OutsideService | typeof OWN_PROGRAM | typeof PRINTER;
 
 const OPENS_A_CALL =
-    /(?<![\w.])fetch\(|\b(?:algoliasearch|createMollieClient|insightsClient|liteClient)\(|new (?:Api|Bot|BrevoClient|Lettermint|OAuth2Client)\b|createElement\('script'\)|<Script\b|<APIProvider\b|import\('search-insights'\)/;
+    /(?<![\w.])fetch\(|\b(?:algoliasearch|insightsClient|liteClient)\(|new (?:Api|Bot|BrevoClient|Lettermint|MollieClient|OAuth2Client)\b|createElement\('script'\)|<Script\b|<APIProvider\b|import\('search-insights'\)/;
 
 const SOURCE = /^(?:apps|packages)\/[^/]+\/src\/.+\.tsx?$/;
 

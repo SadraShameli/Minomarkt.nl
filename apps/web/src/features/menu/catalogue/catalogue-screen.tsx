@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 
 import { type DrawingName, DRAWINGS } from '~/components/drawings';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { List } from '~/components/page/list';
@@ -190,7 +191,7 @@ export async function CatalogueScreen({
                     />
                     <aside
                         aria-label="Zoeken en kiezen"
-                        className="pointer-events-none relative z-11 mt-32 mb-22 ml-(--side-edge) hidden w-(--side-width) [grid-area:1/1/3/2] min-[1001px]:block max-[1000px]:[@media(scripting:none)]:pointer-events-auto max-[1000px]:[@media(scripting:none)]:m-0 max-[1000px]:[@media(scripting:none)]:block max-[1000px]:[@media(scripting:none)]:w-auto max-[1000px]:[@media(scripting:none)]:px-gutter max-[1000px]:[@media(scripting:none)]:pt-space-28 max-[1000px]:[@media(scripting:none)]:pb-panel"
+                        className="pointer-events-none relative z-11 mt-32 mb-22 ml-(--side-edge) hidden w-(--side-width) [grid-area:1/1/3/2] min-[1001px]:block max-[1000px]:[@media(scripting:none)]:pointer-events-auto max-[1000px]:[@media(scripting:none)]:m-0 max-[1000px]:[@media(scripting:none)]:block max-[1000px]:[@media(scripting:none)]:w-auto max-[1000px]:[@media(scripting:none)]:px-gutter max-[1000px]:[@media(scripting:none)]:pt-space-23-28 max-[1000px]:[@media(scripting:none)]:pb-panel"
                     >
                         <CategoryList
                             count={count}
@@ -249,7 +250,7 @@ export async function CatalogueScreen({
                                 dishes={menu.dishes}
                                 link={{
                                     title: 'Bekijk alle pakketten',
-                                    url: '/pakketten/',
+                                    url: PACKAGES_PAGE,
                                 }}
                                 packages={offered}
                                 title={packages.title}

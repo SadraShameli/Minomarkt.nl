@@ -95,7 +95,7 @@ export function ProgressMark({
         <span
             aria-hidden
             className={cn(
-                'grid size-size-34 shrink-0 place-items-center rounded-full bg-primary-950 text-white [&>svg]:size-size-20 [&>svg]:[stroke-width:3]',
+                'grid size-size-30-34 shrink-0 place-items-center rounded-full bg-primary-950 text-white [&>svg]:size-size-18-20 [&>svg]:[stroke-width:3]',
                 isWaiting &&
                     'bg-transparent inset-ring-4 inset-ring-primary-950/25',
                 progress === ScreenProgress.Failed && 'bg-primary-700',
@@ -133,7 +133,7 @@ export function ScreenMark({ screen }: { readonly screen: BoardScreen }) {
         >
             <ProgressMark
                 className={cn(
-                    'size-size-54 [&>svg]:size-size-30',
+                    'size-size-46-54 [&>svg]:size-size-28-30',
                     isBusy && 'border-[7px]',
                 )}
                 progress={progress}

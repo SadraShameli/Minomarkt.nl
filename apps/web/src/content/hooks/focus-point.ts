@@ -1,15 +1,19 @@
-import type { CollectionBeforeOperationHook } from 'payload';
+import type {
+    CollectionBeforeChangeHook,
+    CollectionBeforeOperationHook,
+} from 'payload';
 import * as z from 'zod';
+
+const FOCUS_POINT = 'focusPoint';
 
 const Percentage = z.coerce.number().min(0).max(100).transform(Math.round);
 
-const Edits = z.object({
-    focalPoint: z.object({ x: Percentage, y: Percentage }),
-});
+const FocusPoint = z.object({ x: Percentage, y: Percentage });
+
+const Edits = z.object({ focalPoint: FocusPoint });
 
 export const keepOnlyFocusPoint: CollectionBeforeOperationHook = ({
-    args,
-    operation,
+    context,
     req,
 }) => {
     const { uploadEdits, ...query } = req.query;
@@ -21,13 +25,19 @@ export const keepOnlyFocusPoint: CollectionBeforeOperationHook = ({
     if (!edits.success) {
         return;
     }
-    if (req.file !== undefined) {
+    if (req.file === undefined) {
+        context[FOCUS_POINT] = edits.data.focalPoint;
+    } else {
         req.query = { ...query, uploadEdits: edits.data };
-        return;
     }
-    if (operation !== 'create' && operation !== 'update') {
-        return;
-    }
-    const { x, y } = edits.data.focalPoint;
-    return { ...args, data: { ...args.data, focalX: x, focalY: y } };
+};
+
+export const storeFocusPoint: CollectionBeforeChangeHook = ({
+    context,
+    data,
+}) => {
+    const point = FocusPoint.safeParse(context[FOCUS_POINT]);
+    return point.success
+        ? { ...data, focalX: point.data.x, focalY: point.data.y }
+        : data;
 };

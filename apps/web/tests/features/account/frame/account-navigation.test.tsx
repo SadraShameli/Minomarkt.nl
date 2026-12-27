@@ -7,10 +7,7 @@ import {
 } from '~/features/account/frame/account-navigation';
 import { AccountSection } from '~/features/account/frame/sections';
 
-vi.mock('~/features/account/frame/actions', () => ({
-    endSession: vi.fn(),
-    signOut: vi.fn(),
-}));
+vi.mock('~/features/account/frame/actions', () => ({ endSession: vi.fn() }));
 
 describe('the navigation of the account', () => {
     it('has five links and marks the page', () => {

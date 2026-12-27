@@ -91,6 +91,7 @@ describe('the slash at the end', () => {
         '/admin',
         '/admin/collections/pages',
         '/menu-bestanden/kaart',
+        '/menu-scherm/kaart',
         '/print/receipt-a4.css',
         '/sitemap.xml',
         '/staff/start',

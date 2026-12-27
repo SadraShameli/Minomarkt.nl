@@ -1,11 +1,11 @@
+import {
+    type Edges,
+    HEADER,
+    keyboardHeight,
+    partsOf,
+    sharesColumn,
+} from '~/lib/follow-page';
 import { pixelsOf } from '~/lib/pixels-of';
-
-export interface Box {
-    readonly bottom: number;
-    readonly left: number;
-    readonly right: number;
-    readonly top: number;
-}
 
 export interface MessageRoom {
     readonly floor: number;
@@ -35,7 +35,6 @@ const WINDOW_FEET = [
 const PAGE_OBSTACLES =
     '[data-messages-above], [data-consent-notice], main :is(input, select, textarea):focus';
 const BARS = '[data-messages-above="bar"]';
-export const HEADER = 'header:not(main header)';
 const CONTROL =
     'a, button, input, select, textarea, summary, label, [role="button"]';
 
@@ -46,7 +45,7 @@ export function openWindow(): HTMLElement | null {
 }
 
 export function floorClearOf(
-    boxes: readonly Box[],
+    boxes: readonly Edges[],
     lowest: number,
     height: number,
     screenHeight: number,
@@ -68,7 +67,7 @@ export function floorClearOf(
     return floor;
 }
 
-function restingBox(element: HTMLElement): Box {
+function restingBox(element: HTMLElement): Edges {
     const { bottom, left, right, top } = element.getBoundingClientRect();
     if (getComputedStyle(element).position !== 'fixed') {
         return { bottom, left, right, top };
@@ -85,27 +84,17 @@ function restingBox(element: HTMLElement): Box {
 function standingBoxes(
     root: ParentNode,
     selector: string,
-    column: Pick<Box, 'left' | 'right'>,
-): Box[] {
-    return [...root.querySelectorAll<HTMLElement>(selector)]
-        .filter((element) =>
-            element.checkVisibility({
-                visibilityProperty: !element.matches(BARS),
-            }),
-        )
+    column: Edges,
+): Edges[] {
+    return partsOf(
+        selector,
+        (part, box) =>
+            sharesColumn(box, column) &&
+            part.checkVisibility({ visibilityProperty: !part.matches(BARS) }),
+        root,
+    )
         .map(restingBox)
-        .filter(
-            ({ bottom, left, right, top }) =>
-                bottom > top && left < column.right && right > column.left,
-        );
-}
-
-export function keyboardHeight(): number {
-    const view = window.visualViewport;
-
-    return view && view.scale <= 1.01
-        ? Math.max(0, window.innerHeight - view.height - view.offsetTop)
-        : 0;
+        .filter(({ bottom, top }) => bottom > top);
 }
 
 function restOf(own: HTMLElement): number {

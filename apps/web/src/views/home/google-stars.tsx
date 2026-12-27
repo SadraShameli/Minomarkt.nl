@@ -21,7 +21,10 @@ export function GoogleStars({
     const id = useId();
 
     return (
-        <LayerReveal className="mb-space-14 flex gap-[5px]" render={<span />}>
+        <LayerReveal
+            className="mb-space-12-14 flex gap-[5px]"
+            render={<span />}
+        >
             {widths.map((width, place) => {
                 const wait = FIRST_WAIT + place * STEP;
                 const star: MotionStyle = { '--star-wait': `${wait}ms` };

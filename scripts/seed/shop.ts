@@ -921,7 +921,7 @@ export default async function seedShop({
         .listProducts({ handle: dishes.map(({ address }) => address) });
     if (first) {
         throw new Error(
-            'This shop is filled already. Empty it with: docker compose down --volumes',
+            'This shop is filled already. Empty it with: make reset',
         );
     }
     const shown = await readPhotos();

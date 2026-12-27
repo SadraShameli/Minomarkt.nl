@@ -25,12 +25,12 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 const emptyMediaVariants = cva(
-    'mb-space-14 w-fit [&_svg]:pointer-events-none',
+    'mb-space-12-14 w-fit [&_svg]:pointer-events-none',
     {
         variants: {
             variant: {
                 default: '',
-                icon: 'grid size-10 place-items-center rounded-pill bg-primary-950 text-white [&_svg]:size-size-22',
+                icon: 'grid size-10 place-items-center rounded-pill bg-primary-950 text-white [&_svg]:size-size-20-22',
             },
         },
         defaultVariants: {
@@ -72,7 +72,7 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<'p'>) {
         <div
             data-slot="empty-description"
             className={cn(
-                'mt-space-14 text-pretty [&_a:not([data-slot=button])]:link-line-always [&_a:not([data-slot=button])]:font-bold',
+                'mt-space-12-14 text-pretty [&_a:not([data-slot=button])]:link-line-always [&_a:not([data-slot=button])]:font-bold',
                 className,
             )}
             {...props}
@@ -85,7 +85,7 @@ function EmptyContent({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="empty-content"
             className={cn(
-                'mt-space-24 flex flex-wrap items-center gap-space-14',
+                'mt-space-20-24 flex flex-wrap items-center gap-space-12-14',
                 className,
             )}
             {...props}

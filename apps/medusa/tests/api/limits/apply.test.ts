@@ -152,24 +152,24 @@ const ORDER = '/store/shop/orders/1001';
 const ACCOUNT = '/store/shop/account';
 
 const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
-    ['POST', '/store/shop/cart', [LimitName.AjaxNonce]],
-    ['POST', `${CART}/packages`, [LimitName.AjaxBundle]],
-    ['POST', `${CART}/packages/one`, [LimitName.AjaxCart]],
-    ['POST', `${CART}/packages/one/remove`, [LimitName.AjaxCart]],
-    ['POST', `${CART}/coupon`, [LimitName.AjaxCoupon]],
-    ['POST', `${CART}/coupon/remove`, [LimitName.AjaxCoupon]],
-    ['POST', `${CART}/welcome`, [LimitName.AjaxCoupon]],
-    ['POST', `${CART}/dishes`, [LimitName.AjaxCart]],
-    ['POST', `${CART}/lines/one`, [LimitName.AjaxCart]],
-    ['POST', `${CART}/lines/one/remove`, [LimitName.AjaxCart]],
-    ['POST', `${CART}/lines/one/restore`, [LimitName.AjaxCart]],
-    ['POST', `${CART}/points`, [LimitName.AjaxCart]],
-    ['POST', `${CART}/visit`, [LimitName.AjaxCart]],
-    ['POST', `${CART}/details`, [LimitName.AjaxCart]],
-    ['GET', '/store/shop/me/dishes', [LimitName.AjaxCart]],
-    ['POST', '/store/shop/me/dishes', [LimitName.AjaxCart]],
-    ['GET', '/store/shop/me/allergens', [LimitName.AjaxCart]],
-    ['POST', '/store/shop/me/allergens', [LimitName.AjaxCart]],
+    ['POST', '/store/shop/cart', [LimitName.CartStart]],
+    ['POST', `${CART}/packages`, [LimitName.CartPackage]],
+    ['POST', `${CART}/packages/one`, [LimitName.CartChange]],
+    ['POST', `${CART}/packages/one/remove`, [LimitName.CartChange]],
+    ['POST', `${CART}/coupon`, [LimitName.CartCoupon]],
+    ['POST', `${CART}/coupon/remove`, [LimitName.CartCoupon]],
+    ['POST', `${CART}/welcome`, [LimitName.CartCoupon]],
+    ['POST', `${CART}/dishes`, [LimitName.CartChange]],
+    ['POST', `${CART}/lines/one`, [LimitName.CartChange]],
+    ['POST', `${CART}/lines/one/remove`, [LimitName.CartChange]],
+    ['POST', `${CART}/lines/one/restore`, [LimitName.CartChange]],
+    ['POST', `${CART}/points`, [LimitName.CartChange]],
+    ['POST', `${CART}/visit`, [LimitName.CartChange]],
+    ['POST', `${CART}/details`, [LimitName.CartChange]],
+    ['GET', '/store/shop/me/dishes', [LimitName.CartChange]],
+    ['POST', '/store/shop/me/dishes', [LimitName.CartChange]],
+    ['GET', '/store/shop/me/allergens', [LimitName.CartChange]],
+    ['POST', '/store/shop/me/allergens', [LimitName.CartChange]],
     ['POST', `${CART}/place`, [LimitName.CheckoutSubmit]],
     ['POST', '/store/shop/reviews', [LimitName.ProductReview]],
     ['POST', '/store/shop/requests', [LimitName.SiteForm]],
@@ -292,11 +292,11 @@ describe('the limits of every address', () => {
 });
 
 describe('who is counted', () => {
-    const rule = siteRule('/store/shop/cart', [LimitName.AjaxNonce]);
+    const rule = siteRule('/store/shop/cart', [LimitName.CartStart]);
 
     it('counts the visitor that the site names', async () => {
         expect((await ask(rule)).goesOn).toBe(true);
-        expect(countOf(LimitName.AjaxNonce, VISITOR)).toBe(1);
+        expect(countOf(LimitName.CartStart, VISITOR)).toBe(1);
     });
 
     it('changes nothing for a made-up visitor on the staff address', async () => {
@@ -433,7 +433,7 @@ describe('a refusal', () => {
 
     it('follows the column when there is no counter', async () => {
         ways.hasCounter = false;
-        const cart = siteRule('/store/shop/cart', [LimitName.AjaxNonce]);
+        const cart = siteRule('/store/shop/cart', [LimitName.CartStart]);
         const link = siteRule('/store/shop/account/link', [
             LimitName.MagicLinkIp,
         ]);

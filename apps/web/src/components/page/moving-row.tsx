@@ -129,7 +129,7 @@ export function MovingRow({
 
     return (
         <Carousel aria-label={label} className={className} setApi={setApi}>
-            <div className="flex items-center justify-between gap-4 desktop:gap-space-32 large-text:flex-wrap">
+            <div className="flex items-center justify-between gap-4 desktop:gap-space-26-32 large-text:flex-wrap">
                 <div className="min-w-0 large-text:flex-[1_0_100%]">
                     {heading}
                 </div>
@@ -166,7 +166,7 @@ export function MovingRow({
             </CarouselContent>
             {link && (
                 <Enter
-                    className={cn('mt-space-16', linkClassName)}
+                    className={cn('mt-space-14-16', linkClassName)}
                     effect={EntranceEffect.Rise}
                 >
                     <ArrowLink link={link} />

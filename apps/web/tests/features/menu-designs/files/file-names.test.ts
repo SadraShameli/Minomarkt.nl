@@ -43,29 +43,15 @@ function find(
 }
 
 describe('the name of a menu file', () => {
-    it('is found again for every design, screen, kind and theme', () => {
-        for (const { address, isPrinted, screens } of DESIGNS) {
+    it('of one screen is found again for every design and theme', () => {
+        for (const { address, screens } of DESIGNS) {
             for (const theme of Object.values(ScreenTheme)) {
                 for (const screen of screens ?? ['1', '12']) {
-                    const types = isPrinted
-                        ? Object.values(FileType)
-                        : [FileType.Png];
-                    for (const type of types) {
-                        const name = menuFileName({
-                            address,
-                            screen,
-                            theme,
-                            type,
-                        });
-                        const file = {
-                            address,
-                            screens: [screen],
-                            theme,
-                            type,
-                        };
-                        expect(find(name), name).toEqual(file);
-                        expect(find(name, [screen], theme), name).toEqual(file);
-                    }
+                    const look = { address, theme, type: FileType.Png };
+                    const name = menuFileName({ ...look, screen });
+                    const file = { ...look, screens: [screen] };
+                    expect(find(name), name).toEqual(file);
+                    expect(find(name, [screen], theme), name).toEqual(file);
                 }
             }
         }
@@ -112,6 +98,7 @@ describe('the name of a menu file', () => {
         ['menu-tv-klassiek-100.png'],
         ['menu-tv-klassiek-1.pdf'],
         ['menu-tri-fold-a4.png'],
+        ['menu-tri-fold-a4-buitenkant.pdf'],
         ['menu-tri-fold-a4-buitenkant.jpg'],
         ['menu-verzonnen-1.png'],
         ['../menu-tv-klassiek-1.png'],
@@ -143,7 +130,7 @@ describe('the address of the page that becomes a file', () => {
     it('holds screens and theme', () => {
         const question = 'screens=buitenkant%2Cmeer-1&theme=dark';
         expect(designPagePath(file)).toBe(
-            `/internal/menu-designs/tri-fold-a4?${question}`,
+            `/menu-scherm/tri-fold-a4?${question}`,
         );
         expect(
             PageQuestion.parse(

@@ -204,10 +204,10 @@ export function Contents({
             render={<aside />}
         >
             <Collapsible onOpenChange={setIsOpen} open={isOpen}>
-                <p className="p-3 text-22 leading-[1.45] font-extrabold tracking-[-0.02em] max-desktop:not-noscript:hidden desktop:px-4 desktop:pt-0 desktop:pb-2.5 low:pb-1">
+                <p className="p-3 text-20-22 leading-[1.45] font-extrabold tracking-[-0.02em] max-desktop:not-noscript:hidden desktop:px-4 desktop:pt-0 desktop:pb-2.5 low:pb-1">
                     {TITLE}
                 </p>
-                <CollapsibleTrigger className="flex min-h-13 w-full items-center justify-between px-3 text-left text-22 leading-[1.45] font-extrabold tracking-[-0.02em] desktop:hidden [&>svg]:size-size-22 [&>svg]:flex-none [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none">
+                <CollapsibleTrigger className="flex min-h-13 w-full items-center justify-between px-3 text-left text-20-22 leading-[1.45] font-extrabold tracking-[-0.02em] desktop:hidden [&>svg]:size-size-20-22 [&>svg]:flex-none [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none">
                     {TITLE}
                     <Icon name={IconName.Chevron} />
                 </CollapsibleTrigger>
@@ -224,7 +224,7 @@ export function Contents({
                                         aria-current={
                                             id === activeId ? 'true' : undefined
                                         }
-                                        className="relative flex min-h-touch items-center rounded-corner-18 px-3 py-2 text-17 leading-tight font-medium text-balance transition-colors hover:bg-primary-200 focus-visible:-outline-offset-3 desktop:px-4 desktop:aria-[current]:bg-transparent desktop:aria-[current]:text-white desktop:aria-[current]:focus-visible:outline-primary-300 low:min-h-9 low:py-1 low:text-[16px] low:leading-[1.2] lowest:min-h-7.5 lowest:py-0.75 lowest:text-[15px] lowest:leading-[1.15]"
+                                        className="relative flex min-h-touch items-center rounded-corner-16-18 px-3 py-2 text-16-17 leading-tight font-medium text-balance transition-colors hover:bg-primary-200 focus-visible:-outline-offset-3 desktop:px-4 desktop:aria-[current]:bg-transparent desktop:aria-[current]:text-white desktop:aria-[current]:focus-visible:outline-primary-300 low:min-h-9 low:py-1 low:text-[16px] low:leading-[1.2] lowest:min-h-7.5 lowest:py-0.75 lowest:text-[15px] lowest:leading-[1.15]"
                                         href={`#${id}`}
                                         onClick={() => choose(id)}
                                     >

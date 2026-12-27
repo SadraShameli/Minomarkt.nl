@@ -69,6 +69,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C61 | PostgreSQL 19, health checks, compose files, Dockerfile and scripts exactly as in sadra.nl. A difference only when Medusa or Payload asks for it, with the reason written down (27 December 2026). This makes C40 stricter | Yes |
 | C62 | "Snelheidsmeting" goes: the page, the recorder and its command. Sentry shows what is slow (27 December 2026). This replaces the wish in the inventory | Yes |
 | C63 | "Vorige foto terugzetten" goes. Payload's media library is the only place for photos, with no second hidden one beside it (27 December 2026) | Yes |
-| C64 | All commands of `shop` stay, all 24 groups, as WP-CLI has them today (27 December 2026) | Yes |
+| C64 | All commands stay, all 24 groups, built as in sadra.nl: `src/cli` with citty, `bun run cli <group> <command>` (27 December 2026) | Yes |
 | C65 | Nothing deprecated, and no lint exception that hides it: Mollie through `mollie-api-typescript` (27 December 2026) | Yes |
 | C66 | The drawn dishes stay as they are, in code (27 December 2026) | Yes |
+| C67 | No trace of the old shop in the code: no WordPress names, no old addresses, cookies, buttons or numbers. What must survive is data in ordinary tables. Also the old passwords: customers with an account choose a new one once, or use Google (27 December 2026). In part replaces C13 | Yes |

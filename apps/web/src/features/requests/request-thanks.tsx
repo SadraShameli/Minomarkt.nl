@@ -43,7 +43,7 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
         return (
             <div
                 className={cn(
-                    'flex items-center gap-[11px] rounded-[19px] bg-white py-3 pr-3.5 pl-3 text-left text-balance text-primary-950 outline-none desktop:gap-space-16 desktop:rounded-corner-24 desktop:py-space-16 desktop:pr-space-22 desktop:pl-space-16',
+                    'flex items-center gap-[11px] rounded-[19px] bg-white py-3 pr-3.5 pl-3 text-left text-balance text-primary-950 outline-none desktop:gap-space-14-16 desktop:rounded-corner-21-24 desktop:py-space-14-16 desktop:pr-space-18-22 desktop:pl-space-14-16',
                     isWaiting && 'inset-ring-2 inset-ring-primary-300',
                 )}
                 ref={place}
@@ -52,7 +52,7 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
             >
                 <span
                     className={cn(
-                        'grid size-10 shrink-0 place-items-center self-start rounded-pill [&>svg]:size-size-22',
+                        'grid size-10 shrink-0 place-items-center self-start rounded-pill [&>svg]:size-size-20-22',
                         isWaiting
                             ? 'bg-primary-200 text-primary-950'
                             : 'bg-primary-950 text-white',
@@ -60,7 +60,7 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
                 >
                     <Icon name={isWaiting ? IconName.Info : IconName.Check} />
                 </span>
-                <p className="text-[16px] leading-[1.35] font-medium desktop:text-18">
+                <p className="text-[16px] leading-[1.35] font-medium desktop:text-16-18">
                     {isWaiting ? WAITING_TEXT : text}
                 </p>
             </div>
@@ -79,7 +79,7 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
         >
             <Enter effect="drawing">
                 <MovingDrawing
-                    className="mb-space-24 [&>svg]:h-[94px] [&>svg]:w-auto desktop:[&>svg]:h-[140px]"
+                    className="mb-space-20-24 [&>svg]:h-[94px] [&>svg]:w-auto desktop:[&>svg]:h-[140px]"
                     movement={movement}
                 >
                     <Picture />
@@ -89,7 +89,7 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
                 <p className="text-[37px] leading-none font-extrabold tracking-[-0.03em] desktop:text-[60px]">
                     {title}
                 </p>
-                <p className="mt-space-12 text-[16px] leading-[1.4] desktop:text-[20px]">
+                <p className="mt-space-11-12 text-[16px] leading-[1.4] desktop:text-[20px]">
                     {text}
                 </p>
             </Enter>

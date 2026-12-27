@@ -82,10 +82,10 @@ async function askToCancel({
 }
 
 async function refundsAtMollie({ mollieId }: PaidOrder): Promise<number> {
-    const refunds = await mollieClient(mollie).paymentRefunds.page({
+    const refunds = await mollieClient(mollie).refunds.list({
         paymentId: mollieId,
     });
-    return refunds.length;
+    return refunds.result.embedded.refunds.length;
 }
 
 async function expectUntouched(order: PaidOrder): Promise<void> {

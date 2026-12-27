@@ -4,6 +4,7 @@ import { AccountPizza } from '~/components/drawings/account-pizza';
 import { TurningDrawing } from '~/components/drawings/turning-drawing';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { ACCOUNT_ROOM } from '~/features/account/frame/account-frame';
+import { NeedsScripts } from '~/features/account/frame/needs-scripts';
 
 import { Benefits } from './benefits';
 
@@ -26,6 +27,7 @@ export function AuthFrame({ children, showsPoints }: AuthFrameProps) {
                     <AccountPizza />
                 </TurningDrawing>
                 <div className="relative desktop:max-w-(--beside-column)">
+                    <NeedsScripts />
                     {children}
                 </div>
             </Panel>

@@ -64,13 +64,13 @@ const CONTACT_LINK =
 const ADDRESS =
     'text-[15px] leading-8 not-italic max-[380px]:text-[14px] desktop:text-[19px] desktop:leading-[1.45] narrow:text-[17px]';
 const ACROSS = 'col-span-full flex items-center justify-between desktop:block';
-const TILE = 'h-size-48 overflow-clip rounded-corner-12 bg-white';
+const TILE = 'h-size-44-48 overflow-clip rounded-corner-10-12 bg-white';
 
 function FooterTitle({ className, ...props }: ComponentProps<'h2'>) {
     return (
         <h2
             className={cn(
-                'mb-1.5 text-17 leading-[1.3] font-bold text-primary-800 desktop:mb-3',
+                'mb-1.5 text-16-17 leading-[1.3] font-bold text-primary-800 desktop:mb-3',
                 className,
             )}
             {...props}
@@ -210,7 +210,7 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
                 {socials.map(({ icon, name, url }) => (
                     <a
                         aria-label={name}
-                        className="group/social grid size-size-48 place-items-center rounded-pill bg-primary-950 text-white transition-[background-color] duration-250 hover:bg-primary-700 focus-visible:rounded-pill [&>svg]:size-size-22 [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:[&>svg]:transition-[rotate,scale] motion-safe:hover:[&>svg]:scale-120 motion-safe:hover:[&>svg]:-rotate-10"
+                        className="group/social grid size-size-44-48 place-items-center rounded-pill bg-primary-950 text-white transition-[background-color] duration-250 hover:bg-primary-700 focus-visible:rounded-pill [&>svg]:size-size-20-22 [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:[&>svg]:transition-[rotate,scale] motion-safe:hover:[&>svg]:scale-120 motion-safe:hover:[&>svg]:-rotate-10"
                         href={url}
                         key={url}
                         {...NEW_TAB}
@@ -240,7 +240,7 @@ function Partners({ partners }: Pick<SiteFooterProps, 'partners'>) {
                         <Photo
                             className={cn(
                                 'block w-auto max-w-none',
-                                isFilled ? 'h-size-48' : 'h-size-22',
+                                isFilled ? 'h-size-44-48' : 'h-size-20-22',
                                 'duration-450 ease-soft motion-safe:transition-[scale] motion-safe:group-hover/partner:scale-108',
                             )}
                             photo={{ ...picture, alternativeText: name }}
@@ -250,7 +250,7 @@ function Partners({ partners }: Pick<SiteFooterProps, 'partners'>) {
                     const look = cn(
                         TILE,
                         'group/partner flex items-center',
-                        !isFilled && 'px-space-12',
+                        !isFilled && 'px-space-11-12',
                     );
 
                     return link?.address ? (
@@ -287,7 +287,7 @@ function Newsletter({
                 <h2 className="text-[22px] leading-[1.3] font-bold">{title}</h2>
             )}
             {text && (
-                <p className="mt-1 text-17 text-balance whitespace-pre-line text-primary-900 desktop:mt-0.5">
+                <p className="mt-1 text-16-17 text-balance whitespace-pre-line text-primary-900 desktop:mt-0.5">
                     {text}
                 </p>
             )}
@@ -339,9 +339,9 @@ export function SiteFooter({
             <footer
                 className={cn(
                     LAST_PANEL_COLOR,
-                    'relative mt-[39px] overflow-x-clip bg-primary-200 px-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-40))] pb-space-40 text-primary-950 [--footer-column:calc(var(--footer-links-size)*7.2+clamp(44px,5.4vw,100px))] [--footer-links-size:clamp(26px,min(3.1vw,5.6svh),48px)] before:absolute before:inset-x-0 before:-top-px before:h-(--radius-panel) before:rounded-b-panel before:bg-(--last-panel) desktop:mt-24 desktop:pt-[calc(var(--radius-panel)+56px)] desktop:pb-14 desktop:max-[900px]:[--footer-column:calc(var(--footer-links-size)*7.2+24px)] desktop:max-[900px]:[--footer-links-size:22px] print:hidden',
+                    'relative mt-[39px] overflow-x-clip bg-primary-200 px-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-33-40))] pb-space-33-40 text-primary-950 [--footer-column:calc(var(--footer-links-size)*7.2+clamp(44px,5.4vw,100px))] [--footer-links-size:clamp(26px,min(3.1vw,5.6svh),48px)] before:absolute before:inset-x-0 before:-top-px before:h-(--radius-panel) before:rounded-b-panel before:bg-(--last-panel) desktop:mt-24 desktop:pt-[calc(var(--radius-panel)+56px)] desktop:pb-14 desktop:max-[900px]:[--footer-column:calc(var(--footer-links-size)*7.2+24px)] desktop:max-[900px]:[--footer-links-size:22px] print:hidden',
                     '[:has([data-slot=panels])~&]:mt-0 desktop:[:has([data-slot=panels])~&]:mt-0',
-                    'max-desktop:in-[body:has([data-menu-board])]:pb-space-124 desktop:max-[1000px]:in-[body:has([data-menu-board])]:pb-space-124',
+                    'max-desktop:in-[body:has([data-menu-board])]:pb-space-102-124 desktop:max-[1000px]:in-[body:has([data-menu-board])]:pb-space-102-124',
                     AS_LAYER,
                     LAST_OF_STACK,
                 )}
@@ -353,7 +353,7 @@ export function SiteFooter({
                         GRID_OF_LAYER,
                     )}
                 >
-                    <div className="col-span-full row-start-2 grid grid-cols-2 gap-x-space-16 gap-y-space-32 max-[380px]:gap-x-2 max-[349px]:grid-cols-[minmax(0,1fr)_max-content] desktop:grid-cols-subgrid desktop:gap-x-[inherit] desktop:gap-y-[clamp(18px,3.4svh,34px)] large-text:grid-cols-1">
+                    <div className="col-span-full row-start-2 grid grid-cols-2 gap-x-space-14-16 gap-y-space-26-32 max-[380px]:gap-x-2 max-[349px]:grid-cols-[minmax(0,1fr)_max-content] desktop:grid-cols-subgrid desktop:gap-x-[inherit] desktop:gap-y-[clamp(18px,3.4svh,34px)] large-text:grid-cols-1">
                         <FooterLinks links={links} />
                         {company && (
                             <>

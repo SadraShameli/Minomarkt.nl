@@ -27,8 +27,8 @@ vi.mock('~/components/map/map-canvas', () => ({ MapCanvas: () => null }));
 vi.mock('~/content/collections/menus', () => ({
     MenuPlace: { Footer: 'footer', Legal: 'legal', Main: 'main' },
 }));
-vi.mock('~/app/(site)/slots', () => ({
-    SLOTS: { menuSections: null, newsletterForm: () => null },
+vi.mock('~/blocks/menu-book/sections', () => ({
+    readMenuSections: () => Promise.resolve([]),
 }));
 
 const REFUSAL = { code: 'busy', values: {} };

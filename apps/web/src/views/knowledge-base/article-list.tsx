@@ -72,7 +72,7 @@ export async function ArticleList({ address, searchParams }: ArticleListProps) {
             </Enter>
             <ListResults>
                 {hasFailed && (
-                    <p className="mb-space-24 font-bold" role="alert">
+                    <p className="mb-space-20-24 font-bold" role="alert">
                         {NO_SEARCH}
                     </p>
                 )}

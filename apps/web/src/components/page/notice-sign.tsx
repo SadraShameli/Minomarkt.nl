@@ -58,7 +58,7 @@ export function NoticeActions({
         defaultTagName: 'div',
         props: mergeProps<'div'>(
             {
-                className: `${BELOW_TEXT} flex flex-col items-center gap-x-space-26 gap-y-1.5 desktop:flex-row desktop:flex-wrap`,
+                className: `${BELOW_TEXT} flex flex-col items-center gap-x-space-21-26 gap-y-1.5 desktop:flex-row desktop:flex-wrap`,
             },
             props,
         ),
@@ -74,7 +74,7 @@ export function NoticeForm({
         defaultTagName: 'form',
         props: mergeProps<'form'>(
             {
-                className: `${BELOW_TEXT} grid gap-space-10 text-left smallest:[--field-height:44px] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-start desktop:[&>[data-slot=button]]:mt-7 [&_[data-slot=field-error]]:whitespace-pre-line`,
+                className: `${BELOW_TEXT} grid gap-space-9-10 text-left smallest:[--field-height:44px] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-start desktop:[&>[data-slot=button]]:mt-7 [&_[data-slot=field-error]]:whitespace-pre-line`,
             },
             props,
         ),

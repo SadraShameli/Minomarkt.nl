@@ -45,7 +45,8 @@
 @keyframes entrance-lift {
     from {
         clip-path: inset(
-            100% 0 0 round var(--radius-corner-32) var(--radius-corner-32) 0 0
+            100% 0 0 round var(--radius-corner-28-32) var(--radius-corner-28-32)
+                0 0
         );
     }
 
@@ -56,41 +57,43 @@
 
 @keyframes entrance-iris {
     from {
-        clip-path: inset(38% 30% round var(--radius-corner-40));
+        clip-path: inset(38% 30% round var(--radius-corner-35-40));
     }
 
     to {
-        clip-path: inset(0 round var(--radius-corner-40));
+        clip-path: inset(0 round var(--radius-corner-35-40));
     }
 }
 
 @keyframes entrance-unroll {
     from {
-        clip-path: inset(0 100% 0 0 round var(--radius-corner-28));
+        clip-path: inset(0 100% 0 0 round var(--radius-corner-24-28));
     }
 
     to {
-        clip-path: inset(0 round var(--radius-corner-28));
+        clip-path: inset(0 round var(--radius-corner-24-28));
     }
 }
 
 @keyframes entrance-stretch {
     from {
-        clip-path: inset(-20px 100% -20px -20px round var(--radius-corner-40));
+        clip-path: inset(
+            -20px 100% -20px -20px round var(--radius-corner-35-40)
+        );
     }
 
     to {
-        clip-path: inset(-20px round var(--radius-corner-40));
+        clip-path: inset(-20px round var(--radius-corner-35-40));
     }
 }
 
 @keyframes entrance-aperture {
     from {
-        clip-path: inset(50% round var(--radius-corner-22));
+        clip-path: inset(50% round var(--radius-corner-19-22));
     }
 
     to {
-        clip-path: inset(0 round var(--radius-corner-22));
+        clip-path: inset(0 round var(--radius-corner-19-22));
     }
 }
 
@@ -239,12 +242,6 @@
     }
 }
 
-@keyframes draw-line {
-    from {
-        scale: 0 1;
-    }
-}
-
 @keyframes waiting-dot {
     0%,
     45%,
@@ -334,7 +331,6 @@
         calc(var(--enter-wait) + 450ms + var(--bar-order) * 380ms) backwards;
     --animate-enter-mark: enter-dot 500ms var(--ease-spring)
         calc(var(--enter-wait) + 700ms) backwards;
-    --animate-draw-line: draw-line 1200ms var(--ease-soft) backwards;
     --animate-shutter: store-shutter 1.9s ease-out 0.25s both;
     --animate-late: entrance-late 0.3s 3s backwards;
     --animate-reveal-drawing: reveal-drawing var(--drawing-time, 700ms)

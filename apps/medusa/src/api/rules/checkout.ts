@@ -18,7 +18,7 @@ export const checkout: PartRules = {
         },
         {
             address: '/store/shop/cart/:id/details',
-            limit: [LimitName.AjaxCart],
+            limit: [LimitName.CartChange],
             method: Method.Post,
             role: Access.GuestOrCustomer,
         },

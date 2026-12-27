@@ -40,11 +40,11 @@ function Notice({ text, title }: SearchNotice) {
                 className="[&>svg]:h-[90px] [&>svg]:w-auto desktop:[&>svg]:h-[130px]"
                 name={DrawingName.Plate}
             />
-            <h2 className="mt-space-24 text-[calc(clamp(34px,4vw,56px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance">
+            <h2 className="mt-space-20-24 text-[calc(clamp(34px,4vw,56px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance">
                 {unbroken(title)}
             </h2>
             {text !== undefined && (
-                <p className="mt-space-14 max-w-[34em] text-balance">
+                <p className="mt-space-12-14 max-w-[34em] text-balance">
                     {unbroken(text)}
                 </p>
             )}

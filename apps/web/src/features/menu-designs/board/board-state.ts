@@ -41,10 +41,10 @@ export type ScreenProgress =
     (typeof ScreenProgress)[keyof typeof ScreenProgress];
 
 export const FaultReason = {
-    Limit: 'limit',
     Offline: 'offline',
     Other: 'other',
     Photo: 'photo',
+    SignedOut: 'signed-out',
 } as const;
 
 export type FaultReason = (typeof FaultReason)[keyof typeof FaultReason];
@@ -63,7 +63,6 @@ export interface DownloadState {
 }
 
 export interface DownloadRequest {
-    readonly isOneScreen: boolean;
     readonly printKinds: readonly FileType[];
     readonly screens: readonly BoardScreen[];
     readonly theme: ScreenTheme;

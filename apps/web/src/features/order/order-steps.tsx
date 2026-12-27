@@ -76,7 +76,7 @@ export function OrderSteps({
                     <li
                         aria-current={step.isCurrent ? 'step' : undefined}
                         className={cn(
-                            'relative grid min-h-size-60 grid-cols-[26px_minmax(0,1fr)] items-center gap-1.5 rounded-[17px] px-space-9 py-1.5 desktop:min-h-40 desktop:grid-cols-1 desktop:items-end desktop:rounded-2xl desktop:px-6 desktop:pt-0 desktop:pb-6 narrow:px-4.5 narrow:pb-5',
+                            'relative grid min-h-size-52-60 grid-cols-[26px_minmax(0,1fr)] items-center gap-1.5 rounded-[17px] px-space-8-9 py-1.5 desktop:min-h-40 desktop:grid-cols-1 desktop:items-end desktop:rounded-2xl desktop:px-6 desktop:pt-0 desktop:pb-6 narrow:px-4.5 narrow:pb-5',
                             lookOf(step),
                         )}
                         data-drawing-area

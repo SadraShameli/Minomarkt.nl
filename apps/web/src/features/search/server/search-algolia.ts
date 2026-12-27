@@ -6,6 +6,7 @@ import { ListGroup } from '@minomarkt/shared/shapes/search';
 import { liteClient } from 'algoliasearch/lite';
 import * as z from 'zod';
 
+import { inTime } from '~/lib/answer-in-time';
 import { keep } from '~/server/keep';
 import { readSettings } from '~/server/shop';
 
@@ -54,35 +55,25 @@ async function askAlgolia(
     word: string,
     kinds: readonly ListGroup[],
 ): Promise<FoundDocument[]> {
-    const tooSlow = Promise.withResolvers<never>();
-    const timer = setTimeout(() => {
-        tooSlow.reject(new Error('Algolia gave no answer in time.'));
-    }, LONGEST_WAIT_MS);
-    try {
-        const answer = await Promise.race([
-            liteClient(appId, searchKey).searchForHits({
-                requests: [
-                    {
-                        analytics: false,
-                        attributesToHighlight: [],
-                        attributesToRetrieve: ['group'],
-                        clickAnalytics: false,
-                        filters: kinds
-                            .map((kind) => `group:${kind}`)
-                            .join(' OR '),
-                        hitsPerPage: MOST_FOUND,
-                        indexName: listName,
-                        query: word,
-                    },
-                ],
-            }),
-            tooSlow.promise,
-        ]);
-        const [{ hits }] = Answer.parse(answer).results;
-        return hits.map(({ group, objectID }) => ({ group, id: objectID }));
-    } finally {
-        clearTimeout(timer);
-    }
+    const answer = await inTime(
+        liteClient(appId, searchKey).searchForHits({
+            requests: [
+                {
+                    analytics: false,
+                    attributesToHighlight: [],
+                    attributesToRetrieve: ['group'],
+                    clickAnalytics: false,
+                    filters: kinds.map((kind) => `group:${kind}`).join(' OR '),
+                    hitsPerPage: MOST_FOUND,
+                    indexName: listName,
+                    query: word,
+                },
+            ],
+        }),
+        LONGEST_WAIT_MS,
+    );
+    const [{ hits }] = Answer.parse(answer).results;
+    return hits.map(({ group, objectID }) => ({ group, id: objectID }));
 }
 
 export function searchAlgolia(

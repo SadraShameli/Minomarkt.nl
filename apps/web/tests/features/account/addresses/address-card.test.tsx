@@ -42,8 +42,6 @@ vi.mock('~/components/motion/enter', () => ({
     Enter: ({ children }: PropsWithChildren) => <div>{children}</div>,
 }));
 vi.mock('~/features/account/addresses/actions', () => ({
-    makeDefaultWithoutScripts: vi.fn(),
-    removeWithoutScripts: vi.fn(),
     submitDefault: mocks.submitDefault,
     submitRemoval: mocks.submitRemoval,
 }));

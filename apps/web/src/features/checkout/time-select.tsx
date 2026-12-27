@@ -28,7 +28,7 @@ export function TimeSelect({
     readonly times: readonly PickupTime[];
 }) {
     return (
-        <Field className="mb-space-20" data-invalid={fault !== null}>
+        <Field className="mb-space-16-20" data-invalid={fault !== null}>
             <FieldLabel>
                 Tijdstip <span aria-hidden>*</span>
             </FieldLabel>

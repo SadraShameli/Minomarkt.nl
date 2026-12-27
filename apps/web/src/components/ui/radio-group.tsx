@@ -9,7 +9,7 @@ function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
     return (
         <RadioGroupPrimitive
             data-slot="radio-group"
-            className={cn('grid w-full gap-space-10', className)}
+            className={cn('grid w-full gap-space-9-10', className)}
             {...props}
         />
     );
@@ -20,7 +20,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
         <RadioPrimitive.Root
             data-slot="radio-group-item"
             className={cn(
-                'relative grid size-size-26 shrink-0 cursor-pointer place-items-center rounded-pill border-2 border-primary-700 bg-white transition-[border-color] group-hover/field-choice:border-primary-800 after:absolute after:-inset-2.5 not-in-data-[slot=field-choice]:focus-visible:field-focus in-data-[slot=field-choice]:outline-none aria-invalid:border-3 aria-invalid:border-primary-700 data-disabled:cursor-default data-disabled:opacity-45',
+                'relative grid size-size-24-26 shrink-0 cursor-pointer place-items-center rounded-pill border-2 border-primary-700 bg-white transition-[border-color] group-hover/field-choice:border-primary-800 after:absolute after:-inset-2.5 not-in-data-[slot=field-choice]:focus-visible:field-focus in-data-[slot=field-choice]:outline-none aria-invalid:border-3 aria-invalid:border-primary-700 data-disabled:cursor-default data-disabled:opacity-45',
                 className,
             )}
             {...props}

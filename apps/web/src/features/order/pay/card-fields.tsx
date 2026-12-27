@@ -53,10 +53,10 @@ const FIELDS = [
 const FIRST_MISTAKE = '.mollie-component.is-invalid';
 
 const FRAME = [
-    'min-h-size-60',
-    '[&_.mollie-component]:h-size-60 [&_.mollie-component]:rounded-corner-20',
+    'min-h-size-52-60',
+    '[&_.mollie-component]:h-size-52-60 [&_.mollie-component]:rounded-corner-17-20',
     '[&_.mollie-component]:border-2 [&_.mollie-component]:border-primary-700',
-    '[&_.mollie-component]:bg-white [&_.mollie-component]:px-space-20',
+    '[&_.mollie-component]:bg-white [&_.mollie-component]:px-space-16-20',
     '[&_.mollie-component]:transition-[border-color]',
     '[&_.mollie-component:hover]:border-primary-800',
     '[&_.mollie-component.is-invalid]:border-3',
@@ -149,7 +149,7 @@ export function CardFields({
     return (
         <Collapsible open={isShown}>
             <CollapsibleContent>
-                <div className="pt-space-14" ref={group}>
+                <div className="pt-space-12-14" ref={group}>
                     <FieldGroup>
                         {FIELDS.map(({ field, label, width }) => {
                             const change = changes[field];
@@ -162,7 +162,7 @@ export function CardFields({
                             return (
                                 <Field key={field} width={width}>
                                     <span
-                                        className="mb-1.5 block text-17 leading-[1.3] font-bold"
+                                        className="mb-1.5 block text-16-17 leading-[1.3] font-bold"
                                         id={labelId}
                                     >
                                         {label}
@@ -186,8 +186,8 @@ export function CardFields({
                             );
                         })}
                     </FieldGroup>
-                    <p className="mt-space-14 flex items-center gap-[0.35em] text-17">
-                        <Lock className="h-size-22 w-auto shrink-0" />
+                    <p className="mt-space-12-14 flex items-center gap-[0.35em] text-16-17">
+                        <Lock className="h-size-20-22 w-auto shrink-0" />
                         Veilig betalen via Mollie
                     </p>
                 </div>

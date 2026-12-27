@@ -57,7 +57,7 @@ export function KindChoice({ answer, isMissing, labelledBy, onAnswer }: Props) {
             </ToggleGroup>
             {isMissing && (
                 <p
-                    className="mt-2 text-16 font-bold text-primary-700"
+                    className="mt-2 text-15-16 font-bold text-primary-700"
                     id={messageId}
                     role="alert"
                 >

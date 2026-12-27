@@ -74,11 +74,11 @@ export function HeaderPanel({
             )}
             data-layout={layout}
         >
-            <div className="grid min-h-[max(var(--picture-size),calc(9*(1.05*var(--menu-letter)+10px)+68px))] grid-cols-[minmax(0,1fr)_var(--picture-size)] items-center gap-space-40 [--menu-letter:clamp(18px,calc(2.4vw-7px),27px)] [--picture-size:min(46svh,34vw,430px)]">
+            <div className="grid min-h-[max(var(--picture-size),calc(9*(1.05*var(--menu-letter)+10px)+68px))] grid-cols-[minmax(0,1fr)_var(--picture-size)] items-center gap-space-33-40 [--menu-letter:clamp(18px,calc(2.4vw-7px),27px)] [--picture-size:min(46svh,34vw,430px)]">
                 <div>
                     <ul
                         className={cn(
-                            '-ml-space-14 grid auto-cols-[minmax(0,max-content)] gap-x-space-32 text-(length:--menu-letter)',
+                            '-ml-space-12-14 grid auto-cols-[minmax(0,max-content)] gap-x-space-26-32 text-(length:--menu-letter)',
                             LINKS[layout],
                         )}
                     >
@@ -110,7 +110,7 @@ export function HeaderPanel({
                             </li>
                         ))}
                     </ul>
-                    <div className="mt-space-24 flex items-center justify-between gap-space-40">
+                    <div className="mt-space-20-24 flex items-center justify-between gap-space-33-40">
                         <NavigationMenuAction
                             render={
                                 <ArrowLink
@@ -119,7 +119,7 @@ export function HeaderPanel({
                             }
                         />
                         {layout === PanelLayout.Shop && visit && (
-                            <p className="text-17 leading-[1.3]">
+                            <p className="text-16-17 leading-[1.3]">
                                 {unbroken(visit.address)}
                                 {visit.hours && (
                                     <>

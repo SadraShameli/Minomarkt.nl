@@ -45,15 +45,15 @@ All under `/store/shop`. "Limit" names the line in the inventory's "Limits on at
 
 | Address | Does | Part | Used by | Limit |
 | --- | --- | --- | --- | --- |
-| `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Ajax nonce |
+| `POST /cart` | Makes a cart, at the first dish, package or remembered offer. A signed-in customer who has an open cart gets that one, so an account never has two; the site also asks this at sign-in without a guest cart | P12 | P12, P14 | Cart start |
 | `GET /cart/:id` | `CartView`. When its order is not paid yet, or ended before the shop received it, the same `CartView` with `openOrder`; when its order was received, `cart_already_ordered` with the private address | P12 | P12, P13 | |
-| `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Ajax cart |
-| `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Ajax bundle for adding, Ajax cart for changing and removing |
-| `POST /cart/:id/visit` | Keeps the cart longer: the visitor looked at it on its last day | P12 | P12, P13 | Ajax cart |
-| `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Ajax coupon |
-| `POST /cart/:id/points` | Points | P12 | P12, P13 | Ajax cart |
+| `POST /cart/:id/dishes`, `/cart/:id/lines/:line`, `/cart/:id/lines/:line/remove`, `/cart/:id/lines/:line/restore` | Lines | P12 | P11, P12 | Cart change |
+| `POST /cart/:id/packages`, `/cart/:id/packages/:key`, `/cart/:id/packages/:key/remove` | Packages. Undo of a removed package: the address for restoring a line, with the package's key | P12 | P11, P12 | Cart package for adding, Cart change for changing and removing |
+| `POST /cart/:id/visit` | Keeps the cart longer: the visitor looked at it on its last day | P12 | P12, P13 | Cart change |
+| `POST /cart/:id/coupon`, `/cart/:id/coupon/remove`, `/cart/:id/welcome` | Coupon and welcome offer | P12 | P12, P13 | Cart coupon |
+| `POST /cart/:id/points` | Points | P12 | P12, P13 | Cart change |
 | `POST /cart/:id/join` | At sign-in | P12 | P14 | |
-| `POST /cart/:id/details` | Contact, time, note, way and method of paying | P13 | P13 | Ajax cart |
+| `POST /cart/:id/details` | Contact, time, note, way and method of paying | P13 | P13 | Cart change |
 | `POST /cart/:id/place` | `place-order`, then `start-payment`. Input: expected total, agreed changes, key of the page, the owner's pass when there is one, `PayMethod`, for a card Mollie's card token, `OrderOrigin` and `OrderMeasuring`, both read from the cookies by the site's server. Returns the order's private address and, for online, Mollie's pay address | P13 | P13 | Checkout submit |
 | `GET /pickup` | Days and times for this cart | P13 | P13 | Pickup slots |
 
@@ -113,7 +113,7 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 | `GET /me`, `POST /me`, `GET /me/orders`, `GET /me/points` | Account, name to show, orders, points | P14 | |
 | `POST /me/messages`, `/me/pickup-time` | Message choices, preferred time | P14 | |
 | `POST /me/claim` | Adds earlier guest orders. With an address that is not confirmed it sends the link first | P14 | Magic link email |
-| `GET` and `POST /me/dishes`, `GET` and `POST /me/allergens` | Saved dishes; allergens to avoid with consent | P11 | Ajax cart |
+| `GET` and `POST /me/dishes`, `GET` and `POST /me/allergens` | Saved dishes; allergens to avoid with consent | P11 | Cart change |
 | `GET /postcode` | Address by postcode | P14 | Postcode |
 | `POST /privacy`, `/privacy/confirm` | Asks a copy or erasing; confirms it with the code of the mail | P14 | Site form |
 | `POST /privacy/file` | The file with the own data, with the code of the mail, for 7 days | P21 | Site form |
@@ -131,12 +131,11 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 | `POST /newsletter/confirm` | The link in the mail | P22 | |
 | `POST /refusals` | Stop link of review requests and reminders (P20), refusal of measuring with Google's visitor number (`refuse-measuring` of P26) | P20 | Measuring refusal |
 
-Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Four limits are new in that table:
+Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Three limits are new in that table:
 
 | Limit | Number | Without counter | Counts |
 | --- | --- | --- | --- |
 | Page password | 10 in 15 minutes | Refuse | Wrong tries on the site (P06) |
-| Menu files | 120 in 10 minutes | Refuse | `/menu-bestanden/` on the site (P24) |
 | Error reports | 200 in 10 minutes | Refuse | `POST /monitoring` on the site (P29) |
 | Own search | 300 in 1 hour | Let through | `GET /search`, `POST /search/words` (P15) |
 
@@ -255,7 +254,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `mino_signed_in` | Tells the page that somebody is signed in, so a guest causes no request. Holds only `1` | Same as `__Host-mino_customer` | Yes | Functional | P14, written with it through `server/session.ts` |
 | `__Host-mino_account_link` | Holds the code of a link from a mail, so it leaves the address bar | Until the link is used, at most 1 hour | No | Functional | P14 |
 | `__Host-mino_google_state` | Ties a sign-in with Google to this browser | 20 minutes | No | Functional | P14 |
-| `mino_messages` | What changed in the cart at signing in (a coupon that fell away), and the answer to a form that was sent without scripts, so the next page can say it. Never in an address | Until shown, at most 10 minutes; without scripts 5 seconds | Yes | Functional | P14 |
+| `mino_messages` | What changed in the cart at signing in (a coupon that fell away) or by ordering again, and the answer to a dish that was ordered without scripts, so the next page can say it. Never in an address | Until shown, at most 10 minutes; without scripts 5 seconds | Yes | Functional | P14 |
 | `mino_page_<page id>` | Opens a page behind a password | 10 days | No | Functional | P06 |
 | `mino_cookies` | The cookie choice | 1 year | Yes | Functional | P26 |
 | `mino_map` | Allows the map | 1 year | Yes | Marketing | P26 |
@@ -286,7 +285,6 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | Name | Where | Purpose | Period | Part |
 | --- | --- | --- | --- | --- |
 | `mino-checkout-draft` | Tab | What was typed in the checkout, until the server has it | Until the order, or the tab closes | P13 |
-| `mino-order-again` | Tab | What came of ordering again, until the cart shows it | Until the cart shows it, or the tab closes | P14 |
 | `mino-order-again-<number>` | Tab | The key of a link to order again, so that Back or a reload orders once | Until the dishes are in the cart, or the tab closes | P14 |
 | `mino-form-draft` | Tab | What was typed in an account form when the session ended | 1 hour, or the tab closes | P14 |
 | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` | Browser | Choices on the page Menu TV | Until cleared | P24 |

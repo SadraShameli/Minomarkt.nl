@@ -41,7 +41,7 @@ export function Summary({
             )}
             ref={summary}
         >
-            <div className="mb-space-20 flex items-baseline justify-between gap-space-16 large-text:flex-wrap">
+            <div className="mb-space-16-20 flex items-baseline justify-between gap-space-14-16 large-text:flex-wrap">
                 <h2
                     className="text-[24px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px] min-[1001px]:text-[clamp(27px,2.4vw,34px)] min-[1001px]:whitespace-nowrap"
                     id={TITLE_ID}
@@ -53,7 +53,7 @@ export function Summary({
                 </span>
             </div>
             {faults.length > 0 && (
-                <Alert className="mb-space-14 w-full" variant="destructive">
+                <Alert className="mb-space-12-14 w-full" variant="destructive">
                     <Icon name={IconName.Alert} />
                     <AlertContent>
                         {faults.map((fault) => (
@@ -66,12 +66,12 @@ export function Summary({
                 </Alert>
             )}
             <Collapsible
-                className="mb-space-14 border-b-2 border-current/22 pb-space-12"
+                className="mb-space-12-14 border-b-2 border-current/22 pb-space-11-12"
                 onOpenChange={setIsOpen}
                 open={isOpen}
             >
                 <CollapsibleTrigger
-                    className="group/contents flex min-h-touch items-center gap-space-10 font-bold"
+                    className="group/contents flex min-h-touch items-center gap-space-9-10 font-bold"
                     onClick={({ currentTarget }) => {
                         if (summary.current) {
                             holdPlace(currentTarget, {
@@ -82,7 +82,7 @@ export function Summary({
                     }}
                 >
                     <Icon
-                        className="size-size-20 transition-[rotate] duration-300 ease-soft group-aria-expanded/contents:rotate-180"
+                        className="size-size-18-20 transition-[rotate] duration-300 ease-soft group-aria-expanded/contents:rotate-180"
                         name={IconName.Chevron}
                     />
                     {isOpen ? 'Producten verbergen' : 'Producten bekijken'}

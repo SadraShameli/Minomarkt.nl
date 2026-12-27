@@ -364,10 +364,10 @@ describe('money check 8: paying in the shop', () => {
 
 describe("Medusa's own workflows, started directly", () => {
     async function refundsAtMollie(mollieId: string): Promise<number> {
-        const refunds = await mollieClient(shop.mollie).paymentRefunds.page({
+        const refunds = await mollieClient(shop.mollie).refunds.list({
             paymentId: mollieId,
         });
-        return refunds.length;
+        return refunds.result.embedded.refunds.length;
     }
 
     it('send no money and change no amount of an order', async () => {

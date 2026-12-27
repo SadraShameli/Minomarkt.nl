@@ -49,7 +49,7 @@ function PickupNote({
 }) {
     return (
         <p
-            className="mb-space-20 flex gap-space-12 rounded-corner-22 bg-primary-100 px-space-20 py-space-16 leading-[1.4] font-medium focus-visible:field-focus [&>svg]:size-size-24 [&>svg]:shrink-0"
+            className="mb-space-16-20 flex gap-space-11-12 rounded-corner-19-22 bg-primary-100 px-space-16-20 py-space-14-16 leading-[1.4] font-medium focus-visible:field-focus [&>svg]:size-size-22-24 [&>svg]:shrink-0"
             id={fieldId(CheckoutField.Pickup)}
             tabIndex={-1}
         >
@@ -175,7 +175,7 @@ export function PickupPart({
                         noteFault === null ? undefined : NOTE_FAULT_ID
                     }
                     aria-invalid={noteFault !== null}
-                    className="min-h-size-112"
+                    className="min-h-size-96-112"
                     id={NOTE_ID}
                 />
                 <FieldError id={NOTE_FAULT_ID}>{noteFault}</FieldError>

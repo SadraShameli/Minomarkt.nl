@@ -37,7 +37,7 @@ interface CardParts {
 }
 
 const USUAL: CardParts = {
-    card: 'grid grid-cols-[var(--card-photo)_minmax(0,1fr)] content-center items-center gap-x-3.5 gap-y-1 [--card-photo:var(--spacing-size-112)] [--fit-room:calc(100cqi-var(--card-photo)-20px)] max-[379px]:[--card-photo:80px] max-[349px]:[--card-photo:64px] desktop:flex desktop:flex-col desktop:items-stretch desktop:gap-2.5 desktop:[--fit-room:100cqi]',
+    card: 'grid grid-cols-[var(--card-photo)_minmax(0,1fr)] content-center items-center gap-x-3.5 gap-y-1 [--card-photo:var(--spacing-size-96-112)] [--fit-room:calc(100cqi-var(--card-photo)-20px)] max-[379px]:[--card-photo:80px] max-[349px]:[--card-photo:64px] desktop:flex desktop:flex-col desktop:items-stretch desktop:gap-2.5 desktop:[--fit-room:100cqi]',
     date: 'self-end text-[14px] desktop:self-auto',
     link: 'after:rounded-[21px] desktop:after:-bottom-1.5 desktop:after:rounded-t-[32px] desktop:after:rounded-b-[12px]',
     photo: 'row-span-2 aspect-square rounded-[21px] desktop:mb-2 desktop:aspect-4/3 desktop:rounded-[32px]',
@@ -61,10 +61,10 @@ const ALONE: CardParts = {
 };
 
 const LARGE: CardParts = {
-    card: 'flex flex-col gap-2 rounded-[28px] bg-primary-200 pb-space-24 [--fit-room:calc(100cqi-36px)] desktop:col-span-2 desktop:grid desktop:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] desktop:grid-rows-[1fr_auto_auto_auto_1fr] desktop:gap-x-10 desktop:gap-y-3 desktop:rounded-[44px] desktop:pr-10 desktop:pb-0 desktop:[--fit-room:calc((100cqi-40px)*0.56)]',
+    card: 'flex flex-col gap-2 rounded-[28px] bg-primary-200 pb-space-20-24 [--fit-room:calc(100cqi-36px)] desktop:col-span-2 desktop:grid desktop:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] desktop:grid-rows-[1fr_auto_auto_auto_1fr] desktop:gap-x-10 desktop:gap-y-3 desktop:rounded-[44px] desktop:pr-10 desktop:pb-0 desktop:[--fit-room:calc((100cqi-40px)*0.56)]',
     date: 'mx-[18px] text-[14px] desktop:row-start-2 desktop:mx-0',
     link: 'after:rounded-[28px] desktop:after:rounded-[44px]',
-    photo: 'mb-space-10 aspect-square rounded-t-[28px] desktop:row-span-full desktop:m-0 desktop:aspect-auto desktop:h-full desktop:min-h-[400px] desktop:rounded-l-[44px] desktop:rounded-tr-none',
+    photo: 'mb-space-9-10 aspect-square rounded-t-[28px] desktop:row-span-full desktop:m-0 desktop:aspect-auto desktop:h-full desktop:min-h-[400px] desktop:rounded-l-[44px] desktop:rounded-tr-none',
     summary: 'mx-[18px] desktop:row-start-4 desktop:mx-0 desktop:text-[19px]',
     title: 'mx-[18px] leading-[1.08] tracking-[-0.01em] [--fit-size:23px] desktop:row-start-3 desktop:mx-0 desktop:leading-[1.02] desktop:tracking-[-0.02em] desktop:[--fit-size:clamp(28px,2.7vw,40px)]',
 };
@@ -170,7 +170,7 @@ export function ArticleCards({
     readonly isFirstLarge?: boolean;
 }) {
     return (
-        <div className="@container grid grid-cols-[minmax(0,1fr)] gap-4 desktop:grid-cols-2 desktop:gap-x-5 desktop:gap-y-11 xl:grid-cols-3 xl:gap-x-space-24 xl:gap-y-space-56">
+        <div className="@container grid grid-cols-[minmax(0,1fr)] gap-4 desktop:grid-cols-2 desktop:gap-x-5 desktop:gap-y-11 xl:grid-cols-3 xl:gap-x-space-20-24 xl:gap-y-space-46-56">
             {articles.map((article, place) => (
                 <ArticleCard
                     article={article}

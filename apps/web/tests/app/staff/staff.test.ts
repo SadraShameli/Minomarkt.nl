@@ -25,6 +25,10 @@ function returnWith(query: string, cookie = STATE): NextRequest {
     });
 }
 
+function startFrom(query = '') {
+    return start(new NextRequest(`${SITE}/staff/start${query}`));
+}
+
 function leaveFrom(origin?: string): NextRequest {
     return new NextRequest(`${SITE}/staff/leave`, {
         headers: origin === undefined ? {} : { origin },
@@ -38,7 +42,7 @@ afterEach(() => {
 
 describe('start', () => {
     it('ties a new state to this browser for ten minutes', () => {
-        const response = start();
+        const response = startFrom();
         const cookie = response.cookies.get('__Host-staff_state');
         expect(cookie).toMatchObject({
             httpOnly: true,
@@ -47,17 +51,24 @@ describe('start', () => {
             sameSite: 'lax',
             secure: true,
         });
-        expect(cookie?.value).toMatch(/^[\w-]{43}$/);
+        expect(cookie?.value).toMatch(/^[\w-]{43}\/admin$/);
         expect(response.headers.get('location')).toBe(
-            `${STAFF}/app/inhoud/${cookie?.value}`,
+            `${STAFF}/app/inhoud/${cookie?.value.slice(0, 43)}`,
         );
         expect(response.headers.get('cache-control')).toBe('no-store');
     });
 
     it('gives another state each time', () => {
-        expect(start().headers.get('location')).not.toBe(
-            start().headers.get('location'),
+        expect(startFrom().headers.get('location')).not.toBe(
+            startFrom().headers.get('location'),
         );
+    });
+
+    it('keeps the page to come back to', () => {
+        const cookie = startFrom('?return=/menu-tv/?theme=dark').cookies.get(
+            '__Host-staff_state',
+        );
+        expect(cookie?.value.slice(43)).toBe('/menu-tv/?theme=dark');
     });
 });
 
@@ -84,6 +95,19 @@ describe('callback', () => {
             secure: true,
             value: '',
         });
+    });
+
+    it('goes back to the page of the site that asked', async () => {
+        vi.mocked(exchangeCode).mockResolvedValue(HANDLE);
+        const response = await comeBack(
+            returnWith(
+                `?code=code&state=${STATE}`,
+                `${STATE}${encodeURIComponent('/menu-tv/?theme=dark')}`,
+            ),
+        );
+        expect(response.headers.get('location')).toBe(
+            `${SITE}/menu-tv/?theme=dark`,
+        );
     });
 
     it.each([

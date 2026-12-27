@@ -1,13 +1,13 @@
-import { LimitName } from '@minomarkt/shared/limits';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { NextRequest } from 'next/server';
 import * as z from 'zod';
 
+import { readStaff } from '~/content/sign-in/medusa-staff';
 import { AskedScreens } from '~/features/menu-designs/files/design-page';
 import {
     type FileFault,
     NOT_MADE,
-    TOO_MANY_FILES,
+    SIGNED_OUT,
 } from '~/features/menu-designs/files/file-fault';
 import { findMenuFile } from '~/features/menu-designs/files/file-names';
 import {
@@ -17,8 +17,6 @@ import {
 import { FileType } from '~/features/menu-designs/format/file-type';
 import { ScreenTheme } from '~/features/menu-designs/format/screen-format';
 import { loadDesigns } from '~/features/menu-designs/menu/load-designs';
-import { readVisitorAddress } from '~/server/visitor-address';
-import { startTry } from '~/server/wrong-tries';
 
 const HEADERS = {
     'cache-control': 'no-store, private',
@@ -30,8 +28,6 @@ const TYPES: Readonly<Record<FileType, string>> = {
     [FileType.Png]: 'image/png',
 };
 
-const UNKNOWN_VISITOR = 'unknown';
-
 const Question = z.object({
     screens: AskedScreens.nullable(),
     theme: z.enum(ScreenTheme).nullable(),
@@ -41,15 +37,8 @@ interface Place {
     readonly params: Promise<{ readonly file: string }>;
 }
 
-function refuse(
-    fault: FileFault,
-    status: number,
-    headers: Readonly<Record<string, string>> = {},
-): Response {
-    return Response.json(fault, {
-        headers: { ...HEADERS, ...headers },
-        status,
-    });
+function refuse(fault: FileFault, status: number): Response {
+    return Response.json(fault, { headers: HEADERS, status });
 }
 
 function answerUnknown(): Response {
@@ -63,6 +52,9 @@ export async function GET(
     request: NextRequest,
     { params }: Place,
 ): Promise<Response> {
+    if ((await readStaff(request.headers, request.method)) === null) {
+        return refuse(SIGNED_OUT, 401);
+    }
     const { file: name } = await params;
     const { searchParams } = request.nextUrl;
     const question = Question.safeParse({
@@ -79,13 +71,6 @@ export async function GET(
     const file = findMenuFile({ ...question.data, name }, knownDesigns(loaded));
     if (file === null) {
         return answerUnknown();
-    }
-    const visitor = (await readVisitorAddress()) ?? UNKNOWN_VISITOR;
-    const { waitSeconds } = await startTry(LimitName.MenuFiles, visitor);
-    if (waitSeconds > 0) {
-        return refuse(TOO_MANY_FILES, 429, {
-            'retry-after': String(waitSeconds),
-        });
     }
     const { content, fault } = await makeMenuFile(file, loaded);
     if (fault !== null) {

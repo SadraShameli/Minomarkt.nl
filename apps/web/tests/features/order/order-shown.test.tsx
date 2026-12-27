@@ -5,7 +5,6 @@ import { render, screen, within } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { OrderHidden, Unseen } from '~/features/order/order-hidden';
 import {
     isShown,
@@ -15,6 +14,7 @@ import {
 import { OrderRow } from '~/features/order/order-state';
 
 import { EXAMPLE_PAGES, EXAMPLE_SETTINGS } from './example-settings';
+import { ORDER_EXAMPLES } from './order-examples';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
 const PRIVATE_PAGE = '/afrekenen/order-received/1001/?key=invented-key-1';

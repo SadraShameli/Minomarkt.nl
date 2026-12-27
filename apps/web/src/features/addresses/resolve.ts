@@ -1,4 +1,5 @@
 import { cleanOldAddress } from '~/content/redirect-values';
+import { decodePath } from '~/lib/paths';
 
 import { isOwnPath, isWordPressPath, newPlaceOf } from './fixed-addresses';
 import {
@@ -19,14 +20,6 @@ const GONE = { kind: AddressAnswerKind.Gone } as const;
 const REMOVED = { kind: AddressAnswerKind.Removed } as const;
 const PAGE = { kind: AddressAnswerKind.Page } as const;
 const UNTOUCHED = { kind: AddressAnswerKind.Untouched } as const;
-
-function decodePath(path: string): string | null {
-    try {
-        return decodeURIComponent(path);
-    } catch {
-        return null;
-    }
-}
 
 function hasLinkOfMessage(parameters: URLSearchParams): boolean {
     return [...parameters.keys()].some((name) =>

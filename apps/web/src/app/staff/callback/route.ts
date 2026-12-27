@@ -3,6 +3,7 @@ import * as z from 'zod';
 
 import { STAFF_SESSION, STAFF_STATE } from '~/content/sign-in/cookies';
 import { exchangeCode } from '~/content/sign-in/medusa-staff';
+import { readState } from '~/content/sign-in/return-path';
 import { environment } from '~/environment';
 
 const Return = z.object({
@@ -20,14 +21,14 @@ const REFUSED_PAGE = `<!doctype html>
 </html>
 `;
 
-async function readHandle(request: NextRequest): Promise<string | null> {
+async function readHandle(
+    request: NextRequest,
+    state: string | undefined,
+): Promise<string | null> {
     const given = Return.safeParse(
         Object.fromEntries(request.nextUrl.searchParams),
     );
-    if (
-        !given.success ||
-        given.data.state !== request.cookies.get(STAFF_STATE.name)?.value
-    ) {
+    if (!given.success || given.data.state !== state) {
         return null;
     }
     return exchangeCode(given.data.code, given.data.state);
@@ -40,9 +41,9 @@ function refuse(): NextResponse {
     });
 }
 
-function letIn(handle: string): NextResponse {
+function letIn(handle: string, path: string): NextResponse {
     const response = NextResponse.redirect(
-        new URL('/admin', environment.SITE_ADDRESS),
+        new URL(path, environment.SITE_ADDRESS),
         303,
     );
     response.cookies.set({ ...STAFF_SESSION, value: handle });
@@ -50,8 +51,11 @@ function letIn(handle: string): NextResponse {
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-    const handle = await readHandle(request);
-    const response = handle === null ? refuse() : letIn(handle);
+    const { path, state } = readState(
+        request.cookies.get(STAFF_STATE.name)?.value,
+    );
+    const handle = await readHandle(request, state);
+    const response = handle === null ? refuse() : letIn(handle, path);
     response.headers.set('Cache-Control', 'no-store');
     response.headers.set('Referrer-Policy', 'no-referrer');
     response.cookies.set({ ...STAFF_STATE, maxAge: 0, value: '' });

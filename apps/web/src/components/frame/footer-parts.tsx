@@ -9,8 +9,8 @@ import {
     useState,
 } from 'react';
 
-import { keyboardHeight } from '~/components/messages/place';
 import { Reveal } from '~/components/motion/reveal';
+import { followPage, keyboardHeight } from '~/lib/follow-page';
 import { cn } from '~/lib/utils';
 
 import { useFooterEdge } from './footer-edge';
@@ -101,16 +101,15 @@ export function FooterLogo({ className, ...props }: ComponentProps<'div'>) {
 export function KeyboardRoom() {
     const [height, setHeight] = useState(0);
 
-    useEffect(() => {
-        const view = window.visualViewport;
-        if (!view) {
-            return undefined;
-        }
-        const follow = () => setHeight(keyboardHeight());
-        view.addEventListener('resize', follow);
-
-        return () => view.removeEventListener('resize', follow);
-    }, []);
+    useEffect(
+        () =>
+            followPage({
+                hear: () => setHeight(keyboardHeight()),
+                moves: [],
+                seesKeyboard: true,
+            }),
+        [],
+    );
 
     return (
         <div

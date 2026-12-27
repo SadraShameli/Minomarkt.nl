@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { LinkKind } from '~/content/fields/link';
 import { PackagePage } from '~/features/dish/page/package-page';
 import {
@@ -26,8 +27,6 @@ import { readMenu, readPackage } from '~/server/shop';
 interface PackageAddress {
     readonly params: Promise<{ readonly package: string }>;
 }
-
-const PACKAGES_PAGE = { address: '/pakketten/', name: 'Pakketten' } as const;
 
 async function readShownPackage(params: PackageAddress['params']) {
     const address = (await params).package;
@@ -66,7 +65,7 @@ export default async function ShownPackagePage({ params }: PackageAddress) {
         {
             current: { address, name: offered.name },
             kind: BreadcrumbKind.Package,
-            packagesPage: PACKAGES_PAGE,
+            packagesPage: { address: PACKAGES_PAGE, name: 'Pakketten' },
         },
         orderPage,
     );

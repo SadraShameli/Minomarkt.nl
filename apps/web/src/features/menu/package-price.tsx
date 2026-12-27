@@ -17,7 +17,7 @@ interface PackagePriceProps {
 export function PackageSaving({ className, offered }: PackagePriceProps) {
     return offered.savingCents > 0 ? (
         <Badge
-            className={cn('px-space-16', className)}
+            className={cn('px-space-14-16', className)}
             size="lg"
             variant="tint"
         >
@@ -35,7 +35,7 @@ export function PackagePrice({ className, offered }: PackagePriceProps) {
     return (
         <p
             className={cn(
-                'flex flex-wrap items-center gap-x-space-12 gap-y-1 tabular-nums desktop:gap-x-3.5',
+                'flex flex-wrap items-center gap-x-space-11-12 gap-y-1 tabular-nums desktop:gap-x-3.5',
                 className,
             )}
         >

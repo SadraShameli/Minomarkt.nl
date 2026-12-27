@@ -69,16 +69,16 @@ export async function Form({ block }: BlockProps) {
     const amounts = await readPortions(values);
 
     return (
-        <div className="grid gap-space-48">
+        <div className="grid gap-space-39-48">
             {amounts && <Portions {...amounts} />}
             <div>
                 {title && (
-                    <h2 className="mb-space-16 text-[calc(clamp(30px,3.3vw,48px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance">
+                    <h2 className="mb-space-14-16 text-[calc(clamp(30px,3.3vw,48px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance">
                         {title}
                     </h2>
                 )}
                 {text && (
-                    <p className="mb-space-24 max-w-[38em] text-pretty whitespace-pre-line">
+                    <p className="mb-space-20-24 max-w-[38em] text-pretty whitespace-pre-line">
                         {text}
                     </p>
                 )}

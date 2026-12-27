@@ -99,7 +99,7 @@ function GuideLink({
         >
             {unbroken(name)}
             {showsCount && (
-                <span className="text-15 font-semibold tabular-nums">
+                <span className="text-14-15 font-semibold tabular-nums">
                     {dishes.length}
                 </span>
             )}
@@ -114,7 +114,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
         <nav
             aria-label={LABEL}
             className={cn(
-                "sticky top-(--menu-top) z-20 mb-[calc(var(--radius-panel)+var(--spacing-space-24))] h-(--menu-guide) min-w-0 self-start text-(--guide-ink) [--guide-ink:var(--color-primary-950)] [--guide-soft:--alpha(var(--guide-ink)_/_11%)] [grid-area:1/1] before:pointer-events-none before:absolute before:inset-x-0 before:top-[calc(-1*var(--menu-top))] before:bottom-0 before:bg-(--guide-color) before:opacity-0 before:content-[''] navigation:invisible [@media(scripting:none)]:before:top-0 [@media(scripting:none)]:before:opacity-100",
+                "sticky top-(--menu-top) z-20 mb-[calc(var(--radius-panel)+var(--spacing-space-20-24))] h-(--menu-guide) min-w-0 self-start text-(--guide-ink) [--guide-ink:var(--color-primary-950)] [--guide-soft:--alpha(var(--guide-ink)_/_11%)] [grid-area:1/1] before:pointer-events-none before:absolute before:inset-x-0 before:top-[calc(-1*var(--menu-top))] before:bottom-0 before:bg-(--guide-color) before:opacity-0 before:content-[''] navigation:invisible [@media(scripting:none)]:before:top-0 [@media(scripting:none)]:before:opacity-100",
                 TONES[guide.tone],
                 guide.isStuck && 'before:opacity-100',
             )}
@@ -128,7 +128,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
             >
                 <button
                     aria-haspopup="dialog"
-                    className="flex h-size-48 w-11 flex-none items-center justify-center gap-space-10 rounded-pill bg-(--guide-soft) text-18 font-bold transition-colors hover:bg-(--guide-ink)/20 focus-visible:-outline-offset-3 desktop:w-auto desktop:px-5 [&_svg]:size-size-22 [@media(scripting:none)]:hidden"
+                    className="flex h-size-44-48 w-11 flex-none items-center justify-center gap-space-9-10 rounded-pill bg-(--guide-soft) text-16-18 font-bold transition-colors hover:bg-(--guide-ink)/20 focus-visible:-outline-offset-3 desktop:w-auto desktop:px-5 [&_svg]:size-size-20-22 [@media(scripting:none)]:hidden"
                     onClick={onOpenIndex}
                     type="button"
                 >
@@ -137,7 +137,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
                 </button>
                 <ul
                     className={cn(
-                        'no-scrollbar flex min-w-0 snap-x snap-mandatory scroll-pl-1 gap-1 overflow-x-auto overscroll-x-contain py-2 pr-space-20 pl-1 desktop:scroll-pl-0 desktop:pr-gutter desktop:pl-0',
+                        'no-scrollbar flex min-w-0 snap-x snap-mandatory scroll-pl-1 gap-1 overflow-x-auto overscroll-x-contain py-2 pr-space-16-20 pl-1 desktop:scroll-pl-0 desktop:pr-gutter desktop:pl-0',
                         GLIDE_AREA,
                         CALM_FADE,
                     )}
@@ -147,7 +147,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
                         <li className="flex-none snap-start" key={category.id}>
                             <GuideLink
                                 category={category}
-                                className="flex h-size-48 rounded-pill px-3.5 text-[16px] whitespace-nowrap transition-colors duration-300 hover:bg-(--guide-soft) aria-current:bg-(--guide-ink) aria-current:text-(--guide-color) supports-[anchor-scope:--chosen]:aria-current:bg-transparent desktop:px-5 desktop:text-[18px]"
+                                className="flex h-size-44-48 rounded-pill px-3.5 text-[16px] whitespace-nowrap transition-colors duration-300 hover:bg-(--guide-soft) aria-current:bg-(--guide-ink) aria-current:text-(--guide-color) supports-[anchor-scope:--chosen]:aria-current:bg-transparent desktop:px-5 desktop:text-[18px]"
                                 guide={guide}
                             />
                         </li>
@@ -173,13 +173,13 @@ export function MenuSide({ categories, guide }: GuideProps) {
         <aside className="pointer-events-none absolute top-[calc(var(--radius-panel)+48px)] bottom-22 left-(--side-edge) z-21 hidden w-(--side-width) navigation:block">
             <div
                 className={cn(
-                    'pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col overflow-clip rounded-corner-30 bg-primary-950 p-space-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-[background-color,opacity] duration-[300ms,800ms] ease-soft focus-on-dark motion-reduce:transition-none starting:opacity-0',
+                    'pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col overflow-clip rounded-corner-26-30 bg-primary-950 p-space-12-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-[background-color,opacity] duration-[300ms,800ms] ease-soft focus-on-dark motion-reduce:transition-none starting:opacity-0',
                     isDark && 'bg-primary-900',
                 )}
             >
                 <ScrollArea
                     aria-label={LABEL}
-                    className="flex min-h-0 flex-auto flex-col rounded-corner-14"
+                    className="flex min-h-0 flex-auto flex-col rounded-corner-12-14"
                     render={<nav />}
                 >
                     <ul
@@ -191,7 +191,7 @@ export function MenuSide({ categories, guide }: GuideProps) {
                                 <GuideLink
                                     category={category}
                                     className={cn(
-                                        'grid min-h-[clamp(34px,calc((100svh-160px)/17-3px),46px)] grid-cols-[minmax(0,1fr)_auto] gap-space-12 rounded-corner-14 px-space-16 py-1 text-17 leading-[1.1] transition-colors not-aria-current:hover:bg-primary-900 aria-current:bg-primary-100 aria-current:text-primary-950 supports-[anchor-scope:--chosen]:aria-current:bg-transparent',
+                                        'grid min-h-[clamp(34px,calc((100svh-160px)/17-3px),46px)] grid-cols-[minmax(0,1fr)_auto] gap-space-11-12 rounded-corner-12-14 px-space-14-16 py-1 text-16-17 leading-[1.1] transition-colors not-aria-current:hover:bg-primary-900 aria-current:bg-primary-100 aria-current:text-primary-950 supports-[anchor-scope:--chosen]:aria-current:bg-transparent',
                                         isDark &&
                                             'not-aria-current:hover:bg-primary-800',
                                     )}
@@ -204,7 +204,7 @@ export function MenuSide({ categories, guide }: GuideProps) {
                             aria-hidden
                             className={cn(
                                 GLIDING_MARKER,
-                                'rounded-corner-14 bg-primary-100',
+                                'rounded-corner-12-14 bg-primary-100',
                             )}
                         />
                     </ul>

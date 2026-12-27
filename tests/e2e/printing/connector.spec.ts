@@ -7,9 +7,9 @@ import {
     OrderState,
     PaperLayout,
 } from '@minomarkt/shared/values/order';
+import { Behaviour } from '@minomarkt/tests/fakes/printer';
 import { z } from 'zod';
 
-import { Behaviour } from '../../fakes/printer.ts';
 import {
     choosePrinting,
     expect,

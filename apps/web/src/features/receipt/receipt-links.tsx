@@ -66,7 +66,7 @@ export function ReceiptLinks({
         return null;
     }
     return (
-        <ul className="flex flex-wrap gap-space-12">
+        <ul className="flex flex-wrap gap-space-11-12">
             {linksOf(receipts).map(({ id, text }) => (
                 <li key={text}>
                     <ButtonLink

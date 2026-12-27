@@ -1,4 +1,5 @@
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { ORDER_EXAMPLES } from '@minomarkt/web/tests/features/order/order-examples';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -7,7 +8,6 @@ import {
     stateLabel,
     stepToTake,
 } from '~/features/account/orders/order-summary';
-import { ORDER_EXAMPLES } from '~/features/order/order-examples';
 import { OrderRow } from '~/features/order/order-state';
 
 const around = {

@@ -1,27 +1,42 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-const EMPTY = {
-    account: null,
-    cartCount: null,
-    consent: null,
-    early: null,
-    menuSections: null,
-    messagesFromCart: null,
-    newsletterForm: null,
-    orderWindow: null,
-    providers: [],
-    search: null,
-};
+import { PageBase } from '~/components/frame/page-base';
+
+interface Around {
+    readonly children: ReactNode;
+}
+
+interface Script {
+    readonly nonce?: string;
+}
 
 vi.mock('~/app/globals.css', () => ({}));
+vi.mock('nuqs/adapters/next/app', () => ({
+    NuqsAdapter: ({ children }: Around) => children,
+}));
+vi.mock('~/features/cart', () => ({
+    CartProvider: ({ children }: Around) => (
+        <div data-around="cart">{children}</div>
+    ),
+}));
+vi.mock('~/features/cart/cart-messages-place', () => ({
+    CartMessagesPlace: () => <p>Mandje</p>,
+}));
+vi.mock('~/features/consent/consent-place', () => ({
+    ConsentPlace: () => <p>Cookies</p>,
+}));
+vi.mock('~/features/measuring/early-script', () => ({
+    EarlyScript: ({ nonce }: Script) => <script id="early" nonce={nonce} />,
+}));
+vi.mock('~/features/menu/visitor-place', () => ({
+    VisitorPlace: ({ children }: Around) => (
+        <div data-around="visitor">{children}</div>
+    ),
+}));
 
-async function renderPage(slots: object, nonce?: string): Promise<string> {
-    vi.doMock('~/app/(site)/slots', () => ({
-        SLOTS: { ...EMPTY, ...slots },
-    }));
-    const { PageBase } = await import('~/components/frame/page-base');
+function renderPage(nonce?: string): string {
     return renderToStaticMarkup(
         <PageBase nonce={nonce}>
             <script src="/later.js" />
@@ -30,33 +45,15 @@ async function renderPage(slots: object, nonce?: string): Promise<string> {
     );
 }
 
-function around(name: string) {
-    return function Around({ children }: { children: ReactNode }) {
-        return <div data-around={name}>{children}</div>;
-    };
-}
-
-beforeEach(() => {
-    vi.resetModules();
-});
-
 describe('PageBase', () => {
-    it('gives a working page when every place is empty', async () => {
-        const page = await renderPage({});
+    it('speaks Dutch and says when a part is missing', () => {
+        const page = renderPage();
         expect(page).toContain('lang="nl"');
-        expect(page).toContain('<main>Pizza</main>');
-    });
-
-    it('keeps early presses before any other script runs', async () => {
-        const page = await renderPage({});
-        expect(page.indexOf('<script')).toBeLessThan(page.indexOf('</head>'));
         expect(page).toMatch(/<div[^>]*hidden=""[^>]*id="missing-part"/);
     });
 
-    it('puts the early script before every other script', async () => {
-        const page = await renderPage({
-            early: () => <script id="early" />,
-        });
+    it('puts the early script before every other script', () => {
+        const page = renderPage();
         expect(page.indexOf('<script')).toBe(
             page.indexOf('<script id="early"'),
         );
@@ -65,39 +62,27 @@ describe('PageBase', () => {
         );
     });
 
-    it('gives its scripts the nonce of the checkout, and none elsewhere', async () => {
-        const Early = ({ nonce }: { nonce?: string }) => (
-            <script id="early" nonce={nonce} />
-        );
-        const inCheckout = await renderPage({ early: Early }, 'invented');
-        const [head = ''] = inCheckout.split('</head>');
+    it('gives its scripts the nonce of the checkout, and none elsewhere', () => {
+        const [head = ''] = renderPage('invented').split('</head>');
         const scripts = head.match(/<script[^>]*>/g) ?? [];
         expect(scripts).toHaveLength(2);
         for (const script of scripts) {
             expect(script).toContain('nonce="invented"');
         }
-        vi.resetModules();
-        expect(await renderPage({ early: Early })).not.toContain('nonce');
+        expect(renderPage()).not.toContain('nonce');
     });
 
-    it('puts the providers around the page and its extra pieces', async () => {
-        const page = await renderPage({
-            consent: () => <p>Cookies</p>,
-            messagesFromCart: () => <p>Mandje</p>,
-            providers: [around('visitor'), around('cart')],
-        });
-        const [visitor, cart, main, messages, consent] = [
+    it('puts the providers around the page and its extra pieces', () => {
+        const page = renderPage();
+        const order = [
             'data-around="visitor"',
             'data-around="cart"',
             '<main>',
             'Mandje',
             'Cookies',
         ].map((part) => page.indexOf(part));
-        const order = [visitor, cart, main, messages, consent];
         expect(order).not.toContain(-1);
-        expect(order).toEqual(
-            order.toSorted((one = 0, other = 0) => one - other),
-        );
+        expect(order).toEqual(order.toSorted((one, other) => one - other));
         expect(page).toMatch(/Cookies<\/p><\/div><\/div>/);
     });
 });

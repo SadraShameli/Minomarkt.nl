@@ -1,12 +1,11 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { connection } from 'next/server';
 
+import { USUAL_ADDRESSES } from '~/components/frame/page-addresses';
 import { environment } from '~/environment';
 import { aiText } from '~/features/findability/ai-text';
 import { readArticles, readPageLinks, readPages } from '~/server/content';
 import { readMenu, readSettings, readStatus } from '~/server/shop';
-
-const ORDER_PAGE = '/producten/';
 
 export async function GET(): Promise<Response> {
     await connection();
@@ -33,7 +32,7 @@ export async function GET(): Promise<Response> {
         menuAddress:
             [links.menu?.address, links.order?.address].find(
                 (address) => address && isShown(address),
-            ) ?? ORDER_PAGE,
+            ) ?? USUAL_ADDRESSES.order,
         pickupHours: status.pickupHours,
         settings,
         siteAddress: environment.SITE_ADDRESS,

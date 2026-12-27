@@ -25,9 +25,6 @@ export const PHOTO_PACE =
 
 export const MARK_POPS = 'in-entering:animate-enter-mark';
 
-export const LINE_DRAWS =
-    'origin-left in-unrevealed:scale-x-0 in-revealing:animate-draw-line';
-
 export function photoOrder(order: number): MotionStyle {
     return { '--photo-order': String(order) };
 }

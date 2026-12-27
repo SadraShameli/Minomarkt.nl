@@ -6,7 +6,7 @@ import { Enter } from '~/components/motion/enter';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { endSession, signOut } from './actions';
+import { endSession } from './actions';
 import { accountAddress, AccountSection } from './sections';
 
 async function leave(): Promise<void> {
@@ -20,30 +20,23 @@ async function leave(): Promise<void> {
 
 export function SignOut({ className }: { readonly className?: string }) {
     return (
-        <form
-            action={signOut}
-            className={className}
-            onSubmit={(event) => {
-                event.preventDefault();
-                void leave();
-            }}
-        >
+        <div className={className}>
             <Button
-                className="desktop:text-18"
+                className="desktop:text-16-18"
+                onClick={() => void leave()}
                 size="link"
-                type="submit"
                 variant="link"
             >
                 <span className="link-line">Uitloggen</span>
             </Button>
-        </form>
+        </div>
     );
 }
 
 export function SignOutOnPhone() {
     return (
         <Enter
-            className="mt-space-20 desktop:hidden"
+            className="mt-space-16-20 desktop:hidden"
             effect={EntranceEffect.Rise}
         >
             <SignOut />

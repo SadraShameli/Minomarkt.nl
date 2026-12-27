@@ -1,6 +1,7 @@
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 import * as z from 'zod';
 
+import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
 import { looksInRow, PackageCard } from '~/features/menu';
 import { readMenu } from '~/server/shop';
 import { ShopItemIds, Words } from '~/views/parts/block-values';
@@ -14,7 +15,7 @@ const MOST_PACKAGES = 6;
 const ALL_PACKAGES = {
     isText: true,
     title: 'Bekijk alle pakketten',
-    url: '/pakketten/',
+    url: PACKAGES_PAGE,
 } as const;
 
 export function shownPackages(
@@ -41,7 +42,7 @@ export async function Bundle({ block }: BlockProps) {
 
     return (
         <Section actions={[ALL_PACKAGES]} title={title}>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--spacing-size-320)),1fr))] gap-space-16">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--spacing-size-276-320)),1fr))] gap-space-14-16">
                 {packages.flatMap((offered, place) => {
                     const look = looks[place];
                     return look

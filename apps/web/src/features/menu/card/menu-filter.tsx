@@ -47,7 +47,7 @@ export function MenuFilter({
 
     return (
         <Enter
-            className="grid grid-cols-1 gap-[9px] bg-primary-200 pt-[calc(var(--radius-panel)+var(--spacing-space-28))] pr-gutter pb-space-12 pl-(--menu-left) desktop:flex desktop:flex-wrap desktop:items-center desktop:gap-x-6 desktop:gap-y-3.5 desktop:pt-[calc(var(--radius-panel)+48px)] desktop:pb-12"
+            className="grid grid-cols-1 gap-[9px] bg-primary-200 pt-[calc(var(--radius-panel)+var(--spacing-space-23-28))] pr-gutter pb-space-11-12 pl-(--menu-left) desktop:flex desktop:flex-wrap desktop:items-center desktop:gap-x-6 desktop:gap-y-3.5 desktop:pt-[calc(var(--radius-panel)+48px)] desktop:pb-12"
             effect={EntranceEffect.Form}
         >
             <form
@@ -76,7 +76,7 @@ export function MenuFilter({
                     <InputGroupInput
                         aria-label={PLACEHOLDER}
                         autoComplete="off"
-                        className="px-0 text-18 leading-tight font-semibold text-ellipsis large-text:text-[min(18px,6vw)] [&::-webkit-search-cancel-button]:hidden"
+                        className="px-0 text-16-18 leading-tight font-semibold text-ellipsis large-text:text-[min(18px,6vw)] [&::-webkit-search-cancel-button]:hidden"
                         enterKeyHint="search"
                         id={MENU_WORD_ID}
                         name="s"
@@ -115,7 +115,7 @@ export function MenuFilter({
             >
                 {[DishLabel.Vegetarian, DishLabel.Spicy].map((label) => (
                     <Toggle
-                        className="h-11 gap-[7px] bg-white px-3.5 text-17 hover:bg-primary-100 aria-pressed:hover:bg-primary-950 desktop:h-12 desktop:px-5 desktop:text-17 [&>svg]:block [&>svg]:size-size-18 [&>svg]:[stroke-width:2.2]"
+                        className="h-11 gap-[7px] bg-white px-3.5 text-16-17 hover:bg-primary-100 aria-pressed:hover:bg-primary-950 desktop:h-12 desktop:px-5 desktop:text-16-17 [&>svg]:block [&>svg]:size-size-16-18 [&>svg]:[stroke-width:2.2]"
                         key={label}
                         onPressedChange={() => press(label)}
                         pressed={labels.includes(label)}
@@ -151,13 +151,13 @@ export function MenuResults({
             className={cn(
                 'pr-gutter pl-(--menu-left)',
                 isShown &&
-                    'pt-[calc(var(--menu-guide)+var(--spacing-space-16))] pb-space-20',
+                    'pt-[calc(var(--menu-guide)+var(--spacing-space-14-16))] pb-space-16-20',
                 isEmpty && 'pt-0',
             )}
         >
             <div
                 className={cn(
-                    'flex min-h-touch flex-wrap items-center gap-x-space-20 gap-y-1 text-[16px] font-bold desktop:text-[18px]',
+                    'flex min-h-touch flex-wrap items-center gap-x-space-16-20 gap-y-1 text-[16px] font-bold desktop:text-[18px]',
                     !isShown && 'sr-only',
                 )}
             >
@@ -175,7 +175,7 @@ export function MenuResults({
                 </p>
                 {isFiltered && !isEmpty && (
                     <button
-                        className="inline-flex min-h-touch items-center gap-[7px] [&>svg]:size-size-18"
+                        className="inline-flex min-h-touch items-center gap-[7px] [&>svg]:size-size-16-18"
                         onClick={onClear}
                         type="button"
                     >

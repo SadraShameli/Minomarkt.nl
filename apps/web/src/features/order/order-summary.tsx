@@ -59,7 +59,7 @@ export function OrderSummary({ view }: { readonly view: OrderView }) {
             >
                 Jouw bestelling
             </h2>
-            <div className="my-space-14 border-b-2 border-current/22 pb-space-12">
+            <div className="my-space-12-14 border-b-2 border-current/22 pb-space-11-12">
                 <SummaryDishes cart={contentsOf(view)} />
             </div>
             <OrderAmounts view={view} />

@@ -37,7 +37,7 @@ export function SavedAddresses({
     const chosen = same.find(({ id }) => id === pressed) ?? same[0];
 
     return (
-        <FieldSet className="mb-space-24">
+        <FieldSet className="mb-space-20-24">
             <FieldLegend id={LEGEND_ID} variant="label">
                 Kies een opgeslagen adres
             </FieldLegend>
@@ -58,7 +58,7 @@ export function SavedAddresses({
                         <RadioGroupItem value={id} />
                         <FieldTitle>{title}</FieldTitle>
                         {lines.length > 0 && (
-                            <span className="col-span-2 col-start-2 grid text-17">
+                            <span className="col-span-2 col-start-2 grid text-16-17">
                                 {lines.map((line) => (
                                     <span key={line}>{line}</span>
                                 ))}

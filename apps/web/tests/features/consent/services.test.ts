@@ -58,7 +58,6 @@ const IN_CONTRACT = [
     'notificationsLastReadAt',
     'mino-checkout-draft',
     'mino-form-draft',
-    'mino-order-again',
     'mino-order-again-*',
     'mino-tv-theme-choice',
     'mino-tv-print',

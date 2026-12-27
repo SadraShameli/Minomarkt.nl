@@ -10,14 +10,14 @@ import { SiteText, TEXT_PHOTO_SIZES } from './site-text';
 
 const PARAGRAPHS = /\n\s*\n/;
 const PHOTO_SHAPE = 4 / 3;
-const PART = 'mt-space-24 first:mt-0';
+const PART = 'mt-space-20-24 first:mt-0';
 
 function SectionText({ text }: { readonly text: string | TextView }) {
     return typeof text === 'string' ? (
         <div className="max-w-[38em]">
             {text.split(PARAGRAPHS).map((paragraph, place) => (
                 <p
-                    className="whitespace-pre-line not-first:mt-space-12"
+                    className="whitespace-pre-line not-first:mt-space-11-12"
                     key={place}
                 >
                     {unbroken(paragraph)}
@@ -26,7 +26,7 @@ function SectionText({ text }: { readonly text: string | TextView }) {
         </div>
     ) : (
         <SiteText
-            className="typeset-answer max-w-[38em] [--typeset-flow:var(--spacing-space-12)]"
+            className="typeset-answer max-w-[38em] [--typeset-flow:var(--spacing-space-11-12)]"
             text={text}
         />
     );
@@ -39,7 +39,7 @@ function SectionPhotos({ photos }: { readonly photos: readonly PhotoView[] }) {
         first && (
             <div className={PART}>
                 <Photo
-                    className="block h-auto max-h-[70svh] max-w-full rounded-corner-28 object-cover"
+                    className="block h-auto max-h-[70svh] max-w-full rounded-corner-24-28 object-cover"
                     photo={first}
                     sizes={TEXT_PHOTO_SIZES}
                 />
@@ -47,11 +47,11 @@ function SectionPhotos({ photos }: { readonly photos: readonly PhotoView[] }) {
         )
     ) : (
         <div
-            className={`${PART} grid grid-cols-[repeat(auto-fit,minmax(min(100%,var(--spacing-size-220)),1fr))] gap-space-12`}
+            className={`${PART} grid grid-cols-[repeat(auto-fit,minmax(min(100%,var(--spacing-size-190-220)),1fr))] gap-space-11-12`}
         >
             {photos.map((photo) => (
                 <div
-                    className="relative aspect-4/3 max-h-[70svh] overflow-clip rounded-corner-28"
+                    className="relative aspect-4/3 max-h-[70svh] overflow-clip rounded-corner-24-28"
                     key={photo.id}
                 >
                     <Photo
@@ -85,16 +85,16 @@ export function Section({
     return (
         <>
             {title !== '' && (
-                <h2 className="mb-space-16 text-[calc(clamp(30px,3.3vw,48px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em]">
+                <h2 className="mb-space-14-16 text-[calc(clamp(30px,3.3vw,48px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em]">
                     {unbroken(title)}
                 </h2>
             )}
             {text !== null && text !== '' && <SectionText text={text} />}
             {lines.length > 0 && (
-                <ul className="grid gap-2 not-first:mt-space-16">
+                <ul className="grid gap-2 not-first:mt-space-14-16">
                     {lines.map((line, place) => (
                         <li
-                            className="relative pl-space-28 before:absolute before:top-[0.58em] before:left-1 before:size-[9px] before:rounded-pill before:bg-primary-600"
+                            className="relative pl-space-23-28 before:absolute before:top-[0.58em] before:left-1 before:size-[9px] before:rounded-pill before:bg-primary-600"
                             key={place}
                         >
                             {typeof line === 'string' ? unbroken(line) : line}
@@ -109,7 +109,7 @@ export function Section({
                 }))}
             />
             {children && <div className={PART}>{children}</div>}
-            <PageActions actions={actions} className="mt-space-24" />
+            <PageActions actions={actions} className="mt-space-20-24" />
         </>
     );
 }

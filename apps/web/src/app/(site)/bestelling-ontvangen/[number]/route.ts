@@ -1,17 +1,13 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { environment } from '~/environment';
+import { PRIVATE_HEADERS } from '~/lib/requests';
 
 interface OldAddress {
     readonly params: Promise<{ readonly number: string }>;
 }
 
 const ORDER_NUMBER = /^\d{1,12}$/;
-
-const PRIVATE_HEADERS = {
-    'cache-control': 'no-store',
-    'referrer-policy': 'no-referrer',
-} as const;
 
 export async function GET(
     request: NextRequest,

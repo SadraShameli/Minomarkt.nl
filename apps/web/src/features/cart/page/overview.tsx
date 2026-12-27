@@ -21,7 +21,7 @@ import { CouponForm } from './coupon-form';
 import { PointsSummary } from './points-summary';
 
 const TO_CHECKOUT = 'Naar afrekenen';
-const BUTTON = 'mt-space-22 w-full';
+const BUTTON = 'mt-space-18-22 w-full';
 
 export interface OverviewProps {
     readonly cart: CartView;
@@ -38,9 +38,9 @@ function Fact({
     readonly icon: IconName;
 }) {
     return (
-        <li className="flex gap-space-10 leading-[1.35]">
+        <li className="flex gap-space-9-10 leading-[1.35]">
             <Icon
-                className="mt-0.5 size-size-21 shrink-0 text-primary-300"
+                className="mt-0.5 size-size-18-21 shrink-0 text-primary-300"
                 name={icon}
             />
             <span>{children}</span>
@@ -88,7 +88,7 @@ function CheckoutButton({
 
     if (!mayOrder) {
         return (
-            <p className="mt-space-22 font-bold">
+            <p className="mt-space-18-22 font-bold">
                 {orderingOffText(reopensAt)}
             </p>
         );
@@ -106,7 +106,7 @@ function CheckoutButton({
             <Button aria-describedby={reasonId} className={className} disabled>
                 {TO_CHECKOUT}
             </Button>
-            <p className="mt-space-10 font-semibold" id={reasonId}>
+            <p className="mt-space-9-10 font-semibold" id={reasonId}>
                 {reason}
             </p>
         </>
@@ -129,7 +129,7 @@ export function Overview({
             render={<aside />}
         >
             <h2
-                className="mb-space-20 text-[24px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px]"
+                className="mb-space-16-20 text-[24px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px]"
                 id={titleId}
             >
                 Overzicht
@@ -141,7 +141,7 @@ export function Overview({
                     className={BUTTON}
                     reopensAt={reopensAt}
                 />
-                <ul className="mt-space-20 grid gap-1.5">
+                <ul className="mt-space-16-20 grid gap-1.5">
                     <PickupFact cart={cart} contactAddress={contactAddress} />
                     {showsPickupNote && (
                         <Fact icon={IconName.Check}>

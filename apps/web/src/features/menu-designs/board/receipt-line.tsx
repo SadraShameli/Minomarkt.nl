@@ -1,6 +1,7 @@
 'use client';
 
 import { IconName } from '~/components/icons';
+import { designPagePath } from '~/features/menu-designs/files/design-page';
 import { word } from '~/features/menu-designs/words';
 import { cn } from '~/lib/utils';
 
@@ -12,12 +13,12 @@ import { ProgressMark, ScreenPreview } from './screen-preview';
 import { type ChosenDesign, isWide } from './screens';
 
 export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
-    const { actions, board, download, printKinds } = useBoard();
+    const { actions, download, printKinds, theme } = useBoard();
     const { design, screens } = line;
     const progress = progressOf(screens, download);
 
     return (
-        <li className="grid grid-cols-[minmax(0,1fr)_44px] items-center justify-items-center gap-x-2 gap-y-space-9 border-b-2 border-primary-300 py-space-12 last:border-b-0 motion-safe:animate-in motion-safe:duration-420 motion-safe:ease-soft motion-safe:slide-in-from-top-5 motion-safe:fade-in">
+        <li className="grid grid-cols-[minmax(0,1fr)_44px] items-center justify-items-center gap-x-2 gap-y-space-8-9 border-b-2 border-primary-300 py-space-11-12 last:border-b-0 motion-safe:animate-in motion-safe:duration-420 motion-safe:ease-soft motion-safe:slide-in-from-top-5 motion-safe:fade-in">
             <div
                 className={cn(
                     'col-span-full grid grid-cols-5 gap-1.25 justify-self-stretch',
@@ -25,29 +26,27 @@ export function ReceiptLine({ line }: { readonly line: ChosenDesign }) {
                 )}
             >
                 {screens.map((screen) => (
-                    <button
+                    <a
                         aria-label={word('screen_view', screen.name)}
-                        className="overflow-hidden rounded-[5px] shadow-[0_1px_5px_color-mix(in_srgb,var(--color-primary-950)_22%,transparent)] focus-visible:rounded-[5px]"
+                        className="block overflow-hidden rounded-[5px] shadow-[0_1px_5px_color-mix(in_srgb,var(--color-primary-950)_22%,transparent)] focus-visible:rounded-[5px]"
+                        href={designPagePath({
+                            address: design.address,
+                            screens: [screen.key],
+                            theme,
+                        })}
                         key={screen.id}
-                        onClick={({ currentTarget }) =>
-                            actions.view({
-                                first: screen,
-                                opener: currentTarget,
-                                screens: board.chosen,
-                            })
-                        }
-                        type="button"
+                        target="_blank"
                     >
                         <ScreenPreview screen={screen} />
-                    </button>
+                    </a>
                 ))}
             </div>
             <div className="grid justify-self-stretch">
-                <strong className="text-18 font-extrabold">
+                <strong className="text-16-18 font-extrabold">
                     {design.name}
                 </strong>
                 <span>{shareText(line)}</span>
-                <span className="text-16 font-bold">
+                <span className="text-15-16 font-bold">
                     {filesText(line, printKinds)}
                 </span>
             </div>
