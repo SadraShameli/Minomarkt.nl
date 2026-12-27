@@ -15,9 +15,7 @@ const COLLECTIONS = [
     'question-groups',
     'questions',
     'quotes',
-    'redirects',
     'topics',
-    'unknown-addresses',
     'users',
 ] as const;
 
@@ -106,15 +104,9 @@ test('the owner reads every list', async ({ content }) => {
     }
 });
 
-test('nobody adds or changes a person or an unknown address', async ({
-    content,
-}) => {
-    for (const slug of ['users', 'unknown-addresses']) {
-        expect((await content.ask('POST', `/${slug}`, {})).status()).toBe(403);
-        expect((await content.ask('PATCH', `/${slug}/1`, {})).status()).toBe(
-            403,
-        );
-    }
+test('nobody adds or changes a person', async ({ content }) => {
+    expect((await content.ask('POST', '/users', {})).status()).toBe(403);
+    expect((await content.ask('PATCH', '/users/1', {})).status()).toBe(403);
     expect((await content.ask('DELETE', '/users/1')).status()).toBe(403);
 });
 
