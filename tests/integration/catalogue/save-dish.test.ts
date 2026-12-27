@@ -14,6 +14,7 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { DishUnit, TermKind } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
+import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -75,7 +76,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('a new dish', () => {
@@ -92,10 +93,10 @@ describe('a new dish', () => {
             filters: { id },
         });
         expect(data[0]).toMatchObject({
-            sales_channels: [expect.anything()],
-            shipping_profile: expect.anything(),
+            sales_channels: [like.anything()],
+            shipping_profile: like.anything(),
             status: ProductStatus.DRAFT,
-            variants: [expect.anything()],
+            variants: [like.anything()],
         });
     });
 
@@ -166,7 +167,7 @@ describe('saving a dish', () => {
         expect(content).toMatchObject(rest);
         expect(details).toMatchObject({
             ...wanted,
-            allergens_checked_at: expect.any(String),
+            allergens_checked_at: like.any(String),
             allergens_checked_by: owner.id,
         });
         expect(result.isPreorderWithoutStock).toBe(true);
@@ -369,14 +370,14 @@ describe('the addresses', () => {
         const path = `/admin/products/${productId}`;
         const status = ProductStatus.PUBLISHED;
         expect(await asOwner('POST', path, { status })).toMatchObject({
-            answer: { message: expect.stringContaining('een btw-tarief') },
+            answer: { message: like.stringContaining('een btw-tarief') },
             status: 400,
         });
         const id = await makeDish();
         expect(
             await asOwner('POST', `/admin/products/${id}`, { status }),
         ).toMatchObject({
-            answer: { message: expect.stringContaining('allergenen') },
+            answer: { message: like.stringContaining('allergenen') },
             status: 400,
         });
         expect(
@@ -425,7 +426,7 @@ describe('the addresses', () => {
         });
         const path = `/admin/products/${id}`;
         expect(await asOwner('DELETE', path)).toMatchObject({
-            answer: { message: expect.stringContaining('Verzonnen gerecht') },
+            answer: { message: like.stringContaining('Verzonnen gerecht') },
             status: 400,
         });
         await packages.deletePackageItems([item.id]);

@@ -67,7 +67,7 @@ beforeAll(async () => {
     points = shop.scope.resolve<PointsService>(POINTS_MODULE);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('checkOrderPoints', () => {
     it('repairs a lost pickup, and started twice gives the same', async () => {

@@ -32,6 +32,7 @@ import {
     SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
+import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -311,7 +312,7 @@ describe('putting a step back', () => {
         expect(order.toCollectCents).toBe(order.amounts.total.netCents);
         expect(order.notes.at(-1)).toMatchObject({
             person: { name: noor.name },
-            text: expect.stringContaining('Verkeerde knop'),
+            text: like.stringContaining('Verkeerde knop'),
         });
         expect(await problemOf(correct(orderId, body))).toMatchObject({
             code: ProblemCode.AlreadyDone,

@@ -13,6 +13,7 @@ import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalog
 import { ProblemCode, ShopProblem } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
+import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -81,7 +82,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('a dish that is off until tomorrow', () => {
@@ -91,7 +92,7 @@ describe('a dish that is off until tomorrow', () => {
         const midnight = nextMidnight(new Date());
         expect(await readItem(id)).toMatchObject({
             offBy: staff.name,
-            offSince: expect.any(String),
+            offSince: like.any(String),
             offUntil: midnight.toISOString(),
             state: OffUntilTomorrow,
         });
@@ -127,9 +128,9 @@ describe('a dish that is off until tomorrow', () => {
         emit.mockClear();
         await returnAvailability(shop.scope, midnight);
         expect(emit).toHaveBeenCalledWith(
-            expect.objectContaining({
-                data: expect.objectContaining({
-                    dishIds: expect.arrayContaining([id]),
+            like.objectContaining({
+                data: like.objectContaining({
+                    dishIds: like.arrayContaining([id]),
                 }),
             }),
         );
@@ -171,7 +172,7 @@ describe('a choice', () => {
         expect(await isChoiceOn(one, choiceId)).toBe(false);
         expect(await isChoiceOn(other, choiceId)).toBe(true);
         expect((await readAvailability(shop.scope)).off).toContainEqual(
-            expect.objectContaining({ id: rowId, state: OffUntilTomorrow }),
+            like.objectContaining({ id: rowId, state: OffUntilTomorrow }),
         );
 
         await returnAvailability(shop.scope, nextMidnight(new Date()));
@@ -202,7 +203,7 @@ describe('two people with the same button', () => {
             {
                 code: ProblemCode.AlreadyDone,
                 values: {
-                    at: expect.any(String),
+                    at: like.any(String),
                     person: staff.name,
                     state: Off,
                 },
@@ -272,7 +273,7 @@ describe('the address', () => {
             ProblemCode.AlreadyDone,
         );
         expect((await asStaff('GET', path)).answer).toMatchObject({
-            off: expect.arrayContaining([expect.objectContaining({ id })]),
+            off: like.arrayContaining([like.objectContaining({ id })]),
         });
     });
 });

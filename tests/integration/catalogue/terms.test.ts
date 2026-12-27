@@ -19,6 +19,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { Role } from '@minomarkt/shared/values/people';
+import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -104,7 +105,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('saving a term', () => {
@@ -118,7 +119,7 @@ describe('saving a term', () => {
         });
         await expect(
             make(term('Melk', address), TermKind.Ingredient),
-        ).resolves.toEqual(expect.any(String));
+        ).resolves.toEqual(like.any(String));
     });
 
     it('sends one event when the address changes, else none', async () => {
@@ -235,7 +236,7 @@ describe('the addresses', () => {
         const asOwner = await signIn(shop, Role.Owner);
         expect((await asOwner('POST', path, body)).status).toBe(200);
         expect(await asOwner('GET', path)).toMatchObject({
-            answer: { terms: expect.any(Array) },
+            answer: { terms: like.any(Array) },
             status: 200,
         });
     });

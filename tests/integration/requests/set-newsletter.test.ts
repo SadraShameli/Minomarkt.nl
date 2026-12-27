@@ -20,6 +20,7 @@ import {
     OutsideCopyService,
     SettingGroup,
 } from '@minomarkt/shared/values/staff-actions';
+import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -114,7 +115,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('the switch in the account', () => {
@@ -123,7 +124,7 @@ describe('the switch in the account', () => {
         expect(await set(id, true)).toBe('on');
         expect(await profileOf(id)).toMatchObject({
             newsletter_consent: true,
-            newsletter_consent_at: expect.any(Date),
+            newsletter_consent_at: like.any(Date),
         });
     });
 

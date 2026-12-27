@@ -20,6 +20,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
+import { like } from '@minomarkt/tests/like';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -80,7 +81,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('an exported file', () => {
@@ -152,7 +153,7 @@ describe('looking at a file', () => {
             file: `Id;Status\n${id};Online\n`,
         });
         expect(rows[0]).toMatchObject({
-            notes: [expect.stringContaining('allergenen')],
+            notes: [like.stringContaining('allergenen')],
             result: ImportResult.Changed,
         });
     });
@@ -209,7 +210,7 @@ describe('importing', () => {
         const typed = await lookAtImport(shop.scope, { file: fileWith('15') });
         expect(typed.rows[0]).toMatchObject({
             changes: [{ column: 'Voorraad', from: '7', to: '15' }],
-            notes: [expect.stringContaining('was 10')],
+            notes: [like.stringContaining('was 10')],
             result: ImportResult.Changed,
         });
     });
@@ -307,7 +308,7 @@ describe('the addresses', () => {
         });
         expect(status).toBe(200);
         expect(answer).toMatchObject({
-            key: expect.any(String),
+            key: like.any(String),
             rows: [{ dishId: id, result: ImportResult.Changed }],
         });
         const { key } = await lookAtImport(shop.scope, { file });

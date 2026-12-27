@@ -50,7 +50,7 @@ beforeAll(async () => {
     member = await makeStaff(shop.scope, Role.Staff);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 beforeEach(async () => {
     number += 1;

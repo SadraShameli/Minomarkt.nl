@@ -51,7 +51,7 @@ beforeAll(async () => {
     owner = await makeStaff(shop.scope);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 beforeEach(async () => {
     customerId = await newCustomer();

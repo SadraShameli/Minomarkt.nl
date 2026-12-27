@@ -126,7 +126,7 @@ afterEach(() => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('Brevo after a pickup', () => {
