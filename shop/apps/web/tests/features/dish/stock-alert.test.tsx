@@ -53,6 +53,10 @@ it('asks for a good address first', async () => {
     showForm();
     send('geen adres');
     await screen.findByText('Vul een geldig e-mailadres in.');
+    expect(screen.getByRole('alert').className).toContain('text-primary-800');
+    expect(screen.getByRole('alert').className).not.toContain(
+        'text-primary-700',
+    );
     expect(submitStockAlert).not.toHaveBeenCalled();
 });
 
