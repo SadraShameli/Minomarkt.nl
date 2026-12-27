@@ -51,12 +51,12 @@ export const JOB_MESSAGES = {
 export interface Job {
     readonly attempt: number;
     readonly fingerprint: string | null;
-    readonly leaseHash: string | null;
-    readonly leaseUntil: Date | null;
+    readonly lease_hash: string | null;
+    readonly lease_until: Date | null;
     readonly message: string;
-    readonly printerNumber: string;
+    readonly printer_number: string;
     readonly state: JobState;
-    readonly stationId: string | null;
+    readonly station_id: string | null;
 }
 
 export interface JobEvent {
@@ -157,8 +157,8 @@ function leaseFrom(now: Date): Date {
     return new Date(now.getTime() + LEASE_SECONDS * 1000);
 }
 
-function isOver({ leaseUntil }: Job, now: Date): boolean {
-    return leaseUntil === null || leaseUntil <= now;
+function isOver({ lease_until }: Job, now: Date): boolean {
+    return lease_until === null || lease_until <= now;
 }
 
 function isOutdated(
@@ -168,7 +168,7 @@ function isOutdated(
     return (
         job.state === JobState.Queued &&
         (job.fingerprint !== wanted.fingerprint ||
-            job.stationId !== wanted.stationId)
+            job.station_id !== wanted.stationId)
     );
 }
 
@@ -194,7 +194,7 @@ export function release(
         return refuse(JobRefusal.CheckPrinter);
     }
     const isRetry = job.attempt > 0;
-    if (isRetry && stationId !== job.stationId) {
+    if (isRetry && stationId !== job.station_id) {
         return refuse(JobRefusal.OtherPrinter);
     }
     return record(
@@ -204,10 +204,10 @@ export function release(
         isRetry ? JOB_MESSAGES.releasedAgain : JOB_MESSAGES.released,
         {
             fingerprint,
-            leaseHash: null,
-            leaseUntil: null,
-            printerNumber: '',
-            stationId,
+            lease_hash: null,
+            lease_until: null,
+            printer_number: '',
+            station_id: stationId,
         },
     );
 }
@@ -219,7 +219,7 @@ export function reject(
 ): JobStep {
     return job.state === JobState.Queued || job.state === JobState.Claimed
         ? record(job, JobState.Failed, now, message, {
-              leaseUntil: null,
+              lease_until: null,
           })
         : refuse(JobRefusal.Changed);
 }
@@ -255,8 +255,8 @@ export function claim(
     return record(job, JobState.Claimed, now, JOB_MESSAGES.claimed, {
         attempt: job.attempt + 1,
         fingerprint,
-        leaseHash,
-        leaseUntil: leaseFrom(now),
+        lease_hash: leaseHash,
+        lease_until: leaseFrom(now),
     });
 }
 
@@ -264,8 +264,8 @@ export function authorize(
     job: Job,
     lease: { readonly attempt: number; readonly leaseHash: string },
 ): JobRefusal | null {
-    return job.leaseHash !== null &&
-        job.leaseHash === lease.leaseHash &&
+    return job.lease_hash !== null &&
+        job.lease_hash === lease.leaseHash &&
         job.attempt === lease.attempt
         ? null
         : JobRefusal.LeaseInvalid;
@@ -274,7 +274,7 @@ export function authorize(
 export function begin(job: Job, now: Date): JobStep {
     return job.state === JobState.Claimed && !isOver(job, now)
         ? record(job, JobState.Submitting, now, JOB_MESSAGES.begun, {
-              leaseUntil: leaseFrom(now),
+              lease_until: leaseFrom(now),
           })
         : refuse(JobRefusal.Changed);
 }
@@ -284,7 +284,7 @@ export function extend(job: Job, now: Date): JobStep {
         ? {
               ok: true,
               event: null,
-              job: { ...job, leaseUntil: leaseFrom(now) },
+              job: { ...job, lease_until: leaseFrom(now) },
           }
         : refuse(JobRefusal.Changed);
 }
@@ -306,13 +306,16 @@ export function finish(
     if (!RESULTS.has(state)) {
         return refuse(JobRefusal.Changed);
     }
-    if (job.state === state && job.printerNumber === printerNumber) {
+    if (job.state === state && job.printer_number === printerNumber) {
         return { ok: true, event: null, job };
     }
     const wasNotSent =
         state === JobState.Submitted && job.state === JobState.Claimed;
     return WAITS_FOR_RESULT.has(job.state) && !wasNotSent
-        ? record(job, state, now, message, { leaseUntil: null, printerNumber })
+        ? record(job, state, now, message, {
+              lease_until: null,
+              printer_number: printerNumber,
+          })
         : refuse(JobRefusal.Changed);
 }
 
@@ -327,7 +330,7 @@ export function expire(job: Job, now: Date): JobStep {
             : JobState.Failed,
         now,
         JOB_MESSAGES.timeOver,
-        { leaseUntil: null },
+        { lease_until: null },
     );
 }
 
