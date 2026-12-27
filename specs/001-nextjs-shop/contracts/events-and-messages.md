@@ -37,7 +37,7 @@ A listener may be started twice. It must give the same result: by a unique key, 
 
 Medusa's bus on Redis tries an event **once** when nothing else is set: one fault in a listener then loses the work for good, and Medusa only writes a warning (read in `event-bus-redis.js`, `buildEvents`: `attempts: 1`). So there are two nets:
 
-1. The lead sets `jobOptions` on the bus (L009): 5 attempts, with a wait that doubles from 5 seconds. Medusa then starts only the listeners that failed, and passes over the ones that were ready (read in the same file).
+1. `jobOptions` on the bus: 5 attempts, with a wait that doubles from 5 seconds. Medusa then starts only the listeners that failed, and passes over the ones that were ready (read in the same file).
 2. For every event below a job finds what is still missing afterwards, also when Redis was emptied. It looks back at least 3 days unless another time stands there, leaves everything from before the switch alone, and uses the same unique key, so nothing goes out twice.
 
 | Event and work | Found by | Part |
@@ -98,7 +98,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 
 ### Every message
 
-"P" is the part that queues it. The text, the moment, the conditions and the start value per kind are in the plan of P20, which makes every template. "Key" is the end of the key above.
+"P" is the part that queues it. The text, the moment, the conditions and the start value per kind stand in `packages/emails/src/messages`. "Key" is the end of the key above.
 
 | `MessageKind` | To | Key | P |
 | --- | --- | --- | --- |
@@ -243,6 +243,6 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | `order_placed`, `purchase` | Medusa's Analytics Module, server side, only as the cookie choice on the order allows | `outside_copy` with order and event |
 | Algolia clicks and orders | Site and Medusa, only after consent | Same |
 
-A part never talks to Tag Manager itself. It calls the typed functions of `features/measuring` (P26), which use the function `measure` of P05; see [between-parts.md](between-parts.md#calls-to-a-part-that-is-not-merged-yet).
+A part never talks to Tag Manager itself. It calls the typed functions of `features/measuring` (P26), which use the function `measure`.
 
 A page with a private link in its address loads no measuring at all, and is opened and left with a full load of the page (`openPrivatePage`). **One exception:** Google customer reviews asks its question on the private order page, only after a yes to marketing and only when the key is out of the address bar. P13 keeps the page working without the key in the address.

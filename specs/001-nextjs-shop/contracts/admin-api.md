@@ -10,7 +10,7 @@
 
 ## Closed unless on the list
 
-A middleware refuses every address that is not in the table `ADMIN_RULES`: method, address, role, and what happens. A new address of a Medusa update or plugin is therefore closed until someone adds it. Each part has one file with its rows in `api/rules/`; the full table of Medusa's own addresses is in the plan of P03.
+A middleware refuses every address that is not in the table `ADMIN_RULES`: method, address, role, and what happens. A new address of a Medusa update or plugin is therefore closed until someone adds it. Each part has one file with its rows in `api/rules/`; those of Medusa's own addresses stand there too.
 
 | Medusa's own addresses | Staff | Owner |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 
 "Replaced" means that our own route stands on the same address. **It starts nothing without our confirmation**: without a code it answers `needs_confirmation` with a text that points to our button. Medusa's own buttons for it are hidden for both roles. So M11 holds, also for someone who calls the address by hand.
 
-Buttons and menu items that a role may not use are hidden in the dashboard; hiding is never the protection. Medusa stores one default layout per page and not per role, so P03 answers `GET /admin/layouts/:zone/configuration` itself with one layout per role, and refuses to save another. On the order page the ten sections of Medusa that the plan of P16 names are hidden for both roles.
+Buttons and menu items that a role may not use are hidden in the dashboard; hiding is never the protection. Medusa stores one default layout per page and not per role, so P03 answers `GET /admin/layouts/:zone/configuration` itself with one layout per role, and refuses to save another. On the order page the ten sections of Medusa that [P16](../../016-staff-orders/spec.md#hiding-medusas-sections) names are hidden for both roles.
 
 ## Staff actions
 
@@ -51,7 +51,6 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Switch a dish or choice on or off | `availability.set` | Staff | No | `POST /availability` | `set-availability` | Yes | P10 |
 | Empty the caches | `system.refresh` | Owner | Yes | `POST /system/refresh` | `refresh-site` | Yes | P28 |
-| Restart the programs, for a key that counts only then | `system.restart` | Owner | Yes | `POST /system/restart` | `restart` | No | P28 |
 | Run one job once, also while all jobs are stopped | `job.run` | Owner | Yes | None: the command `jobs run` | None | No | P28 |
 | Refresh the Telegram command list | `telegram.commands` | Owner | No | `POST /telegram/commands` | `telegram-setup` | Yes | P17 |
 | Refresh the Telegram connection | `telegram.connect` | Owner | No | `POST /telegram/connect` | `telegram-setup` | Yes | P17 |
@@ -133,7 +132,6 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /figures` | Sales figures. Staff get today only; `periodAllowed` refuses every other period with `not_allowed` | Staff | P19 |
 | `GET /figures/requests/:name` | Points, deposits, preorders, reviews or `search-words` | Staff; points and search words: owner | P19 |
 | `GET /figures/file?id=` | A report file or order export that was made in the background, only for the person who asked for it, for 24 hours | Staff; the order export: owner | P19 |
-| `GET /speed`, `/speed/:id/file` | The measurements of slow pages with number and size, and what runs now; one as a file | Owner | P28 |
 | `GET /tax`, `/tax/mollie`, `/tax/rates` | Tax report, comparison with Mollie, percentages with their start | Owner | P19 |
 | `POST /people/find` | People by words, one person, or what is kept about an address. View, also for a search: without the words, once per 10 minutes as in Telegram | Staff | P21 |
 | `GET /people/requests`, `/points`, `/reviews` | Privacy requests, points per customer, reviews. View | Staff | P21 |
@@ -145,7 +143,6 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `POST /staff/email/confirm` | A new address of oneself counts, with the code of the mail; for the page `/app/verify` | Staff | P28 |
 | `GET /telegram/chats`, `POST /telegram/chats` | The chats of the bots; saving them is `settings.change` | Owner | P28 |
 | `GET`, `POST` and `DELETE` of Medusa's own `/admin/invites`, `POST` and `DELETE /admin/users/:id` | Run the workflows of staff. An invitation is given without its token; an invitation from Medusa's own screen makes a staff member with the role `staff` | Owner | P28 |
-| `GET /system/restart` | How far the restart of the programs is | Owner | P28 |
 | `GET /status` | Jobs, Telegram, printer, connections, messages. Staff get only the messages that keep failing | Staff | P28 |
 
 ### Catalogue
@@ -190,7 +187,7 @@ Own pages (`src/admin/routes`) and widgets (`src/admin/widgets`), only with Medu
 | Klantgegevens | Find, download, erase | Staff | P21 |
 | Instellingen | Every group of settings, including opening hours, with earlier versions | Owner | P28 |
 | Medewerkers, Logboek | Staff, action log | Owner | P28 |
-| Status | Jobs and connections; messages that keep failing; the block "Snelheidsmeting" | Owner; staff: only the messages. Trying again: owner | P28 |
+| Status | Jobs and connections; messages that keep failing | Owner; staff: only the messages. Trying again: owner | P28 |
 | Inhoud | Hands the owner over to Payload | Owner | P03 |
 
 ### Widgets
@@ -222,6 +219,6 @@ New orders reach the open dashboard and the board through one live connection, `
 
 - One address for messages from Telegram, on the shop's own domain, proven with Telegram's secret header. The message is saved in `telegram_update` before the answer 200.
 - A message counts only from a `staff_account` that is on, in a `telegram_chat` that is on. Anything else gets no answer and one line in the log, except a stranger in a private chat, who gets only their own Telegram number.
-- The 33 commands of the inventory keep their names, texts and roles. Each command only reads through the shared functions in [between-parts.md](between-parts.md#shared-read-functions), and changes only through the workflows above.
+- The 33 commands of the inventory keep their names, texts and roles. Each command only reads through the reading functions in `workflows/<group>/read/`, and changes only through the workflows above.
 - A button carries an action, a subject and a short code, made with grammY's own `InlineKeyboard`. A button on a card of the old shop has another form; it gets one answer that points to the current order (FR-037).
 - Forms in several steps use grammY's conversations, with their state in `telegram_session`, so a restart loses nothing.

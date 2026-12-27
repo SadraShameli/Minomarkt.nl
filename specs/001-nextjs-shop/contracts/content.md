@@ -16,7 +16,7 @@
 
 `apps/web/src/server/` holds the only two doors: `shop.ts` (Medusa, with the site key) and `content.ts` (Payload's own functions in the same process). Pages and actions use only these. Both use the cache names below. `session.ts` is the only file that writes the cookie of a signed-in customer. All three are P06's.
 
-Medusa reads from the site only through the internal addresses in [between-parts.md](between-parts.md#internal-addresses): photos, page records for the search, and the categories of the menu page (`GET /internal/menu-book`, P27).
+Medusa reads from the site only through the internal addresses in [machine-addresses.md](machine-addresses.md#internal-addresses): photos, page records for the search, and the categories of the menu page (`GET /internal/menu-book`, P27).
 
 | Cache name | Cleared by |
 | --- | --- |
@@ -43,7 +43,7 @@ Owners edit everything. Staff have no rights in Payload, because the inventory g
 | --- | --- | --- |
 | Draft and publish | Medusa's product status | Payload |
 | Planned | `publish_at` with the job `publish-planned` | Payload's planned publishing. Its clock starts with the first question to Payload after a restart |
-| Earlier versions | `catalogue_version` | Payload's versions. A replaced photo is kept 90 days in the private collection `earlier-photos`; "Vorige foto terugzetten" puts it back everywhere |
+| Earlier versions | `catalogue_version` | Payload's versions. A photo has no earlier version (C63) |
 | Preview | The site's preview mode, with a signed code for one dish that works for one hour. `GET /dishes/:address` and `/packages/:address` take that code | Payload's live preview, for pages, articles, questions and menus |
 
 ## Page blocks
@@ -56,7 +56,7 @@ One folder per block in `apps/web/src/blocks/<name>/`, with the fields (`config.
 | Screen blocks | Product overview, Cart, Checkout, Account dashboard, Welcome offer and Menu board. Such a block gets the whole page and shows the other blocks of that page itself |
 | Known pages | Home, shop, about, contact, catering, articles, menu and the legal pages have a view in `src/views/<name>/` (P23) that places their blocks. Other pages show each block in its plain look |
 | Name | The slug of a block is the name of its folder, also in `address.ts`, which gives `cart`, `afrekenen` and `account` only to a page with the block `cart`, `checkout` or `account-dashboard` |
-| Fields | Every field that today's code has counts, also where the inventory does not name it. The list per block is in the plan of the part that makes it. Every block has "Anchor" |
+| Fields | Every field that today's code has counts, also where the inventory does not name it. The list per block is its `config.ts`. Every block has "Anchor" |
 | Large photos | Up to 20 MB. They go to `/api/media`, which `proxy.ts` does not touch ([machine-addresses.md](machine-addresses.md#addresses-for-visitors)) |
 | Adding a block, global, plugin or menu design | One file in its folder. `make-lists.ts` of P06 reads the folders and writes the lists before the local start, the image build and the type check |
 
@@ -73,4 +73,4 @@ One folder per block in `apps/web/src/blocks/<name>/`, with the fields (`config.
 
 The texts of the privacy and cookie page are written by P29, the cookie notice and the cookie list by P26. All say "je".
 
-Payload's migrations are made once by the lead, when all fields are merged. Locally Payload changes the tables itself.
+Payload never changes a table by itself (`push` is off), also not locally. After every change of a field: `payload migrate:create <name>` in `apps/web`, and commit its files.

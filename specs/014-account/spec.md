@@ -1,6 +1,4 @@
-# Feature Specification: P14 Account
-
-**Part**: P14 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [spec.md](../001-nextjs-shop/spec.md), story 4 | **Date**: 2026-12-26
+# P14 Account
 
 This file says what the part does, every state and every text. It points to the overall spec and changes no rule of it. Dutch texts are today's texts, unless "new" stands next to them. `<telefoon>` and `<adres>` are filled in from the settings or the customer.
 
@@ -11,20 +9,6 @@ This file says what the part does, every state and every text. It points to the 
 **For guests:** order again from the private order page and from a mail, without an account.
 
 **For staff:** nothing directly. Staff see and correct customers in the dashboard (P21).
-
-## Its lines from coverage.md
-
-| Line | What this part finishes |
-| --- | --- |
-| FR-028 | Every way to sign in, connecting Google, resetting a password, changing the address with undo |
-| FR-029 | Orders, details, addresses, messages, points, saved dishes, ordering again, adding guest orders |
-| Passwords | Every old password works once more and is then saved in the new way |
-| Address by postcode | Off without a key: the form does not search and says nothing about it (C45). Works again, once the key is there |
-| Account dashboard | The page block with Heading and Intro tekst |
-| Address of a customer | All fields of an address |
-| Preferred pickup time in the account, chosen beforehand at the checkout | Choosing and storing it, and giving it to the checkout. The checkout (P13) selects it |
-
-Others finish lines that this part helps with: limits (P03), mail texts (P20), events `login` and `sign_up` (P26), points rules (P21), finding and erasing (P21), Brevo (P22), old addresses (P25), moving customers (P30).
 
 ## Scenarios
 
@@ -262,12 +246,57 @@ New mails keep the names `mino_auth`, `mino_email_link` and `mino_email_undo`, s
 - An order again while the cart is full: what fits is added, the rest is named with the limit.
 - Two forms open with an old and a new default address: the last one saved counts, and exactly one default is left.
 
-## Needs from others
+## Every sign-in way: what Medusa does, what is ours
 
-P02 (modules `people` and `points`, cart workflows), P03 (`requireCustomer`, limits, settings), P04 (`queueMessage`), P05 (theme, shadcn, frame of a page), P06 (`server/shop.ts`, blocks). Side by side, through an `index.ts`: P11, P12, P13, P18, P21, P22.
+Read on 26 December 2026 in the published packages `@medusajs/medusa`, `auth`, `auth-emailpass`, `auth-google`, `core-flows` and `framework`, all 2.25.5. Nothing was run.
 
-## Success
+| Way | Medusa 2.25.5 does this itself | Ours, and why |
+| --- | --- | --- |
+| Password | Provider `emailpass`: scrypt hash, one answer for "unknown address" and "wrong password", equal time for both | The limits "Login ip" and "Login user": Medusa counts nothing here. Making the address small letters without spaces: the provider looks it up exactly as typed. Then our own token |
+| Old password | Nothing | Provider `old-password`: checks the one old kind (`$wp`: SHA-384 with key `wp-sha384`, in base64, then bcrypt) without a package: Bun's own crypto makes the SHA-384, `$wp` goes off the front, and `Bun.password.verify` checks the bcrypt hash that is left, `$2y$`. Read in the source of 1.5.0: `PasswordObject.rs` takes everything that starts with `$2` for bcrypt, and `pwhash.rs` says that the check ignores the letter behind it (`$2a`, `$2b`, `$2x`, `$2y`). The text it gets is always 64 signs, below the 72 that bcrypt reads. Spaces are taken off both ends first, as WordPress did. A provider can only write identities of its own name, so the workflow `sign-in-with-password` saves the new `emailpass` hash and then deletes the old identity |
+| Link by email | Nothing for signing in. Its verification codes need an identity that already exists, and there is none for a new visitor. The official `phone-auth` example keeps its code as a signed text in the identity and does not stop two uses at the same moment | `one_time_link` with kind `sign_in`: hash of the code, 15 minutes, used once by one update that only one request can win. Provider `sign-in-link` only finds or makes the identity of an address after the link was used. Asked through Medusa's own address it always refuses |
+| Google | Provider `google`: address to go to, state that works once, exchange of the code, check of signature, receiver and "email verified". Workflow `validateAuthCallbackWorkflow` | Medusa's state is not tied to the browser, so somebody could finish a sign-in that another browser started. The site keeps the state in a cookie and compares it. Medusa makes a separate identity per way and refuses a second account with the same address, so linking is ours. The return address is always our own fixed one; `callback_url` from outside is never passed on |
+| Connect and disconnect Google | `setAuthAppMetadataWorkflow` puts a customer on an identity; `deleteAuthIdentities` removes one | The rules: who may connect, and what happens when that Google account belongs to somebody else |
+| New account | `createCustomerAccountWorkflow`: makes the customer, checks that the address is that of the identity, refuses a second account | Making `customer_profile` and noting the confirmed address |
+| Forgotten or first password | Reset only for an address that already has an `emailpass` identity. Fixed at 15 minutes. For any other address it does nothing and still answers 201 | `one_time_link` with kind `set_password`, 24 hours as today. Customers who came by link, by Google or with an old password have no `emailpass` identity, so Medusa's reset would never reach them. One way for everybody |
+| Change of password | `updateProvider` of the auth module saves the new hash | Asking the current password, and signing out the other devices |
+| Change of email address | `updateCustomersWorkflow` accepts `email` (read in its types). Only the store address `POST /store/customers/me` has no field for it | `email_change` and `email_undo` links around that workflow; customer and `emailpass` identity change together, under a lock on the address |
+| Signing out everywhere | Only for server sessions, and only after a password change. A token in a cookie stays valid until it ends: `authenticate` does not compare it with the change | A moment per customer, `sessions_valid_after`, the same idea as P03 has for staff. A token made before it is refused |
+| Second step | Built in | Not used for customers; only staff need it |
 
-- The scenarios above are browser tests or unit tests, named in [tasks.md](tasks.md), and pass in the final round.
-- Every screen works with a keyboard and a screen reader, at 320 pixels wide and with text twice as large.
-- Nothing red, and no text without "je".
+## One door for all ways
+
+Every way ends in the workflow `finish-sign-in`. So the limits, the linking and the token exist once. The site calls our own addresses under `/store/shop/account`. They use Medusa's auth module, its providers and its workflows inside Medusa. Medusa's own `/auth/customer/*` and `/auth/verification/*` stay closed for customers, so no token goes around the limits.
+
+`finish-sign-in` does this, with a lock on the address:
+
+1. The identity already has a customer: go on.
+2. It has none, and an account with this **confirmed** address exists: put that customer on the identity.
+3. It has none, and an account exists whose address was **never confirmed**: Google does not sign in. The visitor reads "Er is al een account met dit e-mailadres. Log in met een link per e-mail, dan koppel je Google daarna bij je gegevens." This stops somebody who once made an account with another person's address from keeping a way in. A sign-in link proves the address, so it does sign in, and notes the address as confirmed.
+4. There is no account: `createCustomerAccountWorkflow`, with the limit "Register ip".
+5. Note the confirmed address, except after signing in with a password. Choosing a password through a link notes it too, because the link came by mail.
+6. Make the token and return it with its end.
+
+**A password or Google account from before the address was proven.** Only the step `confirm-address` (`workflows/account/confirmed-address.ts`) writes that an address is confirmed. When that is the first time, the same step removes the password, also one from the old shop, and ends every session. Every proof uses it: a link to sign in, a sign-in with Google, a link for earlier orders, a link for a password, and a change of address and its undo. A change of address counts as the first time only when the old address was never confirmed either. So somebody who once made an account with another person's address keeps no way in. `SignedInByLink`, `GoogleFinished` and `EmailChanged` then hold `passwordCode`, a link of the kind `set_password` that is not mailed: the site keeps it in the cookie and opens the page for a new password. It does not matter whether the password was made here or in the old shop. An account of the old shop that has a password or a Google connection counts as never confirmed, also when the old shop had confirmed the address: confirming there took no way in away. A Google account goes at the same moment, wherever it was connected, because its owner need not be the owner of the address. It stays only when the address that Google confirmed at the connection is the address of the account. Removing only Google gives no `passwordCode`. A `set_password` link proves the address too, so it removes the same. `addedOrders` tells how many earlier orders a `claim_orders` link added.
+
+## Own components, and why
+
+| Own component | Reason |
+| --- | --- |
+| `PointsPizza` | The drawing with ten slices that shows the points. shadcn's Progress is a bar. It is part of today's design, and has the role and values of a progress bar |
+| `AccountNavigationMarker` | The dark shape that glides to the chosen link. Motion's `layoutId` moves it |
+| `OrderTitle` | Shows as many dish names as fit on two lines, in CSS. No component does this |
+
+shadcn's component list (65 parts) was read on 26 December 2026.
+
+## Own code, and why
+
+| Own code | Reason |
+| --- | --- |
+| Own routes around the auth module | Medusa's routes have no limits, no old password, no linking and one length of token for everybody |
+| `old-password` | Nobody else reads WordPress' newest hash; the checked packages are for older kinds |
+| `sign-in-link` and links | Medusa has none; the example is a pattern for a text message with a code |
+| Email change with undo | Medusa's `updateCustomersWorkflow` changes the address of the customer and is used. Confirming in the new mailbox, the sign-in identity that must follow, and "this was not me" are not in it |
+| `sessions_valid_after` for customers | Medusa does not end a token before its time |
+| `order-again`, `claim-orders` | The shop's own rules on packages, choices and points |
+| Client for Postcode.eu | One request; a package would be larger than the code |

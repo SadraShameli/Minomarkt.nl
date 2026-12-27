@@ -1,26 +1,10 @@
-# Part Specification: P17 Telegram
-
-**Part**: P17 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Created**: 2026-12-26 | **Status**: Written, not reviewed
-
-**Overall**: [spec.md](../001-nextjs-shop/spec.md), stories 2, 6 and 8 | **Contract**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), "Telegram" | **Constraints**: C1, C2, C14, C19, C27, C33
+# P17 Telegram
 
 ## What this part does
 
 Staff do in Telegram everything they can do there today, with the same rules as the dashboard. Each order has one card per chat that updates itself. Staff get an alert for each case in the inventory. The names, texts and roles of the 33 commands stay.
 
 This part shows and starts. It owns no rule about money, stock, pickup times or points: it reads through the same functions as the dashboard and changes only through the workflows of [workflows.md](../001-nextjs-shop/contracts/workflows.md).
-
-## Lines of this part
-
-From [coverage.md](../001-nextjs-shop/coverage.md):
-
-- Requirements: FR-037, FR-038.
-- Staff actions: "Refresh the Telegram command list", "Refresh the Telegram connection".
-- Telegram commands: all 33.
-- Background work: "Alert 60 minutes before pickup, and when an order is overdue".
-- Alerts to staff: all 17 lines.
-
-Settings for Telegram belong to P28, the sign-in rules to P03, sending and trying again to P04. The content of the reports belongs to P19.
 
 ## Words
 
@@ -89,7 +73,7 @@ Every text of today stands in `src/Admin/Interaction`, `src/Admin/Screen`, `src/
 
 ## The commands
 
-"Role" is the lowest role. "Reads" and "starts" name the function or workflow; where it lives is in [plan.md](plan.md). A dash in a cell of "Confirm" means that nothing is asked.
+"Role" is the lowest role. "Reads" and "starts" name the function or workflow. A dash in a cell of "Confirm" means that nothing is asked.
 
 ### Orders
 
@@ -207,7 +191,7 @@ Putting a step back and one step for several orders, besides "Opgehaald", are in
 
 ## The alerts
 
-Each alert is sent once per event, to every chat that is on, when that alert is switched on for the chat ([start values](../020-messages/plan.md#alerts-to-staff)). It names the order or dish, what happened and what to do. "Sound" means a normal notification.
+Each alert is sent once per event, to every chat that is on, when that alert is switched on for the chat ([start values](../001-nextjs-shop/contracts/events-and-messages.md#alerts-to-staff)). It names the order or dish, what happened and what to do. "Sound" means a normal notification.
 
 | Line of the inventory | Alert | When | Topic, sound | Text says | Buttons |
 | --- | --- | --- | --- | --- | --- |
@@ -279,13 +263,31 @@ A group with topics gets five, made by the bot: Bestellingen, Meldingen, Rapport
 - An alert or card with a button to a page of the dashboard opens that page after signing in.
 - An amount, date or time typed in another way is accepted as today: `7,50`, `€7.5`, `10%`, `morgen`, `3-10`, `2027-01-03`, `17.30`, `1730`.
 
-## What is different from today, for the owner's list
+## The menu plugin is not used
 
-| Subject | Today | New | Why |
-| --- | --- | --- | --- |
-| Review to approve, failed order, low stock | Only a mail | Also in Telegram | FR-038 and the inventory |
-| New account, opt-out, email put back | Only a mail | Mail at the start; the owner can switch Telegram on | Same |
-| Group gets a new number | Alert asks to change the setting | The shop changes it and says so | Orders keep arriving |
-| Caches | Theme, object, page and CDN cache | The site's cache | The others do not exist any more |
-| Buttons on a card | Stop working after one to two days | Keep working; the order's state decides | A preorder card is often older |
-| `/cijfers` file | PDF and PNG | Also a table | Inventory, "Downloads: image and table file" |
+Read in its type file (1.5.0, `menu.d.ts`, line 590): "Sending the menu is not directly possible via `bot.api.sendMessage`, only via the context object". Our cards, alerts and reports are sent by the worker, without such a context, and open the same screens as the commands. Using the plugin for the commands alone would give two kinds of buttons for one screen. It also writes its own button content (menu, row, column), while [admin-api.md](../001-nextjs-shop/contracts/admin-api.md) fixes action, subject and code. So every button is grammY's own `InlineKeyboard` with one `callback_query` handler.
+
+## Personal data that stays in a chat (FR-071)
+
+Not only cards hold personal data. After 90 days the shop also changes these messages to a short text without personal data. Telegram allows that without a time limit for the bot's own normal messages.
+
+| Message | How it is found again | Period |
+| --- | --- | --- |
+| Order card | `telegram_card` | 90 days after the order ended |
+| Alert with personal data: every message of `CHAT_MESSAGES` with `isProtected` (form request, new account, failed SMS and others) | Its row in `message`: `place` is the id of our `telegram_chat`, `service_number` is Telegram's number of the message. No new storage | 90 days after `sent_at` |
+| Protected screen in someone's own chat (order, customer, request) and a file with personal data | `telegram_session` under `shown:<bot>:<chat>:<message>`, which ends after 90 days. It holds only these three numbers. `deliver.ts` writes it with `rememberShown` | 90 days after it was shown last |
+| Private message in a group | Not kept: Telegram lets it expire by itself | |
+
+`forget-card` does the cards (for one person's orders with `orderIds`, otherwise everything that ended 90 days ago), and the same clean-up runs `forget-messages` for the two others: it edits the text, takes the buttons away, and replaces a file by one without content. Only then is the row of `telegram_session` removed, or `service_number` of the alert emptied, so it is done once. After a new number of a group the old numbers are emptied too: they could belong to another message there. A chat that is gone counts as done; an answer that Telegram is down is tried at the next clean-up.
+
+So the clean-up of P29 removes a row of `telegram_session` by its `expires_at`, never by its age, and leaves rows that start with `shown:` to this part. It keeps `place` and `service_number` of `message` when it empties receiver and content.
+
+## Own code, and why
+
+| Own code | Why |
+| --- | --- |
+| Commands, screens, texts | They are this shop's rules. Searched on npm and GitHub: the Medusa plugins for Telegram have 4 stars or few users |
+| Button content | Buttons sent outside a grammY context; the menu plugin cannot do that |
+| The same text for a card, a screen and the command line | Telegram's HTML has only a few tags; `screen.ts` writes bold, italic, code, fold-out parts and links, and cuts them safely |
+| Card with fingerprint | No library keeps one message per order and chat |
+| Storage for conversations | grammY asks for an adapter; its ready ones bring a second database connection. Ours is three small functions on `telegram_session` |

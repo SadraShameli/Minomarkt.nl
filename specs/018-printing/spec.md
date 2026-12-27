@@ -1,40 +1,10 @@
-# Part P18: Printing and Receipts
+# P18 Printing and Receipts
 
-**Branch**: `nextjs-shop-printing` | **Date**: 2026-12-26 | **Waits for**: P02, P03, P04, P05, P01-T007; per task in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits)
-
-**Overall spec**: [spec.md](../001-nextjs-shop/spec.md), story 2 scenarios 1 and 8 | **Addresses**: [machine-addresses.md](../001-nextjs-shop/contracts/machine-addresses.md) | **Actions and roles**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md)
-
-This file says what staff see and can do. It adds no rule. Where it seems to differ from the files above, those win and this file is corrected.
+What staff see and can do. The rules stand in [money-rules.md](../001-nextjs-shop/money-rules.md) and [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), and those win.
 
 ## What it does
 
 Every order that is received gets one kitchen receipt in a queue. A small program on a computer in the shop, the connector, takes it and prints it on 80 mm or A4. It never prints twice by itself. Staff see the queue on the page "Bonnen". Every order also has a receipt that can be downloaded, a refund has its own, and a company can get an invoice.
-
-## Lines of this part
-
-| From coverage.md | Shown in |
-| --- | --- |
-| FR-043 | Scenarios 1 to 12 |
-| FR-054 | "What is on a receipt", scenarios 17 to 24 |
-| Printing | "Start values" |
-| VAT number of the shop | "Start values", scenario 21 |
-| Print a receipt again | Scenarios 8 and 9 |
-| Download a receipt | Scenario 17 |
-| Pair or withdraw a printer station | Scenarios 13 and 14 |
-| Release, retry or cancel a print job | "Buttons per state", scenarios 2, 6 and 7 |
-| Hold and release | Scenario 2 |
-| automatic release | Scenario 1 |
-| pair and revoke a station | Scenarios 13 and 14 |
-| default printer and paper size | Scenario 15 |
-| station online or not | "The page Bonnen" |
-| preview | "The page Bonnen" |
-| test receipt | Scenario 16 |
-| sound | "The page Bonnen" |
-| retry | Scenarios 6 and 7 |
-| cancel | "Buttons per state" |
-| reprint | Scenarios 8 and 9 |
-| and a check before an uncertain job is tried again | Scenario 7 |
-| The connector's code and the pairing of the computers in the shop | Scenario 12, "The computers in the shop" |
 
 ## Start values
 
@@ -177,6 +147,11 @@ Its start command names a folder of this repository. That folder keeps working a
 | The clock goes back an hour | Times on the receipt are Dutch wall time, the queue counts in UTC |
 | An order of zero euros | Receipt with total €0,00 and VAT €0,00 per rate |
 
-## Not in this part
+## Own code, and why
 
-The text of the receipt mails (P20), Telegram's `/printer` (P17), the command "print" (P28), the settings page (P28), removing old content every night (P29). They use this part's functions.
+| Own code | Why nothing existing does it |
+| --- | --- |
+| Queue and four addresses | The connector must keep working unchanged; Medusa has no printing |
+| Receipt layouts | Dutch, 80 mm and A4, the same as now; Medusa's guide has one PDF layout made with another library |
+| Numbering | Medusa has none; its guide shows the pattern |
+| Page "Bonnen" | Medusa has no such page |

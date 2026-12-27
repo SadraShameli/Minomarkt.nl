@@ -39,7 +39,7 @@
 - [ ] Ready third-party screens are used, not rebuilt. Own site screens come from shadcn: name the block or components for each screen, and the reason for every own component.
 - [ ] Nothing dropped: every inventory line this feature touches is covered.
 - [ ] Money, stock and pickup times: name who owns each amount, reservation and payment state, and what happens on a repeat, a race or an unknown result.
-- [ ] The live shop keeps working: name what customers, orders, points and web addresses go through, and the way back.
+- [ ] The live shop keeps working: name what customers, orders, points and web addresses go through.
 - [ ] Customer data: name what is stored, who can read it and how long it stays; no personal data or secret in the public repository.
 - [ ] One source of truth, typed at every boundary: name the owner of each value and the schema that checks outside data.
 - [ ] The owner's look and words: Dutch copy with "je", current colours, no red, WCAG 2.2 AA.

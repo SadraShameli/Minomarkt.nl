@@ -3,7 +3,7 @@
 Everything Google shows about the business outside the site's own pages, what was changed on
 29 okt 2026, and what is still open. Access and accounts are in `docs/google-access.md`.
 
-The [December direct sales plan](../direct-sales-plan.md) records the current ordering,
+The [December direct sales plan](direct-sales-plan.md) records the current ordering,
 measurement, Business Profile and local listings priorities.
 
 ## Update on 4 November 2026
@@ -21,7 +21,7 @@ See `docs/google-menu-sync.md` for the implementation, setup and verification sc
 On 11 December 2026 the live profile had Catering as primary category (Supermarkt had moved to a
 secondary one at an unrecorded date). The owner approved Afhaalrestaurant as primary the same day
 and it was set through the Business Information API, with Catering moved to the secondary list. The
-store code was empty and is now `minomarkt-alkmaar`. See [the direct sales plan](../direct-sales-plan.md).
+store code was empty and is now `minomarkt-alkmaar`. See [the direct sales plan](direct-sales-plan.md).
 
 Profile: "Mino Markt & Grill Alkmaar", Europaplein 48, verified. Review and interaction
 figures are kept outside the repository. It is managed as minomarkt@gmail.com (`authuser=5` in the owner's
@@ -98,7 +98,7 @@ any survey email; both are in place.
 The Netherlands free local listings add-on ("Gratis lokale vermeldingen") is enabled. On
 15 December 2026, Merchant Center accepted both local inventory records for `minomarkt-alkmaar`
 via the Merchant API. This one-time upload covered products 1417 and 1448. Local listing
-approval and impressions remain unverified. See the [pilot details](../direct-sales-plan.md#merchant-center-pilot).
+approval and impressions remain unverified. See the [pilot details](direct-sales-plan.md#merchant-center-pilot).
 
 ## Search Console
 
@@ -181,18 +181,11 @@ The term descriptions and meta descriptions were not changed.
 | Product meta descriptions: name, short description fitted to 160 characters, pickup call to action | `Metadata::productDescription()`; a custom SmartCrawl title or description still wins |
 | Intro texts of all 17 menu categories rewritten (40 to 70 words, the real products, links to related categories, including the four Google had not found) | term descriptions on production; the old texts are not kept in the repository |
 | Search form with suggestions on the 404 page, so visitors on a dead link can find a dish | `views/404.twig` (PR #37) |
-| `docs/` no longer uploaded with the theme; it was readable at `/wp-content/themes/minomarkt/docs/` | `.github/workflows/deploy-theme.yml` (PR #36) |
-
-GitHub Actions has failed on every merge since PR #31 (billing). Until that is fixed, deploys run
-the workflow steps locally from a clean `release` worktree: `composer install --no-dev
---optimize-autoloader`, `bun install --frozen-lockfile`, `bun run build`, then the workflow's own
-rsync rules (read from the workflow file), a `--checksum` dry run first.
 
 ## Open
 
 - KvK trade name, then the single name appeal (owner).
 - Google Ads billing and a budget, if the owner wants ads.
-- GitHub billing, so merges deploy automatically again.
 - Search Console: no more manual recrawls are needed; check the index table again in two weeks.
 
 ## Measure

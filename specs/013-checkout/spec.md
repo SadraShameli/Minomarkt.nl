@@ -1,6 +1,4 @@
-# Feature Specification: P13 Checkout and Order Page
-
-**Part**: P13 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [spec.md](../001-nextjs-shop/spec.md), story 1 | **Date**: 2026-12-26
+# P13 Checkout and Order Page
 
 This file says what the part does, every state and every text. It points to the overall spec and to [money-rules.md](../001-nextjs-shop/money-rules.md), and changes no rule of them. Dutch texts are today's texts, unless "new" stands next to them. `<telefoon>`, `<tijd>` and such are filled in.
 
@@ -9,25 +7,6 @@ This file says what the part does, every state and every text. It points to the 
 **For customers:** fill in who they are, choose a pickup time and a way to pay, read what they agree to, order and pay. After that a private page shows the order, its progress and the next step, also when paying went wrong. The shop shows whether pickup and the store are open, and until when an order can still be picked up today.
 
 **For staff:** nothing directly. The order they get is complete: a name, a phone number that works, a time that has a place, and a customer who knows that they collect it.
-
-## Its lines from coverage.md
-
-| Line | What this part finishes |
-| --- | --- |
-| FR-007 | Open or closed for pickup and store, with their own hours and closed days, and the last time to order for today |
-| FR-017 | Ordering without account or email; the fields; the confirmation of collecting; what survives a reload |
-| FR-018 | The private page with a text and next step per state, and progress |
-| FR-019 | Days and times that are offered; full times; no times left |
-| FR-020 | Showing the hold and what happens after it. Holding and freeing itself is P02 |
-| FR-021 | The ways to pay of today, on the checkout and when paying again |
-| FR-022 | The last button, the seller's details, the total, the ways to pay and the cooling-off text per kind of dish before ordering. The text about reviews and the "was" price stand on P11's pages and are checked here |
-| SC-001 | From menu to placed order in under 2 minutes on a phone |
-| Pickup | The live values of pickup, as the checkout shows them |
-| Shop and parcels | The live hours of "Winkel en pakketpunt", as the status shows them |
-| Checkout | The page block with Heading and Intro tekst |
-| The hint "order before ... for today" near closing time | On the order page |
-
-Others finish lines that this part helps with: money and holds (P02), limits (P03), mails and SMS (P20), stopping ordering (P28), events (P26), receipts (P18), closed days (P16).
 
 ## Scenarios
 
@@ -298,12 +277,19 @@ While ordering is off for everybody, the owner can place one real order through 
 - The old address `/bestelling-ontvangen/<number>/` goes to the private page, with the key when it has one. Without a key the page says that the order cannot be shown, as in scenario 4.2.
 - A name with only spaces, or a text with signs of code: refused or shown as plain text.
 
-## Needs from others
+## Own components, and why
 
-P02 (places, `place-order`, payments, `set-details`), P03 (limits, settings), P05 (theme, frame, `OpeningStatus`), P06 (`server/shop.ts`, blocks), P04 (`queueMessage`). Side by side, through an `index.ts`: P11, P12, P14, P18, P20, P26.
+| Own component | Reason |
+| --- | --- |
+| `CardFields` | Card numbers may only be typed in Mollie's own frames. No component of shadcn or React from Mollie exists. The part only loads the script `js.mollie.com/v1/mollie.js`, only when the customer chooses the card, places four frames in Field, and asks for a token. It needs Mollie's profile number and whether Mollie is in test mode: both are in `GET /settings`, group `keys` |
+| `CheckoutSteps` | Three links in the header that follow the page and show what is filled in. shadcn has no stepper. The dark shape moves with Motion's `layoutId`; what is in view comes from Motion's `useInView` |
+| `OrderSteps` | The four steps of an order, as a list in a Card. shadcn's Progress is a bar with a number |
 
-## Success
+## Own code, and why
 
-- SC-001 is measured by a browser test at the pace of a person: from the menu to the private page, on a phone, with two fields typed.
-- Every row of the state tables is a unit test with its title, text and buttons, and can be looked at with invented data.
-- Checkout and private page work with the keyboard, a screen reader, at 320 pixels wide and with text twice as large (WCAG 2.2 AA). Nothing is red.
+| Own code | Reason |
+| --- | --- |
+| `orderState` | The nine states of the shop with their payments; Medusa has no texts for customers |
+| `CardFields`, `CheckoutSteps`, `OrderSteps` | See "Own components" |
+| Hint "order before" | One sum and two sentences on top of `opening-text.ts` |
+| Keeping a draft in the tab | A few lines on the browser's own storage; the server copy alone comes too late at a quick reload |

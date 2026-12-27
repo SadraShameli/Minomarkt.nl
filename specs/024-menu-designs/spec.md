@@ -1,22 +1,10 @@
-# Spec P24: Menu Designs
-
-**Roadmap**: [../001-nextjs-shop/roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [../001-nextjs-shop/spec.md](../001-nextjs-shop/spec.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P24 Menu Designs
 
 ## What this part does
 
 For the shop: six designs of the menu, two for the TV and four for print, always with today's dishes and prices. The page Menu TV shows them all, light or dark, lets one choose screens and pages on a receipt, and gives them as image, PDF or one bundle. The owner sets in the content admin which categories, dishes, texts and photos stand where.
 
 For customers: the block Menu book, in which the owner sets which categories, sizes and dishes the menu card shows. The card itself is made by P11.
-
-## Lines this part must finish
-
-From [coverage.md](../001-nextjs-shop/coverage.md):
-
-- Menu designs: `two designs for the shop TV`, `a tri-fold`, `a table menu`, `a grill menu`, `a menu card for print`, `own settings and downloads as image PDF or bundle`
-- Page blocks: `Menu board`, `Menu book`
-- `Light and dark choice on the menu board`
-
-It helps with FR-057 (P23): "The menu board MUST keep its six TV and print designs with their settings and downloads, always with current dishes and prices."
 
 ## Scenarios
 
@@ -74,6 +62,32 @@ It helps with FR-057 (P23): "The menu board MUST keep its six TV and print desig
 | Settings changed while a file is made | That file has the old or the new menu, never a mix within one file |
 | Reduced motion | No flight to the receipt, no gliding film |
 
-## Out of this part
+## What stays the same on the board
 
-The menu card on `/menu/` with search and guide (P11), the page around it (P23), the frame of the designs in the content admin (P06), the service that turns a page into a picture or PDF (P01), and the choice of one TV design for good, which the overall spec leaves out.
+| Subject | Value of today |
+| --- | --- |
+| Cards per row | From 820 pixels: 2 for up to 4 TV designs, else 3; from 560: 2 or 3; below: 1. Rows are filled evenly |
+| Previews | Real screens, made small; drawn when they come within 900 pixels, and only the current screen and its neighbours |
+| In the address | `view`, `theme`, `print`, `selection` |
+| In the browser's own memory | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` |
+| Putting on the receipt | The screen flies to the receipt in 480 ms |
+| Taking off, emptying | Message with "Ongedaan maken" |
+| Print files | PDF from the start; at least one kind stays on |
+| Another choice | Light or dark, another kind of file, or a change of the receipt clears the result of the last download. While a download is busy, light and dark cannot be changed |
+| Stopped or failed | Files that were ready are saved in both cases. "Gestopt, er is niets gedownload." shows only when there were none |
+| Viewer | A click or tap makes a page larger at that spot, 2 times on a computer and 3 on a phone, and a second one makes it fit again. A click on the page beside it goes there. Ctrl or Command with the wheel and two fingers zoom at the pointer; a mouse drags an enlarged page. Keys: arrows for another page, plus, minus and 0. The number, such as "150%", is a button that makes it fit. `react-zoom-pan-pinch` gets these values |
+| Receipt beside the designs | From 1001 pixels; its button then says "Download alles (24)", on a phone "Alles (24)" |
+| Receipt on a phone | Bar at the bottom that folds open, away when the footer is in view |
+| No order bar | The page has none |
+| Words on the card | "Alleen grill en kapsalon." or "Het hele menu staat erop." |
+
+## Own code, and why
+
+| Own code | What was looked at first | Why it does not fit |
+| --- | --- | --- |
+| The six designs and their kit | Menu board projects have at most 9 stars | The shop's own designs |
+| Letters that shrink until a column fits | CSS has no such rule; container units know the width of a box and not the length of its text | 8 steps of halving, down to 40%, as today |
+| Dividing dishes over columns and screens | CSS columns | They cannot repeat a heading with "vervolg", keep two dishes together or tell how many screens there are |
+| Download job (one after another, stop, only the failed again) | The browser's own download | It cannot bundle, stop or retry |
+
+Not taken over, because a library or the render service does it: `ScreenCapture`, `PageCopy`, `CaptureImages`, `UsedStyles`, `TiledPng`, `PngStream`, `PngChunk`, `PngImageData`, `Crc32`, `PdfFile`, `PrintDocument`, `DisposableImage`, `releaseBytes`, `whenLoaded`, `ImageMime` (render service), `ZipFile` (fflate) and `ZoomFilm` (`react-zoom-pan-pinch`).

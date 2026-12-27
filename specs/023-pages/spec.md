@@ -1,25 +1,10 @@
-# Spec P23: Pages
-
-**Roadmap**: [../001-nextjs-shop/roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [../001-nextjs-shop/spec.md](../001-nextjs-shop/spec.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P23 Pages
 
 ## What this part does
 
 For customers: the home page, the shop, catering, about us, contact, the menu page around the menu card, the articles, the legal texts, plain pages, the page behind a password and the error pages, with the content and look of today.
 
 For the owner: 13 page blocks to fill in, the texts of the 404 page, and the choice which page is the shop, contact, catering and so on.
-
-## Lines this part must finish
-
-From [coverage.md](../001-nextjs-shop/coverage.md):
-
-- `FR-057`, `SC-007`, live value `Pages`
-- `Shop, company, opening hours, services and pages`: `404 Error Title`, `404 Error Description`, `Pages`, `Product Overview Page`, `Menupagina`, `Winkelpagina`, `Pagina Over ons`, `Contactpagina`, `Cateringpagina`, `Kennisbank pagina`, `Cookiebeleid`
-- Page blocks: `Accordion`, `Company details`, `Counter`, `Hero header compact`, `Image grid`, `Knowledge base`, `Latest articles`, `Ordering facts`, `Photo gallery`, `Shop hero`, `Slider quote`, `Split content`, `Split icon`
-- `Anchor of every block`
-- `WhatsApp as a way to contact, in the footer and on Contact`
-- `In articles: dish names become links by themselves, up to 4 matching dishes below, a catering invitation on the chosen article`
-
-FR-057 also names the menu book and the six menu designs. Their screens are made by P11 and P24; this part looks after the whole and finishes the line when all pages of the table in the plan are approved.
 
 ## Scenarios
 
@@ -90,6 +75,25 @@ FR-057 also names the menu book and the six menu designs. Their screens are made
 | A page is unpublished | 404, and its links in menus are left out |
 | A long title | Letters get smaller until the longest word fits (P05) |
 
-## Out of this part
+## Own code, and why
 
-Dishes, order page, menu card and packages (P11), cart and welcome page (P12), checkout (P13), account (P14), search page (P15), forms (P22), menu board and designs (P24), titles for Google, structured data, sitemap and news feed (P25), cookies, map and measuring (P26), the texts of the two legal pages (P29), and all other texts, which the move brings (P30).
+| Own code | What was looked at first | Why it does not fit |
+| --- | --- | --- |
+| Dish show on the home page | shadcn Carousel (Embla) | Embla slides rows by itself; here the page's own scroll chooses the dish and photo and words move apart from each other |
+| Layers | shadcn has none; CSS `animation-timeline` | Firefox and older Safari miss it; Motion measures in all |
+| Sliced dish on the 404 page | Nothing like it exists | The shop's own joke; stays small in its own folder |
+| Dome, loupe | Nothing like it exists | The shop's own drawings |
+| Dish names as links | Payload's `LinkFeature` for rich text | It makes links the owner sets, or from typed web addresses, not from names. The names come from Medusa and change |
+| Contents list | shadcn has none in its components list | A list of links with one marker |
+| `pick-view.ts` | Payload's page template field | The owner would have to choose a design per page; today the page's place decides |
+
+Everything else is made of shadcn parts and P05's page parts.
+
+**Two files with own CSS, next to Tailwind (C11).** The parts on these pages have Tailwind classes; the two files hold only sizes, as variables, and three movements.
+
+| File | What it holds | Why it is no Tailwind |
+| --- | --- | --- |
+| `views/home/dishes/dish-room.css` | The sizes of the dish show per width and height of the screen, as variables that are calculated from each other | Almost thirty rules for the screen, by width, height and shape together, change up to thirty variables at once, and the order of the rules decides. As classes that is one line of hundreds of long names, in which nobody sees that order |
+| `views/missing/missing.css` | The same for the page "not found", and its three keyframes | The three movements belong to this page only and need the same variables. Tailwind also writes keyframes in CSS |
+
+Both were measured on the screen and are equal to the shop of today. Writing them again would risk that for no difference a visitor sees.
