@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { askShop } from './ask-shop.ts';
 
-export const STAFF_KEY = ['shop', 'me'] as const;
+const STAFF_KEY = ['shop', 'me'] as const;
 
 async function readMe(): Promise<StaffPerson | null> {
     const asked = await askShop('/admin/shop/me');

@@ -41,7 +41,7 @@ function memberLine(
     ];
 }
 
-export function whoScreen(
+function whoScreen(
     members: readonly Member[],
     ownId: string,
 ): Screen {

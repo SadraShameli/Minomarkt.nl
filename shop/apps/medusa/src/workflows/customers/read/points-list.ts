@@ -15,7 +15,7 @@ import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { PointsFilter } from '../points-filter.ts';
 
-export const BALANCES_PER_PAGE = 20;
+const BALANCES_PER_PAGE = 20;
 
 const DAYS_AHEAD = 30;
 

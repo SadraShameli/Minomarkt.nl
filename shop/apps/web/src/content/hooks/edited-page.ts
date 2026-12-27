@@ -28,7 +28,7 @@ const SplitContent = z.object({
 
 export type LinkedPages = ReadonlyMap<PageLink, Id>;
 
-export async function readLinkedPages(payload: Payload): Promise<LinkedPages> {
+async function readLinkedPages(payload: Payload): Promise<LinkedPages> {
     const chosen = ChosenPages.parse(
         await payload.findGlobal({ depth: 0, slug: 'page-links' }),
     );

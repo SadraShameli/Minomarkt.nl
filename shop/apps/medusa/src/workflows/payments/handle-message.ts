@@ -10,7 +10,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import type { AttemptRow } from './attempts.ts';
 import { settlePayment } from './settle-payment.ts';
 
-export async function findAttemptOfMollie(
+async function findAttemptOfMollie(
     scope: MedusaContainer,
     mollieId: string,
 ): Promise<AttemptRow | null> {

@@ -20,7 +20,7 @@ interface NewProduct {
     readonly type_id?: string;
 }
 
-export async function freeHandle(
+async function freeHandle(
     scope: MedusaContainer,
     wanted: string,
 ): Promise<string> {

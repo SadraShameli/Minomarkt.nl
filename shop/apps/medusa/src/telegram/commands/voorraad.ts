@@ -74,7 +74,7 @@ export function allList(items: readonly AvailabilityItem[]): StockList {
     };
 }
 
-export function foundList(
+function foundList(
     words: string,
     found: readonly AvailabilityItem[],
 ): StockList {

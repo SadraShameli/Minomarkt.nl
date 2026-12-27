@@ -6,7 +6,7 @@ import * as z from 'zod';
 import { photo } from '~/content/fields/photo';
 import { ShopItemKind, shopItems } from '~/content/fields/shop-items';
 
-export const SettingKind = {
+const SettingKind = {
     Categories: 'categories',
     Image: 'image',
     Products: 'products',

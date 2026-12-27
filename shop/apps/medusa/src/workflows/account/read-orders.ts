@@ -54,7 +54,7 @@ function wordsOf(search: string): string[] {
     return [...new Set(words)].slice(0, MOST_WORDS);
 }
 
-export function findOwnOrders(
+function findOwnOrders(
     orders: readonly OwnOrder[],
     search: string,
 ): OwnOrder[] {

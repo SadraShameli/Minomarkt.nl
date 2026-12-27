@@ -20,7 +20,7 @@ const MOST_OTHER_PHOTOS = 10;
 const MOST_CATEGORIES = 10;
 const COOLING_OFF_DAYS = '14';
 
-export const ProductAvailability = {
+const ProductAvailability = {
     InStock: 'IN_STOCK',
     OutOfStock: 'OUT_OF_STOCK',
 } as const;

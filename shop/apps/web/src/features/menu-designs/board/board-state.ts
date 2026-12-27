@@ -4,7 +4,7 @@ import { FileType } from '../format/file-type';
 import { ScreenTheme } from '../format/screen-format';
 import type { BoardScreen } from './screens';
 
-export const BoardParameter = {
+const BoardParameter = {
     Print: 'print',
     Selection: 'selection',
     Theme: 'theme',

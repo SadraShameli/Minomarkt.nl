@@ -145,7 +145,7 @@ const StoredItems = z.array(
 
 type StoredItem = z.infer<typeof StoredItems>[number];
 
-export function choicesWithIds(choices: OrderedChoices): LineChoices {
+function choicesWithIds(choices: OrderedChoices): LineChoices {
     return choices.map((choice) => ({
         ...choice,
         choiceId: choice.choiceId ?? choice.label,

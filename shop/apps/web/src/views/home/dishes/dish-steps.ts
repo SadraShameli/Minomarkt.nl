@@ -15,7 +15,7 @@ export function keepWithin(
     return Math.min(highest, Math.max(lowest, value));
 }
 
-export function stepLength({
+function stepLength({
     count,
     height,
 }: Pick<Runway, 'count' | 'height'>): number {

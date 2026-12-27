@@ -47,7 +47,7 @@ export function readTarget(target: string | null): Target | null {
     return read.success ? read.data : null;
 }
 
-export const sendSignInLink = createWorkflow(
+const sendSignInLink = createWorkflow(
     'ask-sign-in-link',
     (input: WorkflowData<SignInLinkMail>) => {
         countAccountMail(MessageKind.SignInLink);

@@ -10,7 +10,7 @@ export const SlideState = {
 
 export type SlideState = (typeof SlideState)[keyof typeof SlideState];
 
-export const PHOTO_PART = '[data-dish-photo]';
+const PHOTO_PART = '[data-dish-photo]';
 
 const WORDS_PART = '[data-dish-words]';
 const EASE = 'cubic-bezier(0.3, 0, 0.3, 1)';

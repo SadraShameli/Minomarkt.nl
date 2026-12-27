@@ -98,7 +98,7 @@ async function finish(
     return SignupState.Accepted;
 }
 
-export async function confirmByCode(
+async function confirmByCode(
     scope: MedusaContainer,
     code: string,
 ): Promise<SignupState> {

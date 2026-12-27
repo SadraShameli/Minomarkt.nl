@@ -422,7 +422,7 @@ const removeRuleStep = createStep(
     },
 );
 
-export const saveCoupon = createWorkflow(
+const saveCoupon = createWorkflow(
     'save-coupon',
     (input: WorkflowData<SaveCouponInput>) => {
         const plan = planCouponStep(input);

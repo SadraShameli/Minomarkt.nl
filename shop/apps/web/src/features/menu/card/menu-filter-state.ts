@@ -5,7 +5,7 @@ import { createMultiParser, parseAsString } from 'nuqs/server';
 import { isSameList, splitValues } from '../catalogue/selection';
 import type { CardCategory } from './card-data';
 
-export const MenuParameter = {
+const MenuParameter = {
     Labels: '_menu_labels',
     Word: '_menu_search',
 } as const;

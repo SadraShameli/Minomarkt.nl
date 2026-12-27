@@ -78,7 +78,7 @@ export function setupScreen(bots: readonly BotReport[]): Screen {
     };
 }
 
-export function planScreen(plan: readonly SetupPlan[]): Screen {
+function planScreen(plan: readonly SetupPlan[]): Screen {
     return {
         back: [HOME_BUTTON],
         isPrivate: true,

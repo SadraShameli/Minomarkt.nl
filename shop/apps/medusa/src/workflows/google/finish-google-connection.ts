@@ -138,7 +138,7 @@ function keyOf(state: string): string {
     return `${StaffAction.GoogleConnect}:${hash}`;
 }
 
-export const finishGoogleConnection = createWorkflow(
+const finishGoogleConnection = createWorkflow(
     'finish-google-connection',
     (input: WorkflowData<FinishGoogleConnectionInput>) => {
         const saved = saveStep(input);

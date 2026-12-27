@@ -118,7 +118,7 @@ function personLine(person: FoundPerson, isSearch: boolean): string {
     }`;
 }
 
-export function peopleScreen(
+function peopleScreen(
     people: readonly FoundPerson[],
     words: string,
     { page: wanted, subject }: Pressed,
@@ -235,7 +235,7 @@ function pointsSection(
     };
 }
 
-export function correctButton(customerId: string): ScreenButton {
+function correctButton(customerId: string): ScreenButton {
     return {
         data: writeButton({
             code: ActionCode.PointsCorrect,
@@ -374,7 +374,7 @@ export async function showNewSearch(
     return showPeople(context, words, { page: 1, subject });
 }
 
-export function showPerson(
+function showPerson(
     { shop }: ShopContext,
     id: string,
     place: ListPlace | null = null,
@@ -404,7 +404,7 @@ function orderLine({
     )}`;
 }
 
-export function historyScreen(
+function historyScreen(
     { count, items, page, total }: PageOf<PersonOrder> & { count: number },
     id: string,
 ): Screen {

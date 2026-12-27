@@ -37,7 +37,7 @@ const finishStep = createStep(
     },
 );
 
-export const finishPrintJob = createWorkflow(
+const finishPrintJob = createWorkflow(
     'finish-print-job',
     (input: WorkflowData<FinishInput>) =>
         new WorkflowResponse(finishStep(input)),

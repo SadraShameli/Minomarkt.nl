@@ -29,7 +29,7 @@ import { queueMessage } from '../messages/queue-message.ts';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
 
-export const WITHDRAWAL_NOTE =
+const WITHDRAWAL_NOTE =
     'De klant heeft gevraagd om deze bestelling te herroepen. De bestelling zelf is niet veranderd.';
 
 const PERIOD_DAYS = 14;

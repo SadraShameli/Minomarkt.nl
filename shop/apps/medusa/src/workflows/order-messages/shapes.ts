@@ -9,7 +9,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
-export const SENDABLE_KINDS = [
+const SENDABLE_KINDS = [
     MessageKind.PaymentLink,
     MessageKind.OrderUnpaid,
     MessageKind.OrderConfirmed,

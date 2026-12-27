@@ -16,7 +16,7 @@ export const SmsStatus = {
 
 export type SmsStatus = (typeof SmsStatus)[keyof typeof SmsStatus];
 
-export const SmsContent = z.object({ text: z.string().min(1) });
+const SmsContent = z.object({ text: z.string().min(1) });
 
 export type SmsContent = z.infer<typeof SmsContent>;
 

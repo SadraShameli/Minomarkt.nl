@@ -34,7 +34,7 @@ async function noteRefusal(
     }
 }
 
-export async function optOutAddress(
+async function optOutAddress(
     scope: MedusaContainer,
     address: string,
 ): Promise<void> {

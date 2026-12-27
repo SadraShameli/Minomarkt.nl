@@ -48,7 +48,7 @@ function toldThatReady({ history }: OrderForStaff): boolean {
     );
 }
 
-export function effectsOf(order: OrderForStaff): string[] {
+function effectsOf(order: OrderForStaff): string[] {
     const cashCents = order.cash
         .filter(({ takenBackAt }) => takenBackAt === null)
         .reduce((sum, { amountCents }) => sum + amountCents, 0);

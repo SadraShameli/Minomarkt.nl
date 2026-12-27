@@ -82,7 +82,7 @@ export function rowsOfRefund(
     };
 }
 
-export function correctionOfFailure(
+function correctionOfFailure(
     refund: RefundRow,
     lines: readonly LineRow[],
     refunds: readonly RefundRow[],

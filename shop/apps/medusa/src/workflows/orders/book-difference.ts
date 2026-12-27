@@ -196,7 +196,7 @@ const planSettlement = createStep(
     },
 );
 
-export function refundOfDifference(
+function refundOfDifference(
     { actor, orderId }: DifferenceInput['input'],
     changeId: string,
     amountCents: number,

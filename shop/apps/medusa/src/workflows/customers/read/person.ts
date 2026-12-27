@@ -61,7 +61,7 @@ async function readNextExpiry(
     return next && { day: dayOf(next.at), points: next.points };
 }
 
-export async function readPointsOfPerson(
+async function readPointsOfPerson(
     scope: MedusaContainer,
     customerId: string,
 ): Promise<PointsOfPerson> {

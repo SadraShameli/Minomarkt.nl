@@ -75,7 +75,7 @@ function PickupFact({
     );
 }
 
-export function CheckoutButton({
+function CheckoutButton({
     cart,
     className,
     reopensAt,

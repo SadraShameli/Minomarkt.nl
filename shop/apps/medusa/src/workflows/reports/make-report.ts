@@ -230,7 +230,7 @@ const fillFile = createStep(
     },
 );
 
-export const makeReportFile = createWorkflow(
+const makeReportFile = createWorkflow(
     'make-report',
     (request: WorkflowData<BackgroundFile>) => {
         addFileRow(request);

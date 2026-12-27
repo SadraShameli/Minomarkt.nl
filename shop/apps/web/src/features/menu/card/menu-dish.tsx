@@ -20,7 +20,7 @@ import { LABELS } from '../dish-labels';
 import { useVisitor } from '../visitor';
 import { type CardDish, type CardSize, CategoryLayout } from './card-data';
 
-export const DISH_MARK = 'data-menu-dish';
+const DISH_MARK = 'data-menu-dish';
 
 interface MenuDishProps {
     readonly dish: CardDish;

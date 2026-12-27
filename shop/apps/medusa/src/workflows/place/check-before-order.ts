@@ -302,7 +302,7 @@ async function needsOrderPass(
     return throwProblem(ProblemCode.OrderingOff, { reopensAt });
 }
 
-export async function checkCartToOrder(
+async function checkCartToOrder(
     scope: MedusaContainer,
     input: OrderCartInput,
 ): Promise<CheckedCart> {
@@ -336,7 +336,7 @@ export async function checkCartToOrder(
     };
 }
 
-export async function requireSameTotal(
+async function requireSameTotal(
     scope: MedusaContainer,
     { checked, input }: TotalQuestion,
 ): Promise<Placing> {

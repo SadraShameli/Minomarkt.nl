@@ -57,7 +57,7 @@ const beginStep = createStep(
     },
 );
 
-export const beginPrintJob = createWorkflow(
+const beginPrintJob = createWorkflow(
     'begin-print-job',
     (input: WorkflowData<BeginInput>) => new WorkflowResponse(beginStep(input)),
 );

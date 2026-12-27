@@ -83,7 +83,7 @@ function usedText({
         : `${used} van ${timesInTotal}× gebruikt`;
 }
 
-export function couponLine(found: CouponForStaff): Line {
+function couponLine(found: CouponForStaff): Line {
     const {
         coupon: {
             code: name,

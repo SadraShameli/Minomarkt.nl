@@ -59,12 +59,12 @@ export const ReportName = {
 
 export type ReportName = (typeof ReportName)[keyof typeof ReportName];
 
-export const DepositsQuestion = z.object({
+const DepositsQuestion = z.object({
     category: z.string().trim().min(1).max(200).nullable().default(null),
     period: OwnPeriod.nullable().default(null),
 });
 
-export const ReviewsQuestion = z.object({
+const ReviewsQuestion = z.object({
     period: OwnPeriod.nullable().default(null),
 });
 

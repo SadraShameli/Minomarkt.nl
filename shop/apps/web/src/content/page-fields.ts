@@ -4,7 +4,7 @@ import * as z from 'zod';
 import { markEditedPage } from './hooks/edited-page';
 import { type BlockRules, EditedPage, rulesOf } from './page-field-rules';
 
-export const EDITED_PAGE_FIELD = 'editedPage';
+const EDITED_PAGE_FIELD = 'editedPage';
 
 const Marked = z.object({ [EDITED_PAGE_FIELD]: z.enum(EditedPage) });
 const MarkedPage = z.object({ blocks: z.array(z.unknown()) });

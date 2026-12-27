@@ -28,7 +28,7 @@ const extendStep = createStep(
     },
 );
 
-export const stationHeartbeat = createWorkflow(
+const stationHeartbeat = createWorkflow(
     'station-heartbeat',
     (input: WorkflowData<LeasedJobInput>) =>
         new WorkflowResponse(extendStep(input)),

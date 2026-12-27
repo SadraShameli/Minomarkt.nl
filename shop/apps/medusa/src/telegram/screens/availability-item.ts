@@ -84,11 +84,11 @@ export function shortenName(name: string): string {
         : name;
 }
 
-export function isForSale({ state, stock }: AvailabilityItem): boolean {
+function isForSale({ state, stock }: AvailabilityItem): boolean {
     return state === AvailabilityState.On && stock !== 0;
 }
 
-export function placeText({ kind, place }: AvailabilityItem): string {
+function placeText({ kind, place }: AvailabilityItem): string {
     return kind === AvailabilityKind.Dish || place === null
         ? 'product'
         : place;

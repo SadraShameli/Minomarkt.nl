@@ -75,7 +75,7 @@ export interface RequestList {
     readonly view: RequestView;
 }
 
-export const FIRST_LIST: RequestList = { days: 7, view: RequestView.Inbox };
+const FIRST_LIST: RequestList = { days: 7, view: RequestView.Inbox };
 
 export const VIEW_NAMES = {
     [RequestView.Inbox]: 'Inbox',
@@ -254,7 +254,7 @@ function choice(text: string, list: RequestList, chosen: RequestList) {
         : toScreen(ScreenCode.Requests, text, subject);
 }
 
-export function requestsScreen(
+function requestsScreen(
     { count, items, page, total }: FoundPage,
     list: RequestList,
     {
@@ -359,7 +359,7 @@ function changeRows(request: RequestForStaff): ScreenButton[][] {
     );
 }
 
-export function requestScreen(
+function requestScreen(
     request: RequestForStaff,
     {
         dashboardLink,

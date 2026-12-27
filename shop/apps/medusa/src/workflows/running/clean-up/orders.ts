@@ -328,7 +328,7 @@ async function removeRecord(
     await orders.deleteOrderRecords(ofOrder);
 }
 
-export async function removeOrder(
+async function removeOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<boolean> {
@@ -358,7 +358,7 @@ const removeOrderStep = createStep(
         new StepResponse(await removeOrder(container, orderId)),
 );
 
-export const removeOldOrder = createWorkflow(
+const removeOldOrder = createWorkflow(
     'remove-old-order',
     (input: WorkflowData<{ orderId: string }>) =>
         new WorkflowResponse(

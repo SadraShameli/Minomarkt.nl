@@ -35,7 +35,7 @@ async function findRules(scope: MedusaContainer, { emails }: PersonData) {
     );
 }
 
-export function withoutAddresses(
+function withoutAddresses(
     text: string,
     emails: readonly string[],
 ): string {

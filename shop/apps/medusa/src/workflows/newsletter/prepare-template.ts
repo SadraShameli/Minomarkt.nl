@@ -51,7 +51,7 @@ function findKnown(
     return known?.id ?? null;
 }
 
-export async function saveTemplateAtBrevo(
+async function saveTemplateAtBrevo(
     brevo: Brevo | null,
     storedId: string,
 ): Promise<number> {

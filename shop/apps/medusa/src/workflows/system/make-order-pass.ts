@@ -92,7 +92,7 @@ const savePassStep = createStep(
     },
 );
 
-export const makeOrderPass = createWorkflow(
+const makeOrderPass = createWorkflow(
     'make-order-pass',
     (input: WorkflowData<MakeOrderPassInput>) => {
         const pass = savePassStep(input);
