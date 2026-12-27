@@ -131,15 +131,16 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 | `POST /newsletter/confirm` | The link in the mail | P22 | |
 | `POST /refusals` | Stop link of review requests and reminders (P20), refusal of measuring with Google's visitor number (`refuse-measuring` of P26) | P20 | Measuring refusal |
 
-Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Three limits are new in that table:
+Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Four limits are new in that table:
 
 | Limit | Number | Without counter | Counts |
 | --- | --- | --- | --- |
 | Page password | 10 in 15 minutes | Refuse | Wrong tries on the site (P06) |
 | Menu files | 120 in 10 minutes | Refuse | `/menu-bestanden/` on the site (P24) |
+| Error reports | 200 in 10 minutes | Refuse | `POST /monitoring` on the site (P29) |
 | Own search | 300 in 1 hour | Let through | `GET /search`, `POST /search/words` (P15) |
 
-The site counts the first two itself, on the same Redis and with the same table. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which counts it under "Admin own refresh" (120 in 1 minute) instead, and never skips the check of the person.
+The site counts the first three itself, on the same Redis and with the same table. A refresh that a dashboard page makes by itself is not counted under "Admin personal data": the page sends the header `x-own-refresh: 1`, which counts it under "Admin own refresh" (120 in 1 minute) instead, and never skips the check of the person.
 
 ### What is sent and answered
 

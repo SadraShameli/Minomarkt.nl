@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { beforeStatisticsStop, whenAllowed } from '~/features/consent';
 import { isPrivateAddress } from '~/features/measuring';
 
+import { REPORTS_ADDRESS } from './mark';
 import { Recording } from './recording';
 
 const PageSettings = SiteSettings.shape.errors.extend({
@@ -46,6 +47,7 @@ export function startInBrowser(
         }),
         replaysOnErrorSampleRate: errorReplays,
         replaysSessionSampleRate: sessionReplays,
+        tunnel: REPORTS_ADDRESS,
     });
     for (const error of waiting) {
         captureException(error);

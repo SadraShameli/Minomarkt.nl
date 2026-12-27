@@ -1,20 +1,13 @@
-import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
-
-import { readSettings } from '~/server/shop';
-
 import { REPORT_SETTINGS_MARK } from './mark';
+import { readReportSettings } from './read-report-settings';
 
 export async function ReportSettings() {
-    if (!mayLeave(OutsideService.ErrorReports)) {
-        return null;
-    }
-    const settings = await readSettings();
-    if (isProblem(settings) || settings.errors.browserDsn === '') {
+    const settings = await readReportSettings();
+    if (settings === null) {
         return null;
     }
     const content = JSON.stringify({
-        ...settings.errors,
+        ...settings,
         commit: process.env.SHOP_COMMIT || null,
     });
     return <meta content={content} name={REPORT_SETTINGS_MARK} />;

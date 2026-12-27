@@ -172,7 +172,7 @@ A row is written for: every change, refused, cancelled and expired, and every vi
 
 ## The limits
 
-One table, `LIMITS`, with the numbers of today. Admin person list, Admin own refresh and Unknown payment came with the review of safety, Counter work and Counter view with the review of the staff screens. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
+One table, `LIMITS`, with the numbers of today. Admin person list, Admin own refresh and Unknown payment came with the review of safety, Counter work and Counter view with the review of the staff screens, and Error reports with the tunnel of Sentry. "By address" means the middleware counts it, and no other part has to do anything. "In the work" means the named part calls `countAttempt(name, subject)` or `isReached(name, subject)`.
 
 The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on the staff address it is the address that the proxy gives. The site's `proxy.ts` (L010) removes both headers from every request that comes in and sets them itself on every rewrite, also for Telegram, Brevo, Lettermint, Mollie and the print connector. A machine address that arrives without a visitor counts each caller apart by its own proof and is never counted together with others, so a mistake there can never lock out Telegram. IPv4 counts whole, IPv6 by its first 64 bits, as today. A page that the site makes for its cache has no visitor and is not counted.
 
@@ -223,6 +223,7 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Own search | 300 in 1 hour | Let through | Visitor | By address: `GET /store/shop/search`, `search/words` |
 | Menu files | 120 in 10 minutes | Refuse | Visitor | In the work: P24, on the site, for `/menu-bestanden/` |
 | Page password | 10 in 15 minutes | Refuse | Visitor | In the work: P06, on the site. Only wrong tries count |
+| Error reports | 200 in 10 minutes | Refuse | Visitor | In the work: P29, on the site, for `/monitoring` |
 
 **On the site.** The site counts the last two itself, on the same Redis and with the same table `LIMITS`.
 

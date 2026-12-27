@@ -37,6 +37,7 @@ const MACHINE_PATHS = [
     '/hooks',
     '/image',
     '/internal',
+    '/monitoring',
     '/pdf',
     '/print',
     '/store',
