@@ -13,7 +13,16 @@ import { describe, expect, it } from 'vitest';
 describe('the languages of the shop', () => {
     it('start with Dutch', () => {
         expect(LOCALES[0]).toBe(DEFAULT_LOCALE);
-        expect(LOCALES).toEqual(['nl', 'en', 'de', 'tr', 'ar', 'pl', 'uk']);
+        expect(LOCALES).toEqual([
+            'nl',
+            'en',
+            'de',
+            'tr',
+            'ar',
+            'fa',
+            'pl',
+            'uk',
+        ]);
     });
 
     it('know their own codes only', () => {
