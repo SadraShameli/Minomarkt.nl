@@ -2,32 +2,9 @@ import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
 import { DrawingName } from '~/components/drawings/names';
+import { DISH_KINDS } from '~/features/menu/dish-kinds';
 
 const MOST_COUNTED = 8;
-
-type Rule = readonly [test: RegExp, drawing: DrawingName];
-
-const RULES: Readonly<Record<CategoryKind, readonly Rule[]>> = {
-    [CategoryKind.TurkishPizza]: [[/./, DrawingName.TurkishPizza]],
-    [CategoryKind.Pizza]: [[/./, DrawingName.DishPizza]],
-    [CategoryKind.Kapsalon]: [[/^kapsalon/, DrawingName.Kapsalon]],
-    [CategoryKind.Platters]: [[/schotel/, DrawingName.DishPlatter]],
-    [CategoryKind.Salads]: [[/./, DrawingName.Salad]],
-    [CategoryKind.Wraps]: [[/./, DrawingName.DishWrap]],
-    [CategoryKind.Desserts]: [[/baklava/, DrawingName.DishBaklava]],
-    [CategoryKind.Burgers]: [
-        [/^patat/, DrawingName.Fries],
-        [/wings/, DrawingName.Wings],
-        [/nuggets/, DrawingName.Nuggets],
-        [/burger/, DrawingName.Burger],
-    ],
-    [CategoryKind.Drinks]: [
-        [/ayran/, DrawingName.Ayran],
-        [/./, DrawingName.Can],
-    ],
-    [CategoryKind.Calzone]: [[/./, DrawingName.Calzone]],
-    [CategoryKind.Kumpir]: [[/./, DrawingName.Kumpir]],
-};
 
 const FIRST_KINDS: readonly CategoryKind[] = [
     CategoryKind.Calzone,
@@ -47,8 +24,8 @@ export function drawingOfDish(
     ];
     return (
         ordered
-            .flatMap((kind) => RULES[kind])
-            .find(([test]) => test.test(address))?.[1] ??
+            .flatMap((kind) => DISH_KINDS[kind])
+            .find(({ test }) => test.test(address))?.drawing ??
         DrawingName.DishPlatter
     );
 }
