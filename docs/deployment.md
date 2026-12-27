@@ -114,10 +114,12 @@ The second line must say `200 image/avif` or `200 image/webp`, with fewer bytes 
 "Domains" in Dokploy is empty, so Dokploy writes no rules of its own and these labels are all there is. They are meant for Traefik 3.8.3. Before the first deploy, look on the server with `docker exec dokploy-traefik traefik version`: a version that does not know a label ignores the whole container. The proof, after a deploy:
 
 ```bash
-curl --silent --output /dev/null --header 'Accept-Encoding: br, gzip' --write-out '%{http_code} %header{content-encoding} %{size_download} %{time_starttransfer} %{time_total}\n' https://<SITE_HOST>/
+curl --silent --output /dev/null --header 'Accept-Encoding: br, gzip' --write-out '%{http_code} %header{content-encoding} %{size_download}\n' https://<SITE_HOST>/
 ```
 
 It must say `200 br`. Next.js itself only knows gzip, so `gzip` means that Traefik does not pack, and nothing at all that only `minomarkt-plain` works.
+
+A page in parts still arrives in parts: another project of the owner sent three parts 0.7 seconds apart through Traefik 3.8.3, and they came 0.7 seconds apart. Here it shows in a browser: signed in, `/account/bestellingen/` draws its waiting look before the orders are there.
 
 **Which code may run.** The checkout has a policy with a mark that is new at every visit (`lib/checkout-policy.ts`). Every other page of the shop has one fixed policy (`lib/site-policy.ts`), which the proxy adds, so the pages themselves can be kept. It has to allow code inside the page: Next.js writes the data of a page as such code, and that differs per page. A new mark per visit would mean that no page can be kept, and shiftpilot measured the third way, `experimental.sri` of Next.js 16.5.3: 67 of the 68 pieces of code in a page were blocked and the page did not work (its ADR 0041). The fixed policy still stops code of an unknown host, code in an attribute, plug-ins and another base address. `'unsafe-eval'` and the hosts of the map are what Google writes down for Maps and for own variables in Tag Manager. Pictures and requests are free, as on the checkout, because Google asks for an own address in every country. The admin of Payload and the page preview have no policy, because Payload loads an editor from another host. A new service that loads a script or a frame needs its host in this file. The checkout has a root layout of its own, so opening it is always a whole new page with its own policy; Mollie would be blocked otherwise.
 
