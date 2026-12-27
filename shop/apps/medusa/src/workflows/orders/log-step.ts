@@ -31,7 +31,7 @@ export async function requireLastChange(
     return change;
 }
 
-const STAFF_STEPS: readonly OrderState[] = new Set([
+const STAFF_STEPS: ReadonlySet<OrderState> = new Set([
     OrderState.Preparing,
     OrderState.Ready,
     OrderState.PickedUp,
