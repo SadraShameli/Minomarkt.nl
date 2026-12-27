@@ -392,6 +392,43 @@ async function readSaleNow(
     return saleOf(stored, assembleCatalogue(stored, now).dishes);
 }
 
+export async function readAllergensToAvoid(
+    scope: MedusaContainer,
+    { customer }: ShopCart,
+): Promise<string[]> {
+    if (customer === null) {
+        return [];
+    }
+    const [profile] = await scope
+        .resolve<PeopleService>(PEOPLE_MODULE)
+        .listCustomerProfiles({ customer_id: customer.id }, { take: 1 });
+    return profile?.allergens ?? [];
+}
+
+export async function nameMissingDish(
+    scope: MedusaContainer,
+    problem: ShopProblem,
+): Promise<ShopProblem> {
+    if (problem.code !== ProblemCode.DishGone) {
+        return problem;
+    }
+    const { id } = problem.values.dish;
+    const [product] = await scope
+        .resolve(Modules.PRODUCT)
+        .listProducts(
+            { id },
+            { select: ['deleted_at', 'id', 'title'], withDeleted: true },
+        );
+    return product === undefined
+        ? problem
+        : {
+              code: product.deleted_at
+                  ? ProblemCode.DishGone
+                  : ProblemCode.DishOff,
+              values: { dish: { id, name: product.title } },
+          };
+}
+
 export async function readShopNow(
     scope: MedusaContainer,
     cart: ShopCart,
