@@ -13,11 +13,38 @@ export const common: Translated<typeof source> = {
         ofPackages: 'Liczba zestawów',
         remove: 'Usuń z koszyka',
     },
+    amounts: {
+        coupon: 'Kod rabatowy {code}',
+        deposit: 'Kaucja',
+        depositInside: 'w tym kaucja',
+        points: 'Punkty Mino',
+        subtotal: 'Suma częściowa',
+        total: 'Razem',
+        vatInside: 'w tym VAT {percent}',
+    },
     back: 'Wstecz',
     busy: 'Wczytywanie',
     carousel: {
         label: 'karuzela',
         slide: 'slajd',
+    },
+    cart: {
+        added: '{name}: dodano do koszyka',
+        addedPieces: '{pieces}× {name}: dodano do koszyka',
+        couponAdded: 'Kod rabatowy „{code}” został naliczony.',
+        couponRemoved: 'Kod rabatowy „{code}” został usunięty.',
+        pointsAdded: 'Rabat za punkty Mino został naliczony.',
+        pointsRemoved: 'Rabat za punkty Mino został usunięty.',
+        removed: '{name}: usunięto z koszyka',
+        unpaid: {
+            cancel: 'Anuluj i zmień',
+            description: 'Chcesz je anulować i zmienić koszyk?',
+            pay: 'Przejdź do płatności',
+            title: 'Masz zamówienie, które czeka na zapłatę.',
+        },
+        view: 'Zobacz koszyk',
+        welcomeAdded: 'Rabat powitalny został naliczony.',
+        welcomeAddedAmount: 'Rabat powitalny {amount} został naliczony.',
     },
     clearFilters: 'Wyczyść filtry',
     clearSearch: 'Wyczyść wyszukiwanie',
@@ -74,6 +101,7 @@ export const common: Translated<typeof source> = {
             'To trwa zbyt długo. Sprawdź połączenie z internetem i spróbuj ponownie.',
     },
     loading: 'Wczytywanie…',
+    messages: 'Powiadomienia',
     name: 'Imię',
     notice: {
         shop: 'Nasz sklep',
@@ -85,6 +113,7 @@ export const common: Translated<typeof source> = {
         inCart:
             '{count, plural, one {{count} w koszyku} few {{count} w koszyku} many {{count} w koszyku} other {{count} w koszyku}}',
     },
+    orderAgain: 'Zamów ponownie',
     package: {
         add: 'Do koszyka',
         addWhole: 'Cały zestaw do koszyka',
@@ -103,6 +132,12 @@ export const common: Translated<typeof source> = {
         previous: 'Wstecz',
         previousPage: 'Poprzednia strona',
     },
+    period: {
+        both: '{days, plural, one {{days} dzień} few {{days} dni} many {{days} dni} other {{days} dnia}}, z kontem {accountDays, plural, one {{accountDays} dzień} few {{accountDays} dni} many {{accountDays} dni} other {{accountDays} dnia}}',
+        same: '{days, plural, one {{days} dzień} few {{days} dni} many {{days} dni} other {{days} dnia}}',
+    },
+    pickupWindow:
+        'Przy kasie wybierasz godzinę odbioru: co {slot, plural, one {{slot} minutę} few {{slot} minuty} many {{slot} minut} other {{slot} minuty}}, najwcześniej {lead, plural, one {{lead} minutę} few {{lead} minuty} many {{lead} minut} other {{lead} minuty}} po zamówieniu, z wyprzedzeniem do: {days, plural, one {{days} dzień} few {{days} dni} many {{days} dni} other {{days} dnia}}.',
     preorder: {
         closed: 'Przedsprzedaż zakończona',
         full: 'Brak miejsc: {day}',

@@ -2,12 +2,8 @@
 
 import { unstable_isUnrecognizedActionError } from 'next/navigation';
 
-import {
-    GENERAL_FAULT,
-    OUTDATED,
-    TOO_SLOW,
-} from '~/components/problem-text/general';
-
+import { documentLocale } from './i18n/document-locale';
+import { faultsIn } from './i18n/faults-in';
 import { inTime, TooSlow } from './in-time';
 
 const LONGEST_WAIT_MS = 30_000;
@@ -20,9 +16,10 @@ export async function answerInTime<Answer>(
     try {
         return await inTime(ask(), longestWaitMs);
     } catch (error) {
+        const { general, outdated, tooSlow } = faultsIn(documentLocale());
         if (unstable_isUnrecognizedActionError(error)) {
-            return OUTDATED;
+            return outdated;
         }
-        return error instanceof TooSlow ? TOO_SLOW : GENERAL_FAULT;
+        return error instanceof TooSlow ? tooSlow : general;
     }
 }

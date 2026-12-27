@@ -132,7 +132,7 @@ export const home: Block = {
             },
             [
                 {
-                    defaultValue: usualText(({ usual }) => usual.articles),
+                    defaultValue: usualText(({ pages }) => pages.usual.articles),
                     label: 'Kop',
                     localized: true,
                     name: 'title',

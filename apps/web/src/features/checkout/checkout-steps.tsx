@@ -2,6 +2,7 @@
 
 import { Check } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useSelectedLayoutSegments } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -110,6 +111,7 @@ function useSeenParts(current: CheckoutPart, changed: PartMarks): PartMarks {
 }
 
 export function CheckoutSteps() {
+    const t = useTranslations('checkout');
     const isPaying = useSelectedLayoutSegments().includes(PAY_PAGE);
     const { changed, filled, inView } = useCheckoutParts();
     const { choose, chosen } = useChosenPart();
@@ -120,11 +122,11 @@ export function CheckoutSteps() {
 
     return (
         <motion.nav
-            aria-label="Stappen"
+            aria-label={t('steps.label')}
             className="relative isolate flex desktop:gap-1 large-text:flex-wrap large-text:justify-end [body:not(:has([data-checkout-part]))_&]:hidden"
             layoutRoot
         >
-            {CHECKOUT_STEPS.map(({ label, part }) => {
+            {CHECKOUT_STEPS.map(({ name, part }) => {
                 const isCurrent = part === current;
                 const isDone = done[part];
                 const step = {
@@ -157,8 +159,12 @@ export function CheckoutSteps() {
                         >
                             <Check />
                         </span>
-                        {label}
-                        {isDone && <span className="sr-only">ingevuld</span>}
+                        {t(name)}
+                        {isDone && (
+                            <span className="sr-only">
+                                {t('steps.filled')}
+                            </span>
+                        )}
                     </>
                 );
                 return isPaying ? (

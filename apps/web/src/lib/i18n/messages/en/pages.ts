@@ -227,14 +227,6 @@ export const pages: Translated<typeof source> = {
         parkingFree: 'Parking is free at {place}.',
         pay: 'Paying',
         pickup: 'Food pick-up',
-        ways: {
-            applepay: 'with Apple Pay',
-            bancontact: 'with Bancontact',
-            cash: 'in cash when you pick up',
-            creditcard: 'by card',
-            ideal: 'with iDEAL or Wero',
-            paypal: 'with PayPal',
-        },
         waysToPay: '{ways} or {last}',
     },
     home: {
@@ -275,7 +267,6 @@ export const pages: Translated<typeof source> = {
         },
     },
     orderFood: 'Order food',
-    ourPackages: 'Have a look at our meal deals',
     ownData: {
         deadLink:
             'This link no longer works. Ask for your details again in your account.',
@@ -339,13 +330,10 @@ export const pages: Translated<typeof source> = {
     },
     titles: {
         order: 'Your order',
-        payment: 'Finish paying',
     },
     usual: {
         allArticles: 'All articles',
         articles: 'From our food guide',
-        cart: 'Your basket',
-        checkout: 'Checkout',
         facts: 'Good to know',
         welcome: 'Welcome to Mino',
     },

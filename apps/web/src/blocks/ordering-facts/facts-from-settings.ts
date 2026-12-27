@@ -24,9 +24,10 @@ export type FactSettings = Pick<
     'company' | 'hours' | 'ordering' | 'pickup' | 'restaurant'
 >;
 
-interface InLanguage {
+export interface InLanguage {
     readonly common: Translator<'common'>;
     readonly locale: Locale;
+    readonly pay: Translator<'order.pay.sentence'>;
     readonly t: Translator<'pages.facts'>;
 }
 
@@ -82,9 +83,9 @@ function pickupHours(
 
 function howToPay(
     { ordering }: FactSettings,
-    { locale, t }: InLanguage,
+    { locale, pay, t }: InLanguage,
 ): string {
-    const ways = payOptions(ordering).map((option) => t(`ways.${option}`));
+    const ways = payOptions(ordering).map((option) => pay(option));
     const last = ways.pop() ?? '';
     return ways.length === 0
         ? last
@@ -122,7 +123,7 @@ export function orderingFacts(
             label: t('pickup'),
             text: startWithCapital(pickupHours(settings, language), locale),
         },
-        { label: t('order'), text: pickupWindowText(settings.pickup) },
+        { label: t('order'), text: pickupWindowText(settings.pickup, common) },
         {
             label: t('pay'),
             text: startWithCapital(howToPay(settings, language), locale),

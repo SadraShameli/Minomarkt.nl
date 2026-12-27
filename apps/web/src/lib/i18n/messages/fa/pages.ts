@@ -223,14 +223,6 @@ export const pages: Translated<typeof source> = {
         parkingFree: 'پارکینگ رایگان است: {place}.',
         pay: 'پرداخت',
         pickup: 'تحویل حضوری غذا',
-        ways: {
-            applepay: 'با Apple Pay',
-            bancontact: 'با Bancontact',
-            cash: 'نقدی هنگام تحویل',
-            creditcard: 'با کارت',
-            ideal: 'با iDEAL یا Wero',
-            paypal: 'با PayPal',
-        },
         waysToPay: '{ways} یا {last}',
     },
     home: {
@@ -269,7 +261,6 @@ export const pages: Translated<typeof source> = {
         },
     },
     orderFood: 'سفارش غذا',
-    ourPackages: 'پک‌های ما را ببینید',
     ownData: {
         deadLink:
             'این لینک دیگر کار نمی‌کند. از حساب کاربری‌تان دوباره اطلاعاتتان را درخواست کنید.',
@@ -333,13 +324,10 @@ export const pages: Translated<typeof source> = {
     },
     titles: {
         order: 'سفارش شما',
-        payment: 'تکمیل پرداخت',
     },
     usual: {
         allArticles: 'همه مقاله‌ها',
         articles: 'از راهنمای غذا',
-        cart: 'سبد خرید',
-        checkout: 'تسویه حساب',
         facts: 'اطلاعات مفید',
         welcome: 'به Mino خوش آمدید',
     },

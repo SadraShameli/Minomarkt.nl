@@ -1,3 +1,5 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -43,7 +45,10 @@ describe('the cookie list', () => {
                 expect(text).toContain(purposes[purpose]);
                 expect(text).toContain(
                     period === AS_LONG_AS_THE_CART
-                        ? cartPeriod(CART_DAYS)
+                        ? cartPeriod(
+                              CART_DAYS,
+                              translatorIn(Locale.Dutch, 'common'),
+                          )
                         : periods[period],
                 );
             }

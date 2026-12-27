@@ -1,4 +1,3 @@
-import { getLocale, getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
 import { PlainLink } from '~/components/page/plain-link';
@@ -9,15 +8,14 @@ import { answerOrNull } from '~/views/parts/shop-answer';
 import type { BlockProps } from '~/views/types';
 
 import { orderingFacts } from './facts-from-settings';
+import { readFactLanguage } from './read-fact-language';
 
 const Values = z.object({ title: Words });
 
 export async function OrderingFacts({ block }: BlockProps) {
-    const [answer, common, locale, t] = await Promise.all([
+    const [answer, language] = await Promise.all([
         readSettings(),
-        getTranslations('common'),
-        getLocale(),
-        getTranslations('pages.facts'),
+        readFactLanguage(),
     ]);
     const settings = answerOrNull(answer);
     if (settings === null) {
@@ -34,7 +32,7 @@ export async function OrderingFacts({ block }: BlockProps) {
                     </h2>
                 )}
                 <dl>
-                    {orderingFacts(settings, { common, locale, t }).map(
+                    {orderingFacts(settings, language).map(
                         ({ label, link, text }) => (
                         <div
                             className="grid grid-cols-[minmax(0,1fr)] gap-x-space-20-24 gap-y-1 border-b border-dark-100 py-space-11-12 last:border-b-0 @min-[520px]:grid-cols-[var(--spacing-size-138-160)_minmax(0,1fr)]"

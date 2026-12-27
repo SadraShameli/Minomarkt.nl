@@ -1,6 +1,7 @@
 import * as z from 'zod';
 
 import { ShopProblem } from '../problems.ts';
+import { DishUnit } from '../values/catalogue.ts';
 import { Locale } from '../values/locale.ts';
 import { CartSubject, PayMethod, WayToPay } from '../values/order.ts';
 import { MeasuringChoice } from '../values/people.ts';
@@ -77,6 +78,7 @@ export const CartLine = z.object({
     pieces: Pieces,
     maximumPieces: Pieces,
     pieceCents: Cents,
+    unit: z.enum(DishUnit).default(DishUnit.Piece),
     wasPieceCents: Cents.nullable(),
     totalCents: Cents,
     depositCents: Cents,

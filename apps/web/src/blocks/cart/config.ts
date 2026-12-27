@@ -11,7 +11,7 @@ export const cart: Block = {
                 description:
                     'De kop boven het winkelmandje. Leeg: Winkelmandje.',
             },
-            defaultValue: usualText(({ usual }) => usual.cart),
+            defaultValue: usualText(({ frame }) => frame.cart),
             label: 'Titel',
             localized: true,
             name: 'title',

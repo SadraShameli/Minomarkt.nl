@@ -11,7 +11,7 @@ export const orderingFacts: Block = {
                 description:
                     'De kop boven de praktische informatie. Het adres, de tijden, de betaalmethoden en de rest komen uit het dashboard, onder Instellingen.',
             },
-            defaultValue: usualText(({ usual }) => usual.facts),
+            defaultValue: usualText(({ pages }) => pages.usual.facts),
             label: 'Titel',
             localized: true,
             name: 'title',

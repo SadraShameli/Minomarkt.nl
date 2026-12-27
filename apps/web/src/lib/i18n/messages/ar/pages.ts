@@ -222,14 +222,6 @@ export const pages: Translated<typeof source> = {
         parkingFree: 'موقف السيارات مجاني: {place}.',
         pay: 'الدفع',
         pickup: 'استلام الطعام',
-        ways: {
-            applepay: 'عبر Apple Pay',
-            bancontact: 'عبر Bancontact',
-            cash: 'نقدًا عند الاستلام',
-            creditcard: 'بالبطاقة',
-            ideal: 'عبر iDEAL أو Wero',
-            paypal: 'عبر PayPal',
-        },
         waysToPay: '{ways} أو {last}',
     },
     home: {
@@ -268,7 +260,6 @@ export const pages: Translated<typeof source> = {
         },
     },
     orderFood: 'اطلب الطعام',
-    ourPackages: 'اطّلع على باقاتنا',
     ownData: {
         deadLink: 'لم يعد هذا الرابط يعمل. اطلب بياناتك من جديد من حسابك.',
         fileName: 'my-details',
@@ -330,13 +321,10 @@ export const pages: Translated<typeof source> = {
     },
     titles: {
         order: 'طلبك',
-        payment: 'إتمام الدفع',
     },
     usual: {
         allArticles: 'كل المقالات',
         articles: 'من دليل الطعام',
-        cart: 'سلة الطلبات',
-        checkout: 'إتمام الطلب',
         facts: 'معلومات مفيدة',
         welcome: 'أهلًا بك في Mino',
     },

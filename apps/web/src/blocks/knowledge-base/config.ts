@@ -11,7 +11,7 @@ export const knowledgeBase: Block = {
                 description:
                     'De kop boven de artikelen. Leeg: er staat geen kop.',
             },
-            defaultValue: usualText(({ usual }) => usual.allArticles),
+            defaultValue: usualText(({ pages }) => pages.usual.allArticles),
             label: 'Titel',
             localized: true,
             name: 'title',

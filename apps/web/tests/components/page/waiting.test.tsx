@@ -3,7 +3,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { showMessage } from '~/components/messages';
 import { Waiting, WaitingLimit, WaitingPart } from '~/components/page/waiting';
-import { TOO_SLOW } from '~/components/problem-text/general';
 
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error' },
@@ -66,7 +65,7 @@ it('ends with a message when the answer takes too long', () => {
     pass(1);
     expect(showMessage).toHaveBeenCalledExactlyOnceWith({
         kind: 'error',
-        text: TOO_SLOW,
+        text: 'Dit duurt te lang. Controleer je internet en probeer het opnieuw.',
     });
     expect(getByTestId('part').getAttribute('aria-busy')).toBe('false');
 });

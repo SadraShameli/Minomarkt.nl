@@ -224,14 +224,6 @@ export const pages = {
         parkingFree: 'Parkeren is gratis bij {place}.',
         pay: 'Betalen',
         pickup: 'Eten afhalen',
-        ways: {
-            applepay: 'met Apple Pay',
-            bancontact: 'met Bancontact',
-            cash: 'contant bij het ophalen',
-            creditcard: 'met kaart',
-            ideal: 'met iDEAL of Wero',
-            paypal: 'met PayPal',
-        },
         waysToPay: '{ways}, of {last}',
     },
     home: {
@@ -271,7 +263,6 @@ export const pages = {
         },
     },
     orderFood: 'Eten bestellen',
-    ourPackages: 'Bekijk onze pakketten',
     ownData: {
         deadLink:
             'Deze link werkt niet meer. Vraag je gegevens opnieuw aan in je account.',
@@ -335,13 +326,10 @@ export const pages = {
     },
     titles: {
         order: 'Je bestelling',
-        payment: 'Betaling afronden',
     },
     usual: {
         allArticles: 'Alle artikelen',
         articles: 'Uit de kennisbank',
-        cart: 'Winkelmandje',
-        checkout: 'Afrekenen',
         facts: 'Praktische informatie',
         welcome: 'Welkom bij Mino',
     },

@@ -51,6 +51,7 @@ function settings(changes: Partial<FactSettings> = {}): FactSettings {
 const IN_DUTCH = {
     common: translatorIn(Locale.Dutch, 'common'),
     locale: Locale.Dutch,
+    pay: translatorIn(Locale.Dutch, 'order.pay.sentence'),
     t: translatorIn(Locale.Dutch, 'pages.facts'),
 };
 
@@ -74,6 +75,7 @@ describe('the practical facts', () => {
         const facts = orderingFacts(settings(), {
             common: translatorIn(locale, 'common'),
             locale,
+            pay: translatorIn(locale, 'order.pay.sentence'),
             t: translatorIn(locale, 'pages.facts'),
         });
         expect(facts).toHaveLength(7);

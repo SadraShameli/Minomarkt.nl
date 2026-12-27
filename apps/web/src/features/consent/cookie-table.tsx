@@ -92,6 +92,7 @@ function StoredTable({
     cartDays,
     stored,
 }: DaysProps & { readonly stored: readonly StoredValue[] }) {
+    const common = useTranslations('common');
     const t = useTranslations('pages.cookies');
     const period = t('head.period');
     const purpose = t('head.purpose');
@@ -131,7 +132,7 @@ function StoredTable({
                                 label={period}
                                 text={
                                     value.period === AS_LONG_AS_THE_CART
-                                        ? cartPeriod(cartDays)
+                                        ? cartPeriod(cartDays, common)
                                         : t(`periods.${value.period}`)
                                 }
                             />

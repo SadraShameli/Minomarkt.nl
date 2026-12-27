@@ -19,7 +19,7 @@ export const packagesPage: GlobalConfig = {
                     'De grote kop bovenaan de pagina, en de titel in Google.',
             },
             defaultValue: usualText(
-                ({ packages }) => packages[PackagesText.Title],
+                ({ pages }) => pages.packages[PackagesText.Title],
             ),
             label: 'Titel',
             localized: true,
@@ -29,7 +29,7 @@ export const packagesPage: GlobalConfig = {
         {
             admin: { description: 'Staat onder de titel.', rows: 4 },
             defaultValue: usualText(
-                ({ packages }) => packages[PackagesText.Text],
+                ({ pages }) => pages.packages[PackagesText.Text],
             ),
             label: 'Tekst',
             localized: true,
@@ -39,7 +39,7 @@ export const packagesPage: GlobalConfig = {
         {
             admin: { description: 'Staat boven de soorten gerechten.' },
             defaultValue: usualText(
-                ({ packages }) => packages[PackagesText.Question],
+                ({ pages }) => pages.packages[PackagesText.Question],
             ),
             label: 'Vraag boven de soorten',
             localized: true,
@@ -53,7 +53,7 @@ export const packagesPage: GlobalConfig = {
                 rows: 3,
             },
             defaultValue: usualText(
-                ({ packages }) => packages[PackagesText.GoogleText],
+                ({ pages }) => pages.packages[PackagesText.GoogleText],
             ),
             label: 'Omschrijving voor Google',
             localized: true,

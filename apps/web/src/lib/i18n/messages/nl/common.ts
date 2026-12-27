@@ -9,11 +9,38 @@ export const common = {
         ofPackages: 'Aantal pakketten',
         remove: 'Verwijderen uit winkelmandje',
     },
+    amounts: {
+        coupon: 'Kortingscode {code}',
+        deposit: 'Statiegeld',
+        depositInside: 'waarvan statiegeld',
+        points: 'Mino Punten',
+        subtotal: 'Subtotaal',
+        total: 'Totaal',
+        vatInside: 'waarvan {percent} btw',
+    },
     back: 'Terug',
     busy: 'Bezig',
     carousel: {
         label: 'carrousel',
         slide: 'dia',
+    },
+    cart: {
+        added: '{name} toegevoegd aan winkelmandje',
+        addedPieces: '{pieces}× {name} toegevoegd aan winkelmandje',
+        couponAdded: 'Kortingscode "{code}" is toegepast.',
+        couponRemoved: 'Kortingscode "{code}" is verwijderd.',
+        pointsAdded: 'Je Mino Punten-korting is toegepast.',
+        pointsRemoved: 'Je Mino Punten-korting is verwijderd.',
+        removed: '{name} verwijderd uit winkelmandje',
+        unpaid: {
+            cancel: 'Annuleren en aanpassen',
+            description: 'Wil je die annuleren en je winkelmandje aanpassen?',
+            pay: 'Verder met betalen',
+            title: 'Je hebt een bestelling die je nog niet hebt betaald.',
+        },
+        view: 'Winkelmandje bekijken',
+        welcomeAdded: 'Je welkomstkorting is toegepast.',
+        welcomeAddedAmount: 'Je welkomstkorting van {amount} is toegepast.',
     },
     clearFilters: 'Wis filters',
     clearSearch: 'Zoekterm wissen',
@@ -71,6 +98,7 @@ export const common = {
             'Dit duurt te lang. Controleer je internet en probeer het opnieuw.',
     },
     loading: 'Laden…',
+    messages: 'Meldingen',
     name: 'Naam',
     notice: {
         shop: 'Onze winkel',
@@ -82,6 +110,7 @@ export const common = {
         inCart:
             '{count, plural, one {{count} in je winkelmandje} other {{count} in je winkelmandje}}',
     },
+    orderAgain: 'Opnieuw bestellen',
     package: {
         add: 'In winkelmandje',
         addWhole: 'Hele pakket in winkelmandje',
@@ -100,6 +129,12 @@ export const common = {
         previous: 'Vorige',
         previousPage: 'Vorige pagina',
     },
+    period: {
+        both: '{days, plural, one {{days} dag} other {{days} dagen}}, met een account {accountDays, plural, one {{accountDays} dag} other {{accountDays} dagen}}',
+        same: '{days, plural, one {{days} dag} other {{days} dagen}}',
+    },
+    pickupWindow:
+        'Je kiest bij het afrekenen een afhaalmoment in blokken van {slot, plural, one {{slot} minuut} other {{slot} minuten}}, op zijn vroegst {lead, plural, one {{lead} minuut} other {{lead} minuten}} na je bestelling en tot {days, plural, one {{days} dag} other {{days} dagen}} vooruit.',
     preorder: {
         closed: 'Voorbestellen is gesloten',
         full: 'Volgeboekt voor {day}',

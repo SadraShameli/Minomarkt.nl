@@ -225,14 +225,6 @@ export const pages: Translated<typeof source> = {
         parkingFree: 'Otopark ücretsiz: {place}.',
         pay: 'Ödeme',
         pickup: 'Yemek teslim alma',
-        ways: {
-            applepay: 'Apple Pay ile',
-            bancontact: 'Bancontact ile',
-            cash: 'teslim alırken nakit',
-            creditcard: 'kartla',
-            ideal: 'iDEAL veya Wero ile',
-            paypal: 'PayPal ile',
-        },
         waysToPay: '{ways} ya da {last}',
     },
     home: {
@@ -272,7 +264,6 @@ export const pages: Translated<typeof source> = {
         },
     },
     orderFood: 'Yemek siparişi',
-    ourPackages: 'Paketlerimize göz at',
     ownData: {
         deadLink:
             'Bu bağlantı artık çalışmıyor. Bilgilerini hesabından tekrar iste.',
@@ -336,13 +327,10 @@ export const pages: Translated<typeof source> = {
     },
     titles: {
         order: 'Siparişin',
-        payment: 'Ödemeyi tamamla',
     },
     usual: {
         allArticles: 'Tüm yazılar',
         articles: 'Yemek rehberimizden',
-        cart: 'Sepet',
-        checkout: 'Ödeme',
         facts: 'Pratik bilgiler',
         welcome: 'Mino’ya hoş geldin',
     },

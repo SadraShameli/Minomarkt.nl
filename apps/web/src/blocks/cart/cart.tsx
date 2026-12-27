@@ -8,6 +8,7 @@ import { shownPackages } from '~/blocks/bundle/bundle';
 import { shownDishes } from '~/blocks/product-selection/product-selection';
 import { PassedMessages } from '~/components/messages/passed-messages';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
+import { PartMessages } from '~/components/part-messages';
 import { PageLink } from '~/content/utilities/page-link-list';
 import { PageBlock } from '~/content/utilities/screen-blocks';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
@@ -58,15 +59,14 @@ export async function Cart({
 }: OuterBlockProps) {
     const { showsExtras, text, title } = Values.parse(block);
     const { blocks } = page;
-    const [favourites, links, loaded, menu, settings, common, t, told, trail] =
+    const [favourites, links, loaded, menu, settings, t, told, trail] =
         await Promise.all([
             readFavourites(),
             readPageLinks(),
             loadCart(),
             readMenu(),
             readSettings(),
-            getTranslations('common'),
-            getTranslations('pages'),
+            getTranslations(),
             readToldCoupons(),
             readPageBreadcrumb(page).then(trailOf),
         ]);
@@ -87,30 +87,34 @@ export async function Cart({
     return (
         <>
             <Panels>
-                <CartScreen
-                    contactAddress={addressOf(PageLink.Contact)}
-                    depositMode={ordering?.depositMode ?? DepositMode.Off}
-                    favourites={favourites}
-                    introduction={text}
-                    loaded={loaded}
-                    orderUrl={addressOf(PageLink.Order)}
-                    reopensAt={ordering?.reopensAt ?? null}
-                    showsExtras={showsExtras}
-                    showsPickupNote={ordering?.showPickupNote ?? false}
-                    title={title || t('usual.cart')}
-                    toldCoupons={told}
-                    trail={trail}
-                />
+                <PartMessages parts={['cart']}>
+                    <CartScreen
+                        contactAddress={addressOf(PageLink.Contact)}
+                        depositMode={ordering?.depositMode ?? DepositMode.Off}
+                        favourites={favourites}
+                        introduction={text}
+                        loaded={loaded}
+                        orderUrl={addressOf(PageLink.Order)}
+                        reopensAt={ordering?.reopensAt ?? null}
+                        showsExtras={showsExtras}
+                        showsPickupNote={ordering?.showPickupNote ?? false}
+                        title={title || t('frame.cart')}
+                        toldCoupons={told}
+                        trail={trail}
+                    />
+                </PartMessages>
                 {!isProblem(menu) && offered.length > 0 && (
                     <Panel tone={PanelTone.White}>
                         <PackageRow
                             dishes={menu.dishes}
                             link={{
-                                title: common('allPackages'),
+                                title: t('common.allPackages'),
                                 url: routes.packages,
                             }}
                             packages={offered}
-                            title={(chosen?.title ?? '') || t('ourPackages')}
+                            title={
+                                (chosen?.title ?? '') || t('cart.packages')
+                            }
                         />
                     </Panel>
                 )}

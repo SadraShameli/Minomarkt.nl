@@ -226,14 +226,6 @@ export const pages: Translated<typeof source> = {
         parkingFree: 'Паркування безкоштовне: {place}.',
         pay: 'Оплата',
         pickup: 'Самовивіз',
-        ways: {
-            applepay: 'через Apple Pay',
-            bancontact: 'через Bancontact',
-            cash: 'готівкою під час отримання',
-            creditcard: 'карткою',
-            ideal: 'через iDEAL чи Wero',
-            paypal: 'через PayPal',
-        },
         waysToPay: '{ways} або {last}',
     },
     home: {
@@ -273,7 +265,6 @@ export const pages: Translated<typeof source> = {
         },
     },
     orderFood: 'Замовити їжу',
-    ourPackages: 'Перегляньте наші набори',
     ownData: {
         deadLink:
             'Це посилання більше не працює. Замовте свої дані ще раз у своєму акаунті.',
@@ -337,13 +328,10 @@ export const pages: Translated<typeof source> = {
     },
     titles: {
         order: 'Ваше замовлення',
-        payment: 'Завершити оплату',
     },
     usual: {
         allArticles: 'Усі статті',
         articles: 'З нашого довідника',
-        cart: 'Кошик',
-        checkout: 'Оформлення замовлення',
         facts: 'Корисна інформація',
         welcome: 'Вітаємо в Mino',
     },

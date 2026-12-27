@@ -5,9 +5,9 @@ import { readAskedOrder } from '~/features/order/order-address';
 import { PayPage } from '~/features/order/pay-page';
 
 export async function generateMetadata(): Promise<Metadata> {
-    const t = await getTranslations('pages');
+    const t = await getTranslations('order.pay');
     return {
-        title: t('titles.payment'),
+        title: t('title'),
     };
 }
 

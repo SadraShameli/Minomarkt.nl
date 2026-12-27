@@ -9,7 +9,7 @@ export const latestArticles: Block = {
     fields: [
         {
             admin: { description: 'De kop boven de artikelen.' },
-            defaultValue: usualText(({ usual }) => usual.articles),
+            defaultValue: usualText(({ pages }) => pages.usual.articles),
             label: 'Titel',
             localized: true,
             name: 'title',

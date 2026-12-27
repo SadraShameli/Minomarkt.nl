@@ -13,7 +13,7 @@ export const errorPages: GlobalConfig = {
     fields: [
         {
             admin: { description: 'De grote kop onder de tekening.' },
-            defaultValue: usualText(({ missing }) => missing.title),
+            defaultValue: usualText(({ pages }) => pages.missing.title),
             label: 'Titel van de 404-pagina',
             localized: true,
             name: 'notFoundTitle',
@@ -22,7 +22,7 @@ export const errorPages: GlobalConfig = {
         },
         {
             admin: { description: 'Staat onder de titel.', rows: 3 },
-            defaultValue: usualText(({ missing }) => missing.text),
+            defaultValue: usualText(({ pages }) => pages.missing.text),
             label: 'Tekst van de 404-pagina',
             localized: true,
             name: 'notFoundText',

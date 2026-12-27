@@ -12,7 +12,6 @@ import {
     replaceMessages,
     showMessage,
 } from '~/components/messages';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { measureFormError, measureGenerateLead } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
@@ -58,6 +57,7 @@ export function useRequestForm({
     start,
     title,
 }: RequestFormInput) {
+    const faults = useTranslations('faults');
     const t = useTranslations('requests');
     const [earlier, submitAction] = useActionState(
         submitWithoutScripts,
@@ -157,7 +157,7 @@ export function useRequestForm({
             follow({
                 kind: Outcome.Refused,
                 text:
-                    answer === GENERAL_FAULT ? t('refused.notSent') : answer,
+                    answer === faults('general') ? t('refused.notSent') : answer,
             });
         } else {
             follow(outcomeOf(form, answers, answer, t));

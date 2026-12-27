@@ -10,7 +10,7 @@ export const checkout: Block = {
             admin: {
                 description: 'De kop boven het afrekenen. Leeg: Afrekenen.',
             },
-            defaultValue: usualText(({ usual }) => usual.checkout),
+            defaultValue: usualText(({ checkout: words }) => words.title),
             label: 'Titel',
             localized: true,
             name: 'title',

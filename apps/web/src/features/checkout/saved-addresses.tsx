@@ -1,6 +1,7 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import {
@@ -30,6 +31,7 @@ export function SavedAddresses({
     readonly filledIn: Collector;
     readonly onChoose: (collector: Collector) => void;
 }) {
+    const t = useTranslations('checkout.details');
     const [pressed, setPressed] = useState<Id | null>(null);
     const same = addresses.filter((address) =>
         isSameCollector(address, filledIn),
@@ -39,7 +41,7 @@ export function SavedAddresses({
     return (
         <FieldSet className="mb-space-20-24">
             <FieldLegend id={LEGEND_ID} variant="label">
-                Kies een opgeslagen adres
+                {t('addresses')}
             </FieldLegend>
             <RadioGroup
                 aria-labelledby={LEGEND_ID}
@@ -68,7 +70,7 @@ export function SavedAddresses({
                 ))}
                 <FieldChoice className="content-start">
                     <RadioGroupItem value={OTHER} />
-                    <FieldTitle>Ander adres</FieldTitle>
+                    <FieldTitle>{t('otherAddress')}</FieldTitle>
                 </FieldChoice>
             </RadioGroup>
         </FieldSet>

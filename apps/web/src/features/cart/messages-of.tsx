@@ -5,11 +5,11 @@ import { CartSubject } from '@minomarkt/shared/values/order';
 
 import { MessageType, type ScreenMessage } from '~/components/messages';
 import {
-    NO_POINTS,
     removedCouponText,
     removedWelcomeText,
     shownCode,
 } from '~/components/problem-text/cart';
+import type { ShopWords } from '~/components/problem-text/shop-words';
 import { DishPhoto, PHOTO_SIZES } from '~/features/menu';
 import { routes } from '~/lib/routes';
 
@@ -20,6 +20,7 @@ export interface MessageFacts {
     readonly isCartPage: boolean;
     readonly undo: (removedKey: Id) => void;
     readonly welcomeAmount: string | null;
+    readonly words: ShopWords;
 }
 
 export interface CartMessages {
@@ -33,8 +34,6 @@ interface Ordered {
 }
 
 type Carts = Pick<CartEvent, 'after' | 'before'>;
-
-const CART_LINK = { address: routes.cart, text: 'Winkelmandje bekijken' };
 
 function confirm(text: string): ScreenMessage {
     return { kind: MessageType.Success, text };
@@ -55,16 +54,23 @@ function packageIn(cart: CartView | null, key: Id): Ordered | undefined {
 function added(
     ordered: Ordered | undefined,
     pieces: number,
-    { isCartPage }: MessageFacts,
+    { isCartPage, words: { common } }: MessageFacts,
 ): ScreenMessage[] {
     if (ordered === undefined) {
         return [];
     }
     return [
         {
-            ...confirm(addedText(ordered.name, pieces)),
+            ...confirm(addedText(ordered.name, pieces, common)),
             photo: photoOf(ordered),
-            ...(isCartPage ? {} : { link: CART_LINK }),
+            ...(isCartPage
+                ? {}
+                : {
+                      link: {
+                          address: routes.cart,
+                          text: common('cart.view'),
+                      },
+                  }),
         },
     ];
 }
@@ -81,7 +87,7 @@ function newlyRemoved({
 function removed(
     ordered: Ordered | undefined,
     carts: Carts,
-    { undo }: MessageFacts,
+    { undo, words: { common } }: MessageFacts,
 ): ScreenMessage[] {
     const last = newlyRemoved(carts);
     if (ordered === undefined || last === undefined) {
@@ -89,7 +95,7 @@ function removed(
     }
     return [
         {
-            ...confirm(`${ordered.name} verwijderd uit winkelmandje`),
+            ...confirm(common('cart.removed', { name: ordered.name })),
             photo: photoOf(ordered),
             undo: {
                 key: last.key,
@@ -125,14 +131,20 @@ function isWelcome(cart: CartView | null, code: string): boolean {
 
 function welcomeArrived(
     { after, before }: Carts,
-    { welcomeAmount }: MessageFacts,
+    { welcomeAmount, words: { common } }: MessageFacts,
 ): ScreenMessage[] {
     const hasArrived =
         after?.welcome.applied === true && before?.welcome.applied !== true;
-    const size = welcomeAmount === null ? '' : ` van ${welcomeAmount}`;
-    return hasArrived
-        ? [confirm(`Je welkomstkorting${size} is toegepast.`)]
-        : [];
+    if (!hasArrived) {
+        return [];
+    }
+    return [
+        confirm(
+            welcomeAmount === null
+                ? common('cart.welcomeAdded')
+                : common('cart.welcomeAddedAmount', { amount: welcomeAmount }),
+        ),
+    ];
 }
 
 function confirmationOf(
@@ -140,6 +152,7 @@ function confirmationOf(
     facts: MessageFacts,
 ): ScreenMessage[] {
     const { after, before } = carts;
+    const { common, shop } = facts.words;
     switch (wish.kind) {
         case WishKind.AddDish: {
             const { dishId, pieces } = wish.order;
@@ -171,21 +184,27 @@ function confirmationOf(
         case WishKind.AddCoupon: {
             return isWelcome(after, wish.code)
                 ? []
-                : [confirm(`Kortingscode "${wish.code}" is toegepast.`)];
+                : [confirm(common('cart.couponAdded', { code: wish.code }))];
         }
         case WishKind.RemoveCoupon: {
             return [
                 confirm(
                     isWelcome(before, wish.code)
-                        ? 'Je welkomstkorting is verwijderd.'
-                        : `Kortingscode "${wish.code.toUpperCase()}" is verwijderd.`,
+                        ? shop('welcome.removed')
+                        : common('cart.couponRemoved', {
+                              code: shownCode(wish.code),
+                          }),
                 ),
             ];
         }
         case WishKind.SetPoints: {
             return [
                 confirm(
-                    `Je Mino Punten-korting is ${wish.points > 0 ? 'toegepast' : 'verwijderd'}.`,
+                    common(
+                        wish.points > 0
+                            ? 'cart.pointsAdded'
+                            : 'cart.pointsRemoved',
+                    ),
                 ),
             ];
         }
@@ -197,6 +216,7 @@ function confirmationOf(
 
 export function lostCoupons(
     { after, before }: Carts,
+    words: ShopWords,
     takenOff: string | null = null,
 ): ScreenMessage[] {
     return (after?.changes ?? [])
@@ -211,16 +231,20 @@ export function lostCoupons(
             kind: MessageType.Info,
             stays: true,
             text: isWelcome(before, name)
-                ? removedWelcomeText(problem)
-                : removedCouponText(shownCode(name), problem),
+                ? removedWelcomeText(problem, words)
+                : removedCouponText(shownCode(name), problem, words),
         }));
 }
 
-function refusedWishText(wish: CartWish, problem: ShopProblem): string {
+function refusedWishText(
+    wish: CartWish,
+    problem: ShopProblem,
+    words: ShopWords,
+): string {
     return wish.kind === WishKind.SetPoints &&
         problem.code === ProblemCode.CouponStandsAlone
-        ? NO_POINTS
-        : refusalText(problem);
+        ? words.shop('points')
+        : refusalText(problem, words);
 }
 
 export function messagesOf(
@@ -236,6 +260,7 @@ export function messagesOf(
             ],
             standing: lostCoupons(
                 event,
+                facts.words,
                 wish.kind === WishKind.RemoveCoupon ? wish.code : null,
             ),
         };
@@ -250,7 +275,7 @@ export function messagesOf(
             : [
                   {
                       kind: MessageType.Error,
-                      text: refusedWishText(wish, problem),
+                      text: refusedWishText(wish, problem, facts.words),
                   },
               ],
     };

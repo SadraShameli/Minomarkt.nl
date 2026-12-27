@@ -11,7 +11,7 @@ export const welcomeOffer: Block = {
                 description:
                     'De kop boven de voordelen. De korting zelf stel je in het dashboard in, onder Instellingen.',
             },
-            defaultValue: usualText(({ usual }) => usual.welcome),
+            defaultValue: usualText(({ pages }) => pages.usual.welcome),
             label: 'Titel',
             localized: true,
             name: 'title',

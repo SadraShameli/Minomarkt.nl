@@ -226,14 +226,6 @@ export const pages: Translated<typeof source> = {
         parkingFree: 'Parking jest bezpłatny: {place}.',
         pay: 'Płatność',
         pickup: 'Odbiór jedzenia',
-        ways: {
-            applepay: 'przez Apple Pay',
-            bancontact: 'przez Bancontact',
-            cash: 'gotówką przy odbiorze',
-            creditcard: 'kartą',
-            ideal: 'przez iDEAL lub Wero',
-            paypal: 'przez PayPal',
-        },
         waysToPay: '{ways} lub {last}',
     },
     home: {
@@ -273,7 +265,6 @@ export const pages: Translated<typeof source> = {
         },
     },
     orderFood: 'Zamów jedzenie',
-    ourPackages: 'Zobacz nasze zestawy',
     ownData: {
         deadLink:
             'Ten link już nie działa. Poproś o swoje dane ponownie na swoim koncie.',
@@ -337,13 +328,10 @@ export const pages: Translated<typeof source> = {
     },
     titles: {
         order: 'Twoje zamówienie',
-        payment: 'Dokończ płatność',
     },
     usual: {
         allArticles: 'Wszystkie artykuły',
         articles: 'Z naszego poradnika',
-        cart: 'Koszyk',
-        checkout: 'Kasa',
         facts: 'Informacje praktyczne',
         welcome: 'Witaj w Mino',
     },
