@@ -2,6 +2,7 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -12,7 +13,15 @@ import { findRule } from '~/api/rules/index';
 import { readProblem } from '~/lib/problem';
 
 const calls = vi.hoisted(() => ({
-    askConfirmation: vi.fn(),
+    askConfirmation: vi.fn<
+        (
+            scope: unknown,
+            person: unknown,
+            action: unknown,
+            content: unknown,
+            lines: readonly string[],
+        ) => unknown
+    >(),
     requireStaff: vi.fn(),
     run: vi.fn(),
     useConfirmation: vi.fn(),
@@ -89,7 +98,7 @@ describe('the VAT percentages', () => {
             StaffAction.TaxRate,
             ASKED_RATE,
         ]);
-        expect(lines[0]).toBe(
+        expect(lines?.[0]).toBe(
             'Het lage tarief gaat van 9% naar 10% vanaf 1 feb 2027.',
         );
         expect(calls.run).not.toHaveBeenCalled();
@@ -100,7 +109,9 @@ describe('the VAT percentages', () => {
         calls.run.mockResolvedValue({ result: NEW_RATE });
         await ask(POST, { confirmation: CODE });
         expect(calls.run).toHaveBeenCalledWith({
-            input: expect.objectContaining({ ...NEW_RATE, key: CODE }),
+            input: matching(
+                expect.objectContaining({ ...NEW_RATE, key: CODE }),
+            ),
         });
         expect(response.json).toHaveBeenCalledWith(NEW_RATE);
     });
