@@ -373,7 +373,7 @@ export function DishShow({
                         </div>
                     </div>
                     <StepButtons
-                        className="absolute top-(--steps-top) left-(--steps-left) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [&_[data-slot=button]]:size-(--step-size) [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:right-gutter [@media(min-width:901px)_and_(min-height:501px)]:left-auto [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2"
+                        className="absolute top-(--steps-top) left-(--steps-left) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [&>[data-slot=button]]:size-(--step-size) [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:right-gutter [@media(min-width:901px)_and_(min-height:501px)]:left-auto [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2"
                         hasNext={place < slides.length - 1}
                         hasPrevious={place > 0}
                         isVertical

@@ -4,6 +4,7 @@ import { ChevronDown, Search } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { PageBar } from '~/components/frame/page-bar';
+import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
 import { showListStart, useCatalogueWish } from './catalogue-wish';
@@ -24,7 +25,7 @@ const LONG_NAME = 16;
 const SPACE_BEFORE_LAST_WORD = / (?=\S* )/g;
 
 const BUTTON =
-    'h-(--bar-button) flex-none rounded-pill bg-primary-100 text-16-17 font-bold transition-colors hover:bg-primary-200 focus-visible:rounded-pill max-[359px]:text-[14px]';
+    'h-(--bar-button) text-16-17 max-[359px]:text-[14px] large-text:min-h-(--bar-button)';
 
 function useBarName(): string {
     const { book, groups, wished } = useCatalogueWish();
@@ -78,28 +79,29 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                 role="navigation"
             >
                 <div className="contents" inert={isSearching}>
-                    <button
+                    <Button
                         aria-expanded={isListOpen}
                         aria-haspopup="dialog"
                         className={cn(
                             BUTTON,
-                            'grid min-w-0 flex-1 grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)] items-center gap-[7px] pr-space-11-13 pl-space-8-9 text-left leading-[1.05] max-[359px]:gap-[5px] max-[359px]:px-1.5 min-[375px]:grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)_var(--spacing-size-16-18)] min-[600px]:flex-[0_1_340px] large-text:flex-[1_0_100%]',
+                            "grid min-w-0 flex-1 grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)] gap-[7px] pr-space-11-13 pl-space-8-9 text-left leading-[1.05] whitespace-normal max-[359px]:gap-[5px] max-[359px]:px-1.5 min-[375px]:grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)_var(--spacing-size-16-18)] min-[600px]:flex-[0_1_340px] large-text:flex-[1_0_100%] large-text:text-left [&_svg:not([class*='size-'])]:size-full",
                         )}
                         data-drawing-area=""
                         onClick={() => setListOpen(true)}
-                        type="button"
+                        size="none"
+                        variant="soft"
                     >
                         <span
                             aria-hidden
-                            className="grid size-[calc(var(--spacing-size-46-54)-18px)] place-items-center [&_svg]:size-full"
+                            className="grid size-[calc(var(--spacing-size-46-54)-18px)] place-items-center"
                         >
                             {drawing}
                         </span>
                         <span className={cn(isLong && 'max-[411px]:w-min')}>
                             {name.replaceAll(SPACE_BEFORE_LAST_WORD, '\u00A0')}
                         </span>
-                        <ChevronDown className="hidden h-auto w-full rotate-180 min-[375px]:block" />
-                    </button>
+                        <ChevronDown className="hidden size-size-16-18 rotate-180 min-[375px]:block" />
+                    </Button>
                     <FilterButton
                         className={cn(
                             BUTTON,
@@ -107,22 +109,20 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                         )}
                         countClassName="absolute -top-1 right-0 h-size-20-22 min-w-size-20-22 px-1.5 text-[14px] leading-(--spacing-size-20-22)"
                     />
-                    <button
+                    <Button
                         aria-label={SEARCH_LABEL}
-                        className={cn(
-                            BUTTON,
-                            'grid w-(--bar-button) place-items-center [&_svg]:size-size-20-22',
-                        )}
+                        className={cn(BUTTON, 'w-(--bar-button)')}
                         onClick={() => {
                             setPressed(true);
                             setSearching(true);
                             showListStart(true);
                         }}
                         ref={loupe}
-                        type="button"
+                        size="none"
+                        variant="soft"
                     >
-                        <Search />
-                    </button>
+                        <Search className="size-size-20-22" />
+                    </Button>
                 </div>
                 {isSearching && (
                     <BarSearch

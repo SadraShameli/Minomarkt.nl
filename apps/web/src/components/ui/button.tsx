@@ -15,6 +15,8 @@ const buttonVariants = cva(
                 outline: 'bg-white text-primary-950 hover:bg-primary-100',
                 ghost: 'hover:bg-primary-100 aria-expanded:bg-primary-950 aria-expanded:text-white',
                 destructive: 'text-primary-950',
+                soft: 'bg-primary-100 text-primary-950 hover:bg-primary-200',
+                plain: 'rounded-corner-10-12 whitespace-normal large-text:py-0',
                 step: 'bg-primary-950 text-white hover:bg-primary-700 disabled:bg-primary-100 disabled:text-primary-950 disabled:opacity-100 in-data-[tone=dark]:bg-white in-data-[tone=dark]:text-primary-950 in-data-[tone=dark]:hover:bg-primary-200 in-data-[tone=dark]:disabled:bg-primary-950 in-data-[tone=dark]:disabled:text-white [&_svg]:transition-[translate] [&_svg]:duration-350 [&_svg]:ease-soft motion-safe:hover:enabled:[&_svg]:translate-x-1 motion-safe:first:hover:enabled:[&_svg]:-translate-x-1',
                 link: 'justify-start rounded-sm whitespace-normal [&>svg]:transition-[translate] [&>svg]:duration-450 [&>svg]:ease-soft motion-safe:hover:[&>svg]:translate-x-[var(--arrow-shift,0.25em)]',
             },
@@ -31,6 +33,7 @@ const buttonVariants = cva(
                 'icon-xs':
                     "size-touch [&_svg:not([class*='size-'])]:size-size-20-22",
                 link: 'min-h-touch gap-[0.5em] text-17-19',
+                none: '',
             },
         },
         defaultVariants: {

@@ -120,15 +120,16 @@ export function AddressCard({
                         Standaard
                     </span>
                 )}
-                <button
+                <Button
                     aria-label={`Verwijder adres: ${name}`}
-                    className="-mr-space-11-12 ml-auto grid size-size-44-48 flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full [&>svg]:size-size-22-24"
+                    className="-mr-space-11-12 ml-auto size-size-44-48 large-text:min-h-size-44-48"
                     onClick={() => toggle(true)}
                     ref={ask}
-                    type="button"
+                    size="icon"
+                    variant="ghost"
                 >
-                    <Trash2 />
-                </button>
+                    <Trash2 className="size-size-22-24" />
+                </Button>
             </div>
             <address className="mt-1 mb-4 grid text-[16px] wrap-anywhere desktop:mt-2 desktop:mb-6 desktop:text-[19px]">
                 {lines.map((line, index) => (

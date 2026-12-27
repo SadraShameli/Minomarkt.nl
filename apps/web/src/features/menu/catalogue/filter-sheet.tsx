@@ -102,12 +102,13 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
                 ))}
             </div>
             {isFolding && (
-                <button
+                <Button
                     aria-controls={id}
                     aria-expanded={isOpen}
-                    className="group/more mt-2 inline-flex min-h-size-44-48 w-fit items-center gap-2 font-bold"
+                    className="group/more mt-2 min-h-size-44-48 w-fit gap-2"
                     onClick={() => setIsOpen(!isOpen)}
-                    type="button"
+                    size="none"
+                    variant="plain"
                 >
                     <span className="link-line">
                         {isOpen
@@ -115,7 +116,7 @@ function FilterGroup({ filter, onPress, wished }: FilterGroupProps) {
                             : `Toon alle ${options.length} ingrediënten`}
                     </span>
                     <ChevronDown className="size-size-16-18 [stroke-width:2.8] transition-[rotate] duration-300 ease-soft group-aria-expanded/more:rotate-180 motion-reduce:transition-none" />
-                </button>
+                </Button>
             )}
         </FieldSet>
     );
@@ -174,13 +175,14 @@ export function FilterSheet({ count, filters }: FilterSheetProps) {
                     </div>
                 </SheetBody>
                 <SheetFooter>
-                    <button
-                        className="flex min-h-size-44-48 flex-none items-center px-space-11-12 font-bold max-[380px]:px-1 large-text:justify-center"
+                    <Button
+                        className="min-h-size-44-48 px-space-11-12 max-[380px]:px-1"
                         onClick={() => change(EVERYTHING)}
-                        type="button"
+                        size="none"
+                        variant="plain"
                     >
                         <span className="link-line">Wis filters</span>
-                    </button>
+                    </Button>
                     <Button
                         className="flex-1 max-[380px]:min-w-0 max-[380px]:px-[9px] max-[380px]:text-[15px] large-text:flex-none"
                         onClick={() => setFilterOpen(false)}

@@ -420,6 +420,7 @@ files = ["apps/web/src/**"]
     { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
     { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
     { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
+    { selector = "JSXOpeningElement[name.type='JSXIdentifier'][name.name='button']", message = "Use Button, Toggle or ToggleGroup from ~/components/ui so keyboard and focus behavior stay consistent." },
     { selector = "JSXOpeningElement[name.type!='JSXMemberExpression'] > JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.type='Identifier']", message = "Looks are Tailwind classes. Only a value that is known while running may stand here, as a custom property: '--progress'." },
     { selector = "Literal[value='__Host-mino_customer']", message = "Only server/session.ts touches the cookie of a signed-in customer." },
 ]
@@ -494,6 +495,7 @@ files = ["apps/web/src/server/session.ts", "apps/web/src/features/consent/**"]
     { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
     { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
     { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
+    { selector = "JSXOpeningElement[name.type='JSXIdentifier'][name.name='button']", message = "Use Button, Toggle or ToggleGroup from ~/components/ui so keyboard and focus behavior stay consistent." },
     { selector = "JSXOpeningElement[name.type!='JSXMemberExpression'] > JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.type='Identifier']", message = "Looks are Tailwind classes. Only a value that is known while running may stand here, as a custom property: '--progress'." },
 ]
 

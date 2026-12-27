@@ -6,6 +6,7 @@ import type { MouseEvent } from 'react';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PanelTone } from '~/components/page/panels';
+import { Button } from '~/components/ui/button';
 import { ScrollArea } from '~/components/ui/scroll-area';
 import {
     GLIDE_AREA,
@@ -110,15 +111,16 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
                 )}
                 effect={EntranceEffect.Row}
             >
-                <button
+                <Button
                     aria-haspopup="dialog"
-                    className="flex h-size-44-48 w-11 flex-none items-center justify-center gap-space-9-10 rounded-pill bg-(--guide-soft) text-16-18 font-bold transition-colors hover:bg-(--guide-ink)/20 focus-visible:-outline-offset-3 desktop:w-auto desktop:px-5 [&_svg]:size-size-20-22 [@media(scripting:none)]:hidden"
+                    className="h-size-44-48 w-11 gap-space-9-10 rounded-pill bg-(--guide-soft) text-16-18 hover:bg-(--guide-ink)/20 focus-visible:-outline-offset-3 desktop:w-auto desktop:px-5 large-text:min-h-size-44-48 [@media(scripting:none)]:hidden"
                     onClick={onOpenIndex}
-                    type="button"
+                    size="none"
+                    variant="plain"
                 >
-                    <List />
+                    <List className="size-size-20-22" />
                     <span className="max-desktop:sr-only">Hele kaart</span>
-                </button>
+                </Button>
                 <ul
                     className={cn(
                         'no-scrollbar flex min-w-0 snap-x snap-mandatory scroll-pl-1 gap-1 overflow-x-auto overscroll-x-contain py-2 pr-space-16-20 pl-1 desktop:scroll-pl-0 desktop:pr-gutter desktop:pl-0',

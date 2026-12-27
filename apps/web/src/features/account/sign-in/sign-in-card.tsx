@@ -271,10 +271,11 @@ export function SignInCard({
                             />
                         }
                     />
-                    <button
+                    <Button
                         className={cn(AUTH_LINK, 'justify-self-start')}
                         onClick={() => change(!isPasswordShown)}
-                        type="button"
+                        size="none"
+                        variant="plain"
                     >
                         <span className="link-line-always text-left">
                             {wholeEmailWord(
@@ -283,7 +284,7 @@ export function SignInCard({
                                     : 'Liever inloggen met een wachtwoord?',
                             )}
                         </span>
-                    </button>
+                    </Button>
                 </CardPart>
             </form>
         </>

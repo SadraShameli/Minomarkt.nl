@@ -157,7 +157,7 @@ export function CategoryList({
                 <p aria-busy={isWaiting} className={WAITING_FADE} role="status">
                     {unbroken(count)}
                 </p>
-                <FilterButton className="ml-auto h-11 gap-2 pr-space-16-18 pl-space-12-14 [@media(scripting:none)]:hidden" />
+                <FilterButton className="ml-auto h-11 gap-2 pr-space-16-18 pl-space-12-14 large-text:min-h-11 [@media(scripting:none)]:hidden" />
             </div>
             <ScrollArea
                 aria-label="Categorie"

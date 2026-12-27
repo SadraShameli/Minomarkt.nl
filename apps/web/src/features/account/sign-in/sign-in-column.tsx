@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { Button } from '~/components/ui/button';
+
 import { AuthCard } from './auth-card';
 import { AUTH_LINK } from './auth-look';
 import { AuthTitle } from './auth-title';
@@ -34,13 +36,14 @@ export function SignInColumn({ heading, intro, ...card }: SignInColumnProps) {
             <AuthCard>
                 {isSent ? (
                     <MailSent text={LINK_SENT}>
-                        <button
+                        <Button
                             className={AUTH_LINK}
                             onClick={() => setIsSent(false)}
-                            type="button"
+                            size="none"
+                            variant="plain"
                         >
                             <span className="link-line-always">{BACK}</span>
-                        </button>
+                        </Button>
                     </MailSent>
                 ) : (
                     <>

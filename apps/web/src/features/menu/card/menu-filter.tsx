@@ -174,14 +174,15 @@ export function MenuResults({
                         : isFiltered && unbroken(text)}
                 </p>
                 {isFiltered && !isEmpty && (
-                    <button
-                        className="inline-flex min-h-touch items-center gap-[7px] [&>svg]:size-size-16-18"
+                    <Button
+                        className="min-h-touch gap-[7px]"
                         onClick={onClear}
-                        type="button"
+                        size="none"
+                        variant="plain"
                     >
                         <span className="link-line">{clearLabel}</span>
-                        <X />
-                    </button>
+                        <X className="size-size-16-18" />
+                    </Button>
                 )}
             </div>
             {isEmpty && (

@@ -83,18 +83,16 @@ export function FilterButton({ className, countClassName }: FilterButtonProps) {
     const { chosen, isFilterOpen, setFilterOpen } = useCatalogueWish();
 
     return (
-        <button
+        <Button
             aria-expanded={isFilterOpen}
             aria-haspopup="dialog"
-            className={cn(
-                'flex flex-none items-center rounded-pill bg-primary-100 text-16-17 font-bold text-primary-950 transition-colors hover:bg-primary-200 focus-visible:rounded-pill [&>svg]:size-size-20-22 [&>svg]:flex-none',
-                className,
-            )}
+            className={cn('text-16-17', className)}
             onClick={() => setFilterOpen(true)}
-            type="button"
+            size="none"
+            variant="soft"
             {...{ [FILTER_BUTTON_MARK]: '' }}
         >
-            <Settings2 />
+            <Settings2 className="size-size-20-22" />
             Filters
             {chosen.length > 0 && (
                 <span
@@ -107,7 +105,7 @@ export function FilterButton({ className, countClassName }: FilterButtonProps) {
                     <span className="sr-only"> gekozen</span>
                 </span>
             )}
-        </button>
+        </Button>
     );
 }
 

@@ -196,18 +196,19 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                             label="Bevestig nieuw wachtwoord"
                             minLength={LEAST_LETTERS}
                         />
-                        <button
+                        <Button
                             aria-disabled={link.isAsking}
-                            className="tap-target col-span-full justify-self-start py-space-9-10 text-left font-bold"
+                            className="tap-target col-span-full inline-block justify-self-start py-space-9-10 text-left large-text:text-left"
                             onClick={link.ask}
-                            type="button"
+                            size="none"
+                            variant="plain"
                         >
                             <span className="link-line">
                                 {wholeEmailWord(
                                     'Wachtwoord vergeten? Stuur een link per e-mail',
                                 )}
                             </span>
-                        </button>
+                        </Button>
                     </FieldGroup>
                 </div>
             </AccountPart>

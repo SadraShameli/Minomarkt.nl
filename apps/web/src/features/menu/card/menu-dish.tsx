@@ -7,6 +7,7 @@ import { useRef } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { Button } from '~/components/ui/button';
 import {
     OPENER_MARK,
     openWindow,
@@ -66,11 +67,11 @@ function Price({ dish, isOrderable, onPress, size }: PriceProps) {
     const look = cn(PRICE, size !== null && PRICE_OF_SIZE);
 
     return isOrderable ? (
-        <button
+        <Button
             aria-haspopup="dialog"
             className={cn(
                 look,
-                'bg-(--menu-soft) transition-colors hover:bg-(--menu-ink) hover:text-(--menu-color)',
+                'bg-(--menu-soft) hover:bg-(--menu-ink) hover:text-(--menu-color)',
             )}
             onClick={({ currentTarget }) => {
                 onPress(currentTarget, size?.choiceId);
@@ -78,12 +79,13 @@ function Price({ dish, isOrderable, onPress, size }: PriceProps) {
             onPointerDown={() => {
                 void prepareWindow(WindowKind.Dish, dish.address);
             }}
-            type="button"
+            size="none"
+            variant="plain"
             {...{ [OPENER_MARK]: dish.id }}
         >
             <span className="sr-only">Bestel {dish.name}, </span>
             {words}
-        </button>
+        </Button>
     ) : (
         <p className={look}>{words}</p>
     );
