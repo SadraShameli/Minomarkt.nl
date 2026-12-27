@@ -1,4 +1,5 @@
 import type { CartDays } from '@minomarkt/shared/cart-days';
+import { useTranslations } from 'next-intl';
 
 import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { FoldCard, FoldCards } from '~/components/page/fold-cards';
@@ -12,7 +13,7 @@ import {
 } from '~/components/ui/table';
 import { cn } from '~/lib/utils';
 
-import { COOKIE_LIST_TEXTS, KIND_TITLES } from './notice/texts';
+import { COOKIE_LIST_TEXTS } from './notice/texts';
 import { type ConsentService, SERVICES, type StoredValue } from './services';
 
 const PART = { [FOLD_PART_MARK]: '' };
@@ -43,11 +44,13 @@ function ServiceFold({
     cartDays,
     service,
 }: DaysProps & { readonly service: ConsentService }) {
+    const t = useTranslations('consent');
+
     return (
         <FoldCard
             contentClassName="px-2.75"
             name={service.name}
-            note={KIND_TITLES[service.kind]}
+            note={t(`kinds.${service.kind}.title`)}
             value={service.name}
         >
             <h4 className={cn(HEADING, 'mt-0')} {...PART}>

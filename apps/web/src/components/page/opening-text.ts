@@ -3,6 +3,7 @@ import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { DayHours, OtherDay } from '@minomarkt/shared/shapes/pickup';
 import { Weekday } from '@minomarkt/shared/values/order';
 
+import type { Translator } from '~/lib/i18n/translator';
 import { unbroken } from '~/lib/unbroken';
 
 export interface OpeningDays {
@@ -31,9 +32,10 @@ export interface HoursRow {
     readonly weekdays: readonly Weekday[];
 }
 
+export type OpeningTranslator = Translator<'opening'>;
+
 type Hours = Pick<DayHours, 'closed' | 'closes' | 'opens'>;
 
-const CLOSED_TODAY = 'Vandaag gesloten';
 const CLOSED = 'Gesloten';
 const WEEKDAYS = Object.values(Weekday);
 export const DAY_NAMES: Readonly<Record<Weekday, string>> = {
@@ -67,32 +69,29 @@ function timesOn({ days, otherDays = [] }: OpeningDays, day: Day) {
     );
 }
 
-function rangeText({ closes, opens }: OpenTimes): string {
-    return `van ${opens} tot ${closes}`;
-}
-
-function todayText(times: OpenTimes): string {
-    return `Vandaag open ${rangeText(times)}`;
-}
-
 function textNow(
+    t: OpeningTranslator,
     time: ClockTime,
     today: null | OpenTimes,
     tomorrow: null | OpenTimes,
 ): string {
     if (!today) {
-        return CLOSED_TODAY;
+        return t('closedToday');
     }
     if (time < today.opens) {
-        return todayText(today);
+        return t('openToday', { ...today });
     }
     if (time < today.closes) {
-        return `Nu open tot ${today.closes}`;
+        return t('openUntil', { closes: today.closes });
     }
-    return tomorrow ? `Morgen open ${rangeText(tomorrow)}` : 'Nu gesloten';
+    return tomorrow ? t('openTomorrow', { ...tomorrow }) : t('closedNow');
 }
 
-export function openingAt(hours: OpeningDays, moment: Date): OpeningNow {
+export function openingAt(
+    hours: OpeningDays,
+    moment: Date,
+    t: OpeningTranslator,
+): OpeningNow {
     const day = dayOf(moment);
     const time = timeOf(moment);
     const today = timesOn(hours, day);
@@ -101,17 +100,23 @@ export function openingAt(hours: OpeningDays, moment: Date): OpeningNow {
     return {
         day,
         isOpen: today !== null && time >= today.opens && time < today.closes,
-        text: unbroken(textNow(time, today, tomorrow)),
+        text: unbroken(textNow(t, time, today, tomorrow)),
         time,
         today,
         tomorrow,
     };
 }
 
-export function openingOfDay(hours: OpeningDays, moment: Date): string {
+export function openingOfDay(
+    hours: OpeningDays,
+    moment: Date,
+    t: OpeningTranslator,
+): string {
     const today = timesOn(hours, dayOf(moment));
 
-    return unbroken(today ? todayText(today) : CLOSED_TODAY);
+    return unbroken(
+        today ? t('openToday', { ...today }) : t('closedToday'),
+    );
 }
 
 function rangeOf(hours: DayHours | undefined): string {

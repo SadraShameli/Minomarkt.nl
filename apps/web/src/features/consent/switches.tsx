@@ -3,6 +3,7 @@
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
 import { ChevronDown } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages/messages';
@@ -23,12 +24,6 @@ import { cn } from '~/lib/utils';
 import type { AskedKind, Choice } from './choice';
 import { saveChoice, useConsent } from './consent';
 import { type Answers, KindChoice } from './kind-choice';
-import {
-    KIND_EXPLANATIONS,
-    KIND_TITLES,
-    NOTICE_TEXTS,
-    SWITCH_TEXTS,
-} from './notice/texts';
 
 const KINDS = Object.values(ConsentKind);
 const UNANSWERED: Answers = { marketing: null, statistics: null };
@@ -37,12 +32,8 @@ const CRUMB_START = 12;
 const CRUMB_TIME = 0.7;
 const CRUMB_STEP = 0.018;
 
-function save(choice: Choice): void {
-    saveChoice(choice);
-    showMessage({ kind: 'success', text: SWITCH_TEXTS.saved });
-}
-
 export function ConsentSwitches() {
+    const t = useTranslations('consent');
     const { marketing, statistics } = useConsent();
     const [answers, setAnswers] = useState<Answers>(UNANSWERED);
     const [isAsking, setIsAsking] = useState(false);
@@ -52,6 +43,11 @@ export function ConsentSwitches() {
     const choice: Choice = {
         marketing: marketing === MeasuringChoice.Yes,
         statistics: statistics === MeasuringChoice.Yes,
+    };
+
+    const save = (next: Choice): void => {
+        saveChoice(next);
+        showMessage({ kind: 'success', text: t('switchSaved') });
     };
 
     const saveBoth = (): void => {
@@ -101,11 +97,11 @@ export function ConsentSwitches() {
                         size="sm"
                         variant="dark"
                     >
-                        {NOTICE_TEXTS.save}
+                        {t('save')}
                     </Button>
                 )}
             </div>
-            <p className="not-noscript:hidden">{SWITCH_TEXTS.withoutScripts}</p>
+            <p className="not-noscript:hidden">{t('withoutScripts')}</p>
         </>
     );
 }
@@ -129,6 +125,7 @@ function KindRow({
     onAnswer,
     onSwitch,
 }: RowProps) {
+    const t = useTranslations('consent');
     const titleId = useId();
     const text = useRef<HTMLDivElement>(null);
 
@@ -144,16 +141,16 @@ function KindRow({
                     }
                 }}
             >
-                <div className="relative flex min-h-14 items-center gap-2 py-1.5 pr-1 pl-4 desktop:min-h-19 desktop:pr-2.75 desktop:pl-6.5">
+                <div className="relative flex min-h-14 items-center gap-2 py-1.5 ps-4 pe-1 desktop:min-h-19 desktop:ps-6.5 desktop:pe-2.75">
                     <span
                         className="flex-1 text-[16px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[21px]"
                         id={titleId}
                     >
-                        {KIND_TITLES[kind]}
+                        {t(`kinds.${kind}.title`)}
                     </span>
                     {kind === ConsentKind.Functional && (
                         <span className="text-[14px] font-medium desktop:text-[16px]">
-                            {NOTICE_TEXTS.alwaysOn}
+                            {t('alwaysOn')}
                         </span>
                     )}
                     {kind !== ConsentKind.Functional && isChosen && (
@@ -178,7 +175,7 @@ function KindRow({
                         ref={text}
                     >
                         <p {...{ [FOLD_PART_MARK]: '' }}>
-                            {KIND_EXPLANATIONS[kind]}
+                            {t(`kinds.${kind}.text`)}
                         </p>
                     </div>
                 </CollapsibleContent>

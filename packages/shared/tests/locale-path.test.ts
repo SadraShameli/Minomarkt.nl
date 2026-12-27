@@ -17,7 +17,7 @@ describe('the language of an address', () => {
         ['/tr/cart/?a=1', 'tr', '/cart/?a=1'],
         ['/AR/cart/', 'ar', '/cart/'],
         ['/entree/', null, '/entree/'],
-        ['/ruimte/', null, '/ruimte/'],
+        ['/depot/', null, '/depot/'],
     ])('is taken off %s', (address, locale, pathname) => {
         expect(splitLocale(address)).toEqual({ locale, pathname });
     });
@@ -30,7 +30,7 @@ describe('the language of an address', () => {
         ['/cart/', Locale.Dutch, '/cart/'],
         ['/en/cart/', Locale.Dutch, '/cart/'],
         ['/en/cart/', Locale.English, '/en/cart/'],
-        ['/en/cart/', Locale.Russian, '/ru/cart/'],
+        ['/en/cart/', Locale.Ukrainian, '/uk/cart/'],
     ])('is put before %s in %s', (address, locale, wanted) => {
         expect(localizedPath(address, locale)).toBe(wanted);
         expect(localizedPath(wanted, locale)).toBe(wanted);
@@ -56,11 +56,12 @@ describe('the language of an address', () => {
     it('gives Google every language, and Dutch for all others', () => {
         expect(languageAlternates('/pakketten/')).toEqual({
             ar: '/ar/pakketten/',
+            de: '/de/pakketten/',
             en: '/en/pakketten/',
             nl: '/pakketten/',
             pl: '/pl/pakketten/',
-            ru: '/ru/pakketten/',
             tr: '/tr/pakketten/',
+            uk: '/uk/pakketten/',
             'x-default': '/pakketten/',
         });
     });

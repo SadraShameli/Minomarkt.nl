@@ -1,15 +1,17 @@
+import { LOCALES } from '@minomarkt/shared/values/locale';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 import { describe, expect, it } from 'vitest';
 
-import * as texts from '~/features/consent/notice/texts';
+import { COOKIE_LIST_TEXTS } from '~/features/consent/notice/texts';
 import {
     browserValuesToClear,
     cookiesToClear,
     SERVICES,
     ServiceStart,
-    startedAfterYes,
     tabValuesToClear,
 } from '~/features/consent/services';
+import { messagesIn } from '~/lib/i18n/messages';
+import { consent } from '~/lib/i18n/messages/nl/consent';
 
 const IN_CONTRACT = [
     '__Host-mino_cart',
@@ -54,16 +56,10 @@ const IN_CONTRACT = [
 ];
 
 const names = SERVICES.flatMap(({ stored }) => stored.map(({ name }) => name));
-const choice = { statistics: true, marketing: false };
 const allTexts = JSON.stringify([
     SERVICES,
-    texts.KIND_TITLES,
-    texts.KIND_EXPLANATIONS,
-    texts.NOTICE_TEXTS,
-    texts.SWITCH_TEXTS,
-    texts.COOKIE_LIST_TEXTS,
-    texts.chosenText(choice),
-    texts.savedText(choice),
+    consent,
+    COOKIE_LIST_TEXTS,
 ]);
 
 describe('the list of services', () => {
@@ -165,7 +161,7 @@ describe('what goes to Google', () => {
             ConsentKind.Marketing,
             ServiceStart.AfterYes,
         ]);
-        expect(texts.KIND_EXPLANATIONS[ConsentKind.Marketing]).toContain(
+        expect(consent.kinds.marketing.text).toContain(
             'profiel voor reclame, ook op andere sites',
         );
     });
@@ -173,10 +169,25 @@ describe('what goes to Google', () => {
 
 describe('the sentence on statistics', () => {
     it('names every service that waits for a yes', () => {
-        const sentence = texts.KIND_EXPLANATIONS[ConsentKind.Statistics];
-        for (const name of startedAfterYes(ConsentKind.Statistics)) {
-            expect(sentence).toContain(name);
+        const waiting = SERVICES.filter(
+            ({ kind, start }) =>
+                kind === ConsentKind.Statistics &&
+                start === ServiceStart.AfterYes,
+        );
+        expect(waiting.map(({ name }) => name)).toEqual([
+            'Clarity',
+            'Algolia-metingen',
+            'Sentry-opnamen',
+        ]);
+        for (const { name } of waiting) {
+            expect(consent.kinds.statistics.text).toContain(name);
         }
-        expect(sentence).toContain('Clarity, Algolia-metingen en Sentry-');
+    });
+
+    it.each(LOCALES)('names the same services in %s', (locale) => {
+        const { text } = messagesIn(locale).consent.kinds.statistics;
+        for (const name of ['Clarity', 'Algolia', 'Sentry']) {
+            expect(text).toContain(name);
+        }
     });
 });

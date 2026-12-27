@@ -351,10 +351,3 @@ export function tabValuesToClear(kind: AskedKind): string[] {
 export function browserValuesToClear(kind: AskedKind): string[] {
     return storedBy(kind, StorePlace.Browser);
 }
-
-export function startedAfterYes(kind: AskedKind): string[] {
-    return SERVICES.filter(
-        (service) =>
-            service.kind === kind && service.start === ServiceStart.AfterYes,
-    ).map(({ name }) => name);
-}

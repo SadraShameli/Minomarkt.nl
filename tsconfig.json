@@ -27,6 +27,7 @@
             "@minomarkt/print/src/*": ["./packages/print/src/*"],
             "@minomarkt/print/tests/*": ["./packages/print/tests/*"],
             "@minomarkt/render/*": ["./apps/render/*"],
+            "@minomarkt/shared/tests/*": ["./packages/shared/tests/*"],
             "@minomarkt/shop/package.json": ["./package.json"],
             "@minomarkt/tests/*": ["./tests/*"],
             "@minomarkt/web/*": ["./apps/web/*"],

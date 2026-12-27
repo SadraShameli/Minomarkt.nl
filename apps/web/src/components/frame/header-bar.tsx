@@ -1,6 +1,8 @@
 'use client';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { Search, ShoppingCart, User, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     type MouseEvent,
@@ -27,6 +29,7 @@ import { useInBrowser } from '~/lib/use-in-browser';
 import { cn } from '~/lib/utils';
 
 import { HeaderPanel, PANEL_BOX } from './header-panel';
+import { LanguagePicker } from './language-picker';
 import type { NavigationItem } from './navigation';
 import { PhoneMenu } from './phone-menu';
 
@@ -101,6 +104,7 @@ function useStillPage(isOpen: boolean): void {
 }
 
 function MainItem({ item }: { readonly item: NavigationItem }) {
+    const locale = useLocale();
     const title = unbroken(item.title);
     if (item.links.length === 0) {
         return (
@@ -120,7 +124,14 @@ function MainItem({ item }: { readonly item: NavigationItem }) {
             <NavigationMenuTrigger
                 nativeButton={false}
                 onClick={openHere}
-                render={<OpeningLink {...linkTarget(item)} />}
+                render={
+                    <OpeningLink
+                        {...linkTarget({
+                            ...item,
+                            url: localizedPath(item.url, locale),
+                        })}
+                    />
+                }
             >
                 {title}
             </NavigationMenuTrigger>
@@ -142,16 +153,23 @@ function SearchPlace({ children }: { readonly children: ReactNode }) {
 }
 
 function SearchButton({ search }: { readonly search: ReactNode }) {
+    const t = useTranslations('frame');
+    const locale = useLocale();
+
     return (
         <NavigationMenuList render={<div />}>
             <NavigationMenuItem render={<div />} value={SEARCH_PANEL}>
                 <NavigationMenuTrigger
-                    aria-label="Zoeken"
+                    aria-label={t('search')}
                     className={cn(ROUND_BUTTON, 'group/search')}
                     hasArrow={false}
                     nativeButton={false}
                     onClick={openHere}
-                    render={<OpeningLink href={routes.search} />}
+                    render={
+                        <OpeningLink
+                            href={localizedPath(routes.search, locale)}
+                        />
+                    }
                 >
                     <span className="group-aria-expanded/search:hidden">
                         <Search />
@@ -179,6 +197,7 @@ export function HeaderBar({
     search,
     shopName,
 }: HeaderBarProps) {
+    const t = useTranslations('frame');
     const bar = useRef<HTMLDivElement>(null);
     const [panel, setPanel] = useState<string | null>(null);
     const [isMenuOpen, setMenuOpen] = useState(false);
@@ -254,14 +273,14 @@ export function HeaderBar({
                         ref={bar}
                     >
                         <Link
-                            aria-label={`${shopName}, naar de homepage`}
+                            aria-label={t('home', { shop: shopName })}
                             className="tap-target mr-auto min-w-0 large-text:pl-2"
                             href={routes.home}
                         >
                             {logo}
                         </Link>
                         <nav
-                            aria-label="Hoofdnavigatie"
+                            aria-label={t('navigation')}
                             className="mr-[18px] hidden navigation:block"
                         >
                             <NavigationMenuList>
@@ -271,6 +290,7 @@ export function HeaderBar({
                             </NavigationMenuList>
                         </nav>
                         <div className="flex flex-none items-center gap-0.5">
+                            <LanguagePicker className="hidden navigation:inline-flex" />
                             <SearchButton search={search} />
                             <Link
                                 className={cn(
@@ -288,7 +308,7 @@ export function HeaderBar({
                                 prefetch={false}
                             >
                                 <ShoppingCart />
-                                <span className="sr-only">Winkelmandje</span>
+                                <span className="sr-only">{t('cart')}</span>
                                 {cartCount}
                             </Link>
                             <PhoneMenu

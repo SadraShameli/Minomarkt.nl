@@ -1,12 +1,12 @@
 'use client';
 
 import { Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
 
 import type { AskedKind } from './choice';
-import { NOTICE_TEXTS } from './notice/texts';
 
 const Answer = { On: 'on', Off: 'off' } as const;
 
@@ -29,6 +29,7 @@ export function KindChoice({
     labelledBy,
     onAnswer,
 }: Props) {
+    const t = useTranslations('consent');
     const messageId = useId();
 
     return (
@@ -50,14 +51,14 @@ export function KindChoice({
                     value={Answer.On}
                 >
                     <Check />
-                    {NOTICE_TEXTS.on}
+                    {t('on')}
                 </ToggleGroupItem>
                 <ToggleGroupItem
                     className="h-touch desktop:h-13.5"
                     value={Answer.Off}
                 >
                     <Check />
-                    {NOTICE_TEXTS.off}
+                    {t('off')}
                 </ToggleGroupItem>
             </ToggleGroup>
             {isMissing && (
@@ -66,7 +67,7 @@ export function KindChoice({
                     id={messageId}
                     role="alert"
                 >
-                    {NOTICE_TEXTS.chooseFirst}
+                    {t('chooseFirst')}
                 </p>
             )}
         </>

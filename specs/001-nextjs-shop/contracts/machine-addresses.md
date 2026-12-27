@@ -34,7 +34,7 @@ The print connector's rules stay: a lease of 120 seconds, stored as a hash; the 
 
 ## Addresses for visitors
 
-These are the Dutch addresses. The other languages have the same ones behind `/en`, `/tr`, `/pl`, `/ar` and `/ru`, except the addresses that are for staff or machines: [P31](../../031-languages/spec.md#addresses).
+These are the Dutch addresses. The other languages have the same ones behind `/en`, `/de`, `/tr`, `/ar`, `/pl` and `/uk`, except the addresses that are for staff or machines: [P31](../../031-languages/spec.md#addresses).
 
 | Address                                                                                                                                                                                       | Page                                                                                                                                                                                                                                                                                                            | Part |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |

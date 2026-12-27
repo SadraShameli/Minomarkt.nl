@@ -11,8 +11,10 @@ import {
     useMotionValue,
     useSpring,
 } from 'motion/react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 
+import { PlainLink } from '~/components/page/plain-link';
 import { Button } from '~/components/ui/button';
 import {
     Card,
@@ -23,7 +25,10 @@ import {
     CardTitle,
 } from '~/components/ui/card';
 import type { AskedKind, Choice } from '~/features/consent/choice';
+import { choiceWords } from '~/features/consent/choice-words';
 import { type Answers, KindChoice } from '~/features/consent/kind-choice';
+import { forwardOf } from '~/lib/i18n/forward';
+import type { Translator } from '~/lib/i18n/translator';
 import { holdPress } from '~/lib/press-guard';
 import { followFinger, isSwiped } from '~/lib/swipe';
 import { useIsMobile } from '~/lib/use-mobile';
@@ -40,12 +45,6 @@ import {
     Words,
 } from './card-parts';
 import { BEHIND, leanTo, startsSwipe } from './pile';
-import {
-    chosenText,
-    KIND_EXPLANATIONS,
-    KIND_TITLES,
-    NOTICE_TEXTS,
-} from './texts';
 import { isWindowOpen, usePlace } from './use-place';
 
 const MOUSE = 'mouse';
@@ -72,18 +71,28 @@ function isAsked(card: CardName | undefined): card is AskedKind {
     return card === ConsentKind.Statistics || card === ConsentKind.Marketing;
 }
 
-function titleOf(card: CardName, present: Choice | null): string {
+function titleOf(
+    t: Translator<'consent'>,
+    card: CardName,
+    present: Choice | null,
+): string {
     if (card !== START) {
-        return KIND_TITLES[card];
+        return t(`kinds.${card}.title`);
     }
-    return present === null ? NOTICE_TEXTS.title : NOTICE_TEXTS.chosenTitle;
+    return t(present === null ? 'title' : 'chosenTitle');
 }
 
-function explanationOf(card: CardName, present: Choice | null): string {
+function explanationOf(
+    t: Translator<'consent'>,
+    card: CardName,
+    present: Choice | null,
+): string {
     if (card !== START) {
-        return KIND_EXPLANATIONS[card];
+        return t(`kinds.${card}.text`);
     }
-    return present === null ? NOTICE_TEXTS.explanation : chosenText(present);
+    return present === null
+        ? t('explanation')
+        : t('chosen', choiceWords(present));
 }
 
 function guarded(run: () => void): () => void {
@@ -100,6 +109,8 @@ export function ConsentNotice({
     policyAddress,
     present,
 }: Props) {
+    const t = useTranslations('consent');
+    const forward = forwardOf(useLocale());
     const isManaged = present !== null;
     const id = useId();
     const notice = useRef<HTMLElement>(null);
@@ -145,7 +156,7 @@ export function ConsentNotice({
 
     const turnCard = (info: PanInfo): void => {
         if (isSwiped(info, notice.current?.offsetWidth ?? 0)) {
-            if (info.offset.x > 0) {
+            if (info.offset.x * forward > 0) {
                 goTo(position - 1);
             } else if (position < LAST) {
                 goOn();
@@ -232,9 +243,9 @@ export function ConsentNotice({
                 aria-labelledby={`${id}-${card}-title`}
                 aria-modal="false"
                 className={cn(
-                    'fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-55 w-[min(25rem,calc(100vw-32px))] text-[16px] leading-[1.375] desktop:right-6 desktop:w-105 desktop:text-[17px] desktop:leading-[1.4] desktop:max-[1100px]:w-95 desktop:max-[1100px]:text-[16px] print:hidden max-2xl:with-bar:bottom-above-bar short:text-[15px] short:leading-[1.3]',
+                    'fixed end-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-55 w-[min(25rem,calc(100vw-32px))] text-[16px] leading-[1.375] desktop:end-6 desktop:w-105 desktop:text-[17px] desktop:leading-[1.4] desktop:max-[1100px]:w-95 desktop:max-[1100px]:text-[16px] print:hidden max-2xl:with-bar:bottom-above-bar short:text-[15px] short:leading-[1.3]',
                     isBesideOrder
-                        ? 'min-[1001px]:right-auto min-[1001px]:left-6 max-[1000px]:[:root:has([data-sonner-toast])_&]:invisible'
+                        ? 'min-[1001px]:start-6 min-[1001px]:end-auto max-[1000px]:[:root:has([data-sonner-toast])_&]:invisible'
                         : '[:root:has([data-sonner-toast])_&]:invisible',
                     !isShown && 'invisible',
                 )}
@@ -299,12 +310,12 @@ export function ConsentNotice({
                                                 id={`${id}-${name}-title`}
                                                 tabIndex={-1}
                                             >
-                                                {titleOf(name, present)}
+                                                {titleOf(t, name, present)}
                                             </h2>
                                         </CardTitle>
                                         {name === START && isManaged ? (
                                             <Button
-                                                aria-label={NOTICE_TEXTS.close}
+                                                aria-label={t('close')}
                                                 className="desktop:size-12"
                                                 onClick={onClose}
                                                 size="icon-sm"
@@ -322,7 +333,7 @@ export function ConsentNotice({
                                         className="mt-2 mb-4 desktop:mt-3 desktop:mb-5.5 short:mt-1.5 short:mb-2.75"
                                         id={`${id}-${name}-text`}
                                     >
-                                        {explanationOf(name, present)}
+                                        {explanationOf(t, name, present)}
                                     </CardDescription>
                                     <CardContent className="mt-auto">
                                         {name === START && (
@@ -334,7 +345,7 @@ export function ConsentNotice({
                                                     }
                                                     variant="dark"
                                                 >
-                                                    {NOTICE_TEXTS.refuse}
+                                                    {t('refuse')}
                                                 </Button>
                                                 <Button
                                                     className={CHOICE_BUTTON}
@@ -343,14 +354,14 @@ export function ConsentNotice({
                                                     }
                                                     variant="dark"
                                                 >
-                                                    {NOTICE_TEXTS.accept}
+                                                    {t('accept')}
                                                 </Button>
                                             </div>
                                         )}
                                         {name === ConsentKind.Functional && (
                                             <p className="flex h-touch items-center gap-2 text-16-17 font-bold whitespace-nowrap desktop:h-13.5 [&_svg]:size-size-20-22">
                                                 <Check />
-                                                {NOTICE_TEXTS.alwaysOn}
+                                                {t('alwaysOn')}
                                             </p>
                                         )}
                                         {isAsked(name) && (
@@ -373,26 +384,22 @@ export function ConsentNotice({
                                                     variant="link"
                                                 >
                                                     <span className="link-line-always">
-                                                        {
-                                                            NOTICE_TEXTS.choosePerKind
-                                                        }
+                                                        {t('choosePerKind')}
                                                     </span>
                                                 </Button>
-                                                <a
+                                                <PlainLink
                                                     className="inline-flex min-h-touch items-center text-[15px] desktop:text-[17px]"
                                                     href={policyAddress}
                                                 >
                                                     <span className="link-line-always">
-                                                        {NOTICE_TEXTS.policy}
+                                                        {t('policy')}
                                                     </span>
-                                                </a>
+                                                </PlainLink>
                                             </>
                                         ) : (
                                             <>
                                                 <Button
-                                                    aria-label={
-                                                        NOTICE_TEXTS.previous
-                                                    }
+                                                    aria-label={t('previous')}
                                                     className="desktop:size-12"
                                                     onClick={guarded(() =>
                                                         goTo(position - 1),
@@ -400,7 +407,7 @@ export function ConsentNotice({
                                                     size="icon-sm"
                                                     variant="secondary"
                                                 >
-                                                    <ArrowLeft />
+                                                    <ArrowLeft className="rtl:-scale-x-100" />
                                                 </Button>
                                                 <Steps step={order} />
                                                 {isAnswered && (
@@ -418,9 +425,11 @@ export function ConsentNotice({
                                                         size="sm"
                                                         variant="dark"
                                                     >
-                                                        {order === LAST
-                                                            ? NOTICE_TEXTS.save
-                                                            : NOTICE_TEXTS.next}
+                                                        {t(
+                                                            order === LAST
+                                                                ? 'save'
+                                                                : 'next',
+                                                        )}
                                                     </Button>
                                                 )}
                                             </>

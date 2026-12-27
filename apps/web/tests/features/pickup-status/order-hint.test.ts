@@ -1,5 +1,7 @@
 import type { OtherDay, ShopStatus } from '@minomarkt/shared/shapes/pickup';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { Weekday } from '@minomarkt/shared/values/order';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { describe, expect, it } from 'vitest';
 
 import { openingAt } from '~/components/page/opening-text';
@@ -40,6 +42,7 @@ function textAt(moment: string, changes: Partial<ShopStatus> = {}): string {
     const now = openingAt(
         { days: status.pickupHours, otherDays: status.otherDays },
         new Date(moment),
+        translatorIn(Locale.Dutch, 'opening'),
     );
     return openingWithHint(now, status).replace(FIXED_SPACE, ' ');
 }

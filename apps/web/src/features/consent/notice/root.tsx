@@ -2,9 +2,11 @@
 
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
 import { AnimatePresence } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import type { Choice, Consent } from '~/features/consent/choice';
+import { choiceWords } from '~/features/consent/choice-words';
 import {
     saveChoice,
     startConsent,
@@ -21,7 +23,7 @@ import { usePathname } from '~/lib/i18n/navigation';
 import { useInBrowser } from '~/lib/use-in-browser';
 
 import { ConsentNotice } from './cards';
-import { CONSENT_OPENER_MARK, savedText } from './texts';
+import { CONSENT_OPENER_MARK } from './texts';
 
 const FIRST_LINK = 'header a[href]';
 const OPENER = `[${CONSENT_OPENER_MARK}]`;
@@ -64,6 +66,7 @@ export function ConsentRoot({
     nonce,
     policyAddress,
 }: Props) {
+    const t = useTranslations('consent');
     const path = usePathname();
     const choice = choiceOf(useConsent());
     const isInBrowser = useInBrowser();
@@ -111,7 +114,7 @@ export function ConsentRoot({
         saveChoice(chosen);
         setIsAnswered(true);
         setOpenedWith(null);
-        setStatus(savedText(chosen));
+        setStatus(t('saved', choiceWords(chosen)));
     };
 
     const close = (): void => {

@@ -2,8 +2,8 @@ import {
     DEFAULT_LOCALE,
     Direction,
     directionOf,
+    LANGUAGES,
     type Locale,
-    LOCALE_TAGS,
 } from './values/locale.ts';
 
 export const AmountLook = {
@@ -46,8 +46,9 @@ export function amountText(
         look = AmountLook.Full,
     }: AmountOptions = {},
 ): string {
-    const parts = new Intl.NumberFormat(LOCALE_TAGS[locale], {
+    const parts = new Intl.NumberFormat(LANGUAGES[locale].tag, {
         currency,
+        currencyDisplay: 'narrowSymbol',
         maximumFractionDigits:
             look === AmountLook.Exact ? EXACT_DECIMALS : DECIMALS,
         minimumFractionDigits: fewestDecimals(cents, look),

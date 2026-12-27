@@ -37,7 +37,8 @@ describe('amounts as the shop writes them', () => {
         [Locale.English, '€16.00'],
         [Locale.Turkish, '€16,00'],
         [Locale.Polish, '€16,00'],
-        [Locale.Russian, '€16,00'],
+        [Locale.German, '€16,00'],
+        [Locale.Ukrainian, '€16,00'],
     ])('keeps the sign in front in %s', (locale, text) => {
         expect(amountText(1600, { locale })).toBe(text);
     });

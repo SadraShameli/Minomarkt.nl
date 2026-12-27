@@ -4,6 +4,7 @@ import {
     SocialIcon,
 } from '@minomarkt/shared/shapes/site-settings';
 import { ArrowUpRight, MapPin } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 
 import { BrandIcon } from '~/components/icons';
@@ -11,6 +12,7 @@ import { ArrowLink, linkTarget } from '~/components/page/arrow-link';
 import { phoneInGroups } from '~/components/page/contact-details';
 import { OpeningStatus } from '~/components/page/opening-status';
 import { LAST_PANEL_COLOR } from '~/components/page/panels';
+import { PlainLink } from '~/components/page/plain-link';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -23,6 +25,7 @@ import {
     FooterLogo,
     KeyboardRoom,
 } from './footer-parts';
+import { LanguageLinks } from './language-links';
 import { isFilledLogo } from './partner-logo';
 
 export interface FooterNewsletter {
@@ -85,6 +88,7 @@ function pageLinkOf({ address, newTab, text }: LinkView) {
 }
 
 function FooterLinks({ links }: Pick<SiteFooterProps, 'links'>) {
+    const t = useTranslations('frame.footer');
     if (links.length === 0) {
         return null;
     }
@@ -95,7 +99,7 @@ function FooterLinks({ links }: Pick<SiteFooterProps, 'links'>) {
 
     return (
         <nav
-            aria-label="Menu onderaan de site"
+            aria-label={t('navigation')}
             className="col-span-full max-[349px]:grid max-[349px]:grid-cols-subgrid desktop:col-span-1 desktop:row-span-2"
         >
             <FooterGroup
@@ -122,6 +126,7 @@ function Visit({
     routeAddress,
 }: Pick<CompanyForSite, 'address'> &
     Pick<SiteFooterProps, 'hours' | 'routeAddress'>) {
+    const t = useTranslations('frame.footer');
     const { city, postcode, street } = address;
     if (street === '') {
         return null;
@@ -129,7 +134,7 @@ function Visit({
 
     return (
         <FooterGroup className={ADDRESS} render={<address />}>
-            <FooterTitle>Bezoek ons</FooterTitle>
+            <FooterTitle>{t('visit')}</FooterTitle>
             <p>
                 {unbroken(street)}
                 <br />
@@ -137,7 +142,7 @@ function Visit({
             </p>
             {hours && (
                 <OpeningStatus
-                    className="block py-1.5 pl-0 font-[inherit] text-[length:inherit] leading-[1.3] before:hidden *:first:block desktop:py-1 desktop:text-[length:inherit]"
+                    className="block py-1.5 ps-0 font-[inherit] text-[length:inherit] leading-[1.3] before:hidden *:first:block desktop:py-1 desktop:text-[length:inherit]"
                     {...hours}
                 />
             )}
@@ -149,7 +154,7 @@ function Visit({
                     )}
                     link={{
                         opensNewTab: true,
-                        title: 'Routebeschrijving',
+                        title: t('route'),
                         url: routeAddress,
                     }}
                 />
@@ -159,15 +164,18 @@ function Visit({
 }
 
 function Contact({ company }: { readonly company: CompanyForSite }) {
+    const t = useTranslations('frame');
     const { email, phone, socials } = company;
     const whatsapp = socials.find(({ icon }) => icon === SocialIcon.WhatsApp);
 
     return (
         <FooterGroup className={ADDRESS} render={<address />}>
-            <FooterTitle>Contact</FooterTitle>
+            <FooterTitle>{t('contact')}</FooterTitle>
             {phone && (
                 <a className={CONTACT_LINK} href={`tel:${phone}`}>
-                    <span className="link-line">{phoneInGroups(phone)}</span>
+                    <span className="link-line" dir="ltr">
+                        {phoneInGroups(phone)}
+                    </span>
                 </a>
             )}
             {whatsapp && (
@@ -177,7 +185,9 @@ function Contact({ company }: { readonly company: CompanyForSite }) {
             )}
             {email && (
                 <a className={CONTACT_LINK} href={`mailto:${email}`}>
-                    <span className="link-line">{email}</span>
+                    <span className="link-line" dir="ltr">
+                        {email}
+                    </span>
                 </a>
             )}
         </FooterGroup>
@@ -192,6 +202,7 @@ function SocialSign({ icon }: { readonly icon: null | SocialIcon }) {
 }
 
 function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
+    const t = useTranslations('frame.footer');
     if (socials.length === 0) {
         return null;
     }
@@ -203,7 +214,9 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
                 '-mb-3 desktop:col-start-2 desktop:col-end-3 desktop:mb-0',
             )}
         >
-            <FooterTitle className="max-desktop:mb-0">Volg ons</FooterTitle>
+            <FooterTitle className="max-desktop:mb-0">
+                {t('follow')}
+            </FooterTitle>
             <div className="flex gap-2">
                 {socials.map(({ icon, name, url }) => (
                     <a
@@ -222,6 +235,7 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
 }
 
 function Partners({ partners }: Pick<SiteFooterProps, 'partners'>) {
+    const t = useTranslations('frame.footer');
     if (partners.length === 0) {
         return null;
     }
@@ -230,7 +244,9 @@ function Partners({ partners }: Pick<SiteFooterProps, 'partners'>) {
         <FooterGroup
             className={cn(ACROSS, 'desktop:col-start-3 desktop:col-end-4')}
         >
-            <FooterTitle className="max-desktop:mb-0">Pakketpunt</FooterTitle>
+            <FooterTitle className="max-desktop:mb-0">
+                {t('partners')}
+            </FooterTitle>
             <div className="flex gap-2">
                 {partners.map(({ id, link, name, picture }) => {
                     const isFilled = isFilledLogo(name);
@@ -302,18 +318,18 @@ function Legal({
     return (
         <FooterGroup className="order-1 grid grid-cols-[repeat(2,max-content)] gap-x-[11px] text-[15px] max-[380px]:text-[14px] desktop:col-start-2 desktop:row-start-1 desktop:flex desktop:flex-col desktop:items-start desktop:gap-2.5 desktop:text-[17px] desktop:whitespace-nowrap desktop:max-[900px]:col-start-auto desktop:max-[900px]:row-start-auto desktop:max-[900px]:grid desktop:max-[900px]:gap-x-4 desktop:max-[900px]:gap-y-1.5 desktop:max-[900px]:text-[15px]">
             {legalLinks.map((link) => (
-                <a
+                <PlainLink
                     className="flex min-h-touch items-center desktop:min-h-0 desktop:leading-5"
                     key={`${link.address} ${link.text}`}
                     {...linkTarget(pageLinkOf(link))}
-                    href={link.address}
                 >
                     <span className="link-line">{link.text}</span>
-                </a>
+                </PlainLink>
             ))}
             <p className="col-span-full text-primary-900 desktop:leading-5 desktop:text-balance">
                 © {year} {shopName}
             </p>
+            <LanguageLinks className="col-span-full whitespace-normal" />
         </FooterGroup>
     );
 }
@@ -381,7 +397,7 @@ export function SiteFooter({
                         {largeLogo && (
                             <FooterLogo className="relative aspect-[420/181] h-[90px] desktop:col-start-1 desktop:row-start-1 desktop:h-auto desktop:w-[min(366px,calc(var(--footer-column)-36px))] desktop:max-[900px]:w-60">
                                 <Photo
-                                    className="object-contain! object-left!"
+                                    className="object-contain! object-left! rtl:object-right!"
                                     photo={{
                                         ...largeLogo,
                                         alternativeText: shopName,

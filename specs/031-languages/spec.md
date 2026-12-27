@@ -4,11 +4,29 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ## What it does
 
-**For customers:** the whole shop in Dutch, English, Turkish, Polish, Arabic and Russian: site, cart, checkout, account, order page, receipts and every mail (C78). Arabic is plain modern standard Arabic, from right to left.
+**For customers:** the whole shop in Dutch, English, German, Turkish, Arabic, Polish and Ukrainian: site, cart, checkout, account, order page, receipts and every mail (C78). Arabic is plain modern standard Arabic, from right to left.
 
 **For staff:** nothing changes. The dashboard, Telegram, the mails to the shop, the kitchen receipt and the content admin stay Dutch. Staff see the language of an order, so they know in which language to call.
 
 **For the owner:** Dutch stays the source. A text without a translation shows Dutch, never a key and never an empty place.
+
+## Which languages
+
+The owner wants the languages that are really used a lot in the Netherlands for such a shop and its place.
+
+| Language          | Why                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| Dutch             | The source                                                                                                |
+| English           | Everybody who reads none of the others                                                                    |
+| German            | Germans are the largest foreign group of overnight guests, 19% (KHN, hotel study)                         |
+| Turkish           | 2,582 people of Turkish origin in the municipality of Alkmaar                                              |
+| Arabic            | 2,223 of Moroccan and 1,111 of Syrian origin. One plain modern standard Arabic for both                    |
+| Polish            | 810 of Polish origin                                                                                      |
+| Ukrainian         | 844 of Ukrainian origin                                                                                   |
+
+The figures by origin are of 2025, from allecijfers.nl on data of CBS. Russian is left out for now: no figure was found for it. A browser in Russian gets its next language, or Dutch.
+
+**Adding a language** is its code and its line in `packages/shared/src/values/locale.ts`, its names of days and months in `format.ts`, its folder of texts in the site and in the mails, and a migration of Payload. The type check names every place that is missing. **Removing one** is the same backwards; its code in a stored order then reads as Dutch.
 
 ## Followed
 
@@ -18,8 +36,8 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | `packages/shared/src/values/locale.ts`                                                                                   | `Locale.ts`, `localeName.ts`                                                           |
 | `routing.ts`, `request.ts`, `navigation.ts`, `app-config.d.ts`                                                           | the same names                                                                         |
-| `locale-path.ts`, `language-switch-url.ts`, `switch-language.ts`, `document-locale.ts`, `locale-header.ts`, `text-in.ts` | `localePath.ts`, `languageSwitchUrl.ts` and so on                                      |
-| `messages/<locale>/<part>.ts`, `messages/translated.ts`, `message-parts.ts`                                              | `messages/<locale>/<part>.ts`, `messages/Translated.ts`, `messageScope.ts`             |
+| `packages/shared/src/locale-path.ts`, `language-switch-url.ts`, `switch-language.ts`, `document-locale.ts`, `locale-header.ts` | `localePath.ts`, `languageSwitchUrl.ts` and so on                                      |
+| `messages/<locale>/<part>.ts`, `packages/shared/src/translated.ts`, `message-parts.ts`                                              | `messages/<locale>/<part>.ts`, `messages/Translated.ts`, `messageScope.ts`             |
 | `components/frame/language-picker.tsx`                                                                                   | `LanguagePicker.tsx`                                                                   |
 | `tests/lib/i18n/messages.test.ts`                                                                                        | `messages.test.ts`                                                                     |
 
@@ -37,10 +55,10 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 
 - Dutch addresses stay exactly as they are, without a prefix. Every other language has the same address behind its code: `/en/pakketten/`, `/ar/product/kapsalon/`. The words in an address stay Dutch, so there is one address book, one list of redirects and one name per dish. The home page is `/en`, without a slash.
 - `/nl/...` goes to the address without `/nl` (307) and remembers Dutch. It is the link of the language menu.
-- `en`, `tr`, `pl`, `ar`, `ru` and `nl` are taken: no page of Payload gets one as its first part.
+- The codes of all languages are taken: no page of Payload gets one as its first part.
 - Without a prefix, and never in a language: `/api`, `/internal`, `/admin`, `/staff`, `/mail`, `/voorbeeld`, `/menu-scherm`, `/menu-bestanden`, `/feed`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/monitoring`. With a prefix they do not exist.
 - `proxy.ts` takes the prefix off first. All its rules look at the Dutch address, and every redirect gets the prefix back.
-- Every page names its own address as canonical, all six languages with `hreflang`, and Dutch as `x-default`. A page of Payload, a dish or an article without a translated title is not offered to Google in that language: its canonical is the Dutch address, and it is not in the sitemap for that language.
+- Every page names its own address as canonical, all languages with `hreflang`, and Dutch as `x-default`. A page of Payload, a dish or an article without a translated title is not offered to Google in that language: its canonical is the Dutch address, and it is not in the sitemap for that language.
 
 ### Which language a visitor gets
 
@@ -63,16 +81,16 @@ The language menu stands in the header on a computer, in the phone menu and in t
 | Dishes, categories, packages, choices, terms, tags                               | Medusa's own Translation Module                                                       | The owner: Settings, Translations in Medusa    |
 | Legal pages                                                                      | Payload. The translated page starts with a line that the Dutch text counts            | The owner                                      |
 
-- One file per part per language, so two people never change the same file. Every file exists and is registered. A part that is not translated yet has the Dutch texts in Dutch only; the other languages fall back.
-- Keys are typed from the Dutch file. `messages.test.ts` reads the files themselves, not the merged texts, and refuses a missing or extra key, another placeholder or tag, and a plural without a form its language has.
+- One file per part per language, so two people never change the same file. Every file exists and is registered; a part that is not done yet is empty in all languages, so nobody has to change an index.
+- Keys are typed from the Dutch file, so a missing or extra key does not pass the type check. `messages.test.ts` refuses the same, and also an empty text, another name or tag than in Dutch, and a plural without a form its language has. So a key never reaches a visitor, and nothing is merged at run time. Texts of Payload and Medusa can be missing; those show Dutch.
 - The browser gets the texts of the frame and of the part on the page, never all.
 - Translations are first written by the builders in this repository, without a paid service. Texts of Payload and Medusa are first written by a throwaway script next to the data move, from a list that a person can read, and never over a text that is already there.
-- Names stay: Kapsalon, Döner, Dürüm, Mino Grill & Toast. A dish is described the way a restaurant in that language does. The tone is that of a friendly shop: "je" in Dutch, "sen" in Turkish, the plain imperative without "Pan" or "Pani" in Polish, "вы" in small letters in Russian because "ты" is rude to a customer there, and the plain masculine singular in Arabic.
+- Names stay: Kapsalon, Döner, Dürüm, Mino Grill & Toast. A dish is described the way a restaurant in that language does. The tone is that of a friendly shop: "je" in Dutch, "sen" in Turkish, "du" in German, the plain imperative without "Pan" or "Pani" in Polish, "ви" in small letters in Ukrainian because "ти" is rude to a customer there, and the plain masculine singular in Arabic.
 - A mail keeps no text of its own: it stores its values and its language, and is written when it is sent.
 
 ### Payload
 
-- `localization` with the six languages, `nl` first, `fallback: true`.
+- `localization` with the languages, `nl` first, `fallback: true`.
 - Only fields with words for visitors are `localized`. Blocks and rows themselves are not, so a page has the same parts in every language and only its words differ. Addresses, links, switches and photos are not.
 - The migration copies today's words to Dutch before it drops the old columns, also in the versions.
 - The site always asks with a language. Its cache has the language in its name. The address book, the sitemap and the list of redirects ask in Dutch.
@@ -83,7 +101,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 
 - Decided at once, because the module saves the list of fields the first time it starts and never adds to it: product `title`, `subtitle`, `description`; category `name`, `description`; tag `value`; `choice_group` `title`, `help_text`; `choice` `label`, `short_text`; `dish_choice_group` `label`; `dish_details` `usage_text`, `mail_note`, `related_title`, `related_text`, `related_button`, `search_title`, `search_description`; `package_details` `subtitle`, `search_title`, `search_description`; `dish_term` `name`, `description`. `staff_name` never.
 - `Menu`, `DishPage` and `PackagePage` are asked with `?locale=`, which Medusa's own middleware reads into `request.locale`.
-- **Medusa's own `locale` of a cart and an order is never set.** With it, Medusa writes the translated name over the name of the line, and the kitchen, Telegram and the reports get Arabic or Russian names (read in `add-to-cart.js` and `create-order.js`).
+- **Medusa's own `locale` of a cart and an order is never set.** With it, Medusa writes the translated name over the name of the line, and the kitchen, Telegram and the reports get Arabic or Ukrainian names (read in `add-to-cart.js` and `create-order.js`).
 - The name of a line stays Dutch. `place-order` keeps next to it the name and choices as the customer read them, in that language. The order page, the receipt and the mails show those; staff see Dutch.
 - Search: the dishes get one list per language at Algolia, made from the translations. Medusa's own search on PostgreSQL stays Dutch and is only used when Algolia is silent.
 
@@ -109,7 +127,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 - An amount has the sign in front and no space in every language, as on the paper menu: "€16,00", in English "€16.00".
 - Arabic uses the digits 0 to 9, as in Morocco (`ar-MA`), and an amount is kept together from left to right.
 - Times are 24 hours in every language. A date is a day in Europe/Amsterdam.
-- A word is never put in capitals or cut by code: Turkish has İ and ı, and Arabic has no capitals. A plural is always ICU, never "s" behind a word: Polish and Russian have four forms, Arabic six.
+- A word is never put in capitals or cut by code: Turkish has İ and ı, and Arabic has no capitals. A plural is always ICU, never "s" behind a word: Polish and Ukrainian have four forms, Arabic six. Inside it stands `{count}`, never `#`, which some browsers write with other digits in Arabic.
 
 ### Right to left
 
@@ -121,7 +139,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 
 ### Letters
 
-Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Russian and Vazirmatn Arabic, both under the same free licence and already close in shape. A browser loads them only on a page with those letters.
+Gabarito has the Latin, Polish and Turkish letters and no Cyrillic or Arabic ones. Rubik carries Ukrainian and Vazirmatn Arabic, both under the same free licence and already close in shape. A browser loads them only on a page with those letters.
 
 ### Not translated, and why
 
@@ -170,12 +188,12 @@ The dashboard, Telegram, `menu-designs` and `components/ui` have no texts for cu
 2. **Given** a phone in Polish, **When** its owner opens the shop for the first time, **Then** the same page opens in Polish, and the back button does not trap them.
 3. **Given** that visitor chose Dutch, **When** they come back, **Then** they get Dutch.
 4. **Given** a cart that was filled in Dutch, **When** the customer changes to Turkish and orders, **Then** the order, its page, its mails and its receipt are Turkish and the kitchen receipt is Dutch.
-5. **Given** a Russian order, **When** a job sends the reminder on another day, **Then** the reminder is Russian.
+5. **Given** a Ukrainian order, **When** a job sends the reminder on another day, **Then** the reminder is Ukrainian.
 6. **Given** an order from before this part, **When** a mail goes out, **Then** it is Dutch.
 7. **Given** a dish without an Arabic description, **When** the Arabic page opens, **Then** the Dutch description stands there and nothing else breaks.
 8. **Given** a refusal, **When** the visitor reads Arabic, **Then** the sentence is Arabic, with amounts and times in their right order.
 9. **Given** a link to sign in that was asked on an English page, **When** it is opened, **Then** mail and page are English.
-10. **Given** a private order page under `/ru/`, **When** it is opened, **Then** its address goes to no measuring service, as in Dutch.
+10. **Given** a private order page under `/uk/`, **When** it is opened, **Then** its address goes to no measuring service, as in Dutch.
 11. **Given** a visitor without scripts, **When** they use the language links in the footer, **Then** the language changes and stays.
 
 ## Edge cases

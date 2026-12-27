@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { withPayload } from '@payloadcms/next/withPayload';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 import {
     PHASE_DEVELOPMENT_SERVER,
     PHASE_PRODUCTION_SERVER,
@@ -18,6 +19,8 @@ const STARTING_PHASES: ReadonlySet<string> = new Set([
 const isProduction = process.env.NODE_ENV === 'production';
 
 const RELOADING_HEADER = 'Critical-CH';
+
+const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -70,7 +73,7 @@ async function readConfig(phase: string): Promise<NextConfig> {
     if (STARTING_PHASES.has(phase)) {
         await import('./src/environment.ts');
     }
-    return colourHintsForAdmin(withPayload(config));
+    return colourHintsForAdmin(withPayload(withNextIntl(config)));
 }
 
 export default withSentryConfig(readConfig, {

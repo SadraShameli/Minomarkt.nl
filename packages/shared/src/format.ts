@@ -1,19 +1,27 @@
 import { tz } from '@date-fns/tz';
 import { format, type Locale as DateLocale } from 'date-fns';
 import { arMA } from 'date-fns/locale/ar-MA';
+import { de } from 'date-fns/locale/de';
 import { enGB } from 'date-fns/locale/en-GB';
 import { nl } from 'date-fns/locale/nl';
 import { pl } from 'date-fns/locale/pl';
-import { ru } from 'date-fns/locale/ru';
 import { tr } from 'date-fns/locale/tr';
+import { uk } from 'date-fns/locale/uk';
 
 import { SHOP_TIME_ZONE } from './dates.ts';
-import { DEFAULT_LOCALE, Locale, LOCALE_TAGS } from './values/locale.ts';
+import { DEFAULT_LOCALE, LANGUAGES, type Locale } from './values/locale.ts';
 
 const HUNDREDTHS_IN_WHOLE = 10_000;
 const PERCENT_DECIMALS = 2;
+const FIRST_DAY = /^d(?= )/;
 
-const DUTCH_DATES: DateLocale = {
+interface Dates {
+    readonly day?: string;
+    readonly names: DateLocale;
+    readonly withWeekday?: (date: string) => string;
+}
+
+const DUTCH_NAMES: DateLocale = {
     ...nl,
     localize: {
         ...nl.localize,
@@ -21,42 +29,38 @@ const DUTCH_DATES: DateLocale = {
     },
 };
 
-const DATE_LOCALES: Readonly<Record<Locale, DateLocale>> = {
-    [Locale.Dutch]: DUTCH_DATES,
-    [Locale.English]: enGB,
-    [Locale.Turkish]: tr,
-    [Locale.Polish]: pl,
-    [Locale.Arabic]: arMA,
-    [Locale.Russian]: ru,
+const afterComma = (date: string): string => `EEEE, ${date}`;
+
+const DATES: Readonly<Record<Locale, Dates>> = {
+    nl: { names: DUTCH_NAMES },
+    en: { names: enGB },
+    de: { day: 'd.', names: de, withWeekday: afterComma },
+    tr: { names: tr, withWeekday: (date) => `${date} EEEE` },
+    ar: { names: arMA },
+    pl: { names: pl, withWeekday: afterComma },
+    uk: { names: uk, withWeekday: afterComma },
 };
 
 const inShop = tz(SHOP_TIME_ZONE);
 
-function withWeekday(date: string): Readonly<Record<Locale, string>> {
-    return {
-        [Locale.Dutch]: `EEEE ${date}`,
-        [Locale.English]: `EEEE ${date}`,
-        [Locale.Turkish]: `${date} EEEE`,
-        [Locale.Polish]: `EEEE, ${date}`,
-        [Locale.Arabic]: `EEEE ${date}`,
-        [Locale.Russian]: `EEEE, ${date}`,
+function dateIn(pattern: string, hasWeekday = false) {
+    return (value: Date | string, locale: Locale = DEFAULT_LOCALE): string => {
+        const {
+            day = 'd',
+            names,
+            withWeekday = (date: string) => `EEEE ${date}`,
+        } = DATES[locale];
+        const date = pattern.replace(FIRST_DAY, day);
+        return format(value, hasWeekday ? withWeekday(date) : date, {
+            in: inShop,
+            locale: names,
+        });
     };
 }
 
-function dateIn(pattern: Readonly<Record<Locale, string>> | string) {
-    return (
-        value: Date | string,
-        locale: Locale = DEFAULT_LOCALE,
-    ): string =>
-        format(value, typeof pattern === 'string' ? pattern : pattern[locale], {
-            in: inShop,
-            locale: DATE_LOCALES[locale],
-        });
-}
-
 export const dateText = dateIn('d MMMM yyyy');
-export const dayText = dateIn(withWeekday('d MMMM yyyy'));
-export const dayWithoutYearText = dateIn(withWeekday('d MMMM'));
+export const dayText = dateIn('d MMMM yyyy', true);
+export const dayWithoutYearText = dateIn('d MMMM', true);
 export const dayMonthText = dateIn('d MMMM');
 export const momentText = dateIn('d MMMM yyyy · HH:mm');
 export const monthText = dateIn('LLL yyyy');
@@ -71,7 +75,7 @@ export function numberText(
     options?: Intl.NumberFormatOptions,
     locale: Locale = DEFAULT_LOCALE,
 ): string {
-    return new Intl.NumberFormat(LOCALE_TAGS[locale], options).format(value);
+    return new Intl.NumberFormat(LANGUAGES[locale].tag, options).format(value);
 }
 
 export function percentText(
@@ -90,7 +94,7 @@ function listText(type: Intl.ListFormatType) {
         names: Iterable<string>,
         locale: Locale = DEFAULT_LOCALE,
     ): string =>
-        new Intl.ListFormat(LOCALE_TAGS[locale], { type }).format(names);
+        new Intl.ListFormat(LANGUAGES[locale].tag, { type }).format(names);
 }
 
 export const conjunctionText = listText('conjunction');

@@ -122,6 +122,7 @@ describe('barLinks', () => {
         return barLinks({
             deliveryUrl,
             isOrderingOn,
+            orderText: 'Bestel online',
             pages: PAGES,
             pathname: '/contact/',
         }).map(({ text }) => text);
@@ -143,6 +144,7 @@ describe('barLinks', () => {
                 barLinks({
                     deliveryUrl: '',
                     isOrderingOn: true,
+                    orderText: 'Bestel online',
                     pages: PAGES,
                     pathname,
                 })[0]?.address,

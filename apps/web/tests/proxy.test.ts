@@ -519,7 +519,7 @@ describe('the language in an address', () => {
         ['/en', 'en', '/en'],
         ['/en/menu/?a=1', 'en', '/en/menu/?a=1'],
         ['/ar?s=kip', 'ar', '/ar/zoeken/?s=kip'],
-        ['/ru/afrekenen/', 'ru', '/ru/afrekenen/'],
+        ['/uk/afrekenen/', 'uk', '/uk/afrekenen/'],
     ])('of %s is %s and shows %s', async (path, locale, page) => {
         const response = await ask(path);
         expect(response.headers.has('location')).toBe(false);
@@ -536,7 +536,7 @@ describe('the language in an address', () => {
 
     it.each([
         ['tr', 'tr'],
-        ['de', 'nl'],
+        ['fr', 'nl'],
     ])('is asked by a part of a page: %s', async (asked, locale) => {
         const response = await ask('/api/menu/dishes/kapsalon', {
             headers: { 'x-next-intl-locale': asked },
@@ -581,7 +581,7 @@ describe('the language in an address', () => {
         expect(checkout.policy).toBe(NO_COOKIES);
         const pay = await askPolicy('/ar/afrekenen/order-pay/1042/');
         expect(pay.policy).toBe(ONLY_MOLLIE);
-        const order = await ask('/ru/afrekenen/order-received/1042/?key=a');
+        const order = await ask('/uk/afrekenen/order-received/1042/?key=a');
         expect(order.headers.get('referrer-policy')).toBe('strict-origin');
     });
 });
@@ -589,8 +589,8 @@ describe('the language in an address', () => {
 describe('the language a visitor gets', () => {
     it.each([
         ['tr-TR,tr;q=0.9,en;q=0.8', undefined, '/tr/menu/'],
-        ['de-DE,de;q=0.9,en;q=0.8', undefined, '/en/menu/'],
-        ['nl-NL', 'mino_language=ru', '/ru/menu/'],
+        ['fr-FR,fr;q=0.9,en;q=0.8', undefined, '/en/menu/'],
+        ['nl-NL', 'mino_language=uk', '/uk/menu/'],
     ])('for %s and %s is %s', async (accepted, cookie, target) => {
         const response = await askPage('/menu/?a=1', { accepted, cookie });
         expect(response.status).toBe(307);
@@ -602,7 +602,7 @@ describe('the language a visitor gets', () => {
 
     it.each([
         ['nl-BE,en;q=0.5', undefined],
-        ['de', undefined],
+        ['fr', undefined],
         ['en', 'mino_language=nl'],
         [undefined, 'mino_language=xx'],
     ])('stays Dutch for %s and %s', async (accepted, cookie) => {

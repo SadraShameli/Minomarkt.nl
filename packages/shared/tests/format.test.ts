@@ -109,7 +109,8 @@ describe('the other languages', () => {
         [Locale.English, 'Saturday 9 January 2027', '9 January 2027'],
         [Locale.Turkish, '9 Ocak 2027 Cumartesi', '9 Ocak 2027'],
         [Locale.Polish, 'sobota, 9 stycznia 2027', '9 stycznia 2027'],
-        [Locale.Russian, 'суббота, 9 января 2027', '9 января 2027'],
+        [Locale.German, 'Samstag, 9. Januar 2027', '9. Januar 2027'],
+        [Locale.Ukrainian, 'субота, 9 січня 2027', '9 січня 2027'],
         [Locale.Arabic, 'السبت 9 يناير 2027', '9 يناير 2027'],
     ])('write a day in %s', (locale, day, date) => {
         expect(dayText(DAY, locale)).toBe(day);
@@ -117,7 +118,7 @@ describe('the other languages', () => {
     });
 
     it('name a month on its own in its own form', () => {
-        expect(monthText('2027-05-09', Locale.Russian)).toBe('май 2027');
+        expect(monthText('2027-05-09', Locale.Ukrainian)).toBe('трав. 2027');
         expect(monthText('2027-05-09', Locale.Polish)).toBe('maj 2027');
     });
 
@@ -139,6 +140,6 @@ describe('the other languages', () => {
         const names = ['a', 'b'];
         expect(disjunctionText(names, Locale.Turkish)).toBe('a veya b');
         expect(conjunctionText(names, Locale.Polish)).toBe('a i b');
-        expect(conjunctionText(names, Locale.Russian)).toBe('a и b');
+        expect(conjunctionText(names, Locale.German)).toBe('a und b');
     });
 });
