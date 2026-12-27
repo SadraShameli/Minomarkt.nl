@@ -18,7 +18,9 @@ export const orderReminder = defineMessage({
     values: OrderValues,
     subject: ({ order }, shop) =>
         withShopName(
-            `Vandaag ${order.pickup?.start ?? ''} → bestelling #${order.number} ophalen`,
+            order.pickup
+                ? `Vandaag ${order.pickup.start}–${order.pickup.end} → bestelling #${order.number} ophalen`
+                : `Vandaag → bestelling #${order.number} ophalen`,
             shop,
         ),
     body: ({ order }, shop) => (

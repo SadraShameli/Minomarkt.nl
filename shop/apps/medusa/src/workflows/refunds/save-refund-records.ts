@@ -52,6 +52,7 @@ interface SavedRecords {
 
 export interface RefundToSave extends SendRefundInput {
     readonly byHandOn?: Day;
+    readonly onlyOwed?: true;
 }
 
 export interface PaymentToReturn {
@@ -59,10 +60,22 @@ export interface PaymentToReturn {
     readonly paymentId: string;
 }
 
-function targetOf({ amountCents, lines }: SendRefundInput): RefundTarget {
-    return lines === undefined
-        ? { what: RefundWhat.Amount, amountCents: amountCents ?? 0 }
-        : { what: RefundWhat.Lines, lines };
+export function targetOf(
+    { amountCents = 0, lines, onlyOwed }: RefundToSave,
+    {
+        leftToRefundCents,
+        owedDifferenceCents,
+    }: Pick<OrderMoney, 'leftToRefundCents' | 'owedDifferenceCents'>,
+): RefundTarget {
+    if (lines !== undefined) {
+        return { what: RefundWhat.Lines, lines };
+    }
+    return {
+        what: RefundWhat.Amount,
+        amountCents: onlyOwed
+            ? Math.min(amountCents, leftToRefundCents, owedDifferenceCents)
+            : amountCents,
+    };
 }
 
 export function divideRefund(
@@ -244,11 +257,11 @@ export const saveRefundRecords = createStep(
             readOrderMoney(container, input.orderId),
             readCodedLines(container, input.orderId),
         ]);
-        const { amountCents, parts } = divideRefund(
-            targetOf(input),
-            money,
-            lines,
-        );
+        const target = targetOf(input, money);
+        if (target.what === RefundWhat.Amount && target.amountCents === 0) {
+            return new StepResponse<string[], SavedRecords | null>([], null);
+        }
+        const { amountCents, parts } = divideRefund(target, money, lines);
         await checkRetry(container, input, amountCents, lines, money);
         const records = recordsOf(input, parts, money);
         const refundIds = records.map(({ id }) => id);
@@ -258,7 +271,10 @@ export const saveRefundRecords = createStep(
         try {
             const before = await saveRefundedShares(container, input.orderId);
             const saved: SavedRecords = { refundIds, before };
-            return new StepResponse(refundIds, saved);
+            return new StepResponse<string[], SavedRecords | null>(
+                refundIds,
+                saved,
+            );
         } catch (error) {
             await removeRecords(container, { refundIds, before: [] });
             throw error;

@@ -91,10 +91,10 @@ function PageCard({
             {title !== undefined && (
                 <CardTitle
                     className={cn(
+                        'leading-[1.05]',
                         isLarge
                             ? 'text-[24px] desktop:text-[34px]'
                             : 'text-[22px] desktop:text-[26px]',
-                        'leading-[1.05]',
                     )}
                 >
                     <h2>{title}</h2>

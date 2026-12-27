@@ -10,7 +10,6 @@ import { defineMessage, MessageGroup } from '../../define.ts';
 import { Action, OrderHelp } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
 import { onSite, LinkAddress } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { IN_THE_KITCHEN, whileOrderIs } from '../../lib/useful.ts';
 import { OrderValues } from '../../lib/values.ts';
 
@@ -25,7 +24,7 @@ export const paymentLink = defineMessage({
         payAddress: LinkAddress,
     }),
     subject: ({ order }, shop) =>
-        withShopName(`Details voor bestelling #${order.number}`, shop),
+        `Details voor bestelling #${order.number} op ${shop.name}`,
     body: ({ changed, order, payAddress }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}

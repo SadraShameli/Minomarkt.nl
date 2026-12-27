@@ -53,6 +53,7 @@ const MONEY_TESTS = [
     '7-choices',
     '8-pay-in-the-shop',
     '9-expiry-and-vat',
+    '10-stopped-change',
 ].map((name) => `tests/money/${name}.test.ts`);
 
 const ACCESSIBILITY = `${BROWSER_TESTS}/design-base/accessibility.spec.ts`;
@@ -345,6 +346,14 @@ export function describeSteps(shop = SHOP_FOLDER): readonly Step[] {
             [PAGE_SPEED],
             Browsers.Phone,
         ),
+        {
+            command: ['bun', 'infra/final-round/page-speed/main.ts'],
+            id: 'pages-beside-today',
+            name: 'Pagina’s niet langzamer dan de huidige winkel',
+            needs: ['infra/final-round/page-speed/today.json'],
+            part: 8,
+            stage: Stage.Shop,
+        },
         handStep(
             8,
             'checkout-beside-today',

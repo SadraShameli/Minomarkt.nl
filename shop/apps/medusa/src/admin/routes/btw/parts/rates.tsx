@@ -56,36 +56,38 @@ function rateOf(percent: string): number | null {
 function RatesTable({ rates }: { readonly rates: StoredRates }) {
     const { t } = useTranslation('reports');
     return (
-        <Table>
-            <Table.Header>
-                <Table.Row>
-                    <Table.HeaderCell>{t('rates.class')}</Table.HeaderCell>
-                    <Table.HeaderCell>{t('rates.percent')}</Table.HeaderCell>
-                    <Table.HeaderCell>{t('rates.from')}</Table.HeaderCell>
-                    <Table.HeaderCell />
-                </Table.Row>
-            </Table.Header>
-            <Table.Body>
-                {rates.map(({ canChange, rate, validFrom, vatClass }) => (
-                    <Table.Row key={`${vatClass}:${validFrom}`}>
-                        <Table.Cell>
-                            {t(`rates.classes.${vatClass}`)}
-                        </Table.Cell>
-                        <Table.Cell>
-                            {`${String(rate / RATE_PARTS).replace('.', ',')}%`}
-                        </Table.Cell>
-                        <Table.Cell>{shortDayText(validFrom)}</Table.Cell>
-                        <Table.Cell>
-                            {canChange && (
-                                <Badge color="blue" size="2xsmall">
-                                    {t('rates.planned')}
-                                </Badge>
-                            )}
-                        </Table.Cell>
+        <div className="overflow-x-auto">
+            <Table>
+                <Table.Header>
+                    <Table.Row>
+                        <Table.HeaderCell>{t('rates.class')}</Table.HeaderCell>
+                        <Table.HeaderCell>{t('rates.percent')}</Table.HeaderCell>
+                        <Table.HeaderCell>{t('rates.from')}</Table.HeaderCell>
+                        <Table.HeaderCell />
                     </Table.Row>
-                ))}
-            </Table.Body>
-        </Table>
+                </Table.Header>
+                <Table.Body>
+                    {rates.map(({ canChange, rate, validFrom, vatClass }) => (
+                        <Table.Row key={`${vatClass}:${validFrom}`}>
+                            <Table.Cell>
+                                {t(`rates.classes.${vatClass}`)}
+                            </Table.Cell>
+                            <Table.Cell>
+                                {`${String(rate / RATE_PARTS).replace('.', ',')}%`}
+                            </Table.Cell>
+                            <Table.Cell>{shortDayText(validFrom)}</Table.Cell>
+                            <Table.Cell>
+                                {canChange && (
+                                    <Badge color="blue" size="2xsmall">
+                                        {t('rates.planned')}
+                                    </Badge>
+                                )}
+                            </Table.Cell>
+                        </Table.Row>
+                    ))}
+                </Table.Body>
+            </Table>
+        </div>
     );
 }
 

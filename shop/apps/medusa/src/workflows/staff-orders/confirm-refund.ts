@@ -34,6 +34,7 @@ import type { PaymentsService } from '../../modules/payments/service.ts';
 import { askConfirmation } from '../../modules/staff/access/confirm.ts';
 import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
 import { orRefuse } from '../orders/staff-step.ts';
+import { finishBeforeAction } from '../payments/stopped-work.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { previewRefund } from '../refunds/preview-refund.ts';
@@ -344,6 +345,7 @@ export async function startPreview(
         },
         async () => {
             await findRecord(scope, orderId);
+            await finishBeforeAction(scope, orderId);
             return previewRefund(scope, { orderId, target: wanted });
         },
     );
@@ -380,6 +382,7 @@ export async function startRefunding(
         },
         async () => {
             await findRecord(scope, orderId);
+            await finishBeforeAction(scope, orderId);
             return linesOf(scope, work);
         },
     );

@@ -7,6 +7,7 @@ import { cache } from 'react';
 import { readCart } from '~/server/shop';
 
 import type { CartAnswer } from '../cart-answer';
+import { readCartAfterVisit } from './apply-visit';
 import { readCartOfVisitor } from './cart-cookie';
 
 export const loadCart = cache(async (): Promise<CartAnswer> => {
@@ -14,7 +15,8 @@ export const loadCart = cache(async (): Promise<CartAnswer> => {
     if (visitor === null) {
         return { kept: null, problem: null };
     }
-    const cart = await readCart(visitor.id);
+    const cart =
+        (await readCartAfterVisit(visitor.id)) ?? (await readCart(visitor.id));
     if (!isProblem(cart)) {
         return {
             kept: { cart, keptUntil: visitor.keptUntil },

@@ -90,6 +90,7 @@ export const settings: SettingChanges = {
         socials: [
             { name: 'Instagram', icon: SocialIcon.Instagram, url: 'https://instagram.example.test/proefkeuken' },
             { name: 'Facebook', icon: SocialIcon.Facebook, url: 'https://facebook.example.test/proefkeuken' },
+            { name: 'WhatsApp', icon: SocialIcon.WhatsApp, url: 'https://whatsapp.example.test/proefkeuken' },
         ],
         logo: 'logo-proefkeuken',
     },

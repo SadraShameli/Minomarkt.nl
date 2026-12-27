@@ -101,15 +101,7 @@ export function problemsOfPackage(
     const problem =
         ordered === undefined
             ? null
-            : problemOfCopy(
-                  ordered,
-                  packages.map(({ id, items, name, price }) => ({
-                      id,
-                      items,
-                      name,
-                      rule: price.rule,
-                  })),
-              );
+            : problemOfCopy(ordered, packages);
     return problem === null ? [] : [problem];
 }
 

@@ -37,19 +37,22 @@ export function useAvailability(
 export function DeliveryReminder({ address }: { readonly address: string }) {
     const { t } = useTranslation('catalogue');
     return (
-        address !== '' && (
-            <Text size="small">
-                {t('dish.stock.delivery')}{' '}
-                <a
-                    className="text-ui-fg-interactive"
-                    href={address}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                >
-                    {t('dish.stock.openDelivery')}
-                </a>
-            </Text>
-        )
+        <Text size="small">
+            {t('dish.stock.delivery')}
+            {address !== '' && (
+                <>
+                    {' '}
+                    <a
+                        className="text-ui-fg-interactive"
+                        href={address}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        {t('dish.stock.openDelivery')}
+                    </a>
+                </>
+            )}
+        </Text>
     );
 }
 

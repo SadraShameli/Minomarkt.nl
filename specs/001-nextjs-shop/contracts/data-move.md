@@ -31,7 +31,7 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 
 | Order | Old | New |
 | --- | --- | --- |
-| 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. The moment at which somebody closed a day becomes `pickup_day.created_at`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
+| 1 | Settings, opening hours, closed days | `setting`, `pickup_day`. See "Logos and social links". The moment at which somebody closed a day becomes `pickup_day.created_at`. Keys are read inside the old shop, because they are locked with WordPress' own salts, and locked again in the new one |
 | 2 | Photos with folders, logos, drawings | Payload `media` |
 | 3 | Terms, categories, tags, dishes, prices, stock, deposits, preorders | Medusa products, `dish` module, `price_change` with the dates the backups show. See "Old dates stay". The link above related dishes (`fallbacks_fallback_related_link`) keeps all three values: title in `related_button`, url in `related_address`, as an address of the new site when it points to the shop itself, and target `_blank` in `related_new_tab` |
 | 4 | Choice groups and their use per dish | `choices` module, products "Keuzes" |
@@ -51,6 +51,16 @@ Two rehearsals and the real evening use the same scripts. Working on a copy of t
 | 18 | Counter of order numbers | Past the highest number of all posts and orders, plus 1,000: WordPress numbers both in one row, and the way back must never meet a used number |
 
 **Nothing to move: refused measuring.** The old shop keeps that choice only in the visitor's own cookie `mino_consent`, not in its database. Someone who refuses only loses the measuring numbers of their orders there, and those orders move without them. The new shop reads the same cookie.
+
+**Logos and social links.** The header and the footer show two different drawings, both files of the theme in `assets/images/logos/`:
+
+| Old | New |
+| --- | --- |
+| Header: `mino-logo-header.webp`, without an edge. `mino-logo-600.webp` is the same drawing, larger | `company.logo` in Medusa, from `mino-logo-600.webp` |
+| Footer: `mino-logo-footer-840.webp`, with its white edge | `largeLogo` of the Payload global `footer` |
+| Icon `map-pin` of a row in `options_socials_socials` | `map` in `company.socials[].icon` |
+
+An empty `largeLogo` shows the logo of the header.
 
 **The short name of a category.** Whoever writes `metadata.home_name` writes the name of the category in `metadata.home_name_of` as well; without it the first new name does not empty the short name. A field that is empty in the old shop is left out of the `metadata`, not written as `null`: else `category-upkeep` writes the row again, and with it `updated_at`.
 

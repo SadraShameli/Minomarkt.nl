@@ -266,29 +266,31 @@ function MeasurementList({
     }
     return (
         <div className="flex flex-col items-start gap-y-3">
-            <Table>
-                <Table.Header>
-                    <Table.Row>
-                        {['name', 'files', 'size', 'download', 'remove'].map(
-                            (column) => (
-                                <Table.HeaderCell key={column}>
-                                    {t(`${TEXTS}.columns.${column}`)}
-                                </Table.HeaderCell>
-                            ),
-                        )}
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    {all.map((measurement) => (
-                        <MeasurementRow
-                            isBusy={isBusy}
-                            key={measurement.name}
-                            measurement={measurement}
-                            onAct={onAct}
-                        />
-                    ))}
-                </Table.Body>
-            </Table>
+            <div className="w-full overflow-x-auto">
+                <Table>
+                    <Table.Header>
+                        <Table.Row>
+                            {['name', 'files', 'size', 'download', 'remove'].map(
+                                (column) => (
+                                    <Table.HeaderCell key={column}>
+                                        {t(`${TEXTS}.columns.${column}`)}
+                                    </Table.HeaderCell>
+                                ),
+                            )}
+                        </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                        {all.map((measurement) => (
+                            <MeasurementRow
+                                isBusy={isBusy}
+                                key={measurement.name}
+                                measurement={measurement}
+                                onAct={onAct}
+                            />
+                        ))}
+                    </Table.Body>
+                </Table>
+            </div>
             <Text className="text-ui-fg-subtle" size="small">
                 {t(`${TEXTS}.limits`)}
             </Text>

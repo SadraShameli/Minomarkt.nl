@@ -19,6 +19,11 @@ const LOST_CHOICE: readonly ProblemCode[] = [
     ProblemCode.ChoiceTooMany,
 ];
 
+const NOT_OFFERED: readonly ProblemCode[] = [
+    ProblemCode.DishGone,
+    ProblemCode.DishOff,
+];
+
 export function warningText(problem: ShopProblem): string {
     switch (problem.code) {
         case ProblemCode.HasYourAllergen:
@@ -31,15 +36,15 @@ export function warningText(problem: ShopProblem): string {
     }
 }
 
-export function mayChange({
-    hasChoices,
-    problems,
-}: Pick<CartLine, 'hasChoices' | 'problems'>): boolean {
-    const codes = problems.map(({ code }) => code);
+export function isOffered({ problems }: Pick<CartLine, 'problems'>): boolean {
+    return !problems.some(({ code }) => NOT_OFFERED.includes(code));
+}
+
+function mayChange(line: Pick<CartLine, 'hasChoices' | 'problems'>): boolean {
     return (
-        !codes.includes(ProblemCode.DishGone) &&
-        !codes.includes(ProblemCode.DishOff) &&
-        (hasChoices || codes.some((code) => LOST_CHOICE.includes(code)))
+        isOffered(line) &&
+        (line.hasChoices ||
+            line.problems.some(({ code }) => LOST_CHOICE.includes(code)))
     );
 }
 

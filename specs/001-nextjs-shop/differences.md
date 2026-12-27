@@ -33,6 +33,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | Without an email address a customer gets a text message with a link to the order | You asked for it; today texts are switched on but never go out, because the key is missing |
 | The checkout says that a request for a review follows, with a box "Liever niet" | You asked for a way to refuse |
 | A changed price or sold out dish opens a window with old and new, and the customer must agree | Nobody pays an amount they did not see |
+| When you change which dishes are in a package, its discount ends in a cart that already holds it. The cart names the package, and the customer sees the new total before ordering | Today the discount stays when you take a dish out, although the customer no longer orders the package you offer. When you add a dish, it ends today too |
 | The page of an order says more: being prepared, moved, not picked up, money on its way | Today some of these moments have no text |
 | Names have at most 100 signs and a note 1,000 | Today there is no limit |
 | A customer can cancel an order that is not paid yet, on the page of the order | Less phoning. An order to pay in the shop is still cancelled by phone. **Your choice** |
@@ -44,7 +45,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | When discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent. See "Orders with other VAT" below | The old shop then ends some cents too high or too low. **Needs your written yes** |
 | With a coupon of, for example, 29%, 35%, 57% or 58%, one cent of the discount can go to another dish in the order | The old shop makes a small mistake in counting there. The customer pays the same; the VAT can differ by 1 cent |
 | Discounts never take anything off the deposit, when you charge deposit as a separate amount. Example: the discounts cover all dishes and there is €0.90 deposit. The new shop asks €0.90, the old shop can ask nothing | You pay the deposit back when the bottle returns, so it is not a price to give a discount on. Deposit is off in the shop today, so nobody notices this now |
-| A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits | Today the code is refused until the address is known |
+| A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits. A code that does not go with other codes is still refused until then, so nothing goes out of the cart for it | Today every such code is refused until the address is known |
 
 ### New sentences on the pages of an order
 
@@ -77,6 +78,12 @@ These sentences are not in the shop today.
 | The privacy page, the cookie page and the cookie list say "je" instead of "u" | The rest of the shop says "je". **Your choice** |
 | Both pages name every service of the new shop, with what it gets, why and how long | The law asks for it |
 | Every mail also has a version in plain text | Some mail programs show nothing else |
+| Mails whose text came from WordPress or WooCommerce have their own, shorter words. These are the mails about a changed password or email address, someone's personal data, the stock alert, the request to undo an order, the finished order and the receipt, and most messages to the shop itself. Colours, letters and layout stay as they are now | The old texts speak of a site administrator, a waiting list or an order that is on its way, which does not fit your shop |
+| In a mail about an order, the order number is a link to the page of that order | The customer sees at once how the order is doing, without signing in |
+| A mail about an order that is not paid yet names the amount that is still open. Paying in the shop is called "Contant bij afhalen" | Today the mail does not say what the customer still has to pay |
+| A mail about money back does not show the reason that staff typed. It has one extra sentence: the receipt of the refund is on the page of the order | Staff write the reason for themselves; the customer does get a receipt |
+| The mail about an order that was not paid says "Niet betaald" as its status, not "Geannuleerd" | It says what happened, and while the pickup time is still free the customer can pay after all |
+| Someone who chose a password when making an account no longer gets a button to set one in the welcome mail | They already have a password |
 | After 10 wrong passwords for a closed page, or 120 menu files in 10 minutes, a visitor has to wait | Today nothing stops guessing or overloading the server |
 
 ### Orders with other VAT

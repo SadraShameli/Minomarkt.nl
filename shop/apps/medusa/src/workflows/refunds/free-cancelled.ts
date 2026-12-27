@@ -25,7 +25,6 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { readLastChange, readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -39,6 +38,7 @@ import type { StaffService } from '../../modules/staff/service.ts';
 import { logAction, type LogActionInput } from '../access/log-action.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { closeAttempt } from '../payments/close-attempt.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
@@ -159,7 +159,7 @@ const planFreeing = createStep(
 export const freeCancelled = createWorkflow(
     'free-cancelled-order',
     (input: WorkflowData<{ orderId: string }>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             const order = { orderId: input.orderId };
             const plan = planFreeing(order);
             when(

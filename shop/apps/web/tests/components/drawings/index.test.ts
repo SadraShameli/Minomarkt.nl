@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { DrawingName, DRAWINGS } from '~/components/drawings';
 import { MovementName, MOVEMENTS } from '~/components/drawings/motions';
 
+const NARROWEST_SCREEN = 320;
+
 const DRAWN_BY_ACCOUNT: readonly MovementName[] = [MovementName.PointsPizza];
 
 function partsIn(name: DrawingName): ReadonlySet<string | undefined> {
@@ -23,6 +25,22 @@ describe('the drawings', () => {
 
         expect(markup).toMatch(/^<svg aria-hidden="true".+<\/svg>$/s);
     });
+
+    it.each(Object.values(DrawingName))(
+        'keep %s inside the smallest screen before its style is there',
+        (name) => {
+            const markup = renderToStaticMarkup(
+                createElement(DRAWINGS[name].Picture),
+            );
+            const width = /^<svg[^>]* width="([^"]+)"/.exec(markup)?.[1];
+
+            expect(
+                width === undefined ||
+                    width.endsWith('%') ||
+                    Number(width) < NARROWEST_SCREEN,
+            ).toBe(true);
+        },
+    );
 
     it('have a Dutch name of their own', () => {
         const labels = Object.values(DRAWINGS).map(({ label }) => label);

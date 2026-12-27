@@ -10,67 +10,67 @@ const ROWS = [
     [
         MessageKind.OrderCancelled,
         'Gewoon',
-        'Bestelling #1042 geannuleerd',
+        '[Voorbeeldwinkel] Bestelling #1042 geannuleerd',
         'Je bestelling 1042 is geannuleerd. Heb je vragen?',
     ],
     [
         MessageKind.OrderCancelledShort,
         'Gewoon',
-        'Je bestelling #1042 is geannuleerd',
+        '[Voorbeeldwinkel]: Je bestelling met nr. 1042 is geannuleerd',
         'We laten je weten dat je bestelling #1042 is geannuleerd.',
     ],
     [
         MessageKind.OrderUnpaid,
         'Moment nog vrij',
-        'Betaling niet gelukt, bestelling #1042 geannuleerd',
+        '[Voorbeeldwinkel] Betaling niet gelukt, bestelling #1042 geannuleerd',
         'Er is niets afgeschreven.',
     ],
     [
         MessageKind.OrderOnHold,
         'Gewoon',
-        'Je bestelling #1042 is ontvangen!',
+        'Je bestelling bij Voorbeeldwinkel is ontvangen!',
         'verwerken deze zodra de betaling is bevestigd',
     ],
     [
         MessageKind.PaymentFailed,
         'Gewoon',
-        'Je bestelling #1042 is mislukt',
+        'Je bestelling op Voorbeeldwinkel is mislukt',
         'Helaas is de betaling voor je bestelling mislukt.',
     ],
     [
         MessageKind.PaymentLink,
         'Nieuwe bestelling',
-        'Details voor bestelling #1042',
+        'Details voor bestelling #1042 op Voorbeeldwinkel',
         'Er is een bestelling voor je aangemaakt.',
     ],
     [
         MessageKind.PaymentLink,
         'Na een wijziging',
-        'Details voor bestelling #1042',
+        'Details voor bestelling #1042 op Voorbeeldwinkel',
         'Betaal het verschil via onderstaande link of bij het afhalen:',
     ],
     [
         MessageKind.PaymentReturned,
         'Gewoon',
-        'We betalen €28,30 aan je terug',
+        '[Voorbeeldwinkel] We betalen €28,30 aan je terug',
         'We kregen een betaling te veel van je. €28,30 gaat terug naar je rekening.',
     ],
     [
         MessageKind.OrderRefunded,
         'Gewoon',
-        'Je bestelling #1042 is terugbetaald',
+        'Je bestelling #1042 bij Voorbeeldwinkel is terugbetaald',
         'Je bestelling is terugbetaald.',
     ],
     [
         MessageKind.OrderPartRefunded,
         'Een gerecht',
-        'Je bestelling #1042 is gedeeltelijk terugbetaald',
+        'Je bestelling #1042 bij Voorbeeldwinkel is gedeeltelijk terugbetaald',
         'Je bestelling is gedeeltelijk terugbetaald.',
     ],
     [
         MessageKind.OrderPartRefunded,
         'Na een wijziging',
-        'Je bestelling #1042 is gedeeltelijk terugbetaald',
+        'Je bestelling #1042 bij Voorbeeldwinkel is gedeeltelijk terugbetaald',
         'Het verschil van €3,50 gaat naar je terug.',
     ],
 ] as const;
@@ -96,7 +96,7 @@ describe('mails about paying, cancelling and money back', () => {
         [MessageKind.OrderUnpaid, false],
     ])('%s shows who ordered: %s', async (kind, isShown) => {
         const { text } = await writtenMail(kind);
-        expect(/contactgegevens/i.test(text)).toBe(isShown);
+        expect(/factuuradres/i.test(text)).toBe(isShown);
     });
 
     it.each([
@@ -116,7 +116,7 @@ describe('mails about paying, cancelling and money back', () => {
 
     it.each(ROWS)('%s, %s', async (kind, name, subject, words) => {
         const mail = await writtenMail(kind, name);
-        expect(plain(mail.subject)).toBe(`[Voorbeeldwinkel] ${subject}`);
+        expect(plain(mail.subject)).toBe(subject);
         expect(plain(mail.text)).toContain(words);
     });
 

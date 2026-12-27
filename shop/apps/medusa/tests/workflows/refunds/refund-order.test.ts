@@ -9,6 +9,9 @@ import {
     stockToGiveBack,
 } from '../../../src/workflows/refunds/refund-order.ts';
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: vi.fn(),

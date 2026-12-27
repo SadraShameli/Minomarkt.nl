@@ -23,7 +23,6 @@ import {
     RefundWay,
 } from '@minomarkt/shared/values/order';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import {
     MollieResult,
@@ -43,6 +42,7 @@ import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookChargeback } from '../refunds/book-chargeback.ts';
 import { bookRefund } from '../refunds/book-refund.ts';
@@ -207,7 +207,7 @@ const saveOutside = createStep(
 const bookOutside = createWorkflow(
     'save-outside-refund',
     (input: WorkflowData<OutsideRefund>) => {
-        const saved = withOrderLock(input.orderId, () => {
+        const saved = withWholeOrder(input.orderId, () => {
             const refund = saveOutside(input);
             raiseOrderAlerts(refund.alerts);
             return refund;
@@ -221,7 +221,7 @@ const bookOutside = createWorkflow(
 const bookSavedRefund = createWorkflow(
     'book-saved-refund',
     (input: WorkflowData<{ orderId: string; refundId: string }>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             bookRefund.runAsStep({ input: { refundId: input.refundId } });
         });
         return new WorkflowResponse(input.refundId);
@@ -243,7 +243,7 @@ async function takeOutsideRefund(
 const bookLockedChargeback = createWorkflow(
     'book-locked-chargeback',
     (input: WorkflowData<ChargebackToBook>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             bookChargeback.runAsStep({
                 input: {
                     chargebackId: input.chargebackId,

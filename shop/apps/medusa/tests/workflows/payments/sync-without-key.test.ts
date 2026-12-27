@@ -29,8 +29,11 @@ vi.mock('../../../src/workflows/payments/sync-outside.ts', () => ({
 }));
 vi.mock('../../../src/workflows/payments/sync-refunds.ts', () => ({
     planDifferences: async () => [],
+    planFailedRefunds: async () => [],
     planRefunds: async () => [],
+    planRefundsByHand: async () => [],
     planReturns: async () => [],
+    planUntoldRefunds: async () => [],
 }));
 vi.mock('../../../src/workflows/payments/stopped-work.ts', () => ({
     planStoppedWork: async () => [],

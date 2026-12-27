@@ -2,6 +2,7 @@ import 'server-only';
 
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { dayOf } from '@minomarkt/shared/dates';
 import { captureException } from '@sentry/nextjs';
@@ -52,6 +53,7 @@ const Words = z
     .transform((text) => text ?? '');
 
 const FooterChoices = z.object({
+    largeLogo: Photo.nullish(),
     logos: z
         .array(z.object({ id: z.string() }))
         .nullish()
@@ -232,13 +234,15 @@ export const readFrame = cache(async (): Promise<FrameData> => {
         footer: {
             company,
             hours,
+            largeLogo: choices?.settings.showLogo
+                ? (choices.largeLogo ?? company?.logo ?? null)
+                : null,
             legalLinks: linksOf(menus?.[MenuPlace.Legal] ?? []),
             links: linksOf(menus?.[MenuPlace.Footer] ?? FIXED_ITEMS),
             newsletter: newsletterOf(choices),
             partners: partnersOf(choices, logos),
             routeAddress: settings && routeAddress(settings.keys),
             shopName: SHOP_NAME,
-            showsLogo: choices?.settings.showLogo ?? false,
             showsSocials: choices?.settings.showSocials ?? true,
             year: dayOf(new Date()).slice(0, 4),
         },

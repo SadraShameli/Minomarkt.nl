@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 
 import type { ShopDetails } from '../define.ts';
-import { DashboardPage, inDashboard } from '../lib/addresses.ts';
 import type { CustomerOrder, ShopOrder } from '../lib/values.ts';
-import { Action, ContactDetails, Greeting, Paragraph } from './blocks.tsx';
+import { ContactDetails, Greeting, Paragraph } from './blocks.tsx';
 import { Mail } from './layout.tsx';
 import { Order } from './order.tsx';
 
@@ -56,9 +55,6 @@ export function ShopOrderMail({
     return (
         <Mail preview={text} shop={shop} title={title}>
             <Paragraph>{text}</Paragraph>
-            <Action href={inDashboard(DashboardPage.Orders, shop, order.id)}>
-                Bestelling bekijken
-            </Action>
             <Order order={order} shop={shop} />
             <ContactDetails contact={order.contact} />
         </Mail>

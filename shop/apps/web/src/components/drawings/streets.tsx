@@ -5,10 +5,10 @@ export function Streets({ className }: DrawingProps) {
         <Drawing
             className={className}
             hasShadow
-            height="640"
+            height="100%"
             preserveAspectRatio="xMidYMid slice"
             viewBox="0 0 900 640"
-            width="900"
+            width="100%"
         >
             <path d="M0 0h900v640H0z" fill="var(--color-primary-200)" />
             <path

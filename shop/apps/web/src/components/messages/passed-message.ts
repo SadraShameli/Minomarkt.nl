@@ -36,10 +36,18 @@ export function writePassed(messages: readonly PassedMessage[]): string {
     return JSON.stringify([...kept, ...conclusion]);
 }
 
-export function readPassed(value: string | null | undefined): PassedMessage[] {
+function readList(value: string | null | undefined): unknown {
     try {
-        return PassedMessages.safeParse(JSON.parse(value ?? '[]')).data ?? [];
+        return JSON.parse(value ?? '[]');
     } catch {
         return [];
     }
+}
+
+export function readPassed(value: string | null | undefined): PassedMessage[] {
+    return PassedMessages.safeParse(readList(value)).data ?? [];
+}
+
+export function readSentences(value: string | undefined): PassedMessage[] {
+    return z.array(Sentence).safeParse(readList(value)).data ?? [];
 }

@@ -93,8 +93,8 @@ describe('what the fields need', () => {
 
     it('are the prices of the shop', async () => {
         const { prices } = await readSearchData();
-        expect(prices.salami).toMatch(/^vanaf €\s9,50$/);
-        expect(prices.feest).toMatch(/^€\s45,00$/);
+        expect(prices.salami).toMatch(/^vanaf €9,50$/);
+        expect(prices.feest).toMatch(/^€45,00$/);
     });
 
     it('is nothing but an empty list when the shop is away', async () => {

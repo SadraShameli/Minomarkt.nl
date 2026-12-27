@@ -28,11 +28,11 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { writeRefused } from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
 import { refuseAsChanged } from '../orders/refuse-as-changed.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { giveBackChoiceStock } from '../stock/choice-stock.ts';
 import { giveBackDishStock } from '../stock/dish-stock.ts';
 import { startCancel } from './cancel-order.ts';
@@ -136,7 +136,7 @@ const planRefund = createStep(
 const saveRefundOfOrder = createWorkflow(
     'refund-order',
     (input: WorkflowData<RefundOrderInput>) => {
-        const refundIds = withOrderLock(input.orderId, () => {
+        const refundIds = withWholeOrder(input.orderId, () => {
             const plan = planRefund(input);
             when(
                 'order-has-open-change',

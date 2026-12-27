@@ -10,6 +10,7 @@ import { ListStatus } from '~/components/page/list-status';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Pager } from '~/components/page/pager';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
+import type { TrailLink } from '~/components/page/trail';
 import { cn } from '~/lib/utils';
 
 import { DishPhoto } from '../dish-photo';
@@ -27,6 +28,7 @@ interface PackagesScreenProps {
     readonly photo: Photo | null;
     readonly text: string;
     readonly title: string;
+    readonly trail: readonly TrailLink[];
     readonly view: PackagesView;
 }
 
@@ -37,6 +39,7 @@ export function PackagesScreen({
     photo,
     text,
     title,
+    trail,
     view,
 }: PackagesScreenProps) {
     const looks = looksInList(view.packages.length);
@@ -44,7 +47,7 @@ export function PackagesScreen({
     return (
         <Panels>
             <PageOpening
-                className="min-h-0 pb-[18px] desktop:grid desktop:min-h-0 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-x-10 desktop:pb-11 desktop:first:pt-[124px] low:first:pt-28 narrow:first:pt-[148px]"
+                className="min-h-0 pb-[18px] desktop:grid desktop:min-h-0 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-x-10 desktop:pb-11 desktop:first:pt-[124px] low:first:pt-28 narrow:first:pt-[148px] [&_[data-slot=opening-text]]:max-w-[31em]"
                 layout={OpeningLayout.Plain}
                 picture={
                     photo && (
@@ -68,6 +71,7 @@ export function PackagesScreen({
                 text={text}
                 title={title}
                 tone={PanelTone.Dark}
+                trail={trail}
             />
             <Panel
                 aria-label="Pakketten"

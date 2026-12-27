@@ -7,6 +7,7 @@ import {
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import {
     PayMethod,
     TotalChangeKind,
@@ -35,6 +36,7 @@ import { makeStaff } from '../customers/invented-owner.ts';
 import { guest, inputFor, nextTime, place } from '../money/ordering.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {
+    changePriceRule,
     makeCoupon,
     makeDish,
     type MadePackage,
@@ -350,6 +352,64 @@ describe('a package that left the menu', () => {
         );
         expect(orderId).not.toBe('');
     });
+});
+
+describe('a package with another price rule', () => {
+    it.each([
+        ['dearer', PriceRule.FixedDiscount, 100, 100],
+        ['cheaper', PriceRule.FixedDiscount, 300, 300],
+        ['of another kind', PriceRule.Percent, 1000, 135],
+    ])(
+        'that is %s counts at once, and the customer agrees first',
+        async (_name, rule, value, savingCents) => {
+            const { scope } = shop;
+            const made = await makePackage(
+                scope,
+                [
+                    [toast.productId, 1],
+                    [soup.productId, 1],
+                ],
+                200,
+            );
+            const visitor = await Visitor.withCart(shop);
+            await visitor.orderPackage(made);
+            await saveContact(visitor.cartId, newAddress());
+            await changePriceRule(scope, made, rule, value);
+
+            const newCents = 1345 - savingCents;
+            const { amounts, packages } = await visitor.read();
+            expect(amounts.total.netCents).toBe(newCents);
+            expect(packages).toMatchObject([{ problems: [], savingCents }]);
+
+            const seen = await inputFor(scope, visitor.cartId, {
+                expectedTotalCents: 1145,
+            });
+            const refusal = await place(scope, seen).then(
+                () => null,
+                (error: unknown) => readProblem(error),
+            );
+            expect(refusal).toMatchObject({
+                code: ProblemCode.TotalChanged,
+                values: {
+                    changes: [
+                        {
+                            change: TotalChangeKind.Discount,
+                            name: 'Pakketkorting',
+                            newCents: savingCents,
+                            oldCents: 200,
+                        },
+                    ],
+                    newCents,
+                    oldCents: 1145,
+                },
+            });
+            const { orderId } = await place(scope, {
+                ...seen,
+                expectedTotalCents: newCents,
+            });
+            expect(orderId).not.toBe('');
+        },
+    );
 });
 
 describe('an allergen the customer avoids', () => {

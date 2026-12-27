@@ -17,6 +17,7 @@ For everyone who writes code in this folder. Inside `shop/` this file wins over 
 - **No `any`**, no `@ts-ignore`, no `!` to silence a nullable. Data from outside is `unknown` until a zod schema accepts it. Guard every nullable.
 - **Fixed values** are `as const` objects with a type of the same name, never loose strings.
 - **One source.** A value is calculated in one place and reused. What a contract or `packages/shared` has is never written again.
+- **A stored shape only grows.** What stands as JSON in a database, queue, cookie or file (receipts for 7 years, refunds, versions, settings, messages, carts, events) is read back through its zod shape after any later change. A new field gets `.default(...)` with what its absence means, and in `CartNotes` a place in `NEW_NOTES`. Never remove, rename or narrow a field or value, and never raise `SHAPE` of a version. The first examples in the `stored-*.test.ts` files must open for ever: add one, never change one.
 - **Simple code.** No dead code, no option nobody uses, no second way for the same thing. When two patterns conflict, follow the contract and report the other.
 - **Surgical changes.** Only files your task names, in their existing style.
 - **Fail loud.** No swallowed error. Report what is missing or unchecked.

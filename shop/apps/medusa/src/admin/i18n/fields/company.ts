@@ -45,6 +45,7 @@ export const company = {
                     [SocialIcon.Facebook]: 'Facebook',
                     [SocialIcon.Instagram]: 'Instagram',
                     [SocialIcon.LinkedIn]: 'LinkedIn',
+                    [SocialIcon.Map]: 'Kaart',
                     [SocialIcon.Pinterest]: 'Pinterest',
                     [SocialIcon.Reddit]: 'Reddit',
                     [SocialIcon.Snapchat]: 'Snapchat',

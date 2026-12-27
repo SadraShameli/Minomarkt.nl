@@ -9,7 +9,6 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { type OrderRow, readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
@@ -22,6 +21,7 @@ import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
 import { readPosition, settleOrderPoints } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 
 const CAUSE_OF_STATE: Readonly<Record<OrderState, PointsCause>> = {
     [OrderState.WaitingForPayment]: PointsCause.Checkout,
@@ -89,7 +89,7 @@ export const checkOrderPoints = createWorkflow(
     'check-order-points',
     ({ orderId }: WorkflowData<{ readonly orderId: string }>) =>
         new WorkflowResponse(
-            withOrderLock(orderId, () =>
+            withWholeOrder(orderId, () =>
                 settleOrderPoints(readPointsToCheck(orderId)),
             ),
         ),

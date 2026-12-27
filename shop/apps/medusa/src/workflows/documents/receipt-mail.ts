@@ -16,7 +16,6 @@ import {
     RefundState,
 } from '@minomarkt/shared/values/order';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import type { StoredDocument } from '../../modules/documents/service.ts';
 import { SYSTEM_MODULE } from '../../modules/system/index.ts';
 import type { SystemService } from '../../modules/system/service.ts';
@@ -25,6 +24,7 @@ import { queueMessage } from '../messages/queue-message.ts';
 import { readRefundsOfSale } from '../order-messages/queue-refund-message.ts';
 import { receiptAddress } from '../order-messages/refund-message.ts';
 import { readCustomerOrder } from '../orders/read/customer-order.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { documentFor } from './make-document.ts';
 
@@ -121,7 +121,7 @@ const prepareReceiptMail = createStep(
 const queueReceiptMail = createWorkflow(
     'queue-receipt-mail',
     (input: WorkflowData<ReceiptMailInput>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             const mail = prepareReceiptMail(input);
             when(
                 'customer-gets-the-receipt',

@@ -15,9 +15,9 @@ import type {
 } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { orderWaiting } from '../place/order-received.ts';
 import { askMollie } from './settle-payment.ts';
 import { startPayment } from './start-payment.ts';
@@ -90,7 +90,7 @@ const saveNewHold = createStep(
 const holdAgain = createWorkflow(
     'retry-payment',
     (input: WorkflowData<RetryInput>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             const plan = planRetry(input);
             when(
                 'order-lost-its-hold',

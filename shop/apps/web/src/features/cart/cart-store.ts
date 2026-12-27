@@ -304,6 +304,9 @@ export class CartStore {
     public readAgain(): void {
         this.hasToRead = true;
         this.seenCookie = readCountCookie();
+        if (this.running.some(({ kind }) => kind === RunningKind.Reading)) {
+            return;
+        }
         void this.follow(
             { ids: [], kind: RunningKind.Reading },
             this.queue.run({

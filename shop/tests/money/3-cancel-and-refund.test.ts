@@ -1,4 +1,9 @@
 import {
+    ContainerRegistrationKeys,
+    Modules,
+    OrderChangeType,
+} from '@medusajs/framework/utils';
+import {
     createWorkflow,
     transform,
     type WorkflowData,
@@ -414,6 +419,75 @@ describe('money check 3: cancelling', () => {
             (await problemOf(changeDishes(shop, owner, orderId, {})))?.code,
         ).toBe(ProblemCode.NotPossibleNow);
         expect(await countOf(orderId, AmountRowKind.Change)).toBe(0);
+    });
+
+    it('goes on when Medusa kept half a credit line', async () => {
+        const orderId = await paidOrder();
+        await onlyRequestCancel(shop.scope).run({ input: { orderId } });
+        await shop.scope.resolve(Modules.ORDER).createOrderChange({
+            change_type: OrderChangeType.CREDIT_LINE,
+            order_id: orderId,
+        });
+        await letTimePass(shop, orderId, 2);
+        await syncPayments(shop.scope);
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+        expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        await expectNothingLeft(orderId);
+    });
+
+    it('goes on when Medusa gave everything, but we never heard', async () => {
+        const orderId = await paidOrder();
+        await sendRefund(shop.scope, {
+            amountCents: TOTAL_CENTS,
+            orderId,
+            person: null,
+            reason: '',
+            source: RefundSource.System,
+        });
+        const [sent] = await readRefunds(shop, orderId);
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .updateRefundRecords({
+                accepted_at: null,
+                id: sent?.id ?? '',
+                mollie_refund_id: null,
+                state: RefundState.Requested,
+            });
+        await onlyRequestCancel(shop.scope).run({ input: { orderId } });
+        await letTimePass(shop, orderId, 16);
+        await syncPayments(shop.scope);
+        const refunds = await readRefunds(shop, orderId);
+        expect(refunds).toHaveLength(1);
+        expect(refunds[0]?.mollie_refund_id).toBe(sent?.mollie_refund_id);
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+        await expectNothingLeft(orderId);
+    });
+
+    it('cancels a fulfilment that was undone on the order only', async () => {
+        const orderId = await paidOrder();
+        for (const step of [startPreparing, makeReady]) {
+            await step(shop.scope).run({
+                input: { ...askedBy(owner), orderId },
+            });
+        }
+        const { data } = await shop.scope
+            .resolve(ContainerRegistrationKeys.QUERY)
+            .graph({
+                entity: 'order',
+                fields: ['fulfillments.id', 'items.id', 'items.quantity'],
+                filters: { id: orderId },
+            });
+        await shop.scope.resolve(Modules.ORDER).cancelFulfillment({
+            items: (data[0]?.items ?? []).flatMap((item) =>
+                item ? [{ id: item.id, quantity: item.quantity }] : [],
+            ),
+            order_id: orderId,
+            reference: Modules.FULFILLMENT,
+            reference_id: data[0]?.fulfillments?.[0]?.id ?? '',
+        });
+        await cancel(orderId);
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+        await expectNothingLeft(orderId);
     });
 
     it('frees a place while an older refund still waits', async () => {

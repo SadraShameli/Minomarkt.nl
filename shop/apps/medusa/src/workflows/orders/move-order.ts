@@ -19,7 +19,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { DISH_MODULE } from '../../modules/dish/index.ts';
 import type { DishService } from '../../modules/dish/service.ts';
@@ -34,6 +33,7 @@ import {
 } from './move-booking.ts';
 import { followTaxDay, readTaxDay } from './move-tax-day.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 export const NOT_PICKED_UP_YET: readonly OrderState[] = [
     OrderState.Received,
@@ -160,7 +160,7 @@ export const moveOrder = createWorkflow(
     'move-order',
     (input: WorkflowData<MoveOrderInput>) => {
         const orderId = checkedOrderId(input);
-        const moved = withOrderLock(orderId, () => {
+        const moved = withWholeOrder(orderId, () => {
             const taxDayBefore = readTaxDay({ orderId });
             const booked = moveToChosenTime(input);
             followTaxDay(

@@ -20,14 +20,19 @@ import {
     divideRefund,
     recordsOf,
     stillOwedOf,
+    targetOf,
 } from '../../../src/workflows/refunds/save-refund-records.ts';
 import {
     answerOf,
+    canGoThroughMedusa,
     equalRefundWaitsUntil,
     leftAtMedusa,
     RefundAnswer,
 } from '../../../src/workflows/refunds/send-refund.ts';
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
     raiseAlertAlone: vi.fn(),
 }));
@@ -179,6 +184,25 @@ describe('divideRefund', () => {
         ]);
     });
 
+    it('pays only what is still owed when the job asks for it', () => {
+        const asked = {
+            amountCents: 550,
+            onlyOwed: true,
+            orderId: 'order_invented',
+            person: null,
+            reason: '',
+            source: RefundSource.System,
+        } as const;
+        const owed = money(1950, [2500]);
+        expect(targetOf(asked, owed)).toEqual(amount(550));
+        const onTheWay = refund({
+            amount_cents: 550,
+            purpose: RefundPurpose.Difference,
+        });
+        const paidMeanwhile = money(1950, [2500], [onTheWay]);
+        expect(targetOf(asked, paidMeanwhile)).toEqual(amount(0));
+    });
+
     it('does not pay a difference twice while it is on the way', () => {
         const onTheWay = refund({
             amount_cents: 550,
@@ -237,6 +261,38 @@ describe('leftAtMedusa', () => {
 
     it('leaves out a refund of ours that has no answer yet (21)', () => {
         expect(leftAtMedusa(payment, new Set(['mino-refund:new']))).toBe(1950);
+    });
+});
+
+describe('canGoThroughMedusa', () => {
+    const key = 'mino-refund:new';
+    const atMedusa = (amounts: readonly string[]) => ({
+        data: {},
+        captures: [{ amount: '25' }],
+        refunds: amounts.map((amount) => ({
+            id: `ref_${amount}`,
+            amount,
+            idempotency_key: key,
+        })),
+    });
+    const isPossible = (amounts: readonly string[], amountCents: number) =>
+        canGoThroughMedusa(
+            atMedusa(amounts),
+            { amount_cents: amountCents },
+            2500,
+            new Set([key]),
+        );
+
+    it('sends a new refund through Medusa', () => {
+        expect(isPossible([], 2500)).toBe(true);
+    });
+
+    it('repeats a part that Medusa already has', () => {
+        expect(isPossible(['3'], 300)).toBe(true);
+    });
+
+    it('goes around Medusa when it already gave everything (32)', () => {
+        expect(isPossible(['25'], 2500)).toBe(false);
     });
 });
 
