@@ -559,9 +559,7 @@ async function askMany(
     const { kinds } = await readSettings(SettingGroup.Messages);
     const toCall = facts.flatMap(({ order }) => {
         const customer = customerToCall(order, kinds);
-        return customer === null
-            ? []
-            : [{ ...customer, number: order.number }];
+        return customer === null ? [] : [{ ...customer, number: order.number }];
     });
     return askConfirmation(
         scope,

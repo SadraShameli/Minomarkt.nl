@@ -26,7 +26,7 @@ const calls = vi.hoisted(() => ({
     inviteStaffAgain: vi.fn(),
     readBlockedEmails: vi.fn(),
     readNoMail: vi.fn(),
-    releaseAddress: vi.fn(),
+    releaseAddress: vi.fn<(run: object) => Promise<unknown>>(),
     removeStaff: vi.fn(),
     requireStaffMail: vi.fn(),
     resetSecondStep: vi.fn(),

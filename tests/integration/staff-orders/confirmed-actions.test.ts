@@ -36,12 +36,7 @@ import {
     SOUP_CENTS,
 } from '../money/invented-order.ts';
 import { type StartedShop, startShop } from '../start.ts';
-import {
-    askerOf,
-    codeOf,
-    type InventedPerson,
-    questionOf,
-} from './asker.ts';
+import { askerOf, codeOf, type InventedPerson, questionOf } from './asker.ts';
 
 const day = addDays(dayOf(new Date()), 2);
 

@@ -11,7 +11,7 @@ import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { ActorKind, type Channel, Role } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
-    StaffAction,
+    type StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
 import { throwProblem } from '~/lib/problem';
@@ -19,7 +19,7 @@ import {
     releaseAtLettermint,
     ReleaseResult,
 } from '~/modules/lettermint/service';
-import { logAction } from '~/workflows/access/log-action';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
 
 import { endBlocks, putBlocksBack } from './blocked-addresses';
 
@@ -27,8 +27,7 @@ const WORK = 'release-address';
 
 export interface ReleaseAddressInput {
     readonly action:
-        | typeof StaffAction.CustomerCorrect
-        | typeof StaffAction.StaffChange;
+        typeof StaffAction.CustomerCorrect | typeof StaffAction.StaffChange;
     readonly actor: Actor;
     readonly channel: Channel;
     readonly email: string;
@@ -65,15 +64,19 @@ export const releaseAddress = createWorkflow(
     (input: WorkflowData<ReleaseAddressInput>) => {
         const result = releaseStep(input);
         logAction(
-            transform({ input, result }, ({ input: asked }) => ({
-                action: asked.action,
-                channel: asked.channel,
-                details: { work: WORK },
-                key: asked.key,
-                person: asked.actor,
-                result: ActionResult.Done,
-                subject: asked.subject,
-            })),
+            transform({ input, result }, ({ input: asked }): LogActionInput => {
+                const line = {
+                    channel: asked.channel,
+                    details: { work: WORK },
+                    key: asked.key,
+                    person: asked.actor,
+                    result: ActionResult.Done,
+                    subject: asked.subject,
+                };
+                return asked.action === StaffAction.StaffChange
+                    ? { ...line, action: StaffAction.StaffChange }
+                    : { ...line, action: StaffAction.CustomerCorrect };
+            }),
         );
         return new WorkflowResponse(result);
     },

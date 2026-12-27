@@ -26,11 +26,7 @@ import {
     StaffRequest,
     StaffWork,
 } from './staff-input';
-import {
-    readBlockedEmails,
-    readNoMail,
-    requireStaffMail,
-} from './staff-mail';
+import { readBlockedEmails, readNoMail, requireStaffMail } from './staff-mail';
 import {
     type Member,
     requireMember,

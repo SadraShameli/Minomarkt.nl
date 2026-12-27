@@ -12,7 +12,7 @@ import {
 } from '~/workflows/staff/staff-mail';
 
 const calls = vi.hoisted(() => ({
-    kinds: {} as Record<string, boolean>,
+    kinds: {},
     readStaff: vi.fn(),
 }));
 
