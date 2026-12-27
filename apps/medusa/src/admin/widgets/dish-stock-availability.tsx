@@ -17,11 +17,7 @@ import {
     dishAddress,
     useCatalogueSave,
 } from '../components/catalogue/catalogue-client.ts';
-import {
-    changedIn,
-    detailsOf,
-    DishWidget,
-} from '../components/catalogue/dish-widget.tsx';
+import { detailsOf, DishWidget } from '../components/catalogue/dish-widget.tsx';
 import {
     NumberField,
     SwitchField,
@@ -78,11 +74,11 @@ function StockForm({ dish }: { readonly dish: DishForStaff }) {
     return (
         <FormSection
             isSaving={isSaving}
-            onSave={(typed) =>
+            onSave={(_, changed) =>
                 save({
                     address: `${dishAddress(dish.id)}/stock`,
                     body: {
-                        ...changedIn(values, typed),
+                        ...changed,
                         seen_number: values.number,
                         version: dish.version,
                     },

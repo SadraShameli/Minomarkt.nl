@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { momentText } from '~/admin/lib/moment-text';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { changedValues } from '../catalogue/changed-values.ts';
 import {
     addressOf,
     type LoadedSettings,
@@ -53,18 +54,6 @@ function schemaOf(
             keys instanceof z.ZodObject ? keys.partial() : keys,
         ),
     });
-}
-
-function changedContent(
-    before: Readonly<Record<string, unknown>>,
-    after: Readonly<Record<string, unknown>>,
-): Record<string, unknown> {
-    return Object.fromEntries(
-        Object.entries(after).filter(
-            ([field, value]) =>
-                JSON.stringify(value) !== JSON.stringify(before[field]),
-        ),
-    );
 }
 
 export function Block({
@@ -109,7 +98,7 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
         version: string | null,
     ): Promise<void> {
         const body = {
-            content: changedContent(loaded.content, content),
+            content: changedValues(loaded.content, content),
             keys,
             version,
         };

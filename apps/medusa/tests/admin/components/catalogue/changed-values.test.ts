@@ -38,6 +38,16 @@ describe('changedValues', () => {
         });
     });
 
+    it('gives no list that was only copied', () => {
+        expect(
+            changedValues(before, {
+                ...before,
+                details: { hidden: true, unit: 'piece' },
+                term_ids: [...before.term_ids],
+            }),
+        ).toEqual({ details: { hidden: true } });
+    });
+
     it('sends an emptied field', () => {
         const typed = { number: null as number | null };
         expect(changedValues({ number: 3 }, typed)).toEqual({ number: null });
