@@ -11,12 +11,7 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { ChangePasswordInput } from '@minomarkt/shared/shapes/sign-in';
 import * as z from 'zod';
 
-import {
-    AccountMoment,
-    accountProblemText,
-} from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
-import { AddressResult } from '~/features/account/addresses/answers';
+import { readAccountOf } from '~/features/account/server/own-account';
 import { keepSession } from '~/features/account/server/start-session';
 import {
     addAddress,
@@ -24,87 +19,22 @@ import {
     changeAddress,
     changePassword,
     disconnectGoogle,
-    readAccount,
     readAddresses,
     saveDetails,
 } from '~/server/shop';
 
-import {
-    checkedDetails,
-    DetailsEntry,
-    type DetailsField,
-    isSameEmail,
-    PASSWORD_FOR_EMAIL,
-} from './schema';
-
-const NO_CONFIRMATION =
-    'We konden de bevestigingsmail niet versturen. Je e-mailadres is niet gewijzigd. Probeer het later opnieuw.';
-
-export type DetailsFaults = Partial<Readonly<Record<DetailsField, string>>>;
-
-export type DetailsAnswer =
-    | { readonly newEmail: string | null; readonly result: 'done' }
-    | { readonly result: 'faults'; readonly texts: DetailsFaults }
-    | { readonly result: 'refused'; readonly text: string }
-    | { readonly result: 'other-customer' | 'signed-out' };
+import { checkedDetails, DetailsEntry, isSameEmail } from './schema';
 
 const SentDetails = z.object({ entry: DetailsEntry, owner: Id });
 
-function refused(text: string = GENERAL_FAULT): DetailsAnswer {
-    return { result: AddressResult.Refused, text };
-}
+const WRONG_DETAILS: Refusal = {
+    code: ProblemCode.DetailsMissing,
+    values: { fields: [] },
+};
 
-function answerOfRefusal(problem: Refusal): DetailsAnswer {
-    return problem.code === ProblemCode.NotAllowed
-        ? { result: AddressResult.SignedOut }
-        : refused();
-}
-
-function faultsOf(error: z.ZodError): DetailsFaults {
-    const texts: Partial<Record<DetailsField, string>> = {};
-    for (const { message, path } of error.issues) {
-        const field = DetailsEntry.keyof().safeParse(path[0]);
-        if (field.success) {
-            texts[field.data] ??= message;
-        }
-    }
-    return texts;
-}
-
-function answerAboutEmail(problem: Refusal): DetailsAnswer {
-    const text = accountProblemText(problem, AccountMoment.EmailChange);
-    switch (problem.code) {
-        case ProblemCode.NotAllowed: {
-            return { result: AddressResult.SignedOut };
-        }
-        case ProblemCode.DetailsMissing: {
-            return {
-                result: AddressResult.Faults,
-                texts: { currentPassword: PASSWORD_FOR_EMAIL },
-            };
-        }
-        case ProblemCode.InvalidEmail: {
-            return {
-                result: AddressResult.Faults,
-                texts: { email: 'Vul een geldig e-mailadres in.' },
-            };
-        }
-        case ProblemCode.AddressInUse: {
-            return {
-                result: AddressResult.Faults,
-                texts: { email: text ?? NO_CONFIRMATION },
-            };
-        }
-        case ProblemCode.WrongPassword: {
-            return {
-                result: AddressResult.Faults,
-                texts: { currentPassword: text ?? PASSWORD_FOR_EMAIL },
-            };
-        }
-        default: {
-            return refused(text ?? NO_CONFIRMATION);
-        }
-    }
+interface SavedDetails {
+    readonly emailProblem: Refusal | null;
+    readonly newEmail: string | null;
 }
 
 async function saveDefaultAddress(
@@ -143,64 +73,41 @@ async function saveDefaultAddress(
 
 export async function submitDetails(
     sent: z.infer<typeof SentDetails>,
-): Promise<DetailsAnswer> {
+): Promise<Refusal | SavedDetails> {
     const parsed = SentDetails.safeParse(sent);
     if (!parsed.success) {
-        return refused();
+        return WRONG_DETAILS;
     }
-    const account = await readAccount();
+    const account = await readAccountOf(parsed.data.owner);
     if (isProblem(account)) {
-        return answerOfRefusal(account);
-    }
-    if (account.customerId !== parsed.data.owner) {
-        return { result: AddressResult.OtherCustomer };
+        return account;
     }
     const checked = checkedDetails(account).safeParse(parsed.data.entry);
     if (!checked.success) {
-        return {
-            result: AddressResult.Faults,
-            texts: faultsOf(checked.error),
-        };
+        return { emailProblem: WRONG_DETAILS, newEmail: null };
     }
     const { currentPassword, displayName, email, firstName, lastName } =
         checked.data;
     const names = { displayName, firstName, lastName };
-    const newEmail = isSameEmail(email, account.email) ? null : email;
     const saved = await saveDetails(names);
     if (isProblem(saved)) {
-        return answerOfRefusal(saved);
+        return saved;
     }
     const address = await saveDefaultAddress(checked.data, names);
     if (address !== null && isProblem(address)) {
-        return answerOfRefusal(address);
+        return address;
     }
-    if (newEmail !== null) {
-        const asked = await askEmailChange({
-            currentPassword: currentPassword || null,
-            email: newEmail,
-        });
-        if (isProblem(asked)) {
-            return answerAboutEmail(asked);
-        }
+    if (isSameEmail(email, account.email)) {
+        return { emailProblem: null, newEmail: null };
     }
-    return { newEmail, result: AddressResult.Done };
-}
-
-const NOBODY = {
-    at: null,
-    person: null,
-    start: null,
-    state: null,
-} as const;
-
-async function requireOwner(owner: Id): Promise<Refusal | null> {
-    const account = await readAccount();
-    if (isProblem(account)) {
-        return account;
-    }
-    return account.customerId === owner
-        ? null
-        : { code: ProblemCode.ChangedMeanwhile, values: NOBODY };
+    const asked = await askEmailChange({
+        currentPassword: currentPassword || null,
+        email,
+    });
+    return {
+        emailProblem: isProblem(asked) ? asked : null,
+        newEmail: email,
+    };
 }
 
 export async function submitPasswordChange(
@@ -211,9 +118,9 @@ export async function submitPasswordChange(
     if (!input.success) {
         return { code: ProblemCode.WrongPassword, values: {} };
     }
-    const problem = await requireOwner(owner);
-    if (problem !== null) {
-        return problem;
+    const account = await readAccountOf(owner);
+    if (isProblem(account)) {
+        return account;
     }
     const answer = await changePassword(input.data);
     if (isProblem(answer)) {
@@ -224,5 +131,6 @@ export async function submitPasswordChange(
 }
 
 export async function submitGoogleEnd(owner: Id): Promise<Received | Refusal> {
-    return (await requireOwner(owner)) ?? disconnectGoogle();
+    const account = await readAccountOf(owner);
+    return isProblem(account) ? account : disconnectGoogle();
 }

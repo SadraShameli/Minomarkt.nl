@@ -1,3 +1,4 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
@@ -59,7 +60,10 @@ const reload = vi.fn();
 
 beforeEach(() => {
     mocks.takeDraft.mockReturnValue(null);
-    mocks.submitDetails.mockResolvedValue({ newEmail: null, result: 'done' });
+    mocks.submitDetails.mockResolvedValue({
+        emailProblem: null,
+        newEmail: null,
+    });
     vi.stubGlobal('location', { reload });
 });
 
@@ -71,23 +75,64 @@ afterEach(() => {
 describe('DetailsForm', () => {
     it('puts a fault of the shop under its own field and keeps the rest', async () => {
         mocks.submitDetails.mockResolvedValue({
-            result: 'faults',
-            texts: { currentPassword: 'Dit wachtwoord klopt niet.' },
+            emailProblem: { code: ProblemCode.WrongPassword, values: {} },
+            newEmail: 'anders@example.test',
         });
         show();
         fireEvent.change(input(/^Voornaam/), { target: { value: 'Sam' } });
         save();
 
-        await screen.findByText('Dit wachtwoord klopt niet.');
+        await screen.findByText(
+            'Dit wachtwoord klopt niet. Probeer het opnieuw.',
+        );
         const password = input(/^Huidig wachtwoord/);
         expect(document.activeElement).toBe(password);
         expect(password.getAttribute('aria-invalid')).toBe('true');
         expect(input(/^Voornaam/).value).toBe('Sam');
     });
 
+    it.each([
+        [
+            'details_missing',
+            'Vul je huidige wachtwoord in om je e-mailadres te wijzigen.',
+        ],
+        ['invalid_email', 'Vul een geldig e-mailadres in.'],
+        [
+            'address_in_use',
+            'Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.',
+        ],
+    ])('explains %s under its field', async (code, text) => {
+        mocks.submitDetails.mockResolvedValue({
+            emailProblem: { code, values: {} },
+            newEmail: 'anders@example.test',
+        });
+        show();
+        save();
+        expect(await screen.findByText(text)).toBeTruthy();
+        expect(mocks.showMessage).not.toHaveBeenCalled();
+    });
+
+    it('says that the mail could not go out', async () => {
+        mocks.submitDetails.mockResolvedValue({
+            emailProblem: { code: ProblemCode.Busy, values: {} },
+            newEmail: 'anders@example.test',
+        });
+        show();
+        save();
+        await vi.waitFor(() => {
+            expect(mocks.showMessage).toHaveBeenCalledWith({
+                kind: 'error',
+                text: 'We konden de bevestigingsmail niet versturen. Je e-mailadres is niet gewijzigd. Probeer het later opnieuw.',
+            });
+        });
+    });
+
     it('shows the old email address until the new one is confirmed', async () => {
         const newEmail = 'anders@example.test';
-        mocks.submitDetails.mockResolvedValue({ newEmail, result: 'done' });
+        mocks.submitDetails.mockResolvedValue({
+            emailProblem: null,
+            newEmail,
+        });
         show();
         fireEvent.change(input(/^E.mailadres/), {
             target: { value: newEmail },
@@ -120,7 +165,10 @@ describe('DetailsForm', () => {
     });
 
     it('keeps what was typed when the session has ended', async () => {
-        mocks.submitDetails.mockResolvedValue({ result: 'signed-out' });
+        mocks.submitDetails.mockResolvedValue({
+            code: ProblemCode.NotAllowed,
+            values: {},
+        });
         show();
         fireEvent.change(input(/^Voornaam/), { target: { value: 'Sam' } });
         save();

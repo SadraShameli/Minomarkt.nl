@@ -49,8 +49,6 @@ export const DetailsEntry = AddressEntry.extend({
 });
 export type DetailsEntry = z.infer<typeof DetailsEntry>;
 
-export type DetailsField = keyof DetailsEntry;
-
 export const DetailsDraft = DetailsEntry.partial();
 
 export function isSameEmail(one: string, other: string): boolean {

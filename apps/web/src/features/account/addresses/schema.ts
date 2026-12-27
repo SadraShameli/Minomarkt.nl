@@ -17,8 +17,6 @@ export const ADDRESS_LABELS = {
 
 export type AddressText = keyof typeof ADDRESS_LABELS;
 
-export type FaultTexts = Partial<Readonly<Record<AddressText, string>>>;
-
 const DUTCH_POSTCODE = /^\d{4}[A-Z]{2}$/;
 const SPACES = /\s+/g;
 
@@ -111,17 +109,6 @@ function isAddressText(name: unknown): name is AddressText {
 
 export const ADDRESS_TEXTS: readonly AddressText[] =
     Object.keys(ADDRESS_LABELS).filter(isAddressText);
-
-export function faultTextsOf(error: z.ZodError): FaultTexts {
-    const texts: Partial<Record<AddressText, string>> = {};
-    for (const { message, path } of error.issues) {
-        const [name] = path;
-        if (isAddressText(name)) {
-            texts[name] ??= message;
-        }
-    }
-    return texts;
-}
 
 export function entryOf(address: MedusaAddress | null): AddressEntry {
     return {

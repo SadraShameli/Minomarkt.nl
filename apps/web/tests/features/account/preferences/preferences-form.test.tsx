@@ -1,3 +1,4 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { NewsletterChange } from '@minomarkt/shared/shapes/account';
 import {
     act,
@@ -78,7 +79,6 @@ beforeEach(() => {
     mocks.takeDraft.mockReturnValue(null);
     mocks.submitPreferences.mockResolvedValue({
         newsletterChange: null,
-        result: 'done',
         saved: SAVED,
     });
     vi.stubGlobal('location', { reload });
@@ -94,8 +94,7 @@ describe('PreferencesForm', () => {
     it('sends only what changed and shows what was saved', async () => {
         mocks.submitPreferences.mockResolvedValue({
             newsletterChange: null,
-            result: 'done',
-            saved: { ...SAVED, pickupTime: '18:00', reminder: false },
+                saved: { ...SAVED, pickupTime: '18:00', reminder: false },
         });
         show();
         press('Afhaalherinnering');
@@ -123,8 +122,7 @@ describe('PreferencesForm', () => {
         const newsletter = newsletterChange === NewsletterChange.On;
         mocks.submitPreferences.mockResolvedValue({
             newsletterChange,
-            result: 'done',
-            saved: { ...SAVED, newsletter },
+                saved: { ...SAVED, newsletter },
         });
         show();
         press('Nieuwsbrief');
@@ -155,7 +153,10 @@ describe('PreferencesForm', () => {
     });
 
     it('keeps the choices when saving fails', async () => {
-        mocks.submitPreferences.mockResolvedValue({ result: 'refused' });
+        mocks.submitPreferences.mockResolvedValue({
+            code: ProblemCode.Busy,
+            values: {},
+        });
         show();
         press('Beoordelingsverzoeken');
         await save();
@@ -167,7 +168,10 @@ describe('PreferencesForm', () => {
     });
 
     it('keeps the choices for after signing in again', async () => {
-        mocks.submitPreferences.mockResolvedValue({ result: 'signed-out' });
+        mocks.submitPreferences.mockResolvedValue({
+            code: ProblemCode.NotAllowed,
+            values: {},
+        });
         show();
         press('Afhaalherinnering');
         await save();

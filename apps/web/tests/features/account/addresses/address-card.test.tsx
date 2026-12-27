@@ -57,8 +57,8 @@ function show(changes: Partial<MedusaAddress> = {}): void {
 const trash = () => screen.getByRole('button', { name: /^Verwijder adres/ });
 
 beforeEach(() => {
-    mocks.submitDefault.mockResolvedValue({ result: 'done' });
-    mocks.submitRemoval.mockResolvedValue({ result: 'done' });
+    mocks.submitDefault.mockResolvedValue({ received: true });
+    mocks.submitRemoval.mockResolvedValue({ received: true });
 });
 
 afterEach(() => {

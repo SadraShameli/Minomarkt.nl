@@ -66,8 +66,8 @@ beforeEach(() => {
 describe('saving the details', () => {
     it('saves the names and makes no empty address', async () => {
         expect(await save({ firstName: 'Sam' })).toEqual({
+            emailProblem: null,
             newEmail: null,
-            result: 'done',
         });
         expect(shop.saveDetails).toHaveBeenCalledWith({
             displayName: 'Noor',
@@ -108,8 +108,8 @@ describe('saving the details', () => {
     it('asks to confirm another email address', async () => {
         const email = 'anders@example.test';
         expect(await save({ currentPassword: 'invented', email })).toEqual({
+            emailProblem: null,
             newEmail: email,
-            result: 'done',
         });
         expect(shop.askEmailChange).toHaveBeenCalledWith({
             currentPassword: 'invented',
@@ -117,23 +117,15 @@ describe('saving the details', () => {
         });
     });
 
-    it('keeps the rest and names a wrong password', async () => {
-        shop.askEmailChange.mockResolvedValue({
-            code: ProblemCode.WrongPassword,
-            values: {},
-        });
+    it('keeps the rest when the email address is refused', async () => {
+        const emailProblem = { code: ProblemCode.WrongPassword, values: {} };
+        shop.askEmailChange.mockResolvedValue(emailProblem);
         expect(
             await save({
                 currentPassword: 'invented',
                 email: 'anders@example.test',
             }),
-        ).toEqual({
-            result: 'faults',
-            texts: {
-                currentPassword:
-                    'Dit wachtwoord klopt niet. Probeer het opnieuw.',
-            },
-        });
+        ).toEqual({ emailProblem, newEmail: 'anders@example.test' });
         expect(shop.saveDetails).toHaveBeenCalledOnce();
     });
 
@@ -148,33 +140,24 @@ describe('saving the details', () => {
                 currentPassword: 'invented',
                 email: 'anders@example.test',
             }),
-        ).toMatchObject({ result: 'refused' });
+        ).toEqual({ code: ProblemCode.Busy, values: {} });
         expect(shop.askEmailChange).not.toHaveBeenCalled();
     });
 
-    it('says that the mail could not go out', async () => {
-        shop.askEmailChange.mockResolvedValue({
-            code: ProblemCode.Busy,
-            values: {},
+    it('asks the password again when the page was old', async () => {
+        expect(await save({ email: 'anders@example.test' })).toMatchObject({
+            emailProblem: { code: ProblemCode.DetailsMissing },
         });
-        expect(
-            await save({
-                currentPassword: 'invented',
-                email: 'anders@example.test',
-            }),
-        ).toEqual({
-            result: 'refused',
-            text: 'We konden de bevestigingsmail niet versturen. Je e-mailadres is niet gewijzigd. Probeer het later opnieuw.',
-        });
+        expect(shop.saveDetails).not.toHaveBeenCalled();
     });
 
     it('stops for another customer and after signing out', async () => {
-        expect(await save({}, 'cus_2')).toEqual({ result: 'other-customer' });
-        shop.readAccount.mockResolvedValue({
-            code: ProblemCode.NotAllowed,
-            values: {},
+        expect(await save({}, 'cus_2')).toMatchObject({
+            code: ProblemCode.ChangedMeanwhile,
         });
-        expect(await save()).toEqual({ result: 'signed-out' });
+        const signedOut = { code: ProblemCode.NotAllowed, values: {} };
+        shop.readAccount.mockResolvedValue(signedOut);
+        expect(await save()).toEqual(signedOut);
         expect(shop.saveDetails).not.toHaveBeenCalled();
     });
 });

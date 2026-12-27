@@ -45,7 +45,7 @@ describe('saving an address', () => {
     it('takes the names of the account when they are empty', async () => {
         expect(
             await submitAddress({ entry: ENTRY, id: null, owner: 'cus_1' }),
-        ).toEqual({ result: 'done' });
+        ).toEqual({ received: true });
         expect(shop.addAddress).toHaveBeenCalledWith(
             expect.objectContaining({
                 country_code: 'nl',
@@ -76,7 +76,7 @@ describe('saving an address', () => {
                 owner: 'cus_1',
             });
 
-        expect(await send({})).toEqual({ result: 'done' });
+        expect(await send({})).toEqual({ received: true });
         expect(shop.addAddress).not.toHaveBeenCalled();
         expect(shop.changeAddress).not.toHaveBeenCalled();
 
@@ -107,21 +107,18 @@ describe('saving an address', () => {
             id: null,
             owner: 'cus_1',
         });
-        expect(answer).toEqual({
-            result: 'faults',
-            texts: { city: 'Plaats is een verplicht veld.' },
-        });
+        expect(answer).toMatchObject({ code: ProblemCode.DetailsMissing });
         expect(shop.readCustomer).not.toHaveBeenCalled();
     });
 
     it('saves nothing for somebody else', async () => {
         const chosen = { id: 'cuaddr_1', owner: 'cus_2' };
-        const other = { result: 'other-customer' };
+        const other = { code: ProblemCode.ChangedMeanwhile };
         expect(
             await submitAddress({ entry: ENTRY, id: null, owner: 'cus_2' }),
-        ).toEqual(other);
-        expect(await submitRemoval(chosen)).toEqual(other);
-        expect(await submitDefault(chosen)).toEqual(other);
+        ).toMatchObject(other);
+        expect(await submitRemoval(chosen)).toMatchObject(other);
+        expect(await submitDefault(chosen)).toMatchObject(other);
         expect(shop.addAddress).not.toHaveBeenCalled();
         expect(shop.removeAddress).not.toHaveBeenCalled();
         expect(shop.changeAddress).not.toHaveBeenCalled();
@@ -129,16 +126,12 @@ describe('saving an address', () => {
 
     it('tells a session that ended from a fault', async () => {
         const chosen = { id: 'cuaddr_1', owner: 'cus_1' };
-        shop.removeAddress.mockResolvedValue({
-            code: ProblemCode.Busy,
-            values: {},
-        });
-        expect(await submitRemoval(chosen)).toEqual({ result: 'refused' });
-        shop.readCustomer.mockResolvedValue({
-            code: ProblemCode.NotAllowed,
-            values: {},
-        });
-        expect(await submitRemoval(chosen)).toEqual({ result: 'signed-out' });
+        const busy = { code: ProblemCode.Busy, values: {} };
+        const signedOut = { code: ProblemCode.NotAllowed, values: {} };
+        shop.removeAddress.mockResolvedValue(busy);
+        expect(await submitRemoval(chosen)).toEqual(busy);
+        shop.readCustomer.mockResolvedValue(signedOut);
+        expect(await submitRemoval(chosen)).toEqual(signedOut);
     });
 
     it('makes one address the default', async () => {

@@ -1,14 +1,20 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useId } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { showMessage } from '~/components/messages';
 import { wholeEmailWord } from '~/components/page/title-measure';
+import {
+    AccountMoment,
+    accountProblemText,
+} from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import {
     Field,
@@ -25,10 +31,6 @@ import {
     SaveRow,
 } from '~/features/account/account-part';
 import { AddressFields } from '~/features/account/addresses/address-fields';
-import {
-    AddressResult,
-    OTHER_CUSTOMER,
-} from '~/features/account/addresses/answers';
 import { keepDraft, takeDraft } from '~/features/account/form-draft';
 import {
     accountAddress,
@@ -37,8 +39,8 @@ import {
 import { PasswordField } from '~/features/account/sign-in/password-field';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { type DetailsFaults, submitDetails } from './actions';
-import { showFault } from './follow-refusal';
+import { submitDetails } from './actions';
+import { followRefusal, showFault } from './follow-refusal';
 import { savedMessage } from './saved-text';
 import {
     ADDRESS_NAMES,
@@ -47,6 +49,7 @@ import {
     type DetailsEntry,
     detailsOf,
     NAME_LABELS,
+    PASSWORD_FOR_EMAIL,
 } from './schema';
 
 const NAMES = [
@@ -55,14 +58,8 @@ const NAMES = [
     { autoComplete: 'nickname', name: 'displayName', width: 'wide' },
 ] as const;
 
-const IN_ORDER = [
-    'firstName',
-    'lastName',
-    'displayName',
-    'email',
-    'currentPassword',
-    ...ADDRESS_NAMES,
-] as const;
+const NO_CONFIRMATION =
+    'We konden de bevestigingsmail niet versturen. Je e-mailadres is niet gewijzigd. Probeer het later opnieuw.';
 
 interface DetailsFormProps {
     readonly account: Account;
@@ -99,11 +96,40 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
         takeEarlier();
     }, []);
 
-    function showFaults(texts: DetailsFaults): void {
-        for (const name of IN_ORDER.toReversed()) {
-            const message = texts[name];
-            if (message !== undefined) {
-                form.setError(name, { message }, { shouldFocus: true });
+    function follow(problem: Refusal): void {
+        if (problem.code === ProblemCode.NotAllowed) {
+            keepDraft(draftOwner, form.getValues());
+        }
+        followRefusal(problem);
+        if (problem.code === ProblemCode.ChangedMeanwhile) {
+            router.refresh();
+        }
+    }
+
+    function showEmailProblem(problem: Refusal): void {
+        const text = accountProblemText(problem, AccountMoment.EmailChange);
+        const explain = (name: 'currentPassword' | 'email', message: string) =>
+            form.setError(name, { message }, { shouldFocus: true });
+        switch (problem.code) {
+            case ProblemCode.AddressInUse: {
+                explain('email', text ?? NO_CONFIRMATION);
+                break;
+            }
+            case ProblemCode.DetailsMissing:
+            case ProblemCode.WrongPassword: {
+                explain('currentPassword', text ?? PASSWORD_FOR_EMAIL);
+                break;
+            }
+            case ProblemCode.InvalidEmail: {
+                explain('email', 'Vul een geldig e-mailadres in.');
+                break;
+            }
+            case ProblemCode.NotAllowed: {
+                follow(problem);
+                break;
+            }
+            default: {
+                showFault(text ?? NO_CONFIRMATION);
             }
         }
     }
@@ -127,31 +153,12 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
         );
         if (typeof answer === 'string') {
             showFault(answer);
-            return;
-        }
-        switch (answer.result) {
-            case AddressResult.Done: {
-                confirm(answer.newEmail);
-                break;
-            }
-            case AddressResult.Faults: {
-                showFaults(answer.texts);
-                break;
-            }
-            case AddressResult.OtherCustomer: {
-                showFault(OTHER_CUSTOMER);
-                router.refresh();
-                break;
-            }
-            case AddressResult.Refused: {
-                showFault(answer.text);
-                break;
-            }
-            case AddressResult.SignedOut: {
-                keepDraft(draftOwner, form.getValues());
-                window.location.reload();
-                break;
-            }
+        } else if (isProblem(answer)) {
+            follow(answer);
+        } else if (answer.emailProblem !== null) {
+            showEmailProblem(answer.emailProblem);
+        } else {
+            confirm(answer.newEmail);
         }
     }
 

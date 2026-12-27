@@ -7,13 +7,15 @@ import {
     accountProblemText,
 } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import { OTHER_CUSTOMER } from '~/features/account/addresses/answers';
+
+const OTHER_CUSTOMER =
+    'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.';
 
 export function showFault(text: string): void {
     showMessage({ kind: MessageType.Error, text });
 }
 
-export function followRefusal(problem: Refusal, moment: AccountMoment): void {
+export function followRefusal(problem: Refusal, moment?: AccountMoment): void {
     switch (problem.code) {
         case ProblemCode.NotAllowed: {
             window.location.reload();
@@ -24,7 +26,8 @@ export function followRefusal(problem: Refusal, moment: AccountMoment): void {
             break;
         }
         default: {
-            showFault(accountProblemText(problem, moment) ?? GENERAL_FAULT);
+            const text = moment && accountProblemText(problem, moment);
+            showFault(text ?? GENERAL_FAULT);
         }
     }
 }
