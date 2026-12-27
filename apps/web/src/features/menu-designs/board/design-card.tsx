@@ -192,13 +192,13 @@ export function DesignCard({
                                     isWhole && 'after:border-primary-700',
                                 )}
                                 draggable={false}
+                                inert={position !== index}
                                 href={designPagePath({
                                     address: design.address,
                                     locale,
                                     screens: [screen.key],
                                     theme,
                                 })}
-                                tabIndex={position === index ? undefined : -1}
                                 target="_blank"
                                 {...{
                                     [CURRENT_SCREEN]:

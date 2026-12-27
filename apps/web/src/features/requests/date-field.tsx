@@ -145,6 +145,8 @@ export function DateField({
                         if (event.key === 'ArrowDown') {
                             event.preventDefault();
                             enterCalendar();
+                        } else if (event.key === 'Tab') {
+                            setIsOpen(false);
                         }
                     }}
                     ref={(element: HTMLInputElement | null) => {

@@ -41,13 +41,19 @@ function StillRow({
                 {heading}
             </div>
             <div
-                className="-mx-gutter no-scrollbar overflow-auto px-gutter"
+                className="-mx-gutter -mb-1.5 no-scrollbar scroll-px-gutter overflow-auto px-gutter pb-1.5"
                 data-slot="carousel-content"
+                onFocus={({ target }) =>
+                    target.scrollIntoView({
+                        block: 'nearest',
+                        inline: 'nearest',
+                    })
+                }
             >
                 <ul
                     aria-label={label}
                     className={cn(
-                        'mt-5 flex gap-3 desktop:mt-6 desktop:gap-5 short:mt-4',
+                        "mt-5 flex gap-3 after:w-px after:flex-none after:content-[''] desktop:mt-6 desktop:gap-5 short:mt-4",
                         trackClassName,
                     )}
                 >
