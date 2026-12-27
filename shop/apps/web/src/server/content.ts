@@ -9,7 +9,6 @@ import type {
 import { subDays } from 'date-fns';
 import type { SearchPage } from '@minomarkt/shared/shapes/search';
 import type { SiteCleanUp } from '@minomarkt/shared/shapes/site-clean-up';
-import { unstable_cache } from 'next/cache';
 import {
     flattenAllFields,
     getPayload,
@@ -62,6 +61,7 @@ import {
     viewOfBlock,
 } from './content-view';
 import { openDrafts, showsDrafts } from './drafts';
+import { keep } from './keep';
 import type { PhotoView } from './photo';
 
 export type {
@@ -403,19 +403,19 @@ interface ListQuestion {
     readonly where?: Where;
 }
 
-function keep<Kept>(
+function readKept<Kept>(
     name: string,
     tags: string[],
     read: (payload: Payload) => Promise<Kept>,
 ): Promise<Kept> {
-    return unstable_cache(
-        async () => read(await getPayload({ config, cron: true })),
-        [name],
+    return keep(
         {
-            revalidate: LONGEST_KEPT_SECONDS,
+            name: ['content', name],
+            seconds: LONGEST_KEPT_SECONDS,
             tags: [CacheName.Content, ...tags],
         },
-    )();
+        async () => read(await getPayload({ config, cron: true })),
+    );
 }
 
 async function findAll(payload: Payload, question: ListQuestion) {
@@ -434,7 +434,7 @@ async function readRows<Row extends z.ZodType>(
     shape: Row,
     tags: string[] = [],
 ): Promise<z.output<Row>[]> {
-    const rows = await keep(`all ${question.collection}`, tags, (payload) =>
+    const rows = await readKept(`all ${question.collection}`, tags, (payload) =>
         findAll(payload, question),
     );
     return z.array(shape).parse(rows);
@@ -455,7 +455,7 @@ async function readLiveRows<Row extends z.ZodType>(
 }
 
 function readGlobalDocument(slug: string, tags: string[]) {
-    return keep(`global ${slug}`, tags, (payload) =>
+    return readKept(`global ${slug}`, tags, (payload) =>
         payload.findGlobal({
             depth: 1,
             draft: false,
@@ -484,7 +484,7 @@ function firstWords(text: unknown): string {
 }
 
 export const readPages = cache(async (): Promise<PageSummary[]> => {
-    const rows = await keep('pages', [], async (payload) => {
+    const rows = await readKept('pages', [], async (payload) => {
         const pages = await findAll(payload, {
             collection: 'pages',
             select: {
@@ -540,7 +540,8 @@ async function openPageOf(
 
 async function readPublicPage(summary: PageSummary): Promise<OpenPage | null> {
     const { id } = summary;
-    const [page] = await keep(`page ${id}`, [pageCacheName(id)], (payload) =>
+    const tags = [pageCacheName(id)];
+    const [page] = await readKept(`page ${id}`, tags, (payload) =>
         findAll(payload, {
             collection: 'pages',
             select: PAGE_PARTS,
@@ -604,7 +605,7 @@ export const readPageById = cache((id: Id) =>
 );
 
 export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
-    const rows = await keep('articles', [], async (payload) => {
+    const rows = await readKept('articles', [], async (payload) => {
         const articles = await findAll(payload, {
             collection: 'articles',
             sort: NEWEST_FIRST,
@@ -634,7 +635,7 @@ async function readOneArticle(
     if (summary === undefined) {
         return null;
     }
-    const [article] = await keep(`article ${summary.id}`, [], (payload) =>
+    const [article] = await readKept(`article ${summary.id}`, [], (payload) =>
         findAll(payload, {
             collection: 'articles',
             where: { and: [PUBLISHED, { id: { equals: summary.id } }] },
@@ -888,7 +889,7 @@ export const readAddressesOfOldRecords = cache(
     async (): Promise<ReadonlyMap<number, string>> => {
         const rowsOf = async (collection: 'articles' | 'pages') =>
             z.array(OldRow).parse(
-                await keep(`old ${collection}`, [], (payload) =>
+                await readKept(`old ${collection}`, [], (payload) =>
                     findAll(payload, {
                         collection,
                         select: { address: true, oldId: true },
@@ -1009,7 +1010,7 @@ export async function readDraft(
 }
 
 const readOldPhotos = cache(async () => {
-    const photos = await keep('old photos', [], (payload) =>
+    const photos = await readKept('old photos', [], (payload) =>
         findAll(payload, {
             collection: 'media',
             showHiddenFields: true,
@@ -1212,7 +1213,7 @@ export async function readPhotoList(
 }
 
 export async function readSearchPages(): Promise<SearchPage[]> {
-    const lists = await keep('search pages', [], (payload) =>
+    const lists = await readKept('search pages', [], (payload) =>
         Promise.all(
             SEARCHED_COLLECTIONS.map(async (collection) => {
                 const { docs } = await payload.find({
