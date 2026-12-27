@@ -24,8 +24,8 @@ const { asked, askCart, askOrder, reviews, take } = vi.hoisted(() => ({
     take: vi.fn(),
 }));
 
+vi.mock('~/features/order/ask-order', () => ({ askOrder }));
 vi.mock('~/features/order/actions', () => ({
-    askOrder,
     claimReviewQuestion: asked,
 }));
 vi.mock('~/features/cart', () => ({ useCart: () => ({ store: { take } }) }));
