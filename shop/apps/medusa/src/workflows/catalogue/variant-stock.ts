@@ -143,7 +143,7 @@ function moveLevel(
             place.itemId,
             place.locationId,
         );
-        const now = Number(level.stocked_quantity);
+        const now = level.stocked_quantity;
         const wanted = move(now);
         await inventory.updateInventoryLevels([
             {
