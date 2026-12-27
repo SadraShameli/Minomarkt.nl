@@ -9,12 +9,17 @@ import type { Translator } from '~/lib/i18n/translator';
 
 export type PickupSettings = Pick<SiteSettings, 'company' | 'pickup'>;
 
+export interface PickupWords {
+    readonly common: Translator<'common'>;
+    readonly locale: Locale;
+    readonly t: Translator<'dish'>;
+}
+
 type StepTexts = Omit<Step, 'drawing'>;
 
 export function pickupTexts(
     { company, pickup }: PickupSettings,
-    t: Translator<'dish'>,
-    locale: Locale,
+    { common, locale, t }: PickupWords,
 ): Readonly<Record<'collect' | 'moment', StepTexts>> {
     const { city, locality, postcode, street } = company.address;
     const place = [locality, street, [postcode, city].filter(Boolean).join(' ')]
@@ -29,7 +34,7 @@ export function pickupTexts(
             title: t('pickup.collect.title'),
         },
         moment: {
-            text: pickupWindowText(pickup),
+            text: pickupWindowText(pickup, common),
             title: t('pickup.moment'),
         },
     };

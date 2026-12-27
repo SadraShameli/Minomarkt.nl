@@ -194,7 +194,7 @@ export function PackageRest({
             <ul className="inline desktop:grid desktop:gap-2">
                 {parts.map((part) => (
                     <li
-                        className="inline not-last:after:content-[',_'] rtl:not-last:after:content-['،_'] desktop:grid desktop:min-h-size-56-64 desktop:grid-cols-[var(--spacing-size-56-64)_minmax(0,1fr)] desktop:items-center desktop:gap-space-12-14 desktop:px-space-9-10 desktop:not-last:after:content-none"
+                        className="inline not-last:after:content-[',_'] max-desktop:rtl:not-last:after:content-['،_'] desktop:grid desktop:min-h-size-56-64 desktop:grid-cols-[var(--spacing-size-56-64)_minmax(0,1fr)] desktop:items-center desktop:gap-space-12-14 desktop:px-space-9-10 desktop:not-last:after:content-none"
                         key={part.item.id}
                     >
                         <DishPhoto

@@ -210,7 +210,11 @@ function PackagesPicker({
 function PickupSteps({ settings }: Pick<PackagesScreenProps, 'settings'>) {
     const t = useTranslations('dish');
     const compose = useTranslations('menu.packages')('compose');
-    const { collect, moment } = pickupTexts(settings, t, useLocale());
+    const { collect, moment } = pickupTexts(settings, {
+        common: useTranslations('common'),
+        locale: useLocale(),
+        t,
+    });
     const steps = [
         {
             drawing: DrawingName.Takeaway,

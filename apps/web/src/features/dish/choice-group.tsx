@@ -18,6 +18,10 @@ import { type ComponentProps, type ReactNode, useId, useState } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { cartProblemText } from '~/components/problem-text/cart';
+import {
+    type ShopWords,
+    useShopWords,
+} from '~/components/problem-text/shop-words';
 import { Checkbox } from '~/components/ui/checkbox';
 import {
     Collapsible,
@@ -140,15 +144,15 @@ function notesOf(
 function textOfGroup(
     { id, required, title }: Group,
     { lostGroupIds, problems }: ChoiceState,
-    t: Translator<'common'>,
+    words: ShopWords,
 ): string | null {
     if (lostGroupIds.includes(id)) {
-        return t(required ? 'window.lost' : 'window.lostOptional', {
+        return words.common(required ? 'window.lost' : 'window.lostOptional', {
             group: title,
         });
     }
     const wrong = problems.find(({ groupId }) => groupId === id);
-    return wrong ? cartProblemText(wrong.problem) : null;
+    return wrong ? cartProblemText(wrong.problem, words) : null;
 }
 
 function ruleOf(
@@ -290,8 +294,8 @@ function layoutOf(
 }
 
 function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
-    const t = useTranslations('common');
-    const locale = useLocale();
+    const words = useShopWords();
+    const { common: t, locale } = words;
     const id = useId();
     const choices = group.choices.filter(({ available }) => available);
     const chosenIds = answersOf(state.answers, group.id);
@@ -300,7 +304,7 @@ function ChoiceGroup({ avoidedIds, group, onPress, state }: ChoiceGroupProps) {
     const isDescribed =
         isSingle &&
         choices.some((choice) => notesOf(choice, avoidedIds, t, locale).length > 0);
-    const text = textOfGroup(group, state, t);
+    const text = textOfGroup(group, state, words);
     const layout = layoutOf(choices, isPill, isDescribed);
 
     const tileOf = (choice: Choice, control: ReactNode): ReactNode => (

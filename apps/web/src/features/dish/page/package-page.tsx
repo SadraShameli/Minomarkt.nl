@@ -5,7 +5,6 @@ import {
     DishCard,
     type Package,
 } from '@minomarkt/shared/shapes/catalogue';
-import type { Locale } from '@minomarkt/shared/values/locale';
 import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -34,7 +33,6 @@ import {
     RowTitle,
 } from '~/features/menu';
 import { Link } from '~/lib/i18n/navigation';
-import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -49,7 +47,11 @@ import {
 import { PackageOrder } from './package-order';
 import { PackageReceipt } from './package-receipt';
 import { PhotoOpening } from './photo-opening';
-import { type PickupSettings, pickupTexts } from './pickup-texts';
+import {
+    type PickupSettings,
+    pickupTexts,
+    type PickupWords,
+} from './pickup-texts';
 
 interface PackagePageProps {
     readonly categories: readonly Category[];
@@ -86,10 +88,10 @@ const PRICE =
 function pickupSteps(
     needsChoices: boolean,
     settings: PickupSettings,
-    t: Translator<'dish'>,
-    locale: Locale,
+    words: PickupWords,
 ): Step[] {
-    const { collect, moment } = pickupTexts(settings, t, locale);
+    const { t } = words;
+    const { collect, moment } = pickupTexts(settings, words);
 
     return [
         needsChoices
@@ -328,8 +330,7 @@ export function PackagePage({
                     steps={pickupSteps(
                         toOrder.needsChoices,
                         settings,
-                        t,
-                        locale,
+                        { common, locale, t },
                     )}
                 />
                 <Enter
