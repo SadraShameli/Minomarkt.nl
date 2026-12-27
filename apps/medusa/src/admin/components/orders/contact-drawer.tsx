@@ -15,6 +15,7 @@ import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
 import {
     ContactFields,
     type ContactTexts,
+    isOtherContact,
     readContact,
 } from './contact-fields';
 import { FormDrawer } from './form-drawer';
@@ -26,10 +27,8 @@ interface ContactDrawerProps {
 
 export function ContactDrawer({ onClose, order }: ContactDrawerProps) {
     const { contact, number, state } = order;
-    const [texts, setTexts] = useState<ContactTexts>({
-        ...contact,
-        email: contact.email ?? '',
-    });
+    const stored: ContactTexts = { ...contact, email: contact.email ?? '' };
+    const [texts, setTexts] = useState(stored);
     const [refusal, setRefusal] = useState<OrderRefusal | null>(null);
     const { isRunning, run } = useConfirmedAction();
     const { refresh, takeAnswer } = useOrderAnswer();
@@ -61,6 +60,7 @@ export function ContactDrawer({ onClose, order }: ContactDrawerProps) {
             description={t('contact.explanation')}
             isReady={read.contact !== undefined}
             isRunning={isRunning}
+            isTyped={isOtherContact(texts, stored)}
             onClose={onClose}
             onSave={save}
             saveText={t('contact.save')}

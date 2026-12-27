@@ -6,6 +6,7 @@ import { RefundWay } from '@minomarkt/shared/values/order';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
 import { Refusal } from '~/admin/components/problem-text/orders';
 import { ASKS_AGAIN } from '~/admin/lib/fresh';
 import { askOrders, ORDER_ADDRESSES } from '~/admin/lib/orders/api';
@@ -116,7 +117,12 @@ export function RefundModal({ onClose, onRefunded, order }: RefundModalProps) {
     }
 
     return (
-        <FocusModal onOpenChange={(open) => !open && close()} open>
+        <AskingWindow
+            as={FocusModal}
+            isTyped={!isRunning && draft.reason.trim() !== ''}
+            onOpenChange={(open) => !open && close()}
+            open
+        >
             <FocusModal.Content>
                 <FocusModal.Header
                     translations={{ close: t('refund.close') }}
@@ -162,18 +168,24 @@ export function RefundModal({ onClose, onRefunded, order }: RefundModalProps) {
                     </div>
                 </FocusModal.Body>
                 <FocusModal.Footer>
-                    <Button
-                        disabled={isRunning}
-                        onClick={
-                            step === RefundStep.Choose ? close : refund.back
-                        }
-                        variant="secondary"
-                    >
-                        {t('refund.back')}
-                    </Button>
+                    {step === RefundStep.Choose ? (
+                        <FocusModal.Close asChild>
+                            <Button disabled={isRunning} variant="secondary">
+                                {t('refund.back')}
+                            </Button>
+                        </FocusModal.Close>
+                    ) : (
+                        <Button
+                            disabled={isRunning}
+                            onClick={refund.back}
+                            variant="secondary"
+                        >
+                            {t('refund.back')}
+                        </Button>
+                    )}
                     <NextButton refund={refund} />
                 </FocusModal.Footer>
             </FocusModal.Content>
-        </FocusModal>
+        </AskingWindow>
     );
 }

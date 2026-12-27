@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
+import { typedForms } from '~/admin/components/access/typed-forms';
 import { useCatalogueSave } from '~/admin/components/catalogue/catalogue-client';
 import {
     CHOICE_GROUPS,
@@ -92,6 +93,7 @@ function KnownGroup({ id }: { readonly id: string }) {
             title: t('form.sure'),
         });
         if (isSaved) {
+            typedForms.letGoOfAll();
             await navigate(CHOICES_PAGE);
             return;
         }

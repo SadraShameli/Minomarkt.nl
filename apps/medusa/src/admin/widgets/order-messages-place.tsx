@@ -20,8 +20,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
@@ -123,6 +125,7 @@ function NoteForm(props: FormProps) {
     const id = useId();
     const { t } = useTranslation('messages');
     const note = text.trim();
+    useLeaveQuestion(note !== '');
     const isTooLong =
         noteWay === MessageChannel.Sms && !fitsSms(`${noteOpening} ${note}`);
 
@@ -175,7 +178,7 @@ function Panel({
     const [actionKey, setActionKey] = useState<string | null>(null);
 
     return (
-        <Drawer
+        <AskingWindow
             onOpenChange={(isOpen) =>
                 setActionKey(isOpen ? crypto.randomUUID() : null)
             }
@@ -206,7 +209,7 @@ function Panel({
                     )}
                 </Drawer.Body>
             </Drawer.Content>
-        </Drawer>
+        </AskingWindow>
     );
 }
 

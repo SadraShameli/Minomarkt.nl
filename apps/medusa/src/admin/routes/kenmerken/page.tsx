@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import {
     useCatalogueSave,
     useTerms,
@@ -63,6 +64,7 @@ function TermList({ kind, onOpen, terms }: TermListProps) {
     const [moved, setMoved] = useState<readonly string[] | null>(null);
     const [words, setWords] = useState('');
     const { isSaving, save } = useCatalogueSave();
+    const letGo = useLeaveQuestion(moved !== null);
     const { t } = useTranslation('catalogue');
     const sought = words.trim().toLocaleLowerCase('nl');
     const placeOf = ({ id }: ListedTerm): number => {
@@ -85,6 +87,7 @@ function TermList({ kind, onOpen, terms }: TermListProps) {
             title: t('terms.order', { kind: t(`terms.kinds.${kind}`) }),
         });
         if (isSaved) {
+            letGo();
             setMoved(null);
             toast.success(t('form.saved'));
         }
