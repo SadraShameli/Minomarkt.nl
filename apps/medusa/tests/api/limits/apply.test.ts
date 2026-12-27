@@ -221,14 +221,10 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ],
     [
         'POST',
-        '/wp-json/mino/v1/telegram/webhook/orders',
+        '/webhooks/telegram/orders',
         [LimitName.ChatWebhookVolume, LimitName.ChatWebhookAuthFail],
     ],
-    [
-        'POST',
-        '/wp-json/mino/v1/newsletter/brevo',
-        [LimitName.NewsletterWebhook],
-    ],
+    ['POST', '/webhooks/brevo', [LimitName.NewsletterWebhook]],
     ['GET', '/store/shop/dishes/one', [LimitName.ProductOptions]],
     ['GET', '/store/shop/packages/one', [LimitName.ProductOptions]],
     ['GET', '/store/shop/postcode', [LimitName.Postcode]],
@@ -502,7 +498,7 @@ describe('placing an order', () => {
 describe('a machine address', () => {
     const secret = 'x-telegram-bot-api-secret-token';
     const rule: Rule = {
-        address: '/wp-json/mino/v1/telegram/webhook/:channel',
+        address: '/webhooks/telegram/:channel',
         limit: [LimitName.ChatWebhookVolume, LimitName.ChatWebhookAuthFail],
         method: Method.Post,
         proof: { name: secret, place: ProofPlace.Header },

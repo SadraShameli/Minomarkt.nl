@@ -36,7 +36,7 @@ export const requests: PartRules = {
             role: Access.Site,
         },
         {
-            address: '/wp-json/mino/v1/newsletter/brevo',
+            address: '/webhooks/brevo',
             body: { sizeLimit: '64kb' },
             limit: [LimitName.NewsletterWebhook],
             method: Method.Post,

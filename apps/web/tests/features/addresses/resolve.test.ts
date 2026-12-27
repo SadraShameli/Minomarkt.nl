@@ -141,14 +141,14 @@ describe('resolveAddress', () => {
     });
 
     it.each([
-        '/wp-json/mollie/v1/webhook',
-        '/wp-json/mino/v1/print/connector/claim',
-        '/wp-json/mino/v1/print/connector/heartbeat',
-        '/wp-json/mino/v1/print/connector/begin',
-        '/wp-json/mino/v1/print/connector/result',
+        '/api/webhooks/mollie',
+        '/api/print/connector/claim',
+        '/api/print/connector/heartbeat',
+        '/api/print/connector/begin',
+        '/api/print/connector/result',
         '/print/receipt-thermal.css',
-        '/wp-json/mino/v1/telegram/webhook/example',
-        '/wp-json/mino/v1/newsletter/brevo?token=example',
+        '/api/webhooks/telegram/example',
+        '/api/webhooks/brevo?token=example',
         '/api/mail-events',
         '/api/afmelden?key=example',
         '/admin/collections/pages',

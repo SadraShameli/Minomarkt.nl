@@ -10,7 +10,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { saveMessage } from '~/workflows/payments/save-message';
 
-const ADDRESS = '/wp-json/mollie/v1/webhook';
+const ADDRESS = '/webhooks/mollie';
 const SAVED = 200;
 const SEND_AGAIN = 503;
 

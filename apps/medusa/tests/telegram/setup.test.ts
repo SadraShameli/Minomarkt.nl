@@ -50,7 +50,7 @@ const BOT: TelegramSettings['bots'][number] = {
     localWebhookUrl: '',
     type: ChatService.Telegram,
 };
-const ADDRESS = 'https://example.test/wp-json/mino/v1/telegram/webhook/kitchen';
+const ADDRESS = 'https://example.test/api/webhooks/telegram/kitchen';
 const GROUP = '-1000000000001';
 const FIVE = { alerts: 12, forms: 14, log: 15, orders: 11, reports: 13 };
 
@@ -201,7 +201,7 @@ describe('the address', () => {
         vi.stubEnv('SHOP_MODE', 'local');
         expect(webhookAddress(BOT)).toBe(ADDRESS);
         expect(webhookAddress(tunnel)).toBe(
-            'https://tunnel.example.test/wp-json/mino/v1/telegram/webhook/kitchen',
+            'https://tunnel.example.test/api/webhooks/telegram/kitchen',
         );
     });
 

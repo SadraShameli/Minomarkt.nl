@@ -38,27 +38,20 @@ const OWN_HEADERS = [
 interface MachineAddress {
     readonly method: 'GET' | 'POST';
     readonly path: RegExp;
-    readonly target?: string;
 }
 
 const MACHINE_ADDRESSES: readonly MachineAddress[] = [
-    { method: 'POST', path: /^\/wp-json\/mollie\/v1\/webhook$/ },
+    { method: 'POST', path: /^\/api\/webhooks\/(?:brevo|mollie)$/ },
+    { method: 'POST', path: /^\/api\/webhooks\/telegram\/[^/]+$/ },
     {
         method: 'POST',
-        path: /^\/wp-json\/mino\/v1\/print\/connector\/(?:begin|claim|heartbeat|result)$/,
+        path: /^\/api\/print\/connector\/(?:begin|claim|heartbeat|result)$/,
     },
+    { method: 'POST', path: /^\/api\/mail-events$/ },
     { method: 'GET', path: /^\/print\/receipt-(?:a4|thermal)\.css$/ },
-    {
-        method: 'POST',
-        path: /^\/wp-json\/mino\/v1\/telegram\/webhook\/[^/]+$/,
-    },
-    { method: 'POST', path: /^\/wp-json\/mino\/v1\/newsletter\/brevo$/ },
-    {
-        method: 'POST',
-        path: /^\/api\/mail-events$/,
-        target: '/mail-events',
-    },
 ];
+
+const ONLY_ON_THE_SITE = /^\/api(?=\/)/;
 
 const LINK_IN_MAIL = '/account/link/open';
 
@@ -120,15 +113,15 @@ function passToMedusa(
     { headers: incoming, method, nextUrl }: NextRequest,
     headers: Headers,
 ): NextResponse | null {
-    const machine = MACHINE_ADDRESSES.find(
+    const isForMedusa = MACHINE_ADDRESSES.some(
         (address) =>
             address.method === method && address.path.test(nextUrl.pathname),
     );
-    if (machine === undefined) {
+    if (!isForMedusa) {
         return null;
     }
     const target = new URL(
-        machine.target ?? nextUrl.pathname,
+        nextUrl.pathname.replace(ONLY_ON_THE_SITE, ''),
         environment.MEDUSA_URL,
     );
     target.search = nextUrl.search;

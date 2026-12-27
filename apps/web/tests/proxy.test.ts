@@ -95,14 +95,14 @@ describe('the slash at the end', () => {
         '/print/receipt-a4.css',
         '/sitemap.xml',
         '/staff/start',
-        '/wp-json/mino/v1/print/connector/claim',
+        '/api/print/connector/claim',
     ])('leaves %s as it is', async (path) => {
         const response = await ask(path);
         expect(response.status).toBe(200);
         expect(response.headers.has('location')).toBe(false);
     });
 
-    it.each(['/menu', '/monitoring', '/wp-json/mollie/v1/webhook'])(
+    it.each(['/menu', '/monitoring', '/api/webhooks/mollie'])(
         'never sends a POST to %s on',
         async (path) => {
             const response = await ask(path, { method: 'POST' });
@@ -119,19 +119,21 @@ const FROM_OUTSIDE = {
 
 describe('an address for a machine', () => {
     it.each([
-        ['POST', '/wp-json/mollie/v1/webhook'],
-        ['POST', '/wp-json/mino/v1/print/connector/claim'],
-        ['POST', '/wp-json/mino/v1/print/connector/heartbeat'],
-        ['POST', '/wp-json/mino/v1/print/connector/begin'],
-        ['POST', '/wp-json/mino/v1/print/connector/result'],
+        ['POST', '/api/webhooks/mollie'],
+        ['POST', '/api/print/connector/claim'],
+        ['POST', '/api/print/connector/heartbeat'],
+        ['POST', '/api/print/connector/begin'],
+        ['POST', '/api/print/connector/result'],
         ['GET', '/print/receipt-thermal.css'],
         ['GET', '/print/receipt-a4.css'],
-        ['POST', '/wp-json/mino/v1/telegram/webhook/kitchen'],
-        ['POST', '/wp-json/mino/v1/newsletter/brevo?token=invented'],
-        ['POST', '/api/mail-events', '/mail-events'],
-    ])('%s %s goes to Medusa, signed', async (method, path, target = path) => {
+        ['POST', '/api/webhooks/telegram/kitchen'],
+        ['POST', '/api/webhooks/brevo?token=invented'],
+        ['POST', '/api/mail-events'],
+    ])('%s %s goes to Medusa, signed', async (method, path) => {
         const response = await ask(path, { headers: FROM_OUTSIDE, method });
-        expect(getRewrittenUrl(response)).toBe(`${MEDUSA_URL}${target}`);
+        expect(getRewrittenUrl(response)).toBe(
+            `${MEDUSA_URL}${path.replace(/^\/api/, '')}`,
+        );
         expect(response.status).toBe(200);
         expect(response.headers.has('location')).toBe(false);
         expect(passedOn(response, 'x-site-key')).toBe(SITE_KEY);
@@ -150,14 +152,15 @@ describe('an address for a machine', () => {
     });
 
     it.each([
-        ['GET', '/wp-json/mollie/v1/webhook'],
+        ['GET', '/api/webhooks/mollie'],
         ['POST', '/print/receipt-a4.css'],
         ['GET', '/print/receipt-a5.css'],
-        ['POST', '/wp-json/mino/v1/print/connector/other'],
-        ['POST', '/wp-json/mino/v1/telegram/webhook/a/b'],
-        ['POST', '/wp-json/wp/v2/users'],
+        ['POST', '/api/print/connector/other'],
+        ['POST', '/api/webhooks/telegram/a/b'],
+        ['POST', '/api/webhooks/other'],
         ['POST', '/store/shop/cart'],
         ['POST', '/mail-events'],
+        ['POST', '/webhooks/mollie'],
         ['POST', '/monitoring'],
     ])('%s %s does not go to Medusa', async (method, path) => {
         expect(getRewrittenUrl(await ask(path, { method }))).toBeNull();
@@ -408,7 +411,7 @@ describe('an old or unknown address', () => {
     });
 
     it.each([
-        ['POST', '/wp-json/mollie/v1/webhook'],
+        ['POST', '/api/webhooks/mollie'],
         ['GET', '/?s=pizza'],
         ['GET', '/internal/alive'],
     ])('is never asked for at %s %s', async (method, path) => {

@@ -98,7 +98,7 @@ describe('an address', () => {
         ['/afmelden/noor@example.test', '/afmelden/*'],
         ['/afmelden/noor%40example.test', '/afmelden/*'],
         [`/link/${'invented-key'.repeat(3)}`, '/link/*'],
-        ['/wp-json/mino/v1/print', '/wp-json/mino/v1/print'],
+        ['/api/v1/print', '/api/v1/print'],
         ['/product/[slug]', '/product/[slug]'],
         ['/admin/orders/:id', '/admin/orders/:id'],
         ['https://shop.example.test', '/'],

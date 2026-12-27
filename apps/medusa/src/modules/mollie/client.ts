@@ -31,7 +31,7 @@ const ANSWER_TIME = 10_000;
 const ROWS_PER_PAGE = 250;
 const CLOCK_DIFFERENCE_MINUTES = 5;
 const CURRENCY = 'EUR';
-const MESSAGE_PATH = '/wp-json/mollie/v1/webhook';
+const MESSAGE_PATH = '/api/webhooks/mollie';
 const API_PATH = '/v2/';
 
 const HttpStatus = {

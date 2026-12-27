@@ -195,7 +195,7 @@ test('a connector that stops while it sends leaves the job uncertain (scenario 7
         'x-mino-print-station': station.id,
     };
     const call = async (action: string, data: object) =>
-        page.request.post(`/wp-json/mino/v1/print/connector/${action}`, {
+        page.request.post(`/api/print/connector/${action}`, {
             data,
             headers,
         });

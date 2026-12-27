@@ -46,10 +46,6 @@ const SHOP_ADDRESSES: readonly ShopAddress[] = [
     { isInBook: true, path: '/wp-admin' },
     { path: '/wp-content/uploads' },
     { isInBook: true, isWithoutSlash: true, path: '/wp-json' },
-    { path: '/wp-json/mino/v1/newsletter/brevo' },
-    { path: '/wp-json/mino/v1/print/connector' },
-    { path: '/wp-json/mino/v1/telegram/webhook' },
-    { path: '/wp-json/mollie/v1/webhook' },
     { path: '/zoeken' },
 ];
 

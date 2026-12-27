@@ -23,8 +23,8 @@ function makeOutput() {
 describe('a line in the log', () => {
     it.each([
         [
-            `Failed to proxy http://medusa:9000/wp-json/newsletter?token=${TOKEN} Error`,
-            'Failed to proxy http://medusa:9000/wp-json/newsletter?* Error',
+            `Failed to proxy http://medusa:9000/webhooks/brevo?token=${TOKEN} Error`,
+            'Failed to proxy http://medusa:9000/webhooks/brevo?* Error',
         ],
         [
             `GET /account/link/open?mino_auth=${TOKEN}&a=b 200 in 5ms`,

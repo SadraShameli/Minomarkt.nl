@@ -188,8 +188,8 @@ describe('the answer before the page starts', () => {
     });
 
     it.each([
-        '/wp-json/mollie/v1/webhook',
-        '/wp-json/mino/v1/print/connector/claim',
+        '/api/webhooks/mollie',
+        '/api/print/connector/claim',
         '/api/mail-events',
         '/contact',
         '/about/',

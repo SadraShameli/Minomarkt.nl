@@ -80,7 +80,7 @@ import type { TestMollie } from './mollie.ts';
 
 const StockItems = z.array(z.object({ inventory_item_id: z.string() }));
 
-const MESSAGE_PATH = '/wp-json/mollie/v1/webhook';
+const MESSAGE_PATH = '/webhooks/mollie';
 const FIRST_HOUR = 13;
 const OFFERED_HOURS = 7;
 const OFFERED_DAYS = 5;

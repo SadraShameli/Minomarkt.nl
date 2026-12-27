@@ -82,7 +82,7 @@ export class ConnectorClient {
         let response: Response;
         try {
             response = await fetch(
-                new URL(`wp-json/mino/v1/print/connector/${path}`, this.site),
+                new URL(`/api/print/connector/${path}`, this.site),
                 {
                     method: 'POST',
                     redirect: 'error',

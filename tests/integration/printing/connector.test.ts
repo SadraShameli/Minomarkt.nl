@@ -48,7 +48,7 @@ beforeAll(async () => {
 afterAll(() => shop.stop());
 
 function call(action: string, body: object = {}, station: Station = kitchen) {
-    return shop.ask(`/wp-json/mino/v1/print/connector/${action}`, {
+    return shop.ask(`/print/connector/${action}`, {
         body: JSON.stringify(body),
         headers: {
             'content-type': 'application/json',
