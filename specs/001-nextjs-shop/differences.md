@@ -163,13 +163,14 @@ These two are among the 112 example orders. In the other 110 every amount must s
 
 ## Needs your answer
 
-These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list, the packages, Uptime Kuma, and no accounts at Bird and Postcode.eu.
+These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, Uptime Kuma, and no accounts at Bird and Postcode.eu.
 
 **What we need from you:**
 
 1. The shop's VAT number. Every receipt shows it.
 2. The bookkeeper's three answers: which day counts for the VAT, the VAT on deposits, and receipt or invoice.
 3. The date of the switch.
+4. Your approval of the privacy page, the cookie page and the lines that came into this list after 26 December.
 
 **What waits for your word, each at its moment:**
 
@@ -177,5 +178,6 @@ These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give),
 2. The test round at the end.
 3. A copy of the live data for the rehearsals.
 4. Connecting Google once more, before the first rehearsal.
-5. Every deploy.
-6. The one real order on the evening of the switch.
+5. Working on the server and with DNS.
+6. Every deploy.
+7. The one real order on the evening of the switch.

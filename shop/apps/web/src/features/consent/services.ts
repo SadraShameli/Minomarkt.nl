@@ -251,7 +251,7 @@ export const SERVICES: readonly ConsentService[] = [
         name: 'Sentry-opnamen',
         kind: ConsentKind.Statistics,
         start: ServiceStart.AfterYes,
-        use: 'Neemt soms op hoe een pagina werkt, zodat we fouten vinden. Alle tekst en alles wat je invult, is verborgen. Start pas na je toestemming. Foutmeldingen en metingen van de snelheid gaan ook zonder toestemming naar Sentry. Wat daarin staat, lees je in ons privacybeleid.',
+        use: 'Neemt soms op hoe een pagina werkt, zodat we fouten vinden. Alle tekst en alles wat je invult, is verborgen. Start pas na je toestemming. Foutmeldingen en metingen van de snelheid kunnen ook zonder toestemming naar Sentry gaan. Wat daarin staat, lees je in ons privacybeleid.',
         sharing: sharedWith('Sentry'),
         stored: [
             inTab(
