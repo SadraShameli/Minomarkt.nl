@@ -1,9 +1,9 @@
 @layer theme, base, components, utilities, screens;
 
-@import './designs.css';
-
 @reference '@minomarkt/theme/index.css';
 @reference 'shadcn/tailwind.css';
+
+@import './designs.css';
 
 @source './designs';
 @source './kit';

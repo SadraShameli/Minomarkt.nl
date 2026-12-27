@@ -56,6 +56,10 @@ const config = {
             true,
             { ignoreAtRules: ['custom-variant', 'utility'] },
         ],
+        'no-invalid-position-at-import-rule': [
+            true,
+            { ignoreAtRules: ['reference'] },
+        ],
         'no-invalid-position-declaration': [
             true,
             { ignoreAtRules: ['utility'] },
