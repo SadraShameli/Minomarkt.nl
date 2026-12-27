@@ -108,7 +108,7 @@ export function findRefusal(address: string, blocks: unknown): string | null {
     return `De webshop gebruikt "${first}" zelf. Kies een ander adres.`;
 }
 
-export function findLocalRefusal(
+function findLocalRefusal(
     address: string,
     dutch: string,
 ): string | null {

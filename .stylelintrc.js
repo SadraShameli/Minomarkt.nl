@@ -5,6 +5,7 @@ const TAILWIND_AT_RULES = [
     'plugin',
     'reference',
     'source',
+    'tailwind',
     'theme',
     'utility',
     'variant',
