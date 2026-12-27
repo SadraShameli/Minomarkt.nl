@@ -32,6 +32,7 @@ import { closeUntouchedRequests, removeClosedRequests } from './requests.ts';
 import {
     forgetCopyErrors,
     forgetMeasuring,
+    forgetOriginDetail,
     removeActionLog,
     removeJobRuns,
     removeMollieMessages,
@@ -64,6 +65,7 @@ const KINDS: readonly (readonly [name: string, cleanUp: CleanUp])[] = [
     ['telegram-sessions', removeTelegramSessions],
     ['telegram-updates', removeTelegramUpdates],
     ['measuring', forgetMeasuring],
+    ['origins', forgetOriginDetail],
     ['mollie-messages', removeMollieMessages],
     ['copy-errors', forgetCopyErrors],
     ['search-words', removeSearchWords],

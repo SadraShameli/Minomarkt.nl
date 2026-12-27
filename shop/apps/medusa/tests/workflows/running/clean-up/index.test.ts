@@ -57,6 +57,7 @@ vi.mock('../../../../src/workflows/running/clean-up/requests.ts', () => ({
 vi.mock('../../../../src/workflows/running/clean-up/technical.ts', () => ({
     forgetCopyErrors: named('copy-errors'),
     forgetMeasuring: named('measuring'),
+    forgetOriginDetail: named('origins'),
     removeActionLog: named('action-log'),
     removeJobRuns: named('job-runs'),
     removeMollieMessages: named('mollie-messages'),

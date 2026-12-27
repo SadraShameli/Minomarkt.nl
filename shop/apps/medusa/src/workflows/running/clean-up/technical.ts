@@ -34,6 +34,19 @@ export function forgetMeasuring(scope: MedusaContainer): Promise<number> {
     );
 }
 
+export function forgetOriginDetail(scope: MedusaContainer): Promise<number> {
+    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+    const old = { origin_detail: { $ne: null }, placed_at: oldTechnical() };
+    return inBatches(
+        () => orders.listOrderRecords(old, ONE_BATCH),
+        (ids) =>
+            orders.updateOrderRecords({
+                data: { origin_detail: null },
+                selector: { id: ids },
+            }),
+    );
+}
+
 export function removeMollieMessages(scope: MedusaContainer): Promise<number> {
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
     const old = { received_at: oldTechnical() };
