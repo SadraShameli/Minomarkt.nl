@@ -10,28 +10,30 @@ import { describe, expect, it } from 'vitest';
 describe('the language of an address', () => {
     it.each([
         ['/', null, '/'],
-        ['/cart/', null, '/cart/'],
+        ['/winkelmandje/', null, '/winkelmandje/'],
         ['/en', 'en', '/'],
         ['/en/', 'en', '/'],
         ['/en?s=pizza', 'en', '/?s=pizza'],
-        ['/tr/sepet/?a=1', 'tr', '/cart/?a=1'],
-        ['/tr/cart/', 'tr', '/cart/'],
-        ['/tr/warenkorb/', 'tr', '/cart/'],
-        ['/nl/koszyk/', 'nl', '/cart/'],
-        ['/AR/cart/', 'ar', '/cart/'],
+        ['/tr/sepet/?a=1', 'tr', '/winkelmandje/?a=1'],
+        ['/tr/cart/', 'tr', '/winkelmandje/'],
+        ['/tr/warenkorb/', 'tr', '/winkelmandje/'],
+        ['/nl/koszyk/', 'nl', '/winkelmandje/'],
+        ['/AR/cart/', 'ar', '/winkelmandje/'],
         ['/koszyk/', null, '/koszyk/'],
-        ['/winkelmandje/?a=1', null, '/cart/?a=1'],
+        ['/cart/', null, '/cart/'],
+        ['/product/pizza/', null, '/product/pizza/'],
+        ['/winkelmandje/?a=1', null, '/winkelmandje/?a=1'],
         [
             '/afrekenen/bestelling-ontvangen/1042/?key=a',
             null,
-            '/afrekenen/order-received/1042/?key=a',
+            '/afrekenen/bestelling-ontvangen/1042/?key=a',
         ],
         [
             '/pl/kasa/zamowienie-przyjete/1042/paragon/?key=a',
             'pl',
-            '/afrekenen/order-received/1042/bon/?key=a',
+            '/afrekenen/bestelling-ontvangen/1042/bon/?key=a',
         ],
-        ['/pl/danie/kasa/', 'pl', '/product/kasa/'],
+        ['/pl/danie/kasa/', 'pl', '/gerecht/kasa/'],
         ['/entree/', null, '/entree/'],
         ['/depot/', null, '/depot/'],
     ])('is taken off %s', (address, locale, pathname) => {
@@ -42,13 +44,13 @@ describe('the language of an address', () => {
         ['/', Locale.English, '/en'],
         ['/?s=pizza', Locale.English, '/en?s=pizza'],
         ['/#vragen', Locale.English, '/en#vragen'],
-        ['/cart/', Locale.Arabic, '/ar/cart/'],
-        ['/cart/', Locale.Dutch, '/winkelmandje/'],
-        ['/cart/', Locale.Polish, '/pl/koszyk/'],
-        ['/product-category/dania/', Locale.Polish, '/pl/kategoria/dania/'],
+        ['/winkelmandje/', Locale.Arabic, '/ar/cart/'],
+        ['/winkelmandje/', Locale.Dutch, '/winkelmandje/'],
+        ['/winkelmandje/', Locale.Polish, '/pl/koszyk/'],
+        ['/categorie/dania/', Locale.Polish, '/pl/kategoria/dania/'],
         ['/cookiebeleid/', Locale.Ukrainian, '/uk/cookie-policy/'],
         ['/account/adres/', Locale.German, '/de/konto/adresse/'],
-        ['/product/menu/#reviews', Locale.German, '/de/gericht/menu/#reviews'],
+        ['/gerecht/menu/#reviews', Locale.German, '/de/gericht/menu/#reviews'],
         [
             '/account/link/open?code=a',
             Locale.German,
@@ -95,7 +97,9 @@ describe('the language of an address', () => {
     });
 
     it('is all that changes for a page inside the site', () => {
-        expect(insideLocalePath('/cart/', Locale.Polish)).toBe('/pl/cart/');
+        expect(insideLocalePath('/winkelmandje/', Locale.Polish)).toBe(
+            '/pl/winkelmandje/',
+        );
         expect(insideLocalePath('/?s=pizza', Locale.Polish)).toBe(
             '/pl?s=pizza',
         );

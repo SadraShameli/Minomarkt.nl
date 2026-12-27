@@ -1,6 +1,6 @@
 import { type Locale, LOCALES } from './values/locale.ts';
 
-type Words = { readonly inside: string } & Readonly<Record<Locale, string>>;
+type Words = Readonly<Record<Locale, string>>;
 
 const ANY_PART = '*';
 const TOP = '';
@@ -12,7 +12,7 @@ function words(
     tr: string,
     pl: string,
 ): Words {
-    return { inside: nl, nl, en, de, tr, ar: en, fa: en, pl, uk: en };
+    return { nl, en, de, tr, ar: en, fa: en, pl, uk: en };
 }
 
 export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
@@ -26,14 +26,8 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'wypisz-sie',
         ),
         words('afrekenen', 'checkout', 'kasse', 'odeme', 'kasa'),
-        {
-            ...words('allergeen', 'allergen', 'allergen', 'alerjen', 'alergen'),
-            inside: 'allergen',
-        },
-        {
-            ...words('winkelmandje', 'cart', 'warenkorb', 'sepet', 'koszyk'),
-            inside: 'cart',
-        },
+        words('allergeen', 'allergen', 'allergen', 'alerjen', 'alergen'),
+        words('winkelmandje', 'cart', 'warenkorb', 'sepet', 'koszyk'),
         words('contact', 'contact', 'kontakt', 'iletisim', 'kontakt'),
         words(
             'cookiebeleid',
@@ -42,10 +36,7 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'cerez-politikasi',
             'polityka-cookies',
         ),
-        {
-            ...words('dieet', 'diet', 'ernaehrung', 'beslenme', 'dieta'),
-            inside: 'diet',
-        },
+        words('dieet', 'diet', 'ernaehrung', 'beslenme', 'dieta'),
         words('ingredient', 'ingredient', 'zutat', 'malzeme', 'skladnik'),
         words('kennisbank', 'food-guide', 'ratgeber', 'rehber', 'poradnik'),
         words('menu', 'menu', 'speisekarte', 'menu', 'menu'),
@@ -72,24 +63,9 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'gizlilik-politikasi',
             'polityka-prywatnosci',
         ),
-        {
-            ...words('gerecht', 'dish', 'gericht', 'yemek', 'danie'),
-            inside: 'product',
-        },
-        {
-            ...words(
-                'categorie',
-                'category',
-                'kategorie',
-                'kategori',
-                'kategoria',
-            ),
-            inside: 'product-category',
-        },
-        {
-            ...words('kenmerk', 'tag', 'merkmal', 'etiket', 'etykieta'),
-            inside: 'product-tag',
-        },
+        words('gerecht', 'dish', 'gericht', 'yemek', 'danie'),
+        words('categorie', 'category', 'kategorie', 'kategori', 'kategoria'),
+        words('kenmerk', 'tag', 'merkmal', 'etiket', 'etykieta'),
         words('producten', 'order-food', 'bestellen', 'siparis', 'zamow'),
         words(
             'voorraadmelding',
@@ -159,20 +135,14 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
     ],
     'account/link': [words('open', 'open', 'oeffnen', 'ac', 'otworz')],
     afrekenen: [
-        {
-            ...words('betalen', 'pay', 'bezahlen', 'ode', 'zaplac'),
-            inside: 'order-pay',
-        },
-        {
-            ...words(
-                'bestelling-ontvangen',
-                'order-received',
-                'bestellung-erhalten',
-                'siparis-alindi',
-                'zamowienie-przyjete',
-            ),
-            inside: 'order-received',
-        },
+        words('betalen', 'pay', 'bezahlen', 'ode', 'zaplac'),
+        words(
+            'bestelling-ontvangen',
+            'order-received',
+            'bestellung-erhalten',
+            'siparis-alindi',
+            'zamowienie-przyjete',
+        ),
         words(
             'testbestelling',
             'test-order',
@@ -181,7 +151,7 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'zamowienie-testowe',
         ),
     ],
-    'afrekenen/order-received/*': [
+    'afrekenen/bestelling-ontvangen/*': [
         words('bon', 'receipt', 'beleg', 'fis', 'paragon'),
     ],
     nieuwsbrief: [
@@ -202,8 +172,7 @@ function entryOf(
 ): Words | undefined {
     return ADDRESS_WORDS[folder]?.find(
         (entry) =>
-            entry.inside === part ||
-            known.some((locale) => entry[locale] === part),
+            entry.nl === part || known.some((locale) => entry[locale] === part),
     );
 }
 
@@ -220,18 +189,18 @@ function translate(
                 return part;
             }
             const entry = entryOf(part, folder, known);
-            const inside = entry?.inside ?? ANY_PART;
-            folder = folder === TOP ? inside : `${folder}/${inside}`;
+            const dutch = entry?.nl ?? ANY_PART;
+            folder = folder === TOP ? dutch : `${folder}/${dutch}`;
             return entry === undefined ? part : wordOf(entry);
         })
         .join('/');
 }
 
-export function insideWords(
+export function dutchWords(
     path: string,
     known: readonly Locale[] = LOCALES,
 ): string {
-    return translate(path, known, ({ inside }) => inside);
+    return translate(path, known, ({ nl }) => nl);
 }
 
 export function pathInWords(path: string, locale: Locale): string {
