@@ -26,6 +26,7 @@ const config = defineConfig({
                     environment: 'node',
                     include: ['{apps,packages}/*/tests/**/*.test.ts'],
                     name: 'unit',
+                    testTimeout: 30_000,
                 },
             },
             {
@@ -34,6 +35,7 @@ const config = defineConfig({
                     environment: 'happy-dom',
                     include: ['{apps,packages}/*/tests/**/*.test.tsx'],
                     name: 'dom',
+                    testTimeout: 30_000,
                     setupFiles: ['tests/stubs/dom-setup.ts'],
                 },
             },

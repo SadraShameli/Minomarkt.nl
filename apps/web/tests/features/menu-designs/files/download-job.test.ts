@@ -187,7 +187,7 @@ describe('the download of the menu designs', () => {
         await finished(job);
 
         expect(ask.mock.calls.map(([address]) => address)).toEqual([
-            '/menu-bestanden/menu-klassiek-2.png?screens=2&theme=light',
+            '/menu-bestanden/menu-klassiek-2.png?design=klassiek&screens=2&theme=light&type=png',
         ]);
         expect(job.read().phase).toBe(DownloadPhase.Done);
         expect(savedNames().at(-1)).toBe('menu-klassiek-2.png');

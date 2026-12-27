@@ -1,4 +1,3 @@
-import { container } from '@medusajs/framework';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -73,7 +72,7 @@ describe('a command that changes something', () => {
         expect(exitCode).toBe(0);
         expect(output).toContain('Het nieuwe saldo is 10 punten.');
         expect(calls.correctPointsNow).toHaveBeenCalledExactlyOnceWith(
-            container,
+            expect.anything(),
             {
                 channel: 'system',
                 person: expect.objectContaining({

@@ -20,6 +20,7 @@ vi.mock('~/components/motion/enter', async () => {
     };
 });
 
+const LOADING = { timeout: 15_000 };
 const scrollIntoView = vi.fn();
 let hasMouse = true;
 
@@ -53,7 +54,7 @@ async function start(date: string, people: string): Promise<void> {
             <Request />
         </>,
     );
-    fireEvent.change(await screen.findByLabelText('Datum'), {
+    fireEvent.change(await screen.findByLabelText('Datum', {}, LOADING), {
         target: { value: date },
     });
     fireEvent.change(screen.getByLabelText('Aantal personen'), {

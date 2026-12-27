@@ -15,7 +15,7 @@ const OTHER_KEY = 'another-invented-settings-key-for-the-tests';
 const { destroy, readRow, run, shared, state } = vi.hoisted(() => ({
     destroy: vi.fn(async () => undefined),
     readRow: vi.fn(),
-    run: vi.fn<(options: { input: { service: string } }) => unknown>(),
+    run: vi.fn<(scope: unknown, about: { service: string }) => unknown>(),
     shared: { name: 'the pool of Medusa' },
     state: { isMedusaReady: true },
 }));
@@ -192,7 +192,7 @@ describe('reading a key', () => {
         await readKey('keys', 'lettermintKey');
         await readKey('keys', 'lettermintTeamKey');
         await readKey('keys', 'mollieKey');
-        expect(run.mock.calls.map(([{ input }]) => input.service)).toEqual([
+        expect(run.mock.calls.map(([, { service }]) => service)).toEqual([
             'mail',
             'mollie',
         ]);

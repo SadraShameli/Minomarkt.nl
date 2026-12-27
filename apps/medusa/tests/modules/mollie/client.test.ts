@@ -115,7 +115,7 @@ function hal(body: unknown, status = 200): Response {
     });
 }
 
-function answerWith(make: (request: Request) => Response) {
+function answerWith(make: (request: Request) => Promise<Response> | Response) {
     const requests: Request[] = [];
     const server = Bun.serve({
         hostname: '127.0.0.1',
@@ -222,10 +222,10 @@ describe('a payment', () => {
 
 describe('what is sent', () => {
     it('holds no more than the plan allows', async () => {
-        const bodies: Promise<unknown>[] = [];
+        const bodies: unknown[] = [];
         const keys: (string | null)[] = [];
-        const server = answerWith((request) => {
-            bodies.push(request.json());
+        const server = answerWith(async (request) => {
+            bodies.push(await request.json());
             keys.push(request.headers.get('idempotency-key'));
             return new Response(null, { status: 422 });
         });
@@ -240,7 +240,7 @@ describe('what is sent', () => {
         });
 
         expect(keys).toEqual(['mino-pay:molpay_1']);
-        expect(await bodies[0]).toEqual({
+        expect(bodies[0]).toEqual({
             amount: { currency: 'EUR', value: '12.45' },
             cardToken: 'tkn_invented',
             description: 'Bestelling 1001',

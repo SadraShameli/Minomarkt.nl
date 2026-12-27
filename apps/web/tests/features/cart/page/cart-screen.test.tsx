@@ -58,7 +58,10 @@ vi.mock('~/features/cart/page/cart-notices', () => ({
 vi.mock('~/features/cart/page/empty-cart', () => ({
     EmptyCart: () => <h1>Je winkelmandje is leeg</h1>,
 }));
-vi.mock('~/features/cart/page/line-focus', () => ({ useLineFocus: vi.fn() }));
+vi.mock('~/features/cart/page/line-focus', async (load) => ({
+    ...(await load<object>()),
+    useLineFocus: vi.fn(),
+}));
 vi.mock('~/features/cart/page/line-list', () => ({
     LineList: () => <p>De regels</p>,
 }));

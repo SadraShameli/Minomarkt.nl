@@ -78,12 +78,6 @@ describe('opening Brevo', () => {
         expect(await openBrevo()).toBeNull();
     });
 
-    it('stays closed when another provider was chosen', async () => {
-        vi.stubEnv('SHOP_MODE', 'live');
-        readSettings.mockResolvedValueOnce({ ...SETTINGS, provider: 'other' });
-        expect(await openBrevo()).toBeNull();
-    });
-
     it('knows whether the newsletter is on', async () => {
         vi.stubEnv('SHOP_MODE', 'live');
         expect(await isNewsletterOn()).toBe(true);

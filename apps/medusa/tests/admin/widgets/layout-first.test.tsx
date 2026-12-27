@@ -20,7 +20,9 @@ const PAGES = /^(?:customer|order|product|promotion)\./;
 
 const ask = vi.fn();
 const hidden = () =>
-    document.querySelector('style')?.textContent.includes('main{') ?? false;
+    Array.from(document.querySelectorAll('style')).some(({ textContent }) =>
+        textContent.includes('main{'),
+    );
 
 beforeEach(() => {
     vi.resetAllMocks();

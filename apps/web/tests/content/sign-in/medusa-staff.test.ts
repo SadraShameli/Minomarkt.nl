@@ -81,7 +81,7 @@ describe('readStaff', () => {
         async (status) => {
             ask.mockResolvedValue(new Response(null, { status }));
             await expect(readStaff(headersOf())).resolves.toBeNull();
-            expect(console.error).not.toHaveBeenCalled();
+            expect(logger.error).not.toHaveBeenCalled();
         },
     );
 
@@ -110,7 +110,7 @@ describe('readStaff', () => {
     ])('takes %s as not signed in, and logs it', async (_, answer) => {
         ask.mockImplementation(answer);
         await expect(readStaff(headersOf())).resolves.toBeNull();
-        expect(console.error).toHaveBeenCalledOnce();
+        expect(logger.error).toHaveBeenCalledOnce();
     });
 
     it('gives up after three seconds', async () => {

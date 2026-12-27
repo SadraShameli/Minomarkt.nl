@@ -1,5 +1,5 @@
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
-import { Weekday } from '@minomarkt/shared/values/order';
+import { DepositMode, Weekday } from '@minomarkt/shared/values/order';
 
 import type { ShopFacts } from '~/features/findability/structured-data/shop-facts';
 
@@ -57,6 +57,21 @@ const settings = {
         confirmsBySms: false,
         stockAlertConfirm: true,
     },
+    ordering: {
+        cartDays: 3,
+        cartDaysAccount: 10,
+        depositMode: DepositMode.Included,
+        enabled: true,
+        maxItems: 100,
+        maxPerDish: 20,
+        maxWeightKg: 30,
+        payMethods: [],
+        reopensAt: null,
+        showPickupNote: true,
+        showSavedAddresses: true,
+        waysToPay: [],
+        withdrawalEnabled: true,
+    },
     restaurant: {
         acceptsReservations: false,
         alternateNames: ['Voorbeeldgrill', 'Minomarkt'],
@@ -74,7 +89,7 @@ const settings = {
     services: { addressSearch: false, sms: false },
 } satisfies Pick<
     SiteSettings,
-    'company' | 'keys' | 'messages' | 'restaurant' | 'services'
+    'company' | 'keys' | 'messages' | 'ordering' | 'restaurant' | 'services'
 >;
 
 export const facts: ShopFacts = {

@@ -304,7 +304,7 @@ function SuggestionField({
                     </ComboboxContent>
                 )}
             </Combobox>
-            <p className="sr-only" role="status">
+            <p aria-live="polite" className="sr-only" role="status">
                 {spoken}
             </p>
         </div>

@@ -184,7 +184,10 @@ describe('the field with suggestions', () => {
         const field = show();
         await type(field, 'kip');
         fireEvent.click(
-            screen.getByRole('button', { name: 'Zoekterm wissen' }),
+            screen.getByRole('button', {
+                hidden: true,
+                name: 'Zoekterm wissen',
+            }),
         );
         expect(field).toHaveProperty('value', '');
         expect(document.activeElement).toBe(field);

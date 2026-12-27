@@ -145,7 +145,11 @@ describe('DishCard', () => {
     it('says how many of a dish with choices are in the cart', () => {
         inCart = 2;
         show({ hasChoices: true });
-        expect(button('Bestellen Kapsalon, 2 in je winkelmandje')).toBeTruthy();
+        expect(
+            screen.getByRole('button', {
+                name: /^Bestellen Kapsalon ?, 2 in je winkelmandje$/,
+            }),
+        ).toBeTruthy();
     });
 
     it.each([

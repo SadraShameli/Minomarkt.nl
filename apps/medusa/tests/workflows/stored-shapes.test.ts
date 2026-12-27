@@ -259,7 +259,6 @@ const FIRST_STORED: readonly (readonly [string, z.ZodType, object])[] = [
             newStart: MOMENT,
             oldStart: MOMENT,
             person: 'staff_sam',
-            taxDayBefore: '2027-01-09',
         },
     ],
     [

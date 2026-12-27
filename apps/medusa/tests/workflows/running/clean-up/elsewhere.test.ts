@@ -71,9 +71,9 @@ it.each([
     ['cards', forgetCards],
     ['other messages', forgetTelegramMessages],
 ])('counts %s in Telegram and fails when one stays', async (_name, forget) => {
-    run.mockResolvedValueOnce({ result: { done: 4, failed: 0 } });
+    run.mockResolvedValueOnce({ done: 4, failed: 0 });
     expect(await forget(scope)).toBe(4);
-    run.mockResolvedValueOnce({ result: { done: 3, failed: 1 } });
+    run.mockResolvedValueOnce({ done: 3, failed: 1 });
     await expect(forget(scope)).rejects.toThrow('1 messages in Telegram');
 });
 

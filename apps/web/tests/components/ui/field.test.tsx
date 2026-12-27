@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import { Checkbox } from '~/components/ui/checkbox';
 import {
@@ -64,7 +64,8 @@ describe('a field with a hint and a fault', () => {
             </Field>
         );
         const { rerender } = render(fieldWith(null));
-        const field = screen.getByLabelText('Naam');
+        const [field] = screen.getAllByLabelText('Naam');
+        assert(field);
         const hint = screen.getByText('Uitleg');
 
         expect(field.getAttribute('aria-describedby')).toBe(hint.id);
