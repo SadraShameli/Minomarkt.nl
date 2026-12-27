@@ -19,12 +19,11 @@ import { CartScreen } from '~/features/cart/page/cart-screen';
 import { sampleLine } from '../sample-cart';
 
 const { measureCartPage, state, store } = vi.hoisted(() => {
-    const start: { cart: CartView | null } = { cart: null };
+    const start: { shown: CartView | null } = { shown: null };
     return {
         measureCartPage: vi.fn(),
         state: {
             ...start,
-            changesDishes: false,
             count: 0,
             isChanging: false,
             isWaiting: false,
@@ -106,7 +105,7 @@ function show(loaded: CartAnswer, showsExtras = true): string {
 
 beforeEach(() => {
     Object.assign(state, {
-        cart: null,
+        shown: null,
         count: 0,
         isChanging: false,
         isWaiting: false,
@@ -126,7 +125,7 @@ afterEach(() => {
 
 describe('CartScreen', () => {
     it('shows a filled cart', () => {
-        state.cart = FILLED;
+        state.shown = FILLED;
         const text = show(kept(FILLED));
         for (const part of [
             '3 producten',
@@ -144,7 +143,7 @@ describe('CartScreen', () => {
     });
 
     it('leaves the extras out when the owner wants that', () => {
-        state.cart = FILLED;
+        state.shown = FILLED;
         expect(show(kept(FILLED), false)).not.toContain('Lekker erbij');
     });
 
@@ -152,7 +151,7 @@ describe('CartScreen', () => {
         ['no cart', NO_CART, null],
         ['a cart without dishes', kept(EXAMPLE_CART), EXAMPLE_CART],
     ])('shows the empty cart for %s', (_, loaded, cart) => {
-        state.cart = cart && { ...cart, count: 0 };
+        state.shown = cart && { ...cart, count: 0 };
         const text = show(loaded);
         expect(text).toContain('Je winkelmandje is leeg');
         expect(text).toContain('Favorieten');
@@ -198,7 +197,7 @@ describe('CartScreen', () => {
     });
 
     it('reads the new number and total out', () => {
-        state.cart = FILLED;
+        state.shown = FILLED;
         show(kept(FILLED));
         const [listener] = store.listen.mock.lastCall ?? [];
         assert(listener);

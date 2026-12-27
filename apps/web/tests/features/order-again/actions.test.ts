@@ -82,7 +82,10 @@ it('adds to the cart that is there', async () => {
         fromLink: true,
         key: 'invented-key',
     });
-    expect(mocks.keepCart).not.toHaveBeenCalled();
+    expect(mocks.keepCart).toHaveBeenCalledExactlyOnceWith(
+        'cart_old',
+        DONE.cart,
+    );
 });
 
 it('leaves the cart alone after a wrong link', async () => {

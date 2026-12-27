@@ -190,22 +190,6 @@
     }
 }
 
-@keyframes waiting-dot {
-    0%,
-    45%,
-    100% {
-        translate: 0 0;
-    }
-
-    15% {
-        translate: 0 -0.16em;
-    }
-
-    30% {
-        translate: 0 0.16em;
-    }
-}
-
 @keyframes sign-drop {
     from {
         transform: translateY(-110%);
@@ -248,7 +232,6 @@
     --animate-sign-sway: sign-sway 2.2s ease-in-out 0.35s;
     --animate-sign-tick: sign-tick 0.55s var(--ease-glide) 0.8s backwards;
     --animate-sign-turn: sign-turn 1.25s var(--ease-glide);
-    --animate-waiting-dot: waiting-dot 1.2s ease-in-out infinite;
     --animate-enter-move: enter-move var(--enter-time) var(--ease-soft)
         var(--enter-wait) backwards;
     --animate-enter-card: enter-card var(--enter-time) var(--ease-soft)

@@ -51,6 +51,8 @@ type OpenedAgain =
           readonly visitor: CartOfVisitor;
       };
 
+const LEAST_LONGER_SECONDS = 3600;
+
 const ANY_SITE = 'https://shop.example.test';
 
 const NOT_MOVED: MovedIds = {
@@ -153,7 +155,7 @@ async function keptAnswer(
     cart: CartView,
 ): Promise<CartAnswer> {
     const keptUntil =
-        endOf(cart) === visitor.keptUntil
+        endOf(cart) - visitor.keptUntil < LEAST_LONGER_SECONDS
             ? visitor.keptUntil
             : await keepCart(visitor.id, cart);
     return { kept: { cart, keptUntil }, problem: null };

@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AmountLines } from '~/features/cart/page/amount-lines';
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ changesDishes: false, isWaiting: false }),
+    useCart: () => ({ waitsForGoods: false, waitsForTotal: false }),
 }));
 
 type Amounts = CartView['amounts'];

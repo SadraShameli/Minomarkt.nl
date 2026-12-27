@@ -12,7 +12,6 @@ import { AmountField } from '~/features/menu';
 interface WindowFootProps {
     readonly amountLabel: string;
     readonly back?: ReactNode;
-    readonly isSending: boolean;
     readonly most: number;
     readonly onPieces: (pieces: number) => void;
     readonly pieceCents: Cents;
@@ -28,7 +27,6 @@ interface ClosedFootProps {
 export function WindowFoot({
     amountLabel,
     back,
-    isSending,
     most,
     onPieces,
     pieceCents,
@@ -47,7 +45,6 @@ export function WindowFoot({
                 onChange={onPieces}
             />
             <Button
-                aria-disabled={isSending}
                 className="h-(--stepper-size) min-w-0 flex-auto leading-[1.1] whitespace-normal max-desktop:gap-[7px] max-desktop:px-[11px] max-desktop:text-[16px] max-[380px]:flex-wrap max-[380px]:gap-x-1.5 max-[380px]:gap-y-0 max-[380px]:px-2 max-[380px]:text-[15px] narrow:gap-2 narrow:px-3 narrow:text-[18px]"
                 type="submit"
             >

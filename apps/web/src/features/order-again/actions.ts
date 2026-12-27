@@ -68,9 +68,7 @@ async function addToCart(asked: AskedAgain): Promise<OrderedAgain | Refusal> {
                     : answer;
             }
             answers.push(answer);
-            if (answer.cartId !== cartId) {
-                await keepCart(answer.cartId, answer.cart);
-            }
+            await keepCart(answer.cartId, answer.cart);
             return answer.cart;
         },
     });

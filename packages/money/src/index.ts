@@ -16,6 +16,7 @@ export { type Discount, DiscountKind } from './discounts.ts';
 export { divideAmount, sumOf } from './divide.ts';
 export { giveBackRefund, moveAmounts } from './move-amounts.ts';
 export { packageSaving } from './packages.ts';
+export { centsForPieces } from './pieces.ts';
 export {
     pointsAfterRefund,
     pointsEarned,

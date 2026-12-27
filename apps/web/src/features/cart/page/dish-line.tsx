@@ -28,11 +28,11 @@ const WORDS =
 export function LineTotal({
     cents,
     className,
-    isWaiting,
+    isWaiting = false,
 }: {
     readonly cents: number;
     readonly className?: string;
-    readonly isWaiting: boolean;
+    readonly isWaiting?: boolean;
 }) {
     return (
         <p className={className}>
@@ -79,9 +79,9 @@ export function DishLine({
     readonly line: CartLine;
     readonly onRemove: () => void;
 }) {
-    const { busyIds, store, wishedPieces } = useCart();
-    const { googleId, id, name, photo, pieceCents, wasPieceCents } = line;
-    const pieces = wishedPieces.get(id) ?? line.pieces;
+    const { store } = useCart();
+    const { googleId, id, name, photo, pieceCents, pieces, wasPieceCents } =
+        line;
 
     return (
         <div className={LAYOUT}>
@@ -118,7 +118,7 @@ export function DishLine({
                     onOpen={(opener) => {
                         void openWindow({
                             address: line.address,
-                            change: { ...line, pieces },
+                            change: line,
                             kind: WindowKind.Dish,
                             opener,
                         });
@@ -139,7 +139,6 @@ export function DishLine({
             <LineTotal
                 cents={line.totalCents}
                 className="col-start-3 row-start-1 min-w-[4.4em] self-baseline text-right text-[17px] leading-[1.1] font-extrabold whitespace-nowrap tabular-nums max-[419px]:row-start-2 max-[419px]:mt-1.5 max-[419px]:min-w-0 max-[419px]:self-center desktop:text-[21px] min-[1181px]:col-auto min-[1181px]:row-auto min-[1181px]:flex min-[1181px]:min-h-(--photo) min-[1181px]:items-center min-[1181px]:justify-end min-[1181px]:self-start"
-                isWaiting={busyIds.includes(id)}
             />
         </div>
     );

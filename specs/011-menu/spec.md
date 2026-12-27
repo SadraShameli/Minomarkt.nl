@@ -107,7 +107,7 @@ Texts of the consent, all new:
 - A choice in the cart no longer exists: the window opens at that group and says "Je keuze bij Saus is niet meer beschikbaar. Kies iets anders." For an optional group: "... Kies iets anders of bestel zonder."
 - A choice that is off or out of stock is not shown, as today. In a group with a maximum the maximum stays the same.
 - All answers of a required group are off: the dish counts as off.
-- A dish goes off, or its preorder closes, while its window is open: the server refuses and the window stays open with the reason.
+- A dish goes off, or its preorder closes, while its window is open: the server refuses, and the window that closed at the press opens again with the same choices and the reason.
 - The window takes long to load: it opens at once with soft waiting shapes. When loading fails it closes with a message.
 - A category was renamed: its old name in an address still finds it.
 - Unknown values in a filter address are ignored. An unknown dish, package or term gives the "not found" page with status 404, decided before anything is sent.

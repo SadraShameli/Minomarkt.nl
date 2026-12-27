@@ -35,8 +35,9 @@ export async function readNotes(
 export async function changeNotes(
     scope: MedusaContainer,
     { cartId, notes }: NotesChange,
+    known?: CartNotes,
 ): Promise<NotesChange> {
-    const current = await readNotes(scope, cartId);
+    const current = known ?? (await readNotes(scope, cartId));
     await scope.resolve(Modules.CART).updateCarts(cartId, {
         metadata: { shop: { ...current, ...notes } },
     });
