@@ -66,7 +66,7 @@ const claimStep = createStep(
     },
 );
 
-export const claimPrintJob = createWorkflow(
+const claimPrintJob = createWorkflow(
     'claim-print-job',
     (input: WorkflowData<Omit<ClaimRequest, 'now'>>) =>
         new WorkflowResponse(claimStep(input)),

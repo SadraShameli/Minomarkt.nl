@@ -46,7 +46,7 @@ export function requireKnownCodes(start: unknown): void {
     }
 }
 
-export async function readCouponsThatCount(
+async function readCouponsThatCount(
     scope: MedusaContainer,
     medusaCart: unknown,
     action: PromotionActions,

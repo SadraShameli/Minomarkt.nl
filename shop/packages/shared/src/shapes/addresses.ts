@@ -58,11 +58,6 @@ export const RemovedAddress = z.object({
 });
 export type RemovedAddress = z.infer<typeof RemovedAddress>;
 
-export const CustomerInput = z
-    .object({ first_name: name, last_name: name, phone: name })
-    .partial();
-export type CustomerInput = z.infer<typeof CustomerInput>;
-
 export const AddressInput = z
     .object({
         address_name: name,

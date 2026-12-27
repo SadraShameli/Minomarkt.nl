@@ -25,13 +25,13 @@ import {
 
 const NEWEST_FIRST = { time: 'DESC', id: 'DESC' } as const;
 
-export const KeyState = {
+const KeyState = {
     Set: 'set',
     Missing: KeyFault.Missing,
     Unreadable: KeyFault.Unreadable,
 } as const;
 
-export type KeyState = (typeof KeyState)[keyof typeof KeyState];
+type KeyState = (typeof KeyState)[keyof typeof KeyState];
 
 export interface OwnerSettings {
     readonly content: Settings;

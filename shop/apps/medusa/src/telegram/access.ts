@@ -50,7 +50,7 @@ export type Asked =
     | { readonly data: string; readonly kind: typeof AskedKind.Tap }
     | { readonly kind: typeof AskedKind.Text; readonly text: string };
 
-export function readAsked(
+function readAsked(
     context: Pick<Context, 'callbackQuery' | 'chat' | 'me' | 'message'>,
 ): Asked | null {
     const { callbackQuery, me, message } = context;

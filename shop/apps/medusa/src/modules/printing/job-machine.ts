@@ -128,7 +128,7 @@ export function isActive({ state }: Pick<Job, 'state'>): boolean {
     return !DONE_STATES.includes(state);
 }
 
-export function isInHand({ state }: Pick<Job, 'state'>): boolean {
+function isInHand({ state }: Pick<Job, 'state'>): boolean {
     return IN_HAND.includes(state);
 }
 

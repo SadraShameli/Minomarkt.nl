@@ -19,7 +19,7 @@ The lead does this once, with small scripts. They are kept outside git, next to 
 | Users with the same id, their sign-in identities with the password, and the factors and recovery codes of the second step | Medusa's `user` and `auth` tables | P30-T018 |
 | `staff_member` and `staff_account`, joined with the staff of the old shop on the email address. The prepared row wins for role, name and "on"; nobody stands there twice | Module `staff` | P30-T018 |
 | Google's lasting token and permissions (`google.refreshToken`, `google.permissions`), when they were connected again in the prepared shop. Otherwise they come from the old shop, see [evening.md](../../030-data-move/evening.md#the-connection-with-google). The mark in `permissions.fingerprint` is made again in every run | `setting`, group `google` | P30-T004 |
-| New keys that the old shop does not have: Lettermint, `google.measurementSecret`, and the shop's VAT number | `setting`, groups `keys`, `google`, `company` | P30-T004 |
+| New keys that the old shop does not have: Lettermint, `google.measurementSecret`, and the shop's VAT number. Also those of Bird and Postcode.eu, only when they are there: both parts stay switched off without a key (C45) | `setting`, groups `keys`, `google`, `company` | P30-T004 |
 
 Everything else comes from the old shop. An own query compares the prepared rows with the new ones afterwards. The prepared database is put aside and kept until day 8. Both rehearsals practise this too: the first with the real keys and two invented members of staff, the second with what is there.
 

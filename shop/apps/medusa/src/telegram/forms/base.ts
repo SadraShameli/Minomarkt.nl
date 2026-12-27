@@ -120,7 +120,7 @@ export function questionSections(
     ];
 }
 
-export function questionText(
+function questionText(
     form: Pick<Form, 'fields' | 'title'>,
     step: number,
     fault: string | null,

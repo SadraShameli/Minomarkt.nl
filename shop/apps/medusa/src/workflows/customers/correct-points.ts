@@ -121,7 +121,7 @@ const correctStep = createStep(
     },
 );
 
-export const correctPoints = createWorkflow(
+const correctPoints = createWorkflow(
     'correct-points',
     (input: WorkflowData<CorrectPointsInput>) => {
         const corrected = correctStep(input);

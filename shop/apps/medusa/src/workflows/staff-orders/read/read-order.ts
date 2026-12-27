@@ -39,7 +39,7 @@ function totalOf(entries: readonly PointsRow[]): number {
     return entries.reduce((sum, { points }) => sum + points, 0);
 }
 
-export function pointsOfOrder(
+function pointsOfOrder(
     oldestFirst: readonly PointsRow[],
 ): PointsOfOrder {
     const counting = oldestFirst.filter(

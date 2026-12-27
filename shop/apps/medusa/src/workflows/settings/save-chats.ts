@@ -79,7 +79,7 @@ function refuse(...fields: readonly string[]): never {
     });
 }
 
-export async function readChats(scope: MedusaContainer): Promise<SavedChat[]> {
+async function readChats(scope: MedusaContainer): Promise<SavedChat[]> {
     const rows = await telegramOf(scope).listTelegramChats(
         {},
         { order: { label: 'ASC' }, take: null },

@@ -14,12 +14,11 @@ export const PhotoQuestion = z.object({
 });
 export type PhotoQuestion = z.infer<typeof PhotoQuestion>;
 
-export const PhotoFolder = z.object({
+const PhotoFolder = z.object({
     id: Id,
     name: z.string(),
     parentId: Id.nullable(),
 });
-export type PhotoFolder = z.infer<typeof PhotoFolder>;
 
 export const NamedPhoto = Photo.extend({ name: z.string() });
 export type NamedPhoto = z.infer<typeof NamedPhoto>;

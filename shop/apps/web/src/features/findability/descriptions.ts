@@ -11,7 +11,7 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { lengthOf } from './titles';
 
 export const LONGEST_DESCRIPTION = 160;
-export const MOST_WORDS = 30;
+const MOST_WORDS = 30;
 
 const CUT = '…';
 const ENDS_SENTENCE = /[.!?…]$/u;

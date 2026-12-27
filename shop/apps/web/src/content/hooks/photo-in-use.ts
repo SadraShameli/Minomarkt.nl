@@ -125,7 +125,7 @@ async function findPages(
             });
             for (const doc of docs) {
                 if (hasPhoto(fields, doc, id, config)) {
-                    const name = valueOf(doc, admin.useAsTitle);
+                    const name = valueOf(doc, admin.useAsTitle ?? 'id');
                     places.add(
                         typeof name === 'string' && name !== ''
                             ? name

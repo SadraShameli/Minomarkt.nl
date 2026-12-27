@@ -28,7 +28,11 @@ export const writeExactBytes: CollectionAfterChangeHook = async ({
 }) => {
     const bytes = context[EXACT_BYTES];
     if (Buffer.isBuffer(bytes)) {
-        await writeFile(join(collection.upload.staticDir, doc.filename), bytes);
+        const { staticDir } = collection.upload;
+        if (staticDir === undefined) {
+            throw new Error(`${collection.slug} has no folder for its files.`);
+        }
+        await writeFile(join(staticDir, doc.filename), bytes);
     }
     return doc;
 };

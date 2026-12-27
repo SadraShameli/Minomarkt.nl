@@ -162,7 +162,7 @@ export function algoliaEvents(
     );
 }
 
-export async function prepareAlgoliaOrder(
+async function prepareAlgoliaOrder(
     scope: MedusaContainer,
     { orderId }: AlgoliaOrderInput,
 ): Promise<Prepared> {

@@ -151,7 +151,7 @@ const changeJobStep = createStep(
     },
 );
 
-export const handlePrintJob = createWorkflow(
+const handlePrintJob = createWorkflow(
     'handle-print-job',
     (input: WorkflowData<HandleJobInput>) => {
         const job = changeJobStep(input);

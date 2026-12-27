@@ -29,13 +29,8 @@ function inDutch(field: Field): readonly Field[] {
     return label === undefined ? [] : [{ ...field, label } as Field];
 }
 
-function readOnly(name: string, label: string, type: 'text' | 'textarea') {
-    return {
-        admin: { readOnly: true },
-        label,
-        name,
-        type,
-    } satisfies Field;
+function readOnly(name: string, label: string) {
+    return { admin: { readOnly: true }, label, name };
 }
 
 async function readFieldsOf(): Promise<FieldsOf> {
@@ -110,17 +105,12 @@ export const search = searchPlugin({
         },
         fields: ({ defaultFields }) => [
             ...defaultFields.flatMap(inDutch),
-            readOnly('address', 'Adres', 'text'),
-            readOnly('summary', 'Korte tekst', 'textarea'),
-            readOnly('text', 'Tekst', 'textarea'),
-            readOnly('topic', 'Onderwerp', 'text'),
-            readOnly('image', 'Foto', 'text'),
-            {
-                admin: { readOnly: true },
-                label: 'Laatst gewijzigd',
-                name: 'changedAt',
-                type: 'date',
-            },
+            { ...readOnly('address', 'Adres'), type: 'text' },
+            { ...readOnly('summary', 'Korte tekst'), type: 'textarea' },
+            { ...readOnly('text', 'Tekst'), type: 'textarea' },
+            { ...readOnly('topic', 'Onderwerp'), type: 'text' },
+            { ...readOnly('image', 'Foto'), type: 'text' },
+            { ...readOnly('changedAt', 'Laatst gewijzigd'), type: 'date' },
         ],
         labels: { plural: 'Zoeklijst', singular: 'Zoekresultaat' },
     },

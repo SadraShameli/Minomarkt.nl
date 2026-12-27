@@ -21,7 +21,7 @@ export interface CopyRow {
     updated_at: Date;
 }
 
-export function makeRow(values: Partial<CopyRow> = {}): CopyRow {
+function makeRow(values: Partial<CopyRow> = {}): CopyRow {
     return {
         attempts: 0,
         error: null,

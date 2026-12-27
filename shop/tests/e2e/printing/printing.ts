@@ -112,7 +112,7 @@ export async function choosePrinting(
     await post(owner, address, { content, keys: {}, version });
 }
 
-export async function readOrders(page: Page): Promise<ShownOrder[]> {
+async function readOrders(page: Page): Promise<ShownOrder[]> {
     const list = await page.request.get('/admin/orders?fields=id&limit=100');
     const { orders } = Orders.parse(await list.json());
     return Promise.all(
@@ -164,7 +164,7 @@ export async function printOrder(
     return id;
 }
 
-export class PretendPrinter {
+class PretendPrinter {
     private constructor(
         private readonly folder: string,
         private readonly printer: Awaited<ReturnType<typeof startPrinter>>,

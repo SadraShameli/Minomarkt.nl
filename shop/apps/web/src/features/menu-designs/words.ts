@@ -1,4 +1,4 @@
-export const WORDS = {
+const WORDS = {
     board_empty: 'Er staan nu geen ontwerpen klaar.',
     board_failed: 'Het menu kon niet worden geladen.',
     board_introduction:

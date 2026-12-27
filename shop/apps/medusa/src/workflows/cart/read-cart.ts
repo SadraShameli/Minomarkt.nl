@@ -205,7 +205,7 @@ function keyOf({ choiceId, dishId }: ChoiceOfDish): string {
     return `${dishId}:${choiceId}`;
 }
 
-export async function readTodayPrices(
+async function readTodayPrices(
     scope: MedusaContainer,
     { currencyCode, regionId }: PriceRegion,
     variantIds: readonly string[],

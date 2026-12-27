@@ -25,8 +25,7 @@ const inEveryMail = {
     points: true,
 } as const;
 
-export const Collector = z.object({ name: z.string(), phone: z.string() });
-export type Collector = z.infer<typeof Collector>;
+const Collector = z.object({ name: z.string(), phone: z.string() });
 
 export const CustomerOrder = OrderView.pick({
     ...inEveryMail,

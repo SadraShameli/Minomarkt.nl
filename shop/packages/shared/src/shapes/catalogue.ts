@@ -70,12 +70,11 @@ export const DishCard = z.object({
 });
 export type DishCard = z.infer<typeof DishCard>;
 
-export const RelatedButton = z.object({
+const RelatedButton = z.object({
     text: z.string().min(1),
     address: z.string().min(1),
     opensNewTab: z.boolean(),
 });
-export type RelatedButton = z.infer<typeof RelatedButton>;
 
 export const Dish = DishCard.extend({
     description: z.string(),

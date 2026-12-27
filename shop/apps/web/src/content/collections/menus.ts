@@ -1,4 +1,10 @@
-import type { CollectionConfig, Condition, Field } from 'payload';
+import type {
+    CollectionConfig,
+    Condition,
+    Field,
+    SelectField,
+    ValidateOptions,
+} from 'payload';
 
 import { CONTENT_ACCESS } from '~/content/access/content';
 import { LinkKind, linkTarget, newTab } from '~/content/fields/link';
@@ -100,7 +106,10 @@ export const menus: CollectionConfig = {
             unique: true,
             validate: async (
                 value: unknown,
-                { id, req },
+                {
+                    id,
+                    req,
+                }: ValidateOptions<unknown, unknown, SelectField, string>,
             ): Promise<string | true> => {
                 const place = Object.values(MenuPlace).find(
                     (known) => known === value,
