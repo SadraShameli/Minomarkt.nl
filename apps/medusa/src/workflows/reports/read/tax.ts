@@ -35,11 +35,7 @@ import { OtherWay, type WayPaid } from './order-facts.ts';
 import { momentsOf, type Period } from './period.ts';
 import { WAY_NAMES } from './staff-figures.ts';
 import { partName, perRate, rateCell, readTaxRows } from './standard/vat.ts';
-import {
-    checkSources,
-    isDifferent,
-    type TaxDifference,
-} from './tax-check.ts';
+import { checkSources, isDifferent, type TaxDifference } from './tax-check.ts';
 import {
     buildReport,
     cents,
