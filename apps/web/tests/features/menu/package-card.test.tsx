@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { assert, describe, expect, it, vi } from 'vitest';
 
 import {
-    looksInList,
     looksInRow,
     PackageCard,
     PackageTone,
@@ -131,37 +130,6 @@ describe('PackageCard', () => {
 });
 
 describe('looks of packages', () => {
-    it('takes turns in a list, wide at the start of each three', () => {
-        const looks = looksInList(6);
-        expect(looks.map(({ tone }) => tone)).toEqual([
-            'sand',
-            'dark',
-            'terra',
-            'sand',
-            'dark',
-            'terra',
-        ]);
-        expect(looks.map(({ isWide }) => isWide)).toEqual([
-            true,
-            false,
-            false,
-            true,
-            false,
-            false,
-        ]);
-        expect(looks.map(({ isFlipped }) => isFlipped).indexOf(true)).toBe(3);
-    });
-
-    it('makes the last one wide when it would stand alone', () => {
-        expect(looksInList(5).map(({ isWide }) => isWide)).toEqual([
-            true,
-            false,
-            false,
-            true,
-            true,
-        ]);
-    });
-
     it('makes one package in a row larger', () => {
         expect(looksInRow(1)).toMatchObject([{ isAlone: true, isWide: true }]);
         expect(

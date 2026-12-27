@@ -33,6 +33,7 @@ export interface PackageRequest {
     readonly change?: CartPackage;
     readonly kind: typeof WindowKind.Package;
     readonly opener: HTMLElement | null;
+    readonly picture?: ReactNode;
 }
 
 export type WindowRequest = DishRequest | PackageRequest;
@@ -118,7 +119,7 @@ async function loadDish(
 }
 
 async function loadPackage(
-    { address, change: line }: PackageRequest,
+    { address, change: line, picture }: PackageRequest,
     startAt: StartAt,
 ): Promise<Loaded> {
     const [{ PackageWindow }, { packageWindows }] = await Promise.all([
@@ -134,6 +135,7 @@ async function loadPackage(
                       {...known}
                       change={line}
                       onDone={closeWindow}
+                      picture={picture}
                       startAt={startAt}
                   />
               ),

@@ -4,6 +4,7 @@ import { Search, X } from 'lucide-react';
 import Link from 'next/link';
 import {
     type ComponentProps,
+    type ReactNode,
     type RefObject,
     useEffect,
     useRef,
@@ -34,6 +35,7 @@ export interface ListChoice {
     readonly isActive: boolean;
     readonly isAvailable: boolean;
     readonly label: string;
+    readonly picture?: ReactNode;
     readonly url: string;
     readonly value: string;
 }
@@ -42,6 +44,7 @@ export interface ListChoices {
     readonly isSeveral?: boolean;
     readonly items: readonly ListChoice[];
     readonly label: string;
+    readonly look?: { readonly choice: string; readonly row: string };
     readonly opensResults?: boolean;
     readonly parameter: string;
 }
@@ -165,9 +168,10 @@ function Choices({
 }) {
     const { asked, move, openResults } = useList();
     const row = useRef<HTMLDivElement>(null);
-    const { isSeveral = false, items, label, parameter } = choices;
+    const { isSeveral = false, items, label, look, parameter } = choices;
     const active = askedValue(asked, parameter) ?? activeValue(choices);
     const activeOnes = valuesOf(active);
+    const isGliding = !isSeveral && activeOnes.length < 2;
     useChosenInView(row, active);
 
     const choose = ({ url, value }: ListChoice) => {
@@ -197,12 +201,15 @@ function Choices({
             />
             <div
                 aria-label={label}
-                className="relative isolate -mx-gutter no-scrollbar flex scroll-px-gutter gap-1.5 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [anchor-scope:--choice] desktop:mx-0 desktop:flex-[1_1_420px] desktop:flex-wrap desktop:gap-2 desktop:overflow-visible desktop:px-0 desktop:py-1"
+                className={cn(
+                    'relative isolate -mx-gutter no-scrollbar flex scroll-px-gutter gap-1.5 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [anchor-scope:--choice] desktop:mx-0 desktop:flex-[1_1_420px] desktop:flex-wrap desktop:gap-2 desktop:overflow-visible desktop:px-0 desktop:py-1',
+                    look?.row,
+                )}
                 ref={row}
                 role="group"
             >
                 {items.map((choice) => {
-                    const { count, isAvailable, url, value } = choice;
+                    const { count, isAvailable, picture, url, value } = choice;
                     const isActive =
                         value === ''
                             ? activeOnes.length === 0
@@ -215,10 +222,12 @@ function Choices({
                         className: cn(
                             CHOICE,
                             isActive && DARK_GROUND,
-                            isActive && !isSeveral && GLIDING_GROUND,
+                            isActive && isGliding && GLIDING_GROUND,
+                            look?.choice,
                         ),
                         children: (
                             <>
+                                {picture}
                                 {unbroken(choice.label)}
                                 {count !== undefined && (
                                     <span className="ml-2 tabular-nums">
@@ -231,6 +240,7 @@ function Choices({
                     return isAvailable ? (
                         <Link
                             {...shared}
+                            data-drawing-area={picture ? '' : undefined}
                             data-slot="list-choice"
                             data-value={value}
                             href={url}
@@ -253,7 +263,7 @@ function Choices({
                         />
                     );
                 })}
-                {!isSeveral && <span aria-hidden className={MARKER} />}
+                {isGliding && <span aria-hidden className={MARKER} />}
             </div>
         </>
     );

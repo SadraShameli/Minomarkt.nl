@@ -6,6 +6,7 @@ import {
     type ComponentProps,
     type MouseEvent,
     type PointerEvent,
+    type ReactNode,
     useEffect,
     useRef,
 } from 'react';
@@ -44,6 +45,7 @@ interface OrderDishProps extends ButtonLook {
 
 interface OrderPackageProps extends ButtonLook {
     readonly offered: OrderedPackage;
+    readonly picture?: ReactNode;
 }
 
 interface OpeningButtonProps extends ButtonLook {
@@ -51,6 +53,7 @@ interface OpeningButtonProps extends ButtonLook {
     readonly id: Id;
     readonly kind: WindowKind;
     readonly onOrder: (() => Promise<unknown>) | null;
+    readonly picture?: ReactNode;
     readonly startChoiceId?: Id | undefined;
 }
 
@@ -61,6 +64,7 @@ function OpeningButton({
     kind,
     onClick,
     onOrder,
+    picture,
     startChoiceId,
     ...look
 }: OpeningButtonProps) {
@@ -105,7 +109,7 @@ function OpeningButton({
             void openWindow(
                 kind === WindowKind.Dish
                     ? { address, kind, opener, startChoiceId }
-                    : { address, kind, opener },
+                    : { address, kind, opener, picture },
             );
         } else if (!isAdding.current && !isBusy(id)) {
             void addDirectly(onOrder);
@@ -152,7 +156,12 @@ function OrderDish({
     ) : null;
 }
 
-function OrderPackage({ children, offered, ...look }: OrderPackageProps) {
+function OrderPackage({
+    children,
+    offered,
+    picture,
+    ...look
+}: OrderPackageProps) {
     const { addPackage } = useOrderActions();
     const { address, available, id, itemIds, needsChoices } = offered;
 
@@ -162,6 +171,7 @@ function OrderPackage({ children, offered, ...look }: OrderPackageProps) {
             address={address}
             id={id}
             kind={WindowKind.Package}
+            picture={picture}
             onOrder={
                 needsChoices && available
                     ? null

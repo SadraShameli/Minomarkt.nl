@@ -28,7 +28,6 @@ export type PackedDish = Pick<
 
 export interface PackageLook {
     readonly isAlone: boolean;
-    readonly isFlipped: boolean;
     readonly isInRow: boolean;
     readonly isWide: boolean;
     readonly photoPlace: PhotoPlace;
@@ -37,8 +36,6 @@ export interface PackageLook {
 
 interface PackageCardProps {
     readonly dishes: readonly PackedDish[];
-    readonly heading?: 'h2' | 'h3';
-    readonly isFirst?: boolean;
     readonly look: PackageLook;
     readonly offered: Package;
 }
@@ -51,14 +48,7 @@ interface CardDishProps {
     readonly tone: PackageTone;
 }
 
-const LIST_TONES = [
-    PackageTone.Sand,
-    PackageTone.Dark,
-    PackageTone.Terra,
-] as const;
-
 const MANY_DISHES = 5;
-const WIDE_SHAPE = 1.2;
 const NORMAL_SHAPE = 1.5;
 
 const TONES: Readonly<Record<PackageTone, string>> = {
@@ -73,9 +63,6 @@ const LIST_ROOM =
 
 const LIST_TITLE = 'desktop:[--card-title:clamp(32px,3.1vw,46px)]';
 
-const LIST_TITLE_WIDE =
-    'desktop:[--card-title:clamp(40px,4.4vw,68px)] narrow:[--card-title:clamp(32px,3.6vw,42px)]';
-
 const ROW_ROOM =
     '[--card-padding:18px] [--card-title:25px] short:[--card-padding:16px] short:[--card-title:20px] desktop:[--card-padding:28px] narrow:[--card-padding:20px] narrow:lowest:[--card-padding:18px] min-[1181px]:[@media(max-height:960px)]:[--card-padding:24px] min-[1181px]:[@media(max-height:700px)]:[--card-padding:18px]';
 
@@ -85,31 +72,8 @@ const ROW_TITLE =
 const ALONE_TITLE =
     'desktop:[--card-title:clamp(32px,3.6vw,52px)] desktop:[@media(max-height:700px)]:[--card-title:32px]';
 
-const WIDE_COLUMNS =
-    'desktop:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] narrow:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]';
-
 const ALONE_COLUMNS =
     '[--card-square:min(44vw,500px,100svh-270px)] desktop:grid-cols-[calc(var(--card-square)+14px)_minmax(0,1fr)]';
-
-export function looksInList(count: number): PackageLook[] {
-    const group = LIST_TONES.length;
-    return Array.from({ length: count }, (_, index) => {
-        const place = index % group;
-        const isWide = place === 0 || (place === 1 && index === count - 1);
-        const isFlipped = index % (group * 2) === group;
-        const widePlace = isFlipped
-            ? 'packageInListWideFlipped'
-            : 'packageInListWide';
-        return {
-            isAlone: false,
-            isFlipped,
-            isInRow: false,
-            isWide,
-            photoPlace: isWide ? widePlace : 'packageInList',
-            tone: LIST_TONES[place] ?? PackageTone.Sand,
-        };
-    });
-}
 
 export function looksInRow(
     count: number,
@@ -119,7 +83,6 @@ export function looksInRow(
     const sharedPlace = count === 2 ? 'packageInRowOfTwo' : 'packageInRow';
     return Array.from({ length: count }, (_, index) => ({
         isAlone,
-        isFlipped: false,
         isInRow: true,
         isWide: isAlone,
         photoPlace: isAlone ? 'packageInRowOfOne' : sharedPlace,
@@ -127,21 +90,20 @@ export function looksInRow(
     }));
 }
 
-function titleSize({ isAlone, isInRow, isWide }: PackageLook): string {
+function titleSize({ isAlone, isInRow }: PackageLook): string {
     if (isAlone) {
         return ALONE_TITLE;
     }
     if (isInRow) {
         return ROW_TITLE;
     }
-    return isWide ? LIST_TITLE_WIDE : LIST_TITLE;
+    return LIST_TITLE;
 }
 
-function bodyRoom({ isFlipped, isInRow, isWide }: PackageLook): string {
+function bodyRoom({ isInRow, isWide }: PackageLook): string {
     return cn(
         'pt-space-16-20 desktop:pt-7',
         isWide && 'desktop:p-11 narrow:px-5 narrow:pt-6 narrow:pb-7',
-        isFlipped && 'narrow:pl-[26px]',
         isInRow &&
             'desktop:pt-6 short:pt-3 desktop:[@media(max-height:960px)]:pt-space-14-16',
     );
@@ -192,14 +154,11 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
 
 export function PackageCard({
     dishes,
-    heading: Heading = 'h3',
-    isFirst = false,
     look,
     offered,
 }: PackageCardProps) {
-    const { isAlone, isFlipped, isInRow, isWide, photoPlace, tone } = look;
+    const { isAlone, isInRow, isWide, photoPlace, tone } = look;
     const address = routes.package(offered.address);
-    const wideShape = isAlone ? 1 : WIDE_SHAPE;
     const packed = offered.items
         .toSorted((one, other) => one.position - other.position)
         .flatMap(({ dishId, id, pieces }) => {
@@ -216,7 +175,7 @@ export function PackageCard({
                 isInRow ? ROW_ROOM : LIST_ROOM,
                 titleSize(look),
                 isWide && 'desktop:grid desktop:items-center',
-                isWide && (isAlone ? ALONE_COLUMNS : WIDE_COLUMNS),
+                isAlone && ALONE_COLUMNS,
             )}
             role="article"
         >
@@ -226,7 +185,6 @@ export function PackageCard({
                     'block p-[9px] pb-0 desktop:p-3.5 desktop:pb-0',
                     isWide &&
                         "desktop:grid desktop:self-stretch desktop:pr-0 desktop:pb-3.5 desktop:before:pt-[calc(100%/1.5)] desktop:before:content-[''] desktop:before:[grid-area:1/1]",
-                    isFlipped && 'desktop:order-2 desktop:pr-3.5 desktop:pl-0',
                     isAlone && 'desktop:before:pt-[100%]',
                 )}
                 href={address}
@@ -239,13 +197,12 @@ export function PackageCard({
                         isWide &&
                             'desktop:aspect-auto desktop:h-0 desktop:min-h-full desktop:[grid-area:1/1]',
                     )}
-                    isFirst={isFirst}
                     photo={
                         isWide
                             ? (offered.squarePhoto ?? offered.photo)
                             : offered.photo
                     }
-                    shape={isWide ? wideShape : NORMAL_SHAPE}
+                    shape={isWide ? 1 : NORMAL_SHAPE}
                     sizes={PHOTO_SIZES[photoPlace]}
                 />
             </Link>
@@ -256,7 +213,7 @@ export function PackageCard({
                 )}
             >
                 <PackageSaving offered={offered} />
-                <Heading
+                <h3
                     className={cn(
                         'mb-[11px] text-[length:min(var(--card-title),12cqi)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance desktop:mb-3.5',
                         offered.savingCents > 0 && 'mt-3 desktop:mt-4',
@@ -269,7 +226,7 @@ export function PackageCard({
                             {offered.name}
                         </span>
                     </Link>
-                </Heading>
+                </h3>
                 <ul
                     aria-label="In dit pakket"
                     className={cn(

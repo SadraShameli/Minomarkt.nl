@@ -44,7 +44,7 @@ function idsFor(parameters: Record<string, string | string[]>): string[] {
 }
 
 function choicesFor(parameters: Record<string, string>, menu: Menu = PACKAGES) {
-    return packagesView(menu, parameters).choices.items;
+    return packagesView(menu, parameters).choices;
 }
 
 describe('the packages of an address', () => {
@@ -93,7 +93,7 @@ describe('the choices', () => {
         const wraps = choices.find(({ label }) => label === 'Wraps');
         expect(wraps?.isAvailable).toBe(true);
         expect(decodeURIComponent(wraps?.url ?? '').replace('+', ' ')).toBe(
-            '/pakketten/?_bundle_search=voor twee&_bundle_category=pizza,wraps-en-broodjes',
+            '/pakketten/?_bundle_search=voor twee&_bundle_category=wraps-en-broodjes',
         );
         expect(
             choicesFor({ _bundle_search: 'snackpakket' }).find(
@@ -103,12 +103,33 @@ describe('the choices', () => {
     });
 });
 
-it('shows 6 on a page, and the last page for one that is too high', () => {
-    const packages = Array.from({ length: 8 }, (_, index) =>
+it('draws every choice, with its own dish first in the bag', () => {
+    const drawn = choicesFor({}).map(({ drawing, packed }) => [
+        drawing,
+        packed,
+    ]);
+    expect(drawn).toEqual([
+        ['takeaway', ['dish-pizza', 'fries', 'can', 'dish-wrap']],
+        ['fries', ['fries', 'can', 'dish-pizza', 'dish-wrap']],
+        ['dish-pizza', ['dish-pizza', 'can', 'fries', 'dish-wrap']],
+        ['dish-wrap', ['dish-wrap', 'dish-pizza', 'fries', 'can']],
+    ]);
+});
+
+it('keeps the other choices open next to the chosen one', () => {
+    const choices = choicesFor({ _bundle_category: 'wraps-en-broodjes' });
+    expect(choices.every(({ isAvailable }) => isAvailable)).toBe(true);
+    expect(
+        choices.filter(({ isActive }) => isActive).map(({ value }) => value),
+    ).toEqual(['wraps-en-broodjes']);
+});
+
+it('shows 12 on a page, and the last page for one that is too high', () => {
+    const packages = Array.from({ length: 14 }, (_, index) =>
         makePackage(`p${index}`, ['cola']),
     );
     const view = packagesView({ ...PACKAGES, packages }, { _paged: '7' });
-    expect(view).toMatchObject({ count: '8 pakketten', page: 2 });
+    expect(view).toMatchObject({ count: '14 pakketten', page: 2 });
     expect(view.packages).toHaveLength(2);
     expect(view.addresses).toEqual(['/pakketten/', '/pakketten/?_paged=2']);
 });
