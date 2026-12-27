@@ -19,6 +19,7 @@ import {
     cancel,
     JOB_MESSAGES,
     LEASE_SECONDS,
+    postpone,
     reject,
 } from '../../../modules/printing/job-machine.ts';
 import type { JobRow } from '../../../modules/printing/service.ts';
@@ -112,17 +113,21 @@ async function claimOne(
         : null;
 }
 
-async function giveUpUnreadable(
+async function noteUnreadable(
     scope: MedusaContainer,
-    { id, updated_at: queuedAt }: JobRow,
+    { id, message, updated_at: notedAt }: JobRow,
 ): Promise<void> {
     const now = new Date();
-    if (queuedAt > subMinutes(now, MINUTES_TO_KEEP_TRYING)) {
+    const isNoted = message === JOB_MESSAGES.tryingAgain;
+    if (isNoted && notedAt > subMinutes(now, MINUTES_TO_KEEP_TRYING)) {
         return;
     }
     await printingOf(scope).changeJob(id, {
         person: null,
-        step: (job) => reject(job, now, JOB_MESSAGES.unreadable),
+        step: (job) =>
+            isNoted
+                ? reject(job, now, JOB_MESSAGES.unreadable)
+                : postpone(job),
     });
 }
 
@@ -144,7 +149,7 @@ export async function claimNextJob(
         } catch (error) {
             captureException(error);
             faults.push(error);
-            await giveUpUnreadable(scope, job);
+            await noteUnreadable(scope, job);
         }
     }
     if (faults.length > 0 && faults.length === queued.length) {

@@ -40,6 +40,8 @@ export const JOB_MESSAGES = {
     stationGone:
         'Printerstation ontkoppeld. Annuleer deze taak en maak een nieuwe afdrukopdracht.',
     timeOver: 'Connector niet bereikbaar. Geen automatische herdruk.',
+    tryingAgain:
+        'De bon kan nu niet worden gemaakt. We proberen het tien minuten opnieuw.',
     unreadable:
         'De bon van deze bestelling kan niet worden gemaakt. Er is niets afgedrukt.',
 } as const;
@@ -213,6 +215,16 @@ export function reject(
         ? record(job, JobState.Failed, now, message, {
               leaseUntil: null,
           })
+        : refuse(JobRefusal.Changed);
+}
+
+export function postpone(job: Job): JobStep {
+    return job.state === JobState.Queued
+        ? {
+              ok: true,
+              event: null,
+              job: { ...job, message: JOB_MESSAGES.tryingAgain },
+          }
         : refuse(JobRefusal.Changed);
 }
 

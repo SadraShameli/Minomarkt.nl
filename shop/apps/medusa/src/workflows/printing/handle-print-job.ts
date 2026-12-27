@@ -253,6 +253,22 @@ async function readRelease(
         : refusePrint(PrintRefusal.NoStation);
 }
 
+async function stopIfStationIsGone(
+    scope: MedusaContainer,
+    stationId: string | null,
+): Promise<void> {
+    if (stationId === null) {
+        return;
+    }
+    const [gone] = await printingOf(scope).listPrintStations(
+        { id: stationId, on: false },
+        { select: ['id'], take: 1 },
+    );
+    if (gone) {
+        await stopJobsOfStation(scope, stationId);
+    }
+}
+
 export async function handleJob(
     scope: MedusaContainer,
     {
@@ -318,6 +334,7 @@ export async function handleJob(
                     work,
                 },
             });
+            await stopIfStationIsGone(scope, prepared.stationId);
             return result;
         },
     );

@@ -10,6 +10,7 @@ import {
     claim,
     expire,
     type Job,
+    JOB_MESSAGES,
 } from '../../../apps/medusa/src/modules/printing/job-machine.ts';
 import {
     cancelJobsOfOrder,
@@ -148,6 +149,25 @@ describe('a print job', () => {
         await stopChangedJobs(shop.scope, orderId);
         const [again] = await jobsOf(shop, orderId);
         expect(again?.state).toBe(JobState.Queued);
+    });
+
+    it('says so when the station of an uncertain one is gone', async () => {
+        const { jobId, orderId } = await heldJob();
+        await handle(sam, jobId, JobWork.Release);
+        await makeUncertain(jobId);
+        const { id: stationId } = await addStation(printingOf(shop));
+        await printingOf(shop).updatePrintJobs({
+            id: jobId,
+            station_id: stationId,
+        });
+        await printingOf(shop).withdrawStation(stationId);
+        const code = await questionOf(handle(sam, jobId, JobWork.Retry));
+        await handle(sam, jobId, JobWork.Retry, code);
+        const [stopped] = await jobsOf(shop, orderId);
+        expect(stopped).toMatchObject({
+            message: JOB_MESSAGES.stationGone,
+            state: JobState.Failed,
+        });
     });
 
     it('ends with its order', async () => {
