@@ -349,7 +349,12 @@ function isInside(part: LineAmounts, whole: LineAmounts): boolean {
     return (
         part.vatRate === whole.vatRate &&
         part.pieces <= whole.pieces &&
-        Object.values(subtractColumns(whole, part)).every((cents) => cents >= 0)
+        Object.values(subtractColumns(whole, part)).every(
+            (cents) => cents >= 0,
+        ) &&
+        subtractCoupons(whole.coupons, part.coupons).every(
+            ({ cents }) => cents >= 0,
+        )
     );
 }
 

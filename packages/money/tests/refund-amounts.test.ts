@@ -373,6 +373,69 @@ describe('a refund after a chargeback', () => {
         ).toEqual([]);
     });
 
+    it('takes no coupon of a dish that the bank already took', () => {
+        const [soup] = ordered(
+            calculateAmounts(cart([order('soup', 5, { lineId: 'soup' })])),
+        );
+        if (soup === undefined) {
+            throw new Error('There is no soup');
+        }
+        const noDiscounts = { packageCents: 0, pointsCents: 0 };
+        const line = {
+            ...soup,
+            ...noDiscounts,
+            grossCents: 2955,
+            couponCents: 1069,
+            netCents: 1886,
+            baseCents: 1730,
+            vatCents: 156,
+            coupons: [
+                { code: 'per-product', cents: 405 },
+                { code: 'percent', cents: 611 },
+                { code: 'amount', cents: 53 },
+            ],
+            refunded: {
+                ...noDiscounts,
+                grossCents: 548,
+                couponCents: 201,
+                netCents: 347,
+                baseCents: 319,
+                vatCents: 28,
+            },
+            refundedCoupons: [
+                { code: 'per-product', cents: 75 },
+                { code: 'percent', cents: 113 },
+                { code: 'amount', cents: 13 },
+            ],
+            chargedBack: {
+                ...noDiscounts,
+                grossCents: 1805,
+                couponCents: 661,
+                netCents: 1144,
+                baseCents: 1049,
+                vatCents: 95,
+                coupons: [
+                    { code: 'per-product', cents: 247 },
+                    { code: 'percent', cents: 374 },
+                    { code: 'amount', cents: 40 },
+                ],
+            },
+        };
+        const refund = refundAmounts(
+            refundOf([line], {
+                target: { ...target, lines: [{ lineId: 'soup', pieces: 1 }] },
+            }),
+        );
+        expect(refund.amountCents).toBe(307);
+        expect(refund.lines[0]).toMatchObject({
+            pieces: 1,
+            coupons: [
+                { code: 'per-product', cents: 65 },
+                { code: 'percent', cents: 96 },
+            ],
+        });
+    });
+
     it('refuses a dish that costs more than the bank left', () => {
         const grill = {
             ...target,
