@@ -1,20 +1,8 @@
-# Spec P27: Google Services
-
-**Roadmap**: [../001-nextjs-shop/roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [../001-nextjs-shop/spec.md](../001-nextjs-shop/spec.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P27 Google Services
 
 ## What this part does
 
 It keeps Google up to date by itself. The menu on the shop's Google profile follows the menu page, every hour. The dishes in Merchant Center follow each change of a dish. Both use one connection that the owner makes once with a button. The numbers by which Google knows the dishes stay the same, so nothing starts from zero there.
-
-## Lines this part must finish
-
-From [coverage.md](../001-nextjs-shop/coverage.md):
-
-- `FR-060`
-- `Google menu` (background work, every hour)
-- `Dishes to Merchant Center` (background work, when a dish changes)
-
-Others finish lines that this part helps with: the settings of Google (P28), the figures from Google (P19), the statistics events (P26), signing in with Google for customers (P14), structured data (P25).
 
 ## Scenarios
 
@@ -61,6 +49,73 @@ Others finish lines that this part helps with: the settings of Google (P28), the
 - A package: it has an id in the statistics and stands on Google's search pages, but it was never in Merchant Center or on the Google menu, and that stays so: today's plugin knows only dishes, and a package has no own number there.
 - A new dish made after the switch: it gets an id that no old dish had.
 
-## What counts as done
+## The connection
 
-All lines are built. On the local shop the owner's settings page shows a pretend connection, the preview shows the whole menu of invented dishes, and a pretend Google shows what would arrive. The first real send happens after the switch, on the owner's word.
+| Step | What |
+| --- | --- |
+| 1 | The owner presses "Verbind Google" (P28's page, our part `connection.tsx`). `POST /admin/shop/google/connect` starts `start-google-connection` and answers Google's address |
+| 2 | Before that, a random state and a PKCE code are stored in Redis for 10 minutes: only hashes of the state and the session, with the person and the fingerprint of the client |
+| 3 | Google sends the owner back to `GET /admin/shop/google/callback` on the staff address. State, session, person and fingerprint must fit; they are used once |
+| 4 | `finish-google-connection` exchanges the code. The lasting token is saved encrypted as `google.refreshToken`, the permissions really given with the fingerprint in `google.permissions` |
+| 5 | Back to the settings page, which shows each permission |
+
+| Permission | For |
+| --- | --- |
+| `https://www.googleapis.com/auth/business.manage` | Menu here, profile figures (P19) |
+| `https://www.googleapis.com/auth/analytics.readonly` | Visitors (P19) |
+| `https://www.googleapis.com/auth/webmasters.readonly` | Search figures (P19) |
+| `https://www.googleapis.com/auth/content` | Merchant Center. New: today the plugin has its own connection |
+
+Each permission works by itself. One that is missing stops only its own work, and P28 shows the four apart with `connectionState`.
+
+`googleClient(permission)` is the only way to Google for P19 and this part. P19 asks for a limit of 10 seconds per call. It refuses when the permission is missing, the client changed, or the shop is not live. The fingerprint is a hash of client id, secret and address of the shop, so a copied database never uses the connection. Access tokens stay in memory. A call stops after 30 seconds. Errors name the action and the status, never the answer's text or a token.
+
+An ended connection raises `keys_unreadable` with "Verbind Google opnieuw" once, when it ends. The settings page and the report keep showing it.
+
+## Merchant Center
+
+One entry per dish, API Merchant v1, language `nl`, feed label `NL`.
+
+| Field | From |
+| --- | --- |
+| `offerId` | `gla_<metadata.google_id>`, exactly as the plugin made it |
+| `title`, `description`, `link` | Name, long text or else the short one (plain, 5,000 characters), address of the dish |
+| `imageLink`, `additionalImageLinks` | First photo, up to 10 others |
+| `price` | The normal price including VAT, `amountMicros` and EUR |
+| `salePrice`, `salePriceEffectiveDate` | A running or planned offer, with its dates |
+| `availability` | `IN_STOCK` or `OUT_OF_STOCK`: switched off, sold out, or a choice that is required and has no answer |
+| `productTypes` | Path of each category, "Parent > Name", at most 10 |
+
+No shipping, because the shop has none. Prices are the basic price of the dish, as the plugin sends today. Packages were never sent and are not sent. The lead looked in the live shop on 26 December 2026: no dish has a field that someone filled in inside the plugin, such as brand, GTIN, colour or age group, and there are no mapping rules. So this table is complete, and the plugin's fields for clothes and sizes are not made.
+
+| Moment | Does |
+| --- | --- |
+| `shop.dish.changed` | `send-product` builds the entry. Same fingerprint as in `outside_copy`: nothing. Otherwise insert, which replaces the old entry |
+| Not published, hidden or removed | `remove-product`: delete, and the row in `outside_copy` is closed |
+| Job `outside-copies`, every 5 minutes | Rows with an error, after 5, 10, 20 and 40 minutes and then every hour, without an end; rows older than 25 days. The rules stand in `outside-copies/merchant.ts`, made with `defineOutsideCopy` |
+| Hourly, first step of the job `google-menu`, also when the menu itself is switched off | Compares every dish that may be sold with its fingerprint in `outside_copy`, and every row there with the dishes, and starts `send-product` or `remove-product` for what differs. This is the safety net when `shop.dish.changed` was lost, or a price changed in another way |
+
+- `versionNumber` is the time of the change in Medusa. Google answers 409 to an older one, which counts as done.
+- At most 10 calls at once; 429 and 5xx wait as Google asks.
+- Entries of Merchant Center end after 30 days; ours are sent again at 25 days.
+- Google accepts the entry first and judges it afterwards. The state per dish is read in the first hourly run of each day (`products.get`) and shown under "Status" (P28) as a number of refused dishes with Google's reason.
+- Entries belong to a data source of the kind API. It is found by language and label, or made at the first send. The account is `google.merchantAccountId`; the name of the source is kept in `google.merchantDataSource`. The plugin's old source must be ended first, or each dish stands there twice: that is step 17 of the evening ([switch-plan.md](../001-nextjs-shop/switch-plan.md)).
+
+## Numbers that stay the same (FR-060)
+
+| Where | Form | Source |
+| --- | --- | --- |
+| Statistics (P26) | `<id>` | `metadata.google_id` of the dish |
+| Merchant Center | `gla_<id>` | Same |
+| Statistics, a package | `bundle_<id>` | The old number of the package, or Medusa's id for a new one |
+| Structured data (P25) | As P25 writes it | Same fields |
+
+`google_id` is the old number. A dish made after the switch gets Medusa's own id there, as P10 fixed, so it can never meet an old number. A dish without it is not sent and raises `google_failed`.
+
+## Own code, and why
+
+| Own code | Reason |
+| --- | --- |
+| From dishes to Google's menu | Google's format; nothing ready for Medusa |
+| From a dish to Google's product | The guide gives a feed for other shops: without our ids, choices and deposit |
+| Checks before replacing a menu | Google replaces the whole menu in one call, also one that someone made by hand |

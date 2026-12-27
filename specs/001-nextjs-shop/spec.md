@@ -1,48 +1,18 @@
 # Feature Specification: New Minomarkt Shop
 
-**Feature Branch**: `nextjs-shop` (long-lived; the spec itself is written on `docs/nextjs-spec`)
-
 **Created**: 2026-12-26
 
 **Status**: Approved by the owner on 26 December 2026
 
-**Input**: User description: "Fully convert this repo to Next.js, with the CMS, libraries and hosting chosen in this conversation, and make a spec for it."
-
-The technical choices are in [technical-direction.md](technical-direction.md). The exact lists of today's actions, messages, settings and data are in [inventory.md](inventory.md), how money is kept safe in [money-rules.md](money-rules.md), the switch and the way back in [switch-plan.md](switch-plan.md), and the owner's constraints in [owner-constraints.md](owner-constraints.md). This file says what the new shop must do.
+How it is built is in [plan.md](plan.md). The exact lists of today's actions, messages, settings and data are in [inventory.md](inventory.md), how money is kept safe in [money-rules.md](money-rules.md), the switch in [switch-plan.md](switch-plan.md), and the owner's decisions in [owner-constraints.md](owner-constraints.md), which win over this file. This file says what the new shop must do.
 
 ## Summary
 
-The current shop is replaced by a new one that does everything customers and staff use today, looks the same and answers faster in the cart and checkout. Everything is ready before one switch on one evening. All old data moves along. The target is a finished shop on 9 January 2027. **Hard rule from the owner: nothing is dropped, postponed or half done to reach that date, not even the smallest part.**
-
-## Clarifications
-
-### Session 2026-12-26
-
-- Q: What must be ready before the new shop replaces the old one? → A: Everything at once, in one switch.
-- Q: How should the shop look on launch day, and how is it styled? → A: The same design as now, with all styling rewritten in the new system before launch.
-- Q: Where do staff handle orders, stock, pickup times, coupons and points? → A: In the dashboard and in Telegram, with the same rules.
-- Q: Which old data moves? → A: Everything.
-- Q: Where does the new code live? → A: In this repository, on its own branch until the switch.
-- Q: How long may online ordering be closed for the switch? → A: One evening, after 21:00, open again before 12:00 the next day.
-- Q: What if the new shop is not ready when the Hostinger plan ends on 8 March 2027? → A: The owner handles the hosting plan. The target is two weeks, and no part is ever dropped to save time, not even the smallest.
-- Q: What may change in the current shop during the build? → A: Nothing except emergencies.
-- Q: Where do people's emails to the shop arrive? → A: In a normal mailbox that opens in a mail app. The shop's own emails are sent separately.
-- Q: How do guests get a confirmation? → A: By email if they fill in an address, otherwise by SMS with a link. Changed on 27 December 2026 (C45): SMS is off until there is a key. Without an address no message comes; the order page with its private link is the proof.
-- Q: Who may refund a part, or enter and change orders by hand? → A: Only the owner. Staff cancel whole orders, as today.
-- Q: How long is personal data kept? → A: Orders 7 years, form requests 1 year after closing, technical data 90 days.
-- Q: Do review requests go out? → A: Yes, by email, with a notice and a way to refuse at checkout and a stop link in each mail.
-- Q: Who may write a review? → A: Everyone; reviews from real buyers are marked.
-- Q: Is anything tried with money before building? → A: No. Paying, refunds and VAT are checked in the one test round at the end.
-- Q: How do the old orders move? → A: Once, by the AI lead, with throwaway scripts; no import program in the shop.
-- Q: Is anything else tried before building? → A: No trials at all. What is not proven yet is checked in the final round or in the rehearsals.
-- Q: How much do we build ourselves? → A: As little as possible, and only what is absolutely needed. Medusa's features come first. The same goes for all custom code of the current shop and every library: research first, established solutions first. Hard constraint.
-- Q: How are screens made? → A: Staff use Medusa's own dashboard on a separate address; it is extended, never rebuilt. The site's own screens use shadcn's blocks and components as much as possible, also its logins. An own component only if there is absolutely no other way. Hard constraint.
-- Q: When do tests and lints run? → A: Only at the absolute end, after every single line of code is written and refactored, and before going live. New unit and browser tests are written with the code. Hard constraint.
-- Q: What runs orders, refunds, tax, customers, coupons and stock? → A: Medusa, the most used TypeScript shop system. No own order system and no little-known package.
+The current shop is replaced by a new one that does everything customers and staff use today, looks the same and answers faster in the cart and checkout. Everything is ready before one switch on one evening. All old data moves along. **Hard rule from the owner: nothing is dropped, postponed or half done to reach that date, not even the smallest part.**
 
 ## Decided Systems
 
-The owner chose these, so the plan does not reopen them. Details and versions are in [technical-direction.md](technical-direction.md).
+The owner chose these, so the plan does not reopen them.
 
 | System | Job |
 | --- | --- |
@@ -52,7 +22,7 @@ The owner chose these, so the plan does not reopen them. Details and versions ar
 | Mollie | Taking and refunding online payments |
 | Dokploy | Hosting |
 
-**Hard rule from the owner: use as many of Medusa's own features as possible, and build ourselves only what is absolutely needed.** For every part the order is: a feature of Medusa, then of Payload, Next.js, PostgreSQL or the browser; an official plugin or guide; an extension of one of these; an established and widely used library; own code. Each piece of own code needs a written reason in the plan why the others do not work. The list per part is in [technical-direction.md](technical-direction.md). Medusa's paid Enterprise parts are not used.
+**Hard rule from the owner: use as many of Medusa's own features as possible, and build ourselves only what is absolutely needed.** For every part the order is: a feature of Medusa, then of Payload, Next.js, PostgreSQL or the browser; an official plugin or guide; an extension of one of these; an established and widely used library; own code. Each piece of own code needs a written reason why the others do not work: "Own code, and why" in the spec of its part. Medusa's paid Enterprise parts are not used.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,7 +72,7 @@ On one evening the old shop closes, the last data is copied and checked, and the
 
 **Why this priority**: The switch touches every customer, order and point at once.
 
-**Independent Test**: Rehearse the full switch on a copy of the live data at least twice, including the way back.
+**Independent Test**: Rehearse the full switch on a copy of the live data at least twice.
 
 **Acceptance Scenarios**:
 
@@ -111,7 +81,7 @@ On one evening the old shop closes, the last data is copied and checked, and the
 3. **Given** any address of the old shop that Google knows, **When** it is opened, **Then** it shows the same page or goes in one step to the page that replaces it.
 4. **Given** a payment started in the old shop, **When** its message arrives after the switch, **Then** the new shop processes it on the right order.
 5. **Given** a pay, order, sign-in or stop link in an old message, **When** it is opened after the switch, **Then** it works or explains what to do.
-6. **Given** a failed check during the switch, **When** the owner decides to stop, **Then** the old shop is open again before 12:00 with its data unchanged.
+6. **Given** a failed check before the addresses point to the new shop, **When** the owner decides to stop for the night, **Then** the old shop is open again before 12:00 with its data unchanged.
 
 ---
 
@@ -311,7 +281,7 @@ A visitor asks for catering, sends a question or signs up for the newsletter. St
 - **FR-070**: Uploads MUST be limited in type and size, checked on content, and cleared of hidden location data. A customer MUST NOT be able to see another person's order by changing an address or number.
 - **FR-071**: Each kind of personal data MUST have a fixed period after which it is deleted or made anonymous automatically, also in backups, staff chat and connected services. Orders are kept 7 years, counted from the end of the year in which they were finished, form requests 1 year after closing, where a request that nobody touched for a year closes by itself, and technical data such as internet addresses 90 days. Accounts stay until the customer deletes them.
 - **FR-072**: On launch day the privacy and cookie texts MUST name every service that receives personal data, with purpose, period and country. These texts, the cookie notice and the cookie list say "je", as the rest of the shop (C27); today they say "u".
-- **FR-073**: Every change MUST be checked automatically for secrets, customer data, server addresses and sales figures before it reaches the public repository. Anything found there is replaced, not only removed. This also covers the files that are already in the repository; its history stays as it is.
+- **FR-073**: Every change MUST be read for secrets, customer data, server addresses and sales figures before it reaches the public repository, by who writes it and by who merges it; no hook and no program does it (C55, C56). Anything found there is replaced, not only removed. Its history stays as it is.
 
 **Moving and running**
 
@@ -320,13 +290,10 @@ A visitor asks for catering, sends a question or signs up for the newsletter. St
 - **FR-076**: The move itself MUST NOT send a message, print a receipt or change points. Every unpaid order is checked with the payment provider before the last copy.
 - **FR-077**: Payments, refunds and chargebacks that started in the old shop MUST be processed in the new shop, also when their message arrives after the switch.
 - **FR-078**: From the start of the last copy, the old shop MUST accept no change and send no message. Only one shop may ever send messages, take payments or print. Visitors see when ordering opens again.
-- **FR-079**: The secure connection of every address, and the arrival of mail from the new sender at the large mail providers, MUST be proven before visitors are sent to the new shop. A written plan names each step, its time, who decides and the last moment to go back.
-- **FR-080**: A complete, readable copy of the old shop's order and tax data and the result of the comparison MUST be kept for the whole legal period, apart from the old hosting, before that hosting ends. All other personal data follows the periods above, and a request to erase also reaches the copy.
-- **FR-081**: For 7 days after the switch there MUST be a rehearsed way back that keeps every order, payment and point made in the new shop.
-- **FR-082**: Work on the new shop MUST NOT start a deploy of the current shop.
-- **FR-083**: The database and photos MUST be saved outside the server. After a failure no more than 5 minutes of orders and payments may be lost, the shop is open again within 2 hours, and missing payments are recovered from the provider. A restore MUST be proven before the switch and every three months.
-- **FR-084**: Staff MUST get an alert within 5 minutes when a test of the menu, cart, checkout or payment connection fails, or when an order has not reached staff. The owner MUST see the last successful run of every background job and the state of Telegram and the printer.
-- **FR-085**: Every release after launch MUST first save the data, stop if that fails, check the home page, menu, cart and checkout afterwards, and have a tested way back that keeps orders placed since.
+- **FR-079**: The secure connection of every address, and the arrival of mail from the new sender at the large mail providers, MUST be proven before visitors are sent to the new shop. A written plan names each step, its time, who decides and the last moment to stop for the night.
+- **FR-083**: The database and photos MUST be saved outside the server. After a failure at most one hour of orders may be missing (C47), the shop is open again within 2 hours, and missing payments are recovered from the provider. A restore MUST be proven before the switch and every three months.
+- **FR-084**: Staff MUST get an alert within 5 minutes when an order or payment needs them. Nothing watches the shop from outside (C47). The owner MUST see the last successful run of every background job and the state of Telegram and the printer.
+- **FR-085**: Every release after launch MUST change tables only by adding, keep the running version when the new one does not start, and leave every order in place when the version before is put back.
 - **FR-086**: Test systems MUST NOT send messages to real customers, take real money or appear in Google.
 - **FR-087**: The inventory MUST be completed from the live shop with the exact value of every setting and rule, and approved by the owner before the plan. The launch MUST NOT happen while any requirement, inventory line or success criterion marked "before launch" is open. A part that is late moves the launch; it is never left out.
 - **FR-088**: The current shop MUST stay unchanged during the build, except for emergencies: a serious fault, a wrong price, a sold-out dish or changed opening hours. Each emergency change MUST also reach the new shop.

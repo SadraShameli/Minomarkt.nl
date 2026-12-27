@@ -1,26 +1,10 @@
-# Spec P26: Cookies and Measuring
-
-**Roadmap**: [../001-nextjs-shop/roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [../001-nextjs-shop/spec.md](../001-nextjs-shop/spec.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P26 Cookies and Measuring
 
 ## What this part does
 
 For visitors: the cookie notice in cards, the switches and the list of cookies on the cookie page, and a map that opens with its own button. Their choice decides what runs, at once and everywhere.
 
 For the owner: Google Analytics keeps getting the same events as now, with the same names, moments and details, so figures from before and after the switch can be compared. Orders are counted by the server, once when placed and once when picked up. The shop is ready to measure ads bought at Google, without running anything for them.
-
-## Lines this part must finish
-
-From [coverage.md](../001-nextjs-shop/coverage.md):
-
-- `FR-061`, `SC-011`
-- Page blocks: `Consent switches`, `Cookie list`, `Google map`
-- Cookies and services: `Functional: Shop, sign-in, page cache, Google sign-in, Mollie`, `Statistics: Google Analytics, order origin`, `Statistics: Microsoft Clarity, Algolia clicks`, `Marketing: Google Maps (or with its own button), Google customer reviews`, `The list of cookies per service, with purpose and period`
-- In the browser: `In the browser: add_to_cart`, `In the browser: add_to_wishlist`, `In the browser: coupon_applied`, `In the browser: coupon_rejected`, `In the browser: filter_menu`, `In the browser: login`, `In the browser: remove_from_wishlist`, `In the browser: review_submit`, `In the browser: search`, `In the browser: select_pickup_slot`, `In the browser: sign_up`, `In the browser: add_payment_info`, `In the browser: begin_checkout`, `In the browser: checkout_rejected`, `In the browser: delivery_click`, `In the browser: form_error`, `In the browser: generate_lead`, `In the browser: remove_from_cart`, `In the browser: select_item`, `In the browser: view_cart`, `In the browser: view_item`, `In the browser: view_item_list`, `In the browser: web_vital`
-- From the server: `From the server: order_placed`, `From the server: purchase`
-- From Tag Manager: `From Tag Manager: contact_click (phone, email, WhatsApp, directions)`, `From Tag Manager: scroll_depth (25, 50, 75, 100)`
-- Algolia: `Algolia: dish viewed`, `Algolia: result clicked`, `Algolia: order completed`
-
-It carries the statistics half of FR-060, which P27 finishes. The parts that own a screen call this part's functions at the right moment; this part owns the functions, their details and the check that all of them are called.
 
 ## What runs when
 
@@ -69,7 +53,7 @@ It carries the statistics half of FR-060, which P27 finishes. The parts that own
 
 ### 5. Events
 
-1. **Given** any event in the plan's tables, **When** its moment comes, **Then** it is sent once, with exactly the details of today.
+1. **Given** any event of `BrowserEvent`, **When** its moment comes, **Then** it is sent once, with exactly the details of today.
 2. **Given** a package, **When** it is added, viewed, removed or ordered, **Then** it is one item with the id `bundle_<number>`; a dish has the number Google knows already.
 3. **Given** a filter or a word in the address changes, **When** the list changes, **Then** no page view is sent. A real other page gives one page view, also without a full reload.
 4. **Given** a page whose address holds a private link, **When** it opens, **Then** no measuring is loaded at all, and the page after it does not tell Google where the visitor came from.
@@ -102,3 +86,42 @@ It carries the statistics half of FR-060, which P27 finishes. The parts that own
 ## Success after the switch: SC-011
 
 The share of visitors who place an order is the number of different orders in `order_placed` divided by the active users of the live address, both from Google Analytics. The 28 days before the day of the switch are compared with the 28 days after it, so each weekday counts four times. It is reached when the second share is at least 0.9 times the first. The figures stay outside this repository.
+
+## Order of loading
+
+1. `early-script.tsx`, inline in the head of every public page and the same for every visitor, so the page can be cached: makes `dataLayer` and `gtag`, reads the choice in the browser, sets the default for seven signals, sets Google's own switch when refused, and decides if the address is private.
+2. The library starts.
+3. `tag-manager.tsx` adds Tag Manager after the page works, only when all of these hold: this is the live shop (`mayLeave`, P01), the address is not private, and statistics or marketing may run.
+4. With a saved yes to statistics: `dataLayer.push({ event: "cmplz_event_statistics" })`, once per load. The live container starts Clarity on exactly this name, so it stays.
+
+| Signal | Value |
+| --- | --- |
+| `analytics_storage` | Granted until refused |
+| `ad_storage`, `ad_user_data`, `ad_personalization`, `personalization_storage` | Granted only after a yes to marketing |
+| `functionality_storage`, `security_storage` | Granted |
+
+An ad tag can be added in Tag Manager and follows the three signals for ads (C28). Google Analytics gets no link with Google Ads; `docs/measuring.md` says so.
+
+## From Tag Manager
+
+The live container makes these itself from links and scrolling. The site keeps what it looks at: real links with `tel:`, `mailto:`, WhatsApp and Google Maps addresses, and pages that scroll as a whole.
+
+| Event | Moment | Details | Consent |
+| --- | --- | --- | --- |
+| `contact_click` | A link to phone, email, WhatsApp or directions is followed | `contact_method` | Google Analytics may run |
+| `scroll_depth` | 25, 50, 75 and 100 percent of a page | `percent_scrolled` | Same |
+
+The container is not changed by this part. `docs/measuring.md` lists what it must hold, the wanted settings of Google Analytics, and what waits for the owner's word. If the final round shows that scrolling is not counted again on a page that opened without a full load, that is one setting in the container (see "Not proven").
+
+## Own code, and why
+
+| Own code | Reason |
+| --- | --- |
+| `early.ts`, the script before Tag Manager | Must run before React and before Tag Manager. No package reads our cookie at that moment |
+| `events.ts` with one function per event | The names and details are this shop's |
+| `private-address.ts` | Which addresses are private is this shop's |
+| `page-views.ts` | Filters change the address without being a page. Google's tag counts each change of address |
+| `order-origin.ts` | `sourcebuster`, which WooCommerce uses today, had its last release in 2016. What remains is one cookie and one table |
+| Provider `google-analytics` | Medusa has none |
+| Place of the notice (`use-place.ts`) | The library's own notice is not used, and shadcn has no part that avoids our buttons and order bar |
+| Pin and colours of the map | The shop's own design |

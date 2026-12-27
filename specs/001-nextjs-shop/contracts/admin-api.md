@@ -10,7 +10,7 @@
 
 ## Closed unless on the list
 
-A middleware refuses every address that is not in the table `ADMIN_RULES`: method, address, role, and what happens. A new address of a Medusa update or plugin is therefore closed until someone adds it. Each part has one file with its rows in `api/rules/`; the full table of Medusa's own addresses is in the plan of P03.
+A middleware refuses every address that is not in the table `ADMIN_RULES`: method, address, role, and what happens. A new address of a Medusa update or plugin is therefore closed until someone adds it. Each part has one file with its rows in `api/rules/`; those of Medusa's own addresses stand there too.
 
 | Medusa's own addresses | Staff | Owner |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ A middleware refuses every address that is not in the table `ADMIN_RULES`: metho
 
 "Replaced" means that our own route stands on the same address. **It starts nothing without our confirmation**: without a code it answers `needs_confirmation` with a text that points to our button. Medusa's own buttons for it are hidden for both roles. So M11 holds, also for someone who calls the address by hand.
 
-Buttons and menu items that a role may not use are hidden in the dashboard; hiding is never the protection. Medusa stores one default layout per page and not per role, so P03 answers `GET /admin/layouts/:zone/configuration` itself with one layout per role, and refuses to save another. On the order page the ten sections of Medusa that the plan of P16 names are hidden for both roles.
+Buttons and menu items that a role may not use are hidden in the dashboard; hiding is never the protection. Medusa stores one default layout per page and not per role, so P03 answers `GET /admin/layouts/:zone/configuration` itself with one layout per role, and refuses to save another. On the order page the ten sections of Medusa that [P16](../../016-staff-orders/spec.md#hiding-medusas-sections) names are hidden for both roles.
 
 ## Staff actions
 
@@ -86,7 +86,7 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Erase the data of a customer or guest | `person.erase` | Staff | Yes | `POST /people/erase` | `erase-person` | No | P21 |
 | Stop or restart online ordering | `ordering.switch` | Owner | Yes | `POST /ordering` | `stop-ordering`, `start-ordering` | No | P28 |
 | Open ordering for one own test order, while it is off for everyone else | `ordering.pass` | Owner | Yes | `POST /ordering/pass` | `make-order-pass` | No | P28 |
-| Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id`, `DELETE /speed/all` for all of them | The functions of P29 in [between-parts.md](between-parts.md#from-other-parts) | No | P28 |
+| Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id`, `DELETE /speed/all` for all of them | `packages/observing` | No | P28 |
 | Send an order mail again, or a note to the customer | `order.mail` | Staff | No | `POST /orders/:id/messages` | `send-order-message` | No | P20 |
 | Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `retry-message` | No | P28 |
 | Approve or answer a review | `review.handle` | Owner | No | `POST /reviews/:id` | `approve-review`, `answer-review` | No | P21 |
@@ -223,6 +223,6 @@ New orders reach the open dashboard and the board through one live connection, `
 
 - One address for messages from Telegram, on the shop's own domain, proven with Telegram's secret header. The message is saved in `telegram_update` before the answer 200.
 - A message counts only from a `staff_account` that is on, in a `telegram_chat` that is on. Anything else gets no answer and one line in the log, except a stranger in a private chat, who gets only their own Telegram number.
-- The 33 commands of the inventory keep their names, texts and roles. Each command only reads through the shared functions in [between-parts.md](between-parts.md#shared-read-functions), and changes only through the workflows above.
+- The 33 commands of the inventory keep their names, texts and roles. Each command only reads through the reading functions in `workflows/<group>/read/`, and changes only through the workflows above.
 - A button carries an action, a subject and a short code, made with grammY's own `InlineKeyboard`. A button on a card of the old shop has another form; it gets one answer that points to the current order (FR-037).
 - Forms in several steps use grammY's conversations, with their state in `telegram_session`, so a restart loses nothing.

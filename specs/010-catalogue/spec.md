@@ -1,6 +1,4 @@
-# Spec: P10 Catalogue
-
-**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Part**: P10 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P10 Catalogue
 
 This file repeats no rule. Where it is shorter than the overall spec, the overall spec counts.
 
@@ -11,26 +9,6 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 **For staff:** one page that shows what is off, and switches a dish or choice off, off until tomorrow, or on.
 
 **For customers:** nothing of its own. A change is on the site within one minute (P06), and the cart always reads the current price and stock (P02).
-
-## Its lines from coverage.md
-
-| Line | Where it stands there |
-| --- | --- |
-| FR-035 | Requirements |
-| Packages | Live values |
-| Dishes | Live values |
-| Choice groups | Live values |
-| Switch a dish or choice on or off | Staff actions |
-| Set stock numbers, or change a choice for one dish | Staff actions |
-| Check of the stock of choices | Background work |
-| Start and end of offer prices | Background work |
-| Dish | Fields per kind of content |
-| Choices of a dish | Fields per kind of content |
-| Choice group | Fields per kind of content |
-| Package | Fields per kind of content |
-| Category | Fields per kind of content |
-
-It also builds the dish and package half of FR-055 (edit, preview, publish, restore, copy, reorder, import, export), which P06 finishes, and keeps the price history that FR-022 needs.
 
 ## Scenarios
 
@@ -105,6 +83,31 @@ It also builds the dish and package half of FR-055 (edit, preview, publish, rest
 - A photo was deleted in Payload: P06 refuses that while a dish uses it.
 - Names of dishes with a sign that a spreadsheet reads as a formula: the export makes them harmless.
 
-## What this part leaves to others
+## Offers
 
-How dishes look and are chosen (P11), prices in the cart, holding stock and all tables (P02), the photo files (P06), search (P15), Telegram's `/uit`, `/aan`, `/voorraad` and `/preorders` (P17), the deposit overview (P19), coupons and reviews (P21), redirects of a renamed dish (P25), Google's product file (P27).
+Medusa's own price list screens stay in use, renamed "Aanbiedingen" in our language file. Read in `@medusajs/dashboard` 2.25.5, `src/routes/price-lists`:
+
+| Screen | Works for an offer? | What we do |
+| --- | --- | --- |
+| List | Yes: name, state (running, planned, ended, draft), number of prices, search on date | Kept |
+| New, in three steps: details, dishes, prices | Yes: name, state, text, start and end to the minute, choosing dishes with search, one price per dish in a grid. It starts on type `sale` and state active | Kept. It also has the type "override", customer groups, prices per region and per amount, and shows variants for choices. The form cannot be changed: it has no place for a widget, and `getFormFields` is only in the product forms. So our route refuses those by name |
+| One price list: details, dishes with prices, dates | Yes. Zones `price_list.details` and `price_list.details.side` | Kept, with the widgets "Van-prijs en controle" and "Prijsgeschiedenis" |
+| Changing details, dates, prices; adding and removing dishes; deleting | Yes | Kept. All go through our routes |
+
+Medusa's workflows for price lists have no hook (searched `core-flows/dist/price-list`), so `price_change` cannot be written from there. That is why the writing addresses are ours: `POST /admin/price-lists`, `POST` and `DELETE /admin/price-lists/:id`, `POST /admin/price-lists/:id/prices/batch` and `POST /admin/price-lists/:id/products`. They take the same body and give the same answer as Medusa's, and run `set-offer` or `end-offer`. A mistake comes back as a sentence, which Medusa's form shows while everything typed stays. The widget "Aanbieding" at a dish uses `/admin/shop/offers` with the same workflow, and makes a list with one dish.
+
+`set-offer` takes one or more dishes. Per dish it checks: a dish with a price, not a package, not the hidden product "Keuzes" and not a variant for a choice; one price in euro for everybody; lower than the normal price; end after start; no other active list with this dish in the same days. It writes the price list with Medusa's steps and `price_change` per dish, all undone together. A draft list checks the same, but writes no `price_change` until it is active. Changing is the owner's normal work on prices, so it asks no confirmation; deleting asks through Medusa's own question, and writes to the action log like the rest. Medusa applies the dates itself at each reading of a price. The job `offers` looks every 15 minutes for lists that started or ended and sends `shop.dish.changed`, so site, search and Google follow. Its first step is the safety net for lost events: it looks at all published dishes without a VAT rate and all preorders without a stock number, and raises `dish_no_vat` and `preorder_no_limit` through the same function as the subscriber, once per dish until it is put right. The cart asks Medusa and is right to the second.
+
+When `save-dish` sets a normal price at or below a running offer, it asks first and then runs `end-offer` for that dish. That step is added to `save-dish` by the task of the offers, because the offers are built after it. `price_change` gets a row when an offer is made, with its dates. An offer that is stopped earlier gets a new row with the normal price; rows are never changed.
+
+## Own code, and why
+
+| Own code | Searched | Why not ready |
+| --- | --- | --- |
+| Choice group editor | Medusa's Product Builder guide; npm "medusa product options", "configurator" | The guide has required text fields only |
+| Package editor | Bundled Products guide; medusa-bundled-products (2 stars) | One rule instead of four |
+| Terms | Medusa's tags, types and collections | No address, text or place, and one list for everything |
+| Versions, copy | Medusa's docs and core flows | None |
+| Import with preview | Medusa's import | See "Import" |
+| Off until tomorrow | Restock guide, stock settings | No end time |
+| Routes on Medusa's price list addresses, two widgets | Hooks in Medusa's price list workflows | There are none. The screens themselves are Medusa's; without our routes overlap, "was" price and price history would be missing |

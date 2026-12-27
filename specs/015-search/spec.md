@@ -1,6 +1,4 @@
-# Feature Specification: P15 Search
-
-**Part**: P15 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Date**: 2026-12-26
+# P15 Search
 
 This file says what the part does and which states it has. It points to the overall spec and changes no rule of it.
 
@@ -9,15 +7,6 @@ This file says what the part does and which states it has. It points to the over
 **For customers:** find a dish, package, article or page with everyday words, parts of words, other names and spelling mistakes: in the header, on the search page, on the page for a missing address, on the order page and on the menu card.
 
 **For staff:** nothing to do. Changes to dishes and pages reach the search by themselves, and the best-selling dishes come first.
-
-## Its lines from coverage.md
-
-| Line | What this part finishes |
-| --- | --- |
-| FR-005 | Dishes, packages and pages with parts of words, synonyms and spelling mistakes |
-| Best-seller order in search, over 90 days | Order by what was sold |
-| Search refresh | Everything compared and repaired every night |
-| Search that keeps working when Algolia is down | Our own search takes over by itself |
 
 ## Scenarios
 
@@ -89,8 +78,14 @@ This file says what the part does and which states it has. It points to the over
 - The panel is open on a phone with the keyboard: the list stays above it, and rows are not cut in half at the bottom.
 - The back button returns to the search page with the word that belongs to it.
 - Page 9 of 3 opens the last page.
-- The old and the new shop run side by side before the switch and may go back after it: they never write to the same list at Algolia.
+- The old and the new shop run side by side before the switch: they never write to the same list at Algolia.
 
-## Not in this part
+## Own code, and why
 
-The order page and menu card around the search (P11), the header (P05), the page for a missing address (P23), the keys and the switch for Algolia (P28), the count of ordered dishes at Algolia (P26), and which pages stay out of Google (P25).
+| Own code | Reason |
+| --- | --- |
+| Provider for Algolia | Medusa has an official way to write one and none is ready ("Why a provider") |
+| `seed` and `consume` | Medusa's helpers `graphSeed` and `graphConsume` read plain fields. Ours add words, packages, and pages of another program |
+| Extra words | Parts of compound words at Algolia come from Algolia itself. Own are only joined forms, kinds of meat and synonyms for half typed words, and the parts of long words for both lists. The lists exist and are tuned to this menu |
+| Search client with a fallback | react-instantsearch takes any client; a switch between two sources is not in it |
+| Magnifier, typing words | The shop's own movement |

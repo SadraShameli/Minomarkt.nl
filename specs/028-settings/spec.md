@@ -1,6 +1,4 @@
-# Part P28: Settings and Status
-
-**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Roadmap**: [roadmap.md](../001-nextjs-shop/roadmap.md) | **Lines**: [coverage.md](../001-nextjs-shop/coverage.md), marked P28 | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P28 Settings and Status
 
 ## What this part does
 
@@ -10,17 +8,6 @@
 - **The lead and the owner** have the same maintenance commands on the server as today, and can run each one first without sending or changing anything.
 
 The store behind the settings, the check of a person and the log table are P03. The jobs and messages are P04. The workflows that stop and restart ordering are P02.
-
-## Lines of this part
-
-| Lines | Number | Where they stand |
-| --- | --- | --- |
-| FR-023, FR-039, FR-041, FR-042 | 4 | tasks.md |
-| Live values: Staff; Newsletter, search, Google menu, error reports | 2 | plan.md, "Start values", and tasks.md |
-| Staff actions: Empty the caches; Stop or restart online ordering; Add, change or remove staff | 3 | tasks.md |
-| Settings the owner can change, also the seven under "Also in use, missing above" | 143 | plan.md, "Every setting", one table per group |
-| Commands, also jobs, and "Commands that send can also run without sending" | 31 |
-| Page to start, stop and remove measurements of slow pages | 1 | plan.md, "The commands" |
 
 ## Scenarios
 
@@ -87,7 +74,3 @@ The store behind the settings, the check of a person and the log table are P03. 
 - Removing someone who has form requests assigned: the requests stay and become unassigned.
 - An owner empties the caches at a busy moment: pages are made again one by one; the menu keeps answering.
 - A test shop: the page shows a line that messages, payments and Google are switched off here.
-
-## Success
-
-It prepares parts 6 and 12 of the final round in [quickstart.md](../001-nextjs-shop/quickstart.md), flow 11 (the owner's ten everyday changes), and SC-009.

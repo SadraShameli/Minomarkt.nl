@@ -44,7 +44,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `AlertKind`, `ReportKind` | The tables "Alerts to staff" and "Reports" of the same file |
 | `CoolingOff` | `none`, `part`, `all` |
 | `RefundPurpose` | `order`, `difference`. A `difference` is the money that goes back after an order change made it cheaper: it writes no rows in the ledger and never starts a cancel (M8, M13) |
-| `BrowserEvent` | The 23 browser events of inventory.md with their details, from the plan of P26 |
+| `BrowserEvent` | The 23 browser events of [inventory.md](../inventory.md#measured-events) with their details |
 
 `ORDER_STEPS` is the map of allowed steps between order states, and `CORRECT_STEPS` the map of the steps that the owner may put back, both from [money-rules.md](../money-rules.md). Each other column with fixed values in [data-model.md](../data-model.md) has a list with the values that stand there.
 
@@ -60,7 +60,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `Package`, `PackageLine` | Package with items and rule; which lines form one package. `PackageLine` also holds the price rule and `items`, the full contents of that copy (dish and pieces), as they were when the package was added. So an old cart and an order keep their own contents. The rule is different: an open cart takes the rule of now at every reading and saves it on its lines, and an order keeps the one it was sold with. Empty in `OrderedPackage` for an order of the old shop | P02 | Same |
 | `CartView` | See below | P12 | Site |
 | `CouponConditions` | Minimum and maximum amount in cents, not with offers, only or not for these dishes and categories, only for these email addresses, at most this number of items, stands alone, times per person, times in total | P02 | P02, P12, P21 |
-| `CartNotes` | What is kept in the cart's `metadata.shop`; see the plan of P02 | P02 | P02, P12, P13 |
+| `CartNotes` | What is kept in the cart's `metadata.shop` | P02 | P02, P12, P13 |
 | `Amounts` | What `calculateAmounts` returns: per line and per VAT rate gross, package, coupon, points, net, base and VAT, and the totals | P02 | Cart, orders, refunds, receipts, reports |
 | `ShopStatus` | Pickup and shop hours, days with other hours, days ahead, minutes of a time and of preparing, ordering on or off (on too for a visitor with the owner's pass), when it opens again as long as that moment has not passed, the server's moment | P13 | Site |
 | `PickupDay`, `PickupTime` | Day with times: free, full, not offered | P13, P16 | Site, dashboard, Telegram |
@@ -77,7 +77,7 @@ Owner: P02, the money group of the foundation. Two files belong to others: `src/
 | `RequestForms`, `RequestInput`, `RequestForStaff` | Fields per form with label and check; what a visitor sends; what staff see | P22 | Site, dashboard, Telegram, emails |
 | `OrderOrigin`, `OrderMeasuring` | Source and detail; statistics (`MeasuringChoice`), marketing, Google's visitor and session number, Algolia's token and clicks | P26 | `place-order`, P26 |
 | `SiteSettings` | The fields of the settings that the site may know, see [store-api.md](store-api.md#settings-for-the-site) | P03 | Site |
-| `Settings.*` | One schema per group of settings, with the start values. The fields are the tables "Every setting" in the plan of P28 and "Settings" in [data-model.md](../data-model.md#settings) | P02 | Medusa, site |
+| `Settings.*` | One schema per group of settings, with the start values. See "Settings" in [data-model.md](../data-model.md#settings) | P02 | Medusa, site |
 | `ShopEvent` | Name and content per event | P02 | Workflows, subscribers |
 | `ContentCodeInput`, `ContentHandle`, `ContentPerson` | `shapes/content-staff.ts`: the hand-over of staff to the content admin | P06 | P03, P06 |
 | `Refusal`, `isProblem`, `Received`, `CodeInput`, `ActionInput` | `shapes/answers.ts`: a refusal with the cart that came with it, how to tell it from an answer, "received", the code of a mail, the key of an action | P06 | Site, browser, every route of store-api.md |

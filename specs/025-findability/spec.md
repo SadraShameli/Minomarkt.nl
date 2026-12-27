@@ -1,6 +1,4 @@
-# Spec: P25 Being Found
-
-**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Part**: P25 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P25 Being Found
 
 This file repeats no rule. Where it is shorter than the overall spec, the overall spec counts.
 
@@ -11,15 +9,6 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 **For Google and AI services:** titles, descriptions, structured data, sitemap, robots file, news feed and a text summary, always from the current content.
 
 **For the owner:** a renamed page, article, dish, package, category or term redirects by itself. Addresses that were not found stand in a list, with one button to make a redirect.
-
-## Its lines from coverage.md
-
-| Line | Where it stands there |
-| --- | --- |
-| FR-058 | Requirements |
-| FR-059 | Requirements |
-| SC-008 | Success criteria |
-| News feed (RSS) of the articles | Other things customers have |
 
 ## Scenarios
 
@@ -62,6 +51,11 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 - The feed of today is empty, because WordPress fills it with posts and not with articles. The inventory asks for the articles, so the new one has them.
 - The shop's name, address or hours change: titles, structured data and `/llms.txt` follow by themselves.
 
-## What this part leaves to others
+## Own code, and why
 
-What pages look like, also the error page (P23); the place of redirects and unknown addresses in Payload (P06); the fields for search title and description (P06 and P10); reading filters in the address (P11); links in old messages with a key (P13, P14, P21, P22); addresses for machines (P02, P17, P18, P22); filling in the redirects of today (P30); Google's menu and products (P27).
+| Own code | Searched | Why not ready |
+| --- | --- | --- |
+| Lookup in the proxy | Next.js guide "Managing redirects at scale"; Payload's website template, which redirects inside the page | The guide expects a fixed file; the template decides too late |
+| Redirect after a rename | "payload redirect rename", "medusa handle redirect": nothing established | |
+| List of unknown addresses | "payload 404 log": nothing | |
+| Structured data | next-seo (refused), SmartCrawl stops with WordPress | The nodes describe this shop |

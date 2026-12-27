@@ -1,6 +1,4 @@
-# Spec P05: Design Base
-
-**Roadmap**: [../001-nextjs-shop/roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [../001-nextjs-shop/spec.md](../001-nextjs-shop/spec.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P05 Design Base
 
 ## What this part does
 
@@ -8,20 +6,11 @@ For customers: every page has the same colours, letters, spacing, header, order 
 
 This part shows data and never fetches it. Its parts get typed values from the page. The one place that joins them to real data is the layout of the site.
 
-## Lines this part must finish
-
-From [coverage.md](../001-nextjs-shop/coverage.md):
-
-- `SC-013`
-- `Footer: Footer`, `Footer: Logos`, `Footer: Nieuwsbrief`, `Footer: Nieuwsbrief titel`, `Footer: Nieuwsbrief beschrijving`, `Footer: Nieuwsbriefformulier tonen`, `Footer: Settings`, `Footer: Show Logo`, `Footer: Show Logos`, `Footer: Show Socials`
-
-It helps with FR-057 (same design, P23), SC-005 (speed of a page) and the line "WhatsApp as a way to contact, in the footer and on Contact" (P23): the link in the footer is made here.
-
 ## Scenarios
 
 ### 1. The same look
 
-1. **Given** a page of the current shop and the same page in the new shop, **When** they are put side by side at 390, 801, 960, 1280 and 1600 pixels wide, and on a low phone, a lying phone, a low computer screen and a standing tablet, **Then** colours, letters, sizes, corners, shadows and spacing look the same to the eye. P23-T036 makes the pictures per page type, and the owner judges them on the list of P23-T037.
+1. **Given** a page of the current shop and the same page in the new shop, **When** they are put side by side at 390, 801, 960, 1280 and 1600 pixels wide, and on a low phone, a lying phone, a low computer screen and a standing tablet, **Then** colours, letters, sizes, corners, shadows and spacing look the same to the eye. The owner judges them.
 2. **Given** any part from shadcn, **When** it is used on a page, **Then** it has the shop's look without extra classes on the page.
 3. **Given** an error, a warning or a button that removes something, **When** it is shown, **Then** no red is used and the state is also clear without colour.
 
@@ -76,6 +65,54 @@ It helps with FR-057 (same design, P23), SC-005 (speed of a page) and the line "
 | Printing a page | Header, dim layer, order bar, messages and footer are not on paper |
 | Four messages and a fifth comes | The oldest one that may leave goes; an error is never pushed out by a normal message |
 
-## Out of this part
+## Theme
 
-Texts and settings of single pages (P23), dish card, price and order window (P11), search panel (P15), cart number (P12), sign-in state (P14), newsletter form (P22), cookie notice and map (P26). The frame has a named place for each.
+| Subject | Rule |
+| --- | --- |
+| Colours | Brown `primary` 50 to 950, `secondary`, `white`, `dark`, as in `assets/styles/abstracts/_colors.scss`. Names that no current screen uses are not taken over. `system-error-100` is a light red and is not taken over (C27) |
+| shadcn names | `background` white, `foreground` 950, `primary` 700, `secondary` 200, `muted` and `accent` 100, `muted-foreground` 900, `border` 200, `input` 700, `ring` 700, `card` and `popover` white, `destructive` **950** instead of shadcn's red |
+| Tailwind's own colours, corners, shadows and text sizes | Switched off (`--color-*: initial` and so on), so a class outside our list gives nothing |
+| Sizes that differ on a phone | One name per size (`p-space-24`, `size-size-52`, `text-19`, `rounded-corner-28`). Below 801 pixels the theme gives the phone value, as `space()`, `size()`, `corner()`, `line()`, `text()` and `below()` do today. The list is the 208 rows of the private theme table |
+| Screens | `desktop` from 801, `navigation` from 1081, `sm` 576, `md` 768, `lg` 992, `xl` 1200, `2xl` 1400, and the named ones: `beside`, `short`, `smallest`, `low`, `lowest`, `narrow`, `tablet`, `upright`, `large-text` |
+| Letters | Gabarito 500 to 800 with the four measured stand-in faces, so nothing jumps when the font arrives. `@font-face` in `fonts.css` with `swap`, from our own address, so every layout can use it; the layout asks early for the Latin file |
+| Vazirmatn | Only the letters of the halal mark, for the menu designs (P24) |
+| Rich text | shadcn Typeset with one preset `typeset-site`, for articles, legal texts and answers |
+| `cn` | Knows the own names of spacing, sizes, corners and text, so two classes of one kind never both stay |
+
+## Colours together
+
+Measured with the WCAG formula on 26 December 2026.
+
+| Letters on ground | Contrast | Use |
+| --- | --- | --- |
+| White on 700, 800, 950 | 6.15, 8.17, 16.03 | Any text |
+| 950 on 200, 900 on 100, 900 on 200, 800 on 200 | 11.11, 8.59, 7.02, 5.66 | Any text |
+| 700 on white, on 50, on 100 | 6.15, 5.73, 5.22 | Any text |
+| 200 on 950, 300 on 950, 950 on 400 | 11.11, 8.40, 5.95 | Any text |
+| **700 on 200, 200 on 700** | 4.26 | Only large text (24 pixels, or 19 pixels bold), lines and the focus ring |
+| **600 on white** | 4.42 | Only large text and pictures |
+| **400 on white** | 2.69 | Never for text or for a sign that must be seen |
+
+Where the current site uses 700 on 200 for small text, the new one uses 800. That difference is on the owner's list below.
+
+## Own code, and why
+
+| Own part | Why nothing ready fits |
+| --- | --- |
+| Panel | A plain `section` with a colour and round lower corners that lies over the next one. shadcn has no page section |
+| Page title that fits | The letters depend on the longest word. CSS has `text-fit` for this, but only Chrome from version 150 knows it; Safari and Firefox do not (MDN's browser data, 26 December 2026). `text-wrap` breaks lines, not letter size. "Fit text" packages measure in the browser and make the page jump. We count letters on the server and let CSS `min()` do the rest, as today |
+| Drawings and their movements | The shop's own pictures |
+| Entrance of parts | Motion's `useInView` sees the part and CSS moves it. Own is only the list of movements and the order in which parts of one view follow each other |
+| When the order bar hides | Looks at forms, buttons and the footer in view; no library knows our page |
+| Tilted message stack, place above the bar | Base UI's stack stays; only its CSS and its lower edge are ours |
+| Picture that follows the menu link | Two pictures sliding past each other in the direction of the link; Carousel knows no direction from a pointer |
+| `use-back-closes.ts` | The back button closes the open window, panel or sheet and keeps the page and its place. Base UI knows Escape and a click beside it, not the history. The hook adds one step with `window.history.pushState`, which Next.js supports, and takes it away when the window closes in another way, so no empty step stays behind. An address that changes while the window is open is kept (`assets/scripts/utils/address.ts`) |
+| `press-guard.ts` | After a button is done, or a window went to its next step, a second press within half a second on the same button or within 24 pixels of the same spot does nothing (`utils/press-guard.ts`). A disabled button does not help: the second press lands on what came in its place |
+| `ShortText` | A text of 2 lines ends at a whole word, and after a whole ingredient when at least 60% of the text stays, without a loose "met" or "en" before the dots (`utils/whole-words.ts`). CSS `line-clamp` cuts in the middle of a word. The whole text stays for a screen reader; without scripts `line-clamp` counts |
+| `unbroken` | A number stays on one line with its word, and "16:00 tot 21:00" stays together (`utils/unbroken.ts`), and so do dates, streets, the phone number and the names that `src/Core/UnbrokenText.php` lists (T036). CSS cannot tell which space this is |
+| `early-presses.tsx` | A press before the scripts are ready is kept and done afterwards, and a form is not sent twice, as `src/Core/early-clicks.js` today (T037) |
+| Three brand icons | lucide has no brand icons any more. `simple-icons` has all but linkedin and twitter, and no logo of Google in its colours. See "Icons" |
+
+The tilted stack is one set of values for messages and for the cookie notice (P26): at most 3 cards behind the front one, their turns, their shift and the spring, from `assets/scripts/card-pile/values.ts`.
+
+The current `card-pile`, `moving-row`, `toast`, `header-bar` focus code, `popover`, `scroll-lock`, `fold` and `gliding-dialog` scripts are **not** rebuilt: Base UI and Embla do that work.

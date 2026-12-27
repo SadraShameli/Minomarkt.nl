@@ -236,7 +236,7 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 
 Never longer than 60 seconds counts as long as Medusa or Payload answers. When one is silent, the last answer stays, so that the pages stay.
 
-The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. The internal addresses of both programs are in [between-parts.md](between-parts.md#internal-addresses).
+The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. The internal addresses of both programs are in [machine-addresses.md](machine-addresses.md#internal-addresses).
 
 ## Cookies and storage
 
@@ -258,7 +258,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `mino_messages` | What changed in the cart at signing in (a coupon that fell away), and the answer to a form that was sent without scripts, so the next page can say it. Never in an address | Until shown, at most 10 minutes; without scripts 5 seconds | Yes | Functional | P14 |
 | `mino_page_<page id>` | Opens a page behind a password | 10 days | No | Functional | P06 |
 | `mino_cookies` | The cookie choice | 1 year | Yes | Functional | P26 |
-| `mino_consent` | The same choice in the old form, while the way back is open. Goes on day 8 | 1 year | Yes | Functional | P26 |
+| `mino_consent` | The choice a visitor made in the old shop. Only read, to take it over once | 1 year | Yes | Functional | P26 |
 | `mino_map` | Allows the map | 1 year | Yes | Marketing | P26 |
 | `mino_analytics_flash` | Counts a sign-in, new account, review or order again after a new page | 2 minutes | Yes | Statistics | P26 |
 | `mino_origin` | Where a visit came from | Session | Yes | Statistics | P26 |
@@ -294,7 +294,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 
 No other storage is used. A private page sets no cookie for measuring.
 
-**Scripts of others.** The checkout loads Mollie's own script `js.mollie.com/v1/mollie.js` for the card fields, only when the customer chooses the card. Its frames belong to Mollie. Nothing that stores a cookie or browser data was found in Mollie's own files on 26 December 2026. P26-T020 checks it once more in Mollie's test mode, and adds what it finds here and to the cookie page before going live. The map, Tag Manager, Clarity, Algolia's clicks and Google customer reviews load only as the cookie choice allows.
+**Scripts of others.** The checkout loads Mollie's own script `js.mollie.com/v1/mollie.js` for the card fields, only when the customer chooses the card. Its frames belong to Mollie. Nothing that stores a cookie or browser data was found in Mollie's own files on 26 December 2026. It is checked once more in Mollie's test mode before going live; what is found comes here and on the cookie page. The map, Tag Manager, Clarity, Algolia's clicks and Google customer reviews load only as the cookie choice allows.
 
 ## Search
 

@@ -1,8 +1,4 @@
-# Spec P02: Money
-
-**Branch**: `nextjs-shop-money` | **Date**: 2026-12-26 | **Waits for**: P01; the exact tasks are in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits)
-
-**Rules**: [spec.md](../001-nextjs-shop/spec.md), [money-rules.md](../001-nextjs-shop/money-rules.md), [workflows.md](../001-nextjs-shop/contracts/workflows.md). This file points to them and changes none.
+# P02 Money
 
 ## What it does
 
@@ -12,36 +8,6 @@ This part is the ground under all others. It has no page of its own.
 - **For staff:** every order has one state with clear steps, a cancel brings the money back or says that it did not, and nobody can go around the rules.
 - **For the owner:** refunds of a part, orders by phone and changes to an order keep the VAT right, and a new VAT rate starts on a chosen day.
 - **For the other parts:** shared types, all tables, one function for amounts, one set of workflows, and the script that sets up every shop.
-
-## Its lines
-
-From [coverage.md](../001-nextjs-shop/coverage.md). The name in the first column is the exact name there.
-
-| Line | Kind | Scenarios here |
-| --- | --- | --- |
-| FR-008 | Requirement | 1, 2, 3, 45 |
-| FR-009 | Requirement | 4 |
-| FR-012 | Requirement | 2, 5, 6, 47 |
-| FR-013 | Requirement | 3, 7 |
-| FR-016 | Requirement | 8 |
-| FR-024 | Requirement | 9 |
-| FR-025 | Requirement | 10, 11, 12, 37, 38, 43 |
-| FR-026 | Requirement | 13, 14, 15, 40, 44 |
-| FR-027 | Requirement | 16, 41 |
-| FR-049 | Requirement | 22, 23, 24, 39, 48 |
-| FR-050 | Requirement | 9, 25, 37, 39, 46 |
-| FR-053 | Requirement | 26, 42, 45 |
-| FR-068 | Requirement | 17 |
-| SC-002 | Success criterion | 1 to 7, [carts.md](carts.md) |
-| SC-006 | Success criterion | 18 |
-| Paying | Live value | 10, 27 |
-| Mollie | Live value | 10, 17 |
-| Order limits | Live value | 28 |
-| VAT | Live value | 1, 26 |
-| Deposit | Live value | 4 |
-| Unpaid orders get "payment expired" when the hold ends, with the mail "Geannuleerd, niet betaald", and are cancelled after their pickup time | Background work | 19, 20 |
-
-It also makes the workflows behind lines that other parts finish, such as the pickup time (P13), the coupon conditions (P12) and the buttons for staff (P16).
 
 ## Scenarios
 
@@ -138,6 +104,108 @@ It also makes the workflows behind lines that other parts finish, such as the pi
 | The clock changes between hold and pickup | Moments are in UTC, days in Dutch time |
 | Deposit set to "included" | Works as today: discounts count on the whole price. The owner decides whether that stays (M10) |
 
-## Outside this part
+## What Medusa does, and what we add
 
-Pages of any kind, texts for customers, the addresses under `/store/shop` and `/admin/shop`, roles and the list of open addresses, sending messages, documents and printing, reports, correcting and expiring points, erasing people, and moving old data.
+| Need | Medusa, used as it is | Ours, and why |
+| --- | --- | --- |
+| Cart, lines, prices | Cart module, `addToCartWorkflow`, `updateLineItemInCartWorkflow`, `deleteLineItemsWorkflow`, `refreshCartItemsWorkflow` | Choices, packages, limits: Medusa has none |
+| If a coupon counts | Promotions with their rules and dates | The amount of every discount (M9, M10) and the use per person (M15) |
+| Order | `completeCartWorkflow`, order module | State, own page key, fixed line amounts |
+| Payment | Payment collection, session, payment, capture, refund | Provider for Mollie, every attempt in an own table (M1) |
+| Refund | `refundPaymentWorkflow` | State at Mollie, division over payments, VAT rows |
+| Cancel | `cancelOrderFulfillmentWorkflow`, `cancelOrderWorkflow` | The order of work around it (M6) |
+| Order change | Medusa's order edit | Discounts, choice stock, difference (M13) |
+| Ready, picked up | Fulfilment with pickup | Preparing, not picked up, delay, move |
+| Stock | Inventory items and reservations | Stock of choices, freeing at the end of a hold |
+| VAT | Tax region, rates, rule per dish | The percentage by date (FR-053) |
+| Locks | Locking Module on Redis | Names and order of the locks |
+| First set-up of a shop | Migration scripts, which `db:migrate` runs once | The content of that script |
+
+## Mollie
+
+`modules/mollie/client.ts` is the only file that imports `@mollie/api-client`.
+
+| Subject | Agreement |
+| --- | --- |
+| Time | The client has no setting for it and tries a 5xx answer three times. So each call races with 10 seconds. After that the result is `no_answer`, never "failed", because the request may still arrive |
+| Keys | `mino-pay:<attempt id>`, `mino-refund:<refund record id>`, `mino-return:<attempt id>:<number of the try>` |
+| Finding back | Each payment and refund has its key in Mollie's `metadata`. Mollie forgets a key after an hour. So before a refund is sent, the provider reads the refunds of that payment and takes the one with the same key. For a payment that stays `creating` longer than 50 minutes the job looks in Mollie's list the same way. A card payment without an answer is never sent again, because its token works once and is not stored: the job looks in the list at once, and when our key is not there the attempt is `failed` |
+| Refund number | The provider adds `{ key: number }` to `refunds` in the data it returns. Medusa stores that as `payment.data`. `sendRefund` reads it from there and fills `refund_record` |
+| Closing | Our step `close-attempt` closes at Mollie itself and writes `canceled` or `replaced`. Medusa throws away what a provider answers to `deletePayment`, so the provider's own closing is only a second safety |
+| Where it may go | `mayLeave` of P01: pretend Mollie in `local`, only a `test_` key in `test` |
+
+**Refund that got no answer.** Medusa blocks the same key for 15 minutes while its row is `pending` (`PENDING_REFUND_RECOVERY_MS`). The job tries again after that. The order shows "requested" in the meantime, without an alert in the first 20 minutes.
+
+## What a payment means
+
+One pure function, `decidePayment`, answers for M3. Input: our attempt, the order's state, what is open, Mollie's payment.
+
+| Payment at Mollie | Order | Answer |
+| --- | --- | --- |
+| Paid, right amount, euro | Waiting or expired | Book, with the alert `late_payment` for a time that is full or impossible. Expired: take place, stock, coupon and points again, over the limit when needed, with an alert |
+| Same, from an older attempt | Waiting or expired | Book this one, close the other |
+| Same | Received, preparing or ready, to be paid in the shop | Cancel the cash payment, book, tell staff not to collect (`paid_online_after_all`). The sale stands already |
+| Same | Not picked up, and never paid | The same, and a new `sale` for what was reversed. The state stays |
+| Paid, right amount | Picked up, paid in the shop | Pay back, tell staff and customer |
+| Paid, amount of an open difference | Any open state | Book on the difference |
+| Paid | Already paid, or an old amount of a replaced attempt | Pay back, tell staff (`payment_sent_back`) and customer (`payment_returned`) |
+| Paid | Cancelled | The same |
+| Paid | Cancel requested, and not paid before | Book it, and write the `sale` when there is none, without confirmation, kitchen receipt or points. The state stays, and `sync-payments` starts the cancel again, which refunds it |
+| Paid, any other difference in amount or currency | Any | Show, do not book (`payment_check`) |
+| Failed, cancelled, expired | Waiting | Mark the attempt; the hold goes on until its end |
+| Open, pending | Any | Nothing |
+| Unknown number | None | Save, answer 200, nothing else |
+
+## Locks
+
+`lib/locks.ts` has `withOrderLock`, `withCartLock` (Medusa's `acquireLockStep` and `releaseLockStep`) and `underSmallLock` (`locking.execute`).
+
+- `acquireLockStep` does not wait unless told to. So every call has `timeout: 30`, `ttl: 120`. A second click waits, reads again, and gets `already_done`.
+- `ownerId` is made inside a `transform`, as Medusa does in `create-payment-session.js`. Outside it, all runs would share one id.
+- No workflow of ours starts another one that locks the same thing, except as a step. As a step Medusa's lock step skips itself; ours does the same, because it is the same step.
+- **Money goes out only after the lock is free.** A workflow that is started from inside a locked one waits for its own lock and fails. So the locked run decides and saves, and answers what must follow; when it has released the lock, the function that started it runs `sendRefund`, `cancel-order` or `finish-cancel`. That holds for `settle-payment`, `change-order`, `hand-over` and `sync-payments`.
+- Small locks: 30 seconds to wait, 10 to hold, renewed by itself.
+
+## Checked against Medusa 2.25.5
+
+Paths are in `@medusajs/core-flows/dist` unless another package is named. "Yes" means that Medusa works this way. "No" means that an earlier text counted on it; the contracts now say the other way, and the tasks follow them.
+
+| Point | Right | Source |
+| --- | --- | --- |
+| A workflow as a step skips its lock | Yes. Its waiting time is 0 without `timeout` | `locking/steps/acquire-lock.js:28`, `33` |
+| Order: VAT, coupons, `afterPromotionsApplied`, amount to pay | Yes | `cart/workflows/refresh-cart-items.js:176`, `207`, `227`, `232` |
+| A changed amount deletes the sessions | Yes | `cart/workflows/refresh-payment-collection.js:89`, `114` |
+| Only the refresh reaches `afterPromotionsApplied` | Yes | Same file |
+| `updateCartPromotionsWorkflow` `validate` can refuse every other start | **No** | `cart/workflows/create-carts.js:226` starts it for every new cart |
+| `updateCartWorkflow` `validate` sees `promo_codes` | **No** | `cart/workflows/update-cart.js:19` takes them out before line 220 |
+| `completeCartWorkflow` lists only `validate` | Yes | `cart/workflows/complete-cart.js:555`, `584`, `599` |
+| `pending_authorization` makes an order without a payment | Yes | `payment/steps/authorize-payment-session.js:38` |
+| Nothing to pay needs no session | Only when Medusa's total is exactly zero | `cart/steps/validate-cart-payments.js:28` |
+| `updatePaymentSession` replaces all data and takes a state | Yes, in the module. The ready step does not pass the state | `payment/dist/services/payment-module.js:198` to `212`; `payment-collection/steps/update-payment-session.js:27` |
+| A waiting session cannot be replaced | Yes | `payment-collection/steps/validate-payment-sessions-deletable.js:35` |
+| `deletePayment` can tell the caller `cannot_close` | **No** | `payment/dist/services/payment-module.js:217` |
+| `processPaymentWorkflow` books once | Yes | `payment/workflows/process-payment.js:120`, `137`; `order/steps/add-order-transaction.js:32` |
+| `refundPaymentWorkflow` has a hook and a key, `refundPaymentsWorkflow` has not | Yes | `payment/workflows/refund-payment.js:139`, `212`; `refund-payments.js:77` |
+| Medusa's own key is the id of its refund row | Yes | `payment/dist/services/payment-module.js:611` |
+| Cancel refunds what is left and hides an error | Yes | `order/workflows/cancel-order.js:107`, `payment/steps/refund-payments.js:16` |
+| Cancel refuses an open fulfilment | Yes | `order/workflows/cancel-order.js:48` |
+| Medusa cancels the old cash payment at a change | **No**: `ids` is passed where the step reads `paymentIds` | `payment-collection/workflows/cancel-payment-collection.js:60`, `payment/steps/cancel-payment.js:13` |
+| A cash payment that is not cancelled can still be recorded later | Yes | `payment/dist/services/payment-module.js:364` |
+| `markPaymentCollectionAsPaid` takes an open difference in cash | Yes, only for a collection that is `not_paid` | `order/workflows/mark-payment-collection-as-paid.js:29` |
+| A session can be replaced after its payment was cancelled | Yes | `payment-collection/steps/validate-payment-sessions-deletable.js:41` |
+| A step that fails undoes the whole workflow around it | Yes | `orchestration/dist/transaction/transaction-orchestrator.js:512` |
+| Cancelling a fulfilment can be undone | **No**: its last step has no undo | `order/workflows/cancel-order-fulfillment.js:261` |
+| Medusa counts a refund as done when Mollie accepts it, and refuses more than what is left by its own sum | Yes | `payment/dist/services/payment-module.js:473`, `payment/workflows/refund-payment.js:32` |
+| A key that is tried again brings its old row back | Yes, so the newest refund can be another one | `payment/dist/services/payment-module.js:585` |
+| A refresh without `force_refresh` makes new VAT lines for the whole cart | **No**, only for the lines passed to it | `cart/workflows/refresh-cart-items.js:172` |
+| VAT lines of an order can be made again | Yes, without `item_ids` for the whole order | `order/workflows/update-tax-lines.js` |
+| A delivered fulfilment can be cancelled | **No**, but `updateFulfillmentWorkflow` takes `delivered_at: null`, and then it can | `fulfillment/dist/services/fulfillment-module-service.js:788`, `types/dist/workflow/fulfillment/update-fulfillment.d.ts` |
+| An order line can be delivered twice | **No**: the second time stops with an error | `order/dist/utils/actions/deliver-item.js:31` |
+| A list from `setPromotionContext` works with the operator `in` | Yes; without a coupon that counts the list is `none`, because an empty one gives invalid SQL (tried in a started Medusa) | `promotion/dist/utils/validations/promotion-rule.js`, `compute-actions/build-promotion-rule-query-filter-from-context.js` |
+| A second reservation on a line breaks a cancel | Yes | `order/workflows/cancel-order-fulfillment.js:87` |
+| Every dish change removes written discounts | Yes | `order/workflows/compute-adjustments-for-preview.js:139` |
+| The confirm updates or makes the payment collection | Yes, with three open cases, see above | `order/workflows/create-or-update-order-payment-collection.js:80` to `104` |
+| A tax provider can look up `vat_rate` | **Not by itself**: providers live in the Tax Module's own container | `tax/dist/services/tax-provider.js:30` |
+| `setTaxLineContext` in three workflows reaches the provider | Yes, as `additional_context` | `tax/steps/get-item-tax-lines.js:43` |
+| `productVariantsUpdated` sees every price change | **No** | `product/workflows/update-products.js:332` writes prices itself |
+| A deposit line can stand without a dish record | **No** | `cart/steps/validate-shipping.js:53`, `tax/dist/services/tax-module-service.js:189`, `198` |

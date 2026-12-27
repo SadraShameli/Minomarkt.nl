@@ -145,7 +145,7 @@ A function that is not used today is still built (C1). This list says with which
 
 The first three stand under "Shop, company", the Brevo two under "Newsletter", the last two in a plugin.
 
-Fields that were filled in by hand inside the plugin Google for WooCommerce, and local stock sent by hand for single dishes, were read from the live shop on 26 December 2026 (lead's task L004): no dish has one and there are no mapping rules, so nothing is lost.
+Fields that were filled in by hand inside the plugin Google for WooCommerce, and local stock sent by hand for single dishes, were read from the live shop on 26 December 2026: no dish has one and there are no mapping rules, so nothing is lost.
 
 ## Background work
 

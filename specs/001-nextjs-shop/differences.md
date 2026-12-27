@@ -192,7 +192,7 @@ This follows from your choice to let Dokploy build the shop, as at your other pr
 
 ## Needs your answer
 
-These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, no second server and nothing that watches the shop from outside, no accounts at Bird and Postcode.eu, the code on GitHub on its own branch, and that Dokploy builds the shop.
+What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, no second server and nothing that watches the shop from outside, no accounts at Bird and Postcode.eu, the code on GitHub on its own branch, and that Dokploy builds the shop.
 
 **What we need from you:**
 
@@ -203,7 +203,7 @@ These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give),
 
 **What waits for your word, each at its moment:**
 
-1. The test round at the end, on your PC and Mac.
+1. The test round at the end.
 2. A copy of the live data for the rehearsals.
 3. Connecting Google once more, only when Google refuses today's connection in the rehearsal.
 4. Working on the server and with DNS.
