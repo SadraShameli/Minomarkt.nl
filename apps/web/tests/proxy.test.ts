@@ -575,6 +575,10 @@ describe('the language in an address', () => {
         ['/EN/menu/', '/en/menu/'],
         ['/tr/yemek/kapsalon?a=1', '/tr/yemek/kapsalon/?a=1'],
         ['/PL/koszyk', '/pl/koszyk/'],
+        ['/en/Dish/kapsalon/', '/en/dish/kapsalon/'],
+        ['/pl/Koszyk', '/pl/koszyk/'],
+        ['/tr/HESAP/SIPARISLERIM/?a=B', '/tr/hesap/siparislerim/?a=B'],
+        ['/Winkelmandje/', '/winkelmandje/'],
     ])('is written in one way: %s', async (path, target) => {
         const response = await ask(path);
         expect(response.status).toBe(308);
@@ -583,6 +587,7 @@ describe('the language in an address', () => {
 
     it.each([
         ['/pl/cart/', 'pl'],
+        ['/pl/Cart/', 'pl'],
         ['/pl/warenkorb', 'pl'],
         ['/pl/gerecht/kapsalon/', 'pl'],
         ['/de/dish/kapsalon/', 'de'],
