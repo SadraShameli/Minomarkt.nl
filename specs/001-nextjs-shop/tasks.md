@@ -13,7 +13,6 @@ Only what is still to do. What is done stands in the git history. Nothing here i
 
 ## Before the test round
 
-- [ ] Take out the code that only served a way back (C60): writing the old cookie `mino_consent` and its line in the cookie list (reading it once stays); `old_customer_number` of `privacy_request` in `erase-person.ts`, the model and the migration; the sentence in `admin/i18n/customers.ts` that sends the owner to a kept copy of the old shop, with what fills it; the command `search forget-compounds`.
 - [ ] Lay the privacy page next to what the code really calls: every service, period and country, "je" everywhere.
 
 ## The test round
