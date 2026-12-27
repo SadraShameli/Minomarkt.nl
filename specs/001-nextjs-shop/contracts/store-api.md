@@ -241,6 +241,22 @@ A dish page and a package page take everything from `Menu`, also the related one
 
 **The upper limit is 1 hour, as long as Medusa or Payload answers.** It only matters when the message of a change was lost and nobody visited in between. The first visitor after such an hour waits for the renewal, for at most 2 seconds per answer. When Medusa or Payload is silent, the last answer stays, however old, so that the pages stay. The list of addresses follows the same limit, and an unknown address always asks again.
 
+### Pages kept whole
+
+This needs `cacheComponents`. A page is either kept whole or made for one visit; no page is sent as a frame with a hole. A kept page holds nothing of a visitor: the browser asks for the cart, the name, saved dishes and the cookie choice.
+
+| Pages | Made |
+| --- | --- |
+| Home, a dish, a package, an article, and pages of texts whose parts read no query, cookie or header | At the first visit in a language, whole before the first byte, so an unknown address answers 404. Then given from memory |
+| Category, tag, diet, allergen, ingredient, all packages, search, cart, checkout, account, order, links from a mail, previews, the menu designs and the content admin | For every visit |
+| Every address with a query, also one from an ad | For every visit. Next.js writes the address of the first visitor in the page, so a kept page may only come from an address without a query |
+
+- **Age.** A kept page follows the table above: the names of everything it read clear it, after 60 seconds it is renewed behind the visitor, and after 1 hour the next visitor waits.
+- **Not complete, not kept.** When the header, the footer or the reviews miss an answer, the page is made for this visit only, and the next visit tries again.
+- **The build has no data.** It makes every page once for the language `-`, which no address reaches, and stops there. After a start the memory is empty.
+- **The status.** Next.js sends 200 before a page that is made in parts, so a 404 or a redirect would come too late. `proxy.ts` therefore adds `MinoPerVisit` to the name of the browser for every page that is not kept, and `htmlLimitedBots` in `next.config.ts` makes Next.js finish the start of such a page first.
+- **A page that is left** is emptied by the `template.tsx` of its folder. Every folder below which pages follow each other has one. Nothing typed, opened or private stays in the document.
+
 | What may lag                                           | Why that is safe                                                                                               |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | Ordering on or off on buttons                          | The checkout asks the status afresh, and `place-order` reads the setting again and refuses with `ordering_off` |
