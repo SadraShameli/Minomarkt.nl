@@ -205,10 +205,28 @@ describe('a file', () => {
             show('/cijfers?bestand=repfile_1');
             await screen.findByText(`files.states.${state}`);
             expect(
-                screen.queryAllByRole('link', { name: 'files.download' }),
+                screen.queryAllByRole('button', { name: 'files.download' }),
             ).toHaveLength(state === 'ready' ? 1 : 0);
         },
     );
+
+    it('of the background is fetched by the page itself', async () => {
+        known.askShop.mockImplementation(async (address) => ({
+            answer: address.includes('/file?id=') ? { state: 'ready' } : VIEW,
+            isDone: true,
+        }));
+        known.fetch.mockResolvedValue(new Response(null, { status: 404 }));
+        show('/cijfers?bestand=repfile_1');
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'files.download' }),
+        );
+        await waitFor(() => {
+            expect(known.fetch).toHaveBeenCalledWith(
+                '/admin/shop/figures/file?download=1&id=repfile_1',
+                { credentials: 'include' },
+            );
+        });
+    });
 
     it('of the background can be gone', async () => {
         known.askShop.mockImplementation(async (address) =>

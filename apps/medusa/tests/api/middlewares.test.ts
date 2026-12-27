@@ -275,17 +275,19 @@ describe('staff', () => {
         expect(passed).toBe(true);
     });
 
-    it('does and logs nothing for a page of somebody else', async () => {
-        const address = '/admin/shop/settings/points';
-        const { error, passed } = await ask('GET', address, {
-            auth: STAFF,
-            pageOf: 'staff_other',
-        });
-        expect(passed).toBe(false);
-        expect(answerTo(error).response.status).toHaveBeenCalledWith(401);
-        expect(doubles.requireStaff).not.toHaveBeenCalled();
-        expect(doubles.writeRefused).not.toHaveBeenCalled();
-    });
+    it.each(['/admin/shop/settings/points', '/admin/product-tags'])(
+        'does and logs nothing at %s for a page of somebody else',
+        async (address) => {
+            const { error, passed } = await ask('GET', address, {
+                auth: STAFF,
+                pageOf: 'staff_other',
+            });
+            expect(passed).toBe(false);
+            expect(answerTo(error).response.status).toHaveBeenCalledWith(401);
+            expect(doubles.requireStaff).not.toHaveBeenCalled();
+            expect(doubles.writeRefused).not.toHaveBeenCalled();
+        },
+    );
 
     it('refuses an address of the owner', async () => {
         const { error, passed } = await ask('GET', '/admin/api-keys', {

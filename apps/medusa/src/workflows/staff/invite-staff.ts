@@ -1,4 +1,3 @@
-import type { InviteDTO } from '@medusajs/framework/types';
 import {
     createStep,
     createWorkflow,
@@ -19,6 +18,7 @@ import { inviteMailKey } from '~/modules/staff/invite-key';
 import { logAction } from '~/workflows/access/log-action';
 import { queueMessage } from '~/workflows/messages/queue-message';
 
+import { type InviteLink, makeInviteLinkStep } from './invite-link';
 import { saveNumbersStep } from './save-staff';
 import type { NewStaff } from './staff-input';
 import {
@@ -39,22 +39,15 @@ interface Invited {
     readonly name: string;
 }
 
-export function inviteAddress(token: string): string {
-    return `/invite?${new URLSearchParams({ token })}`;
-}
-
-export function inviteMessage(
-    { email, id, name }: Invited,
-    invite: Pick<InviteDTO, 'expires_at' | 'id' | 'token'>,
-) {
-    const expiresAt = new Date(invite.expires_at).toISOString();
+export function inviteMessage({ email, id, name }: Invited, link: InviteLink) {
+    const expiresAt = new Date(link.expires_at).toISOString();
     return {
-        key: inviteMailKey(invite),
+        key: inviteMailKey(link),
         kind: MessageKind.StaffInvite,
         receiver: email,
         subject: { id, type: 'staff_member' },
         values: {
-            address: inviteAddress(invite.token),
+            address: link.address,
             expiresAt,
             firstName: firstNameOf(name),
         },
@@ -96,35 +89,28 @@ export const inviteStaff = createWorkflow(
                     invites: [{ email }],
                 })),
             });
-            return { invites, member };
+            return { link: makeInviteLinkStep(invites), member };
         });
         const work = transform(
             { input, made },
-            ({ input: { channel, key, person, wanted }, made: given }) => {
-                const [invite] = given.invites;
-                if (!invite) {
-                    throw new Error('Medusa gave no invitation back');
-                }
-                return {
-                    address: inviteAddress(invite.token),
-                    line: {
-                        action: StaffAction.StaffChange,
-                        channel,
-                        details: { role: wanted.role, work: 'invite' },
-                        key,
-                        person: actorOf(person),
-                        result: ActionResult.Done,
-                        subject: given.member.id,
-                    },
-                    message: inviteMessage(given.member, invite),
-                };
-            },
+            ({ input: { channel, key, person, wanted }, made: given }) => ({
+                line: {
+                    action: StaffAction.StaffChange,
+                    channel,
+                    details: { role: wanted.role, work: 'invite' },
+                    key,
+                    person: actorOf(person),
+                    result: ActionResult.Done,
+                    subject: given.member.id,
+                },
+                message: inviteMessage(given.member, given.link),
+            }),
         );
         queueMessage(work.message);
         logAction(work.line);
         return new WorkflowResponse(
-            transform({ made, work }, (done) => ({
-                address: done.work.address,
+            transform({ made }, (done) => ({
+                address: done.made.link.address,
                 staffId: done.made.member.id,
             })),
         );

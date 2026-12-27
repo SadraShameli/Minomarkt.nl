@@ -77,7 +77,21 @@ describe('the actions above the list of dishes', () => {
     it('are only for the owner', async () => {
         await show('staff');
         await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
-        expect(screen.queryByRole('link', { name: 'export' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'export' })).toBeNull();
+    });
+
+    it('download all dishes', async () => {
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue();
+        vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:invented');
+        const asked = await show();
+        fireEvent.click(await screen.findByRole('button', { name: 'export' }));
+        await waitFor(() =>
+            expect(asked).toContainEqual({
+                address: '/admin/shop/dishes/export',
+                body: null,
+                method: 'GET',
+            }),
+        );
     });
 
     it('make a dish and open it', async () => {

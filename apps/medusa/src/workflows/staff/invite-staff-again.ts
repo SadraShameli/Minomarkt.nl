@@ -23,7 +23,8 @@ import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '~/workflows/access/log-action';
 import { queueMessage } from '~/workflows/messages/queue-message';
 
-import { inviteAddress, inviteMessage } from './invite-staff';
+import { makeInviteLinkStep } from './invite-link';
+import { inviteMessage } from './invite-staff';
 import { requireMember, type StaffAct, withStaffLock } from './staff-rules';
 
 export interface InviteStaffAgainInput extends StaffAct {
@@ -57,7 +58,7 @@ const readInvitedStep = createStep(
 export const inviteStaffAgain = createWorkflow(
     'invite-staff-again',
     (input: WorkflowData<InviteStaffAgainInput>) => {
-        const { invites, member } = withStaffLock(() => {
+        const { link, member } = withStaffLock(() => {
             const found = readInvitedStep(input);
             const refreshed = when(
                 'invitation-exists',
@@ -82,43 +83,38 @@ export const inviteStaffAgain = createWorkflow(
                 }),
             );
             return {
-                invites: transform(
-                    { made, refreshed },
-                    (given) => given.refreshed ?? given.made ?? [],
+                link: makeInviteLinkStep(
+                    transform(
+                        { made, refreshed },
+                        (given) => given.refreshed ?? given.made ?? [],
+                    ),
                 ),
                 member: found.member,
             };
         });
         const work = transform(
-            { input, invites, member },
+            { input, link, member },
             ({
                 input: { channel, key, person, staffId },
-                invites: given,
+                link: made,
                 member: invited,
-            }) => {
-                const [invite] = given;
-                if (!invite) {
-                    throw new Error('Medusa gave no invitation back');
-                }
-                return {
-                    address: inviteAddress(invite.token),
-                    line: {
-                        action: StaffAction.StaffChange,
-                        channel,
-                        details: { work: 'invite_again' },
-                        key,
-                        person: actorOf(person),
-                        result: ActionResult.Done,
-                        subject: staffId,
-                    },
-                    message: inviteMessage(invited, invite),
-                };
-            },
+            }) => ({
+                line: {
+                    action: StaffAction.StaffChange,
+                    channel,
+                    details: { work: 'invite_again' },
+                    key,
+                    person: actorOf(person),
+                    result: ActionResult.Done,
+                    subject: staffId,
+                },
+                message: inviteMessage(invited, made),
+            }),
         );
         queueMessage(work.message);
         logAction(work.line);
         return new WorkflowResponse(
-            transform({ work }, ({ work: { address } }) => ({ address })),
+            transform({ link }, ({ link: { address } }) => ({ address })),
         );
     },
 );

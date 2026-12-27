@@ -18,9 +18,9 @@ import { findMember } from '~/modules/staff/access/staff-person';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import { resetSecondStep } from '~/workflows/access/reset-second-step';
+import { makeInviteLink } from '~/workflows/staff/invite-link';
 
 const SIGN_IN = '/app/login';
-const INVITATION = '/app/invite';
 
 export const NewOwner = z.object({
     email: z.string().trim().toLowerCase().max(LONGEST_EMAIL).pipe(z.email()),
@@ -42,12 +42,8 @@ export interface OwnerLink {
     readonly work: OwnerWork;
 }
 
-function linkTo(path: string, token?: string): string {
-    const link = new URL(path, readEnvironment().DASHBOARD_ADDRESS);
-    if (token !== undefined) {
-        link.searchParams.set('token', token);
-    }
-    return link.href;
+function linkTo(path: string): string {
+    return new URL(path, readEnvironment().DASHBOARD_ADDRESS).href;
 }
 
 async function listOwners(scope: MedusaContainer) {
@@ -80,10 +76,8 @@ async function invite(
     if (!invitation) {
         throw new Error('Medusa made no invitation.');
     }
-    return {
-        link: linkTo(INVITATION, invitation.token),
-        work: OwnerWork.Invited,
-    };
+    const { link } = await makeInviteLink(scope, invitation);
+    return { link: linkTo(`/app${link.address}`), work: OwnerWork.Invited };
 }
 
 async function saveOwner(

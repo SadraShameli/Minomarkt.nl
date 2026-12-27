@@ -210,7 +210,7 @@ export function Days({ onOpen }: BoardTabProps) {
             <OldContent query={query} />
             {isError && data === undefined && <NotRead query={query} />}
             {data === undefined && !isError && (
-                <div aria-label={t('days.wait')} role="status">
+                <div aria-busy>
                     <Skeleton className="h-40 w-full" />
                 </div>
             )}

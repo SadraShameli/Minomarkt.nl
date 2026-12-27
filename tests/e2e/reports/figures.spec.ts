@@ -167,14 +167,16 @@ test('scenario 15: only the person who asked gets the file with all orders', asy
     await form.getByLabel('Van', { exact: true }).fill(`${year - 1}-01-01`);
     await form.getByLabel('Tot en met').fill(`${year}-12-31`);
     await form.getByRole('button', { name: 'Bestellingen downloaden' }).click();
-    const link = ownerPage.getByRole('link', { name: 'Downloaden' });
-    await expect(link).toBeVisible({ timeout: BACKGROUND_TIME });
-    const address = (await link.getAttribute('href')) ?? '';
-    const file = await ownerPage.request.get(address);
-    const isWhole = (await file.text()).includes('Nummer;Geplaatst op');
+    await expect(
+        ownerPage.getByRole('button', { exact: true, name: 'Downloaden' }),
+    ).toBeVisible({ timeout: BACKGROUND_TIME });
+    const { text } = await downloadText(ownerPage, 'Downloaden');
+    const isWhole = text.includes('Nummer;Geplaatst op');
     expect(isWhole, 'the file has its heading').toBe(true);
+    const id = new URL(ownerPage.url()).searchParams.get('bestand');
+    const address = `${FIGURES}/file?id=${id}&download=1`;
+    expect((await ownerPage.request.get(address)).status()).toBe(200);
     expect((await staffPage.request.get(address)).status()).toBe(404);
-    const id = new URL(address, 'https://example.test').searchParams.get('id');
     await inDatabase(
         (sql) => sql`update "report_file"
             set "ends_at" = now() - interval '1 second' where "id" = ${id}`,

@@ -3,7 +3,9 @@ import { PaperLayout } from '@minomarkt/shared/values/order';
 import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { PairedStation, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 
 import { PaperSelect } from './receipt-preview';
@@ -23,6 +25,7 @@ function StationKey({ paired }: { readonly paired: PairedStation }) {
     const keyId = useId();
     const [isShown, setIsShown] = useState(false);
     const [copied, setCopied] = useState<Copied>(Copied.No);
+    useLeaveQuestion(copied !== Copied.Yes);
 
     async function copy(): Promise<void> {
         try {
@@ -42,6 +45,7 @@ function StationKey({ paired }: { readonly paired: PairedStation }) {
             <Label htmlFor={keyId}>{t('pair.stationKey')}</Label>
             <Input
                 id={keyId}
+                onCopy={isShown ? () => setCopied(Copied.Yes) : undefined}
                 onFocus={({ target }) => target.select()}
                 readOnly
                 type={isShown ? 'text' : 'password'}
@@ -96,12 +100,6 @@ export function PairDrawer({
         }
     }
 
-    function keepKey(event: Event): void {
-        if (paired !== null) {
-            event.preventDefault();
-        }
-    }
-
     function change(opens: boolean): void {
         setIsOpen(opens);
         if (!opens) {
@@ -110,17 +108,13 @@ export function PairDrawer({
     }
 
     return (
-        <Drawer onOpenChange={change} open={isOpen}>
+        <AskingWindow onOpenChange={change} open={isOpen}>
             <Drawer.Trigger asChild>
                 <Button size="small" variant="secondary">
                     {t('pair.title')}
                 </Button>
             </Drawer.Trigger>
-            <Drawer.Content
-                aria-describedby={undefined}
-                onEscapeKeyDown={keepKey}
-                onInteractOutside={keepKey}
-            >
+            <Drawer.Content aria-describedby={undefined}>
                 <Drawer.Header>
                     <Drawer.Title>{t('pair.title')}</Drawer.Title>
                 </Drawer.Header>
@@ -165,6 +159,6 @@ export function PairDrawer({
                     )}
                 </Drawer.Footer>
             </Drawer.Content>
-        </Drawer>
+        </AskingWindow>
     );
 }

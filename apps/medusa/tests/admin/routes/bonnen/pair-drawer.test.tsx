@@ -1,13 +1,18 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { typedForms } from '~/admin/components/access/typed-forms';
 import { PairDrawer } from '~/admin/routes/bonnen/pair-drawer';
 
 const KEY = 'a'.repeat(64);
-const { run } = vi.hoisted(() => ({ run: vi.fn() }));
+const { askQuestion, run } = vi.hoisted(() => ({
+    askQuestion: vi.fn(),
+    run: vi.fn(),
+}));
 const writeText = vi.fn();
 const onPaired = vi.fn(async () => undefined);
 
+vi.mock('~/admin/components/access/ask-question', () => ({ askQuestion }));
 vi.mock('~/admin/components/access/use-confirmed-action', () => ({
     useConfirmedAction: () => ({ isRunning: false, run }),
 }));
@@ -15,11 +20,17 @@ vi.mock('~/admin/components/access/use-confirmed-action', () => ({
 beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal('navigator', { clipboard: { writeText } });
+    writeText.mockResolvedValue(undefined);
+    askQuestion.mockResolvedValue(true);
     run.mockResolvedValue({
         answer: { key: KEY, station: { id: 'station_1', name: 'Keuken' } },
         isDone: true,
     });
 });
+
+function pressClose(): void {
+    fireEvent.click(screen.getByRole('button', { name: 'pair.close' }));
+}
 
 async function pair(): Promise<HTMLInputElement> {
     render(<PairDrawer onPaired={onPaired} />);
@@ -58,15 +69,51 @@ describe('pairing a station', () => {
         expect(key.type).toBe('text');
     });
 
-    it('keeps the key on the screen when Escape is pressed', async () => {
+    it.each([
+        [
+            'Escape',
+            (key: HTMLElement) => fireEvent.keyDown(key, { key: 'Escape' }),
+        ],
+        ['the button', pressClose],
+    ])('asks before %s takes a key away', async (_name, leave) => {
+        askQuestion.mockResolvedValue(false);
         const key = await pair();
-        fireEvent.keyDown(key, { key: 'Escape' });
+        expect(typedForms.isAny()).toBe(true);
+        leave(key);
+        await waitFor(() => expect(askQuestion).toHaveBeenCalledOnce());
         expect(screen.getByLabelText('pair.stationKey')).toBe(key);
+    });
+
+    it.each([
+        [
+            'with the button',
+            () =>
+                fireEvent.click(
+                    screen.getByRole('button', { name: 'pair.copy' }),
+                ),
+        ],
+        [
+            'by hand',
+            (key: HTMLElement) => {
+                fireEvent.click(
+                    screen.getByRole('button', { name: 'pair.revealKey' }),
+                );
+                fireEvent.copy(key);
+            },
+        ],
+    ])('asks nothing after the key was copied %s', async (_name, copy) => {
+        copy(await pair());
+        await waitFor(() => expect(typedForms.isAny()).toBe(false));
+        pressClose();
+        await waitFor(() => {
+            expect(screen.queryByLabelText('pair.stationKey')).toBeNull();
+        });
+        expect(askQuestion).not.toHaveBeenCalled();
     });
 
     it('forgets the key when it is closed', async () => {
         await pair();
-        fireEvent.click(screen.getByRole('button', { name: 'pair.close' }));
+        pressClose();
         await waitFor(() => {
             expect(screen.queryByLabelText('pair.stationKey')).toBeNull();
         });

@@ -9,7 +9,7 @@ import * as z from 'zod';
 
 import { throwUnauthorized } from '~/lib/session';
 import { linkInvitedStaff } from '~/workflows/staff/link-invited-staff';
-import { findInvitedAddress } from '~/workflows/staff/open-invitation';
+import { findOwnInvitation } from '~/workflows/staff/open-invitation';
 
 const Invitation = z.object({ token: z.string().min(1) });
 
@@ -24,24 +24,24 @@ export async function POST(
     }: AuthenticatedMedusaRequest<HttpTypes.AdminAcceptInvite>,
     response: MedusaResponse,
 ): Promise<void> {
-    const invitation = Invitation.safeParse(filterableFields);
-    if (auth.actor_id || !invitation.success) {
+    const asked = Invitation.safeParse(filterableFields);
+    if (auth.actor_id || !asked.success) {
         return throwUnauthorized();
     }
-    const email = await findInvitedAddress(
+    const invitation = await findOwnInvitation(
         scope,
-        invitation.data.token,
+        asked.data.token,
         auth.auth_identity_id,
     ).catch(throwUnauthorized);
-    if (email === null) {
+    if (invitation === null) {
         return throwUnauthorized();
     }
     const { result } = await acceptInviteWorkflow(scope)
         .run({
             input: {
                 auth_identity_id: auth.auth_identity_id,
-                invite_token: invitation.data.token,
-                user: { ...validatedBody, email },
+                invite_token: invitation.token,
+                user: { ...validatedBody, email: invitation.email },
             },
         })
         .catch(throwUnauthorized);

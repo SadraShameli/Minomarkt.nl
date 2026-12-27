@@ -1,9 +1,10 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
-import { Button, Container, Heading, Text } from '@medusajs/ui';
+import { Container, Heading, Text } from '@medusajs/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
+import { FileButton } from '~/admin/components/file-button';
 import { LogFilters } from '~/admin/components/log/log-filters';
 import { LogTable } from '~/admin/components/log/log-table';
 import {
@@ -44,11 +45,9 @@ function Log() {
         <Container className="flex flex-col gap-y-6">
             <div className="flex items-center justify-between">
                 <Heading>{t('log.title')}</Heading>
-                <Button asChild variant="secondary">
-                    <a download href={`${LOG}/file?${file}`}>
-                        {t('log.download')}
-                    </a>
-                </Button>
+                <FileButton address={`${LOG}/file?${file}`} name="logboek.csv">
+                    {t('log.download')}
+                </FileButton>
             </div>
             <LogFilters
                 onChange={change}

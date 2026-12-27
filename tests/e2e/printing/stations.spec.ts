@@ -22,6 +22,11 @@ test('the owner pairs a station, sees its key once and withdraws it (scenarios 1
     await expect(key).toHaveValue(/^[a-f0-9]{64}$/);
     const secret = await key.inputValue();
     await drawer.getByRole('button', { name: 'Sluiten' }).click();
+    const question = ownerPage.getByRole('alertdialog');
+    await question.getByRole('button', { name: 'Hier blijven' }).click();
+    await expect(key).toHaveValue(secret);
+    await drawer.getByRole('button', { name: 'Sluiten' }).click();
+    await question.getByRole('button', { name: 'Sluiten' }).click();
     await pair.click();
     await expect(drawer.getByLabel('Naam van deze printer')).toBeVisible();
     expect(await ownerPage.content()).not.toContain(secret);

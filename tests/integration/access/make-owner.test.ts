@@ -33,6 +33,7 @@ describe('the first owner', () => {
             expect(work).toBe(OwnerWork.Invited);
             expect(new URL(link).searchParams.get('token')).toBeTruthy();
         }
+        expect(second.link).not.toBe(first.link);
         expect(await staff.listStaffMembers({ role: Role.Owner })).toEqual([
             expect.objectContaining({ ...OWNER, on: true, user_id: null }),
         ]);

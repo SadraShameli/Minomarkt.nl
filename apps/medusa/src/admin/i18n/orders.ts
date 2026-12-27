@@ -60,7 +60,6 @@ export const orders = {
         shownLabel: 'Welke bestellingen',
         filterLabel: 'Filter',
         newOrders: 'Nieuw: {{numbers}}',
-        wait: 'We laden de bestellingen.',
         paidWith: 'Betaald via {{method}}',
         toCollect: 'Nog te ontvangen {{amount}}',
         placesFree: '{{free}} van de {{maximum}} plaatsen vrij',
@@ -126,7 +125,6 @@ export const orders = {
             'Een afhaalmoment duurt {{minutes}} minuten. Er passen {{places}} bestellingen in.',
         settingsWhere: 'De eigenaar wijzigt dit bij Instellingen.',
         toldNote: 'Klant ingelicht over de gesloten afhaaldag.',
-        wait: 'We laden de afhaaldagen.',
         wasClosed: 'De dag is gesloten voor afhalen.',
         wasReopened: 'De sluiting is opgeheven.',
         wasReopenedClosed:

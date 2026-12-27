@@ -108,6 +108,7 @@ export async function lookAtAccountLink(
         }
         case LinkKind.Newsletter:
         case LinkKind.ShopMailbox:
+        case LinkKind.StaffInvite:
         case LinkKind.StockAlert: {
             return throwProblem(ProblemCode.LinkUnknown, {});
         }

@@ -86,7 +86,11 @@ function PriceNow({ items, price }: PricedValues) {
         return <Text size="small">{t('packages.price.noAmount')}</Text>;
     }
     if (settled !== chosen || (data === undefined && !isError)) {
-        return <Text size="small">{t('packages.price.wait')}</Text>;
+        return (
+            <Text aria-live="off" size="small">
+                {t('packages.price.wait')}
+            </Text>
+        );
     }
     if (data === undefined) {
         return <NotRead failed={t('packages.price.failed')} query={dishes} />;

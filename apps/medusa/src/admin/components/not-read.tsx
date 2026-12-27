@@ -22,8 +22,9 @@ export function NotRead({
     const isFailed = isError || isAsking;
     return (
         <div
+            aria-busy={!isFailed}
             className={clx('flex flex-col items-start gap-y-4', className)}
-            role={isFailed ? 'alert' : 'status'}
+            role={isFailed ? 'alert' : undefined}
         >
             <Text size="small">
                 {isFailed ? (failed ?? t('reading.failed')) : t('reading.wait')}

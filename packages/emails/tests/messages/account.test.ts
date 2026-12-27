@@ -2,7 +2,6 @@ import { MESSAGES } from '@minomarkt/emails/registry';
 import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
 import {
     LINK_MINUTES,
-    STAFF_INVITE_MINUTES,
     STAFF_PASSWORD_MINUTES,
     validityText,
 } from '@minomarkt/shared/link-validity';
@@ -30,7 +29,7 @@ describe('mails about an account', () => {
     });
 
     it.each([
-        [MessageKind.StaffInvite, STAFF_INVITE_MINUTES],
+        [MessageKind.StaffInvite, LINK_MINUTES[LinkKind.StaffInvite]],
         [MessageKind.StaffPasswordReset, STAFF_PASSWORD_MINUTES],
     ])('%s says how long its link lives', async (kind, minutes) => {
         const { text } = await writtenMail(kind);

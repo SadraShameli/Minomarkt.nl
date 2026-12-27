@@ -9,6 +9,7 @@ import {
 } from '../access/own-staff.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore } from '../fixtures/store.ts';
+import { downloadText } from '../reports/report-page.ts';
 import { type SignedIn, signInAs } from './settings-page.ts';
 
 const LOG = '/admin/shop/log';
@@ -109,13 +110,9 @@ test.describe('the log', () => {
         await page.goto(dashboard('/app/settings/medewerkers'));
         await expect(page.getByText(person.email)).toBeVisible();
         await openLog(page, { person: person.id });
-        const link = page.getByRole('link', { name: 'Downloaden' });
-        const address = (await link.getAttribute('href')) ?? '';
-        const file = await page.request.get(dashboard(address));
-        expect(file.headers()['content-disposition']).toMatch(
-            /filename="logboek-\d{4}-\d{2}-\d{2}\.csv"/,
-        );
-        const [, ...lines] = (await file.text()).trim().split(/\r?\n/);
+        const { name, text } = await downloadText(page, 'Downloaden');
+        expect(name).toMatch(/^logboek-\d{4}-\d{2}-\d{2}\.csv$/);
+        const [, ...lines] = text.trim().split(/\r?\n/);
         expect(lines.length).toBeGreaterThan(0);
         for (const line of lines) {
             expect(line).toContain(person.name);

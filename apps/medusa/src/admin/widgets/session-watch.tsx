@@ -14,9 +14,7 @@ const EVENTS = ['focus', 'pageshow', 'popstate'] as const;
 
 async function readStaffId(): Promise<string | null | undefined> {
     try {
-        const answer = await fetch('/admin/shop/me', {
-            credentials: 'include',
-        });
+        const answer = await pagePerson.askWithoutName('/admin/shop/me');
         if (answer.status === UNAUTHORIZED) {
             return null;
         }

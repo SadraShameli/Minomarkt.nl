@@ -101,7 +101,7 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 10. **Given** a wrong or withdrawn key, **When** the connector calls, **Then** it gets 401 and learns nothing.
 11. **Given** two stations, **When** one asks for work, **Then** it never sees a job of the other.
 12. **Given** a paired station whose program is brought up to date, **When** it starts, **Then** it prints without pairing again.
-13. **Given** the owner, **When** they pair a station with a name and paper and confirm, **Then** the station number and key are shown once. The name has at most 80 characters. The key is hidden behind dots with "Sleutel tonen", "Sleutel verbergen" and "Sleutel kopiëren"; when copying fails the page says to copy it by hand. After closing, the key can never be seen again.
+13. **Given** the owner, **When** they pair a station with a name and paper and confirm, **Then** the station number and key are shown once. The name has at most 80 characters. The key is hidden behind dots with "Sleutel tonen", "Sleutel verbergen" and "Sleutel kopiëren"; when copying fails the page says to copy it by hand. While the key is not copied, closing the window or leaving the page asks first. After closing, the key can never be seen again.
 14. **Given** a lost computer, **When** the owner withdraws the station and confirms, **Then** its key stops at once. If it was the default, there is no default any more and automatic release stops.
 15. **Given** another default paper, **When** the owner chooses it, **Then** only stations with that paper can be the default, and the old choice is cleared.
 16. **Given** no printer, **When** staff press "Testbon / PDF", **Then** a test receipt opens in the browser on the default paper with "Bonprinter werkt."

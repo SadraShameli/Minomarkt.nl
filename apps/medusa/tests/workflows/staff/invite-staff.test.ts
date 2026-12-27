@@ -1,4 +1,4 @@
-import { Role } from '@minomarkt/shared/values/people';
+import { LinkKind, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { linkLostInvitations } from '~/jobs/invitations';
@@ -45,7 +45,7 @@ const INVITE = {
     email: NEW,
     expires_at: '2030-01-09T12:00:00.000Z',
     id: 'invite_1',
-    token: 'invented-token',
+    token: 'head.content.signature',
 };
 
 let shop: PretendStaff;
@@ -76,7 +76,7 @@ beforeEach(() => {
     ]);
     flows.createInvites.mockResolvedValue([INVITE]);
     flows.refreshInvites.mockResolvedValue([
-        { ...INVITE, token: 'newer-token' },
+        { ...INVITE, token: 'head.newer.signature' },
     ]);
 });
 
@@ -89,13 +89,19 @@ describe('inviting staff', () => {
             user_id: null,
         });
         expect(shop.accounts).toHaveLength(1);
-        expect(result.address).toBe('/invite?token=invented-token');
+        const [link] = shop.links;
+        expect(link).toMatchObject({
+            kind: LinkKind.StaffInvite,
+            subject: INVITE.id,
+        });
+        const address = `/invite?token=head.content.${String(link?.code)}`;
+        expect(result.address).toBe(address);
         expect(flows.queueMessage).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
                 kind: 'staff_invite',
                 receiver: NEW,
                 values: {
-                    address: '/invite?token=invented-token',
+                    address,
                     expiresAt: INVITE.expires_at,
                     firstName: 'New',
                 },
@@ -124,10 +130,21 @@ describe('inviting staff', () => {
             memberRow('staff_new', { email: NEW, user_id: null }),
         );
         shop.invites.push({ email: NEW, id: INVITE.id });
+        shop.links.push({
+            id: 'link_before',
+            kind: LinkKind.StaffInvite,
+            subject: INVITE.id,
+            used_at: null,
+        });
         const { result } = await inviteStaffAgain(shop.scope).run({
             input: { ...ACT, staffId: 'staff_new' },
         });
-        expect(result.address).toBe('/invite?token=newer-token');
+        const [before, link] = shop.links;
+        expect(before?.used_at).not.toBeNull();
+        expect(link?.used_at).toBeNull();
+        expect(result.address).toBe(
+            `/invite?token=head.newer.${String(link?.code)}`,
+        );
         expect(flows.refreshInvites).toHaveBeenCalledExactlyOnceWith({
             invite_ids: [INVITE.id],
         });
@@ -135,6 +152,32 @@ describe('inviting staff', () => {
         expect(flows.queueMessage).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ kind: 'staff_invite', receiver: NEW }),
         );
+    });
+});
+
+describe('a new link that a later step could not finish', () => {
+    it('goes away, and the one before works again', async () => {
+        shop.members.push(
+            memberRow('staff_new', { email: NEW, user_id: null }),
+        );
+        shop.invites.push({ email: NEW, id: INVITE.id });
+        shop.links.push({
+            id: 'link_before',
+            kind: LinkKind.StaffInvite,
+            subject: INVITE.id,
+            used_at: null,
+        });
+        flows.queueMessage.mockImplementationOnce(() => {
+            throw new Error('invented fault');
+        });
+        await expect(
+            inviteStaffAgain(shop.scope).run({
+                input: { ...ACT, staffId: 'staff_new' },
+            }),
+        ).rejects.toThrow('invented fault');
+        expect(shop.links).toEqual([
+            expect.objectContaining({ id: 'link_before', used_at: null }),
+        ]);
     });
 });
 

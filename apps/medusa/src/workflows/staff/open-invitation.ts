@@ -6,6 +6,8 @@ import {
     PASSWORD_PROVIDER,
 } from '~/workflows/account/password-identity';
 
+import { readInvitationOf } from './invite-link';
+
 export async function isInvited(
     scope: MedusaContainer,
     email: string,
@@ -19,13 +21,18 @@ export async function isInvited(
     );
 }
 
-export async function findInvitedAddress(
+interface OwnInvitation {
+    readonly email: string;
+    readonly token: string;
+}
+
+export async function findOwnInvitation(
     scope: MedusaContainer,
-    token: string,
+    shown: string,
     authIdentityId: string,
-): Promise<string | null> {
+): Promise<OwnInvitation | null> {
     const [invite, identity] = await Promise.all([
-        scope.resolve(Modules.USER).validateInviteToken(token),
+        readInvitationOf(scope, shown),
         scope.resolve(Modules.AUTH).retrieveAuthIdentity(authIdentityId, {
             relations: ['provider_identities'],
         }),
@@ -36,5 +43,5 @@ export async function findInvitedAddress(
         (identity.provider_identities ?? []).every(
             ({ entity_id }) => entity_id === email,
         );
-    return isOwn ? email : null;
+    return isOwn ? { email, token: invite.token } : null;
 }

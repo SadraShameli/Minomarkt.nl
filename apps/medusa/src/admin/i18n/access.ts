@@ -12,9 +12,9 @@ export const access = {
     },
     leave: {
         leave: 'Sluiten',
-        stay: 'Verder invullen',
-        text: 'Wat je hebt ingevuld, wordt niet bewaard.',
-        title: 'Zonder opslaan sluiten?',
+        stay: 'Hier blijven',
+        text: 'Wat hier staat en je nog niet hebt opgeslagen of gekopieerd, ben je kwijt.',
+        title: 'Toch sluiten?',
     },
     old: {
         label: 'Let op',
