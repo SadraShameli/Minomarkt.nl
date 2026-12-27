@@ -20,7 +20,6 @@ const PASS = '/admin/shop/ordering/pass';
 const SWITCH = '/admin/shop/ordering';
 const PASS_COOKIE = '__Host-mino_order_pass';
 const OFF = 'Online bestellen staat op dit moment uit.';
-const DISH = 'taart-honingraat';
 const LONGEST_CACHE_MS = 75_000;
 
 const Link = z.object({ address: z.string() });
@@ -97,19 +96,21 @@ test.describe('while ordering is off', () => {
     });
 
     test('one browser orders once, and nobody else can', async ({
+        menu,
         newVisitor,
         page,
     }) => {
+        const dish = await menu.dish();
         const other = await newVisitor();
         await expect(async () => {
-            await other.goto(dishPage(DISH));
+            await other.goto(dishPage(dish));
             await expect(orderButton(other)).toHaveCount(0);
         }).toPass({ timeout: LONGEST_CACHE_MS });
 
         const link = await makeLink(owner);
         await start(page, link);
         const checkout = new CheckoutPage(page);
-        await checkout.start(DISH);
+        await checkout.start(dish);
         await page.reload();
         await expect(checkout.submit).toBeVisible();
         await checkout.fill();
@@ -119,7 +120,7 @@ test.describe('while ordering is off', () => {
 
         await page.goto(link);
         await expect(page.getByRole('main')).toContainText(OFF);
-        await page.goto(dishPage(DISH));
+        await page.goto(dishPage(dish));
         await expect(orderButton(page)).toHaveCount(0);
 
         await other.goto('/afrekenen/');

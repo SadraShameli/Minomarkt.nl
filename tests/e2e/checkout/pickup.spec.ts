@@ -1,30 +1,37 @@
 import { randomUUID } from 'node:crypto';
 
-import { pickupDays } from '@minomarkt/scripts/seed/people';
-import { addMinutes, momentOf } from '@minomarkt/shared/dates';
+import { addDays, addMinutes, dayOf, momentOf } from '@minomarkt/shared/dates';
+import type { PickupForSite } from '@minomarkt/shared/shapes/site-settings';
+import { PickupTimeState, WayToPay } from '@minomarkt/shared/values/order';
 import type { TestInfo } from '@playwright/test';
+import { z } from 'zod';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { expect, test } from '../fixtures/shop.ts';
+import { openStore } from '../fixtures/store.ts';
+import { expect, test } from '../pages/catalogue.ts';
 import { CheckoutPage } from './checkout-page.ts';
 
-const DISH = 'taart-honingraat';
-const PREORDER = 'feestschaal-lantaarn';
-const PLACES_PER_TIME = 5;
-const MINUTES_PER_TIME = 15;
-const FIRST_HOUR = 13;
+const PREORDER_DAYS = 4;
+const TIMES_PER_BROWSER = 4;
 const DAY_WITH_ROOM = 2;
 const ANOTHER_DAY = 3;
 
-function ownTime(
+const Taken = z.object({ taken: z.int() });
+
+async function ownTime(
+    { time }: CheckoutPage,
     { project, config }: Pick<TestInfo, 'config' | 'project'>,
-    quarter: number,
-): string {
-    const place = config.projects.findIndex(
+    place: number,
+): Promise<string> {
+    const browser = config.projects.findIndex(
         ({ name }) => name === project.name,
     );
-    return `${FIRST_HOUR + place}:${String(quarter * MINUTES_PER_TIME).padStart(2, '0')}`;
+    const start = await time
+        .locator('option:enabled:not([value=""])')
+        .nth(browser * TIMES_PER_BROWSER + place)
+        .getAttribute('value');
+    return start ?? '';
 }
 
 async function chosenDay(checkout: CheckoutPage): Promise<string> {
@@ -36,15 +43,22 @@ async function chosenDay(checkout: CheckoutPage): Promise<string> {
         });
 }
 
-async function takePlaces(
+async function leavePlaces(
     day: string,
     start: string,
-    places: number,
+    { ordersPerSlot, slotMinutes }: PickupForSite,
+    left: number,
 ): Promise<void> {
     const from = momentOf(day, start);
-    const until = addMinutes(from, MINUTES_PER_TIME);
+    const until = addMinutes(from, slotMinutes);
     await inDatabase(async (sql) => {
-        for (let place = 0; place < places; place += 1) {
+        const [row] = await sql<unknown[]>`
+            select count(*)::int as "taken" from "pickup_booking"
+            where "state" = 'active' and "deleted_at" is null
+                and "starts_at" < ${until} and "ends_at" > ${from}
+        `;
+        const { taken } = Taken.parse(row);
+        for (let place = taken; place < ordersPerSlot - left; place += 1) {
             const id = randomUUID();
             await sql`
                 insert into "pickup_booking"
@@ -58,32 +72,45 @@ async function takePlaces(
     });
 }
 
-test('offers seven days that follow the hours and closed days', async ({
+test('offers the days and times that the shop gives', async ({
+    menu,
     page,
+    playwright,
 }) => {
+    const dish = await menu.dish();
+    const store = await openStore(playwright);
+    const { cartId } = await store.fillCart(WayToPay.Cash, {
+        dishAddresses: [dish.address],
+    });
+    const offered = (await store.pickupDays(cartId))
+        .map(({ times }) =>
+            times.filter(({ state }) => state !== PickupTimeState.NotOffered),
+        )
+        .filter((times) => times.length > 0);
+    await store.close();
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
-    const closed = pickupDays.filter(({ isClosed }) => isClosed).length;
-    const offered = await checkout.days.getByRole('radio').count();
-    expect(offered).toBeGreaterThanOrEqual(7 - closed - 1);
-    expect(offered).toBeLessThanOrEqual(7 - closed);
-    await checkout.chooseDay(ANOTHER_DAY);
-    const times = checkout.time.locator('option:not([value=""])');
-    await expect(times.first()).toHaveText('12:00 - 12:15');
-    await expect(times.last()).toHaveText('20:45 - 21:00');
-    const shorter = checkout.days.getByRole('radio').last();
-    await shorter.click();
-    const lastDay = await times.first().innerText();
-    expect(['12:00 - 12:15', '14:00 - 14:15']).toContain(lastDay);
+    await checkout.start(dish);
+    await expect(checkout.days.getByRole('radio')).toHaveCount(offered.length);
+    for (const place of [ANOTHER_DAY, offered.length - 1]) {
+        await checkout.chooseDay(place);
+        const times = checkout.time.locator('option:not([value=""])');
+        for (const [option, time] of [
+            [times.first(), offered[place]?.at(0)],
+            [times.last(), offered[place]?.at(-1)],
+        ] as const) {
+            await expect(option).toContainText(`${time?.start} - ${time?.end}`);
+        }
+    }
 });
 
 test('keeps the time when another day has it, also with the arrow keys', async ({
+    menu,
     page,
 }, info) => {
     const checkout = new CheckoutPage(page);
-    const start = ownTime(info, 0);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.chooseDay(DAY_WITH_ROOM);
+    const start = await ownTime(checkout, info, 0);
     await checkout.chooseTime(start);
     await checkout.days.getByRole('radio', { checked: true }).focus();
     await page.keyboard.press('ArrowRight');
@@ -94,13 +121,16 @@ test('keeps the time when another day has it, also with the arrow keys', async (
 });
 
 test('a full time is in the list and cannot be chosen', async ({
+    menu,
     page,
+    settings,
 }, info) => {
     const checkout = new CheckoutPage(page);
-    const start = ownTime(info, 1);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.chooseDay(DAY_WITH_ROOM);
-    await takePlaces(await chosenDay(checkout), start, PLACES_PER_TIME);
+    const start = await ownTime(checkout, info, 1);
+    const day = await chosenDay(checkout);
+    await leavePlaces(day, start, settings.pickup, 0);
     await page.reload();
     await checkout.chooseDay(DAY_WITH_ROOM);
     const full = checkout.time.locator(`option[value="${start}"]`);
@@ -110,14 +140,15 @@ test('a full time is in the list and cannot be chosen', async ({
 
 test(
     'two customers want the last place and one gets it',
-    async ({ newVisitor, page }, info) => {
-        const start = ownTime(info, 2);
+    async ({ menu, newVisitor, page, settings }, info) => {
         const both = [page, await newVisitor()].map(
             (visitor) => new CheckoutPage(visitor),
         );
+        let start = '';
         for (const checkout of both) {
-            await checkout.start(DISH);
+            await checkout.start(await menu.dish());
             await checkout.chooseDay(DAY_WITH_ROOM);
+            start ||= await ownTime(checkout, info, 2);
             await checkout.chooseTime(start);
             await checkout.fill();
             await checkout.note.fill('Laatste plek');
@@ -126,7 +157,7 @@ test(
         if (first === undefined) {
             throw new Error('There is no customer.');
         }
-        await takePlaces(await chosenDay(first), start, PLACES_PER_TIME - 1);
+        await leavePlaces(await chosenDay(first), start, settings.pickup, 1);
         await Promise.all(both.map(({ submit }) => submit.click()));
         const isReceived = (checkout: CheckoutPage): boolean =>
             checkout.page.url().includes('/order-received/');
@@ -161,9 +192,19 @@ test(
             type: 'scenario in a unit test',
         },
     },
-    async ({ page }) => {
+    async ({ make, menu, page }) => {
         const checkout = new CheckoutPage(page);
-        await checkout.start(PREORDER);
+        const today = dayOf(new Date());
+        const own = await make.dish({
+            details: {
+                order_until: momentOf(
+                    addDays(today, PREORDER_DAYS - 1),
+                    '18:00',
+                ).toISOString(),
+                preorder_day: addDays(today, PREORDER_DAYS),
+            },
+        });
+        await checkout.start(await menu.shown(own));
         await expect(checkout.days.getByRole('radio')).toHaveCount(1);
         await expect(checkout.form).toContainText(
             'Je bestelling bevat een voorbestelling. Afhalen kan alleen op',
@@ -181,13 +222,14 @@ test(
             type: 'scenario in a unit test',
         },
     },
-    async ({ page }, info) => {
-        const start = ownTime(info, 3);
+    async ({ menu, page, settings }, info) => {
         const checkout = new CheckoutPage(page);
-        await checkout.start(DISH);
+        await checkout.start(await menu.dish());
         await checkout.chooseDay(DAY_WITH_ROOM);
+        const start = await ownTime(checkout, info, 3);
         await checkout.chooseTime(start);
-        await takePlaces(await chosenDay(checkout), start, PLACES_PER_TIME);
+        const day = await chosenDay(checkout);
+        await leavePlaces(day, start, settings.pickup, 0);
         await page.evaluate(() => {
             document.dispatchEvent(new Event('visibilitychange'));
         });

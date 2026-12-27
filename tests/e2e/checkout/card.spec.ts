@@ -1,10 +1,10 @@
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
 
+import type { FoundMenu } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { CheckoutPage, Way } from './checkout-page.ts';
 
-const DISH = 'taart-honingraat';
 const CARD_OF_MOLLIE = '4543474002249996';
 const TYPED = [
     { field: 'Naam op de kaart', text: 'Verzonnen Naam' },
@@ -21,9 +21,12 @@ function cardField(page: Page, name: string) {
         .first();
 }
 
-async function startWithCard(page: Page): Promise<CheckoutPage> {
+async function startWithCard(
+    page: Page,
+    menu: FoundMenu,
+): Promise<CheckoutPage> {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     test.skip(
         await checkout.ways.getByRole('radio', { name: Way.Card }).isDisabled(),
         'The pretend Mollie has no card fields.',
@@ -33,10 +36,11 @@ async function startWithCard(page: Page): Promise<CheckoutPage> {
 }
 
 test('a card is typed in the fields of Mollie and never reaches us', async ({
+    menu,
     mollie,
     page,
 }) => {
-    const checkout = await startWithCard(page);
+    const checkout = await startWithCard(page, menu);
     const sentToUs: string[] = [];
     page.on('request', (request) => {
         if (!new URL(request.url()).hostname.endsWith('mollie.com')) {
@@ -53,8 +57,8 @@ test('a card is typed in the fields of Mollie and never reaches us', async ({
     expect(sentToUs.join('\n')).not.toContain(CARD_OF_MOLLIE);
 });
 
-test('a mistake in a card stops before the order', async ({ page }) => {
-    const checkout = await startWithCard(page);
+test('a mistake in a card stops before the order', async ({ menu, page }) => {
+    const checkout = await startWithCard(page, menu);
     await cardField(page, 'Kaartnummer').pressSequentially('1234');
     await checkout.submit.click();
     await expect(

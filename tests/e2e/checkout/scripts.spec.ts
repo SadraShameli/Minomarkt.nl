@@ -3,7 +3,6 @@ import type { Page } from '@playwright/test';
 import { expect, Outside, test } from '../measuring/measuring-test.ts';
 import { CheckoutPage, Way } from './checkout-page.ts';
 
-const DISH = 'taart-honingraat';
 const INVENTED = 'https://verzonnen.example.test/script.js';
 const REFUSED = /Content Security Policy/i;
 
@@ -18,12 +17,13 @@ function listenForRefusals(page: Page): string[] {
 }
 
 test('the checkout refuses none of its own scripts and tags', async ({
+    menu,
     page,
     services,
 }) => {
     const refused = listenForRefusals(page);
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     const card = checkout.ways.getByRole('radio', { name: Way.Card });
     if (await card.isEnabled()) {
         await checkout.choose(Way.Card);

@@ -9,9 +9,6 @@ import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import { CheckoutPage, Way } from './checkout-page.ts';
 
-const DISH = 'taart-honingraat';
-const OTHER_DISH = 'limonade-vlierwolk';
-const DISH_WITH_WINDOW = 'burger-tractor';
 const NOTE = 'Zonder ui';
 const CHECKOUT = '**/afrekenen/';
 const ORDER_MARK = '"expectedTotalCents"';
@@ -80,10 +77,10 @@ test(
             type: 'scenario in a unit test',
         },
     },
-    async ({ page }) => {
+    async ({ menu, page }) => {
         const checkout = new CheckoutPage(page);
         const phone = inventPhone();
-        await checkout.start(DISH);
+        await checkout.start(await menu.dish());
         await expect(checkout.time).not.toHaveValue('');
         await expect(
             page.getByText(/dan krijg je geen berichten van ons/),
@@ -113,16 +110,18 @@ test(
 
 test(
     'an order with choices is paid online',
-    async ({ mollie, page }) => {
+    async ({ menu, mollie, page }) => {
         const steps = new OrderSteps(page);
-        await steps.open(dishPage('rol-noorderwind'));
+        await steps.open(dishPage((await menu.dishWithChoice()).dish));
         for (const group of await steps.window
             .locator('fieldset:has([role=radio])')
             .all()) {
             await group.getByRole('radio').last().click();
         }
         const extra = steps.window.getByRole('checkbox').first();
-        await extra.click();
+        if ((await extra.count()) > 0) {
+            await extra.click();
+        }
         await expectAccessible(page);
         await steps.submit.click();
         await steps.cartHolds(1);
@@ -139,10 +138,11 @@ test(
 );
 
 test('typed details survive a reload at once, the box does not', async ({
+    menu,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.chooseDay(1);
     await checkout.fill();
     await checkout.note.fill(NOTE);
@@ -156,10 +156,11 @@ test('typed details survive a reload at once, the box does not', async ({
 });
 
 test('a refused order keeps every choice, the note and the box', async ({
+    menu,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.fill();
     await checkout.note.fill(NOTE);
     const chosen = await checkout.choices();
@@ -171,7 +172,7 @@ test('a refused order keeps every choice, the note and the box', async ({
     await checkout.holds({ ...chosen, isConfirmed: false });
 
     await checkout.confirm();
-    await checkout.order(OTHER_DISH);
+    await checkout.order(await menu.dish({ place: 1 }));
     await checkout.open();
     await checkout.holds({ ...chosen, isConfirmed: false });
     await checkout.confirm();
@@ -179,10 +180,10 @@ test('a refused order keeps every choice, the note and the box', async ({
     await checkout.isReceived();
 });
 
-test('two quick presses give one order', async ({ page }) => {
+test('two quick presses give one order', async ({ menu, page }) => {
     const checkout = new CheckoutPage(page);
     const phone = inventPhone();
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.fill();
     await checkout.phone.fill(phone);
     await checkout.submit.dblclick();
@@ -191,11 +192,12 @@ test('two quick presses give one order', async ({ page }) => {
 });
 
 test('an answer that got lost is asked again and gives one order', async ({
+    menu,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
     const phone = inventPhone();
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.fill();
     await checkout.phone.fill(phone);
     let isLost = false;
@@ -214,9 +216,13 @@ test('an answer that got lost is asked again and gives one order', async ({
     expect(await ordersOf(phone)).toBe(1);
 });
 
-test('going back to the checkout shows the order', async ({ mollie, page }) => {
+test('going back to the checkout shows the order', async ({
+    menu,
+    mollie,
+    page,
+}) => {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.fill(Way.Ideal);
     await checkout.submit.click();
     await mollie.answer(PaymentChoice.Canceled);
@@ -230,10 +236,11 @@ test('going back to the checkout shows the order', async ({ mollie, page }) => {
 });
 
 test('a changed price is shown first and ordered only after agreeing', async ({
+    menu,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.fill();
     const sendOldTotal = () =>
         sendChanged(
@@ -259,10 +266,11 @@ test('a changed price is shown first and ordered only after agreeing', async ({
 });
 
 test('the marked step follows the page without a wheel, finger or key', async ({
+    menu,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.marks('Gegevens');
     await page.evaluate(() => {
         window.scrollTo({
@@ -276,10 +284,11 @@ test('the marked step follows the page without a wheel, finger or key', async ({
 });
 
 test('the chosen way to pay stays in place when the card fields close', async ({
+    menu,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     const card = checkout.ways.getByRole('radio', { name: Way.Card });
     test.skip(
         await card.isDisabled(),
@@ -306,10 +315,13 @@ test('the chosen way to pay stays in place when the card fields close', async ({
 });
 
 test('window, cart, checkout and order agree on one total', async ({
+    menu,
     page,
 }) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage(DISH_WITH_WINDOW));
+    const { dish, group, labels } = await menu.dishWithChoice();
+    await steps.open(dishPage(dish));
+    await steps.choice(group, labels[0]).check();
     const [inWindow = ''] =
         /€\s?\d+,\d{2}/.exec(await steps.submit.innerText()) ?? [];
     expect(inWindow).not.toBe('');
@@ -329,9 +341,9 @@ test('window, cart, checkout and order agree on one total', async ({
         .toContain(inWindow);
 });
 
-test('the whole checkout works with the keyboard', async ({ page }) => {
+test('the whole checkout works with the keyboard', async ({ menu, page }) => {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.firstName.focus();
     await page.keyboard.type('Noor');
     await page.keyboard.press('Tab');
@@ -367,10 +379,11 @@ test('the whole checkout works with the keyboard', async ({ page }) => {
 });
 
 test('a mistake goes to its field and is read out with it', async ({
+    menu,
     page,
 }) => {
     const checkout = new CheckoutPage(page);
-    await checkout.start(DISH);
+    await checkout.start(await menu.dish());
     await checkout.submit.click();
     await expect(checkout.firstName).toBeFocused();
     await expect(checkout.firstName).toHaveAccessibleDescription(
