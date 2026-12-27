@@ -1,7 +1,6 @@
-import { defineCommand, runMain } from 'citty';
+import { defineCommand } from 'citty';
 
-import { ui } from '~/cli/ui';
-import { findUnknownFlag } from '~/cli/unknown-flag-guard';
+import { runCli } from '~/cli/base/run-cli';
 
 const END_OF_MEDUSA_FLAGS = '--';
 
@@ -55,17 +54,7 @@ export const main = defineCommand({
     },
 });
 
-export async function runCli(rawArgs: string[]): Promise<void> {
-    const unknownFlag = await findUnknownFlag(rawArgs, main);
-    if (unknownFlag === null) {
-        await runMain(main, { rawArgs });
-    } else {
-        ui.fail(unknownFlag);
-        process.exitCode = 1;
-    }
-}
-
 export default function cli(): Promise<void> {
     const start = process.argv.indexOf(END_OF_MEDUSA_FLAGS) + 1;
-    return runCli(process.argv.slice(start));
+    return runCli(main, 'cli', process.argv.slice(start));
 }

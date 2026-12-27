@@ -1,4 +1,3 @@
-import chalk from 'chalk';
 import type { ArgsDef } from 'citty';
 
 import { csvOf } from '~/lib/csv';
@@ -35,9 +34,6 @@ function textOf(value: Row[string]): number | string {
 }
 
 export const ui = {
-    fail(message: string): void {
-        process.stderr.write(`${chalk.red('✗')} ${message}\n`);
-    },
     lines(lines: readonly string[], format: Format = Format.Table): void {
         const text =
             format === Format.Json

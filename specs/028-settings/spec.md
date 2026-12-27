@@ -77,7 +77,7 @@ The store behind the settings, the check of a person and the log table are P03. 
 
 ## The commands
 
-Started with `bun run cli <group> <command> --flag <value>`, made with citty as in sadra.nl: `apps/medusa/src/cli/`. `--help` works at every level. `medusa exec` starts it, because the commands need Medusa's container; the `--` in the script keeps its own options apart from ours.
+Started with `bun run cli <group> <command> --flag <value>`, made with citty as in sadra.nl: `apps/medusa/src/cli/`. `--help` works at every level. `medusa exec` starts it, because the commands need Medusa's container; the `--` in the script keeps its own options apart from ours. `cli/base/` is the same in all projects of the owner, letter for letter: change it everywhere or not at all.
 
 | Flag                                        | Means                                                                                                                       |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -86,7 +86,7 @@ Started with `bun run cli <group> <command> --flag <value>`, made with citty as 
 | `--person <email>`                          | Who does it. Required for personal data and for changes; that they exist, are on and have the role is checked as everywhere |
 | `--format table`, `csv` or `json`, `--page` | For lists                                                                                                                   |
 
-A fault ends with exit code 1. A value that starts with a dash is written with `=`: `--points=-50`.
+A fault ends with exit code 1. Flags come after the command. An unknown flag, a loose word that the command does not ask for, or a flag whose value is forgotten stops it before anything is done; an unknown flag is named with the flags there are, never with its value.
 
 | Line                                            | Commands                                                                                                                                                                                                                                                               | Does it through                                                                                                                                              |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
