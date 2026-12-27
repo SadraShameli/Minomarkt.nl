@@ -15,7 +15,7 @@ beforeAll(async () => {
     system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('the turn of a daily job', () => {
     it.each([

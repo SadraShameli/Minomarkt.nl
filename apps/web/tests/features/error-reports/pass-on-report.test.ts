@@ -1,21 +1,19 @@
 import { ShopMode } from '@minomarkt/shared/mode';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '~/app/monitoring/route';
 
-const { readSettings, startTry } = vi.hoisted(() => ({
-    readSettings: vi.fn(),
-    startTry: vi.fn(),
-}));
+const { startTry } = vi.hoisted(() => ({ startTry: vi.fn() }));
 
-vi.mock('~/server/shop', () => ({ readSettings }));
 vi.mock('~/server/wrong-tries', () => ({ startTry }));
 
 const OWN = 'https://invented@errors.example.test/1';
 const VISITOR = '192.0.2.7';
 
-const send = vi.fn<typeof fetch>();
+const send =
+    vi.fn<
+        (address: string | URL, options?: RequestInit) => Promise<Response>
+    >();
 
 function envelope(dsn: string): string {
     return `${JSON.stringify({ dsn })}\n{"type":"event"}\n{}`;
@@ -46,7 +44,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv('SHOP_MODE', ShopMode.Live);
     vi.stubGlobal('fetch', send);
-    readSettings.mockResolvedValue({ errors: { browserDsn: OWN } });
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', OWN);
     startTry.mockResolvedValue({ waitSeconds: 0 });
     send.mockResolvedValue(
         new Response('{"id":"invented"}', {
@@ -97,14 +95,10 @@ describe('nothing goes to Sentry', () => {
     it.each([ShopMode.Local, ShopMode.Test])('in the mode %s', async (mode) => {
         vi.stubEnv('SHOP_MODE', mode);
         expect((await report()).status).toBe(404);
-        expect(readSettings).not.toHaveBeenCalled();
     });
 
-    it.each([
-        ['is off', { errors: { browserDsn: '' } }],
-        ['cannot be read', { code: ProblemCode.Busy, values: {} }],
-    ])('when the setting %s', async (_name, settings) => {
-        readSettings.mockResolvedValue(settings);
+    it('without an address', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', '');
         expect((await report()).status).toBe(404);
     });
 

@@ -22,6 +22,7 @@ x-shop: &shop
         context: .
         dockerfile: infra/docker/shop.Dockerfile
         args:
+            NEXT_PUBLIC_SENTRY_DSN: ${SENTRY_DSN:-}
             SENTRY_ORG: ${SENTRY_ORGANIZATION:-}
             SENTRY_PROJECT: ${SENTRY_PROJECT:-}
         secrets:
@@ -34,6 +35,7 @@ x-shop: &shop
 x-shared-settings: &shared-settings
     BUN_CONFIG_DNS_TIME_TO_LIVE_SECONDS: '5'
     REDIS_URL: redis://default:${REDIS_PASSWORD:?set a password of letters and digits only}@redis:6379
+    SENTRY_DSN: ${SENTRY_DSN:-}
     SHOP_MODE: ${SHOP_MODE:?set test or live}
     SITE_KEY: ${SITE_KEY:?set a random secret of at least 32 characters}
     SITE_URL: http://web:3000
@@ -42,7 +44,6 @@ x-shared-settings: &shared-settings
 x-program-settings: &program-settings
     ALTCHA_SECRET: ${ALTCHA_SECRET:?set a random secret of at least 32 characters}
     DASHBOARD_ADDRESS: https://${DASHBOARD_HOST:?set the host name for staff, such as staff.example.org}
-    MEASUREMENTS_FOLDER: /measurements
     RENDER_URL: http://render:4000
     SITE_ADDRESS: https://${SITE_HOST:?set the public host name, such as example.org}
     TEST_RECEIVERS: ${TEST_RECEIVERS:-}
@@ -60,8 +61,6 @@ x-medusa-settings: &medusa-settings
     MEDUSA_DATABASE_URL: postgres://shop:${DATABASE_PASSWORD}@database:5432/medusa
     MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?set a random secret of at least 32 characters}
     PERSON_KEY: ${PERSON_KEY:?set the key of the old shop}
-    SENTRY_ORGANIZATION: ${SENTRY_ORGANIZATION:-}
-    SENTRY_READ_KEY: ${SENTRY_READ_KEY:-}
     SETTINGS_KEY: ${SETTINGS_KEY:?set a random secret of at least 32 characters}
 
 services:
@@ -128,7 +127,6 @@ services:
         environment:
             <<: [*shared-settings, *program-settings, *site-settings]
         volumes:
-            - measurements:/measurements
             - photos:/photos
         expose:
             - '3000'
@@ -190,8 +188,6 @@ services:
         environment:
             <<: [*shared-settings, *program-settings, *medusa-settings]
             WORKER_MODE: server
-        volumes:
-            - measurements:/measurements
         expose:
             - '9000'
         depends_on:
@@ -227,8 +223,6 @@ services:
         environment:
             <<: [*shared-settings, *program-settings, *medusa-settings]
             DASHBOARD: 'off'
-        volumes:
-            - measurements:/measurements
         depends_on:
             migrate:
                 condition: service_completed_successfully
@@ -399,7 +393,6 @@ networks:
 
 volumes:
     database:
-    measurements:
     photos:
     redis:
     saved:

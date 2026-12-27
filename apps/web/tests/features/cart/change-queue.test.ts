@@ -23,7 +23,7 @@ const pass = (milliseconds: number) =>
 beforeEach(() => {
     vi.useFakeTimers();
     answered.mockClear();
-    queue = new ChangeQueue({
+    queue = new ChangeQueue<string>({
         answered,
         isRefused: (answer) => answer.startsWith(REFUSED),
     });

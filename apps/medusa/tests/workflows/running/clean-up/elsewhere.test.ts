@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { sentAddress } from '@minomarkt/medusa/tests/sent-request';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -81,9 +82,8 @@ describe('the site', () => {
     it('cleans up itself and gives its numbers', async () => {
         ask.mockResolvedValue(Response.json(done));
         expect(await cleanUpSite()).toBe(6);
-        const address = ask.mock.calls[0]?.[0];
         const request = ask.mock.calls[0]?.[1];
-        expect(String(address)).toBe(
+        expect(sentAddress(ask)).toBe(
             'http://site.example.test/internal/clean-up',
         );
         expect(request).toMatchObject({

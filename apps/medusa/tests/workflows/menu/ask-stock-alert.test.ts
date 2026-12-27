@@ -100,7 +100,7 @@ it('keeps the wish and sends the mail with the link', async () => {
             subject: { id: 'alert', type: 'stock_alert' },
             values: expect.objectContaining({
                 address: '/voorraadmelding/?code=invented+code',
-            }),
+            }) as unknown,
         }),
     );
 });

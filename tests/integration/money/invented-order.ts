@@ -34,6 +34,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { z } from 'zod';
 
 export const SOUP_CENTS = 550;
 const SOUP_VAT_CENTS = 45;
@@ -117,6 +118,8 @@ const receiveSoup = createWorkflow(
     },
 );
 
+const Rows = z.array(z.object({ id: z.string() }));
+
 async function readId(
     scope: MedusaContainer,
     entity: 'region' | 'shipping_option' | 'shipping_profile',
@@ -124,11 +127,11 @@ async function readId(
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({ entity, fields: ['id'] });
-    const id = data[0]?.id;
-    if (id === undefined) {
+    const [row] = Rows.parse(data);
+    if (!row) {
         throw new Error(`The new shop has no ${entity}.`);
     }
-    return id;
+    return row.id;
 }
 
 export async function inventDish(
@@ -272,13 +275,14 @@ export function askedBy<By extends Actor>(actor: By) {
 }
 
 export async function problemOf(work: Promise<unknown>) {
-    const error = await work.then(
-        () => null,
-        (error: unknown) => error,
-    );
-    const problem = readProblem(error);
-    if (error !== null && problem === null) {
-        throw error;
+    try {
+        await work;
+        return null;
+    } catch (error) {
+        const problem = readProblem(error);
+        if (problem === null) {
+            throw error;
+        }
+        return problem;
     }
-    return problem;
 }

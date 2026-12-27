@@ -3,6 +3,7 @@ import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
 import { FlowTag } from '@minomarkt/tests/flows';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { CartPage } from '../cart/cart-page.ts';
@@ -19,6 +20,8 @@ import {
     sitePage,
     test,
 } from '../pages/catalogue.ts';
+
+const Counted = z.object({ count: z.int() });
 
 const PRICE = 'Prijs en btw';
 const SHOWING = 'Tonen';
@@ -162,7 +165,7 @@ test(
         await visitor.shows('12,22');
 
         const rows = await inDatabase(
-            (sql) => sql`
+            (sql) => sql<unknown[]>`
                 select p."price_cents" as "cents", p."valid_to" is null as "isNow"
                 from "price_change" p
                 join "product_variant" v on v."id" = p."variant_id"
@@ -175,7 +178,7 @@ test(
             { cents: 1222, isNow: true },
         ]);
         const [ordered] = await inDatabase(
-            (sql) => sql`
+            (sql) => sql<unknown[]>`
                 select "gross_cents" as "cents" from "order_line_amount"
                 where "name" = ${dish.name}
             `,
@@ -378,7 +381,7 @@ test('scenario 33: a dish below zero is accepted, and staff hear it', async ({
         .poll(
             async () => {
                 const [row] = await inDatabase(
-                    (sql) => sql`
+                    (sql) => sql<unknown[]>`
                         select count(*)::int as "count" from "message" m
                         join "product_variant" v
                         on position(v."id" in m."subject") > 0
@@ -386,7 +389,7 @@ test('scenario 33: a dish below zero is accepted, and staff hear it', async ({
                         and v."product_id" = ${dish.id}
                     `,
                 );
-                return Number(row.count);
+                return Counted.parse(row).count;
             },
             { timeout: ALERT_WITHIN_MS },
         )

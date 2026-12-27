@@ -1,9 +1,13 @@
 import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import {
+    bodiesTo,
+    type PretendFetch,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ChangeOrderPage from '~/admin/routes/bestelling-invoeren/[id]/page';
 import { assembleOrder } from '~/workflows/staff-orders/read/read-order';
@@ -29,7 +33,7 @@ vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 const order = assembleOrder(inventFacts());
 
 const preview = {
@@ -44,12 +48,6 @@ const preview = {
     refunds: [],
     way: 'cash',
 };
-
-function bodiesTo(end: string): unknown[] {
-    return ask.mock.calls
-        .filter(([address]) => address.endsWith(end))
-        .map(([, { body }]) => JSON.parse(body));
-}
 
 function show(): void {
     showInDashboard(
@@ -67,7 +65,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     staff.isOwner = true;
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(async (address: string) => {
+    ask.mockImplementation(async (address) => {
         if (address.endsWith('/menu')) {
             return Response.json({ dishes: [], packages: [] });
         }
@@ -107,10 +105,10 @@ describe('changing an order', () => {
             await screen.findByText('problems.changed_meanwhile'),
         ).toBeTruthy();
         await waitFor(() =>
-            expect(bodiesTo('/change/preview')).toHaveLength(2),
+            expect(bodiesTo(ask, '/change/preview')).toHaveLength(2),
         );
         expect(pieces.value).toBe('3');
-        expect(bodiesTo('/change')).toEqual([
+        expect(bodiesTo(ask, '/change')).toEqual([
             {
                 lines: [{ lineId: 'line_soup', pieces: 3 }],
                 newDishes: [],
@@ -127,12 +125,13 @@ describe('changing an order', () => {
     it('shows no preview that comes after another change', async () => {
         const answers: ((answer: Response) => void)[] = [];
         const usual = ask.getMockImplementation();
-        ask.mockImplementation((address: string) =>
+        assert(usual);
+        ask.mockImplementation((address, request) =>
             address.endsWith('/change/preview')
-                ? new Promise((resolve) => {
+                ? new Promise<Response>((resolve) => {
                       answers.push(resolve);
                   })
-                : usual?.(address),
+                : usual(address, request),
         );
         show();
         const pieces = await screen.findByLabelText('entry.pieces Soep');

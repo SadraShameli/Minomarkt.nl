@@ -57,14 +57,10 @@ import {
 let shop: StartedShop;
 let dish: InventedDish;
 
-function service<Service>(name: string): Service {
-    return shop.scope.resolve<Service>(name);
-}
-
 beforeAll(async () => {
     shop = await startShop();
     dish = await inventDish(shop.scope);
-    await service<SystemService>(SYSTEM_MODULE).createSettings({
+    await shop.scope.resolve<SystemService>(SYSTEM_MODULE).createSettings({
         content: {
             kinds: {
                 [MessageKind.Receipt]: true,
@@ -87,17 +83,19 @@ async function twice(work: () => Promise<unknown>): Promise<void> {
 }
 
 function receiptsOf(orderId: string) {
-    return service<DocumentsService>(DOCUMENTS_MODULE).listReceipts(orderId);
+    return shop.scope
+        .resolve<DocumentsService>(DOCUMENTS_MODULE)
+        .listReceipts(orderId);
 }
 
 async function mailsOf(orderId: string, kind: MessageKind) {
-    return service<SystemService>(SYSTEM_MODULE).listMessages({
+    return shop.scope.resolve<SystemService>(SYSTEM_MODULE).listMessages({
         key: { $like: `order:${orderId}:${kind}:%` },
     });
 }
 
 async function changeSoup(orderId: string): Promise<void> {
-    const orders = service<OrdersService>(ORDERS_MODULE);
+    const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
     const [line] = await orders.listOrderLineAmounts({ order_id: orderId });
     await orders.updateOrderLineAmounts({
         amount: 2,
@@ -152,7 +150,7 @@ describe('an event of an order, twice', () => {
     it('cancels what waits when the order ended', async () => {
         const orderId = await newSoupOrder(shop, dish);
         await printFirst(shop.scope, orderId);
-        const orders = service<OrdersService>(ORDERS_MODULE);
+        const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
         const [record] = await orders.listOrderRecords({ order_id: orderId });
         await orders.updateOrderRecords({
             id: record?.id ?? '',
@@ -174,7 +172,7 @@ describe('an event of an order, twice', () => {
     it('makes one receipt and mail of a refund that is done', async () => {
         const orderId = await newSoupOrder(shop, dish);
         const now = new Date();
-        const payments = service<PaymentsService>(PAYMENTS_MODULE);
+        const payments = shop.scope.resolve<PaymentsService>(PAYMENTS_MODULE);
         const cash = await payments.createCashPayments({
             amount_cents: SOUP_CENTS,
             order_id: orderId,
@@ -191,23 +189,26 @@ describe('an event of an order, twice', () => {
             state: RefundState.Requested,
             way: RefundWay.ByHand,
         });
-        await service<LedgerService>(LEDGER_MODULE).createAmountRows({
-            base_cents: -92,
-            booked_on: dayOf(now),
-            coupon_cents: 0,
-            gross_cents: -100,
-            kind: AmountRowKind.Refund,
-            net_cents: -100,
-            order_id: orderId,
-            package_cents: 0,
-            part: AmountPart.Goods,
-            points_cents: 0,
-            source_id: refund.id,
-            tax_day: dayOf(now),
-            vat_cents: -8,
-            vat_rate: 900,
-        });
-        const documents = service<DocumentsService>(DOCUMENTS_MODULE);
+        await shop.scope
+            .resolve<LedgerService>(LEDGER_MODULE)
+            .createAmountRows({
+                base_cents: -92,
+                booked_on: dayOf(now),
+                coupon_cents: 0,
+                gross_cents: -100,
+                kind: AmountRowKind.Refund,
+                net_cents: -100,
+                order_id: orderId,
+                package_cents: 0,
+                part: AmountPart.Goods,
+                points_cents: 0,
+                source_id: refund.id,
+                tax_day: dayOf(now),
+                vat_cents: -8,
+                vat_rate: 900,
+            });
+        const documents =
+            shop.scope.resolve<DocumentsService>(DOCUMENTS_MODULE);
         const ofRefund = {
             kind: DocumentKind.RefundReceipt,
             order_id: orderId,

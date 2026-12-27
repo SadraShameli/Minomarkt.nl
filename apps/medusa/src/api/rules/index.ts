@@ -5,19 +5,15 @@ import { catalogue } from './catalogue.ts';
 import { checkout } from './checkout.ts';
 import { content } from './content.ts';
 import { customers } from './customers.ts';
-import { findability } from './findability.ts';
 import { google } from './google.ts';
 import { live } from './live.ts';
 import { mailEvents } from './mail-events.ts';
-import { measuring } from './measuring.ts';
 import { medusaAdmin } from './medusa-admin.ts';
 import { medusaAuth } from './medusa-auth.ts';
 import { medusaStore } from './medusa-store.ts';
-import { menuDesigns } from './menu-designs.ts';
 import { menu } from './menu.ts';
 import { messages } from './messages.ts';
 import { money } from './money.ts';
-import { pages } from './pages.ts';
 import { printing } from './printing.ts';
 import { reports } from './reports.ts';
 import { requests } from './requests.ts';
@@ -36,19 +32,15 @@ const PARTS: readonly PartRules[] = [
     checkout,
     content,
     customers,
-    findability,
     google,
     live,
     mailEvents,
-    measuring,
     medusaAdmin,
     medusaAuth,
     medusaStore,
     menu,
-    menuDesigns,
     messages,
     money,
-    pages,
     printing,
     reports,
     requests,
@@ -108,9 +100,7 @@ function refuseDoubles(rows: readonly Row[]): void {
 export function makeFinder(parts: readonly PartRules[]): FindRule {
     const rows = parts.flatMap(({ closed = [], rules }) => [
         ...rules.map((rule) => makeRow(rule.method, rule.address, rule)),
-        ...closed.flatMap(({ address, methods }) =>
-            methods.map((method) => makeRow(method, address, null)),
-        ),
+        ...closed.map((address) => makeRow(Method.Post, address, null)),
     ]);
     refuseDoubles(rows);
     rows.sort((one, other) => one.rank.localeCompare(other.rank));

@@ -23,6 +23,11 @@ const calls = vi.hoisted(() => ({
     requireStaff: vi.fn(),
 }));
 
+vi.mock('~/environment', () => ({
+    readEnvironment: () => ({
+        SENTRY_DSN: 'https://invented@errors.example.test/1',
+    }),
+}));
 vi.mock('~/lib/google/connection', () => ({
     connectionState: calls.connectionState,
 }));
@@ -89,11 +94,9 @@ beforeEach(() => {
                 ? { legalName: 'Invented', vat: 'NL000000000B00' }
                 : group === 'search'
                   ? { appId: 'APP', searchKey: 'key' }
-                  : group === 'errors'
-                    ? { serverDsn: 'https://errors.example.test/1' }
-                    : group === 'keys'
-                      ? { smsEnabled: true }
-                      : {},
+                  : group === 'keys'
+                    ? { smsEnabled: true }
+                    : {},
         ),
     );
     calls.readTelegramStatus.mockResolvedValue({ bots: [], chats: [] });
@@ -151,7 +154,7 @@ describe('the status of the shop', () => {
     );
 
     it('waits 3 seconds for a service that does not answer', async () => {
-        calls.ask.mockReturnValue(new Promise(() => {}));
+        calls.ask.mockReturnValue(Promise.withResolvers().promise);
         const { connections } = await readStatus(scope);
         expect(connections.isRead).toBe(true);
         expect(
@@ -187,7 +190,7 @@ describe('the status of the shop', () => {
 });
 
 describe('who sees what', () => {
-    async function read(role: Role) {
+    async function read(role: Role): Promise<unknown> {
         calls.requireStaff.mockResolvedValue({ role });
         calls.readMessages.mockResolvedValue({
             counts: [],
@@ -210,6 +213,8 @@ describe('who sees what', () => {
     });
 
     it('gives the owner everything', async () => {
-        expect((await read(Role.Owner)).status.isStopped).toBe(false);
+        expect(await read(Role.Owner)).toMatchObject({
+            status: { isStopped: false },
+        });
     });
 });

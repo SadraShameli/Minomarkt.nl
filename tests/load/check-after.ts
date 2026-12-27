@@ -4,6 +4,8 @@ import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { SQL } from 'bun';
 import { z } from 'zod';
 
+const Settings = z.array(z.object({ content: z.unknown() }));
+
 const LastRun = z.array(z.object({ run: z.string() }));
 
 const Order = z.object({
@@ -176,9 +178,11 @@ async function faultsOfPlaces(
     sql: SQL,
     orders: readonly Order[],
 ): Promise<string[]> {
-    const [setting] = await sql`
-        select content from setting
-        where "group" = 'pickup' and deleted_at is null`;
+    const [setting] = Settings.parse(
+        await sql`
+            select content from setting
+            where "group" = 'pickup' and deleted_at is null`,
+    );
     const { ordersPerSlot } = PickupSettings.parse(setting?.content ?? {});
     const places = z.array(Place).parse(
         await sql`

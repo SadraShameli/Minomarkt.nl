@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import { SmallLock, underSmallLock } from './locks.ts';
 
-const KEPT_SECONDS = 60 * 60;
+const HOUR_IN_SECONDS = 60 * 60;
 const TAG = 'made-once';
 
 const Kept = z.object({ answer: z.unknown() });
@@ -17,6 +17,7 @@ export async function makeOnce<Answer>(
     scope: MedusaContainer,
     given: unknown,
     make: () => Promise<Answer>,
+    keptSeconds = HOUR_IN_SECONDS,
 ): Promise<Answer> {
     const { data: actionKey } = ActionKey.safeParse(given);
     if (actionKey === undefined) {
@@ -31,7 +32,7 @@ export async function makeOnce<Answer>(
         }
         const answer = await make();
         await cache
-            .set({ data: { answer }, key, tags: [TAG], ttl: KEPT_SECONDS })
+            .set({ data: { answer }, key, tags: [TAG], ttl: keptSeconds })
             .catch(captureException);
         return answer;
     });

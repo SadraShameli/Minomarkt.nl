@@ -3,6 +3,8 @@ import { sampleDish } from '@minomarkt/web/tests/sample-dish';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type * as Measuring from '~/features/measuring';
+import type * as Items from '~/features/measuring/items';
 import {
     type MeasuredFilters,
     MeasureResults,
@@ -11,14 +13,14 @@ import {
 
 const { measureFilterMenu, measureViewItem, startListsAgain } = vi.hoisted(
     () => ({
-        measureFilterMenu: vi.fn(),
+        measureFilterMenu: vi.fn<typeof Measuring.measureFilterMenu>(),
         measureViewItem: vi.fn(),
         startListsAgain: vi.fn(),
     }),
 );
 
 vi.mock('~/features/measuring', async () => ({
-    ...(await vi.importActual<typeof import('~/features/measuring/items')>(
+    ...(await vi.importActual<typeof Items>(
         '~/features/measuring/items',
     )),
     measureFilterMenu,

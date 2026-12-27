@@ -2,7 +2,7 @@
 
 **Plan**: [plan.md](plan.md) | **Rules**: [money-rules.md](money-rules.md) | **Contracts**: [contracts/](contracts/)
 
-Medusa's own tables come first. An own table exists only where Medusa has no field for it; the reason per part is in [research.md](research.md). The names below are fixed: no agent renames or adds a table without the lead. P02 makes every table in its first merge; the owner of each module's service is in [between-parts.md](contracts/between-parts.md#who-builds-what-in-medusa).
+Medusa's own tables come first. An own table exists only where Medusa has no field for it; the reason stands in the spec of its part.
 
 ## Rules for every table
 
@@ -41,7 +41,7 @@ Medusa's own tables come first. An own table exists only where Medusa has no fie
 | Sent mail, SMS and Telegram | Notification, with a unique key | See [contracts/events-and-messages.md](contracts/events-and-messages.md) |
 | VAT | Tax region NL with a low and a high rate, and one rule per dish | No rate for "everything else". The percentage comes from `vat_rate`. A dish without a rule cannot be published |
 
-Medusa's own tables get four indexes of ours, for finding people: the digits of the phone number on `order_address` and `customer` (with the extension `pg_trgm`, so a part of a number is found), and the address in small letters on `order` and `customer`. The migration script `search-indexes.ts` makes them, because it runs after the tables of every module. The script `job-indexes.ts` makes two more, so a job that runs every few minutes never reads the orders of years: on `order` only those that are not finished (`metadata.placing`; a moved order has `old_id` instead; with a statistic, because without it PostgreSQL thinks that nearly every order has it and reads them all), and on `reservation_item` only the pieces that are still held. `order-search-indexes.ts` does the same for finding orders: the words in the name and address of a customer and in the name of a dish, and the start time of a pickup booking. `expression-indexes.ts` makes what a model cannot describe, on tables of Medusa and of ours: the start of `external_id` on `reservation_item` (choices held for an order line), the key of an order that staff enter on `cart`, the customer on `auth_identity`, the visitor number on `order_record`, the orders in the details of `action_log`, and the numbers of one kind and year on `document`.
+Medusa's own tables get four indexes of ours, for finding people: the digits of the phone number on `order_address` and `customer` (with the extension `pg_trgm`, so a part of a number is found), and the address in small letters on `order` and `customer`. The migration script `indexes.ts` makes them and all others below, because it runs after the tables of every module. Two are for the jobs, so a job that runs every few minutes never reads the orders of years: on `order` only those that are not finished (`metadata.placing`; a moved order has `old_id` instead; with a statistic, because without it PostgreSQL thinks that nearly every order has it and reads them all), and on `reservation_item` only the pieces that are still held. For finding orders there are the words in the name and address of a customer and in the name of a dish, and the start time of a pickup booking. The rest is what a model cannot describe, on tables of Medusa and of ours: the start of `external_id` on `reservation_item` (choices held for an order line), the key of an order that staff enter on `cart`, the customer on `auth_identity`, the visitor number on `order_record`, the orders in the details of `action_log`, and the numbers of one kind and year on `document`.
 
 ## Own tables, by module
 
@@ -182,7 +182,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 | `blocked_address` | `email_key`, reason (does not exist, complaint), time, released by |
 | `newsletter_signup` | request, contact, `email_key`, list, state (`SignupState`), attempts, next attempt, last answer of Brevo, consent text and time, `old_id` (unique) |
 | `stock_alert` | dish, email address, confirmed, sent, stopped |
-| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted; for a copy the data, for erasing who it is about until it is done) and its end, result without contact (for erasing the number of orders, and the numbers of those that came from the old shop, for its kept copy). It keeps the customer's number in the old shop (`old_customer_number`), `email_key` and `phone_key` after erasing, so the way back can repeat it |
+| `privacy_request` | kind (`copy`, `erase`), contact, state (`asked`, `confirmed`, `waiting`, `working`, `done`, `failed`), waits for open orders (`waits_for_orders`), person, state per source (`source_states`), attempts, next attempt, answered at (`done_at`; the clean-up counts from it), file (encrypted; for a copy the data, for erasing who it is about until it is done) and its end. It keeps `email_key` and `phone_key` after erasing, so a refusal and a limit still count |
 
 ### `reviews`
 
@@ -236,7 +236,7 @@ The table in [money-rules.md](money-rules.md#order-states) is the only list of s
 
 Stored in Medusa in `setting`, one group each, starting with the values in [inventory.md](inventory.md): `company`, `hours`, `restaurant`, `ordering` (on or off, limits, paying), `pickup`, `points`, `welcome`, `reviews`, `newsletter`, `messages` (each on or off), `telegram`, `printing`, `google`, `search`, `errors`, `keys`, `running`. The groups that describe pages (packages page, footer, error pages, links to pages, also the welcome page) are in Payload.
 
-The fields of each group are the tables "Every setting" in the plan of P28. These fields come on top, because other parts need them:
+The fields of each group are the schemas in `packages/shared/src/settings`. These are easy to miss:
 
 | Field | Holds | Used by |
 | --- | --- | --- |
@@ -298,6 +298,5 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Report files made in the background | 24 hours | Same |
 | Email addresses in the conditions of a coupon | As long as the coupon; the address of an erased person becomes its keyed hash | Owner; `erase-person` |
 | Backups, at Backblaze in the European Union (C47) | Database normally at most 30 days, photos 14 days: Dokploy keeps a number of copies (48 of every hour, 30 of every night, 14 of the photos), and the store must not keep old versions | Dokploy's own backup |
-| The kept copy of the old shop's orders, locked, at Backblaze and on the owner's Mac | 7 years from the end of the year, per year | The owner, by hand |
 
 Erasing a person (FR-030, FR-050) removes name, contact details, notes and allergens everywhere, and at Brevo and Algolia as far as they hold them. Lettermint has no call to delete a message; what it holds goes by itself after 28 days. Amounts, VAT and dishes stay.

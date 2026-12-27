@@ -25,9 +25,9 @@ const VALUES: Readonly<Record<string, string>> = {
 const PHOTO_PATH = '/api/media/file/';
 const MAY_BE_EMPTY = [
     'CERTIFICATE_RESOLVER',
+    'SENTRY_DSN',
     'SENTRY_ORGANIZATION',
     'SENTRY_PROJECT',
-    'SENTRY_READ_KEY',
     'TEST_RECEIVERS',
 ];
 const COMPLETED = { condition: 'service_completed_successfully' };

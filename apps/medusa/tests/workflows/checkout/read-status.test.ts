@@ -38,7 +38,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00.000Z') });
     vi.clearAllMocks();
     for (const group of Object.keys(saved)) {
-        delete saved[group];
+        Reflect.deleteProperty(saved, group);
     }
     readSettings.mockImplementation(async (group: SettingGroup) =>
         Settings[group].parse(saved[group] ?? {}),

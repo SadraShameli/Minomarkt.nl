@@ -7,7 +7,6 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AlgoliaService } from '~/modules/algolia/service';
-import { forgetCompounds } from '~/workflows/search/compounds';
 import { ALGOLIA_OPTIONS } from '~/workflows/search/index-settings';
 
 const LIST = 'test_site_v1';
@@ -82,7 +81,9 @@ function makeDefinition(name = LIST): ResolvedSearchIndexDefinition {
         physical_name: name,
         fields: { id: { type: 'keyword' }, title: { type: 'text' } },
         settings: { provider_options: { algolia: ALGOLIA_OPTIONS } },
-        seed: async function* () {},
+        seed: async function* () {
+            yield* [];
+        },
     };
 }
 
@@ -223,24 +224,6 @@ describe('the dictionary of compound words', () => {
         expect(params).not.toHaveProperty('clearExistingDictionaryEntries');
         expect(client.waitForAppTask).toHaveBeenCalledWith({ taskID: 9 });
     });
-
-    it('forgets only our own entries', async () => {
-        await expect(forgetCompounds()).resolves.toBe(3);
-        expect(changesOf()).toEqual([
-            {
-                requests: [same, changed, gone].map(({ objectID }) => ({
-                    action: 'deleteEntry',
-                    body: { objectID },
-                })),
-            },
-        ]);
-    });
-
-    it('is not touched by the way back outside the live shop', async () => {
-        vi.stubEnv('SHOP_MODE', 'test');
-        await expect(forgetCompounds()).resolves.toBeNull();
-        expect(algoliasearch).not.toHaveBeenCalled();
-    });
 });
 
 describe('writing', () => {
@@ -368,7 +351,7 @@ describe('reading', () => {
                 length: 5,
                 analytics: false,
                 clickAnalytics: false,
-            }),
+            }) as unknown,
         });
     });
 

@@ -1,5 +1,6 @@
 import type { Config, PayloadRequest } from 'payload';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as z from 'zod';
 
 import {
     NO_REFRESH,
@@ -16,7 +17,10 @@ vi.mock('~/environment', () => ({
     },
 }));
 
-const ask = vi.fn();
+const Sent = z.object({ names: z.unknown() });
+
+const ask =
+    vi.fn<(address: string, options: { readonly body: string }) => unknown>();
 const report = vi.fn();
 let sessions: Record<string, object>;
 
@@ -33,7 +37,7 @@ function change(
     doc: object,
     previousDoc?: object,
     req = requestOf(),
-) {
+): unknown {
     return refreshAfterChange({
         collection: { slug },
         doc: { id: 1, ...doc },
@@ -43,8 +47,7 @@ function change(
 }
 
 function names(): unknown {
-    const [, options] = ask.mock.calls[0] ?? [];
-    return JSON.parse(options.body).names;
+    return Sent.parse(JSON.parse(ask.mock.calls[0]?.[1].body ?? '')).names;
 }
 
 beforeEach(() => {

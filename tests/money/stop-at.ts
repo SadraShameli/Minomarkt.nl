@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import path from 'node:path';
 
 import {
     ChangeOrderInput,
@@ -14,7 +14,7 @@ import { freeLocks } from '../integration/databases.ts';
 import { SHOP_FOLDER } from '../integration/places.ts';
 import type { MoneyShop } from './shop.ts';
 
-const PROGRAM = join(SHOP_FOLDER, 'tests/money/stopped-program.ts');
+const PROGRAM = path.join(SHOP_FOLDER, 'tests/money/stopped-program.ts');
 
 const MOST_WORDS = 2000;
 

@@ -1,6 +1,7 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +18,7 @@ interface Row {
 
 const LINK = { key: 'invented-key', kind: RefusalKind.Review } as const;
 
-const emit = vi.fn(async () => {});
+const emit = vi.fn();
 let emailKey: string | null;
 let noteFails: boolean;
 let notes: Row[];
@@ -83,11 +84,7 @@ beforeEach(() => {
     );
     scope.register(
         Modules.EVENT_BUS,
-        asValue({
-            clearGroupedEvents: async () => {},
-            emit,
-            releaseGroupedEvents: async () => {},
-        }),
+        asValue(pretendEventBus(emit)),
     );
 });
 

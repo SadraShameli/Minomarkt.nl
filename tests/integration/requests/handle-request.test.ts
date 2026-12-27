@@ -116,7 +116,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('handling a request', () => {
@@ -165,7 +165,10 @@ describe('handling a request', () => {
         expect(refused).toHaveLength(1);
         expect(refused[0]).toMatchObject({
             code: ProblemCode.ChangedMeanwhile,
-            values: { at: expect.any(String), person: expect.any(String) },
+            values: {
+                at: expect.any(String) as unknown,
+                person: expect.any(String) as unknown,
+            },
         });
         expect((await read(id))?.revision).toBe(2);
     });

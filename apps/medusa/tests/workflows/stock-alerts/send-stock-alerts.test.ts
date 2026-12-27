@@ -69,7 +69,7 @@ describe('a dish that is back', () => {
                 values: expect.objectContaining({
                     dishAddress: '/product/dish/',
                     stopAddress: '/voorraadmelding/?stop=stockal_1',
-                }),
+                }) as unknown,
             }),
         );
         expect(people.rows[0]?.sent_at).toBeInstanceOf(Date);
@@ -81,7 +81,7 @@ describe('a dish that is back', () => {
             alertRow({ confirmed_at: new Date('2027-02-05T12:00:00.000Z') }),
         ];
         await sendStockAlerts(scope, ['dish']);
-        const keys = calls.queue.mock.calls.map(([{ key }]) => key);
+        const keys = calls.queue.mock.calls.map(([{ key }]): unknown => key);
         expect(new Set(keys).size).toBe(2);
     });
 

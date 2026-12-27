@@ -11,6 +11,7 @@ import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { PhotoUses } from '@minomarkt/shared/shapes/photos';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
@@ -76,7 +77,7 @@ function everywhere(address: string) {
 beforeAll(async () => {
     shop = await startShop();
     const product = shop.scope.resolve(Modules.PRODUCT);
-    const [, , pack] = await product.createProducts([
+    const products = await product.createProducts([
         {
             images: [image(OLD.id, OLD.address), image('8', OTHER)],
             thumbnail: OLD.address,
@@ -97,7 +98,7 @@ beforeAll(async () => {
         .resolve<PackagesService>(PACKAGES_MODULE)
         .createPackageDetails({
             price_rule: PriceRule.Sum,
-            product_id: pack?.id ?? '',
+            product_id: products[2]?.id ?? '',
             square_photo: { address: OLD.address, photo_id: OLD.id },
         });
     await shop.scope.resolve<StaffService>(STAFF_MODULE).createStaffMembers({
@@ -120,14 +121,14 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('a photo', () => {
     it('tells where it is used', async () => {
         const answer = await shop.ask('/internal/photos?photo=7');
-        const { uses } = await answer.json();
-        expect(uses.map(({ place }: { place: string }) => place)).toEqual([
+        const { uses } = PhotoUses.parse(await answer.json());
+        expect(uses.map(({ place }) => place)).toEqual([
             'product',
             'product',
             'product',

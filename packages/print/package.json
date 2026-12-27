@@ -7,6 +7,7 @@
     "exports": {
         "./layout/*": "./src/layout/*.tsx",
         "./receipt/*": "./src/receipt/*.ts",
+        "./report/*": "./src/report/*.tsx",
         "./styles/*": "./src/styles/*.ts"
     },
     "scripts": {
@@ -14,6 +15,7 @@
         "typecheck": "bun check --no-script --no-pretty"
     },
     "dependencies": {
+        "@minomarkt/emails": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@minomarkt/theme": "workspace:*",
         "@tailwindcss/postcss": "catalog:",

@@ -73,8 +73,9 @@ async function withdraw(): Promise<void> {
     const button = screen.getByRole('button', {
         name: 'Toestemming intrekken',
     });
-    const form = document.getElementById(button.getAttribute('form') ?? '');
-    if (form === null) {
+    const formId = button.getAttribute('form');
+    const form = [...document.forms].find(({ id }) => id === formId);
+    if (form === undefined) {
         throw new Error('The button to withdraw has no form.');
     }
     await act(async () => {

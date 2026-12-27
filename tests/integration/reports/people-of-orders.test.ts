@@ -24,7 +24,7 @@ beforeAll(async () => {
     shop = await startShop();
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('who ordered before', () => {
     it('follows a guest along address and phone number', async () => {

@@ -77,7 +77,7 @@ describe('writeLog', () => {
                 action: 'order.step',
                 channel: 'dashboard',
                 details: { from: 'preparing', to: 'ready' },
-                key: expect.stringMatching(/^[0-9a-f]{64}$/),
+                key: expect.stringMatching(/^[0-9a-f]{64}$/) as unknown,
                 person: 'staff_invented',
                 result: 'done',
                 role: 'staff',

@@ -7,6 +7,7 @@ import { parseEnv } from 'node:util';
 import { ShopMode } from '@minomarkt/shared/mode';
 
 import { keptFolder } from './kept.ts';
+import { outsideSettings } from './outside/server.ts';
 import { choosePorts, type PortName, type Ports } from './ports.ts';
 
 const FILE = path.resolve(import.meta.dirname, '../../.env.local');
@@ -31,6 +32,7 @@ function addressesOf(
         SITE_ADDRESS: `https://localhost:${ports.GATEWAY_SITE_PORT}`,
         SITE_URL: `http://localhost:${ports.SITE_PORT}`,
         TELEGRAM_API_ROOT: `http://localhost:${ports.TELEGRAM_PORT}`,
+        ...outsideSettings(`http://localhost:${ports.OUTSIDE_PORT}`),
     };
 }
 
@@ -95,6 +97,7 @@ function portTexts(ports: Ports): Readonly<Record<PortName, string>> {
         GATEWAY_SITE_PORT: String(ports.GATEWAY_SITE_PORT),
         GATEWAY_DASHBOARD_PORT: String(ports.GATEWAY_DASHBOARD_PORT),
         MOLLIE_PORT: String(ports.MOLLIE_PORT),
+        OUTSIDE_PORT: String(ports.OUTSIDE_PORT),
         TELEGRAM_PORT: String(ports.TELEGRAM_PORT),
     };
 }
@@ -114,7 +117,6 @@ export async function prepareSettings(file = FILE) {
         ),
         WORKER_MODE: 'server',
         MEDUSA_DISABLE_TELEMETRY: 'true',
-        MEASUREMENTS_FOLDER: keptFolder('measurements'),
         PHOTOS_FOLDER: keptFolder('photos'),
     };
     await keepSettings(settings, file);

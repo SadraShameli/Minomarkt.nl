@@ -25,10 +25,10 @@ function Dishes({ mayRemove = false }: { readonly mayRemove?: boolean }) {
     );
 }
 
-function shownOrder(): (string | undefined)[] {
+function shownOrder(): string[] {
     return screen
         .getAllByRole('listitem')
-        .map(({ textContent }) => textContent ?? undefined);
+        .map(({ textContent }) => textContent);
 }
 
 function press(name: string): void {

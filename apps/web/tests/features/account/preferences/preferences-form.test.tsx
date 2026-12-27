@@ -72,6 +72,8 @@ async function save(): Promise<void> {
     });
 }
 
+const reload = vi.fn();
+
 beforeEach(() => {
     mocks.takeDraft.mockReturnValue(null);
     mocks.submitPreferences.mockResolvedValue({
@@ -79,7 +81,7 @@ beforeEach(() => {
         result: 'done',
         saved: SAVED,
     });
-    vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
+    vi.stubGlobal('location', { reload });
 });
 
 afterEach(() => {
@@ -128,11 +130,9 @@ describe('PreferencesForm', () => {
         press('Nieuwsbrief');
         await save();
 
+        const shown: unknown = expect.stringContaining(text);
         expect(mocks.showMessage).toHaveBeenCalledWith(
-            expect.objectContaining({
-                kind,
-                text: expect.stringContaining(text),
-            }),
+            expect.objectContaining({ kind, text: shown }),
         );
         expect(isOn('Nieuwsbrief')).toBe(String(newsletter));
     });
@@ -176,7 +176,7 @@ describe('PreferencesForm', () => {
             { address: '/account/voorkeuren/', customerId: 'cus_1' },
             { reminder: false },
         );
-        expect(window.location.reload).toHaveBeenCalledTimes(1);
+        expect(reload).toHaveBeenCalledTimes(1);
     });
 
     it('gives those choices back', () => {

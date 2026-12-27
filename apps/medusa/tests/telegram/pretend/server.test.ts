@@ -62,7 +62,7 @@ describe('the pretend Telegram', () => {
         expect(received[0]).toMatchObject({
             body: {
                 callback_query: { data: '2:d:::', from: { id: 1001 } },
-                update_id: expect.any(Number),
+                update_id: expect.any(Number) as unknown,
             },
             secret: 'secret',
         });

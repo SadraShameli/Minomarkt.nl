@@ -44,14 +44,14 @@ function showOffers(...changes: Partial<OfferForOwner>[]) {
     }));
 }
 
-async function cellsOf(dish: string): Promise<(string | null)[]> {
+async function cellsOf(dish: string): Promise<string[]> {
     const row = (await screen.findByText(dish)).closest('tr');
     if (row === null) {
         throw new Error(`${dish} stands in no row`);
     }
     return within(row)
         .getAllByRole('cell')
-        .map(({ textContent }) => textContent?.replaceAll(/\s/g, ' ') ?? null);
+        .map(({ textContent }) => textContent.replaceAll(/\s/g, ' '));
 }
 
 it('shows price, offer, saving and what customers see', async () => {

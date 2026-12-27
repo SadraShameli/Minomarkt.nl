@@ -38,7 +38,8 @@ function watchCall(
     }
     service[call] = (...given: unknown[]) => {
         work();
-        return Reflect.apply(real, service, given);
+        const answer: unknown = Reflect.apply(real, service, given);
+        return answer;
     };
 }
 

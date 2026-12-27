@@ -29,7 +29,7 @@ vi.mock('~/lib/jobs/run-job', () => ({
     runJobOnce: calls.runJobOnce,
 }));
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/workflows/google/sync-google-menu', () => ({
@@ -196,7 +196,9 @@ describe('the command google-menu', () => {
         expect(calls.writeLog).toHaveBeenCalledWith(
             context.scope,
             expect.objectContaining({
-                person: expect.objectContaining({ staffId: 'staff_owner' }),
+                person: expect.objectContaining({
+                    staffId: 'staff_owner',
+                }) as unknown,
                 result: 'done',
                 subject: 'google-menu',
             }),

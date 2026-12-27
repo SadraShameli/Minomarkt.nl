@@ -107,7 +107,6 @@ bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/<name>.j
 | `shop`          | One test mail with invented data, only to the address of a staff member                                                                                      | `mails send to=<email address> only=order_ready`                                               |
 | `shop`          | One test SMS with invented data, only when SMS is on (the key of Bird is filled in). `mails list` shows the kinds, `test` instead of `confirm` sends nothing | `mails sms to=<phone number> only=order_ready_sms person=<email address of the owner> confirm` |
 | `after-restore` | The steps after a restore, below                                                                                                                             | `restored=2027-01-09T21:30:00+01:00 confirm`                                                   |
-| `measure`       | Measuring slow pages. Without words it lists its commands                                                                                                    | `start minutes=15`                                                                             |
 
 **Data that did not come through the programs.** The site keeps pages, menus and dishes in its own container. A stopped and started container still has them; a new one starts with nothing kept. That is why each restore, and the evening of the switch, stops `web` before the data changes and presses "Deploy" afterwards: that removes stopped containers and makes new ones. Do not press "Start" at `web` there. Were databases filled or changed directly while `web` ran, then run `shop` with `refresh person=<email address of the owner> confirm`. Otherwise a page can still be missing at the first visit, however long ago the change was.
 
@@ -136,7 +135,7 @@ Once for `live` and once for `test`, each a Compose service of its own.
     | `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`, `ALTCHA_SECRET` | `openssl rand -hex 32`, each its own                                                                              |
     | `MEDUSA_PUBLISHABLE_KEY`                                                                                           | `pk_` and then `openssl rand -hex 32`. Every release gives this key to Medusa, also in a new or restored database |
     | `PERSON_KEY`                                                                                                       | The key of the old shop                                                                                           |
-    | `TEST_RECEIVERS`, `SENTRY_ORGANIZATION`, `SENTRY_READ_KEY`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                  | May stay empty. The last two are only for the build, see "Error reports at Sentry"                                |
+    | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORGANIZATION`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                                     | May stay empty. The last three are only for the build, see "Error reports at Sentry"                              |
 
 5. "Deploy". Building needs no database and no secret. An empty server gets its databases and tables by itself. **This first deploy ends red at `web`, and no address works yet**: an empty shop has no home page, and Dokploy joins its proxy to the shop only after a green deploy. Now the data goes in, with `database` running: a copy by "Restore", or the result of the move by "The first data of the new server" in [evening.md](../specs/030-data-move/evening.md#the-first-data-of-the-new-server). "Stop" `web`, `medusa`, `worker` and `render` before it, and "Deploy" after it: that one must be green.
 6. Make the copies of the next chapter, and in "Schedules" one entry: service `database`, shell `bash`, every day (`0 3 * * *`), command `find /saved -mindepth 1 -mtime +13 -delete`. Without it old customer data stays on the disk `saved`.
@@ -273,19 +272,78 @@ What the shop itself notices goes to staff by Telegram and mail as in the table 
 
 ## Error reports at Sentry
 
-The addresses and the shares stand in the dashboard, under "Foutmeldingen". Without an address, with the switch off, and in the modes `local` and `test` nothing goes to Sentry.
+The address stands in Dokploy as `SENTRY_DSN`, for the programs and for the build of the site. After another address: "Deploy". Without it, and in the modes `local` and `test`, nothing goes to Sentry. One in ten visits is measured, and the browser records only after an error and a yes to statistics.
 
 **Readable errors.** Our own code on the site is squeezed together. A build with these three settings in Dokploy sends the source maps to Sentry, so a report names our own file and line. Without them the build works too, and says that it sends nothing. A wrong token does not stop the build: the log says so, and the errors of that version stay unreadable.
 
 | Setting               | Holds                                                                                                                                                                                                                                                                                                  |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `SENTRY_AUTH_TOKEN`   | A token of the organization, made at Sentry under "Settings", "Auth Tokens". Only the build gets it, as a build secret: it stands in no image, layer or log. Docker does not see a changed secret as a change: after a new token, build once without the cache or wait for the next change of the code |
-| `SENTRY_ORGANIZATION` | The short name of the organization. Medusa uses it too, with `SENTRY_READ_KEY`, for the figures about speed                                                                                                                                                                                            |
+| `SENTRY_ORGANIZATION` | The short name of the organization                                                                                                                                                                                                                                                                     |
 | `SENTRY_PROJECT`      | The short name of the project                                                                                                                                                                                                                                                                          |
 
 The maps are deleted before the image is made, and a build that leaves one behind fails. The release at Sentry has the name of the version, the moment of the build in UTC, as in every report of the site, Medusa and the worker. Medusa, its worker and `render` need no maps: their code is not squeezed.
 
-**Reports of visitors** go to `/monitoring` on the site, which passes them on, so an ad blocker does not hide a fault. It takes only reports for the address in the settings, at most 1 MB each and 200 in 10 minutes for one visitor, and leaves out the visitor's internet address and the page they came from.
+**Reports of visitors** go to `/monitoring` on the site, which passes them on, so an ad blocker does not hide a fault. It takes only reports for that address, at most 1 MB each and 200 in 10 minutes for one visitor, and leaves out the visitor's internet address and the page they came from.
+
+## Sender records of the shop's mail
+
+Belongs to step "Days before" of [switch-plan.md](../specs/001-nextjs-shop/switch-plan.md). The records are set on the owner's word. Real values stand only in the dashboards of the services and the DNS of the domain, never here. `<domain>` is the domain of the shop's email address.
+
+### Who sends and who receives
+
+| Who         | Does                                                                                  | From                                     | Answers go to                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Lettermint  | Every mail of the shop, on the route `transactional`; a review request on `broadcast` | The address of the shop, `company.email` | The same address, or the customer's for a mail to the shop about a customer. The function `senderOf` decides |
+| Brevo       | The newsletter and the mail that confirms a signup                                    | `nieuwsbrief@<domain>`                   | The address set at Brevo                                                                                     |
+| The mailbox | What people write themselves, and everything that comes in                            | The address of the shop                  |                                                                                                              |
+
+### What stays
+
+These records belong to the mailbox. Nobody changes or removes them.
+
+| Record                       | Name                                 | Why                                                              |
+| ---------------------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| MX                           | `<domain>`                           | Mail arrives in the normal mailbox                               |
+| TXT with `v=spf1`            | `<domain>`                           | Lets the mailbox send. A domain has only one: never add a second |
+| DKIM of the mailbox provider | `<its selector>._domainkey.<domain>` | Signs what people write                                          |
+
+### What must be there
+
+Copy names and values from the dashboard of the service. They differ per account.
+
+| Service                    | Type                                                     | Name                                                                | Value                                                                                                                                                             |
+| -------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lettermint, DKIM           | Two CNAME records                                        | `<prefix>1._domainkey.<domain>` and `<prefix>2._domainkey.<domain>` | From Lettermint. Keep both: it changes its keys between them                                                                                                      |
+| Lettermint, return path    | CNAME                                                    | `lm-bounces.<domain>`                                               | From Lettermint. This makes SPF right for its mails, so the SPF record of the domain stays as it is                                                               |
+| Brevo, owner of the domain | TXT                                                      | `<domain>`                                                          | From Brevo                                                                                                                                                        |
+| Brevo, DKIM                | Two CNAME records, or one TXT record in an older account | From Brevo                                                          | From Brevo. When it is there already, leave it                                                                                                                    |
+| DMARC, for all three       | One TXT record                                           | `_dmarc.<domain>`                                                   | `v=DMARC1; p=none` at least. A stricter policy that is there already stays. It never has `aspf=s`, because Lettermint sends with its own subdomain as return path |
+
+Rules:
+
+- One DMARC record and one SPF record per domain, never two.
+- Add records, never replace the whole list.
+- CNAME records point straight to the service, without a proxy in between.
+
+Read on 26 December 2026: [Lettermint, domains](https://lettermint.co/docs/platform/domains/introduction), [Lettermint, SPF](https://lettermint.co/docs/platform/domains/spf), [Brevo, authenticate your domain](https://help.brevo.com/hc/en-us/articles/12163873383186-Authenticate-your-domain-with-Brevo-Brevo-code-DKIM-DMARC).
+
+### What is checked, and when
+
+| When                               | Check                                                                                                                                                                  | Good when                                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Days before, before a change       | Write down every record of the domain                                                                                                                                  | The list is in the private folder of the switch                                           |
+| Days before, after the change      | The state of the domain at Lettermint and Brevo                                                                                                                        | Both say verified                                                                         |
+| Days before                        | One mail of each group (Bestellingen, Account, Meldingen aan de winkel) and one review request, sent with `mails send` to a staff address at Gmail, Outlook and iCloud | In the inbox, and its source says `pass` for SPF, DKIM and DMARC                          |
+| Days before                        | An answer to one mail of each group                                                                                                                                    | It arrives in the mailbox. For a mail about a customer it goes to that customer's address |
+| Days before                        | A mail that a person writes from the mailbox, and one that comes in from outside                                                                                       | Both arrive, with `pass` for DKIM                                                         |
+| The evening, before the shop opens | One mail to the owner, and an answer to it                                                                                                                             | Both arrive                                                                               |
+| The day after                      | An answer to a real confirmation, the reports of Lettermint, the blocked addresses                                                                                     | The answer is in the mailbox, and no address is blocked that should not be                |
+
+### What the owner does
+
+1. Fills in the email address of the shop under "Instellingen". Without it `senderOf` refuses, so no mail leaves without a sender.
+2. Gives the word for the records.
 
 ## Changing a key
 
@@ -340,7 +398,6 @@ The shop cleans its own data every night at 04:00. Elsewhere:
 | Telegram                                                              | Until 90 days after the order                               | The shop makes its cards anonymous                                                                                                                                                      |
 | The shop's mailbox                                                    | Until it is deleted                                         | By hand, by the owner                                                                                                                                                                   |
 | Backblaze, in the European Union: the copies                          | Databases about 30 days, photos about 14                    | Dokploy keeps a number, see "Copies". Old versions of a deleted file go only when the rule of the bucket says so: "keep only the last version", **to be set by the owner at Backblaze** |
-| Backblaze: the kept copy of the old shop, in the folder `oude-winkel` | 7 years from the end of the year, per year                  | By hand, by the owner, every January. It is locked with a passphrase that is not on the server. Never let a rule of the bucket or a cleaning of Dokploy reach this folder               |
 
 Before the switch P30 compares this table with what each service shows. The privacy page in Payload is the list of all outside services: what each one gets, why, how long and in which country. The owner edits it there (C57), also when a period changes or a service comes or goes. No release writes a text of a page.
 

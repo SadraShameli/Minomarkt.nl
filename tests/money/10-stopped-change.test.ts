@@ -124,13 +124,15 @@ beforeAll(async () => {
 afterAll(() => shop.stop());
 
 describe('a change that stops halfway', () => {
+    const { find } = stoppedChange;
+
     it.each(Object.entries(POINTS))(
         'is finished when it stops before %s',
         async (_name, point) => {
             const left = await soupsLeft();
             const dearer = await newOrder(WayToPay.Online);
             await stopAt(dearer, 2, point);
-            const found = await stoppedChange.find(shop.scope, new Date());
+            const found = await find(shop.scope, new Date());
             expect(found).toContain(dearer);
             await finishStoppedChange(shop.scope, dearer);
             await finishStoppedChange(shop.scope, dearer);
@@ -160,7 +162,7 @@ describe('a change that stops halfway', () => {
             await cancelToZero(dearer);
             await cancelToZero(cheaper);
             expect(await soupsLeft()).toBe(left);
-            expect(await stoppedChange.find(shop.scope, new Date())).toEqual(
+            expect(await find(shop.scope, new Date())).toEqual(
                 [],
             );
         },

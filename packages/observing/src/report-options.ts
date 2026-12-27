@@ -1,19 +1,8 @@
-import type { ErrorsSettings } from '@minomarkt/shared/settings/errors';
 import type { BunOptions, ExhaustiveDataCollection } from '@sentry/bun';
 
 import { cleanReport } from './clean.ts';
 
-export const ReportSide = {
-    Browser: 'browser',
-    Server: 'server',
-} as const;
-
-export type ReportSide = (typeof ReportSide)[keyof typeof ReportSide];
-
-export type ReportSettings = Omit<
-    ErrorsSettings,
-    'errorReplays' | 'sessionReplays'
->;
+const TRACES_SAMPLE_RATE = 0.1;
 
 export type ReportOptions = Pick<
     BunOptions,
@@ -29,14 +18,13 @@ export type ReportOptions = Pick<
     | 'maxBreadcrumbs'
     | 'release'
     | 'traceLifecycle'
-    | 'tracesSampler'
+    | 'tracesSampleRate'
 >;
 
 interface ReportParts {
     readonly commit: string | undefined;
+    readonly dsn: string;
     readonly program: string;
-    readonly readSettings: () => ReportSettings;
-    readonly side: ReportSide;
 }
 
 const COLLECT_NOTHING = {
@@ -56,41 +44,28 @@ const COLLECT_NOTHING = {
 
 export function makeReportOptions({
     commit,
+    dsn,
     program,
-    readSettings,
-    side,
 }: ReportParts): ReportOptions {
-    const { browserDsn, environment, serverDsn } = readSettings();
     return {
         beforeBreadcrumb: () => null,
         beforeSend: (event, hint) => {
             hint.attachments = [];
-            const { enabled, sendPersonalData } = readSettings();
-            return enabled
-                ? { ...cleanReport(event, sendPersonalData), type: undefined }
-                : null;
+            return { ...cleanReport(event), type: undefined };
         },
         beforeSendLog: () => null,
         beforeSendMetric: () => null,
         beforeSendTransaction: (event, hint) => {
             hint.attachments = [];
-            return readSettings().enabled
-                ? { ...cleanReport(event, false), type: 'transaction' }
-                : null;
+            return { ...cleanReport(event), type: 'transaction' };
         },
         dataCollection: COLLECT_NOTHING,
-        dsn: side === ReportSide.Server ? serverDsn : browserDsn,
-        environment: environment || undefined,
+        dsn,
+        environment: process.env.NODE_ENV,
         initialScope: { tags: { program } },
         maxBreadcrumbs: 0,
         release: commit,
         traceLifecycle: 'static',
-        tracesSampler: () => {
-            const { browserTraces, enabled, serverTraces } = readSettings();
-            if (!enabled) {
-                return 0;
-            }
-            return side === ReportSide.Server ? serverTraces : browserTraces;
-        },
+        tracesSampleRate: TRACES_SAMPLE_RATE,
     };
 }

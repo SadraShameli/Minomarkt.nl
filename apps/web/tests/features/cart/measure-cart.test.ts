@@ -1,6 +1,8 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type * as Measuring from '~/features/measuring';
+import type * as Items from '~/features/measuring/items';
 import type { CartEvent, CartWish } from '~/features/cart/cart-wishes';
 import {
     measureCartEvent,
@@ -12,11 +14,12 @@ import { sampleLine, samplePackage } from './sample-cart';
 
 const { measuring } = vi.hoisted(() => ({
     measuring: {
-        measureAddToCart: vi.fn(),
+        measureAddToCart: vi.fn<typeof Measuring.measureAddToCart>(),
         measureCouponApplied: vi.fn(),
         measureCouponRejected: vi.fn(),
         measureOrderedAgain: vi.fn(),
-        measureRemoveFromCart: vi.fn(),
+        measureRemoveFromCart:
+            vi.fn<typeof Measuring.measureRemoveFromCart>(),
         measureViewCart: vi.fn(),
     },
 }));
@@ -25,7 +28,7 @@ vi.mock('~/features/cart/server/cart-actions', () => ({}));
 vi.mock('~/features/measuring', async () => ({
     ...measuring,
     cartItems: (
-        await vi.importActual<typeof import('~/features/measuring/items')>(
+        await vi.importActual<typeof Items>(
             '~/features/measuring/items',
         )
     ).cartItems,
@@ -53,15 +56,10 @@ function change(
 ) {
     measureCartEvent({ after, before, problem, wish });
     const quantitiesOf = (measure: typeof measuring.measureAddToCart) =>
-        (measure.mock.lastCall?.[0] ?? []).map(
-            ({
-                googleId,
-                quantity,
-            }: {
-                googleId: string;
-                quantity: number;
-            }) => [googleId, quantity],
-        );
+        (measure.mock.lastCall?.[0] ?? []).map(({ googleId, quantity }) => [
+            googleId,
+            quantity,
+        ]);
     return {
         added: quantitiesOf(measuring.measureAddToCart),
         removed: quantitiesOf(measuring.measureRemoveFromCart),

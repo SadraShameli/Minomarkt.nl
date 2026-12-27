@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import path from 'node:path';
 
 import { Role } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -11,7 +11,7 @@ import {
     STAFF_ACTIONS,
 } from '~/modules/staff/access/actions';
 
-const CONTRACT = resolve(
+const CONTRACT = path.resolve(
     __dirname,
     '../../../../../../specs/001-nextjs-shop/contracts/admin-api.md',
 );

@@ -14,7 +14,7 @@ vi.mock('next/image', () => ({
     default: ({ alt }: { alt: string }) => <span aria-label={alt} role="img" />,
 }));
 vi.mock('~/features/menu-designs/kit/fit/use-fit-scale', () => ({
-    useFitScale: () => {},
+    useFitScale: vi.fn(),
 }));
 
 const PHOTO = { address: '/pizza.webp', alternativeText: '', id: '1' };

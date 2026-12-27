@@ -18,7 +18,7 @@ beforeAll(async () => {
     shop = await startShop();
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 it('adds to the open cart of the account, so there stays one', async () => {
     const { scope } = shop;

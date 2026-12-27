@@ -166,7 +166,7 @@ describe('the customers report', () => {
 
     it('names an erased person and a new account', async () => {
         const rows = rowsOf(await report(), 'Klanten');
-        expect(rows.map(([name, , , , email]) => [name, email])).toEqual([
+        expect(rows.map((row) => [row[0], row[4]])).toEqual([
             ['Anne', 'anne@example.test'],
             ['Bram Voorbeeld', 'bram@example.test'],
             ['Verwijderde klant', null],

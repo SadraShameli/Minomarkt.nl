@@ -12,11 +12,10 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { createMollieClient } from '@mollie/api-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { FlowTag } from '../flows.ts';
-import { PretendMollie } from '../money/mollie.ts';
+import { mollieClient, PretendMollie } from '../money/mollie.ts';
 import { saveMollieKey } from '../money/setup.ts';
 import { MoneyShop, type TestDish } from '../money/shop.ts';
 import { readMessages, readRefunds, readStates } from '../money/watch.ts';
@@ -84,11 +83,9 @@ async function askToCancel({
 }
 
 async function refundsAtMollie({ mollieId }: PaidOrder): Promise<number> {
-    const client = createMollieClient({
-        apiEndpoint: mollie.settings.MOLLIE_API_ENDPOINT,
-        apiKey: mollie.key,
+    const refunds = await mollieClient(mollie).paymentRefunds.page({
+        paymentId: mollieId,
     });
-    const refunds = await client.paymentRefunds.page({ paymentId: mollieId });
     return refunds.length;
 }
 
@@ -133,7 +130,7 @@ describe(`cancelling a paid order in Telegram ${FlowTag.OrderSteps}`, () => {
         );
         await soon(() =>
             expect(telegram.notices).toContainEqual({
-                text: expect.stringContaining('al gebruikt'),
+                text: expect.stringContaining('al gebruikt') as unknown,
                 userId: STAFF.id,
             }),
         );
@@ -170,7 +167,7 @@ describe(`cancelling a paid order in Telegram ${FlowTag.OrderSteps}`, () => {
         });
         await soon(() =>
             expect(telegram.notices.slice(before)).toContainEqual({
-                text: expect.stringContaining('Dit was al gedaan.'),
+                text: expect.stringContaining('Dit was al gedaan.') as unknown,
                 userId: STAFF.id,
             }),
         );

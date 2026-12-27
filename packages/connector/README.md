@@ -8,7 +8,7 @@ De namen, adressen en stationcodes hieronder zijn voorbeelden.
 
 | Wat                                                          | Waarvoor                                                                     |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| [Bun](https://bun.sh) en deze map `shop/`, met `bun install` | Het programma zelf                                                           |
+| [Bun](https://bun.sh) en deze map, met `bun install` | Het programma zelf                                                           |
 | Een printer in het netwerk                                   | Zie de tabel hieronder. Een printer met alleen usb werkt niet                |
 | Chrome of Edge, versie 111 of nieuwer                        | Alleen voor een printer met `ipp`. Een oudere versie tekent de bon niet goed |
 
@@ -22,7 +22,7 @@ De namen, adressen en stationcodes hieronder zijn voorbeelden.
 1. Open in het dashboard de pagina "Bonnen" als eigenaar en kies "Printerstation koppelen".
 2. Geef het station een naam en kies het papier.
 3. Kopieer de stationcode en de sleutel. De sleutel zie je maar één keer.
-4. Start het koppelen op de computer in de winkel, in de map `shop/`.
+4. Start het koppelen op de computer in de winkel, in de map van de shop.
 
 macOS:
 
@@ -112,7 +112,7 @@ Zet hem aan met `launchctl bootstrap gui/$(id -u) PAD-VAN-HET-BESTAND`.
 
 Een computer die met de vorige winkel is gekoppeld, blijft gekoppeld: het adres van de winkel, de stationcode en de sleutel blijven gelijk. Alleen het startcommando wijst nog naar de oude map `assets/print-connector/`.
 
-1. Haal de nieuwste versie op en voer `bun install` uit in `shop/`.
+1. Haal de nieuwste versie op en voer daar `bun install` uit.
 2. Stop de oude taak of LaunchAgent.
 3. Verander het pad van het programma en de werkmap zoals hierboven. Laat `--site`, `--station` en `--printer` precies zoals ze waren.
 4. Start de taak en kijk of de pagina "Bonnen" binnen 45 seconden "Connector online" zegt.

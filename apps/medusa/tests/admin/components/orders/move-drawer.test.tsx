@@ -1,3 +1,7 @@
+import {
+    bodiesTo,
+    type PretendFetch,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -22,7 +26,7 @@ vi.mock('react-i18next', () => ({
 
 const day = addDays(dayOf(new Date()), 1);
 const onClose = vi.fn();
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 let refusals: { body: unknown; status: number }[];
 
 const time = (start: string, end: string, taken: number) => ({
@@ -48,9 +52,7 @@ const question = (line: string, code: string) => ({
 });
 
 function sent(): unknown[] {
-    return ask.mock.calls
-        .filter(([address]) => address.endsWith('/move'))
-        .map(([, { body }]) => JSON.parse(body));
+    return bodiesTo(ask, '/move');
 }
 
 function show(): void {
@@ -77,7 +79,7 @@ beforeEach(() => {
     refusals = [];
     prompt.mockResolvedValue(true);
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(async (address: string) => {
+    ask.mockImplementation(async (address) => {
         if (address.includes('/pickup/days/')) {
             return Response.json({
                 day: {

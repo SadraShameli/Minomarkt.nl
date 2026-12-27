@@ -84,7 +84,7 @@ describe('one own test order', () => {
         expect(
             JSON.stringify([
                 calls.logAction.mock.calls,
-                calls.saveOrderPass.mock.calls.map(([, pass]) => pass),
+                calls.saveOrderPass.mock.calls.map(([, pass]): unknown => pass),
             ]),
         ).not.toContain(code);
     });

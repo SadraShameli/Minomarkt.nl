@@ -1,4 +1,5 @@
 import { rm } from 'node:fs/promises';
+import type * as Os from 'node:os';
 import { setTimeout as pause } from 'node:timers/promises';
 
 import {
@@ -30,12 +31,12 @@ import { sampleMenu } from '../menu/sample-menu';
 const { folder } = await vi.hoisted(async () => {
     const { mkdtempSync } = await import('node:fs');
     const { tmpdir } = await import('node:os');
-    const { join } = await import('node:path');
-    return { folder: mkdtempSync(join(tmpdir(), 'menu-files-')) };
+    const { default: path } = await import('node:path');
+    return { folder: mkdtempSync(path.join(tmpdir(), 'menu-files-')) };
 });
 
 vi.mock('node:os', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('node:os')>()),
+    ...(await importOriginal<typeof Os>()),
     tmpdir: () => folder,
 }));
 vi.mock('~/environment', () => ({
@@ -52,7 +53,12 @@ const FILE: MenuFile = {
     type: FileType.Pdf,
 };
 const LONGER_THAN_READING_MS = 50;
-const render = vi.fn<typeof fetch>();
+const render = vi.fn<
+    (
+        address: string | URL,
+        options?: RequestInit & { readonly body?: string },
+    ) => Promise<Response>
+>();
 
 function loadedWith(dish: string): LoadedDesigns {
     const { business, categories, items } = sampleMenu({
@@ -145,7 +151,7 @@ describe('a menu file', () => {
         expect(render).toHaveBeenCalledOnce();
         const asked = render.mock.calls[0];
         expect(String(asked?.[0])).toBe('http://render.example.test:4000/pdf');
-        expect(JSON.parse(String(asked?.[1]?.body))).toEqual({
+        expect(JSON.parse(asked?.[1]?.body ?? '')).toEqual({
             paper: { heightMm: 210, widthMm: 148 },
             path: '/internal/menu-designs/tafelmenu?screens=grill&theme=light',
         });
@@ -164,7 +170,7 @@ describe('a menu file', () => {
         expect(String(asked?.[0])).toBe(
             'http://render.example.test:4000/image',
         );
-        expect(JSON.parse(String(asked?.[1]?.body))).toMatchObject({
+        expect(JSON.parse(asked?.[1]?.body ?? '')).toMatchObject({
             scale: 2,
             size: { heightPx: 1080, widthPx: 1920 },
         });

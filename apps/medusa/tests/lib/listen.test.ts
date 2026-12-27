@@ -18,7 +18,7 @@ const orderReceived = start(ShopEvent.OrderReceived, { orderId: 'order_1' });
 
 describe('listen', () => {
     it('gives the event, its checked content and the scope', async () => {
-        const handler = vi.fn(async () => {});
+        const handler = vi.fn();
         const listener = listen(
             ShopEvent.OrderReceived,
             'printing/order-received',
@@ -52,7 +52,7 @@ describe('listen', () => {
     });
 
     it('carries its own name, so equal file names never meet', () => {
-        const work = async () => {};
+        const work = vi.fn();
         const net = { foundBy: FinderJob.OutsideCopies };
         const event = ShopEvent.OrderPickedUp;
         const brevo = listen(event, 'brevo/picked-up', work, net);
@@ -89,7 +89,7 @@ describe('listen', () => {
     });
 
     it('passes the content of an event of Medusa on unchecked', async () => {
-        const handler = vi.fn(async () => {});
+        const handler = vi.fn();
         const listener = listen('user.created', 'staff/invited-user', handler, {
             foundBy: FinderJob.Invitations,
         });
@@ -100,7 +100,7 @@ describe('listen', () => {
     });
 
     it('refuses wrong content before the work starts', async () => {
-        const handler = vi.fn(async () => {});
+        const handler = vi.fn();
         const listener = listen(
             ShopEvent.OrderReceived,
             'printing/order-received',
@@ -114,7 +114,7 @@ describe('listen', () => {
     });
 
     it('refuses an event it does not listen to', async () => {
-        const handler = vi.fn(async () => {});
+        const handler = vi.fn();
         const listener = listen(
             ShopEvent.OrderReceived,
             'printing/order-received',

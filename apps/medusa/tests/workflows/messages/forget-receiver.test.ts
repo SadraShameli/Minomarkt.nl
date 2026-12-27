@@ -173,7 +173,7 @@ describe('forgetting a person', () => {
     it('leaves no address, number or value, and keeps key and time', () => {
         for (const row of rows.slice(0, 3)) {
             expect(row).toMatchObject({
-                key: expect.any(String),
+                key: expect.any(String) as unknown,
                 person: null,
                 receiver: null,
                 sent_at: null,

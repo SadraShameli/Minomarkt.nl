@@ -52,7 +52,7 @@ describe('the content of a group', () => {
             changedFields(
                 { same: { a: 1, b: 2 }, other: [1], gone: true },
                 { same: { b: 2, a: 1 }, other: [2], fresh: true },
-            ).sort(),
+            ).toSorted(),
         ).toEqual(['fresh', 'gone', 'other']);
     });
 

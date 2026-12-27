@@ -63,10 +63,11 @@ describe('sending a payment', () => {
         { text: /Probeer het opnieuw/, way: CASH },
     ])('stops after two tries: $text', async ({ text, way }) => {
         submit.mockResolvedValue(BUSY);
+        const shown: unknown = expect.stringMatching(text);
         await expect(send(way)).resolves.toEqual({
             after: AfterPaying.Stay,
             mayHavePaid: true,
-            text: expect.stringMatching(text),
+            text: shown,
         });
         expect(submit).toHaveBeenCalledTimes(2);
     });

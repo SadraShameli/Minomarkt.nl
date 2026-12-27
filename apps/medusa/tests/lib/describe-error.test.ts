@@ -50,7 +50,9 @@ describe('a refusal of the shop', () => {
             '    at throwProblem (/x/shop/apps/medusa/src/lib/problem.ts:27:15)',
             '    at pay (/x/shop/apps/medusa/src/workflows/pay.ts:9:1)',
         ].join('\n');
-        expect(describeError(new AggregateError([refusal]))).toBe(
+        expect(
+            describeError(new AggregateError([refusal], 'invented faults')),
+        ).toBe(
             'AggregateError: Error shop:busy at medusa/src/workflows/pay.ts:9',
         );
     });
@@ -76,7 +78,9 @@ describe('several errors together', () => {
         const errors = [400, 401, 402, 403, 404, 405, 406].map((status) =>
             thrown('Error', { status }),
         );
-        expect(describeError(new AggregateError(errors))).toMatch(
+        expect(
+            describeError(new AggregateError(errors, 'invented faults')),
+        ).toMatch(
             /Error 404; 2 more$/,
         );
     });

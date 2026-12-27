@@ -1,40 +1,12 @@
-# Part P16: Orders for Staff
+# P16 Orders for Staff
 
-**Branch**: `nextjs-shop-staff-orders` | **Date**: 2026-12-26 | **Waits for**: P02, P03, P04, P20-T015; per task in [roadmap.md](../001-nextjs-shop/roadmap.md#exact-waits)
-
-**Overall spec**: [spec.md](../001-nextjs-shop/spec.md), story 2, story 6 scenario 3 | **Money rules**: [money-rules.md](../001-nextjs-shop/money-rules.md) | **Actions and roles**: [admin-api.md](../001-nextjs-shop/contracts/admin-api.md)
-
-This file says what staff see and can do. It adds no rule. Where it seems to differ from the files above, those win and this file is corrected.
+What staff see and can do. The rules stand in [money-rules.md](../001-nextjs-shop/money-rules.md) and [admin-api.md](../001-nextjs-shop/contracts/admin-api.md), and those win.
 
 ## What it does
 
 Staff see today's orders per pickup time inside Medusa's dashboard, take each order from received to picked up, and find any order with everything about it on one page. The owner can also move orders, close pickup days, give money back, enter an order for a customer and change one. All words on the screen are Dutch.
 
 Customers notice this part only through its results: a message, money back, another pickup time.
-
-## Lines of this part
-
-| From coverage.md | Shown in |
-| --- | --- |
-| FR-032 | Table "Buttons per state", all scenarios. Every other action of the inventory has its own part |
-| FR-033 | Scenarios 5 to 7 |
-| FR-034 | Scenarios 8 to 11 |
-| FR-046 | Scenarios 14 and 15 |
-| FR-047 | "Giving money back", scenarios 16 to 20 |
-| FR-048 | "Giving money back", step 5, scenarios 18 and 19 |
-| SC-009 | Tests of the full day, task T021 |
-| Cancel an order, with refund | "Cancelling", scenarios 12 and 13 |
-| Delay an order by 15 minutes | Scenario 8 |
-| Add an order note | Scenario 4 |
-| Change the order status | Scenarios 1 to 3 |
-| Mark several orders picked up | Scenario 6 |
-| Close a pickup day | Scenario 10 |
-| Reopen a pickup day | Scenario 11 |
-| Move an order to another time | Scenario 9 |
-| Refund one dish or an amount | "Giving money back" |
-| Enter or change an order by hand | "Entering an order", "Changing an order", scenarios 21 to 25 |
-
-FR-049 belongs to P02, which builds the rules of a change. This part builds the screens for it.
 
 ## Screens
 
@@ -300,6 +272,25 @@ Only the owner, while the order waits for payment, is received or is being prepa
 
 Today staff were stopped with "check the stock of options first" when that stock could not be booked. The new shop books it in the same workflow as the step, so that state does not exist. A shortage after a late payment is shown under "Status" (M19).
 
-## Not in this part
+## Hiding Medusa's sections
 
-The rules of the money and order workflows (P02), roles, confirmations and the log (P03), sending messages (P04, P20), printing and receipts (P18), Telegram (P17), customers (P21), stopping online ordering (P28).
+Medusa's table `layout_configuration` allows one default per page, not one per role. P03 therefore answers `GET /admin/layouts/:zone/configuration` itself, per role, and lets no one save another one. This part gives P03 its list for `order.details` through its own rules file: what is hidden, for both roles, and the order of the widgets. Our widgets themselves decide which buttons a role sees.
+
+Hidden on `order.list`: `OrderListTable`. Hidden on `order.details`: `OrderActiveEditSection`, `ActiveOrderClaimSection`, `ActiveOrderExchangeSection`, `ActiveOrderReturnSection`, `OrderGeneralSection`, `OrderSummarySection`, `OrderPaymentSection`, `OrderFulfillmentSection`, `OrderCustomerSection`, `OrderActivitySection`, and the metadata and JSON entries. Each has buttons that ADMIN_RULES refuses, or shows Medusa's states next to ours. P18's section is an own widget file. P20's is a component; `order-messages-place.tsx` only puts it in the zone.
+
+**Medusa's own addresses.** A route of ours at the same address replaces Medusa's: `routes-loader.js` keeps the route that was registered last, and the file must have the same parameter name, `[id]`. The buttons that call them are hidden. Medusa's addresses for fulfilments stay closed: no button of ours needs them. The two routes start nothing without our confirmation: without a code they answer `needs_confirmation` with a text that points to our button, so M11 holds also for someone who calls the address by hand. Each row for a replaced address opens in the same merge as its route.
+
+**Places of the widgets.** Only the plain zone names: state with next steps, amounts, history and messages in `order.details`; pickup time, payments, customer and notes in `order.details.side`; the search in `order.list`. Medusa 2.25.5 takes the endings `.before` and `.after` off and ignores them, so the order of the widgets stands in the layout per role.
+
+## Own code, and why
+
+| Own code | Why nothing existing does it |
+| --- | --- |
+| Board per pickup time | Medusa has no pickup board (overall plan, "Own code"). Medusa's restaurant example gives the live updates and state names, no times or places |
+| Order page sections | Medusa shows recalculated totals, no VAT per refund, no pickup time and other states |
+| Refund window | Medusa's form asks an amount and a note. FR-047 asks VAT, points and stock before confirming |
+| Form for entering and changing | Medusa's draft orders are refused in the contract: no pickup time, coupon use or points, and not translated |
+| List and search on dish, pickup time and our state | Not searchable in Medusa's order list, which also shows other states and an export that is closed |
+| Putting a step back, and one step for several orders | Medusa has no action for either. Today WooCommerce has both |
+
+No package is added.

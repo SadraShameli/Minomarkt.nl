@@ -23,7 +23,7 @@ vi.mock('~/modules/staff/access/telegram-person', () => ({
     readTelegramPerson: vi.fn(),
 }));
 vi.mock('~/modules/staff/access/log', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('~/modules/staff/access/log')>()),
+    ...(await importOriginal<object>()),
     logView: vi.fn(),
     writeLog: vi.fn(),
     writeRefused: vi.fn(),
@@ -200,7 +200,7 @@ describe('who gets no screen', () => {
             expect.objectContaining({
                 action: 'chat.message',
                 details: {
-                    isPrivate: expect.any(Boolean),
+                    isPrivate: expect.any(Boolean) as unknown,
                     reason: TelegramRefusal.NotLinked,
                 },
                 key: 'chat-message:kitchen:7',

@@ -77,7 +77,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('a new package', () => {
@@ -290,7 +290,7 @@ describe('the addresses of packages', () => {
         expect((await asOwner('GET', path)).answer).toMatchObject({
             packages: expect.arrayContaining([
                 expect.objectContaining({ id: productId }),
-            ]),
+            ]) as unknown,
         });
     });
 

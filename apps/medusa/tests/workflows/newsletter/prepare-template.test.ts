@@ -112,7 +112,7 @@ describe('prepare-template', () => {
         expect(brevo.saveTemplate).toHaveBeenCalledWith(
             null,
             expect.objectContaining({
-                html: expect.stringContaining('{{ params.DOIurl }}'),
+                html: expect.stringContaining('{{ params.DOIurl }}') as unknown,
                 name: NAME,
                 tag: 'optin',
             }),

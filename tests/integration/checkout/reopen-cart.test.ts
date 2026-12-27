@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import {
     ContainerRegistrationKeys,
@@ -226,7 +226,7 @@ beforeAll(async () => {
     const port = await findFreePort();
     mollieAddress = `http://127.0.0.1:${port}`;
     mollie = startMollie({
-        file: join(tmpdir(), `mollie-${randomUUID()}.json`),
+        file: path.join(tmpdir(), `mollie-${randomUUID()}.json`),
         port,
     });
     shop = await startShop({
@@ -327,7 +327,11 @@ describe('opening the cart of an unpaid order again', () => {
         const asked = { cancelsOrder: false, press: randomUUID() };
         expect(ShopProblem.parse(await press(order, asked))).toMatchObject({
             code: ProblemCode.CartAlreadyOrdered,
-            values: { address: expect.stringContaining(`/${order.number}/`) },
+            values: {
+                address: expect.stringContaining(
+                    `/${order.number}/`,
+                ) as unknown,
+            },
         });
         expect((await recordOf(order)).state).toBe(
             OrderState.WaitingForPayment,

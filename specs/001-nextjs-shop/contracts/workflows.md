@@ -1,6 +1,6 @@
 # Contract: Workflows
 
-**Data**: [data-model.md](../data-model.md) | **Rules**: [money-rules.md](../money-rules.md) | **Calls between parts**: [between-parts.md](between-parts.md)
+**Data**: [data-model.md](../data-model.md) | **Rules**: [money-rules.md](../money-rules.md)
 
 The site, the dashboard, Telegram, jobs and Mollie's messages change data only through these workflows. Two channels never have their own version of a rule. A route, command or job does four things: check who it is, check the input with a schema from `packages/shared`, start the workflow, and turn the answer into text.
 
@@ -142,7 +142,7 @@ After the workflow, `start-payment` runs when something must be paid online. Ste
 | `end-unpaid` | Job | Order | Cancels an unpaid order after its pickup time | P02 |
 | `repair-orders` | Job, every minute | Per order | What a program left behind when it died, after 3 minutes: an order without its own record (`repair-order`), an order of the last 3 days of which the state and the fulfilment do not match (`repair-step`), a step without its log line, and a delay or move of which the message, the VAT or the log line is missing (`follow-move-again`) | P02 |
 | `sync-payments` | Job, every 5 minutes | Per order | M2: all open payments, refunds that are not done, payments with the outcome `paid_back` without a refund, what we owe because of a cheaper order without a refund, cancels and changes of an order that are not finished, and chargebacks and refunds made at Mollie. Reads both lists of Mollie back to the start of the last complete turn (`job_run`) minus 24 hours, or 180 days when there is none; a turn that stopped halfway does not count. Without a key of Mollie, or with one that may not be used in this mode, both lists are left out as long as the shop has no online payment; with one, the job fails | P02 |
-| `reopen-cart` | Site, private order page: "Bestelling wijzigen" | Order for the payment and the cancel, the new cart for its lines, never both at once | Only in `waiting_for_payment` and `payment_expired`, and for an order that ended before the shop received it: that one is not closed again. Refuses an unpaid order while ordering is off, and one that is still being paid unless the customer agreed (`cancelsOrder`). Reads the payment, puts dishes, choices, packages and details in a cart, closes the order with `cancel-order` and the cause `changed`, then puts coupon, points and welcome offer on the cart. The six steps are in the plan of P13 | P13 |
+| `reopen-cart` | Site, private order page: "Bestelling wijzigen" | Order for the payment and the cancel, the new cart for its lines, never both at once | Only in `waiting_for_payment` and `payment_expired`, and for an order that ended before the shop received it: that one is not closed again. Refuses an unpaid order while ordering is off, and one that is still being paid unless the customer agreed (`cancelsOrder`). Reads the payment, puts dishes, choices, packages and details in a cart, closes the order with `cancel-order` and the cause `changed`, then puts coupon, points and welcome offer on the cart. | P13 |
 
 ### `cancel-order` and refunds
 
@@ -307,7 +307,7 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `report-unreadable-key` | Reading a setting whose key cannot be decrypted | One alert that the key must be typed again | P03 |
 | `after-settings` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key, the alert `payment_way_on`, the address of the stock location | P28 |
 | `save-chats` | Owner, `POST /admin/shop/telegram/chats` | The chats of the bots, saved apart from the settings of the bots; then `telegram-setup` | P28 |
-| `refresh-site`, `restart` | Owner | Empties caches; writes the mark in Redis that makes the programs restart one after the other ([between-parts.md](between-parts.md#internal-addresses)) | P28 |
+| `refresh-site` | Owner | Empties caches | P28 |
 | `invite-staff`, `invite-staff-again`, `link-invited-staff`, `save-staff`, `remove-staff` | Owner; accepted invitation | Staff with role and Telegram accounts. An invited person is linked only when no invitation is open for that address any more | P28 |
 | `confirm-staff-email` | The staff member, with the code of the mail `staff_email_confirm` | The new address counts for signing in and for our row | P28 |
 | `telegram-setup` | Owner, `after-settings` | Connection, commands and topics | P17 |
@@ -317,7 +317,7 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `forget-messages` | `clean-up` | Takes personal data out of old Telegram messages | P17 |
 | `move-chat` | Telegram says that a group has a new number | Changes the chat | P17 |
 | `clean-up` | Job | Every period of data-model.md | P29 |
-| `after-restore` | Command, after a restore | The steps "Putting back" of the plan of P29 | P29 |
+| `after-restore` | Command, after a restore | What must be right after a restore: jobs off, payments read again, caches empty | P29 |
 
 ## Printing and documents
 
@@ -374,7 +374,7 @@ No route, job or event starts these. They exist because Medusa cannot put one co
 
 ## Steps that other parts put in their workflow
 
-They are no workflows of their own: a step, or a function that puts several steps in the workflow that calls it (`apply-amounts` is `applyAmounts`, `close-cash-payment` is `closeCashPayment`, `take-again` is `takeAgain`). `raise-alert` is also a workflow, for a place that has none: `raiseAlertAlone`. Their paths and signatures are in [between-parts.md](between-parts.md#calls-to-a-part-that-is-not-merged-yet).
+They are no workflows of their own: a step, or a function that puts several steps in the workflow that calls it (`apply-amounts` is `applyAmounts`, `close-cash-payment` is `closeCashPayment`, `take-again` is `takeAgain`). `raise-alert` is also a workflow, for a place that has none: `raiseAlertAlone`.
 
 | Step | Made by |
 | --- | --- |

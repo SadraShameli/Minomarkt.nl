@@ -285,7 +285,7 @@ describe('the topics', () => {
             '📝 Formulieren',
             '⚙️ Log',
         ]);
-        expect(Object.keys(chats[0]?.topics ?? {}).sort()).toEqual(
+        expect(Object.keys(chats[0]?.topics ?? {}).toSorted()).toEqual(
             Object.keys(FIVE),
         );
     });

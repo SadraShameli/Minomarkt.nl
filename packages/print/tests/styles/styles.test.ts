@@ -1,11 +1,14 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { receiptPage } from '@minomarkt/print/layout/render';
 import { compileStyles } from '@minomarkt/print/styles/compile';
-import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
+import {
+    REPORT_STYLESHEET,
+    STYLESHEETS,
+} from '@minomarkt/print/styles/stylesheets';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -14,7 +17,7 @@ import { inventOrder, inventReceipt, SOUP } from '../samples.ts';
 let folder: string;
 
 beforeAll(async () => {
-    folder = await mkdtemp(join(tmpdir(), 'receipt-styles-'));
+    folder = await mkdtemp(path.join(tmpdir(), 'receipt-styles-'));
     await compileStyles(pathToFileURL(`${folder}/`));
 });
 
@@ -39,9 +42,9 @@ function asSelector(name: string): string {
 }
 
 describe('the compiled stylesheets', () => {
-    it('are one per paper', async () => {
+    it('are one per paper and one for a report', async () => {
         expect((await readdir(folder)).toSorted()).toEqual(
-            Object.values(STYLESHEETS).toSorted(),
+            [...Object.values(STYLESHEETS), REPORT_STYLESHEET].toSorted(),
         );
     });
 
@@ -49,7 +52,7 @@ describe('the compiled stylesheets', () => {
         'of %s start with the page and ask for nothing',
         async (paper) => {
             const css = await readFile(
-                join(folder, STYLESHEETS[paper]),
+                path.join(folder, STYLESHEETS[paper]),
                 'utf8',
             );
             expect(css).toMatch(/^@page\s*\{/);
@@ -61,7 +64,7 @@ describe('the compiled stylesheets', () => {
         'of %s know every class of the layout',
         async (paper) => {
             const css = await readFile(
-                join(folder, STYLESHEETS[paper]),
+                path.join(folder, STYLESHEETS[paper]),
                 'utf8',
             );
             const missing = [...classesOf(paper)].filter(

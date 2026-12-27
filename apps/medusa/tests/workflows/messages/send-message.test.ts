@@ -182,9 +182,9 @@ describe('sending', () => {
             expect.objectContaining({
                 channel: 'email',
                 content: expect.objectContaining({
-                    html: expect.stringContaining('<'),
+                    html: expect.stringContaining('<') as unknown,
                     replyTo: 'winkel@example.test',
-                }),
+                }) as unknown,
                 from: '"Voorbeeldwinkel" <winkel@example.test>',
                 idempotency_key: row.key,
                 provider_data: {
@@ -289,7 +289,7 @@ describe('a message that waited while the pickup time changed', () => {
         });
         expect(await send()).toBe('sent');
         expect(road.provider.mock.calls[0]?.[0]).toMatchObject({
-            content: { text: expect.stringMatching(PRESENT_TIME) },
+            content: { text: expect.stringMatching(PRESENT_TIME) as unknown },
         });
     });
 
@@ -385,7 +385,7 @@ describe('a service that does not answer', () => {
                 subject: { event: 'msg_1', id: 'order_1', type: 'order' },
                 values: {
                     channel: 'email',
-                    lastTriedAt: expect.any(String),
+                    lastTriedAt: expect.any(String) as unknown,
                     message: 'Klaar om op te halen',
                     orderNumber: '1042',
                 },

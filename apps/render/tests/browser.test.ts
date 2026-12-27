@@ -1,5 +1,3 @@
-import { EventEmitter } from 'node:events';
-
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PageBrowser } from '../src/browser.ts';
@@ -21,15 +19,26 @@ function done() {
 }
 
 function pretendBrowser(pdf: () => Promise<Uint8Array>) {
-    const browser = Object.assign(new EventEmitter(), {
+    const listeners: (() => void)[] = [];
+    const browser = {
         close: vi.fn(done),
         createBrowserContext: () =>
             Promise.resolve({
                 close: done,
                 newPage: () => Promise.resolve(page),
             }),
+        dropOut: () => {
+            for (const tell of listeners.splice(0)) {
+                tell();
+            }
+        },
+        once: (name: string, listener: () => void) => {
+            if (name === 'disconnected') {
+                listeners.push(listener);
+            }
+        },
         process: () => null,
-    });
+    };
     const page = {
         emulateMediaType: done,
         evaluate: done,
@@ -46,7 +55,7 @@ function pretendBrowser(pdf: () => Promise<Uint8Array>) {
 
 function droppingBrowser() {
     const browser = pretendBrowser(() => {
-        browser.emit('disconnected');
+        browser.dropOut();
         return Promise.reject(new Error('Target closed'));
     });
     return browser;

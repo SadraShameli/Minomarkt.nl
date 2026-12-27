@@ -15,16 +15,10 @@ import {
     ContainerRegistrationKeys,
     MedusaError,
 } from '@medusajs/framework/utils';
-import { sendsPersonalData } from '@minomarkt/observing/sentry';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Channel, Role } from '@minomarkt/shared/values/people';
-import {
-    captureException,
-    getIsolationScope,
-    setUser,
-    withIsolationScope,
-} from '@sentry/bun';
+import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
 import { asError } from '../lib/as-error.ts';
@@ -95,8 +89,6 @@ const STATUS_OF: Readonly<Partial<Record<ProblemCode, number>>> = {
     [ProblemCode.TooManyAttempts]: 429,
     [ProblemCode.WrongPassword]: 401,
 };
-
-const SHARED_SCOPE = getIsolationScope();
 
 type Call = MedusaRequest & { auth_context?: AuthContext };
 
@@ -391,13 +383,6 @@ async function logIfView(
     });
 }
 
-function nameInReports({ customerId, email, person }: Caller): void {
-    const id = person?.id ?? customerId;
-    if (id !== undefined && sendsPersonalData()) {
-        setUser({ email: person?.email ?? email ?? undefined, id });
-    }
-}
-
 async function mayPass(
     request: Call,
     response: MedusaResponse,
@@ -414,7 +399,6 @@ async function mayPass(
         return false;
     }
     const caller = await readCaller(request, response, address, rule);
-    nameInReports(caller);
     refuseTooManyRows(request, rule);
     const { customerId, person } = caller;
     const isWithinLimits = await applyLimits({
@@ -430,7 +414,7 @@ async function mayPass(
     return isWithinLimits;
 }
 
-async function passOn(
+export async function guard(
     request: Call,
     response: MedusaResponse,
     next: MedusaNextFunction,
@@ -449,16 +433,6 @@ async function passOn(
     if (passes) {
         next();
     }
-}
-
-export function guard(
-    request: Call,
-    response: MedusaResponse,
-    next: MedusaNextFunction,
-): Promise<void> {
-    const isShared = getIsolationScope() === SHARED_SCOPE;
-    const work = () => passOn(request, response, next);
-    return isShared ? withIsolationScope(work) : work();
 }
 
 export function bodyRoutes(rules: readonly Rule[]): MiddlewareRoute[] {

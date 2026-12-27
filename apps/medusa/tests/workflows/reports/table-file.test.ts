@@ -1,7 +1,7 @@
+import { reportPage } from '@minomarkt/print/report/page';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import { describe, expect, it } from 'vitest';
 
-import { reportPage } from '~/workflows/reports/file-layout';
 import {
     barsBlock,
     cents,

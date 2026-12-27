@@ -1,5 +1,3 @@
-import { REPORT_SETTINGS_MARK } from './mark';
-
 const MOST_WAITING = 20;
 
 type Move = (address: string, kind: string) => void;
@@ -7,10 +5,8 @@ type Move = (address: string, kind: string) => void;
 let moved: Move | null = null;
 
 export async function reportErrors(): Promise<void> {
-    const mark = document.querySelector<HTMLMetaElement>(
-        `meta[name="${REPORT_SETTINGS_MARK}"]`,
-    );
-    if (mark === null) {
+    const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+    if (!dsn) {
         return;
     }
     const waiting: unknown[] = [];
@@ -26,7 +22,7 @@ export async function reportErrors(): Promise<void> {
     window.addEventListener('unhandledrejection', keepRejection);
     try {
         const { startInBrowser } = await import('./start-browser');
-        moved = startInBrowser(mark.content, waiting);
+        moved = startInBrowser(dsn, waiting);
     } catch {
         return;
     } finally {

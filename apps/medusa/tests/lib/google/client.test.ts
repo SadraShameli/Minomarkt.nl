@@ -3,6 +3,7 @@ import * as z from 'zod';
 
 import { askGoogle, googleClient } from '~/lib/google/client';
 import { readGoogleFault } from '~/lib/google/errors';
+import type { SettingChange } from '~/modules/system/service';
 
 import {
     CLIENT,
@@ -11,10 +12,11 @@ import {
     settingsOf,
 } from './pretend-connection.ts';
 
+const place: { GOOGLE_API_ROOT?: string } = vi.hoisted(() => ({}));
 const calls = vi.hoisted(() => ({
-    changeSetting: vi.fn(),
+    changeSetting: vi.fn<(change: SettingChange) => unknown>(),
     logError: vi.fn(),
-    raiseAlert: vi.fn(),
+    raiseAlert: vi.fn<(options: { input: { subject: unknown } }) => unknown>(),
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));
@@ -26,7 +28,7 @@ vi.mock('@medusajs/framework', () => ({
     container: { resolve: () => ({ changeSetting: calls.changeSetting }) },
 }));
 vi.mock('~/environment', () => ({
-    readEnvironment: () => pretendEnvironment,
+    readEnvironment: () => ({ ...pretendEnvironment, ...place }),
 }));
 vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
@@ -58,6 +60,7 @@ async function faultOf(work: Promise<unknown>) {
 
 beforeEach(() => {
     vi.resetAllMocks();
+    delete place.GOOGLE_API_ROOT;
     vi.stubEnv('SHOP_MODE', 'live');
     vi.stubGlobal('fetch', send);
     turn += 1;
@@ -74,8 +77,8 @@ afterEach(() => {
 });
 
 describe('the way to Google', () => {
-    it('refuses in the test shop before it reads a key', async () => {
-        vi.stubEnv('SHOP_MODE', 'test');
+    it.each(['local', 'test'])('refuses in %s without a key', async (mode) => {
+        vi.stubEnv('SHOP_MODE', mode);
         const fault = await faultOf(googleClient('business_profile'));
         expect(fault?.fault).toBe('held_back');
         expect(calls.readKey).not.toHaveBeenCalled();
@@ -84,8 +87,13 @@ describe('the way to Google', () => {
 
     it('stays on this computer in the local shop', async () => {
         vi.stubEnv('SHOP_MODE', 'local');
+        place.GOOGLE_API_ROOT = 'http://localhost:5002/google';
+        signedIn();
         await googleClient('business_profile');
-        expect(send).not.toHaveBeenCalled();
+        const [asked] = send.mock.calls[0] ?? [];
+        expect(asked instanceof Request && asked.url).toBe(
+            'http://localhost:5002/google/oauth2.googleapis.com/token',
+        );
     });
 
     it('refuses a permission that was left out, without an alert', async () => {
@@ -106,7 +114,7 @@ describe('the way to Google', () => {
             input: expect.objectContaining({
                 kind: 'keys_unreadable',
                 values: { fault: 'permission_gone', service: 'google' },
-            }),
+            }) as unknown,
         });
     });
 
@@ -140,7 +148,7 @@ describe('the way to Google', () => {
         expect(fault).toMatchObject({ fault: 'ended', status: 400 });
         const [change] = calls.changeSetting.mock.calls[0] ?? [];
         expect(
-            change.change(settingsOf(['business_profile'], 'kept')),
+            change?.change(settingsOf(['business_profile'], 'kept')),
         ).toMatchObject({ permissions: { fingerprint: 'kept', given: [] } });
         expect(calls.raiseAlert).toHaveBeenCalledOnce();
     });

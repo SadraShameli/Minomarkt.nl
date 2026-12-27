@@ -254,13 +254,14 @@ describe('the restaurant', () => {
 
 describe('the shop and catering', () => {
     it('has the own hours, name and price range of the shop', () => {
+        const hours: unknown = expect.arrayContaining([
+            expect.objectContaining({ closes: '19:00', opens: '09:00' }),
+        ]);
         expect(storeNode(facts, page)).toMatchObject({
             description: page.description,
             image: `${SITE}/api/media/file/zaak.webp`,
             name: 'Mino Markt',
-            openingHoursSpecification: expect.arrayContaining([
-                expect.objectContaining({ closes: '19:00', opens: '09:00' }),
-            ]),
+            openingHoursSpecification: hours,
             priceRange: '€',
             url: `${SITE}/winkel/`,
         });

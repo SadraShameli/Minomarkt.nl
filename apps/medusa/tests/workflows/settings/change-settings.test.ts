@@ -79,7 +79,9 @@ const saved = {
     version: 'setver_2',
 };
 
-function savePickup(content = { daysAhead: 5 }) {
+const PICKUP = { daysAhead: 5 };
+
+function savePickup(content = PICKUP) {
     return startSaving(scope, owner, SettingGroup.Pickup, {
         content,
         keys: {},
@@ -109,7 +111,7 @@ describe('saving', () => {
                 group: 'pickup',
                 fields: ['daysAhead'],
                 version: 'setver_2',
-            }),
+            }) as unknown,
         });
     });
 
@@ -208,7 +210,7 @@ describe('a warning', () => {
         calls.askConfirmation.mockRejectedValue(new Error('asks'));
         await expect(savePickup()).rejects.toThrow('asks');
         expect(calls.saveSettings).not.toHaveBeenCalled();
-        const change = calls.askConfirmation.mock.calls[0]?.[3];
+        const change: unknown = calls.askConfirmation.mock.calls[0]?.[3];
         calls.useConfirmation.mockResolvedValue(change);
         const confirm = (group: SettingGroup) =>
             startSaving(scope, owner, group, { confirmation: 'code' });
@@ -220,7 +222,7 @@ describe('a warning', () => {
             input: expect.objectContaining({
                 content: { daysAhead: 5 },
                 version: 'setver_1',
-            }),
+            }) as unknown,
         });
     });
 
@@ -244,7 +246,7 @@ describe('putting an earlier version back', () => {
         expect(calls.checkSettings).toHaveBeenCalledWith(
             scope,
             expect.objectContaining({
-                content: expect.objectContaining({ daysAhead: 3 }),
+                content: expect.objectContaining({ daysAhead: 3 }) as unknown,
                 keys: {},
             }),
         );
@@ -252,7 +254,7 @@ describe('putting an earlier version back', () => {
             input: expect.objectContaining({
                 earlierVersion: 'setver_0',
                 version: 'setver_1',
-            }),
+            }) as unknown,
         });
         expect(calls.saveSettings).not.toHaveBeenCalled();
     });

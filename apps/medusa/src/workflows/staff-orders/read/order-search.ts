@@ -193,7 +193,6 @@ const WORDS_INDEX = (table: string, column: string): string =>
         on "${table}" using gin ("${column}" gin_trgm_ops)`;
 
 export const ORDER_SEARCH_INDEXES: readonly string[] = [
-    'create extension if not exists pg_trgm',
     WORDS_INDEX('order', 'email'),
     WORDS_INDEX('order_address', 'first_name'),
     WORDS_INDEX('order_address', 'last_name'),

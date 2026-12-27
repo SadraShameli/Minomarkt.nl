@@ -13,9 +13,9 @@ const MAIN_KEY = 'invented-settings-key-for-the-tests-only';
 const OTHER_KEY = 'another-invented-settings-key-for-the-tests';
 
 const { destroy, readRow, run, shared, state } = vi.hoisted(() => ({
-    destroy: vi.fn(async () => {}),
+    destroy: vi.fn(async () => undefined),
     readRow: vi.fn(),
-    run: vi.fn(),
+    run: vi.fn<(options: { input: { service: string } }) => unknown>(),
     shared: { name: 'the pool of Medusa' },
     state: { isMedusaReady: true },
 }));

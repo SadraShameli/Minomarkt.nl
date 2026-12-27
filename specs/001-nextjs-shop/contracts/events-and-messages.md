@@ -37,7 +37,7 @@ A listener may be started twice. It must give the same result: by a unique key, 
 
 Medusa's bus on Redis tries an event **once** when nothing else is set: one fault in a listener then loses the work for good, and Medusa only writes a warning (read in `event-bus-redis.js`, `buildEvents`: `attempts: 1`). So there are two nets:
 
-1. The lead sets `jobOptions` on the bus (L009): 5 attempts, with a wait that doubles from 5 seconds. Medusa then starts only the listeners that failed, and passes over the ones that were ready (read in the same file).
+1. `jobOptions` on the bus: 5 attempts, with a wait that doubles from 5 seconds. Medusa then starts only the listeners that failed, and passes over the ones that were ready (read in the same file).
 2. For every event below a job finds what is still missing afterwards, also when Redis was emptied. It looks back at least 3 days unless another time stands there, leaves everything from before the switch alone, and uses the same unique key, so nothing goes out twice.
 
 | Event and work | Found by | Part |
@@ -59,7 +59,7 @@ Medusa's bus on Redis tries an event **once** when nothing else is set: one faul
 | `shop.dish.changed`: site, search lists, Merchant Center, checks of the dish | The site keeps nothing longer than 60 seconds; `outside-copies` repairs both search lists every 5 minutes and makes a missing one again, `refresh-search` makes both again every night; the first step of `google-menu`; the job `offers` for `dish_no_vat` and `preorder_no_limit` | P06, P15, P27, P10 |
 | Medusa's events for products, variants, categories, tags, price lists and stock levels: sending `shop.dish.changed` | The same nets as the row above: 60 seconds at the site, `outside-copies` and `refresh-search`, `google-menu`, `offers` | P10 |
 | `shop.address.changed`, renamed addresses | `moved-addresses` | P25 |
-| `shop.settings.changed`: site, search, error reports | 60 seconds; `refresh-search`; `worker-state` writes the group `errors` in Redis again | P06, P15, P29 |
+| `shop.settings.changed`: site, search | 60 seconds; `refresh-search` | P06, P15 |
 | `user.created`: linking an accepted invitation | `invitations` | P28 |
 | `auth.password_reset`, `auth.verification_requested` for staff | None: the person asks again, and nothing else hangs on it | P20 |
 | `auth.credentials_updated` for staff | None: the password is changed, only the notice is missing | P20 |
@@ -98,7 +98,7 @@ Mail, SMS and Telegram alerts go through one function, `queueMessage`, which wri
 
 ### Every message
 
-"P" is the part that queues it. The text, the moment, the conditions and the start value per kind are in the plan of P20, which makes every template. "Key" is the end of the key above.
+"P" is the part that queues it. The text, the moment, the conditions and the start value per kind stand in `packages/emails/src/messages`. "Key" is the end of the key above.
 
 | `MessageKind` | To | Key | P |
 | --- | --- | --- | --- |
@@ -190,7 +190,7 @@ A failed alert never gives a new alert: it is shown under "Status" and goes to S
 
 ## Jobs
 
-Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each start writes `job_run` with its job and turn, so two workers never do the same turn. Times are in Europe/Amsterdam: Medusa's schedule runs every 15 minutes for daily jobs, and the job checks the Dutch clock itself, so summer time changes nothing. A daily job that was missed still runs within one hour. One that failed, or that stopped halfway because the program restarted, is tried again at each of those looks until one hour after its time, five tries in all; the alert `job_failed` comes only when the last one fails too. Another job has its next turn soon, so its alert comes after three failures in a row. A job never runs twice at the same time: it holds the lock `job:<name>`, and a turn that comes meanwhile is passed over. During the switch and after a restore, the setting `running.jobsStopped` stops all jobs, and one command of P04 (`scripts/run-daily-jobs.ts`) runs the daily ones in the order of [switch-plan.md](../switch-plan.md). Any other job runs once with `jobs run name=<job>` (P28).
+Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each start writes `job_run` with its job and turn, so two workers never do the same turn. Times are in Europe/Amsterdam: Medusa's schedule runs every 15 minutes for daily jobs, and the job checks the Dutch clock itself, so summer time changes nothing. A daily job that was missed still runs within one hour. One that failed, or that stopped halfway because the program restarted, is tried again at each of those looks until one hour after its time, five tries in all; the alert `job_failed` comes only when the last one fails too. Another job has its next turn soon, so its alert comes after three failures in a row. A job never runs twice at the same time: it holds the lock `job:<name>`, and a turn that comes meanwhile is passed over. During the switch and after a restore, the setting `running.jobsStopped` stops all jobs, and any job runs once with `jobs run name=<job>` (P28). After the switch the daily ones run that way in the order of [switch-plan.md](../switch-plan.md).
 
 | Job | When | Inventory line | Part |
 | --- | --- | --- | --- |
@@ -243,6 +243,6 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 | `order_placed`, `purchase` | Medusa's Analytics Module, server side, only as the cookie choice on the order allows | `outside_copy` with order and event |
 | Algolia clicks and orders | Site and Medusa, only after consent | Same |
 
-A part never talks to Tag Manager itself. It calls the typed functions of `features/measuring` (P26), which use the function `measure` of P05; see [between-parts.md](between-parts.md#calls-to-a-part-that-is-not-merged-yet).
+A part never talks to Tag Manager itself. It calls the typed functions of `features/measuring` (P26), which use the function `measure`.
 
 A page with a private link in its address loads no measuring at all, and is opened and left with a full load of the page (`openPrivatePage`). **One exception:** Google customer reviews asks its question on the private order page, only after a yes to marketing and only when the key is out of the address bar. P13 keeps the page working without the key in the address.

@@ -10,8 +10,6 @@ export const Digits = z.string().regex(/^\d{1,30}$/);
 
 export const KeyText = z.string().trim().min(1).max(4000);
 
-export const Share = z.number().min(0).max(1).multipleOf(0.01);
-
 export function orEmpty(schema: z.ZodType<string, string>) {
     return z.union([z.literal(''), schema]).default('');
 }

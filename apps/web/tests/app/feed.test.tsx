@@ -96,7 +96,9 @@ describe('the news feed', () => {
             }),
         ]);
         const text = await (await GET()).text();
-        expect(text).not.toMatch(/[\u0000\u000B\uD800](?![\uDC00-\uDFFF])/);
+        expect(text).not.toContain('\u0000');
+        expect(text).not.toContain('\u000B');
+        expect(text).not.toMatch(/\uD800(?![\uDC00-\uDFFF])/);
         const feed = await readFeed();
         expect(feed.querySelector('parsererror')).toBeNull();
         expect(texts(feed, 'title')).toEqual(['Kaas & <vlees>']);

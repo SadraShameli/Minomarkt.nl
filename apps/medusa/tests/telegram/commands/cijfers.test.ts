@@ -17,9 +17,7 @@ import { makeReport } from '~/workflows/reports/make-report';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/modules/staff/access/require-staff', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/modules/staff/access/require-staff')
-    >()),
+    ...(await importOriginal<object>()),
     requireRole: vi.fn(),
 }));
 vi.mock('~/telegram/deliver', () => ({
@@ -29,9 +27,7 @@ vi.mock('~/telegram/deliver', () => ({
     deliverFile: vi.fn(),
 }));
 vi.mock('~/workflows/reports/asked-report', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('~/workflows/reports/asked-report')
-    >()),
+    ...(await importOriginal<object>()),
     readAskedReport: vi.fn(),
 }));
 vi.mock('~/workflows/reports/make-report', () => ({

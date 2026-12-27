@@ -132,7 +132,7 @@ describe('asking to withdraw', () => {
                     email: 'sam@example.test',
                     name: 'Sam Voorbeeld',
                     orderId: 'order_1',
-                }),
+                }) as unknown,
             }),
         );
     });
@@ -149,7 +149,7 @@ describe('asking to withdraw', () => {
         expect(calls.updateOrderRecords).toHaveBeenCalledOnce();
         expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
-                values: expect.objectContaining({ periodOver }),
+                values: expect.objectContaining({ periodOver }) as unknown,
             }),
         );
     });

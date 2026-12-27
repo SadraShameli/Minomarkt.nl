@@ -31,7 +31,7 @@ vi.mock('~/workflows/staff-orders/read/find-record', () => ({
 }));
 
 vi.mock('~/telegram/forms/base', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('~/telegram/forms/base')>()),
+    ...(await importOriginal<object>()),
     openForm: vi.fn(async () => null),
 }));
 
@@ -59,7 +59,7 @@ describe('/notitie', () => {
     it('saves the text with person, channel and a key', async () => {
         const screen = await send('#1042 Komt later');
         expect(writeNote).toHaveBeenCalledExactlyOnceWith(scope, '1042', {
-            actor: expect.objectContaining({ staffId: SAM.id }),
+            actor: expect.objectContaining({ staffId: SAM.id }) as unknown,
             channel: Channel.Telegram,
             key: 'telegram:kitchen:7',
             text: 'Komt later',

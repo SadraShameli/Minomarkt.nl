@@ -71,10 +71,14 @@ describe('useLive', () => {
 
     it('asks by itself every 10 seconds, also without a connection', () => {
         const page = show(LiveKind.Order);
-        act(() => vi.advanceTimersByTime(30_000));
+        act(() => {
+            vi.advanceTimersByTime(30_000);
+        });
         expect(readAgain).toHaveBeenCalledTimes(3);
         page.unmount();
-        act(() => vi.advanceTimersByTime(30_000));
+        act(() => {
+            vi.advanceTimersByTime(30_000);
+        });
         expect(readAgain).toHaveBeenCalledTimes(3);
     });
 
@@ -88,9 +92,13 @@ describe('useLive', () => {
                 <Calm />
             </QueryClientProvider>,
         );
-        act(() => vi.advanceTimersByTime(59_000));
+        act(() => {
+            vi.advanceTimersByTime(59_000);
+        });
         expect(readAgain).not.toHaveBeenCalled();
-        act(() => vi.advanceTimersByTime(1000));
+        act(() => {
+            vi.advanceTimersByTime(1000);
+        });
         expect(readAgain).toHaveBeenCalledOnce();
         page.unmount();
     });
@@ -109,7 +117,9 @@ describe('useLive', () => {
             first?.dispatchEvent(new Event('error'));
         });
         expect(screen.getByText('alone')).toBeTruthy();
-        act(() => vi.advanceTimersByTime(10_000));
+        act(() => {
+            vi.advanceTimersByTime(10_000);
+        });
         expect(PretendSource.opened).toHaveLength(2);
         page.unmount();
     });

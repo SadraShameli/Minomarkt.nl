@@ -148,7 +148,9 @@ describe('a command that changes something', () => {
         expect(await run(...correct, OWNER, 'confirm')).toBe('gedaan');
         expect(change).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
-                person: expect.objectContaining({ id: 'staff_owner' }),
+                person: expect.objectContaining({
+                    id: 'staff_owner',
+                }) as unknown,
             }),
             { points: 50 },
         );
@@ -248,23 +250,6 @@ describe('a work with two words', () => {
 });
 
 describe('a command file that is not right', () => {
-    it('without a test for its change stops the runner', async () => {
-        const { correct } = points.works;
-        loadNamedFiles.mockResolvedValue([
-            { name: 'customers', value: customers },
-            {
-                name: 'points',
-                value: {
-                    summary: '',
-                    works: { correct: { ...correct, test: undefined } },
-                },
-            },
-        ]);
-        await expect(run('customers', 'anna', OWNER)).rejects.toThrow(
-            '"points correct" verandert iets, maar heeft geen test',
-        );
-    });
-
     it('without a command stops the runner', async () => {
         loadNamedFiles.mockResolvedValue([{ name: 'empty', value: null }]);
         await expect(run()).rejects.toThrow('empty');

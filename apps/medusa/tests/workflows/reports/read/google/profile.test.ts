@@ -7,7 +7,7 @@ import { unavailableBlock } from '~/workflows/reports/read/google/source';
 const { googleClient, readSettings, request } = vi.hoisted(() => ({
     googleClient: vi.fn(),
     readSettings: vi.fn(),
-    request: vi.fn(),
+    request: vi.fn<(options: { url: string }) => unknown>(),
 }));
 
 vi.mock('~/lib/google/client', async (original) => ({
@@ -66,7 +66,7 @@ describe('the figures of the business profile', () => {
         expect(await profileSource.readLastDay('2027-01-09')).toBe(
             '2027-01-06',
         );
-        const [{ url }] = request.mock.calls[0] ?? [];
+        const { url = '' } = request.mock.calls[0]?.[0] ?? {};
         const asked = new URL(url).searchParams;
         expect(asked.getAll('dailyMetrics')).toHaveLength(7);
         expect(asked.get('dailyRange.startDate.year')).toBe('2026');

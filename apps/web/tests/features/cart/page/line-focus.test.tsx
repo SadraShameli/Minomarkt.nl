@@ -1,14 +1,26 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { act, render } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    assert,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { useLineFocus } from '~/features/cart/page/line-focus';
 
 import { sampleLine } from '../sample-cart';
 
-const { store } = vi.hoisted(() => ({ store: { listen: vi.fn() } }));
+const { store } = vi.hoisted(() => ({
+    store: {
+        listen: vi.fn<(tell: (event: CartEvent) => void) => unknown>(),
+    },
+}));
 
 vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ store }),
@@ -46,6 +58,7 @@ function Page({ cart }: { readonly cart: CartView }) {
 
 function tell(event: CartEvent): void {
     const [listener] = store.listen.mock.lastCall ?? [];
+    assert(listener);
     act(() => {
         listener(event);
     });

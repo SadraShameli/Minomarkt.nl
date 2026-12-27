@@ -1,7 +1,6 @@
 import { setTimeout as pause } from 'node:timers/promises';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -20,8 +19,6 @@ import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
 import { addDays, addMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrdersService } from '~/modules/orders/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -84,23 +81,6 @@ interface TurnToErase {
     readonly turn: Turn;
 }
 
-const OldCustomer = z.object({
-    metadata: z.object({
-        old_customer_number: z.coerce.string().min(1),
-    }),
-});
-
-const MovedOrder = z.object({
-    metadata: z.object({ old_id: z.union([z.number(), z.string()]) }),
-});
-
-export const EraseResult = z.object({
-    oldOrders: texts,
-    orders: z.number(),
-});
-
-export type EraseResult = z.infer<typeof EraseResult>;
-
 function peopleOf(scope: MedusaContainer): PeopleService {
     return scope.resolve<PeopleService>(PEOPLE_MODULE);
 }
@@ -117,60 +97,6 @@ function openPlan(sealed: string | null): ErasePlan {
 
 function mailKeyOf(requestId: string): string {
     return `account:${MessageKind.PrivacyErased}:${requestId}`;
-}
-
-async function readOldNumber(
-    scope: MedusaContainer,
-    customerIds: readonly string[],
-): Promise<string | null> {
-    if (customerIds.length === 0) {
-        return null;
-    }
-    const customers = await scope
-        .resolve(Modules.CUSTOMER)
-        .listCustomers(
-            { id: [...customerIds] },
-            { select: ['id', 'metadata'] },
-        );
-    return (
-        customers.flatMap(
-            (customer) =>
-                OldCustomer.safeParse(customer).data?.metadata
-                    .old_customer_number ?? [],
-        )[0] ?? null
-    );
-}
-
-async function readOldOrders(
-    scope: MedusaContainer,
-    orderIds: readonly string[],
-): Promise<string[]> {
-    if (orderIds.length === 0) {
-        return [];
-    }
-    const orders = await scope
-        .resolve(Modules.ORDER)
-        .listOrders(
-            { id: [...orderIds] },
-            { select: ['id', 'metadata'], take: orderIds.length },
-        );
-    const moved = orders
-        .filter((order) => MovedOrder.safeParse(order).success)
-        .map(({ id }) => id);
-    if (moved.length === 0) {
-        return [];
-    }
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            { order_id: moved },
-            {
-                order: { visible_number: 'ASC' },
-                select: ['id', 'visible_number'],
-                take: moved.length,
-            },
-        );
-    return records.map(({ visible_number: number }) => String(number));
 }
 
 const takeTurnStep = createStep(
@@ -227,9 +153,6 @@ const takeTurnStep = createStep(
                 startedAt: new Date().toISOString(),
             }),
             id: requestId,
-            old_customer_number:
-                request.old_customer_number ??
-                (await readOldNumber(container, person.customerIds)),
             waits_for_orders: false,
         });
         return new StepResponse<TurnToErase>({
@@ -346,18 +269,12 @@ async function eraseNow(
         ),
     };
     if (Object.values(states).every(({ isDone }) => isDone)) {
-        const { orderIds } = plan.person;
-        const result: EraseResult = {
-            oldOrders: await readOldOrders(scope, orderIds),
-            orders: orderIds.length,
-        };
         await people.updatePrivacyRequests({
             contact: null,
             done_at: new Date(),
             file: null,
             id: requestId,
             next_attempt_at: null,
-            result,
             source_states: states,
             state: PrivacyState.Done,
         });

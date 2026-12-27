@@ -120,8 +120,9 @@ describe('the next turn', () => {
         ],
         ['0 * * * *', '2027-01-09T14:00:30.000Z', '2027-01-09T15:00:00.000Z'],
         ['0 3 * * *', '2027-01-09T03:00:00.000Z', '2027-01-10T03:00:00.000Z'],
+        ['0 3 * * 1', '2027-01-09T03:00:00.000Z', '2027-01-11T03:00:00.000Z'],
     ])('of %s after %s is %s', (times, now, next) => {
-        expect(nextTurn(times, new Date(now))?.toISOString()).toBe(next);
+        expect(nextTurn(times, new Date(now)).toISOString()).toBe(next);
     });
 });
 

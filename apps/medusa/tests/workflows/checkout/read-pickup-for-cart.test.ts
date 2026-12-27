@@ -136,7 +136,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: momentOf(SATURDAY, '13:10') });
     vi.clearAllMocks();
     for (const group of Object.keys(saved)) {
-        delete saved[group];
+        Reflect.deleteProperty(saved, group);
     }
 });
 

@@ -1,5 +1,10 @@
+import {
+    readBody,
+    type SentRequest,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { useChoiceGroup } from '~/admin/components/catalogue/choice-group-client';
 import { ChoiceGroupForm } from '~/admin/components/catalogue/choice-group-form';
@@ -13,12 +18,21 @@ vi.mock('@medusajs/dashboard/components', () => ({ Combobox: () => null }));
 const ADDRESS = '/admin/shop/choice-groups/chgroup_1';
 const EACH = 'catalogue:fields.choices.each';
 
-const send = vi.fn();
+const SentChange = z.object({
+    group: z.object({
+        choices: z.array(
+            z.looseObject({ id: z.string().nullable(), label: z.string() }),
+        ),
+    }),
+    state: z.string(),
+});
+
+const send = vi.fn<(address: string, body: unknown) => unknown>();
 const stored: { group: ChoiceGroupForOwner } = { group };
 
-function answer(address: string, { body, method }: RequestInit): unknown {
-    if (method === 'POST') {
-        return send(address, JSON.parse(String(body)));
+function answer(address: string, request: SentRequest): unknown {
+    if (request.method === 'POST') {
+        return send(address, readBody(request));
     }
     if (address === ADDRESS) {
         return stored.group;
@@ -72,8 +86,8 @@ async function show(): Promise<void> {
     await screen.findByText('Kaas');
 }
 
-function sentGroup(call: number) {
-    return send.mock.calls[call]?.[1].group;
+function sentChange(call: number) {
+    return SentChange.parse(send.mock.calls[call]?.[1]);
 }
 
 beforeEach(() => {
@@ -90,8 +104,8 @@ describe('the form of a choice group', () => {
         press('form.save');
         await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
         expect(send.mock.calls[0]?.[0]).toBe(ADDRESS);
-        expect(send.mock.calls[0]?.[1].state).toBe('state_1');
-        expect(sentGroup(0).choices[1]).toMatchObject({
+        expect(sentChange(0).state).toBe('state_1');
+        expect(sentChange(0).group.choices[1]).toMatchObject({
             id: 'choice_2',
             label: 'Zwarte olijven',
             price_cents: 125,
@@ -111,7 +125,7 @@ describe('the form of a choice group', () => {
         press('form.save');
         await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
         expect(
-            sentGroup(0).choices.map(({ label }: { label: string }) => label),
+            sentChange(0).group.choices.map(({ label }) => label),
         ).toEqual(['Zwarte olijven', 'Kaas']);
     });
 
@@ -144,12 +158,12 @@ describe('the form of a choice group', () => {
                 screen.queryByRole('button', { name: 'form.save' }),
             ).toBeNull(),
         );
-        expect(sentGroup(0).choices[2].id).toBeNull();
+        expect(sentChange(0).group.choices[2]?.id).toBeNull();
         type('catalogue:fields.title', 'Toppings');
         press('form.save');
         await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
-        expect(send.mock.calls[1]?.[1].state).toBe('state_2');
-        expect(sentGroup(1).choices[2].id).toBe('choice_3');
+        expect(sentChange(1).state).toBe('state_2');
+        expect(sentChange(1).group.choices[2]?.id).toBe('choice_3');
     });
 
     it('opens the choice with a mistake and marks its field', async () => {

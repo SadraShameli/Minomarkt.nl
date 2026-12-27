@@ -48,7 +48,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 async function versionOf(group: SettingGroup): Promise<string | null> {
@@ -87,7 +87,7 @@ describe('saving a group', () => {
                     version,
                 ),
             ]);
-            const refused = results.flatMap((result) =>
+            const refused = results.flatMap((result): unknown[] =>
                 result.status === 'rejected' ? [result.reason] : [],
             );
             expect(refused).toHaveLength(1);

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { Modules } from '@medusajs/framework/utils';
 import { startMollie } from '@minomarkt/infra/local/mollie/server';
@@ -148,7 +148,7 @@ beforeAll(async () => {
     const port = await findFreePort();
     mollieAddress = `http://127.0.0.1:${port}`;
     mollie = startMollie({
-        file: join(tmpdir(), `mollie-${randomUUID()}.json`),
+        file: path.join(tmpdir(), `mollie-${randomUUID()}.json`),
         port,
     });
     shop = await startShop({

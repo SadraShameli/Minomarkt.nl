@@ -5,6 +5,7 @@ import {
 import { DiscountKind } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { readProblem } from '~/lib/problem';
 import { kindOf } from '~/workflows/cart/check-coupon';
@@ -117,10 +118,13 @@ describe('what Medusa gets', () => {
         const method = methodOf(discount);
         expect(
             kindOf({
-                allocation: method.allocation ?? null,
-                type: method.type,
-                value: method.value,
-            } as Parameters<typeof kindOf>[0]),
+                allocation: z
+                    .enum(ApplicationMethodAllocation)
+                    .nullable()
+                    .parse(method.allocation ?? null),
+                type: z.enum(ApplicationMethodType).parse(method.type),
+                value: Number(method.value),
+            }),
         ).toBe(discount.kind);
     });
 });

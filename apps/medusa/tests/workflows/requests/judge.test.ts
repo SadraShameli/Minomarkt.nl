@@ -64,7 +64,7 @@ const VISITOR = '192.0.2.1';
 const SECOND = 1000;
 const DAY = 24 * 60 * 60 * SECOND;
 
-const active = expect.objectContaining({ box: RequestBox.Active });
+const active: unknown = expect.objectContaining({ box: RequestBox.Active });
 const doubtful = { box: RequestBox.Doubtful, usedProof: null };
 
 function makeInput(changes: Partial<RequestInput> = {}): RequestInput {

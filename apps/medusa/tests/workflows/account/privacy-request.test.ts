@@ -18,8 +18,13 @@ import {
     confirmPrivacy,
 } from '~/workflows/account/privacy-request';
 
+interface Told {
+    readonly data: unknown;
+    readonly name: string;
+}
+
 const calls = vi.hoisted(() => ({
-    emit: vi.fn(),
+    emit: vi.fn<(events: Told | Told[]) => unknown>(),
     listOrderRecords: vi.fn(),
     listRefundRecords: vi.fn(),
     queueMessage: vi.fn(),
@@ -243,14 +248,14 @@ describe('confirming', () => {
             kind: 'privacy_request',
             subject: { id: 'privreq_1', type: 'privacy_request' },
             values: {
-                confirmedAt: expect.any(String),
+                confirmedAt: expect.any(String) as unknown,
                 request: PrivacyKind.Erase,
                 requestId: 'privreq_1',
             },
         });
-        const events = calls.emit.mock.calls.flat(2);
+        const events = calls.emit.mock.calls.flatMap(([told]) => told);
         const sent = events.filter(
-            (event) => event?.name === 'shop.privacy.confirmed',
+            (event) => event.name === 'shop.privacy.confirmed',
         );
         expect(sent.map(({ data }) => data)).toEqual([
             { requestId: 'privreq_1' },

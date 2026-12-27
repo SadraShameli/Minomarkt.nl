@@ -194,7 +194,7 @@ beforeAll(async () => {
     shop = await startShop();
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 function database() {
     return shop.scope.resolve(ContainerRegistrationKeys.PG_CONNECTION);
@@ -214,11 +214,13 @@ async function makeOrder(metadata: Record<string, unknown> | null) {
 }
 
 async function planOf(query: string): Promise<string> {
-    const found: unknown = await database().transaction(async (transaction) => {
-        await transaction.raw('set local enable_seqscan = off');
-        await transaction.raw('set local enable_sort = off');
-        return transaction.raw(`explain ${query}`);
-    });
+    const found: unknown = await database().transaction<unknown>(
+        async (transaction) => {
+            await transaction.raw('set local enable_seqscan = off');
+            await transaction.raw('set local enable_sort = off');
+            return transaction.raw(`explain ${query}`);
+        },
+    );
     return Plan.parse(found)
         .rows.map((row) => row['QUERY PLAN'])
         .join(' ');

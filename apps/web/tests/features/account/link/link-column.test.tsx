@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { setCookies } from '@minomarkt/web/tests/cookies';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { LinkColumn } from '~/features/account/link/link-column';
@@ -58,7 +59,9 @@ it('says that the address changed', async () => {
 it('says at once what changed in the cart', async () => {
     const text = 'De korting is vervallen.';
     submitLink.mockImplementation(async () => {
-        document.cookie = `mino_messages=${encodeURIComponent(JSON.stringify([text]))}; Path=/`;
+        setCookies(
+            `mino_messages=${encodeURIComponent(JSON.stringify([text]))}`,
+        );
         return { done: '1 eerdere bestelling is aan je account toegevoegd.' };
     });
     show(LinkKind.ClaimOrders);

@@ -1,24 +1,10 @@
-# Spec P22: Requests and Newsletter
-
-**Roadmap**: [../001-nextjs-shop/roadmap.md](../001-nextjs-shop/roadmap.md) | **Overall spec**: [../001-nextjs-shop/spec.md](../001-nextjs-shop/spec.md) | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P22 Requests and Newsletter
 
 ## What this part does
 
 For visitors: the catering form, the contact form and the newsletter form, with a clear message for every mistake and nothing typed lost. For staff: the page "Aanvragen" in Medusa's dashboard, where everyone reads and the owner handles. For the newsletter: signing up with a click in an email, the switch in the account, unsubscribing on both sides, and the customer's data at Brevo kept up to date with their consent.
 
 The newsletter itself is written and sent in Brevo. That does not change.
-
-## Lines this part must finish
-
-From [coverage.md](../001-nextjs-shop/coverage.md):
-
-- `FR-056`
-- `Change a form request`
-- `Newsletter signups that still have to be sent on`, `Brevo contact updated after a pickup, with consent`
-- `Read and unread with a count`, `inbox`, `doubtful`, `spam and trash`, `restore and delete for good`, `assign`, `unassign`, `close and reopen`, `search`, `filter by form and period`, `bulk changes`, `a repeated request is kept once`
-- `Form` (page block)
-
-Others finish lines that this part helps with: limits on attempts (P03), the texts of the mails (P20), the Telegram screens and alerts (P17), the settings of the newsletter and the commands (P28), finding, copying and erasing a person (P21), the period of one year (P29), the events `generate_lead` and `form_error` (P26), moving old requests (P30).
 
 ## Scenarios
 
@@ -91,6 +77,13 @@ Others finish lines that this part helps with: limits on attempts (P03), the tex
 - The list in the settings changes while signups wait: a signup that was already offered to another list ends as failed and is shown, instead of putting someone on a list they did not choose.
 - The clock changes: "from tomorrow" follows the date in Europe/Amsterdam.
 
-## What counts as done
+## Own code, and why
 
-Every line above is built, the three forms and the page "Aanvragen" can be seen on the local shop with invented requests, and a pretend Brevo on the own computer shows each answer. Nothing is sent to Brevo or to a real address.
+| Own code | Reason |
+| --- | --- |
+| Boxes, assignee, read mark, repeated request | Medusa has no form requests; Payload's form builder does not check on the server and has no roles or log |
+| Judge that joins trap, proof and start | ALTCHA gives yes or no. That a failed check means "doubtful" and not "lost" is this shop's rule |
+| States of a signup | Brevo sends the mail and knows who confirmed, but not who still waits after a fault, or on a day when the limit is reached |
+| `RequestForm` and the start box | shadcn Field parts together, with the three lists of fields |
+
+No own component replaces one that shadcn or Medusa has.

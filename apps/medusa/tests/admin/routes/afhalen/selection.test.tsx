@@ -1,9 +1,22 @@
 import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
+import {
+    callOf,
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { inventShort } from '@minomarkt/medusa/tests/telegram/invent-short';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    assert,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { Open } from '~/admin/routes/afhalen/board/open';
 
@@ -36,7 +49,7 @@ vi.mock('~/admin/lib/live', async () => {
     };
 });
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 const { Ready } = OrderState;
 let orders: ReturnType<typeof inventShort>[];
 let isOffline: boolean;
@@ -68,7 +81,7 @@ const isTicked = async (number: number) =>
     (await tick(number)).getAttribute('aria-checked') === 'true';
 
 function headersOf(place: number): Headers {
-    return new Headers(ask.mock.calls[place]?.[1]?.headers);
+    return new Headers(callOf(ask, place)[1].headers);
 }
 
 beforeEach(() => {
@@ -79,7 +92,7 @@ beforeEach(() => {
         inventShort(number, undefined, { state: Ready }),
     );
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(async (address: string) => {
+    ask.mockImplementation(async (address) => {
         if (address.includes('/board')) {
             if (isOffline) {
                 throw new TypeError('Failed to fetch');
@@ -157,10 +170,11 @@ describe('choosing orders', () => {
         expect(
             await screen.findByText(/problems\.already_done_by.*Sam/),
         ).toBeTruthy();
-        const [address, { body }] =
-            ask.mock.calls.find(([to]) => to.endsWith('/hand-over')) ?? [];
+        const call = ask.mock.calls.find(([to]) => to.endsWith('/hand-over'));
+        assert(call);
+        const [address, request] = call;
         expect(address).toBe('/admin/shop/orders/hand-over');
-        expect(JSON.parse(body)).toEqual({
+        expect(readBody(request)).toEqual({
             orders: [
                 { orderId: 'order_1', seenState: 'ready' },
                 { orderId: 'order_3', seenState: 'ready' },

@@ -71,12 +71,12 @@ describe('requireStockAnswers', () => {
         expect(() =>
             requireStockAnswers({ stockQuestions }, [answer]),
         ).not.toThrow();
-        let error: unknown;
+        let refusal: unknown;
         try {
             requireStockAnswers({ stockQuestions }, []);
-        } catch (thrown) {
-            error = thrown;
+        } catch (error) {
+            refusal = error;
         }
-        expect(readProblem(error)?.code).toBe(ProblemCode.DetailsMissing);
+        expect(readProblem(refusal)?.code).toBe(ProblemCode.DetailsMissing);
     });
 });

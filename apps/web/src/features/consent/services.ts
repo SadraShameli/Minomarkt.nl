@@ -5,7 +5,7 @@ import { ConsentKind } from '@minomarkt/shared/values/people';
 import { cartPeriod } from '~/lib/cart-period';
 
 import type { AskedKind } from './choice';
-import { CHOICE_COOKIE, MAP_COOKIE, OLD_CHOICE_COOKIE } from './choice';
+import { CHOICE_COOKIE, MAP_COOKIE } from './choice';
 
 export const ServiceStart = {
     Always: 'always',
@@ -118,11 +118,6 @@ export const SERVICES: readonly ConsentService[] = [
                 '10 dagen',
             ),
             cookie(CHOICE_COOKIE, 'Onthoudt je keuze voor cookies', '1 jaar'),
-            cookie(
-                OLD_CHOICE_COOKIE,
-                'Onthoudt je keuze voor de vorige winkel',
-                '1 jaar',
-            ),
             cookie(
                 '__Host-mino_order_pass',
                 'Laat de eigenaar één testbestelling plaatsen terwijl bestellen uit staat. Bezoekers krijgen deze cookie niet',

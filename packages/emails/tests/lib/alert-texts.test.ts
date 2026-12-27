@@ -32,7 +32,6 @@ describe('the alert about a service that does not work', () => {
         [KeyedService.Google, SettingGroup.Google],
         [KeyedService.GoogleMaps, SettingGroup.Keys],
         [KeyedService.Mollie, SettingGroup.Keys],
-        [KeyedService.Sentry, SettingGroup.Errors],
         [KeyedService.Telegram, SettingGroup.Telegram],
     ])('leads for %s to the settings of %s', (service, group) => {
         expect(settingsOfService(service)).toBe(group);

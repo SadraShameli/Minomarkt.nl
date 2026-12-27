@@ -85,7 +85,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('a new group', () => {
@@ -285,7 +285,7 @@ describe('the addresses', () => {
         expect((await asStaff('POST', path, group())).status).toBe(403);
         const made = await asOwner('POST', path, group());
         expect(made).toMatchObject({
-            answer: { groupId: expect.any(String) },
+            answer: { groupId: expect.any(String) as unknown },
             status: 200,
         });
         const empty = await asOwner('POST', path, group({ choices: [] }));

@@ -6,7 +6,7 @@ import {
     screen,
     within,
 } from '@testing-library/react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CatalogueBar } from '~/features/menu/catalogue/catalogue-bar';
@@ -40,25 +40,8 @@ const { list, move } = vi.hoisted(() => {
     };
 });
 
-vi.mock('next/link', () => ({
-    default: ({
-        onNavigate,
-        prefetch: _prefetch,
-        scroll: _scroll,
-        ...props
-    }: ComponentProps<'a'> & {
-        readonly onNavigate?: (event: { preventDefault: () => void }) => void;
-        readonly prefetch?: boolean;
-        readonly scroll?: boolean;
-    }) => (
-        <a
-            {...props}
-            onClick={(event) => {
-                event.preventDefault();
-                onNavigate?.(event);
-            }}
-        />
-    ),
+vi.mock('next/link', async () => ({
+    default: (await import('@minomarkt/web/tests/pretend-link')).PretendLink,
 }));
 vi.mock('~/components/page/list', async (original) => ({
     ...(await original<object>()),
@@ -199,7 +182,7 @@ describe('the bar on a phone', () => {
     ])('%o is called "%s"', (change, name) => {
         show(change, bar);
         const [category] = screen.getAllByRole('button');
-        expect(category?.textContent?.replaceAll(' ', '\u00A0')).toBe(name);
+        expect(category?.textContent.replaceAll(' ', '\u00A0')).toBe(name);
     });
 
     it('opens the categories in a drawer', async () => {

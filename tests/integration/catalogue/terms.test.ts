@@ -104,7 +104,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('saving a term', () => {
@@ -235,7 +235,7 @@ describe('the addresses', () => {
         const asOwner = await signIn(shop, Role.Owner);
         expect((await asOwner('POST', path, body)).status).toBe(200);
         expect(await asOwner('GET', path)).toMatchObject({
-            answer: { terms: expect.any(Array) },
+            answer: { terms: expect.any(Array) as unknown },
             status: 200,
         });
     });

@@ -412,7 +412,7 @@ excludeFiles = [
     "apps/*/src/environment.ts",
     "apps/medusa/src/start-data/sign-in.ts",
     "apps/web/src/instrumentation*.ts",
-    "apps/web/src/features/error-reports/source-maps.ts",
+    "apps/web/src/features/error-reports/**",
     "apps/web/src/lib/checkout-policy.ts",
 ]
 
@@ -793,6 +793,15 @@ files = [
 "react-hooks/rules-of-hooks" = "off"
 
 [[lint.overrides]]
+files = [
+    "apps/medusa/tests/api/admin/shop/live/route.test.ts",
+    "apps/medusa/tests/api/limits/apply.test.ts",
+]
+
+[lint.overrides.rules]
+"unicorn/prefer-event-target" = "off"
+
+[[lint.overrides]]
 files = ["apps/web/src/app/**", "**/tests/**"]
 
 [lint.overrides.rules]
@@ -811,6 +820,15 @@ files = ["packages/emails/src/**/*.tsx"]
 "better-tailwindcss/no-unknown-classes" = [
     "error",
     { entryPoint = "packages/theme/src/index.css", ignore = ["^font-mail$", "^phone:"] },
+]
+
+[[lint.overrides]]
+files = ["packages/print/src/report/page.tsx"]
+
+[lint.overrides.rules]
+"better-tailwindcss/no-unknown-classes" = [
+    "error",
+    { entryPoint = "packages/print/src/styles/report.css" },
 ]
 
 [[lint.overrides]]
@@ -835,7 +853,19 @@ files = ["packages/shared/src/shapes/people.ts"]
 "unicorn/prefer-top-level-await" = "off"
 
 [[lint.overrides]]
-files = ["infra/final-round/job/run.ts"]
+files = ["apps/web/tests/features/measuring/early.test.tsx"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-implied-eval" = "off"
+
+[[lint.overrides]]
+files = ["packages/observing/tests/sentry.test.ts"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-deprecated" = "off"
+
+[[lint.overrides]]
+files = ["infra/final-round/job/run.ts", "tests/money/stopped-program.ts"]
 
 [lint.overrides.rules]
 "unicorn/no-process-exit" = "off"
@@ -873,6 +903,12 @@ excludeFiles = ["apps/medusa/src/admin/**"]
 "unicorn/prefer-top-level-await" = "off"
 
 [[lint.overrides]]
+files = ["apps/medusa/tests/**"]
+
+[lint.overrides.rules]
+"unicorn/prefer-module" = "off"
+
+[[lint.overrides]]
 files = [
     "apps/medusa/src/modules/*/models/**",
     "apps/medusa/src/modules/system/settings/{read,report-unreadable}.ts",
@@ -884,7 +920,7 @@ files = [
 "import/no-cycle" = "off"
 
 [[lint.overrides]]
-files = ["apps/medusa/src/modules/mollie/client.ts"]
+files = ["apps/medusa/src/modules/mollie/client.ts", "tests/money/mollie.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-deprecated" = "off"
@@ -897,3 +933,15 @@ files = [
 
 [lint.overrides.rules]
 "shop/ask-before-leaving" = "off"
+
+[[lint.overrides]]
+files = ["tests/e2e/**"]
+
+[lint.overrides.rules]
+"unicorn/prefer-dom-node-text-content" = "off"
+
+[[lint.overrides]]
+files = ["tests/e2e/measuring/pretend-scripts.ts"]
+
+[lint.overrides.rules]
+"unicorn/no-document-cookie" = "off"

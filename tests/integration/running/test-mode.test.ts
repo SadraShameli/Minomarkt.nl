@@ -1,13 +1,12 @@
 import './watch-https.ts';
 
 import { readdirSync } from 'node:fs';
-import { join, parse } from 'node:path';
+import path from 'node:path';
 
 import type { ProviderSendNotificationDTO } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { MailRoute } from '@minomarkt/emails/lib/sender';
 import { openBrevo } from '@minomarkt/medusa/src/lib/brevo/client';
-import { pretendBrevo } from '@minomarkt/medusa/src/lib/brevo/pretend';
 import {
     googleClient,
     requireLeave,
@@ -46,7 +45,6 @@ import { encryptKeys } from '@minomarkt/medusa/src/modules/system/settings/chang
 import { TelegramChatService } from '@minomarkt/medusa/src/modules/telegram-chat/service';
 import { connectBot } from '@minomarkt/medusa/src/telegram/connection';
 import { pushAlgoliaOrder } from '@minomarkt/medusa/src/workflows/measuring/send-algolia-order';
-import { readAddressFigures } from '@minomarkt/medusa/src/workflows/running/read-speed';
 import {
     askAlgoliaSearchKey,
     askAlgoliaWriteKey,
@@ -68,7 +66,6 @@ import {
     readMode,
     ShopMode,
 } from '@minomarkt/shared/mode';
-import { ErrorsSettings } from '@minomarkt/shared/settings/errors';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import { PaymentType } from '@minomarkt/shared/shapes/measuring';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
@@ -135,8 +132,8 @@ let shop: StartedShop;
 let owner: StaffPerson;
 
 function jobNames(): string[] {
-    return readdirSync(join(MEDUSA_FOLDER, 'src/jobs')).map(
-        (file) => parse(file).name,
+    return readdirSync(path.join(MEDUSA_FOLDER, 'src/jobs')).map(
+        (file) => path.parse(file).name,
     );
 }
 
@@ -215,12 +212,6 @@ async function saveLiveSettings(): Promise<void> {
             refreshToken: 'invented-refresh-token',
         },
     );
-    await save(SettingGroup.Errors, {
-        browserDsn: 'https://a@o1.ingest.de.sentry.io/1',
-        enabled: true,
-        serverDsn: 'https://a@o1.ingest.de.sentry.io/2',
-        serverTraces: 1,
-    });
 }
 
 beforeAll(async () => {
@@ -230,8 +221,7 @@ beforeAll(async () => {
         settings: {
             ...outside.settings,
             MEDUSA_DISABLE_TELEMETRY: 'true',
-            SENTRY_ORGANIZATION: 'invented',
-            SENTRY_READ_KEY: 'invented-read-key',
+            SENTRY_DSN: 'https://a@o1.ingest.de.sentry.io/2',
             TEST_RECEIVERS: Object.values(TESTER).join(','),
         },
     });
@@ -244,8 +234,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
-    await outside?.stop();
+    try {
+        await shop.stop();
+    } finally {
+        await outside.stop();
+    }
 });
 
 function notification(
@@ -403,12 +396,7 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
         await expectNobody();
     },
     [OutsideService.Brevo]: async () => {
-        const brevo = await openBrevo();
-        expect(brevo).toBe(pretendBrevo);
-        const contact = { email: CUSTOMER.email };
-        await brevo?.addToList(contact);
-        await brevo?.invite(contact, 'https://shop.example.test/');
-        await brevo?.forget(CUSTOMER.email);
+        expect(await openBrevo()).toBeNull();
         await expectNobody();
     },
     [OutsideService.Statistics]: async () => {
@@ -447,14 +435,13 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     },
     [OutsideService.Algolia]: async () => {
         expect(await openAlgolia(LIVE_LIST)).toBeNull();
-        expect(await openAlgolia()).toBeNull();
         expect(await openAlgolia('test_site_v1')).not.toBeNull();
         await expectNobody();
     },
     [OutsideService.SearchEngines]: async () => {
-        for (const path of ['/', '/producten/', '/robots.txt']) {
+        for (const address of ['/', '/producten/', '/robots.txt']) {
             const answer = await proxy(
-                new NextRequest(`https://shop.example.test${path}`),
+                new NextRequest(`https://shop.example.test${address}`),
             );
             expect(answer.headers.get('X-Robots-Tag')).toBe('noindex');
         }
@@ -513,23 +500,8 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     },
     [OutsideService.ErrorReports]: async () => {
         const start = vi.fn();
-        await startReports({
-            program: 'invented',
-            read: async () =>
-                ErrorsSettings.parse({
-                    serverDsn: 'https://a@o1.ingest.de.sentry.io/2',
-                }),
-            redisAddress: shop.settings.REDIS_URL ?? '',
-            start,
-        });
+        startReports({ program: 'invented', start });
         expect(start).not.toHaveBeenCalled();
-        const until = new Date();
-        expect(
-            await readAddressFigures({
-                from: new Date(until.getTime() - 60_000),
-                until,
-            }),
-        ).toBeNull();
         await expectNobody();
     },
 };

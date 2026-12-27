@@ -114,7 +114,7 @@ beforeAll(async () => {
     system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -185,21 +185,13 @@ describe('erasing a person', () => {
     );
 
     it(
-        'names the orders to erase in the copy of the old shop',
+        'keeps the number an order had in the old shop',
         async () => {
             const phone = newPhone();
             const oldId = '4321';
             const orderId = await makeOrder(shop.scope, { oldId, phone });
-            await makeOrder(shop.scope, { phone });
             const id = await ask(phone);
             await runErasing(shop.scope, id);
-            const [record] = await shop.scope
-                .resolve<OrdersService>(ORDERS_MODULE)
-                .listOrderRecords({ order_id: orderId });
-            const { requests } = await readPrivacyRequests(shop.scope);
-            expect(
-                requests.find((request) => request.id === id)?.oldOrders,
-            ).toEqual([String(record?.visible_number)]);
             const order = await shop.scope
                 .resolve(Modules.ORDER)
                 .retrieveOrder(orderId, { select: ['id', 'metadata'] });

@@ -22,7 +22,6 @@ import {
     OwnDataKind,
     placeOrder,
     readCart,
-    readCustomerOfSession,
     readDish,
     readMenu,
     readOrder,
@@ -151,7 +150,13 @@ const EMPTY_CART = {
     welcome: { applied: false, remembered: false },
 };
 
-const ask = vi.fn<typeof fetch>();
+const ask =
+    vi.fn<
+        (
+            address: string | URL,
+            options?: RequestInit & { readonly body?: string },
+        ) => Promise<Response>
+    >();
 
 function lastAddress(): string {
     return String(ask.mock.lastCall?.[0]);
@@ -162,7 +167,7 @@ function lastHeaders(): Headers {
 }
 
 function lastBody(): unknown {
-    return JSON.parse(String(ask.mock.lastCall?.[1]?.body));
+    return JSON.parse(ask.mock.lastCall?.[1]?.body ?? '');
 }
 
 beforeEach(() => {
@@ -180,26 +185,6 @@ afterEach(() => {
     ask.mockReset();
     readHeaders.mockReset();
     readSession.mockReset();
-});
-
-describe('the customer of a failed request', () => {
-    it('is asked with the token of that request alone', async () => {
-        const customer = {
-            addresses: [],
-            email: 'noor@example.test',
-            first_name: null,
-            id: 'cus_invented',
-            last_name: null,
-            phone: null,
-        };
-        ask.mockResolvedValue(Response.json({ customer }));
-        await expect(readCustomerOfSession('its-own-token')).resolves.toEqual({
-            customer,
-        });
-        expect(lastHeaders().get('authorization')).toBe('Bearer its-own-token');
-        expect(readSession).not.toHaveBeenCalled();
-        expect(readHeaders).not.toHaveBeenCalled();
-    });
 });
 
 describe('what everybody may see', () => {
@@ -226,9 +211,10 @@ describe('what everybody may see', () => {
 
     it('follows the settings and the hours in the status', async () => {
         ask.mockResolvedValue(Response.json(STATUS));
+        const now: unknown = expect.any(String);
         await expect(readStatus()).resolves.toEqual({
             ...STATUS,
-            now: expect.any(String),
+            now,
         });
         expect(keepAs).toHaveBeenLastCalledWith({
             revalidate: 60,

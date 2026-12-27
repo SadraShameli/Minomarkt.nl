@@ -72,6 +72,13 @@ const DETAILS = {
     sales_rank: 3,
 };
 
+type NewRow = Omit<Row, 'id'> & Partial<Pick<Row, 'id'>>;
+
+function asStored(content: unknown): unknown {
+    const text = JSON.stringify(content);
+    return JSON.parse(text);
+}
+
 let details: Record<string, unknown>;
 let product: Record<string, unknown>;
 let rows: Row[];
@@ -122,11 +129,11 @@ function makeScope(): MedusaContainer {
             listDishDetails: async () => [details],
             listCatalogueVersions: async () =>
                 rows.toSorted((one, other) => other.number - one.number),
-            createCatalogueVersions: async (made: Row | Row[]) => {
+            createCatalogueVersions: async (made: NewRow | NewRow[]) => {
                 const all = [made].flat().map((row) => ({
                     ...row,
                     id: row.id ?? `version_${row.number}`,
-                    content: JSON.parse(JSON.stringify(row.content)),
+                    content: asStored(row.content),
                 }));
                 rows.push(...all);
                 return all[0];

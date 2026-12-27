@@ -75,7 +75,7 @@ beforeAll(async () => {
     points = shop.scope.resolve<PointsService>(POINTS_MODULE);
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 beforeEach(async () => {
     customerId = await makeCustomer(shop.scope, {

@@ -152,7 +152,7 @@ describe('alerts and cards', () => {
         const order = await telegramShop.order();
         await soon(() =>
             expect(cardsIn(FORUM_CHAT, order.number)).toMatchObject([
-                { topic: expect.stringContaining('Bestellingen') },
+                { topic: expect.stringContaining('Bestellingen') as unknown },
             ]),
         );
     });

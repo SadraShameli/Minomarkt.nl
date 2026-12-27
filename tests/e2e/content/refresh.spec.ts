@@ -44,11 +44,9 @@ test('a page that goes offline or is deleted is gone at the next visit', async (
                 await visitor.request.get(siteAddress(`/${String(address)}/`))
             ).status();
         await expect.poll(status, { timeout: AT_ONCE_MS }).toBe(200);
-        if (leave === 'offline') {
-            await content.change('pages', id, { _status: 'draft' });
-        } else {
-            await content.ask('DELETE', `/pages/${id}`);
-        }
+        await (leave === 'offline'
+            ? content.change('pages', id, { _status: 'draft' })
+            : content.ask('DELETE', `/pages/${id}`));
         await expect.poll(status, { timeout: AT_ONCE_MS }).toBe(404);
     }
 });

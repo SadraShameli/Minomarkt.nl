@@ -52,6 +52,8 @@ async function wait(milliseconds: number): Promise<void> {
     await act(() => vi.advanceTimersByTimeAsync(milliseconds));
 }
 
+const reload = vi.fn();
+
 beforeEach(() => {
     vi.useFakeTimers();
     mocks.searchAddress.mockResolvedValue({
@@ -60,7 +62,7 @@ beforeEach(() => {
     });
     mocks.submitAddress.mockResolvedValue({ result: 'done' });
     mocks.takeDraft.mockReturnValue(null);
-    vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
+    vi.stubGlobal('location', { reload });
 });
 
 function show(hasSearch = true): void {
@@ -182,6 +184,6 @@ describe('AddressForm', () => {
             DRAFT_OWNER,
             expect.objectContaining({ city: 'Voorbeeldstad' }),
         );
-        expect(window.location.reload).toHaveBeenCalledTimes(1);
+        expect(reload).toHaveBeenCalledTimes(1);
     });
 });

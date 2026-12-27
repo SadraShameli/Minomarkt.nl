@@ -67,7 +67,7 @@ function makeSystem() {
                 });
                 return id;
             }
-            const isOver = isAlone || found.finished_at !== null;
+            const isOver = isAlone === true || found.finished_at !== null;
             if (!repeatsFailed || found.complete || !isOver) {
                 return null;
             }
@@ -147,7 +147,7 @@ afterEach(() => {
 
 describe('a job', () => {
     it('runs once when two workers start the same turn', async () => {
-        const work = vi.fn(async () => {});
+        const work = vi.fn();
         const job = defineJob({ name: 'invented', times: '09:00', work });
         await Promise.all([job(scope), job(scope)]);
         expect(work).toHaveBeenCalledOnce();
@@ -166,7 +166,7 @@ describe('a job', () => {
     });
 
     it('waits for its time without using its turn', async () => {
-        const work = vi.fn(async () => {});
+        const work = vi.fn();
         await defineJob({ name: 'invented', times: '10:00', work })(scope);
         expect(work).not.toHaveBeenCalled();
         expect(runs).toHaveLength(0);
@@ -174,7 +174,7 @@ describe('a job', () => {
 
     it('keeps its turn while all jobs are stopped', async () => {
         settings.jobsStopped = true;
-        const work = vi.fn(async () => {});
+        const work = vi.fn();
         const job = defineJob({ name: 'invented', times: '09:00', work });
         await job(scope);
         expect(runs).toHaveLength(0);
@@ -222,7 +222,7 @@ describe('a job that fails', () => {
         const good = defineJob({
             name: 'invented',
             times: '* * * * *',
-            work: async () => {},
+            work: vi.fn(),
         });
         for (const job of [failing, failing, good, failing, failing]) {
             await job(scope);
@@ -244,7 +244,8 @@ describe('a job that fails', () => {
 
 describe('a job that takes longer than its interval', () => {
     it('is not started a second time meanwhile', async () => {
-        const { promise, resolve } = Promise.withResolvers<void>();
+        const { promise, resolve }: PromiseWithResolvers<void> =
+            Promise.withResolvers();
         const work = vi.fn(() => promise);
         const job = defineJob({ name: 'invented', times: '* * * * *', work });
         const first = job(scope);
@@ -262,7 +263,7 @@ describe('a job that takes longer than its interval', () => {
         vi.spyOn(locking, 'execute').mockRejectedValueOnce(
             new Error('Connection is closed.'),
         );
-        const work = vi.fn(async () => {});
+        const work = vi.fn();
         const job = defineJob({ name: 'invented', times: '* * * * *', work });
         await expect(job(scope)).rejects.toThrow('Connection is closed.');
         expect(work).not.toHaveBeenCalled();
@@ -323,7 +324,7 @@ describe('a daily job that fails', () => {
             started_at: NOW,
             turn: '2027-01-09',
         });
-        const work = vi.fn(async () => {});
+        const work = vi.fn();
         quarter(1);
         await defineJob({ name: 'invented', times: '09:00', work })(scope);
         expect(work).toHaveBeenCalledOnce();
@@ -334,9 +335,9 @@ describe('a daily job that fails', () => {
 describe('one job by hand', () => {
     it('runs hours late and while all jobs are stopped', async () => {
         settings.jobsStopped = true;
-        const work = vi.fn(async () => {});
+        const work = vi.fn();
         loadFolder.mockResolvedValue([
-            async () => {},
+            vi.fn(),
             defineJob({ name: 'invented', times: '03:00', work }),
         ]);
         expect(await runJobOnce(scope, 'invented')).toEqual({

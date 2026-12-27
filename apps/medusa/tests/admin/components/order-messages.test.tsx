@@ -1,4 +1,9 @@
 import {
+    callOf,
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
+import {
     MessageChannel,
     MessageKind,
     MessageState,
@@ -12,7 +17,7 @@ import type { OrderMessagesView } from '~/workflows/order-messages/shapes';
 
 vi.mock('~/admin/lib/live', () => ({ useLive: vi.fn() }));
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 
 const VIEW: OrderMessagesView = {
     choices: [
@@ -83,10 +88,10 @@ describe('the messages of an order', () => {
         ask.mockResolvedValueOnce(Response.json({ ...VIEW, sent: [] }));
         fireEvent.click(screen.getByRole('button', { name: 'note.send' }));
         await waitFor(() => expect(ask).toHaveBeenCalledTimes(2));
-        const [address, request] = ask.mock.calls[1] ?? [];
+        const [address, request] = callOf(ask, 1);
         expect(address).toBe('/admin/shop/orders/order_1/messages');
-        expect(JSON.parse(request.body)).toEqual({
-            key: expect.stringMatching(/^[\w-]{36}$/),
+        expect(readBody(request)).toEqual({
+            key: expect.stringMatching(/^[\w-]{36}$/) as unknown,
             note: 'Tot straks!',
         });
         expect(await screen.findByText('none')).toBeTruthy();
@@ -106,7 +111,7 @@ describe('the messages of an order', () => {
         fireEvent.click(button);
         await waitFor(() => expect(ask).toHaveBeenCalledTimes(3));
         const [, first, second] = ask.mock.calls.map(
-            ([, request]) => request?.body,
+            ([, request]) => request.body,
         );
         expect(first).toBe(second);
     });

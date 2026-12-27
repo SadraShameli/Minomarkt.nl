@@ -27,18 +27,8 @@ vi.mock('~/features/measuring', () => ({
 const stop = vi.fn();
 const addIntegration = vi.fn();
 
-function start(replays = 0.1, waiting: unknown[] = []) {
-    return startInBrowser(
-        JSON.stringify({
-            browserDsn: 'https://invented@errors.example.test/1',
-            browserTraces: 0,
-            commit: '0123abc',
-            environment: '',
-            errorReplays: replays,
-            sessionReplays: 0,
-        }),
-        waiting,
-    );
+function start(waiting: unknown[] = []) {
+    return startInBrowser('https://invented@errors.example.test/1', waiting);
 }
 
 beforeEach(() => {
@@ -53,7 +43,7 @@ beforeEach(() => {
 describe('error reports in the browser', () => {
     it('also hold the errors from before the start', () => {
         const early = new Error('invented');
-        start(0, [early]);
+        start([early]);
         expect(sentry.captureException).toHaveBeenCalledWith(early);
     });
 
@@ -102,11 +92,6 @@ describe('error reports in the browser', () => {
         expect(stop).not.toHaveBeenCalled();
         move('/afrekenen/?key=invented', 'push');
         expect(stop).toHaveBeenCalledTimes(1);
-    });
-
-    it('never ask for a yes when recordings are off', () => {
-        start(0);
-        expect(consent.say).toEqual([]);
     });
 });
 

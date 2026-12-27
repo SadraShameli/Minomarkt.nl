@@ -10,7 +10,7 @@ const LONGEST_WAIT = 20_000;
 const LONGEST_SENDING = 30_000;
 
 let listeners = new AbortController();
-const done = vi.fn();
+const done = vi.fn<(id: string) => void>();
 
 function part(markup: string): HTMLElement {
     document.body.insertAdjacentHTML('beforeend', markup);
@@ -141,7 +141,9 @@ it('sends a form once in 30 seconds', () => {
 });
 
 it('says after 20 seconds without scripts that a part is missing', () => {
-    const message = document.getElementById(MISSING_PART_ID);
+    const message = document.querySelector<HTMLElement>(
+        `#${MISSING_PART_ID}`,
+    );
     press(part('<button type="button">Bestellen</button>'));
     vi.advanceTimersByTime(LONGEST_WAIT - 1);
     expect(message?.hidden).toBe(true);
@@ -150,7 +152,9 @@ it('says after 20 seconds without scripts that a part is missing', () => {
 });
 
 it('says it at the first press when nobody pressed before', () => {
-    const message = document.getElementById(MISSING_PART_ID);
+    const message = document.querySelector<HTMLElement>(
+        `#${MISSING_PART_ID}`,
+    );
     vi.advanceTimersByTime(LONGEST_WAIT);
     expect(message?.hidden).toBe(true);
     press(part('<button type="button">Bestellen</button>'));

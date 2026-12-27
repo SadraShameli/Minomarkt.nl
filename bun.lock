@@ -58,12 +58,12 @@
         "@minomarkt/observing": "workspace:*",
         "@minomarkt/print": "workspace:*",
         "@minomarkt/shared": "workspace:*",
-        "@minomarkt/theme": "workspace:*",
         "@mollie/api-client": "catalog:",
         "@sentry/bun": "catalog:",
         "@tanstack/react-query": "5.107.1",
         "algoliasearch": "catalog:",
         "altcha-lib": "catalog:",
+        "cron-parser": "5.10.4",
         "date-fns": "catalog:",
         "google-auth-library": "11.4.1",
         "grammy": "1.48.1",
@@ -78,7 +78,6 @@
         "react-router-dom": "7.18.5",
         "recharts": "catalog:",
         "redis": "6.4.0",
-        "tailwindcss": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -224,7 +223,6 @@
       "dependencies": {
         "@minomarkt/shared": "workspace:*",
         "@sentry/bun": "catalog:",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -235,6 +233,7 @@
       "name": "@minomarkt/print",
       "version": "0.1.0",
       "dependencies": {
+        "@minomarkt/emails": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@minomarkt/theme": "workspace:*",
         "@tailwindcss/postcss": "catalog:",

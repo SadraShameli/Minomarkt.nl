@@ -65,7 +65,7 @@ describe('stopping and starting', () => {
                 actor: { staffId: 'staff_1' },
                 reason: STOP.reason,
                 reopensAt: STOP.reopensAt,
-            }),
+            }) as unknown,
         });
         expect(json).toHaveBeenCalledExactlyOnceWith({ version: 'v2' });
     });

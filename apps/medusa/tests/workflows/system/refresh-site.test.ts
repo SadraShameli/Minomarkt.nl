@@ -1,11 +1,15 @@
 import { createMedusaContainer } from '@medusajs/framework/utils';
+import { sentAddress, sentBody } from '@minomarkt/medusa/tests/sent-request';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { refreshSite } from '~/workflows/system/refresh-site';
 
-const { ask, logged } = vi.hoisted(() => ({ ask: vi.fn(), logged: vi.fn() }));
+const { ask, logged } = vi.hoisted(() => ({
+    ask: vi.fn<typeof fetch>(),
+    logged: vi.fn(),
+}));
 
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({
@@ -59,11 +63,10 @@ describe('emptying the caches', () => {
             emptied: ['site'],
             unanswered: [],
         });
-        const [address, request] = ask.mock.calls[0] ?? [];
-        expect(String(address)).toBe(
+        expect(sentAddress(ask)).toBe(
             'http://site.example.test/internal/refresh',
         );
-        expect(JSON.parse(request.body)).toEqual({ all: true });
+        expect(sentBody(ask)).toEqual({ all: true });
         expect(logged).toHaveBeenCalledWith(
             expect.objectContaining({
                 details: { emptied: 1, unanswered: 0 },

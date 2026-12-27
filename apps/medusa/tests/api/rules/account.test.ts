@@ -1,5 +1,5 @@
 import { globSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import path from 'node:path';
 
 import { LimitName } from '@minomarkt/shared/limits';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import { account } from '~/api/rules/account';
 import { findRule } from '~/api/rules/index';
 import { Access } from '~/api/rules/types';
 
-const API = join(__dirname, '../../../src/api');
+const API = path.join(__dirname, '../../../src/api');
 const HANDLER = /export async function (GET|POST|DELETE)\(/g;
 
 const FOLDERS = [
@@ -23,8 +23,8 @@ const FOLDERS = [
 
 const routes = FOLDERS.flatMap((folder) =>
     globSync(`${folder}/route.ts`, { cwd: API }).flatMap((file) => {
-        const address = `/${dirname(file).replaceAll(/\[(\w+)\]/g, ':$1')}`;
-        const code = readFileSync(join(API, file), 'utf8');
+        const address = `/${path.dirname(file).replaceAll(/\[(\w+)\]/g, ':$1')}`;
+        const code = readFileSync(path.join(API, file), 'utf8');
         return [...code.matchAll(HANDLER)].map(
             ([, method = '']) => `${method} ${address}`,
         );
@@ -91,7 +91,7 @@ describe('the addresses of an account', () => {
         ],
         ['account/google/finish', [LimitName.GoogleSignInIp]],
         ['me/claim', [LimitName.MagicLinkEmail]],
-        ['orders/:id/again', [LimitName.Reorder, LimitName.ReorderClick]],
+        ['orders/:id/again', [LimitName.Reorder]],
         ['privacy', [LimitName.SiteForm]],
     ])('%s counts what the contract names', (address, limits) => {
         expect(ruleOf('POST', `/store/shop/${address}`)?.limit).toEqual(limits);

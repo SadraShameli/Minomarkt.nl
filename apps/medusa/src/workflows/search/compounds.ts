@@ -5,8 +5,6 @@ import type {
 } from 'algoliasearch';
 import { z } from 'zod';
 
-import { openAlgolia } from '~/modules/algolia/client';
-
 import { isShortPart, MEATS, PARTS, splitWord } from './dish-words.ts';
 import { SYNONYMS } from './synonyms.ts';
 
@@ -140,19 +138,4 @@ export async function writeCompounds(
             })
             .map((body) => ({ action: 'addEntry' as const, body })),
     ]);
-}
-
-export async function countCompounds(): Promise<number | null> {
-    const client = await openAlgolia();
-    return client === null ? null : (await readOurEntries(client)).length;
-}
-
-export async function forgetCompounds(): Promise<number | null> {
-    const client = await openAlgolia();
-    if (client === null) {
-        return null;
-    }
-    const entries = await readOurEntries(client);
-    await change(client, entries.map(remove));
-    return entries.length;
 }

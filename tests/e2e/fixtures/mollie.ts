@@ -21,13 +21,11 @@ export class MolliePage {
     public constructor(private readonly page: Page) {}
 
     public async answer(choice: PaymentChoice): Promise<void> {
-        if (await this.opensPretendPage()) {
-            await this.page
-                .locator(`button[name="choice"][value="${choice}"]`)
-                .click();
-        } else {
-            await this.answerOnRealPage(choice);
-        }
+        await ((await this.opensPretendPage())
+            ? this.page
+                  .locator(`button[name="choice"][value="${choice}"]`)
+                  .click()
+            : this.answerOnRealPage(choice));
         await this.page.waitForURL(`${readSetting('SITE_ADDRESS')}/**`, {
             timeout: PAY_TIME,
         });

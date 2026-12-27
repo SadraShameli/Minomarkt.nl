@@ -26,7 +26,7 @@ async function readParent(
         id,
         req,
     });
-    return folder ? extractID(folder) : null;
+    return folder ? FolderId.parse(extractID(folder)) : null;
 }
 
 export const notBelowItself: CollectionBeforeValidateHook = async ({

@@ -368,4 +368,4 @@ export function skipAroundMidnight(): void {
     );
 }
 
-export { expect };
+export { expect } from '../fixtures/shop.ts';

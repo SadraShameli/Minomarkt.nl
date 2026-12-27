@@ -1,6 +1,4 @@
-# Part P03: Access
-
-**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Roadmap**: [roadmap.md](../001-nextjs-shop/roadmap.md) | **Lines**: [coverage.md](../001-nextjs-shop/coverage.md), marked P03 | **Plan**: [plan.md](plan.md) | **Tasks**: [tasks.md](tasks.md)
+# P03 Access
 
 ## What this part does
 
@@ -11,15 +9,6 @@ It decides who may do what, and it does so in one place for the dashboard, Teleg
 - **Other parts** get ready functions: check a staff member or a customer, count an attempt, ask for a confirmation, write the log, read and save a setting.
 
 It is part of the foundation. The pages for settings, staff and the log are P28. The accounts of customers are P14; the check that a customer's session still counts is here. The site's half of the content sign-in is P06.
-
-## Lines of this part
-
-| Lines | Where |
-| --- | --- |
-| FR-040, FR-067, FR-069 | [spec.md](../001-nextjs-shop/spec.md) |
-| All 40 lines of "Limits on attempts" | [plan.md](plan.md), "The limits" |
-
-The work of the roadmap row "P03 Access" without a line of its own is here too: lists of open routes, roles, second step, action log and the store of settings. FR-041, FR-042 and FR-055 are finished by P28 and P23 on top of it.
 
 ## Scenarios
 
@@ -80,6 +69,12 @@ The work of the roadmap row "P03 Access" without a line of its own is here too: 
 - A confirmation is made in Telegram and used in the dashboard by the same person: it works, once.
 - The code to go to the content admin is used in another browser, twice, or after 60 seconds: refused.
 
-## Success
+## Own code, and why
 
-This part adds no criterion of its own. It carries parts 4 and 12 of the final round in [quickstart.md](../001-nextjs-shop/quickstart.md): everything closed that must be closed.
+| Own code | Reason |
+| --- | --- |
+| Roles, list of addresses, action log | Medusa's roles and audit log need the paid Enterprise licence |
+| `requireStaff` | Medusa keeps old sessions alive after a removal or change of role |
+| Confirmation that works once | Medusa has only a window in the browser; Telegram and a second press need a code on the server |
+| Table of limits | Which limit counts where is this shop's |
+| Store of settings | Medusa's store has only free `metadata`, without a schema, versions or encryption |

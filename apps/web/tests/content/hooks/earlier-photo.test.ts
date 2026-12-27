@@ -1,5 +1,5 @@
 import { rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { Role } from '@minomarkt/shared/values/people';
 import type { PayloadRequest } from 'payload';
@@ -14,7 +14,7 @@ import {
 const { folder } = await vi.hoisted(async () => {
     const files = await import('node:fs');
     const { tmpdir } = await import('node:os');
-    const path = await import('node:path');
+    const { default: path } = await import('node:path');
     const made = files.mkdtempSync(path.join(tmpdir(), 'minomarkt-earlier-'));
     files.mkdirSync(path.join(made, 'earlier'));
     return { folder: made };
@@ -80,8 +80,8 @@ beforeEach(() => {
     vi.resetAllMocks();
     payload.findByID.mockResolvedValue(PHOTO);
     payload.find.mockResolvedValue({ docs: [EARLIER] });
-    writeFileSync(join(folder, 'oud.webp'), 'oude foto');
-    writeFileSync(join(folder, 'earlier/oud.webp'), 'oude foto');
+    writeFileSync(path.join(folder, 'oud.webp'), 'oude foto');
+    writeFileSync(path.join(folder, 'earlier/oud.webp'), 'oude foto');
 });
 
 afterAll(() => {
@@ -93,12 +93,17 @@ describe('a replaced photo', () => {
 
     it('is kept with its description and focus', async () => {
         await replace('nieuw.webp', requestOf({ file }));
+        const context: unknown = expect.objectContaining({
+            exactBytes: Buffer.from('oude foto'),
+        });
+        const kept: unknown = expect.objectContaining({
+            data: Buffer.from('oude foto'),
+            name: 'oud.webp',
+        });
         expect(payload.create).toHaveBeenCalledWith(
             expect.objectContaining({
                 collection: 'earlier-photos',
-                context: expect.objectContaining({
-                    exactBytes: Buffer.from('oude foto'),
-                }),
+                context,
                 data: {
                     alternativeText: 'Pizza',
                     onlyDecoration: false,
@@ -106,10 +111,7 @@ describe('a replaced photo', () => {
                     photoFocalY: 80,
                     photoId: 7,
                 },
-                file: expect.objectContaining({
-                    data: Buffer.from('oude foto'),
-                    name: 'oud.webp',
-                }),
+                file: kept,
             }),
         );
     });
@@ -121,7 +123,7 @@ describe('a replaced photo', () => {
     });
 
     it('can be replaced when its own file was already gone', async () => {
-        rmSync(join(folder, 'oud.webp'));
+        rmSync(path.join(folder, 'oud.webp'));
         await replace('nieuw.webp', requestOf({ file }));
         expect(payload.create).not.toHaveBeenCalled();
     });
@@ -131,6 +133,9 @@ describe('putting it back', () => {
     it('goes through an ordinary change by the owner', async () => {
         const answer = await putEarlierPhotoBack(requestOf({ user: owner }));
         expect(answer.status).toBe(200);
+        const file: unknown = expect.objectContaining({
+            data: Buffer.from('oude foto'),
+        });
         expect(payload.update).toHaveBeenCalledWith(
             expect.objectContaining({
                 context: { exactBytes: Buffer.from('oude foto') },
@@ -140,9 +145,7 @@ describe('putting it back', () => {
                     focalY: 80,
                     onlyDecoration: false,
                 },
-                file: expect.objectContaining({
-                    data: Buffer.from('oude foto'),
-                }),
+                file,
                 id: 7,
                 overrideAccess: false,
                 user: owner,

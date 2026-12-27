@@ -1,8 +1,4 @@
-# Part P20: Mail and SMS Texts
-
-**Part**: P20 in [roadmap.md](../001-nextjs-shop/roadmap.md) | **Date**: 2026-12-26 | **Status**: Ready for review
-
-**Overall spec**: [spec.md](../001-nextjs-shop/spec.md) | **Contract**: [events-and-messages.md](../001-nextjs-shop/contracts/events-and-messages.md) | **Every message**: [plan.md](plan.md#the-messages)
+# P20 Mail and SMS Texts
 
 This part makes every mail and SMS of the shop: text, look, moment and conditions. It also makes the reminder, the review requests with their stop link, the stock alerts, sending again by staff, the switch per message, and the test sending. How a message is sent once and tried again is in [P04](../005-messages-base/spec.md). It adds and changes no rule of the overall spec.
 
@@ -13,22 +9,6 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 | Customers | The same messages as today, in the same look, readable on a phone, in dark mode and as plain text. Guests without an address get the important ones by SMS, once there is a key of Bird (C45) |
 | Staff | The same mails in the shop's mailbox. A button to send an order mail again, or to write a note to the customer |
 | Owner | A switch for each message, and one command that shows or sends every message as a test |
-
-## Lines from coverage.md
-
-All 124 lines of P20. Each stands by its name in [tasks.md](tasks.md) or in a table of [plan.md](plan.md) that the task names.
-
-| Chapter in coverage.md | Lines | Where |
-| --- | --- | --- |
-| Requirements FR-062, FR-063, FR-064, FR-066 | 4 | Tasks |
-| "SMS" under what does not work today; "Send an order mail again, or a note to the customer" | 2 | Tasks |
-| Background work: "Pickup reminder to the customer, 4 hours before, for orders placed at least 6 hours ahead" and "Review requests" | 2 | Tasks |
-| Messages to customers | 31 | Tasks |
-| Every email: To customers (34) | 34 | Plan, tables A to D |
-| Every email: To the shop's mailbox (16) | 16 | Plan, table E |
-| Every email: Per form | 3 | Plan, table F |
-| Every email: From WordPress, WooCommerce or plugins | 29 | Plan, table G |
-| Every email: Also sent today, missing in the test list (3) | 3 | Plan, tables B, D and H |
 
 ## Scenarios
 
@@ -84,6 +64,11 @@ All 124 lines of P20. Each stands by its name in [tasks.md](tasks.md) or in a ta
 - A mail about sign-in never says whether another address has an account: the page answers the same for every address, and only the owner of that address reads which mail came.
 - The closed-day reason, notes for staff and prices of other orders are never in a customer's mail.
 
-## Not in this part
+## Own code, and why
 
-Texts in Telegram (P17), reports (P19), the newsletter itself (Brevo), the page "Instellingen" that shows the switches (P28), and the forms (P22).
+| Own code | Reason |
+| --- | --- |
+| Texts and layout | They are this shop's; react-email gives only the parts |
+| Conditions of reminder and review request | Medusa's guide has a fixed time after a cart; ours depends on pickup, notice, refusal and pause |
+| Stop page and address | Lettermint's own page stops all mail of a route and does not know our refusals |
+| Section "Berichten" on the order | Medusa shows a notification without a way to send it again for our kinds |

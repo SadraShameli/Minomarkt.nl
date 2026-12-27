@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { reportErrors, tellMove } from '~/features/error-reports/early-errors';
-import { REPORT_SETTINGS_MARK } from '~/features/error-reports/mark';
+
+const DSN = 'https://invented@errors.example.test/1';
 
 const { move, startInBrowser } = vi.hoisted(() => ({
     move: vi.fn(),
@@ -12,34 +13,29 @@ vi.mock('~/features/error-reports/start-browser', () => ({ startInBrowser }));
 
 beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', DSN);
     startInBrowser.mockReturnValue(move);
 });
 
 afterEach(() => {
-    document.head.replaceChildren();
+    vi.unstubAllEnvs();
 });
 
-it('loads nothing without settings on the page', async () => {
+it('loads nothing without an address', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', '');
     await reportErrors();
     tellMove('/cart/', 'push');
     expect(startInBrowser).not.toHaveBeenCalled();
 });
 
-it('passes the settings on, and every move after that', async () => {
-    const mark = document.createElement('meta');
-    mark.name = REPORT_SETTINGS_MARK;
-    mark.content = '{}';
-    document.head.append(mark);
+it('starts with the address, and passes every move after that', async () => {
     await reportErrors();
-    expect(startInBrowser).toHaveBeenCalledWith('{}', []);
+    expect(startInBrowser).toHaveBeenCalledWith(DSN, []);
     tellMove('/cart/', 'push');
     expect(move).toHaveBeenCalledWith('/cart/', 'push');
 });
 
-it('breaks nothing when the settings are wrong', async () => {
-    const mark = document.createElement('meta');
-    mark.name = REPORT_SETTINGS_MARK;
-    document.head.append(mark);
+it('breaks nothing when the start fails', async () => {
     startInBrowser.mockImplementation(() => {
         throw new Error('invented');
     });

@@ -1,4 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    outsideSettings,
+    startOutside,
+} from '@minomarkt/infra/local/outside/server';
+import {
+    afterAll,
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { analyticsSource } from '~/workflows/reports/read/google/analytics';
 import { profileSource } from '~/workflows/reports/read/google/profile';
@@ -14,7 +26,10 @@ import {
 const calls = vi.hoisted(() => ({ readKey: vi.fn(), readSettings: vi.fn() }));
 
 vi.mock('~/environment', () => ({
-    readEnvironment: () => pretendEnvironment,
+    readEnvironment: () => ({
+        ...pretendEnvironment,
+        ...outsideSettings(outside.address),
+    }),
 }));
 vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
@@ -23,7 +38,9 @@ vi.mock('~/modules/system/settings/read', () => ({
 }));
 
 const TODAY = '2027-01-09';
-const send = vi.fn<typeof fetch>();
+const outside = startOutside({ port: 0, redisAddress: '' });
+
+afterAll(() => outside.stop());
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -32,7 +49,6 @@ beforeEach(() => {
         toFake: ['Date'],
     });
     vi.stubEnv('SHOP_MODE', 'local');
-    vi.stubGlobal('fetch', send);
     calls.readKey.mockImplementation(
         keysOf({ clientSecret: CLIENT.clientSecret, refreshToken: 'refresh' }),
     );
@@ -47,7 +63,6 @@ beforeEach(() => {
 afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
 });
 
 describe('the figures of the pretend Google', () => {
@@ -63,6 +78,5 @@ describe('the figures of the pretend Google', () => {
         });
         expect(figures.length).toBeGreaterThan(1);
         expect(figures.every(({ value }) => value > 0)).toBe(true);
-        expect(send).not.toHaveBeenCalled();
     });
 });

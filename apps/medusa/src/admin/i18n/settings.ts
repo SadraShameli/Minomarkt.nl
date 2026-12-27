@@ -70,10 +70,6 @@ const groups = {
         title: 'Zoeken',
         explanation: 'De verbinding met Algolia.',
     },
-    [SettingGroup.Errors]: {
-        title: 'Foutmeldingen',
-        explanation: 'Wat Sentry krijgt als er iets misgaat.',
-    },
     [SettingGroup.Keys]: {
         title: 'Sleutels van diensten',
         explanation: 'Mollie, Lettermint, Bird, Google Maps en Postcode.eu.',
@@ -150,7 +146,6 @@ const status = {
         jobs: 'Automatische taken',
         messages: 'Berichten van de laatste 7 dagen',
         printers: 'Printers',
-        speed: 'Snelheidsmeting',
         telegram: 'Telegram',
     },
     channels: {
@@ -305,53 +300,6 @@ const status = {
         unreadable: 'Sleutel kan niet worden gelezen',
     },
     silent: 'Stil',
-    speed: {
-        columns: {
-            download: 'Bestand',
-            files: 'Aanvragen',
-            name: 'Meting',
-            remove: 'Verwijderen',
-            size: 'Grootte',
-        },
-        download: 'Downloaden',
-        explanation:
-            'Meet bij een klein deel van de aanvragen waar de server zijn tijd aan besteedt. Er worden geen namen, adressen, bestelnummers of andere klantgegevens bewaard.',
-        fields: {
-            kind: { label: 'Welke aanvragen' },
-            minutes: {
-                fault: 'Kies 1 tot en met 1440 minuten.',
-                hint: 'Daarna gaat de meting vanzelf uit. Hoogstens 1440 minuten, dat is een dag.',
-                label: 'Hoe lang, in minuten',
-            },
-            sharePercent: {
-                fault: 'Kies 0,01 tot en met 100 procent.',
-                label: 'Deel van de aanvragen, in procent',
-            },
-            slowerThanMilliseconds: {
-                fault: 'Vul een heel getal in, of laat dit leeg.',
-                hint: 'Laat dit leeg om elke aanvraag te bewaren.',
-                label: 'Alleen langzamer dan, in milliseconden',
-            },
-        },
-        full: 'Er is geen ruimte meer voor nieuwe metingen. Verwijder er eerst een.',
-        kinds: {
-            all: 'Alles',
-            dashboard: 'Dashboard',
-            job: 'Automatische taken',
-            machines: 'Adressen voor apparaten',
-            page: 'Pagina’s van de site',
-        },
-        limits: 'Er passen hoogstens 500 bestanden of 50 MB. Metingen ouder dan 14 dagen verdwijnen vanzelf.',
-        none: 'Er zijn nog geen metingen.',
-        remove: 'Verwijderen',
-        removeAll: 'Alle metingen verwijderen',
-        running: 'De meting loopt tot {{time}}, voor {{share}}% van: {{kind}}.',
-        runningSlower: 'Alleen aanvragen langzamer dan {{milliseconds}} ms.',
-        size: '{{size}} kB',
-        start: 'Starten',
-        stop: 'Stoppen',
-        unavailable: 'Deze server kan nu niet meten.',
-    },
     states: {
         failed: 'mislukt',
         not_needed: 'niet meer nodig',

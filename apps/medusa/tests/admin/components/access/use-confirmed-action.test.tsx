@@ -1,3 +1,7 @@
+import {
+    type PretendFetch,
+    readBody,
+} from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -34,16 +38,16 @@ const QUESTION = {
     },
 };
 
-const ask = vi.fn();
+const ask = vi.fn<PretendFetch>();
 
 function answerWith(status: number, body: unknown): void {
     ask.mockResolvedValueOnce(Response.json(body, { status }));
 }
 
 function bodies(): unknown[] {
-    return ask.mock.calls.map(([address, { body }]) => [
+    return ask.mock.calls.map(([address, request]) => [
         address,
-        JSON.parse(body),
+        readBody(request),
     ]);
 }
 

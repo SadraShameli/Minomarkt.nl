@@ -152,8 +152,8 @@ describe('the texts of the cart', () => {
     });
 
     it('has a text for every code of dishes, limits, coupons and points', () => {
-        expect(TEXTS.map(([problem]) => problem.code).sort()).toEqual(
-            Object.values(ProblemCode).filter(isOwn).sort(),
+        expect(TEXTS.map(([problem]) => problem.code).toSorted()).toEqual(
+            Object.values(ProblemCode).filter(isOwn).toSorted(),
         );
     });
 

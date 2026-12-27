@@ -8,15 +8,15 @@
 | The staff address | Medusa, and the site for photos | Only `/app`, `/admin`, `/auth/user`, `/auth/session`, `/auth/token/refresh`, `/auth/mfa` and `/auth/verification`: the ones Medusa's dashboard calls. And, passed on to the site and only for reading, `/api/media/file/` with the name of one photo, because the address of a photo has no domain and Medusa's own screens ask it at the staff address |
 | Inside the server's network | Medusa's `/store`, `/auth/customer` and `/internal`, the site's `/internal`, the render container, PostgreSQL, Redis | Nothing |
 
-**Only what is in this table passes.** The server in front (Dokploy's own proxy) gets the list of paths for the staff address from the labels of `medusa` and `web` in `docker-compose.production.yml` (P29-T015) and answers 404 for everything else, before Medusa sees it. That matters for `/static`: Medusa serves that folder before our own checks (read in `express-loader.js`). `/store`, `/internal`, `/hooks`, `/health` and `/static` are never on that list.
+**Only what is in this table passes.** The server in front (Dokploy's own proxy) gets the list of paths for the staff address from the labels of `medusa` and `web` in `docker-compose.production.yml` and answers 404 for everything else, before Medusa sees it. That matters for `/static`: Medusa serves that folder before our own checks (read in `express-loader.js`). `/store`, `/internal`, `/hooks`, `/health` and `/static` are never on that list.
 
-The real staff address is not written in this public repository. Every internal address, with who builds and who uses it, is in [between-parts.md](between-parts.md#internal-addresses). Medusa's `/hooks/*` and `/cloud/*` are closed, and so is every address without a rule.
+The real staff address is not written in this public repository. The internal addresses stand [below](#internal-addresses). Medusa's `/hooks/*` and `/cloud/*` are closed, and so is every address without a rule.
 
 Addresses on the staff address that are ours stand under `/admin/shop`, also the live connection (`/admin/shop/live`) and the return from Google (`/admin/shop/google/callback`). There is no `/live`.
 
 ## Addresses for machines
 
-The site passes these on to Medusa, except the ones that say "answered by the site", with a **rewrite in the site's proxy, never a redirect**, and with the two headers of [store-api.md](store-api.md#who-talks-to-whom) set by the site itself: the print connector refuses redirects, and Mollie, Telegram and Brevo should not need a new address if we go back. The body reaches Medusa unchanged.
+The site passes these on to Medusa, except the ones that say "answered by the site", with a **rewrite in the site's proxy, never a redirect**, and with the two headers of [store-api.md](store-api.md#who-talks-to-whom) set by the site itself: the print connector refuses redirects, and Mollie, Telegram and Brevo keep the address they have. The body reaches Medusa unchanged.
 
 | Address on the shop | From | Proof | Answer | Part |
 | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ The site passes these on to Medusa, except the ones that say "answered by the si
 | `POST /api/mail-events` | Lettermint | Lettermint's signature over the unchanged body, so its rule keeps the raw body (`preserveRawBody`, P03) | 200 | P04 |
 | `POST /api/afmelden?` | Mail programs, with one click | The key in the address | 200. Answered by the site | P20 |
 
-One address for old and new Mollie payments is on purpose: after going back to the old shop, payments of the new one still arrive there ([switch-plan.md](../switch-plan.md)).
+One address for old and new Mollie payments is on purpose: payments that started in the old shop still arrive after the switch.
 
 The print connector's rules stay: a lease of 120 seconds, stored as a hash; the fingerprint of the receipt; the states of `JobState`; an unanswered print is `uncertain` and never prints again by itself.
 
@@ -87,6 +87,31 @@ Payload's collections never have the names `requests`, `measuring`, `menu`, `afm
 | `/kennisbank-onderwerp/<topic>/` | Redirect to `/kennisbank/?_kb_category=<topic>`, as today | P25 |
 | `/wp-content/uploads/...` | Goes to the photo with that old address | P25 |
 | The 22 redirects of now, and all old addresses of renamed pages | Collection `redirects`, in one step: 308 when lasting, 307 when temporary, 410 with the error page when the owner says it is gone for good | P25 |
-| Other addresses of WordPress | The fixed table in the plan of P25 | P25 |
+| Other addresses of WordPress | The fixed table in `apps/web/src/features/addresses` | P25 |
 
 Every page keeps its slash at the end; an address without it goes there permanently. That is done in `proxy.ts`, for pages only, with Next.js' `skipTrailingSlashRedirect` on. The usual `trailingSlash: true` would also redirect the machine addresses, and the print connector would stop. The full list for the check of SC-008 is made from the sitemap, the redirects, Search Console and the links in the mail templates.
+
+## Internal addresses
+
+All need the header `x-site-key` and answer 404 without it. None is reachable from the internet. `/health` is Medusa's own.
+
+| Address | On | Does | Part | Used by |
+| --- | --- | --- | --- | --- |
+| `GET /internal/alive` | Site, render | The program runs. Asks no database | P01 | Health check of the containers |
+| `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer: `{ commit, mode, database, redis }`. Render gives only commit and mode. It can take 5 seconds | P01 | Health of a release |
+| `POST /internal/refresh` | Site | `{ all: true }`, `{ names }`, or `{ event, content }` of `shop.dish.changed` and `shop.settings.changed`, so only the site knows the cache names. Answers 204 | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
+| `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
+| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload, and passes on photos that Medusa missed. Answers `SiteCleanUp` of `shapes/site-clean-up.ts` | P06 | P29 |
+| `GET /internal/addresses` | Site | All addresses of pages, dishes, packages, categories, tags, terms and redirects, and the welcome page while its offer is on | P25 | `proxy.ts`, through `answerFor` and `keepWelcomeVisit` (P12) |
+| `POST /internal/addresses` | Site | One unknown address, to count it: `{ address }`, without what stands after `?` | P25 | `proxy.ts`, through `answerFor` |
+| `POST /internal/moved` | Site | Old and new address of a dish, package, category, tag or term | P25 | P25's subscriber in Medusa |
+| `GET /internal/search-pages` | Site | Page and article records for the search | P15 | P15 in Medusa |
+| `GET /internal/menu-book` | Site | Title, address, category ids and hand-picked dish ids of the one block "Menu book" on the menu page; no categories means all of them. Or why there is none: no published page, no block, several blocks. `MenuBookAnswer` of `shapes/menu-book.ts` | P27 | P27 in Medusa |
+| `GET /internal/menu-designs/:design` | Site | A menu design without the frame, for a picture or PDF | P24 | Render service |
+| `POST /internal/staff/exchange` | Medusa | A code of the hand-over for the handle of the session. `ContentCodeInput`, answers `ContentHandle`, both in `shapes/content-staff.ts` | P03 | P06 |
+| `POST /internal/staff/check` | Medusa | Is this person still on, with which role. `ContentHandle`, answers `ContentPerson` | P03 | P06, at every request of Payload |
+| `GET` and `POST /internal/photos` | Medusa | Where a photo is used; starts `replace-photo` | P06 | P06 in Payload |
+| `POST /internal/order-pass` | Medusa | A code of the owner's test order: does it still work, and until when | P28 | P13 |
+| `POST /pdf`, `POST /image` | Render | From HTML or a path of the site itself, with paper size or pixels and scale. Waits for `data-ready`; `data-failed` gives an error with its text. HTML at most 10 MB, answer at most 40 MB, 20 seconds with the wait in the queue. `/pdf`: `{ html or path, paper: { widthMm, heightMm? } }`; `/image`: `{ html or path, size: { widthPx, heightPx? }, scale? }`, scale at most 4, at most 12,000 pixels per side after scaling. Without a height the file is as high as its content. Scripts run only in a path. Errors: `{ code, text }`, in `apps/render/src/schemas.ts` | P01 | P18, P19, P24 |
+
+The worker loads no routes. Its state is the note that the job `worker-state` writes in Redis.

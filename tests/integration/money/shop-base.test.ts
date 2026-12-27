@@ -62,7 +62,8 @@ async function read(
             fields: [...BASE[entity]],
             pagination: { order: { id: 'ASC' } },
         });
-    return data;
+    const rows: unknown[] = data;
+    return rows;
 }
 
 async function readBase(
@@ -71,7 +72,7 @@ async function readBase(
     const names = Object.keys(BASE) as (keyof typeof BASE)[];
     return Object.fromEntries(
         await Promise.all(
-            names.map(async (name) => [name, await read(scope, name)]),
+            names.map(async (name) => [name, await read(scope, name)] as const),
         ),
     );
 }
@@ -86,19 +87,22 @@ afterAll(async () => {
 
 describe('the first set-up of a shop', () => {
     it('sells in euro with VAT in the price, in one region', async () => {
+        const bothProviders: unknown = expect.toSatisfy(
+            (providers: { id: string }[]) =>
+                providers
+                    .map(({ id }) => id)
+                    .toSorted()
+                    .join(',') ===
+                [MOLLIE_PROVIDER_ID, 'pp_system_default'].join(','),
+        );
         expect(await read(shop.scope, 'region')).toEqual([
             expect.objectContaining({
                 automatic_taxes: true,
-                countries: [expect.objectContaining({ iso_2: 'nl' })],
+                countries: [
+                    expect.objectContaining({ iso_2: 'nl' }) as unknown,
+                ],
                 currency_code: 'eur',
-                payment_providers: expect.toSatisfy(
-                    (providers: { id: string }[]) =>
-                        providers
-                            .map(({ id }) => id)
-                            .toSorted()
-                            .join(',') ===
-                        [MOLLIE_PROVIDER_ID, 'pp_system_default'].join(','),
-                ),
+                payment_providers: bothProviders,
             }),
         ]);
         const preferences = await read(shop.scope, 'price_preference');
@@ -119,7 +123,7 @@ describe('the first set-up of a shop', () => {
         expect(rates).toHaveLength(2);
         expect(rates).toEqual(
             expect.arrayContaining(
-                Object.values(VatClass).map((code) =>
+                Object.values(VatClass).map((code): unknown =>
                     expect.objectContaining({
                         code,
                         is_default: false,
@@ -145,17 +149,17 @@ describe('the first set-up of a shop', () => {
                     expect.objectContaining({
                         amount: 0,
                         currency_code: 'eur',
-                    }),
+                    }) as unknown,
                 ],
                 provider_id: 'manual_manual',
                 service_zone: expect.objectContaining({
                     fulfillment_set: expect.objectContaining({
                         location: expect.objectContaining({
                             id: location?.id,
-                        }),
+                        }) as unknown,
                         type: 'pickup',
-                    }),
-                }),
+                    }) as unknown,
+                }) as unknown,
                 shipping_profile_id: profile?.id,
             }),
         ]);
@@ -173,13 +177,15 @@ describe('the first set-up of a shop', () => {
         expect(await read(shop.scope, 'sales_channel')).toEqual([
             expect.objectContaining({
                 stock_locations: [
-                    expect.objectContaining({ id: location?.id }),
+                    expect.objectContaining({ id: location?.id }) as unknown,
                 ],
             }),
         ]);
         expect(await read(shop.scope, 'api_key')).toEqual([
             expect.objectContaining({
-                sales_channels: [expect.objectContaining({ id: channel?.id })],
+                sales_channels: [
+                    expect.objectContaining({ id: channel?.id }) as unknown,
+                ],
                 type: 'publishable',
             }),
         ]);
@@ -192,7 +198,7 @@ describe('the first set-up of a shop', () => {
                     expect.objectContaining({
                         currency_code: 'eur',
                         is_default: true,
-                    }),
+                    }) as unknown,
                 ],
             }),
         ]);
@@ -210,7 +216,9 @@ describe('the first set-up of a shop', () => {
                 expect.objectContaining({
                     handle: HiddenProduct.Deposit,
                     variants: [
-                        expect.objectContaining({ manage_inventory: false }),
+                        expect.objectContaining({
+                            manage_inventory: false,
+                        }) as unknown,
                     ],
                 }),
             ]),

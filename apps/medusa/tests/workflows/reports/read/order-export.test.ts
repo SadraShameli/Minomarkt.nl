@@ -153,7 +153,7 @@ async function read(orders: readonly PretendOrder[], values: object = {}) {
         .map((line) =>
             Object.fromEntries(
                 line.map((cell, place) => [
-                    columns[place],
+                    String(columns[place]),
                     cell?.value ?? null,
                 ]),
             ),

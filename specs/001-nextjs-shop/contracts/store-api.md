@@ -94,7 +94,7 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 | `POST /orders/:id/change` | "Bestelling wijzigen", in the same two states, and for the cart of an order that ended before the shop received it, which is not closed again. An unpaid order is refused with `ordering_off` while ordering is off, so it can still be paid. `reopen-cart` reads the payment at Mollie first, puts the same lines, choices, packages, coupon, points and details in a new cart and closes the unpaid order, without a mail. Answers with the `CartView` and the new line per old line; paid meanwhile: the order. A payment that comes in afterwards is paid back by itself (M3) | P13 | Reorder |
 | `POST /orders/:id/returned` | Back from Mollie: `settle-payment` at once | P13 | |
 | `POST /orders/:id/withdraw` | Request to withdraw. Off at the start, switch `ordering.withdrawalEnabled` | P13 | Site form |
-| `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder, Reorder click |
+| `POST /orders/:id/again` | Order again, for guests and customers. Sets the origin `reorder_link` when it came from a link | P14 | Reorder; a second click within 10 seconds gets the first answer |
 | `POST /orders/:id/review-question?key=` | Answers `{ ask: true }` only the first time for an order that is received: then the page may ask for a review at Google. Fills "Asked for a Google review at" of `order_record` | P13 | |
 | `GET /orders/:id/receipt?key=` | Receipt as PDF, never cached | P18 | |
 
@@ -236,7 +236,7 @@ The answer for a cart or order is `none`, `part` with the names of the dishes, o
 
 Never longer than 60 seconds counts as long as Medusa or Payload answers. When one is silent, the last answer stays, so that the pages stay.
 
-The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. The internal addresses of both programs are in [between-parts.md](between-parts.md#internal-addresses).
+The 60 seconds are the safety net for "within one minute" (story 6), also while two versions of the site run during a release. The cart and `place-order` always read the current price and stock, so an old page can never sell for an old price. The internal addresses of both programs are in [machine-addresses.md](machine-addresses.md#internal-addresses).
 
 ## Cookies and storage
 
@@ -258,7 +258,6 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `mino_messages` | What changed in the cart at signing in (a coupon that fell away), and the answer to a form that was sent without scripts, so the next page can say it. Never in an address | Until shown, at most 10 minutes; without scripts 5 seconds | Yes | Functional | P14 |
 | `mino_page_<page id>` | Opens a page behind a password | 10 days | No | Functional | P06 |
 | `mino_cookies` | The cookie choice | 1 year | Yes | Functional | P26 |
-| `mino_consent` | The same choice in the old form, while the way back is open. Goes on day 8 | 1 year | Yes | Functional | P26 |
 | `mino_map` | Allows the map | 1 year | Yes | Marketing | P26 |
 | `mino_analytics_flash` | Counts a sign-in, new account, review or order again after a new page | 2 minutes | Yes | Statistics | P26 |
 | `mino_origin` | Where a visit came from | Session | Yes | Statistics | P26 |
@@ -266,6 +265,8 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 | `_clck`, `_clsk` | Clarity | 1 year, 1 day | Yes | Statistics | P26 |
 | `_ALGOLIA` | Visitor token of Algolia | 6 months | Yes | Statistics | P26 |
 | `mino_algolia_attribution` | The last 20 clicked dishes with their search | 14 days | Yes | Statistics | P26 |
+
+`mino_consent` is not in the list, because the shop never writes it. It holds the choice a visitor made in the old shop. The first visit takes that choice over in `mino_cookies` and removes `mino_consent`.
 
 ### Only for staff
 
@@ -294,7 +295,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 
 No other storage is used. A private page sets no cookie for measuring.
 
-**Scripts of others.** The checkout loads Mollie's own script `js.mollie.com/v1/mollie.js` for the card fields, only when the customer chooses the card. Its frames belong to Mollie. Nothing that stores a cookie or browser data was found in Mollie's own files on 26 December 2026. P26-T020 checks it once more in Mollie's test mode, and adds what it finds here and to the cookie page before going live. The map, Tag Manager, Clarity, Algolia's clicks and Google customer reviews load only as the cookie choice allows.
+**Scripts of others.** The checkout loads Mollie's own script `js.mollie.com/v1/mollie.js` for the card fields, only when the customer chooses the card. Its frames belong to Mollie. Nothing that stores a cookie or browser data was found in Mollie's own files on 26 December 2026. It is checked once more in Mollie's test mode before going live; what is found comes here and on the cookie page. The map, Tag Manager, Clarity, Algolia's clicks and Google customer reviews load only as the cookie choice allows.
 
 ## Search
 

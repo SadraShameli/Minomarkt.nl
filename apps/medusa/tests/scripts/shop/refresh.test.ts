@@ -43,9 +43,11 @@ describe('the command refresh', () => {
         });
         expect(run).toHaveBeenCalledWith({
             input: {
-                actor: expect.objectContaining({ staffId: 'staff_owner' }),
+                actor: expect.objectContaining({
+                    staffId: 'staff_owner',
+                }) as unknown,
                 channel: Channel.System,
-                key: expect.any(String),
+                key: expect.any(String) as unknown,
             },
         });
     });

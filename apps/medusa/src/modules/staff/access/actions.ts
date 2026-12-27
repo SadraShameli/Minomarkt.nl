@@ -247,12 +247,6 @@ export const STAFF_ACTIONS: Readonly<Record<StaffAction, StaffActionRule>> = {
         role: Role.Owner,
         telegram: InTelegram.None,
     },
-    [StaffAction.SpeedMeasure]: {
-        confirm: Confirm.Sometimes,
-        personalData: false,
-        role: Role.Owner,
-        telegram: InTelegram.None,
-    },
     [StaffAction.OrderMail]: {
         confirm: Confirm.Never,
         personalData: true,

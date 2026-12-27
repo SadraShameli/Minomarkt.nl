@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { findRule, makeFinder } from '~/api/rules/index';
 import { Access, Method } from '~/api/rules/types';
-import type { Address, ClosedAddress, Rule } from '~/api/rules/types';
+import type { Address, Rule } from '~/api/rules/types';
 
 function open(method: Method, address: Address): Rule {
     return { address, method, role: Access.Owner };
@@ -13,9 +13,9 @@ const all = open(Method.Get, '/admin/products');
 const me = open(Method.Get, '/admin/users/me');
 const user = open(Method.Get, '/admin/users/:id');
 
-const closed: readonly ClosedAddress[] = [
-    { address: '/admin/products/export', methods: [Method.Post] },
-    { address: '/admin/products/:product_id', methods: [Method.Post] },
+const closed: readonly Address[] = [
+    '/admin/products/export',
+    '/admin/products/:product_id',
 ];
 
 const find = makeFinder([{ closed, rules: [user, all] }, { rules: [one, me] }]);

@@ -123,7 +123,9 @@ describe('the addresses of coupons', () => {
         await ask(CHANGE, { body });
         await ask(CHANGE, { body: { confirmation: 'invented-code' } });
         expect(
-            calls.startChangingCoupon.mock.calls.map((given) => given.at(-1)),
+            calls.startChangingCoupon.mock.calls.map(
+                (given): unknown => given.at(-1),
+            ),
         ).toEqual([body, { confirmation: 'invented-code' }]);
     });
 

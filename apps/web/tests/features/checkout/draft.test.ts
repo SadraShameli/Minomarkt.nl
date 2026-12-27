@@ -20,7 +20,8 @@ const BUSY = { code: ProblemCode.Busy, values: {} } as const;
 const NO_ANSWER: CartAnswer = { kept: undefined, problem: BUSY };
 
 const kept = new Map<string, string>();
-const save = vi.fn();
+const save =
+    vi.fn<ConstructorParameters<typeof DetailsSaver>[0]['save']>();
 const onSaved = vi.fn();
 
 function openPage(): DetailsSaver {
@@ -98,9 +99,10 @@ describe('a reload loses nothing', () => {
     it('and the next page still sends what was left', async () => {
         openPage().type({ firstName: 'Noortje' });
         await openPage().saveNow();
+        const key: unknown = expect.any(String);
         expect(save).toHaveBeenCalledWith({
             details: { firstName: 'Noortje' },
-            key: expect.any(String),
+            key,
         });
     });
 });

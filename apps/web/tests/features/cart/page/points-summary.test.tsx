@@ -31,7 +31,7 @@ function textOf(points: Partial<Points> | null): string {
             cart={{ points: points && { ...NOTHING, ...points } }}
         />,
     );
-    return (container.textContent ?? '').replaceAll('\u00A0', ' ');
+    return container.textContent.replaceAll('\u00A0', ' ');
 }
 
 const euros = (cents: number) => amountText(cents).replaceAll('\u00A0', ' ');

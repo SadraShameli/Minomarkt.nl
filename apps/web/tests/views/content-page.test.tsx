@@ -1,4 +1,6 @@
+import type * as React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as z from 'zod';
 
 import {
     ContentPage,
@@ -22,7 +24,7 @@ const { door, notFound, readOpenedPage, readSettings } = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({ notFound }));
 vi.mock('react', async (load) => ({
-    ...(await load<typeof import('react')>()),
+    ...(await load<typeof React>()),
     cache: <Work,>(work: Work) => work,
 }));
 vi.mock('~/environment', () => ({
@@ -43,8 +45,14 @@ vi.mock('~/views/index', () => ({
 
 const CLOSED = { ...openPage({ title: 'Besloten' }), needsPassword: true };
 
-function shownIn(element: Awaited<ReturnType<typeof ContentPage>>): unknown {
-    return element.props.children[0].type;
+const Shown = z.object({
+    props: z.object({
+        children: z.tuple([z.object({ type: z.unknown() })], z.unknown()),
+    }),
+});
+
+function shownIn(element: unknown): unknown {
+    return Shown.parse(element).props.children[0].type;
 }
 
 beforeEach(() => {

@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const shop = vi.hoisted(() => ({
@@ -15,7 +16,7 @@ const captureException = vi.hoisted(() => vi.fn());
 
 vi.mock('server-only', () => ({}));
 vi.mock('react', async (load) => ({
-    ...(await load<typeof import('react')>()),
+    ...(await load<typeof React>()),
     cache: <Read>(read: Read) => read,
 }));
 vi.mock('next/navigation', () => ({ unstable_rethrow: () => undefined }));

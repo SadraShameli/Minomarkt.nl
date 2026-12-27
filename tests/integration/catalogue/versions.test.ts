@@ -147,8 +147,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
-    site?.close();
+    try {
+        await shop.stop();
+    } finally {
+        site.close();
+    }
 });
 
 describe('restoring a dish', () => {

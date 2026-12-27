@@ -5,9 +5,7 @@ import search from '~/scripts/shop/search';
 import { contextWith, onlyLook } from './person.ts';
 
 const calls = vi.hoisted(() => ({
-    countCompounds: vi.fn(),
     fillList: vi.fn(),
-    forgetCompounds: vi.fn(),
     putSearchSettings: vi.fn(),
     readSearchList: vi.fn(),
     refresh: vi.fn(),
@@ -17,7 +15,7 @@ const calls = vi.hoisted(() => ({
 }));
 
 vi.mock('~/modules/staff/access/log', async (load) => ({
-    ...(await load<typeof import('~/modules/staff/access/log')>()),
+    ...(await load<object>()),
     writeLog: calls.writeLog,
 }));
 vi.mock('~/lib/outside-copy', () => ({
@@ -27,10 +25,6 @@ vi.mock('~/lib/outside-copy', () => ({
 vi.mock('~/outside-copies/algolia', () => ({
     CHANGED_DOCUMENTS: 'site',
     default: { service: 'algolia' },
-}));
-vi.mock('~/workflows/search/compounds', () => ({
-    countCompounds: calls.countCompounds,
-    forgetCompounds: calls.forgetCompounds,
 }));
 vi.mock('~/workflows/search/count-sales-rank', () => ({
     countSalesRank: () => ({ run: async () => ({ result: { changed: 3 } }) }),
@@ -54,7 +48,6 @@ vi.mock('~/workflows/search/refresh-search', () => ({
 }));
 
 const { ranking, rebuild, settings, sync } = search.works;
-const forget = search.works['forget-compounds'];
 const context = contextWith({ resolve: () => ({ reindex: calls.reindex }) });
 
 beforeEach(() => {
@@ -144,17 +137,5 @@ describe('search sync', () => {
             lines: [expect.stringContaining('3 gerechten')],
         });
         expect(calls.sendOutsideCopy).toHaveBeenCalledOnce();
-    });
-});
-
-describe('search forget-compounds', () => {
-    it('takes ours out, and only counts them with test', async () => {
-        calls.countCompounds.mockResolvedValue(5);
-        calls.forgetCompounds.mockResolvedValue(5);
-        await onlyLook(forget, context, {});
-        expect(calls.forgetCompounds).not.toHaveBeenCalled();
-        expect(await forget?.run(context, {})).toEqual({
-            lines: ['5 samengestelde woorden zijn uit Algolia gehaald.'],
-        });
     });
 });

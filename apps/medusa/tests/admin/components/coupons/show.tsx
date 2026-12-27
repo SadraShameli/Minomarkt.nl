@@ -1,10 +1,12 @@
+import { pretendResizeObserver } from '@minomarkt/medusa/tests/admin/pretend-resize-observer';
+import type { SentRequest } from '@minomarkt/medusa/tests/admin/pretend-shop';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
 
 import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
-type Answer = (address: string, request: RequestInit) => unknown;
+type Answer = (address: string, request: SentRequest) => unknown;
 
 const OWNER = {
     email: 'eigenaar@example.test',
@@ -26,16 +28,9 @@ export function showWithShop(
     answer: Answer,
     role: 'owner' | 'staff' = 'owner',
 ) {
-    vi.stubGlobal(
-        'ResizeObserver',
-        class {
-            disconnect(): void {}
-            observe(): void {}
-            unobserve(): void {}
-        },
-    );
+    pretendResizeObserver();
     const asked: { address: string; body: unknown; method: string }[] = [];
-    vi.stubGlobal('fetch', async (address: string, request: RequestInit) => {
+    vi.stubGlobal('fetch', async (address: string, request: SentRequest) => {
         if (address === '/admin/shop/me') {
             return Response.json({ ...OWNER, role });
         }

@@ -37,7 +37,6 @@ export const SERVICE_NAMES = {
     [KeyedService.Brevo]: 'Brevo (nieuwsbrief)',
     [KeyedService.Algolia]: 'Algolia (zoeken)',
     [KeyedService.Postcode]: 'Postcode.eu (adressen)',
-    [KeyedService.Sentry]: 'Sentry (foutmeldingen)',
 } as const satisfies Readonly<Record<KeyedService, string>>;
 
 export const KEY_FAULT_TEXTS = {

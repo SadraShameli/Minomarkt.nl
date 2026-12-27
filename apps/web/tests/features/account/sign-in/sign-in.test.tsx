@@ -43,7 +43,7 @@ function openPassword(): void {
 }
 
 beforeEach(() => {
-    vi.stubGlobal('location', { ...window.location, assign });
+    vi.stubGlobal('location', { assign });
 });
 
 afterEach(() => {

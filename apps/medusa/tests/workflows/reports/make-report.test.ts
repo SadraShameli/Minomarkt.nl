@@ -17,15 +17,20 @@ const known = vi.hoisted(() => ({
     askRender: vi.fn(),
     readFigures: vi.fn(),
     readTax: vi.fn(),
-    run: vi.fn(),
-    writeLog: vi.fn(),
+    run: vi.fn<
+        (name: string, asked: { input: { type?: unknown } }) => unknown
+    >(),
+    writeLog: vi.fn<(scope: unknown, entry: { action: string }) => unknown>(),
 }));
 
+vi.mock('@minomarkt/print/styles/stylesheets', () => ({
+    readReportStylesheet: async () => 'body{margin:0}',
+}));
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('@medusajs/framework/workflows-sdk', async (original) => ({
     ...(await original<object>()),
     createWorkflow: (name: string) => () => ({
-        run: (asked: object) => known.run(name, asked),
+        run: (asked: { input: { type?: unknown } }) => known.run(name, asked),
     }),
 }));
 vi.mock('~/workflows/access/log-action', () => ({
@@ -33,9 +38,6 @@ vi.mock('~/workflows/access/log-action', () => ({
 }));
 vi.mock('~/workflows/documents/render-document', () => ({
     askRender: known.askRender,
-}));
-vi.mock('~/workflows/reports/file-style', () => ({
-    FILE_STYLE: 'body{margin:0}',
 }));
 vi.mock('~/modules/staff/access/log', () => ({
     writeLog: known.writeLog,
@@ -106,7 +108,9 @@ describe('making a file', () => {
         expect(known.askRender).toHaveBeenCalledWith(
             path,
             expect.objectContaining({
-                html: expect.stringContaining('<style>body{margin:0}'),
+                html: expect.stringContaining(
+                    '<style>body{margin:0}',
+                ) as unknown,
             }),
         );
         expect(answer).toMatchObject({

@@ -344,7 +344,7 @@ describe('POST /store/shop/reviews', () => {
                     { fault: 'too_long', field: 'text', maximum: 2000 },
                     { fault: 'required', field: 'name' },
                     { fault: 'invalid', field: 'email' },
-                ]),
+                ]) as unknown,
             },
         });
         expect(await reviewsOf(dishId)).toEqual([]);

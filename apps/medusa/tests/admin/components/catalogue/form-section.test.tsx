@@ -1,6 +1,8 @@
+import { readBody } from '@minomarkt/medusa/tests/admin/pretend-shop';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import {
     CATALOGUE_KEY,
@@ -30,6 +32,7 @@ vi.mock(import('@medusajs/ui'), async (importOriginal) => {
     };
 });
 
+const Sent = z.object({ change: z.record(z.string(), z.unknown()) });
 const VALUES = { packaged: null, price_cents: 950, title: 'Soep' };
 
 function DishForm() {
@@ -201,8 +204,8 @@ describe('a form while the shop goes on', () => {
     });
 
     it('starts from the answer of the server after a save', async () => {
-        const asked = showWithShop(<StockForm />, (_, { body }) => {
-            const { change } = JSON.parse(String(body));
+        const asked = showWithShop(<StockForm />, (_, request) => {
+            const { change } = Sent.parse(readBody(request));
             Object.assign(answer, { number: 3 }, change);
             return {};
         });

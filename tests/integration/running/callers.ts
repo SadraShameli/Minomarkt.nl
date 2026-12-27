@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import path from 'node:path';
 
 import { OutsideService } from '@minomarkt/shared/mode';
 
@@ -35,8 +35,6 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/medusa/src/workflows/documents/render-document.ts': OWN_PROGRAM,
     'apps/medusa/src/workflows/measuring/send-algolia-order.ts':
         OutsideService.Statistics,
-    'apps/medusa/src/workflows/running/read-speed.ts':
-        OutsideService.ErrorReports,
     'apps/medusa/src/workflows/search/page-documents.ts': OWN_PROGRAM,
     'apps/medusa/src/workflows/settings/ask-service.ts':
         OutsideService.KeyCheck,
@@ -62,20 +60,20 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
 export function findCallers(): string[] {
     return ['apps', 'packages']
         .flatMap((folder) =>
-            readdirSync(join(SHOP_FOLDER, folder)).map((name) =>
-                join(SHOP_FOLDER, folder, name, 'src'),
+            readdirSync(path.join(SHOP_FOLDER, folder)).map((name) =>
+                path.join(SHOP_FOLDER, folder, name, 'src'),
             ),
         )
         .flatMap((folder) =>
             readdirSync(folder, { recursive: true, withFileTypes: true }),
         )
         .filter((entry) => entry.isFile())
-        .map(({ name, parentPath }) => join(parentPath, name))
+        .map(({ name, parentPath }) => path.join(parentPath, name))
         .filter(
-            (path) =>
-                SOURCE.test(relative(SHOP_FOLDER, path)) &&
-                OPENS_A_CALL.test(readFileSync(path, 'utf8')),
+            (file) =>
+                SOURCE.test(path.relative(SHOP_FOLDER, file)) &&
+                OPENS_A_CALL.test(readFileSync(file, 'utf8')),
         )
-        .map((path) => relative(SHOP_FOLDER, path))
+        .map((file) => path.relative(SHOP_FOLDER, file))
         .toSorted();
 }

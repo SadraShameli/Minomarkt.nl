@@ -292,9 +292,11 @@ describe('the job repair-orders, after a stop before any write', () => {
                     expect(await readStock()).toEqual([USED_ONCE, USED_ONCE]);
                     expect(await readCash(orderId)).toMatchObject([
                         {
-                            taken_back_at: expect.any(Date),
+                            taken_back_at: expect.any(Date) as unknown,
                             taken_back_by: owner.staffId,
-                            taken_back_reason: expect.stringContaining(REASON),
+                            taken_back_reason: expect.stringContaining(
+                                REASON,
+                            ) as unknown,
                         },
                     ]);
                     expect(await readPlaces(shop, orderId)).toEqual([

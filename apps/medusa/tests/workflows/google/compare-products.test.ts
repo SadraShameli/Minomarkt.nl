@@ -14,7 +14,12 @@ const calls = vi.hoisted(() => ({
     deleteProduct: vi.fn(),
     insertProduct: vi.fn<typeof insertProduct>(),
     openMerchant: vi.fn(),
-    raiseAlert: vi.fn(),
+    raiseAlert:
+        vi.fn<
+            (options: {
+                input: { subject: unknown; values: unknown };
+            }) => unknown
+        >(),
     readDishes: vi.fn(),
     readJudged: vi.fn(),
 }));
@@ -43,9 +48,7 @@ function compare(options = {}) {
 }
 
 function sentOffers(): string[] {
-    return calls.insertProduct.mock.calls.map(
-        ([, , product]) => product.offerId,
-    );
+    return calls.insertProduct.mock.calls.map((call) => call[2].offerId);
 }
 
 beforeEach(() => {
@@ -169,9 +172,9 @@ describe('a dish that Google does not take', () => {
         expect(sentOffers()).toEqual(['gla_1']);
         expect(calls.raiseAlert).toHaveBeenCalledExactlyOnceWith({
             input: expect.objectContaining({
-                subject: expect.objectContaining({ id: 'new' }),
+                subject: expect.objectContaining({ id: 'new' }) as unknown,
                 values: { dish: 'new' },
-            }),
+            }) as unknown,
         });
     });
 

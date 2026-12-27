@@ -85,7 +85,7 @@ describe('the address for reports about mail', () => {
             input: expect.objectContaining({
                 event: 'message.hard_bounced',
                 id: 'report_1',
-            }),
+            }) as unknown,
         });
     });
 

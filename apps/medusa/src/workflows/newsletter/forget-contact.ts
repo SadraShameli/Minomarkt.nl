@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 
 import { BrevoResult } from '~/lib/brevo/answers';
-import { openBrevo } from '~/lib/brevo/client';
+import { mayAskBrevo, openBrevo } from '~/lib/brevo/client';
 import { personKeys } from '~/lib/person-key';
 
 import { forgetSignups } from './end-signups.ts';
@@ -20,6 +20,9 @@ export async function forgetContact(
         return { isForgotten: true, status: null };
     }
     await forgetSignups(scope, { email_key: emailKey });
+    if (!mayAskBrevo()) {
+        return { isForgotten: true, status: null };
+    }
     const brevo = await openBrevo();
     if (brevo === null) {
         return { isForgotten: false, status: null };

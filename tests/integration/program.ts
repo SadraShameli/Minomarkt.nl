@@ -90,8 +90,7 @@ export class Program {
         started: ChildProcess | undefined,
     ): started is ChildProcess {
         return (
-            started !== undefined &&
-            started.exitCode === null &&
+            started?.exitCode === null &&
             started.signalCode === null
         );
     }

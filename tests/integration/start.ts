@@ -29,7 +29,7 @@ export interface StartedShop {
 
 async function stopAll(parts: readonly (() => Promise<void>)[]): Promise<void> {
     const results = await Promise.allSettled(parts.map((stop) => stop()));
-    const faults = results.flatMap((result) =>
+    const faults = results.flatMap((result): unknown[] =>
         result.status === 'rejected' ? [result.reason] : [],
     );
     if (faults.length > 0) {
@@ -41,12 +41,14 @@ export async function startShop({
     mode,
     settings: ownSettings,
 }: ShopChoices = {}): Promise<StartedShop> {
-    const { keys, place, publishableKey } = inject('preparedShop');
+    const { keys, outsideAddress, place, publishableKey } =
+        inject('preparedShop');
     const settings: Settings = {
         ...medusaSettings({
             databaseAddress: await copyPreparedDatabase(place),
             keys,
             mode,
+            outsideAddress,
             redisAddress: await emptyRedis(
                 place,
                 Number(process.env.VITEST_POOL_ID),

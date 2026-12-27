@@ -55,7 +55,7 @@ describe('a reset of the second step', () => {
         await resetFor(scope, { person: OWNER, staffId: 'staff_one' });
         expect(staff.updateStaffMembers).toHaveBeenCalledExactlyOnceWith({
             id: 'staff_one',
-            sessions_valid_after: expect.any(Date),
+            sessions_valid_after: expect.any(Date) as unknown,
         });
         expect(auth.listAuthIdentities).toHaveBeenCalledWith(
             { app_metadata: { user_id: 'user_one' } },

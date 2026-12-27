@@ -161,8 +161,11 @@ beforeAll(async () => {
 
 afterAll(async () => {
     vi.unstubAllEnvs();
-    await shop?.stop();
-    site?.close();
+    try {
+        await shop.stop();
+    } finally {
+        site.close();
+    }
 });
 
 it('loads without the site, and adds the photos once it answers', async () => {

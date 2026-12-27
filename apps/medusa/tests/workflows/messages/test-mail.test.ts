@@ -92,8 +92,8 @@ it('links to the pictures of a live shop', async () => {
     expect(send).toHaveBeenCalledWith(
         expect.objectContaining({
             content: expect.not.objectContaining({
-                attachments: expect.anything(),
-            }),
+                attachments: expect.anything() as unknown,
+            }) as unknown,
         }),
     );
 });

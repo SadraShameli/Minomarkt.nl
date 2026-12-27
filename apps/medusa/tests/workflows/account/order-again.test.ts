@@ -202,7 +202,9 @@ describe('ordering again', () => {
         expect(again.skipped).toEqual([
             expect.objectContaining({
                 address: null,
-                problem: expect.objectContaining({ code: 'dish_gone' }),
+                problem: expect.objectContaining({
+                    code: 'dish_gone',
+                }) as unknown,
             }),
         ]);
     });
@@ -244,12 +246,12 @@ describe('ordering a package again', () => {
             tools,
         );
         expect(again.added).toEqual(
-            Array(2).fill({
+            Array.from({ length: 2 }, () => ({
                 googleId: 'bundle_77',
                 name: MENU.name,
                 priceCents: 1415,
                 quantity: 1,
-            }),
+            })),
         );
         const keys = change.added.map(({ metadata }) => metadata.package?.key);
         expect(keys).toHaveLength(4);
@@ -283,7 +285,9 @@ describe('ordering a package again', () => {
             {
                 address: wanted.address,
                 name: MENU.name,
-                problem: expect.objectContaining({ code: wanted.code }),
+                problem: expect.objectContaining({
+                    code: wanted.code,
+                }) as unknown,
             },
         ]);
         expect(change.added).toHaveLength(wanted.dishes);

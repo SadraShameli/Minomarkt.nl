@@ -220,8 +220,8 @@ describe('the texts of the checkout', () => {
 
     it('has a text for every code that no other part has', () => {
         const own = TEXTS.map(([{ code }]) => code);
-        expect([...own, ...OF_OTHER_PARTS].sort()).toEqual(
-            Object.values(ProblemCode).sort(),
+        expect([...own, ...OF_OTHER_PARTS].toSorted()).toEqual(
+            Object.values(ProblemCode).toSorted(),
         );
     });
 

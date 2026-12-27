@@ -26,6 +26,8 @@ const Saved = z.object({
     waitsForShop: z.boolean().nullish(),
 });
 
+const Person = z.object({ medusaId: z.string() });
+
 const WaitingPhoto = z.object({ changedBy: z.string().min(1) });
 
 export const markChange: CollectionBeforeChangeHook = ({
@@ -43,7 +45,11 @@ export const markChange: CollectionBeforeChangeHook = ({
                 (data[field] ?? null) !== (before[field] ?? null),
         );
     return isChanged && req.user
-        ? { ...data, changedBy: req.user.medusaId, waitsForShop: true }
+        ? {
+              ...data,
+              changedBy: Person.parse(req.user).medusaId,
+              waitsForShop: true,
+          }
         : {
               ...data,
               changedBy: before.changedBy ?? null,

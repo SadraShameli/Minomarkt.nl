@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
+import { startOutside } from '@minomarkt/infra/local/outside/server';
 import type { TestProject } from 'vitest/node';
 
 import {
@@ -10,7 +11,7 @@ import {
     removeDatabases,
     startDatabases,
 } from './databases.ts';
-import { MEDUSA_FOLDER } from './places.ts';
+import { MEDUSA_FOLDER, SHOP_FOLDER } from './places.ts';
 import { runCommand } from './run-command.ts';
 import { medusaSettings, type ShopKeys } from './settings.ts';
 
@@ -19,6 +20,7 @@ const FIND_PUBLISHABLE_KEY =
 
 export interface PreparedShop {
     readonly keys: ShopKeys;
+    readonly outsideAddress: string;
     readonly place: DatabasePlace;
     readonly publishableKey: string;
 }
@@ -45,11 +47,13 @@ function makeKeys(): ShopKeys {
     };
 }
 
-async function prepareShop(place: DatabasePlace): Promise<PreparedShop> {
+async function prepareShop(
+    place: DatabasePlace,
+): Promise<Omit<PreparedShop, 'outsideAddress'>> {
     await startDatabases(place);
     const keys = makeKeys();
     if (process.env.FILES_ARE_MADE !== 'yes') {
-        await runCommand('bun', ['run', 'make-files'], MEDUSA_FOLDER, {});
+        await runCommand('bun', ['run', 'make-files'], SHOP_FOLDER, {});
     }
     await runCommand(
         'bun',
@@ -83,11 +87,22 @@ export default async function prepare(
     project: TestProject,
 ): Promise<() => Promise<void>> {
     const place = await choosePlace();
-    try {
-        project.provide('preparedShop', await prepareShop(place));
-    } catch (error) {
+    const outside = startOutside({
+        port: 0,
+        redisAddress: `${place.redisAddress}/0`,
+    });
+    const stop = async () => {
+        await outside.stop();
         await removeDatabases(place);
+    };
+    try {
+        project.provide('preparedShop', {
+            ...(await prepareShop(place)),
+            outsideAddress: outside.address,
+        });
+    } catch (error) {
+        await stop();
         throw error;
     }
-    return () => removeDatabases(place);
+    return stop;
 }

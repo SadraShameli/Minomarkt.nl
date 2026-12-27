@@ -72,7 +72,7 @@ describe('the card of an order', () => {
         expect(card).toMatchObject({
             isProtected: true,
             isSilent: false,
-            topic: expect.stringContaining('Bestellingen'),
+            topic: expect.stringContaining('Bestellingen') as unknown,
         });
         expect(telegramShop.cardsIn(READY_CHAT, order.number)).toEqual([]);
     });

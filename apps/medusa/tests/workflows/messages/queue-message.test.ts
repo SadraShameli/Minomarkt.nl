@@ -122,7 +122,7 @@ describe('queueMessage', () => {
         expect(openContent(stored)).toMatchObject({
             shop: { dashboardUrl: 'https://dashboard.example.test/app' },
             sms: { phone: '+31612345678' },
-            values: { order: expect.any(Object) },
+            values: { order: expect.any(Object) as unknown },
         });
     });
 

@@ -145,7 +145,7 @@ A function that is not used today is still built (C1). This list says with which
 
 The first three stand under "Shop, company", the Brevo two under "Newsletter", the last two in a plugin.
 
-Fields that were filled in by hand inside the plugin Google for WooCommerce, and local stock sent by hand for single dishes, were read from the live shop on 26 December 2026 (lead's task L004): no dish has one and there are no mapping rules, so nothing is lost.
+Fields that were filled in by hand inside the plugin Google for WooCommerce, and local stock sent by hand for single dishes, were read from the live shop on 26 December 2026: no dish has one and there are no mapping rules, so nothing is lost.
 
 ## Background work
 
@@ -397,5 +397,4 @@ A page that refreshes itself is not counted by "Admin personal data", so two ope
 ## Tools for maintenance
 
 - Commands for: action log, roles, search settings, ranking, rebuild and sync, availability, caches, Telegram commands and webhook, content upgrade, coupons, customer lookup, deposits, both reports, forms, Google menu, legal texts, points correction, expiry and figures, all mails as a test, newsletter signups and template, stock of choices, orders, photos, closing and moving pickup, preorders, print, reminders, review requests, screens as text, jobs. Commands that send can also run without sending
-- Measuring slow pages: start, stop, report and export; figures per address, waiting prints and failed jobs; also only for requests slower than a chosen time
-- Page to start, stop and remove measurements of slow pages (today "Snelheidsmeting" in wp-admin), with their number and size
+- Dropped on the owner's word of 27 December 2026 (C62): measuring slow pages, with its page (today "Snelheidsmeting" in wp-admin) and its commands

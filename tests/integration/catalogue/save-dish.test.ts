@@ -75,7 +75,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await shop?.stop();
+    await shop.stop();
 });
 
 describe('a new dish', () => {
@@ -92,10 +92,10 @@ describe('a new dish', () => {
             filters: { id },
         });
         expect(data[0]).toMatchObject({
-            sales_channels: [expect.anything()],
-            shipping_profile: expect.anything(),
+            sales_channels: [expect.anything() as unknown],
+            shipping_profile: expect.anything() as unknown,
             status: ProductStatus.DRAFT,
-            variants: [expect.anything()],
+            variants: [expect.anything() as unknown],
         });
     });
 
@@ -166,7 +166,7 @@ describe('saving a dish', () => {
         expect(content).toMatchObject(rest);
         expect(details).toMatchObject({
             ...wanted,
-            allergens_checked_at: expect.any(String),
+            allergens_checked_at: expect.any(String) as unknown,
             allergens_checked_by: owner.id,
         });
         expect(result.isPreorderWithoutStock).toBe(true);
@@ -369,14 +369,18 @@ describe('the addresses', () => {
         const path = `/admin/products/${productId}`;
         const status = ProductStatus.PUBLISHED;
         expect(await asOwner('POST', path, { status })).toMatchObject({
-            answer: { message: expect.stringContaining('een btw-tarief') },
+            answer: {
+                message: expect.stringContaining('een btw-tarief') as unknown,
+            },
             status: 400,
         });
         const id = await makeDish();
         expect(
             await asOwner('POST', `/admin/products/${id}`, { status }),
         ).toMatchObject({
-            answer: { message: expect.stringContaining('allergenen') },
+            answer: {
+                message: expect.stringContaining('allergenen') as unknown,
+            },
             status: 400,
         });
         expect(
@@ -425,7 +429,11 @@ describe('the addresses', () => {
         });
         const path = `/admin/products/${id}`;
         expect(await asOwner('DELETE', path)).toMatchObject({
-            answer: { message: expect.stringContaining('Verzonnen gerecht') },
+            answer: {
+                message: expect.stringContaining(
+                    'Verzonnen gerecht',
+                ) as unknown,
+            },
             status: 400,
         });
         await packages.deletePackageItems([item.id]);

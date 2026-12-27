@@ -107,7 +107,7 @@ describe('a new screen', () => {
                     chat_id: -100,
                     ephemeral_message_parameters: { receiver_user_id: 1001 },
                     protect_content: true,
-                }),
+                }) as unknown,
             },
         ]);
         expect(rememberShown).not.toHaveBeenCalled();
@@ -226,13 +226,13 @@ describe('a file', () => {
         expect(calls).toEqual([
             {
                 method: 'sendDocument',
-                payload: expect.objectContaining({ chat_id: 1001 }),
+                payload: expect.objectContaining({ chat_id: 1001 }) as unknown,
             },
             {
                 method: 'answerCallbackQuery',
                 payload: expect.objectContaining({
                     text: Notice.FileInOwnChat,
-                }),
+                }) as unknown,
             },
         ]);
         expect(rememberShown).toHaveBeenCalledWith(

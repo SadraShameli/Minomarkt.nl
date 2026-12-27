@@ -1,14 +1,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { isAtWindow } from '@minomarkt/web/tests/at-window';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useWindowRoot } from '~/lib/use-window-root';
 
 const ACCEPTED = { isCanceled: false };
 const REFUSED = { isCanceled: true };
-
-function isAtWindow(): boolean {
-    return window.history.state?.minoWindow === true;
-}
 
 beforeEach(() => {
     window.history.pushState({}, '', '/menu/');

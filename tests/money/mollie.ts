@@ -1,6 +1,6 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 import { PageAction } from '@minomarkt/infra/local/mollie/page';
 import { startMollie } from '@minomarkt/infra/local/mollie/server';
@@ -52,11 +52,21 @@ export function requireTestKey(key: string | undefined): string {
     return key;
 }
 
+export function mollieClient({
+    key,
+    settings,
+}: Pick<TestMollie, 'key' | 'settings'>) {
+    return createMollieClient({
+        apiEndpoint: settings.MOLLIE_API_ENDPOINT,
+        apiKey: key,
+    });
+}
+
 async function readAtMollie(
-    options: Parameters<typeof createMollieClient>[0],
+    mollie: TestMollie,
     mollieId: string,
 ): Promise<SeenAtMollie> {
-    const client = createMollieClient(options);
+    const client = mollieClient(mollie);
     const [payment, refunds] = await Promise.all([
         client.payments.get(mollieId),
         client.paymentRefunds.page({ paymentId: mollieId }),
@@ -73,7 +83,9 @@ async function readAtMollie(
 
 export class RealMollie implements TestMollie {
     public readonly mode = ShopMode.Test;
-    public readonly settings = { SITE_ADDRESS: ADDRESS_THAT_EXISTS };
+    public readonly settings: Settings = {
+        SITE_ADDRESS: ADDRESS_THAT_EXISTS,
+    };
 
     private constructor(
         public readonly key: string,
@@ -105,14 +117,14 @@ export class RealMollie implements TestMollie {
         mollieId: string,
         amountCents: number,
     ): Promise<void> => {
-        await createMollieClient({ apiKey: this.key }).paymentRefunds.create({
+        await mollieClient(this).paymentRefunds.create({
             amount: { currency: CURRENCY, value: toEuros(amountCents) },
             paymentId: mollieId,
         });
     };
 
     public read(mollieId: string): Promise<SeenAtMollie> {
-        return readAtMollie({ apiKey: this.key }, mollieId);
+        return readAtMollie(this, mollieId);
     }
 
     public readonly stop = (): Promise<void> => this.browser.close();
@@ -131,9 +143,9 @@ export class PretendMollie implements TestMollie {
     }
 
     public static async start(): Promise<PretendMollie> {
-        const folder = await mkdtemp(join(tmpdir(), 'pretend-mollie-'));
+        const folder = await mkdtemp(path.join(tmpdir(), 'pretend-mollie-'));
         const server = startMollie({
-            file: join(folder, 'state.json'),
+            file: path.join(folder, 'state.json'),
             port: await findFreePort(),
         });
         return new PretendMollie(server, folder);
@@ -153,13 +165,7 @@ export class PretendMollie implements TestMollie {
         });
 
     public read(mollieId: string): Promise<SeenAtMollie> {
-        return readAtMollie(
-            {
-                apiEndpoint: this.settings.MOLLIE_API_ENDPOINT,
-                apiKey: this.key,
-            },
-            mollieId,
-        );
+        return readAtMollie(this, mollieId);
     }
 
     public answerRefunds(

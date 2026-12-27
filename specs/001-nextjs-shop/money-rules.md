@@ -1,6 +1,6 @@
 # Money Rules: New Minomarkt Shop
 
-**Spec**: [spec.md](spec.md) | From the independent review of 26 December 2026, traced through Medusa 2.25.5's own code. The plan builds these. They are read from source, not tried: the money checks in [technical-direction.md](technical-direction.md) prove them in the final round (C29).
+**Spec**: [spec.md](spec.md) | From the independent review of 26 December 2026, traced through Medusa 2.25.5's own code. The plan builds these. They are read from source, not tried: the tests in `tests/money` prove them (C29).
 
 Medusa does the work wherever it can. Each rule below says where its own flow would lose, double or hide money, and what we add.
 

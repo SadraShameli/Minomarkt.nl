@@ -225,7 +225,6 @@ export async function readOrderIdsOfPerson(
 }
 
 export const SEARCH_INDEXES: readonly string[] = [
-    'create extension if not exists pg_trgm',
     `create index if not exists "IDX_order_address_phone_digits"
         on "order_address"
         using gin ((${DIGITS_OF_PHONE('"phone"')}) gin_trgm_ops)`,

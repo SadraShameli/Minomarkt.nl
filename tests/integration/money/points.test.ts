@@ -54,16 +54,13 @@ async function customerWith(amount: number): Promise<string> {
 function hold(
     customerId: string,
     amount: number,
-    owner:
+    owner?:
         | { cartId: string; orderId: null }
-        | { cartId: string | null; orderId: string } = {
-        cartId: newId('cart'),
-        orderId: null,
-    },
+        | { cartId: string | null; orderId: string },
     mayGoBelowZero = false,
 ) {
     return points.hold(shop.scope, {
-        ...owner,
+        ...(owner ?? { cartId: newId('cart'), orderId: null }),
         customerId,
         cause: PointsCause.Checkout,
         points: amount,
