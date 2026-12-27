@@ -156,8 +156,7 @@ export const common = {
     },
     shoppingCentre: 'winkelcentrum {name}',
     stockAlert: {
-        asked:
-            'Kijk in je e-mail. Had je deze melding nog niet, klik dan op de link om hem te bevestigen. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
+        asked: 'Kijk in je e-mail. Had je deze melding nog niet, klik dan op de link om hem te bevestigen. Geen e-mail gekregen? Kijk bij je spam of neem contact met ons op.',
         gone: 'Dit gerecht is niet meer uitverkocht of staat niet meer op de site. Vernieuw de pagina.',
         off: 'Je kunt nu geen melding aanvragen.',
         placeholder: 'Je e-mailadres',

@@ -45,11 +45,8 @@ import {
     type MessageForStaff,
     readMessagesOfOrder,
 } from '~/workflows/messages/message-overview';
-import {
-    readMessagesWay,
-    subjectText,
-    SubjectType,
-} from '~/workflows/messages/person-message';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
+import { subjectText, SubjectType } from '~/workflows/messages/person-message';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
 import { AddressNotes } from '~/workflows/orders/read/collector';

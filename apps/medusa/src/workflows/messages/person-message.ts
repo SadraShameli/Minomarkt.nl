@@ -1,6 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { MailMessage, ShopDetails, SmsMessage } from '@minomarkt/emails';
-import type { MessagesWay } from '@minomarkt/shared/shapes/order';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageChannel,
@@ -12,7 +11,6 @@ import { personKeys } from '~/lib/person-key';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import type { NewMessage } from '~/modules/system/service';
-import { isSmsOn } from '~/modules/system/settings/services-on';
 
 import { type Contact, type Usable, usableOf } from './channels';
 import { peopleIn } from './people-in-content';
@@ -66,17 +64,6 @@ export async function readUsable(
               )
         : [];
     return usableOf(contact, blocked.length > 0);
-}
-
-export async function readMessagesWay(
-    scope: MedusaContainer,
-    contact: Contact,
-): Promise<MessagesWay> {
-    const { email, phone } = await readUsable(scope, contact);
-    if (email !== null) {
-        return MessageChannel.Email;
-    }
-    return phone !== null && (await isSmsOn()) ? MessageChannel.Sms : null;
 }
 
 function personOf(

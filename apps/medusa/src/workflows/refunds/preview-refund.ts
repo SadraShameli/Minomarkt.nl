@@ -30,7 +30,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { PointsCause, type PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
-import { readMessagesWay } from '~/workflows/messages/person-message';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
 import { readPosition, readTarget } from '~/workflows/orders/order-points';
 import { readOrderPoints } from '~/workflows/orders/read-order-points';
 import {

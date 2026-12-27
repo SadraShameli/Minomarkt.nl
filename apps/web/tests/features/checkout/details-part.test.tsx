@@ -93,9 +93,9 @@ describe('DetailsPart', () => {
         render(<Part accountEmail="noor@example.test" />);
         expect(screen.queryByLabelText(/E-mailadres/)).toBeNull();
         expect(screen.getByText('noor@example.test')).toBeTruthy();
-        expect(
-            screen.getByText(/^Je bestelt met je account/).textContent,
-        ).toBe('Je bestelt met je account noor@example.test.');
+        expect(screen.getByText(/^Je bestelt met je account/).textContent).toBe(
+            'Je bestelt met je account noor@example.test.',
+        );
     });
 
     it('chooses the address that is filled in and can empty it', async () => {

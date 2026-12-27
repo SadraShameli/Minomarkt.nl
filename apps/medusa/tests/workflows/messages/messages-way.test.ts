@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personKeys } from '~/lib/person-key';
 import { readProblem } from '~/lib/problem';
-import { readMessagesWay } from '~/workflows/messages/person-message';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
 import {
     requireMailOn,
     requireUsableEmail,
@@ -34,7 +34,7 @@ vi.mock('~/modules/system/settings/read', () => ({
 }));
 
 const EMAIL = 'anna@example.test';
-const PHONE = '0612345678';
+const PHONE = '0600000012';
 
 let shop: Pretend;
 

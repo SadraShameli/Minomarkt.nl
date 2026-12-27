@@ -9,7 +9,7 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { problemInLanguage } from '~/workflows/menu/problem-in-language';
 import { languageOfOrder } from '~/workflows/messages/language-of';
-import { readMessagesWay } from '~/workflows/messages/person-message';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
 import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';

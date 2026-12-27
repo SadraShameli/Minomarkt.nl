@@ -21,7 +21,7 @@ import { actorOf } from '~/modules/staff/access/log';
 import { readSettings } from '~/modules/system/settings/read';
 import { readConfirmationWays } from '~/modules/system/settings/services-on';
 import { findOrderOfCart } from '~/workflows/cart/read-cart';
-import { readMessagesWay } from '~/workflows/messages/person-message';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
 import {
     requireMailOn,
     requireUsableEmail,

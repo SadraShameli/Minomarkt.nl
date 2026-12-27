@@ -17,10 +17,8 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { readSettings } from '~/modules/system/settings/read';
-import {
-    readMessagesWay,
-    SubjectType,
-} from '~/workflows/messages/person-message';
+import { readMessagesWay } from '~/workflows/messages/messages-way';
+import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
 import { type OrderAlert, raiseOrderAlerts } from '~/workflows/orders/alerts';
 import { readMessageOrder } from '~/workflows/orders/order-messages';

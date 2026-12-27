@@ -28,8 +28,7 @@ vi.mock('~/workflows/orders/read/customer-order', () => ({
 vi.mock('~/workflows/messages/language-of', () => ({
     languageOfOrder: async () => 'nl',
 }));
-vi.mock('~/workflows/messages/person-message', async (importOriginal) => ({
-    ...(await importOriginal<object>()),
+vi.mock('~/workflows/messages/messages-way', () => ({
     readMessagesWay,
 }));
 

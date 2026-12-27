@@ -160,8 +160,7 @@ export const common: Translated<typeof source> = {
     },
     shoppingCentre: 'centrum handlowe {name}',
     stockAlert: {
-        asked:
-            'Sprawdź pocztę. Jeśli to nowe powiadomienie, kliknij link, aby je potwierdzić. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
+        asked: 'Sprawdź pocztę. Jeśli to nowe powiadomienie, kliknij link, aby je potwierdzić. E-mail nie dotarł? Sprawdź folder ze spamem albo skontaktuj się z nami.',
         gone: 'To danie jest znów dostępne albo nie ma go już na stronie. Odśwież stronę.',
         off: 'Teraz nie można włączyć powiadomienia.',
         placeholder: 'Twój adres e-mail',

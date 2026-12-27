@@ -159,8 +159,7 @@ export const common: Translated<typeof source> = {
     },
     shoppingCentre: '{name} alışveriş merkezi',
     stockAlert: {
-        asked:
-            'E-postana bak. Bu stok bildirimi henüz açık değilse onaylamak için bağlantıya tıkla. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
+        asked: 'E-postana bak. Bu stok bildirimi henüz açık değilse onaylamak için bağlantıya tıkla. E-posta gelmedi mi? Spam klasörüne bak ya da bize ulaş.',
         gone: 'Bu yemek yeniden geldi ya da artık sitede yok. Sayfayı yenile.',
         off: 'Şu an stok bildirimi isteyemezsin.',
         placeholder: 'E-posta adresin',
