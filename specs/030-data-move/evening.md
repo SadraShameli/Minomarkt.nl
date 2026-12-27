@@ -37,10 +37,10 @@ And these short forms:
 ```bash
 old() { ssh -n "$OLD" "cd '$OLD_SITE' && MINO_MOVE=1 wp $*"; }
 inside() { local program=$1; shift; ssh "$NEW" "docker exec -i \$(docker ps --quiet --filter label=com.docker.compose.project=$APP --filter label=com.docker.compose.service=$program) $*"; }
-cli() { inside medusa "bash -c 'cd /shop/apps/medusa/.medusa/server && bun run cli $*'"; }
+cli() { inside medusa "bash -c 'cd /app/apps/medusa/.medusa/server && bun run cli $*'"; }
 unseen() { curl --silent --show-error --max-time 30 --resolve "$SITE:443:$NEW_IP" "$@"; }
 ask() { inside database "psql --username=minomarkt --set=ON_ERROR_STOP=1 --tuples-only --no-align --dbname=$1"; }
-photos() { ssh "$NEW" "docker run --rm --interactive --volume ${APP}_photos:/photos --workdir /photos --entrypoint bash postgres:19.0-alpine -c '$*'"; }
+photos() { ssh "$NEW" "docker run --rm --interactive --volume ${APP}_photos:/photos --workdir /photos --entrypoint bash oven/bun:1.5.0-slim -c '$*'"; }
 move_settings() {
     export MOVE_SIDE=evening MOVE_SHOP_FOLDER="$SHOP" MOVE_ASK_MOLLIE=1 MOVE_PREPARED="${1:-yes}" MOVE_REOPENS_AT="$OPENS_UTC"
     unset MOVE_NOW
@@ -116,7 +116,7 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | **The keys of the move are those of the new server.** In `write/.env-evening`: `SETTINGS_KEY`, `MFA_ENCRYPTION_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `ALTCHA_SECRET`, `PAYLOAD_SECRET` and `MEDUSA_PUBLISHABLE_KEY` as in Dokploy. Made keys of the script itself make every taken-over key and second step unreadable                                                                                                                                | The query at the end of step 9 is good in the rehearsal                                                           | Lead                                               |
 | **`PERSON_KEY` in Dokploy is the key of the old shop**, as export 01 gives it (`data.environment`). Without it no refusal counts any more                                                                                                                                                                                                                                                                                                            | The hash of a known refusal is equal in both shops (`compare 12`)                                                 | Lead                                               |
-| `write/.env-evening`, inside the encrypted place, names `SHOP` as `MOVE_SHOP_FOLDER`; the setting in the window does not count once that file exists. The file is made by the first `bun write/databases.ts up`, with keys of its own: **replace them (the row above) before the first run**. The day before the evening the templates are made from `COMMIT`: `move_settings`, `bun write/databases.ts up`, then `bun write/databases.ts templates` | The last line of Payload says that all migrations were carried out, and both templates are there                  | Lead                                               |
+| `write/.env-evening`, inside the encrypted place, names `SHOP` as `MOVE_SHOP_FOLDER`. `MOVE_SHOP_FOLDER` in the window wins from the one in the file. The file is made by the first `bun write/databases.ts up`, with keys of its own: **replace them (the row above) before the first run**. The day before the evening the templates are made from `COMMIT`: `move_settings`, `bun write/databases.ts up`, then `bun write/databases.ts templates` | Both end without an error, and `bun write/databases.ts ask "select datname from pg_database"` names `empty_medusa` and `empty_payload`                  | Lead                                               |
 | The address records were read, and the exact commands of step 16 and their order stand in the private file. A record of the kind `ALIAS` or `CNAME` at the same name may have to go before an `A` is accepted                                                                                                                                                                                                                                        | Read days before. No rehearsal changes them                                                                       | Lead                                               |
 | All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos`                                                                                                                                                                                                                                                                                                     | A run copies only new ones                                                                                        | Lead                                               |
 | Prices of the last 30 days are kept: from the backups (`fetch older`) and each day from the pages (`prices.ts`)                                                                                                                                                                                                                                                                                                                                      | The oldest in `copy/older-real` is more than 30 days old, or `write/decisions.json` says why not                  | Lead                                               |
@@ -378,11 +378,11 @@ for name in medusa payload; do
     inside database "pg_dump --username=minomarkt --format=custom $name" > "evening/out/prepared-$name.dump"
 done
 bun write/databases.ts up
-here psql --username=postgres --set=ON_ERROR_STOP=1 <<'SQL'
+here psql --username=minomarkt --dbname=postgres --set=ON_ERROR_STOP=1 <<'SQL'
 DROP DATABASE IF EXISTS prepared_medusa WITH (FORCE);
-CREATE DATABASE prepared_medusa OWNER medusa;
+CREATE DATABASE prepared_medusa;
 SQL
-here pg_restore --username=postgres --role=medusa --no-owner --no-acl --dbname=prepared_medusa --exit-on-error < evening/out/prepared-medusa.dump
+here pg_restore --username=minomarkt --no-owner --no-acl --dbname=prepared_medusa --exit-on-error < evening/out/prepared-medusa.dump
 bun write/databases.ts ask 'select (select count(*) from staff_member where removed_at is null), (select count(*) from provider_identity), (select count(*) from setting)' prepared_medusa
 ```
 
@@ -448,7 +448,7 @@ CREATE DATABASE medusa;
 CREATE DATABASE payload;
 SQL
 for name in medusa payload; do
-    here pg_dump --username=postgres --format=custom "move_$name" > "evening/out/$name.dump"
+    here pg_dump --username=minomarkt --format=custom "move_$name" > "evening/out/$name.dump"
     inside database "pg_restore --username=minomarkt --no-owner --no-acl --dbname=$name --exit-on-error" < "evening/out/$name.dump"
 done
 photos 'find . -type f -printf "%p %s\n"' | LC_ALL=C sort > evening/out/photos-there.txt
@@ -467,7 +467,7 @@ The comparison saw the databases on this computer, so the server's must be the s
 ```bash
 rows() { grep --invert-match --extended-regexp '^\\(un)?restrict ' | shasum -a 256; }
 for name in medusa payload; do
-    here pg_dump --username=postgres --data-only "move_$name" | rows
+    here pg_dump --username=minomarkt --data-only "move_$name" | rows
     inside database "pg_dump --username=minomarkt --data-only $name" | rows
 done
 photos 'find . -type f -printf "%p %s\n"' | LC_ALL=C sort | LC_ALL=C comm -13 - evening/out/photos-here.txt | wc -l
@@ -492,7 +492,7 @@ The lead sends the owner: green or red, the number of orders, customers and dish
 Planned 01:00 | at most 5 min | ready by 07:30 | measured: – | decides: lead
 
 1. In Dokploy, tab "Environment": `SHOP_MODE` gets `live`. Save. All programs read it from there.
-2. Open the tab again and read the line back. `MEDUSA_PUBLISHABLE_KEY` stays as it is: step 13 gives this key to the new database.
+2. Open the tab again and read the line back. `MEDUSA_PUBLISHABLE_KEY` stays as it is: the new database has this key already, from `write/.env-evening`.
 
 - **Good:** the line says `live`. No program runs, so nothing can start in the wrong mode; the new value counts from step 13.
 - **When it fails:** set it again.
@@ -513,7 +513,7 @@ ssh -n "$NEW" "docker ps --filter label=com.docker.compose.project=$APP --format
 ```
 
 - **Good:** the deploy is green; the first answer is `COMMIT`; six containers are healthy. Then start the hourly copies of `medusa` and `payload` under "Backups" by hand: both are good, so tonight's data stands outside the server.
-- **"Medusa made no publishable key":** look whether step 10 loaded `medusa` on the server (`ask medusa <<<"SELECT count(*) FROM api_key WHERE type = 'publishable'"`), and try again.
+- **The pages show no dishes, and the log names the publishable key:** the key in the database is another one than in Dokploy. `ask medusa <<<"SELECT redacted FROM api_key WHERE type = 'publishable'"` shows its first and last signs. Put the key of `write/.env-evening` under "Environment", and "Deploy".
 - **The build stops, or the server is slow:** `ssh -n "$NEW" 'free -g; df -h /'`. Nothing of the shop runs yet, so press "Deploy" again when there is room.
 - **When it fails:** the programs that started stay on. Nobody sees them, ordering is off and the jobs are stopped. Read the step that the log names, repair a setting, and "Deploy" **once** more. Still wrong: stop for the night.
 
@@ -699,7 +699,7 @@ Planned 09:55 | at most 45 min | measured: – | decides: **OWNER**
 - **Good:** the first order of a customer is on the board, in Telegram and on paper, and the customer's confirmation went out ("Status", messages).
 - **When it fails:** "Bestellen stoppen", repair, and "Bestellen weer aanzetten". Orders that are in stay.
 
-**Orders that are still open** (`cli "orders open --person $OWNER"` lists them). Their customers have a mail of the old shop. Its link to the order works, but its links to the account and to order again do not, and its photos are gone. So each of them gets the confirmation once more, with the new links. **There is no command for it:** `shop.js mails send` only sends tests to staff. Staff open each order, block "Berichten", "Bericht sturen", choose the confirmation, "Versturen". Whoever has no address that works is called. It can wait until the first quiet moment, and an order for today comes first.
+**Orders that are still open** (`cli "orders open --person $OWNER"` lists them). Their customers have a mail of the old shop. Its link to the order works, but its links to the account and to order again do not, and its photos are gone. So each of them gets the confirmation once more, with the new links. **There is no command for it:** `mails send` only sends tests to staff. Staff open each order, block "Berichten", "Bericht sturen", choose the confirmation, "Versturen". Whoever has no address that works is called. It can wait until the first quiet moment, and an order for today comes first.
 
 **Staff**, as soon as ordering is open, for each number of `paid-at-mollie.txt`: open the order, block "Berichten", "Bericht sturen", choose the confirmation of the order, "Versturen". It then says "Verstuurd". Whoever has no address that works is called.
 
@@ -776,7 +776,7 @@ SQL
 inside redis 'redis-cli flushall'
 ```
 
-Press "Deploy", in the mode `test`; the four programs were stopped in part 1. It gives the prepared database the same key again and starts all programs.
+Press "Deploy", in the mode `test`; the four programs were stopped in part 1. It starts all programs. The prepared database still has the key that stands in Dokploy.
 
 **The old shop does not open.** `open-old.sh` opens it also when both kept pages are gone, because it knows `0-pause.php` of the move by its text. It refuses only when something else closed the shop, or when a deploy, backup or restore still works. By hand, when the script itself cannot run: look that `wp-content/mu-plugins/0-pause.php` says "closed for the move"; remove `.maintenance` in the folder of the site; remove `0-pause.php`. Then go on at 3.
 
