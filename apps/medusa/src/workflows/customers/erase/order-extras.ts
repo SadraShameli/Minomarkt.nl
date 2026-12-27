@@ -1,5 +1,8 @@
 import { OrderMeasuring } from '@minomarkt/shared/shapes/measuring';
-import { ReviewRequestState } from '@minomarkt/shared/values/people';
+import {
+    MeasuringChoice,
+    ReviewRequestState,
+} from '@minomarkt/shared/values/people';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -7,6 +10,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { REVIEWS_MODULE } from '~/modules/reviews/index';
 import type { ReviewsService } from '~/modules/reviews/service';
+import { dishNamesInLanguage } from '~/workflows/customers/read/dish-names';
 
 import {
     done,
@@ -15,6 +19,27 @@ import {
     type PersonSource,
     PersonSourceName,
 } from './source';
+
+function clicksOf(measuring: OrderMeasuring) {
+    return measuring.statistics === MeasuringChoice.Yes
+        ? measuring.algoliaClicks
+        : [];
+}
+
+function numbersOf(measuring: OrderMeasuring): string {
+    if (measuring.statistics === MeasuringChoice.Refused) {
+        return '';
+    }
+    const google = [measuring.clientId, measuring.sessionId].filter(Boolean);
+    const algolia =
+        measuring.statistics === MeasuringChoice.Yes && measuring.algoliaToken;
+    return [
+        google.length > 0 && `Google Analytics: ${google.join(', ')}`,
+        algolia && `Algolia: ${algolia}`,
+    ]
+        .filter(Boolean)
+        .join('\n');
+}
 
 export const orderExtras: PersonSource = {
     erase: async (scope, { orderIds }) => {
@@ -57,22 +82,36 @@ export const orderExtras: PersonSource = {
                 { measuring: { $ne: null }, order_id: [...orderIds] },
                 { order: { placed_at: 'DESC' }, take: null },
             );
+        const known = records.flatMap(({ measuring, visible_number }) => {
+            const { data } = OrderMeasuring.safeParse(measuring);
+            return data ? [{ measuring: data, number: visible_number }] : [];
+        });
+        const names = await dishNamesInLanguage(
+            scope,
+            words.locale,
+            known.flatMap(({ measuring }) =>
+                clicksOf(measuring).map(({ dishId }) => dishId),
+            ),
+        );
         return part(
             t('file.titles.measuring'),
-            records.flatMap(({ measuring, visible_number: number }) => {
-                const known = OrderMeasuring.safeParse(measuring);
-                return known.success
-                    ? [
-                          {
-                              lines: lines(words, {
-                                  statistics: known.data.statistics,
-                                  measuringNumbers: JSON.stringify(known.data),
-                              }),
-                              title: t('file.titles.order', { number }),
-                          },
-                      ]
-                    : [];
-            }),
+            known.map(({ measuring, number }) => ({
+                lines: lines(words, {
+                    statistics: t(`file.statistics.${measuring.statistics}`),
+                    marketing: measuring.marketing,
+                    measuringNumbers: numbersOf(measuring),
+                    chosenAfterSearch: clicksOf(measuring)
+                        .map(({ dishId, listName, queryNumber }) =>
+                            [
+                                names.get(dishId) ?? t('file.titles.oldDish'),
+                                listName,
+                                queryNumber,
+                            ].join(' · '),
+                        )
+                        .join('\n'),
+                }),
+                title: t('file.titles.order', { number }),
+            })),
         );
     },
     name: PersonSourceName.OrderExtras,

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { textOrNull } from '~/lib/text-or-null';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
+import { WAY_OF_PROVIDER } from '~/workflows/customers/read/person';
 
 import {
     done,
@@ -151,10 +152,10 @@ export const account: PersonSource = {
             customersOf(scope, person, ['addresses']),
             findIdentities(scope, person),
         ]);
-        const ways = identities.flatMap(
-            ({ provider_identities: own }) =>
-                own?.map(({ provider }) => provider) ?? [],
-        );
+        const ways = identities
+            .flatMap(({ provider_identities: own }) => own ?? [])
+            .flatMap(({ provider }) => WAY_OF_PROVIDER.get(provider) ?? [])
+            .map((way) => t(`file.signInWays.${way}`));
         return [
             ...part(
                 t('file.titles.accountAndContact'),

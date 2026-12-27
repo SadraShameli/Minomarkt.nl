@@ -1,15 +1,15 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
-import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
+import { wayText } from '@minomarkt/print/receipt/texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { dayText } from '@minomarkt/shared/format';
 import { isolated } from '@minomarkt/shared/isolated';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { Locale } from '@minomarkt/shared/values/locale';
-import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 
 import { mapInGroups } from '~/lib/do-each';
+import { linesInLanguage } from '~/workflows/menu/names-in-language';
 import { readOrder } from '~/workflows/staff-orders/read/read-order';
 
 import {
@@ -128,21 +128,14 @@ function pickupIn({ day, end, start }: ChosenTime, locale: Locale): string {
     return `${dayText(day, locale)} · ${isolated(`${start}–${end}`, locale)}`;
 }
 
-function wayText(
-    { method, way }: Pick<OrderForStaff, 'method' | 'way'>,
-    { t }: ExportWords,
-): string {
-    if (way === WayToPay.Cash || method === null) {
-        return t('file.ways.cash');
-    }
-    return method === PayMethod.CreditCard
-        ? t('file.ways.creditcard')
-        : PAY_METHOD_NAMES[method];
-}
-
-function exportOrder(order: OrderForStaff, words: ExportWords): ExportedRecord {
+async function exportOrder(
+    scope: MedusaContainer,
+    order: OrderForStaff,
+    words: ExportWords,
+): Promise<ExportedRecord> {
     const { locale, t } = words;
-    const { amounts, collector, contact, pickup } = order;
+    const { amounts, collector, contact, method, pickup, way } = order;
+    const shown = await linesInLanguage(scope, locale, order.lines);
     return {
         lines: lines(words, {
             ordered: momentText(words, order.placedAt),
@@ -154,18 +147,21 @@ function exportOrder(order: OrderForStaff, words: ExportWords): ExportedRecord {
             pickedUpOn: momentText(words, order.pickedUpAt),
             collector: collector?.name,
             collectorPhone: collector?.phone,
-            paying: wayText(order, words),
+            paying: wayText(way, method, locale),
             total: amountText(amounts.total.netCents, { locale }),
             paid: amountText(order.paidCents, { locale }),
             order: order.lines
-                .map(({ name, pieces }) => `${pieces} x ${name}`)
+                .map(
+                    ({ name, pieces }, place) =>
+                        `${pieces} x ${shown[place]?.name ?? name}`,
+                )
                 .join(', '),
             payments: order.payments
                 .map(({ amountCents, startedAt, state }) =>
                     [
                         momentText(words, startedAt),
                         amountText(amountCents, { locale }),
-                        state,
+                        t(`file.paymentStates.${state}`),
                     ].join(' '),
                 )
                 .join('; '),
@@ -200,7 +196,8 @@ export const orders: PersonSource = {
         const records = await mapInGroups(
             orderIds,
             EXPORTS_AT_ONCE,
-            async (id) => exportOrder(await readOrder(scope, id), words),
+            async (id) =>
+                exportOrder(scope, await readOrder(scope, id), words),
         );
         return part(words.t('file.titles.orders'), records);
     },
