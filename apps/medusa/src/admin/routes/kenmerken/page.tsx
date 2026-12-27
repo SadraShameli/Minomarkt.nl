@@ -163,7 +163,6 @@ function Terms() {
     const { data } = query;
     const kind =
         KINDS.find((one) => one === question.get('soort')) ?? TermKind.Allergen;
-    const terms = data?.filter((term) => term.kind === kind);
 
     function close(): void {
         setIsAdding(false);
@@ -200,18 +199,24 @@ function Terms() {
                         </Tabs.Trigger>
                     ))}
                 </Tabs.List>
-                <Tabs.Content value={kind}>
-                    {terms === undefined ? (
-                        <NotRead className="px-6 py-4" query={query} />
-                    ) : (
-                        <TermList
-                            key={kind}
-                            kind={kind}
-                            onOpen={setOpenId}
-                            terms={terms}
-                        />
-                    )}
-                </Tabs.Content>
+                {data === undefined ? (
+                    <NotRead className="px-6 py-4" query={query} />
+                ) : (
+                    KINDS.map((one) => (
+                        <Tabs.Content
+                            className="data-[state=inactive]:hidden"
+                            forceMount
+                            key={one}
+                            value={one}
+                        >
+                            <TermList
+                                kind={one}
+                                onOpen={setOpenId}
+                                terms={data.filter((term) => term.kind === one)}
+                            />
+                        </Tabs.Content>
+                    ))
+                )}
             </Tabs>
             {(isAdding || openId !== null) && (
                 <TermDrawer
