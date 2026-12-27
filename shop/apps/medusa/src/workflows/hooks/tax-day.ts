@@ -24,6 +24,8 @@ import type { PickupService } from '~/modules/pickup/service';
 import { readSettings } from '~/modules/system/settings/read';
 import type { VatContext } from '~/modules/vat/service';
 
+const WithId = z.object({ id: z.string() });
+
 const NotesOfCart = z.object({
     shop: CartNotes.pick({ pickup: true }).optional(),
 });
