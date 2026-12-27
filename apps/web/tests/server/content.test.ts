@@ -886,7 +886,10 @@ describe('a redirect to something in the shop', () => {
         payload.find.mockImplementation(
             ({ where }: { where: { from: { equals: string } } }) => {
                 const row = rows.get(where.from.equals);
-                return Promise.resolve({ docs: row ? [row] : [] });
+                const { from, to } = DATA;
+                return Promise.resolve({
+                    docs: row ? [{ from, to, ...row }] : [],
+                });
             },
         );
     });

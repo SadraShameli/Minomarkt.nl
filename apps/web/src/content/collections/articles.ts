@@ -6,6 +6,11 @@ import { nameAddress } from '~/content/fields/address';
 import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
+import {
+    followMove,
+    MovedCollection,
+    rememberLastAddress,
+} from '~/content/hooks/moved-addresses';
 import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
 
 export const articles: CollectionConfig = {
@@ -60,6 +65,10 @@ export const articles: CollectionConfig = {
         },
         oldRecord(),
     ],
+    hooks: {
+        afterChange: [followMove(MovedCollection.Articles)],
+        beforeChange: [rememberLastAddress(MovedCollection.Articles)],
+    },
     labels: { plural: 'Artikelen', singular: 'Artikel' },
     slug: 'articles',
     versions: VERSIONS_WITH_DRAFTS,

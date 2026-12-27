@@ -26,7 +26,6 @@ import {
 } from '~/content/folders/settings';
 import { unknownErrorInDutch } from '~/content/hooks/unknown-error';
 import { globals } from '~/content/lists/globals';
-import { movedAddresses } from '~/content/plugins/moved-addresses';
 import { redirects } from '~/content/plugins/redirects';
 import { refresh } from '~/content/plugins/refresh';
 import { seo } from '~/content/plugins/seo';
@@ -128,7 +127,7 @@ const built = buildConfig({
         translations: { nl: ADMIN_TEXTS },
     },
     jobs: { autoRun: [{ cron: '* * * * *' }] },
-    plugins: [movedAddresses, redirects, refresh, seo],
+    plugins: [redirects, refresh, seo],
     secret: environment.PAYLOAD_SECRET,
     sharp,
     telemetry: false,

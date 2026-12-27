@@ -5,6 +5,7 @@ import * as z from 'zod';
 import { CONTENT_ACCESS } from '~/content/access/content';
 import { ownAddress } from '~/content/fields/link';
 import { shopItem } from '~/content/fields/shop-items';
+import { refuseCircle } from '~/content/hooks/moved-addresses';
 import {
     cleanOldAddress,
     MadeBy,
@@ -163,7 +164,10 @@ export const redirects = redirectsPlugin({
                 type: 'select',
             },
         ],
-        hooks: { afterChange: [forgetUnknownAddress] },
+        hooks: {
+            afterChange: [forgetUnknownAddress],
+            beforeValidate: [refuseCircle],
+        },
         labels: { plural: 'Doorverwijzingen', singular: 'Doorverwijzing' },
     },
     redirectTypeFieldOverride: {

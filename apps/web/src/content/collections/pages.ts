@@ -6,6 +6,11 @@ import { pageAddress } from '~/content/fields/address';
 import { oldRecord } from '~/content/fields/old-record';
 import { photo } from '~/content/fields/photo';
 import { richText } from '~/content/fields/rich-text';
+import {
+    followMove,
+    MovedCollection,
+    rememberLastAddress,
+} from '~/content/hooks/moved-addresses';
 import { blocks } from '~/content/lists/blocks';
 import { VERSIONS_WITH_DRAFTS } from '~/content/versions';
 
@@ -58,6 +63,10 @@ export const pages: CollectionConfig = {
         },
         oldRecord(),
     ],
+    hooks: {
+        afterChange: [followMove(MovedCollection.Pages)],
+        beforeChange: [rememberLastAddress(MovedCollection.Pages)],
+    },
     labels: { plural: "Pagina's", singular: 'Pagina' },
     orderable: true,
     slug: 'pages',
