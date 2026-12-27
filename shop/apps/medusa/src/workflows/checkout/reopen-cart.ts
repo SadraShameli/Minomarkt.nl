@@ -28,6 +28,7 @@ import {
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
+import { z } from 'zod';
 
 import { withCartLock } from '~/lib/locks';
 import { readProblem, throwProblem } from '~/lib/problem';
@@ -74,9 +75,11 @@ import {
     viewOfOrder,
 } from './read-order-view.ts';
 
+const CartLinks = z.array(z.object({ cart_id: z.string() }));
+
 const ANSWER_KEPT_SECONDS = 60 * 60;
 
-const ENDED_ATTEMPTS: readonly PaymentState[] = new Set([
+const ENDED_ATTEMPTS: ReadonlySet<PaymentState> = new Set([
     PaymentState.Canceled,
     PaymentState.Expired,
     PaymentState.Failed,
@@ -381,7 +384,8 @@ async function findCartOfOrder(
             fields: ['cart_id'],
             filters: { order_id: orderId },
         });
-    return data[0]?.cart_id ?? throwProblem(ProblemCode.NotFound, {});
+    const [link] = CartLinks.parse(data);
+    return link?.cart_id ?? throwProblem(ProblemCode.NotFound, {});
 }
 
 async function isUsable(
