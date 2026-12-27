@@ -55,7 +55,11 @@ describe('the settings of Next.js', () => {
     it('know nothing of Sentry without an address for reports', async () => {
         vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', undefined);
         const whole = await loadConfig();
-        expect(whole.env).toEqual({ NEXT_PUBLIC_SENTRY_DSN: '' });
+        expect(
+            Object.entries(whole.env ?? {}).filter(([name]) =>
+                name.includes('SENTRY'),
+            ),
+        ).toEqual([['NEXT_PUBLIC_SENTRY_DSN', '']]);
         expect(whole.compiler?.runAfterProductionCompile).toBeUndefined();
         expect(whole.productionBrowserSourceMaps).toBeUndefined();
     });

@@ -48,13 +48,16 @@ describe('when a page is made', () => {
             'readSettings(',
         ],
     ])('is known in %s before it asks for data', (file, question, reading) => {
-        const [, body = ''] = sourceOf(file).split(
-            /export (?:default )?async/,
-            2,
-        );
-        const asked = body.indexOf(`await ${question};`);
-        expect(asked).toBeGreaterThan(-1);
-        expect(body.indexOf(reading)).toBeGreaterThan(asked);
+        const parts = sourceOf(file)
+            .split(/export (?:default )?async/)
+            .slice(1)
+            .filter((part) => part.includes(reading));
+        expect(parts).toHaveLength(1);
+        for (const part of parts) {
+            const asked = part.indexOf(`await ${question};`);
+            expect(asked).toBeGreaterThan(-1);
+            expect(part.indexOf(reading)).toBeGreaterThan(asked);
+        }
     });
 
     it('is known on the page of the packages before both of its parts ask', () => {
