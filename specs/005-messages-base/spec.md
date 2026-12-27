@@ -48,7 +48,7 @@ This part is the road that every mail, SMS and Telegram alert takes, plus the ev
 1. **Given** the change to summer or winter time, **When** the morning report is due, **Then** it still arrives at 09:00 Dutch time, once.
 2. **Given** the worker was down at 09:00, **When** it is back at 09:40, **Then** the job still runs. At 10:15 it does not.
 3. **Given** two workers during a release, **When** a turn is due, **Then** one of them runs it.
-4. **Given** the evening of the switch, **When** the setting `running.jobsStopped` is on, **Then** no job runs, and one command runs the daily ones in the order of [switch-plan.md](../001-nextjs-shop/switch-plan.md).
+4. **Given** the evening of the switch, **When** the setting `running.jobsStopped` is on, **Then** no job runs, and the daily ones are run by hand in the order of [switch-plan.md](../001-nextjs-shop/switch-plan.md).
 
 ### 6. An outside service missed something (P1)
 

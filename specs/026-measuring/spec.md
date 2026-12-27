@@ -111,7 +111,7 @@ The live container makes these itself from links and scrolling. The site keeps w
 | `contact_click` | A link to phone, email, WhatsApp or directions is followed | `contact_method` | Google Analytics may run |
 | `scroll_depth` | 25, 50, 75 and 100 percent of a page | `percent_scrolled` | Same |
 
-The container is not changed by this part. `docs/measuring.md` lists what it must hold, the wanted settings of Google Analytics, and what waits for the owner's word. If the final round shows that scrolling is not counted again on a page that opened without a full load, that is one setting in the container (see "Not proven").
+The container is not changed by this part. `docs/measuring.md` lists what it must hold, the wanted settings of Google Analytics, and what waits for the owner's word. If a test shows that scrolling is not counted again on a page that opened without a full load, that is one setting in the container.
 
 ## Own code, and why
 

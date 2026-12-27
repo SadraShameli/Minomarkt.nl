@@ -31,10 +31,6 @@ This part keeps the shop running and its data safe: copies and putting back, err
 14. **Given** a request that nobody touched for a year, **When** the clean-up runs, **Then** it is closed, and it is deleted one year after that.
 15. **Given** a test system with a copy of the live data, **When** any job, order or message runs, **Then** nothing reaches a customer, Mollie's live side, Google, Brevo or a search engine.
 
-**Slow pages**
-
-16. **Given** the owner or lead starts measuring for 15 minutes at 2%, if they want only for requests slower than a chosen time, **When** the time is over, **Then** it is off, also after a restart, and the report shows the slowest addresses.
-
 ## Edge cases
 
 | Case | What happens |

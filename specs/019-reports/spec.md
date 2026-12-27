@@ -15,7 +15,7 @@ Every report names its date in its first line (FR-045). There are four, and no r
 | Afhaaldag | The day of the pickup time. After a cancel: the last time the order had | Last row of the order in `pickup_booking`, field day |
 | Besteldag | The day the customer placed the order | `order_record`, placed at, in Dutch time |
 | Boekdag | The day the amount was booked: the sale when the order was received (paid, or placed when paying in the shop), a refund or chargeback on its own day | `amount_row.booked_on` |
-| Btw-dag | The day that counts for VAT: besteldag or afhaaldag, by the setting `ordering.vatDay` (the bookkeeper's answer, FR-053). An order change counts on the later one of the order's tax day and the day of the change. A refund, chargeback or correction counts on its own day | The tax day that is stored with the row, see [plan.md](plan.md), "The tax day" |
+| Btw-dag | The day that counts for VAT: besteldag or afhaaldag, by the setting `ordering.vatDay` (the bookkeeper's answer, FR-053). An order change counts on the later one of the order's tax day and the day of the change. A refund, chargeback or correction counts on its own day | The tax day that is stored with the row, see [The tax day](#the-tax-day), "The tax day" |
 
 Under the date each report says in one line what is in it: "Met statiegeld en btw. Zonder onbetaalde en geannuleerde bestellingen. Terugbetalingen staan apart."
 

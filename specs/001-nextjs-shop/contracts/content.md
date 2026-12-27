@@ -43,7 +43,7 @@ Owners edit everything. Staff have no rights in Payload, because the inventory g
 | --- | --- | --- |
 | Draft and publish | Medusa's product status | Payload |
 | Planned | `publish_at` with the job `publish-planned` | Payload's planned publishing. Its clock starts with the first question to Payload after a restart |
-| Earlier versions | `catalogue_version` | Payload's versions. A replaced photo is kept 90 days in the private collection `earlier-photos`; "Vorige foto terugzetten" puts it back everywhere |
+| Earlier versions | `catalogue_version` | Payload's versions. A photo has no earlier version (C63) |
 | Preview | The site's preview mode, with a signed code for one dish that works for one hour. `GET /dishes/:address` and `/packages/:address` take that code | Payload's live preview, for pages, articles, questions and menus |
 
 ## Page blocks

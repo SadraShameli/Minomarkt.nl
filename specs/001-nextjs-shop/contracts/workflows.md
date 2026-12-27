@@ -306,7 +306,7 @@ Two jobs of P10 have no workflow of their own. `publish-planned` starts `save-di
 | `report-unreadable-key` | Reading a setting whose key cannot be decrypted | One alert that the key must be typed again | P03 |
 | `after-settings` | After `save-settings` | New webhook secret, `telegram-setup` for a new bot key, the alert `payment_way_on`, the address of the stock location | P28 |
 | `save-chats` | Owner, `POST /admin/shop/telegram/chats` | The chats of the bots, saved apart from the settings of the bots; then `telegram-setup` | P28 |
-| `refresh-site`, `restart` | Owner | Empties caches; writes the mark in Redis that makes the programs restart one after the other | P28 |
+| `refresh-site` | Owner | Empties caches | P28 |
 | `invite-staff`, `invite-staff-again`, `link-invited-staff`, `save-staff`, `remove-staff` | Owner; accepted invitation | Staff with role and Telegram accounts. An invited person is linked only when no invitation is open for that address any more | P28 |
 | `confirm-staff-email` | The staff member, with the code of the mail `staff_email_confirm` | The new address counts for signing in and for our row | P28 |
 | `telegram-setup` | Owner, `after-settings` | Connection, commands and topics | P17 |

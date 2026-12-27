@@ -101,7 +101,7 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer: `{ commit, mode, database, redis }`. Render gives only commit and mode. It can take 5 seconds | P01 | Health of a release |
 | `POST /internal/refresh` | Site | `{ all: true }`, `{ names }`, or `{ event, content }` of `shop.dish.changed` and `shop.settings.changed`, so only the site knows the cache names. Answers 204 | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
-| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload, earlier photos after 90 days, and passes on photos that Medusa missed. Answers `SiteCleanUp` of `shapes/site-clean-up.ts` | P06 | P29 |
+| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload, and passes on photos that Medusa missed. Answers `SiteCleanUp` of `shapes/site-clean-up.ts` | P06 | P29 |
 | `GET /internal/addresses` | Site | All addresses of pages, dishes, packages, categories, tags, terms and redirects, and the welcome page while its offer is on | P25 | `proxy.ts`, through `answerFor` and `keepWelcomeVisit` (P12) |
 | `POST /internal/addresses` | Site | One unknown address, to count it: `{ address }`, without what stands after `?` | P25 | `proxy.ts`, through `answerFor` |
 | `POST /internal/moved` | Site | Old and new address of a dish, package, category, tag or term | P25 | P25's subscriber in Medusa |

@@ -51,7 +51,6 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Switch a dish or choice on or off | `availability.set` | Staff | No | `POST /availability` | `set-availability` | Yes | P10 |
 | Empty the caches | `system.refresh` | Owner | Yes | `POST /system/refresh` | `refresh-site` | Yes | P28 |
-| Restart the programs, for a key that counts only then | `system.restart` | Owner | Yes | `POST /system/restart` | `restart` | No | P28 |
 | Run one job once, also while all jobs are stopped | `job.run` | Owner | Yes | None: the command `jobs run` | None | No | P28 |
 | Refresh the Telegram command list | `telegram.commands` | Owner | No | `POST /telegram/commands` | `telegram-setup` | Yes | P17 |
 | Refresh the Telegram connection | `telegram.connect` | Owner | No | `POST /telegram/connect` | `telegram-setup` | Yes | P17 |
@@ -86,7 +85,6 @@ Every row of the inventory's "Staff actions", and the ones that the requirements
 | Erase the data of a customer or guest | `person.erase` | Staff | Yes | `POST /people/erase` | `erase-person` | No | P21 |
 | Stop or restart online ordering | `ordering.switch` | Owner | Yes | `POST /ordering` | `stop-ordering`, `start-ordering` | No | P28 |
 | Open ordering for one own test order, while it is off for everyone else | `ordering.pass` | Owner | Yes | `POST /ordering/pass` | `make-order-pass` | No | P28 |
-| Measure slow pages: start, stop, remove | `speed.measure` | Owner | Only removing | `POST /speed/start`, `/speed/stop`, `DELETE /speed/:id`, `DELETE /speed/all` for all of them | `packages/observing` | No | P28 |
 | Send an order mail again, or a note to the customer | `order.mail` | Staff | No | `POST /orders/:id/messages` | `send-order-message` | No | P20 |
 | Try a message again that keeps failing | `message.retry` | Owner | No | `POST /messages/:id/retry` | `retry-message` | No | P28 |
 | Approve or answer a review | `review.handle` | Owner | No | `POST /reviews/:id` | `approve-review`, `answer-review` | No | P21 |
@@ -134,7 +132,6 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `GET /figures` | Sales figures. Staff get today only; `periodAllowed` refuses every other period with `not_allowed` | Staff | P19 |
 | `GET /figures/requests/:name` | Points, deposits, preorders, reviews or `search-words` | Staff; points and search words: owner | P19 |
 | `GET /figures/file?id=` | A report file or order export that was made in the background, only for the person who asked for it, for 24 hours | Staff; the order export: owner | P19 |
-| `GET /speed`, `/speed/:id/file` | The measurements of slow pages with number and size, and what runs now; one as a file | Owner | P28 |
 | `GET /tax`, `/tax/mollie`, `/tax/rates` | Tax report, comparison with Mollie, percentages with their start | Owner | P19 |
 | `POST /people/find` | People by words, one person, or what is kept about an address. View, also for a search: without the words, once per 10 minutes as in Telegram | Staff | P21 |
 | `GET /people/requests`, `/points`, `/reviews` | Privacy requests, points per customer, reviews. View | Staff | P21 |
@@ -146,7 +143,6 @@ All under `/admin/shop`, with the same check. "View" writes `person.view` in the
 | `POST /staff/email/confirm` | A new address of oneself counts, with the code of the mail; for the page `/app/verify` | Staff | P28 |
 | `GET /telegram/chats`, `POST /telegram/chats` | The chats of the bots; saving them is `settings.change` | Owner | P28 |
 | `GET`, `POST` and `DELETE` of Medusa's own `/admin/invites`, `POST` and `DELETE /admin/users/:id` | Run the workflows of staff. An invitation is given without its token; an invitation from Medusa's own screen makes a staff member with the role `staff` | Owner | P28 |
-| `GET /system/restart` | How far the restart of the programs is | Owner | P28 |
 | `GET /status` | Jobs, Telegram, printer, connections, messages. Staff get only the messages that keep failing | Staff | P28 |
 
 ### Catalogue
@@ -191,7 +187,7 @@ Own pages (`src/admin/routes`) and widgets (`src/admin/widgets`), only with Medu
 | Klantgegevens | Find, download, erase | Staff | P21 |
 | Instellingen | Every group of settings, including opening hours, with earlier versions | Owner | P28 |
 | Medewerkers, Logboek | Staff, action log | Owner | P28 |
-| Status | Jobs and connections; messages that keep failing; the block "Snelheidsmeting" | Owner; staff: only the messages. Trying again: owner | P28 |
+| Status | Jobs and connections; messages that keep failing | Owner; staff: only the messages. Trying again: owner | P28 |
 | Inhoud | Hands the owner over to Payload | Owner | P03 |
 
 ### Widgets
