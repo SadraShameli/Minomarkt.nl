@@ -60,8 +60,10 @@ export async function findPassword(
 ): Promise<RightPassword | null> {
     const auth = scope.resolve(Modules.AUTH);
     const body = { email, password: trimPassword(typed) };
-    const own = await auth.authenticate(PASSWORD_PROVIDER, { body });
-    const old = await auth.authenticate(OLD_PASSWORD_PROVIDER, { body });
+    const [own, old] = await Promise.all([
+        auth.authenticate(PASSWORD_PROVIDER, { body }),
+        auth.authenticate(OLD_PASSWORD_PROVIDER, { body }),
+    ]);
     const ownIdentity = own.success ? own.authIdentity : undefined;
     const oldIdentity = old.success ? old.authIdentity : undefined;
     if (

@@ -108,16 +108,16 @@ async function requireDish(
     scope: MedusaContainer,
     dishId: string,
 ): Promise<void> {
-    const details = await scope
-        .resolve<DishService>(DISH_MODULE)
-        .listDishDetails({ product_id: dishId });
-    const { data: published } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
+    const [details, { data: published }] = await Promise.all([
+        scope
+            .resolve<DishService>(DISH_MODULE)
+            .listDishDetails({ product_id: dishId }),
+        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
             entity: 'product',
             fields: ['id'],
             filters: { id: dishId, status: ProductStatus.PUBLISHED },
-        });
+        }),
+    ]);
     if (details.length === 0 || published.length === 0) {
         throwProblem(ProblemCode.NotFound, {});
     }

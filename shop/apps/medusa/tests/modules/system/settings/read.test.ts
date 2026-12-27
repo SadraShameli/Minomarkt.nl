@@ -105,6 +105,21 @@ describe('reading a group', () => {
         expect(readRow).toHaveBeenCalledTimes(2);
     });
 
+    it('asks once for readers at the same moment', async () => {
+        await Promise.all([
+            readSettings('company'),
+            readSettings('company'),
+            readSettings('company', { fresh: true }),
+        ]);
+        expect(readRow).toHaveBeenCalledTimes(2);
+    });
+
+    it('asks again after a reading that failed', async () => {
+        readRow.mockRejectedValueOnce(new Error('No connection'));
+        await expect(readSettings('hours')).rejects.toThrow();
+        expect(await readSettings('hours')).toBeDefined();
+    });
+
     it('reads again when asked, and after a save', async () => {
         await readSettings('points');
         await readSettings('points', { fresh: true });

@@ -102,6 +102,11 @@ export interface TimeQuestion extends PickupRules {
     readonly leaveOut: BookingOwner | null;
 }
 
+interface BookedDays {
+    readonly bookings: readonly Booking[];
+    readonly otherDays: Situation['otherDays'];
+}
+
 function storedDayOf({
     closed,
     closed_at,
@@ -159,6 +164,28 @@ function isHeldAt(
     );
 }
 
+function situationOf(
+    now: Date,
+    { hours, pickup }: PickupRules,
+    own: Booking | null,
+    { bookings, otherDays }: BookedDays,
+): Situation {
+    return {
+        pickup,
+        hours,
+        now,
+        otherDays,
+        bookings: bookings
+            .filter(
+                (booking) => booking.id !== own?.id && isHeld(booking, now),
+            )
+            .map(({ starts_at, ends_at }) => ({
+                startsAt: starts_at,
+                endsAt: ends_at,
+            })),
+    };
+}
+
 export class PickupService extends MedusaService({
     PickupBooking,
     PickupDay,
@@ -176,13 +203,12 @@ export class PickupService extends MedusaService({
         ...rules
     }: DaysRequest): Promise<OfferedDay[]> {
         const now = new Date();
-        const own =
-            leaveOut === null ? null : await this.findActive(leaveOut, {});
         const days = daysToOffer(now, rules.pickup.daysAhead, onlyDay);
-        return offerDays(
-            await this.readSituation(now, days, rules, own, {}),
-            onlyDay,
-        );
+        const [own, booked] = await Promise.all([
+            leaveOut === null ? null : this.findActive(leaveOut, {}),
+            this.readBooked(days),
+        ]);
+        return offerDays(situationOf(now, rules, own, booked), onlyDay);
     }
 
     async readState({
@@ -192,18 +218,11 @@ export class PickupService extends MedusaService({
     }: TimeQuestion): Promise<PickupTimeState> {
         const now = new Date();
         const wanted = withDates(place);
-        const own =
-            leaveOut === null ? null : await this.findActive(leaveOut, {});
-        const time = judgeTime(
-            wanted,
-            await this.readSituation(
-                now,
-                [dayOfWanted(wanted)],
-                rules,
-                own,
-                {},
-            ),
-        );
+        const [own, booked] = await Promise.all([
+            leaveOut === null ? null : this.findActive(leaveOut, {}),
+            this.readBooked([dayOfWanted(wanted)]),
+        ]);
+        const time = judgeTime(wanted, situationOf(now, rules, own, booked));
         if (time === null) {
             return PickupTimeState.NotOffered;
         }
@@ -476,33 +495,15 @@ export class PickupService extends MedusaService({
         return booking ?? null;
     }
 
-    private async readSituation(
-        now: Date,
-        days: Day[],
-        rules: PickupRules,
-        own: Booking | null,
-        context: Context,
-    ): Promise<Situation> {
-        const otherDays = await this.listPickupDays({ day: days }, {}, context);
-        const bookings = await this.listPickupBookings(
-            { day: days, state: BookingState.Active },
-            {},
-            context,
-        );
-        return {
-            pickup: rules.pickup,
-            hours: rules.hours,
-            now,
-            otherDays,
-            bookings: bookings
-                .filter(
-                    (booking) => booking.id !== own?.id && isHeld(booking, now),
-                )
-                .map(({ starts_at, ends_at }) => ({
-                    startsAt: starts_at,
-                    endsAt: ends_at,
-                })),
-        };
+    private async readBooked(days: Day[]): Promise<BookedDays> {
+        const [otherDays, bookings] = await Promise.all([
+            this.listPickupDays({ day: days }),
+            this.listPickupBookings({
+                day: days,
+                state: BookingState.Active,
+            }),
+        ]);
+        return { bookings, otherDays };
     }
 
     private async judgePlace(
@@ -513,13 +514,16 @@ export class PickupService extends MedusaService({
         const now = new Date();
         const wanted = withDates(wantedPlace);
         const day = dayOfWanted(wanted);
-        const situation = await this.readSituation(
-            now,
-            [day],
-            rules,
-            own,
+        const otherDays = await this.listPickupDays({ day }, {}, context);
+        const bookings = await this.listPickupBookings(
+            { day, state: BookingState.Active },
+            {},
             context,
         );
+        const situation = situationOf(now, rules, own, {
+            bookings,
+            otherDays,
+        });
         const time = judgeTime(wanted, situation);
         const label =
             wanted.rule === TimeRule.Offered

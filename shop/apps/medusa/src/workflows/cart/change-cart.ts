@@ -34,7 +34,6 @@ import { type AcceptedLine, isSameDish } from './check-line.ts';
 import {
     LineNotes,
     NEW_NOTES,
-    readCart,
     type ShopCart,
 } from './read-cart.ts';
 import { changeNotes, readNotes, writeNotes } from './write-notes.ts';
@@ -49,6 +48,13 @@ const StoredLines = z.array(
         quantity: z.number(),
         unit_price: z.coerce.number(),
         metadata: LineNotes.pick({ choices: true, position: true }),
+    }),
+);
+
+const PlacedLines = z.array(
+    z.object({
+        id: z.string(),
+        metadata: z.object({ position: z.number().optional() }).nullish(),
     }),
 );
 
@@ -242,6 +248,22 @@ async function readLaterEnd(
         : laterEndOfCart(stay, days, new Date());
 }
 
+async function findLineAt(
+    scope: MedusaContainer,
+    cartId: string,
+    position: number | undefined,
+): Promise<string | undefined> {
+    if (position === undefined) {
+        return undefined;
+    }
+    const lines = PlacedLines.parse(
+        await scope
+            .resolve(Modules.CART)
+            .listLineItems({ cart_id: cartId }, { select: ['id', 'metadata'] }),
+    );
+    return lines.find(({ metadata }) => metadata?.position === position)?.id;
+}
+
 const rememberAnswer = createStep(
     'remember-answer',
     async (
@@ -249,15 +271,14 @@ const rememberAnswer = createStep(
         { container },
     ) => {
         const { added, cartId, changed } = change;
-        const position = added[0]?.metadata.position;
-        const saved =
+        const [saved, { handledActions }, keptUntil] = await Promise.all([
             change.answer ??
-            changed?.lineId ??
-            (await readCart(container, cartId)).lines.find(
-                (line) => line.position === position,
-            )?.id;
+                changed?.lineId ??
+                findLineAt(container, cartId, added[0]?.metadata.position),
+            readNotes(container, cartId),
+            readLaterEnd(container, cartId),
+        ]);
         const answer = saved ?? throwProblem(ProblemCode.LineGone, {});
-        const { handledActions } = await readNotes(container, cartId);
         const before = await changeNotes(container, {
             cartId,
             notes: {
@@ -265,7 +286,7 @@ const rememberAnswer = createStep(
                     answer,
                     key,
                 }),
-                keptUntil: await readLaterEnd(container, cartId),
+                keptUntil,
             },
         });
         return new StepResponse(answer, before);
