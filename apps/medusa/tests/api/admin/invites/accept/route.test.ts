@@ -1,5 +1,6 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import { MedusaError } from '@medusajs/framework/utils';
+import { matching } from '@minomarkt/medusa/tests/matching';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { POST } from '~/api/admin/invites/accept/route';
@@ -53,9 +54,11 @@ it('uses the invited address, never the one that was sent', async () => {
     flows.findInvitedAddress.mockResolvedValue('invited@example.test');
     await accept();
     expect(flows.accept).toHaveBeenCalledWith({
-        input: expect.objectContaining({
-            user: { email: 'invited@example.test' },
-        }),
+        input: matching(
+            expect.objectContaining({
+                user: { email: 'invited@example.test' },
+            }),
+        ),
     });
 });
 
