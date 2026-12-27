@@ -160,7 +160,7 @@ Have ready: the owner's store with all settings, the address of the second serve
 | 9 | On the owner's word: the address records point to the new server. Put the monitors on again when the shop opens there | 10 |
 | 10 | Write the good commit in the description of `step`, or the next release is refused: `{"live":{"before":null,"now":"<commit>"}}`. Give GitHub the new values of `DOKPLOY_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_ENVIRONMENT_ID` and `SHOP_SERVER`. Then step 9 of the table above | 10 |
 
-Together 115 minutes; the shop is open after 105. The address records count within their waiting time, so keep that at 5 minutes. The payments without an order come after the opening.
+Together 120 minutes; the shop is open after 110. The address records count within their waiting time, so keep that at 5 minutes. The payments without an order come after the opening.
 
 ### The quarterly test
 

@@ -31,6 +31,9 @@ const READ_BY_ADDRESS = new RegExp(
 );
 
 interface Config {
+    readonly compilerOptions?: {
+        readonly paths?: Readonly<Record<string, readonly string[]>>;
+    };
     readonly extends?: string;
 }
 
@@ -140,7 +143,7 @@ export class ImportFollower {
             }
             return;
         }
-        if (name.startsWith('~')) {
+        if (this.#isShortPath(path, name)) {
             this.#needConfigs(path);
         } else {
             this.#needPackage(path, name);
@@ -203,15 +206,38 @@ export class ImportFollower {
         return own ?? this.#nearest(path, 'tsconfig.json');
     }
 
-    #needConfigs(path: string): void {
+    #configsOf(path: string): readonly string[] {
+        const configs: string[] = [];
         let config = this.#configOf(path);
         while (config !== null) {
-            if (this.#image.placesOf(config).length === 0) {
-                this.#faults.add(`${path} needs ${config}`);
-            }
+            configs.push(config);
             const parent = readJson<Config>(join(this.#shop, config)).extends;
             config =
                 parent === undefined ? null : join(dirname(config), parent);
+        }
+        return configs;
+    }
+
+    #isShortPath(path: string, name: string): boolean {
+        const paths = this.#configsOf(path)
+            .map(
+                (config) =>
+                    readJson<Config>(join(this.#shop, config)).compilerOptions
+                        ?.paths,
+            )
+            .find((known) => known !== undefined);
+        return Object.keys(paths ?? {}).some((pattern) =>
+            pattern.endsWith('*')
+                ? name.startsWith(pattern.slice(0, -1))
+                : name === pattern,
+        );
+    }
+
+    #needConfigs(path: string): void {
+        for (const config of this.#configsOf(path)) {
+            if (this.#image.placesOf(config).length === 0) {
+                this.#faults.add(`${path} needs ${config}`);
+            }
         }
     }
 
