@@ -120,8 +120,8 @@ Starts on the owner's word, after every line is written, refactored and merged (
   - Does: Makes the file `.claude/final-round`, which opens the hook and the command. Removes `.claude/building`, which must never reach `release`: it would block the checks of the current shop too
   - Waits for: L019, L020, L006, L014
   - Done when: The checks may run, and only on this branch
-- [ ] **L022** Build both images of the commit once (1)
-  - Does: On the owner's computer, from the same Dockerfiles that Dokploy uses. Dokploy builds the same commit again on the server when it goes live (C51). The images are made again only when a fault is fixed
+- [ ] **L022** Build the release image once (1)
+  - Does: Through P01-T023. This image goes live. The image is made again only when a fault is fixed
   - Waits for: L021
   - Done when: It starts and is healthy
 - [ ] **L023** Money checks 1 to 8 (2)
