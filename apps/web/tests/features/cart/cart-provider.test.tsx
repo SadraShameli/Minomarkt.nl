@@ -35,6 +35,7 @@ const { actions, address, openPrivatePage } = vi.hoisted(() => ({
 
 vi.mock('~/features/cart/server/cart-actions', () => actions);
 vi.mock('next/navigation', () => ({
+    unstable_isUnrecognizedActionError: () => false,
     usePathname: () => address.path,
     useRouter: () => ({ push: vi.fn() }),
 }));

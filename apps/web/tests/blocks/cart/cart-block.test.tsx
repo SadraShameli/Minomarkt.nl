@@ -1,5 +1,6 @@
 import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 import { render } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Cart } from '~/blocks/cart/cart';
@@ -21,6 +22,9 @@ vi.mock('~/blocks/product-selection/product-selection', () => ({
 }));
 vi.mock('~/components/messages/passed-messages', () => ({
     PassedMessages: () => null,
+}));
+vi.mock('~/components/part-messages', () => ({
+    PartMessages: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock('~/features/account/server/own', () => ({
     readOwnCustomer: () => Promise.resolve({ customer: { id: 'cus_1' } }),

@@ -64,6 +64,7 @@ vi.mock('~/server/shop', () => shop);
 
 const KEY = 'press-0001';
 const VISITOR = { id: 'cart_1', keptUntil: 100 };
+const DAY_LATER = 86_500;
 const ADDRESS = '/afrekenen/bestelling-ontvangen/1042/?code=secret';
 const VISIT = 'visit-0001';
 const ORDER = { choices: [], dishId: 'kapsalon', pieces: 1 };
@@ -230,6 +231,7 @@ describe('a change of the cart', () => {
 it('writes the cookie again when the cart lives an hour longer', async () => {
     shop.addDish.mockResolvedValue(CHANGED);
     cookie.endOf.mockReturnValue(3700);
+    cookie.keepCart.mockResolvedValue(3700);
     expect((await send(ADD_DISH)).kept?.keptUntil).toBe(3700);
     expect(cookie.keepCart).toHaveBeenCalledExactlyOnceWith('cart_1', CHANGED);
 });
@@ -497,9 +499,10 @@ describe('reading the cart', () => {
         cookie.endsSoon.mockReturnValue(true);
         shop.readCart.mockResolvedValue(EXAMPLE_CART);
         shop.keepCartLonger.mockResolvedValue(CHANGED);
-        cookie.endOf.mockReturnValue(200);
+        cookie.endOf.mockReturnValue(DAY_LATER);
+        cookie.keepCart.mockResolvedValue(DAY_LATER);
         expect(await askCart(null)).toEqual({
-            kept: { cart: CHANGED, keptUntil: 200 },
+            kept: { cart: CHANGED, keptUntil: DAY_LATER },
             problem: null,
         });
         expect(cookie.keepCart).toHaveBeenCalledExactlyOnceWith(

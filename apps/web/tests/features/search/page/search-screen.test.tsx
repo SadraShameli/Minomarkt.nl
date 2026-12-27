@@ -35,6 +35,9 @@ vi.mock('~/features/search/page/search-opening', () => ({
         <h1 data-drawing={drawing}>{status}</h1>
     ),
 }));
+vi.mock('~/components/part-messages', () => ({
+    PartMessages: ({ children }: { children: ReactNode }) => children,
+}));
 vi.mock('~/components/page/list', () => ({
     List: ({
         children,

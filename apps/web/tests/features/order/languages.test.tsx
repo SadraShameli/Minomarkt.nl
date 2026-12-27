@@ -19,7 +19,7 @@ import { ORDER_EXAMPLES } from './order-examples';
 import { orderWordsIn } from './order-words-in';
 
 const PHONE = '020 000 1042';
-const UNFINISHED = /[{}]|order\.|common\./;
+const UNFINISHED = /[{}]|\b(?:order|common)\.\p{L}/u;
 
 vi.mock('~/server/shop', () => ({}));
 vi.mock('~/server/session', () => ({}));

@@ -61,7 +61,11 @@ function SigningIn({ email }: { readonly email: string | null }) {
             className="flex items-center gap-space-12-14 text-17-19"
             role="status"
         >
-            <Spinner className="size-size-22-24 flex-none border-3" />
+            <Spinner
+                aria-hidden
+                className="size-size-22-24 flex-none border-3"
+                role="presentation"
+            />
             <span>
                 {email === null
                     ? t('signingIn')

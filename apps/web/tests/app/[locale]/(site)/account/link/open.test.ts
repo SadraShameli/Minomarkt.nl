@@ -65,6 +65,6 @@ it('stays in the language of the mail', async () => {
     readLocale.mockResolvedValueOnce('tr');
     const response = await open('inloggen=invented-code');
     expect(response.headers.get('location')).toBe(
-        `${SITE}/tr/hesap/link/?soort=inloggen`,
+        `${SITE}/tr/hesap/baglanti/?soort=inloggen`,
     );
 });
