@@ -8,7 +8,7 @@ const fieldLook =
 
 const fieldHeight = 'h-[var(--field-height,var(--spacing-size-60))]';
 
-function Input({ className, id, ...props }: React.ComponentProps<'input'>) {
+function Input({ className, ...props }: React.ComponentProps<'input'>) {
     return (
         <InputPrimitive
             data-slot="input"
@@ -19,7 +19,6 @@ function Input({ className, id, ...props }: React.ComponentProps<'input'>) {
                 className,
             )}
             {...props}
-            {...(id !== undefined && { id, render: <input id={id} /> })}
         />
     );
 }

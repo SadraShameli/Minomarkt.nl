@@ -2,6 +2,7 @@ import type { Condition, Field } from 'payload';
 import { describe, expect, it, vi } from 'vitest';
 
 import { button } from '~/content/fields/button';
+import { LinkKind } from '~/content/fields/link';
 import { editedPageOf, isShopPart } from '~/content/hooks/edited-page';
 import {
     ANCHOR,
@@ -73,7 +74,7 @@ function isShown(
     return (
         condition?.(
             { blocks: [blockData] },
-            {},
+            { kind: LinkKind.Page },
             {
                 blockData,
                 operation: 'update',

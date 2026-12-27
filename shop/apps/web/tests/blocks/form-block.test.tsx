@@ -1,6 +1,9 @@
+import { text as readText } from 'node:stream/consumers';
+
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { FormKind } from '@minomarkt/shared/values/requests';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { prerenderToNodeStream } from 'react-dom/static';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Form } from '~/blocks/form/form';
@@ -45,7 +48,7 @@ async function show(
     changes: Readonly<Record<string, unknown>> = {},
 ): Promise<string> {
     const block = blockOf('form', { ...VALUES, ...changes });
-    const { container } = render(
+    const { prelude } = await prerenderToNodeStream(
         await Form({
             block,
             page: openPage({ blocks: [block] }),
@@ -53,7 +56,8 @@ async function show(
             searchParams: NO_SEARCH,
         }),
     );
-    return container.textContent ?? '';
+    document.body.innerHTML = await readText(prelude);
+    return document.body.textContent ?? '';
 }
 
 beforeEach(() => {

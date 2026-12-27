@@ -21,14 +21,7 @@ function isAtWindow(): boolean {
 
 async function goBack(): Promise<void> {
     await act(async () => {
-        const arrived = new Promise((resolve) => {
-            window.addEventListener('popstate', resolve, {
-                capture: true,
-                once: true,
-            });
-        });
         window.history.back();
-        await arrived;
     });
 }
 

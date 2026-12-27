@@ -98,7 +98,7 @@ describe('what Google reads', () => {
             }),
         );
         const { description } = await describeContentPage(
-            '/voorbeeld/',
+            '/ons-verhaal/',
             NO_SEARCH,
         );
         expect(description).toBe('Een tekst en een blok en nog een');
@@ -180,12 +180,12 @@ describe('what Google reads', () => {
     });
 
     it.each([
-        ['knowledge-base', 'https://shop.example.test/voorbeeld/?_paged=2'],
-        ['counter', 'https://shop.example.test/voorbeeld/'],
+        ['knowledge-base', 'https://shop.example.test/ons-verhaal/?_paged=2'],
+        ['counter', 'https://shop.example.test/ons-verhaal/'],
     ])('names the second page only of a list: %s', async (slug, canonical) => {
         door.readPage.mockResolvedValue(openPage({ blocks: [blockOf(slug)] }));
         const { alternates } = await describeContentPage(
-            '/voorbeeld/',
+            '/ons-verhaal/',
             Promise.resolve({ _paged: '2' }),
         );
         expect(alternates?.canonical).toBe(canonical);

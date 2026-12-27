@@ -109,7 +109,6 @@ function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
 
 function InputGroupInput({
     className,
-    id,
     ...props
 }: React.ComponentProps<'input'>) {
     return (
@@ -117,7 +116,6 @@ function InputGroupInput({
             data-slot="input-group-control"
             className={cn(controlLook, 'h-full', className)}
             {...props}
-            {...(id !== undefined && { id, render: <input id={id} /> })}
         />
     );
 }

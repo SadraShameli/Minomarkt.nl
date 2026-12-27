@@ -41,6 +41,18 @@ describe('when a page is made', () => {
         expect(body.indexOf(reading)).toBeGreaterThan(asked);
     });
 
+    it('is known on the page of the packages before both of its parts ask', () => {
+        const [, ...parts] = sourceOf('(site)/pakketten/page.tsx').split(
+            /export (?:default )?async/,
+        );
+        expect(parts).toHaveLength(2);
+        for (const part of parts) {
+            const asked = part.indexOf('await connection();');
+            expect(asked).toBeGreaterThan(-1);
+            expect(part.indexOf('await Promise.all(')).toBeGreaterThan(asked);
+        }
+    });
+
     it('is never set by a page itself, because its layout decides', () => {
         const pages = globSync('**/{layout,page}.tsx', { cwd: APP });
         expect(pages).toContain(
