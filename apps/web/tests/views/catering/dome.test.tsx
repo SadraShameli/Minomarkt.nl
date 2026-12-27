@@ -42,6 +42,8 @@ beforeEach(() => {
     vi.stubGlobal(
         'IntersectionObserver',
         class {
+            public readonly observe = vi.fn();
+
             public constructor(callback: Look) {
                 look = callback;
             }
@@ -49,8 +51,6 @@ beforeEach(() => {
             public disconnect(): void {
                 look = null;
             }
-
-            public observe(): void {}
         },
     );
     Element.prototype.animate = vi.fn(

@@ -44,9 +44,10 @@ it('saves nothing without consent', async () => {
 
 it('saves the ticked ones with the text that was shown', async () => {
     await saveAllergensWithoutScripts(choice(true));
+    const consentText: unknown = expect.stringContaining('gezondheidsgegevens');
     expect(mocks.submitAllergens).toHaveBeenCalledExactlyOnceWith({
         allergenIds: ['milk', 'nuts'],
         consent: true,
-        consentText: expect.stringContaining('gezondheidsgegevens'),
+        consentText,
     });
 });

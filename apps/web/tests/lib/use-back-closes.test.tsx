@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { isAtWindow } from '@minomarkt/web/tests/at-window';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useBackCloses } from '~/lib/use-back-closes';
@@ -13,10 +14,6 @@ function open(close: () => void = vi.fn()) {
 
 function address(): string {
     return `${window.location.pathname}${window.location.search}`;
-}
-
-function isAtWindow(): boolean {
-    return window.history.state?.minoWindow === true;
 }
 
 async function goBack(): Promise<void> {

@@ -1,15 +1,16 @@
+import type * as Payload from 'payload';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { POST } from '~/app/internal/clean-up/route';
 
 const { getPayload, passOnPhoto } = vi.hoisted(() => ({
     getPayload: vi.fn(),
-    passOnPhoto: vi.fn(),
+    passOnPhoto: vi.fn<(payload: unknown, id: number) => unknown>(),
 }));
 
 vi.mock('next/cache', () => ({ unstable_cache: vi.fn() }));
 vi.mock('payload', async (load) => ({
-    ...(await load<typeof import('payload')>()),
+    ...(await load<typeof Payload>()),
     getPayload,
 }));
 vi.mock('~/content/hooks/photo-changed', () => ({ passOnPhoto }));
@@ -20,7 +21,12 @@ vi.mock('~/payload.config', () => ({ default: {} }));
 vi.mock('~/server/shop', () => ({ readMenu: vi.fn() }));
 
 const find = vi.fn();
-const remove = vi.fn();
+interface Removed {
+    readonly collection: string;
+    readonly where: { readonly and?: readonly unknown[] };
+}
+
+const remove = vi.fn<(asked: Removed) => unknown>();
 
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-04-10T02:00:00Z') });
@@ -50,7 +56,7 @@ it('removes old jobs and unknown addresses and gives the numbers', async () => {
         collection: 'earlier-photos',
         where: { createdAt: { less_than: '2027-01-10T02:00:00.000Z' } },
     });
-    expect(remove.mock.calls[1]?.[0].where.and[1]).toEqual({
+    expect(remove.mock.calls[1]?.[0].where.and?.[1]).toEqual({
         updatedAt: { less_than: '2027-04-03T02:00:00.000Z' },
     });
     expect(remove.mock.calls[2]?.[0]).toMatchObject({

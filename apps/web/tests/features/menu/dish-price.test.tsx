@@ -32,7 +32,7 @@ function textOf(
             {...others}
         />,
     );
-    return (container.textContent ?? '')
+    return container.textContent
         .replaceAll('\u00A0', ' ')
         .replaceAll(/\s+/g, ' ')
         .trim();

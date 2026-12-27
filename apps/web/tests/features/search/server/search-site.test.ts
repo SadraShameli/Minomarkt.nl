@@ -16,7 +16,12 @@ const {
     liteClient: vi.fn(),
     readSettings: vi.fn(),
     searchContent: vi.fn(),
-    searchForHits: vi.fn(),
+    searchForHits:
+        vi.fn<
+            (asked: {
+                readonly requests: readonly { readonly filters: string }[];
+            }) => unknown
+        >(),
     searchShop: vi.fn(),
 }));
 
@@ -59,7 +64,7 @@ function setSearch(values: object = {}): void {
 
 beforeEach(() => {
     vi.stubEnv('SHOP_MODE', 'test');
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     liteClient.mockReset().mockReturnValue({ searchForHits });
     setSearch();
     searchForHits.mockReset().mockResolvedValue({
@@ -108,7 +113,7 @@ describe('searching with Algolia', () => {
 
     it('asks only for the wanted kinds', async () => {
         await searchSite('kip', [ListGroup.Dishes, ListGroup.Packages]);
-        expect(searchForHits.mock.calls[0]?.[0].requests[0].filters).toBe(
+        expect(searchForHits.mock.calls[0]?.[0].requests[0]?.filters).toBe(
             'group:products OR group:bundles',
         );
     });
@@ -139,7 +144,7 @@ describe('our own search takes over', () => {
 
     it('after 2 seconds without an answer', async () => {
         vi.useFakeTimers();
-        searchForHits.mockReturnValue(new Promise(() => {}));
+        searchForHits.mockReturnValue(new Promise(() => undefined));
         const found = searchSite('kip');
         await vi.advanceTimersByTimeAsync(2000);
         await expect(found).resolves.toEqual(OURS);

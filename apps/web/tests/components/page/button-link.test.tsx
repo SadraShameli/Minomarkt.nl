@@ -41,6 +41,8 @@ describe('a link that looks like a button', () => {
         const button = screen.getByRole('button');
         const link = screen.getByRole('link');
         expect(link.classList.value).toBe(button.classList.value);
-        expect({ ...link.dataset }).toEqual({ ...button.dataset });
+        expect(Object.fromEntries(Object.entries(link.dataset))).toEqual(
+            Object.fromEntries(Object.entries(button.dataset)),
+        );
     });
 });

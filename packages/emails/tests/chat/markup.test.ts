@@ -78,7 +78,7 @@ describe('a text that is too long', () => {
     it.each([
         ['bold', [{ lines: [[bold('woord '.repeat(900))]] }]],
         ['folded', [{ foldsOut: true, lines: ['woord '.repeat(900)] }]],
-        ['lines', [{ lines: Array<string>(900).fill('woord') }]],
+        ['lines', [{ lines: Array.from({ length: 900 }, () => 'woord') }]],
     ])('is cut at a whole word and tag: %s', (_, sections) => {
         const html = writeHtml(sections);
         expect(html.endsWith(END)).toBe(true);

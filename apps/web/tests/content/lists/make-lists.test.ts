@@ -6,7 +6,7 @@ import {
     writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -15,9 +15,9 @@ import { makeLists, writeLists } from '~/content/lists/make-lists';
 let source: string;
 
 function write(file: string, text = ''): void {
-    const path = join(source, file);
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, text);
+    const target = path.join(source, file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, text);
 }
 
 function writePiece(file: string, slug: string): void {
@@ -33,7 +33,7 @@ function writeBlock(name: string, slug = name): void {
 }
 
 beforeEach(() => {
-    source = mkdtempSync(join(tmpdir(), 'minomarkt-lists-'));
+    source = mkdtempSync(path.join(tmpdir(), 'minomarkt-lists-'));
 });
 
 afterEach(() => {
@@ -130,14 +130,17 @@ describe('makeLists', () => {
 describe('writeLists', () => {
     it('writes both lists and gives the same the second time', () => {
         writeBlock('cart');
-        mkdirSync(join(source, 'content/lists'), { recursive: true });
+        mkdirSync(path.join(source, 'content/lists'), { recursive: true });
         writeLists(source);
-        const file = join(source, 'content/lists/made.ts');
+        const file = path.join(source, 'content/lists/made.ts');
         const first = readFileSync(file, 'utf8');
         writeLists(source);
         expect(readFileSync(file, 'utf8')).toBe(first);
         expect(
-            readFileSync(join(source, 'content/lists/made-views.tsx'), 'utf8'),
+            readFileSync(
+                path.join(source, 'content/lists/made-views.tsx'),
+                'utf8',
+            ),
         ).toContain('ViewCart');
     });
 });

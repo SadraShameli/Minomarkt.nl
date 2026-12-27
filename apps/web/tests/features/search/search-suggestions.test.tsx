@@ -22,13 +22,15 @@ import {
     type SearchSuggestionsProps,
 } from '~/features/search/search-suggestions';
 
+type Asked = [{ params: { query: string } }];
+
 const { followSearchClicks, measureSearch, noteClicked, noteShown, search } =
     vi.hoisted(() => ({
         followSearchClicks: vi.fn(),
         measureSearch: vi.fn(),
         noteClicked: vi.fn(),
         noteShown: vi.fn(),
-        search: vi.fn(),
+        search: vi.fn<(asked: Asked) => unknown>(),
     }));
 
 vi.mock('~/features/search/search-client', () => ({
@@ -63,7 +65,7 @@ const EMPTY = 'Geen resultaten gevonden.';
 
 function answerWith(hits: readonly object[]): void {
     search.mockImplementation(
-        async ([{ params }]: [{ params: { query: string } }]) => ({
+        async ([{ params }]: Asked) => ({
             results: [
                 {
                     hits: params.query === '' ? [] : hits,
@@ -105,7 +107,7 @@ async function type(field: HTMLElement, word: string): Promise<void> {
 function askedWords(): string[] {
     return search.mock.calls
         .map(([[{ params }]]) => params.query)
-        .filter((word: string) => word !== '');
+        .filter((word) => word !== '');
 }
 
 beforeEach(() => {

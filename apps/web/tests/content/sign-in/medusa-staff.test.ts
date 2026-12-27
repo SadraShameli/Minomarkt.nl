@@ -23,7 +23,9 @@ const HANDLE = 'h'.repeat(43);
 const STATE = 's'.repeat(43);
 const PERSON = { name: 'Eigenaar', role: Role.Owner, userId: 'user_1' };
 
-const ask = vi.fn<typeof fetch>();
+const ask = vi.fn<
+    (address: string | URL, options?: RequestInit) => Promise<Response>
+>();
 
 function headersOf(extra: Record<string, string> = {}): Headers {
     return new Headers({

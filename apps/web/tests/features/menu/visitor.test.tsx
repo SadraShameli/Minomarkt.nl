@@ -4,6 +4,10 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+    UNTIL_BROWSER_CLOSES,
+    writeCookie,
+} from '~/features/consent/write-cookie';
 import { useVisitor, VisitorProvider } from '~/features/menu/visitor';
 
 const { readVisitorLists, usePathname } = vi.hoisted(() => ({
@@ -44,7 +48,7 @@ function renderVisitor(
 }
 
 function markSignedIn(isSignedIn: boolean): void {
-    document.cookie = `mino_signed_in=1; Path=/${isSignedIn ? '' : '; Max-Age=-1'}`;
+    writeCookie('mino_signed_in', '1', isSignedIn ? UNTIL_BROWSER_CLOSES : -1);
 }
 
 function comeBack(): void {

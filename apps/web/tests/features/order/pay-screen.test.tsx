@@ -55,12 +55,12 @@ const ORDERING: Pick<OrderingForSite, 'payMethods' | 'waysToPay'> = {
     waysToPay: [WayToPay.Online, WayToPay.Cash],
 };
 
-function show(row: OrderRow) {
+function screenOf(row: OrderRow) {
     const example = ORDER_EXAMPLES.find((one) => one.row === row);
     if (example === undefined) {
         throw new Error(`No example of row ${row}`);
     }
-    const shown = payScreen({
+    return payScreen({
         order: ORDER,
         pages: EXAMPLE_PAGES,
         settings: {
@@ -69,8 +69,10 @@ function show(row: OrderRow) {
         },
         view: example.view,
     });
-    render(shown);
-    return shown;
+}
+
+function show(row: OrderRow): void {
+    render(screenOf(row));
 }
 
 beforeEach(() => {
@@ -119,8 +121,8 @@ describe('the pay page', () => {
     });
 
     it('is not there when nothing is to be paid', () => {
-        expect(show(OrderRow.PickedUp)).toBeNull();
-        expect(show(OrderRow.CancelledUnpaid)).toBeNull();
+        expect(screenOf(OrderRow.PickedUp)).toBeNull();
+        expect(screenOf(OrderRow.CancelledUnpaid)).toBeNull();
     });
 
     it('goes on after the answer, and sends once', async () => {

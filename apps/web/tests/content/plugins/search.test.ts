@@ -24,8 +24,8 @@ const PAGE = {
     updatedAt: '2027-01-09T12:00:00.000Z',
 };
 
-async function collectionsWithSearch(): Promise<CollectionConfig[]> {
-    const config = await search({
+function collectionsWithSearch(): CollectionConfig[] {
+    const config = search({
         collections: [
             { fields: [], slug: 'pages' },
             { fields: [], slug: 'articles' },
@@ -36,7 +36,7 @@ async function collectionsWithSearch(): Promise<CollectionConfig[]> {
 }
 
 async function save(document: object): Promise<void> {
-    const pages = (await collectionsWithSearch()).find(
+    const pages = collectionsWithSearch().find(
         ({ slug }) => slug === 'pages',
     );
     const [hook] = pages?.hooks?.afterChange ?? [];
@@ -57,8 +57,8 @@ beforeEach(() => {
 });
 
 describe('the search collection', () => {
-    it('follows pages and articles, and is closed for visitors', async () => {
-        const collections = await collectionsWithSearch();
+    it('follows pages and articles, and is closed for visitors', () => {
+        const collections = collectionsWithSearch();
         const followed = collections.filter(
             ({ hooks }) => hooks?.afterChange?.length,
         );
@@ -71,17 +71,15 @@ describe('the search collection', () => {
 
     it('takes in a published page', async () => {
         await save(PAGE);
+        const data: unknown = expect.objectContaining({
+            address: '/over-ons/',
+            changedAt: PAGE.updatedAt,
+            doc: { relationTo: 'pages', value: 3 },
+            priority: 1,
+            title: 'Over ons',
+        });
         expect(store.create).toHaveBeenCalledWith(
-            expect.objectContaining({
-                collection: 'search',
-                data: expect.objectContaining({
-                    address: '/over-ons/',
-                    changedAt: PAGE.updatedAt,
-                    doc: { relationTo: 'pages', value: 3 },
-                    priority: 1,
-                    title: 'Over ons',
-                }),
-            }),
+            expect.objectContaining({ collection: 'search', data }),
         );
     });
 

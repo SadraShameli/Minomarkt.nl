@@ -45,7 +45,8 @@ describe('invented data', () => {
         '$kind, $name: is plain JSON and stays the same',
         ({ message, values }) => {
             const once = message.values.parse(values);
-            const saved: unknown = JSON.parse(JSON.stringify(once));
+            const written = JSON.stringify(once);
+            const saved: unknown = JSON.parse(written);
             expect(saved).toEqual(once);
             expect(message.values.parse(saved)).toEqual(once);
         },

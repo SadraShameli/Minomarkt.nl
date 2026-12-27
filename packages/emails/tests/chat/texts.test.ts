@@ -128,8 +128,8 @@ describe('a refusal', () => {
     });
 
     it('has a text for every code', () => {
-        expect(texts.map(([code]) => code).sort()).toEqual(
-            Object.values(ProblemCode).sort(),
+        expect(texts.map(([code]) => code).toSorted()).toEqual(
+            Object.values(ProblemCode).toSorted(),
         );
     });
 
@@ -167,8 +167,8 @@ describe('the other texts', () => {
     });
 
     it('has a sign for every state', () => {
-        expect(Object.keys(STATE_SIGNS).sort()).toEqual(
-            Object.values(OrderState).sort(),
+        expect(Object.keys(STATE_SIGNS).toSorted()).toEqual(
+            Object.values(OrderState).toSorted(),
         );
     });
 

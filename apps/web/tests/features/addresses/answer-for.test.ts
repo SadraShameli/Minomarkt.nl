@@ -1,3 +1,4 @@
+import type * as NextServer from 'next/server';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,7 +16,7 @@ const { later } = vi.hoisted(() => ({
 }));
 
 vi.mock('next/server', async (load) => ({
-    ...(await load<typeof import('next/server')>()),
+    ...(await load<typeof NextServer>()),
     after: (task: () => Promise<void>) => later.push(task),
 }));
 
@@ -225,13 +226,12 @@ describe('the answer before the page starts', () => {
 
     it('asks with the key of the site', async () => {
         await start();
+        const headers: unknown = expect.objectContaining({
+            'x-site-key': 'example-key',
+        });
         expect(ask).toHaveBeenCalledWith(
             new URL('http://127.0.0.1:3000/internal/addresses'),
-            expect.objectContaining({
-                headers: expect.objectContaining({
-                    'x-site-key': 'example-key',
-                }),
-            }),
+            expect.objectContaining({ headers }),
         );
     });
 });

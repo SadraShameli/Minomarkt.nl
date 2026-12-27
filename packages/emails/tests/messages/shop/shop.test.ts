@@ -12,6 +12,7 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { describe, expect, it } from 'vitest';
+import * as z from 'zod';
 
 const OFF: ReadonlySet<string> = new Set([
     MessageKind.ShopFormNewsletter,
@@ -113,7 +114,7 @@ describe('mails to the shop', () => {
         }
         const mail = await renderMail(
             message,
-            { ...Object(sampleValues(kind)), name: '' },
+            { ...z.looseObject({}).parse(sampleValues(kind)), name: '' },
             shop,
         );
         expect(mail[part]).toContain(words);

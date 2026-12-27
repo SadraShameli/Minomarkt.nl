@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as Messages from '~/components/messages';
 import { OrderList } from '~/features/account/orders/order-list';
 import { PointsPage } from '~/features/account/points/points-page';
 import type {
@@ -20,7 +21,7 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock('~/components/messages', async (load) => ({
-    ...(await load<typeof import('~/components/messages')>()),
+    ...(await load<typeof Messages>()),
     replaceMessages,
 }));
 vi.mock('~/features/account/frame/actions', () => ({

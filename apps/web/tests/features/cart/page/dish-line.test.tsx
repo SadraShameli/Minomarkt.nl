@@ -1,14 +1,16 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 
+import type * as AmountFields from '~/features/menu/amount-field';
+import type * as OrderLines from '~/features/order/order-lines';
 import { DishLine } from '~/features/cart/page/dish-line';
 
 import { sampleLine } from '../sample-cart';
 
 const { openWindow, wantLine } = vi.hoisted(() => ({
-    openWindow: vi.fn(),
+    openWindow: vi.fn<(asked: { readonly opener: unknown }) => void>(),
     wantLine: vi.fn(),
 }));
 
@@ -25,7 +27,7 @@ vi.mock('~/features/dish', () => ({
 }));
 vi.mock('~/features/menu', async () => ({
     AmountField: (
-        await vi.importActual<typeof import('~/features/menu/amount-field')>(
+        await vi.importActual<typeof AmountFields>(
             '~/features/menu/amount-field',
         )
     ).AmountField,
@@ -33,9 +35,9 @@ vi.mock('~/features/menu', async () => ({
     SaveDish: () => null,
 }));
 vi.mock('~/features/order', async () => {
-    const lines = await vi.importActual<
-        typeof import('~/features/order/order-lines')
-    >('~/features/order/order-lines');
+    const lines = await vi.importActual<typeof OrderLines>(
+        '~/features/order/order-lines',
+    );
     return { DishChoices: lines.DishChoices, unitOf: lines.unitOf };
 });
 
@@ -101,7 +103,9 @@ describe('DishLine', () => {
             name: 'Wijzigen: Kapsalon',
         });
         fireEvent.click(button);
-        const { opener, ...asked } = openWindow.mock.lastCall?.[0] ?? {};
+        const [wish] = openWindow.mock.lastCall ?? [];
+        assert(wish);
+        const { opener, ...asked } = wish;
         expect(asked).toMatchObject({
             address: 'kapsalon',
             change: { id: 'one' },

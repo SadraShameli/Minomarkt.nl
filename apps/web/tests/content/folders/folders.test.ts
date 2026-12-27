@@ -81,11 +81,12 @@ describe('moving a folder', () => {
         ['its child, given as text', '2'],
         ['its child, given as a record', { id: 2 }],
     ])('is refused into %s', async (_, folder) => {
+        const message: unknown = expect.stringContaining(
+            'Een map kan niet in zichzelf staan',
+        );
         await expect(move(1, folder)).rejects.toMatchObject({
             isPublic: true,
-            message: expect.stringContaining(
-                'Een map kan niet in zichzelf staan',
-            ),
+            message,
             status: 400,
         });
     });
@@ -120,9 +121,10 @@ describe('deleting a folder', () => {
     ])(
         'is refused with %i photos and %i folders in it',
         async (photos, folders, reason) => {
+            const message: unknown = expect.stringContaining(reason);
             await expect(remove(photos, folders)).rejects.toMatchObject({
                 isPublic: true,
-                message: expect.stringContaining(reason),
+                message,
                 status: 400,
             });
         },

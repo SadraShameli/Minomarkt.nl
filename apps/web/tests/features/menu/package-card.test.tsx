@@ -87,7 +87,7 @@ function show(
             offered={{ ...OFFERED, ...offered }}
         />,
     );
-    return (container.textContent ?? '').replaceAll('\u00A0', ' ');
+    return container.textContent.replaceAll('\u00A0', ' ');
 }
 
 describe('PackageCard', () => {

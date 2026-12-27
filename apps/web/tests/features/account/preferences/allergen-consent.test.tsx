@@ -11,7 +11,8 @@ const { keepAllergens, refresh, showMessage, submitAllergens } = vi.hoisted(
         keepAllergens: vi.fn(),
         refresh: vi.fn(),
         showMessage: vi.fn(),
-        submitAllergens: vi.fn(),
+        submitAllergens:
+            vi.fn<(wish: { readonly consentText?: string }) => unknown>(),
     }),
 );
 
@@ -75,7 +76,7 @@ describe('the question about allergens that moved', () => {
             allergenIds: ['one', 'two'],
             consent: true,
         });
-        expect(wish.consentText).toContain('Dit zijn gezondheidsgegevens');
+        expect(wish?.consentText).toContain('Dit zijn gezondheidsgegevens');
         await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
         expect(document.activeElement?.tagName).toBe('H1');
     });

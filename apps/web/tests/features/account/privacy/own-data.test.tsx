@@ -41,8 +41,10 @@ function confirmIn(question: HTMLElement): void {
     );
 }
 
+const reload = vi.fn();
+
 beforeEach(() => {
-    vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
+    vi.stubGlobal('location', { reload });
     render(<OwnData />);
 });
 
@@ -78,7 +80,7 @@ describe('OwnData', () => {
         });
         press('Vraag een kopie van je gegevens aan');
         await waitFor(() =>
-            expect(window.location.reload).toHaveBeenCalledOnce(),
+            expect(reload).toHaveBeenCalledOnce(),
         );
         expect(showMessage).not.toHaveBeenCalled();
     });

@@ -21,9 +21,10 @@ beforeEach(() => {
 
 it('goes to the cart and takes the messages with it', async () => {
     await orderAgainWithoutScripts({ fromLink: true, order: ORDER });
+    const key: unknown = expect.stringMatching(/.{8,}/);
     expect(mocks.submitOrderAgain).toHaveBeenCalledExactlyOnceWith({
         fromLink: true,
-        key: expect.stringMatching(/.{8,}/),
+        key,
         order: ORDER,
     });
     expect(mocks.goWithMessages).toHaveBeenCalledExactlyOnceWith(

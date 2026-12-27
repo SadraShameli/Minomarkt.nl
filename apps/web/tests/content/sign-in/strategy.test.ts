@@ -10,7 +10,7 @@ vi.mock('~/content/sign-in/medusa-staff', () => ({ readStaff: vi.fn() }));
 const OWNER = { name: 'Eigenaar', role: Role.Owner, userId: 'user_1' };
 const STORED = { id: 1, medusaId: 'user_1', name: 'Eigenaar' };
 
-const create = vi.fn();
+const create = vi.fn<(asked: { readonly data: unknown }) => unknown>();
 const find = vi.fn();
 const update = vi.fn();
 
