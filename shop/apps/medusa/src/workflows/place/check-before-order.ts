@@ -26,6 +26,7 @@ import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
 import { orderPassWorks } from '~/modules/system/order-pass';
+import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
 import { calculateCart } from '../cart/apply-amounts.ts';
 import { requireLinesToOrder } from '../cart/check-line.ts';
@@ -291,15 +292,17 @@ export function requireDetails({
 async function needsOrderPass(
     scope: MedusaContainer,
     { channel, orderPass }: OrderCartInput,
-    { enabled, reopensAt }: OrderingSettings,
+    ordering: OrderingSettings,
 ): Promise<boolean> {
-    if (enabled || channel === Channel.Dashboard) {
+    if (ordering.enabled || channel === Channel.Dashboard) {
         return false;
     }
     if (orderPass !== null && (await orderPassWorks(scope, orderPass))) {
         return true;
     }
-    return throwProblem(ProblemCode.OrderingOff, { reopensAt });
+    return throwProblem(ProblemCode.OrderingOff, {
+        reopensAt: comingOpening(ordering),
+    });
 }
 
 export async function checkCartToOrder(

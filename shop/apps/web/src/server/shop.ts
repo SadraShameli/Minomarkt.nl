@@ -574,7 +574,6 @@ function tellOrder<Shape extends z.ZodType>(
     { key, number }: OrderAccess,
     body: object,
     shape: Shape,
-    waitMs = LONGEST_WAIT_MS,
 ): ShopAnswer<z.output<Shape>> {
     return askForVisitor(
         {
@@ -583,7 +582,7 @@ function tellOrder<Shape extends z.ZodType>(
             method: Method.Post,
             parts: { id: number },
             query: { key },
-            waitMs,
+            waitMs: LONGEST_WAIT_FOR_ORDER_MS,
         },
         shape,
     );
@@ -604,59 +603,26 @@ export function retryPayment(
     order: OrderAccess,
     input: Sent<RetryPaymentInput, 'orderId'>,
 ) {
-    return tellOrder(
-        '/pay',
-        order,
-        input,
-        PlacedOrder,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/pay', order, input, PlacedOrder);
 }
 
 export function changeWayOfPaying(
     order: OrderAccess,
     input: Sent<ChangeWayOfPayingInput, 'orderId'>,
 ) {
-    return tellOrder(
-        '/way',
-        order,
-        input,
-        PlacedOrder,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/way', order, input, PlacedOrder);
 }
 
 export function cancelOrder(order: OrderAccess, input: ActionInput) {
-    return tellOrder(
-        '/cancel',
-        order,
-        input,
-        OrderView,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/cancel', order, input, OrderView);
 }
 
-export function reopenCart(
-    order: OrderAccess,
-    input: ReopenCartInput,
-) {
-    return tellOrder(
-        '/change',
-        order,
-        input,
-        ChangedOrder,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+export function reopenCart(order: OrderAccess, input: ReopenCartInput) {
+    return tellOrder('/change', order, input, ChangedOrder);
 }
 
 export function settlePayment(order: OrderAccess) {
-    return tellOrder(
-        '/returned',
-        order,
-        {},
-        OrderView,
-        LONGEST_WAIT_FOR_ORDER_MS,
-    );
+    return tellOrder('/returned', order, {}, OrderView);
 }
 
 export function askWithdrawal(order: OrderAccess, input: ActionInput) {

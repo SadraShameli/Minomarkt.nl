@@ -35,7 +35,6 @@ export type OtherDay = z.infer<typeof OtherDay>;
 export const ShopStatus = z.object({
     now: Moment,
     orderingOn: z.boolean(),
-    onlyThisVisitor: z.boolean(),
     reopensAt: Moment.nullable(),
     pickupHours: z.array(DayHours),
     shopHours: z.array(DayHours),

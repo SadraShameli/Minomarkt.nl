@@ -269,6 +269,7 @@ const status = {
         offers: 'Aanbiedingen',
         'order-accounts': 'Accounts bij bestellingen',
         'order-alerts': 'Meldingen over bestellingen',
+        'ordering-reopens': 'Herinnering dat bestellen nog uit staat',
         'outside-copies': 'Diensten bijwerken',
         'privacy-requests': 'Privacyverzoeken',
         'publish-planned': 'Geplande gerechten',

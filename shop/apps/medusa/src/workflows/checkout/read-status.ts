@@ -7,6 +7,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { orderPassWorks } from '~/modules/system/order-pass';
+import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
 
 function hoursOf(
@@ -37,16 +38,13 @@ export async function readStatus(
                 { order: { day: 'ASC' } },
             ),
     ]);
-    const onlyThisVisitor =
-        !ordering.enabled &&
-        orderPass !== null &&
-        (await orderPassWorks(scope, orderPass));
-    const orderingOn = ordering.enabled || onlyThisVisitor;
+    const orderingOn =
+        ordering.enabled ||
+        (orderPass !== null && (await orderPassWorks(scope, orderPass)));
     return {
         now: now.toISOString(),
         orderingOn,
-        onlyThisVisitor,
-        reopensAt: orderingOn ? null : ordering.reopensAt,
+        reopensAt: orderingOn ? null : comingOpening(ordering, now),
         pickupHours: hoursOf(hours, { isPickup: true }),
         shopHours: hoursOf(hours, { isPickup: false }),
         otherDays: otherDays.map(({ day, closed, opens, closes }) => ({

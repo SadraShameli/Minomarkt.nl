@@ -10,12 +10,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     addDish,
+    askReviewQuestion,
+    askWithdrawal,
     cancelOrder,
     changeLine,
     changeWayOfPaying,
     checkOrderPass,
     findAddress,
     makeCart,
+    orderAgain,
     placeOrder,
     readCart,
     readCustomerOfSession,
@@ -59,7 +62,6 @@ const STATUS = {
     daysAhead: 7,
     leadMinutes: 20,
     now: '2027-01-09T12:00:00Z',
-    onlyThisVisitor: false,
     orderingOn: true,
     otherDays: [],
     pickupHours: [],
@@ -126,7 +128,7 @@ const EMPTY_CART = {
     removed: [],
     reviewRefused: false,
     way: null,
-    welcome: { applied: false, missingCents: 0, remembered: false },
+    welcome: { applied: false, remembered: false },
 };
 
 const ask = vi.fn<typeof fetch>();
@@ -243,10 +245,10 @@ describe('what belongs to one visitor', () => {
 
     it('asks the status with a pass afresh', async () => {
         ask.mockResolvedValue(
-            Response.json({ ...STATUS, onlyThisVisitor: true }),
+            Response.json({ ...STATUS, orderingOn: true }),
         );
         await expect(readStatus('pass')).resolves.toMatchObject({
-            onlyThisVisitor: true,
+            orderingOn: true,
         });
         expect(lastHeaders().get('x-order-pass')).toBe('pass');
         expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
@@ -415,6 +417,17 @@ describe('no good answer', () => {
         ],
         ['cancel', () => cancelOrder(OWN_ORDER, ACTION)],
         ['returned', () => settlePayment(OWN_ORDER)],
+        ['withdraw', () => askWithdrawal(OWN_ORDER, ACTION)],
+        ['review-question', () => askReviewQuestion(OWN_ORDER)],
+        [
+            'again',
+            () =>
+                orderAgain(OWN_ORDER, {
+                    ...ACTION,
+                    cartId: null,
+                    fromLink: false,
+                }),
+        ],
     ])('waits 45 seconds for %s', async (address, tell) => {
         const timeout = vi.spyOn(AbortSignal, 'timeout');
         ask.mockResolvedValue(new Response(null, { status: 404 }));

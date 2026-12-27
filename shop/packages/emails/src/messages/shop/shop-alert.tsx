@@ -429,6 +429,13 @@ export const shopTelegram = defineAlertMail({
 });
 
 function setupPage(values: SetupValues, shop: ShopDetails): string {
+    if (values.alert === AlertKind.OrderingStillOff) {
+        return inDashboard(
+            DashboardPage.Settings,
+            shop,
+            SettingGroup.Ordering,
+        );
+    }
     return values.alert === AlertKind.KeysUnreadable
         ? inDashboard(
               DashboardPage.Settings,
@@ -440,13 +447,14 @@ function setupPage(values: SetupValues, shop: ShopDetails): string {
 
 export const shopSetupProblem = defineAlertMail({
     kind: MessageKind.ShopSetupProblem,
-    label: 'Gerecht of koppeling niet goed ingesteld',
+    label: 'Gerecht, koppeling of bestellen niet goed ingesteld',
     startsOn: true,
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.DishNoVat],
         ALERT_VALUES[AlertKind.PreorderNoLimit],
         ALERT_VALUES[AlertKind.PublishRefused],
         ALERT_VALUES[AlertKind.KeysUnreadable],
+        ALERT_VALUES[AlertKind.OrderingStillOff],
     ]),
     content: (values, shop) => ({
         ...setupText(values),
