@@ -166,6 +166,14 @@ test('typed text is not lost by a link or Back', async ({ page }) => {
     await question.getByRole('button', { name: 'Toch weggaan' }).click();
     await expect(page).toHaveURL((address) => address.pathname === '/');
     await expect(question).toBeHidden();
+    await page
+        .getByRole('contentinfo')
+        .locator('a[href="/contact/"]')
+        .filter({ visible: true })
+        .first()
+        .click();
+    await expect(page).toHaveURL(/\/contact\/$/);
+    await expect(question).toBeHidden();
 });
 
 test('1.9 the start box fills the form', async ({ isMobile, page }) => {
