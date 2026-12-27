@@ -100,10 +100,7 @@ export function stockScreen(
 ): Screen {
     const { items, page, total } = pageOf(all, wanted);
     return {
-        back: [
-            refreshButton(ScreenCode.Stock, subject, page),
-            HOME_BUTTON,
-        ],
+        back: [refreshButton(ScreenCode.Stock, subject, page), HOME_BUTTON],
         isPrivate: true,
         isProtected: false,
         items: items.map((item) => itemButton(item, subject, page)),

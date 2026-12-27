@@ -33,10 +33,7 @@ function tabs(chosen: ClosedKind): ScreenButton[] {
     }));
 }
 
-function reportCommand(
-    name: CommandName,
-    screen: ScreenHandler,
-): TelegramPart {
+function reportCommand(name: CommandName, screen: ScreenHandler): TelegramPart {
     return {
         command: {
             name,
@@ -81,8 +78,7 @@ const parts: readonly TelegramPart[] = [
     reportCommand('analyse', {
         code: ScreenCode.Analysis,
         open: (context, { page, subject }) => {
-            const kind =
-                KINDS.find((one) => one === subject) ?? ClosedKind.Day;
+            const kind = KINDS.find((one) => one === subject) ?? ClosedKind.Day;
             return showReport(
                 context,
                 { question: { kind }, report: ReportName.Owner },

@@ -78,10 +78,7 @@ export function printerScreen({
 }: PrinterPage): Screen {
     const numbers = new Set(jobs.flatMap(({ order }) => order?.number ?? []));
     return {
-        back: [
-            refreshButton(ScreenCode.Printer, '', page),
-            HOME_BUTTON,
-        ],
+        back: [refreshButton(ScreenCode.Printer, '', page), HOME_BUTTON],
         isPrivate: true,
         isProtected: false,
         items: [...numbers].map((number) =>

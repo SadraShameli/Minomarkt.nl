@@ -113,9 +113,7 @@ export function closedDayScreen(
             back,
             refreshButton(ScreenCode.ClosedDayOrders, day, page),
             ...(isOwner && day >= today
-                ? [
-                      toAction(ActionCode.PickupReopen, 'Heropenen…', day),
-                  ]
+                ? [toAction(ActionCode.PickupReopen, 'Heropenen…', day)]
                 : []),
         ],
         isPrivate: true,

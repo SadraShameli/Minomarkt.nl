@@ -101,10 +101,7 @@ export function handOverScreen(
     const { items, page, total } = pageOf(ready, wanted);
     const count = ready.filter(({ number }) => numbers.includes(number)).length;
     return {
-        back: [
-            HOME_BUTTON,
-            refreshButton(ScreenCode.HandOver, subject, page),
-        ],
+        back: [HOME_BUTTON, refreshButton(ScreenCode.HandOver, subject, page)],
         isPrivate: true,
         isProtected: true,
         items: items.map(({ number }) =>

@@ -55,9 +55,7 @@ const part: TelegramPart = {
             orMissing(
                 () => move(context),
                 () =>
-                    orderNotFound(
-                        readNumbered(wordsOf(context))?.number ?? '',
-                    ),
+                    orderNotFound(readNumbered(wordsOf(context))?.number ?? ''),
             ),
     },
 };

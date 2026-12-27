@@ -149,10 +149,9 @@ describe('the command google-menu', () => {
             state: 'preview',
         });
         const { output } = await runCli('google-menu', '--dry-run');
-        expect(calls.sync).toHaveBeenCalledExactlyOnceWith(
-            expect.anything(),
-            { previewOnly: true },
-        );
+        expect(calls.sync).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+            previewOnly: true,
+        });
         expect(output).toContain('Er is niets naar Google gestuurd');
         expect(output).toContain('Pizza Voorbeeld: €12,05');
         expect(output).toContain('Pizza Voorbeeld, groot: €15,50');

@@ -265,10 +265,7 @@ function requestsScreen(
             ? 'Kies eerst formulieren in het dashboard onder ‘Instellingen’, tab Telegram.'
             : 'Er zijn geen inzendingen voor dit overzicht. Kies onderaan een andere periode of map.';
     return {
-        back: [
-            refreshButton(ScreenCode.Requests, subject, page),
-            HOME_BUTTON,
-        ],
+        back: [refreshButton(ScreenCode.Requests, subject, page), HOME_BUTTON],
         isPrivate: true,
         isProtected: true,
         items: items.map(({ form, id }, place) =>

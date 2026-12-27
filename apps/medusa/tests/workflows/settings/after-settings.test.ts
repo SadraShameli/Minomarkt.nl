@@ -29,7 +29,8 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({
-        run: async ({ input }: { input: unknown }) => calls.raiseAlert(input),
+        run: ({ input }: { input: unknown }): unknown =>
+            calls.raiseAlert(input),
     }),
 }));
 vi.mock('~/workflows/settings/read/owner-settings', () => ({

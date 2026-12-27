@@ -1,7 +1,7 @@
 import type { SubscriberArgs } from '@medusajs/framework';
 import { expect, it, vi } from 'vitest';
 
-import googleAnalytics from '~/outside-copies/google-analytics';
+import googleAnalytics from '~/integrations/google-analytics';
 import listener from '~/subscribers/google-analytics';
 import { orderEventSubject } from '~/workflows/measuring/send-order-event';
 

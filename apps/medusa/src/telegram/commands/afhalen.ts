@@ -160,10 +160,7 @@ export function pickupScreen(
         ...(closing === null ? [] : [day]),
     ]);
     return {
-        back: [
-            HOME_BUTTON,
-            refreshButton(ScreenCode.PickupDay, day, page),
-        ],
+        back: [HOME_BUTTON, refreshButton(ScreenCode.PickupDay, day, page)],
         isPrivate: true,
         isProtected: true,
         items: [...closedDays].map((one) =>

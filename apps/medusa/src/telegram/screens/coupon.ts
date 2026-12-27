@@ -171,9 +171,7 @@ export function couponScreen(
             [
                 { copy: coupon.code, text: `${Sign.Copy} Kopieer code` },
                 ...(canStop
-                    ? [
-                          toAction(ActionCode.CouponStop, 'Schakel uit', id),
-                      ]
+                    ? [toAction(ActionCode.CouponStop, 'Schakel uit', id)]
                     : []),
             ],
         ],

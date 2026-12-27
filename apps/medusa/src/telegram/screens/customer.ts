@@ -44,7 +44,13 @@ import { openPersonal } from '../access.ts';
 import { HOME_BUTTON, orMissing, textScreen } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { type ListPlace, readPlace, subjectIn, toList } from '../list-place.ts';
-import { countText, refreshButton, toAction, toScreen } from '../order-list.ts';
+import {
+    countText,
+    refreshButton,
+    toAction,
+    toScreen,
+    wordsOf,
+} from '../order-list.ts';
 import { readPage } from '../pages.ts';
 import type { Pressed, TelegramPart } from '../part.ts';
 import {
