@@ -171,10 +171,7 @@ export const readSearchCategories = cache(
             count: dishCountText(count, categories, menu.categories, counts),
             name,
             photo,
-            url: addressOfSelection(
-                inCategories(EVERYTHING, categories),
-                book,
-            ),
+            url: addressOfSelection(inCategories(EVERYTHING, categories), book),
         }));
         const { packages } = menu;
         if (packages.length === 0) {

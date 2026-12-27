@@ -202,12 +202,10 @@ async function shopAddress(
     return item === undefined ? null : routes[kind](item);
 }
 
-const readLocalPaths = cache(
-    async (): Promise<ReadonlyMap<string, string>> => {
-        const [locale, menu] = await Promise.all([getLocale(), readMenu()]);
-        return isProblem(menu) ? new Map() : localPathsOf(menu, locale);
-    },
-);
+const readLocalPaths = cache(async (): Promise<ReadonlyMap<string, string>> => {
+    const [locale, menu] = await Promise.all([getLocale(), readMenu()]);
+    return isProblem(menu) ? new Map() : localPathsOf(menu, locale);
+});
 
 async function typedAddress(
     address: string | null | undefined,

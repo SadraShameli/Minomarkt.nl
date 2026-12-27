@@ -11,10 +11,7 @@ import { earlyScript } from './early';
 import { PRIVATE_PARAMETERS, PRIVATE_PATHS } from './private-address';
 
 export async function EarlyScript({ nonce }: { nonce?: string }) {
-    const [settings, locale] = await Promise.all([
-        readSettings(),
-        getLocale(),
-    ]);
+    const [settings, locale] = await Promise.all([readSettings(), getLocale()]);
 
     return (
         <script

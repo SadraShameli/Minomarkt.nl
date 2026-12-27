@@ -13,19 +13,19 @@ const SITE = 'https://shop.example.test';
 
 const { answerFor, localPathOf, MEDUSA_URL, readWelcomePage, SITE_KEY } =
     vi.hoisted(() => ({
-    localPathOf: vi.fn<(path: string, locale: string) => string>(),
-    readWelcomePage: vi.fn(),
-    answerFor:
-        vi.fn<
-            (
-                request: Request,
-                headers: Headers,
-                locale: string,
-            ) => Promise<Response | null>
-        >(),
-    MEDUSA_URL: 'http://medusa.example.test:9000',
-    SITE_KEY: 'invented-key-of-this-test-only-1',
-}));
+        localPathOf: vi.fn<(path: string, locale: string) => string>(),
+        readWelcomePage: vi.fn(),
+        answerFor:
+            vi.fn<
+                (
+                    request: Request,
+                    headers: Headers,
+                    locale: string,
+                ) => Promise<Response | null>
+            >(),
+        MEDUSA_URL: 'http://medusa.example.test:9000',
+        SITE_KEY: 'invented-key-of-this-test-only-1',
+    }));
 
 vi.mock('~/environment', () => ({ environment: { MEDUSA_URL, SITE_KEY } }));
 vi.mock('~/features/addresses', () => ({
@@ -573,19 +573,19 @@ describe('the language in an address', () => {
             '/afrekenen/order-received/1042/?key=a&bon=1',
             '/afrekenen/bestelling-ontvangen/1042/?key=a&bon=1',
         ],
-        [
-            '/afrekenen/order-pay/1042/?key=a',
-            '/afrekenen/betalen/1042/?key=a',
-        ],
+        ['/afrekenen/order-pay/1042/?key=a', '/afrekenen/betalen/1042/?key=a'],
         [
             '/fa/afrekenen/order-received/3342/?key=a',
             '/fa/checkout/order-received/3342/?key=a',
         ],
-    ])('is one language, and an old link of a mail works: %s', async (path, target) => {
-        const response = await askPage(path, { accepted: 'nl' });
-        expect(response.status).toBe(308);
-        expect(response.headers.get('location')).toBe(`${SITE}${target}`);
-    });
+    ])(
+        'is one language, and an old link of a mail works: %s',
+        async (path, target) => {
+            const response = await askPage(path, { accepted: 'nl' });
+            expect(response.status).toBe(308);
+            expect(response.headers.get('location')).toBe(`${SITE}${target}`);
+        },
+    );
 
     it.each([
         ['/afrekenen/order-pay/1042/?key=a', '/nl'],
@@ -727,9 +727,7 @@ describe('the language a visitor gets', () => {
 
     it('goes back to Dutch from a word of another language', async () => {
         const response = await askPage('/nl/koszyk/', { accepted: 'pl' });
-        expect(response.headers.get('location')).toBe(
-            `${SITE}/winkelmandje/`,
-        );
+        expect(response.headers.get('location')).toBe(`${SITE}/winkelmandje/`);
     });
 
     it('never moves an action', async () => {

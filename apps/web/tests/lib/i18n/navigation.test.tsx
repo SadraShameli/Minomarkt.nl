@@ -18,9 +18,8 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: next.push }),
 }));
 
-const { Link, permanentRedirect, redirect, usePathname, useRouter } = await vi.importActual<typeof Navigation>(
-    '~/lib/i18n/navigation',
-);
+const { Link, permanentRedirect, redirect, usePathname, useRouter } =
+    await vi.importActual<typeof Navigation>('~/lib/i18n/navigation');
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -58,7 +57,5 @@ it('opens and redirects in the words of the language', () => {
     expect(() =>
         permanentRedirect({ href: '/cart/?a=1', locale: 'nl' }),
     ).not.toThrow();
-    expect(next.permanentRedirect).toHaveBeenCalledWith(
-        '/winkelmandje/?a=1',
-    );
+    expect(next.permanentRedirect).toHaveBeenCalledWith('/winkelmandje/?a=1');
 });

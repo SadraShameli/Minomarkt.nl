@@ -12,6 +12,20 @@ const PART = 'invented';
 const FOR_EVERY_ADDRESS = ['[...path]', '[...missing]', '[...slug]'];
 const WITHOUT_OWN_FILE = new Set(['/cart', '/api/media/file', '/sitemap.xml']);
 
+const {
+    allergen,
+    category,
+    diet,
+    dish,
+    ingredient,
+    package: deal,
+    tag,
+    ...others
+} = routes;
+const PLACED = [allergen, category, diet, dish, ingredient, deal, tag].map(
+    (addressOf) => withoutEnd(addressOf({ address: PART })),
+);
+
 type Address =
     string | ((first: string, second: string, third: string) => string);
 
@@ -58,7 +72,7 @@ function belongsTo(address: string, file: string): boolean {
 
 describe('the fixed addresses', () => {
     it.each(
-        [...addressesIn(routes), ...addressesIn(apiRoutes)].filter(
+        [...PLACED, ...addressesIn(others), ...addressesIn(apiRoutes)].filter(
             (address) => !WITHOUT_OWN_FILE.has(address),
         ),
     )('has a page or a route for %s', (address) => {

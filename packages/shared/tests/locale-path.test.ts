@@ -49,7 +49,11 @@ describe('the language of an address', () => {
         ['/cookiebeleid/', Locale.Ukrainian, '/uk/cookie-policy/'],
         ['/account/adres/', Locale.German, '/de/konto/adresse/'],
         ['/product/menu/#reviews', Locale.German, '/de/gericht/menu/#reviews'],
-        ['/account/link/open?code=a', Locale.German, '/de/konto/link/oeffnen?code=a'],
+        [
+            '/account/link/open?code=a',
+            Locale.German,
+            '/de/konto/link/oeffnen?code=a',
+        ],
         ['/en/cart/', Locale.Dutch, '/winkelmandje/'],
         ['/en/cart/', Locale.English, '/en/cart/'],
         ['/en/cart/', Locale.Ukrainian, '/uk/cart/'],

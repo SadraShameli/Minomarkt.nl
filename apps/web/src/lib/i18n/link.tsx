@@ -76,9 +76,7 @@ export function Link({
 
     return (
         <NextLink
-            href={
-                typeof href === 'string' ? localizedPath(href, locale) : href
-            }
+            href={typeof href === 'string' ? localizedPath(href, locale) : href}
             {...props}
             onFocus={(event) => {
                 setIsReached(true);

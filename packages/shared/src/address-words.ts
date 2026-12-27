@@ -28,13 +28,7 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
         words('afrekenen', 'checkout', 'kasse', 'odeme', 'kasa'),
         words('allergen', 'allergen', 'allergen', 'alerjen', 'alergen'),
         {
-            ...words(
-                'winkelmandje',
-                'cart',
-                'warenkorb',
-                'sepet',
-                'koszyk',
-            ),
+            ...words('winkelmandje', 'cart', 'warenkorb', 'sepet', 'koszyk'),
             inside: 'cart',
         },
         words('contact', 'contact', 'kontakt', 'iletisim', 'kontakt'),
@@ -89,7 +83,13 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'stok-bildirimi',
             'powiadomienie-o-dostepnosci',
         ),
-        words('winkelmail', 'shop-mail', 'ladenpost', 'magaza-postasi', 'poczta'),
+        words(
+            'winkelmail',
+            'shop-mail',
+            'ladenpost',
+            'magaza-postasi',
+            'poczta',
+        ),
         words('zoeken', 'search', 'suche', 'arama', 'szukaj'),
         words('welkom', 'welcome', 'willkommen', 'hos-geldin', 'witaj'),
         words('winkel', 'shop', 'laden', 'market', 'sklep'),
@@ -142,9 +142,7 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
             'nie-pamietam-hasla',
         ),
     ],
-    'account/link': [
-        words('open', 'open', 'oeffnen', 'ac', 'otworz'),
-    ],
+    'account/link': [words('open', 'open', 'oeffnen', 'ac', 'otworz')],
     afrekenen: [
         {
             ...words('betalen', 'pay', 'bezahlen', 'ode', 'zaplac'),
@@ -172,7 +170,13 @@ export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
         words('bon', 'receipt', 'beleg', 'fis', 'paragon'),
     ],
     nieuwsbrief: [
-        words('bevestigd', 'confirmed', 'bestaetigt', 'onaylandi', 'potwierdzony'),
+        words(
+            'bevestigd',
+            'confirmed',
+            'bestaetigt',
+            'onaylandi',
+            'potwierdzony',
+        ),
     ],
 };
 

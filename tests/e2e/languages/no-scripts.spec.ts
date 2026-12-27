@@ -40,7 +40,9 @@ for (const locale of [Locale.English, Locale.Arabic]) {
         ).toBeVisible();
 
         await page.goto('/contact/');
-        await expect(page).toHaveURL(onSite(localizedPath('/contact/', locale)));
+        await expect(page).toHaveURL(
+            onSite(localizedPath('/contact/', locale)),
+        );
         await languageLink(page, locale, Locale.Dutch).click();
         await expect(page).toHaveURL(onSite('/contact/'));
         await isIn(page, Locale.Dutch);

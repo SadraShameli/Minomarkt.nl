@@ -352,10 +352,7 @@ describe('what stays out of search engines', () => {
         ['no page', missingMetadata(facts)],
         [
             'a term',
-            termMetadata(
-                { ...term, paths: { nl: '/allergen/melk/' } },
-                facts,
-            ),
+            termMetadata({ ...term, paths: { nl: '/allergen/melk/' } }, facts),
         ],
         [
             'the menu board',

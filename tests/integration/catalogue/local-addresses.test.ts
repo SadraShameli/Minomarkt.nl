@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import {
     isLocalAddressTaken,
+    type LocalAddressesForOwner,
     readLocalAddresses,
 } from '@minomarkt/medusa/src/workflows/catalogue/read/read-local-addresses';
 import { saveLocalAddresses } from '@minomarkt/medusa/src/workflows/catalogue/save-local-addresses';
@@ -16,7 +17,7 @@ import { type StartedShop, startShop } from '../start.ts';
 import { actOf, makeOwner, problemOf } from './catalogue.ts';
 
 const KIND = TermKind.Ingredient;
-const NONE = {
+const NONE: LocalAddressesForOwner['addresses'] = {
     ar: null,
     de: null,
     en: null,

@@ -8,6 +8,7 @@ import {
 
 function bookOf(...live: string[]): StoredAddressBook {
     return {
+        former: [],
         live,
         local: [['/product/friet/', { en: '/product/fries/' }]],
         redirects: [],

@@ -10,7 +10,12 @@ interface Sample {
 }
 
 const LONGEST_WAIT_MS = 30_000;
-const PRIVATE_ADDRESSES = ['/winkelmandje/', '/afrekenen/', '/account/', '/zoeken/'];
+const PRIVATE_ADDRESSES = [
+    '/winkelmandje/',
+    '/afrekenen/',
+    '/account/',
+    '/zoeken/',
+];
 
 const { values } = parseArgs({
     options: {

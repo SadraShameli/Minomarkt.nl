@@ -58,7 +58,7 @@ export function LocalAddresses({
                 save({ address: place, body: typed, title: t('form.sure') })
             }
             title={t('localAddresses.title')}
-            values={data}
+            values={{ addresses: data.addresses }}
         >
             {FIELDS.map((locale) => (
                 <TextField key={locale} name={`addresses.${locale}`} />

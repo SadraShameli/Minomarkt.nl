@@ -124,11 +124,7 @@ export async function describePlace({
             return tagMetadata(
                 {
                     ...found.tag,
-                    paths: pathsOfItem(
-                        found.tag,
-                        routes.tag,
-                        menu.addresses,
-                    ),
+                    paths: pathsOfItem(found.tag, routes.tag, menu.addresses),
                 },
                 facts,
                 pageNumber,

@@ -16,7 +16,10 @@ import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 
-import { type LocalAddressRow, planLocalAddresses } from './plan-local-addresses';
+import {
+    type LocalAddressRow,
+    planLocalAddresses,
+} from './plan-local-addresses';
 import { OTHER_LOCALES, requireThing } from './read/read-local-addresses';
 import { Handle } from './schemas';
 import {
@@ -44,8 +47,7 @@ export const LocalAddressesBody = z.strictObject({
 export type LocalAddressesBody = z.infer<typeof LocalAddressesBody>;
 
 export interface SaveLocalAddressesInput
-    extends CatalogueAct,
-        LocalAddressesBody {
+    extends CatalogueAct, LocalAddressesBody {
     readonly kind: AddressKind;
     readonly thingId: string;
 }

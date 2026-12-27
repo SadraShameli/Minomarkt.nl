@@ -95,8 +95,7 @@ export const routes = {
     },
     stockAlert: `${folders.stockAlert}/`,
     stopMessages: `${folders.stopMessages}/`,
-    tag: (placed: Placed) =>
-        `${folders.tag}/${shownAddress(placed)}/` as const,
+    tag: (placed: Placed) => `${folders.tag}/${shownAddress(placed)}/` as const,
 } as const;
 
 export const apiRoutes = {

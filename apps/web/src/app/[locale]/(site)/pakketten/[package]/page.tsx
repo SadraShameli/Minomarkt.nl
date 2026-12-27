@@ -29,10 +29,7 @@ import { readMenu, readPackage } from '~/server/shop';
 async function readShownPackage(
     params: PageProps<'/[locale]/pakketten/[package]'>['params'],
 ) {
-    const address = await readDutchAddress(
-        'packages',
-        (await params).package,
-    );
+    const address = await readDutchAddress('packages', (await params).package);
     const code = await readPreviewCode(LinkKind.Package, address);
     const page = answered(await readPackage(address, code));
     return {

@@ -1,8 +1,5 @@
 import { logger } from '@minomarkt/observability/logger';
-import {
-    insideLocalePath,
-    localizedPath,
-} from '@minomarkt/shared/locale-path';
+import { insideLocalePath, localizedPath } from '@minomarkt/shared/locale-path';
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { environment } from '@minomarkt/web/src/environment';

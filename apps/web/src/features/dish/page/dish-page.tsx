@@ -15,10 +15,7 @@ import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
-import {
-    localPathsOf,
-    typedAddressIn,
-} from '~/features/addresses/menu-places';
+import { localPathsOf, typedAddressIn } from '~/features/addresses/menu-places';
 import {
     DishRow,
     MeasureViewedDish,

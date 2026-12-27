@@ -66,10 +66,7 @@ describe('the address of an ingredient in a language', () => {
             second,
         ]);
         expect(back.made).toEqual([]);
-        expect(back.updated).toEqual([
-            { ...second, is_current: false },
-            first,
-        ]);
+        expect(back.updated).toEqual([{ ...second, is_current: false }, first]);
     });
 
     it.each([

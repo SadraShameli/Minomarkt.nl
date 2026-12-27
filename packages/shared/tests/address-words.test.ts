@@ -9,12 +9,11 @@ import { describe, expect, it } from 'vitest';
 
 const FOLDERS = Object.entries(ADDRESS_WORDS);
 const PLACES = FOLDERS.flatMap(([folder, entries]) =>
-    entries.map(
-        (entry) =>
-            `${folder === '' ? '' : `/${folder}`}/${entry.inside}/`.replaceAll(
-                '*',
-                '1042',
-            ),
+    entries.map((entry) =>
+        `${folder === '' ? '' : `/${folder}`}/${entry.inside}/`.replaceAll(
+            '*',
+            '1042',
+        ),
     ),
 );
 

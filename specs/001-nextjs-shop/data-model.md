@@ -193,10 +193,10 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 ### `requests`
 
-| Table                | Fields                                                                                                                                                                                                                                                                               |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Table                | Fields                                                                                                                                                                                                                                                                                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `form_request`       | form (`catering`, `contact`, `newsletter`), box (`active`, `doubtful`, `spam`, `trash`), read, closed at, assigned to, revision, name, email, phone, answers, page, key against repeats (`repeat_key`), last touched, language of the page it was sent from (`language`, `nl` from before). The time of sending is `created_at`; the data move fills it in |
-| `form_request_event` | request, action, person, time                                                                                                                                                                                                                                                        |
+| `form_request_event` | request, action, person, time                                                                                                                                                                                                                                                                                                                              |
 
 ### `staff`
 
@@ -247,7 +247,7 @@ The fields of each group are the schemas in `packages/shared/src/settings`. Thes
 | `ordering.withdrawalEnabled`                                                   | Off                                                                                                                       | P13           |
 | `ordering.reopensAt`                                                           | Day and time that visitors read while ordering is off; may be empty                                                       | P13, P28, P30 |
 | `messages.shopMailbox`                                                         | The address for alerts; a new one counts after it is confirmed                                                            | P04, P20      |
-| `newsletter.brevoTemplateIds` | Per other language the number of its confirmation mail in Brevo; empty means the Dutch one | P31 |
+| `newsletter.brevoTemplateIds`                                                  | Per other language the number of its confirmation mail in Brevo; empty means the Dutch one                                | P31           |
 | `newsletter.brevoTemplateId`                                                   | Number of the confirmation mail in Brevo                                                                                  | P22           |
 | `google.tagManagerId`, `google.measurementId`, `google.measurementSecret`      | Statistics                                                                                                                | P26           |
 | `google.merchantAccountId`, `google.merchantDataSource`                        | Merchant Center                                                                                                           | P26, P27      |

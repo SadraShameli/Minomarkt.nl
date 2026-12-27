@@ -18,10 +18,7 @@ export function hasLanguage(address: string): boolean {
     return !WITHOUT_LANGUAGE.test(address) && !FILES_OF_THE_SITE.test(address);
 }
 
-function changePath(
-    address: string,
-    change: (path: string) => string,
-): string {
+function changePath(address: string, change: (path: string) => string): string {
     return address.replace(PATH, change);
 }
 
@@ -31,10 +28,8 @@ export function splitLocale(pathname: string): LocalizedPath {
     const rest = locale === null ? pathname : pathname.slice(locale.length + 1);
     return {
         locale,
-        pathname: changePath(
-            rest.startsWith('/') ? rest : `/${rest}`,
-            (path) =>
-                insideWords(path, locale === null ? [DEFAULT_LOCALE] : LOCALES),
+        pathname: changePath(rest.startsWith('/') ? rest : `/${rest}`, (path) =>
+            insideWords(path, locale === null ? [DEFAULT_LOCALE] : LOCALES),
         ),
     };
 }

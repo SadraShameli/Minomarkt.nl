@@ -143,7 +143,9 @@ for (const [locale, direction] of DIRECTIONS) {
         test('a return from Google that began elsewhere is explained', async ({
             page,
         }) => {
-            await page.goto(localizedPath('/account/?google=sign_in_failed', locale));
+            await page.goto(
+                localizedPath('/account/?google=sign_in_failed', locale),
+            );
             await expect(
                 page.getByText(
                     messagesIn(locale).problems.account.signInFailedGoogle,

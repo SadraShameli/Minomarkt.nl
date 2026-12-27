@@ -122,9 +122,9 @@ describe('the languages in the tables of Payload', () => {
 
     it('go back with the Dutch words in their old place', async () => {
         await migrate('down', namesFrom(LANGUAGES).toReversed());
-        expect(await sql`SELECT address, title, text FROM pages`).toMatchObject([
-            { address: 'verzonnen', text: TEXT, title: 'Verzonnen pagina' },
-        ]);
+        expect(await sql`SELECT address, title, text FROM pages`).toMatchObject(
+            [{ address: 'verzonnen', text: TEXT, title: 'Verzonnen pagina' }],
+        );
         expect(await sql`SELECT version_title FROM _pages_v`).toMatchObject([
             { version_title: 'Eerdere titel' },
         ]);

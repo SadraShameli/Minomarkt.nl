@@ -12,9 +12,7 @@ import {
 type TextHooks = NonNullable<Extract<Field, { type: 'text' }>['hooks']>;
 type Step = 'beforeChange' | 'beforeDuplicate' | 'beforeValidate';
 
-const TAKEN: Readonly<
-    Record<string, { id: number; title: { nl: string } }>
-> = {
+const TAKEN: Readonly<Record<string, { id: number; title: { nl: string } }>> = {
     catering: { id: 1, title: { nl: 'Catering' } },
     'catering-kopie': { id: 2, title: { nl: 'Catering' } },
     'home-kopie': { id: 3, title: { nl: 'Home' } },
