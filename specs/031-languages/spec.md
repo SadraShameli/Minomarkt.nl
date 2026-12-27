@@ -160,6 +160,7 @@ Medusa 2.25.5 has the Translation Module (`@medusajs/medusa/translation`): a tab
 - Arabic uses the digits 0 to 9, as in Morocco (`ar-MA`), and an amount is kept together from left to right.
 - Persian uses the same digits and the Gregorian calendar (`fa-IR-u-ca-gregory-nu-latn`): without that, a browser shows the Iranian year.
 - Times are 24 hours in every language. A date is a day in Europe/Amsterdam.
+- The names of months and days are own words, in `packages/shared/src/date-words.ts`: date-fns only has whole languages, and those of all eight would be 17 kB on every page. Not the names of the browser (`Intl`): two engines write some differently, so the server and the browser would show another text.
 - A word is never put in capitals or cut by code: Turkish has İ and ı, and Arabic has no capitals. A plural is always ICU, never "s" behind a word: Polish and Ukrainian have four forms, Arabic six. Inside it stands `{count}`, never `#`, which some browsers write with other digits in Arabic.
 
 ### Right to left

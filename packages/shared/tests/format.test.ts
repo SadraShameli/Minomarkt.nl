@@ -133,6 +133,7 @@ describe('the other languages', () => {
     it('name a month on its own in its own form', () => {
         expect(monthText('2027-05-09', Locale.Ukrainian)).toBe('трав. 2027');
         expect(monthText('2027-05-09', Locale.Polish)).toBe('maj 2027');
+        expect(monthText('2027-03-09', Locale.German)).toBe('Mär 2027');
     });
 
     it.each([
