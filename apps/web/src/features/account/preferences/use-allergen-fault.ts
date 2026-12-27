@@ -6,8 +6,20 @@ import { useTranslations } from 'next-intl';
 
 export function useAllergenFault(): (problem: Refusal) => string {
     const faults = useTranslations('faults');
+    const problems = useTranslations('problems.account');
     const t = useTranslations('account.allergens');
 
-    return ({ code }) =>
-        code === ProblemCode.NotAllowed ? t('signedOut') : faults('general');
+    return ({ code }) => {
+        switch (code) {
+            case ProblemCode.ChangedMeanwhile: {
+                return problems('otherCustomer');
+            }
+            case ProblemCode.NotAllowed: {
+                return t('signedOut');
+            }
+            default: {
+                return faults('general');
+            }
+        }
+    };
 }

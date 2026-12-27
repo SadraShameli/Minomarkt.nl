@@ -44,7 +44,13 @@ function Page({
     readonly saved?: readonly string[];
 }) {
     const [savedDishIds, keepSavedDishes] = useState(saved);
-    visitor.current = { isSignedIn, keepSavedDishes, reload, savedDishIds };
+    visitor.current = {
+        customerId: isSignedIn ? 'cus_1' : null,
+        isSignedIn,
+        keepSavedDishes,
+        reload,
+        savedDishIds,
+    };
     return ['one', 'two', 'one'].map((id, place) => (
         <SaveDish dish={dish(id)} key={place} />
     ));
@@ -131,11 +137,10 @@ describe('SaveDish', () => {
         await act(async () => lastMessage().undo?.run());
         await answers();
 
-        expect(submitSavedDish).toHaveBeenLastCalledWith({
-            dishId: 'one',
-            position: 0,
-            saved: true,
-        });
+        expect(submitSavedDish).toHaveBeenLastCalledWith(
+            { dishId: 'one', position: 0, saved: true },
+            'cus_1',
+        );
     });
 
     it('takes the press back when it is refused', async () => {
@@ -150,6 +155,23 @@ describe('SaveDish', () => {
 
         expect(pressed()).toEqual([false, false, false]);
         expect(lastMessage().kind).toBe('error');
+    });
+
+    it('reads the lists again when somebody else is signed in', async () => {
+        submitSavedDish.mockResolvedValue({
+            code: ProblemCode.ChangedMeanwhile,
+            values: {},
+        });
+        render(<Page />);
+
+        press(0);
+        await answers();
+
+        expect(lastMessage()).toMatchObject({
+            kind: 'error',
+            text: 'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.',
+        });
+        expect(reload).toHaveBeenCalledTimes(1);
     });
 
     it('asks to sign in when the session has ended', async () => {

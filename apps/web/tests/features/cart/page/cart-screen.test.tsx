@@ -33,6 +33,7 @@ const { measureCartPage, state, store } = vi.hoisted(() => {
         store: {
             listen: vi.fn<(tell: (event: CartEvent) => void) => unknown>(),
             readAgain: vi.fn(),
+            standOnPageOf: vi.fn(),
             startWith: vi.fn(),
         },
     };
@@ -90,6 +91,7 @@ function show(loaded: CartAnswer, showsExtras = true): string {
     return render(
         <CartScreen
             contactAddress="/contact/"
+            customerId="cus_1"
             depositMode="off"
             favourites={[]}
             introduction="Klopt alles?"
@@ -126,6 +128,11 @@ afterEach(() => {
 });
 
 describe('CartScreen', () => {
+    it('tells the cart whose page it is', () => {
+        show(NO_CART);
+        expect(store.standOnPageOf).toHaveBeenCalledExactlyOnceWith('cus_1');
+    });
+
     it('shows a filled cart', () => {
         state.shown = FILLED;
         const text = show(kept(FILLED));

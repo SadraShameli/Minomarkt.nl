@@ -41,6 +41,7 @@ export function PreferencesPage({
                         {allergens.length > 0 && (
                             <AllergenSettings
                                 allergens={allergens}
+                                customerId={customerId}
                                 key={String(
                                     own.consent === AllergenConsent.ToAsk,
                                 )}

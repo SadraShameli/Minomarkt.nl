@@ -23,12 +23,12 @@ const kept = new Map<string, string>();
 const save = vi.fn<ConstructorParameters<typeof DetailsSaver>[0]['save']>();
 const onSaved = vi.fn();
 
-function openPage(): DetailsSaver {
-    return new DetailsSaver({ onSaved, save });
+function openPage(owner: string | null = 'cus_1'): DetailsSaver {
+    return new DetailsSaver({ onSaved, owner, save });
 }
 
 function afterReload(server = CART) {
-    return newestDetails(server, readDraft());
+    return newestDetails(server, readDraft('cus_1'));
 }
 
 beforeEach(() => {
@@ -78,7 +78,7 @@ describe('a reload loses nothing', () => {
         const page = openPage();
         page.type({ note: 'Zonder ui' });
         await page.saveNow();
-        expect(readDraft()).toEqual({});
+        expect(readDraft('cus_1')).toEqual({});
         expect(afterReload({ ...CART, note: 'Zonder ui' }).note).toBe(
             'Zonder ui',
         );
@@ -102,7 +102,29 @@ describe('a reload loses nothing', () => {
         expect(save).toHaveBeenCalledWith({
             details: { firstName: 'Noortje' },
             key,
+            owner: 'cus_1',
         });
+    });
+});
+
+describe('what somebody typed', () => {
+    it('is not shown to or saved for the next customer', async () => {
+        openPage().type({ firstName: 'Noortje' });
+        expect(readDraft('cus_2')).toEqual({});
+        expect(readDraft(null)).toEqual({});
+        await openPage('cus_2').saveNow();
+        expect(save).not.toHaveBeenCalled();
+        expect(readDraft('cus_1')).toEqual({ firstName: 'Noortje' });
+    });
+
+    it('stays for a guest who signs in', () => {
+        openPage(null).type({ firstName: 'Noortje' });
+        expect(readDraft('cus_1')).toEqual({ firstName: 'Noortje' });
+    });
+
+    it('from before the owner was kept is that of a guest', () => {
+        kept.set('mino-checkout-draft', '{"note":"Zonder ui"}');
+        expect(readDraft('cus_1')).toEqual({ note: 'Zonder ui' });
     });
 });
 
@@ -134,7 +156,7 @@ describe('DetailsSaver', () => {
         expect(save.mock.calls[1]?.[0].details).toEqual({
             note: 'Zonder ui en tomaat',
         });
-        expect(readDraft()).toEqual({});
+        expect(readDraft('cus_1')).toEqual({});
     });
 
     it('asks again with the same key when no answer came', async () => {
@@ -175,7 +197,7 @@ describe('DetailsSaver', () => {
         expect(save.mock.calls[0]?.[0].details).toEqual({
             firstName: 'Noortje',
         });
-        expect(readDraft()).toEqual({ note });
+        expect(readDraft('cus_1')).toEqual({ note });
     });
 
     it('is empty after the order', () => {
@@ -196,7 +218,7 @@ describe('from the press on the order button', () => {
         await vi.advanceTimersByTimeAsync(REST_MS);
         expect(await page.saveNow()).toBeNull();
         expect(save).not.toHaveBeenCalled();
-        expect(readDraft()).toEqual({});
+        expect(readDraft('cus_1')).toEqual({});
     });
 
     it('works again after a refusal', async () => {

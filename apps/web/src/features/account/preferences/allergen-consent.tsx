@@ -1,6 +1,7 @@
 'use client';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { SaveAllergensInput } from '@minomarkt/shared/shapes/own-dishes';
 import { useLocale, useTranslations } from 'next-intl';
@@ -9,6 +10,7 @@ import { useId, useState, useTransition } from 'react';
 import { MessageType, showMessage } from '~/components/messages';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardFooter, CardTitle } from '~/components/ui/card';
+import { usePageOwner } from '~/features/account/frame/page-owner';
 import { submitAllergens } from '~/features/account/server/actions';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
@@ -27,15 +29,20 @@ function focusPageTitle(): void {
 
 interface AllergenConsentProps {
     readonly allergens: readonly Term[];
+    readonly customerId: Id;
 }
 
-export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
+export function AllergenConsentCard({
+    allergens,
+    customerId,
+}: AllergenConsentProps) {
     const id = useId();
     const t = useTranslations('account.allergens');
     const locale = useLocale();
     const refusalText = useAllergenFault();
     const router = useRouter();
     const { keepAllergens } = useVisitor();
+    const pageOwner = usePageOwner();
     const [isAnswered, setIsAnswered] = useState(false);
     const [isSending, startSending] = useTransition();
     const title = t('questionTitle');
@@ -56,7 +63,9 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
             return;
         }
         startSending(async () => {
-            const saved = await answerInTime(() => submitAllergens(wish));
+            const saved = await answerInTime(() =>
+                submitAllergens(wish, customerId),
+            );
             if (typeof saved === 'string' || isProblem(saved)) {
                 showMessage({
                     kind: MessageType.Error,
@@ -76,7 +85,7 @@ export function AllergenConsentCard({ allergens }: AllergenConsentProps) {
         });
     }
 
-    if (isAnswered) {
+    if (isAnswered || pageOwner !== customerId) {
         return null;
     }
 

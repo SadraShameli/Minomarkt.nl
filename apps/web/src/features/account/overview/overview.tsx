@@ -42,7 +42,8 @@ export async function Overview({
         lists.saved,
         getTranslations('account.overview'),
     ]);
-    const { emailConfirmed, lastOrders, ordersToClaim, points } = account;
+    const { customerId, emailConfirmed, lastOrders, ordersToClaim, points } =
+        account;
     const around = await aroundCustomer(settings);
     const hasOrders = lastOrders.length > 0;
 
@@ -86,6 +87,7 @@ export async function Overview({
                 {(!emailConfirmed || (ordersToClaim ?? 0) > 0) && (
                     <PartMessages parts={['account']}>
                         <ClaimOrders
+                            customerId={customerId}
                             focusAfter={GREETING}
                             isConfirmed={emailConfirmed}
                         />

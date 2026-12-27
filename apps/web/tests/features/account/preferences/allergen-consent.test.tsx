@@ -4,6 +4,7 @@ import { AllergenConsent } from '@minomarkt/shared/values/people';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PageOf } from '~/features/account/frame/page-owner';
 import { AllergenConsentCard } from '~/features/account/preferences/allergen-consent';
 
 const { keepAllergens, refresh, showMessage, submitAllergens } = vi.hoisted(
@@ -39,11 +40,16 @@ function allergen(id: string, name: string) {
 
 const ALLERGENS = [allergen('one', 'Noten'), allergen('two', 'Melk')];
 
-function show(): void {
+function show(owner = 'cus_1'): void {
     render(
         <main>
             <h1>Hallo</h1>
-            <AllergenConsentCard allergens={ALLERGENS} />
+            <PageOf customerId={owner}>
+                <AllergenConsentCard
+                    allergens={ALLERGENS}
+                    customerId="cus_1"
+                />
+            </PageOf>
         </main>,
     );
 }
@@ -61,6 +67,11 @@ describe('the question about allergens that moved', () => {
         show();
         expect(screen.getByText(/Noten, Melk/)).toBeDefined();
         expect(submitAllergens).not.toHaveBeenCalled();
+    });
+
+    it('shows them on no page of somebody else', () => {
+        show('cus_2');
+        expect(screen.queryByRole('region')).toBeNull();
     });
 
     it('keeps them with the text that was shown', async () => {
@@ -89,9 +100,10 @@ describe('the question about allergens that moved', () => {
         show();
         press('Nee, verwijder ze');
         await waitFor(() => expect(keepAllergens).toHaveBeenCalledWith([]));
-        expect(submitAllergens).toHaveBeenCalledExactlyOnceWith({
-            consent: false,
-        });
+        expect(submitAllergens).toHaveBeenCalledExactlyOnceWith(
+            { consent: false },
+            'cus_1',
+        );
         expect(showMessage).toHaveBeenCalledWith({
             kind: 'success',
             text: 'Je allergenen zijn verwijderd. We waarschuwen je niet meer.',

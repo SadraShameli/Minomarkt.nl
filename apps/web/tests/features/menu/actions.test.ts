@@ -3,16 +3,29 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { AllergenConsent } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { readVisitorLists } from '~/features/menu/actions';
+import { readVisitorLists, submitSavedDish } from '~/features/menu/actions';
 
-const { readOwnAllergens, readSavedDishes, readSession } = vi.hoisted(() => ({
+const {
+    readCustomer,
+    readOwnAllergens,
+    readSavedDishes,
+    readSession,
+    saveDish,
+} = vi.hoisted(() => ({
+    readCustomer: vi.fn(),
     readOwnAllergens: vi.fn(),
     readSavedDishes: vi.fn(),
     readSession: vi.fn(),
+    saveDish: vi.fn(),
 }));
 
 vi.mock('~/server/session', () => ({ readSession }));
-vi.mock('~/server/shop', () => ({ readOwnAllergens, readSavedDishes }));
+vi.mock('~/server/shop', () => ({
+    readCustomer,
+    readOwnAllergens,
+    readSavedDishes,
+    saveDish,
+}));
 
 const GLUTEN = {
     address: 'gluten',
@@ -25,6 +38,7 @@ const GLUTEN = {
 
 beforeEach(() => {
     readSession.mockResolvedValue('token');
+    readCustomer.mockResolvedValue({ customer: { id: 'cus_1' } });
     readSavedDishes.mockResolvedValue({ dishIds: ['pizza'] });
     readOwnAllergens.mockResolvedValue({
         allergens: [GLUTEN],
@@ -46,6 +60,7 @@ it('asks Medusa nothing for a guest', async () => {
 it('gives both lists, also while consent is still to be asked', async () => {
     await expect(readVisitorLists()).resolves.toEqual({
         allergens: [GLUTEN],
+        customerId: 'cus_1',
         savedDishIds: ['pizza'],
     });
 });
@@ -62,6 +77,25 @@ it('gives one list when the other has no answer', async () => {
     readSavedDishes.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
     await expect(readVisitorLists()).resolves.toEqual({
         allergens: [GLUTEN],
+        customerId: 'cus_1',
         savedDishIds: null,
     });
+});
+
+it('does not guess whose lists they are', async () => {
+    readCustomer.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
+    await expect(readVisitorLists()).resolves.toMatchObject({
+        customerId: null,
+    });
+});
+
+it('saves a dish only for the customer of the page', async () => {
+    const wish = { dishId: 'pizza', position: null, saved: true };
+    saveDish.mockResolvedValue({ dishIds: ['pizza'] });
+    await expect(submitSavedDish(wish, 'cus_2')).resolves.toMatchObject({
+        code: ProblemCode.ChangedMeanwhile,
+    });
+    expect(saveDish).not.toHaveBeenCalled();
+    await submitSavedDish(wish, 'cus_1');
+    expect(saveDish).toHaveBeenCalledExactlyOnceWith(wish);
 });

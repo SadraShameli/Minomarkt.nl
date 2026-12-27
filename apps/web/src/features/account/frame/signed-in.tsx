@@ -14,6 +14,7 @@ import { readSession } from '~/server/session';
 import { readSettings } from '~/server/shop';
 
 import { AccountOutOfReach } from './faults';
+import { PageOf } from './page-owner';
 import { SessionWatch } from './session-watch';
 
 export interface KnownCustomer {
@@ -56,12 +57,12 @@ export async function SignedIn({
     return isProblem(account) || isProblem(settings) ? (
         <AccountOutOfReach address={address} />
     ) : (
-        <>
+        <PageOf customerId={account.customerId}>
             <SessionWatch
                 customerId={account.customerId}
                 text={t('sessionEnded')}
             />
             {children({ account, settings })}
-        </>
+        </PageOf>
     );
 }

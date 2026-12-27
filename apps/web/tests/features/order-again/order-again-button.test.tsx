@@ -51,13 +51,14 @@ it('uses the same key again when no answer came', async () => {
 });
 
 it('stays on the page while it is unknown what happened', async () => {
-    submitOrderAgain.mockResolvedValue(false);
+    const text = 'Er ging iets mis. Probeer het opnieuw.';
+    submitOrderAgain.mockResolvedValue(text);
     render(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
     fireEvent.click(screen.getByRole('button'));
     await waitFor(() =>
         expect(showMessage).toHaveBeenCalledExactlyOnceWith({
             kind: 'error',
-            text: 'Er ging iets mis. Probeer het opnieuw.',
+            text,
         }),
     );
     expect(assign).not.toHaveBeenCalled();

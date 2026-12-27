@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     passMessages: vi.fn(),
     orderAgain: vi.fn(),
     readCartOfVisitor: vi.fn(),
+    readCustomer: vi.fn(),
     readMenu: vi.fn(),
     set: vi.fn(),
 }));
@@ -23,12 +24,16 @@ vi.mock('~/components/messages/pass-messages', () => ({
 }));
 vi.mock('~/features/cart/server/cart-calls', () => mocks);
 vi.mock('~/features/cart/server/cart-cookie', () => mocks);
+vi.mock('~/server/session', () => ({
+    readSession: () => Promise.resolve('invented-token'),
+}));
 vi.mock('~/server/shop', () => mocks);
 
 const ASKED = {
     fromLink: true,
     key: 'invented-key',
     order: { key: 'order-key', number: '1042' },
+    owner: null,
 };
 const DONE = {
     again: {
@@ -126,7 +131,18 @@ it.each([null, { id: 'cart_old' }])(
             code: ProblemCode.Busy,
             values: {},
         });
-        expect(await submitOrderAgain(ASKED)).toBe(false);
+        expect(await submitOrderAgain(ASKED)).toBe(
+            'Er ging iets mis. Probeer het opnieuw.',
+        );
         expect(mocks.passMessages).not.toHaveBeenCalled();
     },
 );
+
+it('adds nothing to the cart of another customer', async () => {
+    mocks.readCustomer.mockResolvedValue({ customer: { id: 'cus_1' } });
+    expect(await submitOrderAgain({ ...ASKED, owner: 'cus_2' })).toBe(
+        'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.',
+    );
+    expect(mocks.orderAgain).not.toHaveBeenCalled();
+    expect(mocks.passMessages).not.toHaveBeenCalled();
+});

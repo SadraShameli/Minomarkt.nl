@@ -45,7 +45,13 @@ const MILK = term('milk', 'Melk');
 const GLUTEN = term('gluten', 'Gluten');
 
 function show(own: OwnAllergens): void {
-    render(<AllergenSettings allergens={[GLUTEN, MILK]} own={own} />);
+    render(
+        <AllergenSettings
+            allergens={[GLUTEN, MILK]}
+            customerId="cus_1"
+            own={own}
+        />,
+    );
 }
 
 function isChecked(name: string): boolean {
@@ -87,11 +93,14 @@ it('saves after a yes, with the text that was shown', async () => {
     );
     fireEvent.click(screen.getByText('Melk'));
     await press('Allergenen opslaan');
-    expect(submitAllergens).toHaveBeenCalledExactlyOnceWith({
-        allergenIds: ['milk'],
-        consent: true,
-        consentText: account.allergens.consent,
-    });
+    expect(submitAllergens).toHaveBeenCalledExactlyOnceWith(
+        {
+            allergenIds: ['milk'],
+            consent: true,
+            consentText: account.allergens.consent,
+        },
+        'cus_1',
+    );
     expect(keepAllergens).toHaveBeenCalledWith([MILK]);
     expect(
         screen.queryByRole('checkbox', { name: account.allergens.consent }),
@@ -105,7 +114,7 @@ it('withdraws at once and says so', async () => {
     });
     show({ allergens: [MILK], consent: AllergenConsent.Given });
     await press('Toestemming intrekken');
-    expect(submitAllergens).toHaveBeenCalledWith({ consent: false });
+    expect(submitAllergens).toHaveBeenCalledWith({ consent: false }, 'cus_1');
     expect(keepAllergens).toHaveBeenCalledWith([]);
     expect(showMessage).toHaveBeenCalledWith({
         kind: 'success',
@@ -126,4 +135,18 @@ it('keeps the warnings when the shop refuses', async () => {
     await press('Toestemming intrekken');
     expect(keepAllergens).not.toHaveBeenCalled();
     expect(isChecked('Melk')).toBe(true);
+});
+
+it('says that somebody else is signed in', async () => {
+    submitAllergens.mockResolvedValue({
+        code: ProblemCode.ChangedMeanwhile,
+        values: {},
+    });
+    show({ allergens: [MILK], consent: AllergenConsent.Given });
+    await press('Allergenen opslaan');
+    expect(showMessage).toHaveBeenCalledExactlyOnceWith({
+        kind: 'error',
+        text: 'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.',
+    });
+    expect(keepAllergens).not.toHaveBeenCalled();
 });

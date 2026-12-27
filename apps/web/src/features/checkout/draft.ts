@@ -1,5 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { ActionKey } from '@minomarkt/shared/shapes/basics';
+import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { CartDetails, ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
@@ -28,17 +28,23 @@ const Draft = z.partial(
 );
 export type Draft = z.infer<typeof Draft>;
 
+const KeptDraft = z.extend(Draft, {
+    owner: z._default(z.nullable(z.string()), null),
+});
+
 interface SentDetails {
     readonly details: CartDetails;
     readonly key: ActionKey;
+    readonly owner: Id | null;
 }
 
-interface Attempt extends SentDetails {
+interface Attempt extends Omit<SentDetails, 'owner'> {
     readonly typed: Draft;
 }
 
 interface SaverOptions {
     readonly onSaved: (kept: KeptCart) => void;
+    readonly owner: Id | null;
     readonly save: (sent: SentDetails) => Promise<CartAnswer>;
 }
 
@@ -47,23 +53,27 @@ const NO_ANSWER: CartAnswer = {
     problem: { code: ProblemCode.Busy, values: {} },
 };
 
-export function readDraft(): Draft {
+export function readDraft(reader: Id | null): Draft {
     try {
-        const draft: unknown = JSON.parse(
-            window.sessionStorage.getItem(DRAFT) ?? '{}',
+        const kept = KeptDraft.parse(
+            JSON.parse(window.sessionStorage.getItem(DRAFT) ?? '{}'),
         );
-        return Draft.safeParse(draft).data ?? {};
+        const { owner, ...draft } = kept;
+        return owner === null || owner === reader ? draft : {};
     } catch {
         return {};
     }
 }
 
-function writeDraft(draft: Draft): void {
+function writeDraft(draft: Draft, owner: Id | null): void {
     try {
         if (Object.keys(draft).length === 0) {
             window.sessionStorage.removeItem(DRAFT);
         } else {
-            window.sessionStorage.setItem(DRAFT, JSON.stringify(draft));
+            window.sessionStorage.setItem(
+                DRAFT,
+                JSON.stringify({ ...draft, owner }),
+            );
         }
     } catch (error) {
         console.warn('The browser keeps no draft of the checkout', error);
@@ -71,7 +81,7 @@ function writeDraft(draft: Draft): void {
 }
 
 export function forgetDraft(): void {
-    writeDraft({});
+    writeDraft({}, null);
 }
 
 export function newestDetails(cart: CartView, draft: Draft) {
@@ -118,7 +128,7 @@ function sendable(waiting: Draft): Draft {
 }
 
 export class DetailsSaver {
-    private waiting = readDraft();
+    private waiting: Draft;
 
     private unanswered: Attempt | null = null;
 
@@ -128,7 +138,9 @@ export class DetailsSaver {
 
     private isClosed = false;
 
-    public constructor(private readonly options: SaverOptions) {}
+    public constructor(private readonly options: SaverOptions) {
+        this.waiting = readDraft(options.owner);
+    }
 
     public close(): void {
         clearTimeout(this.timer);
@@ -144,7 +156,7 @@ export class DetailsSaver {
             return;
         }
         this.waiting = { ...this.waiting, ...changes };
-        writeDraft(this.waiting);
+        writeDraft(this.waiting, this.options.owner);
     }
 
     public choose(changes: Draft): void {
@@ -185,7 +197,7 @@ export class DetailsSaver {
             }
             this.unanswered = null;
             this.waiting = withoutSaved(this.waiting, attempt.typed);
-            writeDraft(this.waiting);
+            writeDraft(this.waiting, this.options.owner);
             if (kept) {
                 this.options.onSaved(kept);
             }
@@ -209,8 +221,8 @@ export class DetailsSaver {
 
     private async send({ details, key }: Attempt): Promise<CartAnswer> {
         for (let tries = 1; ; tries += 1) {
-            const answer = await this.options
-                .save({ details, key })
+            const { owner, save } = this.options;
+            const answer = await save({ details, key, owner })
                 .catch(() => NO_ANSWER);
             const isUnknown = answer.problem?.code === ProblemCode.Busy;
             if (!isUnknown || tries === MOST_TRIES) {

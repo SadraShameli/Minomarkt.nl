@@ -6,6 +6,7 @@ import { translatorIn } from './translator-in';
 
 export function shopWordsIn(locale: Locale): ShopWords {
     return {
+        account: translatorIn(locale, 'problems.account'),
         common: translatorIn(locale, 'common'),
         faults: translatorIn(locale, 'faults'),
         locale,

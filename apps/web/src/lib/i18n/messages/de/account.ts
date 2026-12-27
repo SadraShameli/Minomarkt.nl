@@ -127,6 +127,8 @@ export const account: Translated<typeof source> = {
         title: 'Konto',
     },
     frame: {
+        alreadySignedOut:
+            'Du warst hier schon abgemeldet. Jetzt ist ein anderes Konto angemeldet.',
         everything: 'Alles',
         kind: 'Art',
         navigation: {

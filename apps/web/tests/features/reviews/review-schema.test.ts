@@ -15,6 +15,7 @@ import {
 const TEXTS = {
     fault: translatorIn('nl', 'faults')('general'),
     invalidEmail: translatorIn('nl', 'common')('invalidEmail'),
+    otherCustomer: translatorIn('nl', 'problems.account')('otherCustomer'),
     t: translatorIn('nl', 'dish.reviews'),
 };
 

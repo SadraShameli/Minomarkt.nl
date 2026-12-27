@@ -2,6 +2,7 @@
 
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
@@ -20,11 +21,16 @@ import { useRouter } from '~/lib/i18n/navigation';
 import { claimedText } from './claim-text';
 
 interface ClaimOrdersProps {
+    readonly customerId: Id;
     readonly focusAfter: string;
     readonly isConfirmed: boolean;
 }
 
-export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
+export function ClaimOrders({
+    customerId,
+    focusAfter,
+    isConfirmed,
+}: ClaimOrdersProps) {
     const t = useTranslations('account');
     const followRefusal = useRefusal();
     const router = useRouter();
@@ -36,7 +42,9 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
     const claim = async (): Promise<void> => {
         key.current ??= crypto.randomUUID();
         const attempt = { key: key.current };
-        const answer = await answerInTime(() => submitClaim(attempt));
+        const answer = await answerInTime(() =>
+            submitClaim(attempt, customerId),
+        );
         if (typeof answer === 'string') {
             showFault(answer);
             return;

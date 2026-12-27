@@ -135,6 +135,22 @@ describe('CartProvider', () => {
         expect(cart.isWaiting).toBe(false);
     });
 
+    it('says whose page it stands on, until that page is left', async () => {
+        await open(1);
+        actions.submitWish.mockResolvedValue(kept(1));
+        const leave = cart.store.standOnPageOf('cus_1');
+        const spend = async () => {
+            act(() => {
+                void cart.store.change({ kind: 'set_points', points: 0 });
+            });
+            await pass(JOIN_MS);
+            return actions.submitWish.mock.lastCall?.[0].owner;
+        };
+        expect(await spend()).toBe('cus_1');
+        leave();
+        expect(await spend()).toBeNull();
+    });
+
     it('counts the dishes in packages for the limits', async () => {
         setCookie('4.4');
         actions.askCart.mockResolvedValueOnce({

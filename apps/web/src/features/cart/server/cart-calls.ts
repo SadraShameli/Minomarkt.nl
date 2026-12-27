@@ -6,6 +6,7 @@ import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 
+import { refusalForOther } from '~/features/account/server/own';
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import {
     keepCartLonger,
@@ -37,6 +38,11 @@ export interface CartCall {
     readonly keepsOrder?: boolean;
     readonly makesCart?: boolean;
     readonly send: (cartId: Id, moved: MovedIds) => ShopAnswer<CartView>;
+}
+
+interface NotForThem {
+    readonly kept: undefined;
+    readonly problem: ShopProblem;
 }
 
 interface OrderConsent {
@@ -184,6 +190,13 @@ async function changeInNewCart({ key, send }: CartCall): Promise<CartAnswer> {
     return isProblem(answer)
         ? refusedAt(visitor, answer)
         : keptAnswer(visitor, answer);
+}
+
+export async function refuseOther(
+    owner: Id | null,
+): Promise<NotForThem | null> {
+    const refusal = await refusalForOther(owner);
+    return refusal && { kept: undefined, problem: refusal };
 }
 
 export async function changeCart(call: CartCall): Promise<CartAnswer> {
