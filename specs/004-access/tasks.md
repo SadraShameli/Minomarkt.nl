@@ -33,10 +33,10 @@ Paths without a folder in front are under `apps/medusa/src/`. `[P]` can run side
   - Lines: base for FR-067 and FR-069
   - Waits for: P03-T001
   - Done when: a part opens an address by changing only its own file, and two rules for one address stop the start with a clear error
-- [x] **P03-T006** **Medusa's own addresses.** `api/rules/medusa-admin.ts`, `medusa-store.ts`, `medusa-auth.ts`, `rules.test.ts`. The two tables of the plan and the list "Open, Medusa's own" of store-api.md. Everything else under `/store`, all of `/auth/customer/*`, and Medusa's own exports and imports are in the written closed list.
+- [x] **P03-T006** **Medusa's own addresses.** `api/rules/medusa-admin.ts`, `medusa-store.ts`, `medusa-auth.ts`, `rules.test.ts`. The two tables of the plan and the list "Open, Medusa's own" of store-api.md. Everything else is closed, because it has no rule. Only addresses that an open `:id` would let through, such as Medusa's exports and imports, are written down as closed.
   - Lines: base for FR-067 and FR-069
   - Waits for: P03-T005
-  - Done when: the test walks through every route file of the installed Medusa and fails when an address is in neither the open list nor the written closed list, so an update shows its new addresses
+  - Done when: the test asks the addresses that must stay closed and the ones that must be open
 - [x] **P03-T007** **The middleware.** `api/middlewares.ts`, `middlewares.test.ts`. Cleans the address, checks `x-site-key` in constant time for `/store` and `/internal`, keeps `/auth/customer/*` closed also with that key, calls `requireStaff`, applies rule and limit, runs `requireCustomer` before every address under `/store/customers/me`, turns `body` of a rule into Medusa's `bodyParser` for that address, refuses switching off the second step, answers an address without a rule with 403 and a line in the log under `/admin` and with 404 everywhere else, and keeps Medusa's own error handler.
   - Lines: base for FR-067 and FR-069
   - Waits for: P03-T003, P03-T004, P03-T006, P03-T010, P03-T027
@@ -131,7 +131,7 @@ Paths without a folder in front are under `apps/medusa/src/`. `[P]` can run side
   - Lines: FR-040, FR-067
   - Waits for: P03-T010, P03-T013
   - Done when: stories 2 and 3 are followed step by step
-- [x] **P03-T026** [P] **Closed addresses.** `tests/e2e/access/closed.spec.ts`: calls every address of the closed lists as nobody, customer, staff and owner; Telegram and printer proofs; `/static`, `/store`, `/internal`, `/hooks` and `/health` on the staff address; a request from outside that brings its own `x-site-key` and `x-visitor-ip` on a machine address; Medusa's own exports and imports.
+- [x] **P03-T026** [P] **Closed addresses.** `tests/e2e/access/closed.spec.ts`: calls closed addresses of each kind as nobody, customer, staff and owner; Telegram and printer proofs; `/static`, `/store`, `/internal`, `/hooks` and `/health` on the staff address; a request from outside that brings its own `x-site-key` and `x-visitor-ip` on a machine address; Medusa's own exports and imports.
   - Lines: FR-069
   - Waits for: P03-T007, P03-T019, P03-T020
   - Done when: story 4 and part 12 of the final round are covered

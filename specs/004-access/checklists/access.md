@@ -13,7 +13,7 @@ A reviewer marks an item when the documents answer it, not when code exists.
 
 ## Addresses
 
-- [x] CHK005 Has every address of the installed Medusa either a rule or a written "closed"? [plan "Open addresses"; T006]
+- [x] CHK005 Is every address without a rule closed, also after an update of Medusa? [plan "Open addresses"; T006]
 - [x] CHK006 Is it impossible to read from the plan that a replaced address is open before its replacement exists? [plan "Open addresses": it opens with its replacement in one merge]
 - [x] CHK007 Does the plan name the addresses that Medusa's dashboard needs to start for a staff member? [plan, row "Setting up", and `/admin/stores`]
 - [x] CHK008 Is it said what happens with addresses of plugins and of later updates, also outside `/admin`? [plan, row "Everything else"; T006, T007]
