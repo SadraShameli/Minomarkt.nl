@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 
@@ -37,15 +39,25 @@ export async function chooseBefore(
     context: BrowserContext,
     { marketing, statistics }: Kinds,
 ): Promise<void> {
-    const kinds = [
+    const now = new Date().toISOString();
+    const categories = [
+        'functional',
         ...(statistics ? ['statistics'] : []),
         ...(marketing ? ['marketing'] : []),
     ];
     await context.addCookies([
         {
-            name: 'mino_consent',
+            name: 'mino_cookies',
             url: readSetting('SITE_ADDRESS'),
-            value: ['1', ...kinds].join('.'),
+            value: encodeURIComponent(
+                JSON.stringify({
+                    categories,
+                    consentId: randomUUID(),
+                    consentTimestamp: now,
+                    lastConsentTimestamp: now,
+                    revision: 1,
+                }),
+            ),
         },
     ]);
 }

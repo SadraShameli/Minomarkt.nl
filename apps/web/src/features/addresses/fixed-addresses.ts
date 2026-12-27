@@ -37,7 +37,6 @@ const SHOP_ADDRESSES: readonly ShopAddress[] = [
     { path: '/voorbeeld' },
     { path: '/voorraadmelding' },
     { path: '/winkelmail' },
-    { isInBook: true, isWithoutSlash: true, path: '/wp-json' },
     { path: '/zoeken' },
 ];
 

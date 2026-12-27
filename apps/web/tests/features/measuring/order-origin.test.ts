@@ -1,4 +1,5 @@
 import { OrderSource } from '@minomarkt/shared/values/order';
+import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -19,8 +20,8 @@ vi.mock('~/features/consent/consent', () => ({
 }));
 
 const SITE = 'https://shop.example.test';
-const YES = 'mino_consent=1.statistics';
-const NO = 'mino_consent=1';
+const YES = choiceCookie(['statistics']);
+const NO = choiceCookie([]);
 
 const jar = new Map<string, string>();
 const written: string[] = [];

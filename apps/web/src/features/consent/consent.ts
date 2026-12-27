@@ -23,9 +23,6 @@ import {
     MAP_ALLOWED,
     MAP_COOKIE,
     NOTHING_CHOSEN,
-    OLD_CHOICE_COOKIE,
-    readCookie,
-    readOldChoice,
     runsUntilRefused,
 } from './choice';
 import {
@@ -37,7 +34,6 @@ import { writeCookie } from './write-cookie';
 
 const DAYS_KEPT = 365;
 const SECONDS_KEPT = DAYS_KEPT * 24 * 60 * 60;
-const COOKIES_OF_TOOL_BEFORE = /^cmplz_/;
 const LANGUAGE = 'nl';
 const ASKED_KINDS: readonly AskedKind[] = [
     ConsentKind.Statistics,
@@ -94,14 +90,6 @@ function runLibrary(): void {
         mode: 'opt-out',
         revision: CHOICE_REVISION,
     });
-}
-
-function takeOverOldChoice(): void {
-    const old = readOldChoice(document.cookie);
-    if (readCookie(document.cookie, CHOICE_COOKIE) === null && old) {
-        acceptCategory(allowedKinds(old));
-    }
-    eraseCookies(OLD_CHOICE_COOKIE);
 }
 
 function isBlockedStorage(error: unknown): boolean {
@@ -185,7 +173,6 @@ export function startConsent(): void {
     }
     isStarted = true;
     runLibrary();
-    takeOverOldChoice();
     if (!runsUntilRefused(ConsentKind.Statistics)) {
         connectMeasure(null);
     }
@@ -200,7 +187,7 @@ export function saveChoice(choice: Choice): void {
     }
     acceptCategory(allowedKinds(choice));
     const consent = consentOf(choice, false);
-    eraseCookies([MAP_COOKIE, COOKIES_OF_TOOL_BEFORE]);
+    eraseCookies(MAP_COOKIE);
     keep(consent);
     clearRefused(consent);
     tellChange();

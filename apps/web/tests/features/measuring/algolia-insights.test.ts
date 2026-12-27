@@ -1,3 +1,4 @@
+import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -18,8 +19,8 @@ vi.mock('~/features/consent/consent', () => ({
     },
 }));
 
-const YES = 'mino_consent=1.statistics';
-const NO = 'mino_consent=1.marketing';
+const YES = choiceCookie(['statistics']);
+const NO = choiceCookie(['marketing']);
 const TOKEN = 'anonymous-invented-visitor';
 const SITE = 'https://shop.example.test';
 
@@ -75,7 +76,7 @@ describe('whether Algolia may measure', () => {
         expect(algoliaMeasuring(true)?.visitorToken).toBe(first);
     });
 
-    it('keeps a token of the old shop', () => {
+    it('keeps the token of an earlier visit', () => {
         visit('/', YES, `_ALGOLIA=${TOKEN}`);
         expect(algoliaMeasuring(true)?.visitorToken).toBe(TOKEN);
     });

@@ -1,4 +1,5 @@
 import { ShopMode } from '@minomarkt/shared/mode';
+import { choiceCookie } from '@minomarkt/web/tests/cookies';
 import {
     getRewrittenUrl,
     unstable_doesMiddlewareMatch,
@@ -259,20 +260,17 @@ describe('which scripts may run', () => {
     });
 
     it.each([
-        ['1', ONLY_MOLLIE],
-        ['1.statistics', NO_COOKIES],
-    ])('follows the cookie choice %s', async (choice, wanted) => {
-        const { policy } = await askPolicy(
-            '/afrekenen/',
-            `mino_consent=${choice}`,
-        );
+        [[], ONLY_MOLLIE],
+        [['statistics'] as const, NO_COOKIES],
+    ])('follows the cookie choice %j', async (kinds, wanted) => {
+        const { policy } = await askPolicy('/afrekenen/', choiceCookie(kinds));
         expect(policy).toBe(wanted);
     });
 
     it('lets ads in only after a yes to marketing', async () => {
         const withAds = await askPolicy(
             '/afrekenen/',
-            'mino_consent=1.marketing',
+            choiceCookie(['marketing']),
         );
         expect(withAds.policy).toContain('https://www.googleadservices.com');
         expect(withAds.policy).toContain('https://td.doubleclick.net');
@@ -285,7 +283,7 @@ describe('which scripts may run', () => {
         async (path) => {
             const { policy } = await askPolicy(
                 path,
-                'mino_consent=1.statistics.marketing',
+                choiceCookie(['statistics', 'marketing']),
             );
             expect(policy).toBe(ONLY_MOLLIE);
         },

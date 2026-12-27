@@ -2,9 +2,6 @@ export interface EarlySettings {
     readonly choiceCookie: string;
     readonly choiceRevision: number;
     readonly measurementId: string;
-    readonly oldChoiceCookie: string;
-    readonly oldChoiceSeparator: string;
-    readonly oldChoiceVersion: string;
     readonly privateParameters: readonly string[];
     readonly privatePaths: readonly string[];
 }
@@ -56,11 +53,7 @@ function startEarly(settings: EarlySettings): void {
     const readKinds = (): readonly unknown[] | null => {
         const saved = readCookie(settings.choiceCookie);
         if (saved === null) {
-            const [version, ...kinds] =
-                readCookie(settings.oldChoiceCookie)?.split(
-                    settings.oldChoiceSeparator,
-                ) ?? [];
-            return version === settings.oldChoiceVersion ? kinds : null;
+            return null;
         }
         try {
             const choice: unknown = JSON.parse(decodeURIComponent(saved));
