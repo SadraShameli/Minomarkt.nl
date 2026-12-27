@@ -135,6 +135,7 @@ export async function AboutView({ page, searchParams }: ViewProps) {
                 photo={
                     opening.photo && (
                         <OpeningPhoto
+                            className="object-[43%_50%]!"
                             photo={opening.photo}
                             title={opening.title}
                         />

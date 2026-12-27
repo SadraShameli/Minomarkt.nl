@@ -36,7 +36,7 @@ export function HalfPagePhoto({
         >
             <Photo
                 boxShape={HALF_PAGE_SHAPE}
-                className="object-(--photo-focus)"
+                className="object-(--photo-focus,50%_50%)!"
                 photo={photo}
                 sizes={HALF_PAGE_SIZES}
             />

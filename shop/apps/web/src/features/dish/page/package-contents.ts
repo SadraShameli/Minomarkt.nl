@@ -196,9 +196,8 @@ export function drawnDishes(
     }));
 }
 
-export function sentencesOf({
+export function textAfterContents({
     description,
-}: Pick<Package, 'description'>): { first: string; rest: string } {
-    const [first = '', ...rest] = description.trim().split(SENTENCE_END);
-    return { first, rest: rest.join(' ') };
+}: Pick<Package, 'description'>): string {
+    return description.trim().split(SENTENCE_END).slice(1).join(' ');
 }

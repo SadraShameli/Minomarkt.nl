@@ -39,7 +39,12 @@ export function ArticleText({
             >
                 <Contents sections={sections} />
                 <PageText
-                    className={cn(TEXT, !hasContents && 'typeset-columns')}
+                    className={cn(
+                        TEXT,
+                        hasContents
+                            ? 'max-desktop:mt-[23px]'
+                            : 'typeset-columns',
+                    )}
                     entersByPart
                     page={{ ...page, ...marked }}
                     searchParams={searchParams}
