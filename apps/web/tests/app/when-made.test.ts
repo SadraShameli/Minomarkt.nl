@@ -32,7 +32,7 @@ describe('when a page is made', () => {
             'searchParams',
             'describeContentPage(',
         ],
-        ['(site)/account/page.tsx', 'searchParams', 'readPage('],
+        ['(site)/account/(overview)/page.tsx', 'searchParams', 'readPage('],
         ['(site)/voorraadmelding/page.tsx', 'searchParams', 'readSettings('],
     ])('is known in %s before it asks for data', (file, question, reading) => {
         const [, body = ''] = sourceOf(file).split(/export (?:default )?async/);
