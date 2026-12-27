@@ -51,7 +51,6 @@ import {
     KIND_EXPLANATIONS,
     KIND_TITLES,
     NOTICE_TEXTS,
-    progressText,
 } from './texts';
 import { isWindowOpen, usePlace } from './use-place';
 
