@@ -26,10 +26,13 @@ interface Raised {
     readonly values: Readonly<Record<string, unknown>>;
 }
 
-const { raised, state } = vi.hoisted(() => ({
-    raised: [] as Raised[],
-    state: { settings: {} },
-}));
+const { raised, state } = vi.hoisted(() => {
+    const state: { settings: Record<string, unknown> } = { settings: {} };
+    return {
+        raised: [] as Raised[],
+        state,
+    };
+});
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/environment', () => ({

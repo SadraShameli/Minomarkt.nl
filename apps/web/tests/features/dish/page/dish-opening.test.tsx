@@ -14,7 +14,15 @@ import {
     within,
 } from '@testing-library/react';
 import type { ComponentProps } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    assert,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { mostPieces } from '~/features/dish/page/direct-order';
 import { DishOpening, isLongOpening } from '~/features/dish/page/dish-opening';
@@ -92,7 +100,8 @@ describe('the opening of a dish', () => {
     it('lets the amount change every price', () => {
         show();
         const [more] = screen.getAllByRole('button', { name: 'Verhogen' });
-        fireEvent.click(more!);
+        assert(more);
+        fireEvent.click(more);
         expect(pageText()).toContain('€5,00 incl. €0,30 statiegeld');
         const bar = screen.getByRole('group', { name: 'Cola' });
         expect(within(bar).getByText(/5,00/)).toBeDefined();
@@ -105,10 +114,12 @@ describe('the opening of a dish', () => {
         show();
         const [amount] = screen.getAllByRole('spinbutton');
         const [order] = screen.getAllByRole('button', { name: /Bestellen/ });
-        fireEvent.change(amount!, { target: { value: '3' } });
-        fireEvent.blur(amount!);
+        assert(amount);
+        assert(order);
+        fireEvent.change(amount, { target: { value: '3' } });
+        fireEvent.blur(amount);
         await act(async () => {
-            fireEvent.click(order!);
+            fireEvent.click(order);
         });
         expect(addDish).toHaveBeenCalledExactlyOnceWith({
             choices: [],
@@ -120,7 +131,8 @@ describe('the opening of a dish', () => {
     it('sends dish and amount with the form itself', () => {
         show();
         const form = document.querySelector('form');
-        const sent = new FormData(form!);
+        assert(form);
+        const sent = new FormData(form);
         expect(Object.fromEntries(sent)).toEqual({
             dishId: 'Cola',
             pieces: '1',

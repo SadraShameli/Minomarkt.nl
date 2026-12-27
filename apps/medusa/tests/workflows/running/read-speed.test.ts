@@ -9,13 +9,19 @@ import {
     valueAt,
 } from '~/workflows/running/read-speed';
 
-const { environment, settings } = vi.hoisted(() => ({
-    environment: {
+const { environment, settings } = vi.hoisted(() => {
+    const environment: {
+        SENTRY_ORGANIZATION?: string;
+        SENTRY_READ_KEY?: string;
+    } = {
         SENTRY_ORGANIZATION: 'invented',
         SENTRY_READ_KEY: 'invented-word',
-    },
-    settings: { serverDsn: 'https://a@o1.ingest.de.sentry.io/2' },
-}));
+    };
+    return {
+        environment,
+        settings: { serverDsn: 'https://a@o1.ingest.de.sentry.io/2' },
+    };
+});
 
 vi.mock('~/environment', () => ({
     readEnvironment: () => environment,

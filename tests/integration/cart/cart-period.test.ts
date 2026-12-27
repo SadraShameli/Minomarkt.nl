@@ -69,7 +69,7 @@ describe('how long a cart lives', () => {
         const id = await accountsOf(shop).makeAccount(newAddress());
         const visitor = await filledCart();
         await visitor.signIn(id);
-        await visitor.join(',');
+        await visitor.joinCarts();
         expect(await hoursLeft(visitor)).toBe(168);
         await cleanUpAfter(visitor, 160);
         const elsewhere = await Visitor.withCart(shop, id);

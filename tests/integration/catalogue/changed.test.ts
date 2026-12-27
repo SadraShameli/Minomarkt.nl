@@ -1,4 +1,3 @@
-import type { SubscriberArgs } from '@medusajs/framework';
 import { Modules } from '@medusajs/framework/utils';
 import {
     createPriceListsWorkflow,

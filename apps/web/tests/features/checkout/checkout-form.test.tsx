@@ -24,13 +24,16 @@ import { EXAMPLE_CART } from './example-cart';
 import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
 
 const { lostCoupons, replaceMessages, saveDetails, snapshot, submitOrder } =
-    vi.hoisted(() => ({
-        lostCoupons: vi.fn(),
-        replaceMessages: vi.fn(),
-        saveDetails: vi.fn(),
-        snapshot: { current: {} },
-        submitOrder: vi.fn(),
-    }));
+    vi.hoisted(() => {
+        const snapshot: { current: Record<string, unknown> } = { current: {} };
+        return {
+            lostCoupons: vi.fn(),
+            replaceMessages: vi.fn(),
+            saveDetails: vi.fn(),
+            snapshot,
+            submitOrder: vi.fn(),
+        };
+    });
 
 vi.mock('~/features/cart', () => ({
     lostCoupons,

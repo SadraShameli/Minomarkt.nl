@@ -1,17 +1,20 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
-import { type SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import { readSiteSettings } from '~/workflows/settings/read/site-settings';
 
-const { readKey, readSearchList, saved } = vi.hoisted(() => ({
-    readKey: vi.fn(),
-    readSearchList: vi.fn(),
-    saved: {},
-}));
+const { readKey, readSearchList, saved } = vi.hoisted(() => {
+    const saved: Record<string, Record<string, unknown>> = {};
+    return {
+        readKey: vi.fn(),
+        readSearchList: vi.fn(),
+        saved,
+    };
+});
 
 vi.mock('~/modules/system/settings/read', () => ({
     readKey,

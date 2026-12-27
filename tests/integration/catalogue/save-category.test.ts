@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { SubscriberArgs } from '@medusajs/framework';
 import type { ProductCategoryDTO } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import {

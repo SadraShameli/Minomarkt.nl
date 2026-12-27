@@ -39,10 +39,13 @@ const NOON = new Date('2027-01-09T12:00:00Z');
 const SHOP = 'http://127.0.0.1:1';
 const JANUARY = { from: '2027-01-01', to: '2027-01-31' };
 
-const { place, readKey } = vi.hoisted(() => ({
-    place: {},
-    readKey: vi.fn(),
-}));
+const { place, readKey } = vi.hoisted(() => {
+    const place: { MOLLIE_API_ENDPOINT?: string } = {};
+    return {
+        place,
+        readKey: vi.fn(),
+    };
+});
 
 vi.mock('~/environment', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: SHOP, ...place }),

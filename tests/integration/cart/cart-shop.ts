@@ -337,7 +337,7 @@ export class Visitor {
         });
     }
 
-    public async join(): Promise<CartView> {
+    public async joinCarts(): Promise<CartView> {
         const { body } = await this.post(`/${this.cartId}/join`, {});
         const answer = CartAnswer.parse(body);
         this.cartId = answer.cartId;

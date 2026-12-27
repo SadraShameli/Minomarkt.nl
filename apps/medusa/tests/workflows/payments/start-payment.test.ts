@@ -27,10 +27,13 @@ import { ORDER, pretendPayments, WANTED } from './pretend-payments.ts';
 const MINUTE = 60_000;
 const SHOP = 'http://127.0.0.1:1';
 
-const { place, readKey } = vi.hoisted(() => ({
-    place: {},
-    readKey: vi.fn(),
-}));
+const { place, readKey } = vi.hoisted(() => {
+    const place: { MOLLIE_API_ENDPOINT?: string } = {};
+    return {
+        place,
+        readKey: vi.fn(),
+    };
+});
 
 vi.mock('~/workflows/orders/whole-order', () => ({
     withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),

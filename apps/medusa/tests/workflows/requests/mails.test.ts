@@ -4,10 +4,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { giveBackMails, planMails } from '~/workflows/requests/mails';
 
-const { counts, state } = vi.hoisted(() => ({
-    counts: new Map<string, number>(),
-    state: { isSilent: false, kinds: {} },
-}));
+const { counts, state } = vi.hoisted(() => {
+    const state: { isSilent: boolean; kinds: Record<string, boolean> } = {
+        isSilent: false,
+        kinds: {},
+    };
+    return {
+        counts: new Map<string, number>(),
+        state,
+    };
+});
 
 vi.mock('~/api/limits/count', () => ({
     countAttempt: async (name: LimitName, subject: string) => {

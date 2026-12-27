@@ -201,7 +201,10 @@ function Choices({
                         value === ''
                             ? activeOnes.length === 0
                             : activeOnes.includes(value);
-                    const shared = {
+                    const shared: Pick<
+                        ComponentProps<'a'>,
+                        'aria-current' | 'children' | 'className'
+                    > = {
                         'aria-current': isActive || undefined,
                         className: cn(
                             CHOICE,

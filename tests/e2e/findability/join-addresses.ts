@@ -44,12 +44,12 @@ const PRINTED_CODES = fileURLToPath(
 const LIST = fileURLToPath(new URL('addresses.json', import.meta.url));
 
 const ANY_SITE = 'https://shop.example.test';
-const CAMPAIGN = /^utm_/;
+const CAMPAIGN = 'utm_';
 const SECRET = /key=|token|@|%40/i;
 const NOT_PUBLIC =
     /^\/(?:account|admin|afmelden|afrekenen|api|bestelling-ontvangen|cart|internal|mijn-gegevens|staff|voorraadmelding|winkelmail|wp-admin|wp-json)(?:\/|$)/;
 const LONG_NUMBER = /\d{4,}/;
-const PHOTO = /^\/wp-content\/uploads\//;
+const PHOTOS = '/wp-content/uploads/';
 const AREA_PAGE = /^\/afhalen\/[^/]+\/$/;
 const REDIRECT_ROW = /^\| `(\/[^`]+)` \| `(\/[^`]+)` \|$/gm;
 
@@ -61,7 +61,7 @@ export const RedirectTable = {
 export type RedirectTable = (typeof RedirectTable)[keyof typeof RedirectTable];
 
 const LOCATION = /<loc>([^<]+)<\/loc>/g;
-const SITEMAP = /\.xml$/;
+const SITEMAP = '.xml';
 
 const LINKS = ['/', '/contact/', '/menu/', '/menu-tv/', '/welkom/'] as const;
 
@@ -74,14 +74,14 @@ export function publicAddress(text: string): string | null {
         throw new Error('An address with a key or a person is in the list.');
     }
     const { pathname, searchParams } = new URL(text, ANY_SITE);
-    if (pathname.startsWith('/wp-content/uploads/')) {
+    if (pathname.startsWith(PHOTOS)) {
         return null;
     }
     if (NOT_PUBLIC.test(pathname) || LONG_NUMBER.test(pathname)) {
         throw new Error(`${pathname} is not a public page.`);
     }
     const campaign = new URLSearchParams(
-        [...searchParams].filter(([name]) => name.startsWith('utm_')),
+        [...searchParams].filter(([name]) => name.startsWith(CAMPAIGN)),
     ).toString();
     return campaign === '' ? pathname : `${pathname}?${campaign}`;
 }
@@ -182,11 +182,11 @@ async function readSitemap(site: string, address: string): Promise<string[]> {
     const locations = locationsIn(await answer.text());
     const below = await Promise.all(
         locations
-            .filter((location) => location.endsWith('.xml'))
+            .filter((location) => location.endsWith(SITEMAP))
             .map((location) => readSitemap(site, location)),
     );
     return [
-        ...locations.filter((location) => !location.endsWith('.xml')),
+        ...locations.filter((location) => !location.endsWith(SITEMAP)),
         ...below.flat(),
     ];
 }

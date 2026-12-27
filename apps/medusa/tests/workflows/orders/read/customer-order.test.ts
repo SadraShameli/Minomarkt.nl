@@ -21,11 +21,14 @@ import { POINTS_MODULE } from '~/modules/points/index';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
-const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(() => ({
-    money: { current: {} },
-    readRefusalToTakeAgain: vi.fn(),
-    refusalOfWelcome: vi.fn(),
-}));
+const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(() => {
+    const money: { current: Record<string, unknown> } = { current: {} };
+    return {
+        money,
+        readRefusalToTakeAgain: vi.fn(),
+        refusalOfWelcome: vi.fn(),
+    };
+});
 
 vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: SettingGroup) => Settings[group].parse({}),

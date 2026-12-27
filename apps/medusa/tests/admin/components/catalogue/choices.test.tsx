@@ -18,7 +18,10 @@ interface ComboboxDouble {
     readonly value: string | string[];
 }
 
-const combobox = vi.hoisted(() => ({ props: null }));
+const combobox = vi.hoisted(() => {
+    const shown: { props: unknown } = { props: null };
+    return shown;
+});
 
 vi.mock('@medusajs/dashboard/components', () => ({
     Combobox: (props: unknown) => {

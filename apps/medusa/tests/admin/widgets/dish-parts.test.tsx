@@ -2,7 +2,7 @@ import type { AdminProduct } from '@medusajs/framework/types';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ComponentType } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import DishExtras from '~/admin/widgets/dish-extras';
 import DishGoogle from '~/admin/widgets/dish-google';
@@ -175,7 +175,8 @@ describe('the photos of a dish', () => {
         const asked = show(DishPhotos);
         expect(await screen.findByText('Verzonnen soep')).toBeDefined();
         const [, second] = screen.getAllByRole('button', { name: 'order.up' });
-        fireEvent.click(second!);
+        assert(second);
+        fireEvent.click(second);
         expect(await savedBy(asked)).toMatchObject({
             change: { photos: [{ photo_id: '2' }, { photo_id: '1' }] },
             version: 'version_1',
@@ -211,10 +212,11 @@ describe('the terms of a dish', () => {
 describe('the extras of a dish', () => {
     it('save another order', async () => {
         const asked = show(DishExtras);
-        const buttons = await screen.findAllByRole('button', {
+        const [first] = await screen.findAllByRole('button', {
             name: 'order.down',
         });
-        fireEvent.click(buttons[0]!);
+        assert(first);
+        fireEvent.click(first);
         expect(await savedBy(asked)).toEqual({
             change: { details: { extras: ['prod_3', 'prod_2'] } },
             version: 'version_1',

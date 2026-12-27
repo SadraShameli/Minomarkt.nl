@@ -32,11 +32,14 @@ interface Block {
     updated_at: Date;
 }
 
-const { raise, send, state } = vi.hoisted(() => ({
-    raise: vi.fn<(options: { input: unknown }) => Promise<void>>(),
-    send: vi.fn<(options: { input: unknown }) => Promise<void>>(),
-    state: { settings: {} },
-}));
+const { raise, send, state } = vi.hoisted(() => {
+    const state: { settings: Record<string, unknown> } = { settings: {} };
+    return {
+        raise: vi.fn<(options: { input: unknown }) => Promise<void>>(),
+        send: vi.fn<(options: { input: unknown }) => Promise<void>>(),
+        state,
+    };
+});
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock('~/environment', () => ({

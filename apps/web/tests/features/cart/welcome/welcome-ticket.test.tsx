@@ -8,10 +8,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Offer } from '~/features/cart/welcome/welcome-state';
 import { WelcomeTicket } from '~/features/cart/welcome/welcome-ticket';
 
-const { hasOrderedBefore, page } = vi.hoisted(() => ({
-    hasOrderedBefore: vi.fn(),
-    page: { cart: null, isSignedIn: false },
-}));
+const { hasOrderedBefore, page } = vi.hoisted(() => {
+    const page: { cart: CartView | null; isSignedIn: boolean } = {
+        cart: null,
+        isSignedIn: false,
+    };
+    return {
+        hasOrderedBefore: vi.fn(),
+        page,
+    };
+});
 
 vi.mock('~/features/cart/cart-provider', () => ({
     useCart: () => ({ cart: page.cart }),

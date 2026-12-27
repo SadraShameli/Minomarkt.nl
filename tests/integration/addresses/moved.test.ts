@@ -4,7 +4,6 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { text } from 'node:stream/consumers';
 
-import type { SubscriberArgs } from '@medusajs/framework';
 import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import {
     updateProductCategoriesWorkflow,
