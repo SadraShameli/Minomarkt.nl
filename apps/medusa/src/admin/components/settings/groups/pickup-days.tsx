@@ -11,6 +11,7 @@ import {
     type ConfirmedAction,
     useConfirmedAction,
 } from '~/admin/components/access/use-confirmed-action';
+import { NotRead } from '~/admin/components/not-read';
 import { DaysAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
@@ -134,10 +135,11 @@ export function PickupDays() {
     const { isRunning, run } = useConfirmedAction();
     const { t } = useTranslation('settings');
     const client = useQueryClient();
-    const { data, isError } = useQuery({
+    const known = useQuery({
         queryFn: () => readFromShop(ORDER_ADDRESSES.days, DaysAnswer),
         queryKey: ORDER_KEYS.days,
     });
+    const { data } = known;
 
     async function act(action: ConfirmedAction): Promise<boolean> {
         const { isDone } = await run(action);
@@ -199,8 +201,10 @@ export function PickupDays() {
             <Text className="text-ui-fg-subtle" size="small">
                 {t('notices.pickup.days')}
             </Text>
-            {isError && <Text>{t('notices.pickup.failed')}</Text>}
-            {data?.planned.length === 0 && <Text>{t('notices.pickup.noDays')}</Text>}
+            {known.isError && <NotRead query={known} />}
+            {data?.planned.length === 0 && (
+                <Text>{t('notices.pickup.noDays')}</Text>
+            )}
             <ul className="flex flex-col gap-y-3">
                 {data?.planned.map((planned) => (
                     <DayRow

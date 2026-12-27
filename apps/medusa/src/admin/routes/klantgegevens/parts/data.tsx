@@ -12,7 +12,8 @@ import { useQuery } from '@tanstack/react-query';
 import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Fault, Line } from '~/admin/components/customers/block';
+import { Line } from '~/admin/components/customers/block';
+import { NotRead } from '~/admin/components/not-read';
 import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 import {
@@ -198,19 +199,20 @@ function FoundData({
 
 function usePersonData(contact: string) {
     const [leaveOut, setLeaveOut] = useState<readonly string[]>([]);
-    const { data, isError, isFetching, refetch } = useQuery({
+    const query = useQuery({
         enabled: contact !== '',
         gcTime: 0,
         placeholderData: (last) => (contact === '' ? undefined : last),
         queryFn: () => readPreview(contact, leaveOut),
         queryKey: [...CUSTOMERS_KEY, 'data', contact, ...leaveOut],
     });
-    return { data, isError, isFetching, leaveOut, refetch, setLeaveOut };
+    return { leaveOut, query, setLeaveOut };
 }
 
 function PersonData({ contact, found, onDone }: PersonDataProps) {
     const { t } = useTranslation('customers');
-    const { data, isError, leaveOut, refetch, setLeaveOut } = found;
+    const { leaveOut, query, setLeaveOut } = found;
+    const { data } = query;
     const preview =
         contact !== '' && data && !data.isWrong ? data.preview : null;
     const isNothing =
@@ -220,7 +222,9 @@ function PersonData({ contact, found, onDone }: PersonDataProps) {
     return (
         <>
             <div aria-live="polite">
-                {isError && <Fault onRetry={() => void refetch()} />}
+                {query.isError && (
+                    <NotRead className="px-6 py-4" query={query} />
+                )}
                 {contact !== '' && data?.isWrong && (
                     <Line>{t('data.wrong')}</Line>
                 )}

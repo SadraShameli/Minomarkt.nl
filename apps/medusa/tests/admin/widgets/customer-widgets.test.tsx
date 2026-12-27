@@ -99,7 +99,7 @@ describe.each([
 ])('the block with %s', (_, Widget, empty) => {
     it('waits, and then shows that it is empty', async () => {
         show(Widget, found());
-        expect(screen.getByText('loading')).toBeTruthy();
+        expect(screen.getByText('reading.wait')).toBeTruthy();
         expect(await screen.findByText(empty)).toBeTruthy();
     });
 

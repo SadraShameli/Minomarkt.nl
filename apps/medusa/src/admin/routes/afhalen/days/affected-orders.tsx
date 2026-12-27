@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
+import { NotRead } from '~/admin/components/not-read';
 import { StateBadge } from '~/admin/components/orders/state-badge';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { actionsFor, OrderAction } from '~/admin/lib/orders/actions-per-state';
@@ -127,7 +128,7 @@ export function AffectedOrders({
     onOpen,
 }: BoardTabProps & { readonly day: Day }) {
     const { t } = useTranslation('orders');
-    const { data, isError, refetch } = useQuery({
+    const query = useQuery({
         queryFn: (context) =>
             readFromShop(
                 ORDER_ADDRESSES.day(day),
@@ -138,23 +139,9 @@ export function AffectedOrders({
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
+    const { data } = query;
     if (data === undefined) {
-        return isError ? (
-            <div role="alert">
-                <Text size="small">{t('faults.list')}</Text>
-                <Button
-                    onClick={() => void refetch()}
-                    size="small"
-                    variant="transparent"
-                >
-                    {t('faults.retry')}
-                </Button>
-            </div>
-        ) : (
-            <Text role="status" size="small">
-                {t('board.wait')}
-            </Text>
-        );
+        return <NotRead query={query} />;
     }
     const { toTell } = data;
     return (

@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import type { DishPriceHistory } from '~/workflows/catalogue/offer-shapes';
 
 import { usePriceHistory } from '../components/catalogue/offers.ts';
+import { NotRead } from '../components/not-read.tsx';
 import { momentText } from '../lib/moment-text.ts';
 
 const FIRST_SHOWN = 5;
@@ -75,7 +76,8 @@ export default function OfferHistory({
     data: { id },
 }: DetailWidgetProps<AdminPriceList>) {
     const { t } = useTranslation('catalogue');
-    const { data, isError } = usePriceHistory(id);
+    const query = usePriceHistory(id);
+    const { data } = query;
     return (
         <Container className="divide-y p-0">
             <div className="px-6 py-4">
@@ -85,9 +87,7 @@ export default function OfferHistory({
                 </Text>
             </div>
             {data === undefined && (
-                <Text className="px-6 py-4" size="small">
-                    {t(isError ? 'form.failed' : 'form.wait')}
-                </Text>
+                <NotRead className="px-6 py-4" query={query} />
             )}
             {data?.length === 0 && (
                 <Text className="px-6 py-4" size="small">

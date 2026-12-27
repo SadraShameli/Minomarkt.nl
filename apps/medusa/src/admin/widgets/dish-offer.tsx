@@ -39,6 +39,7 @@ import {
     useOffers,
     wrongOfferFields,
 } from '../components/catalogue/offers.ts';
+import { NotRead } from '../components/not-read.tsx';
 import { momentText } from '../lib/moment-text.ts';
 
 const OFFERS = '/admin/shop/offers';
@@ -264,7 +265,8 @@ function OfferRow({
 
 function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
     const { t } = useTranslation('catalogue');
-    const { data, isError, refetch } = useOffers({ dish: id });
+    const query = useOffers({ dish: id });
+    const { data } = query;
     const [openForm, setOpenForm] = useState<string | null>(null);
     const offers =
         data?.filter(({ state }) => state !== OfferState.Ended) ?? [];
@@ -292,17 +294,8 @@ function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
                         </Button>
                     )}
                 </div>
-                {isError && (
-                    <div className="flex flex-col items-start gap-y-4 px-6 py-4">
-                        <Text size="small">{t('form.failed')}</Text>
-                        <Button
-                            onClick={() => void refetch()}
-                            size="small"
-                            variant="secondary"
-                        >
-                            {t('dish.retry')}
-                        </Button>
-                    </div>
+                {query.isError && (
+                    <NotRead className="px-6 py-4" query={query} />
                 )}
                 {data !== undefined && offers.length === 0 && (
                     <Text className="text-ui-fg-subtle px-6 py-4" size="small">

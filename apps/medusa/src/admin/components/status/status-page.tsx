@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
 
+import { NotRead } from '../not-read.tsx';
 import { OldContent } from '../old-content.tsx';
 import { SystemActions } from '../settings/system-actions.tsx';
 import { Attention } from './attention.tsx';
@@ -37,11 +38,11 @@ function Failed({
 export function StatusPage() {
     const { t } = useTranslation('settings');
     const query = useShopStatus();
-    const { data, isError } = query;
+    const { data } = query;
     if (data === undefined) {
         return (
             <Container>
-                <Text>{t(isError ? 'status.unread' : 'form.wait')}</Text>
+                <NotRead query={query} />
             </Container>
         );
     }

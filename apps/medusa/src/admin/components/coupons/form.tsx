@@ -29,6 +29,7 @@ import { erasedText } from '~/workflows/customers/coupon-lines';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { useDishes } from '../catalogue/catalogue-client.ts';
+import { NotRead } from '../not-read.tsx';
 import { CALM_WHEN_WRONG, FieldFrame } from '../settings/field-frame.tsx';
 import {
     type CouponField,
@@ -232,22 +233,17 @@ function DishFields() {
     };
     if (asked.categories.isError || asked.dishes.isError) {
         return (
-            <div className="flex flex-col items-start gap-y-2">
-                <Text role="alert" size="small">
-                    {t('form.choicesFailed')}
-                </Text>
-                <Button
-                    onClick={() => {
-                        void asked.categories.refetch();
-                        void asked.dishes.refetch();
-                    }}
-                    size="small"
-                    type="button"
-                    variant="secondary"
-                >
-                    {t('retry')}
-                </Button>
-            </div>
+            <NotRead
+                failed={t('form.choicesFailed')}
+                query={{
+                    isError: true,
+                    refetch: () =>
+                        Promise.all([
+                            asked.categories.refetch(),
+                            asked.dishes.refetch(),
+                        ]),
+                }}
+            />
         );
     }
     const { data: categories = [] } = asked.categories;

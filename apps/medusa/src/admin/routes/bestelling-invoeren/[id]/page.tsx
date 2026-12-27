@@ -20,6 +20,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { NotRead } from '~/admin/components/not-read';
 import { ChangeCompare } from '~/admin/components/orders/change-compare';
 import { Choices } from '~/admin/components/orders/order-form/choices';
 import { Dishes, LineFrame } from '~/admin/components/orders/order-form/dishes';
@@ -355,24 +356,14 @@ function LoadedOrder({ orderId }: { readonly orderId: string }) {
     const menu = useMenu();
     const { t } = useTranslation('orders');
     if (order.data === undefined || menu.data === undefined) {
-        return order.isError || menu.isError ? (
-            <div role="alert">
-                <Text size="small">{t('faults.list')}</Text>
-                <Button
-                    onClick={() => {
-                        void order.refetch();
-                        void menu.refetch();
-                    }}
-                    size="small"
-                    variant="secondary"
-                >
-                    {t('faults.retry')}
-                </Button>
-            </div>
-        ) : (
-            <Text role="status" size="small">
-                {t('entry.loading')}
-            </Text>
+        return (
+            <NotRead
+                query={{
+                    isError: order.isError || menu.isError,
+                    refetch: () =>
+                        Promise.all([order.refetch(), menu.refetch()]),
+                }}
+            />
         );
     }
     const { id, number } = order.data;

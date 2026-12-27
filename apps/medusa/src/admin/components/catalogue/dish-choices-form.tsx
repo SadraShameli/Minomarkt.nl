@@ -9,6 +9,8 @@ import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice
 import type { DishGroupForOwner } from '~/workflows/catalogue/read/read-dish-choices';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
+import { NotRead } from '../not-read.tsx';
+
 import {
     dishAddress,
     type SaveOutcome,
@@ -70,7 +72,8 @@ function ChoiceGroups({
     const [added, setAdded] = useState<readonly DishGroupForOwner[]>([]);
     const [openId, setOpenId] = useState<string | null>(null);
     const [isAdding, setIsAdding] = useState(false);
-    const { data: listed = [], isError } = useChoiceGroups();
+    const choiceGroups = useChoiceGroups();
+    const { data: listed = [] } = choiceGroups;
     const groupIds = GroupIds.parse(value);
     const known = [...stored, ...added];
     const groups = groupIds.flatMap(
@@ -163,11 +166,7 @@ function ChoiceGroups({
                 placeholder={t('dishChoices.add')}
                 value=""
             />
-            {isError && (
-                <Text role="alert" size="small">
-                    {t('dishChoices.failed')}
-                </Text>
-            )}
+            {choiceGroups.isError && <NotRead query={choiceGroups} />}
             {opened && (
                 <ChoiceAnswers
                     group={opened}

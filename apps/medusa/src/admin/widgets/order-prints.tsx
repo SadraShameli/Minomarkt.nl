@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { mayPrint } from '~/modules/printing/job-machine';
 import type { PrintBoard } from '~/workflows/printing/read/board-shape';
 
+import { NotRead } from '../components/not-read.tsx';
 import { OldContent } from '../components/old-content.tsx';
 import { JobBadge } from '../components/printing/job-badge.tsx';
 import {
@@ -200,7 +201,6 @@ export default function OrderPrints({
     }
 
     const isReady = order.data !== undefined && prints !== undefined;
-    const hasFailed = !isReady && (order.isError || board.isError);
     return (
         <Container className="divide-y p-0">
             <div className="flex items-center justify-between gap-4 px-6 py-4">
@@ -210,22 +210,14 @@ export default function OrderPrints({
                 )}
             </div>
             <OldContent className="mx-6 my-4" query={board} />
-            {hasFailed && (
-                <div className="flex flex-col items-start gap-y-4 px-6 py-4">
-                    <Text size="small">{t('order.failed')}</Text>
-                    <Button
-                        onClick={() => void readAgain()}
-                        size="small"
-                        variant="secondary"
-                    >
-                        {t('order.retry')}
-                    </Button>
-                </div>
-            )}
-            {!isReady && !hasFailed && (
-                <Text className="px-6 py-4" size="small">
-                    {t('order.loading')}
-                </Text>
+            {!isReady && (
+                <NotRead
+                    className="px-6 py-4"
+                    query={{
+                        isError: order.isError || board.isError,
+                        refetch: readAgain,
+                    }}
+                />
             )}
             {isReady && (
                 <>

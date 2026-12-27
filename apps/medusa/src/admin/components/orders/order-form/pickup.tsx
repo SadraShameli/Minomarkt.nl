@@ -7,6 +7,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { readFromShop } from '~/admin/components/access/read-shop';
+import { NotRead } from '~/admin/components/not-read';
 import { DayAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
@@ -65,7 +66,7 @@ export function Pickup({ chosen, day, onChoose, onDay, orderId }: PickupProps) {
     const id = useId();
     const today = dayOf(new Date());
     const { t } = useTranslation('orders');
-    const { data, isError, isPending } = useQuery({
+    const asked = useQuery({
         enabled: day >= today,
         queryFn: () =>
             readFromShop(
@@ -76,6 +77,7 @@ export function Pickup({ chosen, day, onChoose, onDay, orderId }: PickupProps) {
             ),
         queryKey: [...ORDER_KEYS.day(day), orderId ?? 'new'],
     });
+    const { data } = asked;
     const times = data?.day.times ?? [];
     return (
         <>
@@ -91,16 +93,7 @@ export function Pickup({ chosen, day, onChoose, onDay, orderId }: PickupProps) {
                     value={day}
                 />
             </div>
-            {isPending && day >= today && (
-                <Text role="status" size="small">
-                    {t('move.wait')}
-                </Text>
-            )}
-            {isError && (
-                <Text role="alert" size="small">
-                    {t('faults.list')}
-                </Text>
-            )}
+            {data === undefined && day >= today && <NotRead query={asked} />}
             {data !== undefined && times.length === 0 && (
                 <Text size="small">
                     {t(data.day.closed ? 'move.closed' : 'empty.times')}

@@ -113,7 +113,7 @@ it.each([OfferCheck, OfferHistory])(
         showWithShop(<Widget data={LIST} />, () =>
             Response.json({}, { status: 500 }),
         );
-        expect(await screen.findByText('form.failed')).toBeDefined();
+        expect(await screen.findByText('reading.failed')).toBeDefined();
     },
 );
 

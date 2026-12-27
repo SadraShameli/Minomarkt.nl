@@ -1,14 +1,6 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
 import { Envelope } from '@medusajs/icons';
-import {
-    Badge,
-    Button,
-    Container,
-    Heading,
-    Select,
-    Tabs,
-    Text,
-} from '@medusajs/ui';
+import { Badge, Container, Heading, Select, Tabs } from '@medusajs/ui';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +8,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
 import { useStaff } from '~/admin/components/access/use-staff';
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { RequestView } from '~/workflows/requests/request-views';
@@ -116,12 +109,7 @@ export default function RequestsPage() {
             </Tabs>
             <OldContent className="mx-6 mb-4" query={query} />
             {isError && data === undefined ? (
-                <div className="flex flex-col items-start gap-y-4 px-6 py-4">
-                    <Text>{t('failed')}</Text>
-                    <Button onClick={() => void refetch()} variant="secondary">
-                        {t('retry')}
-                    </Button>
-                </div>
+                <NotRead className="px-6 py-4" query={query} />
             ) : (
                 <RequestsTable
                     filters={

@@ -12,8 +12,9 @@ import { useQuery } from '@tanstack/react-query';
 import { type SubmitEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Fault, Line } from '~/admin/components/customers/block';
+import { Line } from '~/admin/components/customers/block';
 import { dateText } from '~/admin/components/customers/texts';
+import { NotRead } from '~/admin/components/not-read';
 import {
     CUSTOMERS_KEY,
     findPeople,
@@ -77,12 +78,13 @@ function Result({
 export function PeopleSearch({ onOpen, onSearch, words }: PeopleSearchProps) {
     const { t } = useTranslation('customers');
     const [typed, setTyped] = useState(words);
-    const { data, isError, isFetching, refetch } = useQuery({
+    const people = useQuery({
         enabled: words !== '',
         gcTime: 0,
         queryFn: () => findPeople(words),
         queryKey: [...CUSTOMERS_KEY, 'find', words],
     });
+    const { data, isFetching, refetch } = people;
     const isTooShort = typed.trim().length < FEWEST_LETTERS;
 
     function search(event: SubmitEvent): void {
@@ -131,7 +133,9 @@ export function PeopleSearch({ onOpen, onSearch, words }: PeopleSearchProps) {
                 </Button>
             </form>
             <div aria-live="polite">
-                {isError && <Fault onRetry={() => void refetch()} />}
+                {people.isError && (
+                    <NotRead className="px-6 py-4" query={people} />
+                )}
                 {data?.length === 0 && <Line>{t('people.none')}</Line>}
                 {data && data.length > 0 && (
                     <ul className="divide-y">

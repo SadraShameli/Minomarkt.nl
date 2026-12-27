@@ -19,13 +19,6 @@ export interface AskedPart {
     readonly query: ReportQuery;
 }
 
-export const ReportFault = {
-    NotAllowed: 'notAllowed',
-    Failed: 'failed',
-} as const;
-
-export type ReportFault = (typeof ReportFault)[keyof typeof ReportFault];
-
 export function addressOf(
     address: ReportAddress,
     query: ReportQuery,
@@ -53,9 +46,9 @@ export function useReport({
     });
 }
 
-export function faultOf(error: Error): ReportFault {
-    return error instanceof RefusedReading &&
+export function isNotAllowed(error: unknown): boolean {
+    return (
+        error instanceof RefusedReading &&
         error.problem?.code === ProblemCode.NotAllowed
-        ? ReportFault.NotAllowed
-        : ReportFault.Failed;
+    );
 }

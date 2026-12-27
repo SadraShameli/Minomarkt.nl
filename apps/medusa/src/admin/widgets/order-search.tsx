@@ -9,7 +9,6 @@ import {
     Input,
     Label,
     Select,
-    Text,
     useDataTable,
 } from '@medusajs/ui';
 import { shortPickupText } from '@minomarkt/emails/lib/dutch';
@@ -23,6 +22,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 
 import { OwnerOnly } from '../components/access/owner-only.tsx';
 import { readFromShop, repeatOf } from '../components/access/read-shop.ts';
+import { NotRead } from '../components/not-read.tsx';
 import { OldContent } from '../components/old-content.tsx';
 import { SeveralOrders } from '../components/orders/several-orders.tsx';
 import { StateBadge } from '../components/orders/state-badge.tsx';
@@ -272,7 +272,7 @@ export default function OrderSearch() {
         refetchInterval: ({ state }) => askEveryMs(state.data),
         ...LIVE_QUERY,
     });
-    const { data, isError, isPending, refetch } = query;
+    const { data, isError, isPending } = query;
     const orders = data?.orders ?? [];
     const everyMs = askEveryMs(data);
     const selection = useSelection(orders);
@@ -341,19 +341,7 @@ export default function OrderSearch() {
             <Filters onChange={change} question={question} />
             <OldContent className="mx-6 mb-4" everyMs={everyMs} query={query} />
             {isError && data === undefined ? (
-                <div
-                    className="flex flex-col items-start gap-y-4 px-6 py-4"
-                    role="alert"
-                >
-                    <Text size="small">{t('faults.list')}</Text>
-                    <Button
-                        onClick={() => void refetch()}
-                        size="small"
-                        variant="secondary"
-                    >
-                        {t('faults.retry')}
-                    </Button>
-                </div>
+                <NotRead className="px-6 py-4" query={query} />
             ) : (
                 <DataTable instance={instance}>
                     <DataTable.Table

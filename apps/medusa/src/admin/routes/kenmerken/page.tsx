@@ -21,6 +21,7 @@ import {
 import { OrderList } from '~/admin/components/catalogue/order-list';
 import { SaveBar } from '~/admin/components/catalogue/save-bar';
 import { TermDrawer } from '~/admin/components/catalogue/term-form';
+import { NotRead } from '~/admin/components/not-read';
 import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
 
 const KINDS = Object.values(TermKind);
@@ -153,7 +154,8 @@ function Terms() {
     const [openId, setOpenId] = useState<string | null>(null);
     const [isAdding, setIsAdding] = useState(false);
     const { t } = useTranslation('catalogue');
-    const { data, isError } = useTerms();
+    const query = useTerms();
+    const { data } = query;
     const kind =
         KINDS.find((one) => one === question.get('soort')) ?? TermKind.Allergen;
     const terms = data?.filter((term) => term.kind === kind);
@@ -195,12 +197,7 @@ function Terms() {
                 </Tabs.List>
                 <Tabs.Content value={kind}>
                     {terms === undefined ? (
-                        <Text
-                            className="px-6 py-4"
-                            role={isError ? 'alert' : 'status'}
-                        >
-                            {t(isError ? 'terms.failed' : 'form.wait')}
-                        </Text>
+                        <NotRead className="px-6 py-4" query={query} />
                     ) : (
                         <TermList
                             key={kind}

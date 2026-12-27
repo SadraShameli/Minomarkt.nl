@@ -3,7 +3,7 @@ import type {
     AdminProductCategory,
     DetailWidgetProps,
 } from '@medusajs/framework/types';
-import { Button, Checkbox, Container, Label, Text } from '@medusajs/ui';
+import { Button, Checkbox, Container, Label } from '@medusajs/ui';
 import {
     CategoryKind,
     CategoryPlace,
@@ -30,6 +30,7 @@ import {
 } from '../components/catalogue/form-fields.tsx';
 import { FormSection } from '../components/catalogue/form-section.tsx';
 import { PhotoButton } from '../components/catalogue/photo-choice.tsx';
+import { NotRead } from '../components/not-read.tsx';
 
 const LONGEST_LINE = 255;
 
@@ -156,15 +157,16 @@ function CategoryForm({
     const address = `/admin/shop/categories/${id}` as const;
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
-    const { data, isError } = useQuery({
+    const query = useQuery({
         queryFn: () => readFromShop(address, Category),
         queryKey: [...CATALOGUE_KEY, 'category', id, name],
     });
+    const { data, isError } = query;
 
     if (isError) {
         return (
             <Container>
-                <Text role="alert">{t('form.failed')}</Text>
+                <NotRead query={query} />
             </Container>
         );
     }

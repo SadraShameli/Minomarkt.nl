@@ -24,6 +24,7 @@ import {
 
 import { askShop } from '../access/ask-shop.ts';
 import { readFromShop } from '../access/read-shop.ts';
+import { NotRead } from '../not-read.tsx';
 
 const CONNECT = '/admin/shop/google/connect';
 const CONNECTION_KEY = ['shop', 'google', 'connection'] as const;
@@ -156,14 +157,15 @@ function ConnectButton({
 
 export function GoogleConnection() {
     const { t } = useTranslation('google');
-    const { data: connection, isError } = useQuery({
+    const query = useQuery({
         queryFn: () => readFromShop(CONNECT, GoogleConnectionState),
         queryKey: CONNECTION_KEY,
     });
+    const { data: connection, isError } = query;
     if (isError) {
         return (
             <Container>
-                <Text role="status">{t('connection.failed')}</Text>
+                <NotRead query={query} />
             </Container>
         );
     }

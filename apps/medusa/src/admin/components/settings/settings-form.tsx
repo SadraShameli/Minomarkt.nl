@@ -13,6 +13,7 @@ import { momentText } from '~/admin/lib/moment-text';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { changedValues } from '../catalogue/changed-values.ts';
+import { NotRead } from '../not-read.tsx';
 import {
     addressOf,
     type LoadedSettings,
@@ -218,9 +219,8 @@ export function SettingsForm({
     children,
     group,
 }: SettingsFormProps) {
-    const { t } = useTranslation('settings');
     const client = useQueryClient();
-    const { data, dataUpdatedAt, isError, refetch } = useQuery({
+    const query = useQuery({
         gcTime: 0,
         queryFn: () => readSettings(group),
         queryKey: settingsKey(group),
@@ -228,15 +228,11 @@ export function SettingsForm({
         refetchOnWindowFocus: false,
         staleTime: Number.POSITIVE_INFINITY,
     });
+    const { data, dataUpdatedAt, refetch } = query;
     if (data === undefined) {
         return (
-            <Container className="flex flex-col items-start gap-y-4">
-                <Text>{t(isError ? 'form.failed' : 'form.wait')}</Text>
-                {isError && (
-                    <Button onClick={() => void refetch()} variant="secondary">
-                        {t('form.retry')}
-                    </Button>
-                )}
+            <Container>
+                <NotRead query={query} />
             </Container>
         );
     }

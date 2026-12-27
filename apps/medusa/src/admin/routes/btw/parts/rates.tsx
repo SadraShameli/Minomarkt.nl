@@ -19,6 +19,7 @@ import { z } from 'zod';
 
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { NotRead } from '~/admin/components/not-read';
 import { Choice } from '~/admin/components/reports/fields';
 import { REPORTS_KEY } from '~/admin/components/reports/read-report';
 import { shortDayText } from '~/workflows/reports/read/view';
@@ -171,10 +172,11 @@ function ChangeRate({ onDone }: { readonly onDone: () => Promise<unknown> }) {
 export function Rates() {
     const { t } = useTranslation('reports');
     const client = useQueryClient();
-    const { data, isError, isPending, refetch } = useQuery({
+    const query = useQuery({
         queryFn: async () => (await readFromShop(ADDRESS, StoredRates)).rates,
         queryKey: RATES_KEY,
     });
+    const { data } = query;
     return (
         <Container className="divide-y p-0">
             <div className="px-6 py-4">
@@ -183,22 +185,8 @@ export function Rates() {
                     {t('rates.hint')}
                 </Text>
             </div>
-            {isPending && (
-                <Text className="px-6 py-4" role="status" size="small">
-                    {t('loading')}
-                </Text>
-            )}
-            {isError && (
-                <div className="flex items-center gap-x-4 px-6 py-4">
-                    <Text size="small">{t('faults.failed')}</Text>
-                    <Button
-                        onClick={() => void refetch()}
-                        size="small"
-                        variant="secondary"
-                    >
-                        {t('retry')}
-                    </Button>
-                </div>
+            {data === undefined && (
+                <NotRead className="px-6 py-4" query={query} />
             )}
             {data && <RatesTable rates={data} />}
             {data && (

@@ -2,7 +2,6 @@ import {
     Button,
     Container,
     Heading,
-    InlineTip,
     Skeleton,
     Text,
     toast,
@@ -17,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 import { DayAnswer, DaysAnswer } from '~/admin/lib/orders/answers';
@@ -205,26 +205,11 @@ export function Days({ onOpen }: BoardTabProps) {
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
-    const { data, isError, refetch } = query;
+    const { data, isError } = query;
     return (
         <div className="flex flex-col gap-y-3">
             <OldContent query={query} />
-            {isError && data === undefined && (
-                <InlineTip
-                    label={t('refund.warning')}
-                    role="alert"
-                    variant="warning"
-                >
-                    {t('faults.list')}
-                    <Button
-                        onClick={() => void refetch()}
-                        size="small"
-                        variant="transparent"
-                    >
-                        {t('faults.retry')}
-                    </Button>
-                </InlineTip>
-            )}
+            {isError && data === undefined && <NotRead query={query} />}
             {data === undefined && !isError && (
                 <div aria-label={t('days.wait')} role="status">
                     <Skeleton className="h-40 w-full" />

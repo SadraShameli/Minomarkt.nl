@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { momentText } from '~/admin/lib/moment-text';
 
+import { NotRead } from '../not-read.tsx';
+
 import { Restored, useCatalogueSave, useVersions } from './catalogue-client.ts';
 
 const FIRST_SHOWN = 5;
@@ -16,7 +18,8 @@ export function VersionList({ productId }: VersionListProps) {
     const [isWhole, setIsWhole] = useState(false);
     const [gone, setGone] = useState<readonly string[]>([]);
     const { t } = useTranslation('catalogue');
-    const { data, isError } = useVersions(productId);
+    const versions = useVersions(productId);
+    const { data } = versions;
     const { isSaving, save } = useCatalogueSave();
     const newest = data?.[0]?.id ?? null;
 
@@ -64,9 +67,7 @@ export function VersionList({ productId }: VersionListProps) {
                 </div>
             )}
             {shown === undefined ? (
-                <Text className="px-6 py-4" size="small">
-                    {t(isError ? 'form.failed' : 'form.wait')}
-                </Text>
+                <NotRead className="px-6 py-4" query={versions} />
             ) : (
                 <ul className="divide-y">
                     {shown.map(({ fields, id, person, time }) => (

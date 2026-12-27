@@ -24,6 +24,7 @@ import { ASKS_AGAIN, LIVE_QUERY } from '../lib/fresh.ts';
 import { momentText } from '../lib/moment-text.ts';
 import { readFromShop } from './access/read-shop.ts';
 import { useConfirmedAction } from './access/use-confirmed-action.tsx';
+import { NotRead } from './not-read.tsx';
 import { OldContent } from './old-content.tsx';
 
 type Address = `/admin/shop/orders/${string}/messages`;
@@ -262,7 +263,7 @@ export function OrderMessages({ orderId }: { readonly orderId: string }) {
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
-    const { data: view, isError } = query;
+    const { data: view } = query;
 
     const panel = {
         address,
@@ -296,9 +297,7 @@ export function OrderMessages({ orderId }: { readonly orderId: string }) {
             {view ? (
                 <SentMessages sent={view.sent} />
             ) : (
-                <Text className="px-6 py-4">
-                    {t(isError ? 'failed' : 'wait')}
-                </Text>
+                <NotRead className="px-6 py-4" query={query} />
             )}
         </Container>
     );

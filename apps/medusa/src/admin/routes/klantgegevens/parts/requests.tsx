@@ -4,8 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Block, Fault, Line } from '~/admin/components/customers/block';
+import { Block, Line } from '~/admin/components/customers/block';
 import { Pages } from '~/admin/components/customers/pages';
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import {
     PRIVACY_KEY,
@@ -113,14 +114,13 @@ export function PrivacyRequests() {
                 : false,
         ...LIVE_QUERY,
     });
-    const { data, isPending, refetch } = query;
+    const { data } = query;
     const isWaiting =
         data?.requests.some(({ state }) => RUNNING.has(state)) ?? false;
     return (
         <Block title={t('data.requests.title')}>
-            {isPending && <Line>{t('loading')}</Line>}
-            {query.isError && data === undefined && (
-                <Fault onRetry={() => void refetch()} />
+            {data === undefined && (
+                <NotRead className="px-6 py-4" query={query} />
             )}
             <OldContent
                 className="mx-6 my-4"

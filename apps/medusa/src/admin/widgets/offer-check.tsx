@@ -14,6 +14,7 @@ import {
 } from '~/workflows/catalogue/offer-shapes';
 
 import { useOffers } from '../components/catalogue/offers.ts';
+import { NotRead } from '../components/not-read.tsx';
 
 const COLUMNS = ['dish', 'price', 'offer', 'saving', 'was'] as const;
 
@@ -85,7 +86,8 @@ export default function OfferCheck({
     data: { id },
 }: DetailWidgetProps<AdminPriceList>) {
     const { t } = useTranslation('catalogue');
-    const { data, isError } = useOffers({ list: id });
+    const query = useOffers({ list: id });
+    const { data } = query;
     return (
         <Container className="divide-y p-0">
             <div className="px-6 py-4">
@@ -95,9 +97,7 @@ export default function OfferCheck({
                 </Text>
             </div>
             {data === undefined ? (
-                <Text className="px-6 py-4" size="small">
-                    {t(isError ? 'form.failed' : 'form.wait')}
-                </Text>
+                <NotRead className="px-6 py-4" query={query} />
             ) : (
                 <Offers offers={data} />
             )}

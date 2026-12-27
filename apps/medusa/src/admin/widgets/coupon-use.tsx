@@ -15,6 +15,7 @@ import {
     type OpenedCoupon,
     useCoupon,
 } from '../components/coupons/read-coupons.ts';
+import { NotRead } from '../components/not-read.tsx';
 
 const PER_PAGE = 20;
 
@@ -55,15 +56,13 @@ function UseRow({
 function Uses({ id }: { readonly id: string }) {
     const { t } = useTranslation('coupons');
     const [page, setPage] = useState(1);
-    const { data: coupon, isError, refetch } = useCoupon(id, page);
+    const query = useCoupon(id, page);
+    const { data: coupon, isError } = query;
 
     if (isError) {
         return (
-            <Container className="flex flex-col items-start gap-y-4">
-                <Text>{t('failed')}</Text>
-                <Button onClick={() => void refetch()} variant="secondary">
-                    {t('retry')}
-                </Button>
+            <Container>
+                <NotRead query={query} />
             </Container>
         );
     }

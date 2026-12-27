@@ -8,6 +8,7 @@ import { z } from 'zod';
 import type { ChosenPhoto } from '~/workflows/catalogue/schemas';
 
 import { readFromShop } from '../access/read-shop.ts';
+import { NotRead } from '../not-read.tsx';
 import { labelIdOf } from '../settings/field-frame.tsx';
 import { useSiteAddress } from './catalogue-client.ts';
 import { OrderList } from './order-list.tsx';
@@ -36,12 +37,13 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
         ...(folder === ALL_FOLDERS ? {} : { folder }),
         ...(wanted === '' ? {} : { word: wanted }),
     }).toString();
-    const { data, isError } = useQuery({
+    const found = useQuery({
         placeholderData: keepPreviousData,
         queryFn: () =>
             readFromShop(`/admin/shop/photos?${question}`, FoundPhotos),
         queryKey: ['shop', 'photos', question],
     });
+    const { data } = found;
     return (
         <div className="flex flex-col gap-y-4">
             <Input
@@ -75,7 +77,7 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
                     ))}
                 </Select.Content>
             </Select>
-            {isError && <Text role="alert">{t('photos.failed')}</Text>}
+            {found.isError && <NotRead query={found} />}
             {data?.photos.length === 0 && <Text>{t('photos.none')}</Text>}
             <ul className="grid grid-cols-2 gap-3">
                 {data?.photos.map((photo) => (

@@ -26,6 +26,7 @@ import {
     readCoupons,
 } from '../components/coupons/read-coupons.ts';
 import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
+import { NotRead } from '../components/not-read.tsx';
 
 const ALL = 'all';
 const PER_PAGE = 20;
@@ -110,11 +111,12 @@ function Coupons() {
     const [question, setQuestion] = useSearchParams();
     const [isMaking, setIsMaking] = useState(false);
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
-    const { data, isError, isPending, refetch } = useQuery({
+    const query = useQuery({
         placeholderData: keepPreviousData,
         queryFn: () => readCoupons(question),
         queryKey: [...COUPONS_KEY, 'list', question.toString()],
     });
+    const { data, isError, isPending } = query;
 
     function change(name: 'page' | 'state' | 'words', value: string): void {
         const next = new URLSearchParams(question);
@@ -161,12 +163,7 @@ function Coupons() {
                 </Button>
             </div>
             {isError ? (
-                <div className="flex flex-col items-start gap-y-4 px-6 py-4">
-                    <Text>{t('failed')}</Text>
-                    <Button onClick={() => void refetch()} variant="secondary">
-                        {t('retry')}
-                    </Button>
-                </div>
+                <NotRead className="px-6 py-4" query={query} />
             ) : (
                 <DataTable instance={instance}>
                     <DataTable.Toolbar className="flex flex-col items-start justify-between gap-2 md:flex-row md:items-center">

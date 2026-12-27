@@ -1,5 +1,5 @@
 import type { AdminProduct } from '@medusajs/framework/types';
-import { Button, Container, Heading, Text } from '@medusajs/ui';
+import { Container, Heading } from '@medusajs/ui';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import type { ReactNode } from 'react';
 import type { FieldValues } from 'react-hook-form';
@@ -10,6 +10,7 @@ import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 import type { DishVersion } from '~/workflows/catalogue/version-shapes';
 
 import { OwnerOnly } from '../access/owner-only.tsx';
+import { NotRead } from '../not-read.tsx';
 import { dishAddress, useCatalogueSave, useDish } from './catalogue-client.ts';
 import { FormSection } from './form-section.tsx';
 
@@ -59,8 +60,8 @@ export function detailsOf({ dish }: DishForStaff): DishDetails {
 }
 
 function LoadedDish({ children, product: { id }, title }: DishWidgetProps) {
-    const { t } = useTranslation('catalogue');
-    const { data: dish, isError, refetch } = useDish(id);
+    const query = useDish(id);
+    const { data: dish } = query;
 
     if (dish !== undefined) {
         return children(dish);
@@ -68,18 +69,7 @@ function LoadedDish({ children, product: { id }, title }: DishWidgetProps) {
     return (
         <Container className="flex flex-col items-start gap-y-4">
             <Heading level="h2">{title}</Heading>
-            <Text className="text-ui-fg-subtle" role="status" size="small">
-                {t(isError ? 'form.failed' : 'form.wait')}
-            </Text>
-            {isError && (
-                <Button
-                    onClick={() => void refetch()}
-                    size="small"
-                    variant="secondary"
-                >
-                    {t('dish.retry')}
-                </Button>
-            )}
+            <NotRead query={query} />
         </Container>
     );
 }

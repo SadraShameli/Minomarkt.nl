@@ -16,10 +16,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
 import { readFromShop } from '~/admin/components/access/read-shop';
-import { Fault, Line, PersonBlock } from '~/admin/components/customers/block';
+import { Line, PersonBlock } from '~/admin/components/customers/block';
 import { Pages } from '~/admin/components/customers/pages';
 import { PointsTable } from '~/admin/components/customers/points-table';
 import { dayText } from '~/admin/components/customers/texts';
+import { NotRead } from '~/admin/components/not-read';
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 import { PointsFilter } from '~/workflows/customers/points-filter';
 
@@ -128,7 +129,7 @@ export default function PointsPage() {
             (one) => one === question.get('filter'),
         ) ?? PointsFilter.All;
     const page = Math.max(1, Math.trunc(Number(question.get('page')) || 1));
-    const { data, isError, isPending, refetch } = useQuery({
+    const query = useQuery({
         queryFn: () =>
             readFromShop(
                 `/admin/shop/points?filter=${filter}&page=${page}`,
@@ -136,6 +137,7 @@ export default function PointsPage() {
             ),
         queryKey: [...CUSTOMERS_KEY, 'balances', filter, page],
     });
+    const { data } = query;
 
     return (
         <Container className="divide-y p-0">
@@ -162,8 +164,9 @@ export default function PointsPage() {
                     ))}
                 </Tabs.List>
             </Tabs>
-            {isPending && <Line>{t('loading')}</Line>}
-            {isError && <Fault onRetry={() => void refetch()} />}
+            {data === undefined && (
+                <NotRead className="px-6 py-4" query={query} />
+            )}
             {data?.customers.length === 0 && <Line>{t('points.nobody')}</Line>}
             {data && data.customers.length > 0 && (
                 <>

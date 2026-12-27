@@ -1,3 +1,4 @@
+import { PickupSettings } from '@minomarkt/shared/settings/pickup';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -9,6 +10,16 @@ import {
     savedBody,
     showGroup,
 } from './show-group.tsx';
+
+const NO_DAYS = {
+    answers: {
+        '/admin/shop/pickup/days': {
+            days: [],
+            planned: [],
+            settings: PickupSettings.parse({}),
+        },
+    },
+};
 
 afterEach(() => {
     cleanup();
@@ -25,13 +36,13 @@ describe('pickup', () => {
         ['daysAhead', '31'],
         ['daysAhead', ''],
     ])('refuses %s of "%s"', async (field, value) => {
-        await showGroup(SettingGroup.Pickup);
+        await showGroup(SettingGroup.Pickup, NO_DAYS);
         fill(`fields.pickup.${field}.label`, value);
         await expectRefused();
     });
 
     it('saves the edges', async () => {
-        await showGroup(SettingGroup.Pickup);
+        await showGroup(SettingGroup.Pickup, NO_DAYS);
         fill('fields.pickup.slotMinutes.label', '240');
         fill('fields.pickup.daysAhead.label', '30');
         expect(await savedBody()).toMatchObject({

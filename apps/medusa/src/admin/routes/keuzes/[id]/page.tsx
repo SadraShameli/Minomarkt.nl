@@ -12,6 +12,7 @@ import {
     useChoiceGroup,
 } from '~/admin/components/catalogue/choice-group-client';
 import { ChoiceGroupForm } from '~/admin/components/catalogue/choice-group-form';
+import { NotRead } from '~/admin/components/not-read';
 import { OwnerPage } from '~/admin/components/settings/owner-page';
 import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 
@@ -67,7 +68,8 @@ function DishesOfGroup({ dishes }: Pick<ChoiceGroupForOwner, 'dishes'>) {
 function KnownGroup({ id }: { readonly id: string }) {
     const [isRemoving, setIsRemoving] = useState(false);
     const { t } = useTranslation('catalogue');
-    const { data: group, isError } = useChoiceGroup(id, !isRemoving);
+    const query = useChoiceGroup(id, !isRemoving);
+    const { data: group } = query;
     const { save } = useCatalogueSave();
     const navigate = useNavigate();
     const prompt = usePrompt();
@@ -99,9 +101,7 @@ function KnownGroup({ id }: { readonly id: string }) {
     if (group === undefined) {
         return (
             <Top title={t('groups.title')}>
-                <Text size="small">
-                    {t(isError ? 'form.failed' : 'form.wait')}
-                </Text>
+                <NotRead query={query} />
             </Top>
         );
     }

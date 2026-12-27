@@ -7,8 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
 import { readFromShop, repeatOf } from '~/admin/components/access/read-shop';
-import { Fault, Line } from '~/admin/components/customers/block';
+import { Line } from '~/admin/components/customers/block';
 import { Pages } from '~/admin/components/customers/pages';
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
 
@@ -77,7 +78,7 @@ export default function ReviewsPage() {
         ...ASKS_AGAIN,
         ...LIVE_QUERY,
     });
-    const { data, isError, isPending, refetch } = query;
+    const { data } = query;
 
     const refresh = (): Promise<unknown> =>
         client.invalidateQueries({ queryKey: REVIEWS_KEY });
@@ -143,9 +144,8 @@ export default function ReviewsPage() {
                     value={question.get('stars')}
                 />
             </div>
-            {isPending && <Line>{t('loading')}</Line>}
-            {isError && data === undefined && (
-                <Fault onRetry={() => void refetch()} />
+            {data === undefined && (
+                <NotRead className="px-6 py-4" query={query} />
             )}
             <OldContent className="mx-6 my-4" query={query} />
             {data?.reviews.length === 0 && <Line>{emptyText}</Line>}

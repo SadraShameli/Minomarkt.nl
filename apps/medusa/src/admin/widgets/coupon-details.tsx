@@ -26,6 +26,7 @@ import {
     useCoupon,
 } from '../components/coupons/read-coupons.ts';
 import { CouponStateBadge } from '../components/coupons/state-badge.tsx';
+import { NotRead } from '../components/not-read.tsx';
 
 const WELCOME_SETTINGS = '/settings/winkel/welcome';
 
@@ -141,15 +142,13 @@ function Actions({
 function Details({ id }: { readonly id: string }) {
     const { t } = useTranslation('coupons');
     const [isChanging, setIsChanging] = useState(false);
-    const { data: coupon, isError, refetch } = useCoupon(id);
+    const query = useCoupon(id);
+    const { data: coupon, isError } = query;
 
     if (isError) {
         return (
-            <Container className="flex flex-col items-start gap-y-4">
-                <Text>{t('failed')}</Text>
-                <Button onClick={() => void refetch()} variant="secondary">
-                    {t('retry')}
-                </Button>
+            <Container>
+                <NotRead query={query} />
             </Container>
         );
     }

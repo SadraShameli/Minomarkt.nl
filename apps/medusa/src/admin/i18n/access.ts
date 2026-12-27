@@ -16,6 +16,11 @@ export const access = {
         retry: 'Opnieuw proberen',
         text: 'Geen verbinding. Dit is van {{time}}.',
     },
+    reading: {
+        failed: 'Dit kan nu niet worden geladen. Probeer het zo nog eens.',
+        retry: 'Opnieuw proberen',
+        wait: 'Even geduld.',
+    },
     problems: {
         address_in_use: 'Dit e-mailadres is al in gebruik.',
         already_done: 'Dit is al gedaan.',

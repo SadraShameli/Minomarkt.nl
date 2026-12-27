@@ -23,18 +23,15 @@ import {
     SwitchField,
 } from '../components/catalogue/form-fields.tsx';
 import { FormSection } from '../components/catalogue/form-section.tsx';
+import { NotRead } from '../components/not-read.tsx';
 
 function OnOrOff({ dishId }: { readonly dishId: string }) {
-    const { t } = useTranslation('catalogue');
-    const { data, isError, refetch } = useAvailability({ id: dishId });
+    const query = useAvailability({ id: dishId });
+    const { data, isError, refetch } = query;
     const item = data?.found.find(({ id }) => id === dishId);
 
     if (isError) {
-        return (
-            <Text role="status" size="small">
-                {t('dish.stock.failed')}
-            </Text>
-        );
+        return <NotRead query={query} />;
     }
     return (
         data &&

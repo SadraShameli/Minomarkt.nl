@@ -10,6 +10,7 @@ import {
     useAvailability,
 } from '~/admin/components/catalogue/availability-switch';
 import { OffList } from '~/admin/components/catalogue/off-list';
+import { NotRead } from '~/admin/components/not-read';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN } from '~/admin/lib/fresh';
 
@@ -18,7 +19,7 @@ export default function AvailabilityPage() {
     const [words, setWords] = useState('');
     const asked = useDeferredValue(words.trim());
     const query = useAvailability({ words: asked }, ASKS_AGAIN);
-    const { data, isError, isPlaceholderData, refetch } = query;
+    const { data, isPlaceholderData, refetch } = query;
     const reminder = <DeliveryReminder address={data?.deliveryUrl ?? ''} />;
     const readAgain = (): void => void refetch();
 
@@ -32,13 +33,7 @@ export default function AvailabilityPage() {
             </div>
             <OldContent className="mx-6 my-4" query={query} />
             {data === undefined && (
-                <Text
-                    className="px-6 py-4"
-                    role={isError ? 'alert' : 'status'}
-                    size="small"
-                >
-                    {t(isError ? 'availability.failed' : 'form.wait')}
-                </Text>
+                <NotRead className="px-6 py-4" query={query} />
             )}
             {data && (
                 <>

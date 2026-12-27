@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { NotRead } from '~/admin/components/not-read';
 import { readContact } from '~/admin/components/orders/contact-fields';
 import { AmountFacts } from '~/admin/components/orders/order-form/amounts';
 import {
@@ -326,26 +327,11 @@ function CustomerEntry({
 
 function NewOrder() {
     const [draft, setDraft] = useState(emptyDraft);
-    const { data: menu, isError, refetch } = useMenu();
-    const { t } = useTranslation('orders');
+    const query = useMenu();
+    const { data: menu } = query;
     const { customerId } = draft.customer;
     if (menu === undefined) {
-        return isError ? (
-            <div role="alert">
-                <Text size="small">{t('faults.list')}</Text>
-                <Button
-                    onClick={() => void refetch()}
-                    size="small"
-                    variant="secondary"
-                >
-                    {t('faults.retry')}
-                </Button>
-            </div>
-        ) : (
-            <Text role="status" size="small">
-                {t('entry.loading')}
-            </Text>
-        );
+        return <NotRead query={query} />;
     }
     const entry = { draft, menu, onChange: setDraft };
     return customerId === null ? (
