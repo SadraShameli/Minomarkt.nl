@@ -185,7 +185,9 @@ export async function PlacePage({
 }
 
 interface PlaceRouteProps {
-    readonly params: Promise<Readonly<Record<string, string>>>;
+    readonly params: Promise<
+        { readonly tag: string } | { readonly term: string }
+    >;
     readonly searchParams: Promise<SearchParams>;
 }
 
@@ -194,7 +196,8 @@ export function placeRoute(kind: PlaceKind) {
         params,
         searchParams,
     }: PlaceRouteProps): Promise<PlacePageProps> {
-        const [address = ''] = Object.values(await params);
+        const asked = await params;
+        const address = 'tag' in asked ? asked.tag : asked.term;
         return { address: decodeURIComponent(address), kind, searchParams };
     }
 
