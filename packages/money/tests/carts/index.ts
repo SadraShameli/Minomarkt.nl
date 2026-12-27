@@ -442,6 +442,7 @@ function answerOf(refund: ExampleRefund): RefundAmounts {
         lines: orderedLines(cart, amounts, refunded),
         target: targetOf(refund),
         owedCents: 0,
+        triedLines: [],
         paymentsNewestFirst: [
             {
                 paymentId: 'payment-1',

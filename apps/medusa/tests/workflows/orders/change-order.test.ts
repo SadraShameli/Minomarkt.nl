@@ -514,6 +514,7 @@ function afterRefund(
         owedCents: 0,
         paymentsNewestFirst: [{ leftCents: 100_000, paymentId: 'payment' }],
         target,
+        triedLines: [],
     });
     const shareOf = (lineId: string) =>
         shares.find((share) => share.lineId === lineId);

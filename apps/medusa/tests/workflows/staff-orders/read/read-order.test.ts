@@ -541,6 +541,7 @@ describe('what needs attention', () => {
                         created_at: at('10:00'),
                         deleted_at: null,
                         id: 'chargeb_one',
+                        lines: null,
                         mollie_id: 'chb_invented',
                         mollie_payment_id: 'molpay_one',
                         reversed_on: null,
