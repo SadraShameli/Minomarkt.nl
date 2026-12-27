@@ -103,7 +103,7 @@ beforeAll(async () => {
     );
 });
 
-afterAll(() => shop?.stop());
+afterAll(() => shop.stop());
 
 describe('a line', () => {
     it('grows when the same dish with the same choices comes', async () => {
