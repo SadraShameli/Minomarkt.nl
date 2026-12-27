@@ -6,6 +6,7 @@ const COUNT_COOKIE = 'mino_cart_count';
 const WINDOWS =
     '[role=dialog]:not([data-consent-notice], [data-slot=toast])';
 const FORM_OR_WAITING = 'form, [aria-busy]';
+const PRESS_RESTS_MS = 600;
 const ORDER = /^(?:Bestellen|Stel samen|Hele pakket|In winkelmandje)/;
 
 export function openWindow(page: Page): Locator {
@@ -41,6 +42,11 @@ export class OrderSteps {
     public async isReady(): Promise<void> {
         await expect(this.window).toBeVisible();
         await expect(this.submit).toBeVisible();
+    }
+
+    public async submitAgain(): Promise<void> {
+        await this.page.waitForTimeout(PRESS_RESTS_MS);
+        await this.submit.click();
     }
 
     public async isGone(): Promise<void> {

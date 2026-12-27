@@ -6,7 +6,6 @@ import {
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { ReceiptMail } from '../../layout/receipt-mail.tsx';
 import { ReceiptValues } from '../../lib/receipt-values.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { always } from '../../lib/useful.ts';
 
 export const receiptPartRefunded = defineMessage({
@@ -17,12 +16,12 @@ export const receiptPartRefunded = defineMessage({
     startsOn: false,
     values: ReceiptValues,
     subject: ({ order }, shop) =>
-        withShopName(`Bon van de terugbetaling van bestelling #${order.number}`, shop),
+        `Je bestelling bij ${shop.name} met nr. ${order.number} is gedeeltelijk terugbetaald`,
     body: (values, shop) => (
         <ReceiptMail
             shop={shop}
             text={`Je bestelling bij ${shop.name} is gedeeltelijk terugbetaald.`}
-            title="Je krijgt een deel terug"
+            title={`Gedeeltelijke terugbetaling: bestelling ${values.order.number}`}
             values={values}
         />
     ),

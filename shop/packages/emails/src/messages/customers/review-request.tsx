@@ -12,6 +12,7 @@ import {
     Action,
     DishLinks,
     Greeting,
+    LastParagraph,
     OrderAgain,
     Paragraph,
     TextLink,
@@ -84,13 +85,13 @@ export const reviewRequest = defineMessage({
                 </>
             )}
             <OrderAgain address={values.againAddress} shop={shop} />
-            <Paragraph>
+            <LastParagraph>
                 Je krijgt deze e-mail omdat je bij ons een bestelling hebt
                 afgehaald. Wil je geen beoordelingsverzoeken?{' '}
                 <TextLink href={onSite(values.stopAddress, shop)}>
                     Afmelden
                 </TextLink>
-            </Paragraph>
+            </LastParagraph>
         </Mail>
     ),
     headers: ({ stopAtOnceAddress }, shop) => ({

@@ -6,7 +6,6 @@ import {
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { OrderHelp, RefundReceipt } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { withShopName } from '../../lib/subject.ts';
 import { always } from '../../lib/useful.ts';
 import { OrderValues } from '../../lib/values.ts';
 
@@ -18,7 +17,7 @@ export const orderRefunded = defineMessage({
     startsOn: true,
     values: OrderValues,
     subject: ({ order }, shop) =>
-        withShopName(`Je bestelling #${order.number} is terugbetaald`, shop),
+        `Je bestelling #${order.number} bij ${shop.name} is terugbetaald`,
     body: ({ order }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}

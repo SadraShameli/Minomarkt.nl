@@ -50,48 +50,50 @@ export function Jobs({ jobs }: { readonly jobs: readonly Job[] }) {
     const resultText = useResultText();
     const timesText = useTimesText();
     return (
-        <Table>
-            <Table.Header>
-                <Table.Row>
-                    {COLUMNS.map((column) => (
-                        <Table.HeaderCell key={column}>
-                            {t(`status.columns.${column}`)}
-                        </Table.HeaderCell>
-                    ))}
-                </Table.Row>
-            </Table.Header>
-            <Table.Body>
-                {jobs.map((job) => (
-                    <Table.Row key={job.name}>
-                        <Table.Cell>
-                            {t(`status.jobNames.${job.name}`, {
-                                defaultValue: job.name,
-                            })}
-                        </Table.Cell>
-                        <Table.Cell>{timesText(job.times)}</Table.Cell>
-                        <Table.Cell>
-                            <StatusBadge
-                                color={job.health === 'good' ? 'green' : 'orange'}
-                            >
-                                {t(`status.health.${job.health}`)}
-                            </StatusBadge>
-                        </Table.Cell>
-                        <Table.Cell>{momentText(job.lastGoodAt)}</Table.Cell>
-                        <Table.Cell>
-                            {job.seconds === null
-                                ? ''
-                                : t('status.seconds', {
-                                      seconds: Math.round(job.seconds),
-                                  })}
-                        </Table.Cell>
-                        <Table.Cell>
-                            <Text className="max-w-60 truncate" size="small">
-                                {resultText(job)}
-                            </Text>
-                        </Table.Cell>
+        <div className="overflow-x-auto">
+            <Table>
+                <Table.Header>
+                    <Table.Row>
+                        {COLUMNS.map((column) => (
+                            <Table.HeaderCell key={column}>
+                                {t(`status.columns.${column}`)}
+                            </Table.HeaderCell>
+                        ))}
                     </Table.Row>
-                ))}
-            </Table.Body>
-        </Table>
+                </Table.Header>
+                <Table.Body>
+                    {jobs.map((job) => (
+                        <Table.Row key={job.name}>
+                            <Table.Cell>
+                                {t(`status.jobNames.${job.name}`, {
+                                    defaultValue: job.name,
+                                })}
+                            </Table.Cell>
+                            <Table.Cell>{timesText(job.times)}</Table.Cell>
+                            <Table.Cell>
+                                <StatusBadge
+                                    color={job.health === 'good' ? 'green' : 'orange'}
+                                >
+                                    {t(`status.health.${job.health}`)}
+                                </StatusBadge>
+                            </Table.Cell>
+                            <Table.Cell>{momentText(job.lastGoodAt)}</Table.Cell>
+                            <Table.Cell>
+                                {job.seconds === null
+                                    ? ''
+                                    : t('status.seconds', {
+                                          seconds: Math.round(job.seconds),
+                                      })}
+                            </Table.Cell>
+                            <Table.Cell>
+                                <Text className="max-w-60 truncate" size="small">
+                                    {resultText(job)}
+                                </Text>
+                            </Table.Cell>
+                        </Table.Row>
+                    ))}
+                </Table.Body>
+            </Table>
+        </div>
     );
 }

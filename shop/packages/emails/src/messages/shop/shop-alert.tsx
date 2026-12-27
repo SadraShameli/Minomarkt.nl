@@ -71,7 +71,7 @@ export const shopRefundFailed = defineAlertMail({
         },
         facts: [
             { label: 'Bedrag', value: amountText(amountCents) },
-            { label: 'Reden', value: reason },
+            { label: 'Fout', value: reason },
         ],
         paragraphs: [
             `De terugbetaling van ${amountText(amountCents)} voor bestelling #${number} is niet gelukt. Controleer de bestelling en betaal het bedrag zo nodig zelf terug.`,
@@ -79,7 +79,8 @@ export const shopRefundFailed = defineAlertMail({
                 ? ['De bestelling wacht op annulering tot het geld terug is.']
                 : []),
         ],
-        title: `Terugbetaling van bestelling #${number} mislukt`,
+        subject: `Terugbetaling mislukt: bestelling #${number} (${reason})`,
+        title: 'Terugbetaling mislukt',
     }),
     isStillUseful: always,
 });
@@ -200,7 +201,8 @@ export const shopPointsFailed = defineAlertMail({
                   paragraphs: [
                       `De punten van bestelling #${values.number} konden niet worden geboekt. Controleer de bestelling en het puntensaldo.`,
                   ],
-                  title: `Mino Punten-boeking mislukt: bestelling #${values.number}`,
+                  subject: `Mino Punten-boeking mislukt: bestelling #${values.number}`,
+                  title: 'Mino Punten-boeking mislukt',
               }
             : {
                   button: {
@@ -236,7 +238,8 @@ export const shopPointsSkipped = defineAlertMail({
         paragraphs: [
             `De punten van bestelling #${number} konden niet worden geboekt. Controleer de bestelling en het puntensaldo.`,
         ],
-        title: `Mino Punten-boeking overgeslagen: bestelling #${number}`,
+        subject: `Mino Punten-boeking overgeslagen: bestelling #${number}`,
+        title: 'Mino Punten-boeking overgeslagen',
     }),
     isStillUseful: always,
 });
@@ -260,7 +263,8 @@ export const shopPointsShort = defineAlertMail({
         paragraphs: [
             `De klant van bestelling #${number} heeft te weinig punten.`,
         ],
-        title: `Mino Punten-saldo onvoldoende: bestelling #${number}`,
+        subject: `Mino Punten-saldo onvoldoende: bestelling #${number}`,
+        title: 'Mino Punten-saldo onvoldoende',
     }),
     isStillUseful: always,
 });
@@ -285,6 +289,9 @@ export const shopPointsNegative = defineAlertMail({
         paragraphs: [
             'Een klant heeft een saldo onder nul.',
         ],
+        subject: orderNumber
+            ? `Negatief Mino Punten-saldo: bestelling #${orderNumber}`
+            : 'Negatief Mino Punten-saldo',
         title: 'Negatief Mino Punten-saldo',
     }),
     isStillUseful: always,
@@ -326,6 +333,7 @@ export const shopEmailByHand = defineAlertMail({
         paragraphs: [
             'Een klant klikte op ‘Dit was ik niet’, maar het oude e-mailadres kon niet worden teruggezet. Doe dit zelf bij de klant.',
         ],
+        subject: 'E-mailadres van een klant handmatig terugzetten',
         title: 'E-mailadres handmatig terugzetten',
     }),
     isStillUseful: always,
@@ -348,6 +356,9 @@ export const shopOptOutFailed = defineAlertMail({
                 ? `${email} heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit niet over. De winkel probeert het niet meer. Haal het adres daar zelf van de lijst.`
                 : `${email} heeft zich afgemeld voor de nieuwsbrief, maar Brevo nam dit na 1 dag nog niet over. De winkel blijft het proberen tot 7 dagen na de afmelding. Kijk of Brevo goed is gekoppeld.`,
         ],
+        ...(isGivenUp && {
+            subject: 'Nieuwsbrief-afmelding handmatig verwerken bij Brevo',
+        }),
         title: isGivenUp
             ? 'Nieuwsbrief-afmelding handmatig verwerken'
             : 'Nieuwsbrief-afmelding wacht op Brevo',

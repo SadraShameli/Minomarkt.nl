@@ -82,77 +82,79 @@ interface StaffTableProps {
 export function StaffTable({ onWork, ownId, staff }: StaffTableProps) {
     const { t } = useTranslation('settings');
     return (
-        <Table>
-            <Table.Header>
-                <Table.Row>
-                    {COLUMNS.map((column) => (
-                        <Table.HeaderCell key={column}>
-                            {t(`staff.columns.${column}`)}
-                        </Table.HeaderCell>
-                    ))}
-                    <Table.HeaderCell />
-                </Table.Row>
-            </Table.Header>
-            <Table.Body>
-                {staff.map((member) => (
-                    <Table.Row key={member.id}>
-                        <Table.Cell>
-                            <Text size="small" weight="plus">
-                                {member.name}
-                            </Text>
-                            <Text className="text-ui-fg-subtle" size="small">
-                                {member.email}
-                            </Text>
-                        </Table.Cell>
-                        <Table.Cell>
-                            {t(`staff.roles.${member.role}`)}
-                        </Table.Cell>
-                        <Table.Cell>
-                            <StaffState member={member} />
-                        </Table.Cell>
-                        <Table.Cell>
-                            {member.telegramNumbers.join(', ')}
-                        </Table.Cell>
-                        <Table.Cell>
-                            {t(member.secondStepDone ? 'staff.yes' : 'staff.no')}
-                        </Table.Cell>
-                        <Table.Cell>
-                            {member.lastSignInAt === null
-                                ? t('staff.never')
-                                : momentText(member.lastSignInAt)}
-                        </Table.Cell>
-                        <Table.Cell>
-                            <DropdownMenu>
-                                <DropdownMenu.Trigger asChild>
-                                    <IconButton
-                                        aria-label={`${t('staff.change')}: ${member.name}`}
-                                        type="button"
-                                        variant="transparent"
-                                    >
-                                        <EllipsisHorizontal />
-                                    </IconButton>
-                                </DropdownMenu.Trigger>
-                                <DropdownMenu.Content>
-                                    {worksOf(member, ownId).map((work) => (
-                                        <DropdownMenu.Item
-                                            key={work}
-                                            onSelect={() =>
-                                                onWork(work, member)
-                                            }
-                                        >
-                                            {t(
-                                                work === StaffWork.Change
-                                                    ? 'staff.change'
-                                                    : `staff.work.${work}`,
-                                            )}
-                                        </DropdownMenu.Item>
-                                    ))}
-                                </DropdownMenu.Content>
-                            </DropdownMenu>
-                        </Table.Cell>
+        <div className="overflow-x-auto">
+            <Table>
+                <Table.Header>
+                    <Table.Row>
+                        {COLUMNS.map((column) => (
+                            <Table.HeaderCell key={column}>
+                                {t(`staff.columns.${column}`)}
+                            </Table.HeaderCell>
+                        ))}
+                        <Table.HeaderCell />
                     </Table.Row>
-                ))}
-            </Table.Body>
-        </Table>
+                </Table.Header>
+                <Table.Body>
+                    {staff.map((member) => (
+                        <Table.Row key={member.id}>
+                            <Table.Cell>
+                                <Text size="small" weight="plus">
+                                    {member.name}
+                                </Text>
+                                <Text className="text-ui-fg-subtle" size="small">
+                                    {member.email}
+                                </Text>
+                            </Table.Cell>
+                            <Table.Cell>
+                                {t(`staff.roles.${member.role}`)}
+                            </Table.Cell>
+                            <Table.Cell>
+                                <StaffState member={member} />
+                            </Table.Cell>
+                            <Table.Cell>
+                                {member.telegramNumbers.join(', ')}
+                            </Table.Cell>
+                            <Table.Cell>
+                                {t(member.secondStepDone ? 'staff.yes' : 'staff.no')}
+                            </Table.Cell>
+                            <Table.Cell>
+                                {member.lastSignInAt === null
+                                    ? t('staff.never')
+                                    : momentText(member.lastSignInAt)}
+                            </Table.Cell>
+                            <Table.Cell>
+                                <DropdownMenu>
+                                    <DropdownMenu.Trigger asChild>
+                                        <IconButton
+                                            aria-label={`${t('staff.change')}: ${member.name}`}
+                                            type="button"
+                                            variant="transparent"
+                                        >
+                                            <EllipsisHorizontal />
+                                        </IconButton>
+                                    </DropdownMenu.Trigger>
+                                    <DropdownMenu.Content>
+                                        {worksOf(member, ownId).map((work) => (
+                                            <DropdownMenu.Item
+                                                key={work}
+                                                onSelect={() =>
+                                                    onWork(work, member)
+                                                }
+                                            >
+                                                {t(
+                                                    work === StaffWork.Change
+                                                        ? 'staff.change'
+                                                        : `staff.work.${work}`,
+                                                )}
+                                            </DropdownMenu.Item>
+                                        ))}
+                                    </DropdownMenu.Content>
+                                </DropdownMenu>
+                            </Table.Cell>
+                        </Table.Row>
+                    ))}
+                </Table.Body>
+            </Table>
+        </div>
     );
 }

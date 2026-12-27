@@ -242,11 +242,11 @@ test('2.4 a dish that went off closes the checkout', async ({
         'All browsers share the dishes of one shop.',
     );
     const cart = new CartPage(page);
-    await cart.addDish('burger-moestuin');
-    await setDish(ownerPage, 'burger-moestuin', 'off');
+    await cart.addDish('yoghurtdrank-sneeuw');
+    await setDish(ownerPage, 'yoghurtdrank-sneeuw', 'off');
     try {
         await cart.open();
-        const line = cart.dish('burger-moestuin');
+        const line = cart.dish('yoghurtdrank-sneeuw');
         await expect(line).toContainText('Niet op voorraad');
         await expect(
             cart.overview().getByRole('button', { name: 'Naar afrekenen' }),
@@ -254,7 +254,7 @@ test('2.4 a dish that went off closes the checkout', async ({
         await cart.bin(line).click();
         await expect(cart.title).toHaveText('Je winkelmandje is leeg');
     } finally {
-        await setDish(ownerPage, 'burger-moestuin', 'on');
+        await setDish(ownerPage, 'yoghurtdrank-sneeuw', 'on');
     }
 });
 

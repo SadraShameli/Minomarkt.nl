@@ -2,8 +2,10 @@ import type { Locator } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
+import { dishOf } from '../menu/shop-data.ts';
 import { CheckoutPage, Way } from './checkout-page.ts';
 
+const DISH = 'taart-honingraat';
 const PHONE_WIDTH = 801;
 const LETTER_MS = 80;
 const CHOICE_MS = 1000;
@@ -31,9 +33,9 @@ test('from the menu to the order at the pace of a person', async ({
 
     await page.goto('/product-category/proef-toetjes/');
     const startedAt = Date.now();
-    await choose(steps.orderButton(page.getByRole('main')));
-    await steps.isReady();
-    await choose(steps.submit);
+    await choose(
+        page.getByRole('button', { name: `${dishOf(DISH).name} bestellen` }),
+    );
     await steps.cartHolds(1);
     await page.waitForTimeout(CHOICE_MS);
     await page.goto('/cart/');

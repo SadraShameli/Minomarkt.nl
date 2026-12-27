@@ -43,15 +43,24 @@ describe('mails about forms, privacy and stock', () => {
 
     it('tells the shop when a request is doubtful', async () => {
         const doubtful = await writtenMail(MessageKind.ShopFormDoubtful);
-        expect(doubtful.subject).toBe(
-            '[Voorbeeldwinkel] Te controleren: Contact',
-        );
+        expect(doubtful.subject).toBe('Te controleren: Contact');
         expect(doubtful.text).toContain('Kies dan Terug naar inbox');
     });
 
     it('gives the shop a phone number that can be called', async () => {
         const { html } = await writtenMail(MessageKind.ShopFormNew, 'Catering');
         expect(html).toContain('href="tel:+31200001042"');
+    });
+
+    it('opens with the form and the page, and repeats no phone number', async () => {
+        const { subject, text } = await writtenMail(
+            MessageKind.ShopFormNew,
+            'Catering',
+        );
+        expect(subject).toBe('Nieuw formulier: Cateringaanvraag');
+        expect(text).toContain('Formulier: Cateringaanvraag');
+        expect(text).toContain('example.test/catering');
+        expect(text.match(/Telefoon/g)).toHaveLength(1);
     });
 });
 

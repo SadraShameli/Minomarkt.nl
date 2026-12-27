@@ -29,43 +29,47 @@ export function ReceiptMail({ shop, text, title, values }: ReceiptMailProps) {
 
     return (
         <CustomerOrderMail
-            closing={<ReplyHelp />}
+            closing={
+                <>
+                    <Facts
+                        rows={[
+                            { label: 'Bonnummer', value: receipt.number },
+                            { label: 'Datum', value: dateText(receipt.madeOn) },
+                            ...receipt.rates.map(({ part, vatCents, vatRate }) => ({
+                                label: `Btw ${vatRate / HUNDREDTHS}%${
+                                    part === AmountPart.Deposit ? ' over statiegeld' : ''
+                                }`,
+                                value: amountText(vatCents),
+                            })),
+                            {
+                                label:
+                                    receipt.kind === DocumentKind.RefundReceipt
+                                        ? 'Terugbetaald inclusief btw'
+                                        : 'Totaal inclusief btw',
+                                value: amountText(receipt.total.netCents),
+                            },
+                        ]}
+                    />
+                    <Subheading>{seller.name}</Subheading>
+                    <Paragraph>
+                        {seller.street}, {seller.postcode} {seller.city}
+                    </Paragraph>
+                    <Paragraph>
+                        {seller.phone} · {seller.email}
+                    </Paragraph>
+                    <Paragraph>
+                        KvK {seller.kvk}
+                        {seller.vat && ` · Btw ${seller.vat}`}
+                    </Paragraph>
+                    <ReplyHelp />
+                </>
+            }
             order={order}
             shop={shop}
             text={text}
             title={title}
         >
             <Action href={onSite(receiptAddress, shop)}>Bon bekijken</Action>
-            <Facts
-                rows={[
-                    { label: 'Bonnummer', value: receipt.number },
-                    { label: 'Datum', value: dateText(receipt.madeOn) },
-                    ...receipt.rates.map(({ part, vatCents, vatRate }) => ({
-                        label: `Btw ${vatRate / HUNDREDTHS}%${
-                            part === AmountPart.Deposit ? ' over statiegeld' : ''
-                        }`,
-                        value: amountText(vatCents),
-                    })),
-                    {
-                        label:
-                            receipt.kind === DocumentKind.RefundReceipt
-                                ? 'Terugbetaald inclusief btw'
-                                : 'Totaal inclusief btw',
-                        value: amountText(receipt.total.netCents),
-                    },
-                ]}
-            />
-            <Subheading>{seller.name}</Subheading>
-            <Paragraph>
-                {seller.street}, {seller.postcode} {seller.city}
-            </Paragraph>
-            <Paragraph>
-                {seller.phone} · {seller.email}
-            </Paragraph>
-            <Paragraph>
-                KvK {seller.kvk}
-                {seller.vat && ` · Btw ${seller.vat}`}
-            </Paragraph>
         </CustomerOrderMail>
     );
 }

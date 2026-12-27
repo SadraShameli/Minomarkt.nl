@@ -10,7 +10,6 @@ import {
 import { defineMessage, MessageGroup } from '../../define.ts';
 import { OrderHelp, RefundReceipt } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { withShopName } from '../../lib/subject.ts';
 import { always } from '../../lib/useful.ts';
 import { OrderValues } from '../../lib/values.ts';
 
@@ -25,10 +24,7 @@ export const orderPartRefunded = defineMessage({
         changed: z.boolean(),
     }),
     subject: ({ order }, shop) =>
-        withShopName(
-            `Je bestelling #${order.number} is gedeeltelijk terugbetaald`,
-            shop,
-        ),
+        `Je bestelling #${order.number} bij ${shop.name} is gedeeltelijk terugbetaald`,
     body: ({ amountCents, changed, order }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}

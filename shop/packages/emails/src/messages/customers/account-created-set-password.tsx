@@ -23,19 +23,20 @@ export const accountCreatedSetPassword = defineMessage({
     body: ({ address, firstName }, shop) => (
         <LinkMail
             button="Stel je wachtwoord in"
+            closing={
+                <Paragraph>
+                    <TextLink href={onSite(ACCOUNT_PAGE, shop)}>
+                        Mijn account bekijken
+                    </TextLink>
+                </Paragraph>
+            }
             firstName={firstName}
             href={onSite(address, shop)}
             shop={shop}
             smallPrint={`Deze link werkt ${validityText(LINK_MINUTES[LinkKind.SetPassword])} en eenmalig.`}
             text={`Bedankt voor het aanmaken van een account op ${shop.name}.`}
             title={`Welkom bij ${shop.name}`}
-        >
-            <Paragraph>
-                <TextLink href={onSite(ACCOUNT_PAGE, shop)}>
-                    Mijn account bekijken
-                </TextLink>
-            </Paragraph>
-        </LinkMail>
+        />
     ),
     isStillUseful: untilExpired,
 });

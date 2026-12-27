@@ -70,7 +70,7 @@ test('goes dish by dish and adds everything as one', async ({ page }) => {
     ).toBeFocused();
     await steps.scrollsNotSideways();
     await expect(steps.submit).toContainText('Bestellen');
-    await steps.submit.click();
+    await steps.submitAgain();
     await steps.isGone();
     await steps.cartHolds(ONE_PACKAGE);
 });

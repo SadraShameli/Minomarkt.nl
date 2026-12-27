@@ -6,11 +6,11 @@ import { redirect } from 'next/navigation';
 import {
     MESSAGES_COOKIE,
     type PassedMessage,
-    readPassed,
+    readSentences,
     writePassed,
 } from './passed-message';
 
-const SECONDS_KEPT = 15;
+const SECONDS_KEPT = 5;
 
 export async function goWithMessages(
     address: string,
@@ -18,7 +18,7 @@ export async function goWithMessages(
 ): Promise<never> {
     const store = await cookies();
     const passed = [
-        ...readPassed(store.get(MESSAGES_COOKIE)?.value),
+        ...readSentences(store.get(MESSAGES_COOKIE)?.value),
         ...messages,
     ];
     if (passed.length > 0) {
