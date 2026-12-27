@@ -20,6 +20,7 @@ vi.mock('react-i18next', () => ({
 
 const ask = vi.fn<PretendFetch>();
 const onDone = vi.fn();
+const scrollIntoView = vi.fn();
 const CHOSEN = [
     { id: 'order_1', number: '1042', state: OrderState.Received },
     { id: 'order_2', number: '1043', state: OrderState.Received },
@@ -48,6 +49,7 @@ async function cancel(answer: unknown): Promise<void> {
 beforeEach(() => {
     vi.resetAllMocks();
     vi.stubGlobal('fetch', ask);
+    Element.prototype.scrollIntoView = scrollIntoView;
 });
 
 describe('several orders that are cancelled', () => {
@@ -60,6 +62,7 @@ describe('several orders that are cancelled', () => {
             orders: [{ orderId: 'order_1' }, { orderId: 'order_2' }],
         });
         expect(screen.getByText('several.toCall')).toBeTruthy();
+        expect(scrollIntoView).toHaveBeenCalledOnce();
         expect(screen.getByText('Noor Voorbeeld')).toBeTruthy();
         expect(
             screen

@@ -108,12 +108,15 @@ export const CancelOutcome = {
 } as const;
 export type CancelOutcome = (typeof CancelOutcome)[keyof typeof CancelOutcome];
 
-export interface CancelAnswer {
+interface CancelledOrder {
     readonly leftCents: Cents;
     readonly number: string;
     readonly orderId: string;
     readonly outcome: CancelOutcome;
     readonly problem: ShopProblem | null;
+}
+
+export interface CancelAnswer extends CancelledOrder {
     readonly toCall: CustomerToCall | null;
 }
 
@@ -438,9 +441,12 @@ function isCancelling(outcome: CancelOutcome): boolean {
 
 async function readToCall(
     scope: MedusaContainer,
-    orderId: string,
-    from: OrderState,
+    { orderId, outcome }: CancelledOrder,
+    from: OrderState | undefined,
 ): Promise<CustomerToCall | null> {
+    if (from === undefined || !isCancelling(outcome)) {
+        return null;
+    }
     const [order, { kinds }] = await Promise.all([
         readOrder(scope, orderId),
         readSettings(SettingGroup.Messages),
@@ -452,7 +458,7 @@ async function carryOutOne(
     scope: MedusaContainer,
     asker: Asker,
     { number, ...cancel }: StoredCancel & { readonly number: string },
-): Promise<CancelAnswer> {
+): Promise<CancelledOrder> {
     const { orderId } = cancel;
     let problem: ShopProblem | null = null;
     let isFault = false;
@@ -482,16 +488,12 @@ async function carryOutOne(
             ? CancelOutcome.Running
             : CancelOutcome.Failed;
     };
-    const outcome = outcomeOf();
     return {
         leftCents: leftToRefundCents,
         number,
         orderId,
-        outcome,
+        outcome: outcomeOf(),
         problem,
-        toCall: isCancelling(outcome)
-            ? await readToCall(scope, orderId, cancel.from)
-            : null,
     };
 }
 
@@ -499,8 +501,8 @@ async function carryOutMany(
     scope: MedusaContainer,
     asker: Asker,
     { key, orders, reason: text }: z.infer<typeof StoredCancels>,
-): Promise<CancelAnswer[]> {
-    const answers: CancelAnswer[] = [];
+): Promise<CancelledOrder[]> {
+    const answers: CancelledOrder[] = [];
     for (const order of orders) {
         answers.push(
             await carryOutOne(scope, asker, {
@@ -641,5 +643,10 @@ export async function startCancellingMany(
         result: ActionResult.Done,
         subject: null,
     });
-    return answers;
+    return Promise.all(
+        answers.map(async (answer, place) => ({
+            ...answer,
+            toCall: await readToCall(scope, answer, stored.orders[place]?.from),
+        })),
+    );
 }

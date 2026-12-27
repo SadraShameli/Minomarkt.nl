@@ -1,7 +1,7 @@
 import { Button, CommandBar, InlineTip, toast } from '@medusajs/ui';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as z from 'zod';
 
@@ -143,9 +143,18 @@ function CustomersToCall({
     readonly onClose: () => void;
     readonly toCall: readonly ToCall[];
 }) {
+    const list = useRef<HTMLDivElement>(null);
     const { t } = useTranslation('orders');
+    useEffect(() => {
+        list.current?.scrollIntoView({ block: 'center' });
+    }, []);
     return (
-        <InlineTip label={t('several.toCall')} role="status" variant="warning">
+        <InlineTip
+            label={t('several.toCall')}
+            ref={list}
+            role="status"
+            variant="warning"
+        >
             <ul>
                 {toCall.map(({ name, number, phone }) => (
                     <li key={number}>
