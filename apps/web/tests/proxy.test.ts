@@ -598,7 +598,7 @@ describe('the language in an address', () => {
             expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
             expect(
                 new URL(getRewrittenUrl(response) ?? SITE).pathname,
-            ).toBe(`/${locale}/~/`);
+            ).toBe(`/${locale}/~missing/`);
         }
         expect(answerFor).not.toHaveBeenCalled();
     });
@@ -616,7 +616,9 @@ describe('the language in an address', () => {
             expect(response.status).toBe(404);
             expect(response.headers.has('location')).toBe(false);
             expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
-            expect(getRewrittenUrl(response)).toBe(`${SITE}/${locale}/~/`);
+            expect(getRewrittenUrl(response)).toBe(
+                `${SITE}/${locale}/~missing/`,
+            );
         }
         expect(answerFor).not.toHaveBeenCalled();
     });
@@ -642,7 +644,7 @@ describe('the language in an address', () => {
     ])('is not for %s', async (path) => {
         const response = await ask(path, { key: SITE_KEY });
         expect(response.status).toBe(404);
-        expect(getRewrittenUrl(response)).toMatch(/\/(?:en|nl)\/~\/$/);
+        expect(getRewrittenUrl(response)).toMatch(/\/(?:en|nl)\/~missing\/$/);
     });
 
     it.each([
@@ -660,7 +662,7 @@ describe('the language in an address', () => {
     ])('is no way into the site at %s', async (path) => {
         const response = await ask(path);
         expect(response.status).toBe(404);
-        expect(getRewrittenUrl(response)).toBe(`${SITE}/nl/~/`);
+        expect(getRewrittenUrl(response)).toBe(`${SITE}/nl/~missing/`);
     });
 
     it.each(['/favicon.ico', '/foo.php', '/en/foo.php'])(

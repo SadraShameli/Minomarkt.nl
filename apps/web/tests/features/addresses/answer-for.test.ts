@@ -116,7 +116,7 @@ describe('the answer before the page starts', () => {
         const response = await open('/weg/?a=1');
         expect(response?.status).toBe(404);
         expect(response?.headers.get('x-middleware-rewrite')).toBe(
-            `${SITE}/nl/~/`,
+            `${SITE}/nl/~missing/`,
         );
         expect(response?.headers.get('x-middleware-override-headers')).toBe(
             'x-cleaned',
@@ -201,7 +201,7 @@ describe('another language', () => {
         const open = await start();
         const response = await open('/weg/', { locale: Locale.Arabic });
         expect(response?.headers.get('x-middleware-rewrite')).toBe(
-            `${SITE}/ar/~/`,
+            `${SITE}/ar/~missing/`,
         );
     });
 });
