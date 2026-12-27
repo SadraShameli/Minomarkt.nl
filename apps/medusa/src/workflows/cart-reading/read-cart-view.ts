@@ -273,6 +273,7 @@ export async function readCartView(
     codesBefore: readonly string[] = [],
 ): Promise<CartView> {
     const turn = takeTurns();
+    const menuForExtras = readMenuForExtras(scope);
     const [
         { allergenIdsToAvoid, calculated, cart, free, pickup, sold },
         order,
@@ -323,7 +324,7 @@ export async function readCartView(
                 ? []
                 : readExtras(
                       cart.lines.map(({ dishId }) => dishId),
-                      await readMenuForExtras(scope),
+                      await menuForExtras,
                   ),
         contact: contactOf(cart),
         note: cart.notes.note,
