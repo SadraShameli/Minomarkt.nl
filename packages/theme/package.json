@@ -4,7 +4,6 @@
     "private": true,
     "type": "module",
     "description": "The Tailwind theme and the fonts.",
-    "author": "Sadra Shameli (https://sadra.nl)",
     "exports": {
         "./colors": "./src/colors.ts",
         "./fonts/*": "./fonts/*",

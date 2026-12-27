@@ -4,7 +4,6 @@
     "private": true,
     "type": "module",
     "description": "Every mail, SMS and Telegram text.",
-    "author": "Sadra Shameli (https://sadra.nl)",
     "exports": {
         ".": "./src/index.ts",
         "./*": "./src/*.ts",

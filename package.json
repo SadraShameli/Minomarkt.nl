@@ -2,7 +2,6 @@
     "name": "@minomarkt/shop",
     "version": "0.1.0",
     "private": true,
-    "author": "Sadra Shameli (https://sadra.nl)",
     "license": "UNLICENSED",
     "type": "module",
     "description": "The Minomarkt shop: the site, Medusa and the packages they share.",

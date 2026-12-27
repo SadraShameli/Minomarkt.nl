@@ -3,7 +3,6 @@
     "version": "0.1.0",
     "private": true,
     "description": "The shop system: Medusa, its worker and the staff dashboard.",
-    "author": "Sadra Shameli (https://sadra.nl)",
     "scripts": {
         "build": "bun --bun medusa build && cp tsconfig.server.json .medusa/server/tsconfig.json",
         "dev": "bun --bun medusa develop",

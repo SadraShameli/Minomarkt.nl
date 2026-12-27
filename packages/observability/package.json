@@ -4,7 +4,6 @@
     "private": true,
     "type": "module",
     "description": "Error reports without personal data.",
-    "author": "Sadra Shameli (https://sadra.nl)",
     "exports": {
         "./clean": "./src/clean.ts",
         "./redis": "./src/redis.ts",

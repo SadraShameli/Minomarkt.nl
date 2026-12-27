@@ -4,7 +4,6 @@
     "private": true,
     "type": "module",
     "description": "The print protocol and the layout of a receipt.",
-    "author": "Sadra Shameli (https://sadra.nl)",
     "exports": {
         "./layout/*": "./src/layout/*.tsx",
         "./receipt/*": "./src/receipt/*.ts",
