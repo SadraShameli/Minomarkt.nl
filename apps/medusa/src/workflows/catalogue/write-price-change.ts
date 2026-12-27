@@ -1,7 +1,6 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
-    Modules,
     PriceListStatus,
     PriceListType,
 } from '@medusajs/framework/utils';
@@ -13,6 +12,7 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { PriceChange } from '~/modules/dish/models/price-change';
 import type { DishService } from '~/modules/dish/service';
 
+import { isOver, readPrices, type StoredPrice } from './offer-rows.ts';
 import { readSubjects, sendDishChanged } from './subjects.ts';
 
 const CURRENCY = 'eur';
@@ -56,49 +56,24 @@ const StoredVariant = z.object({
     price_set: z.object({ id: z.string() }).nullish(),
 });
 
-const StoredPrice = z.object({
-    price_set_id: z.string(),
-    amount: z.union([z.number(), z.string()]),
-    min_quantity: z.unknown().optional(),
-    max_quantity: z.unknown().optional(),
-    price_rules: z.array(z.unknown()).default([]),
-    price_list: z
-        .object({
-            type: z.enum(PriceListType),
-            status: z.enum(PriceListStatus),
-            starts_at: z.coerce.date().nullable(),
-            ends_at: z.coerce.date().nullable(),
-        })
-        .nullish(),
-});
-type StoredPrice = z.infer<typeof StoredPrice>;
-
-function countsForEverybody(price: StoredPrice): boolean {
-    return (
-        price.price_rules.length === 0 &&
-        (price.min_quantity ?? null) === null &&
-        (price.max_quantity ?? null) === null
-    );
-}
-
 function toMedusaPrice(
     prices: readonly StoredPrice[],
     now: Date,
 ): MedusaPrice | null {
-    const normal = prices.find(({ price_list }) => !price_list);
+    const normal = prices.find(({ list }) => list === null);
     if (!normal) {
         return null;
     }
     const priceCents = toCents(normal.amount);
-    const offers = prices.flatMap(({ amount, price_list: list }): Offer[] => {
+    const offers = prices.flatMap(({ amount, list }): Offer[] => {
         const offerCents = toCents(amount);
         const counts =
             list?.type === PriceListType.SALE &&
             list.status === PriceListStatus.ACTIVE &&
-            (list.ends_at === null || list.ends_at > now) &&
+            !isOver(list, now) &&
             offerCents < priceCents;
         return counts
-            ? [{ from: list.starts_at, offerCents, to: list.ends_at }]
+            ? [{ from: list.startsAt, offerCents, to: list.endsAt }]
             : [];
     });
     return { offers, priceCents };
@@ -117,26 +92,18 @@ export async function readMedusaPrices(
             filters: { id: [...variantIds] },
         });
     const variants = z.array(StoredVariant).parse(data);
-    const stored = await scope.resolve(Modules.PRICING).listPrices(
-        {
-            currency_code: CURRENCY,
-            price_set_id: variants.flatMap(({ price_set }) =>
-                price_set ? [price_set.id] : [],
-            ),
-        },
-        { relations: ['price_list', 'price_rules'] },
-    );
-    const prices = z
-        .array(StoredPrice)
-        .parse(stored)
-        .filter(countsForEverybody);
+    const stored = await readPrices(scope, {
+        currency_code: CURRENCY,
+        price_set_id: variants.flatMap(({ price_set }) =>
+            price_set ? [price_set.id] : [],
+        ),
+    });
+    const prices = stored.filter(({ hasLimits }) => !hasLimits);
     return new Map(
         variants.flatMap((variant): [string, PriceOfVariant][] => {
             const { id, price_set, product_id } = variant;
             const price = toMedusaPrice(
-                prices.filter(
-                    ({ price_set_id }) => price_set_id === price_set?.id,
-                ),
+                prices.filter(({ priceSetId }) => priceSetId === price_set?.id),
                 now,
             );
             return price ? [[id, { ...price, productId: product_id }]] : [];

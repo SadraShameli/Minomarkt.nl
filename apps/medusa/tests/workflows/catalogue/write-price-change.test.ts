@@ -32,6 +32,12 @@ import type {
 
 const NOW = new Date('2027-01-05T12:00:00.000Z');
 
+const PRICE = {
+    currency_code: 'eur',
+    id: 'price_1',
+    price_set_id: 'pset_1',
+};
+
 function day(number: number): Date {
     return new Date(Date.UTC(2027, 0, number, 12));
 }
@@ -184,21 +190,23 @@ describe('writing prices', () => {
             }),
             [Modules.PRICING]: asValue({
                 listPrices: async () => [
-                    { price_set_id: 'pset_1', amount, price_list: null },
+                    { ...PRICE, amount, price_list: null },
                     {
-                        price_set_id: 'pset_1',
+                        ...PRICE,
                         amount: 1,
                         min_quantity: 10,
                         price_list: null,
                     },
                     {
-                        price_set_id: 'pset_1',
+                        ...PRICE,
                         amount: 2,
                         price_list: {
-                            type: 'sale',
-                            status: 'draft',
-                            starts_at: null,
                             ends_at: null,
+                            id: 'plist_1',
+                            starts_at: null,
+                            status: 'draft',
+                            title: 'Winteractie',
+                            type: 'sale',
                         },
                     },
                 ],

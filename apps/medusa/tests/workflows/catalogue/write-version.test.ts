@@ -104,7 +104,14 @@ function makeScope(): MedusaContainer {
         },
         [Modules.EVENT_BUS]: { emit },
         [Modules.PRICING]: {
-            listPrices: async () => [{ price_set_id: 'pset_1', amount: 5.5 }],
+            listPrices: async () => [
+                {
+                    amount: 5.5,
+                    currency_code: 'eur',
+                    id: 'price_1',
+                    price_set_id: 'pset_1',
+                },
+            ],
         },
         [Modules.TAX]: {
             listTaxRateRules: async () => [
