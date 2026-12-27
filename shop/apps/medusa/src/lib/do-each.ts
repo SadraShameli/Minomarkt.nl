@@ -34,3 +34,16 @@ export async function doTogether<Name extends string>(
         ]),
     );
 }
+
+export async function mapInGroups<Item, Result>(
+    items: readonly Item[],
+    atOnce: number,
+    work: (item: Item) => Promise<Result>,
+): Promise<Awaited<Result>[]> {
+    const results: Awaited<Result>[] = [];
+    for (let start = 0; start < items.length; start += atOnce) {
+        const group = items.slice(start, start + atOnce);
+        results.push(...(await Promise.all(group.map((item) => work(item)))));
+    }
+    return results;
+}
