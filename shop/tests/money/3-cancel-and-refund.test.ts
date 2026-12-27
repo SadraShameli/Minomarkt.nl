@@ -15,6 +15,7 @@ import {
     type RefundTarget,
     RefundWhat,
 } from '@minomarkt/shared/shapes/refund';
+import type { Actor } from '@minomarkt/shared/shapes/staff';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AmountRowKind,
@@ -25,10 +26,16 @@ import {
     PaymentOutcome,
     PaymentState,
     PayMethod,
+    RefundPurpose,
     RefundSource,
     RefundState,
+    RefundWay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
 import {
     afterAll,
     afterEach,
@@ -43,15 +50,22 @@ import { withOrderLock } from '../../apps/medusa/src/lib/locks.ts';
 import { LEDGER_MODULE } from '../../apps/medusa/src/modules/ledger/index.ts';
 import type { LedgerService } from '../../apps/medusa/src/modules/ledger/service.ts';
 import { StepKind } from '../../apps/medusa/src/modules/orders/history.ts';
+import { ORDERS_MODULE } from '../../apps/medusa/src/modules/orders/index.ts';
+import type { OrdersService } from '../../apps/medusa/src/modules/orders/service.ts';
 import { PAYMENTS_MODULE } from '../../apps/medusa/src/modules/payments/index.ts';
 import type { PaymentsService } from '../../apps/medusa/src/modules/payments/service.ts';
 import { PICKUP_MODULE } from '../../apps/medusa/src/modules/pickup/index.ts';
 import type { PickupService } from '../../apps/medusa/src/modules/pickup/service.ts';
+import { STAFF_MODULE } from '../../apps/medusa/src/modules/staff/index.ts';
+import type { StaffService } from '../../apps/medusa/src/modules/staff/service.ts';
 import { makeReady } from '../../apps/medusa/src/workflows/orders/make-ready.ts';
 import { notPickedUp } from '../../apps/medusa/src/workflows/orders/not-picked-up.ts';
 import { startPreparing } from '../../apps/medusa/src/workflows/orders/start-preparing.ts';
 import { retryPayment } from '../../apps/medusa/src/workflows/payments/retry-payment.ts';
-import { planOpenChargebacks } from '../../apps/medusa/src/workflows/payments/sync-outside.ts';
+import {
+    planOpenChargebacks,
+    splitOutsideRefund,
+} from '../../apps/medusa/src/workflows/payments/sync-outside.ts';
 import { syncPayments } from '../../apps/medusa/src/workflows/payments/sync-payments.ts';
 import { changeState } from '../../apps/medusa/src/workflows/place/change-state.ts';
 import { readLines } from '../../apps/medusa/src/workflows/place/save-line-amounts.ts';
@@ -96,15 +110,25 @@ const LONG_TEST = 120_000;
 
 const onlyRequestCancel = createWorkflow(
     'only-request-cancel',
-    (input: WorkflowData<{ orderId: string }>) => {
+    (
+        input: WorkflowData<{
+            orderId: string;
+            person?: Actor;
+            reason?: string;
+        }>,
+    ) => {
         withOrderLock(input.orderId, () =>
             changeState(
-                transform({ input }, ({ input: { orderId } }) => ({
-                    actor: { kind: ActorKind.System } as const,
+                transform({ input }, ({ input: { orderId, person, reason } }) => ({
+                    actor: person ?? ({ kind: ActorKind.System } as const),
                     cause: CancelCause.Customer,
-                    channel: Channel.System,
+                    channel:
+                        person === undefined
+                            ? Channel.System
+                            : Channel.Dashboard,
                     holdUntil: null,
                     kind: StepKind.Forward,
+                    note: reason,
                     orderId,
                     reason: null,
                     seenState: null,
@@ -346,6 +370,55 @@ describe('money check 3: cancelling', () => {
             ).toHaveLength(1);
         }
         await expectNothingLeft(orderId);
+    });
+
+    it('keeps the reason and one log line of a cancel that stopped', async () => {
+        const orderId = await paidOrder();
+        await onlyRequestCancel(shop.scope).run({
+            input: { orderId, person: owner, reason: 'Klant is ziek' },
+        });
+        const readTrace = async () => ({
+            lines: await shop.scope
+                .resolve<StaffService>(STAFF_MODULE)
+                .listActionLogs({
+                    action: StaffAction.OrderCancel,
+                    subject: orderId,
+                }),
+            notes: await shop.scope
+                .resolve<OrdersService>(ORDERS_MODULE)
+                .listOrderNotes({ order_id: orderId }),
+        });
+        const stopped = await readTrace();
+        expect(stopped.notes).toMatchObject([
+            { person: owner.staffId, text: 'Klant is ziek' },
+        ]);
+        expect(stopped.lines).toEqual([]);
+        for (let turn = 0; turn < 2; turn += 1) {
+            await letTimePass(shop, orderId, 2);
+            await syncPayments(shop.scope);
+            const { lines, notes } = await readTrace();
+            expect(notes).toHaveLength(1);
+            expect(lines).toMatchObject([
+                {
+                    details: {
+                        cause: CancelCause.Customer,
+                        from: OrderState.Received,
+                        refundCents: TOTAL_CENTS,
+                    },
+                    person: owner.staffId,
+                    result: ActionResult.Done,
+                },
+            ]);
+        }
+    });
+
+    it('refuses a change of the order during a stopped cancel', async () => {
+        const orderId = await paidOrder();
+        await onlyRequestCancel(shop.scope).run({ input: { orderId } });
+        expect(
+            (await problemOf(changeDishes(shop, owner, orderId, {})))?.code,
+        ).toBe(ProblemCode.NotPossibleNow);
+        expect(await countOf(orderId, AmountRowKind.Change)).toBe(0);
     });
 
     it('goes on when Medusa kept half a credit line', async () => {
@@ -708,6 +781,49 @@ describe('money check 3: money that moves outside the shop', () => {
         await refundPart(orderId, TOTAL_CENTS);
         expect((await readOrder(shop.scope, orderId)).attention).toEqual([]);
         await expectNothingLeft(orderId);
+    });
+
+    it('finishes a refund by hand of money the bank gave back', async () => {
+        const orderId = await paidOrder();
+        const payment = await shop.newestPayment(orderId);
+        await shop.mollie.chargeBack(payment.mollie_id, TOTAL_CENTS);
+        await syncPayments(shop.scope);
+        await cancel(orderId);
+        const [chargeback] = await listChargebacks(payment.id);
+        await shop.mollie.reverseChargeback(
+            payment.mollie_id,
+            chargeback?.mollie_id ?? '',
+        );
+        await syncPayments(shop.scope);
+        const [piece] = splitOutsideRefund(
+            TOTAL_CENTS,
+            0,
+            await readLines(shop.scope, orderId),
+        );
+        const now = new Date();
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .createRefundRecords({
+                accepted_at: now,
+                amount_cents: TOTAL_CENTS,
+                done_at: now,
+                key: `stopped-by-hand:${orderId}`,
+                lines: piece?.lines as unknown as Record<string, unknown>,
+                mollie_payment_id: payment.id,
+                order_id: orderId,
+                purpose: RefundPurpose.Order,
+                requested_at: now,
+                source: RefundSource.Staff,
+                state: RefundState.Done,
+                way: RefundWay.ByHand,
+            });
+        for (let turn = 0; turn < 2; turn += 1) {
+            await syncPayments(shop.scope);
+            expect(await countOf(orderId, AmountRowKind.Refund)).toBe(
+                -TOTAL_CENTS,
+            );
+            await expectNothingLeft(orderId);
+        }
     });
 
     it('scenarios 13 and 40: the older payment goes back by itself', async () => {
