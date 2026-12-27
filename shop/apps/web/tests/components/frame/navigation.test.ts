@@ -11,6 +11,7 @@ import {
     isCurrent,
     navigationOf,
 } from '~/components/frame/navigation';
+import { LinkKind } from '~/content/fields/link';
 import type { MenuItemView, MenuLinkView } from '~/server/content';
 
 const ORDER_PAGE = '/producten/';
@@ -30,7 +31,7 @@ function link(
         link: {
             address,
             id: null,
-            kind: 'address',
+            kind: LinkKind.OwnAddress,
             look: null,
             newTab: false,
             text: address,

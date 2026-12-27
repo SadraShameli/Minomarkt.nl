@@ -26,6 +26,13 @@ export function sampleLine(
     };
 }
 
+export function samplePackageLine(
+    id: string,
+    changes: Partial<CartLine> = {},
+): CartPackage['lines'][number] {
+    return { ...sampleLine(id, changes), itemId: `item-${id}` };
+}
+
 export function samplePackage(
     key: string,
     lineIds: readonly string[],
@@ -37,10 +44,7 @@ export function samplePackage(
         googleId: '21',
         hasChoices: false,
         key,
-        lines: lineIds.map((id) => ({
-            ...sampleLine(id),
-            itemId: `item-${id}`,
-        })),
+        lines: lineIds.map((id) => samplePackageLine(id)),
         maximumPieces: 5,
         name: 'Samen',
         packageId: 'samen',

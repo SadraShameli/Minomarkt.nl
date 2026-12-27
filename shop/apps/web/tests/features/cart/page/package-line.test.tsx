@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PackageLine } from '~/features/cart/page/package-line';
 
-import { sampleLine, samplePackage } from '../sample-cart';
+import { samplePackage, samplePackageLine } from '../sample-cart';
 
 const { cart, openWindow } = vi.hoisted(() => ({
     cart: {
@@ -102,7 +102,7 @@ describe('PackageLine', () => {
     });
 
     it('has nothing to change when every choice is optional', () => {
-        show({ lines: [sampleLine('one', { hasChoices: true })] });
+        show({ lines: [samplePackageLine('one', { hasChoices: true })] });
         expect(
             screen.queryByRole('button', { name: 'Wijzigen: Samen' }),
         ).toBeNull();

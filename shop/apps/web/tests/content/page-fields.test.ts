@@ -116,12 +116,12 @@ describe('fields per page', () => {
     it('takes the page of the other blocks for a new block', () => {
         const { admin } = fieldAt(forPages('shop-hero', HERO), 'eyebrow');
         const data = { blocks: [{}, { editedPage: EditedPage.Home }] };
-        const about = {
+        const about: Parameters<Condition>[2] = {
             blockData: {},
             operation: 'update',
             path: [],
             user: null,
-        } as const;
+        };
         expect(admin?.condition?.(data, {}, about)).toBe(false);
     });
 

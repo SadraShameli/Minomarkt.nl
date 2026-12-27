@@ -234,10 +234,12 @@ describe('an article for search engines', () => {
         const article = {
             address: '/kennisbank/lahmacun/',
             date: '2027-01-04T11:00:00.000Z',
+            isOutOfGoogle: false,
             photo: photo('lahmacun'),
             summary: 'Een dunne pizza.',
             title: 'Wat is lahmacun?',
             updatedAt: '2027-01-05T11:00:00.000Z',
+            wordCount: 3,
         };
         expect(articleNode(article, site)).toEqual({
             '@id': `${url}#article`,

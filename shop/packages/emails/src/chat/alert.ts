@@ -4,6 +4,7 @@ import {
     ChatTopic,
 } from '@minomarkt/shared/values/message-kinds';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import type * as z from 'zod';
 
 import {
     ChatAudience,
@@ -19,6 +20,12 @@ import { always } from '../lib/useful.ts';
 import { ButtonKind, ScreenCode, writeButton } from './buttons.ts';
 import { bold, type Line, writeHtml } from './markup.ts';
 import { ButtonText, Sign } from './texts.ts';
+
+type AlertSchemas = {
+    readonly [Kind in AlertKind]: z.ZodType<AlertValues<Kind>>;
+};
+
+const SCHEMAS: AlertSchemas = ALERT_VALUES;
 
 const STARTS_ON = MessagesSettings.parse({}).chatAlerts;
 
@@ -118,7 +125,7 @@ export function defineAlert<const Kind extends AlertKind>(
         topic = ChatTopic.Alerts,
     }: Alert<Kind>,
 ): ChatMessage {
-    return defineChatMessage<(typeof ALERT_VALUES)[Kind]>({
+    return defineChatMessage<z.ZodType<AlertValues<Kind>>>({
         audience,
         buttons: (values, shop) =>
             tell(values).links.map((link) => [link(shop)]),
@@ -136,6 +143,6 @@ export function defineAlert<const Kind extends AlertKind>(
             ]);
         },
         topic,
-        values: ALERT_VALUES[kind],
+        values: SCHEMAS[kind],
     });
 }
