@@ -6,7 +6,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
-import { newsletterTemplate } from '@minomarkt/emails/messages/customers/newsletter-template';
+import { newsletterTemplate } from '@minomarkt/emails/messages/newsletter';
 import { NewsletterSettings } from '@minomarkt/shared/settings/newsletter';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 

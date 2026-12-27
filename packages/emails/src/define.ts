@@ -87,6 +87,18 @@ interface MailInput<Schema extends z.ZodType>
     headers?: Write<z.output<Schema>, Record<string, string>>;
 }
 
+export interface FramedMail<Schema extends z.ZodType, Content>
+    extends About<MailOrSmsKind>, Checked<Schema> {
+    content: Write<z.output<Schema>, Content>;
+}
+
+export interface TitledMail<
+    Schema extends z.ZodType,
+    Content,
+> extends FramedMail<Schema, Content> {
+    subject: Write<z.output<Schema>, string>;
+}
+
 interface SmsInput<Schema extends z.ZodType>
     extends About<MailOrSmsKind>, Checked<Schema> {
     channel: typeof MessageChannel.Sms;

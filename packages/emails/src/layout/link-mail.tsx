@@ -1,6 +1,14 @@
+import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import type { ReactNode } from 'react';
+import type * as z from 'zod';
 
-import type { ShopDetails } from '../define.ts';
+import {
+    defineMessage,
+    type MailMessage,
+    MessageGroup,
+    type ShopDetails,
+    type TitledMail,
+} from '../define.ts';
 import { Action, Greeting, Paragraph, SmallPrint } from './blocks.tsx';
 import { Mail } from './layout.tsx';
 
@@ -19,7 +27,7 @@ interface LinkMailProps {
     title: string;
 }
 
-export function LinkMail({
+function LinkMail({
     button,
     children,
     closing,
@@ -40,4 +48,18 @@ export function LinkMail({
             {smallPrint && <SmallPrint>{smallPrint}</SmallPrint>}
         </Mail>
     );
+}
+
+export function defineLinkMail<Schema extends z.ZodType>({
+    content,
+    ...about
+}: TitledMail<Schema, Omit<LinkMailProps, 'shop'>>): MailMessage {
+    return defineMessage({
+        ...about,
+        channel: MessageChannel.Email,
+        group: MessageGroup.Account,
+        body: (values, shop) => (
+            <LinkMail {...content(values, shop)} shop={shop} />
+        ),
+    });
 }
