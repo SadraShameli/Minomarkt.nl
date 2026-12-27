@@ -28,7 +28,7 @@ import { actorOf } from '~/modules/staff/access/log';
 import type { StaffAct } from '~/modules/staff/access/log-fault';
 import { logAction } from '~/workflows/access/log-action';
 import { readOpenOrderIds } from '~/workflows/account/privacy-request';
-import { languageOfCustomer } from '~/workflows/messages/language-of';
+import { languageOfPerson } from '~/workflows/messages/language-of';
 
 import { sealPlan } from './erase-person';
 import { AskedPerson, questionOf } from './privacy-question';
@@ -76,6 +76,7 @@ const saveRequestStep = createStep(
         { container },
     ) => {
         const people = container.resolve<PeopleService>(PEOPLE_MODULE);
+        const { email, provenPhone } = questionOf(asked);
         const { contact, ...keys } = contactOf(asked);
         const [known] = await people.listPrivacyRequests(
             { contact, kind: PrivacyKind.Erase, state: NOT_ANSWERED },
@@ -97,7 +98,11 @@ const saveRequestStep = createStep(
                 startedAt: null,
             }),
             kind: PrivacyKind.Erase,
-            language: await languageOfCustomer(container, customerId),
+            language: await languageOfPerson(container, {
+                customerId,
+                email,
+                phone: provenPhone,
+            }),
             person: person.id,
             state: PrivacyState.Confirmed,
             waits_for_orders: waitsForOrders,

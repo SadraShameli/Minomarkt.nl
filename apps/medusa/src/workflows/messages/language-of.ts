@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
+import { personKeys } from '~/lib/person-key';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -10,6 +11,12 @@ import type { PeopleService } from '~/modules/people/service';
 import { type Subject, SubjectType } from './person-message';
 
 const PRIVACY_REQUEST = 'privacy_request';
+
+interface Person {
+    readonly customerId: string | null;
+    readonly email?: string | null;
+    readonly phone?: string | null;
+}
 
 export async function languageOfOrder(
     scope: MedusaContainer,
@@ -24,20 +31,46 @@ export async function languageOfOrder(
     return StoredLocale.parse(record?.language);
 }
 
-export async function languageOfCustomer(
+async function languageOfProfile(
     scope: MedusaContainer,
-    customerId: string | null,
-): Promise<Locale> {
-    if (customerId === null) {
-        return DEFAULT_LOCALE;
-    }
+    customerId: string,
+): Promise<Locale | null> {
     const [profile] = await scope
         .resolve<PeopleService>(PEOPLE_MODULE)
         .listCustomerProfiles(
             { customer_id: customerId },
             { select: ['id', 'language'], take: 1 },
         );
-    return StoredLocale.parse(profile?.language);
+    return profile ? StoredLocale.parse(profile.language) : null;
+}
+
+async function languageOfNewestOrder(
+    scope: MedusaContainer,
+    person: { readonly email_key: string } | { readonly phone_key: string },
+): Promise<Locale | null> {
+    const [record] = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords(person, {
+            order: { placed_at: 'DESC' },
+            select: ['id', 'language'],
+            take: 1,
+        });
+    return record ? StoredLocale.parse(record.language) : null;
+}
+
+export async function languageOfPerson(
+    scope: MedusaContainer,
+    { customerId, email, phone }: Person,
+): Promise<Locale> {
+    const { emailKey, phoneKey } = personKeys({ email, phone });
+    return (
+        (customerId && (await languageOfProfile(scope, customerId))) ||
+        (emailKey &&
+            (await languageOfNewestOrder(scope, { email_key: emailKey }))) ||
+        (phoneKey &&
+            (await languageOfNewestOrder(scope, { phone_key: phoneKey }))) ||
+        DEFAULT_LOCALE
+    );
 }
 
 async function languageOfPrivacyRequest(
@@ -59,7 +92,7 @@ export async function languageOfSubject(
             return languageOfOrder(scope, id);
         }
         case SubjectType.Customer: {
-            return languageOfCustomer(scope, id);
+            return (await languageOfProfile(scope, id)) ?? DEFAULT_LOCALE;
         }
         case PRIVACY_REQUEST: {
             return languageOfPrivacyRequest(scope, id);
