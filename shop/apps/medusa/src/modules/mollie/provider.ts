@@ -120,7 +120,7 @@ export class MollieProvider extends AbstractPaymentProvider {
         const answer = await refundPayment({
             paymentId,
             key,
-            amountCents: toCents(MathBN.convert(amount).toFixed(0)),
+            amountCents: toCents(MathBN.convert(amount).toString()),
         });
         if (answer.result === MollieResult.Done) {
             return {
