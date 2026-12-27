@@ -55,7 +55,9 @@ export const reviewRequest = defineMessage({
     ),
     subject: ({ number }, shop, locale) =>
         withShopName(
-            textIn(locale, 'review')('subject', { number: orderNumber(number, locale) }),
+            textIn(locale, 'review')('subject', {
+                number: orderNumber(number, locale),
+            }),
             shop,
         ),
     body: (values, shop, locale) => {

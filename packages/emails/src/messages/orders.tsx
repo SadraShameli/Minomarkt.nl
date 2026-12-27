@@ -78,7 +78,9 @@ function reminderSubject(
               number: orderNumber(number, locale),
               time: `${pickup.start}–${pickup.end}`,
           })
-        : t('reminder.subjectWithoutTime', { number: orderNumber(number, locale) });
+        : t('reminder.subjectWithoutTime', {
+            number: orderNumber(number, locale),
+        });
 }
 
 export const orderConfirmed = defineOrderMail({
@@ -107,7 +109,9 @@ export const orderReceivedShort = defineOrderMail({
         return {
             closing: <OrderHelp locale={locale} shop={shop} />,
             order,
-            text: t('received.text', { number: orderNumber(order.number, locale) }),
+            text: t('received.text', {
+                number: orderNumber(order.number, locale),
+            }),
             title: t('thanks'),
         };
     },
@@ -132,7 +136,9 @@ export const orderDetails = defineOrderMail({
             text: t('details.text', {
                 date: dateText(order.placedAt, locale),
             }),
-            title: t('details.title', { number: orderNumber(order.number, locale) }),
+            title: t('details.title', {
+                number: orderNumber(order.number, locale),
+            }),
         };
     },
     isStillUseful: always,
@@ -274,7 +280,9 @@ export const orderCancelledShort = defineOrderMail({
         return {
             greets: false,
             order,
-            text: t('cancelledShort.text', { number: orderNumber(order.number, locale) }),
+            text: t('cancelledShort.text', {
+                number: orderNumber(order.number, locale),
+            }),
             title: t('cancelledShort.title', { number: order.number }),
         };
     },
