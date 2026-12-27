@@ -212,7 +212,7 @@ describe('a dish for search engines', () => {
 describe('a dish in another language', () => {
     it('has its own address, and its photos at the only one', () => {
         const shown = { address: ADDRESS, categories, dish, reviews: [] };
-        const url = `${SITE}/ar${ADDRESS}`;
+        const url = `${SITE}/ar/dish/pizza-test/`;
         expect(dishNode(shown, factsIn(Locale.Arabic))).toMatchObject({
             '@id': `${url}#product`,
             image: [

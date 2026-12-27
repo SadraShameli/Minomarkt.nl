@@ -158,7 +158,7 @@ describe('uploading another file', () => {
 
     it('takes the scripts out of a drawing', async () => {
         const drawing =
-            '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>';
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><script/></svg>';
         const { file } = await upload(
             'drawing.svg',
             'image/svg+xml',

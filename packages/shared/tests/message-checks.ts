@@ -31,7 +31,7 @@ export function flatTexts(source: object, prefix = ''): [string, string][] {
     });
 }
 
-function argumentsOf(text: string): Argument[] {
+export function argumentsOf(text: string): Argument[] {
     const found: Argument[] = [];
     const open: Argument[] = [];
     let depth = 0;

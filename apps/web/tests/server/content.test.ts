@@ -43,10 +43,10 @@ const {
 vi.mock('next/cache', () => ({
     unstable_cache: (
         read: () => Promise<unknown>,
-        [, name = '']: string[],
+        names: string[],
         { tags }: { tags: string[] },
     ) => {
-        tagsOf.set(name, tags);
+        tagsOf.set(names.join(' '), tags);
         return read;
     },
 }));
@@ -315,7 +315,7 @@ describe('a page', () => {
         expect(getPayload).toHaveBeenCalledWith(
             expect.objectContaining({ cron: true }),
         );
-        expect(tagsOf.get('page 1')).toEqual(['content', 'page:1']);
+        expect(tagsOf.get('content nl page 1')).toEqual(['content', 'page:1']);
     });
 
     it('shows its blocks without hidden fields', async () => {
@@ -581,6 +581,7 @@ describe('articles', () => {
                 date: DAY,
                 id: '1',
                 isOutOfGoogle: false,
+                paths: { nl: '/kennisbank/kebab/' },
                 photo: null,
                 summary: 'Eerste zin. Tweede zin.',
                 title: 'Kebab',
@@ -653,7 +654,10 @@ describe('menus', () => {
         });
         expect(menus.main).toHaveLength(1);
         expect(menus.main[0]?.children).toHaveLength(1);
-        expect(tagsOf.get('all menus')).toEqual(['content', 'menus']);
+        expect(tagsOf.get('content nl all menus')).toEqual([
+            'content',
+            'menus',
+        ]);
     });
 
     it('keep their other links when Medusa is silent', async () => {
@@ -703,7 +707,10 @@ describe('the other doors', () => {
             icon: { id: '7' },
             socialPhoto: null,
         });
-        expect(tagsOf.get('global site')).toEqual(['content', 'site']);
+        expect(tagsOf.get('content nl global site')).toEqual([
+            'content',
+            'site',
+        ]);
     });
 
     it('give a global of another part without its hidden fields', async () => {

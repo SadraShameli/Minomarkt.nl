@@ -19,7 +19,10 @@ vi.mock('~/environment', () => ({
     },
 }));
 
-const Sent = z.object({ all: z.unknown(), names: z.unknown() });
+const Sent = z.object({
+    all: z.unknown().optional(),
+    names: z.unknown().optional(),
+});
 
 const ask =
     vi.fn<(address: string, options: { readonly body: string }) => unknown>();

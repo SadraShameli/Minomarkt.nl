@@ -51,7 +51,6 @@ function moved(address: string): AddressAnswer {
 describe('resolveAddress', () => {
     it.each([
         '/',
-        '/zoeken/?zoek=pizza',
         '/producten/?pagina=2&utm_source=qr',
         '/gerecht/pizza-test/?proef=12',
         '/caf%C3%A9/',
@@ -99,6 +98,7 @@ describe('resolveAddress', () => {
         '/admin/collections/pages',
         '/internal/addresses',
         '/account/bestellingen/',
+        '/zoeken/?zoek=pizza',
         '/afrekenen/bestelling-ontvangen/12/?code=example',
         '/onbekend/foto.jpg',
         '/menu-bestanden/menu-classic-1.png',

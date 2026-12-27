@@ -38,7 +38,7 @@ const DISHES = listedDishes(MENU);
 const LINKS = [
     { address: '/categorie/pizza/', text: 'Pizza' },
     {
-        address: '/producten/?categorie=dranken,nagerechten',
+        address: '/producten/?categorie=drinken,nagerechten',
         text: 'Drinken en toetjes',
     },
     {

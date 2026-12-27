@@ -70,7 +70,7 @@ describe('the shop in every language', () => {
             logo: `${SITE}/api/media/file/logo.svg`,
         });
         expect(node.description).toMatch(
-            /^Mino Grill & Toast in Voorbeeldstad: halal Pizzen/,
+            /^Mino Grill & Toast in Voorbeeldstad: Halal-Pizzen/,
         );
     });
 });
