@@ -1,4 +1,5 @@
 import { InlineTip, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
 import type {
@@ -9,7 +10,6 @@ import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { AmountPart, RefundWay } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
-import { momentText } from '~/admin/lib/moment-text';
 import { moneyBackText } from '~/workflows/staff-orders/refund-text';
 
 import { Fact } from '../order-section.tsx';

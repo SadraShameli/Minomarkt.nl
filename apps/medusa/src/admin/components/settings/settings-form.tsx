@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Button, Container, Heading, Text, toast } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { ProblemCode, type ProblemValues } from '@minomarkt/shared/problems';
 import { SettingKeys, Settings } from '@minomarkt/shared/settings/groups';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -8,8 +9,6 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-
-import { momentText } from '~/admin/lib/moment-text';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { changedValues } from '../catalogue/changed-values.ts';
@@ -224,11 +223,11 @@ interface SettingsFormProps extends Pick<
     LoadedFormProps,
     'children' | 'group'
 > {
-    readonly alsoReads?: QueryKey;
+    readonly alsoReads?: readonly QueryKey[];
 }
 
 export function SettingsForm({
-    alsoReads,
+    alsoReads = [],
     children,
     group,
 }: SettingsFormProps) {
@@ -252,9 +251,9 @@ export function SettingsForm({
 
     async function readAgain(): Promise<void> {
         await refetch();
-        if (alsoReads !== undefined) {
-            await client.invalidateQueries({ queryKey: alsoReads });
-        }
+        await Promise.all(
+            alsoReads.map((queryKey) => client.invalidateQueries({ queryKey })),
+        );
     }
 
     return (

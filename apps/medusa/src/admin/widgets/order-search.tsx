@@ -10,7 +10,7 @@ import {
     Label,
     useDataTable,
 } from '@medusajs/ui';
-import { shortPickupText } from '@minomarkt/emails/lib/dutch';
+import { momentText, shortPickupText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
@@ -29,7 +29,6 @@ import { StateBadge } from '../components/orders/state-badge.tsx';
 import { usePageWords } from '../components/pages.tsx';
 import { useQuestion } from '../components/reports/use-question.ts';
 import { ASKS_AGAIN, LIVE_MS, LIVE_QUERY } from '../lib/fresh.ts';
-import { momentText } from '../lib/moment-text.ts';
 import { FoundAnswer } from '../lib/orders/answers.ts';
 import { ORDER_ADDRESSES } from '../lib/orders/api.ts';
 import { ORDER_KEYS } from '../lib/orders/query-keys.ts';

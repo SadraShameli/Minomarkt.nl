@@ -1,8 +1,7 @@
 import { Container, Heading, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-
-import { momentText } from '~/admin/lib/moment-text';
 
 type Part<Content> =
     | { readonly content: Content; readonly isRead: true }

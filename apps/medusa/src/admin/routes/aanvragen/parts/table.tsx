@@ -6,13 +6,13 @@ import {
     type DataTableRowSelectionState,
     Text,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import type { RequestAction } from '@minomarkt/shared/values/requests';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PER_PAGE } from '~/admin/lib/list-question';
-import { momentText } from '~/admin/lib/moment-text';
 import {
     MANY_ACTIONS,
     type RequestView,

@@ -5,6 +5,7 @@ import {
     Text,
     useDataTable,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { PayState } from '@minomarkt/shared/values/order';
@@ -15,7 +16,6 @@ import { Link } from 'react-router-dom';
 import { StateBadge } from '~/admin/components/orders/state-badge';
 import { JobBadge } from '~/admin/components/printing/job-badge';
 import { JobButtons } from '~/admin/components/printing/job-buttons';
-import { momentText } from '~/admin/lib/moment-text';
 import { ageText } from '~/admin/lib/printing/show-jobs';
 import { isActive } from '~/modules/printing/job-machine';
 import type {

@@ -1,4 +1,5 @@
 import { Button, StatusBadge, Text, toast } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { readFromShop } from '~/admin/components/access/read-shop';
 import type { Refuse } from '~/admin/components/access/use-confirmed-action';
 import { type ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
-import { momentText } from '~/admin/lib/moment-text';
 import {
     Availability,
     type AvailabilityItem,

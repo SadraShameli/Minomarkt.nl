@@ -1,11 +1,11 @@
 import { Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { RunningSettings } from '@minomarkt/shared/settings/running';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { SwitchField } from '~/admin/components/fields';
-import { momentText } from '~/admin/lib/moment-text';
 
 import { lastChangeOf } from '../last-change.ts';
 import { Notice, useSettingValue } from '../notice.tsx';

@@ -34,7 +34,7 @@ export function GoogleGroup() {
         <>
             <GoogleConnection />
             <SettingsForm
-                alsoReads={CONNECTION_KEY}
+                alsoReads={[CONNECTION_KEY]}
                 group={SettingGroup.Google}
             >
                 <Block name="google.client">

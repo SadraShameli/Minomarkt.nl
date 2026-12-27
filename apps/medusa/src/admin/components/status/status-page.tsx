@@ -1,7 +1,6 @@
 import { Container, Heading, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { useTranslation } from 'react-i18next';
-
-import { momentText } from '~/admin/lib/moment-text';
 
 import { NotRead } from '../not-read.tsx';
 import { OldContent } from '../old-content.tsx';

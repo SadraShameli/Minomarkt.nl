@@ -23,9 +23,10 @@ import { z } from 'zod';
 import { readFromShop } from '../access/read-shop.ts';
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { Ticks } from '../fields.tsx';
-import { BOTS_KEY } from './bot-connection.tsx';
 import { FieldFrame } from './field-frame.tsx';
 import { readSettings } from './read-settings.ts';
+
+export const BOT_IDS_KEY = ['shop', 'bot-ids'] as const;
 
 const CHATS = '/admin/shop/telegram/chats';
 const TEXTS = 'fields.telegram.chats';
@@ -313,7 +314,7 @@ export function ChatsForm() {
     });
     const { data: bots } = useQuery({
         queryFn: readBotIds,
-        queryKey: [...BOTS_KEY, 'ids'],
+        queryKey: BOT_IDS_KEY,
     });
     return data === undefined || bots === undefined ? null : (
         <LoadedChats

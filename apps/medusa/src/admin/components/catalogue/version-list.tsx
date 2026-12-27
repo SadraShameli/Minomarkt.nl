@@ -1,8 +1,7 @@
 import { Button, Container, Heading, Text, toast } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-import { momentText } from '~/admin/lib/moment-text';
 
 import { NotRead } from '../not-read.tsx';
 import { Restored, useCatalogueSave, useVersions } from './catalogue-client.ts';

@@ -7,11 +7,11 @@ import {
     Select,
     Text,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { PaperLayout } from '@minomarkt/shared/values/order';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { momentText } from '~/admin/lib/moment-text';
 import { FileKind, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
 import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 

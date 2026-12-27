@@ -9,6 +9,7 @@ import {
     Text,
     toast,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import type {
     OrderForStaff,
     OrderReceipt,
@@ -29,7 +30,6 @@ import {
     usePrintWork,
 } from '../components/printing/job-buttons.tsx';
 import { LIVE_QUERY } from '../lib/fresh.ts';
-import { momentText } from '../lib/moment-text.ts';
 import { useOrder } from '../lib/orders/use-order.ts';
 import {
     downloadFile,

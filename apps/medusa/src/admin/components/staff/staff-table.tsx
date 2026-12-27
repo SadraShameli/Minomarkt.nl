@@ -6,10 +6,9 @@ import {
     Table,
     Text,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { useTranslation } from 'react-i18next';
-
-import { momentText } from '~/admin/lib/moment-text';
 
 import type { StaffMember } from './read-staff.ts';
 

@@ -4,6 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +17,6 @@ import { TermChoice } from '../components/catalogue/term-choice.tsx';
 import { useField } from '../components/field-place.ts';
 import { ChoiceField, SwitchField } from '../components/fields.tsx';
 import { FieldFrame } from '../components/settings/field-frame.tsx';
-import { momentText } from '../lib/moment-text.ts';
 
 const Ids = z.array(Id);
 

@@ -10,6 +10,7 @@ import {
     Textarea,
     toast,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { noteFits } from '@minomarkt/emails/lib/sms-text';
 import { LONGEST_NOTE } from '@minomarkt/shared/shapes/basics';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
@@ -21,7 +22,6 @@ import { useTranslation } from 'react-i18next';
 import { OrderMessagesView } from '~/workflows/order-messages/shapes';
 
 import { ASKS_AGAIN, LIVE_QUERY } from '../lib/fresh.ts';
-import { momentText } from '../lib/moment-text.ts';
 import { readFromShop } from './access/read-shop.ts';
 import { useConfirmedAction } from './access/use-confirmed-action.tsx';
 import { NotRead } from './not-read.tsx';

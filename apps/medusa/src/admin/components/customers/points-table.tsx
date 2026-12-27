@@ -1,9 +1,9 @@
 import { Table } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import type { PointsLine } from '~/admin/lib/customers/api';
-import { momentText } from '~/admin/lib/moment-text';
 
 import { signedPoints } from './texts.ts';
 

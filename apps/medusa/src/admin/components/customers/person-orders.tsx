@@ -1,11 +1,11 @@
 import { Table } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import type { PersonOrder } from '~/admin/lib/customers/api';
-import { momentText } from '~/admin/lib/moment-text';
 
 import { StateBadge } from '../orders/state-badge.tsx';
 import { Pages } from '../pages.tsx';

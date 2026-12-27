@@ -12,6 +12,7 @@ import {
     toast,
     usePrompt,
 } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { type ComponentProps, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +38,6 @@ import {
 } from '../components/catalogue/offers.ts';
 import { MomentField, NumberField } from '../components/fields.tsx';
 import { NotRead } from '../components/not-read.tsx';
-import { momentText } from '../lib/moment-text.ts';
 
 const OFFERS = '/admin/shop/offers';
 

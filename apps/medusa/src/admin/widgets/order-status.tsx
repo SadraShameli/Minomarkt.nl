@@ -1,7 +1,7 @@
 import { defineWidgetConfig } from '@medusajs/admin-sdk';
 import type { AdminOrder, DetailWidgetProps } from '@medusajs/framework/types';
 import { InlineTip, Text } from '@medusajs/ui';
-import { pickupText } from '@minomarkt/emails/lib/dutch';
+import { momentText, pickupText } from '@minomarkt/emails/lib/dutch';
 import { attentionText } from '@minomarkt/emails/lib/order-texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
@@ -18,7 +18,6 @@ import {
 } from '../components/orders/order-windows.tsx';
 import { StateBadge } from '../components/orders/state-badge.tsx';
 import { ASKS_AGAIN } from '../lib/fresh.ts';
-import { momentText } from '../lib/moment-text.ts';
 import { useOrder } from '../lib/orders/use-order.ts';
 
 function Status({ order }: { readonly order: OrderForStaff }) {

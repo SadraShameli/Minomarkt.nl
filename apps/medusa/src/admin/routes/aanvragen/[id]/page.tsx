@@ -1,4 +1,5 @@
 import { Badge, Button, Container, Heading, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import type { RequestForStaff } from '@minomarkt/shared/shapes/requests';
 import { RequestAction } from '@minomarkt/shared/values/requests';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,7 +11,6 @@ import { askShop } from '~/admin/components/access/ask-shop';
 import { findInShop, repeatOf } from '~/admin/components/access/read-shop';
 import { OldContent } from '~/admin/components/old-content';
 import { ASKS_AGAIN, LIVE_QUERY } from '~/admin/lib/fresh';
-import { momentText } from '~/admin/lib/moment-text';
 
 import { RequestActions } from '../parts/actions.tsx';
 import {

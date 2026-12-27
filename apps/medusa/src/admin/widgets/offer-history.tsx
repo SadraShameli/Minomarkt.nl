@@ -4,6 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Button, Container, Heading, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { amountText } from '@minomarkt/shared/amounts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +13,6 @@ import type { DishPriceHistory } from '~/workflows/catalogue/offer-shapes';
 
 import { usePriceHistory } from '../components/catalogue/offers.ts';
 import { NotRead } from '../components/not-read.tsx';
-import { momentText } from '../lib/moment-text.ts';
 
 const FIRST_SHOWN = 5;
 

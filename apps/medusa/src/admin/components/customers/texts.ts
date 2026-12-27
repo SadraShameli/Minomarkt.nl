@@ -1,21 +1,12 @@
-import { SHOP_TIME_ZONE } from '@minomarkt/shared/dates';
-import type { Moment } from '@minomarkt/shared/shapes/basics';
+import { dateText } from '@minomarkt/emails/lib/dutch';
+import type { Day } from '@minomarkt/shared/shapes/basics';
 
 const signed = new Intl.NumberFormat('nl-NL', { signDisplay: 'exceptZero' });
-
-const longDay = new Intl.DateTimeFormat('nl-NL', {
-    dateStyle: 'long',
-    timeZone: SHOP_TIME_ZONE,
-});
 
 export function signedPoints(points: number): string {
     return signed.format(points);
 }
 
-export function dateText(moment: Moment): string {
-    return longDay.format(new Date(moment));
-}
-
-export function dayText(day: string): string {
+export function dayText(day: Day): string {
     return dateText(`${day}T12:00:00Z`);
 }

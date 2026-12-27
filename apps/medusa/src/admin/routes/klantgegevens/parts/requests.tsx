@@ -1,4 +1,5 @@
 import { StatusBadge, Text } from '@medusajs/ui';
+import { momentText } from '@minomarkt/emails/lib/dutch';
 import { PrivacyState } from '@minomarkt/shared/values/people';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,7 +15,6 @@ import {
     readPrivacyRequests,
 } from '~/admin/lib/customers/data-api';
 import { LIVE_QUERY } from '~/admin/lib/fresh';
-import { momentText } from '~/admin/lib/moment-text';
 
 const PER_PAGE = 20;
 const LOOK_AGAIN_MS = 15_000;
