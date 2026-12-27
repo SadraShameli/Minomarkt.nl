@@ -44,9 +44,9 @@ export default {
         translation: {
             ...medusaTexts,
             ...signInTexts,
-            ...dishPageTexts,
             ...offerTexts,
             ...couponPageTexts,
+            products: { ...medusaTexts.products, ...dishPageTexts.products },
         },
     },
 };

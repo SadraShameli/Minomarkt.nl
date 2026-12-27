@@ -62,6 +62,7 @@ describe('correcting points', () => {
                     address: '/admin/shop/customers/cus_1/points',
                     body: {
                         expiresOn: null,
+                        key: expect.any(String),
                         order: null,
                         points: -50,
                         reason: 'Verzonnen',

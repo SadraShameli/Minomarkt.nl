@@ -16,15 +16,6 @@ const CONNECTION = {
     returnAddress: 'https://dashboard.example.test/back',
 };
 
-function answerConnection() {
-    const answer = ask.getMockImplementation();
-    ask.mockImplementation(async (address: string, init?: RequestInit) =>
-        address === '/admin/shop/google/connect'
-            ? Response.json(CONNECTION)
-            : answer?.(address, init),
-    );
-}
-
 afterEach(() => {
     cleanup();
     ask.mockReset();
@@ -32,9 +23,9 @@ afterEach(() => {
 
 describe('Google', () => {
     it('shows each permission apart, and the return address', async () => {
-        const shown = showGroup(SettingGroup.Google);
-        answerConnection();
-        await shown;
+        await showGroup(SettingGroup.Google, {
+            answers: { '/admin/shop/google/connect': CONNECTION },
+        });
         expect(await screen.findAllByText('states.works')).toHaveLength(3);
         expect(screen.getAllByText('states.missing')).toHaveLength(1);
         expect(screen.getByText(CONNECTION.returnAddress)).toBeTruthy();

@@ -1,7 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OrderPass } from '~/admin/components/settings/order-pass';
+
+import { showInDashboard } from '../orders/pretend-dashboard.tsx';
 
 const { run, useOrderingState } = vi.hoisted(() => ({
     run: vi.fn(),
@@ -22,7 +24,7 @@ beforeEach(() => {
 describe('one test order', () => {
     it('is not offered while ordering is on', () => {
         useOrderingState.mockReturnValue({ data: { isOrderingOn: true } });
-        const { container } = render(<OrderPass />);
+        const { container } = showInDashboard(<OrderPass />);
         expect(container.textContent).toBe('');
     });
 
@@ -33,7 +35,7 @@ describe('one test order', () => {
             answer: { address, until: '2030-01-09T13:00:00.000Z' },
             isDone: true,
         });
-        render(<OrderPass />);
+        showInDashboard(<OrderPass />);
         fireEvent.click(screen.getByRole('button'));
         expect((await screen.findByRole('link')).getAttribute('href')).toBe(
             address,

@@ -1,5 +1,6 @@
+import { showInDashboard } from '@minomarkt/medusa/tests/admin/components/orders/pretend-dashboard';
 import { FormKind, SignupState } from '@minomarkt/shared/values/requests';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -30,7 +31,7 @@ function show(
     isOwner: boolean,
     requests = [inventRequest()],
 ) {
-    render(
+    showInDashboard(
         <RequestsTable
             filters={null}
             isLoading={false}

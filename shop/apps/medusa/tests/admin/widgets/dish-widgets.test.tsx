@@ -206,7 +206,9 @@ describe('a preorder', () => {
 
 describe('the stock of a dish', () => {
     it('is saved at its own address', async () => {
-        const asked = show(DishStockAvailability);
+        const asked = show(DishStockAvailability, {
+            dish: inventDish({ stock: { free: 20, number: 20 } }),
+        });
         await type('number', '12');
         await press('form.save');
         await waitFor(() =>

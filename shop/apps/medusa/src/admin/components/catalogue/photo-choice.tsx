@@ -1,13 +1,14 @@
 import { Button, Drawer, Input, Select, Text } from '@medusajs/ui';
 import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import type { ChosenPhoto } from '~/workflows/catalogue/schemas';
 
 import { askShop } from '../access/ask-shop.ts';
+import { labelIdOf } from '../settings/field-frame.tsx';
 import { useSiteAddress } from './catalogue-client.ts';
 import { OrderList } from './order-list.tsx';
 
@@ -145,12 +146,23 @@ interface PhotoButtonProps extends PhotoPickerProps {
 
 export function PhotoButton({ id, onChoose, onSite }: PhotoButtonProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const textId = useId();
     const { t } = useTranslation('settings');
     return (
         <Drawer onOpenChange={setIsOpen} open={isOpen}>
             <Drawer.Trigger asChild>
-                <Button id={id} size="small" type="button" variant="secondary">
-                    {t('photos.choose')}
+                <Button
+                    aria-labelledby={
+                        id === undefined
+                            ? undefined
+                            : `${labelIdOf(id)} ${textId}`
+                    }
+                    id={id}
+                    size="small"
+                    type="button"
+                    variant="secondary"
+                >
+                    <span id={textId}>{t('photos.choose')}</span>
                 </Button>
             </Drawer.Trigger>
             <Drawer.Content>
