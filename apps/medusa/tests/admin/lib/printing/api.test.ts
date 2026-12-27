@@ -1,4 +1,5 @@
 import {
+    callOf,
     type PretendFetch,
     readBody,
 } from '@minomarkt/medusa/tests/admin/pretend-shop';
@@ -99,7 +100,7 @@ describe('the board', () => {
     it('says when it refreshes by itself', async () => {
         ask.mockResolvedValue(new Response(null, { status: 503 }));
         await expect(readPrintBoard(true)).rejects.toThrow('503');
-        expect(ask.mock.calls[0]?.[1]?.headers).toEqual({
+        expect(callOf(ask, 0)[1].headers).toEqual({
             'x-own-refresh': '1',
         });
     });
