@@ -15,7 +15,17 @@ const RELOADING_HEADER = 'Critical-CH';
 const BYTES_PER_WORKER = 4 * 1024 ** 3;
 const BYTES_OF_KEPT_PAGES = 128 * 1024 ** 2;
 
-const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
+const withNextIntl = createNextIntlPlugin({
+    experimental: {
+        messages: {
+            format: 'json',
+            locales: 'infer',
+            path: './src/lib/i18n/messages',
+            precompile: true,
+        },
+    },
+    requestConfig: './src/lib/i18n/request.ts',
+});
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 

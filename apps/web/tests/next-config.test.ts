@@ -55,6 +55,13 @@ describe('the settings of Next.js', () => {
         expect(whole.turbopack?.root).toBe(whole.outputFileTracingRoot);
     });
 
+    it('give the browser a reader for compiled texts only', async () => {
+        const { turbopack } = await loadConfig();
+        const reader = turbopack?.resolveAlias?.['use-intl/format-message'];
+        expect(reader).toEqual(expect.stringMatching(/\/format-only\.js$/));
+        expect(typeof reader === 'string' && existsSync(reader)).toBe(true);
+    });
+
     it('write nothing in the files of the compiled site', async () => {
         vi.stubEnv('SITE_AOT', '1');
         const whole = await loadConfig();
