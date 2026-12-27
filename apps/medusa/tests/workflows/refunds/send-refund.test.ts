@@ -54,6 +54,7 @@ function refund(changes: Partial<RefundRow> = {}): RefundRow {
         state: RefundState.Requested,
         source: RefundSource.Staff,
         lines: null,
+        stock_back: null,
         reason: null,
         person: null,
         requested_at: NOW,

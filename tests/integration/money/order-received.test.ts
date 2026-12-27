@@ -64,7 +64,6 @@ const placeInvented = createWorkflow(
                 preorderDay: null,
                 reviewNoticeShown: false,
                 reviewRefused: false,
-                pickupConfirmed: true,
                 wantsAccount: false,
                 note: 'Zonder ui',
             })),

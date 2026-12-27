@@ -20,7 +20,6 @@ export const MolliePayment = model
         purpose: model.enum(PaymentPurpose).default(PaymentPurpose.Order),
         key: model.text().unique(),
         pay_address: model.text().nullable(),
-        can_be_closed: model.boolean().default(false),
         outcome: model.enum(PaymentOutcome).default(PaymentOutcome.None),
         made_at: model.dateTime().nullable(),
         paid_at: model.dateTime().nullable(),

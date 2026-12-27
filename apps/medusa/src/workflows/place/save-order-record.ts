@@ -29,7 +29,6 @@ export interface NewOrderRecord {
     readonly preorderDay: Day | null;
     readonly reviewNoticeShown: boolean;
     readonly reviewRefused: boolean;
-    readonly pickupConfirmed: boolean;
     readonly wantsAccount: boolean;
     readonly note: string;
 }
@@ -74,7 +73,6 @@ export const saveOrderRecord = createStep(
                 preorder_day: input.preorderDay,
                 review_notice: input.reviewNoticeShown,
                 review_objection: input.reviewRefused,
-                pickup_confirmed: input.pickupConfirmed,
                 measuring: input.measuring,
                 wants_account: input.wantsAccount,
                 placed_at: new Date(input.placedAt),

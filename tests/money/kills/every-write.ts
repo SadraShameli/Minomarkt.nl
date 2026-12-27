@@ -20,7 +20,10 @@ export interface OrderToStop {
 }
 
 export interface StoppedCase<Order extends OrderToStop> {
-    readonly check: (order: Order, runJob: () => Promise<void>) => Promise<void>;
+    readonly check: (
+        order: Order,
+        runJob: () => Promise<void>,
+    ) => Promise<void>;
     readonly make: () => Promise<Order>;
 }
 
