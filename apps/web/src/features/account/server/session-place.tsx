@@ -9,7 +9,7 @@ import { SessionWatch } from '~/features/account/frame/session-watch';
 import { readOwnCustomer } from './own';
 
 interface SessionPlaceProps {
-    readonly signInAddress?: string;
+    readonly signInAddress: string;
 }
 
 async function WatchedSession({ signInAddress }: SessionPlaceProps) {
@@ -22,11 +22,7 @@ async function WatchedSession({ signInAddress }: SessionPlaceProps) {
     return isProblem(own) ? null : (
         <SessionWatch
             customerId={own.customer.id}
-            signIn={
-                signInAddress === undefined
-                    ? undefined
-                    : { address: signInAddress, text: frame('signIn') }
-            }
+            signIn={{ address: signInAddress, text: frame('signIn') }}
             text={t('sessionEnded')}
         />
     );
