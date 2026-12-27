@@ -50,7 +50,7 @@ export function nodesIn(node: unknown): unknown[] {
 }
 
 function conditionOf(field: Field | TabAsField): Condition | undefined {
-    return 'admin' in field ? field.admin?.condition : undefined;
+    return 'admin' in field ? field.admin.condition : undefined;
 }
 
 export function walkFields(
@@ -78,7 +78,7 @@ export function walkFields(
                 next?.();
                 return;
             }
-            if (!('name' in field) || field.name === undefined) {
+            if (!('name' in field)) {
                 return;
             }
             const value = valueOf(siblings, field.name);
