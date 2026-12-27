@@ -67,6 +67,7 @@ const sauce: ChoiceGroup = {
     minimum: 0,
     maximum: 0,
     shownWhen: null,
+    isSize: false,
     choices: [
         choice('truffle'),
         choice('garlic', { priceCents: 0 }),
@@ -100,6 +101,8 @@ function dish(id: string, changes: Partial<Dish> = {}): Dish {
         rating: null,
         position: 0,
         description: '',
+        textIsIngredients: false,
+        descriptionIsIngredients: false,
         usage: '',
         photos: [],
         tags: [],
