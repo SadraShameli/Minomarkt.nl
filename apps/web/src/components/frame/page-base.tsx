@@ -33,7 +33,10 @@ export async function PageBase({
 
     return (
         <html
-            className={cn(LETTERS, 'has-[[data-site-footer]]:bg-primary-200')}
+            className={cn(
+                LETTERS,
+                'overflow-x-hidden overflow-y-scroll has-[[data-site-footer]]:bg-primary-200',
+            )}
             data-scroll-behavior="smooth"
             dir={direction}
             lang={locale}
@@ -42,7 +45,7 @@ export async function PageBase({
                 <EarlyScript nonce={nonce} />
                 <EarlyPresses nonce={nonce} />
             </head>
-            <body>
+            <body className="overflow-x-visible">
                 <NextIntlClientProvider messages={messages}>
                     <DirectionProvider direction={direction}>
                         <NuqsAdapter>

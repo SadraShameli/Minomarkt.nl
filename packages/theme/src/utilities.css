@@ -1,3 +1,15 @@
+@utility holds-scroll {
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    &::after {
+        block-size: calc(100% + 1px);
+        content: '';
+        display: block;
+    }
+}
+
 @utility link-line {
     background: linear-gradient(currentcolor, currentcolor) 0 100% / 0
         var(--line-thickness, 2px) no-repeat;

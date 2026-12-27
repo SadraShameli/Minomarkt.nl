@@ -10,10 +10,10 @@ import { useWindowRoot } from '~/lib/use-window-root';
 import { cn } from '~/lib/utils';
 
 const windowOverlayStyle =
-    'fixed inset-0 isolate z-50 bg-primary-950/62 transition-opacity duration-300 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 motion-reduce:transition-none';
+    'fixed inset-0 isolate z-50 holds-scroll bg-primary-950/62 transition-opacity duration-300 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 motion-reduce:transition-none';
 
 const windowPopupStyle =
-    'fixed inset-0 z-50 m-auto flex h-fit w-[calc(100%-20px)] flex-col overflow-clip rounded-[28px] bg-popover text-popover-foreground outline-none transition-[opacity,translate] duration-450 ease-soft [--window-edge:max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom))] [--window-pad:16px] data-ending-style:translate-y-10 data-ending-style:opacity-0 data-ending-style:duration-200 data-ending-style:ease-in data-starting-style:translate-y-10 data-starting-style:opacity-0 motion-reduce:transition-none desktop:w-[calc(100%-48px)] desktop:rounded-corner-38-44 desktop:[--window-edge:24px] desktop:[--window-pad:36px] narrow:[--window-pad:24px]';
+    'fixed inset-0 z-50 m-auto flex h-fit w-[calc(100%-20px)] flex-col overflow-hidden overscroll-contain rounded-[28px] bg-popover text-popover-foreground outline-none transition-[opacity,translate] duration-450 ease-soft [--window-edge:max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom))] [--window-pad:16px] data-ending-style:translate-y-10 data-ending-style:opacity-0 data-ending-style:duration-200 data-ending-style:ease-in data-starting-style:translate-y-10 data-starting-style:opacity-0 motion-reduce:transition-none desktop:w-[calc(100%-48px)] desktop:rounded-corner-38-44 desktop:[--window-edge:24px] desktop:[--window-pad:36px] narrow:[--window-pad:24px]';
 
 const windowBodyStyle =
     'min-h-0 flex-auto overflow-x-hidden overflow-y-auto overscroll-contain before:sticky before:top-0 before:z-1 before:-mb-0.5 before:hidden before:h-0.5 before:bg-primary-100 before:opacity-0 before:animate-out before:fade-out-100 before:fill-mode-both before:[animation-range:0_12px] before:[animation-timeline:scroll()] supports-[animation-timeline:scroll()]:before:block';

@@ -44,7 +44,6 @@ function Drawer({
     return (
         <DrawerContext.Provider value={contextValue}>
             <DrawerPrimitive.Root
-                modal={modal}
                 snapPoints={snapPoints}
                 swipeDirection={swipeDirection}
                 {...props}
@@ -66,7 +65,7 @@ function DrawerOverlay({
         <DrawerPrimitive.Backdrop
             data-slot="drawer-overlay"
             className={cn(
-                'fixed inset-0 z-50 min-h-dvh bg-primary-950/62 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-300 select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute motion-reduce:transition-none',
+                'fixed inset-0 z-50 holds-scroll min-h-dvh bg-primary-950/62 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-300 select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute motion-reduce:transition-none',
                 className,
             )}
             {...props}

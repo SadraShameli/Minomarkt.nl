@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
+import { Dialog as AlertDialogPrimitive } from '@base-ui/react/dialog';
 import * as React from 'react';
 
 import { Button } from '~/components/ui/button';
@@ -11,7 +11,13 @@ import { cn } from '~/lib/utils';
 function AlertDialog(props: AlertDialogPrimitive.Root.Props) {
     const root = useWindowRoot(props);
 
-    return <AlertDialogPrimitive.Root {...props} {...root} />;
+    return (
+        <AlertDialogPrimitive.Root
+            disablePointerDismissal
+            {...props}
+            {...root}
+        />
+    );
 }
 
 function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
@@ -45,6 +51,7 @@ function AlertDialogContent({
             <AlertDialogOverlay />
             <AlertDialogPrimitive.Popup
                 data-slot="alert-dialog-content"
+                role="alertdialog"
                 className={cn(
                     windowPopupStyle,
                     'max-h-[calc(100dvh-2*var(--window-edge))] max-w-[560px] gap-space-20-24 overflow-y-auto overscroll-contain p-(--window-pad)',

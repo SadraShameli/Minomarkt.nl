@@ -56,7 +56,6 @@ const SEARCH_OPENER = `[${SEARCH_OPENER_MARK}]`;
 const WIDE = '(width >= 1081px)';
 const HIGH_BAR = 60;
 const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
-const STANDS_STILL = ['overflow-hidden', '[scrollbar-gutter:stable]'] as const;
 
 const BAR =
     'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden end-3 start-3 desktop:end-[max(16px,calc((100vw-1400px)/2))] desktop:start-[max(16px,calc((100vw-1400px)/2))]';
@@ -92,17 +91,6 @@ function openHere(
     } else {
         event.preventDefault();
     }
-}
-
-function useStillPage(isOpen: boolean): void {
-    useEffect(() => {
-        if (!isOpen) {
-            return undefined;
-        }
-        const { classList } = document.documentElement;
-        classList.add(...STANDS_STILL);
-        return () => classList.remove(...STANDS_STILL);
-    }, [isOpen]);
 }
 
 function MainItem({ item }: { readonly item: NavigationItem }) {
@@ -212,7 +200,6 @@ export function HeaderBar({
         setMenuOpen(false);
     }
     const isOpen = panel !== null || isMenuOpen;
-    useStillPage(isOpen);
     useBackCloses(isOnPhone && panel !== null, () => setPanel(null));
 
     useEffect(() => {
@@ -264,7 +251,7 @@ export function HeaderBar({
             <div
                 aria-hidden
                 className={cn(
-                    'fixed inset-0 z-45 bg-primary-900/72 transition-[opacity,visibility] duration-300 print:hidden',
+                    'fixed inset-0 z-45 holds-scroll bg-primary-900/72 transition-[opacity,visibility] duration-300 print:hidden',
                     !isOpen && 'invisible opacity-0',
                 )}
                 data-slot="header-dim"
@@ -287,6 +274,7 @@ export function HeaderBar({
                         className={cn(
                             'flex min-h-14 w-full items-center rounded-pill bg-white ps-4 pe-1.5 shadow-float desktop:min-h-19 desktop:gap-1.5 desktop:ps-[26px] desktop:pe-3 large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5',
                             isMenuOpen && '[anchor-name:--header-bar]',
+                            isOpen && 'overflow-hidden overscroll-contain',
                         )}
                         ref={bar}
                     >

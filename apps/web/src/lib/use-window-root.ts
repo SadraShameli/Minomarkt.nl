@@ -7,8 +7,11 @@ interface WindowActions {
     readonly unmount: () => void;
 }
 
+type Modal = boolean | 'trap-focus';
+
 interface WindowRoot<Details extends { readonly isCanceled: boolean }> {
     readonly actionsRef?: RefObject<WindowActions | null> | undefined;
+    readonly modal?: Modal | undefined;
     readonly defaultOpen?: boolean | undefined;
     readonly onOpenChange?:
         ((open: boolean, details: Details) => void) | undefined;
@@ -20,6 +23,7 @@ export function useWindowRoot<
 >({
     actionsRef,
     defaultOpen = false,
+    modal = true,
     onOpenChange,
     open,
 }: WindowRoot<Details>) {
@@ -31,6 +35,7 @@ export function useWindowRoot<
 
     return {
         actionsRef: actions,
+        modal: modal && ('trap-focus' as const),
         onOpenChange: (isOpen: boolean, details: Details) => {
             onOpenChange?.(isOpen, details);
             if (!details.isCanceled) {
