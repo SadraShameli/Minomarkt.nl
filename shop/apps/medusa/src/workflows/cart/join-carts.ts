@@ -63,7 +63,7 @@ export function joinNotes(
     account: CartNotes,
     guest: CartNotes,
     firstPosition: number,
-): Omit<CartNotes, 'handledActions'> {
+): Omit<CartNotes, 'handledActions' | 'keptUntil'> {
     return {
         pickup: guest.pickup ?? account.pickup,
         way: guest.way ?? account.way,

@@ -1,7 +1,8 @@
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { ConsentKind } from '@minomarkt/shared/values/people';
 
-import { type CartDays, cartPeriod, daysText } from '~/lib/cart-period';
+import type { CartDays } from '@minomarkt/shared/cart-days';
+import { cartPeriod } from '~/lib/cart-period';
 
 import type { AskedKind } from './choice';
 
@@ -85,7 +86,7 @@ export const SERVICES: readonly ConsentService[] = [
             cookie(
                 '__Host-mino_welcome',
                 'Onthoudt dat je op de welkomstpagina was, zodat je de welkomstkorting krijgt',
-                ({ cartDays }) => daysText(cartDays),
+                cartPeriod,
             ),
             cookie(
                 '__Host-mino_told_coupons',

@@ -11,7 +11,7 @@ import { openPrivatePage } from '~/features/measuring';
 import type { OrderAnswer } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import type { CartAnswer, KeptCart } from './cart-answer';
+import { type CartAnswer, isLastDay, type KeptCart } from './cart-answer';
 import {
     type CartEvent,
     type CartWish,
@@ -209,7 +209,7 @@ export class CartStore {
 
     public take(loaded: CartAnswer): void {
         if (!this.queue.isRunning) {
-            this.receive(loaded);
+            this.receiveFromPage(loaded);
         }
     }
 
@@ -225,7 +225,7 @@ export class CartStore {
         ) {
             this.readAgain();
         } else {
-            this.receive(loaded);
+            this.receiveFromPage(loaded);
         }
     }
 
@@ -404,6 +404,13 @@ export class CartStore {
                 ? { kept: undefined, problem: null }
                 : await inTime(() => submitWish(wish, crypto.randomUUID()));
         return { ...answer, before, wish };
+    }
+
+    private receiveFromPage(loaded: CartAnswer): void {
+        this.receive(loaded);
+        if (loaded.kept && isLastDay(loaded.kept.keptUntil)) {
+            this.readAgain();
+        }
     }
 
     private receive({ kept, problem }: CartAnswer): void {

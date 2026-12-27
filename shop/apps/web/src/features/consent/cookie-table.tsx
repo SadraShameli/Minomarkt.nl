@@ -1,3 +1,4 @@
+import type { CartDays } from '@minomarkt/shared/cart-days';
 import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { FoldCard, FoldCards } from '~/components/page/fold-cards';
 import {
@@ -8,8 +9,6 @@ import {
     TableHeader,
     TableRow,
 } from '~/components/ui/table';
-
-import type { CartDays } from '~/lib/cart-period';
 
 import { COOKIE_LIST_TEXTS, KIND_TITLES } from './notice/texts';
 import { type ConsentService, SERVICES, type StoredValue } from './services';

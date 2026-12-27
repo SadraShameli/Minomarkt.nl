@@ -6,6 +6,7 @@ import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 
 import {
+    keepCartLonger,
     makeCart,
     type OrderAccess,
     reopenCart,
@@ -16,6 +17,7 @@ import type { CartAnswer } from '../cart-answer';
 import { settleVisit } from './apply-visit';
 import {
     type CartOfVisitor,
+    endOf,
     endsSoon,
     forgetCart,
     keepCart,
@@ -143,10 +145,19 @@ async function keptAnswer(
     visitor: CartOfVisitor,
     cart: CartView,
 ): Promise<CartAnswer> {
-    const keptUntil = endsSoon(visitor)
-        ? await keepCart(visitor.id, cart)
-        : visitor.keptUntil;
+    const keptUntil =
+        endOf(cart) === visitor.keptUntil
+            ? visitor.keptUntil
+            : await keepCart(visitor.id, cart);
     return { kept: { cart, keptUntil }, problem: null };
+}
+
+async function keptLonger(id: Id, cart: CartView): Promise<CartView> {
+    if (!endsSoon(cart)) {
+        return cart;
+    }
+    const answer = await keepCartLonger(id, { key: crypto.randomUUID() });
+    return isProblem(answer) ? cart : answer;
 }
 
 async function changeInNewCart({ key, send }: CartCall): Promise<CartAnswer> {
@@ -213,7 +224,7 @@ export async function readCartAgain(): Promise<CartAnswer> {
         await forgetCart();
     }
     return visitor && loaded.kept
-        ? keptAnswer(visitor, loaded.kept.cart)
+        ? keptAnswer(visitor, await keptLonger(visitor.id, loaded.kept.cart))
         : loaded;
 }
 

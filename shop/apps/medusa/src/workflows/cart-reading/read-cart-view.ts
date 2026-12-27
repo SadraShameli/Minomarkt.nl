@@ -24,6 +24,7 @@ import {
     type SaleNow,
     saleOf,
 } from '../cart/check-line.ts';
+import { endOfCart } from '../cart/cart-end.ts';
 import { readCart, type ShopCart } from '../cart/read-cart.ts';
 import { readPickupForCart } from '../checkout/read-pickup-for-cart.ts';
 import { assembleCatalogue } from '../menu/read-catalogue.ts';
@@ -248,6 +249,14 @@ export async function readCartView(
     );
     return CartView.parse({
         mark: markOf(cart, order),
+        keptUntil: endOfCart(
+            {
+                hasAccount: cart.customer !== null,
+                keptUntil: cart.notes.keptUntil,
+                touchedAt: cart.touchedAt,
+            },
+            ordering,
+        ).toISOString(),
         count: countOf(cart.lines),
         lines,
         packages,

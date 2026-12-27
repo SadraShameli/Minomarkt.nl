@@ -40,6 +40,7 @@ export const cart: PartRules = {
         change('packages/:key/remove', LimitName.AjaxCart),
         change('coupon', LimitName.AjaxCoupon),
         change('coupon/remove', LimitName.AjaxCoupon),
+        change('visit', LimitName.AjaxCart),
         change('welcome', LimitName.AjaxCoupon),
         change('points', LimitName.AjaxCart, Access.Customer),
         {

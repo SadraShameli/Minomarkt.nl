@@ -63,7 +63,7 @@ beforeEach(() => {
         welcome: record('/hallo/'),
     });
     readers.readSettings.mockResolvedValue({
-        ordering: { cartDays: 3 },
+        ordering: { cartDays: 3, cartDaysAccount: 9 },
         welcome: { enabled: true },
     });
     readers.readPages.mockResolvedValue([
@@ -100,13 +100,16 @@ describe('all addresses of the site', () => {
             redirects: [],
             removed: [],
             temporary: [],
-            welcome: { address: '/hallo/', daysKept: 3 },
+            welcome: {
+                address: '/hallo/',
+                days: { cartDays: 3, cartDaysAccount: 9 },
+            },
         });
     });
 
     it('name no welcome page while the offer is off', async () => {
         readers.readSettings.mockResolvedValue({
-            ordering: { cartDays: 3 },
+            ordering: { cartDays: 3, cartDaysAccount: 9 },
             welcome: { enabled: false },
         });
         expect(await read()).toMatchObject({ welcome: null });

@@ -55,7 +55,10 @@ beforeEach(() => {
     answerFor.mockReset().mockResolvedValue(null);
     readWelcomePage
         .mockReset()
-        .mockReturnValue({ address: '/welkom/', daysKept: 2 });
+        .mockReturnValue({
+            address: '/welkom/',
+            days: { cartDays: 2, cartDaysAccount: 7 },
+        });
     vi.stubEnv('SHOP_MODE', ShopMode.Test);
 });
 
@@ -451,6 +454,13 @@ describe('a visit to the welcome page', () => {
     ])('is not %s', async (_, path, headers) => {
         const response = await ask(path, { headers });
         expect(response.cookies.has('__Host-mino_welcome')).toBe(false);
+    });
+
+    it('is kept as long as a cart of an account', async () => {
+        const { cookies } = await ask('/welkom/', {
+            headers: { ...PAGE, cookie: 'mino_signed_in=1' },
+        });
+        expect(cookies.get('__Host-mino_welcome')?.maxAge).toBe(604_800);
     });
 
     it('is not remembered when the page moved or the offer is off', async () => {

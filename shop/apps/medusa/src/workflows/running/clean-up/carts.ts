@@ -8,7 +8,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { subDays } from 'date-fns';
+import { subDays, subHours } from 'date-fns';
 import { z } from 'zod';
 
 import { withCartLock } from '~/lib/locks';
@@ -17,16 +17,13 @@ import type { CouponsService } from '~/modules/coupons/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { readSettings } from '~/modules/system/settings/read';
+import { endOfCart, readCartStay } from '~/workflows/cart/cart-end';
 import { forEachRow, ROWS_AT_ONCE } from './batches.ts';
 import { linksOf, SideOf } from './module-links.ts';
 
 const Collections = z.array(z.object({ payment_collection_id: z.string() }));
 
-const StoredCart = z.object({
-    customer_id: z.string().nullish(),
-    items: z.array(z.object({ updated_at: z.coerce.date() })).optional(),
-    updated_at: z.coerce.date(),
-});
+const HOURS_AFTER_COOKIE = 1;
 
 export async function removeCarts(
     scope: MedusaContainer,
@@ -72,45 +69,20 @@ export async function removeCarts(
     await linksOf(scope, SideOf.Cart, SideOf.Promotion).delete(ofCarts);
 }
 
-async function hasAccount(
-    scope: MedusaContainer,
-    customerId: string | null | undefined,
-): Promise<boolean> {
-    if (!customerId) {
-        return false;
-    }
-    const customers = await scope
-        .resolve(Modules.CUSTOMER)
-        .listCustomers(
-            { has_account: true, id: customerId },
-            { select: ['id'], take: 1 },
-        );
-    return customers.length > 0;
-}
-
 export async function removeCart(
     scope: MedusaContainer,
     cartId: string,
 ): Promise<boolean> {
-    const { cartDays, cartDaysAccount } = await readSettings(
-        SettingGroup.Ordering,
-    );
-    const [found] = await scope
-        .resolve(Modules.CART)
-        .listCarts({ id: cartId }, { relations: ['items'], take: 1 });
-    const orders = await linksOf(scope, SideOf.Order, SideOf.Cart).list({
-        cart_id: cartId,
-    });
-    if (found === undefined || orders.length > 0) {
-        return false;
-    }
-    const cart = StoredCart.parse(found);
-    const days = (await hasAccount(scope, cart.customer_id))
-        ? cartDaysAccount
-        : cartDays;
-    const oldest = subDays(new Date(), days);
-    const touches = [cart, ...(cart.items ?? [])];
-    if (touches.some(({ updated_at }) => updated_at >= oldest)) {
+    const [stay, days, orders] = await Promise.all([
+        readCartStay(scope, cartId),
+        readSettings(SettingGroup.Ordering),
+        linksOf(scope, SideOf.Order, SideOf.Cart).list({ cart_id: cartId }),
+    ]);
+    if (
+        stay === null ||
+        orders.length > 0 ||
+        endOfCart(stay, days) >= subHours(new Date(), HOURS_AFTER_COOKIE)
+    ) {
         return false;
     }
     await removeCarts(scope, [cartId]);

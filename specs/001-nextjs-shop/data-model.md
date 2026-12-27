@@ -291,7 +291,7 @@ Every block of inventory.md, "Page blocks" (26), is one Payload block with the s
 | Privacy requests | 1 year after the answer, or 1 year after asking when never confirmed; then contact and file go. Their file 7 days | Same |
 | `message_refusal`, `blocked_address` | Stay: they hold a keyed hash only, and must keep working | |
 | Reviews | Until the customer asks to remove them | Customer or staff |
-| Carts | As long as today: `ordering.cartDays` and `ordering.cartDaysAccount` | Same |
+| Carts | One hour after the moment on the cart, `keptUntil`: `ordering.cartDays` or `ordering.cartDaysAccount` after its last change | Same |
 | Guest customers without an account, an order or a cart | After `ordering.cartDays` | Same |
 | Addresses of an order or cart that no order or cart uses any more: Medusa makes a new row at a change and leaves the old one | 1 day | Same; `erase-person` at once |
 | Accounts, saved dishes, allergens | Until the customer deletes them | Customer or staff |

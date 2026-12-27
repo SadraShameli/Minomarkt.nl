@@ -13,7 +13,13 @@ export const StoredAddressBook = z.object({
     removed: z.array(z.string()).default([]),
     temporary: z.array(z.string()).default([]),
     welcome: z
-        .object({ address: z.string(), daysKept: z.number() })
+        .object({
+            address: z.string(),
+            days: z.object({
+                cartDays: z.number(),
+                cartDaysAccount: z.number(),
+            }),
+        })
         .nullable()
         .default(null),
 });

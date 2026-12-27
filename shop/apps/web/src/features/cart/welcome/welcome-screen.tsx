@@ -51,7 +51,7 @@ export async function WelcomeScreen({
                 <Panel aria-label={`${amount} korting`} tone={PanelTone.Light}>
                     <WelcomeTicket offer={offer} order={order} />
                     {welcome.remembers && (
-                        <RememberOffer daysKept={welcome.daysKept} />
+                        <RememberOffer days={welcome.days} />
                     )}
                 </Panel>
             )}

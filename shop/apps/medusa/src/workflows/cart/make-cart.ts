@@ -17,6 +17,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { readSettings } from '~/modules/system/settings/read';
+import { firstEndOfCart } from './cart-end.ts';
 import { NEW_NOTES } from './read-cart.ts';
 
 const COUNTRY = 'nl';
@@ -29,13 +30,14 @@ const StoreOfShop = z.object({
 
 const readCartBase = createStep(
     'read-cart-base',
-    async (_: undefined, { container }) => {
-        const [[store], [pickup], { address }] = await Promise.all([
+    async ({ hasAccount }: { hasAccount: boolean }, { container }) => {
+        const [[store], [pickup], { address }, keptUntil] = await Promise.all([
             container.resolve(Modules.STORE).listStores(),
             container.resolve(Modules.FULFILLMENT).listShippingOptions({
                 service_zone: { fulfillment_set: { type: PICKUP_TYPE } },
             }),
             readSettings(SettingGroup.Company),
+            firstEndOfCart(hasAccount),
         ]);
         if (pickup === undefined) {
             throw new MedusaError(
@@ -52,6 +54,7 @@ const readCartBase = createStep(
                 country_code: COUNTRY,
                 postal_code: address.postcode,
             },
+            keptUntil,
             pickupId: pickup.id,
             regionId: default_region_id,
             salesChannelId: default_sales_channel_id,
@@ -62,10 +65,16 @@ const readCartBase = createStep(
 export const makeCart = createWorkflow(
     'make-cart',
     (input: WorkflowData<MakeCartInput>) => {
-        const base = readCartBase();
+        const base = readCartBase(
+            transform({ input }, (data) => ({
+                hasAccount: data.input.actor.kind === ActorKind.Customer,
+            })),
+        );
         const cart = createCartWorkflow.runAsStep({
             input: transform({ base, input }, (data) => ({
-                metadata: { shop: NEW_NOTES },
+                metadata: {
+                    shop: { ...NEW_NOTES, keptUntil: data.base.keptUntil },
+                },
                 region_id: data.base.regionId,
                 sales_channel_id: data.base.salesChannelId,
                 shipping_address: data.base.address,

@@ -1,5 +1,6 @@
 import 'server-only';
 
+import type { CartDays } from '@minomarkt/shared/cart-days';
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import * as z from 'zod';
@@ -66,7 +67,7 @@ export interface WelcomeData {
         readonly text: string;
         readonly title: string;
     };
-    readonly daysKept: number;
+    readonly days: CartDays;
     readonly depositMode: DepositMode;
     readonly deliveryUrl: string;
     readonly facts: {
@@ -139,7 +140,10 @@ export async function readWelcome(
     const { welcome } = settings;
     return {
         benefits: { items: benefits, text, title: title || USUAL_TITLE },
-        daysKept: settings.ordering.cartDays,
+        days: {
+            cartDays: settings.ordering.cartDays,
+            cartDaysAccount: settings.ordering.cartDaysAccount,
+        },
         deliveryUrl: settings.restaurant.deliveryUrl,
         depositMode: settings.ordering.depositMode,
         facts: factsOf(facts, settings),
