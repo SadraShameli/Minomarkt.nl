@@ -95,7 +95,7 @@ services:
                 condition: service_healthy
         networks:
             - backend
-            - edge
+            - outside
         healthcheck:
             disable: true
         deploy:
@@ -222,7 +222,7 @@ services:
                 condition: service_completed_successfully
         networks:
             - backend
-            - edge
+            - outside
         stop_grace_period: 120s
         deploy:
             resources:
@@ -369,6 +369,7 @@ networks:
     edge:
         external: true
         name: ${APP_NAME}
+    outside:
 
 volumes:
     database:
