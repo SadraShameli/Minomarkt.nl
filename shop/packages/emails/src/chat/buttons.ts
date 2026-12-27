@@ -2,7 +2,7 @@ import * as z from 'zod';
 
 import { ActionCode, ScreenCode } from './codes.ts';
 
-export { ActionCode, ScreenCode };
+export { ActionCode, ScreenCode } from './codes.ts';
 
 export const LONGEST_BUTTON_BYTES = 64;
 

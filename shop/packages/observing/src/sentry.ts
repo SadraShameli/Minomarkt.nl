@@ -44,7 +44,7 @@ export async function startReports({
             hasStarted = true;
             start(
                 makeReportOptions({
-                    commit: process.env.SHOP_COMMIT || undefined,
+                    commit: (process.env.SHOP_COMMIT ?? '') || undefined,
                     program,
                     readSettings: () => current ?? settings,
                     side: ReportSide.Server,

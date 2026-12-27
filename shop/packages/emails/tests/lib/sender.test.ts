@@ -30,7 +30,7 @@ const ANSWERED_TO_THE_CUSTOMER: Readonly<Record<string, string>> = {
     [MessageKind.ShopOrderNew]: 'noor@example.test',
 };
 
-const DIFFERS_PER_SAMPLE: readonly string[] = new Set([
+const DIFFERS_PER_SAMPLE: ReadonlySet<string> = new Set([
     MessageKind.ShopFormNew,
     MessageKind.ShopPasswordChanged,
     MessageKind.ShopWithdrawal,

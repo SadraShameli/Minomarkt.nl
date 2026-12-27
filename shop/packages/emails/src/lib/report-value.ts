@@ -29,7 +29,7 @@ export function valueText(value: ReportCell): string {
         case ReportValueKind.Text: {
             return value.value;
         }
-        default: {
+        case undefined: {
             return NOTHING;
         }
     }

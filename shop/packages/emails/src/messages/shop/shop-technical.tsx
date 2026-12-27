@@ -21,7 +21,9 @@ function technicalPage(values: TechnicalValues, shop: ShopDetails): string {
         case AlertKind.FiguresDiffer: {
             return inDashboard(DashboardPage.Figures, shop);
         }
-        default: {
+        case AlertKind.GoogleFailed:
+        case AlertKind.JobFailed:
+        case AlertKind.SearchRefreshRefused: {
             return inDashboard(DashboardPage.Status, shop);
         }
     }

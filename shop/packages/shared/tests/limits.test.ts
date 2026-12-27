@@ -49,7 +49,7 @@ function readRows(file: string) {
         });
 }
 
-const ONLY_IN_THE_NEW_SHOP: readonly string[] = new Set([
+const ONLY_IN_THE_NEW_SHOP: ReadonlySet<string> = new Set([
     LimitName.AdminOwnRefresh,
     LimitName.AdminPersonList,
     LimitName.ErrorReports,
