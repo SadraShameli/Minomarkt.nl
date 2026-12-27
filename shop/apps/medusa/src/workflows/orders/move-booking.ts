@@ -18,25 +18,28 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type {
     BookedPlace,
-    Booking,
+    MovedBooking,
     PickupService,
     PlaceRequest,
 } from '~/modules/pickup/service';
+import type { MoveKind } from '~/modules/pickup/stored-move';
 import { readSettings } from '~/modules/system/settings/read';
-import { readStateOfNow } from '../place/change-state.ts';
+import { readTaxDayOfOrder } from '../hooks/tax-day.ts';
+import { idOfActor, readStateOfNow } from '../place/change-state.ts';
 
 export interface MovableOrder {
-    readonly booking: Booking;
+    readonly booking: MovedBooking;
     readonly record: OrderRow;
 }
 
 export interface MovedOrder {
     readonly full: boolean;
-    readonly moveId: string;
     readonly newStart: Moment;
-    readonly number: string;
     readonly oldStart: Moment;
-    readonly state: OrderState;
+}
+
+interface MovedBy extends Pick<OrderStepInput, 'actor' | 'channel'> {
+    readonly kind: MoveKind;
 }
 
 type AskedMove = Pick<OrderStepInput, 'orderId' | 'seenStart' | 'seenState'>;
@@ -87,25 +90,38 @@ export async function moveBooking(
     scope: MedusaContainer,
     { booking, record }: MovableOrder,
     request: Pick<PlaceRequest, 'mayGoOver' | 'wanted'>,
+    { actor, channel, kind }: MovedBy,
 ): Promise<StepResponse<MovedOrder, BookedPlace>> {
-    const [pickup, hours] = await Promise.all([
+    const { order_id: orderId } = record;
+    const [pickup, hours, taxDayBefore] = await Promise.all([
         readSettings(SettingGroup.Pickup, { fresh: true }),
         readSettings(SettingGroup.Hours, { fresh: true }),
+        readTaxDayOfOrder(scope, orderId),
     ]);
-    const { day, ends_at, id, over_limit, person, starts_at } = booking;
+    const { day, ends_at, id, last_move, over_limit, person, starts_at } =
+        booking;
     const moved = await scope
         .resolve<PickupService>(PICKUP_MODULE)
-        .move(scope, { ...request, hours, orderId: record.order_id, pickup });
+        .move(scope, {
+            ...request,
+            hours,
+            note: {
+                channel,
+                id: generateEntityId(undefined, 'move'),
+                kind,
+                person: idOfActor(actor),
+                taxDayBefore,
+            },
+            orderId,
+            pickup,
+        });
     return new StepResponse(
         {
             full: moved.over_limit,
-            moveId: generateEntityId(undefined, 'move'),
             newStart: moved.starts_at.toISOString(),
-            number: String(record.visible_number),
             oldStart: starts_at.toISOString(),
-            state: record.state,
         },
-        { day, ends_at, id, over_limit, person, starts_at },
+        { day, ends_at, id, last_move, over_limit, person, starts_at },
     );
 }
 

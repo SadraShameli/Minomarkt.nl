@@ -169,6 +169,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "last_move": {
+          "name": "last_move",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "json"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamptz",
@@ -292,6 +308,15 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_pickup_booking_ends_at\" ON \"pickup_booking\" (\"ends_at\") WHERE state = 'active' AND order_id IS NOT NULL AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_pickup_booking_last_move",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_pickup_booking_last_move\" ON \"pickup_booking\" (\"updated_at\") WHERE last_move IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "pickup_booking_pkey",

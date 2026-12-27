@@ -20,6 +20,7 @@ import { throwProblem } from '~/lib/problem';
 import { isHeld, laterEnd, type TimeSpan } from './count.ts';
 import { PickupBooking } from './models/pickup-booking.ts';
 import { PickupDay } from './models/pickup-day.ts';
+import type { MoveNote, StoredMove } from './stored-move.ts';
 import {
     chosenTimeOf,
     dayOfWanted,
@@ -38,8 +39,10 @@ type BookingRow = InferTypeOf<typeof PickupBooking>;
 
 export type Booking = Omit<
     BookingRow,
-    'created_at' | 'updated_at' | 'deleted_at'
+    'created_at' | 'updated_at' | 'deleted_at' | 'last_move'
 >;
+
+export type MovedBooking = Booking & Pick<BookingRow, 'last_move'>;
 
 type DayRow = InferTypeOf<typeof PickupDay>;
 
@@ -56,8 +59,14 @@ export interface ChangedDay {
 }
 
 export type BookedPlace = Pick<
-    Booking,
-    'day' | 'ends_at' | 'id' | 'over_limit' | 'person' | 'starts_at'
+    MovedBooking,
+    | 'day'
+    | 'ends_at'
+    | 'id'
+    | 'last_move'
+    | 'over_limit'
+    | 'person'
+    | 'starts_at'
 >;
 
 const FOR_CHANGE: FindConfig<BookingRow> = {
@@ -89,6 +98,7 @@ export interface TakeRequest extends PlaceRequest {
 }
 
 export interface MoveRequest extends PlaceRequest {
+    readonly note: MoveNote;
     readonly orderId: string;
 }
 
@@ -298,8 +308,8 @@ export class PickupService extends MedusaService({
 
     move(
         scope: MedusaContainer,
-        { orderId, ...request }: MoveRequest,
-    ): Promise<Booking> {
+        { note, orderId, ...request }: MoveRequest,
+    ): Promise<MovedBooking> {
         return this.changeDay(
             scope,
             dayOfWanted(withDates(request.wanted)),
@@ -308,17 +318,22 @@ export class PickupService extends MedusaService({
                 if (own === null) {
                     return throwProblem(ProblemCode.NotFound, {});
                 }
-                const { holdsIt, ...place } = await this.judgePlace(
+                const { holdsIt: _holdsIt, ...place } = await this.judgePlace(
                     request,
                     own,
                     context,
                 );
-                return holdsIt
-                    ? own
-                    : this.updatePickupBookings(
-                          { id: own.id, ...place },
-                          context,
-                      );
+                const move: StoredMove = {
+                    ...note,
+                    at: new Date().toISOString(),
+                    full: place.over_limit,
+                    newStart: place.starts_at.toISOString(),
+                    oldStart: own.starts_at.toISOString(),
+                };
+                return this.updatePickupBookings(
+                    { id: own.id, ...place, last_move: move },
+                    context,
+                );
             },
         );
     }

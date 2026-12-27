@@ -6,6 +6,7 @@ import {
 
 import { withOrderLock } from '~/lib/locks';
 import { finishOpenChangeStep } from './complete-change.ts';
+import { finishFollowStep } from './finish-follow.ts';
 import { finishStepStep } from './finish-step.ts';
 
 export function withWholeOrder<Result>(
@@ -14,6 +15,7 @@ export function withWholeOrder<Result>(
 ): Result {
     return withOrderLock(orderId, () => {
         finishStepStep({ orderId });
+        finishFollowStep({ orderId });
         finishOpenChangeStep({ orderId });
         return steps();
     });

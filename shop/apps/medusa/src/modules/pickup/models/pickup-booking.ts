@@ -1,6 +1,8 @@
 import { model } from '@medusajs/framework/utils';
 import { BookingState } from '@minomarkt/shared/values/order';
 
+import type { StoredMove } from '../stored-move.ts';
+
 export const PickupBooking = model
     .define('pickup_booking', {
         id: model.id({ prefix: 'pickbook' }).primaryKey(),
@@ -13,6 +15,7 @@ export const PickupBooking = model
         state: model.enum(BookingState).default(BookingState.Active),
         over_limit: model.boolean().default(false),
         person: model.text().nullable(),
+        last_move: model.json<StoredMove>().nullable(),
     })
     .indexes([
         { on: ['cart_id'], unique: true, where: "state = 'active'" },
@@ -34,5 +37,10 @@ export const PickupBooking = model
         {
             on: ['ends_at'],
             where: "state = 'active' AND order_id IS NOT NULL",
+        },
+        {
+            name: 'IDX_pickup_booking_last_move',
+            on: ['updated_at'],
+            where: 'last_move IS NOT NULL',
         },
     ]);
