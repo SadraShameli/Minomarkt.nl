@@ -41,7 +41,7 @@ export const markChange: CollectionBeforeChangeHook = ({
         operation === 'update' &&
         PASSED_ON.some(
             (field) =>
-                field in data &&
+                Object.hasOwn(data, field) &&
                 (data[field] ?? null) !== (before[field] ?? null),
         );
     return isChanged && req.user

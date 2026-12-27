@@ -50,9 +50,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     mocks.changeCart.mockImplementation(async ({ send }: Change) => {
         const answer = await send('cart_old');
-        return 'code' in answer
-            ? { kept: undefined, problem: answer }
-            : { kept: undefined, problem: null };
+        return { kept: undefined, problem: 'code' in answer ? answer : null };
     });
 });
 

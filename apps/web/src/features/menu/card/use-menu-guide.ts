@@ -10,6 +10,7 @@ import {
 
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { PanelTone } from '~/components/page/panels';
+import { onNextFrame } from '~/lib/follow-page';
 import { useIsMobile } from '~/lib/use-mobile';
 
 import { CATEGORY_MARK, WHOLE_MARK } from './menu-category';
@@ -74,7 +75,9 @@ function useSeen(
     const [seen, setSeen] = useState<readonly Element[]>([]);
 
     useEffect(() => {
-        const parts = [...(root.current?.querySelectorAll(`[${mark}]`) ?? [])];
+        const parts = [
+            ...(root.current?.querySelectorAll(`[${CSS.escape(mark)}]`) ?? []),
+        ];
         const inside = new Set<Element>();
         const observer = new IntersectionObserver(
             (entries) => {
@@ -150,22 +153,23 @@ export function useMenuGuide(
         landing.current?.abort();
         const watching = new AbortController();
         landing.current = watching;
-        window.addEventListener(
-            'scroll',
-            () => {
-                const top = document
-                    .getElementById(anchor)
-                    ?.getBoundingClientRect().top;
-                if (
-                    top === undefined ||
-                    Math.abs(top - lines.landing) > READING_DISTANCE
-                ) {
-                    watching.abort();
-                    setLanded(null);
-                }
-            },
-            { passive: true, signal: watching.signal },
-        );
+        const looking = onNextFrame(() => {
+            const top = document
+                .getElementById(anchor)
+                ?.getBoundingClientRect().top;
+            if (
+                top === undefined ||
+                Math.abs(top - lines.landing) > READING_DISTANCE
+            ) {
+                watching.abort();
+                setLanded(null);
+            }
+        });
+        watching.signal.addEventListener('abort', looking.cancel);
+        window.addEventListener('scroll', looking.plan, {
+            passive: true,
+            signal: watching.signal,
+        });
     }
 
     function drawWhole(): void {

@@ -96,7 +96,6 @@ export function PayChoice({
     const [hasCardFailed, setHasCardFailed] = useState(false);
     const isCardOff = card === null || hasCardFailed;
     const options = payOptions(ways);
-    const option = chosen === null ? null : optionOf(chosen);
 
     if (options.length === 0) {
         return (
@@ -107,8 +106,12 @@ export function PayChoice({
         );
     }
 
+    const option = chosen === null ? null : optionOf(chosen);
+
     function choose(next: PayOption): void {
-        const place = group.current?.querySelector(`[data-pay="${next}"]`);
+        const place = group.current?.querySelector(
+            `[data-pay="${CSS.escape(next)}"]`,
+        );
         const within = group.current?.parentElement;
         if (place && within) {
             holdPlace(place, { duration: FOLDING_MS, within });

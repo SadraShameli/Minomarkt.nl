@@ -246,7 +246,11 @@ export function useBarRoom(
         ];
         measure();
 
-        return () => stops.forEach((stop) => stop());
+        return () => {
+            for (const stop of stops) {
+                stop();
+            }
+        };
     }, [pathname]);
 
     return isShown;

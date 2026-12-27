@@ -40,9 +40,12 @@ function settle(place: HTMLElement, shown: HTMLElement): void {
     for (const picture of place.querySelectorAll<HTMLElement>(
         '[data-picture]',
     )) {
-        if (picture !== shown) {
-            delete picture.dataset.shown;
-            picture.getAnimations().forEach((animation) => animation.cancel());
+        if (picture === shown) {
+            continue;
+        }
+        delete picture.dataset.shown;
+        for (const animation of picture.getAnimations()) {
+            animation.cancel();
         }
     }
 }
@@ -83,7 +86,9 @@ export function usePanelPictures(firstPhotoId: string | null) {
             duration: DURATION,
             easing: `cubic-bezier(${Easing.Soft.join(', ')})`,
         };
-        next.getAnimations().forEach((animation) => animation.cancel());
+        for (const animation of next.getAnimations()) {
+            animation.cancel();
+        }
         previous?.animate(
             { translate: offset(direction, TRAILING_DISTANCE) },
             { ...timing, fill: 'forwards' },

@@ -21,7 +21,6 @@ type Work = (payload: Payload) => Promise<readonly string[]>;
 
 function readWork([tool, ...words]: readonly string[]): Work | null {
     const [first, ...more] = words;
-    const isTest = first === TEST;
     if (tool === 'photos' && first === 'count' && more.length === 0) {
         return countPhotos;
     }
@@ -32,6 +31,7 @@ function readWork([tool, ...words]: readonly string[]): Work | null {
                   makeCopies(payload, { seconds: seconds.data ?? null })
             : null;
     }
+    const isTest = first === TEST;
     if (words.length > 1 || (first !== undefined && !isTest)) {
         return null;
     }

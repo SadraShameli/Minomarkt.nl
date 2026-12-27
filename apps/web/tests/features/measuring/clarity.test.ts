@@ -23,9 +23,10 @@ describe('Clarity', () => {
 
     it('hears a refusal and stops', async () => {
         const { stopClarity } = await loadClarity();
-        window.clarity = vi.fn();
+        const clarity = vi.fn();
+        Object.assign(window, { clarity });
         stopClarity();
-        expect(vi.mocked(window.clarity).mock.calls).toEqual([
+        expect(clarity.mock.calls).toEqual([
             [
                 'consentv2',
                 { ad_Storage: 'denied', analytics_Storage: 'denied' },

@@ -117,7 +117,7 @@ describe('SiteFooter', () => {
             },
         });
         const signOf = (name: string) =>
-            screen.getByRole('link', { name }).innerHTML;
+            screen.getByRole('link', { name }).getHTML();
         expect(signOf('Kaart')).toContain('<svg');
         expect(signOf('Kaart')).not.toBe(signOf('Elders'));
     });

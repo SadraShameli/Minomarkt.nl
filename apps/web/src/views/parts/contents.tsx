@@ -65,7 +65,7 @@ function scrollBeforeLeaving(contents: HTMLElement): number {
     const resting = restingTop(contents);
     const around = contents.parentElement;
     return around === null || Number.isNaN(resting)
-        ? Number.POSITIVE_INFINITY
+        ? Infinity
         : around.getBoundingClientRect().bottom -
               resting -
               contents.offsetHeight;
@@ -179,6 +179,10 @@ export function Contents({
         }
     }, [activeId]);
 
+    if (sections.length === 0) {
+        return null;
+    }
+
     const choose = (id: string): void => {
         setIsOpen(false);
         chosen.current = id;
@@ -188,10 +192,6 @@ export function Contents({
         }, LONGEST_LANDING_MS);
         setReading((current) => ({ ...current, activeId: id }));
     };
-
-    if (sections.length === 0) {
-        return null;
-    }
 
     return (
         <Enter

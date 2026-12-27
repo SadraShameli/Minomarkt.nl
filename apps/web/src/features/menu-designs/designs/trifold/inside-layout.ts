@@ -106,11 +106,12 @@ export function insideLayout(
         const roomiest = [left, middle, right, flap].reduce((best, next) =>
             next.used < best.used ? next : best,
         );
-        if (roomiest.used + units <= COLUMN_UNITS) {
-            roomiest.categoryIds.push(id);
-            roomiest.used += units;
-            placedCategories.add(id);
+        if (roomiest.used + units > COLUMN_UNITS) {
+            continue;
         }
+        roomiest.categoryIds.push(id);
+        roomiest.used += units;
+        placedCategories.add(id);
     }
 
     return {

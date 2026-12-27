@@ -278,7 +278,7 @@ async function isLeftOut(children: readonly TextNode[]): Promise<boolean> {
         return false;
     }
     const services = await readServicesOn();
-    return needed.some((name) => !services[name]);
+    return needed.map((name) => services[name]).includes(false);
 }
 
 async function viewOfNode(

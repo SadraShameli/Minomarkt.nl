@@ -29,10 +29,11 @@ export function anchorsOf(
     const anchors = new Map<string, string>();
     for (const block of blocksOnPage(page)) {
         const anchor = Anchor.safeParse(block[ANCHOR]).data ?? '';
-        if (anchor !== '' && !taken.has(anchor)) {
-            taken.add(anchor);
-            anchors.set(block.id, anchor);
+        if (anchor === '' || taken.has(anchor)) {
+            continue;
         }
+        taken.add(anchor);
+        anchors.set(block.id, anchor);
     }
     return anchors;
 }

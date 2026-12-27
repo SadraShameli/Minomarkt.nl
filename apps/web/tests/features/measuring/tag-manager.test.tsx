@@ -78,10 +78,14 @@ beforeEach(() => {
         value: beacon,
         writable: true,
     });
-    window.dataLayer = [];
-    window.gtag = (...command) => window.dataLayer?.push(command);
-    window.isPrivateLanding = false;
-    window[OPT_OUT] = undefined;
+    Object.assign(window, {
+        [OPT_OUT]: undefined,
+        dataLayer: [],
+        gtag: (...command: unknown[]) => {
+            window.dataLayer?.push(command);
+        },
+        isPrivateLanding: false,
+    });
 });
 
 afterEach(() => {
@@ -127,7 +131,8 @@ describe('when Tag Manager loads', () => {
 describe('a refusal', () => {
     it('stops everything and tells the shop the number once', async () => {
         const { saveChoice } = await open({ cookies: [VISITOR] });
-        window.clarity = vi.fn();
+        const clarity = vi.fn();
+        Object.assign(window, { clarity });
         act(() => saveChoice(NO));
 
         expect(window[OPT_OUT]).toBe(true);
@@ -138,7 +143,7 @@ describe('a refusal', () => {
                 expect.objectContaining({ analytics_storage: 'denied' }),
             ],
         ]);
-        expect(window.clarity).toHaveBeenCalledWith('stop');
+        expect(clarity).toHaveBeenCalledWith('stop');
         expect(document.cookie).not.toContain('_ga=');
         expect(send).toHaveBeenCalledExactlyOnceWith(
             '/api/measuring/refusal',
@@ -177,7 +182,7 @@ describe('a yes after a refusal', () => {
     it('gives one page view when the tags were there already', async () => {
         const { saveChoice } = await open();
         act(() => saveChoice(NO));
-        window.dataLayer = [];
+        Object.assign(window, { dataLayer: [] });
         act(() => saveChoice(YES));
         expect(window[OPT_OUT]).toBe(false);
         expect(commands()).toEqual([

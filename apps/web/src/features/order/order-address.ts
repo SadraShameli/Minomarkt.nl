@@ -22,11 +22,11 @@ export async function readAskedOrder({
     params,
     searchParams,
 }: OrderPlace): Promise<AskedOrder | null> {
-    const [{ number }, { [KEY_IN_ADDRESS]: key }] = await Promise.all([
-        params,
-        searchParams,
-    ]);
-    const asked = AskedOrder.safeParse({ key: key || null, number });
+    const [{ number }, search] = await Promise.all([params, searchParams]);
+    const asked = AskedOrder.safeParse({
+        key: search[KEY_IN_ADDRESS] || null,
+        number,
+    });
     return asked.success ? asked.data : null;
 }
 

@@ -40,7 +40,7 @@ function moveIn(item: Element | undefined): void {
         return;
     }
     const [quote, author, photo] = ['quote', 'author', 'photo'].map((part) =>
-        item.querySelector(`[data-review="${part}"]`),
+        item.querySelector(`[data-review="${CSS.escape(part)}"]`),
     );
     if (quote) {
         play(quote, [{ opacity: 0, transform: 'translateY(32px)' }, {}], {

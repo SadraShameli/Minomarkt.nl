@@ -118,7 +118,10 @@ export function keepPresses({
         if (lost.length > followed.length) {
             explain();
         }
-        followed.slice(-1).forEach(press);
+        const last = followed.at(-1);
+        if (last) {
+            press(last);
+        }
     };
 
     const start = (): void => {
@@ -153,9 +156,12 @@ export function keepPresses({
             isOnTheWay(part.parentElement));
 
     const moveOn = (): void => {
-        halted
-            .filter(({ playState }) => playState === 'paused')
-            .forEach((animation) => animation.play());
+        const paused = halted.filter(
+            ({ playState }) => playState === 'paused',
+        );
+        for (const animation of paused) {
+            animation.play();
+        }
         halted = [];
     };
 
@@ -174,7 +180,9 @@ export function keepPresses({
                     !(animation instanceof CSSTransition) &&
                     isSliding(animation),
             );
-        halted.forEach((animation) => animation.pause());
+        for (const animation of halted) {
+            animation.pause();
+        }
     };
 
     document.addEventListener(readyEvent, start);

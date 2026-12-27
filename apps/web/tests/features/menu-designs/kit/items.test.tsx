@@ -16,9 +16,9 @@ import { sampleItem, sizes } from '../menu/sample-item';
 const SMALL_AND_LARGE = ['26 cm', '32 cm'];
 
 function textsOf(slot: string): (string | null)[] {
-    return [...document.querySelectorAll(`[data-slot="${slot}"]`)].map(
-        ({ textContent }) => textContent,
-    );
+    return [
+        ...document.querySelectorAll(`[data-slot="${CSS.escape(slot)}"]`),
+    ].map(({ textContent }) => textContent);
 }
 
 it('keeps what follows the first category when no category has dishes', () => {

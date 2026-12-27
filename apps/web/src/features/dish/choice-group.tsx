@@ -91,8 +91,9 @@ interface ChoicesProps {
 
 function groupIn(within: Element | null, groupId: Id): Element | null {
     return (
-        within?.querySelector(`[${GROUP_MARK}="${CSS.escape(groupId)}"]`) ??
-        null
+        within?.querySelector(
+            `[${CSS.escape(GROUP_MARK)}="${CSS.escape(groupId)}"]`,
+        ) ?? null
     );
 }
 

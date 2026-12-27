@@ -43,8 +43,10 @@ function guardRequests(): void {
             ? Promise.resolve(new Response(null, { status: NOTHING }))
             : send(request, options);
     };
-    window.fetch = Object.assign(guarded, {
-        preconnect: window.fetch.preconnect,
+    Object.assign(window, {
+        fetch: Object.assign(guarded, {
+            preconnect: window.fetch.preconnect,
+        }),
     });
     if ('sendBeacon' in navigator) {
         const beacon = navigator.sendBeacon.bind(navigator);

@@ -14,7 +14,7 @@ export function Digits({ children }: { readonly children: string }) {
                 aria-hidden="true"
                 className="hidden whitespace-nowrap in-entering:inline"
             >
-                {Array.from(children).map((digit, place) =>
+                {Array.from(children, (digit, place) =>
                     digit.trim() === '' ? (
                         digit
                     ) : (

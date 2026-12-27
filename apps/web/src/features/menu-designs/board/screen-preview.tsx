@@ -17,16 +17,14 @@ const PREVIEW_SCALE = '--preview-scale';
 
 export function ScreenPreview({
     isShown = true,
-    screen: {
-        content,
-        design: { format },
-    },
+    screen: { content, design },
 }: {
     readonly isShown?: boolean;
     readonly screen: BoardScreen;
 }) {
     const frame = useRef<HTMLSpanElement>(null);
     const { theme } = useBoard();
+    const { format } = design;
     const { heightPx, widthPx } = format;
 
     useLayoutEffect(() => {

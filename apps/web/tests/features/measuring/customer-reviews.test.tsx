@@ -58,10 +58,12 @@ beforeEach(() => {
         window.history.replaceState(null, '', ORDER_PAGE);
     });
     window.history.replaceState(null, '', `${ORDER_PAGE}?key=invented`);
-    window.gapi = {
-        load: (_, ready) => ready(),
-        surveyoptin: { render: ask },
-    };
+    Object.assign(window, {
+        gapi: {
+            load: (_: string, ready: () => void) => ready(),
+            surveyoptin: { render: ask },
+        },
+    });
 });
 
 afterEach(() => {

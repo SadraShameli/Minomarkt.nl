@@ -35,15 +35,16 @@ const COLUMN_STYLE: MotionStyle = { '--column-width': `${COLUMN_WIDTH}px` };
 function continuedBlocks(blocks: readonly FlowBlock[]): FlowBlock[] {
     const found = new Map<string, FlowBlock>();
     for (const block of blocks) {
-        if (block.kind !== BlockKind.Heading) {
-            const { category, columns } = block;
-            found.set(continuedKey(block), {
-                category,
-                columns,
-                kind: BlockKind.Continued,
-                startsGroup: false,
-            });
+        if (block.kind === BlockKind.Heading) {
+            continue;
         }
+        const { category, columns } = block;
+        found.set(continuedKey(block), {
+            category,
+            columns,
+            kind: BlockKind.Continued,
+            startsGroup: false,
+        });
     }
     return [...found.values()];
 }

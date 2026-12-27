@@ -35,7 +35,10 @@ describe('when a page is made', () => {
         ['(site)/account/(overview)/page.tsx', 'searchParams', 'readPage('],
         ['(site)/voorraadmelding/page.tsx', 'searchParams', 'readSettings('],
     ])('is known in %s before it asks for data', (file, question, reading) => {
-        const [, body = ''] = sourceOf(file).split(/export (?:default )?async/);
+        const [, body = ''] = sourceOf(file).split(
+            /export (?:default )?async/,
+            2,
+        );
         const asked = body.indexOf(`await ${question};`);
         expect(asked).toBeGreaterThan(-1);
         expect(body.indexOf(reading)).toBeGreaterThan(asked);

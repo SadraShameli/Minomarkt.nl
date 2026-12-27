@@ -11,11 +11,12 @@ import { FILTER_BUTTON_MARK } from './filter-parts';
 import { addressOfSelection, EVERYTHING, type Selection } from './selection';
 
 const CHIP = '[data-chosen-filter]';
+const FILTER_BUTTON = `[${FILTER_BUTTON_MARK}]`;
 
 function shownFilterButton(): HTMLElement | undefined {
-    return [
-        ...document.querySelectorAll<HTMLElement>(`[${FILTER_BUTTON_MARK}]`),
-    ].find(({ offsetWidth }) => offsetWidth > 0);
+    return [...document.querySelectorAll<HTMLElement>(FILTER_BUTTON)].find(
+        ({ offsetWidth }) => offsetWidth > 0,
+    );
 }
 
 export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
@@ -37,15 +38,15 @@ export function ChosenFilters({ hasDishes }: { readonly hasDishes: boolean }) {
         });
     }, [chosen.length]);
 
+    if (chosen.length === 0) {
+        return null;
+    }
+
     const take = (next: Selection, place: number): void => {
         owedPlace.current = place;
         choose(next);
         showListStart(false);
     };
-
-    if (chosen.length === 0) {
-        return null;
-    }
 
     return (
         <ul

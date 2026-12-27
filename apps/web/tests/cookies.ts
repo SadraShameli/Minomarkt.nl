@@ -37,6 +37,6 @@ export function setCookies(...cookies: readonly string[]): void {
 
 export function clearCookies(): void {
     for (const cookie of document.cookie.split(';')) {
-        writeCookie(cookie.split('=')[0]?.trim() ?? '', '', -1);
+        writeCookie(cookie.split('=', 1)[0]?.trim() ?? '', '', -1);
     }
 }

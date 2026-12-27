@@ -36,7 +36,11 @@ afterEach(() => {
 
 describe('a sheet that fits its letters', () => {
     it('gives columns one shared size and a box its own', () => {
-        pretendSizes((element) => element.hasAttribute('data-fit-own'));
+        pretendSizes(
+            (element) =>
+                element instanceof HTMLElement &&
+                element.dataset.fitOwn !== undefined,
+        );
         const { container, getByTestId } = render(
             <Sheet>
                 <div data-fit-column />
@@ -55,11 +59,11 @@ describe('a sheet that fits its letters', () => {
         pretendSizes(() => false);
         const { container } = render(<Sheet>Pizza</Sheet>);
         const sheet = sheetOf(container);
-        expect(sheet.hasAttribute('data-fit-ready')).toBe(false);
+        expect(sheet.dataset.fitReady).toBeUndefined();
 
         fonts.status = 'loaded';
         fonts.dispatchEvent(new Event('loadingdone'));
-        expect(sheet.hasAttribute('data-fit-ready')).toBe(true);
+        expect(sheet.dataset.fitReady).toBeDefined();
     });
 
     it('stops listening when it goes', () => {
@@ -69,6 +73,6 @@ describe('a sheet that fits its letters', () => {
         unmount();
         fonts.status = 'loaded';
         fonts.dispatchEvent(new Event('loadingdone'));
-        expect(sheet.hasAttribute('data-fit-ready')).toBe(false);
+        expect(sheet.dataset.fitReady).toBeUndefined();
     });
 });

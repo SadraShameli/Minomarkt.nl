@@ -49,7 +49,7 @@ export function DesignGroups() {
 
     const jump = (purpose: DesignPurpose): void => {
         const group = root.current?.querySelector(
-            `[data-purpose="${purpose}"]`,
+            `[data-purpose="${CSS.escape(purpose)}"]`,
         );
         group?.scrollIntoView({
             behavior: hasReducedMotion() ? 'instant' : 'smooth',

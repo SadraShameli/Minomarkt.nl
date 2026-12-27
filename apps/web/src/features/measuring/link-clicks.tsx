@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import { measureDeliveryClick } from './events';
 import { DELIVERY_PLACE_MARK } from './page-types';
 
+const DELIVERY_PLACE = `[${DELIVERY_PLACE_MARK}]`;
+
 type Props = {
     readonly deliveryUrl: string;
 };
@@ -16,7 +18,7 @@ function hostOf(address: string): string | null {
 
 function placeOf(link: HTMLAnchorElement): DeliveryPlace {
     const place = link
-        .closest(`[${DELIVERY_PLACE_MARK}]`)
+        .closest(DELIVERY_PLACE)
         ?.getAttribute(DELIVERY_PLACE_MARK);
     return (
         Object.values(DeliveryPlace).find((known) => known === place) ??

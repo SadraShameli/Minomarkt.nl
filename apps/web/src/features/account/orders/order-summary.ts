@@ -69,7 +69,7 @@ export function photosOf({ lines }: Pick<OrderView, 'lines'>): Photo[] {
             photo === null ? [] : [[photo.id, photo] as const],
         ),
     );
-    return [...photos.values()].slice(0, MOST_PHOTOS);
+    return [...photos].slice(0, MOST_PHOTOS).map(([, photo]) => photo);
 }
 
 export function piecesText({ lines }: Pick<OrderView, 'lines'>): string {

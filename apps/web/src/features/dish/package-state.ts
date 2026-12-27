@@ -255,12 +255,9 @@ export function mostPackages(
     for (const { item } of parts) {
         needed.set(item.dishId, (needed.get(item.dishId) ?? 0) + item.pieces);
     }
-    const perPackage = [...needed.values()].reduce(
-        (sum, pieces) => sum + pieces,
-        0,
-    );
-    const inOrder = [...piecesPerDish.values()].reduce(
-        (sum, pieces) => sum + pieces,
+    const perPackage = parts.reduce((sum, { item }) => sum + item.pieces, 0);
+    const inOrder = [...piecesPerDish].reduce(
+        (sum, [, pieces]) => sum + pieces,
         0,
     );
     const rooms = [...needed].map(([dishId, pieces]) =>

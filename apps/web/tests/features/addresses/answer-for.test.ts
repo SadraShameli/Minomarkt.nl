@@ -18,7 +18,9 @@ const { later } = vi.hoisted(() => ({
 
 vi.mock('next/server', async (load) => ({
     ...(await load<typeof NextServer>()),
-    after: (task: () => Promise<void>) => later.push(task),
+    after: (task: () => Promise<void>) => {
+        later.push(task);
+    },
 }));
 
 const BOOK = {

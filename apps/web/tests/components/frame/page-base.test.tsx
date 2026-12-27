@@ -39,7 +39,7 @@ vi.mock('~/features/menu/visitor-place', () => ({
 function renderPage(nonce?: string): string {
     return renderToStaticMarkup(
         <PageBase nonce={nonce}>
-            <script src="/later.js" />
+            <script defer src="/later.js" />
             <main>Pizza</main>
         </PageBase>,
     );
@@ -63,7 +63,7 @@ describe('PageBase', () => {
     });
 
     it('gives its scripts the nonce of the checkout, and none elsewhere', () => {
-        const [head = ''] = renderPage('invented').split('</head>');
+        const [head = ''] = renderPage('invented').split('</head>', 1);
         const scripts = head.match(/<script[^>]*>/g) ?? [];
         expect(scripts).toHaveLength(2);
         for (const script of scripts) {

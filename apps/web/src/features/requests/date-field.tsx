@@ -84,7 +84,9 @@ export function DateField({
         window.requestAnimationFrame(() => {
             window.requestAnimationFrame(() => {
                 popup.current
-                    ?.querySelector<HTMLElement>('td button[tabindex="0"]')
+                    ?.querySelector<HTMLElement>(
+                        ':scope td button[tabindex="0"]',
+                    )
                     ?.focus({ preventScroll: true });
             });
         });

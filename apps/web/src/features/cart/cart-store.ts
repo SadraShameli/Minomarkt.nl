@@ -112,10 +112,10 @@ function planDish(
     cart: CartView | null,
 ): CartWish | null {
     const difference = amount - amountIn(cart, dishId);
-    const line = cart?.lines.findLast((one) => one.dishId === dishId);
     if (difference === 0) {
         return null;
     }
+    const line = cart?.lines.findLast((one) => one.dishId === dishId);
     if (line === undefined) {
         return {
             kind: WishKind.AddDish,
@@ -595,8 +595,8 @@ export class CartStore {
             orderAddress: this.orderAddress,
             wishedPieces: new Map(this.wishedPieces),
         };
-        this.watchers.forEach((tell) => {
+        for (const tell of this.watchers) {
             tell();
-        });
+        }
     }
 }

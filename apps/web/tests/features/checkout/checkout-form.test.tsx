@@ -184,12 +184,8 @@ describe('CheckoutForm', () => {
     });
 
     it('saves nothing of the form while the order is placed', async () => {
-        let answer: (placed: object) => void = () => undefined;
-        submitOrder.mockReturnValue(
-            new Promise((resolve) => {
-                answer = resolve;
-            }),
-        );
+        const { promise, resolve } = Promise.withResolvers<object>();
+        submitOrder.mockReturnValue(promise);
         openCheckout();
         fireEvent.click(box());
         await press();
@@ -203,7 +199,7 @@ describe('CheckoutForm', () => {
         expect(window.sessionStorage.getItem('mino-checkout-draft')).toBeNull();
 
         await act(async () => {
-            answer({
+            resolve({
                 kept: KEPT,
                 problem: { code: ProblemCode.Busy, values: {} },
             });

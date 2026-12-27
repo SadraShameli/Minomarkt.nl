@@ -30,7 +30,9 @@ export function CartMessages({
             welcomeAmount,
         });
         replaceMessages(MessageSource.Cart, standing);
-        confirmations.forEach(showMessage);
+        for (const confirmation of confirmations) {
+            showMessage(confirmation);
+        }
     });
 
     useEffect(() => store.listen((event) => show(event)), [store]);

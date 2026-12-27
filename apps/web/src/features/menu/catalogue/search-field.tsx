@@ -124,6 +124,7 @@ export function BarSearch({
                 }
             }}
             ref={place}
+            role="presentation"
         >
             <CatalogueSearch className="block flex-auto [&_[data-align=inline-end]]:hidden [&_[data-slot=input-group]]:h-(--bar-button) [&_[data-slot=input-group]]:pr-12" />
             <Button

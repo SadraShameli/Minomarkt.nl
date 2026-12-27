@@ -145,12 +145,12 @@ export function useLayers(
             boxes.length - 1,
         );
         behind.style.backgroundColor = layers.current[next]?.color ?? '';
-        layers.current.forEach(({ element, panel }, place) => {
+        for (const [place, { element, panel }] of layers.current.entries()) {
             const { corner = 0, cut = 0, opacity = 1 } = looks[place] ?? {};
             element.style.opacity = String(opacity);
             panel.style.setProperty('--layer-cut', `${cut}px`);
             panel.style.setProperty('--layer-corner', `${corner}px`);
-        });
+        }
         edges.current = new Map(
             layers.current.map(({ panel }, place) => [
                 panel,

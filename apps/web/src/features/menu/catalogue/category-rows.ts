@@ -283,10 +283,10 @@ export function bagDrawings(
     categories: Categories,
 ): readonly DrawingName[] {
     const own = drawingsOf(chosenCategories(selection), categories);
-    const group = chosenGroup(selection, groups);
     if (own.length > 0) {
         return own;
     }
+    const group = chosenGroup(selection, groups);
     return group === null
         ? EVERYTHING_DRAWN
         : addressesOf(group)

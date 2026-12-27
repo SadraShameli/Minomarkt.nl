@@ -233,7 +233,7 @@ export function CheckoutForm({
         const draft = readDraft();
         const { method, pickup: typedTime, way, ...typed } = draft;
         for (const [name, value] of Object.entries(typed)) {
-            if (name in getValues()) {
+            if (Object.hasOwn(getValues(), name)) {
                 setValue(name as EntryField, value);
             }
         }

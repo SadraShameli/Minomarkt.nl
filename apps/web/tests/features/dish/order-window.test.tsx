@@ -79,10 +79,8 @@ describe('OrderWindow', () => {
     );
 
     it('waits with soft shapes and then gives the name the focus', async () => {
-        let arrive: (name: string) => void = () => undefined;
-        const name = new Promise<string>((resolve) => {
-            arrive = resolve;
-        });
+        const { promise: name, resolve: arrive } =
+            Promise.withResolvers<string>();
         function Late() {
             return <Contents name={use(name)} />;
         }

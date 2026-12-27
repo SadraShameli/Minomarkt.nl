@@ -36,8 +36,8 @@ export function keepAddressBook(
     ask: (isFirst: boolean) => Promise<unknown>,
 ): AddressBookKeeper {
     let book: AddressBook | null = null;
-    let askedAt = Number.NEGATIVE_INFINITY;
-    let takenAt = Number.NEGATIVE_INFINITY;
+    let askedAt = -Infinity;
+    let takenAt = -Infinity;
     let answering: Promise<void> | null = null;
 
     async function take(): Promise<void> {

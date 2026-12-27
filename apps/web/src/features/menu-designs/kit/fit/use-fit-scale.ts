@@ -7,7 +7,7 @@ const TITLE_FIT = '--kit-title-fit';
 const ROUNDING = 1;
 
 function findAll(root: HTMLElement, mark: string): HTMLElement[] {
-    return [...root.querySelectorAll<HTMLElement>(`[${mark}]`)];
+    return [...root.querySelectorAll<HTMLElement>(`[${CSS.escape(mark)}]`)];
 }
 
 function isTooWide({ clientWidth, scrollWidth }: HTMLElement): boolean {

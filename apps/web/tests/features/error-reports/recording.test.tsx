@@ -11,8 +11,12 @@ const consent = vi.hoisted(() => ({
 
 vi.mock('@sentry/nextjs', () => sentry);
 vi.mock('~/features/consent/consent', () => ({
-    beforeStatisticsStop: (stop: () => void) => consent.refuse.push(stop),
-    whenAllowed: (_: string, start: () => void) => consent.say.push(start),
+    beforeStatisticsStop: (stop: () => void) => {
+        consent.refuse.push(stop);
+    },
+    whenAllowed: (_: string, start: () => void) => {
+        consent.say.push(start);
+    },
 }));
 
 const PRIVATE = '/afrekenen/order-received/1/?key=invented';

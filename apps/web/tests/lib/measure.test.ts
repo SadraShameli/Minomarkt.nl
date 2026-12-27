@@ -22,7 +22,9 @@ describe('measure', () => {
         const sent: BrowserEvent[] = [];
         measure(login);
         measure(signUp);
-        connectMeasure((event) => sent.push(event));
+        connectMeasure((event) => {
+            sent.push(event);
+        });
         expect(sent).toEqual([login, signUp]);
         measure(review);
         expect(sent).toEqual([login, signUp, review]);

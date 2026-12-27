@@ -32,7 +32,7 @@ const browser = {
     },
     set cookie(entry: string) {
         written.push(entry);
-        const [pair = ''] = entry.split(';');
+        const [pair = ''] = entry.split(';', 1);
         const place = pair.indexOf('=');
         jar.set(pair.slice(0, place), pair.slice(place + 1));
     },

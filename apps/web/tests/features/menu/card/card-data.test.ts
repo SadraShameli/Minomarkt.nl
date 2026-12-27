@@ -143,10 +143,11 @@ describe('the categories', () => {
             ...MENU,
             categories: MENU.categories.map((category) => ({
                 ...category,
-                hiddenPlaces:
+                hiddenPlaces: [
                     category.id === 'drinken'
-                        ? [CategoryPlace.Menu]
-                        : [CategoryPlace.Home],
+                        ? CategoryPlace.Menu
+                        : CategoryPlace.Home,
+                ],
             })),
         };
         expect(

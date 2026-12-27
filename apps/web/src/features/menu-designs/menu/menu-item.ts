@@ -111,7 +111,10 @@ export function toMenuItem(dish: Dish, depositMode: DepositMode): MenuItem {
             now: nowCents === null ? '' : amountText(nowCents),
             was: wasCents === null ? '' : amountText(wasCents),
         },
-        title: dish.name.replaceAll(NUMBER_BEFORE_WORD, `$1${FIXED_SPACE}`),
+        title: dish.name.replaceAll(
+            NUMBER_BEFORE_WORD,
+            (_, digit: string) => `${digit}${FIXED_SPACE}`,
+        ),
     };
 }
 

@@ -189,7 +189,9 @@ function fitWholeRows(scroller: HTMLElement): void {
     const cut = cutOfList(
         [...scroller.querySelectorAll(ROW)].map((row) => ({
             ...edgesOf(row),
-            roomBelowText: parseFloat(getComputedStyle(row).paddingBottom),
+            roomBelowText: Number.parseFloat(
+                getComputedStyle(row).paddingBottom,
+            ),
         })),
         [...scroller.querySelectorAll(TITLE)].map(edgesOf),
         end,

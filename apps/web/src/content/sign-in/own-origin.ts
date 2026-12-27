@@ -5,7 +5,7 @@ const OWN_PLACES: ReadonlySet<string | null> = new Set(['same-origin', 'none']);
 
 function isLinkFromElsewhere(headers: Headers): boolean {
     return (
-        headers.get('sec-fetch-site') !== null &&
+        headers.has('sec-fetch-site') &&
         headers.get('sec-fetch-mode') === 'navigate' &&
         headers.get('sec-fetch-dest') === 'document'
     );

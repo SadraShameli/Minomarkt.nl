@@ -234,11 +234,10 @@ export function currentCategories(
     return [
         ...new Set(
             addresses.map((address) =>
-                isKnown(book, { address, kind: PlaceKind.Category })
+                isKnown(book, { address, kind: PlaceKind.Category }) ||
+                !Object.hasOwn(formerCategories, address)
                     ? address
-                    : Object.hasOwn(formerCategories, address)
-                      ? (formerCategories[address] ?? address)
-                      : address,
+                    : (formerCategories[address] ?? address),
             ),
         ),
     ].filter((address) => isKnown(book, { address, kind: PlaceKind.Category }));

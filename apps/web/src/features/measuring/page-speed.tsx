@@ -90,10 +90,12 @@ function sendAfterChange(): void {
 export function PageSpeed() {
     useEffect(() => {
         rememberPage();
-        window.addEventListener('pageshow', startAgain, true);
+        window.addEventListener('pageshow', startAgain, { capture: true });
         const stopFollowing = onConsentChange(sendAfterChange);
         return () => {
-            window.removeEventListener('pageshow', startAgain, true);
+            window.removeEventListener('pageshow', startAgain, {
+                capture: true,
+            });
             stopFollowing();
         };
     }, []);

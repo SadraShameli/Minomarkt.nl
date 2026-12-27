@@ -98,11 +98,11 @@ export function VisitorProvider({
 
     async function reload(): Promise<void> {
         lastReading.current += 1;
-        const reading = lastReading.current;
         if (!isMarkedSignedIn()) {
             setKnown(GUEST);
             return;
         }
+        const reading = lastReading.current;
         const allergensBefore = allergenChanges.current;
         const savedBefore = savedChanges.current;
         try {

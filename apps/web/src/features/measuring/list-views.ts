@@ -45,13 +45,14 @@ function sendWaiting(): void {
     for (const listName of listNames) {
         const dishes = countedIn(listName);
         const items: ListedItem[] = [];
-        elementsOf(listName).forEach((element, place) => {
+        for (const [place, element] of elementsOf(listName).entries()) {
             const item = watched.get(element)?.item;
-            if (item && waiting.has(element) && !dishes.has(item.googleId)) {
-                dishes.add(item.googleId);
-                items.push({ ...item, quantity: 1, index: place + 1 });
+            if (!item || !waiting.has(element) || dishes.has(item.googleId)) {
+                continue;
             }
-        });
+            dishes.add(item.googleId);
+            items.push({ ...item, quantity: 1, index: place + 1 });
+        }
         measureViewItemList(listName, items);
     }
     waiting.clear();
@@ -59,12 +60,13 @@ function sendWaiting(): void {
 
 function noteInView(entries: readonly IntersectionObserverEntry[]): void {
     for (const { isIntersecting, target } of entries) {
-        if (isIntersecting) {
-            observer?.unobserve(target);
-            waiting.add(target);
-            clearTimeout(timer);
-            timer = setTimeout(sendWaiting, BUNDLE_MS);
+        if (!isIntersecting) {
+            continue;
         }
+        observer?.unobserve(target);
+        waiting.add(target);
+        clearTimeout(timer);
+        timer = setTimeout(sendWaiting, BUNDLE_MS);
     }
 }
 

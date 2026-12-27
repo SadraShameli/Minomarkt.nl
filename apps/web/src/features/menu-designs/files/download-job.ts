@@ -160,7 +160,9 @@ export function createDownloadJob(): DownloadJob {
             const names = new Set(ready.map(({ name }) => name));
             const lost = files.filter(({ name }) => names.has(name));
             failed = [...failed, ...lost];
-            lost.forEach((file) => fail(file, { reason: FaultReason.Other }));
+            for (const file of lost) {
+                fail(file, { reason: FaultReason.Other });
+            }
 
             return { count: 0, name: '' };
         }
