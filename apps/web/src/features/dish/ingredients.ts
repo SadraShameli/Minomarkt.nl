@@ -5,7 +5,7 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 import { nameList } from '~/lib/name-list';
 
 export function ingredientsOf(
-    { terms, textIsIngredients }: Pick<Dish, 'terms' | 'textIsIngredients'>,
+    { terms, descriptionIsIngredients }: Pick<Dish, 'terms' | 'descriptionIsIngredients'>,
     locale: Locale,
 ): string | null {
     const names = nameList(
@@ -14,5 +14,5 @@ export function ingredientsOf(
             .map(({ name }) => name),
         locale,
     );
-    return names === '' || textIsIngredients ? null : names;
+    return names === '' || descriptionIsIngredients ? null : names;
 }
