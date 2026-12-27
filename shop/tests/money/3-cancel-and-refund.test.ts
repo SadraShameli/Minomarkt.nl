@@ -36,6 +36,7 @@ import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
+import { subDays } from 'date-fns';
 import {
     afterAll,
     afterEach,
@@ -84,6 +85,12 @@ import {
     RefundAnswer as SentAnswer,
     sendRefund,
 } from '@minomarkt/medusa/src/workflows/refunds/send-refund';
+import { ReportDate } from '@minomarkt/medusa/src/workflows/reports/read/report-date';
+import {
+    addUpFigures,
+    readFigures,
+    readOrdersWithMoney,
+} from '@minomarkt/medusa/src/workflows/reports/read/staff-figures';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
 import { PaymentChoice, RefundAnswer } from '@minomarkt/infra/local/mollie/store';
 import { askedBy, problemOf } from '../integration/money/invented-order.ts';
@@ -1049,5 +1056,33 @@ describe('money check 3: after a change of the order', () => {
             .filter(({ kind }) => kind === AmountRowKind.Reversed)
             .map((row) => row.tax_day);
         expect(days.every((day) => day >= dayOf(new Date()))).toBe(true);
+    });
+});
+
+describe('the figures of all these orders', () => {
+    it('are the same per month as in one time', async () => {
+        const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
+        const records = await orders.listOrderRecords(
+            {},
+            { select: ['id', 'placed_at'] },
+        );
+        await orders.updateOrderRecords(
+            records.map(({ id, placed_at }, place) => ({
+                id,
+                placed_at: subDays(placed_at, place * 13),
+            })),
+        );
+        const now = new Date();
+        const inOneTime = addUpFigures(
+            await readOrdersWithMoney(shop.scope, {
+                date: ReportDate.OrderDay,
+                period: { from: '2020-01-01', to: dayOf(now) },
+                placedBefore: null,
+            }),
+            now,
+        );
+        expect(await readFigures(shop.scope, null, now)).toEqual(inOneTime);
+        expect(inOneTime.refundedCents).toBeGreaterThan(0);
+        expect(inOneTime.totalOrders).toBeGreaterThan(1);
     });
 });

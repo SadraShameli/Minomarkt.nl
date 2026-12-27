@@ -8,9 +8,16 @@ import {
 import {
     moneyForStaff,
     type MoneyRows,
+    type MoneyToCount,
     readMoneyRows,
+    readMoneyToCount,
 } from '~/workflows/staff-orders/read/order-money';
-import { type ReportOrder, type WayPaid, wayPaid } from './order-facts.ts';
+import {
+    type FigureRecord,
+    type ReportOrder,
+    type WayPaid,
+    wayPaid,
+} from './order-facts.ts';
 
 export const SALE_KINDS: readonly AmountRowKind[] = [
     AmountRowKind.Sale,
@@ -32,11 +39,13 @@ export const BACK_KINDS: readonly AmountRowKind[] = [
     ...CHARGEBACK_KINDS,
 ];
 
-export interface SplitRows {
-    readonly chargebacks: readonly StoredRow[];
-    readonly dropped: readonly StoredRow[];
-    readonly refunds: readonly StoredRow[];
-    readonly sales: readonly StoredRow[];
+type CountedRow = MoneyToCount['ledger'][number];
+
+export interface SplitRows<Row extends CountedRow = StoredRow> {
+    readonly chargebacks: readonly Row[];
+    readonly dropped: readonly Row[];
+    readonly refunds: readonly Row[];
+    readonly sales: readonly Row[];
 }
 
 export interface OrderMoneyFacts {
@@ -55,18 +64,27 @@ export interface OrderWithMoney extends ReportOrder {
     readonly money: MoneyRows;
 }
 
-export function netOf(rows: readonly StoredRow[]): number {
+export interface CountedOrder extends ReportOrder<FigureRecord> {
+    readonly facts: OrderMoneyFacts;
+    readonly money: MoneyToCount;
+}
+
+export function netOf(
+    rows: readonly Pick<StoredRow, 'net_cents'>[],
+): number {
     return rows.reduce((total, { net_cents }) => total + net_cents, 0);
 }
 
-export function splitRows(rows: readonly StoredRow[]): SplitRows {
+export function splitRows<Row extends CountedRow>(
+    rows: readonly Row[],
+): SplitRows<Row> {
     const standing = standingRows(rows);
     const lastSale = standing.findLastIndex(
         ({ kind }) => kind === AmountRowKind.Sale,
     );
-    const ofKinds = (kinds: readonly AmountRowKind[]): StoredRow[] =>
+    const ofKinds = (kinds: readonly AmountRowKind[]): Row[] =>
         standing.filter(({ kind }) => kinds.includes(kind));
-    const isMoved = ({ kind }: StoredRow, place: number): boolean =>
+    const isMoved = ({ kind }: Row, place: number): boolean =>
         kind === AmountRowKind.Reversed && place < lastSale;
     return {
         chargebacks: ofKinds(CHARGEBACK_KINDS),
@@ -83,8 +101,8 @@ export function splitRows(rows: readonly StoredRow[]): SplitRows {
 }
 
 export function moneyFactsOf(
-    { record }: Pick<ReportOrder, 'record'>,
-    money: MoneyRows,
+    { record }: Pick<ReportOrder<FigureRecord>, 'record'>,
+    money: MoneyToCount,
 ): OrderMoneyFacts {
     const { chargebacks, refunds, sales } = splitRows(money.ledger);
     const { openCents, paidCents, paymentsNewestFirst } = moneyForStaff(
@@ -111,16 +129,28 @@ export function moneyFactsOf(
     };
 }
 
-export async function addMoney(
-    scope: MedusaContainer,
-    orders: readonly ReportOrder[],
-): Promise<OrderWithMoney[]> {
-    const moneyOf = await readMoneyRows(
-        scope,
-        orders.map(({ record }) => record.order_id),
-    );
+function withFacts<Row extends FigureRecord, Money extends MoneyToCount>(
+    orders: readonly ReportOrder<Row>[],
+    moneyOf: (orderId: string) => Money,
+) {
     return orders.map((order) => {
         const money = moneyOf(order.record.order_id);
         return { ...order, facts: moneyFactsOf(order, money), money };
     });
+}
+
+export async function addMoney(
+    scope: MedusaContainer,
+    orders: readonly ReportOrder[],
+): Promise<OrderWithMoney[]> {
+    const orderIds = orders.map(({ record }) => record.order_id);
+    return withFacts(orders, await readMoneyRows(scope, orderIds));
+}
+
+export async function addMoneyToCount(
+    scope: MedusaContainer,
+    orders: readonly ReportOrder<FigureRecord>[],
+): Promise<CountedOrder[]> {
+    const orderIds = orders.map(({ record }) => record.order_id);
+    return withFacts(orders, await readMoneyToCount(scope, orderIds));
 }

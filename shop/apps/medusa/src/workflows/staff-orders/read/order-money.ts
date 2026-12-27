@@ -41,6 +41,45 @@ export type CashRow = InferTypeOf<typeof CashPayment>;
 export type RefundRow = InferTypeOf<typeof RefundRecord>;
 export type ChargebackRow = InferTypeOf<typeof Chargeback>;
 
+const COUNTED = {
+    cash: ['id', 'order_id', 'amount_cents', 'received_at', 'taken_back_at'],
+    chargebacks: ['id', 'mollie_payment_id', 'amount_cents', 'reversed_on'],
+    ledger: ['id', 'order_id', 'kind', 'net_cents', 'source_id'],
+    lines: ['id', 'order_id', 'amount', 'name', 'net_cents', 'part'],
+    online: [
+        'id',
+        'order_id',
+        'amount_cents',
+        'made_at',
+        'method',
+        'outcome',
+        'paid_at',
+    ],
+    refunds: [
+        'id',
+        'order_id',
+        'amount_cents',
+        'cash_payment_id',
+        'mollie_payment_id',
+        'purpose',
+        'state',
+    ],
+} as const satisfies { [Kind in keyof MoneyRows]: Columns<Kind> };
+
+type Columns<Kind extends keyof MoneyRows> =
+    readonly (keyof MoneyRows[Kind][number])[];
+
+type ColumnsToRead = { readonly [Kind in keyof MoneyRows]?: Columns<Kind> };
+
+export type MoneyToCount = {
+    readonly [Kind in keyof MoneyRows]: readonly Pick<
+        MoneyRows[Kind][number],
+        (typeof COUNTED)[Kind][number] & keyof MoneyRows[Kind][number]
+    >[];
+};
+
+type PaymentsToCount = Pick<MoneyToCount, keyof PaymentRows>;
+
 export interface PaymentRows {
     readonly cash: readonly CashRow[];
     readonly chargebacks: readonly ChargebackRow[];
@@ -71,7 +110,7 @@ function netOf(rows: readonly { readonly net_cents: number }[]): number {
     return rows.reduce((total, { net_cents }) => total + net_cents, 0);
 }
 
-export function payStateOf(rows: PaymentRows): PayState {
+export function payStateOf(rows: PaymentsToCount): PayState {
     const facts = {
         ...rows,
         state: OrderState.Received,
@@ -102,7 +141,7 @@ export function methodOf(
 
 export function moneyForStaff(
     state: OrderState,
-    rows: MoneyRows,
+    rows: MoneyToCount,
 ): MoneyForStaff {
     const { ledger, lines } = rows;
     const standing = standingRows(ledger);
@@ -144,22 +183,29 @@ function byOrder<Row extends OwnedRow>(
     return Map.groupBy(rows, (row) => row.order_id);
 }
 
-export async function readPaymentRows(
+function inOrder(columns?: readonly string[]) {
+    return {
+        order: { created_at: 'ASC', id: 'ASC' } as const,
+        ...(columns && { select: [...columns] }),
+    };
+}
+
+async function readPayments(
     scope: MedusaContainer,
     orderIds: readonly string[],
+    columns: ColumnsToRead,
 ): Promise<(orderId: string) => PaymentRows> {
     const ofOrders = { order_id: [...orderIds] };
-    const inOrder = { order: { created_at: 'ASC', id: 'ASC' } } as const;
     const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
     const [allOnline, allCash, allRefunds] = await Promise.all([
-        payments.listMolliePayments(ofOrders, inOrder),
-        payments.listCashPayments(ofOrders, inOrder),
-        payments.listRefundRecords(ofOrders, inOrder),
+        payments.listMolliePayments(ofOrders, inOrder(columns.online)),
+        payments.listCashPayments(ofOrders, inOrder(columns.cash)),
+        payments.listRefundRecords(ofOrders, inOrder(columns.refunds)),
     ]);
     const chargebacks = Map.groupBy(
         await payments.listChargebacks(
             { mollie_payment_id: allOnline.map(({ id }) => id) },
-            inOrder,
+            inOrder(columns.chargebacks),
         ),
         (chargeback) => chargeback.mollie_payment_id,
     );
@@ -177,20 +223,27 @@ export async function readPaymentRows(
     };
 }
 
-export async function readMoneyRows(
+export function readPaymentRows(
     scope: MedusaContainer,
     orderIds: readonly string[],
+): Promise<(orderId: string) => PaymentRows> {
+    return readPayments(scope, orderIds, {});
+}
+
+async function readMoney(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+    columns: ColumnsToRead,
 ): Promise<(orderId: string) => MoneyRows> {
     const ofOrders = { order_id: [...orderIds] };
-    const inOrder = { order: { created_at: 'ASC', id: 'ASC' } } as const;
     const [allLines, allLedger, paymentsOf] = await Promise.all([
         scope
             .resolve<OrdersService>(ORDERS_MODULE)
-            .listOrderLineAmounts(ofOrders, inOrder),
+            .listOrderLineAmounts(ofOrders, inOrder(columns.lines)),
         scope
             .resolve<LedgerService>(LEDGER_MODULE)
-            .listAmountRows(ofOrders, inOrder),
-        readPaymentRows(scope, orderIds),
+            .listAmountRows(ofOrders, inOrder(columns.ledger)),
+        readPayments(scope, orderIds, columns),
     ]);
     const lines = byOrder(allLines);
     const ledger = byOrder(allLedger);
@@ -199,4 +252,18 @@ export async function readMoneyRows(
         ledger: ledger.get(orderId) ?? [],
         lines: lines.get(orderId) ?? [],
     });
+}
+
+export function readMoneyRows(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<(orderId: string) => MoneyRows> {
+    return readMoney(scope, orderIds, {});
+}
+
+export function readMoneyToCount(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<(orderId: string) => MoneyToCount> {
+    return readMoney(scope, orderIds, COUNTED);
 }
