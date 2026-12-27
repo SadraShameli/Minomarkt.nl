@@ -161,7 +161,6 @@ async function readPagesOrNothing(
 }
 
 async function readPagesToFill(
-    scope: MedusaContainer,
     language: Locale,
     held: number,
 ): Promise<ListDocument[]> {
@@ -176,9 +175,7 @@ async function readDifferences(
 ): Promise<ListChange[]> {
     const language = languageOfList(list);
     const pages =
-        list === SearchList.Dishes
-            ? []
-            : await readPagesOrNothing(scope, language);
+        list === SearchList.Dishes ? [] : await readPagesOrNothing(language);
     const documents = [
         ...(await readMenuDocuments(scope, language)),
         ...(pages ?? []),
@@ -212,7 +209,7 @@ async function readAll(
         ...(await readMenuDocuments(scope, language)),
         ...(list === SearchList.Dishes
             ? []
-            : await readPagesToFill(scope, language, count)),
+            : await readPagesToFill(language, count)),
     ];
     if (count >= SMALLEST_COMPARED_LIST && documents.length < count / 2) {
         throw Object.assign(
