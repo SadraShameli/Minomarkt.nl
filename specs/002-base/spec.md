@@ -30,7 +30,7 @@ This part gives every other part a place to build in: the folders, one command t
 
 ## What may leave the shop
 
-`SHOP_MODE` is `local`, `test` or `live`. Without it the shop is `test`. `packages/shared/src/mode.ts` is the only place that answers "may this leave the shop", with `mayLeave(service, receiver?)`, and every provider asks it before it calls outside (FR-086).
+`SHOP_MODE` is `local`, `test` or `live`. Without it the shop is `test`; any other word stops the program. `packages/shared/src/mode.ts` is the only place that answers "may this leave the shop", with `mayLeave(service, receiver?)`, and every provider asks it before it calls outside (FR-086).
 
 | Goes outside                                                                                        | `local`                                    | `test`                                                                    | `live`            |
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------- | ----------------- |
