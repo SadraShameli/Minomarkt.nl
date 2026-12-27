@@ -15,6 +15,7 @@ import { startPreparing } from '@minomarkt/medusa/src/workflows/orders/start-pre
 import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
 import { startCancel } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { readOrder } from '@minomarkt/medusa/src/workflows/staff-orders/read/read-order';
+import { carryOutHandOver } from '@minomarkt/medusa/src/workflows/staff-orders/step-many';
 import {
     readFreePieces,
     readStockItems,
@@ -33,7 +34,10 @@ import {
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { askedBy } from '../integration/money/invented-order.ts';
+import {
+    askedBy,
+    handingOver,
+} from '../integration/money/invented-order.ts';
 import { mollieClient, type PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
 import type { MoneyShop, NewCart, TestDish } from './shop.ts';
