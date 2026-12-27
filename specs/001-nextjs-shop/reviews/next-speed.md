@@ -168,7 +168,7 @@ Three ways to give the pages their data:
 | 5. The admin | `instant = false` and `connection()` in the three files. To be tried by hand |
 | 6. `instant = false` | On the root layouts, which covers every page below |
 | 7. The clock | `lib/present-moment.ts`, as Next.js itself advises (`next/server/node-environment-extensions/date.js:8`) |
-| 8. One page at a time | Home, dish, package, article and pages of texts are kept. The menu reads its filter only in the browser, or it would be made at every visit |
+| 8. One page at a time | Home, dish, package, article and most pages of texts are kept, not the order page and the list of the knowledge base, because they read the query. The menu reads its filter only in the browser, or it would be made at every visit |
 | 9. `partialPrefetching` | On |
 | 10. `when-made.test.ts` | Replaced |
 | 11. Left pages | `template.tsx` empties a left page, so the searches below find nothing. The bar of a page and the footer of the home page take their mark away in the same moment |
