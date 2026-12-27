@@ -8,7 +8,7 @@ interface NamedPage {
 }
 
 export function lengthOf(text: string): number {
-    return [...text].length;
+    return Array.from(text).length;
 }
 
 function withShopName(title: string): string {

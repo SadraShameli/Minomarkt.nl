@@ -3,7 +3,6 @@ import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-    askOrder,
     cancelWithoutScripts,
     changeWithoutScripts,
     claimReviewQuestion,
@@ -12,6 +11,7 @@ import {
     submitPayment,
     submitWithdrawal,
 } from '~/features/order/actions';
+import { askOrder } from '~/features/order/ask-order';
 import { AfterPress } from '~/features/order/press-answer';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };

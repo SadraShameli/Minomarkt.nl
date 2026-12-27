@@ -46,6 +46,10 @@ function startEarly(settings: EarlySettings): void {
     };
     const isMoment = (value: unknown): boolean =>
         typeof value === 'string' && !Number.isNaN(Date.parse(value));
+    const isObject = (
+        value: unknown,
+    ): value is Readonly<Record<string, unknown>> =>
+        typeof value === 'object' && value !== null;
     const isText = (value: unknown): boolean =>
         typeof value === 'string' && value !== '';
 
@@ -59,8 +63,9 @@ function startEarly(settings: EarlySettings): void {
             return version === settings.oldChoiceVersion ? kinds : null;
         }
         try {
-            const choice = JSON.parse(decodeURIComponent(saved));
-            return Array.isArray(choice.categories) &&
+            const choice: unknown = JSON.parse(decodeURIComponent(saved));
+            return isObject(choice) &&
+                Array.isArray(choice.categories) &&
                 choice.revision === settings.choiceRevision &&
                 isText(choice.consentId) &&
                 isMoment(choice.consentTimestamp) &&

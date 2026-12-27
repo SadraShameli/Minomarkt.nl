@@ -21,8 +21,15 @@ describe('Surface', () => {
                 <Surface format={format} theme={theme} />,
             );
             const surface = container.firstElementChild as HTMLElement;
-            expect(surface.style.width).toBe(`${format.widthPx}px`);
-            expect(surface.style.height).toBe(`${format.heightPx}px`);
+            expect(surface.style.getPropertyValue('--screen-width')).toBe(
+                `${format.widthPx}px`,
+            );
+            expect(surface.style.getPropertyValue('--screen-height')).toBe(
+                `${format.heightPx}px`,
+            );
+            expect(surface.className).toContain(
+                'h-(--screen-height) w-(--screen-width)',
+            );
             expect(surface.dataset.screenFormat).toBe(format.key);
             expect(surface.dataset.screenTheme).toBe(theme);
         },

@@ -1,4 +1,3 @@
-export { AllergenSettings } from './allergen-settings';
 export {
     type DishRequest,
     openWindow,

@@ -114,7 +114,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
         <nav
             aria-label={LABEL}
             className={cn(
-                "sticky top-(--menu-top) z-20 mb-[calc(var(--radius-panel)+var(--spacing-space-24))] h-(--menu-guide) min-w-0 self-start text-(--guide-ink) [--guide-ink:var(--color-primary-950)] [--guide-soft:color-mix(in_srgb,var(--guide-ink)_11%,transparent)] [grid-area:1/1] before:pointer-events-none before:absolute before:inset-x-0 before:top-[calc(-1*var(--menu-top))] before:bottom-0 before:bg-(--guide-color) before:opacity-0 before:content-[''] navigation:invisible [@media(scripting:none)]:before:top-0 [@media(scripting:none)]:before:opacity-100",
+                "sticky top-(--menu-top) z-20 mb-[calc(var(--radius-panel)+var(--spacing-space-24))] h-(--menu-guide) min-w-0 self-start text-(--guide-ink) [--guide-ink:var(--color-primary-950)] [--guide-soft:--alpha(var(--guide-ink)_/_11%)] [grid-area:1/1] before:pointer-events-none before:absolute before:inset-x-0 before:top-[calc(-1*var(--menu-top))] before:bottom-0 before:bg-(--guide-color) before:opacity-0 before:content-[''] navigation:invisible [@media(scripting:none)]:before:top-0 [@media(scripting:none)]:before:opacity-100",
                 TONES[guide.tone],
                 guide.isStuck && 'before:opacity-100',
             )}

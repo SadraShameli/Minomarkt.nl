@@ -97,7 +97,8 @@ function messageAfter(
 }
 
 export async function submitDishForm(form: FormData): Promise<void> {
-    const dishId = String(form.get(DirectOrderField.DishId));
+    const asked = form.get(DirectOrderField.DishId);
+    const dishId = typeof asked === 'string' ? asked : '';
     const pieces = Number(form.get(DirectOrderField.Pieces));
     const answer = await submitDish({
         choices: [],

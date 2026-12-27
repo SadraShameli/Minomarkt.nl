@@ -32,7 +32,7 @@ export function LinkClicks({ deliveryUrl }: Props) {
                 target instanceof Element
                     ? target.closest<HTMLAnchorElement>('a[href]')
                     : null;
-            if (link && link.hostname === deliveryHost) {
+            if (link?.hostname === deliveryHost) {
                 measureDeliveryClick(placeOf(link));
             }
         };

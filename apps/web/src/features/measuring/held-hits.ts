@@ -14,8 +14,7 @@ function isHit(address: string): boolean {
 }
 
 function guardRequests(): void {
-    const send = window.fetch;
-    const beacon = navigator.sendBeacon;
+    const send = window.fetch.bind(window);
     const guarded = (
         request: RequestInfo | URL,
         options?: RequestInit,
@@ -23,12 +22,16 @@ function guardRequests(): void {
         const address = request instanceof Request ? request.url : request;
         return isHolding && isHit(String(address))
             ? Promise.resolve(new Response(null, { status: NOTHING }))
-            : send.call(window, request, options);
+            : send(request, options);
     };
-    window.fetch = Object.assign(guarded, { preconnect: send.preconnect });
-    navigator.sendBeacon = (address, content) =>
-        (isHolding && isHit(String(address))) ||
-        beacon.call(navigator, address, content);
+    window.fetch = Object.assign(guarded, {
+        preconnect: window.fetch.preconnect,
+    });
+    if ('sendBeacon' in navigator) {
+        const beacon = navigator.sendBeacon.bind(navigator);
+        navigator.sendBeacon = (address, content) =>
+            (isHolding && isHit(String(address))) || beacon(address, content);
+    }
 }
 
 export function holdHits(holds: boolean): void {

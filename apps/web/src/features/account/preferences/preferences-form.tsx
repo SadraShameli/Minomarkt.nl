@@ -3,7 +3,7 @@
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { useRouter } from 'next/navigation';
 import {
-    type FormEvent,
+    type SubmitEvent,
     useEffect,
     useEffectEvent,
     useState,
@@ -125,7 +125,7 @@ export function PreferencesForm({
         }
     }
 
-    function save(event: FormEvent): void {
+    function save(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
         if (!isSaving) {
             startSaving(send);

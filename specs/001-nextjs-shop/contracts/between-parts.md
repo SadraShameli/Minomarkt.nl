@@ -199,6 +199,25 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 
 Files under `features/` without a folder in front are in `apps/web/src/`.
 
+### Fixed paths inside a feature
+
+A feature uses another feature through its `index.ts`. Only these files are also used by their own path, because the `index.ts` would pull server code into the browser, or code that a page does not need. The linter knows the same list: `OPEN_TO_FEATURES` in `shop/lint/crossed-border.ts`.
+
+| Path under `features/` | Why not through `index.ts` |
+| --- | --- |
+| `account/frame/sections` | Only addresses; the index also has the frame of the account, which runs on the server |
+| `cart/cart-answer` | Only the shape of an answer, also for the server |
+| `cart/server/{cart-actions,cart-calls,cart-cookie,join-cart,load-cart}` | Run on the server; the index is for the browser |
+| `checkout/{checkout-parts,place-order,steps-done,summary-dishes}` | The checkout has no index: the pay page uses these four, each without the rest |
+| `consent/{choice,consent,write-cookie}` | Used by the first script and by `measuring`; the index also has the notice, which uses `measuring` itself |
+| `measuring/private-address` | `proxy.ts` and small files load nothing else of measuring |
+| `menu-designs/menu/load-designs` | Runs on the server |
+| `menu/{direct-order-field,order-actions}` | Only names and shapes, without the cards of the menu |
+| `order-again/{message-cookie,order-again-messages}` | The sign-in pages show only the messages, without the button and its actions |
+| `order/order-buttons`, `order/pay/{card-settings,pay-address}` | Run on the server; the index is for the browser |
+| `pickup-status/{order-hint,pass-cookie}` | A text without the screen part, and a cookie that only the server reads |
+| `search/server` | Runs on the server |
+
 ### Places in the site's frame
 
 The site has two outer layouts: `app/(site)/layout.tsx` (P05) and `app/(checkout)/layout.tsx` (P13). Both put their content inside **one** shared component, `PageBase` of P05. It holds the language, theme and fonts; the place `early` as the first script of the head, so Tag Manager always starts with every choice refused; the place `providers` around everything; the messages; and the places `messagesFromCart` and `consent`. So the checkout has the same cart, coupon, points and cookie choice as the rest, and one line in `slots.tsx` reaches both.

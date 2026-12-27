@@ -79,7 +79,7 @@ export function followSearchClicks({
             void loading?.then(
                 (insights) =>
                     insights('init', { apiKey, appId, userHasOptedOut: true }),
-                () => {},
+                () => null,
             );
         }
     }
@@ -91,25 +91,25 @@ export function followSearchClicks({
             if (isDish) {
                 measuring?.keepClick({ dishId: id, listName, queryNumber });
             }
-            tell((insights) =>
-                insights('clickedObjectIDsAfterSearch', {
+            tell((insights) => {
+                void insights('clickedObjectIDsAfterSearch', {
                     eventName: EventName.Clicked,
                     index: listName,
                     objectIDs: [id],
                     positions: [place],
                     queryID: queryNumber,
-                }),
-            );
+                });
+            });
         },
         noteShown: ({ ids, listName }) => {
             if (ids.length > 0) {
-                tell((insights) =>
-                    insights('viewedObjectIDs', {
+                tell((insights) => {
+                    void insights('viewedObjectIDs', {
                         eventName: EventName.Viewed,
                         index: listName,
                         objectIDs: [...ids],
-                    }),
-                );
+                    });
+                });
             }
         },
         readVisitorToken: () => measuring?.visitorToken ?? null,

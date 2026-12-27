@@ -10,8 +10,8 @@ import { PARTS } from '~/features/account/account-part';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out';
-import { AllergenSettings } from '~/features/dish';
 
+import { AllergenSettings } from './allergen-settings';
 import { PreferencesForm } from './preferences-form';
 
 interface PreferencesPageProps {

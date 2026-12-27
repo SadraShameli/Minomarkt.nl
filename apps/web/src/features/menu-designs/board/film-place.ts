@@ -11,7 +11,7 @@ export interface FilmPlace {
     readonly y: number;
 }
 
-interface FilmPage extends ViewSize {
+export interface FilmPage extends ViewSize {
     readonly left: number;
     readonly top: number;
 }

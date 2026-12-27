@@ -411,6 +411,7 @@ excludeFiles = [
     "apps/*/src/environment.ts",
     "apps/medusa/src/start-data/sign-in.ts",
     "apps/web/src/instrumentation*.ts",
+    "apps/web/src/features/error-reports/source-maps.ts",
 ]
 
 [lint.overrides.rules]
@@ -433,7 +434,7 @@ files = ["apps/web/src/**"]
     { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
     { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
     { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
-    { selector = "JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.type='Identifier']", message = "Looks are Tailwind classes. Only a value that is known while running may stand here, as a custom property: '--progress'." },
+    { selector = "JSXOpeningElement[name.type!='JSXMemberExpression'] > JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.type='Identifier']", message = "Looks are Tailwind classes. Only a value that is known while running may stand here, as a custom property: '--progress'." },
     { selector = "Literal[value='__Host-mino_customer']", message = "Only server/session.ts touches the cookie of a signed-in customer." },
 ]
 "better-tailwindcss/no-conflicting-classes" = [
@@ -501,8 +502,48 @@ files = ["apps/web/src/server/session.ts", "apps/web/src/features/consent/**"]
     { selector = "TSEnumDeclaration", message = "Write fixed values as an `as const` object with a type of the same name." },
     { selector = "BinaryExpression[operator='instanceof'][right.name='ShopProblem']", message = "Read a refusal with readProblem(error)." },
     { selector = "JSXAttribute[name.name=/^(?:color|fill|floodColor|stopColor|stroke)$/] > Literal[value=/^(?!(?:none|currentColor|transparent|inherit|green|blue|orange|grey|purple)$)[a-z]+$/i]", message = "Colours come from packages/theme." },
-    { selector = "JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.type='Identifier']", message = "Looks are Tailwind classes. Only a value that is known while running may stand here, as a custom property: '--progress'." },
+    { selector = "JSXOpeningElement[name.type!='JSXMemberExpression'] > JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > Property[key.type='Identifier']", message = "Looks are Tailwind classes. Only a value that is known while running may stand here, as a custom property: '--progress'." },
 ]
+
+[[lint.overrides]]
+files = ["apps/web/src/features/**"]
+
+[lint.overrides.rules]
+"@typescript-eslint/prefer-nullish-coalescing" = [
+    "error",
+    { ignorePrimitives = { string = true } },
+]
+"@typescript-eslint/switch-exhaustiveness-check" = [
+    "error",
+    { considerDefaultExhaustiveForUnions = true },
+]
+"unicorn/prefer-number-coercion" = "off"
+"unicorn/prefer-query-selector" = "off"
+"unicorn/prefer-top-level-await" = "off"
+
+[[lint.overrides]]
+files = ["apps/web/src/features/{dish,menu}/**"]
+
+[lint.overrides.rules]
+"import/no-cycle" = ["error", { allowUnsafeDynamicCyclicDependency = true }]
+
+[[lint.overrides]]
+files = ["apps/web/src/features/consent/write-cookie.ts"]
+
+[lint.overrides.rules]
+"unicorn/no-document-cookie" = "off"
+
+[[lint.overrides]]
+files = ["apps/web/src/features/measuring/early.ts"]
+
+[lint.overrides.rules]
+"prefer-rest-params" = "off"
+
+[[lint.overrides]]
+files = ["apps/web/src/features/requests/hidden-parts.tsx"]
+
+[lint.overrides.rules]
+"nextjs/no-img-element" = "off"
 
 [[lint.overrides]]
 files = ["apps/web/src/components/ui/**"]

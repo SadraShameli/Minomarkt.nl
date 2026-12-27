@@ -72,7 +72,7 @@ export function guardPageViews(): void {
         const changeOnce = (given: Parameters<ChangeAddress>): void => {
             if (!isChanged) {
                 isChanged = true;
-                inner.apply(history, given);
+                inner(...given);
             }
         };
         const gate: ChangeAddress = (...given) => {
@@ -103,7 +103,7 @@ export function guardPageViews(): void {
     };
 
     for (const method of METHODS) {
-        const { gate, outers } = gateFor(history[method]);
+        const { gate, outers } = gateFor(history[method].bind(history));
         Object.defineProperty(history, method, {
             configurable: true,
             get: () => gate,

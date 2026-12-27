@@ -134,7 +134,7 @@ export async function makeMenuFile(
         design,
         file,
         menu,
-        release: process.env.SHOP_COMMIT,
+        release: environment.SHOP_COMMIT,
     });
     try {
         return {

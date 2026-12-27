@@ -260,7 +260,7 @@ export function OrderCards({
                     {view.receivedAt !== null && (
                         <PageCard title="Bonnen">
                             <ReceiptLinks
-                                accessKey={places.order.key}
+                                orderKey={places.order.key}
                                 order={view}
                             />
                         </PageCard>

@@ -14,7 +14,8 @@ import { askCart } from '~/features/cart/server/cart-actions';
 import { CustomerReviews } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 
-import { askOrder, claimReviewQuestion } from './actions';
+import { claimReviewQuestion } from './actions';
+import { askOrder } from './ask-order';
 import { keepKey, putKeyBack, takeKeyOutOfAddress } from './kept-key';
 import type { AskedOrder } from './order-address';
 import type { ShownOrder } from './order-shown';

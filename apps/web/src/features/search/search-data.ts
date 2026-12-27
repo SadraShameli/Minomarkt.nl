@@ -99,11 +99,11 @@ function priceText(dish: PricedDish): string | null {
 
 function pricesOf({ dishes, packages }: Menu): SuggestionPrices {
     return Object.fromEntries([
-        ...dishes.flatMap((dish) => {
+        ...dishes.flatMap((dish): [string, string][] => {
             const price = priceText(dish);
             return price === null ? [] : [[dish.id, price]];
         }),
-        ...packages.flatMap(({ id, priceCents }) =>
+        ...packages.flatMap(({ id, priceCents }): [string, string][] =>
             priceCents === null ? [] : [[id, amountText(priceCents)]],
         ),
     ]);

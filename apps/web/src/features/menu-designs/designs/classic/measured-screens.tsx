@@ -4,12 +4,14 @@ import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import type { classicSettings } from '~/content/designs/classic';
+import type { MotionStyle } from '~/components/motion/timing';
 import type { MeasuredScreensProps } from '~/features/menu-designs/designs/design';
 import {
     SCREEN_FORMATS,
     ScreenTheme,
 } from '~/features/menu-designs/format/screen-format';
 import { Surface } from '~/features/menu-designs/kit/surface';
+import { cn } from '~/lib/utils';
 
 import { BlockView } from './block-view';
 import {
@@ -28,6 +30,7 @@ import {
 } from './flow';
 
 const FONTS_LOADED = 'loadingdone';
+const COLUMN_STYLE: MotionStyle = { '--column-width': `${COLUMN_WIDTH}px` };
 
 function continuedBlocks(blocks: readonly FlowBlock[]): FlowBlock[] {
     const found = new Map<string, FlowBlock>();
@@ -117,9 +120,9 @@ export function MeasuredScreens({
         >
             <Surface format={SCREEN_FORMATS.tv} theme={ScreenTheme.Light}>
                 <div
-                    className={SCALED_SIDE_PRICE}
+                    className={cn('w-(--column-width)', SCALED_SIDE_PRICE)}
                     ref={ruler}
-                    style={{ width: COLUMN_WIDTH }}
+                    style={COLUMN_STYLE}
                 >
                     {[blocks, continued].map((list, place) => (
                         <div key={place}>

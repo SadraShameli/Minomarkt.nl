@@ -20,7 +20,6 @@ import {
 } from '~/server/shop';
 
 import { AskedOrder, privateAddress } from './order-address';
-import { isShown, readShownOrder, type ShownOrder } from './order-shown';
 import { whereToPay } from './pay/pay-address';
 import {
     AfterPress,
@@ -43,15 +42,6 @@ const SentPress = ActionInput.extend({ order: AskedOrder });
 
 export type PaymentAnswer =
     { readonly next: string } | { readonly problem: ShopProblem } | null;
-
-export async function askOrder(sent: AskedOrder): Promise<ShownOrder | null> {
-    const order = AskedOrder.safeParse(sent);
-    if (!order.success) {
-        return null;
-    }
-    const answer = await readShownOrder(order.data, { isReturning: false });
-    return isShown(answer) ? answer : null;
-}
 
 export async function claimReviewQuestion(sent: AskedOrder): Promise<boolean> {
     const order = AskedOrder.safeParse(sent);
@@ -122,12 +112,17 @@ export async function submitWithdrawal(sent: OrderPress): Promise<PressAnswer> {
     return isProblem(answer) ? afterRefusal(answer) : LOOK_AGAIN;
 }
 
+function readText(sent: FormData, name: string): string {
+    const value = sent.get(name);
+    return typeof value === 'string' ? value : '';
+}
+
 function newPress(sent: FormData): OrderPress {
     return {
         key: crypto.randomUUID(),
         order: {
-            key: String(sent.get('key') ?? '') || null,
-            number: String(sent.get('number') ?? ''),
+            key: readText(sent, 'key') || null,
+            number: readText(sent, 'number'),
         },
     };
 }

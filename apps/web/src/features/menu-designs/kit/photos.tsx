@@ -1,6 +1,7 @@
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import Image from 'next/image';
 
+import type { MotionStyle } from '~/components/motion/timing';
 import type { Business } from '~/features/menu-designs/menu/business';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 import { word } from '~/features/menu-designs/words';
@@ -51,6 +52,9 @@ export function PhotoFrame({
         return null;
     }
     const { address, focus } = photo;
+    const focusStyle: MotionStyle = {
+        '--photo-focus': focus ? `${focus.x}% ${focus.y}%` : '50% 50%',
+    };
     const edge = cn(
         'border-[length:calc(3*var(--kit-unit))] border-kit-line-strong',
         isRound ? 'rounded-[50%]' : 'rounded-[calc(28*var(--kit-unit))]',
@@ -79,14 +83,12 @@ export function PhotoFrame({
             >
                 <Image
                     alt={alternativeText}
+                    className="object-cover object-(--photo-focus)"
                     fill
                     loading="eager"
                     sizes={PHOTO_SIZES}
                     src={address}
-                    style={{
-                        objectFit: 'cover',
-                        objectPosition: focus && `${focus.x}% ${focus.y}%`,
-                    }}
+                    style={focusStyle}
                 />
             </span>
             {caption !== '' && (

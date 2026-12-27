@@ -22,11 +22,13 @@ import {
     hasReducedMotion,
     useReducedMotion,
 } from '~/components/motion/reduced';
+import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
 import {
     allowedZoom,
     FILM_GAP,
+    type FilmPage,
     type FilmPlace,
     insideFilm,
     LARGEST_ZOOM,
@@ -133,6 +135,10 @@ function useViewSize(view: RefObject<HTMLDivElement | null>): null | ViewSize {
     }, [view]);
 
     return size;
+}
+
+function widthOf(page: FilmPage | undefined): MotionStyle | undefined {
+    return page && { '--page-width': `${page.width}px` };
 }
 
 export function ScreenFilm({
@@ -423,12 +429,12 @@ export function ScreenFilm({
                         {screens.map((screen, place) => (
                             <figure
                                 className={cn(
-                                    'relative flex-none overflow-hidden rounded-[10px]',
+                                    'relative w-(--page-width) flex-none overflow-hidden rounded-[10px]',
                                     !isZoomed && 'cursor-zoom-in',
                                 )}
                                 data-film-page={place}
                                 key={screen.id}
-                                style={{ width: film.pages[place]?.width }}
+                                style={widthOf(film.pages[place])}
                             >
                                 <ScreenPreview
                                     isShown={Math.abs(place - index) <= 1}

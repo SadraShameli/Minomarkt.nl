@@ -89,8 +89,7 @@ export function useWaitingLinks(store: CartStore): void {
     const wait = useEffectEvent((event: MouseEvent): void => {
         const link = linkOf(event);
         if (
-            link === null ||
-            link.origin !== window.location.origin ||
+            link?.origin !== window.location.origin ||
             !WAITING_ADDRESSES.has(link.pathname) ||
             !isPlain(event, link)
         ) {

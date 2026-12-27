@@ -1,5 +1,6 @@
 import Image from 'next/image';
 
+import type { MotionStyle } from '~/components/motion/timing';
 import type { classicSettings } from '~/content/designs/classic';
 import type { DesignValues } from '~/features/menu-designs/design-fields';
 import {
@@ -157,8 +158,14 @@ function BlockContent({ block, values }: Omit<BlockViewProps, 'gap'>) {
 }
 
 export function BlockView({ block, gap = 0, values }: BlockViewProps) {
+    const room: MotionStyle = { '--block-gap': `${gap}px` };
+
     return (
-        <div data-slot={`classic-${block.kind}`} style={{ marginTop: gap }}>
+        <div
+            className="mt-(--block-gap)"
+            data-slot={`classic-${block.kind}`}
+            style={room}
+        >
             <BlockContent block={block} values={values} />
         </div>
     );

@@ -51,7 +51,7 @@ export function takeDraft({
     customerId,
 }: DraftOwner): DraftValues | null {
     const draft = readDraft();
-    if (draft === null || draft.address !== address) {
+    if (draft?.address !== address) {
         return null;
     }
     window.sessionStorage.removeItem(STORAGE_NAME);

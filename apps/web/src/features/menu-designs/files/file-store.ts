@@ -11,11 +11,11 @@ import {
     writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 
 type FileContent = Uint8Array<ArrayBuffer>;
 
-const FOLDER = join(tmpdir(), 'menu-bestanden');
+const FOLDER = path.join(tmpdir(), 'menu-bestanden');
 const MOST_FILES = 200;
 const NOT_THERE = 'ENOENT';
 
@@ -43,9 +43,9 @@ async function readKept(fingerprint: string): Promise<FileContent | null> {
 }
 
 async function ageOf(name: string) {
-    const path = join(FOLDER, name);
+    const address = path.join(FOLDER, name);
     try {
-        return [{ madeAt: (await stat(path)).mtimeMs, path }];
+        return [{ madeAt: (await stat(address)).mtimeMs, address }];
     } catch (error) {
         if (isNotThere(error)) {
             return [];
@@ -63,16 +63,18 @@ async function removeOldest(): Promise<void> {
     const oldest = files
         .toSorted((one, other) => other.madeAt - one.madeAt)
         .slice(MOST_FILES);
-    await Promise.all(oldest.map(({ path }) => rm(path, { force: true })));
+    await Promise.all(
+        oldest.map(({ address }) => rm(address, { force: true })),
+    );
 }
 
 async function keep(fingerprint: string, content: FileContent): Promise<void> {
-    const path = join(FOLDER, fingerprint);
-    const unfinished = `${path}.${randomUUID()}`;
+    const address = path.join(FOLDER, fingerprint);
+    const unfinished = `${address}.${randomUUID()}`;
     try {
         await mkdir(FOLDER, { recursive: true });
         await writeFile(unfinished, content);
-        await rename(unfinished, path);
+        await rename(unfinished, address);
         await removeOldest();
     } catch (error) {
         console.error('A menu file could not be kept.', error);

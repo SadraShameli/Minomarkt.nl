@@ -11,7 +11,7 @@ const MOST_STEPS = 5;
 const ANY_SITE = 'https://shop.example.test';
 const HOME = '/';
 const FILE_NAME = /\.[^/.]+$/;
-const LINK_IN_MESSAGE = /^mino_/;
+const LINK_IN_MESSAGE = 'mino_';
 const OLD_NUMBERS = ['p', 'page_id'] as const;
 const OLD_KIND = 'post_type';
 
@@ -29,7 +29,9 @@ function decodePath(path: string): string | null {
 }
 
 function hasLinkOfMessage(parameters: URLSearchParams): boolean {
-    return [...parameters.keys()].some((name) => name.startsWith('mino_'));
+    return [...parameters.keys()].some((name) =>
+        name.startsWith(LINK_IN_MESSAGE),
+    );
 }
 
 function oldNumberOf(parameters: URLSearchParams): number | null {
