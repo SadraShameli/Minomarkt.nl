@@ -28,8 +28,6 @@ export const CouponUse = model
         { on: ['promotion_id', 'email_key'] },
         { on: ['promotion_id', 'phone_key'] },
         { on: ['customer_id'], where: 'customer_id IS NOT NULL' },
-        { on: ['email_key'], where: 'email_key IS NOT NULL' },
-        { on: ['phone_key'], where: 'phone_key IS NOT NULL' },
         {
             on: ['hold_until'],
             where: "state = 'held' AND hold_until IS NOT NULL",

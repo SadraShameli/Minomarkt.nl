@@ -8,5 +8,4 @@ export const FormRequestEvent = model
         action: model.text(),
         person: model.text().nullable(),
         time: model.dateTime(),
-    })
-    .indexes([{ on: ['request_id', 'time'] }]);
+    });

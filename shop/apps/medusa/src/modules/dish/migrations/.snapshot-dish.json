@@ -730,15 +730,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_details_deleted_at\" ON \"dish_details\" (\"deleted_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_dish_details_available",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_details_available\" ON \"dish_details\" (\"available\") WHERE available = false AND deleted_at IS NULL"
-        },
-        {
           "keyName": "IDX_dish_details_off_until",
           "columnNames": [],
           "composite": false,
@@ -755,33 +746,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_details_publish_at\" ON \"dish_details\" (\"publish_at\") WHERE publish_at IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_dish_details_preorder_day",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_details_preorder_day\" ON \"dish_details\" (\"preorder_day\") WHERE preorder_day IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_dish_details_position",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_details_position\" ON \"dish_details\" (\"position\") WHERE deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_dish_details_sales_rank",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_details_sales_rank\" ON \"dish_details\" (\"sales_rank\") WHERE sales_rank IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "dish_details_pkey",
@@ -1001,24 +965,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_dish_term_kind_address_unique\" ON \"dish_term\" (\"kind\", \"address\") WHERE deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_dish_term_kind_position",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_term_kind_position\" ON \"dish_term\" (\"kind\", \"position\") WHERE deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_dish_term_old_id",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_dish_term_old_id\" ON \"dish_term\" (\"old_id\") WHERE old_id IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "dish_term_pkey",

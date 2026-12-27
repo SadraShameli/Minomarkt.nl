@@ -16,5 +16,4 @@ export const CashPayment = model
         { on: ['order_id'], unique: true, where: 'taken_back_at IS NULL' },
         { on: ['order_id', 'received_at'] },
         { on: ['payment_id'] },
-        { on: ['received_at'] },
     ]);

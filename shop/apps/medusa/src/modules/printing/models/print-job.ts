@@ -31,4 +31,9 @@ export const PrintJob = model
         },
         { on: ['order_id'] },
         { on: ['state', 'created_at'] },
+        {
+            name: 'IDX_print_job_last_done',
+            on: ['updated_at'],
+            where: "state IN ('submitted', 'cancelled')",
+        },
     ]);

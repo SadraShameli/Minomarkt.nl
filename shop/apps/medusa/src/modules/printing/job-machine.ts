@@ -81,6 +81,10 @@ export const DONE_STATES: readonly JobState[] = [
     JobState.Cancelled,
 ];
 
+export const ACTIVE_STATES: readonly JobState[] = Object.values(
+    JobState,
+).filter((state) => !DONE_STATES.includes(state));
+
 export const NEEDS_ATTENTION: readonly JobState[] = [
     JobState.Failed,
     JobState.Uncertain,

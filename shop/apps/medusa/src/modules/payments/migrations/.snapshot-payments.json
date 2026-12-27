@@ -239,15 +239,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_cash_payment_payment_id\" ON \"cash_payment\" (\"payment_id\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_cash_payment_received_at",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_cash_payment_received_at\" ON \"cash_payment\" (\"received_at\") WHERE deleted_at IS NULL"
-        },
-        {
           "keyName": "cash_payment_pkey",
           "columnNames": [
             "id"
@@ -630,15 +621,6 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_message_deleted_at\" ON \"mollie_message\" (\"deleted_at\") WHERE deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_mollie_message_mollie_id",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_message_mollie_id\" ON \"mollie_message\" (\"mollie_id\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "IDX_mollie_message_received_at",
@@ -1077,15 +1059,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_payment_payment_id\" ON \"mollie_payment\" (\"payment_id\") WHERE payment_id IS NOT NULL AND deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_mollie_payment_state",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_payment_state\" ON \"mollie_payment\" (\"state\") WHERE state IN ('creating', 'open', 'pending') AND deleted_at IS NULL"
-        },
-        {
           "keyName": "IDX_mollie_payment_outcome",
           "columnNames": [],
           "composite": false,
@@ -1111,6 +1084,15 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_payment_not_settled\" ON \"mollie_payment\" (\"state\", \"created_at\") WHERE outcome = 'none' AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_mollie_payment_updated_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mollie_payment_updated_at\" ON \"mollie_payment\" (\"updated_at\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "mollie_payment_pkey",
@@ -1613,24 +1595,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_refund_record_refund_id\" ON \"refund_record\" (\"refund_id\") WHERE refund_id IS NOT NULL AND deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_refund_record_change_id",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_refund_record_change_id\" ON \"refund_record\" (\"change_id\") WHERE change_id IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
-          "keyName": "IDX_refund_record_retry_of",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_refund_record_retry_of\" ON \"refund_record\" (\"retry_of\") WHERE retry_of IS NOT NULL AND deleted_at IS NULL"
-        },
-        {
           "keyName": "IDX_refund_record_state",
           "columnNames": [],
           "composite": false,
@@ -1647,6 +1611,15 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_refund_record_requested_at\" ON \"refund_record\" (\"requested_at\") WHERE deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_refund_record_updated_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_refund_record_updated_at\" ON \"refund_record\" (\"updated_at\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "refund_record_pkey",

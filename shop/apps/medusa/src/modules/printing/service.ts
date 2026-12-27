@@ -21,6 +21,7 @@ import {
     jobOf,
 } from './claim.ts';
 import {
+    ACTIVE_STATES,
     DONE_STATES,
     expire,
     IN_HAND,
@@ -234,7 +235,7 @@ export class PrintingService extends MedusaService({
         const newestFirst = { created_at: 'DESC', id: 'DESC' } as const;
         const [[active, waiting], [, attention], finished] = await Promise.all([
             this.listAndCountPrintJobs(
-                { state: { $nin: [...DONE_STATES] } },
+                { state: [...ACTIVE_STATES] },
                 {
                     order: newestFirst,
                     relations: ['events'],

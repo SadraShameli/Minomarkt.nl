@@ -16,6 +16,5 @@ export const DishChoice = model
     .indexes([
         { on: ['product_id', 'choice_id'], unique: true },
         { on: ['variant_id'], where: 'variant_id IS NOT NULL' },
-        { on: ['available'], where: 'available = false' },
         { on: ['off_until'], where: 'off_until IS NOT NULL' },
     ]);

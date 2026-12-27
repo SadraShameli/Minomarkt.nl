@@ -13,5 +13,4 @@ export const MessageRefusal = model
     .indexes([
         { on: ['email_key', 'kind'] },
         { on: ['phone_key', 'kind'] },
-        { on: ['stop_key'] },
     ]);
