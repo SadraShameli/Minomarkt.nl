@@ -17,6 +17,7 @@ RUN apt-get update \
 WORKDIR /app
 ENV CHROMIUM_PATH=/usr/bin/chromium \
     NODE_ENV=production \
+    RENDER_HOST=0.0.0.0 \
     RENDER_PORT=4000
 COPY --link --from=packages /app ./
 COPY tsconfig.json ./

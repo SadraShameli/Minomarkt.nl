@@ -6,10 +6,10 @@
     "scripts": {
         "build": "medusa build && cp tsconfig.server.json .medusa/server/tsconfig.json",
         "cli": "medusa exec ./src/cli/index.[jt]s --",
-        "dev": "medusa develop",
-        "dev:worker": "WORKER_MODE=worker medusa develop --port 9001 --no-types",
+        "dev": "medusa develop --host 127.0.0.1",
+        "dev:worker": "WORKER_MODE=worker medusa develop --host 127.0.0.1 --port 9001 --no-types",
         "migrate": "medusa db:migrate --execute-safe-links --execute-safe-search",
-        "start": "medusa start",
+        "start": "medusa start --host 127.0.0.1",
         "typecheck": "bun check --no-script --no-pretty && bun check --no-script --no-pretty --project tests"
     },
     "dependencies": {

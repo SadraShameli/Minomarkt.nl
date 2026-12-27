@@ -12,7 +12,7 @@ bun run fakes
 bun run dev
 ```
 
-`make install` makes `.env`, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The shop starts empty. Its data comes from the move and nothing else: [030-data-move](specs/030-data-move/spec.md). pgAdmin shows the databases at http://localhost:5050, with `admin@example.com` and `admin_password`. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
+`make install` makes `.env` with keys of its own, installs the packages, starts PostgreSQL and Redis and makes the tables. `bun run fakes` (a pretend Mollie, Telegram, Google and Brevo) and `bun run dev` each keep a window of their own. The shop starts empty. Its data comes from the move and nothing else: [030-data-move](specs/030-data-move/spec.md). pgAdmin shows the databases at http://localhost:5050, with `admin@example.com` and `admin_password`. Use `make down` to stop the containers. The [Makefile](Makefile) has the other local targets.
 
 | Address                   | Is                                                                                                               |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -21,7 +21,7 @@ bun run dev
 | http://localhost:4100     | The pretend Mollie                                                                                               |
 | http://localhost:4200     | The pretend Telegram                                                                                             |
 
-No message leaves the computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data.
+Every program answers only this computer. No message leaves it: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data.
 
 ## Commands
 
