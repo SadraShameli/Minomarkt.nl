@@ -49,6 +49,17 @@ describe('the lines of two carts', () => {
         },
     );
 
+    it('remember which orders went back into one of them', () => {
+        const refill = { answer: 'cart_guest', key: 'reopen-order_1' };
+        const notes = {
+            ...NEW_NOTES,
+            handledActions: [refill, { answer: 'guest_soup', key: 'added' }],
+        };
+        expect(
+            joining(account, { ...guest, notes }).notes.handledActions,
+        ).toEqual([{ answer: 'cart_account', key: refill.key }]);
+    });
+
     it('are added up or moved behind the others, above a limit too', () => {
         const change = joining(account, guest);
         expect(change).toMatchObject({

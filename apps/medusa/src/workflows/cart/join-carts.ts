@@ -22,6 +22,7 @@ import {
     type CartChange,
     type CartContact,
     changeOf,
+    isRefill,
     nextPosition,
     REFRESH,
     type RewrittenLine,
@@ -130,7 +131,15 @@ export function joining(account: ShopCart, guest: ShopCart): CartChange {
         contact: missingContact(account, guest),
         emptiedCartId: guest.id,
         rewritten,
-        notes: joinNotes(account.notes, guest.notes, firstPosition),
+        notes: {
+            ...joinNotes(account.notes, guest.notes, firstPosition),
+            handledActions: [
+                ...account.notes.handledActions,
+                ...guest.notes.handledActions
+                    .filter(isRefill)
+                    .map(({ key }) => ({ answer: account.id, key })),
+            ],
+        },
         refresh: REFRESH,
         removedIds,
     });

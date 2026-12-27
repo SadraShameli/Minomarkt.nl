@@ -252,6 +252,58 @@ describe('the buttons of an order that is not paid', () => {
             .listCarts({ customer_id: customerId });
         expect(carts).toHaveLength(1);
     });
+
+    it('goes back once, for two tabs while a third adds a dish', async () => {
+        const { scope } = shop;
+        const { key, number } = await newOrder(WayToPay.Online);
+        const visitor = await Visitor.withCart(shop);
+        await visitor.order(dishId);
+        const toast = await makeDish(scope, 'Toast', 7.95);
+        const reopen = () =>
+            reopenCart(scope, {
+                actor: { kind: ActorKind.Guest },
+                asked: { customerId: null, key, number: String(number) },
+                input: {
+                    cancelsOrder: true,
+                    cartId: visitor.cartId,
+                    key: crypto.randomUUID(),
+                },
+                language: DEFAULT_LOCALE,
+            });
+        const answers = await Promise.all([
+            reopen(),
+            reopen(),
+            visitor.order(toast.productId),
+        ]);
+        expect(ReopenedCart.parse(answers[0]).cartId).toBe(visitor.cartId);
+        const pieces = Object.fromEntries(
+            (await visitor.read()).lines.map((line) => [
+                line.dishId,
+                line.pieces,
+            ]),
+        );
+        expect(pieces).toEqual({ [dishId]: 3, [toast.productId]: 1 });
+    });
+
+    it('goes back into one new cart for two tabs without a cart', async () => {
+        const { key, number } = await newOrder(WayToPay.Online);
+        const reopen = async () =>
+            ReopenedCart.parse(
+                await reopenCart(shop.scope, {
+                    actor: { kind: ActorKind.Guest },
+                    asked: { customerId: null, key, number: String(number) },
+                    input: {
+                        cancelsOrder: true,
+                        cartId: null,
+                        key: crypto.randomUUID(),
+                    },
+                    language: DEFAULT_LOCALE,
+                }),
+            );
+        const [one, other] = await Promise.all([reopen(), reopen()]);
+        expect(other.cartId).toBe(one.cartId);
+        expect(other.cart.lines.map(({ pieces }) => pieces)).toEqual([2]);
+    });
 });
 
 describe('the buttons of an order that is received', () => {

@@ -1,5 +1,5 @@
 import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
-import type { RemovedLine } from '@minomarkt/shared/shapes/cart';
+import type { HandledAction, RemovedLine } from '@minomarkt/shared/shapes/cart';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type {
     Choice,
@@ -12,6 +12,7 @@ import { readProblem } from '~/lib/problem';
 import {
     addingLines,
     nextPosition,
+    refillKey,
     rememberAction,
 } from '~/workflows/cart/change-cart';
 import { requireLooseLine } from '~/workflows/cart/change-line';
@@ -516,5 +517,18 @@ describe('the key of an action', () => {
         expect(remembered).toHaveLength(50);
         expect(remembered.at(0)?.key).toBe('key_1');
         expect(remembered.at(-1)).toEqual(next);
+    });
+
+    it('is never forgotten for an order that went back into the cart', () => {
+        const refill = { answer: 'cart_1', key: refillKey('order_1') };
+        const later = Array.from({ length: 60 }, (_, index) => ({
+            answer: `line_${index}`,
+            key: `key_${index}`,
+        }));
+        const remembered = later.reduce<HandledAction[]>(rememberAction, [
+            refill,
+        ]);
+        expect(remembered).toHaveLength(51);
+        expect(remembered.at(0)).toEqual(refill);
     });
 });
