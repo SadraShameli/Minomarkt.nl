@@ -7,10 +7,12 @@ import {
 } from '@medusajs/framework/utils';
 import {
     calculateAmounts,
+    type Discount,
     type PointsRules,
     priceOfPiece,
     readPointsRules,
     roundToCents,
+    type SpentPoints,
     toEuros,
 } from '@minomarkt/money';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
@@ -126,19 +128,23 @@ export function amountsOf(
     );
     return calculateAmounts({
         depositMode,
-        discountsAsAdded: discountOrderOf(cart, coupons).flatMap((name) => {
-            if (name === POINTS_DISCOUNT) {
-                return [
-                    {
-                        kind: POINTS_DISCOUNT,
-                        points: cart.notes.pointsWanted,
-                        isOnOrder: false,
-                    },
-                ];
-            }
-            const discount = coupons.find(({ code }) => code === name)?.discount;
-            return discount ? [discount] : [];
-        }),
+        discountsAsAdded: discountOrderOf(cart, coupons).flatMap(
+            (name): (Discount | SpentPoints)[] => {
+                if (name === POINTS_DISCOUNT) {
+                    return [
+                        {
+                            kind: POINTS_DISCOUNT,
+                            points: cart.notes.pointsWanted,
+                            isOnOrder: false,
+                        },
+                    ];
+                }
+                const discount = coupons.find(
+                    ({ code }) => code === name,
+                )?.discount;
+                return discount ? [discount] : [];
+            },
+        ),
         lines: cart.lines.map((line) => ({
             choices: line.choices,
             depositCents: line.depositCents,
