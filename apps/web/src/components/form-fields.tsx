@@ -103,7 +103,6 @@ export function FormEmailField({ label, ...field }: FormEmailFieldProps) {
     return (
         <FormTextField
             autoCapitalize="none"
-            className="rtl:text-end"
             dir="ltr"
             inputMode="email"
             isRequired

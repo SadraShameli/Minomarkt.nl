@@ -18,7 +18,7 @@ const DateField = dynamic(async () => (await import('./date-field')).DateField);
 
 const LONGEST_LINE = 200;
 
-const FROM_LEFT_TO_RIGHT = { className: 'rtl:text-end', dir: 'ltr' } as const;
+const FROM_LEFT_TO_RIGHT = { dir: 'ltr' } as const;
 
 const INPUTS = {
     [RequestFieldKind.Email]: {
