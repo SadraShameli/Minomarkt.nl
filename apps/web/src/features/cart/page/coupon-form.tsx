@@ -7,10 +7,10 @@ import { X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { type RefObject, useRef, useState } from 'react';
 
+import { FormField } from '~/components/form-fields';
 import { Waiting, WaitingPart } from '~/components/page/waiting';
 import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
-import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
 import { useCart } from '~/features/cart/cart-provider';
 import { refusalText } from '~/features/cart/cart-texts';
@@ -165,8 +165,16 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                     }
                 }}
             />
-            <Field className="text-white" invalid={fault !== null}>
-                <FieldLabel className="sr-only">Kortingscode</FieldLabel>
+            <FormField
+                className="text-white"
+                error={fault}
+                errorProps={{
+                    className:
+                        'mt-space-9-10 text-16-17 leading-[1.35] font-semibold text-white',
+                }}
+                isLabelHidden
+                label="Kortingscode"
+            >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 large-text:grid-cols-1">
                     <Input
                         autoCapitalize="characters"
@@ -204,10 +212,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
                         Toepassen
                     </Button>
                 </div>
-                <FieldError className="mt-space-9-10 text-16-17 leading-[1.35] font-semibold text-white">
-                    {fault}
-                </FieldError>
-            </Field>
+            </FormField>
         </div>
     );
 }

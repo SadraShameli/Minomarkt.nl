@@ -6,11 +6,11 @@ import { startTransition, useActionState } from 'react';
 import { Lock } from '~/components/drawings/lock';
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import { FormField } from '~/components/form-fields';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeForm, NoticeSign } from '~/components/page/notice-sign';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { Button } from '~/components/ui/button';
-import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Input } from '~/components/ui/input';
 
 import { openPageWithPassword, type PasswordAnswer } from './open-page-action';
@@ -62,8 +62,11 @@ export function PasswordView({ address }: { readonly address: string }) {
                                 type="hidden"
                                 value={address}
                             />
-                            <Field data-invalid={isRefused || undefined}>
-                                <FieldLabel>Wachtwoord</FieldLabel>
+                            <FormField
+                                error={problem && passwordProblemText(problem)}
+                                errorProps={{ id: FAULT }}
+                                label="Wachtwoord"
+                            >
                                 <Input
                                     aria-describedby={
                                         isRefused ? FAULT : undefined
@@ -76,12 +79,7 @@ export function PasswordView({ address }: { readonly address: string }) {
                                     required
                                     type="password"
                                 />
-                                {isRefused && (
-                                    <FieldError id={FAULT}>
-                                        {passwordProblemText(problem)}
-                                    </FieldError>
-                                )}
-                            </Field>
+                            </FormField>
                             <Button
                                 aria-busy={isOpening}
                                 disabled={isOpening}

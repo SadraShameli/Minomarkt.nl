@@ -4,8 +4,8 @@ import type { ClockTime } from '@minomarkt/shared/shapes/basics';
 import type { PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 
+import { FormField } from '~/components/form-fields';
 import { CheckoutField } from '~/components/problem-text/checkout';
-import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import {
     NativeSelect,
     NativeSelectOption,
@@ -27,10 +27,12 @@ export function TimeSelect({
     readonly times: readonly PickupTime[];
 }) {
     return (
-        <Field className="mb-space-16-20" invalid={fault !== null}>
-            <FieldLabel>
-                Tijdstip <span aria-hidden>*</span>
-            </FieldLabel>
+        <FormField
+            className="mb-space-16-20"
+            error={fault}
+            isRequired
+            label="Tijdstip"
+        >
             <NativeSelect
                 aria-required
                 id={ID}
@@ -55,7 +57,6 @@ export function TimeSelect({
                         );
                     })}
             </NativeSelect>
-            <FieldError>{fault}</FieldError>
-        </Field>
+        </FormField>
     );
 }

@@ -5,6 +5,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 
+import { FormEmailField } from '~/components/form-fields';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
@@ -18,7 +19,6 @@ import {
     AUTH_INTRODUCTION,
     AUTH_LINK,
 } from '~/features/account/sign-in/auth-look';
-import { EmailInput } from '~/features/account/sign-in/email-field';
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitPasswordLink } from './actions';
@@ -87,8 +87,9 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                     void handleSubmit(ask)(event);
                 }}
             >
-                <EmailInput
+                <FormEmailField
                     {...register('email')}
+                    autoComplete="username"
                     error={errors.email?.message}
                 />
                 <Button

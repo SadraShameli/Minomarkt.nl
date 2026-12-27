@@ -72,7 +72,7 @@ Read [the rules for every workflow](specs/001-nextjs-shop/contracts/workflows.md
 - `components/ui/` holds only shadcn parts, `components/<name>/` what more than one feature uses.
 - A Server Action checks its input with the shared schema, calls one address, and returns the view or a `ShopProblem`.
 - A cached part never holds anything of one visitor. Cache names: [content.md](specs/001-nextjs-shop/contracts/content.md#reading). How long: [store-api.md](specs/001-nextjs-shop/contracts/store-api.md#fresh-data). A new cookie or browser storage goes in [its table](specs/001-nextjs-shop/contracts/store-api.md#cookies-and-storage) first.
-- Forms: react-hook-form with zod and shadcn's `field`. Filters in the address: nuqs. No state library. Visitor events only through `features/measuring/index.ts`.
+- Forms: react-hook-form with zod, the fields of `components/form-fields.tsx`. A question before an action: `components/confirm-dialog.tsx`. Filters in the address: nuqs. No state library. Visitor events only through `features/measuring/index.ts`.
 
 ## 6. Look
 

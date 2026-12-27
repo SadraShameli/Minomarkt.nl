@@ -8,11 +8,11 @@ import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { Calendar, Clock, type LucideIcon } from 'lucide-react';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 
+import { FormField } from '~/components/form-fields';
 import {
     CheckoutField,
     checkoutProblemTexts,
 } from '~/components/problem-text/checkout';
-import { Field, FieldError, FieldLabel } from '~/components/ui/field';
 import { Textarea } from '~/components/ui/textarea';
 import { pickupClockText, preorderDayText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
@@ -163,16 +163,14 @@ export function PickupPart({
                     />
                 </>
             )}
-            <Field invalid={noteFault !== null}>
-                <FieldLabel>Opmerkingen</FieldLabel>
+            <FormField error={noteFault} label="Opmerkingen">
                 <Textarea
                     placeholder="Bijv. extra vet eraf, grof gehakt, etc."
                     {...note}
                     className="min-h-size-96-112"
                     id={NOTE_ID}
                 />
-                <FieldError>{noteFault}</FieldError>
-            </Field>
+            </FormField>
         </CheckoutSection>
     );
 }

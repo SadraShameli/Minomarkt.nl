@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { useForm } from 'react-hook-form';
 
+import { FormPasswordField } from '~/components/form-fields';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
     AccountMoment,
@@ -17,7 +18,6 @@ import {
     AUTH_FORM,
     AUTH_INTRODUCTION,
 } from '~/features/account/sign-in/auth-look';
-import { PasswordField } from '~/features/account/sign-in/password-field';
 import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitNewPassword } from './actions';
@@ -86,17 +86,19 @@ export function NewPasswordForm({
                     type="text"
                     value={email}
                 />
-                <PasswordField
+                <FormPasswordField
                     {...register('password')}
                     autoComplete="new-password"
                     error={errors.password?.message}
+                    isRequired
                     label="Nieuw wachtwoord"
                     minLength={LEAST_LETTERS}
                 />
-                <PasswordField
+                <FormPasswordField
                     {...register('repeated')}
                     autoComplete="new-password"
                     error={errors.repeated?.message}
+                    isRequired
                     label="Bevestig nieuw wachtwoord"
                     minLength={LEAST_LETTERS}
                 />
