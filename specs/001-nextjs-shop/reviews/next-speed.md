@@ -296,7 +296,9 @@ The parts are counted; React and Next.js is what remains of the measured weight,
 | A request form only on a page that shows one | 19 kB less on content, articles and dish lists |
 | No large part of Motion on the home page, in the cart and in the checkout | About 41 to 44 kB less each. On the home page and in the cart it was a late part that shows at once, so `bun run weight` does not see it there |
 
-Left: the phone menu (18 to 26 kB, needed at the first press on a phone), the phone number library in the checkout form and in the details of the account (29 kB), Motion on the sign-in card (44 kB, its card changes height), and Google's script loader (7 kB).
+The start code also lost zod with Sentry, so `/_not-found` loses about 97 kB.
+
+Left: the phone menu and the menu of the computer (67 kB together on the home page and `~missing`, 59 on a dish, but only about 26 each, because they share the windows of Base UI; every device loads both and uses one), the phone number library in the checkout form and in the details of the account (29 kB), Motion on the sign-in card (44 kB, its card changes height), and Google's script loader (7 kB).
 
 ## 5. Running work
 
