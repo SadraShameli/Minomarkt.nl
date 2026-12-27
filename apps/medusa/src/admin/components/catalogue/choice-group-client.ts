@@ -78,11 +78,15 @@ export function useChoiceGroups() {
     });
 }
 
+export function readChoiceGroup(id: string): Promise<ChoiceGroupForOwner> {
+    return readFromShop(groupAddress(id), Group);
+}
+
 export function useChoiceGroup(id: string | null, isRead = true) {
     return useQuery({
         enabled: isRead && id !== null,
         gcTime: 0,
-        queryFn: () => readFromShop(groupAddress(id ?? ''), Group),
+        queryFn: () => readChoiceGroup(id ?? ''),
         queryKey: [...CATALOGUE_KEY, 'choice-group', id],
         refetchOnReconnect: false,
     });

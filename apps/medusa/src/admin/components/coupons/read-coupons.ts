@@ -3,7 +3,6 @@ import { CouponConditions } from '@minomarkt/shared/shapes/coupon';
 import { CouponUseState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { HiddenProduct, PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CouponDiscount } from '~/workflows/customers/coupon-input';
 import { CouponState } from '~/workflows/customers/coupon-state';
 
@@ -12,8 +11,8 @@ import { askShop } from '../access/ask-shop.ts';
 export const COUPONS = '/admin/shop/coupons';
 export const COUPONS_KEY = ['shop', 'coupons'] as const;
 
-const MOST_CHOICES = 1000;
-const HIDDEN: readonly string[] = Object.values(HiddenProduct);
+const CATEGORIES =
+    '/admin/product-categories?limit=1000&order=name&fields=id,name';
 
 const count = z.number().int().nonnegative();
 
@@ -62,17 +61,6 @@ export type OpenedCoupon = z.infer<typeof OpenedCoupon>;
 
 export const SavedCoupon = z.object({ id: Id });
 
-const Dishes = z.object({
-    products: z.array(
-        z.object({
-            handle: z.string(),
-            id: Id,
-            title: z.string(),
-            type: z.object({ value: z.string() }).nullish(),
-        }),
-    ),
-});
-
 const Categories = z.object({
     product_categories: z.array(z.object({ id: Id, name: z.string() })),
 });
@@ -80,11 +68,6 @@ const Categories = z.object({
 export interface CouponChoice {
     readonly label: string;
     readonly value: string;
-}
-
-export interface CouponChoices {
-    readonly categories: CouponChoice[];
-    readonly dishes: CouponChoice[];
 }
 
 export function addressOf(id: string) {
@@ -110,32 +93,12 @@ export async function readCoupon(
     return OpenedCoupon.parse(asked.answer);
 }
 
-async function readMedusa(address: string): Promise<unknown> {
-    const response = await fetch(address, { credentials: 'include' });
+export async function readCategories(): Promise<CouponChoice[]> {
+    const response = await fetch(CATEGORIES, { credentials: 'include' });
     if (!response.ok) {
-        throw new Error(`${address} could not be read`);
+        throw new Error('The categories could not be read');
     }
-    return response.json();
-}
-
-export async function readCouponChoices(): Promise<CouponChoices> {
-    const [products, categories] = await Promise.all([
-        readMedusa(
-            `/admin/products?limit=${MOST_CHOICES}&order=title&fields=id,title,handle,type.value`,
-        ),
-        readMedusa(
-            `/admin/product-categories?limit=${MOST_CHOICES}&order=name&fields=id,name`,
-        ),
-    ]);
-    return {
-        categories: Categories.parse(categories).product_categories.map(
-            ({ id, name }) => ({ label: name, value: id }),
-        ),
-        dishes: Dishes.parse(products)
-            .products.filter(
-                ({ handle, type }) =>
-                    !HIDDEN.includes(handle) && type?.value !== PACKAGE_TYPE,
-            )
-            .map(({ id, title }) => ({ label: title, value: id })),
-    };
+    return Categories.parse(await response.json()).product_categories.map(
+        ({ id, name }) => ({ label: name, value: id }),
+    );
 }

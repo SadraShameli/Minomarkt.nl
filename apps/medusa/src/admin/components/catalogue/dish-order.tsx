@@ -1,30 +1,15 @@
 import { Button, FocusModal, Tabs, Text, toast } from '@medusajs/ui';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
-import {
-    CATALOGUE_KEY,
-    readFromShop,
-    useCatalogueSave,
-    useDishes,
-} from './catalogue-client.ts';
+import { useCatalogueSave, useDishes } from './catalogue-client.ts';
 import { OrderList } from './order-list.tsx';
+import { usePackages } from './package-client.ts';
 
-const Listed = z.object({ id: z.string(), name: z.string() });
-
-type Listed = z.infer<typeof Listed>;
-
-const Packages = z.object({ packages: z.array(Listed) });
-
-function usePackages() {
-    return useQuery({
-        queryFn: async () =>
-            (await readFromShop('/admin/shop/packages', Packages)).packages,
-        queryKey: [...CATALOGUE_KEY, 'packages'],
-    });
+interface Listed {
+    readonly id: string;
+    readonly name: string;
 }
 
 interface OrderTabProps {

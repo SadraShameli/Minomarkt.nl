@@ -36,7 +36,7 @@ import {
 import { FormSection } from '../components/catalogue/form-section.tsx';
 import {
     refusalOfOffer,
-    useOffersOfDish,
+    useOffers,
     wrongOfferFields,
 } from '../components/catalogue/offers.ts';
 import { momentText } from '../lib/moment-text.ts';
@@ -264,7 +264,7 @@ function OfferRow({
 
 function DishOffers({ dish: { dish, id } }: { readonly dish: DishForStaff }) {
     const { t } = useTranslation('catalogue');
-    const { data, isError, refetch } = useOffersOfDish(id);
+    const { data, isError, refetch } = useOffers({ dish: id });
     const [openForm, setOpenForm] = useState<string | null>(null);
     const offers =
         data?.filter(({ state }) => state !== OfferState.Ended) ?? [];

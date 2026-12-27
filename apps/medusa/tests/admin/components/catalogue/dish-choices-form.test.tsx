@@ -5,6 +5,7 @@ import { DishChoicesForm } from '~/admin/components/catalogue/dish-choices-form'
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
 import { showWithShop } from '../coupons/show.tsx';
+import { group } from './invent-group.ts';
 import { CHOICES } from './sample-choices.ts';
 
 interface ComboboxDouble {
@@ -27,14 +28,13 @@ vi.mock('@medusajs/dashboard/components', () => ({
 const DISH = { choices: CHOICES, id: 'prod_1' } as DishForStaff;
 const SAVE = '/admin/shop/dishes/prod_1/choices';
 const EXTRA = {
-    choices: [
-        { available: true, id: 'cheese', label: 'Kaas', price_cents: 150 },
-    ],
+    ...group,
+    choices: group.choices
+        .slice(0, 1)
+        .map((choice) => ({ ...choice, id: 'cheese' })),
     id: 'extra',
-    kind: 'multiple',
-    staff_name: "Extra's bij pizza",
-    title: "Extra's",
 };
+const LISTED = { dishCount: 1, labels: [], position: 0, title: 'Saus' };
 
 function show(saved: () => unknown = () => ({ choiceIds: [], groupIds: [] })) {
     return showWithShop(<DishChoicesForm dish={DISH} />, (address) => {
@@ -42,8 +42,16 @@ function show(saved: () => unknown = () => ({ choiceIds: [], groupIds: [] })) {
             case '/admin/shop/choice-groups': {
                 return {
                     groups: [
-                        { id: 'sauce', staffName: 'Saus bij pizza' },
-                        { id: 'extra', staffName: EXTRA.staff_name },
+                        {
+                            ...LISTED,
+                            id: 'sauce',
+                            staffName: 'Saus bij pizza',
+                        },
+                        {
+                            ...LISTED,
+                            id: 'extra',
+                            staffName: EXTRA.staff_name,
+                        },
                     ],
                 };
             }

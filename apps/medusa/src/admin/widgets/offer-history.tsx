@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { DishPriceHistory } from '~/workflows/catalogue/offer-shapes';
 
-import { usePriceHistory } from '../components/catalogue/offer-client.ts';
+import { usePriceHistory } from '../components/catalogue/offers.ts';
 import { momentText } from '../lib/moment-text.ts';
 
 const FIRST_SHOWN = 5;

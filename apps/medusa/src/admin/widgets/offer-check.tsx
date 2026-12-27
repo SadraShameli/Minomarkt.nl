@@ -13,7 +13,7 @@ import {
     OfferState,
 } from '~/workflows/catalogue/offer-shapes';
 
-import { useOffersOfList } from '../components/catalogue/offer-client.ts';
+import { useOffers } from '../components/catalogue/offers.ts';
 
 const COLUMNS = ['dish', 'price', 'offer', 'saving', 'was'] as const;
 
@@ -85,7 +85,7 @@ export default function OfferCheck({
     data: { id },
 }: DetailWidgetProps<AdminPriceList>) {
     const { t } = useTranslation('catalogue');
-    const { data, isError } = useOffersOfList(id);
+    const { data, isError } = useOffers({ list: id });
     return (
         <Container className="divide-y p-0">
             <div className="px-6 py-4">

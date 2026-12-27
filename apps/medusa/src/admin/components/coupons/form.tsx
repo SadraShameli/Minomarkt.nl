@@ -28,6 +28,7 @@ import { isErasedAddress } from '~/workflows/customers/coupon-input';
 import { erasedText } from '~/workflows/customers/coupon-lines';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
+import { useDishes } from '../catalogue/catalogue-client.ts';
 import { CALM_WHEN_WRONG, FieldFrame } from '../settings/field-frame.tsx';
 import {
     type CouponField,
@@ -42,7 +43,7 @@ import {
     COUPONS,
     COUPONS_KEY,
     type OpenedCoupon,
-    readCouponChoices,
+    readCategories,
     SavedCoupon,
 } from './read-coupons.ts';
 
@@ -222,18 +223,24 @@ function PiecesField() {
 
 function DishFields() {
     const { t } = useTranslation('coupons');
-    const { data, isError, refetch } = useQuery({
-        queryFn: readCouponChoices,
-        queryKey: [...COUPONS_KEY, 'choices'],
-    });
-    if (isError) {
+    const asked = {
+        categories: useQuery({
+            queryFn: readCategories,
+            queryKey: [...COUPONS_KEY, 'categories'],
+        }),
+        dishes: useDishes(),
+    };
+    if (asked.categories.isError || asked.dishes.isError) {
         return (
             <div className="flex flex-col items-start gap-y-2">
                 <Text role="alert" size="small">
                     {t('form.choicesFailed')}
                 </Text>
                 <Button
-                    onClick={() => void refetch()}
+                    onClick={() => {
+                        void asked.categories.refetch();
+                        void asked.dishes.refetch();
+                    }}
                     size="small"
                     type="button"
                     variant="secondary"
@@ -243,7 +250,10 @@ function DishFields() {
             </div>
         );
     }
-    const { categories = [], dishes = [] } = data ?? {};
+    const { data: categories = [] } = asked.categories;
+    const dishes = (asked.dishes.data ?? [])
+        .map(({ id, name }) => ({ label: name, value: id }))
+        .toSorted((one, other) => one.label.localeCompare(other.label, 'nl'));
     return (
         <>
             <ListField choices={dishes} name="onlyDishIds" />
