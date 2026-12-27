@@ -57,6 +57,7 @@ vi.mock('~/environment', () => ({
     },
 }));
 vi.mock('next/headers', () => ({ headers: readHeaders }));
+vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
 vi.mock('~/server/session', () => ({ readSession }));
 vi.mock('next/cache', () => ({
     unstable_cache: (

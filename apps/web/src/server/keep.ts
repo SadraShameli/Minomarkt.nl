@@ -6,6 +6,7 @@ import { logger } from '@minomarkt/observability/logger';
 import { unstable_cache } from 'next/cache';
 
 import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
+import { presentMoment } from '~/lib/present-moment';
 
 const LONGEST_WAIT_MS = 2000;
 
@@ -34,7 +35,7 @@ export async function keep<Value>(
     const started: { reading?: Promise<Kept<Value>> } = {};
 
     async function readNow(): Promise<Kept<Value>> {
-        const readAt = Date.now();
+        const readAt = presentMoment();
         return { readAt, value: await read() };
     }
 
@@ -46,7 +47,7 @@ export async function keep<Value>(
         [...name],
         { revalidate: seconds, tags: [...tags] },
     )();
-    const age = Date.now() - kept.readAt;
+    const age = presentMoment() - kept.readAt;
     if (age < Math.max(seconds * 1000, LONGEST_KEPT_MS)) {
         started.reading?.catch((error: unknown) => {
             report(name[0], error);

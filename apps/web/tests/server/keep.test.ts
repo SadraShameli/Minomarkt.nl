@@ -9,6 +9,7 @@ const { stored, wait } = vi.hoisted(() => ({
 }));
 
 vi.mock('node:timers/promises', () => ({ setTimeout: wait }));
+vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
 vi.mock('next/cache', () => ({
     unstable_cache:
         (read: () => Promise<unknown>, name: string[]) => async () => {

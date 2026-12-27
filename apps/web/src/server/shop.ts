@@ -117,6 +117,7 @@ import * as z from 'zod';
 import { environment } from '~/environment';
 import { withLocalLinks } from '~/features/addresses/menu-places';
 import type { OwnDataKind } from '~/lib/own-data-kind';
+import { presentMoment } from '~/lib/present-moment';
 
 import { CacheName } from './cache-names';
 import { keep } from './keep';
@@ -480,7 +481,7 @@ export const readStatus = cache(async (): ShopAnswer<ShopStatus> => {
     ]);
     return isProblem(status)
         ? status
-        : { ...status, now: new Date().toISOString() };
+        : { ...status, now: new Date(presentMoment()).toISOString() };
 });
 
 export const readCurrentStatus = cache((orderPass: string | null) =>
