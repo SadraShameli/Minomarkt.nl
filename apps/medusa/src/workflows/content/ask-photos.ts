@@ -21,7 +21,7 @@ export async function askPhotos(
 
 export async function readPhotoOfNow(id: Id): Promise<Photo | null> {
     const number = Number(id);
-    if (!Number.isInteger(number) || number < 1) {
+    if (!Number.isSafeInteger(number) || number < 1) {
         return null;
     }
     const { photos } = await askPhotos({ photo: number });

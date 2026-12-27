@@ -80,7 +80,7 @@ test('the guide marks the category in view and its marker glides along', async (
                     const own = link.getBoundingClientRect();
                     const at = marker?.getBoundingClientRect();
                     return at === undefined
-                        ? Number.POSITIVE_INFINITY
+                        ? Infinity
                         : Math.abs(at.left - own.left) +
                               Math.abs(at.top - own.top);
                 }),

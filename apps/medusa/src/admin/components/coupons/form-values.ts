@@ -79,7 +79,7 @@ function readDecimal(text: string): number | null {
     if (typed === '') {
         return null;
     }
-    return DECIMAL.test(typed) ? toCents(typed.replace(',', '.')) : Number.NaN;
+    return DECIMAL.test(typed) ? toCents(typed.replace(',', '.')) : NaN;
 }
 
 function readWhole(text: string): number | null {
@@ -87,7 +87,7 @@ function readWhole(text: string): number | null {
     if (typed === '') {
         return null;
     }
-    return WHOLE.test(typed) ? Number(typed) : Number.NaN;
+    return WHOLE.test(typed) ? Number(typed) : NaN;
 }
 
 export function valuesOf(coupon: StoredCoupon | null): CouponFormValues {

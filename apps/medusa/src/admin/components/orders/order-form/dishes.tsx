@@ -56,7 +56,7 @@ export function LineFrame({
                     min={fewest}
                     onChange={({ target }) => {
                         const wanted = target.valueAsNumber;
-                        if (Number.isInteger(wanted) && wanted >= fewest) {
+                        if (Number.isSafeInteger(wanted) && wanted >= fewest) {
                             onPieces(wanted);
                         }
                     }}

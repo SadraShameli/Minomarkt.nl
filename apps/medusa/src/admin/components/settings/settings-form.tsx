@@ -243,7 +243,7 @@ export function SettingsForm({
         queryKey: settingsKey(group),
         refetchOnReconnect: false,
         refetchOnWindowFocus: false,
-        staleTime: Number.POSITIVE_INFINITY,
+        staleTime: Infinity,
     });
     const { data, dataUpdatedAt, refetch } = query;
     if (data === undefined) {

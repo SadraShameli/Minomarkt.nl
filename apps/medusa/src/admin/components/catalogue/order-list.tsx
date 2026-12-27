@@ -29,7 +29,7 @@ function PlaceField({ name, onPlace, place }: PlaceFieldProps) {
 
     function finish(): void {
         const wanted = Number(typed);
-        if (typed !== null && Number.isInteger(wanted) && wanted > 0) {
+        if (typed !== null && Number.isSafeInteger(wanted) && wanted > 0) {
             onPlace(wanted);
         }
         setTyped(null);
