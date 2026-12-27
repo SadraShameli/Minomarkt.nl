@@ -12,7 +12,7 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import type * as z from 'zod';
 
-import { ShownDish } from '~/features/menu';
+import { ShownDish } from '~/features/menu/shown-dish';
 
 const MOST_DISHES = 6;
 const FAVOURITES = { address: null, key: 'favourites', name: 'Favorieten' };

@@ -8,7 +8,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { ShownDish } from '~/features/menu';
+import { ShownDish } from '~/features/menu/shown-dish';
 import { plainText, plainWords } from '~/lib/plain-words';
 
 export const SavedParameter = {

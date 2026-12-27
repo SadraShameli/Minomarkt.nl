@@ -2,7 +2,7 @@ import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 
 import { ShopItemKind } from '~/content/fields/shop-items';
-import { ShownDish } from '~/features/menu';
+import { ShownDish } from '~/features/menu/shown-dish';
 import { folders } from '~/lib/routes';
 import type { TextView } from '~/server/content-view';
 import type { RedirectView } from '~/server/content/redirects';
