@@ -73,7 +73,8 @@ const FileSubject = z.tuple([
 export const REFUSAL_TEXTS = {
     [PrintRefusal.ContentChanged]:
         'De bestelling is intussen veranderd. Probeer het opnieuw.',
-    [PrintRefusal.JobActive]: 'Deze bon wacht al op de printer.',
+    [PrintRefusal.JobActive]:
+        'Deze bestelling heeft al een actieve printtaak. Kijk op de pagina ‘Bonnen’.',
     [PrintRefusal.JobUncertain]:
         'Het is niet zeker of deze bon is afgedrukt. Kijk eerst bij de printer en ga verder op de pagina ‘Bonnen’.',
     [PrintRefusal.NoStation]:

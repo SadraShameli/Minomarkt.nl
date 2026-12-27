@@ -5,6 +5,7 @@ import {
     JobState,
     RefundState,
 } from '@minomarkt/shared/values/order';
+import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { subDays, subMinutes } from 'date-fns';
 
 import { defineJob, type JobResult } from '../lib/jobs/run-job.ts';
@@ -24,7 +25,10 @@ import {
     isFromThisShop,
     readMailStart,
 } from '../workflows/messages/mail-start.ts';
-import { stopChangedJobs } from '../workflows/printing/handle-print-job.ts';
+import {
+    stopChangedJobs,
+    stopJobsOfStation,
+} from '../workflows/printing/handle-print-job.ts';
 import {
     findOrdersWithoutPrint,
     printFirst,
@@ -44,14 +48,43 @@ async function findPrints(
     return orderIds.map((orderId) => () => printFirst(scope, orderId));
 }
 
-async function findWaiting(scope: MedusaContainer): Promise<Work[]> {
-    const jobs = await printingOf(scope).listPrintJobs(
-        { state: JobState.Queued },
-        { select: ['id', 'order_id'] },
+async function findWaiting(scope: MedusaContainer, now: Date): Promise<Work[]> {
+    const printing = printingOf(scope);
+    await printing.expireJobs(now);
+    const jobs = await printing.listPrintJobs(
+        { state: [JobState.Held, JobState.Queued, JobState.Failed] },
+        { select: ['id', 'order_id', 'state'] },
     );
-    return [...new Set(jobs.map(({ order_id }) => order_id))].map(
+    if (jobs.length === 0) {
+        return [];
+    }
+    const open = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords(
+            {
+                order_id: [...new Set(jobs.map(({ order_id }) => order_id))],
+                state: [...TO_BE_PICKED_UP],
+            },
+            { select: ['id', 'order_id'], take: null },
+        );
+    const inTheShop = new Set(open.map(({ order_id }) => order_id));
+    const orderIds = jobs
+        .filter(
+            ({ order_id, state }) =>
+                state === JobState.Queued || !inTheShop.has(order_id),
+        )
+        .map(({ order_id }) => order_id);
+    return [...new Set(orderIds)].map(
         (orderId) => () => stopChangedJobs(scope, orderId),
     );
+}
+
+async function findGoneStations(scope: MedusaContainer): Promise<Work[]> {
+    const gone = await printingOf(scope).listPrintStations(
+        { on: false },
+        { select: ['id'] },
+    );
+    return gone.map(({ id }) => () => stopJobsOfStation(scope, id));
 }
 
 async function findRefunds(
@@ -146,7 +179,8 @@ export async function findMissingDocuments(
     const until = subMinutes(now, MINUTES_FOR_THE_LISTENER);
     const searches = await Promise.allSettled([
         findPrints(scope, since),
-        findWaiting(scope),
+        findWaiting(scope, now),
+        findGoneStations(scope),
         findRefunds(scope, since, until),
         findMails(scope, since, until),
     ]);

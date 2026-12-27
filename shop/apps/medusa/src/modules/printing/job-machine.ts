@@ -31,12 +31,19 @@ export const JOB_MESSAGES = {
     cancelled: 'Geannuleerd',
     claimed: 'Connector heeft de taak gereserveerd',
     made: 'Printtaak aangemaakt',
+    done: 'De bestelling is afgerond zonder deze bon.',
     orderChanged:
         'Bestelling gewijzigd. Annuleer deze taak en maak een nieuwe afdrukopdracht.',
     orderGone: 'Bestelling niet beschikbaar voor afdrukken.',
     released: 'Vrijgegeven',
     releasedAgain: 'Handmatig opnieuw vrijgegeven',
+    stationGone:
+        'Printerstation ontkoppeld. Annuleer deze taak en maak een nieuwe afdrukopdracht.',
     timeOver: 'Connector niet bereikbaar. Geen automatische herdruk.',
+    tryingAgain:
+        'De bon kan nu niet worden gemaakt. We proberen het tien minuten opnieuw.',
+    unreadable:
+        'De bon van deze bestelling kan niet worden gemaakt. Er is niets afgedrukt.',
 } as const;
 
 export interface Job {
@@ -72,6 +79,11 @@ const PRINTABLE: readonly OrderState[] = [
 export const DONE_STATES: readonly JobState[] = [
     JobState.Submitted,
     JobState.Cancelled,
+];
+
+export const NEEDS_ATTENTION: readonly JobState[] = [
+    JobState.Failed,
+    JobState.Uncertain,
 ];
 
 const RELEASABLE: readonly JobState[] = [
@@ -143,6 +155,17 @@ function isOver({ leaseUntil }: Job, now: Date): boolean {
     return leaseUntil === null || leaseUntil <= now;
 }
 
+function isOutdated(
+    job: Job,
+    wanted: { readonly fingerprint: string; readonly stationId: string },
+): boolean {
+    return (
+        job.state === JobState.Queued &&
+        (job.fingerprint !== wanted.fingerprint ||
+            job.stationId !== wanted.stationId)
+    );
+}
+
 export function release(
     job: Job,
     {
@@ -158,7 +181,8 @@ export function release(
     },
 ): JobStep {
     if (
-        !RELEASABLE.includes(job.state) ||
+        (!RELEASABLE.includes(job.state) &&
+            !isOutdated(job, { fingerprint, stationId })) ||
         (job.state === JobState.Uncertain && !confirmed)
     ) {
         return refuse(JobRefusal.CheckPrinter);
@@ -173,7 +197,7 @@ export function release(
         now,
         isRetry ? JOB_MESSAGES.releasedAgain : JOB_MESSAGES.released,
         {
-            fingerprint: job.fingerprint ?? fingerprint,
+            fingerprint,
             leaseHash: null,
             leaseUntil: null,
             printerNumber: '',
@@ -182,11 +206,25 @@ export function release(
     );
 }
 
-export function reject(job: Job, now: Date): JobStep {
+export function reject(
+    job: Job,
+    now: Date,
+    message: string = JOB_MESSAGES.orderChanged,
+): JobStep {
     return job.state === JobState.Queued || job.state === JobState.Claimed
-        ? record(job, JobState.Failed, now, JOB_MESSAGES.orderChanged, {
+        ? record(job, JobState.Failed, now, message, {
               leaseUntil: null,
           })
+        : refuse(JobRefusal.Changed);
+}
+
+export function postpone(job: Job): JobStep {
+    return job.state === JobState.Queued
+        ? {
+              ok: true,
+              event: null,
+              job: { ...job, message: JOB_MESSAGES.tryingAgain },
+          }
         : refuse(JobRefusal.Changed);
 }
 
@@ -287,8 +325,12 @@ export function expire(job: Job, now: Date): JobStep {
     );
 }
 
-export function cancel(job: Job, now: Date): JobStep {
+export function cancel(
+    job: Job,
+    now: Date,
+    message: string = JOB_MESSAGES.cancelled,
+): JobStep {
     return CANCELLABLE.includes(job.state)
-        ? record(job, JobState.Cancelled, now, JOB_MESSAGES.cancelled)
+        ? record(job, JobState.Cancelled, now, message)
         : refuse(JobRefusal.NotCancellable);
 }

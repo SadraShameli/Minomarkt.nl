@@ -30,6 +30,7 @@ import {
 import { actorOf, type StaffActor } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { orRefuse } from '../orders/staff-step.ts';
+import { stopJobsOfStation } from './handle-print-job.ts';
 import { printingOf } from './print-settings.ts';
 
 const LONGEST_NAME = 80;
@@ -230,5 +231,6 @@ export async function withdrawStation(
                 work: StationWork.Withdraw,
             },
         });
+        await stopJobsOfStation(scope, id);
     });
 }

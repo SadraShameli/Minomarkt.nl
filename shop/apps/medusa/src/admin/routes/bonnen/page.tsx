@@ -12,15 +12,10 @@ import { PrintingSettings } from '@minomarkt/shared/settings/printing';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { isActive } from '~/modules/printing/job-machine';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { momentText } from '~/admin/lib/moment-text';
 import { FileKind, PRINT_ADDRESSES } from '~/admin/lib/printing/api';
-import {
-    JobFilter,
-    needsAttention,
-    showJobs,
-} from '~/admin/lib/printing/show-jobs';
+import { JobFilter, showJobs } from '~/admin/lib/printing/show-jobs';
 import { usePrintBoard } from '~/admin/lib/printing/use-print-board';
 import { JobList } from './job-list.tsx';
 import { PrintSettings } from './print-settings.tsx';
@@ -50,11 +45,11 @@ export default function PrintingPage() {
                     <Heading>{t('board.title')}</Heading>
                     <Text size="small">
                         {t('board.waitingCount', {
-                            count: all.filter(isActive).length,
+                            count: board?.waiting ?? 0,
                         })}{' '}
                         ·{' '}
                         {t('board.attentionCount', {
-                            count: all.filter(needsAttention).length,
+                            count: board?.attention ?? 0,
                         })}
                     </Text>
                 </div>

@@ -1,7 +1,7 @@
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { JobState } from '@minomarkt/shared/values/order';
+import { JobState, OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -129,6 +129,45 @@ describe('the job for missing documents', () => {
             order_id: orderId,
             text: 'Zonder ui',
         });
+        await runTwice();
+        const [stopped] = await jobsOf(shop, orderId);
+        expect(stopped?.state).toBe(JobState.Failed);
+    });
+
+    it.each([
+        [OrderState.Cancelled, JobState.Cancelled],
+        [OrderState.PickedUp, JobState.Cancelled],
+        [OrderState.NotPickedUp, JobState.Cancelled],
+        [OrderState.Ready, JobState.Held],
+    ])(
+        'leaves a held receipt of an order that is %s as %s',
+        async (state, expected) => {
+            const orderId = await newSoupOrder(shop, dish);
+            await printFirst(shop.scope, orderId);
+            const [record] = await orders().listOrderRecords({
+                order_id: orderId,
+            });
+            await orders().updateOrderRecords({ id: record?.id ?? '', state });
+            await runTwice();
+            const [job] = await jobsOf(shop, orderId);
+            expect(job?.state).toBe(expected);
+        },
+    );
+
+    it('stops what waits for a station that is gone', async () => {
+        const { id: stationId } = await addStation(printingOf(shop));
+        const orderId = await newSoupOrder(shop, dish);
+        const job = await printFirst(shop.scope, orderId);
+        await handleJob(shop.scope, {
+            jobId: job?.id ?? '',
+            person: await inventPerson(shop, 'Robin'),
+            work: JobWork.Release,
+        });
+        await printingOf(shop).updatePrintJobs({
+            id: job?.id ?? '',
+            station_id: stationId,
+        });
+        await printingOf(shop).withdrawStation(stationId);
         await runTwice();
         const [stopped] = await jobsOf(shop, orderId);
         expect(stopped?.state).toBe(JobState.Failed);

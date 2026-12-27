@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { isActive } from '@minomarkt/medusa/src/modules/printing/job-machine';
+import { ACTIVE_ON_BOARD } from '@minomarkt/medusa/src/modules/printing/service';
 import { catchUpPrinting } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import { PrintBoard } from '@minomarkt/medusa/src/workflows/printing/read/board-shape';
 import { readPrinting } from '@minomarkt/medusa/src/workflows/printing/read/printing';
@@ -90,6 +92,21 @@ describe('the board', () => {
         expect(board.stations).toMatchObject([
             { id: stationId, lastSeenAt: null },
         ]);
+    });
+
+    it('reads the newest hundred that wait, and counts them all', async () => {
+        const printing = printingOf(shop);
+        const { id: stationId } = await addStation(printing);
+        const before = await printing.listJobsForBoard();
+        const made = 105;
+        await Promise.all(
+            Array.from({ length: made }, () =>
+                printing.makeJob(inventJob(stationId)),
+            ),
+        );
+        const board = await printing.listJobsForBoard();
+        expect(board.waiting).toBe(before.waiting + made);
+        expect(board.jobs.filter(isActive)).toHaveLength(ACTIVE_ON_BOARD);
     });
 
     it('gives only the jobs of one order when that is asked', async () => {

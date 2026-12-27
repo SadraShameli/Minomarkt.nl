@@ -1,8 +1,7 @@
-import { JobState } from '@minomarkt/shared/values/order';
-
 import {
     DONE_STATES,
     isActive,
+    NEEDS_ATTENTION,
 } from '~/modules/printing/job-machine';
 import type { PrintJobView } from '~/workflows/printing/read/board-shape';
 
@@ -20,17 +19,11 @@ const MINUTE_MS = 60_000;
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
 
-export function needsAttention({
-    state,
-}: Pick<PrintJobView, 'state'>): boolean {
-    return state === JobState.Failed || state === JobState.Uncertain;
-}
-
 const FITS: Readonly<
     Record<JobFilter, (job: Pick<PrintJobView, 'state'>) => boolean>
 > = {
     [JobFilter.Queue]: isActive,
-    [JobFilter.Attention]: needsAttention,
+    [JobFilter.Attention]: ({ state }) => NEEDS_ATTENTION.includes(state),
     [JobFilter.History]: ({ state }) => DONE_STATES.includes(state),
     [JobFilter.All]: () => true,
 };

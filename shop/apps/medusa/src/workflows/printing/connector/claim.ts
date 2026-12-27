@@ -11,12 +11,16 @@ import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
 import type { ReceiptData } from '@minomarkt/shared/shapes/receipt';
 import { JobState, type PaperLayout } from '@minomarkt/shared/values/order';
 import { captureException } from '@sentry/bun';
+import { subMinutes } from 'date-fns';
 
 import { readEnvironment } from '~/environment';
 import type { ClaimRequest } from '~/modules/printing/claim';
 import {
     cancel,
+    JOB_MESSAGES,
     LEASE_SECONDS,
+    postpone,
+    reject,
 } from '~/modules/printing/job-machine';
 import type { JobRow } from '~/modules/printing/service';
 import {
@@ -29,6 +33,7 @@ import { catchUpPrinting } from '../print-receipt.ts';
 import { printingOf } from '../print-settings.ts';
 
 const LOOKS_AT_MOST = 5;
+const MINUTES_TO_KEEP_TRYING = 10;
 const MILLISECONDS = 1000;
 
 export interface ClaimedJob {
@@ -108,6 +113,24 @@ async function claimOne(
         : null;
 }
 
+async function noteUnreadable(
+    scope: MedusaContainer,
+    { id, message, updated_at: notedAt }: JobRow,
+): Promise<void> {
+    const now = new Date();
+    const isNoted = message === JOB_MESSAGES.tryingAgain;
+    if (isNoted && notedAt > subMinutes(now, MINUTES_TO_KEEP_TRYING)) {
+        return;
+    }
+    await printingOf(scope).changeJob(id, {
+        person: null,
+        step: (job) =>
+            isNoted
+                ? reject(job, now, JOB_MESSAGES.unreadable)
+                : postpone(job),
+    });
+}
+
 export async function claimNextJob(
     scope: MedusaContainer,
     station: KnownStation,
@@ -126,6 +149,7 @@ export async function claimNextJob(
         } catch (error) {
             captureException(error);
             faults.push(error);
+            await noteUnreadable(scope, job);
         }
     }
     if (faults.length > 0 && faults.length === queued.length) {

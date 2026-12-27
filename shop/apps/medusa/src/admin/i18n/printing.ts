@@ -15,7 +15,7 @@ export const printing = {
         empty: 'Geen printtaken in deze weergave.',
         loading: 'Wachtrij laden…',
         moreJobs:
-            'Alle actieve taken en de laatste afgeronde taken worden getoond.',
+            'De nieuwste 100 wachtende en de laatste 100 afgeronde taken worden getoond.',
         noPickup: 'Geen afhaaltijd',
         old: 'Deze lijst is van {{time}}. Vernieuwen lukt nu niet.',
         overdue: 'Afhaaltijd verstreken',

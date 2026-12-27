@@ -13,18 +13,22 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { Actor, StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { JobState } from '@minomarkt/shared/values/order';
+import { JobState, OrderState } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
+import { subHours } from 'date-fns';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
 import {
     cancel,
     type Job,
+    JOB_MESSAGES,
     type JobStep,
     reject,
     release,
@@ -66,6 +70,7 @@ interface HandleJobInput {
     readonly from: JobState;
     readonly jobId: string;
     readonly key: string;
+    readonly message?: string;
     readonly orderId: string;
     readonly stationId: string | null;
     readonly work: JobWork;
@@ -81,14 +86,14 @@ export interface JobQuestion {
 
 function takeStep(
     job: Job,
-    { confirmedAttempt, content, stationId, work }: HandleJobInput,
+    { confirmedAttempt, content, message, stationId, work }: HandleJobInput,
     now: Date,
 ): JobStep {
     if (work === JobWork.Cancel) {
-        return cancel(job, now);
+        return cancel(job, now, message);
     }
     if (work === JobWork.Stop) {
-        return reject(job, now);
+        return reject(job, now, message);
     }
     if (content === null || stationId === null) {
         throw new Error('A job is released with its content and station.');
@@ -248,6 +253,22 @@ async function readRelease(
         : refusePrint(PrintRefusal.NoStation);
 }
 
+async function stopIfStationIsGone(
+    scope: MedusaContainer,
+    stationId: string | null,
+): Promise<void> {
+    if (stationId === null) {
+        return;
+    }
+    const [gone] = await printingOf(scope).listPrintStations(
+        { id: stationId, on: false },
+        { select: ['id'], take: 1 },
+    );
+    if (gone) {
+        await stopJobsOfStation(scope, stationId);
+    }
+}
+
 export async function handleJob(
     scope: MedusaContainer,
     {
@@ -313,23 +334,31 @@ export async function handleJob(
                     work,
                 },
             });
+            await stopIfStationIsGone(scope, prepared.stationId);
             return result;
         },
     );
 }
 
-async function changeJobsOfOrder(
+const NOT_IN_HAND: readonly JobState[] = [
+    JobState.Held,
+    JobState.Queued,
+    JobState.Failed,
+];
+
+const HOURS_TO_LOOK_AT_A_FAULT = 1;
+
+function isOver(state: OrderState): boolean {
+    return state === OrderState.PickedUp || state === OrderState.NotPickedUp;
+}
+
+async function changeJobs(
     scope: MedusaContainer,
-    orderId: string,
-    states: readonly JobState[],
+    jobs: readonly JobRow[],
     work: typeof JobWork.Cancel | typeof JobWork.Stop,
-    isWanted: (job: JobRow) => boolean = () => true,
+    message?: string,
 ): Promise<void> {
-    const jobs = await printingOf(scope).listPrintJobs({
-        order_id: orderId,
-        state: [...states],
-    });
-    for (const job of jobs.filter(isWanted)) {
+    for (const job of jobs) {
         await handlePrintJob(scope).run({
             input: {
                 actor: { kind: ActorKind.System },
@@ -339,7 +368,8 @@ async function changeJobsOfOrder(
                 from: job.state,
                 jobId: job.id,
                 key: `${work}:${job.id}:${job.attempt}`,
-                orderId,
+                message,
+                orderId: job.order_id,
                 stationId: null,
                 work,
             },
@@ -351,12 +381,37 @@ export async function cancelJobsOfOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    await changeJobsOfOrder(
-        scope,
-        orderId,
-        [JobState.Held, JobState.Queued, JobState.Failed],
-        JobWork.Cancel,
-    );
+    const jobs = await printingOf(scope).listPrintJobs({
+        order_id: orderId,
+        state: [...NOT_IN_HAND],
+    });
+    await changeJobs(scope, jobs, JobWork.Cancel);
+}
+
+export async function cancelUnprinted(
+    scope: MedusaContainer,
+    orderId: string,
+    untouchedSince: Date = new Date(),
+): Promise<void> {
+    const jobs = await printingOf(scope).listPrintJobs({
+        $or: [
+            { state: JobState.Held },
+            { state: JobState.Failed, updated_at: { $lte: untouchedSince } },
+        ],
+        order_id: orderId,
+    });
+    await changeJobs(scope, jobs, JobWork.Cancel, JOB_MESSAGES.done);
+}
+
+export async function stopJobsOfStation(
+    scope: MedusaContainer,
+    stationId: string,
+): Promise<void> {
+    const jobs = await printingOf(scope).listPrintJobs({
+        state: JobState.Queued,
+        station_id: stationId,
+    });
+    await changeJobs(scope, jobs, JobWork.Stop, JOB_MESSAGES.stationGone);
 }
 
 export async function stopChangedJobs(
@@ -368,11 +423,23 @@ export async function stopChangedJobs(
         await cancelJobsOfOrder(scope, orderId);
         return;
     }
-    await changeJobsOfOrder(
+    const [record] = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords({ order_id: orderId }, { take: 1 });
+    if (record && isOver(record.state)) {
+        await cancelUnprinted(
+            scope,
+            orderId,
+            subHours(new Date(), HOURS_TO_LOOK_AT_A_FAULT),
+        );
+    }
+    const queued = await printingOf(scope).listPrintJobs({
+        order_id: orderId,
+        state: JobState.Queued,
+    });
+    await changeJobs(
         scope,
-        orderId,
-        [JobState.Queued],
+        queued.filter(({ fingerprint }) => fingerprint !== content.fingerprint),
         JobWork.Stop,
-        ({ fingerprint }) => fingerprint !== content.fingerprint,
     );
 }

@@ -33,6 +33,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/documents/receipt-mail';
 import {
     cancelJobsOfOrder,
+    cancelUnprinted,
     handleJob,
     JobWork,
     stopChangedJobs,
@@ -128,6 +129,15 @@ describe('an event of an order, twice', () => {
         const [stopped] = await jobsOf(shop, orderId);
         expect(stopped?.state).toBe(JobState.Failed);
         expect(await receiptsOf(orderId)).toHaveLength(2);
+    });
+
+    it('takes an unprinted receipt off the board when it is picked up', async () => {
+        const orderId = await newSoupOrder(shop, dish);
+        await printFirst(shop.scope, orderId);
+        await twice(() => cancelUnprinted(shop.scope, orderId));
+        const [job] = await jobsOf(shop, orderId);
+        expect(job?.state).toBe(JobState.Cancelled);
+        expect(job?.events).toHaveLength(2);
     });
 
     it('may say changed before it says received', async () => {

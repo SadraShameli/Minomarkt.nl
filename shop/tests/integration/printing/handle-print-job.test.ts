@@ -1,9 +1,6 @@
-import { randomUUID } from 'node:crypto';
-
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { JobState } from '@minomarkt/shared/values/order';
-import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -13,18 +10,15 @@ import {
     claim,
     expire,
     type Job,
+    JOB_MESSAGES,
 } from '@minomarkt/medusa/src/modules/printing/job-machine';
-import { actorOf } from '@minomarkt/medusa/src/modules/staff/access/log';
 import {
     cancelJobsOfOrder,
     handleJob,
     JobWork,
     stopChangedJobs,
 } from '@minomarkt/medusa/src/workflows/printing/handle-print-job';
-import {
-    printAgain,
-    printFirst,
-} from '@minomarkt/medusa/src/workflows/printing/print-receipt';
+import { printFirst } from '@minomarkt/medusa/src/workflows/printing/print-receipt';
 import {
     inventDish,
     type InventedDish,
@@ -153,17 +147,27 @@ describe('a print job', () => {
         const code = await questionOf(handle(sam, jobId, JobWork.Retry));
         await handle(sam, jobId, JobWork.Retry, code);
         await stopChangedJobs(shop.scope, orderId);
-        const [stopped] = await jobsOf(shop, orderId);
-        expect(stopped?.state).toBe(JobState.Failed);
-        await handle(sam, jobId, JobWork.Cancel);
-        const again = await printAgain(shop.scope, {
-            actor: actorOf(sam),
-            channel: Channel.Dashboard,
-            key: randomUUID(),
-            orderId,
-            requestId: randomUUID(),
+        const [again] = await jobsOf(shop, orderId);
+        expect(again?.state).toBe(JobState.Queued);
+    });
+
+    it('says so when the station of an uncertain one is gone', async () => {
+        const { jobId, orderId } = await heldJob();
+        await handle(sam, jobId, JobWork.Release);
+        await makeUncertain(jobId);
+        const { id: stationId } = await addStation(printingOf(shop));
+        await printingOf(shop).updatePrintJobs({
+            id: jobId,
+            station_id: stationId,
         });
-        expect(again.id).not.toBe(jobId);
+        await printingOf(shop).withdrawStation(stationId);
+        const code = await questionOf(handle(sam, jobId, JobWork.Retry));
+        await handle(sam, jobId, JobWork.Retry, code);
+        const [stopped] = await jobsOf(shop, orderId);
+        expect(stopped).toMatchObject({
+            message: JOB_MESSAGES.stationGone,
+            state: JobState.Failed,
+        });
     });
 
     it('ends with its order', async () => {

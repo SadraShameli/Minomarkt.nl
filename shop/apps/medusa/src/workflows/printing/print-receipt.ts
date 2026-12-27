@@ -10,7 +10,6 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { ActorInput } from '@minomarkt/shared/shapes/staff';
-import { JobState } from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import {
     ActionResult,
@@ -79,23 +78,13 @@ const saveJob = createStep(
             { id: made.id },
             { take: 1 },
         );
-        if (
-            waiting?.state !== JobState.Held &&
-            waiting?.state !== JobState.Failed
-        ) {
-            return refusePrint(made.refusal);
-        }
-        const wanted =
-            waiting.state === JobState.Failed
-                ? (waiting.station_id ?? stationId)
-                : stationId;
-        const [station] = await printing.listPrintStations(
-            { id: wanted, on: true },
-            { select: ['id'], take: 1 },
-        );
-        if (!station) {
-            return refusePrint(PrintRefusal.NoStation);
-        }
+        const [own] =
+            waiting && waiting.attempt > 0 && waiting.station_id !== null
+                ? await printing.listPrintStations(
+                      { id: waiting.station_id, on: true },
+                      { select: ['id'], take: 1 },
+                  )
+                : [];
         const changed = await printing.changeJob(made.id, {
             person,
             receipt,
@@ -104,12 +93,17 @@ const saveJob = createStep(
                     confirmed: false,
                     fingerprint,
                     now,
-                    stationId: station.id,
+                    stationId: own?.id ?? stationId,
                 }),
         });
-        return changed.refusal === null
-            ? new StepResponse({ id: made.id }, null)
-            : refusePrint(changed.refusal);
+        if (changed.refusal === null) {
+            return new StepResponse({ id: made.id }, null);
+        }
+        return refusePrint(
+            changed.refusal === PrintRefusal.CheckPrinter
+                ? made.refusal
+                : changed.refusal,
+        );
     },
     async (id, { container }) => {
         if (id) {
@@ -207,6 +201,7 @@ export async function printAgain(
             subject: orderId,
         },
         async () => {
+            await printingOf(scope).expireJobs(new Date());
             const content = await readPrintContent(scope, orderId);
             if (content === null) {
                 return refusePrint(PrintRefusal.OrderNotPrintable);
