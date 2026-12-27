@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { sumOf } from '@minomarkt/money';
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
@@ -196,10 +197,7 @@ export function courseBlock(
         stepsOf(step, period).map((label) => ({
             label,
             value: kindOf(
-                (perStep.get(label) ?? []).reduce(
-                    (total, { value }) => total + value,
-                    0,
-                ),
+                sumOf(perStep.get(label) ?? [], ({ value }) => value),
             ),
         })),
     );

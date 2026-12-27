@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { sumOf } from '@minomarkt/money';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 
 import type { Period } from '../period.ts';
@@ -44,11 +45,8 @@ function choiceRows(lines: readonly SoldLine[]): Cell[][] {
         .map(([name, own]) => ({
             name,
             orders: new Set(own.map(({ orderId }) => orderId)).size,
-            pieces: own.reduce((total, { pieces }) => total + pieces, 0),
-            valueCents: own.reduce(
-                (total, { valueCents }) => total + valueCents,
-                0,
-            ),
+            pieces: sumOf(own, ({ pieces }) => pieces),
+            valueCents: sumOf(own, ({ valueCents }) => valueCents),
         }))
         .toSorted(
             (one, other) =>

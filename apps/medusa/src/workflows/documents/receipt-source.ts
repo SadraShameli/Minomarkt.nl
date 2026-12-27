@@ -3,6 +3,8 @@ import {
     type LedgerRow,
     openRows,
     oppositeRows,
+    sumColumns,
+    sumOf,
     sumPerRate,
 } from '@minomarkt/money';
 import {
@@ -58,7 +60,6 @@ import {
     type StoredRow,
 } from '../place/write-amount-rows.ts';
 import { type RefundRow, sharesOf } from '../refunds/refund-shares.ts';
-import { addColumns } from '../staff-orders/read/order-lines.ts';
 
 type PaperOfDocument = Pick<ReceiptPaper, 'madeOn' | 'number' | 'replaces'>;
 
@@ -124,7 +125,7 @@ export function writerOfOrder(
 }
 
 function centsOf(refunds: readonly RefundRow[]): number {
-    return refunds.reduce((sum, { amount_cents }) => sum + amount_cents, 0);
+    return sumOf(refunds, ({ amount_cents }) => amount_cents);
 }
 
 function changesUpTo(
@@ -194,7 +195,7 @@ async function readChangedLines(
     orderId: string,
     rates: readonly RateAmounts[],
 ): Promise<Receipt['lines']> {
-    const { netCents } = addColumns(rates);
+    const { netCents } = sumColumns(rates);
     const receipts = await scope
         .resolve<DocumentsService>(DOCUMENTS_MODULE)
         .listReceipts(orderId);
@@ -257,7 +258,7 @@ async function readRefundToShow(
             : [],
         rates,
         shares: await nameShares(scope, orderId, order, sharesOf(refund)),
-        total: addColumns(rates),
+        total: sumColumns(rates),
     };
 }
 

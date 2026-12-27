@@ -3,7 +3,7 @@ import {
     ApplicationMethodType,
     ContainerRegistrationKeys,
 } from '@medusajs/framework/utils';
-import { roundToCents } from '@minomarkt/money';
+import { roundToCents, sumOf } from '@minomarkt/money';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { z } from 'zod';
 
@@ -103,9 +103,9 @@ async function readUsedCoupons(
             return [];
         }
         const isAlone = perOrder.get(coupon.orderId)?.length === 1;
-        const wholeCents = order.money.lines.reduce(
-            (total, { coupon_cents }) => total + coupon_cents,
-            0,
+        const wholeCents = sumOf(
+            order.money.lines,
+            ({ coupon_cents }) => coupon_cents,
         );
         return [
             {
@@ -139,12 +139,7 @@ function kindOf(promotion: Promotion | null): string | null {
 function amountsOf(coupons: readonly UsedCoupon[]): ReportValue[] {
     return [
         count(new Set(coupons.map(({ orderId }) => orderId)).size),
-        cents(
-            coupons.reduce(
-                (total, { discountCents }) => total + discountCents,
-                0,
-            ),
-        ),
+        cents(sumOf(coupons, ({ discountCents }) => discountCents)),
     ];
 }
 

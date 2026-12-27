@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { PAY_METHOD_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
+import { sumOf } from '@minomarkt/money';
 import { timeOf } from '@minomarkt/shared/dates';
 import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
@@ -122,13 +123,6 @@ export interface StaffFigures extends Sold {
     readonly withoutTime: number;
 }
 
-function sum<Item>(
-    items: readonly Item[],
-    amountOf: (item: Item) => number,
-): number {
-    return items.reduce((total, item) => total + amountOf(item), 0);
-}
-
 type HourCount = StaffFigures['hours'][number];
 type OriginCount = StaffFigures['origins'][number];
 type PieceCount = StaffFigures['dishes'][number];
@@ -172,7 +166,7 @@ function averageOf({ orders, valueCents }: Sold): number {
 function sold(orders: readonly CountedOrder[]): Sold {
     return {
         orders: orders.length,
-        valueCents: sum(orders, ({ facts }) => facts.valueCents),
+        valueCents: sumOf(orders, ({ facts }) => facts.valueCents),
     };
 }
 
@@ -245,19 +239,19 @@ export function addUpFigures(
     return {
         ...total,
         averageCents: averageOf(total),
-        cashCents: sum(orders, ({ facts }) => facts.cashCents),
-        chargedBackCents: sum(orders, ({ facts }) => facts.chargedBackCents),
+        cashCents: sumOf(orders, ({ facts }) => facts.cashCents),
+        chargedBackCents: sumOf(orders, ({ facts }) => facts.chargedBackCents),
         days: new Map([...perDay].map(([key, own]) => [key, sold(own)])),
         dishes: dishesOf(counting),
         firstTime: times[0] ?? null,
         hours: busiestHours(counting),
         lastTime: times.at(-1) ?? null,
         notes: orders.filter(({ hasNote }) => hasNote).length,
-        openCashCents: sum(
+        openCashCents: sumOf(
             orders.filter(({ facts }) => facts.way === OtherWay.Cash),
             ({ facts }) => facts.openCents,
         ),
-        openCents: sum(orders, ({ facts }) => facts.openCents),
+        openCents: sumOf(orders, ({ facts }) => facts.openCents),
         openOrders: orders.filter(({ record }) =>
             TO_BE_PICKED_UP.includes(record.state),
         ).length,
@@ -265,8 +259,8 @@ export function addUpFigures(
             .map(([origin, own]) => [origin, own.length] as const)
             .toSorted(byMostUsed),
         outcome: outcomeOf(orders, now),
-        paidCents: sum(orders, ({ facts }) => facts.paidCents),
-        refundedCents: sum(orders, ({ facts }) => facts.refundedCents),
+        paidCents: sumOf(orders, ({ facts }) => facts.paidCents),
+        refundedCents: sumOf(orders, ({ facts }) => facts.refundedCents),
         totalOrders: orders.length,
         ways: [...perWay]
             .map(([way, own]) => [way, sold(own)] as const)
@@ -488,8 +482,8 @@ function daysBlock(
             ['Maand', 'Bestellingen', 'Bestelwaarde'],
             [...months].map(([month, own]) => [
                 text(monthText(`${month}-01`)),
-                count(sum(own, ([, { orders }]) => orders)),
-                cents(sum(own, ([, { valueCents }]) => valueCents)),
+                count(sumOf(own, ([, { orders }]) => orders)),
+                cents(sumOf(own, ([, { valueCents }]) => valueCents)),
             ]),
         ),
     ];

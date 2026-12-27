@@ -1,3 +1,4 @@
+import { sumOf } from '@minomarkt/money';
 import {
     type AmountRowKind,
     OrderState,
@@ -14,7 +15,7 @@ import {
     type MoneyRows,
 } from '~/workflows/staff-orders/read/order-money';
 
-import { CHARGEBACK_KINDS, REFUND_KINDS } from './money-facts.ts';
+import { CHARGEBACK_KINDS, netOf, REFUND_KINDS } from './money-facts.ts';
 
 const ENDED_WITHOUT_PICKUP: ReadonlySet<OrderState> = new Set([
     OrderState.Cancelled,
@@ -48,24 +49,15 @@ export interface TaxDifference {
     readonly what: CheckedAmount;
 }
 
-function sumOf(
-    rows: readonly StoredRow[],
-    column: 'net_cents' | 'vat_cents',
-): number {
-    return rows.reduce((total, row) => total + row[column], 0);
-}
-
 function costOf({ lines, refunds }: MoneyRows, column: 'net' | 'vat'): number {
-    const left = lines.reduce(
-        (total, line) =>
-            total + line[`${column}_cents`] - line[`refunded_${column}_cents`],
-        0,
+    const left = sumOf(
+        lines,
+        (line) => line[`${column}_cents`] - line[`refunded_${column}_cents`],
     );
     const waiting = refunds
         .filter(({ state }) => NOT_ACCEPTED_YET.has(state))
-        .flatMap(sharesOf)
-        .reduce((total, share) => total + share[`${column}Cents`], 0);
-    return left + waiting;
+        .flatMap(sharesOf);
+    return left + sumOf(waiting, (share) => share[`${column}Cents`]);
 }
 
 function promisedDifference({ refunds }: MoneyRows): number {
@@ -113,7 +105,7 @@ export function checkSources(
     const refunded = compare(
         CheckedAmount.Refunded,
         0 - acceptedRefunds(money),
-        sumOf(ofKinds(REFUND_KINDS), 'net_cents'),
+        netOf(ofKinds(REFUND_KINDS)),
     );
     if (ENDED_WITHOUT_PICKUP.has(state)) {
         const { backCents, paidCents } = moneyForStaff(state, money);
@@ -121,7 +113,7 @@ export function checkSources(
             compare(
                 CheckedAmount.Kept,
                 paidCents - backCents - promisedDifference(money),
-                sumOf(ledger, 'net_cents'),
+                netOf(ledger),
             ),
             refunded,
         ];
@@ -131,17 +123,17 @@ export function checkSources(
         .filter(({ reversed_on }) => reversed_on === null)
         .reduce((total, { amount_cents }) => total + amount_cents, 0);
     return [
-        compare(CheckedAmount.Cost, costCents, sumOf(withoutBank, 'net_cents')),
+        compare(CheckedAmount.Cost, costCents, netOf(withoutBank)),
         compare(
             CheckedAmount.CostVat,
             costOf(money, 'vat'),
-            sumOf(withoutBank, 'vat_cents'),
+            sumOf(withoutBank, ({ vat_cents }) => vat_cents),
         ),
         refunded,
         compare(
             CheckedAmount.ChargedBack,
             0 - Math.min(byBank, Math.max(0, costCents)),
-            sumOf(ofKinds(CHARGEBACK_KINDS), 'net_cents'),
+            netOf(ofKinds(CHARGEBACK_KINDS)),
         ),
     ];
 }
