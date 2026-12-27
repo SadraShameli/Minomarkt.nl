@@ -85,7 +85,7 @@ export function CartNotices({
                         <AlertAction>
                             <ButtonLink
                                 as="a"
-                                className="bg-primary-700! bg-none! hover:bg-primary-800!"
+                                className="bg-primary-700 hover:bg-primary-800"
                                 href={openOrder.address}
                                 size="sm"
                             >
