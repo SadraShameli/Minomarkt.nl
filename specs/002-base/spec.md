@@ -4,11 +4,11 @@ This part gives every other part a place to build in: the folders, one command t
 
 ## Who uses it
 
-| Who | For what |
-| --- | --- |
+| Who        | For what                                                     |
+| ---------- | ------------------------------------------------------------ |
 | Who builds | Start the shop, see their page, write tests in a fixed place |
-| Lead | Run all checks, let Dokploy build the shop |
-| Owner | Look at finished pages on the local shop |
+| Lead       | Run all checks, let Dokploy build the shop                   |
+| Owner      | Look at finished pages on the local shop                     |
 
 ## Scenarios
 
@@ -22,29 +22,29 @@ This part gives every other part a place to build in: the folders, one command t
 
 ## Edge cases
 
-| Case | What happens |
-| --- | --- |
-| A setting is missing or wrong | The program does not start and names the setting, never its value |
-| A mode is not given | The shop runs as a test system: nothing reaches real people (FR-086) |
-| A live key of Mollie stands in a test system | It is never used; the shop says that paying does not work here |
+| Case                                         | What happens                                                         |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| A setting is missing or wrong                | The program does not start and names the setting, never its value    |
+| A mode is not given                          | The shop runs as a test system: nothing reaches real people (FR-086) |
+| A live key of Mollie stands in a test system | It is never used; the shop says that paying does not work here       |
 
 ## What may leave the shop
 
 `SHOP_MODE` is `local`, `test` or `live`. Without it the shop is `test`. `packages/shared/src/mode.ts` is the only place that answers "may this leave the shop", with `mayLeave(service, receiver?)`, and every provider asks it before it calls outside (FR-086).
 
-| Goes outside | `local` | `test` | `live` |
-| --- | --- | --- | --- |
-| Mollie | Pretend Mollie | Only a key that starts with `test_` | Live key |
-| Mail | Kept on the computer, in `.local/messages` | Only to addresses in `TEST_RECEIVERS` | Everyone |
-| SMS | Kept on the computer | Only to numbers in `TEST_RECEIVERS` | Everyone |
-| Telegram | Kept on the computer | Only to chats in `TEST_RECEIVERS` | Chats that are on |
-| Google, Brevo, Merchant Center, statistics | Nothing | Nothing | On |
-| Algolia | Nothing | Index names with a test prefix | Live index |
-| Search engines | Kept out | Kept out, on every page | Allowed |
-| Asking a service only whether a key works (Telegram, Brevo, Algolia, Lettermint, Bird, Postcode.eu) | Nothing | Allowed: it reads and changes nothing | On |
-| Signing in at Google: connecting the shop's Google account, and customers' sign-in | Nothing | Allowed: Google only gives a permission. No menu, dish or figure goes out | On |
-| Looking up an address at Postcode.eu | Nothing | Allowed | On |
-| Error reports to Sentry | Nothing | Nothing | On |
+| Goes outside                                                                                        | `local`                                    | `test`                                                                    | `live`            |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------- | ----------------- |
+| Mollie                                                                                              | Pretend Mollie                             | Only a key that starts with `test_`                                       | Live key          |
+| Mail                                                                                                | Kept on the computer, in `.local/messages` | Only to addresses in `TEST_RECEIVERS`                                     | Everyone          |
+| SMS                                                                                                 | Kept on the computer                       | Only to numbers in `TEST_RECEIVERS`                                       | Everyone          |
+| Telegram                                                                                            | Kept on the computer                       | Only to chats in `TEST_RECEIVERS`                                         | Chats that are on |
+| Google, Brevo, Merchant Center, statistics                                                          | Nothing                                    | Nothing                                                                   | On                |
+| Algolia                                                                                             | Nothing                                    | Index names with a test prefix                                            | Live index        |
+| Search engines                                                                                      | Kept out                                   | Kept out, on every page                                                   | Allowed           |
+| Asking a service only whether a key works (Telegram, Brevo, Algolia, Lettermint, Bird, Postcode.eu) | Nothing                                    | Allowed: it reads and changes nothing                                     | On                |
+| Signing in at Google: connecting the shop's Google account, and customers' sign-in                  | Nothing                                    | Allowed: Google only gives a permission. No menu, dish or figure goes out | On                |
+| Looking up an address at Postcode.eu                                                                | Nothing                                    | Allowed                                                                   | On                |
+| Error reports to Sentry                                                                             | Nothing                                    | Nothing                                                                   | On                |
 
 The two rows with keys and signing in are there because the owner and staff prepare the new shop before the switch, while it still runs in `test` ([switch-plan.md](../001-nextjs-shop/switch-plan.md#before-the-evening)). They have own names, `key-check` and `google-sign-in`, so no other call can use them. The addresses of staff stand in `TEST_RECEIVERS`, so invitations and password links reach them.
 
@@ -58,8 +58,8 @@ The two rows with keys and signing in are there because the owner and staff prep
 
 ## Own code, and why
 
-| Own code | Why nothing ready does it |
-| --- | --- |
-| Pretend Mollie | Mollie has a test mode, but it needs the internet and a key, cannot send a payment twice or late on demand |
-| Pretend printer | The connector must talk to a printer that can be slow or silent. `ippeveprinter` from CUPS answers IPP, but not ESC/POS, and cannot stop halfway on demand. The first version is in the private examples |
-| `packages/shared/src/mode.ts` | A rule of this shop |
+| Own code                      | Why nothing ready does it                                                                                                                                                                                |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pretend Mollie                | Mollie has a test mode, but it needs the internet and a key, cannot send a payment twice or late on demand                                                                                               |
+| Pretend printer               | The connector must talk to a printer that can be slow or silent. `ippeveprinter` from CUPS answers IPP, but not ESC/POS, and cannot stop halfway on demand. The first version is in the private examples |
+| `packages/shared/src/mode.ts` | A rule of this shop                                                                                                                                                                                      |

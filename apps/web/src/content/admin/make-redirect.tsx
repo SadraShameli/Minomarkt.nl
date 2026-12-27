@@ -46,20 +46,12 @@ export function MakeRedirect() {
         path: '/collections/unknown-addresses',
     });
     return (
-        <RedirectButton
-            address={address}
-            onMade={() => router.push(list)}
-        />
+        <RedirectButton address={address} onMade={() => router.push(list)} />
     );
 }
 
 export function MakeRedirectInList({ rowData }: DefaultCellComponentProps) {
     const router = useRouter();
     const address: unknown = rowData.address;
-    return (
-        <RedirectButton
-            address={address}
-            onMade={() => router.refresh()}
-        />
-    );
+    return <RedirectButton address={address} onMade={() => router.refresh()} />;
 }

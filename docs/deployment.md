@@ -8,14 +8,14 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
 2. "Advanced", "Command": `compose -p <app> -f docker-compose.dokploy.yml build && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --remove-orphans`, with the name of the service at `<app>`.
 3. "Environment". A missing name stops the deploy and stands in its log.
 
-    | Setting | Holds |
-    | --- | --- |
-    | `SHOP_MODE` | `test` or `live` |
-    | `SITE_HOST`, `DASHBOARD_HOST`, `SECOND_HOST` | Host names without `https://`. They and `www.` lead to the server |
-    | `POSTGRES_PASSWORD`, `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`, `ALTCHA_SECRET` | `openssl rand -hex 32`, each its own |
-    | `MEDUSA_PUBLISHABLE_KEY` | `pk_` and `openssl rand -hex 32`. A new database gets this key; after a restore it must be the key of the copy |
-    | `PERSON_KEY` | The key of the old shop. Never change it: refusals and blocked addresses hang on it |
-    | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | May stay empty. `SENTRY_DSN` is the address for error reports, the last three send source maps during the build |
+    | Setting                                                                                                                                 | Holds                                                                                                           |
+    | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+    | `SHOP_MODE`                                                                                                                             | `test` or `live`                                                                                                |
+    | `SITE_HOST`, `DASHBOARD_HOST`, `SECOND_HOST`                                                                                            | Host names without `https://`. They and `www.` lead to the server                                               |
+    | `POSTGRES_PASSWORD`, `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`, `ALTCHA_SECRET` | `openssl rand -hex 32`, each its own                                                                            |
+    | `MEDUSA_PUBLISHABLE_KEY`                                                                                                                | `pk_` and `openssl rand -hex 32`. A new database gets this key; after a restore it must be the key of the copy  |
+    | `PERSON_KEY`                                                                                                                            | The key of the old shop. Never change it: refusals and blocked addresses hang on it                             |
+    | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                                                     | May stay empty. `SENTRY_DSN` is the address for error reports, the last three send source maps during the build |
 
 4. "Deploy". An empty shop starts green. Then the data goes in, see "Restore".
 5. "Backups", service `database`, user `minomarkt`: `medusa` and `payload`, each every hour (`10 * * * *`, keep 48) and every night (`30 1 * * *`, keep 30). "Volume Backups": `<app>_photos`, every night, keep 14.
@@ -59,17 +59,17 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 
 ## Different from sadra.nl, and why
 
-| Here | Why |
-| --- | --- |
-| PostgreSQL logs with `log_error_verbosity=terse` and `log_min_error_statement=panic` | Without them the log of a failed query holds its values: names, addresses and phone numbers |
-| Two databases, `medusa` and `payload` | Medusa and Payload each make and change their own tables |
-| Redis | Medusa keeps its events, locks and workflows in it |
-| Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
-| `migrate` runs Medusa's and Payload's own commands, with the packages in the image | Both make their own tables, there is no `migrate.js` of Drizzle |
-| The site starts with `next start`, without `output: 'standalone'` and without one compiled program | Not proven with Payload, see below |
-| `medusa` and `worker` get 120 seconds to stop | A lock on an order or cart lasts 120 seconds, so work that has started can finish |
-| A disk `photos` | Payload keeps the photos of the owner there |
-| Higher limits for memory | Medusa, Payload and Chromium need more than one site |
+| Here                                                                                               | Why                                                                                              |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| PostgreSQL logs with `log_error_verbosity=terse` and `log_min_error_statement=panic`               | Without them the log of a failed query holds its values: names, addresses and phone numbers      |
+| Two databases, `medusa` and `payload`                                                              | Medusa and Payload each make and change their own tables                                         |
+| Redis                                                                                              | Medusa keeps its events, locks and workflows in it                                               |
+| Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one               | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
+| `migrate` runs Medusa's and Payload's own commands, with the packages in the image                 | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
+| The site starts with `next start`, without `output: 'standalone'` and without one compiled program | Not proven with Payload, see below                                                               |
+| `medusa` and `worker` get 120 seconds to stop                                                      | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |
+| A disk `photos`                                                                                    | Payload keeps the photos of the owner there                                                      |
+| Higher limits for memory                                                                           | Medusa, Payload and Chromium need more than one site                                             |
 
 **To try before `standalone`.** Payload 3.97 allows it, and `outputFileTracingRoot` is already the whole repository. The image would hold `.next/standalone` with `apps/web/server.js`, and `.next/static` beside it. Three things need a real build:
 

@@ -57,43 +57,43 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 
 ## Edge cases
 
-| Case | What happens |
-| --- | --- |
-| A block without its needed content (no questions, no quotes, no photos) | The part is left out, also its title |
-| Home page misses a needed block | The page shows its blocks in the plain way and the error goes to Sentry |
-| A favourite dish is off, gone or has no photo | It is skipped. No favourites left: that group is left out |
-| Two blocks of the same kind on a page | The first one takes its place in the design, the next ones stand below in order |
-| A block on the home page that its design does not use | Not shown, as today; the owner reads so in the preview |
-| A category that may not show on the home page | It is not in the row; several kinds of pizza are one button |
-| No row about Google in the figures | The stars and number on the home page are left out |
-| A quote without text, or with emoji | Skipped; emoji are not shown on the home page |
-| Fewer dish photos chosen than asked | The menu opening shows what is chosen; none: no photos |
-| A page number that is too high | The last page |
-| A topic without articles | Not offered. Its old address goes to the articles with that topic chosen, which shows the empty state |
-| The search service gives no answer | Kennisbank says so and keeps topics and pages working |
-| Company data or hours missing | That line is left out |
-| A page is unpublished | 404, and its links in menus are left out |
-| A long title | Letters get smaller until the longest word fits (P05) |
+| Case                                                                    | What happens                                                                                          |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| A block without its needed content (no questions, no quotes, no photos) | The part is left out, also its title                                                                  |
+| Home page misses a needed block                                         | The page shows its blocks in the plain way and the error goes to Sentry                               |
+| A favourite dish is off, gone or has no photo                           | It is skipped. No favourites left: that group is left out                                             |
+| Two blocks of the same kind on a page                                   | The first one takes its place in the design, the next ones stand below in order                       |
+| A block on the home page that its design does not use                   | Not shown, as today; the owner reads so in the preview                                                |
+| A category that may not show on the home page                           | It is not in the row; several kinds of pizza are one button                                           |
+| No row about Google in the figures                                      | The stars and number on the home page are left out                                                    |
+| A quote without text, or with emoji                                     | Skipped; emoji are not shown on the home page                                                         |
+| Fewer dish photos chosen than asked                                     | The menu opening shows what is chosen; none: no photos                                                |
+| A page number that is too high                                          | The last page                                                                                         |
+| A topic without articles                                                | Not offered. Its old address goes to the articles with that topic chosen, which shows the empty state |
+| The search service gives no answer                                      | Kennisbank says so and keeps topics and pages working                                                 |
+| Company data or hours missing                                           | That line is left out                                                                                 |
+| A page is unpublished                                                   | 404, and its links in menus are left out                                                              |
+| A long title                                                            | Letters get smaller until the longest word fits (P05)                                                 |
 
 ## Own code, and why
 
-| Own code | What was looked at first | Why it does not fit |
-| --- | --- | --- |
-| Dish show on the home page | shadcn Carousel (Embla) | Embla slides rows by itself; here the page's own scroll chooses the dish and photo and words move apart from each other |
-| Layers | shadcn has none; CSS `animation-timeline` | Firefox and older Safari miss it; Motion measures in all |
-| Sliced dish on the 404 page | Nothing like it exists | The shop's own joke; stays small in its own folder |
-| Dome, loupe | Nothing like it exists | The shop's own drawings |
-| Dish names as links | Payload's `LinkFeature` for rich text | It makes links the owner sets, or from typed web addresses, not from names. The names come from Medusa and change |
-| Contents list | shadcn has none in its components list | A list of links with one marker |
-| `pick-view.ts` | Payload's page template field | The owner would have to choose a design per page; today the page's place decides |
+| Own code                    | What was looked at first                  | Why it does not fit                                                                                                     |
+| --------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Dish show on the home page  | shadcn Carousel (Embla)                   | Embla slides rows by itself; here the page's own scroll chooses the dish and photo and words move apart from each other |
+| Layers                      | shadcn has none; CSS `animation-timeline` | Firefox and older Safari miss it; Motion measures in all                                                                |
+| Sliced dish on the 404 page | Nothing like it exists                    | The shop's own joke; stays small in its own folder                                                                      |
+| Dome, loupe                 | Nothing like it exists                    | The shop's own drawings                                                                                                 |
+| Dish names as links         | Payload's `LinkFeature` for rich text     | It makes links the owner sets, or from typed web addresses, not from names. The names come from Medusa and change       |
+| Contents list               | shadcn has none in its components list    | A list of links with one marker                                                                                         |
+| `pick-view.ts`              | Payload's page template field             | The owner would have to choose a design per page; today the page's place decides                                        |
 
 Everything else is made of shadcn parts and P05's page parts.
 
 **Two files with own CSS, next to Tailwind (C11).** The parts on these pages have Tailwind classes; the two files hold only sizes, as variables, and three movements.
 
-| File | What it holds | Why it is no Tailwind |
-| --- | --- | --- |
+| File                              | What it holds                                                                                                   | Why it is no Tailwind                                                                                                                                                                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `views/home/dishes/dish-room.css` | The sizes of the dish show per width and height of the screen, as variables that are calculated from each other | Almost thirty rules for the screen, by width, height and shape together, change up to thirty variables at once, and the order of the rules decides. As classes that is one line of hundreds of long names, in which nobody sees that order |
-| `views/missing/missing.css` | The same for the page "not found", and its three keyframes | The three movements belong to this page only and need the same variables. Tailwind also writes keyframes in CSS |
+| `views/missing/missing.css`       | The same for the page "not found", and its three keyframes                                                      | The three movements belong to this page only and need the same variables. Tailwind also writes keyframes in CSS                                                                                                                            |
 
 Both were measured on the screen and are equal to the shop of today. Writing them again would risk that for no difference a visitor sees.

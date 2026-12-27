@@ -6,12 +6,13 @@ import { reportsOf, sendOwnerFigures } from '~/jobs/google-figures';
 
 const known = vi.hoisted(() => ({
     readOwnerFiguresWithFaults: vi.fn(),
-    sendReport: vi.fn<
-        (
-            scope: unknown,
-            report: { kind: string; read: () => Promise<unknown> },
-        ) => unknown
-    >(),
+    sendReport:
+        vi.fn<
+            (
+                scope: unknown,
+                report: { kind: string; read: () => Promise<unknown> },
+            ) => unknown
+        >(),
 }));
 
 vi.mock('~/lib/jobs/run-job', () => ({

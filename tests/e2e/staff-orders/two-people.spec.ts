@@ -1,5 +1,5 @@
-import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import { OrderState } from '@minomarkt/shared/values/order';
+import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 
 import {
     agree,
@@ -74,41 +74,41 @@ test('scenario 8 with two people: a delay is never 30 minutes', async ({
     expect((await desk.read(order)).pickup?.start).toBe(order.pickup.end);
 });
 
-test(
-    'scenario 6 with two people: an order that was cancelled meanwhile is named',
-    async ({ desk, staffPage }) => {
-        skipAroundMidnight();
-        const orders = await desk.orders(4);
-        for (const order of orders) {
-            await desk.pickUpAt(order, quarterFromNow(30));
-            await desk.ready(order);
-        }
-        await open(staffPage, '/afhalen?tab=open');
-        await tick(staffPage, orders);
-        await staffPage
-            .getByRole('button', { name: /^Opgehaald/ })
-            .last()
-            .click();
-        await expect(question(staffPage)).toBeVisible();
-        const [cancelled, ...others] = orders;
-        if (cancelled === undefined) {
-            throw new Error('No order was made.');
-        }
-        await desk.cancel(cancelled);
-        await agree(staffPage, 'Opgehaald');
-        await expect(
-            staffPage.getByText('3 bestellingen bijgewerkt.'),
-        ).toBeVisible();
-        await expect(
-            staffPage.getByRole('listitem').filter({
-                hasText: `#${cancelled.number}: Dit kan niet meer. De bestelling staat nu op 'Geannuleerd'.`,
-            }),
-        ).toBeVisible();
-        for (const order of others) {
-            expect((await desk.read(order)).state).toBe(OrderState.PickedUp);
-        }
-    },
-);
+test('scenario 6 with two people: an order that was cancelled meanwhile is named', async ({
+    desk,
+    staffPage,
+}) => {
+    skipAroundMidnight();
+    const orders = await desk.orders(4);
+    for (const order of orders) {
+        await desk.pickUpAt(order, quarterFromNow(30));
+        await desk.ready(order);
+    }
+    await open(staffPage, '/afhalen?tab=open');
+    await tick(staffPage, orders);
+    await staffPage
+        .getByRole('button', { name: /^Opgehaald/ })
+        .last()
+        .click();
+    await expect(question(staffPage)).toBeVisible();
+    const [cancelled, ...others] = orders;
+    if (cancelled === undefined) {
+        throw new Error('No order was made.');
+    }
+    await desk.cancel(cancelled);
+    await agree(staffPage, 'Opgehaald');
+    await expect(
+        staffPage.getByText('3 bestellingen bijgewerkt.'),
+    ).toBeVisible();
+    await expect(
+        staffPage.getByRole('listitem').filter({
+            hasText: `#${cancelled.number}: Dit kan niet meer. De bestelling staat nu op 'Geannuleerd'.`,
+        }),
+    ).toBeVisible();
+    for (const order of others) {
+        expect((await desk.read(order)).state).toBe(OrderState.PickedUp);
+    }
+});
 
 test('scenario 29: three orders start together, and one that a colleague moved is named', async ({
     desk,

@@ -51,20 +51,20 @@ It keeps Google up to date by itself. The menu on the shop's Google profile foll
 
 ## The connection
 
-| Step | What |
-| --- | --- |
-| 1 | The owner presses "Verbind Google" (P28's page, our part `connection.tsx`). `POST /admin/shop/google/connect` starts `start-google-connection` and answers Google's address |
-| 2 | Before that, a random state and a PKCE code are stored in Redis for 10 minutes: only hashes of the state and the session, with the person and the fingerprint of the client |
-| 3 | Google sends the owner back to `GET /admin/shop/google/callback` on the staff address. State, session, person and fingerprint must fit; they are used once |
-| 4 | `finish-google-connection` exchanges the code. The lasting token is saved encrypted as `google.refreshToken`, the permissions really given with the fingerprint in `google.permissions` |
-| 5 | Back to the settings page, which shows each permission |
+| Step | What                                                                                                                                                                                    |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | The owner presses "Verbind Google" (P28's page, our part `connection.tsx`). `POST /admin/shop/google/connect` starts `start-google-connection` and answers Google's address             |
+| 2    | Before that, a random state and a PKCE code are stored in Redis for 10 minutes: only hashes of the state and the session, with the person and the fingerprint of the client             |
+| 3    | Google sends the owner back to `GET /admin/shop/google/callback` on the staff address. State, session, person and fingerprint must fit; they are used once                              |
+| 4    | `finish-google-connection` exchanges the code. The lasting token is saved encrypted as `google.refreshToken`, the permissions really given with the fingerprint in `google.permissions` |
+| 5    | Back to the settings page, which shows each permission                                                                                                                                  |
 
-| Permission | For |
-| --- | --- |
-| `https://www.googleapis.com/auth/business.manage` | Menu here, profile figures (P19) |
-| `https://www.googleapis.com/auth/analytics.readonly` | Visitors (P19) |
-| `https://www.googleapis.com/auth/webmasters.readonly` | Search figures (P19) |
-| `https://www.googleapis.com/auth/content` | Merchant Center. New: today the plugin has its own connection |
+| Permission                                            | For                                                           |
+| ----------------------------------------------------- | ------------------------------------------------------------- |
+| `https://www.googleapis.com/auth/business.manage`     | Menu here, profile figures (P19)                              |
+| `https://www.googleapis.com/auth/analytics.readonly`  | Visitors (P19)                                                |
+| `https://www.googleapis.com/auth/webmasters.readonly` | Search figures (P19)                                          |
+| `https://www.googleapis.com/auth/content`             | Merchant Center. New: today the plugin has its own connection |
 
 Each permission works by itself. One that is missing stops only its own work, and P28 shows the four apart with `connectionState`.
 
@@ -76,23 +76,23 @@ An ended connection raises `keys_unreadable` with "Verbind Google opnieuw" once,
 
 One entry per dish, API Merchant v1, language `nl`, feed label `NL`.
 
-| Field | From |
-| --- | --- |
-| `offerId` | `gla_<metadata.google_id>`, exactly as the plugin made it |
-| `title`, `description`, `link` | Name, long text or else the short one (plain, 5,000 characters), address of the dish |
-| `imageLink`, `additionalImageLinks` | First photo, up to 10 others |
-| `price` | The normal price including VAT, `amountMicros` and EUR |
-| `salePrice`, `salePriceEffectiveDate` | A running or planned offer, with its dates |
-| `availability` | `IN_STOCK` or `OUT_OF_STOCK`: switched off, sold out, or a choice that is required and has no answer |
-| `productTypes` | Path of each category, "Parent > Name", at most 10 |
+| Field                                 | From                                                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `offerId`                             | `gla_<metadata.google_id>`, exactly as the plugin made it                                            |
+| `title`, `description`, `link`        | Name, long text or else the short one (plain, 5,000 characters), address of the dish                 |
+| `imageLink`, `additionalImageLinks`   | First photo, up to 10 others                                                                         |
+| `price`                               | The normal price including VAT, `amountMicros` and EUR                                               |
+| `salePrice`, `salePriceEffectiveDate` | A running or planned offer, with its dates                                                           |
+| `availability`                        | `IN_STOCK` or `OUT_OF_STOCK`: switched off, sold out, or a choice that is required and has no answer |
+| `productTypes`                        | Path of each category, "Parent > Name", at most 10                                                   |
 
 No shipping, because the shop has none. Prices are the basic price of the dish, as the plugin sends today. Packages were never sent and are not sent. The lead looked in the live shop on 26 December 2026: no dish has a field that someone filled in inside the plugin, such as brand, GTIN, colour or age group, and there are no mapping rules. So this table is complete, and the plugin's fields for clothes and sizes are not made.
 
-| Moment | Does |
-| --- | --- |
-| `shop.dish.changed` | `sync-product` builds the entry. Same fingerprint as in `outside_copy`: nothing. Otherwise insert, which replaces the old entry |
-| Not published, hidden or removed | `sync-product`: delete, and the row in `outside_copy` is closed |
-| Job `outside-copies`, every 5 minutes | Rows with an error, after 5, 10, 20 and 40 minutes and then every hour, without an end; rows older than 25 days. The rules stand in `outside-copies/merchant.ts`, made with `defineOutsideCopy` |
+| Moment                                                                                 | Does                                                                                                                                                                                                                                                      |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shop.dish.changed`                                                                    | `sync-product` builds the entry. Same fingerprint as in `outside_copy`: nothing. Otherwise insert, which replaces the old entry                                                                                                                           |
+| Not published, hidden or removed                                                       | `sync-product`: delete, and the row in `outside_copy` is closed                                                                                                                                                                                           |
+| Job `outside-copies`, every 5 minutes                                                  | Rows with an error, after 5, 10, 20 and 40 minutes and then every hour, without an end; rows older than 25 days. The rules stand in `outside-copies/merchant.ts`, made with `defineOutsideCopy`                                                           |
 | Hourly, first step of the job `google-menu`, also when the menu itself is switched off | Compares every dish that may be sold with its fingerprint in `outside_copy`, and every row there with the dishes, and starts `sync-product` for what differs. This is the safety net when `shop.dish.changed` was lost, or a price changed in another way |
 
 - `versionNumber` is the time of the change in Medusa. Google answers 409 to an older one, which counts as done.
@@ -103,19 +103,19 @@ No shipping, because the shop has none. Prices are the basic price of the dish, 
 
 ## Numbers that stay the same (FR-060)
 
-| Where | Form | Source |
-| --- | --- | --- |
-| Statistics (P26) | `<id>` | `metadata.google_id` of the dish |
-| Merchant Center | `gla_<id>` | Same |
-| Statistics, a package | `bundle_<id>` | The old number of the package, or Medusa's id for a new one |
-| Structured data (P25) | As P25 writes it | Same fields |
+| Where                 | Form             | Source                                                      |
+| --------------------- | ---------------- | ----------------------------------------------------------- |
+| Statistics (P26)      | `<id>`           | `metadata.google_id` of the dish                            |
+| Merchant Center       | `gla_<id>`       | Same                                                        |
+| Statistics, a package | `bundle_<id>`    | The old number of the package, or Medusa's id for a new one |
+| Structured data (P25) | As P25 writes it | Same fields                                                 |
 
 `google_id` is the old number. A dish made after the switch has none: everywhere Medusa's own id of the dish counts then, so it can never meet an old number.
 
 ## Own code, and why
 
-| Own code | Reason |
-| --- | --- |
-| From dishes to Google's menu | Google's format; nothing ready for Medusa |
-| From a dish to Google's product | The guide gives a feed for other shops: without our ids, choices and deposit |
-| Checks before replacing a menu | Google replaces the whole menu in one call, also one that someone made by hand |
+| Own code                        | Reason                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| From dishes to Google's menu    | Google's format; nothing ready for Medusa                                      |
+| From a dish to Google's product | The guide gives a feed for other shops: without our ids, choices and deposit   |
+| Checks before replacing a menu  | Google replaces the whole menu in one call, also one that someone made by hand |

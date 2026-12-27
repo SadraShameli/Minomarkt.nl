@@ -1,9 +1,9 @@
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { WayToPay } from '@minomarkt/shared/values/order';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
 
 import type { MolliePage } from '../fixtures/mollie.ts';

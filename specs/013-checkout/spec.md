@@ -67,20 +67,20 @@ The page has its own header with the logo and three steps, without navigation. A
 
 ### Fields
 
-| Part | Field | Rule |
-| --- | --- | --- |
-| Klantgegevens | Kies een opgeslagen adres | Only when the setting "Opgeslagen adressen tonen bij afrekenen" is on and there are any. Fills name and phone. "Ander adres" empties them |
-| | Voornaam | Needed. "Voornaam is een verplicht veld." |
-| | Achternaam | May stay empty |
-| | Telefoon | Needed, checked as now with Dutch and foreign numbers. "Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken." |
-| | E-mailadres (new) | May stay empty: "Voor je bevestiging. Laat je dit leeg, dan krijg je geen berichten van ons. Bewaar dan na het bestellen de link naar je bestelling." With SMS on (C45): "Voor je bevestiging. Laat je dit leeg, dan krijg je een sms." Wrong: "Vul een geldig e-mailadres in." For a signed-in customer a line instead of a field: "Je bevestiging gaat naar `<adres>`." |
-| | Notice of the review request (new) | Only with an email address: "Na het afhalen vragen we je per e-mail één keer om een beoordeling.", with the box "Liever niet", not ticked. Not shown to somebody who refused before |
-| Afhalen | Datum | Tiles with day and date |
-| | Tijdstip | List. Full: "18:00 - 18:15 (vol)" |
-| | Opmerkingen | May stay empty. "Bijv. extra vet eraf, grof gehakt, etc." |
-| Betaling | Way to pay | iDEAL with Wero, card, "Contant bij afhalen". First one chosen. Bancontact, Apple Pay and PayPal are built and off, as live |
-| | Card | "Naam op de kaart", "Kaartnummer", "Vervaldatum (MM / JJ)", "CVC/CVV", "Veilig betalen via Mollie" |
-| | Collecting | "Ik begrijp dat ik mijn bestelling zelf moet ophalen. Wij bezorgen niet. Door je bestelling te plaatsen ga je akkoord met ons privacybeleid." Missing: "Bevestig dat je begrijpt dat dit een afhaalbestelling is voordat je doorgaat." |
+| Part          | Field                              | Rule                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Klantgegevens | Kies een opgeslagen adres          | Only when the setting "Opgeslagen adressen tonen bij afrekenen" is on and there are any. Fills name and phone. "Ander adres" empties them                                                                                                                                                                                                                                 |
+|               | Voornaam                           | Needed. "Voornaam is een verplicht veld."                                                                                                                                                                                                                                                                                                                                 |
+|               | Achternaam                         | May stay empty                                                                                                                                                                                                                                                                                                                                                            |
+|               | Telefoon                           | Needed, checked as now with Dutch and foreign numbers. "Vul een geldig telefoonnummer in, zodat we je over je afhaalbestelling kunnen bereiken."                                                                                                                                                                                                                          |
+|               | E-mailadres (new)                  | May stay empty: "Voor je bevestiging. Laat je dit leeg, dan krijg je geen berichten van ons. Bewaar dan na het bestellen de link naar je bestelling." With SMS on (C45): "Voor je bevestiging. Laat je dit leeg, dan krijg je een sms." Wrong: "Vul een geldig e-mailadres in." For a signed-in customer a line instead of a field: "Je bevestiging gaat naar `<adres>`." |
+|               | Notice of the review request (new) | Only with an email address: "Na het afhalen vragen we je per e-mail één keer om een beoordeling.", with the box "Liever niet", not ticked. Not shown to somebody who refused before                                                                                                                                                                                       |
+| Afhalen       | Datum                              | Tiles with day and date                                                                                                                                                                                                                                                                                                                                                   |
+|               | Tijdstip                           | List. Full: "18:00 - 18:15 (vol)"                                                                                                                                                                                                                                                                                                                                         |
+|               | Opmerkingen                        | May stay empty. "Bijv. extra vet eraf, grof gehakt, etc."                                                                                                                                                                                                                                                                                                                 |
+| Betaling      | Way to pay                         | iDEAL with Wero, card, "Contant bij afhalen". First one chosen. Bancontact, Apple Pay and PayPal are built and off, as live                                                                                                                                                                                                                                               |
+|               | Card                               | "Naam op de kaart", "Kaartnummer", "Vervaldatum (MM / JJ)", "CVC/CVV", "Veilig betalen via Mollie"                                                                                                                                                                                                                                                                        |
+|               | Collecting                         | "Ik begrijp dat ik mijn bestelling zelf moet ophalen. Wij bezorgen niet. Door je bestelling te plaatsen ga je akkoord met ons privacybeleid." Missing: "Bevestig dat je begrijpt dat dit een afhaalbestelling is voordat je doorgaat."                                                                                                                                    |
 
 Longest texts (new, today names and note have no limit): names 100 signs, email address 100, note 1,000. Longer: "Gebruik maximaal `<aantal>` tekens." Everything in this table survives a reload the same day, except the card fields, which only Mollie sees, and the box for collecting.
 
@@ -92,11 +92,11 @@ The step of the part that is in view is marked in the header, also when the page
 
 ### The last button and what stands with it
 
-| Situation | Button (new) |
-| --- | --- |
-| Online | "Bestellen en betalen" |
+| Situation          | Button (new)                       |
+| ------------------ | ---------------------------------- |
+| Online             | "Bestellen en betalen"             |
 | Paying in the shop | "Bestellen en betalen bij afhalen" |
-| Nothing to pay | "Bestelling plaatsen" |
+| Nothing to pay     | "Bestelling plaatsen"              |
 
 "Plaats bestelling" of today does not say that ordering means paying (FR-022). Directly above the button: the total including VAT. Directly below it, open to read without a press: day and time, the way to pay, and the text on the cooling-off period. Then "Gegevens van de verkoper" (new, folds open): registered name, address, phone, email, Chamber of Commerce and VAT number, all from the settings. A field that the settings do not hold is left out; the shop does not go live without the VAT number (overall plan, "What only the owner can give").
 
@@ -104,56 +104,56 @@ The step of the part that is in view is marked in the header, also when the page
 
 The text follows the answer that `CartView` and `OrderView` hold (`coolingOff`). It stands at the last button of the checkout and of the pay page, and on the private page. It is never one sentence for every order, because sealed drinks and packaged goods have other rules than fresh food.
 
-| Answer | When | Text |
-| --- | --- | --- |
-| `none` | Only fresh dishes | "Voor vers eten geldt geen wettelijke bedenktijd." |
+| Answer | When                                                       | Text                                                                                                                                                    |
+| ------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `none` | Only fresh dishes                                          | "Voor vers eten geldt geen wettelijke bedenktijd."                                                                                                      |
 | `part` | Fresh dishes together with sealed drinks or packaged goods | "Voor vers eten geldt geen wettelijke bedenktijd. Voor `<gerechten>` heb je na het afhalen 14 dagen bedenktijd. Wil je die gebruiken? Bel of mail ons." |
-| `all` | Only sealed drinks or packaged goods | "Je hebt na het afhalen 14 dagen bedenktijd. Wil je die gebruiken? Bel of mail ons." |
+| `all`  | Only sealed drinks or packaged goods                       | "Je hebt na het afhalen 14 dagen bedenktijd. Wil je die gebruiken? Bel of mail ons."                                                                    |
 
 `<gerechten>` are the names from the answer, joined with a comma and "en"; the same dish is named once. "Bel of mail ons" links to the phone number and email address of the settings. The owner reads these texts together with the legal pages, before going live.
 
 ### States
 
-| State | Shown |
-| --- | --- |
-| Cart is empty | "Je winkelmandje is leeg", "Voeg eerst producten toe aan je winkelmandje om af te rekenen.", "Eten bestellen" |
-| Cart emptied in another tab | Goes to the cart page |
-| Cart changed in another tab | New amounts, box empty again |
-| A dish or choice is no longer possible | Its text from P12 above the dishes, the button does not send, link to the cart |
-| Ordering is off | "Online bestellen staat op dit moment uit.", when known with "Je kunt weer bestellen vanaf `<dag en tijd>`." (new), and the way to orders that were placed. The cart stays |
-| Amounts change | The old number stays until the new one is there, with a soft fade; longer than 20 seconds: "Dit duurt te lang. Controleer je internet en probeer het opnieuw." |
-| Sending | Button with a Spinner and "Even geduld", fields stay readable, a second press does nothing |
-| No way to pay is left | "Er zijn geen beschikbare betaalmethoden. Neem contact op of probeer het later opnieuw." |
-| Card fields cannot load | Card says "Betalen met kaart lukt nu niet. Kies een andere manier." (new), and the other ways stay |
+| State                                  | Shown                                                                                                                                                                                                                                                                              |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cart is empty                          | "Je winkelmandje is leeg", "Voeg eerst producten toe aan je winkelmandje om af te rekenen.", "Eten bestellen"                                                                                                                                                                      |
+| Cart emptied in another tab            | Goes to the cart page                                                                                                                                                                                                                                                              |
+| Cart changed in another tab            | New amounts, box empty again                                                                                                                                                                                                                                                       |
+| A dish or choice is no longer possible | Its text from P12 above the dishes, the button does not send, link to the cart                                                                                                                                                                                                     |
+| Ordering is off                        | "Online bestellen staat op dit moment uit.", when known with "Je kunt weer bestellen vanaf `<dag en tijd>`." (new), and the way to orders that were placed. The cart stays                                                                                                         |
+| Amounts change                         | The old number stays until the new one is there, with a soft fade; longer than 20 seconds: "Dit duurt te lang. Controleer je internet en probeer het opnieuw."                                                                                                                     |
+| Sending                                | Button with a Spinner and "Even geduld", fields stay readable, a second press does nothing                                                                                                                                                                                         |
+| No way to pay is left                  | "Er zijn geen beschikbare betaalmethoden. Neem contact op of probeer het later opnieuw."                                                                                                                                                                                           |
+| Card fields cannot load                | Card says "Betalen met kaart lukt nu niet. Kies een andere manier." (new), and the other ways stay                                                                                                                                                                                 |
 | The site gives no answer after sending | Online: "Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw bestelt." In the shop: "Er ging iets mis. Probeer het opnieuw. Twijfel je of je bestelling binnen is? Bel ons dan even." Pressing again asks with the same key, so it finds the first order |
 
 ### Refusals when ordering
 
 A refusal at a field stands under it, and the page goes to the first one. Others are a message that stays. Nothing typed is lost. The codes about refunds in the same group of shared-types.md are for staff and never come here. The reason that the event `checkout_rejected` sends per code is in one table, in P26.
 
-| Code | Text | Where |
-| --- | --- | --- |
-| `ordering_off` | "Online bestellen staat op dit moment uit." | Message |
-| `details_missing` | "`<veld>` is een verplicht veld." | Field |
-| `invalid_phone`, `invalid_email` | See above | Field |
-| `pickup_not_confirmed` | See above | Box |
-| `time_missing` | "Kies een afhaalmoment om af te ronden." | Time |
-| `no_time_left` | "Er zijn nu geen afhaaltijden. Neem contact met ons op." | Pickup |
-| `time_full` | "Dit afhaalmoment is helaas net volgeboekt. Kies een ander tijdstip." | Time |
-| `time_not_offered`, `time_invalid`, `day_closed` | "Dit afhaalmoment is niet beschikbaar. Kies een ander tijdstip." | Time |
-| `preorder_other_day` | "Je winkelmandje bevat voorbestellingen voor verschillende afhaaldagen. Plaats per afhaaldag een aparte bestelling." | Pickup |
-| `preorder_too_late` | "Voorbestellen van `<gerecht>` is gesloten." | Message |
-| `total_changed` | Window with the changes, below | Window |
-| `cart_empty` | The state "Cart is empty" | Page |
-| `cart_already_ordered` | Goes to the order | Page |
-| `too_many_items`, `too_many_of_dish`, `too_heavy` | P12's texts | Message |
-| `coupon_email` | "Vul bij het afrekenen een geldig e-mailadres in om kortingscode "X" te gebruiken." The coupon stays and the page goes to the field | E-mailadres |
-| `coupon_used` and other coupon codes | P12's texts, coupon taken off, new total to agree with | Message |
-| `points_too_few` | "Je Mino Punten-saldo is net gewijzigd en niet toereikend voor deze korting. We hebben de korting verwijderd; controleer het totaal en rond je bestelling opnieuw af." | Message |
-| Dish codes, `not_enough_stock` | P12's texts | Message |
-| `too_many_attempts` | "Te veel aanvragen. Probeer het later opnieuw." | Message |
-| `busy` | "Het is erg druk. Probeer het over een paar seconden opnieuw." | Message |
-| `payment_not_possible`, `payment_unanswered` | The order exists: the private page, state 1 or 3 below | Page |
+| Code                                              | Text                                                                                                                                                                   | Where       |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `ordering_off`                                    | "Online bestellen staat op dit moment uit."                                                                                                                            | Message     |
+| `details_missing`                                 | "`<veld>` is een verplicht veld."                                                                                                                                      | Field       |
+| `invalid_phone`, `invalid_email`                  | See above                                                                                                                                                              | Field       |
+| `pickup_not_confirmed`                            | See above                                                                                                                                                              | Box         |
+| `time_missing`                                    | "Kies een afhaalmoment om af te ronden."                                                                                                                               | Time        |
+| `no_time_left`                                    | "Er zijn nu geen afhaaltijden. Neem contact met ons op."                                                                                                               | Pickup      |
+| `time_full`                                       | "Dit afhaalmoment is helaas net volgeboekt. Kies een ander tijdstip."                                                                                                  | Time        |
+| `time_not_offered`, `time_invalid`, `day_closed`  | "Dit afhaalmoment is niet beschikbaar. Kies een ander tijdstip."                                                                                                       | Time        |
+| `preorder_other_day`                              | "Je winkelmandje bevat voorbestellingen voor verschillende afhaaldagen. Plaats per afhaaldag een aparte bestelling."                                                   | Pickup      |
+| `preorder_too_late`                               | "Voorbestellen van `<gerecht>` is gesloten."                                                                                                                           | Message     |
+| `total_changed`                                   | Window with the changes, below                                                                                                                                         | Window      |
+| `cart_empty`                                      | The state "Cart is empty"                                                                                                                                              | Page        |
+| `cart_already_ordered`                            | Goes to the order                                                                                                                                                      | Page        |
+| `too_many_items`, `too_many_of_dish`, `too_heavy` | P12's texts                                                                                                                                                            | Message     |
+| `coupon_email`                                    | "Vul bij het afrekenen een geldig e-mailadres in om kortingscode "X" te gebruiken." The coupon stays and the page goes to the field                                    | E-mailadres |
+| `coupon_used` and other coupon codes              | P12's texts, coupon taken off, new total to agree with                                                                                                                 | Message     |
+| `points_too_few`                                  | "Je Mino Punten-saldo is net gewijzigd en niet toereikend voor deze korting. We hebben de korting verwijderd; controleer het totaal en rond je bestelling opnieuw af." | Message     |
+| Dish codes, `not_enough_stock`                    | P12's texts                                                                                                                                                            | Message     |
+| `too_many_attempts`                               | "Te veel aanvragen. Probeer het later opnieuw."                                                                                                                        | Message     |
+| `busy`                                            | "Het is erg druk. Probeer het over een paar seconden opnieuw."                                                                                                         | Message     |
+| `payment_not_possible`, `payment_unanswered`      | The order exists: the private page, state 1 or 3 below                                                                                                                 | Page        |
 
 **The window with changes** (new): "Je bestelling is gewijzigd", each line with old and new, the new total, "Terug naar je bestelling" and a button with the text of the last button. Leaving the window orders nothing.
 
@@ -163,70 +163,70 @@ One function decides this for the private page, the pay page, the account (P14) 
 
 ### Before it is paid
 
-| # | State and situation | Title | Text | Can do |
-| --- | --- | --- | --- | --- |
-| 1 | `waiting_for_payment`, attempt being made | We wachten op je betaling | "We maken je betaling klaar. Dit duurt een paar seconden." (new). After 20 seconds: "Het is niet gelukt om de betaling te starten. Probeer het opnieuw of kies een andere betaalmethode. Neem contact met ons op als het probleem blijft." | Pay again, change, cancel |
-| 2 | `waiting_for_payment`, attempt open or being checked by the bank | We wachten op je betaling | With email: "Zodra je betaling binnen is, sturen we een bevestiging per e-mail. Dit duurt meestal minder dan een minuut." Without: "Zodra je betaling binnen is, bevestigen we je bestelling op deze pagina." | "Pagina vernieuwen", "Verder met betalen" (new) while Mollie's page works, change, cancel |
-| 3 | `waiting_for_payment`, last attempt failed, cancelled or out of time | Betaling niet gelukt | "Je bestelling is nog niet betaald en wordt niet klaargemaakt. We houden je afhaalmoment vast tot `<tijd>`." (second sentence new) | "Opnieuw betalen", other way to pay, change, cancel |
-| 4 | `payment_expired`, the time can still be had | Niet betaald | "Je afhaalmoment wordt niet meer vastgehouden, maar is nog vrij." (new) | "Opnieuw betalen", other way to pay, change, cancel |
-| 5 | `payment_expired`, pickup time over | Niet betaald | "Betalen kan niet: je afhaalmoment is voorbij. Bestel opnieuw om een nieuw moment te kiezen. Al betaald? Bel ons eerst op `<telefoon>`." | Again |
-| 6 | `payment_expired`, time full, closed or too close | Niet betaald | "Betalen kan niet: je afhaalmoment is niet beschikbaar. Bestel opnieuw om een nieuw moment te kiezen. Al betaald? Bel ons eerst op `<telefoon>`." | Again |
-| 7 | `payment_expired`, points, coupon or stock are gone | Niet betaald | "Betalen kan niet: `<je punten zijn, je kortingscode is, een gerecht is>` niet meer beschikbaar. Bestel opnieuw." (new) | Again |
-| 8 | `payment_expired`, the bank still checks after the pickup time | Betaling niet bevestigd | "Je afhaalmoment is voorbij en je betaling is niet bevestigd. Is er geld afgeschreven? Bel ons op `<telefoon>`. Zo niet, bestel dan opnieuw." | Again |
+| #   | State and situation                                                  | Title                     | Text                                                                                                                                                                                                                                       | Can do                                                                                    |
+| --- | -------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| 1   | `waiting_for_payment`, attempt being made                            | We wachten op je betaling | "We maken je betaling klaar. Dit duurt een paar seconden." (new). After 20 seconds: "Het is niet gelukt om de betaling te starten. Probeer het opnieuw of kies een andere betaalmethode. Neem contact met ons op als het probleem blijft." | Pay again, change, cancel                                                                 |
+| 2   | `waiting_for_payment`, attempt open or being checked by the bank     | We wachten op je betaling | With email: "Zodra je betaling binnen is, sturen we een bevestiging per e-mail. Dit duurt meestal minder dan een minuut." Without: "Zodra je betaling binnen is, bevestigen we je bestelling op deze pagina."                              | "Pagina vernieuwen", "Verder met betalen" (new) while Mollie's page works, change, cancel |
+| 3   | `waiting_for_payment`, last attempt failed, cancelled or out of time | Betaling niet gelukt      | "Je bestelling is nog niet betaald en wordt niet klaargemaakt. We houden je afhaalmoment vast tot `<tijd>`." (second sentence new)                                                                                                         | "Opnieuw betalen", other way to pay, change, cancel                                       |
+| 4   | `payment_expired`, the time can still be had                         | Niet betaald              | "Je afhaalmoment wordt niet meer vastgehouden, maar is nog vrij." (new)                                                                                                                                                                    | "Opnieuw betalen", other way to pay, change, cancel                                       |
+| 5   | `payment_expired`, pickup time over                                  | Niet betaald              | "Betalen kan niet: je afhaalmoment is voorbij. Bestel opnieuw om een nieuw moment te kiezen. Al betaald? Bel ons eerst op `<telefoon>`."                                                                                                   | Again                                                                                     |
+| 6   | `payment_expired`, time full, closed or too close                    | Niet betaald              | "Betalen kan niet: je afhaalmoment is niet beschikbaar. Bestel opnieuw om een nieuw moment te kiezen. Al betaald? Bel ons eerst op `<telefoon>`."                                                                                          | Again                                                                                     |
+| 7   | `payment_expired`, points, coupon or stock are gone                  | Niet betaald              | "Betalen kan niet: `<je punten zijn, je kortingscode is, een gerecht is>` niet meer beschikbaar. Bestel opnieuw." (new)                                                                                                                    | Again                                                                                     |
+| 8   | `payment_expired`, the bank still checks after the pickup time       | Betaling niet bevestigd   | "Je afhaalmoment is voorbij en je betaling is niet bevestigd. Is er geld afgeschreven? Bel ons op `<telefoon>`. Zo niet, bestel dan opnieuw."                                                                                              | Again                                                                                     |
 
 ### Received and later
 
-| # | State and situation | Title | Text | Can do |
-| --- | --- | --- | --- | --- |
-| 9 | `received`, paid | Bestelling geplaatst! | With email: "We hebben je bestelling ontvangen en gaan ermee aan de slag. Je ontvangt een bevestiging per e-mail." Without: "... Je krijgt hiervan geen bevestiging. Deze pagina is je bewijs, dus bewaar de link.", with a card "Bewaar je link" that shows, copies and prints the private link; with SMS on (C45) "... Je ontvangt een sms met een link naar deze pagina." and no card (new) | Again |
-| 10 | `received`, nothing to pay | Same | Same | Again |
-| 11 | `received`, to be paid in the shop | Same | Same, and "Je betaalt `<bedrag>` als je je bestelling ophaalt." (new) | "Nu online betalen" (new), again |
-| 12 | `received` or `preparing`, paid after the pickup time had begun | Betaling ontvangen | "Je betaling is binnen, maar je afhaalmoment was toen al voorbij. Bel ons op `<telefoon>`, dan spreken we een nieuw moment af." | Again |
-| 13 | `received` or `preparing`, paid late and the time was full | Betaling ontvangen | "Je betaling is binnen, maar je afhaalmoment was intussen vol. We bellen je voor een ander moment. Wil je liever je geld terug? Bel ons op `<telefoon>`." (new) | Again |
-| 14 | `preparing` | Bestelling geplaatst! | "We zijn je bestelling aan het klaarmaken." (new) | As 9 or 11 |
-| 15 | `ready` | Klaar voor afhalen | "Goed nieuws: je bestelling staat klaar om opgehaald te worden. We zien je graag in de winkel." Not paid yet: the sentence of 11 | As 9 or 11 |
-| 16 | `picked_up` | Opgehaald | "Eet smakelijk!" (new) | Again, review, receipt (P18) |
-| 17 | `not_picked_up`, paid | Niet opgehaald | "Je hebt deze bestelling niet opgehaald. Bel ons op `<telefoon>` als je vragen hebt." (new) | Again |
-| 18 | `not_picked_up`, not paid | Niet opgehaald | Same (new) | Again |
+| #   | State and situation                                             | Title                 | Text                                                                                                                                                                                                                                                                                                                                                                                           | Can do                           |
+| --- | --------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 9   | `received`, paid                                                | Bestelling geplaatst! | With email: "We hebben je bestelling ontvangen en gaan ermee aan de slag. Je ontvangt een bevestiging per e-mail." Without: "... Je krijgt hiervan geen bevestiging. Deze pagina is je bewijs, dus bewaar de link.", with a card "Bewaar je link" that shows, copies and prints the private link; with SMS on (C45) "... Je ontvangt een sms met een link naar deze pagina." and no card (new) | Again                            |
+| 10  | `received`, nothing to pay                                      | Same                  | Same                                                                                                                                                                                                                                                                                                                                                                                           | Again                            |
+| 11  | `received`, to be paid in the shop                              | Same                  | Same, and "Je betaalt `<bedrag>` als je je bestelling ophaalt." (new)                                                                                                                                                                                                                                                                                                                          | "Nu online betalen" (new), again |
+| 12  | `received` or `preparing`, paid after the pickup time had begun | Betaling ontvangen    | "Je betaling is binnen, maar je afhaalmoment was toen al voorbij. Bel ons op `<telefoon>`, dan spreken we een nieuw moment af."                                                                                                                                                                                                                                                                | Again                            |
+| 13  | `received` or `preparing`, paid late and the time was full      | Betaling ontvangen    | "Je betaling is binnen, maar je afhaalmoment was intussen vol. We bellen je voor een ander moment. Wil je liever je geld terug? Bel ons op `<telefoon>`." (new)                                                                                                                                                                                                                                | Again                            |
+| 14  | `preparing`                                                     | Bestelling geplaatst! | "We zijn je bestelling aan het klaarmaken." (new)                                                                                                                                                                                                                                                                                                                                              | As 9 or 11                       |
+| 15  | `ready`                                                         | Klaar voor afhalen    | "Goed nieuws: je bestelling staat klaar om opgehaald te worden. We zien je graag in de winkel." Not paid yet: the sentence of 11                                                                                                                                                                                                                                                               | As 9 or 11                       |
+| 16  | `picked_up`                                                     | Opgehaald             | "Eet smakelijk!" (new)                                                                                                                                                                                                                                                                                                                                                                         | Again, review, receipt (P18)     |
+| 17  | `not_picked_up`, paid                                           | Niet opgehaald        | "Je hebt deze bestelling niet opgehaald. Bel ons op `<telefoon>` als je vragen hebt." (new)                                                                                                                                                                                                                                                                                                    | Again                            |
+| 18  | `not_picked_up`, not paid                                       | Niet opgehaald        | Same (new)                                                                                                                                                                                                                                                                                                                                                                                     | Again                            |
 
 Steps are shown in 9 to 16, each with its drawing: phone, grill, bag and wrap; under "Ontvangen" stand day and time of ordering. The opening is dark with the filled bag from row 9 on, and sand with the clock before that and for a missed moment (12, 13). A moved or delayed order shows its new time, with "Je afhaalmoment is gewijzigd." (new) until it is picked up.
 
 ### Cancelled
 
-| # | State and situation | Title | Text | Can do |
-| --- | --- | --- | --- | --- |
-| 19 | `cancel_requested` | We annuleren je bestelling (new) | "Deze bestelling wordt niet klaargemaakt. We regelen de terugbetaling. Vragen? Bel ons op `<telefoon>`." (new) | Again |
-| 20 | `cancelled`, never paid | Bestelling geannuleerd | "Deze bestelling wordt niet klaargemaakt. Je kunt dezelfde bestelling met één klik opnieuw plaatsen." | Again |
-| 21 | `cancelled`, money on its way | Bestelling geannuleerd | "Deze bestelling wordt niet klaargemaakt. Je krijgt `<bedrag>` terug. Dat staat meestal binnen een paar werkdagen op je rekening." (new) | Again |
-| 22 | `cancelled`, money is back | Bestelling terugbetaald | "Het bedrag van deze bestelling is terugbetaald." | Again |
-| 23 | `cancelled`, a refund failed afterwards | Bestelling geannuleerd | "Je geld terugbetalen is nog niet gelukt. Wij zijn ermee bezig. Vragen? Bel ons op `<telefoon>`." (new) | Again |
+| #   | State and situation                     | Title                            | Text                                                                                                                                     | Can do |
+| --- | --------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 19  | `cancel_requested`                      | We annuleren je bestelling (new) | "Deze bestelling wordt niet klaargemaakt. We regelen de terugbetaling. Vragen? Bel ons op `<telefoon>`." (new)                           | Again  |
+| 20  | `cancelled`, never paid                 | Bestelling geannuleerd           | "Deze bestelling wordt niet klaargemaakt. Je kunt dezelfde bestelling met één klik opnieuw plaatsen."                                    | Again  |
+| 21  | `cancelled`, money on its way           | Bestelling geannuleerd           | "Deze bestelling wordt niet klaargemaakt. Je krijgt `<bedrag>` terug. Dat staat meestal binnen een paar werkdagen op je rekening." (new) | Again  |
+| 22  | `cancelled`, money is back              | Bestelling terugbetaald          | "Het bedrag van deze bestelling is terugbetaald."                                                                                        | Again  |
+| 23  | `cancelled`, a refund failed afterwards | Bestelling geannuleerd           | "Je geld terugbetalen is nog niet gelukt. Wij zijn ermee bezig. Vragen? Bel ons op `<telefoon>`." (new)                                  | Again  |
 
 ### Next to the state
 
-| Situation | Extra line or card |
-| --- | --- |
-| To be paid in the shop, and an online payment for it is open | "Je online betaling loopt nog. Lukt het niet, dan betaal je bij het afhalen." (new), with "Verder met betalen" while Mollie's page works. State, title and steps stay |
-| To be paid in the shop, and an online payment for it failed or was stopped | "Online betalen is niet gelukt. Je betaalt `<bedrag>` bij het afhalen, of probeer het opnieuw." (new), with "Nu online betalen". The order stays as it is; there is no hold that can end |
-| An amount is open after an order change | "Nog te betalen: `<bedrag>`" with "Nu betalen", or "Je kunt dit ook betalen bij het afhalen." (new). It never ends the order |
-| A part was refunded | "Terugbetaald `<bedrag>`", or "Terugbetaling onderweg `<bedrag>`" (second new). State and title stay |
-| Everything was refunded after pickup | Same line with the whole amount. The state stays "Opgehaald" |
-| Paid twice, or paid after a cancel | "Je hebt `<bedrag>` te veel betaald. We hebben dit teruggestuurd." (new) for what went back, and "Je hebt `<bedrag>` te veel betaald. Je krijgt dit nog van ons terug." (second new) for what still has to go back |
-| Chargeback | "Je bank heeft je betaling teruggehaald. Bel ons op `<telefoon>`." (new) |
-| A payment could not be booked and is only shown to staff | Nothing on the page; staff call |
-| Points | On their way, earned, taken back or returned, as in P14 |
-| Guest who is not signed in, from row 9 on, while the points programme is on | "Met een account spaar je Mino Punten bij elke bestelling.", "Inloggen of account aanmaken" |
+| Situation                                                                   | Extra line or card                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| To be paid in the shop, and an online payment for it is open                | "Je online betaling loopt nog. Lukt het niet, dan betaal je bij het afhalen." (new), with "Verder met betalen" while Mollie's page works. State, title and steps stay                                              |
+| To be paid in the shop, and an online payment for it failed or was stopped  | "Online betalen is niet gelukt. Je betaalt `<bedrag>` bij het afhalen, of probeer het opnieuw." (new), with "Nu online betalen". The order stays as it is; there is no hold that can end                           |
+| An amount is open after an order change                                     | "Nog te betalen: `<bedrag>`" with "Nu betalen", or "Je kunt dit ook betalen bij het afhalen." (new). It never ends the order                                                                                       |
+| A part was refunded                                                         | "Terugbetaald `<bedrag>`", or "Terugbetaling onderweg `<bedrag>`" (second new). State and title stay                                                                                                               |
+| Everything was refunded after pickup                                        | Same line with the whole amount. The state stays "Opgehaald"                                                                                                                                                       |
+| Paid twice, or paid after a cancel                                          | "Je hebt `<bedrag>` te veel betaald. We hebben dit teruggestuurd." (new) for what went back, and "Je hebt `<bedrag>` te veel betaald. Je krijgt dit nog van ons terug." (second new) for what still has to go back |
+| Chargeback                                                                  | "Je bank heeft je betaling teruggehaald. Bel ons op `<telefoon>`." (new)                                                                                                                                           |
+| A payment could not be booked and is only shown to staff                    | Nothing on the page; staff call                                                                                                                                                                                    |
+| Points                                                                      | On their way, earned, taken back or returned, as in P14                                                                                                                                                            |
+| Guest who is not signed in, from row 9 on, while the points programme is on | "Met een account spaar je Mino Punten bij elke bestelling.", "Inloggen of account aanmaken"                                                                                                                        |
 
 ### What the buttons do
 
-| Button | Rule |
-| --- | --- |
-| Opnieuw betalen, Nu betalen | Goes to the pay page of this order. Offered only when the server says that the time, points, coupon and stock can be had. Pressing checks it again |
-| Nu online betalen | While an order that is paid in the shop is `received`, `preparing` or `ready`. State, place and cash payment stay until the money is in |
-| Other way to pay | On the pay page: "Bestelling bevestigen" for paying in the shop. When the hold had ended, this first takes place, stock, coupon and points again, as paying again does; when that is not possible the page shows row 5 to 8 |
+| Button                                          | Rule                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Opnieuw betalen, Nu betalen                     | Goes to the pay page of this order. Offered only when the server says that the time, points, coupon and stock can be had. Pressing checks it again                                                                                                                             |
+| Nu online betalen                               | While an order that is paid in the shop is `received`, `preparing` or `ready`. State, place and cash payment stay until the money is in                                                                                                                                        |
+| Other way to pay                                | On the pay page: "Bestelling bevestigen" for paying in the shop. When the hold had ended, this first takes place, stock, coupon and points again, as paying again does; when that is not possible the page shows row 5 to 8                                                    |
 | Bestelling wijzigen (as the full cart of today) | In rows 1 to 4. Opens the cart with everything of this order and closes the unpaid order, without a mail. First the payment is read at Mollie: when it is paid, the page shows the paid order. In rows 5 to 8 "Opnieuw bestellen" does the same, so dishes never come in twice |
-| Bestelling annuleren (new) | While waiting for payment or after the hold, with a question first. Then row 20. The mail is that of P20. An order to be paid in the shop is cancelled by phone |
-| Opnieuw bestellen | P14's button, from row 9 on |
-| Bestelling herroepen | Built and off, as live (inventory: "order withdrawal" is off). Switched on by the owner, it sends the request to customer and staff (P20) and writes a note. It changes nothing in the order |
+| Bestelling annuleren (new)                      | While waiting for payment or after the hold, with a question first. Then row 20. The mail is that of P20. An order to be paid in the shop is cancelled by phone                                                                                                                |
+| Opnieuw bestellen                               | P14's button, from row 9 on                                                                                                                                                                                                                                                    |
+| Bestelling herroepen                            | Built and off, as live (inventory: "order withdrawal" is off). Switched on by the owner, it sends the request to customer and staff (P20) and writes a note. It changes nothing in the order                                                                                   |
 
 On a phone the cards stand under each other in this order. From 1001 pixels there are two columns: dishes and amounts on the left; map, moment, note, points and links beside them.
 
@@ -240,15 +240,15 @@ The current shop asks to sign in or to type the email address on some of these l
 
 ## Open or closed
 
-| Moment | Text |
-| --- | --- |
-| Open | "Nu open tot 21:00" |
-| Before opening | "Vandaag open van 12:00 tot 21:00" |
-| After closing | "Morgen open van 12:00 tot 21:00", or "Nu gesloten" when tomorrow is closed |
-| Closed all day | "Vandaag gesloten" |
-| From 75 minutes before the last moment | "Vandaag afhalen? Bestel dan voor 20:15." The last moment is closing, minus one time, minus the time to prepare |
-| After the last moment | "Afhalen van 12:00 tot 21:00. Bestel nu voor morgen.", or nothing more when tomorrow is closed |
-| Ordering is off | "Online bestellen staat op dit moment uit.", when known with "Je kunt weer bestellen vanaf `<dag en tijd>`." (new) |
+| Moment                                 | Text                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Open                                   | "Nu open tot 21:00"                                                                                                |
+| Before opening                         | "Vandaag open van 12:00 tot 21:00"                                                                                 |
+| After closing                          | "Morgen open van 12:00 tot 21:00", or "Nu gesloten" when tomorrow is closed                                        |
+| Closed all day                         | "Vandaag gesloten"                                                                                                 |
+| From 75 minutes before the last moment | "Vandaag afhalen? Bestel dan voor 20:15." The last moment is closing, minus one time, minus the time to prepare    |
+| After the last moment                  | "Afhalen van 12:00 tot 21:00. Bestel nu voor morgen.", or nothing more when tomorrow is closed                     |
+| Ordering is off                        | "Online bestellen staat op dit moment uit.", when known with "Je kunt weer bestellen vanaf `<dag en tijd>`." (new) |
 
 The number of days ahead that texts of the shop name comes from the same setting as the days in the checkout.
 
@@ -278,17 +278,17 @@ While ordering is off for everybody, the owner can place one real order through 
 
 ## Own components, and why
 
-| Own component | Reason |
-| --- | --- |
-| `CardFields` | Card numbers may only be typed in Mollie's own frames. No component of shadcn or React from Mollie exists. The part only loads the script `js.mollie.com/v1/mollie.js`, only when the customer chooses the card, places four frames in Field, and asks for a token. It needs Mollie's profile number and whether Mollie is in test mode: both are in `GET /settings`, group `keys` |
-| `CheckoutSteps` | Three links in the header that follow the page and show what is filled in. shadcn has no stepper. The dark shape moves with Motion's `layoutId`; what is in view comes from Motion's `useInView` |
-| `OrderSteps` | The four steps of an order, as a list in a Card. shadcn's Progress is a bar with a number |
+| Own component   | Reason                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CardFields`    | Card numbers may only be typed in Mollie's own frames. No component of shadcn or React from Mollie exists. The part only loads the script `js.mollie.com/v1/mollie.js`, only when the customer chooses the card, places four frames in Field, and asks for a token. It needs Mollie's profile number and whether Mollie is in test mode: both are in `GET /settings`, group `keys` |
+| `CheckoutSteps` | Three links in the header that follow the page and show what is filled in. shadcn has no stepper. The dark shape moves with Motion's `layoutId`; what is in view comes from Motion's `useInView`                                                                                                                                                                                   |
+| `OrderSteps`    | The four steps of an order, as a list in a Card. shadcn's Progress is a bar with a number                                                                                                                                                                                                                                                                                          |
 
 ## Own code, and why
 
-| Own code | Reason |
-| --- | --- |
-| `orderState` | The nine states of the shop with their payments; Medusa has no texts for customers |
-| `CardFields`, `CheckoutSteps`, `OrderSteps` | See "Own components" |
-| Hint "order before" | One sum and two sentences on top of `opening-text.ts` |
-| Keeping a draft in the tab | A few lines on the browser's own storage; the server copy alone comes too late at a quick reload |
+| Own code                                    | Reason                                                                                           |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `orderState`                                | The nine states of the shop with their payments; Medusa has no texts for customers               |
+| `CardFields`, `CheckoutSteps`, `OrderSteps` | See "Own components"                                                                             |
+| Hint "order before"                         | One sum and two sentences on top of `opening-text.ts`                                            |
+| Keeping a draft in the tab                  | A few lines on the browser's own storage; the server copy alone comes too late at a quick reload |

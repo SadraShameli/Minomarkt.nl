@@ -8,12 +8,14 @@ description: Runs the whole Spec Kit flow inside Claude Code, in two halves. Fir
 One command for the owner's full spec-driven flow, run in this session through the Spec Kit skills (`speckit-*`, managed by Spec Kit; this skill only orders them). Every step shares this session's context, and the owner answers questions with the question tool.
 
 The flow has two halves:
+
 - **Write it down:** the spec, plan, checklists and tasks are complete and consistent before any code exists, because the owner reads and approves the written design first.
 - **Build it:** implementation runs only on the owner's explicit go, and is then converged until nothing is left.
 
 ## Input
 
 The arguments are the feature description. Flags inside them:
+
 - `--constitution`: run `speckit-constitution` first.
 - `--skip-clarify`: no clarify step and no gate.
 - `--skip-checklist`: no checklist step.
@@ -29,20 +31,20 @@ Each step runs through the Skill tool, in order. A shell read of a `SKILL.md` ne
 1. **Constitution** (only with `--constitution`): `speckit-constitution` with the description.
 2. **Specify:** `speckit-specify` with the description. Note the feature folder it creates under `specs/`. Ask every `[NEEDS CLARIFICATION]` question with AskUserQuestion: one or two plain sentences, recommended option first.
 3. **Clarify** (unless `--skip-clarify`): `speckit-clarify`, asking the owner every clarification question the same way.
-   - Then the gate: ask the owner to approve the clarified spec or reject it.
-   - A rejection stops the pipeline and reports where the spec stands.
+    - Then the gate: ask the owner to approve the clarified spec or reject it.
+    - A rejection stops the pipeline and reports where the spec stands.
 4. **Plan:** `speckit-plan`. Ground it in the code: read the owners, callers and installed library sources the design rests on, and record what was found in `research.md`.
 5. **Spike the riskiest assumptions:** before the plan is trusted, test each assumption the design cannot survive being wrong about in a scratch folder (the session scratchpad), never the repository.
-   - Examples: a library driven in a way its docs only hint at; transactional or ordering behaviour; a wire or format round trip.
-   - Record each result in `research.md` as evidence, fix the plan where a spike contradicts it, and delete the scratch folder.
+    - Examples: a library driven in a way its docs only hint at; transactional or ordering behaviour; a wire or format round trip.
+    - Record each result in `research.md` as evidence, fix the plan where a spike contradicts it, and delete the scratch folder.
 6. **Checklist** (unless `--skip-checklist`): `speckit-checklist`. Generate one checklist per domain the feature touches (for example data integrity, security, reliability, the money path) from the spec and plan, without asking. Fix every gap a checklist exposes in the spec or plan before the tasks. An independent reviewer ticks each item; none is open before the owner's go.
 7. **Tasks:** `speckit-tasks`.
 8. **Analyze and converge, round one:**
-   - `speckit-analyze`, then resolve every finding in spec, plan and tasks.
-   - Then `speckit-converge`. Before implementation every requirement reads as missing, so converge appends only gaps that no existing task covers. It leaves `tasks.md` unchanged when every gap is already tasked.
-   - A finding that needs the owner's decision is asked with AskUserQuestion.
+    - `speckit-analyze`, then resolve every finding in spec, plan and tasks.
+    - Then `speckit-converge`. Before implementation every requirement reads as missing, so converge appends only gaps that no existing task covers. It leaves `tasks.md` unchanged when every gap is already tasked.
+    - A finding that needs the owner's decision is asked with AskUserQuestion.
 9. **Analyze and converge, round two:** the same pair on the remediated artifacts. Repeat until both come back clean.
-   - **Independent review:** after round two, new agents who wrote nothing of it review the spec, plan, research and tasks against the feature's `owner-constraints.md`, one verdict per constraint, as that file describes. Fix every finding and let a new reviewer check the fixes, until none is left. The same review also runs once after the research, before the plan.
+    - **Independent review:** after round two, new agents who wrote nothing of it review the spec, plan, research and tasks against the feature's `owner-constraints.md`, one verdict per constraint, as that file describes. Fix every finding and let a new reviewer check the fixes, until none is left. The same review also runs once after the research, before the plan.
 10. **Save it:** commit the feature folder on a docs branch and open its pull request. Do not merge it: a merge into `release` deploys the live shop. When the owner asks for the merge, put `[skip ci]` in its title, because these files change nothing in the shop.
 11. **Stop for the owner's go.**
     - Report the feature folder, the clarify answers, the spikes' evidence, the checklists and the task count.
@@ -73,6 +75,7 @@ Work already started elsewhere (a builder on a branch) is recorded in the tasks 
 ## Report
 
 After each half, report:
+
 - the feature folder;
 - what each step produced or changed;
 - the spikes' evidence;

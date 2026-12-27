@@ -49,47 +49,47 @@ Only signed-in staff make files. A visitor sees "Inloggen om te downloaden" and 
 
 ## Edge cases
 
-| Case | What happens |
-| --- | --- |
-| Text that is too long for its place | Letters of that screen get smaller, to 40% at the least; columns that belong together get the same size |
-| More dishes than fit in the Classic design | A next screen; a category goes on with "vervolg" above it, and never leaves one dish alone |
-| No photo for a dish that has a photo place | The place closes and the rest gets the room |
-| A dish that is a preorder | Not on the menu designs, as today |
-| A dish that is off for today | Stays on the designs, because paper cannot change; on the menu card it says "Tijdelijk niet beschikbaar" |
-| Different prices per size | Columns with the sizes as heading |
-| No published design | One sentence in place of the groups, no receipt |
-| Menu cannot be read | "Het menu kon niet worden geladen." with "Opnieuw proberen" |
-| Someone presses download many times | One download at a time in a browser |
-| The internet goes away during a download | The receipt says "er is geen internet" at the failed ones |
-| Settings changed while a file is made | That file has the old or the new menu, never a mix within one file |
-| Reduced motion | No flight to the receipt, no gliding film |
+| Case                                       | What happens                                                                                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Text that is too long for its place        | Letters of that screen get smaller, to 40% at the least; columns that belong together get the same size  |
+| More dishes than fit in the Classic design | A next screen; a category goes on with "vervolg" above it, and never leaves one dish alone               |
+| No photo for a dish that has a photo place | The place closes and the rest gets the room                                                              |
+| A dish that is a preorder                  | Not on the menu designs, as today                                                                        |
+| A dish that is off for today               | Stays on the designs, because paper cannot change; on the menu card it says "Tijdelijk niet beschikbaar" |
+| Different prices per size                  | Columns with the sizes as heading                                                                        |
+| No published design                        | One sentence in place of the groups, no receipt                                                          |
+| Menu cannot be read                        | "Het menu kon niet worden geladen." with "Opnieuw proberen"                                              |
+| Someone presses download many times        | One download at a time in a browser                                                                      |
+| The internet goes away during a download   | The receipt says "er is geen internet" at the failed ones                                                |
+| Settings changed while a file is made      | That file has the old or the new menu, never a mix within one file                                       |
+| Reduced motion                             | No flight to the receipt, no gliding film                                                                |
 
 ## What stays the same on the board
 
-| Subject | Value of today |
-| --- | --- |
-| Cards per row | From 820 pixels: 2 for up to 4 TV designs, else 3; from 560: 2 or 3; below: 1. Rows are filled evenly |
-| Previews | Real screens, made small; drawn when they come within 900 pixels, and only the current screen and its neighbours |
-| In the address | `view`, `theme`, `print`, `selection` |
-| In the browser's own memory | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download` |
-| Putting on the receipt | The screen flies to the receipt in 480 ms |
-| Taking off, emptying | Message with "Ongedaan maken" |
-| Print files | PDF from the start; at least one kind stays on |
-| Another choice | Light or dark, another kind of file, or a change of the receipt clears the result of the last download. While a download is busy, light and dark cannot be changed |
-| Stopped or failed | Files that were ready are saved in both cases. "Gestopt, er is niets gedownload." shows only when there were none |
-| Viewer | A click or tap makes a page larger at that spot, 2 times on a computer and 3 on a phone, and a second one makes it fit again. A click on the page beside it goes there. Ctrl or Command with the wheel and two fingers zoom at the pointer; a mouse drags an enlarged page. Keys: arrows for another page, plus, minus and 0. The number, such as "150%", is a button that makes it fit. `react-zoom-pan-pinch` gets these values |
-| Receipt beside the designs | From 1001 pixels; its button then says "Download alles (24)", on a phone "Alles (24)" |
-| Receipt on a phone | Bar at the bottom that folds open, away when the footer is in view |
-| No order bar | The page has none |
-| Words on the card | "Alleen grill en kapsalon." or "Het hele menu staat erop." |
+| Subject                     | Value of today                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cards per row               | From 820 pixels: 2 for up to 4 TV designs, else 3; from 560: 2 or 3; below: 1. Rows are filled evenly                                                                                                                                                                                                                                                                                                                             |
+| Previews                    | Real screens, made small; drawn when they come within 900 pixels, and only the current screen and its neighbours                                                                                                                                                                                                                                                                                                                  |
+| In the address              | `view`, `theme`, `print`, `selection`                                                                                                                                                                                                                                                                                                                                                                                             |
+| In the browser's own memory | `mino-tv-theme-choice`, `mino-tv-print`, `mino-tv-last-download`                                                                                                                                                                                                                                                                                                                                                                  |
+| Putting on the receipt      | The screen flies to the receipt in 480 ms                                                                                                                                                                                                                                                                                                                                                                                         |
+| Taking off, emptying        | Message with "Ongedaan maken"                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Print files                 | PDF from the start; at least one kind stays on                                                                                                                                                                                                                                                                                                                                                                                    |
+| Another choice              | Light or dark, another kind of file, or a change of the receipt clears the result of the last download. While a download is busy, light and dark cannot be changed                                                                                                                                                                                                                                                                |
+| Stopped or failed           | Files that were ready are saved in both cases. "Gestopt, er is niets gedownload." shows only when there were none                                                                                                                                                                                                                                                                                                                 |
+| Viewer                      | A click or tap makes a page larger at that spot, 2 times on a computer and 3 on a phone, and a second one makes it fit again. A click on the page beside it goes there. Ctrl or Command with the wheel and two fingers zoom at the pointer; a mouse drags an enlarged page. Keys: arrows for another page, plus, minus and 0. The number, such as "150%", is a button that makes it fit. `react-zoom-pan-pinch` gets these values |
+| Receipt beside the designs  | From 1001 pixels; its button then says "Download alles (24)", on a phone "Alles (24)"                                                                                                                                                                                                                                                                                                                                             |
+| Receipt on a phone          | Bar at the bottom that folds open, away when the footer is in view                                                                                                                                                                                                                                                                                                                                                                |
+| No order bar                | The page has none                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Words on the card           | "Alleen grill en kapsalon." or "Het hele menu staat erop."                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## Own code, and why
 
-| Own code | What was looked at first | Why it does not fit |
-| --- | --- | --- |
-| The six designs and their kit | Menu board projects have at most 9 stars | The shop's own designs |
-| Letters that shrink until a column fits | CSS has no such rule; container units know the width of a box and not the length of its text | 8 steps of halving, down to 40%, as today |
-| Dividing dishes over columns and screens | CSS columns | They cannot repeat a heading with "vervolg", keep two dishes together or tell how many screens there are |
-| Download job (one after another, stop, only the failed again) | The browser's own download | It cannot bundle, stop or retry |
+| Own code                                                      | What was looked at first                                                                     | Why it does not fit                                                                                      |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| The six designs and their kit                                 | Menu board projects have at most 9 stars                                                     | The shop's own designs                                                                                   |
+| Letters that shrink until a column fits                       | CSS has no such rule; container units know the width of a box and not the length of its text | 8 steps of halving, down to 40%, as today                                                                |
+| Dividing dishes over columns and screens                      | CSS columns                                                                                  | They cannot repeat a heading with "vervolg", keep two dishes together or tell how many screens there are |
+| Download job (one after another, stop, only the failed again) | The browser's own download                                                                   | It cannot bundle, stop or retry                                                                          |
 
 Not taken over, because a library or the render service does it: `ScreenCapture`, `PageCopy`, `CaptureImages`, `UsedStyles`, `TiledPng`, `PngStream`, `PngChunk`, `PngImageData`, `Crc32`, `PdfFile`, `PrintDocument`, `DisposableImage`, `releaseBytes`, `whenLoaded`, `ImageMime` (render service), `ZipFile` (fflate) and `ZoomFilm` (`react-zoom-pan-pinch`).

@@ -88,66 +88,66 @@ async function lookAt(
     }).toPass({ timeout: LONGEST_LOOK_MS });
 }
 
-test(
-    'scenario 27: the owner first reads on a phone what an import changes',
-    async ({ make, owner }) => {
-        const dishes = [await make.dish(), await make.dish()];
-        const { rows, titles } = await exportRows(owner, dishes);
-        const name = ownName('Verzonnen uit een bestand');
-        const address = name.toLowerCase().replaceAll(' ', '-');
-        const [first = {}, second = {}] = rows;
-        await owner.page.setViewportSize(PHONE);
-        const window = await openImport(owner);
-        await lookAt(
-            window,
-            toFile(titles, [
-                { ...first, Prijs: '12,34' },
-                second,
-                {
-                    ...second,
-                    Id: '',
-                    Naam: name,
-                    Productnummer: '',
-                    Status: 'Concept',
-                    Webadres: address,
-                },
-            ]),
-            '0 fout. 1 nieuw. 1 gewijzigd. 1 hetzelfde.',
-        );
-        await expect(window).toContainText('Prijs: 10,00 wordt 12,34');
-        await expect(window).toContainText(`Naam: ${name}`);
-        await expectAccessible(owner.page);
-        expect(
-            await window.evaluate(
-                (dialog) => dialog.scrollWidth - dialog.clientWidth,
-            ),
-        ).toBeLessThanOrEqual(0);
-        const [changed] = dishes;
-        if (changed === undefined) {
-            throw new Error('The dish of the import was not made.');
-        }
-        expect((await make.readDish(changed.id)).dish.price_cents).toBe(1000);
+test('scenario 27: the owner first reads on a phone what an import changes', async ({
+    make,
+    owner,
+}) => {
+    const dishes = [await make.dish(), await make.dish()];
+    const { rows, titles } = await exportRows(owner, dishes);
+    const name = ownName('Verzonnen uit een bestand');
+    const address = name.toLowerCase().replaceAll(' ', '-');
+    const [first = {}, second = {}] = rows;
+    await owner.page.setViewportSize(PHONE);
+    const window = await openImport(owner);
+    await lookAt(
+        window,
+        toFile(titles, [
+            { ...first, Prijs: '12,34' },
+            second,
+            {
+                ...second,
+                Id: '',
+                Naam: name,
+                Productnummer: '',
+                Status: 'Concept',
+                Webadres: address,
+            },
+        ]),
+        '0 fout. 1 nieuw. 1 gewijzigd. 1 hetzelfde.',
+    );
+    await expect(window).toContainText('Prijs: 10,00 wordt 12,34');
+    await expect(window).toContainText(`Naam: ${name}`);
+    await expectAccessible(owner.page);
+    expect(
+        await window.evaluate(
+            (dialog) => dialog.scrollWidth - dialog.clientWidth,
+        ),
+    ).toBeLessThanOrEqual(0);
+    const [changed] = dishes;
+    if (changed === undefined) {
+        throw new Error('The dish of the import was not made.');
+    }
+    expect((await make.readDish(changed.id)).dish.price_cents).toBe(1000);
 
-        await expect(async () => {
-            await window
-                .getByRole('button', { name: '2 gerechten opslaan' })
-                .click();
-            await expect(
-                owner.says('Opgeslagen: 1 nieuw en 1 gewijzigd.'),
-            ).toBeVisible({ timeout: ONE_LOOK_MS });
-        }).toPass({ timeout: LONGEST_LOOK_MS });
-        const { dishes: listed } = await read(
-            owner.page,
-            '/admin/shop/dishes',
-            Dishes,
-        );
-        const id = listed.find((dish) => dish.address === address)?.id ?? '';
-        expect(id).not.toBe('');
-        make.keep(`/admin/products/${id}`);
-        expect((await make.readDish(id)).dish.status).toBe('draft');
-        expect((await make.readDish(changed.id)).dish.price_cents).toBe(1234);
-    },
-);
+    await expect(async () => {
+        await window
+            .getByRole('button', { name: '2 gerechten opslaan' })
+            .click();
+        await expect(
+            owner.says('Opgeslagen: 1 nieuw en 1 gewijzigd.'),
+        ).toBeVisible({ timeout: ONE_LOOK_MS });
+    }).toPass({ timeout: LONGEST_LOOK_MS });
+    const { dishes: listed } = await read(
+        owner.page,
+        '/admin/shop/dishes',
+        Dishes,
+    );
+    const id = listed.find((dish) => dish.address === address)?.id ?? '';
+    expect(id).not.toBe('');
+    make.keep(`/admin/products/${id}`);
+    expect((await make.readDish(id)).dish.status).toBe('draft');
+    expect((await make.readDish(changed.id)).dish.price_cents).toBe(1234);
+});
 
 test(
     'scenarios 9 and 28: with one wrong row nothing of the file is saved',

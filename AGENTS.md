@@ -27,14 +27,14 @@ Every decision of the owner stands in [owner-constraints.md](specs/001-nextjs-sh
 - **Surgical changes**, in the existing style. **Fail loud**: no swallowed error, and report what is missing or unchecked.
 - 4 spaces, single quotes, lines of at most 80 characters, a comma after the last item.
 
-| What | Names |
-| --- | --- |
-| Files, folders | kebab-case, English: `place-order.ts` |
-| Addresses customers or staff see | Dutch: `app/(site)/pakketten/`, `admin/routes/afhalen/` |
-| Exports | Named; a default export only where the framework asks for it |
+| What                                  | Names                                                                            |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| Files, folders                        | kebab-case, English: `place-order.ts`                                            |
+| Addresses customers or staff see      | Dutch: `app/(site)/pakketten/`, `admin/routes/afhalen/`                          |
+| Exports                               | Named; a default export only where the framework asks for it                     |
 | Components, types, `as const` objects | PascalCase. Functions, hooks, values: camelCase. Fixed maps and limits: capitals |
-| Functions | `read...` only reads, `use...` is a hook |
-| Tables, columns | snake_case, exactly as in [data-model.md](specs/001-nextjs-shop/data-model.md) |
+| Functions                             | `read...` only reads, `use...` is a hook                                         |
+| Tables, columns                       | snake_case, exactly as in [data-model.md](specs/001-nextjs-shop/data-model.md)   |
 
 **Imports.** A package by name: `@minomarkt/money`; `packages/shared` has no `index.ts`, so open the file: `@minomarkt/shared/values/order`. In an app `~/` is `src/`, also in its tests; a package calls its own files by its name. Never `../` in an app and never `../../` in a package, also not in `vi.mock`. An app writes no `.ts` behind a name, a package does. The names stand in `paths` of the nearest `tsconfig.json`. A version that two packages use stands once, in the `catalog` of the root `package.json`. A file of the site that may never reach the browser starts with `import 'server-only'`.
 

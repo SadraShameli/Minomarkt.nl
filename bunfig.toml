@@ -775,7 +775,10 @@ files = ["packages/emails/src/**/*.tsx"]
 [lint.overrides.rules]
 "better-tailwindcss/no-unknown-classes" = [
     "error",
-    { entryPoint = "packages/theme/src/index.css", ignore = ["^font-mail$", "^phone:"] },
+    { entryPoint = "packages/theme/src/index.css", ignore = [
+        "^font-mail$",
+        "^phone:",
+    ] },
 ]
 
 [[lint.overrides]]

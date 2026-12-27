@@ -64,24 +64,22 @@ const HITS = [
 const EMPTY = 'Geen resultaten gevonden.';
 
 function answerWith(hits: readonly object[]): void {
-    search.mockImplementation(
-        async ([{ params }]: Asked) => ({
-            results: [
-                {
-                    hits: params.query === '' ? [] : hits,
-                    hitsPerPage: 8,
-                    index: 'site_v3',
-                    nbHits: hits.length,
-                    nbPages: 1,
-                    page: 0,
-                    params: '',
-                    processingTimeMS: 1,
-                    query: params.query,
-                    queryID: 'query_1',
-                },
-            ],
-        }),
-    );
+    search.mockImplementation(async ([{ params }]: Asked) => ({
+        results: [
+            {
+                hits: params.query === '' ? [] : hits,
+                hitsPerPage: 8,
+                index: 'site_v3',
+                nbHits: hits.length,
+                nbPages: 1,
+                page: 0,
+                params: '',
+                processingTimeMS: 1,
+                query: params.query,
+                queryID: 'query_1',
+            },
+        ],
+    }));
 }
 
 const usual: SearchSuggestionsProps = {

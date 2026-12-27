@@ -1,15 +1,14 @@
 ---
-name: "speckit-constitution"
-description: "Create or update the project constitution from interactive or provided principle inputs."
-argument-hint: "Principles or values for the project constitution"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+name: 'speckit-constitution'
+description: 'Create or update the project constitution from interactive or provided principle inputs.'
+argument-hint: 'Principles or values for the project constitution'
+compatibility: 'Requires spec-kit project structure with .specify/ directory'
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/constitution.md"
+    author: 'github-spec-kit'
+    source: 'templates/commands/constitution.md'
 user-invocable: true
 disable-model-invocation: false
 ---
-
 
 ## User Input
 
@@ -51,56 +50,56 @@ preset/template resolution stack.
 Follow this execution flow:
 
 1. Run `python3 .specify/scripts/python/resolve_template.py constitution-template --json` from the repository root and parse `TEMPLATE_CONTENT` as the active template.
-   - The shared resolver applies project overrides, composing preset layers, and extension layers
-     before the core template fallback. It has to succeed before continuing.
-   - If it fails, stop and report the resolution error; do not continue with only one contributing
-     template layer.
-   - If `.specify/memory/constitution.md` exists, load it as the source of current project-specific
-     values and amendments. Preserve information that is still applicable when applying the newly
-     resolved scaffold.
-   - If it does not exist, use the resolved template as the initial document.
-   - Do not write back to any versioned template layer.
-   - Identify every placeholder token of the form `[ALL_CAPS_IDENTIFIER]`.
-   The user might require less or more principles than the ones used in the template. If a number is specified, respect that - follow the general template. You will update the doc accordingly.
+    - The shared resolver applies project overrides, composing preset layers, and extension layers
+      before the core template fallback. It has to succeed before continuing.
+    - If it fails, stop and report the resolution error; do not continue with only one contributing
+      template layer.
+    - If `.specify/memory/constitution.md` exists, load it as the source of current project-specific
+      values and amendments. Preserve information that is still applicable when applying the newly
+      resolved scaffold.
+    - If it does not exist, use the resolved template as the initial document.
+    - Do not write back to any versioned template layer.
+    - Identify every placeholder token of the form `[ALL_CAPS_IDENTIFIER]`.
+      The user might require less or more principles than the ones used in the template. If a number is specified, respect that - follow the general template. You will update the doc accordingly.
 
 2. Collect/derive values for placeholders:
-   - If user input (conversation) supplies a value, use it.
-   - Otherwise infer from existing repo context (README, docs, prior constitution versions if embedded).
-   - For governance dates: `RATIFICATION_DATE` is the original adoption date (if unknown ask or mark TODO), `LAST_AMENDED_DATE` is today if changes are made, otherwise keep previous.
-   - `CONSTITUTION_VERSION` must increment according to semantic versioning rules:
-     - MAJOR: Backward incompatible governance/principle removals or redefinitions.
-     - MINOR: New principle/section added or materially expanded guidance.
-     - PATCH: Clarifications, wording, typo fixes, non-semantic refinements.
-   - If version bump type ambiguous, propose reasoning before finalizing.
+    - If user input (conversation) supplies a value, use it.
+    - Otherwise infer from existing repo context (README, docs, prior constitution versions if embedded).
+    - For governance dates: `RATIFICATION_DATE` is the original adoption date (if unknown ask or mark TODO), `LAST_AMENDED_DATE` is today if changes are made, otherwise keep previous.
+    - `CONSTITUTION_VERSION` must increment according to semantic versioning rules:
+        - MAJOR: Backward incompatible governance/principle removals or redefinitions.
+        - MINOR: New principle/section added or materially expanded guidance.
+        - PATCH: Clarifications, wording, typo fixes, non-semantic refinements.
+    - If version bump type ambiguous, propose reasoning before finalizing.
 
 3. Draft the updated constitution content using the resolved template as the required structure:
-   - Replace every placeholder with concrete text (no bracketed tokens left except intentionally retained template slots that the project has chosen not to define yet; explicitly justify any left).
-   - Preserve heading hierarchy and comments can be removed once replaced unless they still add clarifying guidance.
-   - Ensure each Principle section: succinct name line, paragraph (or bullet list) capturing non‑negotiable rules, explicit rationale if not obvious.
-   - Ensure Governance section lists amendment procedure, versioning policy, and compliance review expectations.
+    - Replace every placeholder with concrete text (no bracketed tokens left except intentionally retained template slots that the project has chosen not to define yet; explicitly justify any left).
+    - Preserve heading hierarchy and comments can be removed once replaced unless they still add clarifying guidance.
+    - Ensure each Principle section: succinct name line, paragraph (or bullet list) capturing non‑negotiable rules, explicit rationale if not obvious.
+    - Ensure Governance section lists amendment procedure, versioning policy, and compliance review expectations.
 
 4. Produce a Sync Impact Report as an HTML comment at the top of the constitution file after update.
    This report is temporary scratch material for human review of the amendment, not governance
    content; it is expected to be removed before the amended constitution file is committed.
-   - Version change: old → new
-   - List of modified principles (old title → new title if renamed)
-   - Added sections
-   - Removed sections
-   - Follow-up TODOs if any placeholders intentionally deferred.
+    - Version change: old → new
+    - List of modified principles (old title → new title if renamed)
+    - Added sections
+    - Removed sections
+    - Follow-up TODOs if any placeholders intentionally deferred.
 
 5. Validation before final output:
-   - No remaining unexplained bracket tokens.
-   - Version line matches report.
-   - Dates ISO format YYYY-MM-DD.
-   - Principles are declarative, testable, and free of vague language ("should" → replace with MUST/SHOULD rationale where appropriate).
+    - No remaining unexplained bracket tokens.
+    - Version line matches report.
+    - Dates ISO format YYYY-MM-DD.
+    - Principles are declarative, testable, and free of vague language ("should" → replace with MUST/SHOULD rationale where appropriate).
 
 6. Write the completed constitution back to `.specify/memory/constitution.md` (overwrite).
 
 7. Output a final summary to the user with:
-   - New version and bump rationale.
-   - Any TODO placeholders or deferred items requiring manual follow-up.
-   - Suggested commit message (e.g., `docs: amend constitution to vX.Y.Z (principle additions + governance update)`).
-   - A `Next Actions` section for any deferred non-governance intents.
+    - New version and bump rationale.
+    - Any TODO placeholders or deferred items requiring manual follow-up.
+    - Suggested commit message (e.g., `docs: amend constitution to vX.Y.Z (principle additions + governance update)`).
+    - A `Next Actions` section for any deferred non-governance intents.
 
 Formatting & Style Requirements:
 

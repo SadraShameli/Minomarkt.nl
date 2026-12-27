@@ -32,63 +32,65 @@ async function confirm(account: AccountPage, email: string): Promise<void> {
     await account.button('Bevestigen').click();
 }
 
-test(
-    '3.1 and 3.2 another address counts after its own mailbox confirmed it',
-    async ({ messages, newVisitor, page }) => {
-        const { account, newEmail, oldEmail, password } = await start(
-            page,
-            messages,
-        );
-        await account.askOtherEmail(newEmail, password);
-        await account.linkInMail(MessageKind.EmailChangeNotice, oldEmail);
-        const before = new AccountPage(await newVisitor(), messages);
-        await before.signIn(oldEmail, password);
+test('3.1 and 3.2 another address counts after its own mailbox confirmed it', async ({
+    messages,
+    newVisitor,
+    page,
+}) => {
+    const { account, newEmail, oldEmail, password } = await start(
+        page,
+        messages,
+    );
+    await account.askOtherEmail(newEmail, password);
+    await account.linkInMail(MessageKind.EmailChangeNotice, oldEmail);
+    const before = new AccountPage(await newVisitor(), messages);
+    await before.signIn(oldEmail, password);
 
-        await confirm(account, newEmail);
-        await expect(page.getByText(CHANGED)).toBeVisible();
-        const after = new AccountPage(await newVisitor(), messages);
-        await after.signIn(newEmail, password);
-    },
-);
+    await confirm(account, newEmail);
+    await expect(page.getByText(CHANGED)).toBeVisible();
+    const after = new AccountPage(await newVisitor(), messages);
+    await after.signIn(newEmail, password);
+});
 
-test(
-    '3.3 "this was not me" puts the old address back',
-    async ({ messages, newVisitor, page }) => {
-        const { account, newEmail, oldEmail, password } = await start(
-            page,
-            messages,
-        );
-        await account.askOtherEmail(newEmail, password);
-        const undo = await account.linkInMail(
-            MessageKind.EmailChangeNotice,
-            oldEmail,
-        );
-        await confirm(account, newEmail);
-        await expect(page.getByText(CHANGED)).toBeVisible();
+test('3.3 "this was not me" puts the old address back', async ({
+    messages,
+    newVisitor,
+    page,
+}) => {
+    const { account, newEmail, oldEmail, password } = await start(
+        page,
+        messages,
+    );
+    await account.askOtherEmail(newEmail, password);
+    const undo = await account.linkInMail(
+        MessageKind.EmailChangeNotice,
+        oldEmail,
+    );
+    await confirm(account, newEmail);
+    await expect(page.getByText(CHANGED)).toBeVisible();
 
-        const owner = new AccountPage(await newVisitor(), messages);
-        await owner.open(undo);
-        await owner.button('Dit was ik niet').click();
-        await expect(
-            owner.page.getByText(
-                said(
-                    'Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',
-                ),
+    const owner = new AccountPage(await newVisitor(), messages);
+    await owner.open(undo);
+    await owner.button('Dit was ik niet').click();
+    await expect(
+        owner.page.getByText(
+            said(
+                'Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.',
             ),
-        ).toBeVisible();
-        await account.expectSignedOut();
-        await expectAccessible(owner.page);
-        const chosen = inventPassword();
-        await owner.typeNewPassword(chosen);
-        await messages.waitFor({
-            channel: MessageChannel.Email,
-            kind: MessageKind.EmailChanged,
-            receiver: oldEmail,
-        });
-        const again = new AccountPage(await newVisitor(), messages);
-        await again.signIn(oldEmail, chosen);
-    },
-);
+        ),
+    ).toBeVisible();
+    await account.expectSignedOut();
+    await expectAccessible(owner.page);
+    const chosen = inventPassword();
+    await owner.typeNewPassword(chosen);
+    await messages.waitFor({
+        channel: MessageChannel.Email,
+        kind: MessageKind.EmailChanged,
+        receiver: oldEmail,
+    });
+    const again = new AccountPage(await newVisitor(), messages);
+    await again.signIn(oldEmail, chosen);
+});
 
 test('3.4 only the newest request can be confirmed', async ({
     messages,

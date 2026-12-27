@@ -5,12 +5,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { searchShop } from '~/workflows/search/search-shop';
 
 const NOTHING = { dishIds: [], packageIds: [] };
-const search = vi.fn<
-    (question: {
-        filters: unknown;
-        search_options: { typo_tolerance?: boolean };
-    }) => unknown
->();
+const search =
+    vi.fn<
+        (question: {
+            filters: unknown;
+            search_options: { typo_tolerance?: boolean };
+        }) => unknown
+    >();
 const scope = {
     resolve: () => ({ search }),
 } as unknown as MedusaContainer;

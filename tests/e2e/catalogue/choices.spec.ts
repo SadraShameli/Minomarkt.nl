@@ -132,54 +132,51 @@ test('scenario 18: the answer that belongs to an ingredient starts as chosen', a
     await expect(visitor.steps.choice(group.title, HERBS)).toBeChecked();
 });
 
-test(
-    'scenarios 4, 19 and 21: an own name, price and stock count for one dish',
-    async ({ make, onSite, owner }) => {
-        const group = await make.group({
-            choices: [
-                ...SAUCES,
-                { label: 'Bietensaus' },
-                { label: 'Vijgensaus' },
-            ],
-        });
-        const dish = await make.dish();
-        const other = await make.dish();
-        for (const one of [dish, other]) {
-            await make.useGroups(one, [group]);
-        }
-        await owner.openDish(dish);
-        const { answer, form } = await openAnswers(owner, group);
-        await owner.field(answer(SMOKE), 'Eigen naam').fill('Beukenhoutsaus');
-        await owner.field(answer(SMOKE), 'Eigen toeslag').fill('0.80');
-        await owner.choose(
-            answer('Bietensaus'),
-            'Beschikbaar',
-            'Uit bij dit gerecht',
-        );
-        await owner.field(answer('Vijgensaus'), 'Eigen voorraad').fill('0');
-        await owner.save(form);
-        await owner.isSaved(form);
+test('scenarios 4, 19 and 21: an own name, price and stock count for one dish', async ({
+    make,
+    onSite,
+    owner,
+}) => {
+    const group = await make.group({
+        choices: [...SAUCES, { label: 'Bietensaus' }, { label: 'Vijgensaus' }],
+    });
+    const dish = await make.dish();
+    const other = await make.dish();
+    for (const one of [dish, other]) {
+        await make.useGroups(one, [group]);
+    }
+    await owner.openDish(dish);
+    const { answer, form } = await openAnswers(owner, group);
+    await owner.field(answer(SMOKE), 'Eigen naam').fill('Beukenhoutsaus');
+    await owner.field(answer(SMOKE), 'Eigen toeslag').fill('0.80');
+    await owner.choose(
+        answer('Bietensaus'),
+        'Beschikbaar',
+        'Uit bij dit gerecht',
+    );
+    await owner.field(answer('Vijgensaus'), 'Eigen voorraad').fill('0');
+    await owner.save(form);
+    await owner.isSaved(form);
 
-        const visitor = await onSite(sitePage(dish));
-        await visitor.offers(group.title, 'Beukenhoutsaus', true);
-        await expect(visitor.steps.group(group.title)).toContainText('0,80');
-        await visitor.offers(group.title, HERBS, true);
-        await visitor.offers(group.title, 'Bietensaus', false);
-        await visitor.offers(group.title, 'Vijgensaus', false);
-        const elsewhere = await onSite(sitePage(other));
-        for (const label of [SMOKE, HERBS, 'Bietensaus', 'Vijgensaus']) {
-            await elsewhere.offers(group.title, label, true);
-        }
-        await expect(elsewhere.steps.group(group.title)).toContainText('0,50');
+    const visitor = await onSite(sitePage(dish));
+    await visitor.offers(group.title, 'Beukenhoutsaus', true);
+    await expect(visitor.steps.group(group.title)).toContainText('0,80');
+    await visitor.offers(group.title, HERBS, true);
+    await visitor.offers(group.title, 'Bietensaus', false);
+    await visitor.offers(group.title, 'Vijgensaus', false);
+    const elsewhere = await onSite(sitePage(other));
+    for (const label of [SMOKE, HERBS, 'Bietensaus', 'Vijgensaus']) {
+        await elsewhere.offers(group.title, label, true);
+    }
+    await expect(elsewhere.steps.group(group.title)).toContainText('0,50');
 
-        await owner.openDish(dish);
-        const again = await openAnswers(owner, group);
-        await owner.field(again.answer(SMOKE), 'Eigen naam').fill('');
-        await owner.save(again.form);
-        await owner.isSaved(again.form);
-        await visitor.offers(group.title, SMOKE, true);
-    },
-);
+    await owner.openDish(dish);
+    const again = await openAnswers(owner, group);
+    await owner.field(again.answer(SMOKE), 'Eigen naam').fill('');
+    await owner.save(again.form);
+    await owner.isSaved(again.form);
+    await visitor.offers(group.title, SMOKE, true);
+});
 
 test('scenario 20: a group that a dish still uses is not deleted', async ({
     make,

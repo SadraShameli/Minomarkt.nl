@@ -33,12 +33,12 @@ This part keeps the shop running and its data safe: copies and putting back, err
 
 ## Edge cases
 
-| Case | What happens |
-| --- | --- |
-| The clean-up stops halfway | Each kind is done in small groups; the next turn goes on |
-| Something must be deleted while an order is still open, or a refund, chargeback or privacy request waits | It stays until that is finished |
-| The previous version is needed after a change of tables | Changes only add, so it works. Removing is done in the release after it |
-| A deploy was cut off | "Deploy" once more: each step can be done twice |
-| Memory almost full | Dokploy's notification, when the owner switched it on. A full disk gives none: the guide says when to look |
-| The clock changes | Jobs follow the Dutch clock, the copies follow UTC |
-| Photos are replaced during a copy | The next copy, a night later, has them |
+| Case                                                                                                     | What happens                                                                                               |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| The clean-up stops halfway                                                                               | Each kind is done in small groups; the next turn goes on                                                   |
+| Something must be deleted while an order is still open, or a refund, chargeback or privacy request waits | It stays until that is finished                                                                            |
+| The previous version is needed after a change of tables                                                  | Changes only add, so it works. Removing is done in the release after it                                    |
+| A deploy was cut off                                                                                     | "Deploy" once more: each step can be done twice                                                            |
+| Memory almost full                                                                                       | Dokploy's notification, when the owner switched it on. A full disk gives none: the guide says when to look |
+| The clock changes                                                                                        | Jobs follow the Dutch clock, the copies follow UTC                                                         |
+| Photos are replaced during a copy                                                                        | The next copy, a night later, has them                                                                     |

@@ -25,9 +25,7 @@ vi.mock('~/features/dish', () => ({
     WindowKind: { Package: 'package' },
 }));
 vi.mock('~/features/measuring', async () => ({
-    ...(await vi.importActual<typeof Items>(
-        '~/features/measuring/items',
-    )),
+    ...(await vi.importActual<typeof Items>('~/features/measuring/items')),
 }));
 vi.mock('~/features/menu', async () => ({
     AmountField: (

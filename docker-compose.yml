@@ -17,7 +17,8 @@ services:
             - source: payload
               target: /docker-entrypoint-initdb.d/payload.sql
         healthcheck:
-            test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U minomarkt -d medusa']
+            test:
+                ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U minomarkt -d medusa']
             interval: 10s
             timeout: 5s
             retries: 5

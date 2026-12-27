@@ -1,6 +1,5 @@
 import { Modules } from '@medusajs/framework/utils';
 import { updateProductVariantsWorkflow } from '@medusajs/medusa/core-flows';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { expireHolds } from '@minomarkt/medusa/src/jobs/expire-holds';
 import { changeWayOfPaying } from '@minomarkt/medusa/src/workflows/payments/change-way-of-paying';
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
@@ -14,6 +13,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { RealMollie } from '../mollie.ts';

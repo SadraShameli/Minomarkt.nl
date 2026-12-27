@@ -44,7 +44,7 @@ const config = {
         'at-rule-no-unknown': [true, { ignoreAtRules: TAILWIND_AT_RULES }],
         'at-rule-prelude-no-invalid': [
             true,
-            { ignoreAtRules: ['import', 'media'] },
+            { ignoreAtRules: ['apply', 'import', 'media'] },
         ],
         'color-named': 'never',
         'color-no-hex': true,

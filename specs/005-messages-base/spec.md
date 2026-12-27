@@ -4,12 +4,12 @@ This part is the road that every mail, SMS and Telegram alert takes, plus the ev
 
 ## What it does
 
-| For | What they notice |
-| --- | --- |
-| Customers | A message arrives once, also after a restart or a fault at the mail or SMS service. There is no limit of 100 mails a day |
-| Staff | A new order or change is on every open dashboard within seconds. A message that keeps failing gives one alert. An address that does not work is shown |
-| Owner | Every job shows its last run. Silence of a job gives an alert |
-| Other parts | One function to send, one way to listen to an event, one way to write a job |
+| For         | What they notice                                                                                                                                      |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Customers   | A message arrives once, also after a restart or a fault at the mail or SMS service. There is no limit of 100 mails a day                              |
+| Staff       | A new order or change is on every open dashboard within seconds. A message that keeps failing gives one alert. An address that does not work is shown |
+| Owner       | Every job shows its last run. Silence of a job gives an alert                                                                                         |
+| Other parts | One function to send, one way to listen to an event, one way to write a job                                                                           |
 
 ## Scenarios
 
@@ -69,26 +69,26 @@ This part is the road that every mail, SMS and Telegram alert takes, plus the ev
 
 ## What the sources show, and what follows
 
-| Fact | What we do |
-| --- | --- |
+| Fact                                                                                                                                                                                                                      | What we do                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Medusa writes a notification as `pending`, sends, and then writes `success` or `failure`. With the same key it sends again only after `failure`. A row left on `pending` by a crash is skipped for ever, without an error | Before each try the worker reads the notification by its key. `success`: our row is closed. `pending` and older than our lease: set to `failure`, then sent again with the same key. The service has `updateNotifications` at run time, but its published type does not name it, so one small typed function holds that call |
-| `createNotifications` returns an empty list when nothing had to be sent, also on a second try that succeeded | The result is always read again by key, never taken from the return value |
-| A provider gets the notification without a typed key | We pass the key in `provider_data.key` |
-| Medusa has a field `content` that is handed to the provider, while its table has no column for it | The finished mail goes in `content`, and `data` stays empty. So no link or address text stays behind in Medusa's table, except the receiver |
-| Lettermint answers 409 in three cases: another body with that key, a request that is still busy, or an earlier 5xx with an unknown result | A 409 is not "sent" and not "failed". The provider looks for the message by its tag at Lettermint. Found: sent. Not found: the next try |
-| Lettermint's reports are signed over the unchanged body, and the number of a report stays the same when it is sent again. Medusa reads the body first and does not keep it (`bodyparser.js`) | The rule of this address has `body: { preserveRawBody: true }` (P03). The route takes that raw body, checks with `Webhook.verify`, and saves the number |
-| Lettermint keeps its own list of blocked addresses | Releasing an address also removes it there, with the team key |
-| Bird answers 202 for "accepted". The real result comes later | The job asks for the state of each SMS until it is final, for at most 30 minutes. This needs no extra public address |
-| Medusa loads every file in `src/jobs`, also in folders below it, and stops at the start when one has no `config`. Files that start with `_` and tests are skipped (`resource-files.js`, `job-loader.js`) | Helpers are in `src/lib/`, never in `jobs/` or `subscribers/` |
-| The workflow engine passes a result to other containers only when the workflow has an asynchronous step | The workflow `announce` has exactly one step, marked `async` |
+| `createNotifications` returns an empty list when nothing had to be sent, also on a second try that succeeded                                                                                                              | The result is always read again by key, never taken from the return value                                                                                                                                                                                                                                                    |
+| A provider gets the notification without a typed key                                                                                                                                                                      | We pass the key in `provider_data.key`                                                                                                                                                                                                                                                                                       |
+| Medusa has a field `content` that is handed to the provider, while its table has no column for it                                                                                                                         | The finished mail goes in `content`, and `data` stays empty. So no link or address text stays behind in Medusa's table, except the receiver                                                                                                                                                                                  |
+| Lettermint answers 409 in three cases: another body with that key, a request that is still busy, or an earlier 5xx with an unknown result                                                                                 | A 409 is not "sent" and not "failed". The provider looks for the message by its tag at Lettermint. Found: sent. Not found: the next try                                                                                                                                                                                      |
+| Lettermint's reports are signed over the unchanged body, and the number of a report stays the same when it is sent again. Medusa reads the body first and does not keep it (`bodyparser.js`)                              | The rule of this address has `body: { preserveRawBody: true }` (P03). The route takes that raw body, checks with `Webhook.verify`, and saves the number                                                                                                                                                                      |
+| Lettermint keeps its own list of blocked addresses                                                                                                                                                                        | Releasing an address also removes it there, with the team key                                                                                                                                                                                                                                                                |
+| Bird answers 202 for "accepted". The real result comes later                                                                                                                                                              | The job asks for the state of each SMS until it is final, for at most 30 minutes. This needs no extra public address                                                                                                                                                                                                         |
+| Medusa loads every file in `src/jobs`, also in folders below it, and stops at the start when one has no `config`. Files that start with `_` and tests are skipped (`resource-files.js`, `job-loader.js`)                  | Helpers are in `src/lib/`, never in `jobs/` or `subscribers/`                                                                                                                                                                                                                                                                |
+| The workflow engine passes a result to other containers only when the workflow has an asynchronous step                                                                                                                   | The workflow `announce` has exactly one step, marked `async`                                                                                                                                                                                                                                                                 |
 
 ## Own code, and why
 
-| Own code | Reason |
-| --- | --- |
+| Own code                                      | Reason                                                                                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Table `message` next to Medusa's notification | Medusa sends at once inside the call. It has no waiting moment, no trying again, no link to the change that caused it, and it skips a row that a crash left behind |
-| Providers `lettermint` and `bird` | Medusa has none. Lettermint's own package is used; Bird's is refused for its age |
-| Provider `telegram-chat` | Medusa has none; the small plugins are refused, with few users. grammY does the transport |
-| `defineJob` with the Dutch clock | The contract asks it: Medusa's schedule does not catch up a missed turn, and nothing about a time zone per job is in its documentation |
-| The table of safety nets | Medusa's bus gives up after its attempts, and an empty Redis loses what waited |
-| `useLive` | Medusa's dashboard has no live connection; the pattern is from its restaurant example |
+| Providers `lettermint` and `bird`             | Medusa has none. Lettermint's own package is used; Bird's is refused for its age                                                                                   |
+| Provider `telegram-chat`                      | Medusa has none; the small plugins are refused, with few users. grammY does the transport                                                                          |
+| `defineJob` with the Dutch clock              | The contract asks it: Medusa's schedule does not catch up a missed turn, and nothing about a time zone per job is in its documentation                             |
+| The table of safety nets                      | Medusa's bus gives up after its attempts, and an empty Redis loses what waited                                                                                     |
+| `useLive`                                     | Medusa's dashboard has no live connection; the pattern is from its restaurant example                                                                              |

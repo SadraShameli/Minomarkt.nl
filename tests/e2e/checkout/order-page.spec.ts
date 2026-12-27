@@ -1,5 +1,5 @@
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Request } from '@playwright/test';
 
 import { inDatabase } from '../access/own-staff.ts';

@@ -32,7 +32,7 @@
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 - [ ] Owner constraints: every number in `owner-constraints.md` is kept, with the place that shows it.
 - [ ] Existing solutions first: for every part, library and piece of own code, name the candidates checked with their numbers, and why the choice won (constitution VI).
@@ -84,6 +84,6 @@ Replace this tree with only the feature's actual files and packages.
 
 Record permitted design tradeoffs only. Resolve every conflict with a mandatory rule in the plan.
 
-| Decision | Why Needed | Simpler Alternative Rejected Because |
-|----------|------------|-------------------------------------|
-| [Design choice] | [Current requirement and evidence] | [Concrete limitation] |
+| Decision        | Why Needed                         | Simpler Alternative Rejected Because |
+| --------------- | ---------------------------------- | ------------------------------------ |
+| [Design choice] | [Current requirement and evidence] | [Concrete limitation]                |

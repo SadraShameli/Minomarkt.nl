@@ -89,10 +89,7 @@ export class Program {
     private isRunning(
         started: ChildProcess | undefined,
     ): started is ChildProcess {
-        return (
-            started?.exitCode === null &&
-            started.signalCode === null
-        );
+        return started?.exitCode === null && started.signalCode === null;
     }
 
     private signal(signal: NodeJS.Signals): void {

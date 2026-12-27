@@ -92,44 +92,44 @@ This file says what the part does, every state and every text. It points to the 
 
 ### Sign in, `/account/`
 
-| State | Shown |
-| --- | --- |
-| Start | "Mijn account", "Inloggen of account aanmaken". Button "Doorgaan met Google". "of met je e-mailadres". Field "E-mailadres", button "Ga verder", "We mailen je een link om in te loggen of een account te maken." Below: "Liever inloggen met een wachtwoord?" |
-| With a password | Fields "E-mailadres" and "Wachtwoord" with "Toon", box "Ingelogd blijven", "Wachtwoord vergeten?", button "Inloggen", "Liever een link per e-mail?". The part opens by itself when a password manager fills it in |
-| Google is off | No button and no separator |
-| Mail sent | "E-mail verzonden", "Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.", "Terug naar inloggen" |
-| Mail sent, from the checkout | Back at the checkout: "Je ontvangt binnen een minuut een e-mail met een link. Open de link in deze browser, dan blijft je winkelmandje bewaard." |
-| Address empty, wrong, longer than 100 | "E-mailadres is een verplicht veld.", "Vul een geldig e-mailadres in.", "Dit e-mailadres is te lang. Gebruik een adres van maximaal 100 tekens." |
-| Password refused | "Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google." |
-| Below the card | "Met een account": Mino Punten, Verlanglijst, Adressen, as today. Points only when the programme is on |
+| State                                 | Shown                                                                                                                                                                                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start                                 | "Mijn account", "Inloggen of account aanmaken". Button "Doorgaan met Google". "of met je e-mailadres". Field "E-mailadres", button "Ga verder", "We mailen je een link om in te loggen of een account te maken." Below: "Liever inloggen met een wachtwoord?" |
+| With a password                       | Fields "E-mailadres" and "Wachtwoord" with "Toon", box "Ingelogd blijven", "Wachtwoord vergeten?", button "Inloggen", "Liever een link per e-mail?". The part opens by itself when a password manager fills it in                                             |
+| Google is off                         | No button and no separator                                                                                                                                                                                                                                    |
+| Mail sent                             | "E-mail verzonden", "Je ontvangt binnen een minuut een e-mail met een link. Klik daarop om verder te gaan.", "Terug naar inloggen"                                                                                                                            |
+| Mail sent, from the checkout          | Back at the checkout: "Je ontvangt binnen een minuut een e-mail met een link. Open de link in deze browser, dan blijft je winkelmandje bewaard."                                                                                                              |
+| Address empty, wrong, longer than 100 | "E-mailadres is een verplicht veld.", "Vul een geldig e-mailadres in.", "Dit e-mailadres is te lang. Gebruik een adres van maximaal 100 tekens."                                                                                                              |
+| Password refused                      | "Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google."                                                                                                                                                       |
+| Below the card                        | "Met een account": Mino Punten, Verlanglijst, Adressen, as today. Points only when the programme is on                                                                                                                                                        |
 
 ### After a link, `/account/link/`
 
-| Kind | State | Shown |
-| --- | --- | --- |
-| Sign in | Good | "Inloggen", "Je logt in als `<adres>`", button "Inloggen". New: "Account aanmaken", "Je maakt een account aan voor `<adres>`", with the link to the privacy text |
-| | Used, too old, unknown | "Deze inloglink is al gebruikt. Vraag een nieuwe aan.", "Deze inloglink is verlopen. Vraag een nieuwe aan.", "Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan." |
-| | Used, and already signed in | Overview, without a message |
-| | Good, while somebody is signed in | The same page with the address of the link. The button signs in as that address; the account that was open in this browser is left. Without a press nothing changes |
-| | After it, an unproven password was removed | Page for a new password with "Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord." The customer is signed in already. The same after signing in with Google |
-| Earlier orders | After it | How many orders were added, as on the overview. With none: the overview |
-| New address | Good | "E-mailadres bevestigen", "Dit wordt het nieuwe e-mailadres van je account: `<adres>`", button "Bevestigen" |
-| | After it | "Je e-mailadres is gewijzigd." When the old address was never confirmed and the account had a password: the page for a new password with the same line as after signing in |
-| | Refused | "Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.", "Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.", "Deze link is al gebruikt. Je e-mailadres staat bij je gegevens." |
-| Undo | Good | "Was jij dit niet?", "We zetten je oude e-mailadres terug en loggen alle apparaten uit. Daarna kies je een nieuw wachtwoord.", button "Dit was ik niet" |
-| | After it | Page for a new password with "Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.", or before the change "De wijziging is geannuleerd en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord." |
-| | Could not be put back | "Alle apparaten zijn uitgelogd, maar we konden je oude e-mailadres niet terugzetten. Neem contact met ons op." |
-| | Dead | "Deze link werkt niet. Klopt er iets niet? Neem contact op." |
+| Kind           | State                                      | Shown                                                                                                                                                                                                                                                           |
+| -------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign in        | Good                                       | "Inloggen", "Je logt in als `<adres>`", button "Inloggen". New: "Account aanmaken", "Je maakt een account aan voor `<adres>`", with the link to the privacy text                                                                                                |
+|                | Used, too old, unknown                     | "Deze inloglink is al gebruikt. Vraag een nieuwe aan.", "Deze inloglink is verlopen. Vraag een nieuwe aan.", "Deze inloglink is ongeldig of al gebruikt. Vraag een nieuwe aan."                                                                                 |
+|                | Used, and already signed in                | Overview, without a message                                                                                                                                                                                                                                     |
+|                | Good, while somebody is signed in          | The same page with the address of the link. The button signs in as that address; the account that was open in this browser is left. Without a press nothing changes                                                                                             |
+|                | After it, an unproven password was removed | Page for a new password with "Je e-mailadres is bevestigd. Je oude wachtwoord werkt niet meer. Kies een nieuw wachtwoord." The customer is signed in already. The same after signing in with Google                                                             |
+| Earlier orders | After it                                   | How many orders were added, as on the overview. With none: the overview                                                                                                                                                                                         |
+| New address    | Good                                       | "E-mailadres bevestigen", "Dit wordt het nieuwe e-mailadres van je account: `<adres>`", button "Bevestigen"                                                                                                                                                     |
+|                | After it                                   | "Je e-mailadres is gewijzigd." When the old address was never confirmed and the account had a password: the page for a new password with the same line as after signing in                                                                                      |
+|                | Refused                                    | "Dit e-mailadres hoort al bij een ander account. Je e-mailadres is niet gewijzigd.", "Deze link werkt niet. Vul je nieuwe e-mailadres opnieuw in.", "Deze link is al gebruikt. Je e-mailadres staat bij je gegevens."                                           |
+| Undo           | Good                                       | "Was jij dit niet?", "We zetten je oude e-mailadres terug en loggen alle apparaten uit. Daarna kies je een nieuw wachtwoord.", button "Dit was ik niet"                                                                                                         |
+|                | After it                                   | Page for a new password with "Je oude e-mailadres staat weer op je account en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord.", or before the change "De wijziging is geannuleerd en alle apparaten zijn uitgelogd. Kies nu een nieuw wachtwoord." |
+|                | Could not be put back                      | "Alle apparaten zijn uitgelogd, maar we konden je oude e-mailadres niet terugzetten. Neem contact met ons op."                                                                                                                                                  |
+|                | Dead                                       | "Deze link werkt niet. Klopt er iets niet? Neem contact op."                                                                                                                                                                                                    |
 
 ### Password, `/account/wachtwoord-vergeten/`
 
-| State | Shown |
-| --- | --- |
-| Ask | "Wachtwoord vergeten", "Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord aan te maken." (new: without the user name, which new accounts do not have), button "Stuur de link" |
-| Sent | "Als er een account bestaat voor dit e-mailadres, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen." |
-| Too many account mails today | "We kunnen vandaag bijna geen e-mails voor accounts versturen. Komt er geen e-mail, probeer het dan morgen opnieuw." |
-| New password | "Nieuw wachtwoord instellen", two fields, "Gebruik minimaal 8 tekens.", "Wachtwoorden komen niet overeen.", button "Wachtwoord opslaan", then "Je wachtwoord is gewijzigd." |
-| Dead link, also every old one from before the switch | "Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan." above the form to ask one |
+| State                                                | Shown                                                                                                                                                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ask                                                  | "Wachtwoord vergeten", "Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord aan te maken." (new: without the user name, which new accounts do not have), button "Stuur de link" |
+| Sent                                                 | "Als er een account bestaat voor dit e-mailadres, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen."                                                                    |
+| Too many account mails today                         | "We kunnen vandaag bijna geen e-mails voor accounts versturen. Komt er geen e-mail, probeer het dan morgen opnieuw."                                                                             |
+| New password                                         | "Nieuw wachtwoord instellen", two fields, "Gebruik minimaal 8 tekens.", "Wachtwoorden komen niet overeen.", button "Wachtwoord opslaan", then "Je wachtwoord is gewijzigd."                      |
+| Dead link, also every old one from before the switch | "Deze link is ongeldig of al gebruikt. Vraag een nieuwe aan." above the form to ask one                                                                                                          |
 
 Somebody who types a user name reads that an email address is needed.
 
@@ -141,13 +141,13 @@ Navigation: Overzicht, Bestellingen, Mino Punten (only when on), Verlanglijst, G
 
 Title: "Hallo, `<weergavenaam>`".
 
-| State | First card |
-| --- | --- |
+| State                                                                          | First card                                                                             |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | An order with a pickup time that is not more than 4 hours past, and still open | Day, time, bars of progress, state, number, products, total, photos, "Volg bestelling" |
-| No such order, last one can be paid | Its state, "Nu betalen" |
-| Last one open without a coming time | Its state, "Volg bestelling" |
-| Last one ended | "Bestel dit opnieuw", names, date, total, "Opnieuw" |
-| No orders | "Nog geen bestellingen", "Eten bestellen" |
+| No such order, last one can be paid                                            | Its state, "Nu betalen"                                                                |
+| Last one open without a coming time                                            | Its state, "Volg bestelling"                                                           |
+| Last one ended                                                                 | "Bestel dit opnieuw", names, date, total, "Opnieuw"                                    |
+| No orders                                                                      | "Nog geen bestellingen", "Eten bestellen"                                              |
 
 Then: guest orders to add ("We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.", "Voeg toe aan mijn account"); tiles for points, saved dishes, addresses, preferences and details; the last 3 orders with "Bekijk alle bestellingen". An address that is not confirmed gives instead: "Bevestig je e-mailadres om eerdere bestellingen toe te voegen." with "Stuur de link" (new).
 
@@ -157,14 +157,14 @@ After adding: "3 eerdere bestellingen zijn aan je account toegevoegd. Je hebt 24
 
 A card above every account page, for a list that moved without consent.
 
-| Part | Text |
-| --- | --- |
-| Title | "Mogen we je allergenen bewaren?" |
-| Text | "Je hebt eerder opgeslagen dat je dit wilt vermijden: `<allergenen>`. We waarschuwen je bij gerechten waar dit in zit. Dit zijn gezondheidsgegevens, daarom vragen we je toestemming. Je kunt die altijd intrekken bij je voorkeuren." |
-| Buttons, equally large | "Ja, bewaar ze", "Nee, verwijder ze" |
-| After yes | "Je allergenen blijven bewaard." |
-| After no | "Je allergenen zijn verwijderd. We waarschuwen je niet meer." |
-| Refused or no answer from the shop | The card stays, with "Er ging iets mis. Probeer het opnieuw." |
+| Part                               | Text                                                                                                                                                                                                                                   |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title                              | "Mogen we je allergenen bewaren?"                                                                                                                                                                                                      |
+| Text                               | "Je hebt eerder opgeslagen dat je dit wilt vermijden: `<allergenen>`. We waarschuwen je bij gerechten waar dit in zit. Dit zijn gezondheidsgegevens, daarom vragen we je toestemming. Je kunt die altijd intrekken bij je voorkeuren." |
+| Buttons, equally large             | "Ja, bewaar ze", "Nee, verwijder ze"                                                                                                                                                                                                   |
+| After yes                          | "Je allergenen blijven bewaard."                                                                                                                                                                                                       |
+| After no                           | "Je allergenen zijn verwijderd. We waarschuwen je niet meer."                                                                                                                                                                          |
+| Refused or no answer from the shop | The card stays, with "Er ging iets mis. Probeer het opnieuw."                                                                                                                                                                          |
 
 ### Orders and one order
 
@@ -175,15 +175,15 @@ A card above every account page, for a list that moved without consent.
 
 ### Ordering again
 
-| Result | Text |
-| --- | --- |
-| Added | "3 producten opnieuw toegevoegd." |
-| Not available | "Sommige producten zijn niet beschikbaar en zijn overgeslagen: `<namen>`" |
-| Refused with a reason (choice gone, allergen, limit) | "`<gerecht>` is niet toegevoegd. `<reden>`", with a link to the dish |
-| Package not possible | "`<pakket>` kan niet als pakket worden toegevoegd. `<reden>` De producten uit `<pakket>` staan los in je winkelmandje, zonder pakketkorting." with "Bekijk het pakket" or "Bekijk alle pakketten" |
-| Nothing left | "Geen producten uit deze bestelling konden opnieuw worden toegevoegd." |
-| Wrong link, too many tries | "Bestelling kon niet opnieuw worden geplaatst." |
-| Ordering is off | "Online bestellen staat op dit moment uit." |
+| Result                                               | Text                                                                                                                                                                                              |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Added                                                | "3 producten opnieuw toegevoegd."                                                                                                                                                                 |
+| Not available                                        | "Sommige producten zijn niet beschikbaar en zijn overgeslagen: `<namen>`"                                                                                                                         |
+| Refused with a reason (choice gone, allergen, limit) | "`<gerecht>` is niet toegevoegd. `<reden>`", with a link to the dish                                                                                                                              |
+| Package not possible                                 | "`<pakket>` kan niet als pakket worden toegevoegd. `<reden>` De producten uit `<pakket>` staan los in je winkelmandje, zonder pakketkorting." with "Bekijk het pakket" or "Bekijk alle pakketten" |
+| Nothing left                                         | "Geen producten uit deze bestelling konden opnieuw worden toegevoegd."                                                                                                                            |
+| Wrong link, too many tries                           | "Bestelling kon niet opnieuw worden geplaatst."                                                                                                                                                   |
+| Ordering is off                                      | "Online bestellen staat op dit moment uit."                                                                                                                                                       |
 
 It always ends in the cart. A choice that is gone is never replaced by itself: the dish is named and the customer chooses it on the dish page.
 
@@ -197,14 +197,14 @@ Tiles, 9 per page, search "Zoek in je verlanglijst", kinds by category. Empty: "
 
 ### Details, `/account/bewerken/`
 
-| Part | Holds |
-| --- | --- |
-| Google | "Nog niet gekoppeld aan je account." with "Koppelen", or "Gekoppeld aan je account." with "Ontkoppelen". After it "Google-account gekoppeld." or "Google-account ontkoppeld." Refused: "Dit Google-account hoort al bij een ander account." (new) |
-| Account | Voornaam, Achternaam, Weergavenaam, E-mailadres, all needed; "Huidig wachtwoord" with "Alleen nodig als je je e-mailadres wijzigt.", only when there is a password. Errors: "Vul je huidige wachtwoord in om je e-mailadres te wijzigen.", "Dit wachtwoord klopt niet. Probeer het opnieuw." |
-| Standaardadres | Telefoon, Bedrijf, Postcode, Nummer en toevoeging, Straat, Plaats. May stay empty. Changes the default address, or makes it when there is none |
-| Save | "Je gegevens zijn opgeslagen.", or "Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan `<adres>` om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden." |
-| Password | Three fields with "Wachtwoord vergeten? Stuur een link per e-mail" under them, which mails the same link with the same answers, or "Je hebt nog geen eigen wachtwoord. We mailen je een link om er een te kiezen." with "Stuur de link". Answers: "We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.", "We hebben je net al een link gestuurd. Wacht even voordat je een nieuwe aanvraagt." |
-| Je gegevens (new) | "Vraag een kopie van je gegevens aan" and "Account verwijderen", each confirmed by mail |
+| Part              | Holds                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google            | "Nog niet gekoppeld aan je account." with "Koppelen", or "Gekoppeld aan je account." with "Ontkoppelen". After it "Google-account gekoppeld." or "Google-account ontkoppeld." Refused: "Dit Google-account hoort al bij een ander account." (new)                                                                                                                                                                   |
+| Account           | Voornaam, Achternaam, Weergavenaam, E-mailadres, all needed; "Huidig wachtwoord" with "Alleen nodig als je je e-mailadres wijzigt.", only when there is a password. Errors: "Vul je huidige wachtwoord in om je e-mailadres te wijzigen.", "Dit wachtwoord klopt niet. Probeer het opnieuw."                                                                                                                        |
+| Standaardadres    | Telefoon, Bedrijf, Postcode, Nummer en toevoeging, Straat, Plaats. May stay empty. Changes the default address, or makes it when there is none                                                                                                                                                                                                                                                                      |
+| Save              | "Je gegevens zijn opgeslagen.", or "Je gegevens zijn opgeslagen. Klik op de link in de e-mail aan `<adres>` om je nieuwe e-mailadres te bevestigen. Tot die tijd blijft je oude adres gelden."                                                                                                                                                                                                                      |
+| Password          | Three fields with "Wachtwoord vergeten? Stuur een link per e-mail" under them, which mails the same link with the same answers, or "Je hebt nog geen eigen wachtwoord. We mailen je een link om er een te kiezen." with "Stuur de link". Answers: "We hebben je een e-mail gestuurd met een link om je wachtwoord te kiezen.", "We hebben je net al een link gestuurd. Wacht even voordat je een nieuwe aanvraagt." |
+| Je gegevens (new) | "Vraag een kopie van je gegevens aan" and "Account verwijderen", each confirmed by mail                                                                                                                                                                                                                                                                                                                             |
 
 ### Addresses, `/account/adres/`
 
@@ -212,12 +212,12 @@ Fields: Label, Voornaam, Achternaam, Telefoon, Bedrijf, Postcode, Nummer en toev
 
 ### Preferences, `/account/voorkeuren/`
 
-| Part | Holds |
-| --- | --- |
-| Allergieën | P11, with consent |
-| Communicatie | Switches Nieuwsbrief, Afhaalherinnering and Beoordelingsverzoeken. The last two are new here; the stop link in the mail changes the same choice. The newsletter is shown only when it is on |
-| Voorkeur afhaaltijd | "Geen voorkeur", or a time from the first opening to the last closing of the week. "Bij het afrekenen selecteren we deze afhaaltijd als die beschikbaar is." |
-| Save | "Voorkeuren opgeslagen." Newsletter on, not yet confirmed: "Voorkeuren opgeslagen. Klik op de link in de e-mail die we je sturen om je aan te melden voor de nieuwsbrief." Daily limit: "Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan." Failed: "Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw." |
+| Part                | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Allergieën          | P11, with consent                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Communicatie        | Switches Nieuwsbrief, Afhaalherinnering and Beoordelingsverzoeken. The last two are new here; the stop link in the mail changes the same choice. The newsletter is shown only when it is on                                                                                                                                                                                                                                                                        |
+| Voorkeur afhaaltijd | "Geen voorkeur", or a time from the first opening to the last closing of the week. "Bij het afrekenen selecteren we deze afhaaltijd als die beschikbaar is."                                                                                                                                                                                                                                                                                                       |
+| Save                | "Voorkeuren opgeslagen." Newsletter on, not yet confirmed: "Voorkeuren opgeslagen. Klik op de link in de e-mail die we je sturen om je aan te melden voor de nieuwsbrief." Daily limit: "Je voorkeuren zijn opgeslagen, behalve de nieuwsbrief. We kunnen vandaag geen bevestigingsmails versturen. Zet de nieuwsbrief morgen opnieuw aan." Failed: "Je voorkeuren zijn opgeslagen, maar aanmelden voor de nieuwsbrief is niet gelukt. Probeer het later opnieuw." |
 
 ## Links in mails
 
@@ -240,18 +240,18 @@ A link in a mail opens `/account/link/open` with its code under the name `inlogg
 
 Read on 26 December 2026 in the published packages `@medusajs/medusa`, `auth`, `auth-emailpass`, `auth-google`, `core-flows` and `framework`, all 2.25.5. Nothing was run.
 
-| Way | Medusa 2.25.5 does this itself | Ours, and why |
-| --- | --- | --- |
-| Password | Provider `emailpass`: scrypt hash, one answer for "unknown address" and "wrong password", equal time for both | The limits "Login ip" and "Login user": Medusa counts nothing here. Making the address small letters without spaces: the provider looks it up exactly as typed. Then our own token |
-| Link by email | Nothing for signing in. Its verification codes need an identity that already exists, and there is none for a new visitor. The official `phone-auth` example keeps its code as a signed text in the identity and does not stop two uses at the same moment | `one_time_link` with kind `sign_in`: hash of the code, 15 minutes, used once by one update that only one request can win. After the link was used, `use-sign-in-link` finds or makes an identity under the name `sign-in-link` in Medusa's auth module. No provider has that name, so Medusa's own address always refuses it |
-| Google | Provider `google`: address to go to, state that works once, exchange of the code, check of signature, receiver and "email verified". Workflow `validateAuthCallbackWorkflow` | Medusa's state is not tied to the browser, so somebody could finish a sign-in that another browser started. The site keeps the state in a cookie and compares it. Medusa makes a separate identity per way and refuses a second account with the same address, so linking is ours. The return address is always our own fixed one; `callback_url` from outside is never passed on |
-| Connect and disconnect Google | `setAuthAppMetadataWorkflow` puts a customer on an identity; `deleteAuthIdentities` removes one | The rules: who may connect, and what happens when that Google account belongs to somebody else |
-| New account | `createCustomerAccountWorkflow`: makes the customer, checks that the address is that of the identity, refuses a second account | Making `customer_profile` and noting the confirmed address |
-| Forgotten or first password | Reset only for an address that already has an `emailpass` identity. Fixed at 15 minutes. For any other address it does nothing and still answers 201 | `one_time_link` with kind `set_password`, 24 hours as today. Customers who came by link or by Google, or whose account was moved, have no `emailpass` identity, so Medusa's reset would never reach them. One way for everybody |
-| Change of password | `updateProvider` of the auth module saves the new hash | Asking the current password, and signing out the other devices |
-| Change of email address | `updateCustomersWorkflow` accepts `email` (read in its types). Only the store address `POST /store/customers/me` has no field for it | `email_change` and `email_undo` links around that workflow; customer and `emailpass` identity change together, under a lock on the address |
-| Signing out everywhere | Only for server sessions, and only after a password change. A token in a cookie stays valid until it ends: `authenticate` does not compare it with the change | A moment per customer, `sessions_valid_after`, the same idea as P03 has for staff. A token made before it is refused |
-| Second step | Built in | Not used for customers; only staff need it |
+| Way                           | Medusa 2.25.5 does this itself                                                                                                                                                                                                                            | Ours, and why                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Password                      | Provider `emailpass`: scrypt hash, one answer for "unknown address" and "wrong password", equal time for both                                                                                                                                             | The limits "Login ip" and "Login user": Medusa counts nothing here. Making the address small letters without spaces: the provider looks it up exactly as typed. Then our own token                                                                                                                                                                                                |
+| Link by email                 | Nothing for signing in. Its verification codes need an identity that already exists, and there is none for a new visitor. The official `phone-auth` example keeps its code as a signed text in the identity and does not stop two uses at the same moment | `one_time_link` with kind `sign_in`: hash of the code, 15 minutes, used once by one update that only one request can win. After the link was used, `use-sign-in-link` finds or makes an identity under the name `sign-in-link` in Medusa's auth module. No provider has that name, so Medusa's own address always refuses it                                                      |
+| Google                        | Provider `google`: address to go to, state that works once, exchange of the code, check of signature, receiver and "email verified". Workflow `validateAuthCallbackWorkflow`                                                                              | Medusa's state is not tied to the browser, so somebody could finish a sign-in that another browser started. The site keeps the state in a cookie and compares it. Medusa makes a separate identity per way and refuses a second account with the same address, so linking is ours. The return address is always our own fixed one; `callback_url` from outside is never passed on |
+| Connect and disconnect Google | `setAuthAppMetadataWorkflow` puts a customer on an identity; `deleteAuthIdentities` removes one                                                                                                                                                           | The rules: who may connect, and what happens when that Google account belongs to somebody else                                                                                                                                                                                                                                                                                    |
+| New account                   | `createCustomerAccountWorkflow`: makes the customer, checks that the address is that of the identity, refuses a second account                                                                                                                            | Making `customer_profile` and noting the confirmed address                                                                                                                                                                                                                                                                                                                        |
+| Forgotten or first password   | Reset only for an address that already has an `emailpass` identity. Fixed at 15 minutes. For any other address it does nothing and still answers 201                                                                                                      | `one_time_link` with kind `set_password`, 24 hours as today. Customers who came by link or by Google, or whose account was moved, have no `emailpass` identity, so Medusa's reset would never reach them. One way for everybody                                                                                                                                                   |
+| Change of password            | `updateProvider` of the auth module saves the new hash                                                                                                                                                                                                    | Asking the current password, and signing out the other devices                                                                                                                                                                                                                                                                                                                    |
+| Change of email address       | `updateCustomersWorkflow` accepts `email` (read in its types). Only the store address `POST /store/customers/me` has no field for it                                                                                                                      | `email_change` and `email_undo` links around that workflow; customer and `emailpass` identity change together, under a lock on the address                                                                                                                                                                                                                                        |
+| Signing out everywhere        | Only for server sessions, and only after a password change. A token in a cookie stays valid until it ends: `authenticate` does not compare it with the change                                                                                             | A moment per customer, `sessions_valid_after`, the same idea as P03 has for staff. A token made before it is refused                                                                                                                                                                                                                                                              |
+| Second step                   | Built in                                                                                                                                                                                                                                                  | Not used for customers; only staff need it                                                                                                                                                                                                                                                                                                                                        |
 
 ## One door for all ways
 
@@ -270,21 +270,21 @@ Every way ends in the workflow `finish-sign-in`. So the limits, the linking and 
 
 ## Own components, and why
 
-| Own component | Reason |
-| --- | --- |
-| `PointsPizza` | The drawing with ten slices that shows the points. shadcn's Progress is a bar. It is part of today's design, and has the role and values of a progress bar |
-| `AccountNavigationMarker` | The dark shape that glides to the chosen link. Motion's `layoutId` moves it |
-| `OrderTitle` | Shows as many dish names as fit on two lines, in CSS. No component does this |
+| Own component             | Reason                                                                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PointsPizza`             | The drawing with ten slices that shows the points. shadcn's Progress is a bar. It is part of today's design, and has the role and values of a progress bar |
+| `AccountNavigationMarker` | The dark shape that glides to the chosen link. Motion's `layoutId` moves it                                                                                |
+| `OrderTitle`              | Shows as many dish names as fit on two lines, in CSS. No component does this                                                                               |
 
 shadcn's component list (65 parts) was read on 26 December 2026.
 
 ## Own code, and why
 
-| Own code | Reason |
-| --- | --- |
-| Own routes around the auth module | Medusa's routes have no limits, no linking and one length of token for everybody |
-| Links by email | Medusa has none; the example is a pattern for a text message with a code |
-| Email change with undo | Medusa's `updateCustomersWorkflow` changes the address of the customer and is used. Confirming in the new mailbox, the sign-in identity that must follow, and "this was not me" are not in it |
-| `sessions_valid_after` for customers | Medusa does not end a token before its time |
-| `order-again`, `claim-orders` | The shop's own rules on packages, choices and points |
-| Client for Postcode.eu | One request; a package would be larger than the code |
+| Own code                             | Reason                                                                                                                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Own routes around the auth module    | Medusa's routes have no limits, no linking and one length of token for everybody                                                                                                              |
+| Links by email                       | Medusa has none; the example is a pattern for a text message with a code                                                                                                                      |
+| Email change with undo               | Medusa's `updateCustomersWorkflow` changes the address of the customer and is used. Confirming in the new mailbox, the sign-in identity that must follow, and "this was not me" are not in it |
+| `sessions_valid_after` for customers | Medusa does not end a token before its time                                                                                                                                                   |
+| `order-again`, `claim-orders`        | The shop's own rules on packages, choices and points                                                                                                                                          |
+| Client for Postcode.eu               | One request; a package would be larger than the code                                                                                                                                          |

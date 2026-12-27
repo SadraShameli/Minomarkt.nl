@@ -35,8 +35,9 @@ async function confirm(page: Page, code: string) {
 
 function countOf(email: string): Promise<number> {
     return inDatabase(async (sql) => {
-        const rows =
-            await sql<unknown[]>`select "id" from "staff_member" where "email" = ${email}`;
+        const rows = await sql<
+            unknown[]
+        >`select "id" from "staff_member" where "email" = ${email}`;
         return rows.length;
     });
 }

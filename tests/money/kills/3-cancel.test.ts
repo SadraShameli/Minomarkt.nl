@@ -1,4 +1,3 @@
-import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import {
     continueCancel,
     startCancel,
@@ -10,6 +9,7 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
+import { RefundAnswer } from '@minomarkt/tests/fakes/mollie/store';
 import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

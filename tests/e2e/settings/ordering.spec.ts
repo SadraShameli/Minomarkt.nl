@@ -1,8 +1,8 @@
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { PayState, WayToPay } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 

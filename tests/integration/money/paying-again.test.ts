@@ -2,8 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
@@ -30,6 +28,8 @@ import {
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { findFreePort } from '../places.ts';

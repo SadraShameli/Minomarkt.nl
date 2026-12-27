@@ -7,11 +7,7 @@ import { OrderEventName } from '~/modules/google-analytics/schemas';
 import { orderEventSubject } from '~/workflows/measuring/send-order-event';
 
 const listener = listen(
-    [
-        ShopEvent.OrderReceived,
-        ShopEvent.OrderWaiting,
-        ShopEvent.OrderPickedUp,
-    ],
+    [ShopEvent.OrderReceived, ShopEvent.OrderWaiting, ShopEvent.OrderPickedUp],
     'google-analytics',
     async ({ content: { orderId }, event, scope }) => {
         await sendOutsideCopy(

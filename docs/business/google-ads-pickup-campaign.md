@@ -18,12 +18,12 @@ targeted locations". Target a radius of about 12 km around Europaplein 48, Alkma
 the pickup area. Search network only, no display expansion. Ad schedule follows the opening hours in
 the Business Profile.
 
-| Ad group | Keywords (phrase and exact) | Landing page |
-| --- | --- | --- |
-| Brand | `mino grill & toast`, `minomarkt alkmaar` | `/menu/` |
-| Kapsalon | `kapsalon alkmaar`, `kapsalon bestellen alkmaar`, `kapsalon afhalen` | `/product-category/kapsalon/` |
-| Pizza | `pizza alkmaar afhalen`, `turkse pizza alkmaar`, `pizza bestellen alkmaar` | `/product-category/` pizza category |
-| Döner | `döner alkmaar`, `shoarma alkmaar afhalen` | `/menu/` |
+| Ad group | Keywords (phrase and exact)                                                | Landing page                        |
+| -------- | -------------------------------------------------------------------------- | ----------------------------------- |
+| Brand    | `mino grill & toast`, `minomarkt alkmaar`                                  | `/menu/`                            |
+| Kapsalon | `kapsalon alkmaar`, `kapsalon bestellen alkmaar`, `kapsalon afhalen`       | `/product-category/kapsalon/`       |
+| Pizza    | `pizza alkmaar afhalen`, `turkse pizza alkmaar`, `pizza bestellen alkmaar` | `/product-category/` pizza category |
+| Döner    | `döner alkmaar`, `shoarma alkmaar afhalen`                                 | `/menu/`                            |
 
 Negative keywords: `recept`, `zelf maken`, `vacature`, `bezorgen`, `thuisbezorgd`, `uber eats`,
 `bezorging`, `gratis`.

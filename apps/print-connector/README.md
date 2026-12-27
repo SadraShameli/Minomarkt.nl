@@ -6,11 +6,11 @@ De namen, adressen en stationcodes hieronder zijn voorbeelden.
 
 ## Wat je nodig hebt
 
-| Wat                                                          | Waarvoor                                                                     |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Wat                                                  | Waarvoor                                                                     |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
 | [Bun](https://bun.sh) en deze map, met `bun install` | Het programma zelf                                                           |
-| Een printer in het netwerk                                   | Zie de tabel hieronder. Een printer met alleen usb werkt niet                |
-| Chrome of Edge, versie 111 of nieuwer                        | Alleen voor een printer met `ipp`. Een oudere versie tekent de bon niet goed |
+| Een printer in het netwerk                           | Zie de tabel hieronder. Een printer met alleen usb werkt niet                |
+| Chrome of Edge, versie 111 of nieuwer                | Alleen voor een printer met `ipp`. Een oudere versie tekent de bon niet goed |
 
 | Adres van de printer                                | Soort                                                                         |
 | --------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -127,7 +127,7 @@ Opnieuw koppelen is niet nodig. Laat het lijstje van het programma staan, in `~/
 | "De printer reageert niet."                      | Kijk naar stroom, papier, netwerk en het adres van de printer                                                               |
 | "Printserver heeft de aanvraag geweigerd (401)." | Het station is ingetrokken of de sleutel klopt niet. Koppel een nieuw station                                               |
 | "Mislukt"                                        | De bon is zeker niet afgedrukt. Kies "Opnieuw proberen"                                                                     |
-| "Kijk of de bon eruit kwam"                          | De bon is misschien wel afgedrukt. Kijk eerst bij de printer. Ligt hij er niet, kies dan "Opnieuw proberen" en bevestig het |
+| "Kijk of de bon eruit kwam"                      | De bon is misschien wel afgedrukt. Kijk eerst bij de printer. Ligt hij er niet, kies dan "Opnieuw proberen" en bevestig het |
 | "Bestelling gewijzigd"                           | Annuleer de taak en kies "Nieuwe afdrukopdracht"                                                                            |
 | "De bon kon niet als PDF worden voorbereid."     | Werk Chrome of Edge bij, of geef het pad op met `--browser`                                                                 |
 

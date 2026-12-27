@@ -52,66 +52,66 @@ This part shows data and never fetches it. Its parts get typed values from the p
 
 ## Edge cases
 
-| Case | What happens |
-| --- | --- |
-| Text at 200%, or a screen of 320 pixels or less | Bars and buttons grow in height and wrap; nothing is cut or covered |
-| A very long word in a title | The letters shrink until the longest word fits; words are never broken |
-| A photo that is missing | The part shows without photo, with the same spacing; no broken picture |
-| A low screen with the keyboard open | The order bar stays away; messages keep their one place and are not lifted above the keyboard |
-| A menu item without lower items | It is a plain link and opens no panel |
-| Settings or menus cannot be read | The frame still shows the shop's name in place of the logo, cart, account and the main links to `/menu/` and `/contact/`; the error goes to Sentry |
-| Ordering is off | Account and cart stay in the header; the order bar has only "Thuisbezorgd", or stays away without that link |
-| A file of the site cannot be loaded | "Dit onderdeel kon niet worden geladen." with "Pagina vernieuwen", once per page |
-| No opening hours are known | The opening status is left out |
-| Printing a page | Header, dim layer, order bar, messages and footer are not on paper |
-| Four messages and a fifth comes | The oldest one that may leave goes; an error is never pushed out by a normal message |
+| Case                                            | What happens                                                                                                                                       |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text at 200%, or a screen of 320 pixels or less | Bars and buttons grow in height and wrap; nothing is cut or covered                                                                                |
+| A very long word in a title                     | The letters shrink until the longest word fits; words are never broken                                                                             |
+| A photo that is missing                         | The part shows without photo, with the same spacing; no broken picture                                                                             |
+| A low screen with the keyboard open             | The order bar stays away; messages keep their one place and are not lifted above the keyboard                                                      |
+| A menu item without lower items                 | It is a plain link and opens no panel                                                                                                              |
+| Settings or menus cannot be read                | The frame still shows the shop's name in place of the logo, cart, account and the main links to `/menu/` and `/contact/`; the error goes to Sentry |
+| Ordering is off                                 | Account and cart stay in the header; the order bar has only "Thuisbezorgd", or stays away without that link                                        |
+| A file of the site cannot be loaded             | "Dit onderdeel kon niet worden geladen." with "Pagina vernieuwen", once per page                                                                   |
+| No opening hours are known                      | The opening status is left out                                                                                                                     |
+| Printing a page                                 | Header, dim layer, order bar, messages and footer are not on paper                                                                                 |
+| Four messages and a fifth comes                 | The oldest one that may leave goes; an error is never pushed out by a normal message                                                               |
 
 ## Theme
 
-| Subject | Rule |
-| --- | --- |
-| Colours | Brown `primary` 50 to 950, `secondary`, `white`, `dark`, as in `assets/styles/abstracts/_colors.scss`. Names that no current screen uses are not taken over. `system-error-100` is a light red and is not taken over (C27) |
-| shadcn names | `background` white, `foreground` 950, `primary` 700, `secondary` 200, `muted` and `accent` 100, `muted-foreground` 900, `border` 200, `input` 700, `ring` 700, `card` and `popover` white, `destructive` **950** instead of shadcn's red |
-| Tailwind's own colours, corners, shadows and text sizes | Switched off (`--color-*: initial` and so on), so a class outside our list gives nothing |
-| Sizes that differ on a phone | One name per size (`p-space-24`, `size-size-52`, `text-19`, `rounded-corner-28`). Below 801 pixels the theme gives the phone value, as `space()`, `size()`, `corner()`, `line()`, `text()` and `below()` do today. The list is the 208 rows of the private theme table |
-| Screens | `desktop` from 801, `navigation` from 1081, `sm` 576, `md` 768, `lg` 992, `xl` 1200, `2xl` 1400, and the named ones: `beside`, `short`, `smallest`, `low`, `lowest`, `narrow`, `tablet`, `upright`, `large-text` |
-| Letters | Gabarito 500 to 800 through `next/font/local`, in `apps/web/src/fonts/fonts.ts`, with the stand-in letters that Next.js measures itself. Every layout with its own `<html>` puts `LETTERS` on it. The mails load the same file from `/mail/gabarito-latin.woff2` |
-| Vazirmatn | Only the letters of the halal mark, for the menu designs (P24) |
-| Rich text | shadcn Typeset with one preset `typeset-site`, for articles, legal texts and answers |
-| `cn` | `clsx` with `tailwind-merge`. Knows the own names of spacing, sizes, corners and text, so two classes of one kind never both stay |
+| Subject                                                 | Rule                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colours                                                 | Brown `primary` 50 to 950, `secondary`, `white`, `dark`, as in `assets/styles/abstracts/_colors.scss`. Names that no current screen uses are not taken over. `system-error-100` is a light red and is not taken over (C27)                                             |
+| shadcn names                                            | `background` white, `foreground` 950, `primary` 700, `secondary` 200, `muted` and `accent` 100, `muted-foreground` 900, `border` 200, `input` 700, `ring` 700, `card` and `popover` white, `destructive` **950** instead of shadcn's red                               |
+| Tailwind's own colours, corners, shadows and text sizes | Switched off (`--color-*: initial` and so on), so a class outside our list gives nothing                                                                                                                                                                               |
+| Sizes that differ on a phone                            | One name per size (`p-space-24`, `size-size-52`, `text-19`, `rounded-corner-28`). Below 801 pixels the theme gives the phone value, as `space()`, `size()`, `corner()`, `line()`, `text()` and `below()` do today. The list is the 208 rows of the private theme table |
+| Screens                                                 | `desktop` from 801, `navigation` from 1081, `sm` 576, `md` 768, `lg` 992, `xl` 1200, `2xl` 1400, and the named ones: `beside`, `short`, `smallest`, `low`, `lowest`, `narrow`, `tablet`, `upright`, `large-text`                                                       |
+| Letters                                                 | Gabarito 500 to 800 through `next/font/local`, in `apps/web/src/fonts/fonts.ts`, with the stand-in letters that Next.js measures itself. Every layout with its own `<html>` puts `LETTERS` on it. The mails load the same file from `/mail/gabarito-latin.woff2`       |
+| Vazirmatn                                               | Only the letters of the halal mark, for the menu designs (P24)                                                                                                                                                                                                         |
+| Rich text                                               | shadcn Typeset with one preset `typeset-site`, for articles, legal texts and answers                                                                                                                                                                                   |
+| `cn`                                                    | `clsx` with `tailwind-merge`. Knows the own names of spacing, sizes, corners and text, so two classes of one kind never both stay                                                                                                                                      |
 
 ## Colours together
 
 Measured with the WCAG formula on 26 December 2026.
 
-| Letters on ground | Contrast | Use |
-| --- | --- | --- |
-| White on 700, 800, 950 | 6.15, 8.17, 16.03 | Any text |
-| 950 on 200, 900 on 100, 900 on 200, 800 on 200 | 11.11, 8.59, 7.02, 5.66 | Any text |
-| 700 on white, on 50, on 100 | 6.15, 5.73, 5.22 | Any text |
-| 200 on 950, 300 on 950, 950 on 400 | 11.11, 8.40, 5.95 | Any text |
-| **700 on 200, 200 on 700** | 4.26 | Only large text (24 pixels, or 19 pixels bold), lines and the focus ring |
-| **600 on white** | 4.42 | Only large text and pictures |
-| **400 on white** | 2.69 | Never for text or for a sign that must be seen |
+| Letters on ground                              | Contrast                | Use                                                                      |
+| ---------------------------------------------- | ----------------------- | ------------------------------------------------------------------------ |
+| White on 700, 800, 950                         | 6.15, 8.17, 16.03       | Any text                                                                 |
+| 950 on 200, 900 on 100, 900 on 200, 800 on 200 | 11.11, 8.59, 7.02, 5.66 | Any text                                                                 |
+| 700 on white, on 50, on 100                    | 6.15, 5.73, 5.22        | Any text                                                                 |
+| 200 on 950, 300 on 950, 950 on 400             | 11.11, 8.40, 5.95       | Any text                                                                 |
+| **700 on 200, 200 on 700**                     | 4.26                    | Only large text (24 pixels, or 19 pixels bold), lines and the focus ring |
+| **600 on white**                               | 4.42                    | Only large text and pictures                                             |
+| **400 on white**                               | 2.69                    | Never for text or for a sign that must be seen                           |
 
 Where the current site uses 700 on 200 for small text, the new one uses 800. That difference is on the owner's list below.
 
 ## Own code, and why
 
-| Own part | Why nothing ready fits |
-| --- | --- |
-| Panel | A plain `section` with a colour and round lower corners that lies over the next one. shadcn has no page section |
-| Page title that fits | The letters depend on the longest word. CSS has `text-fit` for this, but only Chrome from version 150 knows it; Safari and Firefox do not (MDN's browser data, 26 December 2026). `text-wrap` breaks lines, not letter size. "Fit text" packages measure in the browser and make the page jump. We count letters on the server and let CSS `min()` do the rest, as today |
-| Drawings and their movements | The shop's own pictures |
-| Entrance of parts | One component, `components/motion/enter.tsx`: Motion's `useInView` sees the part and CSS moves it. Own is only the list of twelve movements in `effects.ts` and the order in which parts of one view follow each other. Only a script hides a part, and only below the screen, so nothing is invisible without scripts |
-| When the order bar hides | Looks at forms, buttons and the footer in view; no library knows our page |
-| Picture that follows the menu link | Two pictures sliding past each other in the direction of the link; Carousel knows no direction from a pointer |
-| `use-back-closes.ts` | The back button closes the open window, panel or sheet and keeps the page and its place. Base UI knows Escape and a click beside it, not the history. The hook adds one step with `window.history.pushState`, which Next.js supports, and takes it away when the window closes in another way, so no empty step stays behind. An address that changes while the window is open is kept (`assets/scripts/utils/address.ts`) |
-| `press-guard.ts` | After a button is done, or a window went to its next step, a second press within half a second on the same button or within 24 pixels of the same spot does nothing (`utils/press-guard.ts`). A disabled button does not help: the second press lands on what came in its place |
-| `ShortText` | A text of 2 lines ends at a whole word, and after a whole ingredient when at least 60% of the text stays, without a loose "met" or "en" before the dots (`utils/whole-words.ts`). CSS `line-clamp` cuts in the middle of a word. The whole text stays for a screen reader; without scripts `line-clamp` counts |
-| `unbroken` | A number stays on one line with its word, and "16:00 tot 21:00" stays together (`utils/unbroken.ts`), and so do dates, streets, the phone number and the names that `src/Core/UnbrokenText.php` lists (T036). CSS cannot tell which space this is |
-| `early-presses.tsx` | A press before the scripts are ready is kept and done afterwards, and a form is not sent twice, as `src/Core/early-clicks.js` today (T037) |
-| Three brand icons | lucide has no brand icons any more. `simple-icons` has all but linkedin and twitter, and no logo of Google in its colours. |
+| Own part                           | Why nothing ready fits                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel                              | A plain `section` with a colour and round lower corners that lies over the next one. shadcn has no page section                                                                                                                                                                                                                                                                                                            |
+| Page title that fits               | The letters depend on the longest word. CSS has `text-fit` for this, but only Chrome from version 150 knows it; Safari and Firefox do not (MDN's browser data, 26 December 2026). `text-wrap` breaks lines, not letter size. "Fit text" packages measure in the browser and make the page jump. We count letters on the server and let CSS `min()` do the rest, as today                                                   |
+| Drawings and their movements       | The shop's own pictures                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Entrance of parts                  | One component, `components/motion/enter.tsx`: Motion's `useInView` sees the part and CSS moves it. Own is only the list of twelve movements in `effects.ts` and the order in which parts of one view follow each other. Only a script hides a part, and only below the screen, so nothing is invisible without scripts                                                                                                     |
+| When the order bar hides           | Looks at forms, buttons and the footer in view; no library knows our page                                                                                                                                                                                                                                                                                                                                                  |
+| Picture that follows the menu link | Two pictures sliding past each other in the direction of the link; Carousel knows no direction from a pointer                                                                                                                                                                                                                                                                                                              |
+| `use-back-closes.ts`               | The back button closes the open window, panel or sheet and keeps the page and its place. Base UI knows Escape and a click beside it, not the history. The hook adds one step with `window.history.pushState`, which Next.js supports, and takes it away when the window closes in another way, so no empty step stays behind. An address that changes while the window is open is kept (`assets/scripts/utils/address.ts`) |
+| `press-guard.ts`                   | After a button is done, or a window went to its next step, a second press within half a second on the same button or within 24 pixels of the same spot does nothing (`utils/press-guard.ts`). A disabled button does not help: the second press lands on what came in its place                                                                                                                                            |
+| `ShortText`                        | A text of 2 lines ends at a whole word, and after a whole ingredient when at least 60% of the text stays, without a loose "met" or "en" before the dots (`utils/whole-words.ts`). CSS `line-clamp` cuts in the middle of a word. The whole text stays for a screen reader; without scripts `line-clamp` counts                                                                                                             |
+| `unbroken`                         | A number stays on one line with its word, and "16:00 tot 21:00" stays together (`utils/unbroken.ts`), and so do dates, streets, the phone number and the names that `src/Core/UnbrokenText.php` lists (T036). CSS cannot tell which space this is                                                                                                                                                                          |
+| `early-presses.tsx`                | A press before the scripts are ready is kept and done afterwards, and a form is not sent twice, as `src/Core/early-clicks.js` today (T037)                                                                                                                                                                                                                                                                                 |
+| Three brand icons                  | lucide has no brand icons any more. `simple-icons` has all but linkedin and twitter, and no logo of Google in its colours.                                                                                                                                                                                                                                                                                                 |
 
 Messages are `sonner`, as in sadra.nl, in `components/ui/sonner.tsx`. The stack, the timers, the swipe and the reading out are sonner's; the look is ours. `components/messages` holds what the shop adds: the same message is never shown twice, and a part of the page replaces its own messages.
 

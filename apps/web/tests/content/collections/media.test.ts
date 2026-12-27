@@ -159,9 +159,7 @@ describe('refusing a file', () => {
             upload('photo.jpg', 'image/jpeg', data),
         ).rejects.toMatchObject({
             data: {
-                errors: [
-                    { message },
-                ],
+                errors: [{ message }],
             },
         });
     });
@@ -192,9 +190,7 @@ describe('refusing a file', () => {
         const message: unknown = expect.stringContaining('Dit bestand is');
         expect(answer?.response?.errors?.[0]).toMatchObject({
             data: {
-                errors: [
-                    { message },
-                ],
+                errors: [{ message }],
             },
         });
     });

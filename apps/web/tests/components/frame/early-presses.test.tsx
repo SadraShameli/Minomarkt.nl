@@ -141,9 +141,7 @@ it('sends a form once in 30 seconds', () => {
 });
 
 it('says after 20 seconds without scripts that a part is missing', () => {
-    const message = document.querySelector<HTMLElement>(
-        `#${MISSING_PART_ID}`,
-    );
+    const message = document.querySelector<HTMLElement>(`#${MISSING_PART_ID}`);
     press(part('<button type="button">Bestellen</button>'));
     vi.advanceTimersByTime(LONGEST_WAIT - 1);
     expect(message?.hidden).toBe(true);
@@ -152,9 +150,7 @@ it('says after 20 seconds without scripts that a part is missing', () => {
 });
 
 it('says it at the first press when nobody pressed before', () => {
-    const message = document.querySelector<HTMLElement>(
-        `#${MISSING_PART_ID}`,
-    );
+    const message = document.querySelector<HTMLElement>(`#${MISSING_PART_ID}`);
     vi.advanceTimersByTime(LONGEST_WAIT);
     expect(message?.hidden).toBe(true);
     press(part('<button type="button">Bestellen</button>'));

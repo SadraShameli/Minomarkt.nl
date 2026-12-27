@@ -2,14 +2,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { toCents, toEuros } from '@minomarkt/money';
+import { ShopMode, TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
 import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
 import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
 import type {
     PaymentChoice,
     RefundAnswer,
 } from '@minomarkt/tests/fakes/mollie/store';
-import { toCents, toEuros } from '@minomarkt/money';
-import { ShopMode, TEST_KEY_PREFIX } from '@minomarkt/shared/mode';
 import { type Browser, chromium } from '@playwright/test';
 import { Client } from 'mollie-api-typescript';
 

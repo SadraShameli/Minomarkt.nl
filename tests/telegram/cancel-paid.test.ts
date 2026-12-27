@@ -14,11 +14,11 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { FORUM_CHAT, type PretendMessage } from '../fakes/telegram/server.ts';
 import { mollieClient, PretendMollie } from '../money/mollie.ts';
 import { saveMollieKey } from '../money/setup.ts';
 import { MoneyShop, type TestDish } from '../money/shop.ts';
 import { readMessages, readRefunds, readStates } from '../money/watch.ts';
-import { FORUM_CHAT, type PretendMessage } from '../fakes/telegram/server.ts';
 import {
     OWNER,
     soon,

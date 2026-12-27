@@ -3,8 +3,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { Modules } from '@medusajs/framework/utils';
-import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
@@ -30,6 +28,8 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { newAddress } from '../account/accounts.ts';

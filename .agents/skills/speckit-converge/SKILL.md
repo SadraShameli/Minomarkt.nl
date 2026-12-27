@@ -1,14 +1,13 @@
 ---
-name: "speckit-converge"
+name: 'speckit-converge'
 description: "Assess the current codebase against the feature's spec, plan, and tasks, then append any remaining unbuilt work as new tasks to tasks.md so implement can complete it."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+compatibility: 'Requires spec-kit project structure with .specify/ directory'
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/converge.md"
+    author: 'github-spec-kit'
+    source: 'templates/commands/converge.md'
 user-invocable: true
 disable-model-invocation: false
 ---
-
 
 ## User Input
 
@@ -69,10 +68,10 @@ Run `python3 .specify/scripts/python/check_prerequisites.py --json --require-spe
 - PLAN = FEATURE_DIR/plan.md
 - TASKS = FEATURE_DIR/tasks.md
 - CONSTITUTION = `.specify/memory/constitution.md` (if present)
-If `spec.md`, `plan.md`, or `tasks.md` is missing, STOP with a clear, actionable message naming the
-prerequisite command to run (`/speckit-specify` for a missing spec, `/speckit-plan` for a missing plan,
-`/speckit-tasks` for missing tasks). Do not produce partial output.
-For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+  If `spec.md`, `plan.md`, or `tasks.md` is missing, STOP with a clear, actionable message naming the
+  prerequisite command to run (`/speckit-specify` for a missing spec, `/speckit-plan` for a missing plan,
+  `/speckit-tasks` for missing tasks). Do not produce partial output.
+  For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
 
 ### 2. Load Artifacts (Progressive Disclosure)
 
@@ -159,9 +158,9 @@ Before appending anything, output a compact, severity-graded summary (no file wr
 
 ## Convergence Findings
 
-| ID | Gap Type | Severity | Source | Evidence | Remaining Work |
-|----|----------|----------|--------|----------|----------------|
-| F1 | missing  | HIGH     | FR-008 | Example: no append-only guard detected in path/to/module.py when writing tasks.md | Add append-only enforcement |
+| ID  | Gap Type | Severity | Source | Evidence                                                                          | Remaining Work              |
+| --- | -------- | -------- | ------ | --------------------------------------------------------------------------------- | --------------------------- |
+| F1  | missing  | HIGH     | FR-008 | Example: no append-only guard detected in path/to/module.py when writing tasks.md | Add append-only enforcement |
 
 **Summary metrics:**
 
@@ -183,17 +182,18 @@ Append to the **end** of `tasks.md`, per the append contract:
 3. Emit one checklist item per actionable finding, ordered CRITICAL/HIGH first, assigning
    zero-padded IDs `T{M+1:03d}, T{M+2:03d}, …`:
 
-   ```markdown
-   - [ ] T042 <imperative description> per <source-ref> (<gap-type>)
-   ```
+    ```markdown
+    - [ ] T042 <imperative description> per <source-ref> (<gap-type>)
+    ```
 
-   `<source-ref>` traces the task to its origin: e.g. `FR-003`, `SC-002`,
-   `US1/AC2`, `plan: storage decision`, `Constitution II`.
+    `<source-ref>` traces the task to its origin: e.g. `FR-003`, `SC-002`,
+    `US1/AC2`, `plan: storage decision`, `Constitution II`.
 
-   `<gap-type>` is one of `missing`, `partial`, `contradicts`, `unrequested`.
+    `<gap-type>` is one of `missing`, `partial`, `contradicts`, `unrequested`.
 
-   Emit constitution-violation tasks first and describe them as
-   `CRITICAL`.
+    Emit constitution-violation tasks first and describe them as
+    `CRITICAL`.
+
 4. Never reuse or renumber existing IDs. If a prior Convergence phase exists, add a new,
    separately-numbered one below it, and do not touch the old one.
 

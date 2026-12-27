@@ -2,10 +2,10 @@
 
 ## Who owns what
 
-| Medusa | Payload |
-| --- | --- |
-| Everything of a dish, category, choice and package: name, text, price, stock, terms, search title | Pages, articles, questions, quotes, logos, menus, menu designs, footer, page settings, redirects |
-| Which photo a dish has: the photo's number and address | The photo file itself, its folder and its alternative text |
+| Medusa                                                                                                                                                                 | Payload                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Everything of a dish, category, choice and package: name, text, price, stock, terms, search title                                                                      | Pages, articles, questions, quotes, logos, menus, menu designs, footer, page settings, redirects                                                                              |
+| Which photo a dish has: the photo's number and address                                                                                                                 | The photo file itself, its folder and its alternative text                                                                                                                    |
 | Opening hours, company data and every shop setting, with the logo (`company.logo`) and the photo of the business (`restaurant.photo`) as number and address of a photo | Only page settings: links to pages (also the welcome page and "Over ons"), footer, packages page, error pages, the icon of the site and the standard picture for social media |
 
 - Payload refers to a dish, category, package or choice group by Medusa's id. The page reads name, price and photo at that moment. An id that no longer exists shows nothing and gives staff a note.
@@ -18,11 +18,11 @@
 
 Medusa reads from the site only through the internal addresses in [machine-addresses.md](machine-addresses.md#internal-addresses): photos, page records for the search, and the categories of the menu page (`GET /internal/menu-book`, P27).
 
-| Cache name | Cleared by |
-| --- | --- |
-| `menu`, `dish:<id>`, `package:<id>`, `category:<id>` | `shop.dish.changed` |
-| `settings`, `hours` | `shop.settings.changed` |
-| `page:<id>`, `menus`, `site`, `redirects` | Payload, after saving |
+| Cache name                                                                                             | Cleared by                |
+| ------------------------------------------------------------------------------------------------------ | ------------------------- |
+| `menu`, `dish:<id>`, `package:<id>`, `category:<id>`                                                   | `shop.dish.changed`       |
+| `settings`, `hours`                                                                                    | `shop.settings.changed`   |
+| `page:<id>`, `menus`, `site`, `redirects`                                                              | Payload, after saving     |
 | `content`, on everything read from Payload, because a page shows addresses and photos of other records | Payload, after every save |
 
 A cached part never holds anything of one visitor. Cart, account and order parts are loaded apart, so a page can come from the cache and still show the visitor's cart.
@@ -41,37 +41,37 @@ Owners edit everything. Staff have no rights in Payload, because the inventory g
 
 ## Preview, planning and versions
 
-| | Dishes and packages | Pages |
-| --- | --- | --- |
-| Draft and publish | Medusa's product status | Payload |
-| Planned | `publish_at` with the job `publish-planned` | Payload's planned publishing. Its clock starts with the first question to Payload after a restart |
-| Earlier versions | `catalogue_version` | Payload's versions. A replaced photo is not kept (C63) |
-| Preview | The site's preview mode, with a signed code for one dish that works for one hour. `GET /dishes/:address` and `/packages/:address` take that code | Payload's live preview, for pages, articles, questions and menus |
+|                   | Dishes and packages                                                                                                                              | Pages                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Draft and publish | Medusa's product status                                                                                                                          | Payload                                                                                           |
+| Planned           | `publish_at` with the job `publish-planned`                                                                                                      | Payload's planned publishing. Its clock starts with the first question to Payload after a restart |
+| Earlier versions  | `catalogue_version`                                                                                                                              | Payload's versions. A replaced photo is not kept (C63)                                            |
+| Preview           | The site's preview mode, with a signed code for one dish that works for one hour. `GET /dishes/:address` and `/packages/:address` take that code | Payload's live preview, for pages, articles, questions and menus                                  |
 
 ## Page blocks
 
 One folder per block in `apps/web/src/blocks/<name>/`, with the fields (`config.ts`) and the part that shows it (`<name>.tsx`). The 26 names and their fields are the list in inventory.md, "Page blocks". Blocks that are a screen (cart, checkout, account, menu) only place the feature; the feature lives in `src/features/`.
 
-| Agreement | Detail |
-| --- | --- |
-| What a block gets | `{ block, page, place }` and the search parameters. `page` has title, address and all blocks of the page. `place` is `whole` when the block is the page's screen, and `part` when it stands among others |
-| Screen blocks | Product overview, Cart, Checkout, Account dashboard, Welcome offer and Menu board. Such a block gets the whole page and shows the other blocks of that page itself |
-| Known pages | Home, catering and contact are one block each, with exactly the fields of that page; the block gives the page its view in `src/views/<name>/` (P23). Shop, about, articles, menu and the legal pages have a view there that places their blocks. Other pages show each block in its plain look |
-| Name | The slug of a block is the name of its folder, also in `address.ts`, which gives `cart`, `afrekenen` and `account` only to a page with the block `cart`, `checkout` or `account-dashboard` |
-| Fields | Every field that today's code has counts, also where the inventory does not name it. The list per block is its `config.ts`. Every block that can stand anywhere has "Anchor" |
-| Large photos | Up to 20 MB. They go to `/api/media`, which `proxy.ts` does not touch ([machine-addresses.md](machine-addresses.md#addresses-for-visitors)) |
-| Adding a block, global, plugin or menu design | One file in its folder, and a line in its list: `content/lists/`, for a plugin `payload.config.ts`, and for the look of a block `views/block-views.ts` |
+| Agreement                                     | Detail                                                                                                                                                                                                                                                                                         |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What a block gets                             | `{ block, page, place }` and the search parameters. `page` has title, address and all blocks of the page. `place` is `whole` when the block is the page's screen, and `part` when it stands among others                                                                                       |
+| Screen blocks                                 | Product overview, Cart, Checkout, Account dashboard, Welcome offer and Menu board. Such a block gets the whole page and shows the other blocks of that page itself                                                                                                                             |
+| Known pages                                   | Home, catering and contact are one block each, with exactly the fields of that page; the block gives the page its view in `src/views/<name>/` (P23). Shop, about, articles, menu and the legal pages have a view there that places their blocks. Other pages show each block in its plain look |
+| Name                                          | The slug of a block is the name of its folder, also in `address.ts`, which gives `cart`, `afrekenen` and `account` only to a page with the block `cart`, `checkout` or `account-dashboard`                                                                                                     |
+| Fields                                        | Every field that today's code has counts, also where the inventory does not name it. The list per block is its `config.ts`. Every block that can stand anywhere has "Anchor"                                                                                                                   |
+| Large photos                                  | Up to 20 MB. They go to `/api/media`, which `proxy.ts` does not touch ([machine-addresses.md](machine-addresses.md#addresses-for-visitors))                                                                                                                                                    |
+| Adding a block, global, plugin or menu design | One file in its folder, and a line in its list: `content/lists/`, for a plugin `payload.config.ts`, and for the look of a block `views/block-views.ts`                                                                                                                                         |
 
-| Blocks | Part |
-| --- | --- |
-| Accordion, Company details, Counter, Hero header compact, Image grid, Knowledge base, Latest articles, Ordering facts, Photo gallery, Shop hero, Slider quote, Split content, Split icon | P23 |
-| Product overview, Product selection, Bundle | P11 |
-| Cart, Welcome offer | P12 |
-| Checkout | P13 |
-| Account dashboard | P14 |
-| Form | P22 |
-| Menu board, Menu book | P24. The menu card that Menu book shows is `features/menu/card` of P11 |
-| Consent switches, Cookie list, Google map | P26 |
+| Blocks                                                                                                                                                                                   | Part                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Accordion, Company details, Counter, Hero header compact, Image grid, Knowledge base, Latest articles, Ordering facts, Photo gallery, Shop hero, Slider quote, Split content, Split icon | P23                                                                    |
+| Product overview, Product selection, Bundle                                                                                                                                              | P11                                                                    |
+| Cart, Welcome offer                                                                                                                                                                      | P12                                                                    |
+| Checkout                                                                                                                                                                                 | P13                                                                    |
+| Account dashboard                                                                                                                                                                        | P14                                                                    |
+| Form                                                                                                                                                                                     | P22                                                                    |
+| Menu board, Menu book                                                                                                                                                                    | P24. The menu card that Menu book shows is `features/menu/card` of P11 |
+| Consent switches, Cookie list, Google map                                                                                                                                                | P26                                                                    |
 
 The texts of the privacy and cookie page are written by P29, the cookie notice and the cookie list by P26. All say "je".
 

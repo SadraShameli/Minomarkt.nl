@@ -30,10 +30,7 @@ async function keepProduct(
     return product;
 }
 
-async function dropProduct(
-    path: string,
-    withRedis: UseRedis,
-): Promise<object> {
+async function dropProduct(path: string, withRedis: UseRedis): Promise<object> {
     const name = decodeURIComponent(path.split(INPUTS).at(-1) ?? '');
     const offerId = name.split(NAME_BORDER).at(-1) ?? '';
     await withRedis((redis) => redis.hdel(PRETEND_PRODUCTS, offerId));

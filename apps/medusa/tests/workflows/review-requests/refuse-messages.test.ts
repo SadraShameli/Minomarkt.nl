@@ -82,10 +82,7 @@ beforeEach(() => {
                 work(),
         }),
     );
-    scope.register(
-        Modules.EVENT_BUS,
-        asValue(pretendEventBus(emit)),
-    );
+    scope.register(Modules.EVENT_BUS, asValue(pretendEventBus(emit)));
 });
 
 describe('the stop link', () => {

@@ -3,8 +3,8 @@
 import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
-import type { classicSettings } from '~/content/designs/classic';
 import type { MotionStyle } from '~/components/motion/timing';
+import type { classicSettings } from '~/content/designs/classic';
 import type { MeasuredScreensProps } from '~/features/menu-designs/designs/design';
 import {
     SCREEN_FORMATS,

@@ -53,7 +53,9 @@ function sentenceWithin(text: string, room: number): string {
     if (lengthOf(sentence) <= room) {
         return sentence;
     }
-    const start = Array.from(text).slice(0, Math.max(0, room - 1)).join('');
+    const start = Array.from(text)
+        .slice(0, Math.max(0, room - 1))
+        .join('');
     const space = start.lastIndexOf(' ');
     const words = start
         .slice(0, space === -1 ? 0 : space)

@@ -22,9 +22,7 @@ const LOOK_AGAIN_MS = 500;
 async function withLocalRedis<Result>(
     work: (redis: Bun.RedisClient) => Promise<Result>,
 ): Promise<Result> {
-    const redis = new Bun.RedisClient(
-        readSetting('REDIS_URL'),
-    );
+    const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
     try {
         return await work(redis);
     } finally {

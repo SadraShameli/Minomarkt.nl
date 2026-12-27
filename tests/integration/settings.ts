@@ -1,6 +1,6 @@
-import { outsideSettings } from '@minomarkt/tests/fakes/outside/server';
 import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import { ShopMode } from '@minomarkt/shared/mode';
+import { outsideSettings } from '@minomarkt/tests/fakes/outside/server';
 
 import { LOCALHOST } from './places.ts';
 import type { Settings } from './run-command.ts';

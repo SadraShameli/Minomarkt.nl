@@ -26,39 +26,40 @@ function isReceived({ page }: CheckoutPage): boolean {
     return page.url().includes('/order-received/');
 }
 
-test(
-    'two customers want the last portion and one gets it',
-    async ({ make, newVisitor, onSite, page }) => {
-        test.setTimeout(LONGEST_MS);
-        const dish = await make.dish();
-        await make.stock(dish.id, { number: 1 });
-        const visitor = await onSite(sitePage(dish));
-        await visitor.canBeOrdered(true);
-        const both = [
-            await fillCheckout(page, sitePage(dish)),
-            await fillCheckout(await newVisitor(), sitePage(dish)),
-        ];
-        await Promise.all(both.map(({ submit }) => submit.click()));
+test('two customers want the last portion and one gets it', async ({
+    make,
+    newVisitor,
+    onSite,
+    page,
+}) => {
+    test.setTimeout(LONGEST_MS);
+    const dish = await make.dish();
+    await make.stock(dish.id, { number: 1 });
+    const visitor = await onSite(sitePage(dish));
+    await visitor.canBeOrdered(true);
+    const both = [
+        await fillCheckout(page, sitePage(dish)),
+        await fillCheckout(await newVisitor(), sitePage(dish)),
+    ];
+    await Promise.all(both.map(({ submit }) => submit.click()));
 
-        const soldOut = `${dish.name} is niet op voorraad.`;
-        const isRefused = async (checkout: CheckoutPage): Promise<boolean> =>
-            (await checkout.page.getByText(soldOut).count()) > 0;
-        await expect
-            .poll(
-                async () => [
-                    both.filter((one) => isReceived(one)).length,
-                    (await Promise.all(both.map(isRefused))).filter(Boolean)
-                        .length,
-                ],
-                { timeout: ANSWER_WITHIN_MS },
-            )
-            .toEqual([1, 1]);
-        const other = both.find((one) => !isReceived(one));
-        await expect(other?.note ?? page.locator('main')).toHaveValue(
-            'Laatste portie',
-        );
-        await visitor.canBeOrdered(false);
-        expect((await make.readDish(dish.id)).stock.number).toBe(1);
-        await make.stock(dish.id, { number: null });
-    },
-);
+    const soldOut = `${dish.name} is niet op voorraad.`;
+    const isRefused = async (checkout: CheckoutPage): Promise<boolean> =>
+        (await checkout.page.getByText(soldOut).count()) > 0;
+    await expect
+        .poll(
+            async () => [
+                both.filter((one) => isReceived(one)).length,
+                (await Promise.all(both.map(isRefused))).filter(Boolean).length,
+            ],
+            { timeout: ANSWER_WITHIN_MS },
+        )
+        .toEqual([1, 1]);
+    const other = both.find((one) => !isReceived(one));
+    await expect(other?.note ?? page.locator('main')).toHaveValue(
+        'Laatste portie',
+    );
+    await visitor.canBeOrdered(false);
+    expect((await make.readDish(dish.id)).stock.number).toBe(1);
+    await make.stock(dish.id, { number: null });
+});

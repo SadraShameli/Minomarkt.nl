@@ -22,9 +22,7 @@ test('5.2 the chosen categories come first and the others follow', async ({
     page,
 }) => {
     const { categories } = await menu.read();
-    const known = new Set(
-        categories.map(({ address }) => `menu-${address}`),
-    );
+    const known = new Set(categories.map(({ address }) => `menu-${address}`));
     await page.goto(MENU);
     const sections = await sectionsOn(page);
     expect(sections).not.toHaveLength(0);

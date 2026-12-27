@@ -117,9 +117,7 @@ export async function removeUnfinishedCredit(
             },
         });
     if (data.length > 0) {
-        await scope
-            .resolve(Modules.ORDER)
-            .deleteOrderChanges(idsOf(data));
+        await scope.resolve(Modules.ORDER).deleteOrderChanges(idsOf(data));
     }
 }
 

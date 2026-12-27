@@ -25,7 +25,6 @@ function rows(collection: string): Row[] {
     return (live[collection] ??= []);
 }
 
-
 const payload = {
     count: async ({
         collection,

@@ -24,18 +24,18 @@ This file says what the part does and which states it has. It points to the over
 
 ### Story 2: Everyday words (P1)
 
-| Typed | Finds |
-| --- | --- |
-| shoarma, sjoarma, shawarma | Dishes with shoarma, also "Kipshoarma" |
-| spicy, pikant | Dishes with "Pittig" |
-| friet, frietjes, patatje | Patat |
-| lahmacun | Turkse pizza |
-| kebab | Döner |
-| vis | Tonijn, garnalen, mosselen, ansjovis |
-| kipburger | A burger with chicken, also when its name says "burger" and "kip" apart |
-| kapsaln | Kapsalon |
+| Typed                      | Finds                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| shoarma, sjoarma, shawarma | Dishes with shoarma, also "Kipshoarma"                                                                                    |
+| spicy, pikant              | Dishes with "Pittig"                                                                                                      |
+| friet, frietjes, patatje   | Patat                                                                                                                     |
+| lahmacun                   | Turkse pizza                                                                                                              |
+| kebab                      | Döner                                                                                                                     |
+| vis                        | Tonijn, garnalen, mosselen, ansjovis                                                                                      |
+| kipburger                  | A burger with chicken, also when its name says "burger" and "kip" apart                                                   |
+| kapsaln                    | Kapsalon                                                                                                                  |
 | vegan, veganistisch, halal | Only that exact word: no guess by spelling, because a wrong guess would promise something about the food that is not true |
-| pizza met kip | Both words count, "met" does not |
+| pizza met kip              | Both words count, "met" does not                                                                                          |
 
 ### Story 3: Search page (P2)
 
@@ -82,10 +82,10 @@ This file says what the part does and which states it has. It points to the over
 
 ## Own code, and why
 
-| Own code | Reason |
-| --- | --- |
-| Provider for Algolia | Medusa has an official way to write one and none is ready ("Why a provider") |
-| `seed` and `consume` | Medusa's helpers `graphSeed` and `graphConsume` read plain fields. Ours add words, packages, and pages of another program |
-| Extra words | Parts of compound words at Algolia come from Algolia itself. Own are only joined forms, kinds of meat and synonyms for half typed words, and the parts of long words for both lists. The lists exist and are tuned to this menu |
-| Search client with a fallback | react-instantsearch takes any client; a switch between two sources is not in it |
-| Magnifier, typing words | The shop's own movement |
+| Own code                      | Reason                                                                                                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Provider for Algolia          | Medusa has an official way to write one and none is ready ("Why a provider")                                                                                                                                                    |
+| `seed` and `consume`          | Medusa's helpers `graphSeed` and `graphConsume` read plain fields. Ours add words, packages, and pages of another program                                                                                                       |
+| Extra words                   | Parts of compound words at Algolia come from Algolia itself. Own are only joined forms, kinds of meat and synonyms for half typed words, and the parts of long words for both lists. The lists exist and are tuned to this menu |
+| Search client with a fallback | react-instantsearch takes any client; a switch between two sources is not in it                                                                                                                                                 |
+| Magnifier, typing words       | The shop's own movement                                                                                                                                                                                                         |

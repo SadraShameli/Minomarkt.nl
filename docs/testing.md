@@ -1,13 +1,13 @@
 # Testing
 
-| Command | Runs |
-| --- | --- |
-| `bun run check` | Types, lint, format, stylelint and knip |
-| `bun run test` | The unit tests of the apps and packages |
-| `bun run test:integration` | Workflows against a started Medusa, and Telegram |
-| `bun run test:money` | Paying, refunds and rounding. `tests/money/kills` stops a program before every write and takes hours; `tests/money/real` needs internet and `MOLLIE_TEST_KEY`, and fails without it. For a part: `bun run test:money tests/money/<name>` |
-| `bun run test:e2e` | The browser. Starts the shop and the pretend Mollie and Telegram when they do not run yet |
-| `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js`, `bun tests/load/check-after.ts` and `bun tests/load/fill-stock.ts away` |
+| Command                               | Runs                                                                                                                                                                                                                                     |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run check`                       | Types, lint, format, stylelint and knip                                                                                                                                                                                                  |
+| `bun run test`                        | The unit tests of the apps and packages                                                                                                                                                                                                  |
+| `bun run test:integration`            | Workflows against a started Medusa, and Telegram                                                                                                                                                                                         |
+| `bun run test:money`                  | Paying, refunds and rounding. `tests/money/kills` stops a program before every write and takes hours; `tests/money/real` needs internet and `MOLLIE_TEST_KEY`, and fails without it. For a part: `bun run test:money tests/money/<name>` |
+| `bun run test:e2e`                    | The browser. Starts the shop and the pretend Mollie and Telegram when they do not run yet                                                                                                                                                |
+| `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js`, `bun tests/load/check-after.ts` and `bun tests/load/fill-stock.ts away`                                               |
 
 The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bunx --bun --no-install playwright install chromium`.
 

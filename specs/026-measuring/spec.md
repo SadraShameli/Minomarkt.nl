@@ -8,14 +8,14 @@ For the owner: Google Analytics keeps getting the same events as now, with the s
 
 ## What runs when
 
-| Kind | Service | Before a choice | Refused | Yes |
-| --- | --- | --- | --- | --- |
-| Functional | Shop, Google sign-in, Mollie | Runs | Runs | Runs. Mollie's card fields load only when the customer chooses the card |
-| Statistics | Google Analytics, order origin | Runs | Stops at once, cookies removed | Runs |
-| Statistics | Microsoft Clarity, Algolia clicks | Off | Off, cookies removed | Starts at once |
-| Marketing | Google Maps | Off, opens with its own button | Same | Opens by itself |
-| Marketing | Google customer reviews | Off | Off | Asks after an order |
-| Marketing | Measuring of ads bought at Google | Off, no service exists yet | Off | The three signals for ads go on; nothing listens to them until the owner adds a tag |
+| Kind       | Service                           | Before a choice                | Refused                        | Yes                                                                                 |
+| ---------- | --------------------------------- | ------------------------------ | ------------------------------ | ----------------------------------------------------------------------------------- |
+| Functional | Shop, Google sign-in, Mollie      | Runs                           | Runs                           | Runs. Mollie's card fields load only when the customer chooses the card             |
+| Statistics | Google Analytics, order origin    | Runs                           | Stops at once, cookies removed | Runs                                                                                |
+| Statistics | Microsoft Clarity, Algolia clicks | Off                            | Off, cookies removed           | Starts at once                                                                      |
+| Marketing  | Google Maps                       | Off, opens with its own button | Same                           | Opens by itself                                                                     |
+| Marketing  | Google customer reviews           | Off                            | Off                            | Asks after an order                                                                 |
+| Marketing  | Measuring of ads bought at Google | Off, no service exists yet     | Off                            | The three signals for ads go on; nothing listens to them until the owner adds a tag |
 
 ## Scenarios
 
@@ -94,11 +94,11 @@ The share of visitors who place an order is the number of different orders in `o
 3. `tag-manager.tsx` adds Tag Manager after the page works, only when all of these hold: this is the live shop (`mayLeave`, P01), the address is not private, and statistics or marketing may run.
 4. With a saved yes to statistics: `dataLayer.push({ event: "cmplz_event_statistics" })`, once per load. The live container starts Clarity on exactly this name, so it stays.
 
-| Signal | Value |
-| --- | --- |
-| `analytics_storage` | Granted until refused |
+| Signal                                                                        | Value                                 |
+| ----------------------------------------------------------------------------- | ------------------------------------- |
+| `analytics_storage`                                                           | Granted until refused                 |
 | `ad_storage`, `ad_user_data`, `ad_personalization`, `personalization_storage` | Granted only after a yes to marketing |
-| `functionality_storage`, `security_storage` | Granted |
+| `functionality_storage`, `security_storage`                                   | Granted                               |
 
 An ad tag can be added in Tag Manager and follows the three signals for ads (C28). Google Analytics gets no link with Google Ads; `docs/measuring.md` says so.
 
@@ -106,22 +106,22 @@ An ad tag can be added in Tag Manager and follows the three signals for ads (C28
 
 The live container makes these itself from links and scrolling. The site keeps what it looks at: real links with `tel:`, `mailto:`, WhatsApp and Google Maps addresses, and pages that scroll as a whole.
 
-| Event | Moment | Details | Consent |
-| --- | --- | --- | --- |
-| `contact_click` | A link to phone, email, WhatsApp or directions is followed | `contact_method` | Google Analytics may run |
-| `scroll_depth` | 25, 50, 75 and 100 percent of a page | `percent_scrolled` | Same |
+| Event           | Moment                                                     | Details            | Consent                  |
+| --------------- | ---------------------------------------------------------- | ------------------ | ------------------------ |
+| `contact_click` | A link to phone, email, WhatsApp or directions is followed | `contact_method`   | Google Analytics may run |
+| `scroll_depth`  | 25, 50, 75 and 100 percent of a page                       | `percent_scrolled` | Same                     |
 
 The container is not changed by this part. `docs/measuring.md` lists what it must hold, the wanted settings of Google Analytics, and what waits for the owner's word. If a test shows that scrolling is not counted again on a page that opened without a full load, that is one setting in the container.
 
 ## Own code, and why
 
-| Own code | Reason |
-| --- | --- |
-| `early.ts`, the script before Tag Manager | Must run before React and before Tag Manager. No package reads our cookie at that moment |
-| `events.ts` with one function per event | The names and details are this shop's |
-| `private-address.ts` | Which addresses are private is this shop's |
-| `page-views.ts` | Filters change the address without being a page. Google's tag counts each change of address |
-| `order-origin.ts` | `sourcebuster` had its last release in 2016. What remains is one cookie and one table |
-| Provider `google-analytics` | Medusa has none |
-| Place of the notice (`use-place.ts`) | The library's own notice is not used, and shadcn has no part that avoids our buttons and order bar |
-| Pin and colours of the map | The shop's own design |
+| Own code                                  | Reason                                                                                             |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `early.ts`, the script before Tag Manager | Must run before React and before Tag Manager. No package reads our cookie at that moment           |
+| `events.ts` with one function per event   | The names and details are this shop's                                                              |
+| `private-address.ts`                      | Which addresses are private is this shop's                                                         |
+| `page-views.ts`                           | Filters change the address without being a page. Google's tag counts each change of address        |
+| `order-origin.ts`                         | `sourcebuster` had its last release in 2016. What remains is one cookie and one table              |
+| Provider `google-analytics`               | Medusa has none                                                                                    |
+| Place of the notice (`use-place.ts`)      | The library's own notice is not used, and shadcn has no part that avoids our buttons and order bar |
+| Pin and colours of the map                | The shop's own design                                                                              |

@@ -25,8 +25,9 @@ async function makeReview(): Promise<InventedReview> {
     const key = randomUUID();
     const review = { id: `review_${key}`, text: `Verzonnen ${key}` };
     await inDatabase(async (sql) => {
-        const [row] =
-            await sql<unknown[]>`select "product_id" from "dish_details" limit 1`;
+        const [row] = await sql<
+            unknown[]
+        >`select "product_id" from "dish_details" limit 1`;
         const dish = Dish.parse(row);
         await sql`insert into "review" ("id", "dish_id", "name", "stars", "text", "state", "received_at") values (${review.id}, ${dish.product_id}, 'Verzonnen Gast', 2, ${review.text}, ${ReviewState.Waiting}, '2000-01-01')`;
     });
@@ -35,8 +36,9 @@ async function makeReview(): Promise<InventedReview> {
 
 function stateOf({ id }: InventedReview): Promise<string> {
     return inDatabase(async (sql) => {
-        const [row] =
-            await sql<unknown[]>`select "state" from "review" where "id" = ${id}`;
+        const [row] = await sql<
+            unknown[]
+        >`select "state" from "review" where "id" = ${id}`;
         return Review.parse(row).state;
     });
 }

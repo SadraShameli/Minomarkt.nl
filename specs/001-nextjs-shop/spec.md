@@ -14,17 +14,17 @@ The current shop is replaced by a new one that does everything customers and sta
 
 The owner chose these, so the plan does not reopen them.
 
-| System | Job |
-| --- | --- |
-| Next.js with Tailwind and shadcn | Everything customers see |
-| Medusa | Dishes, prices, stock, carts, customers, orders, payments, refunds, VAT and coupons, with its admin |
-| Payload | Pages, articles, questions, photos and menus |
-| Mollie | Taking and refunding online payments |
-| Dokploy | Hosting |
+| System                           | Job                                                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Next.js with Tailwind and shadcn | Everything customers see                                                                            |
+| Medusa                           | Dishes, prices, stock, carts, customers, orders, payments, refunds, VAT and coupons, with its admin |
+| Payload                          | Pages, articles, questions, photos and menus                                                        |
+| Mollie                           | Taking and refunding online payments                                                                |
+| Dokploy                          | Hosting                                                                                             |
 
 **Hard rule from the owner: use as many of Medusa's own features as possible, and build ourselves only what is absolutely needed.** For every part the order is: a feature of Medusa, then of Payload, Next.js, PostgreSQL or the browser; an official plugin or guide; an extension of one of these; an established and widely used library; own code. Each piece of own code needs a written reason why the others do not work: "Own code, and why" in the spec of its part. Medusa's paid Enterprise parts are not used.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Order and pay for pickup (Priority: P1)
 
@@ -182,7 +182,7 @@ A visitor asks for catering, sends a question or signs up for the newsletter. St
 - Many people order in the same minute at dinner time: nobody gets a database error.
 - A customer asks to delete their data: account data goes, and what the tax law requires stays without being used for anything else.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -316,7 +316,7 @@ A visitor asks for catering, sends a question or signs up for the newsletter. St
 - **Form request**: a catering, contact or newsletter request and its handling.
 - **Page, article and photo**: content the owner manages.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

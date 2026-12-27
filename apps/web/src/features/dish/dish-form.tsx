@@ -7,9 +7,9 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartLine } from '@minomarkt/shared/shapes/cart';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import {
-    type SubmitEvent,
     type ReactNode,
     type RefObject,
+    type SubmitEvent,
     useEffect,
     useLayoutEffect,
     useRef,

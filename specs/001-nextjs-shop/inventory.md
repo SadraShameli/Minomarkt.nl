@@ -8,27 +8,27 @@ What exists today and must exist in the new shop. The first four lists were read
 
 A function that is not used today is still built (C1). This list says with which value the new shop starts.
 
-| Subject | Live value |
-| --- | --- |
-| Paying | iDEAL (Wero) and card through Mollie, and cash at pickup. Bancontact is ticked in our own settings but not active at Mollie's plugin; Apple Pay and PayPal are off |
-| Mollie | Payments only, no older `ord_` orders. No order was waiting for payment when it was read |
-| Pickup | Every day 12:00 to 21:00, times of 15 minutes, 5 orders per time, 30 minutes to prepare, 7 days ahead, unpaid orders hold their time for 15 minutes, no exception days |
-| Shop and parcels | 09:00 to 19:00, Sunday from 10:00 |
-| Order limits | 100 items, 20 of one dish, 50 kg. No dish has a weight, so the last one never counts today |
-| VAT | Prices include VAT. All dishes are at 9%; the 21% rate exists and no dish uses it. Rounded per line |
-| Coupons | One live coupon: 10%, from €15, once per person, not together with another coupon. It is the welcome offer. Coupons count one after the other ("sequential" is on) |
-| Points | 1 point per euro, rounded down, €0.05 per point, from 50 points, no maximum, never expire, taken back after a cancel |
-| Packages | 12, all with a percentage off |
-| Dishes | 115, all simple. No stock numbers, offers, preorders or own texts in use |
-| Choice groups | 18, on 89 dishes: 15 with one answer, 3 with several; minimum 0 or 1; maximum 1, 2, 3, 32 or none. None has a condition. One dish has an own price for a choice |
-| Deposit | Off |
-| Reviews | Everyone, approved by hand; request 12 hours after pickup, at most once in 30 days |
-| Pages | 15: Home, Eten bestellen, Menu, Menu TV, Winkel, Catering, Over ons, Contact, Kennisbank, Welkom, Winkelmandje, Afrekenen, Account, Privacybeleid, Cookiebeleid. Plus 12 packages, 8 articles, 4 questions, 6 quotes, 3 logos, 6 menu designs, 19 dish categories, 14 allergens, 98 ingredients, 2 diets, 22 redirects |
-| Photos | 367 files; the upload folder is 609 MB |
-| Passwords | All of the current WordPress kind (`$wp`) |
-| Staff | One role in WordPress. In Telegram three people, each in an own chat, with new, preparing, ready, cancelled and picked up as events, and all three forms |
-| Printing | No station is paired; receipts wait in the queue |
-| Newsletter, search, Google menu, error reports | On |
+| Subject                                        | Live value                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paying                                         | iDEAL (Wero) and card through Mollie, and cash at pickup. Bancontact is ticked in our own settings but not active at Mollie's plugin; Apple Pay and PayPal are off                                                                                                                                                     |
+| Mollie                                         | Payments only, no older `ord_` orders. No order was waiting for payment when it was read                                                                                                                                                                                                                               |
+| Pickup                                         | Every day 12:00 to 21:00, times of 15 minutes, 5 orders per time, 30 minutes to prepare, 7 days ahead, unpaid orders hold their time for 15 minutes, no exception days                                                                                                                                                 |
+| Shop and parcels                               | 09:00 to 19:00, Sunday from 10:00                                                                                                                                                                                                                                                                                      |
+| Order limits                                   | 100 items, 20 of one dish, 50 kg. No dish has a weight, so the last one never counts today                                                                                                                                                                                                                             |
+| VAT                                            | Prices include VAT. All dishes are at 9%; the 21% rate exists and no dish uses it. Rounded per line                                                                                                                                                                                                                    |
+| Coupons                                        | One live coupon: 10%, from €15, once per person, not together with another coupon. It is the welcome offer. Coupons count one after the other ("sequential" is on)                                                                                                                                                     |
+| Points                                         | 1 point per euro, rounded down, €0.05 per point, from 50 points, no maximum, never expire, taken back after a cancel                                                                                                                                                                                                   |
+| Packages                                       | 12, all with a percentage off                                                                                                                                                                                                                                                                                          |
+| Dishes                                         | 115, all simple. No stock numbers, offers, preorders or own texts in use                                                                                                                                                                                                                                               |
+| Choice groups                                  | 18, on 89 dishes: 15 with one answer, 3 with several; minimum 0 or 1; maximum 1, 2, 3, 32 or none. None has a condition. One dish has an own price for a choice                                                                                                                                                        |
+| Deposit                                        | Off                                                                                                                                                                                                                                                                                                                    |
+| Reviews                                        | Everyone, approved by hand; request 12 hours after pickup, at most once in 30 days                                                                                                                                                                                                                                     |
+| Pages                                          | 15: Home, Eten bestellen, Menu, Menu TV, Winkel, Catering, Over ons, Contact, Kennisbank, Welkom, Winkelmandje, Afrekenen, Account, Privacybeleid, Cookiebeleid. Plus 12 packages, 8 articles, 4 questions, 6 quotes, 3 logos, 6 menu designs, 19 dish categories, 14 allergens, 98 ingredients, 2 diets, 22 redirects |
+| Photos                                         | 367 files; the upload folder is 609 MB                                                                                                                                                                                                                                                                                 |
+| Passwords                                      | All of the current WordPress kind (`$wp`)                                                                                                                                                                                                                                                                              |
+| Staff                                          | One role in WordPress. In Telegram three people, each in an own chat, with new, preparing, ready, cancelled and picked up as events, and all three forms                                                                                                                                                               |
+| Printing                                       | No station is paired; receipts wait in the queue                                                                                                                                                                                                                                                                       |
+| Newsletter, search, Google menu, error reports | On                                                                                                                                                                                                                                                                                                                     |
 
 **Mails that are on:** to the shop: new, cancelled and failed order, payment method switched on; and, read on 26 December 2026, low stock (from 2 left), sold out, sold below stock, new review and review to approve. To customers: pickup confirmation, reminder, ready, cancelled, failed order, on hold, refunded, note, new account, new password, confirm email address, review request. **Off:** the shop system's own "received", "completed", "cancelled", "order details" and till receipts, order withdrawal, shipping, stock alerts.
 
@@ -46,83 +46,83 @@ A function that is not used today is still built (C1). This list says with which
 
 "Staff" means staff and owner. The first rows come from Telegram and count for the dashboard too. The rows from "Refund one dish" on, and the ones that say so, are for the dashboard only; Telegram keeps what it can do today. They come from the requirements or today's rights in WordPress. The three about several orders and a wrong step, and the one about a guest's order, were added on 26 December 2026: today's order screens in WordPress can do them.
 
-| Action | Role | Asks to confirm | Touches personal data |
-| --- | --- | --- | --- |
-| Switch a dish or choice on or off | Staff | No | No |
-| Empty the caches | Owner | Yes | No |
-| Refresh the Telegram command list | Owner | No | No |
-| Refresh the Telegram connection | Owner | No | No |
-| Make a coupon | Owner | Yes | No |
-| Switch off a coupon | Owner | Yes | No |
-| Change a form request | Owner | Yes | Yes |
-| Correct points | Owner | Yes | Yes |
-| Cancel an order, with refund | Staff | Yes | Yes |
-| Delay an order by 15 minutes | Staff | No | No |
-| Add an order note | Staff | No | Yes |
-| Change the order status | Staff | No | No |
-| Mark several orders picked up | Staff | Yes | No |
-| Change the status of several orders at once: preparing, ready or not picked up | Staff, in the dashboard only | Yes | No |
-| Cancel several orders at once, with refund | Staff, in the dashboard only | Yes, with the number and the total that goes back | Yes |
-| Put a wrong step right | Owner, in the dashboard only | Yes, with a reason | Yes |
-| Close a pickup day | Owner | Yes | Yes |
-| Reopen a pickup day | Owner | Yes | No |
-| Move an order to another time | Owner | Yes | No |
-| Print a receipt again | Staff | No | No |
-| Download a receipt | Staff | No | Yes |
-| Download sales figures | Staff | No | No |
-| See sales over a chosen period | Owner | No | No |
-| Refund one dish or an amount | Owner, in the dashboard only | Yes | Yes |
-| Enter or change an order by hand | Owner, in the dashboard only | Yes | Yes |
-| Download the tax report | Owner, in the dashboard only | No | No |
-| Find or download the data of a customer or guest | Staff | No | Yes |
-| Erase the data of a customer or guest | Staff | Yes | Yes |
-| Stop or restart online ordering | Owner | Yes | No |
-| Send an order mail again, or a note to the customer | Staff | No | Yes |
-| Approve or answer a review | Owner | No | Yes |
-| Correct an account or send a password link | Owner | Yes | Yes |
-| Put a guest's order on an account | Owner, in the dashboard only | Yes, with the points that come along | Yes |
-| Set stock numbers, or change a choice for one dish | Owner | No | No |
-| Pair or withdraw a printer station | Owner | Yes | No |
-| Release, retry or cancel a print job | Staff | Only when uncertain | No |
-| Add, change or remove staff | Owner | Yes | Yes |
+| Action                                                                         | Role                         | Asks to confirm                                   | Touches personal data |
+| ------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------- | --------------------- |
+| Switch a dish or choice on or off                                              | Staff                        | No                                                | No                    |
+| Empty the caches                                                               | Owner                        | Yes                                               | No                    |
+| Refresh the Telegram command list                                              | Owner                        | No                                                | No                    |
+| Refresh the Telegram connection                                                | Owner                        | No                                                | No                    |
+| Make a coupon                                                                  | Owner                        | Yes                                               | No                    |
+| Switch off a coupon                                                            | Owner                        | Yes                                               | No                    |
+| Change a form request                                                          | Owner                        | Yes                                               | Yes                   |
+| Correct points                                                                 | Owner                        | Yes                                               | Yes                   |
+| Cancel an order, with refund                                                   | Staff                        | Yes                                               | Yes                   |
+| Delay an order by 15 minutes                                                   | Staff                        | No                                                | No                    |
+| Add an order note                                                              | Staff                        | No                                                | Yes                   |
+| Change the order status                                                        | Staff                        | No                                                | No                    |
+| Mark several orders picked up                                                  | Staff                        | Yes                                               | No                    |
+| Change the status of several orders at once: preparing, ready or not picked up | Staff, in the dashboard only | Yes                                               | No                    |
+| Cancel several orders at once, with refund                                     | Staff, in the dashboard only | Yes, with the number and the total that goes back | Yes                   |
+| Put a wrong step right                                                         | Owner, in the dashboard only | Yes, with a reason                                | Yes                   |
+| Close a pickup day                                                             | Owner                        | Yes                                               | Yes                   |
+| Reopen a pickup day                                                            | Owner                        | Yes                                               | No                    |
+| Move an order to another time                                                  | Owner                        | Yes                                               | No                    |
+| Print a receipt again                                                          | Staff                        | No                                                | No                    |
+| Download a receipt                                                             | Staff                        | No                                                | Yes                   |
+| Download sales figures                                                         | Staff                        | No                                                | No                    |
+| See sales over a chosen period                                                 | Owner                        | No                                                | No                    |
+| Refund one dish or an amount                                                   | Owner, in the dashboard only | Yes                                               | Yes                   |
+| Enter or change an order by hand                                               | Owner, in the dashboard only | Yes                                               | Yes                   |
+| Download the tax report                                                        | Owner, in the dashboard only | No                                                | No                    |
+| Find or download the data of a customer or guest                               | Staff                        | No                                                | Yes                   |
+| Erase the data of a customer or guest                                          | Staff                        | Yes                                               | Yes                   |
+| Stop or restart online ordering                                                | Owner                        | Yes                                               | No                    |
+| Send an order mail again, or a note to the customer                            | Staff                        | No                                                | Yes                   |
+| Approve or answer a review                                                     | Owner                        | No                                                | Yes                   |
+| Correct an account or send a password link                                     | Owner                        | Yes                                               | Yes                   |
+| Put a guest's order on an account                                              | Owner, in the dashboard only | Yes, with the points that come along              | Yes                   |
+| Set stock numbers, or change a choice for one dish                             | Owner                        | No                                                | No                    |
+| Pair or withdraw a printer station                                             | Owner                        | Yes                                               | No                    |
+| Release, retry or cancel a print job                                           | Staff                        | Only when uncertain                               | No                    |
+| Add, change or remove staff                                                    | Owner                        | Yes                                               | Yes                   |
 
 ## Telegram commands
 
-| Command | What it does | Role |
-| --- | --- | --- |
-| `/menu` | Open het hoofdmenu van de Mino-bot. | Staff |
-| `/vandaag` | Bekijk de bestellingen die vandaag worden afgehaald. | Staff |
-| `/open` | Bekijk bestellingen die nog niet zijn afgehandeld. | Staff |
-| `/bestelling` | Kies een bestelling uit de lijst of open die met het bestelnummer. | Staff |
-| `/zoek` | Bekijk recente bestellingen of zoek op nummer, naam, telefoonnummer of product. | Staff |
-| `/notitie` | Voeg een interne notitie toe aan een bestelling. | Staff |
-| `/notities` | Kies een bestelling om de notities te lezen of stuur een bestelnummer mee. | Staff |
-| `/opgehaald` | Selecteer de bestellingen die je hebt meegegeven en bevestig je selectie. | Staff |
-| `/voorraad` | Bekijk welke producten en opties uitstaan op de website. | Staff |
-| `/uit` | Zoek een product of optie om het uit te zetten op de website. | Staff |
-| `/aan` | Zoek een product of optie om het op de website weer aan te zetten. | Staff |
-| `/ochtend` | Bekijk de planning van vandaag en wat uitstaat op de website. | Staff |
-| `/avond` | Bekijk de omzet en afhandeling van de bestellingen van vandaag. | Staff |
-| `/cijfers` | Bekijk omzet en bestelcijfers over de beschikbare periodes. | Staff |
-| `/analyse` | Bekijk bestellingen, websitebezoek, Google zoeken en het bedrijfsprofiel per dag, week of maand. | Owner |
-| `/afhalen` | Bekijk afhaaltijden, vrije plaatsen en geplande sluitingen. | Staff |
-| `/beheer` | Open het beheermenu voor de eigenaar. | Owner |
-| `/sluiten` | Sluit afhalen op een gekozen datum. Je kunt een reden invullen. | Owner |
-| `/cache` | Leeg de caches van de website na bevestiging. | Owner |
-| `/webhook` | Vernieuw de botverbinding en de lijst met opdrachten. | Owner |
-| `/klant` | Blader door klantaccounts of zoek een klant en bekijk het saldo van Mino Punten. | Staff |
-| `/punten` | Voeg Mino Punten toe aan een klant of trek punten af. | Owner |
-| `/coupon` | Bekijk recente kortingscodes of maak een nieuwe code aan. | Owner |
-| `/verzet` | Verplaats het afhaalmoment van een bestelling naar een andere dag of tijd. | Owner |
-| `/printer` | Bekijk de wachtrij of stuur een bon opnieuw naar de printer. | Staff |
-| `/formulieren` | Lees inzendingen en wissel tussen inbox, spam en prullenbak. | Staff |
-| `/preorders` | Bekijk per voorbestelproduct de afhaaldatum, besteldeadline en voorraad. | Staff |
-| `/statiegeld` | Bekijk statiegeld per product of filter op productcategorie. | Staff |
-| `/reviews` | Bekijk beoordelingsverzoeken en beoordelingen die op controle wachten. | Staff |
-| `/puntenstats` | Bekijk hoeveel punten klanten sparen, inwisselen en nog hebben. | Owner |
-| `/wie` | Bekijk wie toegang heeft tot de bot en welke rol iedereen heeft. | Owner |
-| `/log` | Bekijk recente beheeracties en filter eventueel op hun uitkomst. | Owner |
-| `/hulp` | Bekijk welke opdrachten je kunt gebruiken en wat ze doen. | Staff |
+| Command        | What it does                                                                                     | Role  |
+| -------------- | ------------------------------------------------------------------------------------------------ | ----- |
+| `/menu`        | Open het hoofdmenu van de Mino-bot.                                                              | Staff |
+| `/vandaag`     | Bekijk de bestellingen die vandaag worden afgehaald.                                             | Staff |
+| `/open`        | Bekijk bestellingen die nog niet zijn afgehandeld.                                               | Staff |
+| `/bestelling`  | Kies een bestelling uit de lijst of open die met het bestelnummer.                               | Staff |
+| `/zoek`        | Bekijk recente bestellingen of zoek op nummer, naam, telefoonnummer of product.                  | Staff |
+| `/notitie`     | Voeg een interne notitie toe aan een bestelling.                                                 | Staff |
+| `/notities`    | Kies een bestelling om de notities te lezen of stuur een bestelnummer mee.                       | Staff |
+| `/opgehaald`   | Selecteer de bestellingen die je hebt meegegeven en bevestig je selectie.                        | Staff |
+| `/voorraad`    | Bekijk welke producten en opties uitstaan op de website.                                         | Staff |
+| `/uit`         | Zoek een product of optie om het uit te zetten op de website.                                    | Staff |
+| `/aan`         | Zoek een product of optie om het op de website weer aan te zetten.                               | Staff |
+| `/ochtend`     | Bekijk de planning van vandaag en wat uitstaat op de website.                                    | Staff |
+| `/avond`       | Bekijk de omzet en afhandeling van de bestellingen van vandaag.                                  | Staff |
+| `/cijfers`     | Bekijk omzet en bestelcijfers over de beschikbare periodes.                                      | Staff |
+| `/analyse`     | Bekijk bestellingen, websitebezoek, Google zoeken en het bedrijfsprofiel per dag, week of maand. | Owner |
+| `/afhalen`     | Bekijk afhaaltijden, vrije plaatsen en geplande sluitingen.                                      | Staff |
+| `/beheer`      | Open het beheermenu voor de eigenaar.                                                            | Owner |
+| `/sluiten`     | Sluit afhalen op een gekozen datum. Je kunt een reden invullen.                                  | Owner |
+| `/cache`       | Leeg de caches van de website na bevestiging.                                                    | Owner |
+| `/webhook`     | Vernieuw de botverbinding en de lijst met opdrachten.                                            | Owner |
+| `/klant`       | Blader door klantaccounts of zoek een klant en bekijk het saldo van Mino Punten.                 | Staff |
+| `/punten`      | Voeg Mino Punten toe aan een klant of trek punten af.                                            | Owner |
+| `/coupon`      | Bekijk recente kortingscodes of maak een nieuwe code aan.                                        | Owner |
+| `/verzet`      | Verplaats het afhaalmoment van een bestelling naar een andere dag of tijd.                       | Owner |
+| `/printer`     | Bekijk de wachtrij of stuur een bon opnieuw naar de printer.                                     | Staff |
+| `/formulieren` | Lees inzendingen en wissel tussen inbox, spam en prullenbak.                                     | Staff |
+| `/preorders`   | Bekijk per voorbestelproduct de afhaaldatum, besteldeadline en voorraad.                         | Staff |
+| `/statiegeld`  | Bekijk statiegeld per product of filter op productcategorie.                                     | Staff |
+| `/reviews`     | Bekijk beoordelingsverzoeken en beoordelingen die op controle wachten.                           | Staff |
+| `/puntenstats` | Bekijk hoeveel punten klanten sparen, inwisselen en nog hebben.                                  | Owner |
+| `/wie`         | Bekijk wie toegang heeft tot de bot en welke rol iedereen heeft.                                 | Owner |
+| `/log`         | Bekijk recente beheeracties en filter eventueel op hun uitkomst.                                 | Owner |
+| `/hulp`        | Bekijk welke opdrachten je kunt gebruiken en wat ze doen.                                        | Staff |
 
 ## Settings the owner can change
 
@@ -149,26 +149,26 @@ Fields that were filled in by hand inside the plugin Google for WooCommerce, and
 
 ## Background work
 
-| Job | When |
-| --- | --- |
-| Alert 60 minutes before pickup, and when an order is overdue | Every 2 minutes |
-| Pickup reminder to the customer, 4 hours before, for orders placed at least 6 hours ahead | Every 5 minutes |
-| Newsletter signups that still have to be sent on | Every 5 minutes |
-| Check of the stock of choices | Every 5 minutes |
-| Smaller copies of new photos | Every 5 minutes |
-| Google menu | Every hour |
-| Points expiry | 03:00 |
-| Best-seller order in search, over 90 days | 04:00 |
-| Search refresh | 05:00 |
-| Morning report | 09:00 |
-| Review requests | 11:00 |
-| Evening report | 21:00 |
-| Google figures to the owners, after the morning report: yesterday every day, the past week on Thursday, the past month on the 4th | 09:00 |
-| Brevo contact updated after a pickup, with consent | After each pickup |
-| Dishes to Merchant Center | When a dish changes |
-| Unpaid orders get "payment expired" when the hold ends, with the mail "Geannuleerd, niet betaald", and are cancelled after their pickup time | Every few minutes |
-| Start and end of offer prices | On their date |
-| Clean-up of old measurements, and of the search log after 90 days | 04:00 |
+| Job                                                                                                                                          | When                |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Alert 60 minutes before pickup, and when an order is overdue                                                                                 | Every 2 minutes     |
+| Pickup reminder to the customer, 4 hours before, for orders placed at least 6 hours ahead                                                    | Every 5 minutes     |
+| Newsletter signups that still have to be sent on                                                                                             | Every 5 minutes     |
+| Check of the stock of choices                                                                                                                | Every 5 minutes     |
+| Smaller copies of new photos                                                                                                                 | Every 5 minutes     |
+| Google menu                                                                                                                                  | Every hour          |
+| Points expiry                                                                                                                                | 03:00               |
+| Best-seller order in search, over 90 days                                                                                                    | 04:00               |
+| Search refresh                                                                                                                               | 05:00               |
+| Morning report                                                                                                                               | 09:00               |
+| Review requests                                                                                                                              | 11:00               |
+| Evening report                                                                                                                               | 21:00               |
+| Google figures to the owners, after the morning report: yesterday every day, the past week on Thursday, the past month on the 4th            | 09:00               |
+| Brevo contact updated after a pickup, with consent                                                                                           | After each pickup   |
+| Dishes to Merchant Center                                                                                                                    | When a dish changes |
+| Unpaid orders get "payment expired" when the hold ends, with the mail "Geannuleerd, niet betaald", and are cancelled after their pickup time | Every few minutes   |
+| Start and end of offer prices                                                                                                                | On their date       |
+| Clean-up of old measurements, and of the search log after 90 days                                                                            | 04:00               |
 
 A daily job that was missed may still run within one hour, except on the day of the switch (switch-plan.md).
 
@@ -320,12 +320,12 @@ Every block with the fields the owner fills in (26). Every block also has an Anc
 
 ## Cookies and services
 
-| Kind | Services | Starts |
-| --- | --- | --- |
-| Functional | Shop, sign-in, page cache, Google sign-in, Mollie | Always |
-| Statistics | Google Analytics, order origin | Runs until refused |
-| Statistics | Microsoft Clarity, Algolia clicks | After a yes |
-| Marketing | Google Maps (or with its own button), Google customer reviews | After a yes |
+| Kind       | Services                                                      | Starts             |
+| ---------- | ------------------------------------------------------------- | ------------------ |
+| Functional | Shop, sign-in, page cache, Google sign-in, Mollie             | Always             |
+| Statistics | Google Analytics, order origin                                | Runs until refused |
+| Statistics | Microsoft Clarity, Algolia clicks                             | After a yes        |
+| Marketing  | Google Maps (or with its own button), Google customer reviews | After a yes        |
 
 The WPMU DEV page counter stops with WordPress; Google Analytics counts the same visits (C31).
 
@@ -342,55 +342,55 @@ Each service has its own list of cookies with a purpose and period, which the co
 
 The names are the ones in the code. The last column is what happens when the counter itself does not work.
 
-| What | Limit | Without counter |
-| --- | --- | --- |
-| Ajax nonce | 120 in 10 minutes | Let through |
-| Ajax bundle | 60 in 10 minutes | Let through |
-| Ajax coupon | 30 in 10 minutes | Let through |
-| Ajax cart | 300 in 10 minutes | Let through |
-| Checkout submit | 5 in 30 minutes | Let through |
-| Product review | 5 in 1 hour | Let through |
-| Site form | 5 in 15 minutes | Let through |
-| Form start | 120 in 10 minutes | Let through |
-| Form mail total | 30 in 1 day | Refuse |
-| Doubtful form mail | 10 in 1 day | Refuse |
-| Doubtful newsletter entry | 20 in 1 day | Let through |
-| Form receipt | 1 in 1 day | Refuse |
-| Login ip | 20 in 15 minutes | Refuse |
-| Login user | 5 in 15 minutes | Refuse |
-| Lost password ip | 5 in 1 hour | Refuse |
-| Lost password identifier | 5 in 1 hour | Refuse |
-| Register ip | 10 in 1 hour | Refuse |
-| Google sign in ip | 20 in 15 minutes | Refuse |
-| Reorder | 30 in 1 hour | Let through |
-| Reorder click | 1 in 10 seconds | Let through |
-| Magic link ip | 10 in 1 hour | Refuse |
-| Magic link email | 5 in 1 hour | Refuse |
-| Email change | 5 in 1 day | Refuse |
-| Magic link ip day | 10 in 1 day | Refuse |
-| Account mail total | 30 in 1 day | Refuse |
-| Staff password mail | 5 in 1 day | Refuse |
-| Chat webhook volume | 120 in 1 minute | Let through |
-| Chat webhook auth fail | 10 in 5 minutes | Refuse |
-| Product options | 300 in 1 hour | Let through |
-| Postcode | 30 in 1 hour | Let through |
-| Newsletter webhook | 60 in 1 minute | Let through |
-| Newsletter invite | 3 in 1 day | Refuse |
-| Newsletter invite total | 100 in 1 day | Refuse |
-| Pickup slots | 120 in 1 hour | Let through |
-| Admin interaction | 10 in 1 minute | Refuse |
-| Admin personal data | 20 in 1 minute | Refuse |
-| Measuring refusal | 30 in 1 hour | Let through |
-| Own search | 300 in 1 hour | Let through |
+| What                      | Limit             | Without counter |
+| ------------------------- | ----------------- | --------------- |
+| Ajax nonce                | 120 in 10 minutes | Let through     |
+| Ajax bundle               | 60 in 10 minutes  | Let through     |
+| Ajax coupon               | 30 in 10 minutes  | Let through     |
+| Ajax cart                 | 300 in 10 minutes | Let through     |
+| Checkout submit           | 5 in 30 minutes   | Let through     |
+| Product review            | 5 in 1 hour       | Let through     |
+| Site form                 | 5 in 15 minutes   | Let through     |
+| Form start                | 120 in 10 minutes | Let through     |
+| Form mail total           | 30 in 1 day       | Refuse          |
+| Doubtful form mail        | 10 in 1 day       | Refuse          |
+| Doubtful newsletter entry | 20 in 1 day       | Let through     |
+| Form receipt              | 1 in 1 day        | Refuse          |
+| Login ip                  | 20 in 15 minutes  | Refuse          |
+| Login user                | 5 in 15 minutes   | Refuse          |
+| Lost password ip          | 5 in 1 hour       | Refuse          |
+| Lost password identifier  | 5 in 1 hour       | Refuse          |
+| Register ip               | 10 in 1 hour      | Refuse          |
+| Google sign in ip         | 20 in 15 minutes  | Refuse          |
+| Reorder                   | 30 in 1 hour      | Let through     |
+| Reorder click             | 1 in 10 seconds   | Let through     |
+| Magic link ip             | 10 in 1 hour      | Refuse          |
+| Magic link email          | 5 in 1 hour       | Refuse          |
+| Email change              | 5 in 1 day        | Refuse          |
+| Magic link ip day         | 10 in 1 day       | Refuse          |
+| Account mail total        | 30 in 1 day       | Refuse          |
+| Staff password mail       | 5 in 1 day        | Refuse          |
+| Chat webhook volume       | 120 in 1 minute   | Let through     |
+| Chat webhook auth fail    | 10 in 5 minutes   | Refuse          |
+| Product options           | 300 in 1 hour     | Let through     |
+| Postcode                  | 30 in 1 hour      | Let through     |
+| Newsletter webhook        | 60 in 1 minute    | Let through     |
+| Newsletter invite         | 3 in 1 day        | Refuse          |
+| Newsletter invite total   | 100 in 1 day      | Refuse          |
+| Pickup slots              | 120 in 1 hour     | Let through     |
+| Admin interaction         | 10 in 1 minute    | Refuse          |
+| Admin personal data       | 20 in 1 minute    | Refuse          |
+| Measuring refusal         | 30 in 1 hour      | Let through     |
+| Own search                | 300 in 1 hour     | Let through     |
 
 **New in the new shop.** Today nothing limits these. The first two are added because one starts a browser on the server and the other can be guessed. The last two take the work of a busy evening out of "Admin interaction" and "Admin personal data", which today count only in Telegram: they only stop a program that runs wild:
 
-| New limit | Limit | Without counter |
-| --- | --- | --- |
-| Menu files | 120 in 10 minutes | Refuse |
-| Page password | 10 in 15 minutes | Refuse |
-| Counter work | 300 in 1 minute | Let through |
-| Counter view | 300 in 1 minute | Let through |
+| New limit     | Limit             | Without counter |
+| ------------- | ----------------- | --------------- |
+| Menu files    | 120 in 10 minutes | Refuse          |
+| Page password | 10 in 15 minutes  | Refuse          |
+| Counter work  | 300 in 1 minute   | Let through     |
+| Counter view  | 300 in 1 minute   | Let through     |
 
 A page that refreshes itself is not counted by "Admin personal data", so two open pages of the dashboard never block each other.
 

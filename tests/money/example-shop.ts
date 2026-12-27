@@ -4,19 +4,6 @@ import { addCoupon } from '@minomarkt/medusa/src/workflows/cart/add-coupon';
 import { addDish } from '@minomarkt/medusa/src/workflows/cart/add-dish';
 import { addPackage } from '@minomarkt/medusa/src/workflows/cart/add-package';
 import { setPoints } from '@minomarkt/medusa/src/workflows/cart/set-points';
-import type { DishOrder } from '@minomarkt/shared/shapes/cart';
-import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
-import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
-import type { Actor } from '@minomarkt/shared/shapes/staff';
-import { ChoiceKind, PriceRule } from '@minomarkt/shared/values/catalogue';
-import {
-    PointsExpiry,
-    VatClass,
-    WayToPay,
-} from '@minomarkt/shared/values/order';
-import { ActorKind, Channel } from '@minomarkt/shared/values/people';
-import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-
 import {
     CHOICE_GROUPS,
     CHOICES,
@@ -36,6 +23,19 @@ import {
     type ExamplePackage,
     Outcome,
 } from '@minomarkt/money/tests/carts/schema.ts';
+import type { DishOrder } from '@minomarkt/shared/shapes/cart';
+import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
+import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
+import type { Actor } from '@minomarkt/shared/shapes/staff';
+import { ChoiceKind, PriceRule } from '@minomarkt/shared/values/catalogue';
+import {
+    PointsExpiry,
+    VatClass,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
+import { ActorKind, Channel } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
 import type { MoneyShop, TestOrder } from './shop.ts';
 
 const ONE_HUNDRED = 100;

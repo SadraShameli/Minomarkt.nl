@@ -4,8 +4,7 @@ import type * as Measuring from '~/features/measuring';
 import { followSearchClicks } from '~/features/search/search-clicks';
 
 const { followAlgoliaMeasuring, insights, loaded } = vi.hoisted(() => ({
-    followAlgoliaMeasuring:
-        vi.fn<typeof Measuring.followAlgoliaMeasuring>(),
+    followAlgoliaMeasuring: vi.fn<typeof Measuring.followAlgoliaMeasuring>(),
     insights: vi.fn<(method: string, ...given: unknown[]) => void>(),
     loaded: vi.fn(),
 }));

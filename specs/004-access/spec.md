@@ -71,10 +71,10 @@ It is part of the foundation. The pages for settings, staff and the log are P28.
 
 ## Own code, and why
 
-| Own code | Reason |
-| --- | --- |
-| Roles, list of addresses, action log | Medusa's roles and audit log need the paid Enterprise licence |
-| `requireStaff` | Medusa keeps old sessions alive after a removal or change of role |
-| Confirmation that works once | Medusa has only a window in the browser; Telegram and a second press need a code on the server |
-| Table of limits | Which limit counts where is this shop's |
-| Store of settings | Medusa's store has only free `metadata`, without a schema, versions or encryption |
+| Own code                             | Reason                                                                                         |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Roles, list of addresses, action log | Medusa's roles and audit log need the paid Enterprise licence                                  |
+| `requireStaff`                       | Medusa keeps old sessions alive after a removal or change of role                              |
+| Confirmation that works once         | Medusa has only a window in the browser; Telegram and a second press need a code on the server |
+| Table of limits                      | Which limit counts where is this shop's                                                        |
+| Store of settings                    | Medusa's store has only free `metadata`, without a schema, versions or encryption              |

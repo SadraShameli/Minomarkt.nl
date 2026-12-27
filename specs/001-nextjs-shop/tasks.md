@@ -36,14 +36,14 @@ On the owner's word, on the Windows VPS, never on the server (C50, C54). In turn
 - [ ] The menu board `/menu-tv/`: swiping with a finger on an iPhone and an Android phone goes one screen at a time, and every text of all six designs can be read in dark.
 - [ ] On the server, with invented data: a first release from `test` to `live`, a version that does not start, a restore, a photo of 19 MB, the closed paths of the staff address.
 - [ ] With a screen reader:
-  - Names, roles and states are read out in Dutch and in a sensible order.
-  - A message is read out once when it comes, and does not take the focus.
-  - An opened panel, menu or window says its name, and the reader does not leave it for the page behind.
-  - A mistake in a form is read out together with its field.
-  - Every state that has a colour also has a mark or a word: chosen, off, sold out, mistake.
-  - Photos have a text that says what matters, and drawings are passed over.
-  - On a phone with the keyboard open, a field with a mistake stands between header, order bar and keyboard.
-  - Every row can be moved without dragging, also with the screen reader on.
+    - Names, roles and states are read out in Dutch and in a sensible order.
+    - A message is read out once when it comes, and does not take the focus.
+    - An opened panel, menu or window says its name, and the reader does not leave it for the page behind.
+    - A mistake in a form is read out together with its field.
+    - Every state that has a colour also has a mark or a word: chosen, off, sold out, mistake.
+    - Photos have a text that says what matters, and drawings are passed over.
+    - On a phone with the keyboard open, a field with a mistake stands between header, order bar and keyboard.
+    - Every row can be moved without dragging, also with the screen reader on.
 
 ## The data and the rehearsals
 

@@ -45,7 +45,9 @@ test('scenario 1: staff find a guest by a part of the phone number', async ({
     expect([page.url(), ...asked].join(' ')).not.toContain(digits);
     const views = await inDatabase(
         (sql) =>
-            sql<unknown[]>`select 1 from "action_log" where "person" = ${person.id} and "action" = ${StaffAction.PersonView} and "subject" = ${guest.order.orderId}`,
+            sql<
+                unknown[]
+            >`select 1 from "action_log" where "person" = ${person.id} and "action" = ${StaffAction.PersonView} and "subject" = ${guest.order.orderId}`,
     );
     expect(views.length).toBeGreaterThan(0);
 });

@@ -10,21 +10,21 @@ Customers notice this part only through its results: a message, money back, anot
 
 ## Screens
 
-| Screen | Where | Role |
-| --- | --- | --- |
-| Afhalen | Own page | Staff. The tab "Dagen" can be read by staff and changed by the owner |
-| Bestelling | Our sections on Medusa's own order page | Staff, with the owner's buttons only for the owner |
-| Bestellingen | Our list and search on the page "Bestellingen" of the dashboard, in the place of Medusa's own list | Staff |
-| Bestelling invoeren | Own page | Owner |
-| Bestelling wijzigen | Own page, opened from an order | Owner |
+| Screen              | Where                                                                                              | Role                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Afhalen             | Own page                                                                                           | Staff. The tab "Dagen" can be read by staff and changed by the owner |
+| Bestelling          | Our sections on Medusa's own order page                                                            | Staff, with the owner's buttons only for the owner                   |
+| Bestellingen        | Our list and search on the page "Bestellingen" of the dashboard, in the place of Medusa's own list | Staff                                                                |
+| Bestelling invoeren | Own page                                                                                           | Owner                                                                |
+| Bestelling wijzigen | Own page, opened from an order                                                                     | Owner                                                                |
 
 ### Afhalen
 
-| Tab | Shows |
-| --- | --- |
-| Vandaag | Number of orders, total, average, number per state, and the orders of today under their pickup time. A choice between "Openstaand", "Afgerond" and "Alles" |
+| Tab        | Shows                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vandaag    | Number of orders, total, average, number per state, and the orders of today under their pickup time. A choice between "Openstaand", "Afgerond" and "Alles"                                                                                                                                                                                                                                         |
 | Openstaand | All orders that are received, being prepared or ready, with their number and total value on top, in the groups of today: "Afhaaltijd verstreken, nog niet klaar", "Afhaaltijd verstreken, klaar en wacht op klant", "Vandaag", "Na vandaag", "Zonder afhaaltijd", "Eerder blijven staan". Filters: "Nu" (late, or pickup within two hours), "Later vandaag", "Toekomstig", "Zonder tijd", "Eerder" |
-| Dagen | Per day from today: hours, each time with "3 van de 5 plaatsen vrij" or "vol", closed days with reason and person, days with other hours, and the pickup settings to read |
+| Dagen      | Per day from today: hours, each time with "3 van de 5 plaatsen vrij" or "vol", closed days with reason and person, days with other hours, and the pickup settings to read                                                                                                                                                                                                                          |
 
 A card on this page holds: number, state, pickup time, name and phone, dishes with their choices, the customer's note in bold, amount, "Betaald via iDEAL" or "Nog te ontvangen €18,50", a mark when there is a staff note, and the buttons of the table below. It opens the order page. An order that is waiting for payment is not on the tabs, but the times it holds do count in "Dagen".
 
@@ -34,16 +34,16 @@ A card on this page holds: number, state, pickup time, name and phone, dishes wi
 
 Our sections, from top to bottom:
 
-| Section | Holds |
-| --- | --- |
-| Status | State, pickup time, the buttons below, and everything that needs attention: a payment that was not booked, a chargeback, a place above the limit, a refund that waits or failed, a shortage of points or stock |
-| Gerechten en bedragen | Each dish with number, choices and package as ordered; its allergens, of dish and choices together, or "niet gecontroleerd"; full price, package discount, coupon, points and net amount per line; deposit; total; VAT per rate; what was refunded per line. Below it the points of this order: spent, expected or earned, given back and taken off |
-| Betaling en terugbetalingen | Each payment at Mollie with number, way, amount, state and time; cash with person and time; each refund with amount, way, state, reason and person; chargebacks; the buttons for the owner |
-| Klant | Name, phone with "Kopieer" and a link to call, email, a link to the customer and to earlier orders with the same phone or email, name and phone of another collector on old orders, and where the order came from. "Bezwaar marketing", when the customer objected at the checkout. The allergens this customer avoids, in bold; they also stand above the dishes, and a dish on this order that holds one is marked. A guest has none, so nothing is shown |
-| Notities | The customer's note and all staff notes, with a field to add one |
-| Berichten | Section of P20 |
-| Bonnen | Section of P18 |
-| Geschiedenis | One list, newest first: states, moves, notes, changes, payments, refunds, chargebacks, points, use of a coupon, messages, prints and staff actions, each with time and person or "systeem" |
+| Section                     | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                      | State, pickup time, the buttons below, and everything that needs attention: a payment that was not booked, a chargeback, a place above the limit, a refund that waits or failed, a shortage of points or stock                                                                                                                                                                                                                                              |
+| Gerechten en bedragen       | Each dish with number, choices and package as ordered; its allergens, of dish and choices together, or "niet gecontroleerd"; full price, package discount, coupon, points and net amount per line; deposit; total; VAT per rate; what was refunded per line. Below it the points of this order: spent, expected or earned, given back and taken off                                                                                                         |
+| Betaling en terugbetalingen | Each payment at Mollie with number, way, amount, state and time; cash with person and time; each refund with amount, way, state, reason and person; chargebacks; the buttons for the owner                                                                                                                                                                                                                                                                  |
+| Klant                       | Name, phone with "Kopieer" and a link to call, email, a link to the customer and to earlier orders with the same phone or email, name and phone of another collector on old orders, and where the order came from. "Bezwaar marketing", when the customer objected at the checkout. The allergens this customer avoids, in bold; they also stand above the dishes, and a dish on this order that holds one is marked. A guest has none, so nothing is shown |
+| Notities                    | The customer's note and all staff notes, with a field to add one                                                                                                                                                                                                                                                                                                                                                                                            |
+| Berichten                   | Section of P20                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Bonnen                      | Section of P18                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Geschiedenis                | One list, newest first: states, moves, notes, changes, payments, refunds, chargebacks, points, use of a coupon, messages, prints and staff actions, each with time and person or "systeem"                                                                                                                                                                                                                                                                  |
 
 Medusa's own sections on this page are hidden for everyone. Their buttons are refused by our rules, and their states "not paid" and "not fulfilled" do not match ours.
 
@@ -51,43 +51,43 @@ Medusa's own sections on this page are hidden for everyone. Their buttons are re
 
 Taken over from today's screens where they exist.
 
-| Moment | Text |
-| --- | --- |
-| "Vandaag" without orders | "Er staan nog geen bestellingen gepland om vandaag af te halen." |
-| A tab or filter without orders | "Geen open bestellingen in dit overzicht." |
-| No order is ready to hand over | "Geen bestellingen klaar om af te halen." |
-| Search without a result | "Geen resultaten voor deze zoekterm. Probeer een deel van de naam of zoek met het bestelnummer of telefoonnummer." |
-| An order that does not exist | "Bestelling #n niet gevonden. Controleer het bestelnummer of zoek op naam, telefoonnummer of gerecht." |
-| No notes | "Bij deze bestelling staan nog geen notities." |
-| A closed day without orders | "Er staan geen actieve bestellingen op deze dag." |
-| A day without free times | "Geen vrije afhaalmomenten op deze dag." |
-| No closings planned | "Er staan geen extra sluitingen gepland." |
-| While a list loads | Medusa's grey bars in the shape of the list |
-| No connection | "Geen verbinding. Dit is van 17:42." with "Opnieuw proberen", above what was read last. On every page that refreshes by itself, also when nothing answers for 30 seconds |
-| A list cannot be read | "Dit overzicht kon niet worden geladen. Probeer het opnieuw." |
-| An expired confirmation | "Deze bevestiging is verlopen." The window opens again with fresh figures |
+| Moment                         | Text                                                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| "Vandaag" without orders       | "Er staan nog geen bestellingen gepland om vandaag af te halen."                                                                                                         |
+| A tab or filter without orders | "Geen open bestellingen in dit overzicht."                                                                                                                               |
+| No order is ready to hand over | "Geen bestellingen klaar om af te halen."                                                                                                                                |
+| Search without a result        | "Geen resultaten voor deze zoekterm. Probeer een deel van de naam of zoek met het bestelnummer of telefoonnummer."                                                       |
+| An order that does not exist   | "Bestelling #n niet gevonden. Controleer het bestelnummer of zoek op naam, telefoonnummer of gerecht."                                                                   |
+| No notes                       | "Bij deze bestelling staan nog geen notities."                                                                                                                           |
+| A closed day without orders    | "Er staan geen actieve bestellingen op deze dag."                                                                                                                        |
+| A day without free times       | "Geen vrije afhaalmomenten op deze dag."                                                                                                                                 |
+| No closings planned            | "Er staan geen extra sluitingen gepland."                                                                                                                                |
+| While a list loads             | Medusa's grey bars in the shape of the list                                                                                                                              |
+| No connection                  | "Geen verbinding. Dit is van 17:42." with "Opnieuw proberen", above what was read last. On every page that refreshes by itself, also when nothing answers for 30 seconds |
+| A list cannot be read          | "Dit overzicht kon niet worden geladen. Probeer het opnieuw."                                                                                                            |
+| An expired confirmation        | "Deze bevestiging is verlopen." The window opens again with fresh figures                                                                                                |
 
 ## Buttons per state
 
 "Staff" is staff and owner. A button that is not in the table is not shown, and the server refuses it. Every state also has: open, add a note, and the sections for messages and prints.
 
-| State on screen | Staff | Owner, also |
-| --- | --- | --- |
-| Wacht op betaling (`waiting_for_payment`) | "Bestelling annuleren…" | "Bestelling wijzigen…", "Contactgegevens wijzigen…" |
-| Betaling verlopen (`payment_expired`) | "Bestelling annuleren…" | "Contactgegevens wijzigen…" |
-| Ontvangen (`received`) | "Voorbereiden", "15 min later", "Bestelling annuleren…" | "Afhaaltijd verzetten…", "Bestelling wijzigen…", "Contactgegevens wijzigen…", "Terugbetalen…" |
-| In voorbereiding (`preparing`) | "Klaar voor afhalen", "15 min later", "Bestelling annuleren…" | The same as received, and "Stap terugzetten…" |
-| Klaar (`ready`) | "Opgehaald", "Niet opgehaald", "Bestelling annuleren…" | "Afhaaltijd verzetten…", "Contactgegevens wijzigen…", "Terugbetalen…", "Stap terugzetten…" |
-| Opgehaald (`picked_up`) | None | "Terugbetalen…", "Stap terugzetten…" |
-| Niet opgehaald (`not_picked_up`) | "Toch opgehaald", "Bestelling annuleren…" | "Contactgegevens wijzigen…", "Terugbetalen…" |
-| Annuleren loopt (`cancel_requested`) | "Annuleren opnieuw proberen" | "Zelf terugbetaald vastleggen…" |
-| Geannuleerd (`cancelled`) | None | Only when a refund failed afterwards: "Terugbetaling opnieuw proberen", "Zelf terugbetaald vastleggen…" |
+| State on screen                           | Staff                                                         | Owner, also                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Wacht op betaling (`waiting_for_payment`) | "Bestelling annuleren…"                                       | "Bestelling wijzigen…", "Contactgegevens wijzigen…"                                                     |
+| Betaling verlopen (`payment_expired`)     | "Bestelling annuleren…"                                       | "Contactgegevens wijzigen…"                                                                             |
+| Ontvangen (`received`)                    | "Voorbereiden", "15 min later", "Bestelling annuleren…"       | "Afhaaltijd verzetten…", "Bestelling wijzigen…", "Contactgegevens wijzigen…", "Terugbetalen…"           |
+| In voorbereiding (`preparing`)            | "Klaar voor afhalen", "15 min later", "Bestelling annuleren…" | The same as received, and "Stap terugzetten…"                                                           |
+| Klaar (`ready`)                           | "Opgehaald", "Niet opgehaald", "Bestelling annuleren…"        | "Afhaaltijd verzetten…", "Contactgegevens wijzigen…", "Terugbetalen…", "Stap terugzetten…"              |
+| Opgehaald (`picked_up`)                   | None                                                          | "Terugbetalen…", "Stap terugzetten…"                                                                    |
+| Niet opgehaald (`not_picked_up`)          | "Toch opgehaald", "Bestelling annuleren…"                     | "Contactgegevens wijzigen…", "Terugbetalen…"                                                            |
+| Annuleren loopt (`cancel_requested`)      | "Annuleren opnieuw proberen"                                  | "Zelf terugbetaald vastleggen…"                                                                         |
+| Geannuleerd (`cancelled`)                 | None                                                          | Only when a refund failed afterwards: "Terugbetaling opnieuw proberen", "Zelf terugbetaald vastleggen…" |
 
-| Button | Shown but not usable when | Text next to it |
-| --- | --- | --- |
-| Niet opgehaald | The pickup time has not ended | "na 18:15" |
-| Terugbetalen… | Nothing is left to refund | "Er is niets meer terug te betalen", or for an order that is not paid yet "Nog niet betaald. Wijzig of annuleer de bestelling" |
-| 15 min later | The order has no pickup time | "Geen afhaaltijd bekend" |
+| Button         | Shown but not usable when     | Text next to it                                                                                                                |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Niet opgehaald | The pickup time has not ended | "na 18:15"                                                                                                                     |
+| Terugbetalen…  | Nothing is left to refund     | "Er is niets meer terug te betalen", or for an order that is not paid yet "Nog niet betaald. Wijzig of annuleer de bestelling" |
+| 15 min later   | The order has no pickup time  | "Geen afhaaltijd bekend"                                                                                                       |
 
 A delay is only for an order that is still being made: a ready order waits for the customer, so the owner moves it when a new time was agreed. After "ready" the dishes cannot be changed either: they are made. A dish that is given back is a refund. An order that is waiting for payment holds its time for the set minutes and is not delayed or moved.
 
@@ -97,11 +97,11 @@ Steps of [money-rules.md](../001-nextjs-shop/money-rules.md#order-states) that n
 
 A mistake can be undone. The owner does it with "Stap terugzetten…" (`order.correct_step`), one step back at a time.
 
-| From | Back to | What the window says will happen |
-| --- | --- | --- |
-| Opgehaald | Klaar | Cash that was recorded is taken back: "Weer te ontvangen: €18,50". Points that were earned go off until the pickup |
-| Klaar | In voorbereiding | The stock that was used is held for this order again |
-| In voorbereiding | Ontvangen | Only the state changes |
+| From             | Back to          | What the window says will happen                                                                                   |
+| ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Opgehaald        | Klaar            | Cash that was recorded is taken back: "Weer te ontvangen: €18,50". Points that were earned go off until the pickup |
+| Klaar            | In voorbereiding | The stock that was used is held for this order again                                                               |
+| In voorbereiding | Ontvangen        | Only the state changes                                                                                             |
 
 1. The window shows the order, both states and the effects, and asks a reason of at most 200 characters. It is always needed.
 2. "Ja, zet terug naar ‘Klaar’" confirms it. The confirmation works once and for five minutes.
@@ -115,14 +115,14 @@ Refused, with the reason: when something was refunded after the pickup ("Er is a
 
 On "Openstaand" and in the list of orders, staff tick orders and choose one step in the bar below: "Voorbereiden", "Klaar voor afhalen", "Opgehaald", "Niet opgehaald" or "Annuleren…".
 
-| Rule | Detail |
-| --- | --- |
-| One confirmation | It names every order with its time and name. "Controleer selectie (4)" opens it |
-| Each order by itself | Every order goes through its own workflow, one after the other. One that fails stops no other |
-| Skipped orders | The answer names each one with the reason: another state meanwhile, a pickup time that has not ended, not planned for today |
-| Opgehaald | Only orders that are ready and planned for today, as now. Each of them is noted as "handed over together with others", so it gets no review request |
-| Annuleren | The question shows the number of orders and **the total that goes back**, per way of paying: "€62,00 via iDEAL, €18,50 zelf teruggeven". Below it the orders with their amount. After confirming the answer says per order: cancelled, "Annuleren loopt" with what to do, or skipped |
-| At most | 50 orders in one go |
+| Rule                 | Detail                                                                                                                                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| One confirmation     | It names every order with its time and name. "Controleer selectie (4)" opens it                                                                                                                                                                                                      |
+| Each order by itself | Every order goes through its own workflow, one after the other. One that fails stops no other                                                                                                                                                                                        |
+| Skipped orders       | The answer names each one with the reason: another state meanwhile, a pickup time that has not ended, not planned for today                                                                                                                                                          |
+| Opgehaald            | Only orders that are ready and planned for today, as now. Each of them is noted as "handed over together with others", so it gets no review request                                                                                                                                  |
+| Annuleren            | The question shows the number of orders and **the total that goes back**, per way of paying: "€62,00 via iDEAL, €18,50 zelf teruggeven". Below it the orders with their amount. After confirming the answer says per order: cancelled, "Annuleren loopt" with what to do, or skipped |
+| At most              | 50 orders in one go                                                                                                                                                                                                                                                                  |
 
 The words for the states on this page are the ones staff know from the current shop.
 
@@ -130,20 +130,20 @@ The words for the states on this page are the ones staff know from the current s
 
 Every button sends what the person saw: the state, and for a move or delay also the pickup time. The server decides under the lock of the order.
 
-| What happens | First person | Second person |
-| --- | --- | --- |
-| Both press the same next step | The step is done | "Al gedaan door Sam om 17:42." The card shows the new state. No message goes out twice |
-| One presses "Klaar", the other "Annuleren" | Whichever comes first is done | If the cancel comes second it still works, because a ready order can be cancelled. If "Klaar" comes second: "Dit kan niet meer. De bestelling is geannuleerd." |
-| Both press "15 min later" | Moved by 15 minutes | "De afhaaltijd is al veranderd naar 18:15." Never 30 minutes by accident |
-| Both move the order | Moved | The same text with the new time. The window stays open with the current time |
-| Both confirm a cancel | Cancelled, money back once | "Al geannuleerd door Sam om 17:42." |
-| Two owners confirm a refund on the same order | Refunded | "Er is intussen iets terugbetaald. Bekijk het nieuwe voorstel." The new preview opens, nothing is refunded |
-| One presses "Opgehaald", the owner puts the step back | Whichever comes first is done | "Dit kan niet meer. De bestelling staat nu op ‘Klaar’." with the button for the state of now |
-| Two people start a step for several orders that overlap | The first does the shared orders | The second does the rest; the shared ones are named as "al gedaan door Sam om 17:42" |
-| Two owners save a change | Changed | "De bestelling is intussen gewijzigd." The page loads the order again and shows what the second person had typed |
-| A list to hand over holds an order that someone already gave out | All others are done | The skipped orders are named with the reason |
-| One person presses twice | Done once | The button is off while it runs; the same confirmation works once |
-| The customer pays while staff cancel | The cancel closes the payment first | A payment that comes in anyway follows M3 and shows under "Status" |
+| What happens                                                     | First person                        | Second person                                                                                                                                                  |
+| ---------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Both press the same next step                                    | The step is done                    | "Al gedaan door Sam om 17:42." The card shows the new state. No message goes out twice                                                                         |
+| One presses "Klaar", the other "Annuleren"                       | Whichever comes first is done       | If the cancel comes second it still works, because a ready order can be cancelled. If "Klaar" comes second: "Dit kan niet meer. De bestelling is geannuleerd." |
+| Both press "15 min later"                                        | Moved by 15 minutes                 | "De afhaaltijd is al veranderd naar 18:15." Never 30 minutes by accident                                                                                       |
+| Both move the order                                              | Moved                               | The same text with the new time. The window stays open with the current time                                                                                   |
+| Both confirm a cancel                                            | Cancelled, money back once          | "Al geannuleerd door Sam om 17:42."                                                                                                                            |
+| Two owners confirm a refund on the same order                    | Refunded                            | "Er is intussen iets terugbetaald. Bekijk het nieuwe voorstel." The new preview opens, nothing is refunded                                                     |
+| One presses "Opgehaald", the owner puts the step back            | Whichever comes first is done       | "Dit kan niet meer. De bestelling staat nu op ‘Klaar’." with the button for the state of now                                                                   |
+| Two people start a step for several orders that overlap          | The first does the shared orders    | The second does the rest; the shared ones are named as "al gedaan door Sam om 17:42"                                                                           |
+| Two owners save a change                                         | Changed                             | "De bestelling is intussen gewijzigd." The page loads the order again and shows what the second person had typed                                               |
+| A list to hand over holds an order that someone already gave out | All others are done                 | The skipped orders are named with the reason                                                                                                                   |
+| One person presses twice                                         | Done once                           | The button is off while it runs; the same confirmation works once                                                                                              |
+| The customer pays while staff cancel                             | The cancel closes the payment first | A payment that comes in anyway follows M3 and shows under "Status"                                                                                             |
 
 Another person's screen follows within 10 seconds without reloading.
 
@@ -159,27 +159,27 @@ Another person's screen follows within 10 seconds without reloading.
 
 Only the owner, only in the dashboard (C19).
 
-| Step | The owner sees |
-| --- | --- |
-| 1. Start | "Terugbetalen…" opens a window over the page. At the top: paid, already refunded, taken back by the bank, and what is left |
-| 2. What | A choice between "Gerechten", "Een bedrag" and "Alles wat over is". **Gerechten**: every line with a number from 0 to what is left, with the net price of one piece after discount. **Een bedrag**: one field, at most what is left. **Alles**: nothing to fill in |
-| 3. Why and stock | A reason, always needed, at most 200 characters. When the order is or was ready: per dish or choice with a stock number, "Terug in de voorraad?" with yes or no. Nothing is chosen beforehand, and it must be answered |
-| 4. Check | A preview from the server, not from the browser: each line or the free amount; discounts that belong to it; deposit; **the VAT per rate in it**; points that come back to the customer and earned points that go off; stock; how the money goes back per payment, newest first ("€10,00 via iDEAL, €2,50 zelf teruggeven"); what the order becomes; and what the customer hears. If everything that is left goes back before pickup: "Dit annuleert de bestelling" |
-| 5. Confirm | "Terug" and "Betaal €12,50 terug", or "Annuleer en betaal €25,00 terug". The confirmation belongs to this preview and works once |
-| 6. Result | The refund stands under "Betaling en terugbetalingen" as "Aangevraagd", "Wacht op Mollie", "Bij Mollie", "Terugbetaald" or "Mislukt", with what to do. It changes by itself |
+| Step             | The owner sees                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Start         | "Terugbetalen…" opens a window over the page. At the top: paid, already refunded, taken back by the bank, and what is left                                                                                                                                                                                                                                                                                                                                         |
+| 2. What          | A choice between "Gerechten", "Een bedrag" and "Alles wat over is". **Gerechten**: every line with a number from 0 to what is left, with the net price of one piece after discount. **Een bedrag**: one field, at most what is left. **Alles**: nothing to fill in                                                                                                                                                                                                 |
+| 3. Why and stock | A reason, always needed, at most 200 characters. When the order is or was ready: per dish or choice with a stock number, "Terug in de voorraad?" with yes or no. Nothing is chosen beforehand, and it must be answered                                                                                                                                                                                                                                             |
+| 4. Check         | A preview from the server, not from the browser: each line or the free amount; discounts that belong to it; deposit; **the VAT per rate in it**; points that come back to the customer and earned points that go off; stock; how the money goes back per payment, newest first ("€10,00 via iDEAL, €2,50 zelf teruggeven"); what the order becomes; and what the customer hears. If everything that is left goes back before pickup: "Dit annuleert de bestelling" |
+| 5. Confirm       | "Terug" and "Betaal €12,50 terug", or "Annuleer en betaal €25,00 terug". The confirmation belongs to this preview and works once                                                                                                                                                                                                                                                                                                                                   |
+| 6. Result        | The refund stands under "Betaling en terugbetalingen" as "Aangevraagd", "Wacht op Mollie", "Bij Mollie", "Terugbetaald" or "Mislukt", with what to do. It changes by itself                                                                                                                                                                                                                                                                                        |
 
 - **Free amount.** The preview shows how it is divided over the VAT rates: in proportion to what is left of the order.
 - **Paid in the shop.** The money cannot go back through Mollie. The preview says "Geef dit zelf terug", and the button is "Vastleggen dat ik €12,50 heb teruggegeven".
 - **Waiting.** Mollie refuses a second equal refund within an hour. The preview says so when that will happen, with the time it is tried again. Nobody has to do anything.
 - **Failed or no answer.** "Terugbetaling opnieuw proberen" first asks Mollie whether the refund exists. "Zelf terugbetaald vastleggen…" asks for the day and a reason and records it without Mollie.
 
-| State of a refund | Words | What the person can do |
-| --- | --- | --- |
-| `requested` | "Aangevraagd" | Nothing yet. After 20 minutes without an answer the text becomes "Mollie geeft geen antwoord. We proberen het vanzelf opnieuw" |
-| `waiting` | "Wacht op Mollie, nieuwe poging om 18:40" | Nothing |
-| `at_mollie` | "Bij Mollie, onderweg naar de klant" | Nothing |
-| `done` | "Terugbetaald" with the day, or "Zelf teruggegeven" with person and day | Nothing |
-| `failed` | "Mislukt" with Mollie's reason | "Terugbetaling opnieuw proberen" or "Zelf terugbetaald vastleggen…" |
+| State of a refund | Words                                                                   | What the person can do                                                                                                         |
+| ----------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `requested`       | "Aangevraagd"                                                           | Nothing yet. After 20 minutes without an answer the text becomes "Mollie geeft geen antwoord. We proberen het vanzelf opnieuw" |
+| `waiting`         | "Wacht op Mollie, nieuwe poging om 18:40"                               | Nothing                                                                                                                        |
+| `at_mollie`       | "Bij Mollie, onderweg naar de klant"                                    | Nothing                                                                                                                        |
+| `done`            | "Terugbetaald" with the day, or "Zelf teruggegeven" with person and day | Nothing                                                                                                                        |
+| `failed`          | "Mislukt" with Mollie's reason                                          | "Terugbetaling opnieuw proberen" or "Zelf terugbetaald vastleggen…"                                                            |
 
 - **After an order became cheaper.** The money that goes back then is the difference of that change. It stands in the list as "Verschil na wijziging", and is not counted a second time in "already refunded".
 - **A refund made in Mollie's own screens** shows as "Gedaan bij Mollie", without a person. The state of the order stays.
@@ -189,12 +189,12 @@ Only the owner, only in the dashboard (C19).
 
 Only the owner. One page with four parts and the amounts beside them, kept while the page is open.
 
-| Part | Holds |
-| --- | --- |
-| Klant | Search on name, email or phone and choose a customer, or fill in a guest: first name and phone are needed, last name, email and note are not. A chosen customer brings saved allergens and points |
-| Gerechten | Search a dish or package, set its choices and number. The rules of choices are the same as on the site: a missing choice, a choice that is off and an allergen the customer avoids are named at the field |
-| Afhaaltijd | Day and time, with free places. A full time can be chosen and asks for a second confirmation |
-| Betalen | "Bij het afhalen" or "Online, met een betaallink". A coupon code and points when the customer has them |
+| Part       | Holds                                                                                                                                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Klant      | Search on name, email or phone and choose a customer, or fill in a guest: first name and phone are needed, last name, email and note are not. A chosen customer brings saved allergens and points         |
+| Gerechten  | Search a dish or package, set its choices and number. The rules of choices are the same as on the site: a missing choice, a choice that is off and an allergen the customer avoids are named at the field |
+| Afhaaltijd | Day and time, with free places. A full time can be chosen and asks for a second confirmation                                                                                                              |
+| Betalen    | "Bij het afhalen" or "Online, met een betaallink". A coupon code and points when the customer has them                                                                                                    |
 
 "Controleer bestelling" gives the preview from the server: lines, discounts, deposit, VAT per rate, total, pickup time, way of paying and what the customer receives. "Bestelling plaatsen" confirms it. The order then goes the same way as an order from the site, with the owner as the person who made it. After placing, the order page opens. With a payment link it says "Wacht op betaling" and until when the time is held.
 
@@ -249,26 +249,26 @@ Only the owner, while the order waits for payment, is received or is being prepa
 
 ## Edge cases
 
-| Case | What happens |
-| --- | --- |
-| No connection, or the server does not answer | The page keeps the last list, says since when it is old, and tries again. A button that got no answer is not repeated by itself; the page loads the state first |
-| The connection is gone | The page says how old it is, and keeps asking |
-| Summer and winter time | All times are Dutch wall time; a day has 23, 24 or 25 hours |
-| A confirmation older than five minutes | "Deze bevestiging is verlopen." The window opens again with fresh figures |
-| Signed out while a window is open | Sign in, and nothing was done |
-| A payment came late for a full or impossible time | "Laat betaald" under "Status", with the choice to make it anyway or to call and move |
-| An online payment on a cash order | The card says "Betaald, niets meer ontvangen" at once |
-| The customer of a cash order opened an online payment and stopped | Nothing changes: the state stays, and the card keeps saying what to collect. The attempt stands under "Betaling en terugbetalingen" |
-| A difference after a change is still open at the pickup | The card says "Nog te ontvangen €3,50" before "Opgehaald", and that step records it. When the order is not picked up, the difference no longer counts as still to receive |
-| Pickup time moved after the reminder | The reminder and alerts follow the new time (P20, P17) |
-| An order of which the personal data was erased | Amounts, VAT and dishes show, name and phone say "Verwijderd" |
-| More than 100 open orders on a day | All are shown; the list has pages per time, never a silent end |
-| Moving to the time it has | "De bestelling staat al op dit afhaalmoment." |
-| Closing a day in the past or more than 365 days ahead | Refused with the reason |
-| Closing a day that is closed | "Is al gesloten", with the list of its orders |
-| The refund preview is old because a chargeback came in | Refused, with a new preview |
-| A dish in the order has no stock number | No question about stock |
-| The customer has no email and SMS fails | "Bel de klant", with the number |
+| Case                                                              | What happens                                                                                                                                                              |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No connection, or the server does not answer                      | The page keeps the last list, says since when it is old, and tries again. A button that got no answer is not repeated by itself; the page loads the state first           |
+| The connection is gone                                            | The page says how old it is, and keeps asking                                                                                                                             |
+| Summer and winter time                                            | All times are Dutch wall time; a day has 23, 24 or 25 hours                                                                                                               |
+| A confirmation older than five minutes                            | "Deze bevestiging is verlopen." The window opens again with fresh figures                                                                                                 |
+| Signed out while a window is open                                 | Sign in, and nothing was done                                                                                                                                             |
+| A payment came late for a full or impossible time                 | "Laat betaald" under "Status", with the choice to make it anyway or to call and move                                                                                      |
+| An online payment on a cash order                                 | The card says "Betaald, niets meer ontvangen" at once                                                                                                                     |
+| The customer of a cash order opened an online payment and stopped | Nothing changes: the state stays, and the card keeps saying what to collect. The attempt stands under "Betaling en terugbetalingen"                                       |
+| A difference after a change is still open at the pickup           | The card says "Nog te ontvangen €3,50" before "Opgehaald", and that step records it. When the order is not picked up, the difference no longer counts as still to receive |
+| Pickup time moved after the reminder                              | The reminder and alerts follow the new time (P20, P17)                                                                                                                    |
+| An order of which the personal data was erased                    | Amounts, VAT and dishes show, name and phone say "Verwijderd"                                                                                                             |
+| More than 100 open orders on a day                                | All are shown; the list has pages per time, never a silent end                                                                                                            |
+| Moving to the time it has                                         | "De bestelling staat al op dit afhaalmoment."                                                                                                                             |
+| Closing a day in the past or more than 365 days ahead             | Refused with the reason                                                                                                                                                   |
+| Closing a day that is closed                                      | "Is al gesloten", with the list of its orders                                                                                                                             |
+| The refund preview is old because a chargeback came in            | Refused, with a new preview                                                                                                                                               |
+| A dish in the order has no stock number                           | No question about stock                                                                                                                                                   |
+| The customer has no email and SMS fails                           | "Bel de klant", with the number                                                                                                                                           |
 
 Today staff were stopped with "check the stock of options first" when that stock could not be booked. The new shop books it in the same workflow as the step, so that state does not exist. A shortage after a late payment is shown under "Status" (M19).
 
@@ -284,13 +284,13 @@ Hidden on `order.list`: `OrderListTable`. Hidden on `order.details`: `OrderActiv
 
 ## Own code, and why
 
-| Own code | Why nothing existing does it |
-| --- | --- |
-| Board per pickup time | Medusa has no pickup board (overall plan, "Own code"). Medusa's restaurant example gives the live updates and state names, no times or places |
-| Order page sections | Medusa shows recalculated totals, no VAT per refund, no pickup time and other states |
-| Refund window | Medusa's form asks an amount and a note. FR-047 asks VAT, points and stock before confirming |
-| Form for entering and changing | Medusa's draft orders are refused in the contract: no pickup time, coupon use or points, and not translated |
-| List and search on dish, pickup time and our state | Not searchable in Medusa's order list, which also shows other states and an export that is closed |
-| Putting a step back, and one step for several orders | Medusa has no action for either |
+| Own code                                             | Why nothing existing does it                                                                                                                  |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Board per pickup time                                | Medusa has no pickup board (overall plan, "Own code"). Medusa's restaurant example gives the live updates and state names, no times or places |
+| Order page sections                                  | Medusa shows recalculated totals, no VAT per refund, no pickup time and other states                                                          |
+| Refund window                                        | Medusa's form asks an amount and a note. FR-047 asks VAT, points and stock before confirming                                                  |
+| Form for entering and changing                       | Medusa's draft orders are refused in the contract: no pickup time, coupon use or points, and not translated                                   |
+| List and search on dish, pickup time and our state   | Not searchable in Medusa's order list, which also shows other states and an export that is closed                                             |
+| Putting a step back, and one step for several orders | Medusa has no action for either                                                                                                               |
 
 No package is added.

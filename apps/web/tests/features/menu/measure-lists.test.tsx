@@ -20,9 +20,7 @@ const { measureFilterMenu, measureViewItem, startListsAgain } = vi.hoisted(
 );
 
 vi.mock('~/features/measuring', async () => ({
-    ...(await vi.importActual<typeof Items>(
-        '~/features/measuring/items',
-    )),
+    ...(await vi.importActual<typeof Items>('~/features/measuring/items')),
     measureFilterMenu,
     measureViewItem,
     startListsAgain,

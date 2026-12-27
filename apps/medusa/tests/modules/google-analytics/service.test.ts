@@ -85,9 +85,7 @@ describe('an event for Google Analytics', () => {
         await provider.track(EVENT);
         expect(send).toHaveBeenCalledOnce();
         const request = send.mock.calls[0]?.[1];
-        const { origin, pathname, searchParams } = new URL(
-            sentAddress(send),
-        );
+        const { origin, pathname, searchParams } = new URL(sentAddress(send));
         expect(origin + pathname).toBe(
             'https://www.google-analytics.com/mp/collect',
         );

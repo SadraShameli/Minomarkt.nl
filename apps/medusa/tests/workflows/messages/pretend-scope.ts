@@ -127,9 +127,6 @@ export function makePretend(): Pretend {
         asValue({ graph: async () => ({ data: [contact] }) }),
     );
     scope.register(ContainerRegistrationKeys.LOGGER, asValue(logger));
-    scope.register(
-        Modules.EVENT_BUS,
-        asValue(pretendEventBus(emit)),
-    );
+    scope.register(Modules.EVENT_BUS, asValue(pretendEventBus(emit)));
     return { blocked, chats, contact, emit, logger, rows, scope };
 }

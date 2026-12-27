@@ -20,8 +20,7 @@ const BUSY = { code: ProblemCode.Busy, values: {} } as const;
 const NO_ANSWER: CartAnswer = { kept: undefined, problem: BUSY };
 
 const kept = new Map<string, string>();
-const save =
-    vi.fn<ConstructorParameters<typeof DetailsSaver>[0]['save']>();
+const save = vi.fn<ConstructorParameters<typeof DetailsSaver>[0]['save']>();
 const onSaved = vi.fn();
 
 function openPage(): DetailsSaver {

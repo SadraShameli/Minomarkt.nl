@@ -80,8 +80,6 @@ describe('several errors together', () => {
         );
         expect(
             describeError(new AggregateError(errors, 'invented faults')),
-        ).toMatch(
-            /Error 404; 2 more$/,
-        );
+        ).toMatch(/Error 404; 2 more$/);
     });
 });

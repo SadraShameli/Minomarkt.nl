@@ -10,15 +10,15 @@ This file says what the part does and which states it has. It points to the over
 
 ## Pages and windows
 
-| Screen | Address |
-| --- | --- |
-| Order page ("Eten bestellen") | `/producten/`, block Product overview |
-| Category, "Pittig" | `/product-category/<category>/`, `/product-tag/<tag>/` |
-| Allergen, ingredient, diet | `/allergen/<name>/`, `/ingredient/<name>/`, `/diet/<name>/` |
-| Menu card | `/menu/`, inside the block Menu book |
-| Dish | `/product/<dish>/` |
-| Packages, one package | `/pakketten/`, `/pakketten/<package>/` |
-| Dish window, package window | Over any page |
+| Screen                        | Address                                                     |
+| ----------------------------- | ----------------------------------------------------------- |
+| Order page ("Eten bestellen") | `/producten/`, block Product overview                       |
+| Category, "Pittig"            | `/product-category/<category>/`, `/product-tag/<tag>/`      |
+| Allergen, ingredient, diet    | `/allergen/<name>/`, `/ingredient/<name>/`, `/diet/<name>/` |
+| Menu card                     | `/menu/`, inside the block Menu book                        |
+| Dish                          | `/product/<dish>/`                                          |
+| Packages, one package         | `/pakketten/`, `/pakketten/<package>/`                      |
+| Dish window, package window   | Over any page                                               |
 
 ## Scenarios
 
@@ -47,12 +47,12 @@ This file says what the part does and which states it has. It points to the over
 
 Texts of the consent, all new:
 
-| Part | Text |
-| --- | --- |
-| Box, not ticked | "Ja, bewaar mijn allergenen. Dit zijn gezondheidsgegevens. We gebruiken ze alleen om je te waarschuwen bij gerechten en bestellingen." |
-| Below it | "Je kunt dit altijd intrekken. Dan verwijderen we je lijst meteen." |
-| Saving without the box | "Geef eerst toestemming, anders mogen we je allergenen niet bewaren." |
-| Withdrawing | Button "Toestemming intrekken"; after it "Je allergenen zijn verwijderd. We waarschuwen je niet meer." |
+| Part                   | Text                                                                                                                                   |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Box, not ticked        | "Ja, bewaar mijn allergenen. Dit zijn gezondheidsgegevens. We gebruiken ze alleen om je te waarschuwen bij gerechten en bestellingen." |
+| Below it               | "Je kunt dit altijd intrekken. Dan verwijderen we je lijst meteen."                                                                    |
+| Saving without the box | "Geef eerst toestemming, anders mogen we je allergenen niet bewaren."                                                                  |
+| Withdrawing            | Button "Toestemming intrekken"; after it "Je allergenen zijn verwijderd. We waarschuwen je niet meer."                                 |
 
 ### Story 3: Find a dish on the order page (P1)
 
@@ -87,22 +87,22 @@ Texts of the consent, all new:
 
 ## States of a dish
 
-| State | Card | Page and window | Can be ordered |
-| --- | --- | --- | --- |
-| Normal | Price, "Bestellen" | Price, "Bestellen" | Yes |
-| Price depends on a required choice | "vanaf" before the price | Same | Yes |
-| Offer | Offer price, with the "was" price only when FR-022 allows it | Same, read out as "Oorspronkelijke prijs" | Yes |
-| Off or sold out | "Uitverkocht", photo muted | "Niet op voorraad" and "Bekijk alle gerechten"; stock alert when that setting is on | No |
-| Preorder, open | "Voorbestelling voor zaterdag 9 januari" | Same, with "Bestel tot ..." | Yes |
-| Preorder, full | "Volgeboekt voor ..." | Same | No |
-| Preorder, closed | "Voorbestellen is gesloten" | Same | No |
-| Contains an allergen to avoid | "Allergie", read out as "Bevat je allergenen" | "Bevat ..., Je wilt dit vermijden" | No |
-| Checked, and it contains none of the 14 | Nothing extra | "Allergenen: geen van de 14 wettelijke allergenen." (new) | Yes |
-| Allergens not checked | Nothing extra | "De allergenen van dit gerecht zijn nog niet gecontroleerd. Vraag het ons voor je bestelt." | Yes |
-| Ordering is off for the whole shop | No button | "Bekijk alle gerechten" | No. Only the owner with an own test order sees the normal buttons |
-| No price | No button | "Bekijk alle gerechten" | No |
-| With deposit | Price as the setting says | "+ €0,15 statiegeld" or "incl. €0,15 statiegeld" | Yes |
-| Hidden from the list | Not in lists or search | Page works | Yes |
+| State                                   | Card                                                         | Page and window                                                                             | Can be ordered                                                    |
+| --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Normal                                  | Price, "Bestellen"                                           | Price, "Bestellen"                                                                          | Yes                                                               |
+| Price depends on a required choice      | "vanaf" before the price                                     | Same                                                                                        | Yes                                                               |
+| Offer                                   | Offer price, with the "was" price only when FR-022 allows it | Same, read out as "Oorspronkelijke prijs"                                                   | Yes                                                               |
+| Off or sold out                         | "Uitverkocht", photo muted                                   | "Niet op voorraad" and "Bekijk alle gerechten"; stock alert when that setting is on         | No                                                                |
+| Preorder, open                          | "Voorbestelling voor zaterdag 9 januari"                     | Same, with "Bestel tot ..."                                                                 | Yes                                                               |
+| Preorder, full                          | "Volgeboekt voor ..."                                        | Same                                                                                        | No                                                                |
+| Preorder, closed                        | "Voorbestellen is gesloten"                                  | Same                                                                                        | No                                                                |
+| Contains an allergen to avoid           | "Allergie", read out as "Bevat je allergenen"                | "Bevat ..., Je wilt dit vermijden"                                                          | No                                                                |
+| Checked, and it contains none of the 14 | Nothing extra                                                | "Allergenen: geen van de 14 wettelijke allergenen." (new)                                   | Yes                                                               |
+| Allergens not checked                   | Nothing extra                                                | "De allergenen van dit gerecht zijn nog niet gecontroleerd. Vraag het ons voor je bestelt." | Yes                                                               |
+| Ordering is off for the whole shop      | No button                                                    | "Bekijk alle gerechten"                                                                     | No. Only the owner with an own test order sees the normal buttons |
+| No price                                | No button                                                    | "Bekijk alle gerechten"                                                                     | No                                                                |
+| With deposit                            | Price as the setting says                                    | "+ €0,15 statiegeld" or "incl. €0,15 statiegeld"                                            | Yes                                                               |
+| Hidden from the list                    | Not in lists or search                                       | Page works                                                                                  | Yes                                                               |
 
 ## Edge cases
 
@@ -120,34 +120,34 @@ Texts of the consent, all new:
 
 ## Rules worth writing down
 
-| Subject | Rule, as today |
-| --- | --- |
-| "vanaf" | Only when a required group has available answers with different prices |
-| Action on the dish page | Choices: window. No choices: straight into the cart with an amount. Not orderable: "Bekijk alle gerechten" |
-| Order of groups | Required groups first, then the others, each in their own order. A group that depends on another stands directly below that one. A group without choices, or one that is not published, is left out |
-| Start answer | The choice that is linked to an ingredient of this dish, in a group with one answer; else the default; else, for a required group, the first available one |
-| How a chosen answer is written | Alone, such as "Knoflooksaus"; "Geen", "Ja" and "Nee" with the name of their group in front. `choiceText` in `@minomarkt/shared/choices/choice-text`, used by cart, order page, receipts and mails |
-| Order of dishes | First the block's categories in their order, then the dish's own position |
-| Filters | Within one filter "or", between filters "and"; "Vegetarisch" and "Pittig" together mean both |
-| Address of one category | Its own page `/product-category/<category>/`; several categories stay in the parameter |
-| Groups of categories | Pizza kinds, by the kind of the category, and every link in the main menu that names two or more categories, today also `drinken,nagerechten` and `wraps-en-broodjes,turkse-pizza-s`. A group has the title of the link, its own breadcrumb, a row of its kinds and a button for everything: "Alle pizza's" for pizzas, "Allebei" for two kinds, otherwise the title. P25 takes title and breadcrumb from the same function |
-| Text of a card | The short text of the dish. Without one, the names of its ingredients with a comma, except when the name of the dish already holds them all. One function in Medusa (T002), so cards, dishes in a package and the menu for Google (P27) never differ |
-| Packages filter | When no package holds a burger, the choice for the burger category is called "Patat en snacks" |
-| Ingredients in the filter | The 16 most used, the rest behind "Toon alle 98 ingrediënten", in order of the alphabet |
-| Dishes per page | 12 on the order page, 6 packages per page, rows of at most 6, chosen dishes at most 12, reviews 20 |
-| Related dishes | Next dishes of the same kind, then in turn drinks, salads and desserts; own title, text and link of the dish when filled |
-| Packages row on the order page | Packages with a dish of the chosen category; none fits: all chosen packages |
-| Largest amount of a package | What the limits per dish and per order still allow |
-| Package price in the window | Package price on the basic dish prices, plus extra costs of choices times the amount of that dish; the whole times the number of packages. From `packages/money`, as everywhere |
-| What a counter says to a screen reader | The group is named "Aantal Kapsalon"; the number is read out after each change. A dish with choices says "2 in je winkelmandje" behind its button |
-| Best sold dishes per category | `Menu` names per category the ids of the 4 dishes with the best `sales_rank` that are on sale. P15 fills the rank (`count-sales-rank`); without a rank the own order counts. P23 uses it below articles |
-| Text on the order button | "Bestellen", "Volgende" inside a package, "Opslaan" when changing |
+| Subject                                | Rule, as today                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "vanaf"                                | Only when a required group has available answers with different prices                                                                                                                                                                                                                                                                                                                                                      |
+| Action on the dish page                | Choices: window. No choices: straight into the cart with an amount. Not orderable: "Bekijk alle gerechten"                                                                                                                                                                                                                                                                                                                  |
+| Order of groups                        | Required groups first, then the others, each in their own order. A group that depends on another stands directly below that one. A group without choices, or one that is not published, is left out                                                                                                                                                                                                                         |
+| Start answer                           | The choice that is linked to an ingredient of this dish, in a group with one answer; else the default; else, for a required group, the first available one                                                                                                                                                                                                                                                                  |
+| How a chosen answer is written         | Alone, such as "Knoflooksaus"; "Geen", "Ja" and "Nee" with the name of their group in front. `choiceText` in `@minomarkt/shared/choices/choice-text`, used by cart, order page, receipts and mails                                                                                                                                                                                                                          |
+| Order of dishes                        | First the block's categories in their order, then the dish's own position                                                                                                                                                                                                                                                                                                                                                   |
+| Filters                                | Within one filter "or", between filters "and"; "Vegetarisch" and "Pittig" together mean both                                                                                                                                                                                                                                                                                                                                |
+| Address of one category                | Its own page `/product-category/<category>/`; several categories stay in the parameter                                                                                                                                                                                                                                                                                                                                      |
+| Groups of categories                   | Pizza kinds, by the kind of the category, and every link in the main menu that names two or more categories, today also `drinken,nagerechten` and `wraps-en-broodjes,turkse-pizza-s`. A group has the title of the link, its own breadcrumb, a row of its kinds and a button for everything: "Alle pizza's" for pizzas, "Allebei" for two kinds, otherwise the title. P25 takes title and breadcrumb from the same function |
+| Text of a card                         | The short text of the dish. Without one, the names of its ingredients with a comma, except when the name of the dish already holds them all. One function in Medusa (T002), so cards, dishes in a package and the menu for Google (P27) never differ                                                                                                                                                                        |
+| Packages filter                        | When no package holds a burger, the choice for the burger category is called "Patat en snacks"                                                                                                                                                                                                                                                                                                                              |
+| Ingredients in the filter              | The 16 most used, the rest behind "Toon alle 98 ingrediënten", in order of the alphabet                                                                                                                                                                                                                                                                                                                                     |
+| Dishes per page                        | 12 on the order page, 6 packages per page, rows of at most 6, chosen dishes at most 12, reviews 20                                                                                                                                                                                                                                                                                                                          |
+| Related dishes                         | Next dishes of the same kind, then in turn drinks, salads and desserts; own title, text and link of the dish when filled                                                                                                                                                                                                                                                                                                    |
+| Packages row on the order page         | Packages with a dish of the chosen category; none fits: all chosen packages                                                                                                                                                                                                                                                                                                                                                 |
+| Largest amount of a package            | What the limits per dish and per order still allow                                                                                                                                                                                                                                                                                                                                                                          |
+| Package price in the window            | Package price on the basic dish prices, plus extra costs of choices times the amount of that dish; the whole times the number of packages. From `packages/money`, as everywhere                                                                                                                                                                                                                                             |
+| What a counter says to a screen reader | The group is named "Aantal Kapsalon"; the number is read out after each change. A dish with choices says "2 in je winkelmandje" behind its button                                                                                                                                                                                                                                                                           |
+| Best sold dishes per category          | `Menu` names per category the ids of the 4 dishes with the best `sales_rank` that are on sale. P15 fills the rank (`count-sales-rank`); without a rank the own order counts. P23 uses it below articles                                                                                                                                                                                                                     |
+| Text on the order button               | "Bestellen", "Volgende" inside a package, "Opslaan" when changing                                                                                                                                                                                                                                                                                                                                                           |
 
 ## Own code, and why
 
-| Own code | Reason |
-| --- | --- |
-| Choice window logic (order of groups, folded choices, lost choices) | Medusa's Product Builder guide has only required text fields; the rules come from the shared package |
-| Steps of a package | shadcn has no stepper; searched its component list on 26 December 2026 |
-| Guide that follows the scroll | shadcn has none; the browser's IntersectionObserver through Motion's `useInView` does the watching |
-| `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Medusa's own guides are examples to copy, not packages |
+| Own code                                                                     | Reason                                                                                               |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Choice window logic (order of groups, folded choices, lost choices)          | Medusa's Product Builder guide has only required text fields; the rules come from the shared package |
+| Steps of a package                                                           | shadcn has no stepper; searched its component list on 26 December 2026                               |
+| Guide that follows the scroll                                                | shadcn has none; the browser's IntersectionObserver through Motion's `useInView` does the watching   |
+| `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Medusa's own guides are examples to copy, not packages                                               |

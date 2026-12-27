@@ -3,8 +3,8 @@ import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-car
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type * as AvailabilityBadge from '~/features/menu/availability-badge';
 import { CartNotices } from '~/features/cart/page/cart-notices';
+import type * as AvailabilityBadge from '~/features/menu/availability-badge';
 
 vi.mock('~/features/menu', async () => ({
     ...(await vi.importActual<typeof AvailabilityBadge>(

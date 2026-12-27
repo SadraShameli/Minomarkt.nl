@@ -78,8 +78,7 @@ export class MolliePage {
         const isPretend = ({ origin }: URL): boolean => origin === pretend;
         await this.page.waitForURL(
             (address) =>
-                isPretend(address) ||
-                address.href.startsWith(REAL_PAGE),
+                isPretend(address) || address.href.startsWith(REAL_PAGE),
             { timeout: PAY_TIME },
         );
         return isPretend(new URL(this.page.url()));

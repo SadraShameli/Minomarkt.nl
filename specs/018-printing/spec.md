@@ -14,15 +14,15 @@ The VAT number of the shop is empty today. Every receipt needs it, so the owner 
 
 ## The page Bonnen
 
-| Part of the page | Holds |
-| --- | --- |
-| Top | How many wait and how many need attention; "Vernieuwen"; "Testbon / PDF"; the switch "Geluid bij nieuwe taken" |
-| Stations | Per station: name, "Connector online" (seen in the last 45 seconds) or "Connector offline", paper, and the last fault the connector reported, such as "De printer reageert niet." Without a station: how to pair one |
-| Search and filter | Order number, name or job number; "Printwachtrij", "Aandacht nodig", "Verzonden en geannuleerd", "Alle taken" |
-| Queue | Per job: order number, name, amount, when it was ordered and how long ago, payment, state of the order, station and paper, pickup time and until when, "Afhaaltijd verstreken", state of the job with time, attempt and message, and the buttons. Sorted by pickup time; history by last change |
-| Preview | The receipt as it is now, on 80 mm or A4 as chosen; "PDF / testafdruk" through the browser; job number, number at the printer, and every step of the job with its time |
-| While nothing is there | "Wachtrij laden…", "Geen printtaken in deze weergave.", "Selecteer een bestelling om de bon en taakgeschiedenis te bekijken." |
-| Settings, owner only | Default paper, default station with that paper, "Nieuwe betaalde bestellingen automatisch vrijgeven", pair a station |
+| Part of the page       | Holds                                                                                                                                                                                                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Top                    | How many wait and how many need attention; "Vernieuwen"; "Testbon / PDF"; the switch "Geluid bij nieuwe taken"                                                                                                                                                                                  |
+| Stations               | Per station: name, "Connector online" (seen in the last 45 seconds) or "Connector offline", paper, and the last fault the connector reported, such as "De printer reageert niet." Without a station: how to pair one                                                                            |
+| Search and filter      | Order number, name or job number; "Printwachtrij", "Aandacht nodig", "Verzonden en geannuleerd", "Alle taken"                                                                                                                                                                                   |
+| Queue                  | Per job: order number, name, amount, when it was ordered and how long ago, payment, state of the order, station and paper, pickup time and until when, "Afhaaltijd verstreken", state of the job with time, attempt and message, and the buttons. Sorted by pickup time; history by last change |
+| Preview                | The receipt as it is now, on 80 mm or A4 as chosen; "PDF / testafdruk" through the browser; job number, number at the printer, and every step of the job with its time                                                                                                                          |
+| While nothing is there | "Wachtrij laden…", "Geen printtaken in deze weergave.", "Selecteer een bestelling om de bon en taakgeschiedenis te bekijken."                                                                                                                                                                   |
+| Settings, owner only   | Default paper, default station with that paper, "Nieuwe betaalde bestellingen automatisch vrijgeven", pair a station                                                                                                                                                                            |
 
 All active jobs are shown, and the last 100 that are done. The page asks for news every 5 seconds, as now. On a small screen the list and the preview take turns, with "Terug naar wachtrij".
 
@@ -34,16 +34,16 @@ A preview, a test receipt or a print through the browser never changes a job. Th
 
 ## Buttons per state
 
-| State on screen | Meaning | Staff | Owner, also |
-| --- | --- | --- | --- |
-| Wacht op vrijgeven (`held`) | Nobody released it | "Vrijgeven voor afdrukken", "Annuleren" | None |
-| In de wachtrij (`queued`) | Waits for its station | "Annuleren" | None |
-| Voorbereiden (`claimed`) | The connector has it | None | None |
-| Verzenden (`submitting`) | It may be at the printer | None | None |
-| Verzonden naar printer (`submitted`) | Handed to the printer | "Nieuwe afdrukopdracht" | None |
-| Mislukt (`failed`) | Surely not printed | "Opnieuw proberen", "Annuleren" | None |
-| Controleer de printer (`uncertain`) | Perhaps printed | "Opnieuw proberen", with a question first | None |
-| Geannuleerd (`cancelled`) | Will not print | "Nieuwe afdrukopdracht" | None |
+| State on screen                      | Meaning                  | Staff                                     | Owner, also |
+| ------------------------------------ | ------------------------ | ----------------------------------------- | ----------- |
+| Wacht op vrijgeven (`held`)          | Nobody released it       | "Vrijgeven voor afdrukken", "Annuleren"   | None        |
+| In de wachtrij (`queued`)            | Waits for its station    | "Annuleren"                               | None        |
+| Voorbereiden (`claimed`)             | The connector has it     | None                                      | None        |
+| Verzenden (`submitting`)             | It may be at the printer | None                                      | None        |
+| Verzonden naar printer (`submitted`) | Handed to the printer    | "Nieuwe afdrukopdracht"                   | None        |
+| Mislukt (`failed`)                   | Surely not printed       | "Opnieuw proberen", "Annuleren"           | None        |
+| Controleer de printer (`uncertain`)  | Perhaps printed          | "Opnieuw proberen", with a question first | None        |
+| Geannuleerd (`cancelled`)            | Will not print           | "Nieuwe afdrukopdracht"                   | None        |
 
 Every state has "Bonvoorbeeld". The owner's extra rights on this page are the stations and the settings.
 
@@ -51,31 +51,31 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 
 ## Two people, or two connectors
 
-| What happens | Result |
-| --- | --- |
-| Two people release the same job | It is released once. The second reads "Al vrijgegeven door Sam" |
-| One releases, the other cancels | The first counts. A cancel still works while the job waits in the queue, not once the connector has it: "Deze taak kan niet veilig worden geannuleerd." |
-| Two people ask a new print of the same order | One job. The second reads "Deze bestelling heeft al een actieve printtaak." |
-| Two people confirm trying an uncertain job again | One attempt. The second reads that it is in the queue already |
-| A request is repeated because the first got no answer | The same job comes back, not a second one |
-| The connector runs twice for one station | Each job goes to one of them. A station has at most one job in hand |
-| A late answer of an earlier attempt comes in | Counted only for that attempt with its own code; after a new attempt it is refused with 409 |
-| Someone withdraws the station while it prints | Its next call is refused; the job becomes uncertain or failed after its time is over |
+| What happens                                          | Result                                                                                                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Two people release the same job                       | It is released once. The second reads "Al vrijgegeven door Sam"                                                                                         |
+| One releases, the other cancels                       | The first counts. A cancel still works while the job waits in the queue, not once the connector has it: "Deze taak kan niet veilig worden geannuleerd." |
+| Two people ask a new print of the same order          | One job. The second reads "Deze bestelling heeft al een actieve printtaak."                                                                             |
+| Two people confirm trying an uncertain job again      | One attempt. The second reads that it is in the queue already                                                                                           |
+| A request is repeated because the first got no answer | The same job comes back, not a second one                                                                                                               |
+| The connector runs twice for one station              | Each job goes to one of them. A station has at most one job in hand                                                                                     |
+| A late answer of an earlier attempt comes in          | Counted only for that attempt with its own code; after a new attempt it is refused with 409                                                             |
+| Someone withdraws the station while it prints         | Its next call is refused; the job becomes uncertain or failed after its time is over                                                                    |
 
 ## What is on a receipt
 
-| Part | Kitchen print, 80 mm and A4 | Download and mail |
-| --- | --- | --- |
-| Name of the shop, order number, date of ordering | Yes | Yes |
-| Number and date of the receipt | Yes | Yes |
-| Registered name, address, Chamber of Commerce and VAT number of the shop | Yes | Yes |
-| Customer's name and phone; on an old order with another collector the phone of that collector, as now | Yes | Only when made by staff for an open order, as now |
-| Pickup time, way of paying, state of the payment | Yes | Yes |
-| Each dish with number, choices and price | Yes | Yes |
-| Package discount, coupon, points, deposit | Each as its own line | The same |
-| Total | Yes | Yes |
-| Per VAT rate: amount without VAT and the VAT | Yes | Yes |
-| The customer's note | Yes | Same rule as the name |
+| Part                                                                                                  | Kitchen print, 80 mm and A4 | Download and mail                                 |
+| ----------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------- |
+| Name of the shop, order number, date of ordering                                                      | Yes                         | Yes                                               |
+| Number and date of the receipt                                                                        | Yes                         | Yes                                               |
+| Registered name, address, Chamber of Commerce and VAT number of the shop                              | Yes                         | Yes                                               |
+| Customer's name and phone; on an old order with another collector the phone of that collector, as now | Yes                         | Only when made by staff for an open order, as now |
+| Pickup time, way of paying, state of the payment                                                      | Yes                         | Yes                                               |
+| Each dish with number, choices and price                                                              | Yes                         | Yes                                               |
+| Package discount, coupon, points, deposit                                                             | Each as its own line        | The same                                          |
+| Total                                                                                                 | Yes                         | Yes                                               |
+| Per VAT rate: amount without VAT and the VAT                                                          | Yes                         | Yes                                               |
+| The customer's note                                                                                   | Yes                         | Same rule as the name                             |
 
 - **A refund of a difference.** When an order became cheaper and the difference went back, its refund receipt shows the dishes and amounts of that change.
 - **A payment that was sent back by itself** was never a sale, so it gets no refund receipt. The customer reads it in the mail about that payment.
@@ -115,11 +115,11 @@ Every state has "Bonvoorbeeld". The owner's extra rights on this page are the st
 
 Three answers change a setting and not this part's code.
 
-| Question | Until then | Works with the other answer because |
-| --- | --- | --- |
-| Which day decides the VAT rate, ordering or pickup | The day of ordering | The rate stands on each saved line. When an order moves over a change of the rate and the pickup day counts, P02 saves the lines again and a new receipt follows |
-| VAT on the deposit | As today: its own line, without VAT | The VAT table is made from the saved rows, with a row for every rate that occurs |
-| Is a receipt enough, or must there be an invoice | A receipt for everyone, an invoice when a company asks | Both exist. Only the moment at which an invoice is made would change |
+| Question                                           | Until then                                             | Works with the other answer because                                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which day decides the VAT rate, ordering or pickup | The day of ordering                                    | The rate stands on each saved line. When an order moves over a change of the rate and the pickup day counts, P02 saves the lines again and a new receipt follows |
+| VAT on the deposit                                 | As today: its own line, without VAT                    | The VAT table is made from the saved rows, with a row for every rate that occurs                                                                                 |
+| Is a receipt enough, or must there be an invoice   | A receipt for everyone, an invoice when a company asks | Both exist. Only the moment at which an invoice is made would change                                                                                             |
 
 ## The computers in the shop
 
@@ -129,30 +129,30 @@ Its start command names a folder of this repository. The program and the shop be
 
 ## Edge cases
 
-| Case | What happens |
-| --- | --- |
-| The database does not answer | The connector gets 503, prints nothing, and tries again after 5 seconds |
-| The connector is offline for a day | Jobs wait. Nothing prints by itself with an old content: the check on a changed order stays |
-| The printer accepts, but the shop cannot be reached | The connector reports again and never prints again. Its own list keeps the attempt |
-| A failed job of a station that was withdrawn is tried again | Refused: "Kies een actief printerstation voor dit bonformaat." Cancel it and make a new job |
-| A line that is wider than the 48 characters of a text printer, such as the address | Cut at a space into two lines by the shop, because the connector only cuts dishes and the note |
-| The computer has an old Chrome or Edge | The guide names the oldest version that draws the receipt; the page "Bonnen" shows the connector's fault |
-| The event of a refund or a pickup was lost | A job finds it within 15 minutes and still makes the refund receipt or sends the receipt mail, once |
-| A job that moved along is tried again | The receipt has more lines now, so it counts as changed: cancel it and make a new job |
-| Personal data was erased | Documents keep amounts, VAT and dishes; name and contact say "Verwijderd" |
-| Content of print jobs after 90 days | Removed; the steps stay as long as the order |
-| A dish name with an emoji or a sign the printer does not know | The connector's own rules, unchanged |
-| A dish or note with code in it | Shown as text, never run |
-| Two orders in the same second | Oldest first, then by job number |
-| The clock goes back an hour | Times on the receipt are Dutch wall time, the queue counts in UTC |
-| An order of zero euros | Receipt with total €0,00 and VAT €0,00 per rate |
+| Case                                                                               | What happens                                                                                             |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| The database does not answer                                                       | The connector gets 503, prints nothing, and tries again after 5 seconds                                  |
+| The connector is offline for a day                                                 | Jobs wait. Nothing prints by itself with an old content: the check on a changed order stays              |
+| The printer accepts, but the shop cannot be reached                                | The connector reports again and never prints again. Its own list keeps the attempt                       |
+| A failed job of a station that was withdrawn is tried again                        | Refused: "Kies een actief printerstation voor dit bonformaat." Cancel it and make a new job              |
+| A line that is wider than the 48 characters of a text printer, such as the address | Cut at a space into two lines by the shop, because the connector only cuts dishes and the note           |
+| The computer has an old Chrome or Edge                                             | The guide names the oldest version that draws the receipt; the page "Bonnen" shows the connector's fault |
+| The event of a refund or a pickup was lost                                         | A job finds it within 15 minutes and still makes the refund receipt or sends the receipt mail, once      |
+| A job that moved along is tried again                                              | The receipt has more lines now, so it counts as changed: cancel it and make a new job                    |
+| Personal data was erased                                                           | Documents keep amounts, VAT and dishes; name and contact say "Verwijderd"                                |
+| Content of print jobs after 90 days                                                | Removed; the steps stay as long as the order                                                             |
+| A dish name with an emoji or a sign the printer does not know                      | The connector's own rules, unchanged                                                                     |
+| A dish or note with code in it                                                     | Shown as text, never run                                                                                 |
+| Two orders in the same second                                                      | Oldest first, then by job number                                                                         |
+| The clock goes back an hour                                                        | Times on the receipt are Dutch wall time, the queue counts in UTC                                        |
+| An order of zero euros                                                             | Receipt with total €0,00 and VAT €0,00 per rate                                                          |
 
 ## Own code, and why
 
-| Own code | Why nothing existing does it |
-| --- | --- |
-| Queue and four addresses | The connector must keep working unchanged; Medusa has no printing |
-| Receipt layouts | Dutch, 80 mm and A4, the same as now; Medusa's guide has one PDF layout made with another library |
+| Own code                                                                                                 | Why nothing existing does it                                                                             |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Queue and four addresses                                                                                 | The connector must keep working unchanged; Medusa has no printing                                        |
+| Receipt layouts                                                                                          | Dutch, 80 mm and A4, the same as now; Medusa's guide has one PDF layout made with another library        |
 | Receipts and reports on paper through Chromium (`apps/render`), not `@react-pdf/renderer` as in sadra.nl | The menu designs are web pages and need Chromium for paper, so one way for all paper is simpler than two |
-| Numbering | Medusa has none; its guide shows the pattern |
-| Page "Bonnen" | Medusa has no such page |
+| Numbering                                                                                                | Medusa has none; its guide shows the pattern                                                             |
+| Page "Bonnen"                                                                                            | Medusa has no such page                                                                                  |

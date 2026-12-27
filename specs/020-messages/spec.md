@@ -4,11 +4,11 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 
 ## What it does
 
-| For | What they get |
-| --- | --- |
+| For       | What they get                                                                                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Customers | The same messages as today, in the same look, readable on a phone, in dark mode and as plain text. Guests without an address get the important ones by SMS, once there is a key of Bird (C45) |
-| Staff | The same mails in the shop's mailbox. A button to send an order mail again, or to write a note to the customer |
-| Owner | A switch for each message, and one command that shows or sends every message as a test |
+| Staff     | The same mails in the shop's mailbox. A button to send an order mail again, or to write a note to the customer                                                                                |
+| Owner     | A switch for each message, and one command that shows or sends every message as a test                                                                                                        |
 
 ## Scenarios
 
@@ -66,9 +66,9 @@ This part makes every mail and SMS of the shop: text, look, moment and condition
 
 ## Own code, and why
 
-| Own code | Reason |
-| --- | --- |
-| Texts and layout | They are this shop's; react-email gives only the parts |
+| Own code                                  | Reason                                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Texts and layout                          | They are this shop's; react-email gives only the parts                                          |
 | Conditions of reminder and review request | Medusa's guide has a fixed time after a cart; ours depends on pickup, notice, refusal and pause |
-| Stop page and address | Lettermint's own page stops all mail of a route and does not know our refusals |
-| Section "Berichten" on the order | Medusa shows a notification without a way to send it again for our kinds |
+| Stop page and address                     | Lettermint's own page stops all mail of a route and does not know our refusals                  |
+| Section "Berichten" on the order          | Medusa shows a notification without a way to send it again for our kinds                        |

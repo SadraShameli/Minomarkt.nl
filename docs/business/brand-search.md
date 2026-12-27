@@ -5,18 +5,18 @@ gives the same queries with positions: every brand query ranks at position 1.0 t
 13 to 16%, so the clicks go to the Business Profile panel (call, route, hours) rather than to a
 competitor. Site Kit's impression totals above are larger than the per-query API figures. Organic search brings 71% of visitors; 75% are on mobile.
 
-| Query | Clicks | Impressions | CTR |
-| --- | ---: | ---: | ---: |
-| mino markt | 116 | 4,239 | 2.7% |
-| mino markt de mare | 108 | 4,447 | 2.4% |
-| mino markt alkmaar | 70 | 2,827 | 2.5% |
-| minomarkt | 18 | 812 | 2.2% |
-| mino market de mare | 15 | 338 | 4.4% |
-| mino grill en toast | 14 | 167 | 8.4% |
-| mino market | 13 | 288 | 4.5% |
-| toko de mare | 11 | 368 | 3.0% |
-| mino | 9 | 1,326 | 0.7% |
-| minu markt alkmaar | 9 | 134 | 6.7% |
+| Query               | Clicks | Impressions |  CTR |
+| ------------------- | -----: | ----------: | ---: |
+| mino markt          |    116 |       4,239 | 2.7% |
+| mino markt de mare  |    108 |       4,447 | 2.4% |
+| mino markt alkmaar  |     70 |       2,827 | 2.5% |
+| minomarkt           |     18 |         812 | 2.2% |
+| mino market de mare |     15 |         338 | 4.4% |
+| mino grill en toast |     14 |         167 | 8.4% |
+| mino market         |     13 |         288 | 4.5% |
+| toko de mare        |     11 |         368 | 3.0% |
+| mino                |      9 |       1,326 | 0.7% |
+| minu markt alkmaar  |      9 |         134 | 6.7% |
 
 Every top query is a brand or brand plus place search, yet the click rate is 2 to 3%. For your own
 name that means something else on the results page takes the click: the Google Business Profile
@@ -25,14 +25,14 @@ to carry the same name and link here.
 
 Shop searches (same period, Search Console API):
 
-| Query | Impressions | Position |
-| --- | ---: | ---: |
-| turkse supermarkt alkmaar | 285 | 6.3 |
-| turkse bakker alkmaar | 177 | 5.0 |
-| turkse supermarkt de mare | 167 | 3.1 |
-| turkse slager alkmaar | 154 | 8.2 |
-| turkse winkel de mare | 98 | 3.2 |
-| toko de mare | 373 | 8.1 |
+| Query                     | Impressions | Position |
+| ------------------------- | ----------: | -------: |
+| turkse supermarkt alkmaar |         285 |      6.3 |
+| turkse bakker alkmaar     |         177 |      5.0 |
+| turkse supermarkt de mare |         167 |      3.1 |
+| turkse slager alkmaar     |         154 |      8.2 |
+| turkse winkel de mare     |          98 |      3.2 |
+| toko de mare              |         373 |      8.1 |
 
 ## Decisions
 
@@ -55,14 +55,14 @@ Shop searches (same period, Search Console API):
 
 ### Code (`release` once pushed)
 
-| Change | Where |
-| --- | --- |
-| Alternate names (Mino Markt & Grill, Mino Markt, Minomarkt, Mino Market, Mino Markt De Mare) on Restaurant, Organization and WebSite schema, merged with the "Andere namen" option | `src/Shop/BrandName.php`, `ShopFacts::alternateNames()` |
-| `sameAs` = socials without messaging links (WhatsApp) plus the Thuisbezorgd menu and the Google Maps place | `ShopFacts::profileUrls()` |
-| Business description on Restaurant and Organization schema | `ShopFacts::summary()` |
-| Organization name decoded (was `Mino Markt &amp; Grill`) | `src/ThirdParty/Seo/OrganizationIdentity.php` |
-| Front page og and twitter titles reuse the document title (were `Home \| ...`) | `Metadata::socialTitle()` |
-| Restaurant schema image is a photo of the shop, logo as fallback | option Algemeen, Restaurant, "Foto van de zaak"; `RestaurantSchema::photo()` |
+| Change                                                                                                                                                                             | Where                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Alternate names (Mino Markt & Grill, Mino Markt, Minomarkt, Mino Market, Mino Markt De Mare) on Restaurant, Organization and WebSite schema, merged with the "Andere namen" option | `src/Shop/BrandName.php`, `ShopFacts::alternateNames()`                      |
+| `sameAs` = socials without messaging links (WhatsApp) plus the Thuisbezorgd menu and the Google Maps place                                                                         | `ShopFacts::profileUrls()`                                                   |
+| Business description on Restaurant and Organization schema                                                                                                                         | `ShopFacts::summary()`                                                       |
+| Organization name decoded (was `Mino Markt &amp; Grill`)                                                                                                                           | `src/ThirdParty/Seo/OrganizationIdentity.php`                                |
+| Front page og and twitter titles reuse the document title (were `Home \| ...`)                                                                                                     | `Metadata::socialTitle()`                                                    |
+| Restaurant schema image is a photo of the shop, logo as fallback                                                                                                                   | option Algemeen, Restaurant, "Foto van de zaak"; `RestaurantSchema::photo()` |
 
 After deploy, set "Foto van de zaak" to attachment 1928 (`winkel-mino-markt-sfeervol.webp`).
 
@@ -85,15 +85,15 @@ All pages are `lang="nl-NL"` and Dutch translations are installed. The only Engl
 404 page ("Page not found"): SmartCrawl (`wpmu-dev-seo`) has no Dutch translation and supplies that
 string itself. Older "Cart | ..." titles in Analytics are history; the page is now "Winkelmandje".
 
-| Finding | Fix |
-| --- | --- |
-| 404 title "Page not found" | `Metadata::generatedTitle()`: "Pagina niet gevonden" |
-| Search title was only the query ("kip \| ...") | "Zoekresultaten voor “kip”" (page stays noindex) |
+| Finding                                                       | Fix                                                                                                   |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 404 title "Page not found"                                    | `Metadata::generatedTitle()`: "Pagina niet gevonden"                                                  |
+| Search title was only the query ("kip \| ...")                | "Zoekresultaten voor “kip”" (page stays noindex)                                                      |
 | Area titles 61 to 79 characters, area descriptions 187 to 201 | Brand suffix dropped when a title would pass 60 characters; area description shortened to at most 160 |
-| Knowledge base titles over 60 characters | Same rule: the " \| Mino Markt & Grill" suffix is dropped when too long |
-| Privacy and cookie pages had no H1 | `views/legal/page.twig` shows the page title as H1 above the text |
-| Privacy and cookie pages had no meta description | Set in SmartCrawl on production |
-| Cart, checkout, account and search | Already `noindex`; no change |
+| Knowledge base titles over 60 characters                      | Same rule: the " \| Mino Markt & Grill" suffix is dropped when too long                               |
+| Privacy and cookie pages had no H1                            | `views/legal/page.twig` shows the page title as H1 above the text                                     |
+| Privacy and cookie pages had no meta description              | Set in SmartCrawl on production                                                                       |
+| Cart, checkout, account and search                            | Already `noindex`; no change                                                                          |
 
 Product meta descriptions used to be the short description alone, often under 70 characters (for
 example "Tomatensaus en mozzarella."). Since PR #34 products get a generated title and description

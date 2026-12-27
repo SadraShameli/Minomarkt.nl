@@ -4,7 +4,6 @@ export const OUTPUT_FOLDER = fileURLToPath(
     new URL('../../../test-results/', import.meta.url),
 );
 
-
 export function readSetting(name: string): string {
     const value = process.env[name];
     if (value === undefined || value === '') {

@@ -68,9 +68,7 @@ describe('the checkout', () => {
                 packages: [
                     {
                         ...copy,
-                        lines: [
-                            samplePackageLine('one', { problems: [OFF] }),
-                        ],
+                        lines: [samplePackageLine('one', { problems: [OFF] })],
                     },
                 ],
                 problems: [],

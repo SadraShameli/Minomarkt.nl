@@ -6,10 +6,10 @@ Staff find a customer or guest, see their orders and points, and can give or era
 
 ## Finding people
 
-| Way in | What it finds |
-| --- | --- |
-| Medusa's own list "Klanten" | Accounts, and guests who gave an email address. Search on name, email and phone, as Medusa has it |
-| Page "Klantgegevens" | The same, and guests without an email address, from their orders. This is the only place that finds everyone |
+| Way in                      | What it finds                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Medusa's own list "Klanten" | Accounts, and guests who gave an email address. Search on name, email and phone, as Medusa has it            |
+| Page "Klantgegevens"        | The same, and guests without an email address, from their orders. This is the only place that finds everyone |
 
 Search takes at least 2 characters and shows at most 24 people, newest order first. A phone number is found however it is typed: `06 12 34 56 78`, `0612345678`, `+31612345678`, also a part of at least 6 digits. A guest is one person per email address; without one, per phone number; without both, per order. An account and guest orders with the same address are shown as two results next to each other, with "zelfde e-mailadres", because only the customer can join them (FR-029).
 
@@ -17,15 +17,15 @@ A result shows name, email, phone, number of orders and "gast" or "account". Ope
 
 ### One customer
 
-| Block | Shows | Where |
-| --- | --- | --- |
-| Contact and orders | Name, email, phone, addresses, orders with our own states | Widgets, the same as for a guest |
-| Punten | Balance, pending points per open order, points held by an unpaid order, next expiry; a negative balance with "wordt verrekend met nieuwe punten"; history: day, kind, points, order, reason, person. 20 per page | Widget |
-| Bewaarde gerechten | The dishes, with a link | Widget |
-| Berichten | Newsletter, review requests, reminder: on, off or refused, with the day. Whether measuring was refused | Widget |
-| Allergenen | The allergens to avoid and when the customer agreed | Widget, staff too, because they matter at pickup |
-| E-mailadres geblokkeerd | Reason and day, "Weer toestaan" for the owner | Widget |
-| Account | Since when, ways to sign in, confirmed or not, last sign-in; the owner's actions | Widget |
+| Block                   | Shows                                                                                                                                                                                                            | Where                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Contact and orders      | Name, email, phone, addresses, orders with our own states                                                                                                                                                        | Widgets, the same as for a guest                 |
+| Punten                  | Balance, pending points per open order, points held by an unpaid order, next expiry; a negative balance with "wordt verrekend met nieuwe punten"; history: day, kind, points, order, reason, person. 20 per page | Widget                                           |
+| Bewaarde gerechten      | The dishes, with a link                                                                                                                                                                                          | Widget                                           |
+| Berichten               | Newsletter, review requests, reminder: on, off or refused, with the day. Whether measuring was refused                                                                                                           | Widget                                           |
+| Allergenen              | The allergens to avoid and when the customer agreed                                                                                                                                                              | Widget, staff too, because they matter at pickup |
+| E-mailadres geblokkeerd | Reason and day, "Weer toestaan" for the owner                                                                                                                                                                    | Widget                                           |
+| Account                 | Since when, ways to sign in, confirmed or not, last sign-in; the owner's actions                                                                                                                                 | Widget                                           |
 
 A guest has no such page when there is no email address. "Klantgegevens" then shows contact, orders and the two buttons for their data.
 
@@ -33,16 +33,16 @@ A guest has no such page when there is no email address. "Klantgegevens" then sh
 
 Owner only, with a confirmation that shows old and new.
 
-| Action | What happens |
-| --- | --- |
-| Name or phone | Changed on the account. Placed orders keep theirs |
-| Addresses | Add, change, delete and choose the default address, with the same fields and checks as in the account (P14): label, first and last name, company, postcode, street, house number, town, phone. When the default is deleted, none is the default until one is chosen. Placed orders keep theirs |
-| Email address | Refused when another account has it. The sign-in with a password moves along, the new address counts as not confirmed, all devices are signed out, open links stop working. The old address gets the mail "Het e-mailadres van je account is gewijzigd" |
-| Account maken voor een gast | A guest with an email address gets an account without a password, with the mail "Nieuw account, wachtwoord instellen". Refused when the address has an account |
-| Bestelling van een gast toevoegen | One order of a guest, by its number, comes on this account. The question names the order, the account and the points that come along. Refused for an order of another account |
-| Wachtwoordlink sturen | A link to choose a password, for 24 hours. At most 5 a day per customer |
-| Overal uitloggen | Every session of that customer ends |
-| Google ontkoppelen | Only when another way to sign in is left, or together with a password link |
+| Action                            | What happens                                                                                                                                                                                                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name or phone                     | Changed on the account. Placed orders keep theirs                                                                                                                                                                                                                                              |
+| Addresses                         | Add, change, delete and choose the default address, with the same fields and checks as in the account (P14): label, first and last name, company, postcode, street, house number, town, phone. When the default is deleted, none is the default until one is chosen. Placed orders keep theirs |
+| Email address                     | Refused when another account has it. The sign-in with a password moves along, the new address counts as not confirmed, all devices are signed out, open links stop working. The old address gets the mail "Het e-mailadres van je account is gewijzigd"                                        |
+| Account maken voor een gast       | A guest with an email address gets an account without a password, with the mail "Nieuw account, wachtwoord instellen". Refused when the address has an account                                                                                                                                 |
+| Bestelling van een gast toevoegen | One order of a guest, by its number, comes on this account. The question names the order, the account and the points that come along. Refused for an order of another account                                                                                                                  |
+| Wachtwoordlink sturen             | A link to choose a password, for 24 hours. At most 5 a day per customer                                                                                                                                                                                                                        |
+| Overal uitloggen                  | Every session of that customer ends                                                                                                                                                                                                                                                            |
+| Google ontkoppelen                | Only when another way to sign in is left, or together with a password link                                                                                                                                                                                                                     |
 
 ## Points
 
@@ -50,37 +50,37 @@ Owner only, with a confirmation that shows old and new.
 
 1 point per euro, rounded down, €0,05 per point, from 50 points, no maximum, never expire, taken back after a cancel. They are the start values of the setting group `points`; every other value of the settings also works (C1).
 
-| Moment | What is booked | Who books |
-| --- | --- | --- |
-| Waiting for payment | Spent points are held for this order. Nothing is earned yet | P02 |
-| Order received | Points to earn, as pending. Spent points are taken for good | P02 |
-| Preparing, ready | Nothing changes | |
-| Cancel requested | The points used come back at once, as in the first of the three runs of a cancel (M6) | |
-| Picked up | Earned points count. Amount paid, without deposit, after every discount | P02 |
-| Not picked up | Paid: nothing earned, spent points stay spent. Not paid, or nothing to pay: spent points come back | P02 |
-| Picked up after all | Earned as usual; points that came back are taken again. A shortage gives an alert | P02 |
-| Cancelled, or payment expired | Spent points come back, pending points fall away | P02 |
-| Refund of a part | Earned points go down, and spent points come back, in proportion | P02 |
-| Refund of everything after pickup | Spent points come back; earned points follow the setting "Punten terugdraaien" | P02 |
-| The owner puts "picked up" back a step | Earned points go off again and are pending; the next pickup books them | P02 |
-| Guest orders added to an account | Points of picked up orders, once per order | P14 |
-| Correction | Plus or minus, by the owner | This part |
-| Expiry | "Vervallen" | This part |
+| Moment                                 | What is booked                                                                                     | Who books |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- | --------- |
+| Waiting for payment                    | Spent points are held for this order. Nothing is earned yet                                        | P02       |
+| Order received                         | Points to earn, as pending. Spent points are taken for good                                        | P02       |
+| Preparing, ready                       | Nothing changes                                                                                    |           |
+| Cancel requested                       | The points used come back at once, as in the first of the three runs of a cancel (M6)              |           |
+| Picked up                              | Earned points count. Amount paid, without deposit, after every discount                            | P02       |
+| Not picked up                          | Paid: nothing earned, spent points stay spent. Not paid, or nothing to pay: spent points come back | P02       |
+| Picked up after all                    | Earned as usual; points that came back are taken again. A shortage gives an alert                  | P02       |
+| Cancelled, or payment expired          | Spent points come back, pending points fall away                                                   | P02       |
+| Refund of a part                       | Earned points go down, and spent points come back, in proportion                                   | P02       |
+| Refund of everything after pickup      | Spent points come back; earned points follow the setting "Punten terugdraaien"                     | P02       |
+| The owner puts "picked up" back a step | Earned points go off again and are pending; the next pickup books them                             | P02       |
+| Guest orders added to an account       | Points of picked up orders, once per order                                                         | P14       |
+| Correction                             | Plus or minus, by the owner                                                                        | This part |
+| Expiry                                 | "Vervallen"                                                                                        | This part |
 
 FR-015 is finished by this part: it checks the whole of this table. After each event of an order it compares what the order should have booked with what is booked. A difference is repaired with the same key, or raised as an alert when that is not possible. Today's shop works in the same way.
 
 "Amount paid" is the total after coupon, package discount and points, without the deposit. An order with nothing to pay earns nothing, and counts as not paid when it is not picked up. An order that is paid in the shop also counts as not paid until the pickup.
 
-| Setting | Values that work |
-| --- | --- |
-| Punten per euro | Any number from 0, also 0,5 |
-| Afronding | Down, or to the nearest whole point |
-| Waarde per punt | Any amount above €0. It is kept on the order, so a later change does not touch old orders |
-| Minimum om in te wisselen | 0 or more |
-| Maximale korting | None, a percentage of the dishes including VAT, or a fixed amount |
-| Vervaldatum | See "Expiry" |
-| Punten terugdraaien | Decides whether earned points go off when everything is refunded after the pickup |
-| Programma aan of uit | Off: history stays, nothing is earned, spent or expired |
+| Setting                   | Values that work                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| Punten per euro           | Any number from 0, also 0,5                                                               |
+| Afronding                 | Down, or to the nearest whole point                                                       |
+| Waarde per punt           | Any amount above €0. It is kept on the order, so a later change does not touch old orders |
+| Minimum om in te wisselen | 0 or more                                                                                 |
+| Maximale korting          | None, a percentage of the dishes including VAT, or a fixed amount                         |
+| Vervaldatum               | See "Expiry"                                                                              |
+| Punten terugdraaien       | Decides whether earned points go off when everything is refunded after the pickup         |
+| Programma aan of uit      | Off: history stays, nothing is earned, spent or expired                                   |
 
 Which points go first: spending and a minus by hand take the oldest. A refund takes off the points of that order first. Points that come back return to the place they were taken from, with their old day. New points first settle a negative balance.
 
@@ -90,11 +90,11 @@ On the page "Punten", in the customer's widget and in Telegram. A whole number f
 
 ### Expiry
 
-| Setting | What happens at 03:00 |
-| --- | --- |
-| Never (live) | Nothing |
-| After a number of days | Points that are older than that and not spent expire. Spending always uses the oldest points first; points that came back keep their old day |
-| After a number of days without a change | The whole balance expires when nothing was booked for that long |
+| Setting                                 | What happens at 03:00                                                                                                                        |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Never (live)                            | Nothing                                                                                                                                      |
+| After a number of days                  | Points that are older than that and not spent expire. Spending always uses the oldest points first; points that came back keep their old day |
+| After a number of days without a change | The whole balance expires when nothing was booked for that long                                                                              |
 
 A correction by hand never expires, unless the owner gave it a day; that is today's rule. One row per customer and night. A negative balance never expires. Pending and held points do not expire. After the setting changes, the new rule counts for points that are earned from then on; for "without a change" it counts at once.
 
@@ -114,21 +114,21 @@ One: 10%, from €15, once per person, not together with another coupon. It is t
 
 This is Medusa's own page for promotions, with our Dutch name, our list, our form and our blocks in it ([why](#medusas-own-coupon-screens)). Owner only. The list shows code, discount, used and limit, made on, last day, minimum, conditions and state: Actief, Gepland, Verlopen, Limiet bereikt, Uitgeschakeld. Filter "Actieve codes", search on code.
 
-| Field | Rule |
-| --- | --- |
-| Code | 3 to 32 letters, numbers, `-` or `_`, starting with a letter or number. Capitals make no difference. Once in use, for ever: also a code that is switched off |
-| Korting | A percentage above 0 and at most 100, an amount above €0 for the whole order, or an amount above €0 per piece of the dishes that count |
-| Minimaal bestelbedrag | Empty or above €0. Compared with dishes including VAT, before every discount, without deposit (M15) |
-| Maximaal bestelbedrag | Empty or above the minimum. Compared with the same amount |
-| Niet met aanbiedingen | On or off. Dishes with an offer price do not count. With an amount for the whole order the code is refused when one is in the cart |
-| Alleen voor, niet voor | Dishes and categories, each list empty at the start. Only the dishes that count get the discount; without one the code is refused |
-| Alleen voor deze e-mailadressen | Empty or a list. `*@bedrijf.nl` counts for everyone with that ending. The address of the account or the checkout must be on it |
-| Voor hoogstens zoveel stuks | Empty or at least 1. The discount counts for that number of pieces, the first ones in the cart; it is no reason to refuse |
-| Keer per persoon | Empty or at least 1. Counts account, email and phone together (FR-014) |
-| Keer in totaal | Empty or at least 1 |
-| Geldig vanaf, tot en met | Empty or a day; the last day counts until midnight, Dutch time |
-| Niet samen met andere codes | On or off |
-| Notitie | Only for staff |
+| Field                           | Rule                                                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Code                            | 3 to 32 letters, numbers, `-` or `_`, starting with a letter or number. Capitals make no difference. Once in use, for ever: also a code that is switched off |
+| Korting                         | A percentage above 0 and at most 100, an amount above €0 for the whole order, or an amount above €0 per piece of the dishes that count                       |
+| Minimaal bestelbedrag           | Empty or above €0. Compared with dishes including VAT, before every discount, without deposit (M15)                                                          |
+| Maximaal bestelbedrag           | Empty or above the minimum. Compared with the same amount                                                                                                    |
+| Niet met aanbiedingen           | On or off. Dishes with an offer price do not count. With an amount for the whole order the code is refused when one is in the cart                           |
+| Alleen voor, niet voor          | Dishes and categories, each list empty at the start. Only the dishes that count get the discount; without one the code is refused                            |
+| Alleen voor deze e-mailadressen | Empty or a list. `*@bedrijf.nl` counts for everyone with that ending. The address of the account or the checkout must be on it                               |
+| Voor hoogstens zoveel stuks     | Empty or at least 1. The discount counts for that number of pieces, the first ones in the cart; it is no reason to refuse                                    |
+| Keer per persoon                | Empty or at least 1. Counts account, email and phone together (FR-014)                                                                                       |
+| Keer in totaal                  | Empty or at least 1                                                                                                                                          |
+| Geldig vanaf, tot en met        | Empty or a day; the last day counts until midnight, Dutch time                                                                                               |
+| Niet samen met andere codes     | On or off                                                                                                                                                    |
+| Notitie                         | Only for staff                                                                                                                                               |
 
 - Making asks to confirm, with all fields. So does changing and switching off.
 - After the first use, code and discount cannot change; the other fields can. Orders that were placed keep their discount (FR-024).
@@ -150,12 +150,12 @@ Everyone may write one, each waits for approval by hand, a request goes 12 hours
 
 Without reviews: "Er zijn nog geen beoordelingen."; without waiting ones: "Geen beoordelingen te controleren". Staff read, the owner decides. Tabs "Te controleren", "Goedgekeurd", "Geweigerd"; filters dish and stars; oldest waiting first. A row shows dish, stars, text, name, day, and "Echte koper" with the order, or "Niet gecontroleerd". "Echte koper" means that the shop checked it: the person was signed in and picked up this dish, or came through the link of the review request or the private order page. Everyone else is "Niet gecontroleerd".
 
-| Action | Effect |
-| --- | --- |
-| Goedkeuren | The review is on the site within a minute and counts in the average |
-| Weigeren | For what a text says about people, for advertising, or because it is not about this dish; never for few stars. Never on the site. An approved one goes away again |
-| Beantwoorden, wijzigen, wissen | One answer of the shop below the review, at most 2,000 characters. Only shown when the review is approved |
-| Terug naar te controleren | Undo of a decision |
+| Action                         | Effect                                                                                                                                                            |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Goedkeuren                     | The review is on the site within a minute and counts in the average                                                                                               |
+| Weigeren                       | For what a text says about people, for advertising, or because it is not about this dish; never for few stars. Never on the site. An approved one goes away again |
+| Beantwoorden, wijzigen, wissen | One answer of the shop below the review, at most 2,000 characters. Only shown when the review is approved                                                         |
+| Terug naar te controleren      | Undo of a decision                                                                                                                                                |
 
 Text, stars and name of a customer can never be changed. A review is refused for what it says about people or for advertising, and not because it has few stars; the page says so, because the site explains how reviews are checked (FR-022). A new review gives the alert `review_new` once.
 
@@ -167,20 +167,20 @@ Page "Klantgegevens", tab "Gegevens". Staff may do both. FR-030.
 
 Search by exact email address or phone number. Staff see what will be in it, and download one readable file (HTML, opens anywhere) or one for machines (JSON). A customer who asks through the site confirms by mail first and gets a link (P14 asks, this part makes the file). The link opens the page "Mijn gegevens" with one button. It works as often as needed during 7 days, within the limit "Site form" (5 times in 15 minutes); so a download that breaks off can be done again. After 7 days file and link are gone.
 
-| In the file | From |
-| --- | --- |
-| Account, name, contact, addresses, ways to sign in, earlier email addresses that can still be undone | Medusa, `one_time_link` |
+| In the file                                                                                          | From                                             |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Account, name, contact, addresses, ways to sign in, earlier email addresses that can still be undone | Medusa, `one_time_link`                          |
 | Orders with contact, note, dishes, amounts, payments, refunds, pickup, other collector of old orders | Medusa, `orders`, `payments`, `ledger`, `pickup` |
-| Receipts | `document` |
-| Points with every entry and the balance | `points_entry` |
-| Saved dishes, allergens with the consent, preferred time, message choices | `people` |
-| Coupons used | `coupon_use` |
-| Reviews with answers | `reviews` |
-| Form requests with answers | `requests` |
-| Newsletter: consent and state; refusals; blocked address; stock alerts | `people`, Brevo |
-| Coupons that are only for this address: the code | `coupon_rule` |
-| Messages: kind, day, channel | `message` |
-| Measuring numbers of the past 90 days | `order_record` |
+| Receipts                                                                                             | `document`                                       |
+| Points with every entry and the balance                                                              | `points_entry`                                   |
+| Saved dishes, allergens with the consent, preferred time, message choices                            | `people`                                         |
+| Coupons used                                                                                         | `coupon_use`                                     |
+| Reviews with answers                                                                                 | `reviews`                                        |
+| Form requests with answers                                                                           | `requests`                                       |
+| Newsletter: consent and state; refusals; blocked address; stock alerts                               | `people`, Brevo                                  |
+| Coupons that are only for this address: the code                                                     | `coupon_rule`                                    |
+| Messages: kind, day, channel                                                                         | `message`                                        |
+| Measuring numbers of the past 90 days                                                                | `order_record`                                   |
 
 Not in it: notes of staff about others, keys, and anything of another person. Notes about this person are in it.
 
@@ -193,26 +193,26 @@ Not in it: notes of staff about others, keys, and anything of another person. No
 4. Everything below is done, and the page shows per line "gewist", "bewaard" with the reason, or "nog niet gelukt" with what to do.
 5. The person gets the mail "Je gegevens zijn gewist", sent before the address goes away.
 
-| Data | What happens |
-| --- | --- |
-| Account with every way to sign in, addresses, profile, allergens, saved dishes, links | Gone; all devices are signed out |
-| Orders | Name, email, phone, address, notes of the customer and of staff, other collector and measuring numbers go. Number, dishes, amounts, VAT, payment numbers and days stay (FR-050) |
-| Receipts and prints | Name and contact replaced; the rest stays |
-| Points | The entries stay without a customer. Open pending or held points cannot exist at that moment |
-| Coupon use | Stays with the hash of address and phone, so a limit per person keeps working |
-| Refusals and blocked address | Stay, as a hash |
-| Reviews | Removed from the site; dish and stars stay without name and text, and do not count any more |
-| Form requests | Gone |
-| Newsletter, waiting signups, stock alerts | Gone, also the contact at Brevo |
-| The address in the condition of a coupon | Replaced by its hash |
-| Messages and their receivers | Address and content gone in our shop. Lettermint cannot delete a message; what it holds goes by itself after 28 days, and the page says so |
-| Cards in Telegram | Made anonymous as far as Telegram allows |
-| Algolia | Holds no names; the measuring number of the customer is removed |
-| Action log | Holds no personal data; the erasing itself is one line |
-| Open carts | Gone |
-| Mollie, Google, and Bird when SMS is on | What they hold stays for the period of that service: Mollie must keep payments, Bird a list of sent texts, Google Analytics numbers without a name. The page names them, the same as the privacy page |
-| Sentry | Holds no personal data: P29 takes it out before sending |
-| Backups | Normally go by themselves within 30 days; the page says so |
+| Data                                                                                  | What happens                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account with every way to sign in, addresses, profile, allergens, saved dishes, links | Gone; all devices are signed out                                                                                                                                                                      |
+| Orders                                                                                | Name, email, phone, address, notes of the customer and of staff, other collector and measuring numbers go. Number, dishes, amounts, VAT, payment numbers and days stay (FR-050)                       |
+| Receipts and prints                                                                   | Name and contact replaced; the rest stays                                                                                                                                                             |
+| Points                                                                                | The entries stay without a customer. Open pending or held points cannot exist at that moment                                                                                                          |
+| Coupon use                                                                            | Stays with the hash of address and phone, so a limit per person keeps working                                                                                                                         |
+| Refusals and blocked address                                                          | Stay, as a hash                                                                                                                                                                                       |
+| Reviews                                                                               | Removed from the site; dish and stars stay without name and text, and do not count any more                                                                                                           |
+| Form requests                                                                         | Gone                                                                                                                                                                                                  |
+| Newsletter, waiting signups, stock alerts                                             | Gone, also the contact at Brevo                                                                                                                                                                       |
+| The address in the condition of a coupon                                              | Replaced by its hash                                                                                                                                                                                  |
+| Messages and their receivers                                                          | Address and content gone in our shop. Lettermint cannot delete a message; what it holds goes by itself after 28 days, and the page says so                                                            |
+| Cards in Telegram                                                                     | Made anonymous as far as Telegram allows                                                                                                                                                              |
+| Algolia                                                                               | Holds no names; the measuring number of the customer is removed                                                                                                                                       |
+| Action log                                                                            | Holds no personal data; the erasing itself is one line                                                                                                                                                |
+| Open carts                                                                            | Gone                                                                                                                                                                                                  |
+| Mollie, Google, and Bird when SMS is on                                               | What they hold stays for the period of that service: Mollie must keep payments, Bird a list of sent texts, Google Analytics numbers without a name. The page names them, the same as the privacy page |
+| Sentry                                                                                | Holds no personal data: P29 takes it out before sending                                                                                                                                               |
+| Backups                                                                               | Normally go by themselves within 30 days; the page says so                                                                                                                                            |
 
 A person with an account and guest orders: both are found by the address and the phone number of the account, and both are shown before confirming, so staff can leave out an order of someone else with the same phone number.
 
@@ -253,21 +253,21 @@ A person with an account and guest orders: both are found by the address and the
 
 Decided per screen, read in the source of the dashboard 2.25.5. The place, the menu item, the address and the zones are Medusa's; we fill in what it lacks. There is no page of our own next to it.
 
-| Medusa's screen | Used | Why not all of it |
-| --- | --- | --- |
-| Menu item and page `/promotions` | Yes. The words "Promoties" become "Kortingscodes" through our own translations, which the dashboard lays over its own (`dashboard-app.tsx`, `deepMerge`) | |
-| List `PromotionListTable` | Hidden through the layout of `promotion.list`; the widget `coupon-list` stands there, with Medusa's `DataTable` | It has three columns, code, method and status, and no place for another one (`use-promotion-table-columns.tsx`). The owner needs discount, use, last day, minimum and "Verlopen" |
-| Page of one coupon `/promotions/:id` | Yes, with the widgets `coupon-details` in `promotion.details`, and `coupon-use` in `promotion.details.side` | Its five sections are hidden (`PromotionGeneralSection`, the three `PromotionConditionsSection` and `CampaignSection`): their buttons open the form below, or change rules and campaigns that are not the owner's: every coupon has exactly one rule, `shop_coupons`, which `save-coupon` writes and P02's hook fills, and Medusa's limits stay empty (M15) |
-| Forms for making and changing | No. "Nieuwe kortingscode" and "Wijzigen" open our `Drawer` | The form cannot be extended: only the forms of products and a few others ask `getFormFields`. It has fields that must stay empty: automatic, a limit of its own, allocation, tax-inclusive, maximum number. It has no minimum, no limit per person over account, email and phone, and no email addresses |
-| Campaigns | Hidden from the menu | Each coupon has one campaign without a budget, made by `save-coupon` |
+| Medusa's screen                      | Used                                                                                                                                                     | Why not all of it                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Menu item and page `/promotions`     | Yes. The words "Promoties" become "Kortingscodes" through our own translations, which the dashboard lays over its own (`dashboard-app.tsx`, `deepMerge`) |                                                                                                                                                                                                                                                                                                                                                             |
+| List `PromotionListTable`            | Hidden through the layout of `promotion.list`; the widget `coupon-list` stands there, with Medusa's `DataTable`                                          | It has three columns, code, method and status, and no place for another one (`use-promotion-table-columns.tsx`). The owner needs discount, use, last day, minimum and "Verlopen"                                                                                                                                                                            |
+| Page of one coupon `/promotions/:id` | Yes, with the widgets `coupon-details` in `promotion.details`, and `coupon-use` in `promotion.details.side`                                              | Its five sections are hidden (`PromotionGeneralSection`, the three `PromotionConditionsSection` and `CampaignSection`): their buttons open the form below, or change rules and campaigns that are not the owner's: every coupon has exactly one rule, `shop_coupons`, which `save-coupon` writes and P02's hook fills, and Medusa's limits stay empty (M15) |
+| Forms for making and changing        | No. "Nieuwe kortingscode" and "Wijzigen" open our `Drawer`                                                                                               | The form cannot be extended: only the forms of products and a few others ask `getFormFields`. It has fields that must stay empty: automatic, a limit of its own, allocation, tax-inclusive, maximum number. It has no minimum, no limit per person over account, email and phone, and no email addresses                                                    |
+| Campaigns                            | Hidden from the menu                                                                                                                                     | Each coupon has one campaign without a budget, made by `save-coupon`                                                                                                                                                                                                                                                                                        |
 
 **Its addresses for writing** (`POST /admin/promotions`, `POST` and `DELETE /admin/promotions/:id`), those for rules and those of campaigns are refused by `ADMIN_RULES`. So the form that somebody opens by hand changes nothing.
 
 ## Own code, and why
 
-| Own code | Why |
-| --- | --- |
-| Pages "Punten", "Beoordelingen", "Klantgegevens" | Medusa has no points or reviews, and no search for guests without an address |
-| List, blocks and form for coupons inside Medusa's page | The table "Medusa's own coupon screens" |
-| `erase-person`, `export-person` | Medusa can delete a customer, but not a person: orders, notes, receipts and services stay |
-| `check-order-points` | Medusa's Loyalty guide stores one total and has no proof that it is right |
+| Own code                                               | Why                                                                                       |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Pages "Punten", "Beoordelingen", "Klantgegevens"       | Medusa has no points or reviews, and no search for guests without an address              |
+| List, blocks and form for coupons inside Medusa's page | The table "Medusa's own coupon screens"                                                   |
+| `erase-person`, `export-person`                        | Medusa can delete a customer, but not a person: orders, notes, receipts and services stay |
+| `check-order-points`                                   | Medusa's Loyalty guide stores one total and has no proof that it is right                 |
