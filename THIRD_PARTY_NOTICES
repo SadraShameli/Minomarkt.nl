@@ -6,10 +6,10 @@ They are not covered by the proprietary grant in LICENSE.
 - shadcn/ui: apps/web/src/components/ui and packages/theme/src/typeset.css
 - Payload: apps/web/src/app/(payload)
 - Spec Kit: .specify and the speckit-* folders in .agents/skills
-- Gabarito: packages/theme/fonts/gabarito-latin.woff2 and gabarito-latin-ext.woff2
-- Vazirmatn: packages/theme/fonts/vazirmatn-arabic.woff2, and vazirmatn-halal.woff2, cut down to the letters
-  of one word
-- Rubik: packages/theme/fonts/rubik-cyrillic.woff2
+- Gabarito: apps/web/src/fonts/gabarito-latin.woff2 and gabarito-latin-ext.woff2
+- Baloo Bhaijaan 2: baloo-bhaijaan-arabic.woff2 in apps/web/src/fonts and packages/print/fonts
+- Vazirmatn: apps/web/src/fonts/vazirmatn-halal.woff2, cut down to the letters of one word
+- Rubik: apps/web/src/fonts/rubik-cyrillic.woff2
 
 The logos in apps/web/src/features/order/pay/logos and apps/web/src/components/icons/brands.tsx are
 trademarks of their owners.
@@ -61,10 +61,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ----------------------------------------------------------------------
-Gabarito, Vazirmatn and Rubik
+Gabarito, Baloo Bhaijaan 2, Vazirmatn and Rubik
 ----------------------------------------------------------------------
 
 Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
+Copyright 2015-2021 The Baloo Bhaijaan 2 Project Authors (https://github.com/EkType/Baloo2)
 Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)
 Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
 

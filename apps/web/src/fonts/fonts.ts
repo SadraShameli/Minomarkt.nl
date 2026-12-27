@@ -9,7 +9,7 @@ const latin = localFont({
         },
     ],
     display: 'swap',
-    src: '../../../../packages/theme/fonts/gabarito-latin.woff2',
+    src: './gabarito-latin.woff2',
     variable: '--font-gabarito',
     weight: '500 800',
 });
@@ -24,7 +24,7 @@ const latinExtended = localFont({
     ],
     display: 'swap',
     preload: false,
-    src: '../../../../packages/theme/fonts/gabarito-latin-ext.woff2',
+    src: './gabarito-latin-ext.woff2',
     variable: '--font-gabarito-extended',
     weight: '500 800',
 });
@@ -39,7 +39,7 @@ const cyrillic = localFont({
     ],
     display: 'swap',
     preload: false,
-    src: '../../../../packages/theme/fonts/rubik-cyrillic.woff2',
+    src: './rubik-cyrillic.woff2',
     variable: '--font-rubik',
     weight: '500 800',
 });
@@ -54,7 +54,7 @@ const arabic = localFont({
     ],
     display: 'swap',
     preload: false,
-    src: '../../../../packages/theme/fonts/baloo-bhaijaan-arabic.woff2',
+    src: './baloo-bhaijaan-arabic.woff2',
     variable: '--font-baloo-bhaijaan',
     weight: '500 800',
 });

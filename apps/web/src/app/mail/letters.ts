@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const LETTERS_FOLDER = '../../packages/theme/fonts';
+const LETTERS_FOLDER = 'src/fonts';
 
 export async function answerWithLetters(file: string): Promise<Response> {
     const letters = await readFile(

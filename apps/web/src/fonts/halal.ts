@@ -5,7 +5,7 @@ export const halalLetters = localFont({
     declarations: [{ prop: 'unicode-range', value: 'U+627, U+62D, U+644' }],
     display: 'block',
     preload: false,
-    src: '../../../../packages/theme/fonts/vazirmatn-halal.woff2',
+    src: './vazirmatn-halal.woff2',
     variable: '--font-vazirmatn',
     weight: '700',
 });

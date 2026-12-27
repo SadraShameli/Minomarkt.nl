@@ -12,7 +12,7 @@ import {
 } from './stylesheets.ts';
 
 const ARABIC_LETTERS = new URL(
-    '../../../theme/fonts/baloo-bhaijaan-arabic.woff2',
+    '../../fonts/baloo-bhaijaan-arabic.woff2',
     import.meta.url,
 );
 const ARABIC_RANGE =

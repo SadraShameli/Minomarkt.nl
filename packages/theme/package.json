@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "private": true,
     "type": "module",
-    "description": "The Tailwind theme and the fonts.",
+    "description": "The Tailwind theme.",
     "exports": {
         "./colors": "./src/colors.ts",
         "./*.css": "./src/*.css"
