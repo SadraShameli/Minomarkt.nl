@@ -36,7 +36,9 @@ interface ContentPlace {
 }
 
 export function valueOf(ref: unknown, name: string): unknown {
-    return typeof ref === 'object' && ref !== null && name in ref
+    return typeof ref === 'object' &&
+        ref !== null &&
+        Object.hasOwn(ref, name)
         ? (ref as Record<string, unknown>)[name]
         : undefined;
 }

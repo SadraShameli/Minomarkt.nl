@@ -108,7 +108,7 @@ export const CheckedAddress = z.object({
 });
 
 function isAddressText(name: unknown): name is AddressText {
-    return typeof name === 'string' && name in ADDRESS_LABELS;
+    return typeof name === 'string' && Object.hasOwn(ADDRESS_LABELS, name);
 }
 
 export const ADDRESS_TEXTS: readonly AddressText[] =

@@ -47,7 +47,9 @@ function loadFaultCheck() {
 }
 
 function firstWith(form: FormKind, texts: FaultTexts): string | undefined {
-    return RequestForms[form].fields.find(({ name }) => name in texts)?.name;
+    return RequestForms[form].fields.find(({ name }) =>
+        Object.hasOwn(texts, name),
+    )?.name;
 }
 
 export function useRequestForm({
