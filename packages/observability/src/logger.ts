@@ -1,6 +1,7 @@
 import { captureException } from '@sentry/core';
 import pino from 'pino';
 
+import { CHOICES } from './choices.ts';
 import { tellOnce } from './repeats.ts';
 import { cleanLogLine, cleanText, placesOf } from './scrub.ts';
 
@@ -50,8 +51,12 @@ const output = pino({
     timestamp: pino.stdTimeFunctions.isoTime,
 });
 
+function cleanWords(text: string): string {
+    return cleanText(text, CHOICES.addressWords);
+}
+
 function messageOf(error: unknown): string {
-    return cleanText(error instanceof Error ? error.message : String(error));
+    return cleanWords(error instanceof Error ? error.message : String(error));
 }
 
 function codeOf(error: Error): string | undefined {
@@ -74,7 +79,7 @@ function describe(error: unknown, depth = 0): DescribedError {
         code: codeOf(error),
         message: messageOf(error),
         ...(depth === 0 && { stack: stackOf(error) }),
-        type: cleanText(error.name),
+        type: cleanWords(error.name),
     };
 }
 
@@ -82,7 +87,7 @@ function cleanFields(fields: Fields): Fields {
     return Object.fromEntries(
         Object.entries(fields).map(([name, value]) => [
             name,
-            typeof value === 'string' ? cleanText(value) : value,
+            typeof value === 'string' ? cleanWords(value) : value,
         ]),
     );
 }

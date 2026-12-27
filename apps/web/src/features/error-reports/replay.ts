@@ -1,3 +1,4 @@
+import { CHOICES } from '@minomarkt/observability/choices';
 import { cleanAddress } from '@minomarkt/observability/scrub';
 import {
     addEventProcessor,
@@ -13,7 +14,9 @@ export function cleanRecording(event: Event): Event {
     }
     const addresses: unknown = Reflect.get(event, 'urls');
     const urls = Array.isArray(addresses)
-        ? addresses.map((address) => cleanAddress(String(address)))
+        ? addresses.map((address) =>
+              cleanAddress(String(address), CHOICES.addressWords),
+          )
         : [];
     const cleaned = { ...event, urls };
     delete cleaned.request;

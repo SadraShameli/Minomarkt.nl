@@ -82,6 +82,13 @@ it('writes nothing private of an error, its causes and its fields', () => {
     expectNothingPrivate();
 });
 
+it('names a page of the site, and hides what a person can choose', () => {
+    captureError(
+        new Error('No https://shop.example.test/en/dish/noor?a=1 here'),
+    );
+    expect(lines.join('')).toContain('No /en/dish/* here');
+});
+
 it('takes no words of an error for a place in the code', () => {
     const words = `Failed for\n    at ${NAME} (${STREET}:12:3)\nat ${KEY}:1:2`;
     const cause = new Error(words);

@@ -38,6 +38,7 @@ function inventMark(): string {
 }
 
 async function breakPage(page: Page, mark: string): Promise<void> {
+    await page.waitForFunction(() => '__sentry_original__' in setTimeout);
     await page.evaluate(
         (words) => {
             setTimeout(() => {
@@ -113,6 +114,21 @@ test('a recording goes along after a yes to statistics', async ({
     expect(await reportOf(mark)).toMatchObject({
         tags: { replayId: recording?.replay_id },
     });
+});
+
+test('a report names the page, and nothing that stands in its address', async ({
+    page,
+}) => {
+    const mark = inventMark();
+    await page.goto(`/en/search/?${mark}=noor`);
+    await breakPage(page, mark);
+    await expect
+        .poll(() => reportOf(mark))
+        .toMatchObject({
+            tags: { door: '/en/search/', program: 'browser' },
+        });
+    const text = JSON.stringify(await reportOf(mark));
+    expect(text).not.toContain(`${mark}=`);
 });
 
 test('no recording is made without that yes', async ({ context, page }) => {
