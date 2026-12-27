@@ -1,4 +1,6 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
+import { LOCALES } from '@minomarkt/shared/values/locale';
 import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
 
@@ -6,10 +8,15 @@ import { environment } from '~/environment';
 import { apiRoutes, folders, routes } from '~/lib/routes';
 
 const EVERYBODY = '*';
-const CLOSED_ADDRESSES = [
+const CLOSED_PAGES = [
     routes.cart,
     routes.checkout.index,
     routes.account.index,
+];
+const CLOSED_ADDRESSES = [
+    ...LOCALES.flatMap((locale) =>
+        CLOSED_PAGES.map((address) => localizedPath(address, locale)),
+    ),
     folders.admin,
     `${folders.api}/`,
     `${folders.preview}/`,

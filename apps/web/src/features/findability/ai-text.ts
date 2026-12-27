@@ -1,14 +1,22 @@
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import {
+    DEFAULT_LOCALE,
+    LANGUAGES,
+    LOCALES,
+} from '@minomarkt/shared/values/locale';
 
 import {
     type FactSettings,
     type InLanguage,
     orderingFacts,
 } from '~/blocks/ordering-facts/facts-from-settings';
+import { routes } from '~/lib/routes';
 import { addressOf } from '~/server/content-address';
 
 const MOST_ARTICLES = 50;
+const OTHER_LANGUAGES = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 
 interface NamedAddress {
     readonly address: string;
@@ -77,5 +85,13 @@ export function aiText(facts: AiTextFacts): string {
             link(name, addressOf('category', address), text),
         ),
         ...articleLines,
+        '',
+        '## Andere talen',
+        '',
+        'Elke pagina heeft hetzelfde adres in deze talen, met de code van de taal ervoor.',
+        '',
+        ...OTHER_LANGUAGES.map((locale) =>
+            link(LANGUAGES[locale].name, localizedPath(routes.home, locale)),
+        ),
     ].join('\n')}\n`;
 }

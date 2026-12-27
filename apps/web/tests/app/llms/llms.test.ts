@@ -124,6 +124,18 @@ describe('the text for AI services', () => {
                 '',
                 `- [Artikel 1](${SITE}/kennisbank/artikel-1/): Kort 1`,
                 '',
+                '## Andere talen',
+                '',
+                'Elke pagina heeft hetzelfde adres in deze talen, met de code van de taal ervoor.',
+                '',
+                `- [English](${SITE}/en)`,
+                `- [Deutsch](${SITE}/de)`,
+                `- [Türkçe](${SITE}/tr)`,
+                `- [العربية](${SITE}/ar)`,
+                `- [فارسی](${SITE}/fa)`,
+                `- [Polski](${SITE}/pl)`,
+                `- [Українська](${SITE}/uk)`,
+                '',
             ].join('\n'),
         );
     });
