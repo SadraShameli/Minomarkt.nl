@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { SOURCE_FOLDER } from '@minomarkt/medusa/tests/folders';
 import { expect, it } from 'vitest';
 
-const FOLDER = path.join(__dirname, '../../src/admin');
+const FOLDER = path.join(SOURCE_FOLDER, 'admin');
 const START = /<div className="[^"]*\boverflow-x-auto\b[^"]*">\s*<Table>/g;
 
 const files = readdirSync(FOLDER, { encoding: 'utf8', recursive: true })

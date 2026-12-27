@@ -394,9 +394,6 @@ describe('the headers', () => {
         async (mode) => {
             vi.stubEnv('SHOP_MODE', mode);
             const { headers } = await ask('/');
-            expect(headers.get('strict-transport-security')).toBe(
-                'max-age=15811200',
-            );
             expect(headers.get('content-security-policy')).toBe(
                 `${SITE_POLICY}; upgrade-insecure-requests`,
             );
@@ -408,7 +405,6 @@ describe('the headers', () => {
         async (mode) => {
             vi.stubEnv('SHOP_MODE', mode);
             const { headers } = await ask('/', { protocol: 'http' });
-            expect(headers.has('strict-transport-security')).toBe(false);
             expect(headers.get('content-security-policy')).toBe(SITE_POLICY);
         },
     );
@@ -416,7 +412,6 @@ describe('the headers', () => {
     it('leaves other programs on this computer alone', async () => {
         vi.stubEnv('SHOP_MODE', ShopMode.Local);
         const { headers } = await ask('/');
-        expect(headers.has('strict-transport-security')).toBe(false);
         expect(headers.get('content-security-policy')).toBe(SITE_POLICY);
     });
 });
@@ -525,7 +520,10 @@ const PAGE = { accept: 'text/html,*/*;q=0.8' };
 
 function askPage(
     path: string,
-    { accepted, cookie }: { accepted?: string; cookie?: string } = {},
+    {
+        accepted,
+        cookie,
+    }: { accepted?: string | undefined; cookie?: string | undefined } = {},
 ) {
     return ask(path, {
         headers: {

@@ -3,11 +3,7 @@ import * as z from 'zod';
 
 import { isShownKind } from './photo-kinds';
 
-export interface PhotoView extends Photo {
-    readonly focus?: { readonly x: number; readonly y: number };
-    readonly height?: number;
-    readonly width?: number;
-}
+export type PhotoView = Readonly<Photo>;
 
 const Kind = z.object({ mimeType: z.string().nullish() });
 

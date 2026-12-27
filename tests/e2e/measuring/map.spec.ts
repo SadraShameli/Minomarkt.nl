@@ -14,7 +14,7 @@ import {
 
 const LONGEST_LOAD_MS = 15_000;
 const DAY_SECONDS = 24 * 60 * 60;
-const MAP_COOKIE = 'mino_map';
+const MAP_COOKIE = 'mino_show_map';
 
 function mapOf(page: Page): Locator {
     return page

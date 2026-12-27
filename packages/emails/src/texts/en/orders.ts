@@ -51,11 +51,4 @@ export const orders: Translated<typeof source> = {
         title: 'Reminder: pickup today',
     },
     thanks: 'Thanks for your order',
-    withdrawal: {
-        askedOn: 'Requested on',
-        next: 'We’ll look at your request and contact you about the next steps, including the money you get back.',
-        subject: 'We’ve received your request for order {number}',
-        text: 'We’ve received your request to withdraw from this order.',
-        title: 'We’ve received your request',
-    },
 };

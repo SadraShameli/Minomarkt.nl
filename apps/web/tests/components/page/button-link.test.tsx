@@ -11,7 +11,7 @@ describe('a link that looks like a button', () => {
         'is read out as a link, made with %s',
         (as) => {
             render(
-                <ButtonLink as={as} href="/menu/">
+                <ButtonLink {...(as && { as })} href="/menu/">
                     Bekijk menu
                 </ButtonLink>,
             );

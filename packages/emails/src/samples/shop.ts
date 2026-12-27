@@ -24,7 +24,7 @@ import {
     SmsFault,
 } from '../lib/alerts.ts';
 import type { MailRequest } from '../lib/values.ts';
-import { inventShopOrder, PICKUP, PLACED_AT } from './orders.ts';
+import { inventShopOrder, PICKUP } from './orders.ts';
 import { named, type Sample, type Samples, usual } from './sample.ts';
 
 type AlertSamples = {
@@ -286,6 +286,12 @@ export const alertSamples: AlertSamples = {
             name: 'Sem Voorbeeld',
         }),
     ],
+    [AlertKind.StaffEmailChanged]: usual({
+        name: 'Sem Voorbeeld',
+        newEmail: 'nieuw@example.test',
+        oldEmail: 'sem@example.test',
+        staffId: 'staff_voorbeeld',
+    }),
     [AlertKind.EmailByHand]: usual({
         ...customer,
         oldEmail: 'oud@example.test',
@@ -300,24 +306,6 @@ export const alertSamples: AlertSamples = {
             confirmedAt: NOW,
             request: PrivacyKind.Erase,
             requestId: 'verzoek_2',
-        }),
-    ],
-    [AlertKind.Withdrawal]: [
-        named('Binnen de bedenktijd', {
-            ...order,
-            askedAt: NOW,
-            email: 'noor@example.test',
-            name: 'Noor Voorbeeld',
-            periodOver: false,
-            placedAt: PLACED_AT,
-        }),
-        named('Bedenktijd voorbij', {
-            ...order,
-            askedAt: NOW,
-            email: null,
-            name: 'Noor Voorbeeld',
-            periodOver: true,
-            placedAt: PLACED_AT,
         }),
     ],
     [AlertKind.OptOutFailed]: [

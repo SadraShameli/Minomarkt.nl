@@ -31,12 +31,6 @@ const DesignRows = z.object({
     rows: z.array(DesignRow),
 });
 
-const SHOWN = {
-    collection: 'menu-designs',
-    sort: BY_HAND,
-    where: { and: [PUBLISHED, { on: { equals: true } }] },
-} as const;
-
 export interface MenuDesignView {
     readonly design: DesignKey;
     readonly dutchName: string;
@@ -54,7 +48,11 @@ export const readMenuDesigns = cache(async (): Promise<MenuDesignView[]> => {
                 findAll(
                     payload,
                     { fallbackLocale: false, locale: language },
-                    SHOWN,
+                    {
+                        collection: 'menu-designs',
+                        sort: BY_HAND,
+                        where: { and: [PUBLISHED, { on: { equals: true } }] },
+                    },
                 );
             const rows = await rowsIn(locale);
             return {

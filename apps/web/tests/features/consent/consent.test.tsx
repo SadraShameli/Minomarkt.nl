@@ -72,18 +72,18 @@ describe('saving a choice', () => {
             '_ga_TEST=GS1.1.1',
             '_clck=1',
             'mino_origin=qr',
-            'mino_cart_count=2',
+            'mino_cart_size=2',
             'payload-theme=light',
         );
         window.sessionStorage.setItem('sentryReplaySession', '{}');
         window.sessionStorage.setItem('mino-checkout-draft', '{}');
         window.localStorage.setItem('AlgoliaObjectQueryCache', '{}');
-        window.localStorage.setItem('mino-tv-print', '{}');
+        window.localStorage.setItem('mino-board-print', '{}');
         const { saveChoice } = await loadConsent();
         const written = vi.spyOn(document, 'cookie', 'set');
         saveChoice({ statistics: false, marketing: true });
         expect(document.cookie).not.toMatch(/_ga|_clck|mino_origin/);
-        expect(document.cookie).toContain('mino_cart_count=2');
+        expect(document.cookie).toContain('mino_cart_size=2');
         expect(document.cookie).toContain('payload-theme=light');
         expect(written.mock.calls.join(',')).not.toContain('__Host-');
         expect(window.sessionStorage.getItem('sentryReplaySession')).toBeNull();
@@ -91,7 +91,7 @@ describe('saving a choice', () => {
         expect(
             window.localStorage.getItem('AlgoliaObjectQueryCache'),
         ).toBeNull();
-        expect(window.localStorage.getItem('mino-tv-print')).toBe('{}');
+        expect(window.localStorage.getItem('mino-board-print')).toBe('{}');
     });
 
     it('stops statistics before their cookies go', async () => {
@@ -107,10 +107,10 @@ describe('saving a choice', () => {
     });
 
     it('removes the map', async () => {
-        setCookies('mino_map=1');
+        setCookies('mino_show_map=1');
         const { isMapAllowed, saveChoice } = await loadConsent();
         saveChoice({ statistics: true, marketing: false });
-        expect(document.cookie).not.toContain('mino_map');
+        expect(document.cookie).not.toContain('mino_show_map');
         expect(isMapAllowed()).toBe(false);
     });
 
@@ -181,7 +181,7 @@ describe('the map', () => {
     it('opens alone, and leaves marketing off', async () => {
         const { allowMap, currentConsent } = await loadConsent();
         allowMap();
-        expect(document.cookie).toContain('mino_map=1');
+        expect(document.cookie).toContain('mino_show_map=1');
         expect(currentConsent()).toEqual({
             statistics: NotChosen,
             marketing: NotChosen,

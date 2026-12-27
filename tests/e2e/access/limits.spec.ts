@@ -35,21 +35,25 @@ async function askPasswordLink(
     return response.status();
 }
 
-test('the sixth wrong password is refused, from every address', async ({
+test('five wrong passwords stop that visitor, and nobody else', async ({
     newVisitor,
     request,
 }) => {
     const person = await makePerson(request, Role.Staff);
+    const page = await newVisitor();
     for (let turn = 0; turn < TRIES; turn += 1) {
-        const wrong = await request.post(SIGN_IN, {
+        const wrong = await page.request.post(SIGN_IN, {
             data: { email: person.email, password: 'verkeerd' },
-            headers: { 'x-forwarded-for': `${newNetwork()}::1` },
         });
         expect(wrong.status()).toBe(401);
     }
-    const page = await newVisitor();
     await fillPassword(page, person);
     await expect(page.getByText(TOO_MANY)).toBeVisible();
+    const elsewhere = await request.post(SIGN_IN, {
+        data: { email: person.email, password: person.password },
+        headers: { 'x-forwarded-for': `${newNetwork()}::1` },
+    });
+    expect(elsewhere.ok()).toBe(true);
 });
 
 test('a right password is never counted', async ({ request }) => {

@@ -115,10 +115,15 @@ const PERMISSIONS: Readonly<
 };
 
 export function readMode(): ShopMode {
-    const value = process.env.SHOP_MODE;
-    return (
-        Object.values(ShopMode).find((mode) => mode === value) ?? ShopMode.Test
-    );
+    const { SHOP_MODE: value = '' } = process.env;
+    if (value === '') {
+        return ShopMode.Test;
+    }
+    const known = Object.values(ShopMode).find((mode) => mode === value);
+    if (known === undefined) {
+        throw new Error('SHOP_MODE must be local, test or live.');
+    }
+    return known;
 }
 
 function isTestReceiver(receiver: string): boolean {

@@ -1,4 +1,9 @@
 {
     "extends": "../../tsconfig.json",
-    "include": ["*.ts", "src", "tests"]
+    "compilerOptions": {
+        "paths": {
+            "~/*": ["./src/*"]
+        }
+    },
+    "include": ["src", "tests"]
 }

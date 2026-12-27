@@ -51,11 +51,4 @@ export const orders: Translated<typeof source> = {
         title: 'Przypomnienie: odbiór dzisiaj',
     },
     thanks: 'Dziękujemy za zamówienie',
-    withdrawal: {
-        askedOn: 'Data prośby',
-        next: 'Sprawdzimy Twoją prośbę i odezwiemy się w sprawie dalszych kroków, także zwrotu pieniędzy.',
-        subject: 'Mamy Twoją prośbę dotyczącą zamówienia {number}',
-        text: 'Dotarła do nas Twoja prośba o odstąpienie od tego zamówienia.',
-        title: 'Mamy Twoją prośbę',
-    },
 };

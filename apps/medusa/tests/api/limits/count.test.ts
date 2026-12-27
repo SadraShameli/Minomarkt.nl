@@ -1,9 +1,9 @@
+import { visitorOf } from '@minomarkt/observability/visitor';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { redis, rows } from '@minomarkt/tests/stubs/limit-redis';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { countAttempt, giveBackAttempt, isReached } from '~/api/limits/count';
-import { visitorOf } from '~/api/limits/visitor';
 
 const { captureError } = vi.hoisted(() => ({ captureError: vi.fn() }));
 
@@ -80,8 +80,8 @@ describe('countAttempt', () => {
     });
 
     it('counts an IPv4 address written as IPv6 as the same visitor', async () => {
-        await countTimes(name, visitorOf(VISITOR) ?? '', number);
-        const mapped = visitorOf(`::ffff:${VISITOR}`) ?? '';
+        await countTimes(name, visitorOf(VISITOR, name) ?? '', number);
+        const mapped = visitorOf(`::ffff:${VISITOR}`, name) ?? '';
         expect((await countAttempt(name, mapped)).allowed).toBe(false);
     });
 

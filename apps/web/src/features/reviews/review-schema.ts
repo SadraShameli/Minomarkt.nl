@@ -25,7 +25,7 @@ interface ReviewIssue {
     readonly code?: string;
     readonly maximum?: unknown;
     readonly origin?: unknown;
-    readonly path?: readonly PropertyKey[];
+    readonly path?: readonly PropertyKey[] | undefined;
 }
 
 interface FieldText {

@@ -21,10 +21,11 @@ describe('a message that waited from before a change', () => {
         expect(message?.write(values, shop).text).not.toBe('');
     });
 
-    it('says nothing of an amount it does not know', () => {
+    it('says nothing of money when nothing is open', () => {
         const late = stored.chats.find(
             ({ kind }) => kind === AlertKind.OrderOverdue,
         );
+        expect(late?.values).toMatchObject({ toCollectCents: 0 });
         expect(
             CHAT_MESSAGES.find(AlertKind.OrderOverdue).write(late?.values, shop)
                 .text,

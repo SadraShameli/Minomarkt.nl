@@ -27,9 +27,9 @@ const ALWAYS_MET = [
     '_ga',
     '_clck',
     '_clsk',
-    'mino_cart_count',
+    'mino_cart_size',
     'mino_cookies',
-    'mino_map',
+    'mino_show_map',
     'mino_origin',
 ] as const;
 

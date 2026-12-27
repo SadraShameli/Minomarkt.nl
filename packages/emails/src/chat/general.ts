@@ -134,6 +134,17 @@ export const generalAlerts: readonly ChatMessage[] = [
                     : 'Wachtwoord van een medewerker gewijzigd',
         }),
     }),
+    defineAlert(AlertKind.StaffEmailChanged, {
+        label: 'Inlogadres van een medewerker gewijzigd',
+        tell: () => ({
+            links: [toPage(DashboardPage.Staff)],
+            paragraphs: [
+                'Een medewerker logt vanaf nu in met een ander e-mailadres.',
+                'Klopt dit niet? Zet deze medewerker dan uit in het dashboard.',
+            ],
+            title: 'Inlogadres van een medewerker gewijzigd',
+        }),
+    }),
     defineAlert(AlertKind.PrivacyRequest, {
         label: 'Gegevensverzoek bevestigd',
         tell: ({ confirmedAt, request }) => ({
@@ -147,18 +158,6 @@ export const generalAlerts: readonly ChatMessage[] = [
                 'Het verzoek wordt vanzelf uitgevoerd. Je kunt het volgen in het dashboard.',
             ],
             title: 'Gegevensverzoek bevestigd',
-        }),
-    }),
-    defineAlert(AlertKind.Withdrawal, {
-        label: 'Herroeping aangevraagd',
-        tell: ({ askedAt, number, periodOver }) => ({
-            links: [toOrder(number)],
-            paragraphs: [
-                `Op ${momentText(askedAt)} vroeg de klant om deze bestelling te herroepen.`,
-                ...(periodOver ? ['Let op: de bedenktijd is voorbij.'] : []),
-                'Bekijk het verzoek en antwoord de klant.',
-            ],
-            title: `Herroeping van bestelling #${number} aangevraagd`,
         }),
     }),
     defineAlert(AlertKind.MailboxConfirm, {

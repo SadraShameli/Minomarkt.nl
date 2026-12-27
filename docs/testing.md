@@ -17,8 +17,8 @@ Every test file belongs to exactly one of these commands: `tests/unit/test-scrip
 
 - Playwright starts them from `tests/e2e/fixtures/own-programs.ts`: the pretend services, the built Medusa, its worker, the render service and the compiled site, as the images start them. It stops them at the end.
 - Each checkout has ten ports of its own, from 11000 to 18999. That file changes the addresses of `.env` for the programs and for the tests. A port that is taken stops the run; nothing that runs already is used.
-- The databases, Redis, `MEDIA_FOLDER` and the keys come from `.env`. Stop a development shop on the same databases first: its worker would take the work of the tests.
-- The messages of the built Medusa stand in `apps/medusa/.local/messages`.
+- The databases, Redis, `MEDIA_FOLDER`, `MESSAGES_FOLDER` and the keys come from `.env`. Stop a development shop on the same databases first: its worker would take the work of the tests.
+- The messages of the built Medusa stand in `MESSAGES_FOLDER`.
 - Nothing needs the development server. With `SHOP_MODE=test` the pretend services stay away, for the test of Mollie's own card fields.
 
 ## How a browser test waits

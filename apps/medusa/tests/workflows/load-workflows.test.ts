@@ -1,16 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { SOURCE_FOLDER } from '@minomarkt/medusa/tests/folders';
 import { expect, it } from 'vitest';
 
-const SOURCE = path.join(__dirname, '../../src');
 const LONG_LOAD = 120_000;
 
-const files = readdirSync(SOURCE, { encoding: 'utf8', recursive: true })
+const files = readdirSync(SOURCE_FOLDER, { encoding: 'utf8', recursive: true })
     .filter((name) => name.endsWith('.ts') && !name.startsWith('admin'))
     .filter((name) =>
         /\bcreateWorkflow[(<]/.test(
-            readFileSync(path.join(SOURCE, name), 'utf8'),
+            readFileSync(path.join(SOURCE_FOLDER, name), 'utf8'),
         ),
     )
     .toSorted();
@@ -22,7 +22,9 @@ it('finds the workflows', () => {
 it.each(files)(
     '%s puts its workflow together',
     async (name) => {
-        await expect(import(path.join(SOURCE, name))).resolves.toBeDefined();
+        await expect(
+            import(path.join(SOURCE_FOLDER, name)),
+        ).resolves.toBeDefined();
     },
     LONG_LOAD,
 );

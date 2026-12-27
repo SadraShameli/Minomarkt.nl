@@ -27,7 +27,7 @@ import type { StaffService } from '~/modules/staff/service';
 import type { NewMessage } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { isChatAlertOn, isMessageOn } from './message-switches';
+import { isMessageOn } from './message-switches';
 import { type OpenChat, readOpenChats } from './open-chats';
 import { peopleIn } from './people-in-content';
 import {
@@ -225,7 +225,7 @@ async function chatMessages(
     alert: Alert,
 ): Promise<NewMessage[]> {
     const { key, kind, now, settings, shop, subject, values } = alert;
-    if (ON_THE_CARD.has(kind) || !isChatAlertOn(settings, kind)) {
+    if (ON_THE_CARD.has(kind) || !settings.chatAlerts[kind]) {
         return [];
     }
     const chats = await readChats(scope, alert);

@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { compiledMessagesIn } from '~/lib/i18n/compiled-messages';
@@ -16,14 +17,9 @@ vi.mock('next-intl/server', () => ({
     getRequestConfig: (read: unknown) => read,
 }));
 
-const SOURCE = path.join(import.meta.dirname, '../../../src');
-
 async function read() {
     const { default: config } = await import('~/lib/i18n/request');
-    return config({
-        locale: undefined,
-        requestLocale: Promise.resolve(undefined),
-    });
+    return config({ requestLocale: Promise.resolve(undefined) });
 }
 
 beforeEach(() => {
@@ -65,11 +61,12 @@ describe('the language', () => {
     });
 
     it('is asked from the headers in one file only', () => {
-        const readers = globSync('**/*.{ts,tsx}', { cwd: SOURCE }).filter(
-            (file) =>
-                /LOCALE_HEADER|requestLocale/.test(
-                    readFileSync(path.join(SOURCE, file), 'utf8'),
-                ),
+        const readers = globSync('**/*.{ts,tsx}', {
+            cwd: SOURCE_FOLDER,
+        }).filter((file) =>
+            /LOCALE_HEADER|requestLocale/.test(
+                readFileSync(path.join(SOURCE_FOLDER, file), 'utf8'),
+            ),
         );
         expect(readers.toSorted()).toEqual(
             [

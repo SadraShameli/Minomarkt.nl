@@ -27,13 +27,15 @@ interface Removed {
 }
 
 const remove = vi.fn<(asked: Removed) => unknown>();
+const update = vi.fn();
 
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-04-10T02:00:00Z') });
     find.mockReset().mockResolvedValue({ docs: [] });
     passOnPhoto.mockReset();
     remove.mockReset();
-    getPayload.mockResolvedValue({ delete: remove, find });
+    update.mockReset().mockResolvedValue({ docs: [], errors: [] });
+    getPayload.mockResolvedValue({ delete: remove, find, update });
     return () => {
         vi.useRealTimers();
     };
@@ -49,6 +51,21 @@ it('removes old jobs and gives the numbers', async () => {
     });
     expect(remove.mock.calls[0]?.[0].where.and?.[1]).toEqual({
         updatedAt: { less_than: '2027-04-03T02:00:00.000Z' },
+    });
+});
+
+it('lets a job start again that was cut off an hour ago', async () => {
+    remove.mockResolvedValue({ docs: [], errors: [] });
+    await POST();
+    expect(update.mock.calls[0]?.[0]).toMatchObject({
+        collection: 'payload-jobs',
+        data: { processing: false },
+        where: {
+            and: expect.arrayContaining([
+                { processing: { equals: true } },
+                { updatedAt: { less_than: '2027-04-10T01:00:00.000Z' } },
+            ]),
+        },
     });
 });
 

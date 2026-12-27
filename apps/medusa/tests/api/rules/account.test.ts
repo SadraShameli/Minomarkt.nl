@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { SOURCE_FOLDER } from '@minomarkt/medusa/tests/folders';
 import { LimitName } from '@minomarkt/shared/limits';
 import { describe, expect, it } from 'vitest';
 
@@ -8,7 +9,7 @@ import { account } from '~/api/rules/account';
 import { findRule } from '~/api/rules/index';
 import { Access } from '~/api/rules/types';
 
-const API = path.join(__dirname, '../../../src/api');
+const API = path.join(SOURCE_FOLDER, 'api');
 const HANDLER = /export async function (GET|POST|DELETE)\(/g;
 
 const FOLDERS = [
@@ -67,7 +68,14 @@ describe('the addresses of an account', () => {
     });
 
     it.each([
-        ['account/sign-in', [LimitName.LoginIp, LimitName.LoginUser]],
+        [
+            'account/sign-in',
+            [
+                LimitName.LoginIp,
+                LimitName.LoginUser,
+                LimitName.LoginUserTotal,
+            ],
+        ],
         [
             'account/link',
             [
@@ -78,15 +86,23 @@ describe('the addresses of an account', () => {
         ],
         [
             'account/password',
-            [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+            [
+                LimitName.LostPasswordIp,
+                LimitName.MagicLinkIpDay,
+                LimitName.LostPasswordIdentifier,
+            ],
         ],
-        ['account/password/change', [LimitName.LoginUser]],
+        [
+            'account/password/change',
+            [LimitName.LoginUser, LimitName.LoginUserTotal],
+        ],
         [
             'account/email',
             [
                 LimitName.EmailChange,
                 LimitName.MagicLinkEmail,
                 LimitName.LoginUser,
+                LimitName.LoginUserTotal,
             ],
         ],
         ['account/google/finish', [LimitName.GoogleSignInIp]],

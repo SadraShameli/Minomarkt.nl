@@ -61,7 +61,6 @@ export function OrderingGroup() {
                 </Block>
                 <Block name="ordering.checkout">
                     <SwitchField name="showSavedAddresses" />
-                    <SwitchField name="withdrawalEnabled" />
                 </Block>
                 <Block name="ordering.cart">
                     <NumberField name="cartDays" />

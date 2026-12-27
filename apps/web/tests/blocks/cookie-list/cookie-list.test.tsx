@@ -12,7 +12,7 @@ vi.mock('~/server/shop', () => ({ readSettings }));
 
 const CART_COOKIES = [
     '__Host-mino_cart',
-    'mino_cart_count',
+    'mino_cart_size',
     '__Host-mino_welcome',
 ];
 

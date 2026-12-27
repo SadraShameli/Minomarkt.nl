@@ -5,7 +5,7 @@ type Words = Readonly<Record<Locale, string>>;
 const ANY_PART = '*';
 const TOP = '';
 
-function words(
+export function words(
     nl: string,
     en: string,
     de: string,

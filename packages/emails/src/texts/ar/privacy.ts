@@ -140,7 +140,6 @@ export const privacy: Translated<typeof source> = {
             stock_alert_back: 'متوفر من جديد',
             stock_alert_confirm: 'تأكيد تنبيه التوفر',
             stock_alert_confirmed: 'تم تأكيد تنبيه التوفر',
-            withdrawal_received: 'طُلب الإلغاء',
         },
         no: 'لا',
         nothing: 'لم نجد أي بيانات عنك.',

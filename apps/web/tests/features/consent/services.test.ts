@@ -16,7 +16,7 @@ import { pages } from '~/lib/i18n/messages/nl/pages';
 const IN_CONTRACT = [
     '__Host-mino_cart',
     '__Host-mino_order_pass',
-    'mino_cart_count',
+    'mino_cart_size',
     '__Host-mino_welcome',
     '__Host-mino_told_coupons',
     '__Host-mino_customer',
@@ -27,15 +27,15 @@ const IN_CONTRACT = [
     'mino_messages',
     'mino_page_*',
     'mino_cookies',
-    'mino_map',
-    'mino_analytics_flash',
+    'mino_show_map',
+    'mino_passed_events',
     'mino_origin',
     '_ga',
     '_ga_*',
     '_clck',
     '_clsk',
     '_ALGOLIA',
-    'mino_algolia_attribution',
+    'mino_search_clicks',
     'AlgoliaObjectQueryCache',
     '__Host-staff',
     '__Host-staff_state',
@@ -48,11 +48,11 @@ const IN_CONTRACT = [
     'medusa_preload_error_reloaded_at',
     'notificationsLastReadAt',
     'mino-checkout-draft',
-    'mino-form-draft',
+    'mino-account-draft',
     'mino-order-again-*',
-    'mino-tv-theme-choice',
-    'mino-tv-print',
-    'mino-tv-last-download',
+    'mino-board-theme',
+    'mino-board-print',
+    'mino-board-last-download',
     'sentryReplaySession',
 ];
 
@@ -101,12 +101,12 @@ describe('what a refusal clears', () => {
         expect(cookiesToClear(ConsentKind.Statistics)).toEqual([
             '_ga',
             /^_ga_/,
-            'mino_analytics_flash',
+            'mino_passed_events',
             'mino_origin',
             '_clck',
             '_clsk',
             '_ALGOLIA',
-            'mino_algolia_attribution',
+            'mino_search_clicks',
         ]);
         expect(tabValuesToClear(ConsentKind.Statistics)).toEqual([
             'sentryReplaySession',
@@ -117,7 +117,9 @@ describe('what a refusal clears', () => {
     });
 
     it('knows the cookie of marketing', () => {
-        expect(cookiesToClear(ConsentKind.Marketing)).toEqual(['mino_map']);
+        expect(cookiesToClear(ConsentKind.Marketing)).toEqual([
+            'mino_show_map',
+        ]);
         expect(tabValuesToClear(ConsentKind.Marketing)).toEqual([]);
         expect(browserValuesToClear(ConsentKind.Marketing)).toEqual([]);
     });

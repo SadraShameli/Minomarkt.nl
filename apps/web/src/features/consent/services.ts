@@ -67,7 +67,7 @@ export const SERVICES: readonly ConsentService[] = [
         sharedWith: null,
         stored: [
             cookie('__Host-mino_cart', 'cart', AS_LONG_AS_THE_CART),
-            cookie('mino_cart_count', 'cartCount', AS_LONG_AS_THE_CART),
+            cookie('mino_cart_size', 'cartCount', AS_LONG_AS_THE_CART),
             cookie('__Host-mino_welcome', 'welcome', AS_LONG_AS_THE_CART),
             cookie('__Host-mino_told_coupons', 'toldCoupons', 'minutes30'),
             cookie('__Host-mino_customer', 'customer', 'customer'),
@@ -80,10 +80,10 @@ export const SERVICES: readonly ConsentService[] = [
             cookie('__Host-mino_order_pass', 'orderPass', 'testOrder'),
             inTab('mino-checkout-draft', 'checkoutDraft', 'orderOrTab'),
             inTab('mino-order-again-*', 'orderAgain', 'cartOrTab'),
-            inTab('mino-form-draft', 'formDraft', 'hourOrTab'),
-            inBrowser('mino-tv-theme-choice', 'menuBoard', 'cleared'),
-            inBrowser('mino-tv-print', 'menuBoard', 'cleared'),
-            inBrowser('mino-tv-last-download', 'menuBoard', 'cleared'),
+            inTab('mino-account-draft', 'formDraft', 'hourOrTab'),
+            inBrowser('mino-board-theme', 'menuBoard', 'cleared'),
+            inBrowser('mino-board-print', 'menuBoard', 'cleared'),
+            inBrowser('mino-board-last-download', 'menuBoard', 'cleared'),
         ],
     },
     {
@@ -124,7 +124,7 @@ export const SERVICES: readonly ConsentService[] = [
         stored: [
             cookie('_ga', 'returning', 'years2'),
             cookie('_ga_*', 'returning', 'years2'),
-            cookie('mino_analytics_flash', 'analyticsFlash', 'minutes2'),
+            cookie('mino_passed_events', 'analyticsFlash', 'minutes2'),
         ],
     },
     {
@@ -151,7 +151,7 @@ export const SERVICES: readonly ConsentService[] = [
         sharedWith: 'Algolia',
         stored: [
             cookie('_ALGOLIA', 'searcher', 'months6'),
-            cookie('mino_algolia_attribution', 'searchChoice', 'days14'),
+            cookie('mino_search_clicks', 'searchChoice', 'days14'),
             inBrowser('AlgoliaObjectQueryCache', 'searchWord', 'refusal'),
         ],
     },

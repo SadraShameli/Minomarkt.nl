@@ -22,7 +22,6 @@ const OFF: ReadonlySet<string> = new Set([
     MessageKind.ShopPaymentLate,
     MessageKind.ShopSmsFailed,
     MessageKind.ShopWelcomeTwice,
-    MessageKind.ShopWithdrawal,
 ]);
 
 const start = MessagesSettings.parse({}).kinds;
@@ -122,19 +121,5 @@ describe('mails to the shop', () => {
         );
         expect(mail[part]).toContain(words);
         expect(mail.text).not.toContain('Naam:');
-    });
-
-    it('warns when the cooling-off period is over', async () => {
-        const words = 'de bedenktijd is voorbij';
-        const late = await writtenMail(
-            MessageKind.ShopWithdrawal,
-            'Bedenktijd voorbij',
-        );
-        const inTime = await writtenMail(
-            MessageKind.ShopWithdrawal,
-            'Binnen de bedenktijd',
-        );
-        expect(late.text).toContain(words);
-        expect(inTime.text).not.toContain(words);
     });
 });

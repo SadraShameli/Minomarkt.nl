@@ -6,14 +6,12 @@ import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import {
-    CoolingOff,
     CouponUseState,
     type OrderState,
     PickupTimeState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import {
-    CANCELLED_STATES,
     TO_BE_PICKED_UP,
     UNPAID_STATES,
 } from '@minomarkt/shared/values/order-steps';
@@ -43,15 +41,10 @@ type Possibilities = OrderView['possible'];
 type Possibility = Possibilities['pay'];
 
 export interface PossibilityFacts {
-    readonly coolingOff: CoolingOff;
     readonly openCents: number;
-    readonly ordering: Pick<
-        OrderingSettings,
-        'payMethods' | 'waysToPay' | 'withdrawalEnabled'
-    >;
+    readonly ordering: Pick<OrderingSettings, 'payMethods' | 'waysToPay'>;
     readonly refusal: ShopProblem | null;
     readonly state: OrderState;
-    readonly withdrawalAskedAt: Date | null;
 }
 
 export interface OrderToTakeAgain {
@@ -135,31 +128,6 @@ function payInShop({
     });
 }
 
-function withdraw({
-    coolingOff,
-    ordering,
-    state,
-    withdrawalAskedAt,
-}: PossibilityFacts): Possibility {
-    if (withdrawalAskedAt !== null) {
-        return no({
-            code: ProblemCode.AlreadyDone,
-            values: {
-                at: withdrawalAskedAt.toISOString(),
-                person: null,
-                state,
-            },
-        });
-    }
-    return when(
-        ordering.withdrawalEnabled &&
-            coolingOff !== CoolingOff.None &&
-            !UNPAID_STATES.includes(state) &&
-            !CANCELLED_STATES.includes(state),
-        notNow(state),
-    );
-}
-
 export function orderPossibilities(facts: PossibilityFacts): Possibilities {
     const { state } = facts;
     const isUnpaid = UNPAID_STATES.includes(state);
@@ -169,7 +137,6 @@ export function orderPossibilities(facts: PossibilityFacts): Possibilities {
         change: when(isUnpaid, notNow(state)),
         cancel: when(isUnpaid, notNow(state)),
         again: when(!isUnpaid, notNow(state)),
-        withdraw: withdraw(facts),
     };
 }
 

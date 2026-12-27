@@ -64,7 +64,6 @@ const RECORD = {
     state: OrderState.Received,
     visible_number: 1042,
     way_to_pay: WayToPay.Online,
-    withdrawal_asked_at: null,
 };
 
 const NOTHING_REFUNDED = {

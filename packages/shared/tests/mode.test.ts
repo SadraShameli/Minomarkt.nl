@@ -54,13 +54,16 @@ describe('readMode', () => {
         expect(readMode()).toBe(mode);
     });
 
-    it.each([undefined, '', 'production', 'LIVE'])(
-        'is test for %s',
-        (value) => {
-            vi.stubEnv('SHOP_MODE', value);
-            expect(readMode()).toBe(ShopMode.Test);
-        },
-    );
+    it.each([undefined, ''])('is test for %j', (value) => {
+        vi.stubEnv('SHOP_MODE', value);
+        expect(readMode()).toBe(ShopMode.Test);
+    });
+
+    it.each(['production', 'LIVE', 'live '])('refuses %j', (value) => {
+        vi.stubEnv('SHOP_MODE', value);
+        expect(() => readMode()).toThrow('SHOP_MODE');
+        expect(() => mayLeave(OutsideService.KeyCheck)).toThrow('SHOP_MODE');
+    });
 });
 
 describe('mayLeave in local', () => {

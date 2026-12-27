@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/shop.ts';
 import { CartPage } from './cart-page.ts';
 
-const COUNT_COOKIE = 'mino_cart_count';
+const COUNT_COOKIE = 'mino_cart_size';
 
 async function lookAt(page: Page): Promise<void> {
     await page.bringToFront();

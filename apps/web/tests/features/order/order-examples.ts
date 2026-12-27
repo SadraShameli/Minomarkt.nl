@@ -64,7 +64,6 @@ const NOTHING_POSSIBLE: OrderView['possible'] = {
     change: NOT_NOW,
     otherWay: NOT_NOW,
     pay: NOT_NOW,
-    withdraw: NOT_NOW,
 };
 
 const UNPAID_POSSIBLE: OrderView['possible'] = {
@@ -169,7 +168,6 @@ function orderWith(
         returningCents: 0,
         state: OrderState.WaitingForPayment,
         way: WayToPay.Online,
-        withdrawalAskedAt: null,
         ...changes,
     };
 }

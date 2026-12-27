@@ -67,6 +67,10 @@ export const link: Translated<typeof source> = {
     },
     privacy:
         'Verilerinle ne yaptığımızı <link>gizlilik politikamızda</link> okuyabilirsin.',
+    signInFirst: {
+        text: 'Yeni e-posta adresini yalnızca değişikliği istediğin hesaba giriş yaptığında onaylayabilirsin. Bu bağlantıyı zaten giriş yaptığın cihazda aç. Ya da burada şimdiye kadar kullandığın e-posta adresiyle giriş yap ve ardından e-postadaki bağlantıya bir kez daha tıkla. Bunu sen istemedin mi? O zaman bir şey yapmana gerek yok: hiçbir şey değişmez.',
+        title: 'Önce giriş yap',
+    },
     signingIn: 'Giriş yapılıyor',
     signingInAs: '<strong>{email}</strong> olarak giriş yapılıyor',
     toAccount: 'Hesabına git',

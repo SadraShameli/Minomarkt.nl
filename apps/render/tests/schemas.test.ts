@@ -9,7 +9,7 @@ import {
     requireAnswerSize,
     requireImageSide,
     requirePaperHeight,
-} from '../src/schemas.ts';
+} from '~/schemas';
 
 const siteUrl = new URL('http://site.example.test:3000');
 const paper = { widthMm: 210, heightMm: 297 };

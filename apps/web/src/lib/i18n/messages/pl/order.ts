@@ -19,7 +19,6 @@ export const order: Translated<typeof source> = {
         review: 'Oceń nas w Google',
         signIn: 'Zaloguj się lub załóż konto',
         tryAgain: 'Spróbuj ponownie',
-        withdraw: 'Odstąp od zamówienia',
     },
     cards: {
         collector: 'Kto odbiera',
@@ -49,8 +48,6 @@ export const order: Translated<typeof source> = {
         pointsTakenOff:
             '{count, plural, one {Cofnęliśmy {count} punkt Mino za to zamówienie.} few {Cofnęliśmy {count} punkty Mino za to zamówienie.} many {Cofnęliśmy {count} punktów Mino za to zamówienie.} other {Cofnęliśmy {count} punktu Mino za to zamówienie.}}',
         timeChanged: 'Zmienił się termin odbioru.',
-        withdrawalAsked:
-            'Otrzymaliśmy Twoją prośbę o odstąpienie od zamówienia.',
     },
     facts: {
         chosenMoment: 'Wybrany termin odbioru',
@@ -121,11 +118,6 @@ export const order: Translated<typeof source> = {
             text: 'Nie przygotujemy zamówienia, a Twój termin odbioru się zwolni.',
             title: 'Anulować zamówienie?',
             yes: 'Anuluj zamówienie',
-        },
-        withdraw: {
-            text: 'Dostaniemy Twoją prośbę o odstąpienie od zamówienia i skontaktujemy się z Tobą.',
-            title: 'Odstąpić od zamówienia?',
-            yes: 'Wyślij prośbę',
         },
     },
     receipts: {

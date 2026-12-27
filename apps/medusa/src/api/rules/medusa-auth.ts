@@ -12,7 +12,11 @@ export const medusaAuth: PartRules = {
         },
         {
             address: '/auth/user/emailpass',
-            limit: [LimitName.LoginIp, LimitName.LoginUser],
+            limit: [
+                LimitName.LoginIp,
+                LimitName.LoginUser,
+                LimitName.LoginUserTotal,
+            ],
             method: Method.Post,
             role: Access.StaffSignIn,
         },
@@ -75,16 +79,6 @@ export const medusaAuth: PartRules = {
         },
         {
             address: '/auth/mfa/recovery-codes',
-            method: Method.Post,
-            role: Access.StaffSignIn,
-        },
-        {
-            address: '/auth/verification/request',
-            method: Method.Post,
-            role: Access.StaffSignIn,
-        },
-        {
-            address: '/auth/verification/confirm',
             method: Method.Post,
             role: Access.StaffSignIn,
         },

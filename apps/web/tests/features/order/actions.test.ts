@@ -9,7 +9,6 @@ import {
     submitCancel,
     submitChange,
     submitPayment,
-    submitWithdrawal,
 } from '~/features/order/actions';
 import { askOrder } from '~/features/order/ask-order';
 import { AfterPress } from '~/features/order/press-answer';
@@ -29,7 +28,6 @@ const { cookie, doors, readShownOrder, redirect } = vi.hoisted(() => ({
     cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
     doors: {
         askReviewQuestion: vi.fn(),
-        askWithdrawal: vi.fn(),
         cancelOrder: vi.fn(),
         changeWayOfPaying: vi.fn(),
         reopenCart: vi.fn(),
@@ -229,20 +227,14 @@ describe('changing an order', () => {
         });
     });
 
-    it.each([
-        ['cancelling', submitCancel, doors.cancelOrder],
-        ['withdrawing', submitWithdrawal, doors.askWithdrawal],
-    ])(
-        'shows the new state after %s, also when it is too late',
-        async (_, submit, door) => {
-            door.mockResolvedValueOnce({ number: '1001' });
-            await expect(submit(press)).resolves.toEqual(lookAgain);
-            door.mockResolvedValueOnce({
-                code: ProblemCode.NotPossibleNow,
-                values: { at: null, person: null, state: null },
-            });
-            await expect(submit(press)).resolves.toEqual(lookAgain);
-            expect(door).toHaveBeenCalledWith(ORDER, { key: PRESS });
-        },
-    );
+    it('shows the new state after cancelling, also when it is too late', async () => {
+        doors.cancelOrder.mockResolvedValueOnce({ number: '1001' });
+        await expect(submitCancel(press)).resolves.toEqual(lookAgain);
+        doors.cancelOrder.mockResolvedValueOnce({
+            code: ProblemCode.NotPossibleNow,
+            values: { at: null, person: null, state: null },
+        });
+        await expect(submitCancel(press)).resolves.toEqual(lookAgain);
+        expect(doors.cancelOrder).toHaveBeenCalledWith(ORDER, { key: PRESS });
+    });
 });

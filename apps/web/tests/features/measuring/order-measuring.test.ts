@@ -10,7 +10,7 @@ vi.mock('~/features/consent/consent', () => ({ onConsentChange: vi.fn() }));
 const MEASUREMENT_ID = 'G-INVENTED1';
 const VISITOR = '_ga=GA1.1.1234567890.1700000000';
 const VISIT = '_ga_INVENTED1=GS1.1.1700000001.3.1.1700000099.0.0.0';
-const CLICKS = `mino_algolia_attribution=${encodeURIComponent(
+const CLICKS = `mino_search_clicks=${encodeURIComponent(
     JSON.stringify([['prod_1', 'query', 'site_1']]),
 )}`;
 const ALGOLIA = `_ALGOLIA=anonymous-invented; ${CLICKS}`;
@@ -83,7 +83,7 @@ describe('what an order keeps', () => {
             read(
                 choiceCookie(['statistics']),
                 '_ALGOLIA=someone@example.test',
-                'mino_algolia_attribution=%7Bbroken',
+                'mino_search_clicks=%7Bbroken',
             ),
         ).toMatchObject({ algoliaToken: null, algoliaClicks: [] });
     });

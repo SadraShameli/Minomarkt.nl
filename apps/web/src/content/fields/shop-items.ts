@@ -60,7 +60,7 @@ export function shopItems({
     return {
         ...fieldOf(settings),
         hasMany: true,
-        maxRows: maximum,
-        minRows: minimum,
+        ...(maximum !== undefined && { maxRows: maximum }),
+        ...(minimum !== undefined && { minRows: minimum }),
     };
 }

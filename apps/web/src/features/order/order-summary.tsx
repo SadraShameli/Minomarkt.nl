@@ -6,6 +6,7 @@ import {
     SummaryDishes,
     type SummaryPackage,
 } from '~/features/checkout/summary-dishes';
+import { cn } from '~/lib/utils';
 
 import { OrderAmounts } from './order-amounts';
 import {
@@ -48,13 +49,22 @@ function contentsOf(view: OrderView) {
     };
 }
 
-export function OrderSummary({ view }: { readonly view: OrderView }) {
+export function OrderSummary({
+    className,
+    view,
+}: {
+    readonly className?: string;
+    readonly view: OrderView;
+}) {
     const t = useTranslations('order.cards');
 
     return (
         <aside
             aria-labelledby={TITLE_ID}
-            className="min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 min-[1001px]:sticky min-[1001px]:top-29 narrow:px-7 narrow:pt-7 narrow:pb-7.5"
+            className={cn(
+                'min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 min-[1001px]:sticky min-[1001px]:top-29 narrow:px-7 narrow:pt-7 narrow:pb-7.5',
+                className,
+            )}
             data-messages-beside=""
         >
             <h2

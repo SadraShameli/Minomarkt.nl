@@ -8,9 +8,11 @@
         "./clean": "./src/clean.ts",
         "./limit-counters": "./src/limit-counters.ts",
         "./logger": "./src/logger.ts",
+        "./logs": "./src/logs.ts",
         "./redis": "./src/redis.ts",
         "./report-options": "./src/report-options.ts",
-        "./sentry": "./src/sentry.ts"
+        "./sentry": "./src/sentry.ts",
+        "./visitor": "./src/visitor.ts"
     },
     "scripts": {
         "typecheck": "bun check --no-script --no-pretty"

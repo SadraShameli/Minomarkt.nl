@@ -15,7 +15,6 @@ export const order = {
         review: 'Beoordeel ons op Google',
         signIn: 'Inloggen of account aanmaken',
         tryAgain: 'Probeer opnieuw',
-        withdraw: 'Bestelling herroepen',
     },
     cards: {
         collector: 'Wie haalt op',
@@ -49,8 +48,6 @@ export const order = {
         pointsTakenOff:
             '{count, plural, one {{count} gespaarde Mino Punt van deze bestelling is teruggedraaid.} other {{count} gespaarde Mino Punten van deze bestelling zijn teruggedraaid.}}',
         timeChanged: 'Je afhaalmoment is gewijzigd.',
-        withdrawalAsked:
-            'We hebben je verzoek om deze bestelling te herroepen ontvangen.',
     },
     facts: {
         chosenMoment: 'Gekozen afhaalmoment',
@@ -121,11 +118,6 @@ export const order = {
             text: 'We maken je bestelling dan niet klaar en je afhaalmoment komt vrij.',
             title: 'Bestelling annuleren?',
             yes: 'Bestelling annuleren',
-        },
-        withdraw: {
-            text: 'We krijgen dan je verzoek om deze bestelling te herroepen, en nemen contact met je op.',
-            title: 'Bestelling herroepen?',
-            yes: 'Verzoek versturen',
         },
     },
     receipts: {

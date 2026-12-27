@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { Queue } from '../src/queue.ts';
+import { Queue } from '~/queue';
 
 function pretendWork() {
     const { promise, reject, resolve } = Promise.withResolvers<string>();

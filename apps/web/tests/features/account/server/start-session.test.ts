@@ -36,7 +36,7 @@ it.each([
         token: 'invented',
     });
     expect(store.set).toHaveBeenCalledExactlyOnceWith(
-        'mino_analytics_flash',
+        'mino_passed_events',
         event,
         expect.objectContaining({ maxAge: 120 }),
     );

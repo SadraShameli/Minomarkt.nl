@@ -142,14 +142,12 @@ export const OrderView = z.object({
     returnedCents: Cents,
     returningCents: Cents.default(0),
     chargeback: z.object({ amountCents: Cents, on: Day }).nullable(),
-    withdrawalAskedAt: Moment.nullable(),
     possible: z.object({
         pay: Possible,
         otherWay: Possible,
         change: Possible,
         cancel: Possible,
         again: Possible,
-        withdraw: Possible,
     }),
 });
 export type OrderView = z.infer<typeof OrderView>;

@@ -58,6 +58,29 @@ export const shopPasswordChanged = defineAlertMail({
     isStillUseful: always,
 });
 
+export const shopStaffEmailChanged = defineAlertMail({
+    kind: MessageKind.ShopStaffEmailChanged,
+    label: 'Inlogadres van een medewerker gewijzigd',
+    values: ALERT_VALUES[AlertKind.StaffEmailChanged],
+    content: ({ name, newEmail, oldEmail }, shop) => ({
+        button: {
+            href: inDashboard(DashboardPage.Staff, shop),
+            text: 'Medewerkers bekijken',
+        },
+        facts: [
+            { label: 'Naam', value: name },
+            { label: 'Oude e-mailadres', value: oldEmail },
+            { label: 'Nieuwe e-mailadres', value: newEmail },
+        ],
+        paragraphs: [
+            `${name} logt vanaf nu in met een ander e-mailadres.`,
+            'Klopt dit niet? Zet deze medewerker dan uit, dan kan niemand met dit account inloggen.',
+        ],
+        title: 'Inlogadres van een medewerker gewijzigd',
+    }),
+    isStillUseful: always,
+});
+
 export const shopEmailByHand = defineAlertMail({
     kind: MessageKind.ShopEmailByHand,
     label: 'E-mailadres handmatig terugzetten',

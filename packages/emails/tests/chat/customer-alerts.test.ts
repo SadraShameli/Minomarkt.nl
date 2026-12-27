@@ -86,6 +86,12 @@ describe('alerts about customers', () => {
         expect(CHAT_MESSAGES.find(kind).isProtected).toBe(true);
     });
 
+    it('names no address when a staff member signs in with another', () => {
+        const { text } = writtenAlert(AlertKind.StaffEmailChanged);
+        expect(text).toContain('Een medewerker logt vanaf nu in');
+        expect(text).not.toContain('@');
+    });
+
     it('tells of a new account only after the owner switched it on', () => {
         const { chatAlerts } = MessagesSettings.parse({});
         expect(chatAlerts[AlertKind.AccountNew]).toBe(false);

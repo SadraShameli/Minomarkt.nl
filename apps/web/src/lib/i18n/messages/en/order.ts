@@ -19,7 +19,6 @@ export const order: Translated<typeof source> = {
         review: 'Review us on Google',
         signIn: 'Sign in or create an account',
         tryAgain: 'Try again',
-        withdraw: 'Withdraw from order',
     },
     cards: {
         collector: 'Who picks it up',
@@ -52,8 +51,6 @@ export const order: Translated<typeof source> = {
         pointsTakenOff:
             '{count, plural, one {{count} Mino Point earned with this order was taken back.} other {{count} Mino Points earned with this order were taken back.}}',
         timeChanged: 'Your pickup time has changed.',
-        withdrawalAsked:
-            'We have received your request to withdraw from this order.',
     },
     facts: {
         chosenMoment: 'Chosen pickup time',
@@ -123,11 +120,6 @@ export const order: Translated<typeof source> = {
             text: 'We won’t prepare your order and your pickup time will be released.',
             title: 'Cancel order?',
             yes: 'Cancel order',
-        },
-        withdraw: {
-            text: 'We’ll receive your request to withdraw from this order and get in touch with you.',
-            title: 'Withdraw from order?',
-            yes: 'Send request',
         },
     },
     receipts: {

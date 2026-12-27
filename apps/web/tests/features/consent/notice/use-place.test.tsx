@@ -10,7 +10,7 @@ import { standsBesideOrder } from '~/features/consent/notice/use-place';
 
 vi.mock('~/features/measuring', () => ({ currentPageType: vi.fn() }));
 
-const FILLED = 'mino_cart_count=2.invented';
+const FILLED = 'mino_cart_size=2.invented';
 
 describe('the side of the notice', () => {
     it.each([
@@ -19,7 +19,7 @@ describe('the side of the notice', () => {
         [PageType.Cart, FILLED, true],
         [PageType.Checkout, FILLED, true],
         [PageType.Cart, '', false],
-        [PageType.Cart, 'mino_cart_count=0.invented', false],
+        [PageType.Cart, 'mino_cart_size=0.invented', false],
         [PageType.Home, FILLED, false],
         [PageType.Bundles, FILLED, false],
     ])('on %s with the cookie "%s"', (page, cookies, isBeside) => {

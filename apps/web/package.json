@@ -12,8 +12,8 @@
         "build:next": "next build",
         "content:photos": "payload run --disable-transpile ./src/content/tools/command.ts photos",
         "content:upgrade": "payload run --disable-transpile ./src/content/tools/command.ts upgrade",
-        "dev": "next dev --hostname localhost",
-        "start": "HOSTNAME=localhost ./.next/site",
+        "dev": "next dev --hostname localhost --port ${SITE_PORT:-3300}",
+        "start": "HOSTNAME=localhost PORT=${SITE_PORT:-3300} ./.next/site",
         "typecheck": "payload generate:types --disable-transpile && next typegen && bun check --no-script --no-pretty",
         "weight": "bun scripts/check-page-weight.ts",
         "weight:save": "bun scripts/check-page-weight.ts --save"

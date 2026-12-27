@@ -1,3 +1,4 @@
+import { ShopMode } from '@minomarkt/shared/mode';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Dashboard, readEnvironment, WorkerMode } from '~/environment';
@@ -63,6 +64,19 @@ describe('readEnvironment', () => {
     });
 });
 
+describe('the mode', () => {
+    it.each(Object.values(ShopMode))('may be %s', (mode) => {
+        const source = { ...complete, SHOP_MODE: mode };
+        expect(readEnvironment(source).SHOP_MODE).toBe(mode);
+    });
+
+    it.each(['Live', 'production'])('is refused when it is %s', (mode) => {
+        expect(() =>
+            readEnvironment({ ...complete, SHOP_MODE: mode }),
+        ).toThrow('SHOP_MODE');
+    });
+});
+
 describe('the pretend Mollie', () => {
     const withMollie = { ...complete, MOLLIE_API_ENDPOINT: PRETEND_MOLLIE };
 
@@ -117,5 +131,16 @@ describe('the pretend Telegram', () => {
         expect(() => readEnvironment(withTelegram)).toThrow(
             'TELEGRAM_API_ROOT',
         );
+    });
+});
+
+describe('the folder of the kept messages', () => {
+    it('may be missing, and starts at the top of the disk', () => {
+        expect(readEnvironment(complete).MESSAGES_FOLDER).toBeUndefined();
+        const read = (folder: string) =>
+            readEnvironment({ ...complete, MESSAGES_FOLDER: folder })
+                .MESSAGES_FOLDER;
+        expect(read('/kept/messages')).toBe('/kept/messages');
+        expect(() => read('kept/messages')).toThrow('MESSAGES_FOLDER');
     });
 });

@@ -119,12 +119,7 @@ async function readSwitches() {
     const isShown = (kind: string): boolean => hasSms || !ABOUT_SMS.has(kind);
     return {
         alertSwitches: CHAT_MESSAGES.entries
-            .filter(
-                ({ kind }) =>
-                    alerts.includes(kind) &&
-                    hasOwnSwitch(kind) &&
-                    isShown(kind),
-            )
+            .filter(({ kind }) => alerts.includes(kind) && isShown(kind))
             .map(({ kind, label }) => ({ group: null, kind, label })),
         messageSwitches: MESSAGES.entries
             .filter(

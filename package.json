@@ -100,7 +100,6 @@
         "react-dom": "catalog:",
         "stylelint": "18.3.0",
         "stylelint-config-recommended": "19.1.0",
-        "stylelint-order": "9.0.0",
         "tailwindcss": "catalog:",
         "typescript": "catalog:",
         "vitest": "5.1.2"

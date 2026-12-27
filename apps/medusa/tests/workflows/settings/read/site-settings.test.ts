@@ -141,7 +141,6 @@ describe('what leaves through the address of the site', () => {
                 'showPickupNote',
                 'showSavedAddresses',
                 'waysToPay',
-                'withdrawalEnabled',
             ],
             welcome: [
                 'amountCents',

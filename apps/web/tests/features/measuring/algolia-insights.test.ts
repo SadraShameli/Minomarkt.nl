@@ -142,7 +142,7 @@ describe('clicks that are kept for the order', () => {
         for (let number = 1; number <= 20; number += 1) {
             measuring?.keepClick(click(`${number}`.padEnd(200, 'x')));
         }
-        const text = jar.get('mino_algolia_attribution') ?? '';
+        const text = jar.get('mino_search_clicks') ?? '';
         expect(text.length).toBeLessThanOrEqual(3800);
         expect(readAlgoliaClicks(browser.cookie).length).toBeGreaterThan(5);
     });
@@ -157,7 +157,7 @@ describe('clicks that are kept for the order', () => {
     it.each(['broken', '%7B%7D', '%E0%A4%A', '%5B%5B%22dish%22%5D%5D'])(
         'reads nothing from %s',
         (value) => {
-            const cookies = `mino_algolia_attribution=${value}`;
+            const cookies = `mino_search_clicks=${value}`;
             expect(readAlgoliaClicks(cookies)).toEqual([]);
         },
     );

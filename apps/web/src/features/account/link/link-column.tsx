@@ -1,6 +1,7 @@
 'use client';
 
-import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import type { LinkView } from '@minomarkt/shared/shapes/sign-in';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
@@ -43,6 +44,13 @@ interface LinkColumnProps {
     readonly kind: LinkView['kind'];
     readonly privacyLink: ReactNode;
     readonly texts: LinkTexts;
+}
+
+function needsOtherPage(kind: LinkKind, { code }: Refusal): boolean {
+    return (
+        DEAD_LINKS.includes(code) ||
+        (kind === LinkKind.EmailChange && code === ProblemCode.NotAllowed)
+    );
 }
 
 function SigningIn({ email }: { readonly email: string | null }) {
@@ -124,7 +132,7 @@ export function LinkColumn({
                 } else {
                     setDone(answer.done);
                 }
-            } else if (DEAD_LINKS.includes(answer.code)) {
+            } else if (needsOtherPage(kind, answer)) {
                 window.location.reload();
             } else {
                 setFault(
