@@ -5,8 +5,7 @@ import { toast } from 'sonner';
 
 import { ButtonLink } from '~/components/page/button-link';
 import { toastActionStyle } from '~/components/ui/sonner';
-import { documentLocale } from '~/lib/i18n/document-locale';
-import { faultsIn } from '~/lib/i18n/faults-in';
+import { pageFaults } from '~/lib/i18n/page-faults';
 import { holdPress } from '~/lib/press-guard';
 import { unbroken } from '~/lib/unbroken';
 
@@ -111,7 +110,7 @@ export function showMessage(message: ScreenMessage): void {
     const { undo } = message;
     put(
         message,
-        undo && { run: undo.run, text: faultsIn(documentLocale()).undo },
+        undo && { run: undo.run, text: pageFaults().undo },
     );
 }
 
@@ -138,7 +137,7 @@ export function showMissingPart(): void {
         return;
     }
     missingPartAt = pathname;
-    const { missingPart, reload } = faultsIn(documentLocale());
+    const { missingPart, reload } = pageFaults();
     put(
         {
             kind: MessageType.Error,

@@ -2,8 +2,7 @@
 
 import { unstable_isUnrecognizedActionError } from 'next/navigation';
 
-import { documentLocale } from './i18n/document-locale';
-import { faultsIn } from './i18n/faults-in';
+import { pageFaults } from './i18n/page-faults';
 import { inTime, TooSlow } from './in-time';
 
 const LONGEST_WAIT_MS = 30_000;
@@ -16,7 +15,7 @@ export async function answerInTime<Answer>(
     try {
         return await inTime(ask(), longestWaitMs);
     } catch (error) {
-        const { general, outdated, tooSlow } = faultsIn(documentLocale());
+        const { general, outdated, tooSlow } = pageFaults();
         if (unstable_isUnrecognizedActionError(error)) {
             return outdated;
         }
