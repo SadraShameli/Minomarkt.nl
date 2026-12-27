@@ -21,8 +21,6 @@ import { unbroken } from '~/lib/unbroken';
 import { readSettings, readStatus } from '~/server/shop';
 
 import { CartLinkBar } from './cart-link-bar';
-import { CatalogueBar } from './catalogue-bar';
-import { CatalogueList } from './catalogue-list';
 import { CatalogueOpening } from './catalogue-opening';
 import {
     aboutPhoto,
@@ -31,8 +29,6 @@ import {
     splitText,
 } from './catalogue-texts';
 import { catalogueBreadcrumb } from './catalogue-trail';
-import { CatalogueWishProvider } from './catalogue-wish';
-import { CategoryList } from './category-list';
 import {
     bagDrawings,
     categoryRows,
@@ -45,6 +41,12 @@ import {
     dishCountText,
     mixesCategories,
 } from './filter-dishes';
+import {
+    CatalogueBar,
+    CatalogueList,
+    CatalogueWishProvider,
+    CategoryList,
+} from './on-demand';
 import type { CatalogueView } from './read-catalogue';
 import { addressOfSelection, LABEL_PLACES } from './selection';
 

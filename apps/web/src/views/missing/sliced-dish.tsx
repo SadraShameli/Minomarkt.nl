@@ -1,7 +1,5 @@
 'use client';
 
-import './missing.css';
-
 import {
     type ComponentType,
     type CSSProperties,

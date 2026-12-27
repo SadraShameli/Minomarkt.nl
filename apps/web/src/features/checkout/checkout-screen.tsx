@@ -37,8 +37,9 @@ import {
 } from '~/server/shop';
 
 import { TEXT_BEAT, TITLE_BEAT } from './beats';
-import { CheckoutForm, type CheckoutFormProps } from './checkout-form';
+import type { CheckoutFormProps } from './checkout-form';
 import { EmptyCheckout } from './empty-checkout';
+import { CheckoutForm } from './on-demand';
 import { shownRefusal } from './place-order';
 import { savedAddressesOf, startCollector } from './start-contact';
 

@@ -10,7 +10,7 @@ import { GoogleButton } from '~/features/account/google/google-button';
 import { readSettings } from '~/server/shop';
 
 import { AuthFrame } from './auth-frame';
-import { SignInColumn } from './sign-in-column';
+import { SignInColumn } from './on-demand';
 
 interface SignInPageProps {
     readonly address?: string;

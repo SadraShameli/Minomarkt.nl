@@ -1,3 +1,5 @@
+import './missing.css';
+
 import * as z from 'zod';
 
 import { ArrowLink } from '~/components/page/arrow-link';
@@ -11,7 +13,7 @@ import { readGlobal } from '~/server/content/site';
 import { Words } from '~/views/parts/block-values';
 
 import { MissingCategories } from './missing-categories';
-import { SlicedDish } from './sliced-dish';
+import { SlicedDish } from './on-demand';
 
 const Texts = z.object({ notFoundText: Words, notFoundTitle: Words });
 

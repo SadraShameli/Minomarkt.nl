@@ -10,7 +10,7 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { PageLink } from '~/content/utilities/page-link-list';
 import { PageBlock } from '~/content/utilities/screen-blocks';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
-import { CartScreen } from '~/features/cart/page/cart-screen';
+import { CartScreen } from '~/features/cart/page/on-demand';
 import { readToldCoupons } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { PackageRow } from '~/features/menu';
