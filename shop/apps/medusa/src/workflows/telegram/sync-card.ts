@@ -18,6 +18,7 @@ import { topicsOf } from '~/modules/telegram/topics';
 import {
     type CardMark,
     eventOf,
+    FORGOTTEN_MARK,
     markOf,
     messageOfCard,
     readMark,
@@ -45,12 +46,15 @@ export interface SyncCardInput {
 const CardOutcome = {
     Changed: 'changed',
     Gone: 'gone',
-    NotWanted: 'not_wanted',
     Posted: 'posted',
     Same: 'same',
 } as const;
 
 type CardOutcome = (typeof CardOutcome)[keyof typeof CardOutcome];
+
+type Card = Awaited<
+    ReturnType<TelegramService['listTelegramCards']>
+>[number];
 
 function telegramOf(scope: MedusaContainer): TelegramService {
     return scope.resolve<TelegramService>(TELEGRAM_MODULE);
@@ -71,6 +75,18 @@ export function shouldHaveCard(
             new Date(entry.at) >= created_at
         );
     });
+}
+
+function isInStep(
+    order: OrderForStaff,
+    chat: OpenChat,
+    card: Pick<Card, 'fingerprint'> | undefined,
+    mark: CardMark,
+): boolean {
+    return card
+        ? card.fingerprint === FORGOTTEN_MARK ||
+              card.fingerprint === writeMark(mark)
+        : !shouldHaveCard(order, chat);
 }
 
 async function post(
@@ -159,13 +175,11 @@ async function syncOne(
         { chat_id: chat.id, order_id: orderId },
         { take: 1 },
     );
-    if (!card) {
-        return shouldHaveCard(order, chat)
-            ? postNew(scope, api, chat, orderId, message, mark, null)
-            : CardOutcome.NotWanted;
-    }
-    if (card.fingerprint === writeMark(mark)) {
+    if (isInStep(order, chat, card, mark)) {
         return CardOutcome.Same;
+    }
+    if (!card) {
+        return postNew(scope, api, chat, orderId, message, mark, null);
     }
     if (await change(api, chat, card.message_id, message)) {
         await telegram.updateTelegramCards({
@@ -242,9 +256,27 @@ async function syncInChat(
 export async function syncCards(
     scope: MedusaContainer,
     orderId: string,
+    chats: readonly OpenChat[],
 ): Promise<number> {
+    if (chats.length === 0) {
+        return 0;
+    }
+    const [order, cards] = await Promise.all([
+        readOrder(scope, orderId),
+        telegramOf(scope).listTelegramCards({ order_id: orderId }),
+    ]);
+    const mark = markOf(order.state, messageOfCard(order, new Date()));
+    const behind = chats.filter(
+        (chat) =>
+            !isInStep(
+                order,
+                chat,
+                cards.find(({ chat_id }) => chat_id === chat.id),
+                mark,
+            ),
+    );
     let failed = 0;
-    for (const chat of await readOpenChats(scope)) {
+    for (const chat of behind) {
         failed += (await syncInChat(scope, chat, orderId)) ? 0 : 1;
     }
     return failed;
@@ -253,7 +285,11 @@ export async function syncCards(
 const syncCardStep = createStep(
     'sync-card',
     async ({ orderId }: SyncCardInput, { container }) => {
-        const failed = await syncCards(container, orderId);
+        const failed = await syncCards(
+            container,
+            orderId,
+            await readOpenChats(container),
+        );
         if (failed > 0) {
             throw new Error(`The card is behind in ${failed} chats`);
         }

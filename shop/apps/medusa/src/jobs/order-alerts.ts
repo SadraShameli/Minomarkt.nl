@@ -26,7 +26,10 @@ import {
     moneyForStaff,
     readMoneyRows,
 } from '../workflows/staff-orders/read/order-money.ts';
-import { repairCards } from '../workflows/telegram/repair-cards.ts';
+import {
+    repairCards,
+    type RepairedCards,
+} from '../workflows/telegram/repair-cards.ts';
 
 const MINUTE = 60_000;
 const MINUTES_BEFORE_PICKUP = 60;
@@ -171,9 +174,9 @@ async function takeLeftOpen(scope: MedusaContainer): Promise<number> {
     return doEach(await readLeftOpen(scope), (id) => handleSaved(scope, id));
 }
 
-async function repairEveryCard(
+async function repairChangedCards(
     scope: MedusaContainer,
-): Promise<{ readonly failed: number; readonly orders: number }> {
+): Promise<RepairedCards> {
     const { result } = await repairCards(scope).run();
     return result;
 }
@@ -181,7 +184,7 @@ async function repairEveryCard(
 export function watchOrders(scope: MedusaContainer): Promise<JobResult> {
     return doTogether({
         alerts: () => raiseOrderAlerts(scope),
-        cards: () => repairEveryCard(scope),
+        cards: () => repairChangedCards(scope),
         messages: () => takeLeftOpen(scope),
     });
 }

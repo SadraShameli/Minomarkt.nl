@@ -93,14 +93,16 @@ beforeEach(() => {
         found: [],
         off: [],
     });
-    vi.mocked(findOrders).mockImplementation(async (_, { page }) => ({
-        orders: Array.from({ length: page === 1 ? 20 : 10 }, (_order, place) =>
-            inventShort(1000 + page * 20 + place),
-        ),
-        page,
-        perPage: 20,
-        total: 30,
-    }));
+    vi.mocked(findOrders).mockImplementation(
+        async (_, { page }, perPage = 20) => ({
+            orders: Array.from({ length: perPage }, (_order, place) =>
+                inventShort(1000 + place),
+            ),
+            page,
+            perPage,
+            total: 30,
+        }),
+    );
 });
 
 describe('/bestelling', () => {
@@ -130,11 +132,11 @@ describe('/zoek', () => {
     const open = (words: string, role?: Role) =>
         zoek.command?.open(contextOf('zoek', words, role));
 
-    it('shows at most 24 orders, 8 per page', async () => {
+    it('shows at most 24 orders, 8 per page, from one search', async () => {
         const screen = await open('');
         expect(screen?.items).toHaveLength(8);
         expect(screen?.pages).toMatchObject({ page: 1, total: 3 });
-        expect(findOrders).toHaveBeenCalledTimes(2);
+        expect(findOrders).toHaveBeenCalledOnce();
         expect(JSON.stringify(screen?.rows)).toContain('2:s:st:all:');
     });
 

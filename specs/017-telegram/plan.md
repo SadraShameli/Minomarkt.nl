@@ -96,13 +96,29 @@ A confirmation holds the code of the table `confirmation`: 5 minutes, one person
 | --- | --- |
 | Trigger | `shop.order.received`, `shop.order.changed`, `shop.order.picked_up`, `shop.order.ended`, `shop.refund.changed` |
 | Not through `message` | That table sends a new message once. A card is sent once and then changed, so it has its own small way |
-| Sending | Under the lock `card:<order>:<chat>`: read the order, build the card, compare the fingerprint. Same: stop. A card exists: edit. "Not found": post again only at an event of that chat |
+| Sending | Read the order once for all chats and compare the fingerprint of each card. Same: stop, without a lock or a call. Otherwise under the lock `card:<order>:<chat>`: read the order again, build the card, compare. A card exists: edit. "Not found": post again only at an event of that chat |
 | New card | Only at an event that the chat chose. Its number goes to `telegram_card` at once |
 | Late events | They build the newest state, so an older event can never put back an old state |
-| Telegram was down, or a stop halfway | `repair-cards` runs inside the job `order-alerts`, every 2 minutes: it compares the fingerprint of every card of an open order, and of an order that changed in the past 24 hours, and posts a first card that should have been there |
+| Telegram was down, or a stop halfway | `repair-cards` runs inside the job `order-alerts`, every 2 minutes: it looks only at orders whose card can differ since the last good turn, and posts a first card that should have been there. See "Which cards the repair looks at" |
 | 90 days after the end | `forget-card` edits it to number, state and total |
 
 Telegram lets a bot change its own normal messages without a time limit, but delete them only within 48 hours ([editMessageText](https://core.telegram.org/bots/api#editmessagetext), [deleteMessage](https://core.telegram.org/bots/api#deletemessage)). So old cards are edited and not deleted.
+
+### Which cards the repair looks at
+
+| Reason | Found by |
+| --- | --- |
+| A step, a cancel | `order_state_change.changed_at` |
+| A move, a delay, other dishes, another name | `action_log.time` |
+| A note | `order_note.created_at` |
+| Money: a refund, also days after the pickup, a payment, a chargeback | `updated_at` of `refund_record`, `mollie_payment` and `chargeback` |
+| A warning on the card, such as points short | The alert in `message` |
+| The pickup time is over, so "na 18:30" goes away | `pickup_booking.ends_at`, open orders only |
+| The customer changed the allergens to avoid | `customer_profile.updated_at`, open orders only |
+| It failed in an earlier turn | `left` in the result of the last turn, for 24 hours after the first failure |
+| A chat is new, listens to other events or works again | `chats` in the result of the last turn: then every open order and the changes of the past 24 hours |
+
+"Since the last turn" starts one minute before the last good turn of `order-alerts`, and never before the oldest chat was made or longer than 24 hours ago. The move makes the chats after the orders, so an order of the old shop is looked at only when it is still open, once, or when it changes in the new shop. A turn stops after 90 seconds; what is left goes to the next one.
 
 ## Personal data that stays in a chat (FR-071)
 

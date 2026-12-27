@@ -30,4 +30,9 @@ export const Message = model
         { on: ['person'] },
         { on: ['receiver'] },
         { on: ['service_number'] },
+        {
+            name: 'IDX_message_stock_below',
+            on: ['key'],
+            where: "kind = 'stock_below'",
+        },
     ]);

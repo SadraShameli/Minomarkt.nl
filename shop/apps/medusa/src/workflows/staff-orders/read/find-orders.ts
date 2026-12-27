@@ -251,6 +251,7 @@ async function withPayState(
 export async function findOrders(
     scope: MedusaContainer,
     question: OrderQuestion,
+    perPage: number = ORDERS_PER_PAGE,
 ): Promise<FoundOrders> {
     const { dish, page, words: text } = question;
     const found = cut(
@@ -262,7 +263,7 @@ export async function findOrders(
     );
     const ids =
         found?.size === 0 ? found : await withPayState(scope, question, found);
-    const answer = { page, perPage: ORDERS_PER_PAGE };
+    const answer = { page, perPage };
     if (ids?.size === 0) {
         return { ...answer, orders: [], total: 0 };
     }
@@ -270,8 +271,8 @@ export async function findOrders(
         recordFilter(question, ids),
         {
             order: { placed_at: 'DESC', id: 'DESC' },
-            skip: (page - 1) * ORDERS_PER_PAGE,
-            take: ORDERS_PER_PAGE,
+            skip: (page - 1) * perPage,
+            take: perPage,
         },
     );
     return { ...answer, orders: await readInShort(scope, records), total };
