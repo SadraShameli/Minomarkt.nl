@@ -116,7 +116,7 @@ describe('saving the details', () => {
         });
     });
 
-    it('saves nothing with a wrong password', async () => {
+    it('keeps the rest and names a wrong password', async () => {
         shop.askEmailChange.mockResolvedValue({
             code: ProblemCode.WrongPassword,
             values: {},
@@ -133,7 +133,22 @@ describe('saving the details', () => {
                     'Dit wachtwoord klopt niet. Probeer het opnieuw.',
             },
         });
-        expect(shop.saveDetails).not.toHaveBeenCalled();
+        expect(shop.saveDetails).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ['the names', shop.saveDetails],
+        ['the address', shop.addAddress],
+    ])('sends no mail when saving %s fails', async (_, call) => {
+        call.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
+        expect(
+            await save({
+                city: 'Voorbeeldstad',
+                currentPassword: 'invented',
+                email: 'anders@example.test',
+            }),
+        ).toMatchObject({ result: 'refused' });
+        expect(shop.askEmailChange).not.toHaveBeenCalled();
     });
 
     it('says that the mail could not go out', async () => {

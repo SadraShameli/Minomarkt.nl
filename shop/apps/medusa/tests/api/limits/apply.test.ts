@@ -549,10 +549,11 @@ describe('order again', () => {
         LimitName.ReorderClick,
     ]);
     const address = '/store/shop/orders/1001/again';
+    const body = { cartId: null, key: 'press-1' };
 
     it('gives the second click the first answer', async () => {
-        const first = await ask(rule, { address });
-        const second = ask(rule, { address });
+        const first = await ask(rule, { address, body });
+        const second = ask(rule, { address, body });
         first.response.status(200).json({ cart: 'cart_1' });
         const { goesOn, response } = await second;
         expect(goesOn).toBe(false);
@@ -562,18 +563,46 @@ describe('order again', () => {
     });
 
     it('gives the second click an answer that has no text', async () => {
-        const first = await ask(rule, { address });
-        const second = ask(rule, { address });
+        const first = await ask(rule, { address, body });
+        const second = ask(rule, { address, body });
         first.response.status(204).json(undefined);
         const { goesOn, response } = await second;
         expect(goesOn).toBe(false);
         expect(response.statusCode).toBe(204);
     });
 
+    it('never gives the cart of a guest to the next one behind the same address', async () => {
+        const first = await ask(rule, { address: `${address}?key=right`, body });
+        first.response.status(200).json({ cartId: 'cart_1' });
+        const next = await ask(rule, {
+            address: `${address}?key=wrong`,
+            body: { cartId: null, key: 'press-2' },
+        });
+        expect(next.goesOn).toBe(true);
+        expect(next.response.body).toBeUndefined();
+    });
+
+    it('knows an account and a cart by themselves', async () => {
+        const inCart = { address, body: { cartId: 'cart_1', key: 'press-1' } };
+        const first = await ask(rule, inCart);
+        first.response.status(200).json({ cartId: 'cart_1' });
+        const again = await ask(rule, {
+            address,
+            body: { cartId: 'cart_1', key: 'press-2' },
+        });
+        expect(again.response.body).toEqual({ cartId: 'cart_1' });
+        const other = await ask(rule, {
+            address,
+            body: { cartId: 'cart_2', key: 'press-3' },
+        });
+        expect(other.goesOn).toBe(true);
+    });
+
     it('does not mix two orders', async () => {
-        await ask(rule, { address });
+        await ask(rule, { address, body });
         const other = await ask(rule, {
             address: '/store/shop/orders/1002/again',
+            body,
         });
         expect(other.goesOn).toBe(true);
     });

@@ -197,7 +197,7 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Register ip | 10 in 1 hour | Refuse | Visitor | By address: `register` of staff. In the work: P14, before a new account, whichever way it is made |
 | Google sign in ip | 20 in 15 minutes | Refuse | Visitor | By address: `account/google/finish` |
 | Reorder | 30 in 1 hour | Let through | Visitor | By address: `again`, `pay`, `way`, `cancel` of an order |
-| Reorder click | 1 in 10 seconds | Let through | Customer or cart, with the order | By address: `again`. The second click gives the first answer, without a message |
+| Reorder click | 1 in 10 seconds | Let through | Customer, cart, or without both the key of the press, with the order | By address: `again`. The second click gives the first answer, without a message |
 | Magic link ip | 10 in 1 hour | Refuse | Visitor | By address: `account/link` |
 | Magic link email | 5 in 1 hour | Refuse | Email address | By address: `account/link`, `me/claim`, and `account/email` for the new address |
 | Email change | 5 in 1 day | Refuse | Customer | By address: `account/email` |
@@ -209,7 +209,7 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Product options | 300 in 1 hour | Let through | Visitor | By address: one dish, one package |
 | Postcode | 30 in 1 hour | Let through | Visitor | By address: `postcode` |
 | Newsletter webhook | 60 in 1 minute | Let through | Visitor | By address: Brevo's address |
-| Newsletter invite | 3 in 1 day | Refuse | Email address | In the work: P22, before a confirmation mail |
+| Newsletter invite | 3 in 1 day | Refuse | Email address | In the work: P22, before a confirmation mail; P11, before the mail that confirms a stock alert, counted apart |
 | Newsletter invite total | 100 in 1 day | Refuse | Everybody together | Same |
 | Pickup slots | 120 in 1 hour | Let through | Visitor | By address: `pickup` |
 | Admin interaction | 10 in 1 minute | Refuse | Person, channel and action | By address: every change under `/admin/shop` whose rule names no `limit` and no `view`; P17 for Telegram. An address that only calculates or shows a preview has `limit: []` and counts nothing, like other reading: `/packages/price`, `/dishes/:id/preview`, `/orders/preview`, `/orders/:id/change/preview`, `/orders/:id/refund/preview` |

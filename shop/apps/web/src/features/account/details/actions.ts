@@ -160,6 +160,14 @@ export async function submitDetails(
         checked.data;
     const names = { displayName, firstName, lastName };
     const newEmail = isSameEmail(email, account.email) ? null : email;
+    const saved = await saveDetails(names);
+    if (isProblem(saved)) {
+        return answerOfRefusal(saved);
+    }
+    const address = await saveDefaultAddress(checked.data, names);
+    if (address !== null && isProblem(address)) {
+        return answerOfRefusal(address);
+    }
     if (newEmail !== null) {
         const asked = await askEmailChange({
             currentPassword: currentPassword || null,
@@ -169,14 +177,7 @@ export async function submitDetails(
             return answerAboutEmail(asked);
         }
     }
-    const saved = await saveDetails(names);
-    if (isProblem(saved)) {
-        return answerOfRefusal(saved);
-    }
-    const address = await saveDefaultAddress(checked.data, names);
-    return address !== null && isProblem(address)
-        ? answerOfRefusal(address)
-        : { newEmail, result: AddressResult.Done };
+    return { newEmail, result: AddressResult.Done };
 }
 
 const NOBODY = { at: null, person: null, state: null } as const;

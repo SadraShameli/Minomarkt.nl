@@ -43,6 +43,7 @@ let scope: MedusaContainer;
 
 interface Wanted {
     $or?: [{ person: string[] }, { receiver: string[] }];
+    subject?: string[];
 }
 
 interface WantedNotification {
@@ -111,12 +112,14 @@ beforeEach(() => {
         SYSTEM_MODULE,
         asValue({
             forgetOldMessages,
-            listMessages: async ({ $or }: Wanted) =>
-                rows.filter((row) =>
-                    $or
-                        ? $or[0].person.includes(row.person ?? '') ||
-                          $or[1].receiver.includes(row.receiver ?? '')
-                        : row.values !== null,
+            listMessages: async ({ $or, subject }: Wanted) =>
+                rows.filter(
+                    (row) =>
+                        (subject?.includes(row.subject) ?? true) &&
+                        ($or
+                            ? $or[0].person.includes(row.person ?? '') ||
+                              $or[1].receiver.includes(row.receiver ?? '')
+                            : row.values !== null),
                 ),
             updateMessages: async (changes: Partial<MessageRow>[]) => {
                 for (const { id, ...values } of changes) {
@@ -188,6 +191,33 @@ describe('forgetting a person', () => {
     it('leaves other people alone', () => {
         expect(rows[3]).toMatchObject({ receiver: 'bob@example.test' });
         expect(rows[3]?.values).not.toBeNull();
+    });
+});
+
+describe('forgetting an address that is not proven', () => {
+    it('touches only the messages about the own orders', async () => {
+        rows = [
+            makeRow({ id: 'msg_own', key: 'own', receiver: PHONE }),
+            makeRow({
+                id: 'msg_theirs',
+                key: 'theirs',
+                receiver: PHONE,
+                subject: 'order:order_2',
+            }),
+        ];
+        notifications = [
+            { id: 'noti_own', idempotency_key: 'own', to: PHONE },
+            { id: 'noti_theirs', idempotency_key: 'theirs', to: PHONE },
+        ];
+        const { result } = await forgetReceiver(scope).run({
+            input: { orderIds: ['order_1'], phone: PHONE },
+        });
+        expect(result).toEqual({ messages: 1, notifications: 1 });
+        expect(rows.map(({ receiver, state }) => [receiver, state])).toEqual([
+            [null, 'not_needed'],
+            [PHONE, 'open'],
+        ]);
+        expect(notifications.map(({ to }) => to)).toEqual(['', PHONE]);
     });
 });
 

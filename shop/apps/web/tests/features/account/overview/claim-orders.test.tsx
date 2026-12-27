@@ -11,7 +11,10 @@ const { refresh, showMessage, submitClaim } = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
-vi.mock('~/components/messages', () => ({ showMessage }));
+vi.mock('~/components/messages', () => ({
+    MessageType: { Error: 'error', Info: 'info', Success: 'success' },
+    showMessage,
+}));
 vi.mock('~/features/account/overview/actions', () => ({ submitClaim }));
 
 function showClaim(isConfirmed: boolean): void {
@@ -26,6 +29,7 @@ function showClaim(isConfirmed: boolean): void {
 }
 
 afterEach(() => {
+    vi.unstubAllGlobals();
     vi.resetAllMocks();
 });
 
@@ -58,6 +62,20 @@ describe('adding earlier orders', () => {
         await screen.findByText(/Je ontvangt binnen een minuut/);
         expect(screen.queryByRole('button')).toBeNull();
         expect(refresh).not.toHaveBeenCalled();
+    });
+
+    it('loads the page again when the session is over', async () => {
+        vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
+        submitClaim.mockResolvedValue({
+            code: ProblemCode.NotAllowed,
+            values: {},
+        });
+        showClaim(true);
+        fireEvent.click(screen.getByRole('button'));
+        await waitFor(() =>
+            expect(window.location.reload).toHaveBeenCalledOnce(),
+        );
+        expect(showMessage).not.toHaveBeenCalled();
     });
 
     it('uses the same key again when the shop gave no answer', async () => {

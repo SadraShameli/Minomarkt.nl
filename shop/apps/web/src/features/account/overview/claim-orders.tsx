@@ -10,11 +10,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { NativeForm } from '~/components/page/native-form';
 import { wholeEmailWord } from '~/components/page/title-measure';
-import {
-    AccountMoment,
-    accountProblemText,
-} from '~/components/problem-text/account';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import {
     Item,
@@ -23,6 +19,7 @@ import {
 } from '~/components/ui/item';
 import { answerInTime } from '~/lib/answer-in-time';
 
+import { followRefusal, showFault } from '../details/follow-refusal';
 import { submitClaim } from './actions';
 import { claimedText, LINK_SENT } from './claim-text';
 import { claimWithoutScripts } from './without-scripts';
@@ -49,19 +46,14 @@ export function ClaimOrders({ focusAfter, isConfirmed }: ClaimOrdersProps) {
         const attempt = { key: key.current };
         const answer = await answerInTime(() => submitClaim(attempt));
         if (typeof answer === 'string') {
-            showMessage({ kind: 'error', text: answer });
+            showFault(answer);
             return;
         }
         if (isProblem(answer)) {
             if (answer.code !== ProblemCode.Busy) {
                 key.current = null;
             }
-            showMessage({
-                kind: 'error',
-                text:
-                    accountProblemText(answer, AccountMoment.ClaimOrders) ??
-                    GENERAL_FAULT,
-            });
+            followRefusal(answer, AccountMoment.ClaimOrders);
             return;
         }
         key.current = null;

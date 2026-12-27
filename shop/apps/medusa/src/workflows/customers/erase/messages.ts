@@ -19,10 +19,17 @@ const LABELS: ReadonlyMap<string, string> = new Map(
 );
 
 export const messages: PersonSource = {
-    erase: async (scope, { ownEmails, ownPhones }) => {
+    erase: async (scope, person) => {
+        const { emails, orderIds, ownEmails, ownPhones, phones } = person;
         const receivers = [
-            ...ownEmails.map((email) => ({ email })),
-            ...ownPhones.map((phone) => ({ phone })),
+            ...emails.map((email) => ({ email })),
+            ...phones.map((phone) => ({ phone })),
+            ...ownEmails
+                .filter((email) => !emails.includes(email))
+                .map((email) => ({ email, orderIds })),
+            ...ownPhones
+                .filter((phone) => !phones.includes(phone))
+                .map((phone) => ({ orderIds, phone })),
         ];
         let erased = 0;
         for (const input of receivers) {

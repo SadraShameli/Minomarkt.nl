@@ -14,6 +14,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import type { MessageRow } from './message-row.ts';
 import { forgetOldSendings, forgetSendings } from './notification.ts';
+import { subjectText, SubjectType } from './person-message.ts';
 import { openContent } from './saved-content.ts';
 
 const MESSAGES_AT_ONCE = 500;
@@ -26,6 +27,7 @@ const STILL_WAITING: ReadonlySet<MessageState> = new Set([
 export interface ForgetReceiverInput {
     readonly before?: Date | string;
     readonly email?: string | null;
+    readonly orderIds?: readonly string[];
     readonly phone?: string | null;
 }
 
@@ -88,11 +90,18 @@ async function forgetPerson(
     if (addresses.length === 0) {
         return { messages: 0, notifications: 0 };
     }
+    const { orderIds } = input;
+    const within = orderIds && {
+        subject: orderIds.map((id) =>
+            subjectText({ id, type: SubjectType.Order }),
+        ),
+    };
     const [own, saved] = await Promise.all([
         readAll(scope, {
+            ...within,
             $or: [{ person: keys }, { receiver: addresses }],
         }),
-        readAll(scope, { values: { $ne: null } }),
+        readAll(scope, { ...within, values: { $ne: null } }),
     ]);
     const speaking = saved.filter(({ values }) =>
         speaksOf(values, addresses),
@@ -103,7 +112,7 @@ async function forgetPerson(
     const notifications = await forgetSendings(
         scope,
         own.map(({ key }) => key),
-        addresses,
+        orderIds ? [] : addresses,
     );
     await systemOf(scope).updateMessages(
         rows.map(({ id, state }) => ({

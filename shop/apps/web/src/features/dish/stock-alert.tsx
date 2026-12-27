@@ -111,7 +111,10 @@ function StockAlertForm({ dishId }: { readonly dishId: string }) {
                     placeholder="Je e-mailadres"
                     type="email"
                 />
-                <FieldError id={`${id}-error`}>
+                <FieldError
+                    className="text-primary-800"
+                    id={`${id}-error`}
+                >
                     {errors.email?.message}
                 </FieldError>
             </Field>

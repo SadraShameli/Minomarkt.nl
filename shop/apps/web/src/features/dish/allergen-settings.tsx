@@ -1,6 +1,5 @@
 'use client';
 
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Term } from '@minomarkt/shared/shapes/choices';
@@ -19,7 +18,6 @@ import {
 
 import { Icon, IconName } from '~/components/icons';
 import { MessageType, showMessage } from '~/components/messages';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { NativeForm } from '~/components/page/native-form';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
@@ -51,12 +49,10 @@ import {
     CONSENT_MISSING,
     CONSENT_NOTE,
     CONSENT_QUESTION,
+    refusalText,
     SAVED,
     WITHDRAWN,
 } from './allergen-texts';
-
-const SIGNED_OUT =
-    'Je bent niet meer ingelogd. Log opnieuw in en probeer het nog een keer.';
 
 const ALLERGEN = cn(
     toggleVariants(),
@@ -93,10 +89,7 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
             if (isProblem(answer)) {
                 showMessage({
                     kind: MessageType.Error,
-                    text:
-                        answer.code === ProblemCode.NotAllowed
-                            ? SIGNED_OUT
-                            : GENERAL_FAULT,
+                    text: refusalText(answer),
                 });
                 return;
             }

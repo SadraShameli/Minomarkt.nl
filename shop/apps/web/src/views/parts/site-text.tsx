@@ -15,10 +15,10 @@ import * as z from 'zod';
 
 import { Photo } from '~/components/photo/photo';
 import { cn } from '~/lib/utils';
-import type { TextView } from '~/server/content';
+import type { TextNode, TextView } from '~/server/content';
 
 import { PhotoValue } from './block-values';
-import { headingIdOf } from './headings';
+import { headingIdOf, wordsOf } from './headings';
 import { isFilled } from './is-filled';
 import { withEntrances } from './text-entrances';
 
@@ -48,16 +48,32 @@ function TextPhoto({ node }: { readonly node: unknown }) {
     return value && <Photo photo={value} sizes={TEXT_PHOTO_SIZES} />;
 }
 
+function tableName(parent: TextNode, place: number): string {
+    const heading = parent.children
+        ?.slice(0, place)
+        .findLast(({ type }) => type === 'heading');
+    const title = heading ? wordsOf(heading).trim() : '';
+
+    return title === '' ? 'Tabel' : `Tabel: ${title}`;
+}
+
 function convertTable({
+    childIndex,
     node,
     nodesToJSX,
+    parent,
 }: JSXConverterArgs<SerializedTableNode>) {
     const rows = node.children as SerializedTableRowNode[];
     const firstPlainRow = rows.findIndex((row) => !isHeaderRow(row));
     const headerRows = firstPlainRow === -1 ? 0 : firstPlainRow;
 
     return (
-        <div className="typeset-scroll" tabIndex={0}>
+        <div
+            aria-label={tableName(parent as TextNode, childIndex)}
+            className="typeset-scroll"
+            role="region"
+            tabIndex={0}
+        >
             <table>
                 {headerRows > 0 && (
                     <thead>
