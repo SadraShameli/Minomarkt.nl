@@ -1,4 +1,4 @@
-import type { PageKind } from './page-weight.ts';
+import type { PageKind } from './page-weight';
 
 export const PAGE_KINDS: readonly PageKind[] = [
     { limit: null, name: 'home', routes: ['/[locale]'] },

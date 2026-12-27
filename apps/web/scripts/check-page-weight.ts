@@ -1,8 +1,8 @@
 import { gzipSync } from 'bun';
 import * as z from 'zod';
 
-import { PAGE_KINDS } from './page-kinds.ts';
-import { weightProblems } from './page-weight.ts';
+import { PAGE_KINDS } from './page-kinds';
+import { weightProblems } from './page-weight';
 
 const BUILD = '.next/diagnostics/route-bundle-stats.json';
 const BYTES_IN_KILOBYTE = 1000;
