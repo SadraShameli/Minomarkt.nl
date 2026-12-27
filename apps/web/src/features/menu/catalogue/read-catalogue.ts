@@ -1,3 +1,4 @@
+import type { SearchParams } from 'nuqs/server';
 import 'server-only';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
@@ -32,7 +33,6 @@ import {
 } from './filter-dishes';
 import {
     askedPage,
-    type AskedParameters,
     type CatalogueBook,
     catalogueBook,
     type CataloguePlace,
@@ -42,7 +42,7 @@ import {
 } from './selection';
 
 export interface CatalogueQuestion {
-    readonly asked: AskedParameters;
+    readonly asked: SearchParams;
     readonly firstCategoryIds: readonly Id[];
     readonly path: string;
     readonly place: CataloguePlace | null;

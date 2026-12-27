@@ -1,4 +1,5 @@
 import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
+import type { SearchParams } from 'nuqs/server';
 
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -31,8 +32,6 @@ const TITLE_ID = 'addresses-title';
 const WHY = 'Bewaar meerdere adressen om sneller af te rekenen.';
 const NEW_ADDRESS = `${accountAddress(AccountSection.Addresses)}?add=1`;
 const FOCUSED = 'scroll-mt-below-97-112 outline-none';
-
-type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 
 interface AddressBookProps {
     readonly asked: SearchParams;

@@ -2,6 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
+import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import { PACKAGES_PAGE } from '~/components/frame/page-addresses';
@@ -20,16 +21,11 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
-import type { AskedParameters } from '~/features/menu/catalogue/selection';
 import { PackagesScreen } from '~/features/menu/packages/packages-screen';
 import { packagesView } from '~/features/menu/packages/packages-selection';
 import { readGlobal, readSite } from '~/server/content';
 import { addressOf } from '~/server/content-address';
 import { readMenu, readSettings } from '~/server/shop';
-
-interface PackagesPageProps {
-    readonly searchParams: Promise<AskedParameters>;
-}
 
 const PackagesPageFields = z.object({
     googleText: z.string().nullable(),
@@ -38,7 +34,7 @@ const PackagesPageFields = z.object({
     title: z.string().nullable(),
 });
 
-async function readPackagesPage(searchParams: Promise<AskedParameters>) {
+async function readPackagesPage(searchParams: Promise<SearchParams>) {
     const [asked, fields, menu, settings] = await Promise.all([
         searchParams,
         readGlobal('packages-page', PackagesPageFields),
@@ -69,7 +65,7 @@ async function readPackagesPage(searchParams: Promise<AskedParameters>) {
 
 export async function generateMetadata({
     searchParams,
-}: PackagesPageProps): Promise<Metadata> {
+}: PageProps<'/pakketten'>): Promise<Metadata> {
     await connection();
     const [{ photo, texts, town, view }, site] = await Promise.all([
         readPackagesPage(searchParams),
@@ -93,7 +89,7 @@ export async function generateMetadata({
 
 export default async function PackagesPage({
     searchParams,
-}: PackagesPageProps) {
+}: PageProps<'/pakketten'>) {
     await connection();
     const [{ menu, photo, texts, view }, { orderPage, shop }] =
         await Promise.all([readPackagesPage(searchParams), readPageFacts()]);

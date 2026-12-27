@@ -3,15 +3,11 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { environment } from '~/environment';
 import { PRIVATE_HEADERS } from '~/lib/requests';
 
-interface OldAddress {
-    readonly params: Promise<{ readonly number: string }>;
-}
-
 const ORDER_NUMBER = /^\d{1,12}$/;
 
 export async function GET(
     request: NextRequest,
-    { params }: OldAddress,
+    { params }: RouteContext<'/bestelling-ontvangen/[number]'>,
 ): Promise<NextResponse> {
     const { number } = await params;
     if (!ORDER_NUMBER.test(number)) {

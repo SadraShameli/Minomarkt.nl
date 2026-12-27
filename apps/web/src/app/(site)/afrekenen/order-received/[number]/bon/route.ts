@@ -25,10 +25,6 @@ const Question = z.object({
     key: Id.nullable().catch(null),
 });
 
-interface Place {
-    readonly params: Promise<{ readonly number: string }>;
-}
-
 function tell(text: string, status: number): Response {
     return new Response(text, {
         headers: { ...HEADERS, 'content-type': 'text/plain; charset=utf-8' },
@@ -38,7 +34,7 @@ function tell(text: string, status: number): Response {
 
 export async function GET(
     request: NextRequest,
-    { params }: Place,
+    { params }: RouteContext<'/afrekenen/order-received/[number]/bon'>,
 ): Promise<Response> {
     const { number } = await params;
     const asked = request.nextUrl.searchParams;

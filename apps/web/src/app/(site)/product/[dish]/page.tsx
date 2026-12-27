@@ -24,11 +24,9 @@ import { addressOf } from '~/server/content-address';
 import { readPreviewCode } from '~/server/preview';
 import { readDish, readMenu } from '~/server/shop';
 
-interface DishAddress {
-    readonly params: Promise<{ readonly dish: string }>;
-}
-
-async function readShownDish(params: DishAddress['params']) {
+async function readShownDish(
+    params: PageProps<'/product/[dish]'>['params'],
+) {
     const address = (await params).dish;
     const code = await readPreviewCode(LinkKind.Dish, address);
     return {
@@ -39,7 +37,7 @@ async function readShownDish(params: DishAddress['params']) {
 
 export async function generateMetadata({
     params,
-}: DishAddress): Promise<Metadata> {
+}: PageProps<'/product/[dish]'>): Promise<Metadata> {
     const [{ address, page }, facts] = await Promise.all([
         readShownDish(params),
         readMetadataFacts(),
@@ -47,7 +45,9 @@ export async function generateMetadata({
     return dishMetadata({ ...page.dish, address }, facts);
 }
 
-export default async function ShownDishPage({ params }: DishAddress) {
+export default async function ShownDishPage({
+    params,
+}: PageProps<'/product/[dish]'>) {
     const [{ address, page }, menuAnswer, { orderPage, privacyUrl, shop }] =
         await Promise.all([readShownDish(params), readMenu(), readPageFacts()]);
     const menu = answered(menuAnswer);

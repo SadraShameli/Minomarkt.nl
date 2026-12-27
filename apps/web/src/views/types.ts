@@ -1,3 +1,4 @@
+import type { SearchParams } from 'nuqs/server';
 import type { ComponentType } from 'react';
 
 import type { ContentBlock, OpenPage } from '~/server/content';
@@ -9,10 +10,6 @@ export const BlockPlace = {
 
 export type BlockPlace = (typeof BlockPlace)[keyof typeof BlockPlace];
 
-export type SearchParams = Promise<
-    Readonly<Record<string, string | string[] | undefined>>
->;
-
 export type PageContent = Pick<
     OpenPage,
     'address' | 'blocks' | 'id' | 'text' | 'title'
@@ -21,7 +18,7 @@ export type PageContent = Pick<
 export interface PageBlocksProps {
     readonly className?: string;
     readonly page: PageContent;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }
 
 export type BlocksView = ComponentType<
@@ -32,7 +29,7 @@ export interface BlockProps {
     readonly block: ContentBlock;
     readonly page: PageContent;
     readonly place: BlockPlace;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }
 
 export interface OuterBlockProps extends BlockProps {
@@ -41,5 +38,5 @@ export interface OuterBlockProps extends BlockProps {
 
 export interface ViewProps {
     readonly page: OpenPage;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }

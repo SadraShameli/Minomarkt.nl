@@ -10,15 +10,9 @@ export const metadata: Metadata = {
     title: 'Adres voor meldingen bevestigen',
 };
 
-interface ShopMailboxPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
-
 export default async function ShopMailboxPage({
     searchParams,
-}: ShopMailboxPageProps) {
+}: PageProps<'/winkelmail'>) {
     const link = CodeInput.safeParse(await searchParams);
     if (!link.success) {
         notFound();

@@ -20,10 +20,6 @@ const NOT_YOURS: ReadonlySet<ProblemCode> = new Set([
     ProblemCode.NotFound,
 ]);
 
-interface OwnOrderPageProps {
-    readonly params: Promise<{ readonly number: string }>;
-}
-
 async function OwnOrder({
     account,
     number,
@@ -52,7 +48,9 @@ async function OwnOrder({
     );
 }
 
-export default async function OwnOrderPage({ params }: OwnOrderPageProps) {
+export default async function OwnOrderPage({
+    params,
+}: PageProps<'/account/bestelgegevens/[number]'>) {
     const { number } = await params;
     const reading = whenSignedIn(() => readOrder({ key: null, number }));
 

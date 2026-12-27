@@ -13,15 +13,9 @@ export const metadata: Metadata = {
     title: 'Voorraadmelding',
 };
 
-interface StockAlertPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
-
 export default async function StockAlertPage({
     searchParams,
-}: StockAlertPageProps) {
+}: PageProps<'/voorraadmelding'>) {
     const given = await searchParams;
     const settings = await readSettings();
     if (!isProblem(settings) && !settings.messages.stockAlertConfirm) {

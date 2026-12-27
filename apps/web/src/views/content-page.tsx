@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
+import type { SearchParams } from 'nuqs/server';
 import { cache } from 'react';
 
 import {
@@ -29,7 +30,6 @@ import { PageRecords } from './page-records';
 import { readMetadataFacts } from './parts/metadata-facts';
 import { wordsOf } from './parts/page-words';
 import { PasswordView } from './password/password-view';
-import type { SearchParams } from './types';
 
 const MissingView = dynamic(
     async () => (await import('./missing/missing-view')).MissingView,
@@ -51,7 +51,7 @@ const readShownPage = cache(
     },
 );
 
-async function readAskedTopic(searchParams: SearchParams) {
+async function readAskedTopic(searchParams: Promise<SearchParams>) {
     const asked = askedArticles(await searchParams).topic;
     const topic =
         asked === ''
@@ -62,7 +62,7 @@ async function readAskedTopic(searchParams: SearchParams) {
 
 export async function describeContentPage(
     address: string,
-    searchParams: SearchParams,
+    searchParams: Promise<SearchParams>,
 ): Promise<Metadata> {
     const page = await readPage(address);
     if (page === null) {
@@ -98,7 +98,7 @@ export async function OpenPageView({
     searchParams,
 }: {
     readonly page: OpenPage;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }) {
     const View = VIEWS[pickView(page, await readPageLinks())];
     return <View page={page} searchParams={searchParams} />;
@@ -109,7 +109,7 @@ export async function ContentPage({
     searchParams,
 }: {
     readonly address: string;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }) {
     if (address === MISSING_PAGE) {
         return (

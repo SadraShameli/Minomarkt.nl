@@ -17,12 +17,6 @@ import { readMenu, readSavedDishes } from '~/server/shop';
 
 export const metadata: Metadata = { title: 'Verlanglijst' };
 
-interface SavedDishesPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
-
 async function SavedDishes({
     account,
     question,
@@ -49,7 +43,7 @@ async function SavedDishes({
 
 export default async function SavedDishesPage({
     searchParams,
-}: SavedDishesPageProps) {
+}: PageProps<'/account/verlanglijst'>) {
     const question = askedSaved(await searchParams);
     const reading = whenSignedIn(readSavedDishes);
 

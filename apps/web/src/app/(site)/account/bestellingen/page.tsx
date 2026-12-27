@@ -17,12 +17,6 @@ import { whenSignedIn } from '~/features/account/server/when-signed-in';
 
 export const metadata: Metadata = { title: 'Mijn bestellingen' };
 
-interface OrdersPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
-
 async function OwnOrders({
     account,
     question,
@@ -43,7 +37,9 @@ async function OwnOrders({
     );
 }
 
-export default async function OrdersPage({ searchParams }: OrdersPageProps) {
+export default async function OrdersPage({
+    searchParams,
+}: PageProps<'/account/bestellingen'>) {
     const question = askedOrders(await searchParams);
     const reading = whenSignedIn(() => readShownOrders(question));
 

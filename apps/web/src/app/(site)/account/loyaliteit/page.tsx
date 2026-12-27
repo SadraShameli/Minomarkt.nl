@@ -17,12 +17,6 @@ export const metadata: Metadata = { title: 'Mino Punten' };
 
 const ADDRESS = accountAddress(AccountSection.Points);
 
-interface OwnPointsPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
-
 async function OwnPoints({
     balance,
     question,
@@ -47,7 +41,7 @@ async function OwnPoints({
 
 export default async function OwnPointsPage({
     searchParams,
-}: OwnPointsPageProps) {
+}: PageProps<'/account/loyaliteit'>) {
     const question = askedPoints(await searchParams);
     const reading = whenSignedIn(() => readShownPoints(question));
 

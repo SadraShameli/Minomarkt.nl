@@ -24,11 +24,9 @@ import { addressOf } from '~/server/content-address';
 import { readPreviewCode } from '~/server/preview';
 import { readMenu, readPackage } from '~/server/shop';
 
-interface PackageAddress {
-    readonly params: Promise<{ readonly package: string }>;
-}
-
-async function readShownPackage(params: PackageAddress['params']) {
+async function readShownPackage(
+    params: PageProps<'/pakketten/[package]'>['params'],
+) {
     const address = (await params).package;
     const code = await readPreviewCode(LinkKind.Package, address);
     const page = answered(await readPackage(address, code));
@@ -42,7 +40,7 @@ async function readShownPackage(params: PackageAddress['params']) {
 
 export async function generateMetadata({
     params,
-}: PackageAddress): Promise<Metadata> {
+}: PageProps<'/pakketten/[package]'>): Promise<Metadata> {
     const [{ address, dishes, offered }, facts] = await Promise.all([
         readShownPackage(params),
         readMetadataFacts(),
@@ -50,7 +48,9 @@ export async function generateMetadata({
     return packageMetadata({ ...offered, address }, dishes, facts);
 }
 
-export default async function ShownPackagePage({ params }: PackageAddress) {
+export default async function ShownPackagePage({
+    params,
+}: PageProps<'/pakketten/[package]'>) {
     const [
         { address, dishes, offered, related },
         menuAnswer,

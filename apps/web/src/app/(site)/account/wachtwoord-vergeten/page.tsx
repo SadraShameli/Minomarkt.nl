@@ -10,15 +10,9 @@ export const metadata: Metadata = {
     title: 'Wachtwoord vergeten',
 };
 
-interface ForgottenPasswordPageProps {
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
-}
-
 export default async function ForgottenPasswordPage({
     searchParams,
-}: ForgottenPasswordPageProps) {
+}: PageProps<'/account/wachtwoord-vergeten'>) {
     const asked = await searchParams;
 
     return (

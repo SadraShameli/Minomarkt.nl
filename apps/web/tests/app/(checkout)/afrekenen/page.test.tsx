@@ -19,7 +19,9 @@ describe('the head of the checkout', () => {
             title: 'Afrekenen',
         });
         const searchParams = Promise.resolve({});
-        await expect(generateMetadata({ searchParams })).resolves.toEqual({
+        await expect(
+            generateMetadata({ params: Promise.resolve({}), searchParams }),
+        ).resolves.toEqual({
             robots: { follow: false, index: false },
             title: 'Afrekenen',
         });

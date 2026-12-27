@@ -1,3 +1,4 @@
+import type { SearchParams } from 'nuqs/server';
 import 'server-only';
 
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
@@ -11,9 +12,7 @@ import { startOwnLists } from './server/own-lists';
 interface AccountDashboardProps {
     readonly heading: string;
     readonly intro: string;
-    readonly searchParams: Promise<
-        Readonly<Record<string, string | string[] | undefined>>
-    >;
+    readonly searchParams: Promise<SearchParams>;
 }
 
 export async function AccountDashboard({

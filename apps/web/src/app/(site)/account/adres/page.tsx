@@ -1,6 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace } from '@minomarkt/shared/shapes/sign-in';
 import type { Metadata } from 'next';
+import type { SearchParams } from 'nuqs/server';
 
 import { AddressBook } from '~/features/account/addresses/address-book';
 import { AccountOutOfReach } from '~/features/account/frame/out-of-reach';
@@ -16,12 +17,6 @@ export const metadata: Metadata = { title: 'Adressen' };
 
 const ADDRESS = accountAddress(AccountSection.Addresses);
 const KEPT_PARAMETERS = ['add', 'edit', 'delete'] as const;
-
-type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
-
-interface AddressesPageProps {
-    readonly searchParams: Promise<SearchParams>;
-}
 
 async function OwnAddresses({
     asked,
@@ -60,7 +55,7 @@ function sameAddress(asked: SearchParams): string {
 
 export default async function AddressesPage({
     searchParams,
-}: AddressesPageProps) {
+}: PageProps<'/account/adres'>) {
     const asked = await searchParams;
     const reading = whenSignedIn(readCustomer);
 

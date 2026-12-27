@@ -1,3 +1,4 @@
+import type { SearchParams } from 'nuqs/server';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -5,7 +6,6 @@ import {
     pathOfList,
 } from '~/features/menu/catalogue/catalogue-trail';
 import {
-    type AskedParameters,
     type CataloguePlace,
     PlaceKind,
     selectionOf,
@@ -25,7 +25,7 @@ const NESTED = {
 function namesOf(
     place: CataloguePlace | null,
     title?: string,
-    asked: AskedParameters = {},
+    asked: SearchParams = {},
 ) {
     const { crumbs } = catalogueBreadcrumb(
         {

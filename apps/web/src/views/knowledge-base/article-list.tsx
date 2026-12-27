@@ -1,3 +1,5 @@
+import type { SearchParams } from 'nuqs/server';
+
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { List, ListResults } from '~/components/page/list';
@@ -8,7 +10,6 @@ import { Pager } from '~/components/page/pager';
 import { readArticles, readTopics } from '~/server/content';
 import { ArticleCards } from '~/views/parts/article-card';
 import { cardsOf } from '~/views/parts/article-cards';
-import type { SearchParams } from '~/views/types';
 
 import { findArticles } from './find-articles';
 import {
@@ -26,7 +27,7 @@ const BAR =
 
 interface ArticleListProps {
     readonly address: string;
-    readonly searchParams: SearchParams;
+    readonly searchParams: Promise<SearchParams>;
 }
 
 export async function ArticleList({ address, searchParams }: ArticleListProps) {

@@ -1,4 +1,5 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
+import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
@@ -15,8 +16,6 @@ const CARDS_IN_ROW = 3;
 
 const PageNumber = z.coerce.number().int().positive().catch(1);
 const Word = z.string().trim().catch('');
-
-type AskedParameters = Readonly<Record<string, string | string[] | undefined>>;
 
 export interface ArticlesQuestion {
     readonly page: number;
@@ -49,7 +48,7 @@ export interface ArticlesList<Article> {
     readonly total: number;
 }
 
-export function askedArticles(params: AskedParameters): ArticlesQuestion {
+export function askedArticles(params: SearchParams): ArticlesQuestion {
     return {
         page: PageNumber.parse(params[ArticlesParameter.Page]),
         topic: Word.parse(params[ArticlesParameter.Topic]),

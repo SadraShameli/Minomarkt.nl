@@ -5,6 +5,7 @@ import {
     DishCard,
     type Menu,
 } from '@minomarkt/shared/shapes/catalogue';
+import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
@@ -34,7 +35,6 @@ export interface SavedList {
     readonly total: number;
 }
 
-type SearchParams = Readonly<Record<string, string | string[] | undefined>>;
 type NamedCategory = Pick<Category, 'address' | 'id' | 'name' | 'position'>;
 
 const DISHES_PER_PAGE = 9;

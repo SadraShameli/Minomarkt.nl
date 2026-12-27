@@ -33,10 +33,6 @@ const Question = z.object({
     theme: z.enum(ScreenTheme).nullable(),
 });
 
-interface Place {
-    readonly params: Promise<{ readonly file: string }>;
-}
-
 function refuse(fault: FileFault, status: number): Response {
     return Response.json(fault, { headers: HEADERS, status });
 }
@@ -50,7 +46,7 @@ function answerUnknown(): Response {
 
 export async function GET(
     request: NextRequest,
-    { params }: Place,
+    { params }: RouteContext<'/menu-bestanden/[file]'>,
 ): Promise<Response> {
     if ((await readStaff(request.headers, request.method)) === null) {
         return refuse(SIGNED_OUT, 401);
