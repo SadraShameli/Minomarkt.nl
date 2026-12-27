@@ -5,7 +5,7 @@ import type { menuBoard as source } from '~/lib/i18n/messages/nl/menu-board';
 export const menuBoard: Translated<typeof source> = {
     add: {
         all:
-            '{count, plural, =2 {Add both to the receipt} one {Add to the receipt} other {Add all {count} to the receipt}}',
+            '{count, plural, =2 {Add both to selection} one {Add to selection} other {Add all {count} to selection}}',
         page: 'Only this page',
         screen: 'Only this screen',
     },
@@ -26,9 +26,9 @@ export const menuBoard: Translated<typeof source> = {
         close: 'Close',
         done: '{name} has been downloaded.',
         doneMany:
-            '{count, plural, one {{count} file} other {{count} files}} downloaded, together in {name}.',
+            '{count, plural, one {{count} file} other {{count} files}} downloaded in {name}.',
         failed: 'Not everything worked',
-        notMade: 'The screen could not be made into a file.',
+        notMade: 'We couldn’t save this screen as a file.',
         pages:
             'Download {count, plural, one {{count} page} other {{count} pages}}',
         retry: 'Try again',
@@ -62,25 +62,25 @@ export const menuBoard: Translated<typeof source> = {
     introduction:
         'Choose a design and download it for the TV or the printer. Always with today’s prices.',
     jump: 'Go to',
-    next: 'Next of {design}',
-    onReceipt: 'On the receipt',
+    next: 'Next in {design}',
+    onReceipt: 'Selected',
     position: '{place} of {count}',
-    previous: 'Previous of {design}',
+    previous: 'Previous in {design}',
     receipt: {
         again: 'Same as last time',
-        clear: 'Clear the receipt',
-        cleared: 'Receipt cleared',
+        clear: 'Clear selection',
+        cleared: 'Selection cleared',
         count: '{count} chosen',
         empty: 'empty',
         formats: 'Print as',
         hint:
-            'Still empty. Choose "{button}" at a design, or download everything at once.',
-        remove: 'Take {name} off the receipt',
-        removed: '{name} taken off the receipt',
-        title: 'Your receipt',
+            'Nothing selected yet. Choose “{button}” next to a design or download everything at once.',
+        remove: 'Remove {name} from selection',
+        removed: '{name} removed from selection',
+        title: 'Your selection',
     },
     remove: {
-        all: 'Take off the receipt',
+        all: 'Remove from selection',
         page: 'Remove this page',
         screen: 'Remove this screen',
     },

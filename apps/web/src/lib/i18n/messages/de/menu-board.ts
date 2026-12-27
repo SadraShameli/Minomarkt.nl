@@ -24,11 +24,11 @@ export const menuBoard: Translated<typeof source> = {
         allShort: 'Alles ({count})',
         busy: 'Einen Moment, {done} von {count} fertig',
         close: 'Schließen',
-        done: '{name} ist heruntergeladen.',
+        done: '{name} wurde heruntergeladen.',
         doneMany:
             '{count, plural, one {{count} Datei} other {{count} Dateien}} heruntergeladen, zusammen in {name}.',
         failed: 'Nicht alles hat geklappt',
-        notMade: 'Aus dem Bildschirm konnte keine Datei gemacht werden.',
+        notMade: 'Der Bildschirminhalt konnte nicht als Datei gespeichert werden.',
         pages:
             '{count, plural, one {{count} Seite} other {{count} Seiten}} herunterladen',
         retry: 'Noch einmal versuchen',
@@ -44,7 +44,7 @@ export const menuBoard: Translated<typeof source> = {
     failed: 'Die Speisekarte konnte nicht geladen werden.',
     faults: {
         line: '{screens}: {reason}',
-        offline: 'es gibt kein Internet.',
+        offline: 'keine Internetverbindung.',
         other: 'die Datei konnte nicht erstellt werden.',
         photo: 'ein Foto lädt nicht.',
         photoOf: 'das Foto von {photo} lädt nicht.',
@@ -62,10 +62,10 @@ export const menuBoard: Translated<typeof source> = {
     introduction:
         'Wähl ein Design und lade es für den Fernseher oder den Drucker herunter. Immer mit den aktuellen Preisen.',
     jump: 'Gehe zu',
-    next: 'Weiter bei {design}',
+    next: 'In {design} vorblättern',
     onReceipt: 'Auf dem Bon',
     position: '{place} von {count}',
-    previous: 'Zurück bei {design}',
+    previous: 'In {design} zurückblättern',
     receipt: {
         again: 'Dasselbe wie beim letzten Mal',
         clear: 'Bon leeren',

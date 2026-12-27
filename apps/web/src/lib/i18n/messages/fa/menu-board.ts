@@ -26,7 +26,7 @@ export const menuBoard: Translated<typeof source> = {
         done: '{name} دانلود شد.',
         doneMany:
             '{count, plural, one {{count} فایل} other {{count} فایل}} دانلود شد، همه در {name}.',
-        failed: 'همه‌چیز انجام نشد',
+        failed: 'دانلود بعضی فایل‌ها ناموفق بود',
         notMade: 'ساختن فایل از این نما ممکن نشد.',
         pages:
             'دانلود {count, plural, one {{count} صفحه} other {{count} صفحه}}',
@@ -47,7 +47,7 @@ export const menuBoard: Translated<typeof source> = {
         other: 'فایل ساخته نشد.',
         photo: 'یک عکس باز نمی‌شود.',
         photoOf: 'عکس {photo} باز نمی‌شود.',
-        signedOut: 'دیگر وارد حساب نیستید. صفحه را تازه کنید.',
+        signedOut: 'از حساب کاربری‌تان خارج شده‌اید. صفحه را تازه کنید.',
     },
     files: {
         both: '{first} و {last}',

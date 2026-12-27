@@ -7,7 +7,7 @@ export const menuSheets: Translated<typeof source> = {
     alsoOrderVia: '{service} üzerinden de sipariş ver',
     call: 'Ara',
     callNumber: 'Ara: {phone}',
-    chooseGlaze: 'Glazürünü seç',
+    chooseGlaze: 'Glaze sosunu seç',
     continued: '{title} · devamı',
     delivery: 'Teslimat',
     deliveryVia: 'Teslimat: {service}',
