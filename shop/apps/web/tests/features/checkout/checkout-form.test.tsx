@@ -1,4 +1,5 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import type { CartView } from '@minomarkt/shared/shapes/cart';
 import {
     PayMethod,
     TotalChangeKind,
@@ -17,6 +18,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CheckoutForm } from '~/features/checkout/checkout-form';
+import type { WaysThatAreOn } from '~/features/order';
 
 import { EXAMPLE_CART } from './example-cart';
 import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
@@ -77,24 +79,28 @@ function refuse(problem: ShopProblem): void {
     submitOrder.mockResolvedValue({ kept: KEPT, problem });
 }
 
-function openCheckout(): void {
+function openCheckout({
+    cart = CART,
+    ways = {
+        payMethods: [PayMethod.Ideal],
+        waysToPay: [WayToPay.Online, WayToPay.Cash],
+    },
+}: { cart?: CartView; ways?: WaysThatAreOn } = {}): void {
+    snapshot.current = { ...snapshot.current, cart };
     render(
         <CheckoutForm
             accountEmail={null}
             addresses={[]}
             card={null}
             collector={{ firstName: 'Noor', lastName: '', phone: '0200001234' }}
-            firstCart={CART}
+            firstCart={cart}
             firstPickup={EXAMPLE_PICKUP}
             loaded={LOADED}
             contactUrl="/bezoek/"
             privacyUrl="/privacybeleid/"
             seller={SELLER}
             waysToConfirm={{ confirmsByMail: true, confirmsBySms: false }}
-            ways={{
-                payMethods: [PayMethod.Ideal],
-                waysToPay: [WayToPay.Online, WayToPay.Cash],
-            }}
+            ways={ways}
         />,
     );
 }
@@ -103,11 +109,9 @@ function box(): HTMLElement {
     return screen.getByRole('checkbox', { name: /zelf moet ophalen/ });
 }
 
-async function press(): Promise<void> {
+async function press(name = 'Bestelling plaatsen'): Promise<void> {
     await act(async () => {
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Bestelling plaatsen' }),
-        );
+        fireEvent.click(screen.getByRole('button', { name }));
     });
 }
 
@@ -166,6 +170,62 @@ describe('CheckoutForm', () => {
                 text: 'Online bestellen staat op dit moment uit.',
             },
         ]);
+    });
+
+    it('saves nothing of the form while the order is placed', async () => {
+        let answer: (placed: object) => void = () => undefined;
+        submitOrder.mockReturnValue(
+            new Promise((resolve) => {
+                answer = resolve;
+            }),
+        );
+        openCheckout();
+        fireEvent.click(box());
+        await press();
+        await waitFor(() => expect(submitOrder).toHaveBeenCalledOnce());
+        saveDetails.mockClear();
+        const note = screen.getByLabelText('Opmerkingen');
+        expect(note.closest('[inert]')).not.toBeNull();
+
+        fireEvent.change(note, { target: { value: 'Te laat' } });
+        fireEvent.blur(note);
+        expect(window.sessionStorage.getItem('mino-checkout-draft')).toBeNull();
+
+        await act(async () => {
+            answer({
+                kept: KEPT,
+                problem: { code: ProblemCode.Busy, values: {} },
+            });
+        });
+        await waitFor(() => expect(note.closest('[inert]')).toBeNull());
+        expect(saveDetails).not.toHaveBeenCalled();
+    });
+
+    it('says that card is not possible without card fields', async () => {
+        openCheckout({
+            cart: {
+                ...CART,
+                amounts: {
+                    ...CART.amounts,
+                    total: { ...CART.amounts.total, netCents: 1000 },
+                },
+            },
+            ways: {
+                payMethods: [PayMethod.CreditCard],
+                waysToPay: [WayToPay.Online],
+            },
+        });
+        fireEvent.click(box());
+        await press('Bestellen en betalen');
+        await waitFor(() => {
+            expect(replaceMessages).toHaveBeenLastCalledWith('checkout', [
+                {
+                    kind: 'error',
+                    text: 'Betalen met kaart lukt nu niet. Kies een andere manier.',
+                },
+            ]);
+        });
+        expect(submitOrder).not.toHaveBeenCalled();
     });
 
     it('tells which discount the typed details took away', async () => {

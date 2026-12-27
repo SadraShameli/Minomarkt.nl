@@ -5,6 +5,7 @@ import {
     answerInTime,
     LONGEST_WAIT_FOR_ORDER_MS,
 } from '~/lib/answer-in-time';
+import { useFreshPage } from '~/lib/use-fresh-page';
 
 import type { AskedOrder } from './order-address';
 import { AfterPress, type PressAnswer } from './press-answer';
@@ -22,6 +23,7 @@ export function useOrderPress(
 ) {
     const key = useRef<string | null>(null);
     const [isBusy, setIsBusy] = useState(false);
+    useFreshPage();
 
     function stay(text: string): void {
         setIsBusy(false);

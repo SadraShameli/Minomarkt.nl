@@ -234,7 +234,11 @@ describe('the buttons of an order that is not paid', () => {
             await reopenCart(scope, {
                 actor: { customerId, kind: ActorKind.Customer },
                 asked: { customerId, key, number: String(number) },
-                input: { cartId: null, key: randomUUID() },
+                input: {
+                    cancelsOrder: true,
+                    cartId: null,
+                    key: randomUUID(),
+                },
             }),
         );
 

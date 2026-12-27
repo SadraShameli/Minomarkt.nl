@@ -2,7 +2,7 @@
 
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import Image, { type StaticImageData } from 'next/image';
-import { type Ref, useRef, useState, useSyncExternalStore } from 'react';
+import { type Ref, useRef, useState } from 'react';
 
 import { FieldChoice, FieldTitle } from '~/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
@@ -27,12 +27,6 @@ import {
     wayOf,
     type WaysThatAreOn,
 } from './ways-to-pay';
-
-declare global {
-    interface Window {
-        ApplePaySession?: { readonly canMakePayments: () => boolean };
-    }
-}
 
 interface PayChoiceProps {
     readonly card: CardSettings | null;
@@ -65,12 +59,6 @@ const LOOKS: Readonly<Record<PayOption, Look>> = {
     [WayToPay.Cash]: { logo: null, title: 'Contant bij afhalen', width: 0 },
 };
 
-const neverChanges = () => () => undefined;
-
-function canUseApplePay(): boolean {
-    return window.ApplePaySession?.canMakePayments() ?? false;
-}
-
 export function PayChoice({
     card,
     cardRef,
@@ -81,15 +69,8 @@ export function PayChoice({
 }: PayChoiceProps) {
     const group = useRef<HTMLDivElement>(null);
     const [hasCardFailed, setHasCardFailed] = useState(false);
-    const hasApplePay = useSyncExternalStore(
-        neverChanges,
-        canUseApplePay,
-        () => false,
-    );
     const isCardOff = card === null || hasCardFailed;
-    const options = payOptions(ways).filter(
-        (option) => option !== PayMethod.ApplePay || hasApplePay,
-    );
+    const options = payOptions(ways);
     const option = chosen === null ? null : optionOf(chosen);
 
     if (options.length === 0) {

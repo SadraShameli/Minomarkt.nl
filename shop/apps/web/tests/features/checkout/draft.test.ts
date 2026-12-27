@@ -183,3 +183,27 @@ describe('DetailsSaver', () => {
         expect(kept.size).toBe(0);
     });
 });
+
+describe('from the press on the order button', () => {
+    it('keeps and sends nothing that comes later', async () => {
+        const page = openPage();
+        page.choose({ note: 'Zonder ui' });
+        await page.saveNow();
+        page.close();
+        save.mockClear();
+        page.choose({ note: 'Te laat' });
+        await vi.advanceTimersByTimeAsync(REST_MS);
+        expect(await page.saveNow()).toBeNull();
+        expect(save).not.toHaveBeenCalled();
+        expect(readDraft()).toEqual({});
+    });
+
+    it('works again after a refusal', async () => {
+        const page = openPage();
+        page.close();
+        page.reopen();
+        page.type({ note: 'Zonder ui' });
+        await page.saveNow();
+        expect(save).toHaveBeenCalledOnce();
+    });
+});

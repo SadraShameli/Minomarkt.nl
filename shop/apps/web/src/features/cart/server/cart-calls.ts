@@ -31,10 +31,16 @@ interface MovedIds {
 }
 
 interface CartCall {
+    readonly cancelsOrder?: boolean;
     readonly key: ActionKey;
     readonly keepsOrder?: boolean;
     readonly makesCart?: boolean;
     readonly send: (cartId: Id, moved: MovedIds) => ShopAnswer<CartView>;
+}
+
+interface OrderConsent {
+    readonly cancelsOrder: boolean;
+    readonly key: ActionKey;
 }
 
 type OpenedAgain =
@@ -101,14 +107,18 @@ async function openAgain(
     before: CartView,
     address: string,
     visitor: CartOfVisitor,
-    key: ActionKey,
+    { cancelsOrder, key }: OrderConsent,
 ): Promise<OpenedAgain> {
     const order = orderAt(address);
     if (order === null) {
         return { answer: NOTHING_CHANGED };
     }
     const reopen = () =>
-        reopenCart(order, { cartId: null, key: `${key}-reopen` });
+        reopenCart(order, {
+            cancelsOrder,
+            cartId: null,
+            key: `${key}-reopen`,
+        });
     const first = await reopen();
     const opened = isBusy(first) ? await reopen() : first;
     if (isProblem(opened)) {
@@ -177,7 +187,13 @@ async function changeInNewCart({ key, send }: CartCall): Promise<CartAnswer> {
 }
 
 export async function changeCart(call: CartCall): Promise<CartAnswer> {
-    const { keepsOrder = false, key, makesCart = false, send } = call;
+    const {
+        cancelsOrder = false,
+        keepsOrder = false,
+        key,
+        makesCart = false,
+        send,
+    } = call;
     const visitor = await readCartOfVisitor();
     if (visitor === null) {
         return makesCart ? changeInNewCart(call) : NO_CART;
@@ -204,7 +220,10 @@ export async function changeCart(call: CartCall): Promise<CartAnswer> {
     if (!answer.cart?.openOrder) {
         return orderedAt(address);
     }
-    const opened = await openAgain(answer.cart, address, visitor, key);
+    const opened = await openAgain(answer.cart, address, visitor, {
+        cancelsOrder,
+        key,
+    });
     if ('answer' in opened) {
         return opened.answer;
     }
@@ -228,7 +247,9 @@ export async function readCartAgain(): Promise<CartAnswer> {
         : loaded;
 }
 
-export async function openOrderAgain(key: ActionKey): Promise<CartAnswer> {
+export async function openOrderAgain(
+    consent: OrderConsent,
+): Promise<CartAnswer> {
     const [visitor, loaded] = await Promise.all([
         readCartOfVisitor(),
         readCartAgain(),
@@ -241,7 +262,7 @@ export async function openOrderAgain(key: ActionKey): Promise<CartAnswer> {
         cart,
         cart.openOrder.address,
         visitor,
-        key,
+        consent,
     );
     return 'answer' in opened
         ? opened.answer

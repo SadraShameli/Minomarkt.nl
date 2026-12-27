@@ -1,7 +1,9 @@
-import { WayToPay } from '@minomarkt/shared/values/order';
-
 import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { WayToPay } from '@minomarkt/shared/values/order';
 import { FlowTag } from '@minomarkt/tests/flows';
+import type { Page } from '@playwright/test';
+
+import { CartPage } from '../cart/cart-page.ts';
 import { MolliePage } from '../fixtures/mollie.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore, type Store } from '../fixtures/store.ts';
@@ -13,6 +15,7 @@ const DISH = 'taart-honingraat';
 const OTHER_DISH = 'limonade-vlierwolk';
 const LONG = 420_000;
 const PAUSE_MS = 1000;
+const SLOW_MS = 1500;
 
 let store: Store;
 
@@ -88,6 +91,80 @@ test('a change in the cart after a failed payment opens it again', async ({
     await order.open({ address });
     await order.says(OrderTitle.Cancelled);
     await expect.poll(() => new OrderSteps(page).count()).toBe(2);
+});
+
+test.describe('a second tab while the first one is paying', () => {
+    let second: Page;
+
+    test.beforeEach(async ({ page }) => {
+        const checkout = new CheckoutPage(page);
+        await checkout.start(DISH);
+        await checkout.fill(Way.Ideal);
+        await checkout.submit.click();
+        await page.waitForURL((address) => address.pathname.includes('/pay/'));
+        second = await page.context().newPage();
+        await new CartPage(second).open();
+        await second
+            .getByRole('main')
+            .getByRole('button', { name: 'Verhogen' })
+            .first()
+            .click();
+        await expect(second.getByRole('alertdialog')).toContainText(
+            'Wil je die annuleren en je winkelmandje aanpassen?',
+        );
+    });
+
+    test('goes on paying, and the order stays', async ({ mollie, page }) => {
+        await second
+            .getByRole('alertdialog')
+            .getByRole('button', { name: 'Verder met betalen' })
+            .click();
+        await new OrderPage(second).says(OrderTitle.Waiting);
+        await mollie.answer(PaymentChoice.Paid);
+        await new OrderPage(page).says(OrderTitle.Placed);
+    });
+
+    test('changes nothing when the question is closed', async ({
+        mollie,
+        page,
+    }) => {
+        await second.keyboard.press('Escape');
+        await expect(second.getByRole('alertdialog')).toHaveCount(0);
+        await expect.poll(() => new OrderSteps(second).count()).toBe(1);
+        await mollie.answer(PaymentChoice.Paid);
+        await new OrderPage(page).says(OrderTitle.Placed);
+    });
+
+    test('changes the cart after a yes', async () => {
+        await second
+            .getByRole('alertdialog')
+            .getByRole('button', { name: 'Annuleren en aanpassen' })
+            .click();
+        await expect.poll(() => new OrderSteps(second).count()).toBe(2);
+        await expect(second.getByRole('alertdialog')).toHaveCount(0);
+    });
+});
+
+test('nothing of the form changes while the order is placed', async ({
+    mollie,
+    page,
+}) => {
+    const checkout = new CheckoutPage(page);
+    await checkout.start(DISH);
+    await checkout.fill(Way.Ideal);
+    await page.route('**/afrekenen/', async (route) => {
+        await new Promise((resolve) => {
+            setTimeout(resolve, SLOW_MS);
+        });
+        await route.fallback();
+    });
+    await checkout.submit.click();
+    await expect(checkout.form).toHaveAttribute('aria-busy', 'true');
+    await expect(
+        page.locator('[inert]').getByLabel('Opmerkingen'),
+    ).toHaveCount(1);
+    await mollie.answer(PaymentChoice.Paid);
+    await new OrderPage(page).says(OrderTitle.Placed);
 });
 
 test(

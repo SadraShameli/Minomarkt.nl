@@ -62,6 +62,7 @@ These sentences are not in the shop today.
 | Back in the cart with fewer points | "Je Mino Punten-saldo is gewijzigd. Controleer je korting." |
 | Changing an order while the bank still checks | "Je betaling wordt nog gecontroleerd. Wacht even, of annuleer eerst." |
 | Paying online, and no answer came | "Er ging iets mis. Kijk eerst of er al geld is afgeschreven voordat je opnieuw betaalt." |
+| Changing the cart, also in another tab, while an order is still being paid: the question and its buttons | "Je hebt een bestelling die je nog niet hebt betaald." "Wil je die annuleren en je winkelmandje aanpassen?" "Verder met betalen" "Annuleren en aanpassen" |
 | The page to pay, in a browser without scripts | "Voor betalen heeft deze pagina JavaScript nodig. Zet het aan, of bel ons op `<telefoon>`." |
 | An old order that somebody else collects | "Wie haalt op" |
 

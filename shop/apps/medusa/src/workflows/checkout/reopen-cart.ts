@@ -62,6 +62,7 @@ import { givesCartBack } from '../cart-reading/open-order.ts';
 import { readCartView } from '../cart-reading/read-cart-view.ts';
 import { startCart } from '../cart-reading/start-cart.ts';
 import { findOrderOfCart } from '../hooks/complete-cart.ts';
+import { orderAddresses } from '../orders/order-addresses.ts';
 import { askMollie } from '../payments/settle-payment.ts';
 import { isUnpaid, readOrderRecord } from '../payments/unpaid-order.ts';
 import { startCancel } from '../refunds/cancel-order.ts';
@@ -73,6 +74,12 @@ import {
 } from './read-order-view.ts';
 
 const ANSWER_KEPT_SECONDS = 60 * 60;
+
+const ENDED_ATTEMPTS: readonly PaymentState[] = [
+    PaymentState.Canceled,
+    PaymentState.Expired,
+    PaymentState.Failed,
+];
 
 interface AskedToReopen {
     readonly actor: Actor;
@@ -414,6 +421,29 @@ function requireNoCheckByBank({ lastAttempt, state }: OrderView): void {
     }
 }
 
+export function isBeingPaid({
+    lastAttempt,
+    state,
+}: Pick<OrderView, 'lastAttempt' | 'state'>): boolean {
+    return (
+        state === OrderState.WaitingForPayment &&
+        (lastAttempt === null || !ENDED_ATTEMPTS.includes(lastAttempt.state))
+    );
+}
+
+async function requireConsent(
+    scope: MedusaContainer,
+    orderId: string,
+    view: OrderView,
+): Promise<void> {
+    if (isBeingPaid(view)) {
+        const { access_key: key, visible_number: number } =
+            await readOrderRecord(scope, orderId);
+        const { address } = orderAddresses(String(number), key);
+        throwProblem(ProblemCode.CartAlreadyOrdered, { address });
+    }
+}
+
 async function requireOrdering(
     scope: MedusaContainer,
     orderId: string,
@@ -476,6 +506,9 @@ export async function reopenCart(
         return view;
     }
     requireNoCheckByBank(view);
+    if (!input.cancelsOrder) {
+        await requireConsent(scope, orderId, view);
+    }
     await requireOrdering(scope, orderId);
     const reopening: Reopening = {
         actor,

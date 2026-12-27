@@ -33,6 +33,7 @@ import {
     openPrivatePage,
 } from '~/features/measuring';
 import {
+    CARD_NOT_POSSIBLE,
     type CardFieldsHandle,
     type CardSettings,
     type ChosenWay,
@@ -41,10 +42,12 @@ import {
     PayPart,
     PayPlace,
     type Seller,
+    useWaysHere,
     wayOf,
     type WaysThatAreOn,
 } from '~/features/order';
 import { holdPress } from '~/lib/press-guard';
+import { useFreshPage } from '~/lib/use-fresh-page';
 
 import { type ChangedTotal, ChangesWindow } from './changes-window';
 import { CheckoutSection, useCheckoutParts } from './checkout-parts';
@@ -170,7 +173,7 @@ export function CheckoutForm({
     loaded,
     privacyUrl,
     seller,
-    ways,
+    ways: waysOfShop,
     waysToConfirm,
 }: CheckoutFormProps) {
     const { cart: kept, isWaiting, orderAddress, store } = useCart();
@@ -210,7 +213,8 @@ export function CheckoutForm({
     const { control, getValues, handleSubmit, register, setError, setValue } =
         form;
     const { errors } = useFormState({ control });
-    const [chosen, setChosen] = useState(() => startWay(start, ways));
+    const [wished, setWished] = useState(() => startWay(start, waysOfShop));
+    const { chosen, ways } = useWaysHere(waysOfShop, wished);
     const [isSending, setIsSending] = useState(false);
     const [changed, setChanged] = useState<ChangedTotal | null>(null);
     const [hasStarted, setHasStarted] = useState(false);
@@ -242,7 +246,9 @@ export function CheckoutForm({
             setValue('pickup', typedTime);
         }
         if (way !== undefined) {
-            setChosen(startWay({ ...start, method: method ?? null, way }, ways));
+            setWished(
+                startWay({ ...start, method: method ?? null, way }, waysOfShop),
+            );
         }
         const missing: Draft = {
             ...(isSameCollector(collector, start) ? {} : collector),
@@ -283,17 +289,7 @@ export function CheckoutForm({
         );
     }, [firstName, hasTime, isPickupConfirmed, phone, showFilled]);
 
-    useEffect(() => {
-        const readPageAgain = ({ persisted }: PageTransitionEvent): void => {
-            if (persisted) {
-                window.location.reload();
-            }
-        };
-        window.addEventListener('pageshow', readPageAgain);
-        return () => {
-            window.removeEventListener('pageshow', readPageAgain);
-        };
-    }, []);
+    useFreshPage();
 
     function showFaults(shown: readonly FieldFault[]): void {
         for (const { field, text } of shown) {
@@ -334,7 +330,7 @@ export function CheckoutForm({
         if (answer?.token) {
             return answer.token;
         }
-        showMessages([answer?.fault ?? GENERAL_FAULT]);
+        showMessages([answer?.fault ?? CARD_NOT_POSSIBLE]);
         return undefined;
     }
 
@@ -348,6 +344,7 @@ export function CheckoutForm({
             measureRefusal(unsaved);
             return refuse(unsaved);
         }
+        saver.close();
         await store.settled();
         const payment = chosen ?? wayOf(WayToPay.Cash);
         const cardToken = await readCardToken();
@@ -401,6 +398,7 @@ export function CheckoutForm({
         } finally {
             release();
             if (!isLeaving) {
+                saver.reopen();
                 setIsSending(false);
             }
         }
@@ -453,7 +451,7 @@ export function CheckoutForm({
     }
 
     function chooseWay(next: ChosenWay): void {
-        setChosen(next);
+        setWished(next);
         saver.choose(next);
     }
 
@@ -467,38 +465,40 @@ export function CheckoutForm({
                 noValidate
                 onSubmit={submit}
             >
-                <DetailsPart
-                    accountEmail={accountEmail}
-                    addresses={addresses}
-                    className="min-[1001px]:col-start-1"
-                    mayAskReview={cart.mayAskReview}
-                    saver={saver}
-                />
-                <PickupPart
-                    chosen={time}
-                    className="min-[1001px]:col-start-1"
-                    contactUrl={contactUrl}
-                    note={register('note', {
-                        onBlur: () => {
-                            void saver.saveNow();
-                        },
-                        onChange: ({
-                            target,
-                        }: {
-                            target: HTMLTextAreaElement;
-                        }) => saver.type({ note: target.value }),
-                    })}
-                    noteFault={errors.note?.message ?? null}
-                    onChoose={chooseTime}
-                    pickup={pickup}
-                    preorder={cart.preorder}
-                    timeFault={errors.pickup?.message ?? null}
-                />
-                <Summary
-                    cart={cart}
-                    className="min-[1001px]:col-start-2 min-[1001px]:row-[1/4]"
-                    faults={faults}
-                />
+                <div className="contents" inert={isSending}>
+                    <DetailsPart
+                        accountEmail={accountEmail}
+                        addresses={addresses}
+                        className="min-[1001px]:col-start-1"
+                        mayAskReview={cart.mayAskReview}
+                        saver={saver}
+                    />
+                    <PickupPart
+                        chosen={time}
+                        className="min-[1001px]:col-start-1"
+                        contactUrl={contactUrl}
+                        note={register('note', {
+                            onBlur: () => {
+                                void saver.saveNow();
+                            },
+                            onChange: ({
+                                target,
+                            }: {
+                                target: HTMLTextAreaElement;
+                            }) => saver.type({ note: target.value }),
+                        })}
+                        noteFault={errors.note?.message ?? null}
+                        onChoose={chooseTime}
+                        pickup={pickup}
+                        preorder={cart.preorder}
+                        timeFault={errors.pickup?.message ?? null}
+                    />
+                    <Summary
+                        cart={cart}
+                        className="min-[1001px]:col-start-2 min-[1001px]:row-[1/4]"
+                        faults={faults}
+                    />
+                </div>
                 <CheckoutSection
                     className="min-[1001px]:col-start-1"
                     part={CheckoutPart.Payment}

@@ -85,6 +85,7 @@ interface Ordered {
 }
 
 interface Asked {
+    readonly cancelsOrder?: boolean;
     readonly cartId?: string | null;
     readonly press?: string;
     readonly token?: string;
@@ -172,13 +173,18 @@ async function countStock({ variantId }: MadeProduct): Promise<void> {
 
 async function press(
     { key, number }: Ordered,
-    { cartId = null, press: pressKey = randomUUID(), token = '' }: Asked = {},
+    {
+        cancelsOrder = true,
+        cartId = null,
+        press: pressKey = randomUUID(),
+        token = '',
+    }: Asked = {},
 ): Promise<unknown> {
     presses += 1;
     const response = await shop.ask(
         `/store/shop/orders/${number}/change?key=${key}`,
         {
-            body: JSON.stringify({ cartId, key: pressKey }),
+            body: JSON.stringify({ cancelsOrder, cartId, key: pressKey }),
             headers: {
                 'content-type': 'application/json',
                 'x-visitor-ip': `203.0.113.${presses}`,
@@ -325,6 +331,33 @@ describe('opening the cart of an unpaid order again', () => {
         const answer = ChangedOrder.parse(await press(order));
         expect(answer).toMatchObject({ state: OrderState.Received });
     });
+
+    it('does not cancel an order that is being paid without a yes', async () => {
+        const { order } = await newOrder();
+        const asked = { cancelsOrder: false, press: randomUUID() };
+        expect(ShopProblem.parse(await press(order, asked))).toMatchObject({
+            code: ProblemCode.CartAlreadyOrdered,
+            values: { address: expect.stringContaining(`/${order.number}/`) },
+        });
+        expect((await recordOf(order)).state).toBe(
+            OrderState.WaitingForPayment,
+        );
+        const [attempt] = await attemptsOf(order);
+        expect(attempt?.state).toBe(PaymentState.Open);
+
+        await reopened(order, { ...asked, cancelsOrder: true });
+        expect((await recordOf(order)).state).toBe(OrderState.Cancelled);
+    });
+
+    it.each([PaymentChoice.Failed, PaymentChoice.Canceled])(
+        'asks nothing after a payment that ended: %s',
+        async (choice) => {
+            const { order } = await newOrder();
+            await chooseAtMollie(order, choice);
+            const { cart } = await reopened(order, { cancelsOrder: false });
+            expect(cart.count).toBe(2);
+        },
+    );
 
     it('changes nothing while the bank still checks', async () => {
         const { order } = await newOrder();

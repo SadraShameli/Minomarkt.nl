@@ -1,5 +1,5 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
@@ -391,5 +391,69 @@ describe('CartProvider', () => {
         expect(openPrivatePage).toHaveBeenCalledWith(orderAddress);
         expect(cart.orderAddress).toBe(orderAddress);
         expect(cart.count).toBe(0);
+    });
+});
+
+describe('a change while an order is being paid', () => {
+    const orderAddress = '/afrekenen/order-received/1042/?key=test';
+    const answer = vi.fn();
+
+    async function choose(name: string): Promise<void> {
+        fireEvent.click(screen.getByRole('button', { name }));
+        await pass(0);
+    }
+
+    beforeEach(async () => {
+        await open(1);
+        actions.submitDish.mockResolvedValueOnce({
+            ...kept(1),
+            problem: {
+                code: 'cart_already_ordered',
+                values: { address: orderAddress },
+            },
+        });
+        act(() => {
+            void order
+                .addDish({ choices: [], dishId: 'soep', pieces: 1 })
+                .then(answer);
+        });
+        await pass(0);
+    });
+
+    it('asks first and does nothing by itself', () => {
+        expect(screen.getByRole('alertdialog').textContent).toContain(
+            'Wil je die annuleren en je winkelmandje aanpassen?',
+        );
+        expect(actions.submitDish).toHaveBeenCalledOnce();
+        expect(openPrivatePage).not.toHaveBeenCalled();
+        expect(cart.orderAddress).toBeNull();
+        expect(answer).not.toHaveBeenCalled();
+    });
+
+    it('sends the same wish again after a yes', async () => {
+        actions.submitDish.mockResolvedValueOnce(kept(2));
+        await choose('Annuleren en aanpassen');
+        const [[first], [second]] = actions.submitDish.mock.calls;
+        expect(first).toMatchObject({ cancelsOrder: false });
+        expect(second).toEqual({ ...first, cancelsOrder: true });
+        expect(cart.count).toBe(2);
+        expect(cart.askedOrder).toBeNull();
+    });
+
+    it('goes on paying without a change', async () => {
+        await choose('Verder met betalen');
+        expect(openPrivatePage).toHaveBeenCalledExactlyOnceWith(orderAddress);
+        expect(actions.submitDish).toHaveBeenCalledOnce();
+    });
+
+    it('stays where it is when the question is closed', async () => {
+        fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' });
+        await pass(0);
+        expect(cart.askedOrder).toBeNull();
+        expect(answer.mock.lastCall?.[0]).toMatchObject({
+            code: 'cart_already_ordered',
+        });
+        expect(openPrivatePage).not.toHaveBeenCalled();
+        expect(await cart.store.settled()).toBe(false);
     });
 });

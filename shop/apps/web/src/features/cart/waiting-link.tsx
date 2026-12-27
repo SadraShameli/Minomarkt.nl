@@ -41,13 +41,19 @@ function isPlain(event: MouseEvent, { target }: HTMLAnchorElement): boolean {
     );
 }
 
-async function isInOrder(work: Promise<boolean>): Promise<boolean> {
+async function isInOrder(
+    store: CartStore,
+    work: Promise<boolean>,
+): Promise<boolean> {
     let clock: number | undefined;
     const tooSlow = new Promise<null>((resolve) => {
         clock = window.setTimeout(resolve, WaitingLimit.Action, null);
     });
     const isAccepted = await Promise.race([work, tooSlow]);
     window.clearTimeout(clock);
+    if (isAccepted === null && store.read().askedOrder !== null) {
+        return work;
+    }
     if (isAccepted === null) {
         showMessage({
             kind: MessageType.Error,
@@ -78,7 +84,10 @@ export function useWaitingLinks(store: CartStore): void {
             const { hash, pathname, search } = link;
             isFollowing.current = true;
             link.ariaBusy = 'true';
-            const mayLeave = await isInOrder(settle(store, opensOrder));
+            const mayLeave = await isInOrder(
+                store,
+                settle(store, opensOrder),
+            );
             isFollowing.current = false;
             link.ariaBusy = null;
             release();

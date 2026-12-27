@@ -1,8 +1,7 @@
-import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CartStore } from '~/features/cart/cart-store';
+import type { CartSnapshot, CartStore } from '~/features/cart/cart-store';
 import { useWaitingLinks } from '~/features/cart/waiting-link';
 
 import { EXAMPLE_CART } from '../checkout/example-cart';
@@ -21,7 +20,10 @@ vi.mock('~/components/messages', async (original) => ({
 const change = vi.fn();
 const settled = vi.fn();
 const opened = vi.fn();
-let state: { cart: CartView; count: number; isChanging: boolean };
+let state: Pick<
+    CartSnapshot,
+    'askedOrder' | 'cart' | 'count' | 'isChanging'
+>;
 
 function Page() {
     const store: Pick<CartStore, 'change' | 'read' | 'settled'> = {
@@ -65,7 +67,12 @@ async function press(name: string, how: object = {}): Promise<void> {
 
 beforeEach(() => {
     vi.useFakeTimers();
-    state = { cart: EXAMPLE_CART, count: 1, isChanging: true };
+    state = {
+        askedOrder: null,
+        cart: EXAMPLE_CART,
+        count: 1,
+        isChanging: true,
+    };
     change.mockResolvedValue(EXAMPLE_CART);
     settled.mockResolvedValue(true);
     render(<Page />);
@@ -105,6 +112,23 @@ describe('links to the cart and the checkout', () => {
         expect(showMessage.mock.lastCall?.[0]).toMatchObject({
             text: 'Dit duurt te lang. Controleer je internet en probeer het opnieuw.',
         });
+    });
+
+    it('waits as long as the customer thinks about a question', async () => {
+        let decide: (isAccepted: boolean) => void = () => undefined;
+        settled.mockReturnValue(
+            new Promise((resolve) => {
+                decide = resolve;
+            }),
+        );
+        state.askedOrder = { address: '/order/', choose: vi.fn() };
+        await press('/cart/');
+        await act(() => vi.advanceTimersByTimeAsync(20_000));
+        expect(showMessage).not.toHaveBeenCalled();
+        await act(async () => {
+            decide(true);
+        });
+        expect(push).toHaveBeenCalledWith('/cart/');
     });
 
     it('works as normal without a change', async () => {
