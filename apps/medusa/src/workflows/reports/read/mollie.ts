@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { sumOf } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
@@ -110,10 +111,6 @@ const NOTHING_HAPPENED: ReadonlySet<ItemState> = new Set([
     ItemState.NotPaid,
     ItemState.Failed,
 ]);
-
-function add<Row>(rows: readonly Row[], centsOf: (row: Row) => number): number {
-    return rows.reduce((total, row) => total + centsOf(row), 0);
-}
 
 export function compareItems(
     atMollie: readonly MoneyItem[],
@@ -287,7 +284,7 @@ async function readShop(
             return first
                 ? [
                       {
-                          cents: add(own, ({ amount_cents }) => amount_cents),
+                          cents: sumOf(own, ({ amount_cents }) => amount_cents),
                           day: dayOf(
                               new Date(first.accepted_at ?? first.requested_at),
                           ),
@@ -347,7 +344,7 @@ function onlineOf(money: MoneyRows, period: Period | null): number {
             .map(({ id }) => id),
     );
     const cashCents =
-        add(
+        sumOf(
             money.cash.filter(
                 (row) =>
                     cashIds.has(row.id) &&
@@ -355,7 +352,7 @@ function onlineOf(money: MoneyRows, period: Period | null): number {
             ),
             ({ amount_cents }) => amount_cents,
         ) -
-        add(
+        sumOf(
             money.refunds.filter(
                 ({ accepted_at: at, cash_payment_id: id, state }) =>
                     id !== null &&
@@ -379,11 +376,11 @@ function mollieOfAllDays(money: MoneyRows): number {
             .map(({ id }) => id),
     );
     return (
-        add(
+        sumOf(
             money.online.filter(({ id }) => booked.has(id)),
             ({ amount_cents }) => amount_cents,
         ) -
-        add(
+        sumOf(
             money.refunds.filter(
                 ({ mollie_payment_id: id, state, way }) =>
                     id !== null &&
@@ -394,7 +391,7 @@ function mollieOfAllDays(money: MoneyRows): number {
             ),
             ({ amount_cents }) => amount_cents,
         ) -
-        add(
+        sumOf(
             money.chargebacks.filter(({ reversed_on }) => reversed_on === null),
             ({ amount_cents }) => amount_cents,
         )
@@ -454,7 +451,7 @@ async function compareLedger(
         if (!isOnline) {
             return [];
         }
-        const mollieCents = add(perOrder.get(orderId) ?? [], signedCents);
+        const mollieCents = sumOf(perOrder.get(orderId) ?? [], signedCents);
         const ledgerCents = onlineOf(money, period);
         return [
             {
@@ -527,9 +524,9 @@ export async function compareWithMollie(
         ...inShop.map(({ orderId }) => orderId),
         ...orders.map(({ orderId }) => orderId),
     ]);
-    const ledgerCents = add(orders, (order) => order.ledgerCents);
-    const mollieCents = add(orders, (order) => order.mollieCents);
-    const unknownCents = add(compared.onlyMollie, signedCents);
+    const ledgerCents = sumOf(orders, (order) => order.ledgerCents);
+    const mollieCents = sumOf(orders, (order) => order.mollieCents);
+    const unknownCents = sumOf(compared.onlyMollie, signedCents);
     const equalOf = (kind: ItemKind): ShopItem[] =>
         compared.equal.filter((item) => item.kind === kind);
     return report(period, [
@@ -539,7 +536,7 @@ export async function compareWithMollie(
                 figure(kind, count(equalOf(kind).length)),
                 figure(
                     `${kind}, bedrag`,
-                    cents(add(equalOf(kind), (item) => item.cents)),
+                    cents(sumOf(equalOf(kind), (item) => item.cents)),
                 ),
             ]),
         ),

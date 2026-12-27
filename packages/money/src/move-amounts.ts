@@ -13,13 +13,13 @@ import {
     subtractRows,
     sumPerRate,
 } from './columns.ts';
+import { vatInside } from './divide.ts';
 import {
     between,
     leftOfLines,
     type OrderedLine,
     subtractCoupons,
 } from './refund-amounts.ts';
-import { vatInside } from './vat.ts';
 
 export type MoveInput = {
     lines: readonly OrderedLine[];

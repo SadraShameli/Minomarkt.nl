@@ -2,8 +2,7 @@ import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
 import { PointsMaximum, PointsRounding } from '@minomarkt/shared/values/order';
 
 import { toWholeParts } from './cents.ts';
-import { Rounding, shareOf } from './divide.ts';
-import { WHOLE_IN_HUNDREDTHS } from './vat.ts';
+import { Rounding, shareOf, WHOLE_IN_HUNDREDTHS } from './divide.ts';
 
 const HUNDREDTHS_IN_CENT = 100;
 const RATE_DECIMALS = 1;

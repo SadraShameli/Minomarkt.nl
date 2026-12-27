@@ -24,7 +24,7 @@ import type { PointsEntry } from '~/modules/points/models/points-entry';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { momentsOf, type Period } from './period.ts';
+import { lastDays, momentsOf, type Period } from './period.ts';
 import {
     buildReport,
     cents,
@@ -304,7 +304,7 @@ export async function readPointsFacts(
     now: Date = new Date(),
 ): Promise<PointsFacts> {
     const today = dayOf(now);
-    const period = { from: addDays(today, 1 - days), to: today };
+    const period = lastDays(days, today);
     const [settings, entries] = await Promise.all([
         readSettings(SettingGroup.Points),
         scope

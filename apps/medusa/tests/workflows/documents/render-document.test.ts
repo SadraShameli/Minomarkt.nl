@@ -12,6 +12,7 @@ import {
     PaperLayout,
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { captureException } from '@sentry/bun';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem, throwProblem } from '~/lib/problem';
@@ -19,6 +20,7 @@ import { PrintRefusal } from '~/modules/printing/refusals';
 import {
     downloadReceipt,
     FileKind,
+    renderFile,
     renderTest,
 } from '~/workflows/documents/render-document';
 
@@ -158,6 +160,17 @@ describe('the file of a receipt', () => {
         expect(known.documentFor).toHaveBeenCalledOnce();
     });
 
+    it('is also refused as failed when its image is too long', async () => {
+        ask.mockResolvedValue(new Response('', { status: 422 }));
+        const error = await download(FileKind.Png).catch(
+            (error: unknown) => error,
+        );
+        expect(readProblem(error)?.values).toMatchObject({
+            state: PrintRefusal.RenderFailed,
+        });
+        expect(captureException).toHaveBeenCalledOnce();
+    });
+
     it('does not exist for a document of another order', async () => {
         const error = await download(
             FileKind.Pdf,
@@ -165,6 +178,34 @@ describe('the file of a receipt', () => {
             'doc_other',
         ).catch((error: unknown) => error);
         expect(readProblem(error)?.code).toBe(ProblemCode.NotFound);
+    });
+});
+
+describe('a page that knows what to say about a long image', () => {
+    const refuseLongImage = (): never => {
+        throw new Error('Choose PDF');
+    };
+    const render = (kind: 'pdf' | 'png', status: number) => {
+        ask.mockResolvedValue(new Response('', { status }));
+        return renderFile(kind, '<html>', PaperLayout.A4, refuseLongImage);
+    };
+
+    it('says it, and tells Sentry nothing', async () => {
+        await expect(render(FileKind.Png, 422)).rejects.toThrow('Choose PDF');
+        expect(captureException).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        [FileKind.Pdf, 422],
+        [FileKind.Png, 503],
+    ])('says that %s failed after %i', async (kind, status) => {
+        const error = await render(kind, status).catch(
+            (error: unknown) => error,
+        );
+        expect(readProblem(error)?.values).toMatchObject({
+            state: PrintRefusal.RenderFailed,
+        });
+        expect(captureException).toHaveBeenCalledOnce();
     });
 });
 

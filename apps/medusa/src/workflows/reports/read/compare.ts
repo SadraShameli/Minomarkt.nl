@@ -1,4 +1,4 @@
-import { addMinutes, SHOP_TIME_ZONE, timeOf } from '@minomarkt/shared/dates';
+import { addMinutes, timeOf } from '@minomarkt/shared/dates';
 import type { ReportBlock } from '@minomarkt/shared/shapes/report';
 
 import {
@@ -18,6 +18,7 @@ import {
     shortDayText,
     tableBlock,
     text,
+    weekdayText,
 } from './view.ts';
 
 const DAYS_IN_WEEK = 7;
@@ -40,15 +41,6 @@ export interface EarlierSold {
     readonly sold: Sold;
 }
 
-const weekday = new Intl.DateTimeFormat('nl-NL', {
-    timeZone: SHOP_TIME_ZONE,
-    weekday: 'long',
-});
-
-function weekdayOf({ from }: Period): string {
-    return weekday.format(new Date(from));
-}
-
 function lastYearOf(period: Period): EarlierPeriod {
     const earlier = yearBefore(period);
     return {
@@ -56,7 +48,7 @@ function lastYearOf(period: Period): EarlierPeriod {
             lengthOf(period) === 1
                 ? [
                       'Vorig jaar,',
-                      weekdayOf(earlier),
+                      weekdayText(earlier.from),
                       shortDayText(earlier.from),
                   ].join(' ')
                 : 'Dezelfde periode vorig jaar',
@@ -74,7 +66,7 @@ export function wholeDaysBefore(today: Period): EarlierPeriod[] {
             placedBefore: null,
         },
         {
-            label: `Vorige ${weekdayOf(lastWeek)}`,
+            label: `Vorige ${weekdayText(lastWeek.from)}`,
             period: lastWeek,
             placedBefore: null,
         },

@@ -5,6 +5,7 @@ import {
     withoutPerson,
     withPresent,
 } from '@minomarkt/print/receipt/build-receipt';
+import { connectorData } from '@minomarkt/print/receipt/connector-data';
 import { Receipt } from '@minomarkt/shared/shapes/receipt';
 import {
     DocumentKind,
@@ -37,7 +38,7 @@ function valueOf(
 describe('a receipt', () => {
     it('has a line, the VAT and the amount without VAT per rate', () => {
         const receipt = inventReceipt();
-        const { data } = receipt;
+        const data = connectorData(receipt);
         expect(Receipt.parse(receipt)).toEqual(receipt);
         expect(data.items.map(({ name, qty }) => [name, qty])).toEqual([
             ['Linzensoep', 2],
@@ -52,7 +53,7 @@ describe('a receipt', () => {
     });
 
     it('shows number, date, seller, pickup and payment', () => {
-        const { rows } = inventReceipt().data;
+        const { rows } = connectorData(inventReceipt());
         expect(valueOf(rows, 'Bon')).toBe('BON-2027-00001');
         expect(valueOf(rows, 'Datum')).toBe('9 januari 2027');
         expect(valueOf(rows, 'Bedrijfsnaam')).toBe('Voorbeeld Eten B.V.');
@@ -94,7 +95,9 @@ describe('a receipt', () => {
                 },
             },
         );
-        const { fees, items } = inventReceipt(inventOrder([inPackage])).data;
+        const { fees, items } = connectorData(
+            inventReceipt(inventOrder([inPackage])),
+        );
         expect(valueOf(fees, 'Pakketkorting Voorbeeldpakket')).toContain(
             '2,00',
         );
@@ -112,7 +115,8 @@ describe('a receipt', () => {
         const receipt = inventReceipt(undefined, {
             seller: { ...PAPER.seller, vat: null },
         });
-        expect(valueOf(receipt.data.rows, 'Btw-nummer')).toBeUndefined();
+        const { rows } = connectorData(receipt);
+        expect(valueOf(rows, 'Btw-nummer')).toBeUndefined();
     });
 
     it('calls an order of zero euros paid', () => {
@@ -124,8 +128,10 @@ describe('a receipt', () => {
                 },
             }),
         ]);
-        const { data } = inventReceipt(
-            inventOrder([free], { openCents: 0, payState: PayState.ToPay }),
+        const data = connectorData(
+            inventReceipt(
+                inventOrder([free], { openCents: 0, payState: PayState.ToPay }),
+            ),
         );
         expect(data.total.replace(SPACE, ' ')).toBe('€0,00');
         expect(valueOf(data.fees, 'Waarvan btw 9%')).toBe('€0,00');
@@ -149,8 +155,9 @@ describe('a receipt', () => {
             inventReceipt(inventOrder([SOUP], { note: 'Zonder ui' })),
         );
         expect(receipt.customer).toBeNull();
-        expect(receipt.data.note).toBe('');
-        expect(valueOf(receipt.data.rows, 'Klant')).toBeUndefined();
+        const { note, rows } = connectorData(receipt);
+        expect(note).toBe('');
+        expect(valueOf(rows, 'Klant')).toBeUndefined();
     });
 });
 
@@ -161,7 +168,7 @@ describe('a receipt of which the person was erased', () => {
         );
         const erased = forgetPersonOf(receipt);
         expect(JSON.stringify(erased)).not.toMatch(/Sam|\+316|ui"/);
-        expect(valueOf(erased.data.rows, 'Klant')).toBe('Verwijderd');
+        expect(valueOf(connectorData(erased).rows, 'Klant')).toBe('Verwijderd');
         expect(erased.lines).toEqual(receipt.lines);
         expect(erased.rates).toEqual(receipt.rates);
     });
@@ -193,7 +200,9 @@ describe('a saved receipt', () => {
 describe('the open amount', () => {
     const SETTLED = ['Al betaald', 'Nog te betalen', 'Terugbetaling onderweg'];
     const read = (order: Parameters<typeof inventOrder>[1], paper = {}) => {
-        const { data } = inventReceipt(inventOrder([SOUP], order), paper);
+        const data = connectorData(
+            inventReceipt(inventOrder([SOUP], order), paper),
+        );
         return {
             settled: SETTLED.map((label) => valueOf(data.rows, label)),
             state: valueOf(data.rows, 'Betaalstatus'),
@@ -248,7 +257,7 @@ describe('the open amount', () => {
 
     it('goes away on a saved receipt once it is paid', () => {
         const saved = inventReceipt(inventOrder([SOUP], { openCents: 340 }));
-        const { data } = withPresent(saved, inventOrder([SOUP]));
+        const data = connectorData(withPresent(saved, inventOrder([SOUP])));
         expect(valueOf(data.rows, 'Nog te betalen')).toBeUndefined();
         expect(valueOf(data.rows, 'Betaalstatus')).toBe('Betaald');
     });
@@ -289,7 +298,7 @@ describe('a refund receipt', () => {
                 grossCents: 545,
             },
         ]);
-        const { i18n, rows } = receipt.data;
+        const { i18n, rows } = connectorData(receipt);
         expect(valueOf(rows, 'Terugbetaald via')).toBe(
             'Teruggegeven in de winkel',
         );

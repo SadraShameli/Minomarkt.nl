@@ -1,10 +1,12 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { sumOf } from '@minomarkt/money';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { z } from 'zod';
 
 import { textOrNull } from '~/lib/text-or-null';
 
+import { netOf } from '../money-facts.ts';
 import { momentsOf, type Period } from '../period.ts';
 import { cents, count, dayOfMoment, text } from '../view.ts';
 import {
@@ -81,12 +83,7 @@ function cellOf(value: string | null | undefined): Cell {
 }
 
 function spentOn(orders: readonly DatedOrder[]): number {
-    return orders.reduce(
-        (total, { money }) =>
-            total +
-            money.ledger.reduce((sum, { net_cents }) => sum + net_cents, 0),
-        0,
-    );
+    return sumOf(orders, ({ money }) => netOf(money.ledger));
 }
 
 function averageOf(orders: readonly DatedOrder[]): number {
@@ -269,10 +266,7 @@ export async function customersReport(
             customers.orders.map(({ at, day, money }) => ({
                 at,
                 day: day ?? period.from,
-                value: money.ledger.reduce(
-                    (sum, { net_cents }) => sum + net_cents,
-                    0,
-                ),
+                value: netOf(money.ledger),
             })),
             cents,
         ),

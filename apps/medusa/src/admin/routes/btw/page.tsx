@@ -13,11 +13,12 @@ import {
     ownPeriodOf,
 } from '~/admin/components/reports/own-period';
 import { useQuestion } from '~/admin/components/reports/use-question';
+import { periodAround } from '~/workflows/reports/read/period';
 
 import { Mollie } from './parts/mollie.tsx';
 import { Rates } from './parts/rates.tsx';
 import { TaxReport } from './parts/report.tsx';
-import { TaxPeriod, taxPeriodOf } from './parts/tax-period.ts';
+import { TaxPeriod } from './parts/tax-period.ts';
 
 function Tax() {
     const { t } = useTranslation('reports');
@@ -28,7 +29,9 @@ function Tax() {
         kinds.find((one) => one === valueOf('kind')) ?? TaxPeriod.Quarter;
     const day = Day.safeParse(valueOf('day')).data ?? dayOf(new Date());
     const period =
-        kind === TaxPeriod.Own ? ownPeriodOf(question) : taxPeriodOf(kind, day);
+        kind === TaxPeriod.Own
+            ? ownPeriodOf(question)
+            : periodAround(day, kind);
     return (
         <div className="flex flex-col gap-y-3">
             <Container className="flex flex-col gap-y-4">

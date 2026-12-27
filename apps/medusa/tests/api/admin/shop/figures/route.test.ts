@@ -37,9 +37,11 @@ vi.mock('~/workflows/reports/make-report', () => ({
     noteStoredDownload: calls.noteStoredDownload,
 }));
 vi.mock('~/workflows/reports/stored-file', () => ({
-    contentTypeOf: () => 'text/csv',
     openStoredFile: calls.openStoredFile,
     readFileState: calls.readFileState,
+}));
+vi.mock('~/workflows/documents/render-document', () => ({
+    FileKind: { Html: 'html', Pdf: 'pdf', Png: 'png' },
 }));
 vi.mock('~/workflows/reports/read/mollie', () => ({
     compareWithMollie: calls.compareWithMollie,
@@ -64,7 +66,9 @@ const response = {
     json: vi.fn(),
     send: vi.fn(),
     set: vi.fn(),
+    setHeader: vi.fn(),
     status: vi.fn(),
+    type: vi.fn(),
 };
 
 function ask(handler: Handler, query: object = {}, name?: string) {
@@ -95,6 +99,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     response.set.mockReturnValue(response);
     response.status.mockReturnValue(response);
+    response.type.mockReturnValue(response);
     calls.requireStaff.mockResolvedValue(PERSON);
     calls.readAskedReport.mockResolvedValue({ view: { title: 'Cijfers' } });
     calls.makeReport.mockResolvedValue({
@@ -262,6 +267,12 @@ describe('a file of the background', () => {
         });
         await ask(FILE, { download: '1', id: 'repfile_1' });
         expect(calls.noteStoredDownload).toHaveBeenCalledOnce();
+        expect(response.setHeader.mock.calls).toEqual([
+            ['Cache-Control', 'no-store, private'],
+            ['X-Robots-Tag', 'noindex'],
+            ['Content-Disposition', 'attachment; filename="a.csv"'],
+        ]);
+        expect(response.type).toHaveBeenCalledWith('text/csv; charset=utf-8');
         expect(response.send).toHaveBeenCalledOnce();
     });
 });

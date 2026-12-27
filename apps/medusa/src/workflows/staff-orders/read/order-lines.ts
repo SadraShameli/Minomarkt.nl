@@ -1,10 +1,6 @@
 import { ProductStatus } from '@medusajs/framework/utils';
-import { roundToCents, sumPerRate } from '@minomarkt/money';
-import type {
-    AmountColumns,
-    Amounts,
-    LineAmounts,
-} from '@minomarkt/shared/shapes/amounts';
+import { roundToCents, sumColumns, sumPerRate } from '@minomarkt/money';
+import type { Amounts, LineAmounts } from '@minomarkt/shared/shapes/amounts';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
@@ -18,6 +14,8 @@ import { withCodes } from '~/workflows/refunds/coded-lines';
 
 import type { MedusaOrder, OrderFacts, ProductOfLine } from './order-facts.ts';
 
+export { sumColumns as addColumns } from '@minomarkt/money';
+
 type LineFacts = Pick<OrderFacts, 'allergens' | 'money' | 'order' | 'products'>;
 
 type Item = MedusaOrder['items'][number];
@@ -26,20 +24,6 @@ export function choicesOf({
     choices,
 }: Pick<LineRow, 'choices'>): OrderedChoices {
     return OrderedChoices.parse(choices ?? []);
-}
-
-export function addColumns(rows: readonly AmountColumns[]): AmountColumns {
-    const total = (centsOf: (row: AmountColumns) => number): number =>
-        rows.reduce((sum, row) => sum + centsOf(row), 0);
-    return {
-        grossCents: total(({ grossCents }) => grossCents),
-        packageCents: total(({ packageCents }) => packageCents),
-        couponCents: total(({ couponCents }) => couponCents),
-        pointsCents: total(({ pointsCents }) => pointsCents),
-        netCents: total(({ netCents }) => netCents),
-        baseCents: total(({ baseCents }) => baseCents),
-        vatCents: total(({ vatCents }) => vatCents),
-    };
 }
 
 function couponsOf(item: Item | undefined): LineAmounts['coupons'] {
@@ -110,7 +94,7 @@ export function orderLines(facts: LineFacts): OrderLine[] {
                 pieceCents: Math.round(goods.gross_cents / goods.amount),
                 amounts: own.map((row) => amountsOfRow(row, item)),
                 refundedPieces: goods.refunded_amount,
-                refunded: addColumns(
+                refunded: sumColumns(
                     own.map((row) => orderedLineOf(row).refunded),
                 ),
             };
@@ -151,7 +135,7 @@ function packagesOf(lines: readonly OrderLine[]): Amounts['packages'] {
         if (copy) {
             savings.set(
                 copy.key,
-                (savings.get(copy.key) ?? 0) + addColumns(amounts).packageCents,
+                (savings.get(copy.key) ?? 0) + sumColumns(amounts).packageCents,
             );
         }
     }
@@ -191,10 +175,10 @@ export function orderAmounts(
     return {
         lines: amounts,
         rates: sumPerRate(amounts),
-        total: addColumns(amounts),
+        total: sumColumns(amounts),
         coupons: couponTotals(amounts),
         packages: packagesOf(lines),
-        goodsCents: addColumns(
+        goodsCents: sumColumns(
             amounts.filter(({ part }) => part === AmountPart.Goods),
         ).grossCents,
         depositCents,

@@ -133,7 +133,7 @@ const changeJobStep = createStep(
             { id: jobId },
             jobs.before && {
                 attempt: changed.job.attempt,
-                before: { ...jobs.before, leaseUntil: null },
+                before: { ...jobs.before, lease_until: null },
                 jobId,
                 state: changed.job.state,
             },

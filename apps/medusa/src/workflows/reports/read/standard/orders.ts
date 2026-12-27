@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ORDER_STATE_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
+import { sumOf } from '@minomarkt/money';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { AmountPart } from '@minomarkt/shared/values/order';
 
@@ -39,20 +40,14 @@ function dishesOf({ money }: DatedOrder) {
 }
 
 function piecesOf(order: DatedOrder): number {
-    return dishesOf(order).reduce((total, { amount }) => total + amount, 0);
+    return sumOf(dishesOf(order), ({ amount }) => amount);
 }
 
 function netSalesOf({ rows }: DatedOrder): number {
-    return rows
-        .filter(({ row }) => row.part === AmountPart.Goods)
-        .reduce((total, { row }) => total + row.base_cents, 0);
-}
-
-function sumOf(
-    orders: readonly DatedOrder[],
-    amountOf: (order: DatedOrder) => number,
-): number {
-    return orders.reduce((total, order) => total + amountOf(order), 0);
+    return sumOf(
+        rows.filter(({ row }) => row.part === AmountPart.Goods),
+        ({ row }) => row.base_cents,
+    );
 }
 
 function totalsOf(orders: readonly DatedOrder[]): ReportValue[] {

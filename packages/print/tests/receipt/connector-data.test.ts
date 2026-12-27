@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { connectorData } from '@minomarkt/print/receipt/connector-data';
 import { describe, expect, it } from 'vitest';
 
 import { claimSchema } from '~/printing/contracts.ts';
@@ -13,7 +14,7 @@ function printedLines(rows: readonly (readonly [string, string])[]) {
 }
 
 function printed(receipt = inventReceipt()): string[] {
-    const { fees, rows } = receipt.data;
+    const { fees, rows } = connectorData(receipt);
     return printedLines([
         ...rows.map(({ label, value }) => [label, value] as const),
         ...fees.map(({ amount, label }) => [label, amount] as const),
@@ -28,7 +29,7 @@ function withStreet(street: string) {
 
 describe('the data for the connector', () => {
     it('is accepted by the schema of the connector', () => {
-        const { data } = inventReceipt();
+        const data = connectorData(inventReceipt());
         const answer = {
             job: {
                 id: randomUUID(),

@@ -1,6 +1,25 @@
-import { addDays, dayOf, momentOf, timeOf } from '@minomarkt/shared/dates';
+import { tz } from '@date-fns/tz';
+import {
+    addDays,
+    dayOf,
+    momentOf,
+    SHOP_TIME_ZONE,
+    timeOf,
+} from '@minomarkt/shared/dates';
 import { Day } from '@minomarkt/shared/shapes/basics';
 import { Role } from '@minomarkt/shared/values/people';
+import {
+    addDays as addDaysToMoment,
+    addMonths,
+    addQuarters,
+    addWeeks,
+    addYears,
+    startOfDay,
+    startOfMonth,
+    startOfQuarter,
+    startOfWeek,
+    startOfYear,
+} from 'date-fns';
 import { z } from 'zod';
 
 const DAY_IN_MS = 86_400_000;
@@ -8,8 +27,8 @@ const DAYS_IN_WEEK = 7;
 const DAYS_IN_YEAR_OF_WEEKS = 364;
 const MONTHS_IN_YEAR = 12;
 const LONGEST_DAYS = 3653;
-const LETTERS_OF_DAY = 10;
 const MIDNIGHT = '00:00';
+const NOON = '12:00';
 
 export const PeriodChoice = {
     Today: 'today',
@@ -29,10 +48,35 @@ export const ClosedKind = {
 
 export type ClosedKind = (typeof ClosedKind)[keyof typeof ClosedKind];
 
+export const CalendarUnit = {
+    ...ClosedKind,
+    Quarter: 'quarter',
+    Year: 'year',
+} as const;
+
+export type CalendarUnit = (typeof CalendarUnit)[keyof typeof CalendarUnit];
+
 export interface Period {
     readonly from: Day;
     readonly to: Day;
 }
+
+const inShop = { in: tz(SHOP_TIME_ZONE), weekStartsOn: 1 } as const;
+
+type InShop = typeof inShop;
+
+interface CalendarSteps {
+    readonly add: (moment: Date, amount: number, options: InShop) => Date;
+    readonly startOf: (moment: Date, options: InShop) => Date;
+}
+
+const CALENDAR: Readonly<Record<CalendarUnit, CalendarSteps>> = {
+    [CalendarUnit.Day]: { add: addDaysToMoment, startOf: startOfDay },
+    [CalendarUnit.Week]: { add: addWeeks, startOf: startOfWeek },
+    [CalendarUnit.Month]: { add: addMonths, startOf: startOfMonth },
+    [CalendarUnit.Quarter]: { add: addQuarters, startOf: startOfQuarter },
+    [CalendarUnit.Year]: { add: addYears, startOf: startOfYear },
+};
 
 export function lengthOf({ from, to }: Period): number {
     return (Date.parse(to) - Date.parse(from)) / DAY_IN_MS + 1;
@@ -60,8 +104,17 @@ export function periodAllowed(role: Role, { choice }: PeriodQuestion): boolean {
     return role === Role.Owner || choice === PeriodChoice.Today;
 }
 
-function lastDays(days: number, today: Day): Period {
+export function lastDays(days: number, today: Day): Period {
     return { from: addDays(today, 1 - days), to: today };
+}
+
+export function periodAround(day: Day, unit: CalendarUnit, back = 0): Period {
+    const { add, startOf } = CALENDAR[unit];
+    const start = startOf(momentOf(day, NOON), inShop);
+    return {
+        from: dayOf(add(start, -back, inShop)),
+        to: addDays(dayOf(add(start, 1 - back, inShop)), -1),
+    };
 }
 
 export function periodOf(question: PeriodQuestion, now: Date): Period | null {
@@ -97,21 +150,12 @@ export function yearBefore(period: Period): Period {
     return movePeriod(period, -DAYS_IN_YEAR_OF_WEEKS);
 }
 
-function monthOf(day: Day, monthsBack: number): Period {
-    const [year = 0, month = 0] = day.split('-').map(Number);
-    const at = (months: number, dayOfMonth: number): Day =>
-        new Date(Date.UTC(year, month - 1 + months, dayOfMonth))
-            .toISOString()
-            .slice(0, LETTERS_OF_DAY);
-    return { from: at(-monthsBack, 1), to: at(1 - monthsBack, 0) };
-}
-
 export function monthsOf({ from, to }: Period): Period[] {
     const months: Period[] = [];
     for (
-        let month = monthOf(from, 0);
+        let month = periodAround(from, CalendarUnit.Month);
         month.from <= to;
-        month = monthOf(month.from, -1)
+        month = periodAround(month.from, CalendarUnit.Month, -1)
     ) {
         months.push(month);
     }
@@ -119,23 +163,7 @@ export function monthsOf({ from, to }: Period): Period[] {
 }
 
 export function closedPeriod(kind: ClosedKind, today: Day): Period {
-    switch (kind) {
-        case ClosedKind.Day: {
-            return movePeriod({ from: today, to: today }, -1);
-        }
-        case ClosedKind.Week: {
-            const daysSinceMonday =
-                (new Date(today).getUTCDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
-            const monday = addDays(today, -daysSinceMonday);
-            return {
-                from: addDays(monday, -DAYS_IN_WEEK),
-                to: addDays(monday, -1),
-            };
-        }
-        case ClosedKind.Month: {
-            return monthOf(today, 1);
-        }
-    }
+    return periodAround(today, kind, 1);
 }
 
 export function earlierClosed(
@@ -155,8 +183,8 @@ export function earlierClosed(
         }
         case ClosedKind.Month: {
             return [
-                monthOf(period.from, 1),
-                monthOf(period.from, MONTHS_IN_YEAR),
+                periodAround(period.from, kind, 1),
+                periodAround(period.from, kind, MONTHS_IN_YEAR),
             ];
         }
     }

@@ -8,7 +8,6 @@ export const Document = model
         kind: model.enum(DocumentKind),
         order_id: model.text(),
         refund_id: model.text().nullable(),
-        replaces_number: model.text().nullable(),
         buyer_company: model.json().nullable(),
         content: model.json(),
         fingerprint: model.text(),

@@ -65,11 +65,11 @@ export interface PrintedFile {
     readonly content: Buffer | string;
     readonly kind: FileKind;
     readonly name: string;
-    readonly type: string;
 }
 
 const RENDER_WAITS_MS = 25_000;
 const IMAGE_SCALE = 2;
+const TOO_LARGE = 422;
 
 const SIZES = {
     [PaperLayout.A4]: {
@@ -82,13 +82,7 @@ const SIZES = {
     },
 } as const;
 
-const TYPES = {
-    [FileKind.Html]: 'text/html; charset=utf-8',
-    [FileKind.Pdf]: 'application/pdf',
-    [FileKind.Png]: 'image/png',
-} as const satisfies Readonly<Record<FileKind, string>>;
-
-export async function askRender(
+async function askRender(
     path: 'image' | 'pdf',
     body: Readonly<Record<string, unknown>>,
 ): Promise<Buffer> {
@@ -110,36 +104,48 @@ export async function askRender(
     return Buffer.from(await response.arrayBuffer());
 }
 
+export async function renderFile(
+    kind: Exclude<FileKind, typeof FileKind.Html>,
+    html: string,
+    paper: PaperLayout,
+    refuseLongImage?: () => never,
+): Promise<Buffer> {
+    const sizes = SIZES[paper];
+    try {
+        return kind === FileKind.Pdf
+            ? await askRender('pdf', { html, paper: sizes.paper })
+            : await askRender('image', {
+                  html,
+                  scale: IMAGE_SCALE,
+                  size: sizes.size,
+              });
+    } catch (error) {
+        if (
+            kind === FileKind.Png &&
+            error instanceof Error &&
+            error.cause === TOO_LARGE
+        ) {
+            refuseLongImage?.();
+        }
+        captureException(error);
+        return refusePrint(PrintRefusal.RenderFailed);
+    }
+}
+
 async function toFile(
     page: string,
     name: string,
     { kind, paper, print }: FileQuestion,
 ): Promise<PrintedFile> {
     const html = withStylesheet(page, await readStylesheet(paper));
-    const type = TYPES[kind];
     if (kind === FileKind.Html) {
-        return {
-            content: print ? withPrintWindow(html) : html,
-            kind,
-            name,
-            type,
-        };
+        return { content: print ? withPrintWindow(html) : html, kind, name };
     }
-    const sizes = SIZES[paper];
-    try {
-        const content =
-            kind === FileKind.Pdf
-                ? await askRender('pdf', { html, paper: sizes.paper })
-                : await askRender('image', {
-                      html,
-                      scale: IMAGE_SCALE,
-                      size: sizes.size,
-                  });
-        return { content, kind, name: `${name}.${kind}`, type };
-    } catch (error) {
-        captureException(error);
-        return refusePrint(PrintRefusal.RenderFailed);
-    }
+    return {
+        content: await renderFile(kind, html, paper),
+        kind,
+        name: `${name}.${kind}`,
+    };
 }
 
 async function findDocument(

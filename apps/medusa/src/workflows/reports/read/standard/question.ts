@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { addDays, dayOf, timeOf } from '@minomarkt/shared/dates';
+import { sumOf } from '@minomarkt/money';
+import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportBlock, ReportValue } from '@minomarkt/shared/shapes/report';
 import { OrderState } from '@minomarkt/shared/values/order';
@@ -16,19 +17,20 @@ import {
 } from '../money-facts.ts';
 import { readReportOrders, ReportDate } from '../order-facts.ts';
 import {
-    ClosedKind,
-    closedPeriod,
+    CalendarUnit,
     daysOf,
     isIn,
     lengthOf,
     OwnPeriod,
     type Period,
+    periodAround,
     periodBefore,
     yearBefore,
 } from '../period.ts';
 import {
     barsBlock,
     DateName,
+    monthText,
     shortDayText,
     tableBlock,
     text,
@@ -70,14 +72,22 @@ const COMPARISON_NAMES = {
     [Comparison.LastYear]: 'Dezelfde periode vorig jaar',
 } as const satisfies Readonly<Record<Comparison, string>>;
 
-export const Step = {
-    Hour: 'hour',
-    Day: 'day',
-    Week: 'week',
-    Month: 'month',
-    Quarter: 'quarter',
-    Year: 'year',
-} as const;
+const UNITS_BACK = {
+    [StandardPeriod.Today]: [CalendarUnit.Day, 0],
+    [StandardPeriod.Yesterday]: [CalendarUnit.Day, 1],
+    [StandardPeriod.ThisWeek]: [CalendarUnit.Week, 0],
+    [StandardPeriod.LastWeek]: [CalendarUnit.Week, 1],
+    [StandardPeriod.ThisMonth]: [CalendarUnit.Month, 0],
+    [StandardPeriod.LastMonth]: [CalendarUnit.Month, 1],
+    [StandardPeriod.ThisQuarter]: [CalendarUnit.Quarter, 0],
+    [StandardPeriod.LastQuarter]: [CalendarUnit.Quarter, 1],
+    [StandardPeriod.ThisYear]: [CalendarUnit.Year, 0],
+    [StandardPeriod.LastYear]: [CalendarUnit.Year, 1],
+} as const satisfies Readonly<
+    Record<StandardPeriod, readonly [unit: CalendarUnit, back: number]>
+>;
+
+export const Step = { Hour: 'hour', ...CalendarUnit } as const;
 
 export type Step = (typeof Step)[keyof typeof Step];
 
@@ -105,62 +115,16 @@ export interface DatedOrder extends OrderWithMoney {
     readonly split: SplitRows;
 }
 
-function monthsFrom(day: Day, months: number): Day {
-    const [year = 0, month = 1] = day.split('-').map(Number);
-    return dayOf(new Date(Date.UTC(year, month - 1 + months, 1, 12)));
-}
-
-function quarterStart(today: Day): Day {
-    const month = Number(today.slice(LETTERS_OF_YEAR + 1, LETTERS_OF_MONTH));
-    return monthsFrom(today, -((month - 1) % MONTHS_IN_QUARTER));
-}
-
 export function standardPeriodOf(
     asked: StandardQuestion['period'],
     now: Date,
 ): Period {
-    const today = dayOf(now);
-    const lastWeek = closedPeriod(ClosedKind.Week, today);
-    const quarter = quarterStart(today);
-    const year = Number(today.slice(0, LETTERS_OF_YEAR));
-    switch (asked) {
-        case StandardPeriod.Today: {
-            return { from: today, to: today };
-        }
-        case StandardPeriod.Yesterday: {
-            return closedPeriod(ClosedKind.Day, today);
-        }
-        case StandardPeriod.ThisWeek: {
-            return { from: addDays(lastWeek.to, 1), to: today };
-        }
-        case StandardPeriod.LastWeek: {
-            return lastWeek;
-        }
-        case StandardPeriod.ThisMonth: {
-            return { from: monthsFrom(today, 0), to: today };
-        }
-        case StandardPeriod.LastMonth: {
-            return closedPeriod(ClosedKind.Month, today);
-        }
-        case StandardPeriod.ThisQuarter: {
-            return { from: quarter, to: today };
-        }
-        case StandardPeriod.LastQuarter: {
-            return {
-                from: monthsFrom(quarter, -MONTHS_IN_QUARTER),
-                to: addDays(quarter, -1),
-            };
-        }
-        case StandardPeriod.ThisYear: {
-            return { from: `${year}-01-01`, to: today };
-        }
-        case StandardPeriod.LastYear: {
-            return { from: `${year - 1}-01-01`, to: `${year - 1}-12-31` };
-        }
-        default: {
-            return { from: asked.from, to: asked.to };
-        }
+    if (typeof asked !== 'string') {
+        return { from: asked.from, to: asked.to };
     }
+    const today = dayOf(now);
+    const { from, to } = periodAround(today, ...UNITS_BACK[asked]);
+    return { from, to: to < today ? to : today };
 }
 
 function comparedPeriod(comparison: Comparison, period: Period): Period {
@@ -185,14 +149,11 @@ export function stepText(step: Step, { at, day }: DatedStep): string {
             return shortDayText(day);
         }
         case Step.Week: {
-            const daysSinceMonday = (new Date(day).getUTCDay() + 6) % 7;
-            return `Week van ${shortDayText(addDays(day, -daysSinceMonday))}`;
+            const { from } = periodAround(day, CalendarUnit.Week);
+            return `Week van ${shortDayText(from)}`;
         }
         case Step.Month: {
-            return shortDayText(`${day.slice(0, LETTERS_OF_MONTH)}-01`).replace(
-                /^\d+ /,
-                '',
-            );
+            return monthText(day);
         }
         case Step.Quarter: {
             const month = Number(
@@ -236,10 +197,7 @@ export function courseBlock(
         stepsOf(step, period).map((label) => ({
             label,
             value: kindOf(
-                (perStep.get(label) ?? []).reduce(
-                    (total, { value }) => total + value,
-                    0,
-                ),
+                sumOf(perStep.get(label) ?? [], ({ value }) => value),
             ),
         })),
     );

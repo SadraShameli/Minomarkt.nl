@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { receiptPage } from '@minomarkt/print/layout/render';
+import { connectorData } from '@minomarkt/print/receipt/connector-data';
 import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
 import type { ReceiptData } from '@minomarkt/shared/shapes/receipt';
 import { JobState, type PaperLayout } from '@minomarkt/shared/values/order';
@@ -68,7 +69,7 @@ async function claimOne(
                   `/print/${STYLESHEETS[station.paper]}`,
                   readEnvironment().SITE_ADDRESS,
               ).href,
-              data: receipt.data,
+              data: connectorData(receipt),
               html: receiptPage(receipt, station.paper),
               id,
               layout: station.paper,

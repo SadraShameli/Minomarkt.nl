@@ -1,3 +1,5 @@
+export const WHOLE_IN_HUNDREDTHS = 10_000;
+
 export const Rounding = {
     Down: 'down',
     HalfDown: 'half_down',
@@ -58,6 +60,13 @@ export function sum(values: readonly number[]): number {
     return values.reduce((total, value) => total + value, 0);
 }
 
+export function sumOf<Row>(
+    rows: readonly Row[],
+    of: (row: Row) => number,
+): number {
+    return rows.reduce((total, row) => total + of(row), 0);
+}
+
 export function at(values: readonly number[], index: number): number {
     const value = values[index];
     if (value === undefined) {
@@ -104,4 +113,13 @@ export function divideAmount(
         const cents = withCent.has(index) ? share + 1 : share;
         return amount < 0 ? 0 - cents : cents;
     });
+}
+
+export function vatInside(cents: number, vatRate: number): number {
+    return shareOf(
+        cents,
+        vatRate,
+        WHOLE_IN_HUNDREDTHS + vatRate,
+        Rounding.HalfDown,
+    );
 }

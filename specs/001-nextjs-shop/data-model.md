@@ -161,7 +161,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table | Fields |
 | --- | --- |
-| `document` | number (unique per kind), kind (`receipt`, `refund_receipt`, `invoice`), order, refund, number it replaces (`replaces_number`), buyer's company data (`buyer_company`), content, fingerprint, made on. Never changed; erasing personal data replaces name and contact only. After a restore one row per kind, marked as deleted and without content, holds the number from which counting goes on |
+| `document` | number (unique per kind), kind (`receipt`, `refund_receipt`, `invoice`), order, refund, buyer's company data (`buyer_company`), content with the number it replaces, fingerprint, made on. Never changed; erasing personal data replaces name and contact only. After a restore one row per kind, marked as deleted and without content, holds the number from which counting goes on |
 
 ### `printing`
 

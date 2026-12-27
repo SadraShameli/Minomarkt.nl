@@ -14,7 +14,7 @@ export {
     openRows,
 } from './change-amounts.ts';
 export { roundToCents, toCents, toEuros } from './cents.ts';
-export { oppositeRows, sumPerRate } from './columns.ts';
+export { oppositeRows, sumColumns, sumPerRate } from './columns.ts';
 export {
     type Discount,
     DiscountKind,
@@ -22,7 +22,7 @@ export {
     type PercentDiscount,
     type PerProductDiscount,
 } from './discounts.ts';
-export { divideAmount } from './divide.ts';
+export { divideAmount, sumOf, vatInside } from './divide.ts';
 export {
     type FailedRefundInput,
     giveBackRefund,
@@ -49,4 +49,3 @@ export {
     type RefundInput,
     type RefundPart,
 } from './refund-amounts.ts';
-export { vatInside } from './vat.ts';

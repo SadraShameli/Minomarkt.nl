@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import TaxPage from '~/admin/routes/btw/page';
-import { TaxPeriod, taxPeriodOf } from '~/admin/routes/btw/parts/tax-period';
+import { TaxPeriod } from '~/admin/routes/btw/parts/tax-period';
+import { periodAround } from '~/workflows/reports/read/period';
 
 const known = vi.hoisted(() => ({ askShop: vi.fn(), isOwner: true }));
 
@@ -159,7 +160,11 @@ describe('the period of the tax report', () => {
         [TaxPeriod.Month, '2028-02-14', '2028-02-01', '2028-02-29'],
         [TaxPeriod.Quarter, '2027-12-31', '2027-10-01', '2027-12-31'],
         [TaxPeriod.Quarter, '2027-04-01', '2027-04-01', '2027-06-30'],
+        [TaxPeriod.Quarter, '2027-03-31', '2027-01-01', '2027-03-31'],
+        [TaxPeriod.Quarter, '2028-02-29', '2028-01-01', '2028-03-31'],
+        [TaxPeriod.Month, '2026-12-31', '2026-12-01', '2026-12-31'],
+        [TaxPeriod.Month, '2027-10-31', '2027-10-01', '2027-10-31'],
     ] as const)('as %s of %s runs from %s to %s', (kind, day, from, to) => {
-        expect(taxPeriodOf(kind, day)).toEqual({ from, to });
+        expect(periodAround(day, kind)).toEqual({ from, to });
     });
 });

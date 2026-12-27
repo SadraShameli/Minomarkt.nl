@@ -11,16 +11,16 @@ import {
     type KnownStation,
     requireStation,
 } from '~/modules/staff/access/print-station';
-import { beginLeasedJob } from '~/workflows/printing/connector/begin';
 import { claimNextJob } from '~/workflows/printing/connector/claim';
-import { noteHeartbeat } from '~/workflows/printing/connector/heartbeat';
 import {
+    beginLeasedJob,
     type ConnectorAnswer,
+    finishLeasedJob,
     Lease,
+    noteHeartbeat,
     Result,
     ShortText,
 } from '~/workflows/printing/connector/lease';
-import { finishLeasedJob } from '~/workflows/printing/connector/result';
 
 const Fault = {
     Conflict: { code: 'print_conflict', status: 409 },

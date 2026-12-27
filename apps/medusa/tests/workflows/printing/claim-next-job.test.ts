@@ -37,12 +37,12 @@ const STATION = {
 const QUEUED: Job = {
     attempt: 0,
     fingerprint: 'content',
-    leaseHash: null,
-    leaseUntil: null,
+    lease_hash: null,
+    lease_until: null,
     message: '',
-    printerNumber: '',
+    printer_number: '',
     state: JobState.Queued,
-    stationId: STATION.id,
+    station_id: STATION.id,
 };
 
 async function claimWith(

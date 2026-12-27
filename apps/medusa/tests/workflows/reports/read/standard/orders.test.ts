@@ -287,6 +287,85 @@ describe('the period of a standard report', () => {
         expect(standardPeriodOf(asked, NOW)).toEqual({ from, to });
     });
 
+    it.each<[string, [StandardPeriod, string, string][]]>([
+        [
+            '2026-12-31T22:59:59.000Z',
+            [
+                [StandardPeriod.Today, '2026-12-31', '2026-12-31'],
+                [StandardPeriod.Yesterday, '2026-12-30', '2026-12-30'],
+                [StandardPeriod.ThisWeek, '2026-12-28', '2026-12-31'],
+                [StandardPeriod.LastWeek, '2026-12-21', '2026-12-27'],
+                [StandardPeriod.ThisMonth, '2026-12-01', '2026-12-31'],
+                [StandardPeriod.LastMonth, '2026-11-01', '2026-11-30'],
+                [StandardPeriod.ThisQuarter, '2026-10-01', '2026-12-31'],
+                [StandardPeriod.LastQuarter, '2026-07-01', '2026-09-30'],
+                [StandardPeriod.ThisYear, '2026-01-01', '2026-12-31'],
+                [StandardPeriod.LastYear, '2025-01-01', '2025-12-31'],
+            ],
+        ],
+        [
+            '2026-12-31T23:00:00.000Z',
+            [
+                [StandardPeriod.Today, '2027-01-01', '2027-01-01'],
+                [StandardPeriod.Yesterday, '2026-12-31', '2026-12-31'],
+                [StandardPeriod.ThisWeek, '2026-12-28', '2027-01-01'],
+                [StandardPeriod.LastWeek, '2026-12-21', '2026-12-27'],
+                [StandardPeriod.ThisMonth, '2027-01-01', '2027-01-01'],
+                [StandardPeriod.LastMonth, '2026-12-01', '2026-12-31'],
+                [StandardPeriod.ThisQuarter, '2027-01-01', '2027-01-01'],
+                [StandardPeriod.LastQuarter, '2026-10-01', '2026-12-31'],
+                [StandardPeriod.ThisYear, '2027-01-01', '2027-01-01'],
+                [StandardPeriod.LastYear, '2026-01-01', '2026-12-31'],
+            ],
+        ],
+        [
+            '2027-03-31T21:59:59.000Z',
+            [
+                [StandardPeriod.LastWeek, '2027-03-22', '2027-03-28'],
+                [StandardPeriod.LastMonth, '2027-02-01', '2027-02-28'],
+                [StandardPeriod.ThisQuarter, '2027-01-01', '2027-03-31'],
+                [StandardPeriod.LastQuarter, '2026-10-01', '2026-12-31'],
+            ],
+        ],
+        [
+            '2027-03-31T22:00:00.000Z',
+            [
+                [StandardPeriod.LastMonth, '2027-03-01', '2027-03-31'],
+                [StandardPeriod.ThisQuarter, '2027-04-01', '2027-04-01'],
+                [StandardPeriod.LastQuarter, '2027-01-01', '2027-03-31'],
+            ],
+        ],
+        [
+            '2027-10-31T23:00:00.000Z',
+            [
+                [StandardPeriod.LastWeek, '2027-10-25', '2027-10-31'],
+                [StandardPeriod.LastMonth, '2027-10-01', '2027-10-31'],
+                [StandardPeriod.ThisQuarter, '2027-10-01', '2027-11-01'],
+                [StandardPeriod.LastQuarter, '2027-07-01', '2027-09-30'],
+            ],
+        ],
+    ])('at %s follows the Dutch day', (now, periods) => {
+        expect(
+            periods.map(([asked]) => {
+                const { from, to } = standardPeriodOf(asked, new Date(now));
+                return [asked, from, to];
+            }),
+        ).toEqual(periods);
+    });
+
+    it('is the own period that was asked', () => {
+        const own = { from: '2026-11-30', to: '2027-02-01' };
+        expect(standardPeriodOf(own, NOW)).toEqual(own);
+    });
+
+    it.each([
+        ['2027-01-03', 'Week van 28 dec 2026'],
+        ['2027-03-28', 'Week van 22 mrt 2027'],
+        ['2027-11-01', 'Week van 1 nov 2027'],
+    ])('puts %s in the %s', (day, label) => {
+        expect(stepText(Step.Week, { at: NOW, day })).toBe(label);
+    });
+
     it.each([
         ['2027-01-09', Step.Hour, '14:00'],
         ['2027-01-31', Step.Day, '9 jan 2027'],

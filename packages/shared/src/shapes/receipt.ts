@@ -95,6 +95,5 @@ export const Receipt = z.object({
     rates: z.array(RateAmounts),
     total: AmountColumns,
     note: z.string(),
-    data: receiptDataSchema,
 });
 export type Receipt = z.infer<typeof Receipt>;
