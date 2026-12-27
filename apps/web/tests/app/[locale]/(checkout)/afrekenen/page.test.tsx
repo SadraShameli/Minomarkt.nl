@@ -7,10 +7,8 @@ const { describeContentPage } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/server/content/pages', () => ({ readPage: vi.fn() }));
-vi.mock('~/views/content-page', () => ({
-    describeContentPage,
-    OpenPageView: () => null,
-}));
+vi.mock('~/blocks/checkout/checkout', () => ({ Checkout: () => null }));
+vi.mock('~/views/describe-content-page', () => ({ describeContentPage }));
 
 describe('the head of the checkout', () => {
     it('comes from its page in Payload and stays out of Google', async () => {

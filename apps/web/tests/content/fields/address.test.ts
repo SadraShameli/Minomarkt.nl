@@ -106,12 +106,19 @@ describe('findRefusal', () => {
         expect(findRefusal(address, [{ blockType: 'counter' }])).not.toBeNull();
     });
 
+    it('asks the home page for its block', () => {
+        expect(findRefusal('/', [{ blockType: 'home' }])).toBeNull();
+        expect(findRefusal('/', [{ blockType: 'counter' }])).toContain(
+            'heeft het blok "Homepage" nodig',
+        );
+    });
+
     it('keeps the addresses below the articles for articles', () => {
         expect(findRefusal('kennisbank', [])).toBeNull();
         expect(findRefusal('kennisbank/kebab', [])).toContain('artikelen');
     });
 
-    it.each(['/', 'over-ons', 'producten', 'cartoon', 'over-ons/cart'])(
+    it.each(['over-ons', 'producten', 'cartoon', 'over-ons/cart'])(
         'allows %s',
         (address) => {
             expect(findRefusal(address, undefined)).toBeNull();

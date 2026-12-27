@@ -7,6 +7,7 @@ import {
 } from 'payload';
 import * as z from 'zod';
 
+import { PageBlock } from '~/content/utilities/screen-blocks';
 import { isShopAddress } from '~/features/addresses/fixed-addresses';
 import { folders, routes } from '~/lib/routes';
 
@@ -62,7 +63,16 @@ export function cleanName(text: string): string {
     return cleanAddress(text.replaceAll('/', ' '));
 }
 
+function hasBlock(blocks: unknown, slug: string): boolean {
+    return Blocks.parse(blocks).some(({ blockType }) => blockType === slug);
+}
+
 export function findRefusal(address: string, blocks: unknown): string | null {
+    if (address === routes.home) {
+        return hasBlock(blocks, PageBlock.Home)
+            ? null
+            : 'De homepage heeft het blok "Homepage" nodig. Zet het terug.';
+    }
     const [first = ''] = address.split('/', 1);
     if (first === ARTICLES && address !== ARTICLES) {
         return `Onder "${ARTICLES}" staan alleen artikelen. Kies een ander adres.`;
@@ -71,10 +81,7 @@ export function findRefusal(address: string, blocks: unknown): string | null {
         return null;
     }
     const screen = SCREEN_BLOCKS[`/${address}/`];
-    if (
-        screen !== undefined &&
-        Blocks.parse(blocks).some(({ blockType }) => blockType === screen)
-    ) {
+    if (screen !== undefined && hasBlock(blocks, screen)) {
         return null;
     }
     return `De webshop gebruikt "${first}" zelf. Kies een ander adres.`;

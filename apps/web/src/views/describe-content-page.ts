@@ -1,0 +1,67 @@
+import type { Metadata } from 'next';
+import type { SearchParams } from 'nuqs/server';
+
+import {
+    closedMetadata,
+    contentPageMetadata,
+    hasOwnHead,
+    menuBoardMetadata,
+    missingMetadata,
+    topicMetadata,
+} from '~/features/findability';
+import { askedPage } from '~/features/menu/catalogue/selection';
+import { readTopics } from '~/server/content/articles';
+import { readPage } from '~/server/content/pages';
+
+import { articlesAddress, askedArticles } from './knowledge-base/list-address';
+import { readMetadataFacts } from './parts/metadata-facts';
+import { wordsOf } from './parts/page-words';
+
+const MENU_BOARD = 'menu-board';
+const KNOWLEDGE_BASE = 'knowledge-base';
+const LIST_BLOCKS: ReadonlySet<string> = new Set([
+    KNOWLEDGE_BASE,
+    'product-overview',
+]);
+
+async function readAskedTopic(searchParams: Promise<SearchParams>) {
+    const asked = askedArticles(await searchParams).topic;
+    const topic =
+        asked === ''
+            ? undefined
+            : (await readTopics()).find(({ address }) => address === asked);
+    return topic !== undefined && hasOwnHead(topic) ? topic : null;
+}
+
+export async function describeContentPage(
+    address: string,
+    searchParams: Promise<SearchParams>,
+): Promise<Metadata> {
+    const page = await readPage(address);
+    if (page === null) {
+        return missingMetadata();
+    }
+    if (page.needsPassword) {
+        return closedMetadata(page.title);
+    }
+    const facts = await readMetadataFacts();
+    const words = wordsOf(page);
+    const slugs = page.blocks.map(({ blockType }) => blockType);
+    if (slugs.includes(MENU_BOARD)) {
+        return menuBoardMetadata(page, words, facts);
+    }
+    const pageNumber = slugs.some((slug) => LIST_BLOCKS.has(slug))
+        ? askedPage(await searchParams)
+        : 1;
+    const topic = slugs.includes(KNOWLEDGE_BASE)
+        ? await readAskedTopic(searchParams)
+        : null;
+    if (topic !== null) {
+        const shown = {
+            ...topic,
+            address: articlesAddress(address, { topic: topic.address }),
+        };
+        return topicMetadata(shown, page, words, facts, pageNumber);
+    }
+    return contentPageMetadata(page, words, facts, pageNumber);
+}
