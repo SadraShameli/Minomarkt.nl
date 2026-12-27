@@ -589,7 +589,7 @@ describe('next to the state', () => {
     const MAIL = 'Je ontvangt een bevestiging per e-mail.';
     const SMS = 'Je ontvangt een sms met een link naar deze pagina.';
     const NOTHING =
-        'Je krijgt hiervan geen bevestiging per e-mail of sms. Deze pagina is je bewijs, dus bewaar de link.';
+        'Je krijgt hiervan geen bevestiging. Deze pagina is je bewijs, dus bewaar de link.';
 
     it.each([
         ['gast@example.test', true, false, MAIL],
