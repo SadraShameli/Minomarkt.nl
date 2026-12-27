@@ -259,10 +259,7 @@ describe('the orders report', () => {
         const phone = { phone_key: 'same' };
         const orders = ORDERS.map((order) => ({ ...order, record: phone }));
         const blocks = await ordersReport(shop(orders), question(), TWO_DAYS);
-        const rows = rowsOf(
-            { blocks } as Parameters<typeof rowsOf>[0],
-            'Bestellingen',
-        );
+        const rows = rowsOf({ blocks }, 'Bestellingen');
         expect(rows.map((row) => row[4])).toEqual([
             'Nieuw',
             'Terugkerend',

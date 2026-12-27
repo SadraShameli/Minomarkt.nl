@@ -7,7 +7,9 @@ import { ReportBlockKind } from '@minomarkt/shared/shapes/report';
 
 type Plain = ReportValue['value'] | null;
 
-export function blockOf(report: ReportView, title: string): ReportBlock {
+type Blocks = Pick<ReportView, 'blocks'>;
+
+export function blockOf(report: Blocks, title: string): ReportBlock {
     const block = report.blocks.find((found) => found.title === title);
     if (block === undefined) {
         throw new Error(`The report has no block "${title}".`);
@@ -32,7 +34,7 @@ export function figuresOf(
     );
 }
 
-export function rowsOf(report: ReportView, title: string): Plain[][] {
+export function rowsOf(report: Blocks, title: string): Plain[][] {
     const block = blockOf(report, title);
     if (block.kind !== ReportBlockKind.Table) {
         throw new Error(`"${title}" is no table.`);

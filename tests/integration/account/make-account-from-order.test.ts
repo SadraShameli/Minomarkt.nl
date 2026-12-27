@@ -5,12 +5,18 @@ import { makeForgottenAccounts } from '@minomarkt/medusa/src/jobs/order-accounts
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import { giveAskedAccount } from '@minomarkt/medusa/src/workflows/account/make-account-from-order';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
+import {
+    AmountPart,
+    OrderState,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
 import { Channel, LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subMinutes } from 'date-fns';
@@ -128,6 +134,31 @@ describe('an order that asked for an account', () => {
                 subject: customerId,
             }),
         ).toHaveLength(1);
+    });
+
+    it('gets the points of that order, which still wait', async () => {
+        const orderId = await makeOrder();
+        await orders().createOrderLineAmounts({
+            amount: 1,
+            coupon_cents: 0,
+            gross_cents: 1200,
+            line_item_id: `item_${randomUUID()}`,
+            name: 'Soep',
+            net_cents: 1200,
+            order_id: orderId,
+            package_cents: 0,
+            part: AmountPart.Goods,
+            points_cents: 0,
+            vat_cents: 99,
+            vat_rate: 900,
+        });
+        expect(await give(orderId)).toBe(true);
+        const [account] = await accountsOf(shop).accountsWith(email);
+        expect(
+            await shop.scope
+                .resolve<PointsService>(POINTS_MODULE)
+                .readBalance(account?.id ?? ''),
+        ).toEqual({ balance: 0, free: 0, pending: 12 });
     });
 
     it('gets one without a mail or a link when that mail is off', async () => {
