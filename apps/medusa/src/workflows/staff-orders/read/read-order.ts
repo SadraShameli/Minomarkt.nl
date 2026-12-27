@@ -11,6 +11,7 @@ import { chosenTimeOf } from '~/modules/pickup/times';
 import { collectorOf } from '~/workflows/orders/read/collector';
 import { pointsOfOrder } from '~/workflows/orders/read/points-of-order';
 import { depositOf, orderedLineOf } from '~/workflows/place/save-line-amounts';
+import { withoutOpenRefunds } from '~/workflows/refunds/refund-shares';
 
 import { attentionOf, lateOf } from './attention';
 import { findRecord } from './find-record';
@@ -168,6 +169,18 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
         history: historyOf(facts),
         attention: attentionOf(facts),
     };
+}
+
+export async function readOrderToTell(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<OrderForStaff> {
+    const facts = await readOrderFacts(scope, await findRecord(scope, orderId));
+    const { lines, refunds } = facts.money;
+    return assembleOrder({
+        ...facts,
+        money: { ...facts.money, lines: withoutOpenRefunds(lines, refunds) },
+    });
 }
 
 export async function readOrder(

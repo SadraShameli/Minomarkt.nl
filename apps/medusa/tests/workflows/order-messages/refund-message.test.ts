@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
     receiptAddress,
     refundMessage,
+    refundOfReceipt,
     type SavedRefund,
 } from '~/workflows/order-messages/refund-message';
 
@@ -33,6 +34,7 @@ describe('the mail of a refund', () => {
             amountCents: 1000,
             changed: false,
             kind: MessageKind.OrderPartRefunded,
+            refundedEarlierCents: 0,
         });
     });
 
@@ -108,6 +110,51 @@ describe('the mail of a refund', () => {
         ).toMatchObject({
             changed: true,
             kind: MessageKind.OrderPartRefunded,
+        });
+    });
+
+    it('names a difference by itself after an earlier refund', () => {
+        const refunds = [
+            refund({ amount_cents: 500 }),
+            refund({
+                amount_cents: 100,
+                id: 'refrec_2',
+                state: RefundState.Waiting,
+            }),
+            refund({
+                amount_cents: 750,
+                id: 'refrec_3',
+                purpose: RefundPurpose.Difference,
+                requested_at: later(60_000),
+            }),
+        ];
+        expect(
+            refundMessage(refunds, 'refrec_3', { ...PAID, paidCents: 2000 }),
+        ).toEqual({
+            actionId: 'refrec_3',
+            amountCents: 750,
+            changed: true,
+            kind: MessageKind.OrderPartRefunded,
+            refundedEarlierCents: 500,
+        });
+        expect(refundOfReceipt(refunds, 'refrec_3')).toEqual({
+            changed: true,
+            refundedEarlierCents: 500,
+        });
+    });
+
+    it('does not count a difference as refunded earlier', () => {
+        const refunds = [
+            refund({ purpose: RefundPurpose.Difference }),
+            refund({ id: 'refrec_2', requested_at: later(60_000) }),
+        ];
+        expect(refundMessage(refunds, 'refrec_2', PAID)).toMatchObject({
+            changed: false,
+            refundedEarlierCents: 0,
+        });
+        expect(refundOfReceipt(refunds, 'refrec_2')).toEqual({
+            changed: false,
+            refundedEarlierCents: 0,
         });
     });
 

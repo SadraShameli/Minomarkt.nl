@@ -27,12 +27,24 @@ export function ReceiptMail({
     title,
     values,
 }: ReceiptMailProps) {
-    const { order, receipt, receiptAddress } = values;
+    const { changed, order, receipt, receiptAddress, refundedEarlierCents } =
+        values;
     const { seller } = receipt;
     const t = textIn(locale, 'receipts');
+    const isRefund = receipt.kind === DocumentKind.RefundReceipt;
 
     return (
         <CustomerOrderMail
+            amount={
+                isRefund
+                    ? {
+                          cents: receipt.total.netCents,
+                          label: changed
+                              ? textIn(locale, 'payments')('difference.amount')
+                              : textIn(locale, 'order')('facts.refunded'),
+                      }
+                    : undefined
+            }
             closing={
                 <>
                     <Facts
@@ -65,9 +77,7 @@ export function ReceiptMail({
                             ),
                             {
                                 label: t(
-                                    receipt.kind === DocumentKind.RefundReceipt
-                                        ? 'refundedTotal'
-                                        : 'total',
+                                    isRefund ? 'refundedTotal' : 'total',
                                 ),
                                 value: amountText(receipt.total.netCents, {
                                     locale,
@@ -108,6 +118,7 @@ export function ReceiptMail({
             }
             locale={locale}
             order={order}
+            refundedEarlierCents={isRefund ? refundedEarlierCents : undefined}
             shop={shop}
             text={text}
             title={title}

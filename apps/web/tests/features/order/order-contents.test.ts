@@ -110,8 +110,8 @@ describe('the amounts of an order', () => {
             deposit: { cents: 30, isInside: false },
             looseSavingCents: 0,
             pointsCents: 500,
-            refundOnItsWayCents: 250,
-            refundedCents: 500,
+            refundOnItsWayCents: 0,
+            refundedCents: 750,
             subtotalCents: 4006,
             totalCents: 3036,
         });

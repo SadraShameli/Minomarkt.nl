@@ -14,6 +14,7 @@ import { subjectText, SubjectType } from '~/workflows/messages/person-message';
 import { queueRefundMessage } from '~/workflows/order-messages/queue-refund-message';
 import { refundMessageKey } from '~/workflows/order-messages/refund-message';
 import { sendReminders } from '~/workflows/order-messages/send-reminders';
+import { sendLostPaymentLinks } from '~/workflows/orders/lost-payment-links';
 import type { RefundRow } from '~/workflows/refunds/refund-shares';
 import { sendStockAlerts } from '~/workflows/stock-alerts/send-stock-alerts';
 
@@ -101,6 +102,7 @@ async function sendLostRefunds(scope: MedusaContainer): Promise<number> {
 
 export function remindCustomers(scope: MedusaContainer): Promise<JobResult> {
     return doTogether({
+        paymentLinks: () => sendLostPaymentLinks(scope),
         refunds: () => sendLostRefunds(scope),
         reminders: () => sendReminders(scope),
         stockAlerts: () => sendStockAlerts(scope),

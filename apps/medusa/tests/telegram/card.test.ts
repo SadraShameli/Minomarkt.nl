@@ -14,6 +14,7 @@ import {
     OrderState,
     PaymentOutcome,
     RefundPurpose,
+    RefundState,
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
@@ -200,16 +201,19 @@ describe('a finished order', () => {
         }
     });
 
-    it('shows what was paid back', () => {
-        const order = orderIn(
-            OrderState.PickedUp,
-            { money: { refunds: [inventRefund()] } },
-            at('18:00'),
-        );
-        expect(toText(cardOf(order, AFTER))).toMatch(
-            /5,45 terugbetaald, .*5,45 blijft over/,
-        );
-    });
+    it.each([RefundState.AtMollie, RefundState.Done])(
+        'shows what was paid back once it is %s',
+        (state) => {
+            const order = orderIn(
+                OrderState.PickedUp,
+                { money: { refunds: [inventRefund({ state })] } },
+                at('18:00'),
+            );
+            expect(toText(cardOf(order, AFTER))).toMatch(
+                /5,45 terugbetaald, .*5,45 blijft over/,
+            );
+        },
+    );
 
     it('names the difference after a change by itself', () => {
         const purpose = RefundPurpose.Difference;
@@ -221,6 +225,21 @@ describe('a finished order', () => {
         expect(toText(cardOf(order, AFTER))).toMatch(
             /5,45 terugbetaald na een wijziging/,
         );
+    });
+
+    it('says that a difference is still on its way', () => {
+        const refund = inventRefund({
+            purpose: RefundPurpose.Difference,
+            state: RefundState.AtMollie,
+        });
+        const order = orderIn(
+            OrderState.PickedUp,
+            { money: { refunds: [refund] } },
+            at('18:00'),
+        );
+        const text = toText(cardOf(order, AFTER));
+        expect(text).toMatch(/5,45 onderweg naar de klant na een wijziging/);
+        expect(text).not.toMatch(/5,45 terugbetaald/);
     });
 
     it('is silent about a second payment that went back', () => {

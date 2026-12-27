@@ -3,6 +3,11 @@ import type { Translated } from '@minomarkt/shared/translated';
 
 export const receipts: Translated<typeof source> = {
     date: 'Date',
+    difference: {
+        subject:
+            'Receipt for the difference you’re getting back from {shop}, order no. {number}',
+        text: 'Your order at {shop} has been changed. This is the receipt for the difference you’re getting back.',
+    },
     number: 'Receipt number',
     open: 'View receipt',
     partRefunded: {

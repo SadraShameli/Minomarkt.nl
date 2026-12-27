@@ -15,6 +15,7 @@ import {
 } from './columns.ts';
 import { vatInside } from './divide.ts';
 import {
+    addCoupons,
     between,
     leftOfLines,
     type OrderedLine,
@@ -37,6 +38,11 @@ export type MoveAmounts = {
 export type FailedRefundInput = {
     lines: readonly OrderedLine[];
     refundLines: readonly LineAmounts[];
+};
+
+export type ReversedChargebackInput = {
+    lines: readonly OrderedLine[];
+    shares: readonly LineAmounts[];
 };
 
 type WithRate = AmountColumns &
@@ -143,4 +149,34 @@ export function giveBackRefund({
         reversedRows: oppositeRows(atOldRate),
         saleRows: sumPerRate(atNewRate),
     };
+}
+
+export function giveBackChargeback({
+    lines,
+    shares,
+}: ReversedChargebackInput): MoveAmounts {
+    const asRefund = lines.map((line) => {
+        const share = shares.find(
+            ({ lineId, part }) => lineId === line.lineId && part === line.part,
+        );
+        return share === undefined
+            ? line
+            : {
+                  ...line,
+                  refundedPieces: line.refundedPieces + share.pieces,
+                  refunded: addColumns(line.refunded, share),
+                  refundedCoupons: addCoupons(
+                      line.refundedCoupons,
+                      share.coupons,
+                  ),
+                  chargedBack: {
+                      ...subtractColumns(line.chargedBack, share),
+                      coupons: subtractCoupons(
+                          line.chargedBack.coupons,
+                          share.coupons,
+                      ),
+                  },
+              };
+    });
+    return giveBackRefund({ lines: asRefund, refundLines: shares });
 }

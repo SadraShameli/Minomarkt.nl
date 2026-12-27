@@ -40,6 +40,7 @@ import { readOrderRecord } from '~/workflows/place/change-state';
 import { readOrderMoney } from '~/workflows/place/read-order-money';
 import type { LineRow } from '~/workflows/place/save-line-amounts';
 import {
+    readRows,
     rowsOfSource,
     standingRows,
     type StoredRow,
@@ -52,6 +53,7 @@ import {
     type RefundRow,
     sharesOf,
 } from '~/workflows/refunds/refund-shares';
+import { returnedCentsOwed } from '~/workflows/refunds/returned-money';
 import {
     reasonOfFailure,
     refundFailedAlert,
@@ -498,16 +500,25 @@ async function payDifference(
         order_id: orderId,
         purpose: RefundPurpose.Difference,
     });
-    const [record, money] = await Promise.all([
+    const online = await paymentsOf(scope).listMolliePayments(
+        { order_id: orderId },
+        { select: ['id'] },
+    );
+    const [record, money, ledger, chargebacks] = await Promise.all([
         readOrderRecord(scope, orderId),
         readOrderMoney(scope, orderId),
+        readRows(scope, orderId),
+        paymentsOf(scope).listChargebacks({
+            mollie_payment_id: online.map(({ id }) => id),
+        }),
     ]);
+    const returned = { chargebacks, ledger, refunds };
     const amountCents = Math.min(
-        money.owedDifferenceCents,
+        money.owedDifferenceCents - returnedCentsOwed(returned),
         money.leftToRefundCents,
     );
     if (
-        amountCents === 0 ||
+        amountCents <= 0 ||
         record.state === OrderState.CancelRequested ||
         wasRefused(refunds, null)
     ) {

@@ -61,6 +61,7 @@ export const order = {
         openCash: 'Te betalen bij afhalen',
         packageDiscount: 'Pakketkorting',
         refund: 'Terugbetalen',
+        refundedEarlier: 'Eerder terugbetaald',
         removed: '{name} (van de bestelling gehaald)',
         total: 'Totaal',
     },

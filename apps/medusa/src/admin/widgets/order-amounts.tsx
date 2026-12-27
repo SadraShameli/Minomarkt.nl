@@ -4,8 +4,8 @@ import { Badge, Heading, Table, Text } from '@medusajs/ui';
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
 import type { OrderForStaff, OrderLine } from '@minomarkt/shared/shapes/order';
-import { paidBack } from '@minomarkt/shared/shown-sums';
-import { AmountPart, RefundPurpose } from '@minomarkt/shared/values/order';
+import { shownRefunds } from '@minomarkt/shared/shown-sums';
+import { AmountPart } from '@minomarkt/shared/values/order';
 import { useTranslation } from 'react-i18next';
 
 import { AmountFacts } from '~/admin/components/orders/order-form/amounts';
@@ -182,12 +182,16 @@ function LeftAfterRefund({
     refunds,
 }: Pick<OrderForStaff, 'amounts' | 'refunds'>) {
     const { t } = useTranslation('orders');
-    const refunded = paidBack(refunds, RefundPurpose.Order);
-    return refunded === 0 ? null : (
+    const { refundedCents } = shownRefunds(refunds);
+    return refundedCents === 0 ? null : (
         <dl className="flex flex-col gap-y-1">
-            <Fact label={t('payStates.refunded')}>{amountText(refunded)}</Fact>
+            <Fact label={t('payStates.refunded')}>
+                {amountText(refundedCents)}
+            </Fact>
             <Fact label={t('order.totalAfterRefund')}>
-                <strong>{amountText(amounts.total.netCents - refunded)}</strong>
+                <strong>
+                    {amountText(amounts.total.netCents - refundedCents)}
+                </strong>
             </Fact>
         </dl>
     );

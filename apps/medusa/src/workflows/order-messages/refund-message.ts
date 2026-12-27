@@ -1,6 +1,9 @@
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { RefundPurpose, RefundState } from '@minomarkt/shared/values/order';
-import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
+import {
+    OPEN_REFUNDS,
+    REFUNDS_GONE_BACK,
+} from '@minomarkt/shared/values/order-steps';
 
 import type { RefundRow } from '~/workflows/refunds/refund-shares';
 
@@ -17,6 +20,7 @@ export interface RefundMessage {
     readonly amountCents: number;
     readonly changed: boolean;
     readonly kind: RefundKind;
+    readonly refundedEarlierCents: number;
 }
 
 function momentOf({ requested_at: requestedAt }: SavedRefund): number {
@@ -25,6 +29,42 @@ function momentOf({ requested_at: requestedAt }: SavedRefund): number {
 
 function sumOf(refunds: readonly SavedRefund[]): number {
     return refunds.reduce((sum, refund) => sum + refund.amount_cents, 0);
+}
+
+function isAccepted({ state }: SavedRefund): boolean {
+    return REFUNDS_GONE_BACK.includes(state);
+}
+
+function refundedBefore(
+    refunds: readonly SavedRefund[],
+    moment: number,
+): number {
+    return sumOf(
+        refunds.filter(
+            (refund) =>
+                refund.purpose === RefundPurpose.Order &&
+                isAccepted(refund) &&
+                momentOf(refund) < moment,
+        ),
+    );
+}
+
+export interface RefundOfReceipt {
+    readonly changed: boolean;
+    readonly refundedEarlierCents: number;
+}
+
+export function refundOfReceipt(
+    refunds: readonly SavedRefund[],
+    refundId: string | null,
+): RefundOfReceipt {
+    const refund = refunds.find(({ id }) => id === refundId);
+    return {
+        changed: refund?.purpose === RefundPurpose.Difference,
+        refundedEarlierCents: refund
+            ? refundedBefore(refunds, momentOf(refund))
+            : 0,
+    };
 }
 
 export function refundMessage(
@@ -51,10 +91,7 @@ export function refundMessage(
     }
     const refundedCents = sumOf(
         refunds.filter(
-            (other) =>
-                other.state !== RefundState.Failed &&
-                !OPEN_REFUNDS.includes(other.state) &&
-                momentOf(other) <= moment,
+            (other) => isAccepted(other) && momentOf(other) <= moment,
         ),
     );
     const { chargedBackCents, paidCents } = money;
@@ -69,6 +106,7 @@ export function refundMessage(
             !changed && refundedCents + chargedBackCents >= paidCents
                 ? MessageKind.OrderRefunded
                 : MessageKind.OrderPartRefunded,
+        refundedEarlierCents: refundedBefore(refunds, moment),
     };
 }
 

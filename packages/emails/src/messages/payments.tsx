@@ -5,7 +5,7 @@ import {
 } from '@minomarkt/emails/define';
 import {
     Action,
-    Facts,
+    Card,
     Greeting,
     OrderAgain,
     OrderHelp,
@@ -16,11 +16,16 @@ import {
 import { Mail } from '@minomarkt/emails/layout/layout';
 import { defineOrderMail } from '@minomarkt/emails/layout/order-mail';
 import { LinkAddress, pageOnSite } from '@minomarkt/emails/lib/addresses';
+import { refundedOf } from '@minomarkt/emails/lib/order-content';
 import { orderNumber } from '@minomarkt/emails/lib/order-number';
 import { withShopName } from '@minomarkt/emails/lib/subject';
 import { textIn } from '@minomarkt/emails/lib/text-in';
 import { always, whileOrderIs } from '@minomarkt/emails/lib/useful';
-import { OrderValues, PersonValues } from '@minomarkt/emails/lib/values';
+import {
+    OrderValues,
+    PersonValues,
+    RefundValues,
+} from '@minomarkt/emails/lib/values';
 import { amountText } from '@minomarkt/shared/amounts';
 import { Cents } from '@minomarkt/shared/shapes/basics';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -68,23 +73,42 @@ export const paymentLink = defineOrderMail({
         changed: z.boolean(),
         payAddress: LinkAddress,
     }),
-    subject: ({ order }, shop, locale) =>
-        textIn(locale, 'orders')('details.subject', {
-            number: orderNumber(order.number, locale),
-            shop: shop.name,
-        }),
-    content: ({ changed, order, payAddress }, shop, locale) => ({
-        children: <PayOrder address={payAddress} locale={locale} shop={shop} />,
-        closing: <OrderHelp locale={locale} shop={shop} />,
-        order,
-        text: textIn(
-            locale,
-            'payments',
-        )(changed ? 'link.changed' : 'link.text'),
-        title: textIn(locale, 'orders')('details.title', {
-            number: orderNumber(order.number, locale),
-        }),
-    }),
+    subject: ({ changed, order }, shop, locale) => {
+        const number = orderNumber(order.number, locale);
+
+        return changed
+            ? textIn(locale, 'payments')('link.changedSubject', {
+                  amount: amountText(order.openCents, { locale }),
+                  number,
+                  shop: shop.name,
+              })
+            : textIn(locale, 'orders')('details.subject', {
+                  number,
+                  shop: shop.name,
+              });
+    },
+    content: ({ changed, order, payAddress }, shop, locale) => {
+        const t = textIn(locale, 'payments');
+        const number = orderNumber(order.number, locale);
+
+        return {
+            amount: changed
+                ? {
+                      cents: order.openCents,
+                      label: textIn(locale, 'order')('totals.open'),
+                  }
+                : undefined,
+            children: (
+                <PayOrder address={payAddress} locale={locale} shop={shop} />
+            ),
+            closing: <OrderHelp locale={locale} shop={shop} />,
+            order,
+            text: t(changed ? 'link.changed' : 'link.text'),
+            title: changed
+                ? t('link.changedTitle', { number })
+                : textIn(locale, 'orders')('details.title', { number }),
+        };
+    },
     isStillUseful: whileOrderIs(
         OrderState.WaitingForPayment,
         ...TO_BE_PICKED_UP,
@@ -171,16 +195,20 @@ export const orderUnpaid = defineOrderMail({
 export const orderRefunded = defineOrderMail({
     kind: MessageKind.OrderRefunded,
     label: 'Terugbetaald',
-    values: OrderValues,
+    values: RefundValues,
     subject: ({ order }, shop, locale) =>
         textIn(locale, 'payments')('refunded.subject', {
             number: orderNumber(order.number, locale),
             shop: shop.name,
         }),
-    content: ({ order }, shop, locale) => {
+    content: ({ amountCents, order, refundedEarlierCents }, shop, locale) => {
         const t = textIn(locale, 'payments');
 
         return {
+            amount: {
+                cents: amountCents ?? refundedOf(order),
+                label: textIn(locale, 'order')('facts.refunded'),
+            },
             children: (
                 <RefundedOrder
                     address={order.address}
@@ -190,6 +218,7 @@ export const orderRefunded = defineOrderMail({
             ),
             closing: <OrderHelp locale={locale} shop={shop} />,
             order,
+            refundedEarlierCents,
             text: t('refunded.text'),
             title: t('refunded.title', { number: order.number }),
         };
@@ -200,19 +229,38 @@ export const orderRefunded = defineOrderMail({
 export const orderPartRefunded = defineOrderMail({
     kind: MessageKind.OrderPartRefunded,
     label: 'Gedeeltelijk terugbetaald',
-    values: OrderValues.extend({
+    values: RefundValues.extend({
         amountCents: Cents,
         changed: z.boolean(),
     }),
-    subject: ({ order }, shop, locale) =>
-        textIn(locale, 'payments')('partRefunded.subject', {
+    subject: ({ amountCents, changed, order }, shop, locale) => {
+        const t = textIn(locale, 'payments');
+        const names = {
             number: orderNumber(order.number, locale),
             shop: shop.name,
-        }),
-    content: ({ amountCents, changed, order }, shop, locale) => {
+        };
+
+        return changed
+            ? t('difference.subject', {
+                  ...names,
+                  amount: amountText(amountCents, { locale }),
+              })
+            : t('partRefunded.subject', names);
+    },
+    content: (
+        { amountCents, changed, order, refundedEarlierCents },
+        shop,
+        locale,
+    ) => {
         const t = textIn(locale, 'payments');
 
         return {
+            amount: {
+                cents: amountCents,
+                label: changed
+                    ? t('difference.amount')
+                    : textIn(locale, 'order')('facts.refunded'),
+            },
             children: (
                 <RefundedOrder
                     address={order.address}
@@ -222,12 +270,15 @@ export const orderPartRefunded = defineOrderMail({
             ),
             closing: <OrderHelp locale={locale} shop={shop} />,
             order,
+            refundedEarlierCents,
             text: changed
-                ? t('partRefunded.changed', {
+                ? t('difference.text', {
                       amount: amountText(amountCents, { locale }),
                   })
                 : t('partRefunded.text'),
-            title: t('partRefunded.title', { number: order.number }),
+            title: t(changed ? 'difference.title' : 'partRefunded.title', {
+                number: order.number,
+            }),
         };
     },
     isStillUseful: always,
@@ -260,15 +311,15 @@ export const paymentReturned = defineMessage({
             >
                 <Greeting locale={locale} name={firstName} />
                 <Paragraph>{text}</Paragraph>
-                <Facts
+                <Card
                     locale={locale}
                     rows={[
+                        { label: t('amount'), value: amount },
                         {
                             isLatin: true,
                             label: textIn(locale, 'order')('facts.order'),
                             value: `#${number}`,
                         },
-                        { label: t('amount'), value: amount },
                     ]}
                 />
             </Mail>

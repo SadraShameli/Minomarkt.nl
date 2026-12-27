@@ -164,6 +164,14 @@ export const alertSamples: AlertSamples = {
             day: '2027-01-27',
             mustGoBack: true,
         }),
+        named('Terug van de bank voor een gerecht dat weg is', {
+            ...order,
+            alert: AlertKind.Chargeback,
+            amountCents: 550,
+            day: '2027-01-27',
+            isCancelled: false,
+            mustGoBack: true,
+        }),
     ],
     [AlertKind.OutsideRefund]: [
         named('Terugbetaald bij Mollie', {

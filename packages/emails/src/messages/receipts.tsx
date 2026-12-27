@@ -72,21 +72,23 @@ export const receiptPartRefunded = defineMessage({
     group: MessageGroup.Orders,
     label: 'Kassabon, gedeeltelijk terugbetaald',
     values: ReceiptValues,
-    subject: ({ order }, shop, locale) =>
-        textIn(locale, 'receipts')('partRefunded.subject', {
-            number: order.number,
-            shop: shop.name,
-        }),
+    subject: ({ changed, order }, shop, locale) =>
+        textIn(locale, 'receipts')(
+            changed ? 'difference.subject' : 'partRefunded.subject',
+            { number: order.number, shop: shop.name },
+        ),
     body: (values, shop, locale) => (
         <ReceiptMail
             locale={locale}
             shop={shop}
-            text={textIn(locale, 'receipts')('partRefunded.text', {
-                shop: shop.name,
-            })}
-            title={textIn(locale, 'payments')('partRefunded.title', {
-                number: values.order.number,
-            })}
+            text={textIn(locale, 'receipts')(
+                values.changed ? 'difference.text' : 'partRefunded.text',
+                { shop: shop.name },
+            )}
+            title={textIn(locale, 'payments')(
+                values.changed ? 'difference.title' : 'partRefunded.title',
+                { number: values.order.number },
+            )}
             values={values}
         />
     ),

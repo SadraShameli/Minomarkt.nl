@@ -17,6 +17,7 @@ import {
     movedLines,
     refilling,
     withLostNames,
+    withoutRefill,
 } from '~/workflows/checkout/reopen-cart';
 
 const PICKUP = { day: '2027-01-09', end: '17:15', start: '17:00' };
@@ -123,6 +124,43 @@ describe('a cart that has dishes already', () => {
             shipping_address: { id: 'address_1', phone: '0612345678' },
         });
         expect(notes.discountOrder).toEqual(['EIGEN']);
+    });
+});
+
+describe('an order that could not be closed after the refill', () => {
+    const refill = { answer: 'cart_new', key: 'reopen-order_1' };
+    const added = { answer: 'line_toast', key: 'added-by-another-tab' };
+    const filled = cartWith(
+        [
+            rowOf('soup', 5, { id: 'new_soup', position: 0 }),
+            rowOf('grill', 1, {
+                id: 'new_grill',
+                package: inPackage('copy_1', 'item_1'),
+                position: 1,
+            }),
+            rowOf('toast', 1, { id: 'new_toast', position: 2 }),
+        ],
+        {
+            id: 'cart_new',
+            notes: { ...NEW_NOTES, handledActions: [refill, added] },
+        },
+    );
+
+    it('takes back its own dishes and nothing of another tab', () => {
+        expect(withoutRefill(filled, OLD, 'order_1')).toMatchObject({
+            cartId: 'cart_new',
+            notes: { handledActions: [added] },
+            removedIds: ['new_grill'],
+            rewritten: [{ data: { quantity: 3 }, lineId: 'new_soup' }],
+        });
+    });
+
+    it('takes nothing back that was not put in', () => {
+        expect(withoutRefill(filled, OLD, 'order_2')).toMatchObject({
+            notes: {},
+            removedIds: [],
+            rewritten: [],
+        });
     });
 });
 

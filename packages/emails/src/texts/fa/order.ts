@@ -64,6 +64,7 @@ export const order: Translated<typeof source> = {
         openCash: 'پرداخت هنگام تحویل',
         packageDiscount: 'تخفیف پک غذا',
         refund: 'برگشت پول',
+        refundedEarlier: 'قبلاً برگشت داده شده',
         removed: '{name} (از سفارش حذف شد)',
         total: 'جمع کل',
     },

@@ -64,6 +64,7 @@ export const order: Translated<typeof source> = {
         openCash: 'Do zapłaty przy odbiorze',
         packageDiscount: 'Rabat na zestaw',
         refund: 'Zwrot',
+        refundedEarlier: 'Zwrócono wcześniej',
         removed: '{name} (usunięto z zamówienia)',
         total: 'Razem',
     },

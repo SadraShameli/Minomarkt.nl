@@ -223,6 +223,58 @@ export function Facts({
     );
 }
 
+export function Card({
+    locale = DEFAULT_LOCALE,
+    rows,
+}: InLanguage & { rows: readonly Fact[] }) {
+    return (
+        <table
+            border={0}
+            cellPadding={0}
+            cellSpacing={0}
+            className="mb-3.5"
+            dir={directionOf(locale)}
+            role="presentation"
+            width="100%"
+        >
+            <tbody>
+                <tr>
+                    <td className="phone:px-5 phone:pb-[18px] phone:pt-5 rounded-[24px] bg-primary-200 px-[26px] pt-6 pb-[22px] dark:bg-primary-900">
+                        {rows.map(({ isLatin, label, value }, position) => (
+                            <div
+                                className={position > 0 ? 'pt-[18px]' : 'pt-0'}
+                                key={label}
+                            >
+                                <p
+                                    className={`m-0 mb-1 text-[16px] leading-[1.35] ${ON_CARD}`}
+                                >
+                                    {label}:
+                                </p>
+                                <p
+                                    className={`m-0 leading-[1.25] font-extrabold ${
+                                        position > 0
+                                            ? 'text-[19px]'
+                                            : 'text-[23px]'
+                                    } ${LETTERS}`}
+                                >
+                                    {isLatin ? (
+                                        <LeftToRight
+                                            locale={locale}
+                                            text={value}
+                                        />
+                                    ) : (
+                                        <Lines text={value} />
+                                    )}
+                                </p>
+                            </div>
+                        ))}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    );
+}
+
 export function DishPhoto({
     photo,
     shop,

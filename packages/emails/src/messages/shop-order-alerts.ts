@@ -90,10 +90,14 @@ export const shopPaymentOutside = defineAlertMail({
                 ...frame,
                 button: { ...frame.button, text: 'Bekijken en terugbetalen' },
                 paragraphs: [
-                    `De bank gaf ${amountText(amountCents)} terug aan de winkel voor bestelling #${number}, maar die bestelling is al geannuleerd.`,
+                    values.isCancelled
+                        ? `De bank gaf ${amountText(amountCents)} terug aan de winkel voor bestelling #${number}, maar die bestelling is al geannuleerd.`
+                        : `De bank gaf geld terug aan de winkel voor bestelling #${number}. ${amountText(amountCents)} daarvan is voor een gerecht dat intussen van de bestelling is gehaald.`,
                     'Betaal het bedrag in het dashboard terug aan de klant.',
                 ],
-                title: `Betaal bestelling #${number} terug`,
+                title: values.isCancelled
+                    ? `Betaal bestelling #${number} terug`
+                    : `Betaal ${amountText(amountCents)} van bestelling #${number} terug`,
             };
         }
         const isTakenBack = alert === AlertKind.Chargeback;

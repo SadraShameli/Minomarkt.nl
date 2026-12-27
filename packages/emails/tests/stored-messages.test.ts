@@ -21,6 +21,19 @@ describe('a message that waited from before a change', () => {
         expect(message?.write(values, shop).text).not.toBe('');
     });
 
+    it('says that the customer hears of a payment that was sent back', () => {
+        const sentBack = stored.chats.find(
+            ({ kind }) => kind === AlertKind.PaymentSentBack,
+        );
+        expect(sentBack?.values).not.toHaveProperty('tellsCustomer');
+        expect(
+            CHAT_MESSAGES.find(AlertKind.PaymentSentBack).write(
+                sentBack?.values,
+                shop,
+            ).text,
+        ).toContain('De klant krijgt hierover een e-mail.');
+    });
+
     it('says nothing of money when nothing is open', () => {
         const late = stored.chats.find(
             ({ kind }) => kind === AlertKind.OrderOverdue,

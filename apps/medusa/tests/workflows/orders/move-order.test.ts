@@ -1,4 +1,8 @@
-import { NOTHING_CHARGED_BACK, type OrderedLine } from '@minomarkt/money';
+import {
+    moveAmounts,
+    NOTHING_CHARGED_BACK,
+    type OrderedLine,
+} from '@minomarkt/money';
 import { AmountPart, VatClass } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
@@ -66,6 +70,22 @@ describe('newRates', () => {
             chargedBack: { ...AMOUNTS, coupons: [] },
         };
         expect(newRates([emptied], [], RATES).get('emptied')).toBe(900);
+    });
+
+    it('keeps the percentage of a dish that is gone but still has money', () => {
+        const goods = { ...line('gone'), pieces: 0 };
+        const deposit = { ...goods, part: AmountPart.Deposit, vatRate: 0 };
+        const rates = newRates(
+            [goods, deposit, line('dish')],
+            [{ code: VatClass.Low, line_item_id: 'dish' }],
+            RATES,
+        );
+        expect(Object.fromEntries(rates)).toEqual({ dish: 1000, gone: 900 });
+        const lines = [goods, deposit, line('dish')];
+        const moved = moveAmounts({ lines, newVatRates: rates, rows: [] });
+        expect(moved.lines.map(({ vatRate }) => vatRate)).toEqual([
+            900, 0, 1000,
+        ]);
     });
 
     it('invents no percentage for a line that still has money', () => {

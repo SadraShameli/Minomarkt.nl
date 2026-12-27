@@ -9,6 +9,7 @@ import {
     RefundPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
+import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
 import { throwProblem } from '~/lib/problem';
@@ -121,6 +122,32 @@ export function refundedColumns(
         refunded_net_cents: total(({ netCents }) => netCents),
         refunded_vat_cents: total(({ vatCents }) => vatCents),
     };
+}
+
+export function withoutOpenRefunds(
+    lines: readonly LineRow[],
+    refunds: readonly RefundRow[],
+): LineRow[] {
+    const open = refunds.filter(({ state }) => OPEN_REFUNDS.includes(state));
+    return lines.map((line) => {
+        const asked = refundedColumns(line, open);
+        return {
+            ...line,
+            refunded_amount: line.refunded_amount - asked.refunded_amount,
+            refunded_gross_cents:
+                line.refunded_gross_cents - asked.refunded_gross_cents,
+            refunded_package_cents:
+                line.refunded_package_cents - asked.refunded_package_cents,
+            refunded_coupon_cents:
+                line.refunded_coupon_cents - asked.refunded_coupon_cents,
+            refunded_points_cents:
+                line.refunded_points_cents - asked.refunded_points_cents,
+            refunded_net_cents:
+                line.refunded_net_cents - asked.refunded_net_cents,
+            refunded_vat_cents:
+                line.refunded_vat_cents - asked.refunded_vat_cents,
+        };
+    });
 }
 
 export function areSharesRight(

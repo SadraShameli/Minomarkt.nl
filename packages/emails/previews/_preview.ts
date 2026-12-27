@@ -19,9 +19,14 @@ const SHOP = {
     siteUrl: 'https://winkel.example.test',
 } as const;
 
-export function previewOf(kind: MailOrSmsKind): () => ReactElement {
+export function previewOf(
+    kind: MailOrSmsKind,
+    name?: string,
+): () => ReactElement {
     const message = MESSAGES.find(kind);
-    const [sample] = samples[kind] ?? [];
+    const sample = samples[kind]?.find(
+        (one) => name === undefined || one.name === name,
+    );
     if (message.channel !== MessageChannel.Email || sample === undefined) {
         throw new Error(`${kind} is no mail with a sample.`);
     }

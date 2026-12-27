@@ -179,7 +179,8 @@ describe('a receipt', () => {
             inventOrder([SOUP], {
                 payState: PayState.PartRefunded,
                 refunds: [
-                    back(RefundState.Done, 500),
+                    back(RefundState.Done, 300),
+                    back(RefundState.AtMollie, 200),
                     back(RefundState.Requested, 100),
                 ],
                 removedDishes: [
@@ -200,6 +201,28 @@ describe('a receipt', () => {
         expect(valueOf(rows, 'Terugbetaald')).toBe('€5,00');
         expect(valueOf(rows, 'Totaal na terugbetaling')).toBe('€7,90');
         expect(rowsOf(receipt)).toBe(receipt.total.netCents);
+    });
+
+    it('says that nothing is left when everything went back', () => {
+        const { rows } = connectorData(
+            inventReceipt(
+                inventOrder([SOUP], {
+                    payState: PayState.Refunded,
+                    refunds: [
+                        {
+                            amountCents: 1090,
+                            at: PAPER.madeOn,
+                            id: 'refund-all',
+                            purpose: RefundPurpose.Order,
+                            state: RefundState.AtMollie,
+                            way: RefundWay.Online,
+                        },
+                    ],
+                }),
+            ),
+        );
+        expect(valueOf(rows, 'Terugbetaald')).toBe('€10,90');
+        expect(valueOf(rows, 'Totaal na terugbetaling')).toBe('€0,00');
     });
 
     it('leaves out a VAT number that is not filled in', () => {

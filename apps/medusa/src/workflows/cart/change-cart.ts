@@ -30,6 +30,7 @@ import { LineNotes, NEW_NOTES, type ShopCart } from './read-cart';
 import { changeNotes, readNotes, writeNotes } from './write-notes';
 
 const MOST_REMEMBERED = 50;
+const REFILL = 'reopen-';
 const { keptUntil: _, ...EMPTIED_NOTES } = NEW_NOTES;
 
 const StoredLines = z.array(
@@ -168,11 +169,21 @@ export function addingLines(
     };
 }
 
+export function refillKey(orderId: string): string {
+    return `${REFILL}${orderId}`;
+}
+
+export function isRefill({ key }: HandledAction): boolean {
+    return key.startsWith(REFILL);
+}
+
 export function rememberAction(
     handled: readonly HandledAction[],
     { answer, key }: HandledAction,
 ): HandledAction[] {
-    return [...handled, { answer, key }].slice(-MOST_REMEMBERED);
+    const all = [...handled, { answer, key }];
+    const recent = new Set(all.slice(-MOST_REMEMBERED));
+    return all.filter((action) => recent.has(action) || isRefill(action));
 }
 
 const findEarlierAnswer = createStep(

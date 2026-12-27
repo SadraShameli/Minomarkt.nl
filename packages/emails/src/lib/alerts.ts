@@ -106,6 +106,7 @@ export const ALERT_VALUES = {
         alert: z.literal(AlertKind.Chargeback),
         ...outside,
         mustGoBack: z.boolean(),
+        isCancelled: z.boolean().default(true),
     }),
     [AlertKind.OutsideRefund]: z.object({
         alert: z.literal(AlertKind.OutsideRefund),
@@ -126,7 +127,7 @@ export const ALERT_VALUES = {
         ...aboutOrder,
         amountCents: Cents,
         cause: z.enum(SentBackCause),
-        tellsCustomer: z.boolean().default(false),
+        tellsCustomer: z.boolean().default(true),
     }),
     [AlertKind.PaymentCheck]: z.object({
         alert: z.literal(AlertKind.PaymentCheck),

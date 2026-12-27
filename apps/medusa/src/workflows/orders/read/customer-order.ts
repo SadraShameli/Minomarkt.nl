@@ -16,9 +16,9 @@ import {
     PaymentOutcome,
     PaymentState,
     PayMethod,
-    RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { REFUNDS_GONE_BACK } from '@minomarkt/shared/values/order-steps';
 import {
     ActionResult,
     SettingGroup,
@@ -58,6 +58,7 @@ import { lineAllergens } from '~/workflows/menu/line-allergens';
 import { orderAddresses } from '~/workflows/orders/order-addresses';
 import { readOrderMoney } from '~/workflows/place/read-order-money';
 import { depositOf } from '~/workflows/place/save-line-amounts';
+import { withoutOpenRefunds } from '~/workflows/refunds/refund-shares';
 import {
     OtherWay,
     type WayPaid,
@@ -81,11 +82,6 @@ type LineRow = InferTypeOf<typeof OrderLineAmount>;
 type MollieRow = InferTypeOf<typeof MolliePayment>;
 type RefundRow = InferTypeOf<typeof RefundRecord>;
 type ChargebackRow = InferTypeOf<typeof Chargeback>;
-
-const ACCEPTED: ReadonlySet<RefundState> = new Set([
-    RefundState.AtMollie,
-    RefundState.Done,
-]);
 
 const text = z.string().nullish();
 
@@ -373,7 +369,8 @@ function sentBackOf(
         refunds
             .filter(
                 (refund) =>
-                    ACCEPTED.has(refund.state) && isSentBack(refund, payments),
+                    REFUNDS_GONE_BACK.includes(refund.state) &&
+                    isSentBack(refund, payments),
             )
             .map(({ amount_cents }) => amount_cents),
     );
@@ -485,7 +482,8 @@ export async function readCustomerOrder(
                 }),
         ]);
     const customerId = stored.customer?.has_account ? stored.customer.id : null;
-    const items = joinItems(stored, rows);
+    const shownRows = withoutOpenRefunds(rows, refunds);
+    const items = joinItems(stored, shownRows);
     const [
         booking,
         chargebacks,
@@ -534,7 +532,7 @@ export async function readCustomerOrder(
     const points = customerId === null ? null : pointsOfOrder(entries);
     const removedDishes = removedDishesOf({
         chargebacks,
-        lines: rows,
+        lines: shownRows,
         refunds,
     });
     const amounts = orderAmounts(

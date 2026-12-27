@@ -28,7 +28,7 @@ import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { withCartLock } from '~/lib/locks';
+import { SmallLock, underSmallLock, withCartLock } from '~/lib/locks';
 import { makeOnce } from '~/lib/make-once';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
@@ -48,6 +48,7 @@ import {
     type CartContact,
     changeOf,
     nextPosition,
+    refillKey,
     REFRESH,
 } from '~/workflows/cart/change-cart';
 import {
@@ -179,10 +180,6 @@ export function movedLines(
     });
 }
 
-function refillKey(orderId: string): string {
-    return `reopen-${orderId}`;
-}
-
 const planRefill = createStep(
     'plan-refill',
     async ({ cartId, oldCartId, orderId }: Reopening, { container }) => {
@@ -224,43 +221,107 @@ const refillCart = createWorkflow(
     },
 );
 
-const closeOldOrder = createStep(
-    'close-old-order',
-    async ({ actor, key, orderId }: Reopening, { container }) => {
-        const isClosed = async (): Promise<boolean> =>
-            givesCartBack(await readOrderRecord(container, orderId));
-        if (await isClosed()) {
-            return new StepResponse(undefined);
-        }
-        try {
-            await startCancel(container, {
-                actor,
-                cause: CancelCause.Changed,
-                channel: Channel.Site,
-                key,
-                orderId,
-                reason: '',
-            });
-        } catch (error) {
-            if (!(await isClosed())) {
-                throw error;
-            }
-            if (readProblem(error) === null) {
-                captureError(error);
-            }
-        }
-        return new StepResponse(undefined);
+export function withoutRefill(
+    cart: ShopCart,
+    old: Pick<ShopCart, 'lines'>,
+    orderId: string,
+): CartChange {
+    const { handledActions } = cart.notes;
+    const others = handledActions.filter(
+        ({ key }) => key !== refillKey(orderId),
+    );
+    if (others.length === handledActions.length) {
+        return changeOf(cart.id, { answer: cart.id });
+    }
+    const left = old.lines.flatMap((line) => {
+        const same = cart.lines.find((other) => isSameLine(other, line));
+        return same === undefined
+            ? []
+            : [{ lineId: same.id, pieces: same.pieces - line.pieces }];
+    });
+    return changeOf(cart.id, {
+        answer: cart.id,
+        notes: { handledActions: others },
+        refresh: REFRESH,
+        removedIds: left
+            .filter(({ pieces }) => pieces <= 0)
+            .map(({ lineId }) => lineId),
+        rewritten: left
+            .filter(({ pieces }) => pieces > 0)
+            .map(({ lineId, pieces }) => ({
+                data: { quantity: pieces },
+                lineId,
+            })),
+    });
+}
+
+const planEmptying = createStep(
+    'plan-emptying-refill',
+    async ({ cartId, oldCartId, orderId }: Reopening, { container }) => {
+        const [cart, old] = await Promise.all([
+            readOpenCart(container, cartId),
+            readCart(container, oldCartId),
+        ]);
+        return new StepResponse(withoutRefill(cart, old, orderId));
     },
 );
 
-const reopen = createWorkflow(
-    'reopen-cart',
+const emptyRefill = createWorkflow(
+    'empty-refill',
     (input: WorkflowData<Reopening>) => {
-        const { cartId } = refillCart.runAsStep({ input });
-        closeOldOrder(input);
+        const cartId = withCartLock(input.cartId, () =>
+            answerOnce(
+                transform({ input }, (data) => ({
+                    cartId: data.input.cartId,
+                    key: crypto.randomUUID(),
+                })),
+                () => planEmptying(input),
+            ),
+        );
         return new WorkflowResponse({ cartId });
     },
 );
+
+async function closeOldOrder(
+    scope: MedusaContainer,
+    { actor, key, orderId }: Reopening,
+): Promise<void> {
+    const isClosed = async (): Promise<boolean> =>
+        givesCartBack(await readOrderRecord(scope, orderId));
+    if (await isClosed()) {
+        return;
+    }
+    try {
+        await startCancel(scope, {
+            actor,
+            cause: CancelCause.Changed,
+            channel: Channel.Site,
+            key,
+            orderId,
+            reason: '',
+        });
+    } catch (error) {
+        if (!(await isClosed())) {
+            throw error;
+        }
+        if (readProblem(error) === null) {
+            captureError(error);
+        }
+    }
+}
+
+async function moveDishes(
+    scope: MedusaContainer,
+    reopening: Reopening,
+): Promise<void> {
+    await refillCart(scope).run({ input: reopening });
+    try {
+        await closeOldOrder(scope, reopening);
+    } catch (error) {
+        await emptyRefill(scope).run({ input: reopening }).catch(captureError);
+        throw error;
+    }
+}
 
 async function pointsFor(
     scope: MedusaContainer,
@@ -411,11 +472,15 @@ async function isUsable(
 async function findTarget(
     scope: MedusaContainer,
     { actor, input: { cartId, key } }: AskedToReopen,
+    orderId: string,
 ): Promise<string> {
     if (cartId !== null && (await isUsable(scope, cartId, actor))) {
         return cartId;
     }
-    return startCart(scope, { actor, channel: Channel.Site, key });
+    const start = () =>
+        startCart(scope, { actor, channel: Channel.Site, key });
+    const started = await makeOnce(scope, `cart-for-order:${orderId}`, start);
+    return (await isUsable(scope, started, actor)) ? started : start();
 }
 
 function requireNoCheckByBank({ lastAttempt, state }: OrderView): void {
@@ -504,13 +569,13 @@ async function reopenOnce(
     await requireOrdering(scope, orderId);
     const reopening: Reopening = {
         actor,
-        cartId: await findTarget(scope, request),
+        cartId: await findTarget(scope, request, orderId),
         key: input.key,
         oldCartId: await findCartOfOrder(scope, orderId),
         orderId,
     };
     try {
-        await reopen(scope).run({ input: reopening });
+        await moveDishes(scope, reopening);
     } catch (error) {
         if (await mayReopen(scope, orderId)) {
             throw error;
@@ -527,6 +592,8 @@ export async function reopenCart(
 ): Promise<ChangedOrder> {
     const orderId = await findAskedOrder(scope, request.asked);
     return makeOnce(scope, `reopen-cart:${orderId}:${request.input.key}`, () =>
-        reopenOnce(scope, request, orderId),
+        underSmallLock(scope, SmallLock.reopened(orderId), () =>
+            reopenOnce(scope, request, orderId),
+        ),
     );
 }

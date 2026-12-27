@@ -3,6 +3,11 @@ import type { Translated } from '@minomarkt/shared/translated';
 
 export const receipts: Translated<typeof source> = {
     date: 'Data',
+    difference: {
+        subject:
+            'Potwierdzenie zwrotu różnicy za zamówienie w {shop}, nr {number}',
+        text: 'Twoje zamówienie w {shop} zostało zmienione. To potwierdzenie różnicy, którą Ci zwracamy.',
+    },
     number: 'Numer paragonu',
     open: 'Zobacz paragon',
     partRefunded: {

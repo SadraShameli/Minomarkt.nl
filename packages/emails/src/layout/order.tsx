@@ -14,23 +14,21 @@ import {
     type OrderContent,
     orderContent,
     type PackageRow,
-    type Row,
 } from '../lib/order-content.ts';
 import { orderNumber } from '../lib/order-number.ts';
 import { Edge, paddingAt, sideOf } from '../lib/sides.ts';
 import { textIn } from '../lib/text-in.ts';
 import {
+    Card,
     DishPhoto,
     Facts,
     LETTERS,
     LINE,
-    ON_CARD,
     QUIET,
     Quote,
     TextLink,
     Title,
 } from './blocks.tsx';
-import { LeftToRight, Lines } from './lines.tsx';
 
 const DISH = `text-[18px] leading-[1.25] ${LETTERS} ${LINE}`;
 const CELL = `py-3 align-middle ${DISH}`;
@@ -56,55 +54,6 @@ function Pieces({ children }: { children: ReactNode }) {
 interface InShop {
     locale: Locale;
     shop: ShopDetails;
-}
-
-function Card({ locale, rows }: { locale: Locale; rows: readonly Row[] }) {
-    return (
-        <table
-            border={0}
-            cellPadding={0}
-            cellSpacing={0}
-            className="mb-3.5"
-            dir={directionOf(locale)}
-            role="presentation"
-            width="100%"
-        >
-            <tbody>
-                <tr>
-                    <td className="phone:px-5 phone:pb-[18px] phone:pt-5 rounded-[24px] bg-primary-200 px-[26px] pt-6 pb-[22px] dark:bg-primary-900">
-                        {rows.map(({ isLatin, label, value }, position) => (
-                            <div
-                                className={position > 0 ? 'pt-[18px]' : 'pt-0'}
-                                key={label}
-                            >
-                                <p
-                                    className={`m-0 mb-1 text-[16px] leading-[1.35] ${ON_CARD}`}
-                                >
-                                    {label}:
-                                </p>
-                                <p
-                                    className={`m-0 leading-[1.25] font-extrabold ${
-                                        position > 0
-                                            ? 'text-[19px]'
-                                            : 'text-[23px]'
-                                    } ${LETTERS}`}
-                                >
-                                    {isLatin ? (
-                                        <LeftToRight
-                                            locale={locale}
-                                            text={value}
-                                        />
-                                    ) : (
-                                        <Lines text={value} />
-                                    )}
-                                </p>
-                            </div>
-                        ))}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    );
 }
 
 function DishCells({ dish, locale, shop }: InShop & { dish: DishRow }) {
@@ -336,14 +285,16 @@ function Totals({
 export function Order({
     locale = DEFAULT_LOCALE,
     order,
+    refundedEarlierCents,
     shop,
 }: {
     locale?: Locale;
     order: MailOrder;
+    refundedEarlierCents?: number | undefined;
     shop: ShopDetails;
 }) {
     const t = textIn(locale, 'order');
-    const content = orderContent(order, shop, locale);
+    const content = orderContent(order, shop, locale, refundedEarlierCents);
 
     return (
         <>

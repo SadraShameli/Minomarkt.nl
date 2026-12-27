@@ -63,6 +63,7 @@ export const order: Translated<typeof source> = {
         openCash: 'Teslim alırken ödenecek',
         packageDiscount: 'Menü indirimi',
         refund: 'İade',
+        refundedEarlier: 'Daha önce iade edilen',
         removed: '{name} (siparişten çıkarıldı)',
         total: 'Toplam',
     },

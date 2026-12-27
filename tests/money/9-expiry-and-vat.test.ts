@@ -6,6 +6,8 @@ import { COUPONS_MODULE } from '@minomarkt/medusa/src/modules/coupons/index';
 import type { CouponsService } from '@minomarkt/medusa/src/modules/coupons/service';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
@@ -17,6 +19,8 @@ import {
     previewEnteredOrder,
 } from '@minomarkt/medusa/src/workflows/orders/enter-order';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
+import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
+import { readLines } from '@minomarkt/medusa/src/workflows/place/save-line-amounts';
 import {
     readFreePieces,
     readStockItems,
@@ -57,6 +61,8 @@ import {
 } from './watch.ts';
 
 const DISH_CENTS = 1950;
+const DISH_VAT_CENTS = 177;
+const BANK_CENTS = 1000;
 const POINT_CENTS = 5;
 const SPENT = 50;
 const HOLD_IS_OVER = 16;
@@ -544,6 +550,54 @@ describe('a new VAT rate', () => {
             [lastOldDay]: 0,
             [newDay]: DISH_CENTS,
         });
+    });
+
+    it('counts for money that a bank gives back after a move', async () => {
+        const { orderId } = await shop.paidOrder({
+            dishes: dishes(),
+            pickup: timeOn(lastOldDay),
+        });
+        checked.push(orderId);
+        await waitFor(
+            'The received order',
+            () => shop.readState(orderId),
+            (state) => state === OrderState.Received,
+        );
+        const { id, mollie_id: mollieId } = await shop.newestPayment(orderId);
+        await shop.mollie.chargeBack(mollieId, BANK_CENTS);
+        await syncPayments(shop.scope);
+        await moveOrder(shop.scope).run({
+            input: {
+                ...askedBy(owner),
+                orderId,
+                otherPreorderDay: false,
+                overTheLimit: false,
+                pickup: timeOn(newDay),
+            },
+        });
+        const [chargeback] = await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .listChargebacks({ mollie_payment_id: id });
+        await shop.mollie.reverseChargeback(
+            mollieId,
+            chargeback?.mollie_id ?? '',
+        );
+        for (let turn = 0; turn < 2; turn += 1) {
+            await syncPayments(shop.scope);
+            const sums = sumPerRate(await shop.readLedger(orderId)).filter(
+                ({ netCents, vatCents }) => netCents !== 0 || vatCents !== 0,
+            );
+            expect(sums).toMatchObject([
+                {
+                    netCents: DISH_CENTS,
+                    vatCents: DISH_VAT_CENTS,
+                    vatRate: NEW_RATE,
+                },
+            ]);
+            expect(await readLines(shop.scope, orderId)).toMatchObject([
+                { vatCents: DISH_VAT_CENTS, vatRate: NEW_RATE },
+            ]);
+        }
     });
 
     it('scenario 45: counts for a cart from before it', async () => {

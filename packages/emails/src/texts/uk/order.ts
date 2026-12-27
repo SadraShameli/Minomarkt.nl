@@ -64,6 +64,7 @@ export const order: Translated<typeof source> = {
         openCash: 'Сплатити при отриманні',
         packageDiscount: 'Знижка на набір',
         refund: 'Повернення',
+        refundedEarlier: 'Повернено раніше',
         removed: '{name} (прибрано із замовлення)',
         total: 'Разом',
     },

@@ -9,7 +9,7 @@ import {
     PART_REFUNDED_LINES,
     PLAIN_LINES,
 } from '@minomarkt/emails/samples/orders';
-import { LOCALES } from '@minomarkt/shared/values/locale';
+import { DEFAULT_LOCALE, LOCALES } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, PayState, WayToPay } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
@@ -132,6 +132,20 @@ describe('the order in a mail', () => {
             details: '(inclusief €0,74 BTW 9%)',
             value: '€9,00',
         });
+    });
+
+    it('keeps an earlier refund apart from the one the mail is about', () => {
+        const [dish] = PLAIN_LINES;
+        if (dish === undefined) {
+            throw new Error('There is no dish');
+        }
+        const refunded = { ...dish.refunded, netCents: 800 };
+        const order = inventOrder({ lines: [{ ...dish, refunded }] });
+        const { facts, totals } = orderContent(order, shop, DEFAULT_LOCALE, 500);
+        expect(valueOf(facts, 'Terugbetaald bedrag')).toBeUndefined();
+        expect(valueOf(totals, 'Eerder terugbetaald')).toBe('-€5,00');
+        expect(valueOf(totals, 'Terugbetalen')).toBe('-€3,00');
+        expect(valueOf(totals, 'Totaal')).toBe('€15,00');
     });
 
     it('shows a separate deposit in the totals', () => {

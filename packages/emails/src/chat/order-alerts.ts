@@ -102,15 +102,19 @@ export const orderAlerts: readonly ChatMessage[] = [
     }),
     defineAlert(AlertKind.Chargeback, {
         label: 'Betaling teruggehaald',
-        tell: ({ amountCents, day, mustGoBack, number }) =>
+        tell: ({ amountCents, day, isCancelled, mustGoBack, number }) =>
             mustGoBack
                 ? {
                       links: [toOrder(number)],
                       paragraphs: [
-                          `Op ${dayText(day)} gaf de bank ${amountText(amountCents)} terug aan de winkel, maar de bestelling is al geannuleerd.`,
+                          isCancelled
+                              ? `Op ${dayText(day)} gaf de bank ${amountText(amountCents)} terug aan de winkel, maar de bestelling is al geannuleerd.`
+                              : `Op ${dayText(day)} gaf de bank geld terug aan de winkel. ${amountText(amountCents)} daarvan is voor een gerecht dat intussen van de bestelling is gehaald.`,
                           'De eigenaar kan het bedrag in het dashboard terugbetalen aan de klant.',
                       ],
-                      title: `Betaal bestelling #${number} terug`,
+                      title: isCancelled
+                          ? `Betaal bestelling #${number} terug`
+                          : `Betaal ${amountText(amountCents)} van bestelling #${number} terug`,
                   }
                 : {
                       links: [toOrder(number)],
