@@ -96,6 +96,12 @@ export function PairDrawer({
         }
     }
 
+    function keepKey(event: Event): void {
+        if (paired !== null) {
+            event.preventDefault();
+        }
+    }
+
     function change(opens: boolean): void {
         setIsOpen(opens);
         if (!opens) {
@@ -110,7 +116,11 @@ export function PairDrawer({
                     {t('pair.title')}
                 </Button>
             </Drawer.Trigger>
-            <Drawer.Content aria-describedby={undefined}>
+            <Drawer.Content
+                aria-describedby={undefined}
+                onEscapeKeyDown={keepKey}
+                onInteractOutside={keepKey}
+            >
                 <Drawer.Header>
                     <Drawer.Title>{t('pair.title')}</Drawer.Title>
                 </Drawer.Header>
