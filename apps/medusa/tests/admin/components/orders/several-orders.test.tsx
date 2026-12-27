@@ -61,7 +61,7 @@ describe('several orders that are cancelled', () => {
         expect(readBody(callOf(ask, 0)[1])).toMatchObject({
             orders: [{ orderId: 'order_1' }, { orderId: 'order_2' }],
         });
-        expect(screen.getByText('several.toCall')).toBeTruthy();
+        expect(screen.getByText('several.toCall:')).toBeTruthy();
         expect(scrollIntoView).toHaveBeenCalledOnce();
         expect(screen.getByText('Noor Voorbeeld')).toBeTruthy();
         expect(
@@ -71,11 +71,11 @@ describe('several orders that are cancelled', () => {
         ).toBe('tel:0612345678');
         expect(screen.queryByText(/#1043/)).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'several.close' }));
-        expect(screen.queryByText('several.toCall')).toBeNull();
+        expect(screen.queryByText('several.toCall:')).toBeNull();
     });
 
     it('says nothing about calling when everybody gets a message', async () => {
         await cancel([cancelled('1042', null), cancelled('1043', null)]);
-        expect(screen.queryByText('several.toCall')).toBeNull();
+        expect(screen.queryByText('several.toCall:')).toBeNull();
     });
 });
