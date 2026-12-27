@@ -60,7 +60,7 @@ here() { docker exec -i "$(docker ps --quiet --filter name=minomarkt-data-move-e
 4. The times "at most" and "ready by" stop the evening, not the wish to finish.
 5. Write down of every step when it started, when it ended and what was seen, in `reports/evening.md` inside the encrypted place.
 6. A script is repaired in `PRIVATE`, never in `MOVE`. Then `bash "$PRIVATE/real.sh" open` brings it into the open place; it leaves data, decisions and results there alone.
-7. **After step 10 is green, never start `write/run.ts` or `rehearse.ts` again in `MOVE`.** Both begin by deleting `write/out/numbers.json`, which says which old record became which new one. The way back needs it until day 8.
+7. **After step 10 is green, never start `write/run.ts` or `rehearse.ts` again in `MOVE`.** Both begin by deleting `write/out/numbers.json`, which says which old record became which new one. The way back needs it until day 8. Step 13 keeps it apart with `bun back/run.ts keep`. From then on `write/run.ts` refuses by itself, but **`rehearse.ts` and `export/run.ts` do not**: they first replace the exports of the evening, from which the kept copy of day 8 is made.
 8. On a real copy a script prints only counts, steps and its own sentences. Everything else stands in `reports/logs/`, inside the encrypted place. Read it there, and never put a line of it in a message or a chat.
 9. **From step 8 until step 10 has loaded the new server: never stop Docker, never restart this computer.** The databases of the copy stand in its memory. `bun write/databases.ts save` keeps them in between, inside the place.
 
@@ -85,7 +85,7 @@ bash real.sh fetch
 - **On the way** everything goes through SSH. **Here** it stands in one encrypted image (AES-256) that only this account can open; its key is in the keychain and in no file. It is left out of Time Machine and of the search of this computer. The databases of the move run only on `127.0.0.1`.
 - **The loader** `bun copy/shop.ts load` puts the copy in a database of its own, with the keys of the old shop, and stops when a locked key does not open. In that copy no mail, no call to the outside and no job can start: the program runs in a sandbox that reaches this computer only. The one exception is the question to Mollie, only reading, and only with `MOVE_ASK_MOLLIE=1`.
 - **After work** `bash "$PRIVATE/real.sh" close`. It keeps the databases inside the place, removes them from Docker and locks the image. After `open`: `bun copy/shop.ts load`, `bun write/databases.ts up` and `bun write/databases.ts back`.
-- **After use** `bash "$PRIVATE/real.sh" throw-away`: the image, its key, the databases and their volumes, in one command. It ends with "Nothing is left". After the early run and after each rehearsal, as soon as the report is read; the copy of the evening when the switch is final, on day 8, and never later.
+- **After use** `bash "$PRIVATE/real.sh" throw-away`: the image, its key, the databases and their volumes, in one command. It ends with "Nothing is left". After the early run and after each rehearsal, as soon as the report is read; the copy of the evening on day 8, **only after the kept copy was made, locked and opened by the owner** (see "Day 8"), and never later.
 - `bash "$PRIVATE/real.sh" look` says what still exists.
 
 **One command from copy to comparison**, with the time of each step. The early run and both rehearsals use it whole, and the evening too:
@@ -119,10 +119,10 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | All photos of the old shop were moved once: `write/photos` is filled, and stands on the photo disk of the new server. Never empty `write/photos` | A run copies only new ones | Lead |
 | Prices of the last 30 days are kept: from the backups (`fetch older`) and each day from the pages (`prices.ts`) | The oldest in `copy/older-real` is more than 30 days old, or `write/decisions.json` says why not | Lead |
 | **The new server has room**, because it also runs other projects of the owner: 10 GB of memory, room for a build beside it, and 20 GB of disk that are free. The place `test` is stopped before `live` starts | `ssh -n "$NEW" 'free -g; df -h /'`. Cleaning that disk is the owner's word, because it touches the other projects | Lead; **OWNER** for cleaning |
-| **The Compose service of the live shop stands in Dokploy**, by "Setting up a place" of running.md, steps 1 to 6: `BRANCH`, the field "Command", all settings also in the owner's store, "Isolated Deployments" on and **"Auto Deploy" off** | "Deploy" in the mode `test` with `COMMIT` is green | Lead |
+| **The Compose service of the live shop stands in Dokploy**, by "Setting up a place" of running.md, steps 1 to 6: `BRANCH`, the field "Command", all settings also in the owner's store, "Isolated Deployments" on and **"Auto Deploy" off**. It is done before the early run, because its first deploy ends red at `web` until data is in: see "The first data of the new server" below | The second "Deploy", in the mode `test` and with data, is green. After the last rehearsal the same with `COMMIT` | Lead |
 | **Certificates for `www` too**: the shop's address, `www` in front of it, the staff address and the second domain | Each is seen on the new server, with P30-T029 | Lead |
 | The day before: a whole new copy, `bash real.sh fetch`, and a green `bun rehearse.ts` on it. So on the evening only the database, new photos and small changes have to come | `GREEN`, and the time of each step is written down | Lead, on the owner's yes for that copy |
-| **The two scripts that could open the old shop refuse it**: the versions of `COMMIT` stand on `release` and on the old server. See "The small pull request" below | Both files on the server name "closed for the move" | Lead; **OWNER** says yes to the merge |
+| **A small pull request to `release`, some days before**: it brings `go-back.sh` and `restore-database.sh` of `COMMIT` to the old server, which refuse while the shop is closed for the move. It is a real deploy of the old shop. See "The small pull request" below | Both files on the server name "closed for the move" | Lead; **OWNER** says yes to the merge and its hour |
 | **Traefik on the new server is 3.3.6 or newer.** Since that version it cleans `/../` and double slashes out of an address before it chooses a program; an older one can be led past the closed paths of the staff address | `ssh -n "$NEW" 'docker exec dokploy-traefik traefik version'` | Lead |
 | **Dokploy's copies work on the live place itself**: started by hand once, for both databases and the photos | Tabs "Backups" and "Volume Backups": each last run is good, and the files are there | Lead |
 | Dokploy's notifications to Telegram are on, as in running.md | A copy that was started by hand gives a message | **OWNER**, once |
@@ -132,6 +132,26 @@ All of "Before the evening" in switch-plan.md is done. In particular these, beca
 | The owner is signed in at Google Merchant Center, GitHub and the staff address in the browser that is used on the evening | Each page opens without a password | **OWNER**, once, before the evening |
 | **Google goes over without the owner.** Export 01 has to read today's connection inside the old shop, and writer 01 has to lock it again with the new `SETTINGS_KEY`; both are private and were not looked at when this was written. See "The connection with Google" below | "Status" in the prepared shop shows all four permissions as working | Lead |
 | The hour that visitors read (`OPENS`) is chosen. Planned opening is 09:45, and 11:15 is the latest of the plan, so best not earlier than 11:15 | In writing | **OWNER** |
+
+### The first data of the new server
+
+Once, after the early run of the move is green on this computer. The order is the one of "Setting up a place" in running.md:
+
+1. "Deploy". It makes empty databases with their tables and **ends red at `web`**, because an empty shop has no home page. No address works yet, also not the staff address. That is right.
+2. "Stop" at `web`, `worker`, `medusa` and `render` under "Containers". `database` and `redis` stay on.
+3. The empty databases go. **Only here, and only when both are empty**, so look first: `ask medusa <<<'SELECT count(*) FROM "order"'` says `0`.
+
+   ```bash
+   inside database 'psql --username=shop --dbname=postgres --set=ON_ERROR_STOP=1' <<'SQL'
+   DROP DATABASE medusa;
+   DROP DATABASE payload;
+   SQL
+   ```
+
+4. The result of the run goes in with the commands of step 10, from `CREATE DATABASE` up to and including the comparison of the rows and photos.
+5. "Deploy" again. Now it is green, and Dokploy joins its proxy to the shop: `https://$STAFF/app` opens. This is the first prepared shop.
+
+Every later run finds a prepared shop. Then steps 8 to 13 count as they stand, with one "Deploy", which must be green.
 
 ### The connection with Google
 
@@ -203,7 +223,13 @@ rsync -a close-old.sh open-old.sh closed-page.php pause.php fingerprint.php "$OL
 
 Read how the server's list of jobs starts WP-CLI (`ssh -n "$OLD" 'crontab -l'`, or the hosting's panel). Closing waits for every command that starts `wp`, a versioned `wp-cli` or `wp-cron.php`. When another program stands there, step 4 gets `JOB_PROGRAM='<a part of that command>'` in front of `bash`.
 
-- **Good:** every merge in that list stands in `emergency-changes.md` with where it was taken over, or changed only the paths of the new shop. `BRANCH` stands on `COMMIT`. No deploy runs, and "Auto Deploy" is off in Dokploy. Both disks have room for twice the databases. Dokploy's last copies of both databases and the photos are good. The page "Status" of the prepared shop asks for nothing. Everybody who is needed answers.
+Then the scripts of the way back look whether they could work there. This changes nothing on the server:
+
+```bash
+cd "$MOVE" && bun back/run.ts probe --server
+```
+
+- **Good:** no line of that look says `OPEN`. Every merge in that list stands in `emergency-changes.md` with where it was taken over, or changed only the paths of the new shop. `BRANCH` stands on `COMMIT`. No deploy runs, and "Auto Deploy" is off in Dokploy. Both disks have room for twice the databases. Dokploy's last copies of both databases and the photos are good. The page "Status" of the prepared shop asks for nothing. Everybody who is needed answers.
 - **OWNER says "go"**, in writing, and whether step 11 and 15 may go on without waking them when everything is green.
 - **When it fails:** another evening. Nothing has changed.
 
@@ -396,13 +422,12 @@ Planned 00:10 | at most 50 min: 30 to compare, 20 to load | ready by 07:25, gree
 
 The command of step 9 goes on with the comparison by itself.
 
-- **Good:** the last line is `GREEN in <minutes>`: all counts, and of every order total, VAT per rate, discount and refunds, are equal to the cent. `reports/vat-per-quarter.json` has two equal numbers per quarter. `WAITS` findings 7 to 12: read once more when their repairs are in.
+- **Good:** the last line is `GREEN in <minutes>`: all counts, and of every order total, VAT per rate, discount and refunds, are equal to the cent. `reports/vat-per-quarter.json` has two equal numbers per quarter. `WAITS` findings 7 to 12: their repairs are written and not proven yet.
 - **When it fails:** `reports/comparison.json` names each record by its old number. Repair as in step 9 and give its command again. One more turn takes at most 135 minutes, without the time to repair. Red at 07:05: way back 1.
 
 At once after `GREEN`, keep what the way back and staff need:
 
 ```bash
-cp write/out/numbers.json evening/out/numbers-of-the-switch.json
 bun -e 'const { data } = await Bun.file("export/out/unpaid.json").json(); for (const order of Object.keys(data.paid)) console.log(order)' > evening/out/paid-at-mollie.txt
 wc -l evening/out/paid-at-mollie.txt
 ```
@@ -491,6 +516,13 @@ ssh -n "$NEW" "docker ps --filter label=com.docker.compose.project=$APP --format
 ```
 
 - **Good:** the deploy is green; the first answer is `COMMIT`; near the end of its log `look` says of `render`, `medusa`, `web` and `worker` that each is good; six containers are healthy. Then start the hourly copies of `medusa` and `payload` under "Backups" by hand: both are good, so tonight's data stands outside the server.
+- **Right after "good"**, keep the numbers of the move until day 8:
+
+  ```bash
+  cd "$MOVE" && bun back/run.ts keep
+  ```
+
+  "Something is kept already" is only right when this step is done a second time on the same evening.
 - **"Medusa made no publishable key":** look whether step 10 loaded `medusa` on the server (`ask medusa <<<"SELECT count(*) FROM api_key WHERE type = 'publishable'"`), and try again.
 - **The build stops, or the server is slow:** `ssh -n "$NEW" 'free -g; df -h /'`. Nothing of the shop runs yet, so press "Deploy" again when there is room.
 - **When it fails:** the programs that started stay on. Nobody sees them, ordering is off and the jobs are stopped. Read the step that the log names, repair a setting, and "Deploy" **once** more. Still wrong: way back 1.
@@ -600,7 +632,7 @@ On a phone without Wi-Fi and on a computer, each time in a new private window. T
 | 1 | Home page and menu | Photos, prices and "weer open op" are there |
 | 2 | A dish with choices, and a package | Price changes with the choices. Allergens are there |
 | 3 | Cart and checkout | It says that ordering is off, and until when. Nothing can be paid |
-| 4 | **OWNER** or staff sign in to an own customer account with the old password | Old orders and the balance of points are there. `WAITS` finding 11: somebody who works here and also orders has no customer account in the new shop yet, so take an account of somebody who is no staff |
+| 4 | **OWNER** or staff sign in to an own customer account with the old password | Old orders and the balance of points are there. Take also one of somebody who works here and orders as a customer: orders and points come along for them too. `WAITS` finding 11, written and not proven |
 | 5 | A sign-in with Google | The same account |
 | 6 | Old addresses: a dish, a category, an article, a printed QR code, and an order link from an old mail | The page itself or one redirect |
 | 7 | `robots.txt`, `sitemap.xml` and the second domain | The sitemap has only addresses of the shop; the second domain leads to it |
@@ -744,6 +776,8 @@ inside redis 'redis-cli flushall'
 
 Press "Deploy", in the mode `test`; the four programs were stopped in part 1. It gives the prepared database the same key again and starts all programs.
 
+From step 13 on the numbers of this evening were kept, and the next move refuses while they are there. So **after this part, and never before it**: `rm -r "$MOVE/back/out/kept"`. The next evening makes and keeps its own.
+
 **The old shop does not open.** `open-old.sh` opens it also when both kept pages are gone, because it knows `0-pause.php` of the move by its text. It refuses only when something else closed the shop, or when a deploy, backup or restore still works. By hand, when the script itself cannot run: look that `wp-content/mu-plugins/0-pause.php` says "closed for the move"; remove `.maintenance` in the folder of the site; remove `0-pause.php`. Then go on at 3. **After way back 2 or 3** its last line can say that the home page answers something else than 200, because the server may still find the new shop at the address: look with a browser.
 
 ### 2. After that, before ordering opened
@@ -758,9 +792,18 @@ From step 16 up to step 21 | at most 30 min | measured: –
 | 4 | Telegram: `old mino chat webhook sync --user="$OLD_USER" --confirm`, then `old mino chat commands sync --user="$OLD_USER" --confirm` | `old mino chat webhook status` is good, and **OWNER** gets an answer to a command |
 | 5 | Merchant Center: connect the old plugin again, in the dashboard of the old shop. **OWNER** signs in at Google when it asks | The dishes stand there once |
 | 6 | `old mino algolia reindex` and `old mino google menu sync` | Search finds a dish |
-| 7 | The same day, while the old shop is open: what visitors left in the new shop goes to the old one, **erasings first** | `WAITS` P30-T023, see below |
+| 7 | The same day, while the old shop is open: what visitors left in the new shop goes to the old one, **erasings first** | Green, see below |
 
-**Part 7.** `medusa` of the new shop is off, but its databases are there. The commands are those of "Reading the new shop" below, with `BACK_MODE=visitors` in front of `bun back/run.ts`: requests, signups and stops, new accounts, changed details, reviews and erasings, without orders. `WAITS` finding 15: how it reaches the open old shop. Until then it writes only to the copy on this computer.
+**Part 7.** `medusa` of the new shop is off, but its databases are there: requests, signups and stops, new accounts, changed details, reviews and erasings go over, without orders. First "Reading the new shop" below. Then:
+
+```bash
+BACK_MODE=visitors bun back/run.ts write --server
+BACK_MODE=visitors bun back/run.ts compare --server
+```
+
+- **Good:** "Written into the old server, mode visitors", and then `GREEN`. The old shop stays open meanwhile, and was saved first as `$OLD_MOVE/before-way-back-<time>.sql.gz`.
+- **OWNER says yes to the mails** with a link for a new password. Then `BACK_MODE=visitors bun back/run.ts passwords --server`. When it says "still to send", start it again the next day.
+- **When it fails:** `back/out/server.log` holds what the old server said. Start the same command again: nothing stands twice.
 
 ### 3. After ordering opened, for 7 days
 
@@ -768,42 +811,38 @@ At most 2 hours with ordering closed | measured: – | numbers and times as in s
 
 | # | At most | Do | Good when |
 | --- | --- | --- | --- |
-| 1 | 10 min | "Reading the new shop" below, up to and including `back/read.ts`: it lists what does not come along (texts, photos, packages, choice groups, settings). **OWNER** reads it and says "go back". Then **OWNER** or the lead: "Bestellen stoppen", with the hour of opening | A new phone cannot order |
-| 2 | 15 min | `sync-payments` as in step 19. Then "Alle taken stoppen" on. Start both hourly copies under "Backups" in Dokploy by hand | No payment is open, or it stands in the list. The copy is new |
-| 3 | 40 min | Look that the old shop is still closed: `curl --silent --output /dev/null --write-out '%{http_code}' --resolve "$SITE:443:$OLD_IP" "https://$SITE/"` gives `503`. **Never `look.ts` here**: the address leads to the new shop. "Reading the new shop" once more, now that nothing changes any more, and a trial on a fresh copy of the old shop. Then the same on the old server: `WAITS` finding 15. **First every finished erasing**, then orders, payments, refunds, points, coupon use, refusals, requests, customers, prices, offers, availability, days and hours, signups and reviews | The report: read, written, skipped with the reason. No mail left |
-| 4 | 15 min | `WAITS` finding 15: the comparison, the other way | Green |
+| 1 | 10 min | "Reading the new shop" below, then `bun back/run.ts list`. It makes `back/out/list-for-owner.md`: what does not come along (texts, photos, packages, choice groups, settings). **OWNER** reads it and says "go back". Then **OWNER** or the lead: "Bestellen stoppen", with the hour of opening | The command ends with "No refund waits at Mollie". It stops and names the order while a refund waits: look again after some minutes, and only then "go back". A new phone cannot order |
+| 2 | 15 min | `sync-payments` as in step 19. Then "Alle taken stoppen" on. Start both hourly copies under "Backups" in Dokploy by hand. Go through every line `OPEN payment` of part 1. "Paid, but it belongs to nothing" is money that somebody gives back by hand in Mollie's screens | No payment is open, or it stands in the list. The copy is new |
+| 3 | 40 min | Look that the old shop is still closed: `curl --silent --output /dev/null --write-out '%{http_code}' --resolve "$SITE:443:$OLD_IP" "https://$SITE/"` gives `503`. **Never `look.ts` here**: the address leads to the new shop. "Reading the new shop" once more, because ordering is closed now. Then `bun back/run.ts write --server`. It saves the old shop first, as `$OLD_MOVE/before-way-back-<time>.sql.gz`, and refuses when that shop is open or a refund still waits. **First every finished erasing**, then orders, payments, refunds, points, coupon use, refusals, requests, customers, prices, offers, availability, days and hours, signups and reviews. Cut off halfway: start it again, nothing stands twice | "Written into the old server, mode all". The report `back/out/report.json`: read, written, skipped with the reason. No mail left |
+| 4 | 15 min | `bun back/run.ts compare --server` | It ends with `GREEN` |
 | 5 | 20 min | Way back 2, parts 1, 4 and 5. "Auto Deploy" off in Dokploy. `SHOP_MODE` to `test`, and "Stop" at the four programs under "Containers". The printers follow the address | The list "Only one shop acts" |
-| 6 | 20 min | Way back 1, parts 2 to 6. Customers with a new password get a link to set it again (`WAITS` finding 15) | A real order goes the whole way: board, Telegram, paper |
+| 6 | 20 min | Way back 1, parts 2 to 6. After the opening, customers with a new password get a link to set it again: **OWNER says yes to these mails**, then `bun back/run.ts passwords --server`. When it says "still to send", start it again the next day: 50 a day, because the mailbox takes 100 | A real order goes the whole way: board, Telegram, paper |
 
-**Reading the new shop.** From the databases on the new server to a copy on this computer. `write/out/numbers.json` must be the one of the evening:
+**Reading the new shop.** From the databases on the new server to databases of their own on this computer. It changes nothing in either shop:
 
 ```bash
 bash "$PRIVATE/real.sh" open
 cd "$MOVE"
 move_settings
-cmp write/out/numbers.json evening/out/numbers-of-the-switch.json && echo 'SAME NUMBERS'
 bun write/databases.ts up
 for name in medusa payload; do
-    inside database "pg_dump --username=shop --format=custom $name" > "evening/out/back-$name.dump"
-    here psql --username=postgres --set=ON_ERROR_STOP=1 --command="DROP DATABASE IF EXISTS back_$name WITH (FORCE)" --command="CREATE DATABASE back_$name OWNER $name"
-    here pg_restore --username=postgres --role="$name" --no-owner --no-acl --dbname="back_$name" --exit-on-error < "evening/out/back-$name.dump"
+    inside database "pg_dump --username=shop --format=custom $name" > "back/out/$name.dump"
 done
-export BACK_MEDUSA_DATABASE_URL="$(sed -n 's/^MEDUSA_DATABASE_URL=//p' write/.env-evening | sed 's/move_medusa$/back_medusa/')"
-export BACK_PAYLOAD_DATABASE_URL="$(sed -n 's/^PAYLOAD_DATABASE_URL=//p' write/.env-evening | sed 's/move_payload$/back_payload/')"
-bun back/read.ts > evening/out/back-read.log 2>&1; tail -n 1 evening/out/back-read.log
-jq '.left | map_values(length)' back/out/new-shop.json
+bun back/run.ts load
 ```
 
-The names themselves stand under `left` in that file. Not `SAME NUMBERS`: put `numbers-of-the-switch.json` back in its place first. The trial on a copy of the old shop, which writes nothing on its server:
+- **Good:** "The newest state of the new shop is loaded".
+- "Nothing was kept of the move": `keep` of step 13 was forgotten. Do it now, when `write/out/numbers.json` is still that of the evening.
+- On the server everything belongs to the database user `shop`. `load` restores without owners, as step 8 does. A real dump of that user comes first in the rehearsal, so look at this step there.
+
+**Every one of the seven days** the way back is tried on the copy of the old shop, which stands on this computer since the evening. Nothing goes to the old server, and its copy is not fetched again, because that shop has not changed since step 5:
 
 ```bash
-bash real.sh fetch database
 bun copy/shop.ts load > evening/out/load.log 2>&1; tail -n 1 evening/out/load.log
-bun back/run.ts > evening/out/back-run.log 2>&1 && echo WRITTEN
-jq 'keys' back/out/report.json
+bun back/run.ts write && bun back/run.ts compare
 ```
 
-`WAITS` findings 13, 14 and 16: until those repairs a run that stops halfway may not be started again on the same copy (load it again first), and a refund that Mollie did not accept yet would come back as paid.
+It starts with "Reading the new shop" and ends with `GREEN`. Without `--server` both commands work only in the copy.
 
 When the old deploy is used after step 24, its button builds what stands on `release`: the theme is still there, so it stays usable until day 8.
 
@@ -811,7 +850,7 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 
 | Step | What |
 | --- | --- |
-| Before | Switch Dokploy's notifications to Telegram on; yes to every copy of the live shop, and to the small pull request with its hour; sign in at Merchant Center, GitHub and the staff address in the browser of the evening; tell staff; choose the hour that visitors read |
+| Before | Switch Dokploy's notifications to Telegram on; yes to every copy of the live shop; yes to the small pull request to `release` and its hour, some days before; sign in at Merchant Center, GitHub and the staff address in the browser of the evening; tell staff; choose the hour that visitors read |
 | 1 | "Go", and whether 11 and 15 may go on by themselves when all is green |
 | 2 | Yes to the merge that takes the start by a push away |
 | 3 | Say that the evening report arrived |
@@ -827,17 +866,25 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 | 22 | Jobs on, ordering on |
 | 23 | Decide when the first order does not arrive; staff send the confirmations that were never sent |
 | 24 | Yes to the merge into `release` |
-| Way back | Every one of the three, its DNS change, its merge, and connecting Merchant Center again |
+| Way back | Every one of the three, its DNS change, its merge, the list of what does not come along, the mails for a new password, and connecting Merchant Center again |
+| Day 8 | Choose the passphrase of the kept copy, put it at both places, and open an old order from each; then yes to throwing the copy away |
 
 ## Day 8
 
-When the owner says that the switch is final, or that they went back for good:
+**When the switch is final**, on the owner's word. The order counts: what is thrown away in part 5 cannot be made again.
 
-| Do | Good when |
-| --- | --- |
-| `bash "$PRIVATE/real.sh" throw-away`. After it no way back is possible any more | "Thrown away", and it names what it cannot remove |
-| **By hand, on the new server**: `DROP DATABASE prepared_medusa; DROP DATABASE prepared_payload;`, after a look with `\l` that `medusa` and `payload` are other ones. Dumps of the prepared shop that stand there go too | Only `medusa`, `payload` and `postgres` are left |
-| What somebody copied out of the place by hand | Nothing is left |
+| # | Do | Good when |
+| --- | --- | --- |
+| 1 | `bash "$PRIVATE/real.sh" open`, `cd "$MOVE"`, then `bun kept-copy/make.ts`. It makes the readable copy of all old orders per year, from the exports and the comparison of the evening. It may be done on any day after the evening | It ends with `GREEN`. It refuses when the comparison is older than the export, or has a difference |
+| 2 | **OWNER**, in an own window on this Mac: `bash kept-copy/lock.sh` in the same folder. It asks twice for a passphrase of at least 20 characters. That stands only in the owner's password manager, as "Oude winkel, bestellingen"; the lead never sees it | "locked and opened again" for each file, then `GREEN` |
+| 3 | Everything in `reports/kept-copy/locked` goes to both places: the folder `oude-winkel` in the bucket of the copies at Backblaze, and "Oude winkel" on the owner's Mac. Only these locked files, never the folder `out` | Both places have as many files, and `shasum -a 256 -c SHA256.txt` is good in a copy that came back from Backblaze |
+| 4 | **OWNER opens an old order from each of the two places**, as `LEES-MIJ.txt` says: open `bedragen-<year>`, look for its number in `bonnen.html`, and find its name in `namen-<year>` | The order is right. **Only now the old hosting may end**, and only now part 5 |
+| 5 | `bash "$PRIVATE/real.sh" throw-away`. After it no way back is possible any more | "Thrown away", and it names what it cannot remove |
+| 6 | **By hand, on the new server**: `DROP DATABASE prepared_medusa; DROP DATABASE prepared_payload;`, after a look with `\l` that `medusa` and `payload` are other ones. Dumps of the prepared shop that stand there go too | Only `medusa`, `payload` and `postgres` are left |
+| 7 | **By hand, on the old server**: the files of the move in `OLD_MOVE`, also every `before-way-back-*.sql.gz`, because those hold customers. Look first with `ssh -n "$OLD" "ls -A '$OLD_MOVE'"` | That folder is empty |
+| 8 | What somebody copied out of the place by hand | Nothing is left |
+
+**When they went back for good**, the old shop still has its own orders, so parts 1 to 4 fall away. Then parts 5, 7 and 8, and on the new server all databases of the shop.
 
 ## What still waits
 
@@ -845,9 +892,9 @@ When the owner says that the switch is final, or that they went back for good:
 
 | Step | Waits for | What comes here |
 | --- | --- | --- |
-| 10 | Findings 7 to 12 | The last fields of the comparison |
-| 18 | Finding 11 | What staff have as a customer |
+| 10 | Findings 7 to 12: written, not proven. The final run on the invented shop, `reports/final-run.md` | "Good" without a mark |
+| 18 | Finding 11: written, not proven. The same run | "Good" without a mark |
 | Names | The Compose service of the live shop in Dokploy | `APP` in the private file |
 | 16 | P30-T029 | The exact commands for the address records, after reading them |
-| Way back 2, part 7, and way back 3 | P30-T023, findings 13 to 16 | The old server itself, the comparison the other way, the links for new passwords, and going on after a stop |
+| Way back 2, part 7, and way back 3 | `load` of `back/run.ts`, which must restore without owners. The final run of the way back, `reports/final-run-way-back.md`; the real old server only in the first rehearsal, with `probe --server` | Measured times |
 | All | P30-T027 and T028 | "Measured", and the exact words of every "good" |
