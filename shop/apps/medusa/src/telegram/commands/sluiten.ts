@@ -25,7 +25,7 @@ import type { Screen, ScreenButton } from '../screen.ts';
 import { closingText, pressedDay } from '../screens/closed-day.ts';
 import { usageScreen } from '../usage.ts';
 
-export const CLOSE_EXAMPLE = '/sluiten 2026-12-24 reden';
+export const CLOSE_EXAMPLE = '/sluiten 24-12 reden';
 
 function toOrders(day: Day): ScreenButton {
     return toScreen(ScreenCode.ClosedDayOrders, 'Betrokken bestellingen', day);

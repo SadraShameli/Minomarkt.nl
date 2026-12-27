@@ -12,6 +12,7 @@ const calls = vi.hoisted(() => ({
     listOneTimeLinks: vi.fn(),
     listPromotions: vi.fn(),
     readKey: vi.fn(),
+    readSettings: vi.fn(),
 }));
 
 vi.mock('~/environment', () => ({
@@ -19,6 +20,7 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('~/modules/system/settings/read', () => ({
     readKey: calls.readKey,
+    readSettings: calls.readSettings,
 }));
 
 const services: Readonly<Record<string, unknown>> = {
@@ -32,6 +34,8 @@ const scope = {
 
 beforeEach(() => {
     vi.stubEnv('SHOP_MODE', 'test');
+    calls.readKey.mockResolvedValue({ ok: false, reason: 'missing' });
+    calls.readSettings.mockResolvedValue({ smsEnabled: true });
 });
 
 afterEach(() => {
@@ -86,6 +90,24 @@ describe('what a settings page knows besides the settings', () => {
         expect(kinds).not.toContain('shop_withdrawal');
         expect(alertSwitches.map(({ kind }) => kind)).not.toContain(
             'withdrawal',
+        );
+    });
+
+    it('names SMS only when there is a key', async () => {
+        calls.listOneTimeLinks.mockResolvedValue([]);
+        const named = async () => {
+            const { alertSwitches, messageSwitches } = await readOwnerFacts(
+                scope,
+                SettingGroup.Messages,
+            );
+            return [...alertSwitches, ...messageSwitches]
+                .map(({ kind }) => kind)
+                .filter((kind) => kind.includes('sms'));
+        };
+        expect(await named()).toEqual([]);
+        calls.readKey.mockResolvedValue({ ok: true, value: 'invented' });
+        expect(await named()).toEqual(
+            expect.arrayContaining(['order_ready_sms', 'sms_failed']),
         );
     });
 
