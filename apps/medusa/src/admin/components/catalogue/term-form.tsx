@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { LongTextField, TextField } from '~/admin/components/fields';
 import { NotRead } from '~/admin/components/not-read';
@@ -330,7 +331,7 @@ export function TermDrawer({ kind, name, onClose, termId }: TermDrawerProps) {
     const { t } = useTranslation('catalogue');
 
     return (
-        <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
+        <AskingWindow onOpenChange={(isOpen) => !isOpen && onClose()} open>
             <Drawer.Content
                 aria-describedby={undefined}
                 onInteractOutside={(event) => event.preventDefault()}
@@ -348,6 +349,6 @@ export function TermDrawer({ kind, name, onClose, termId }: TermDrawerProps) {
                     )}
                 </Drawer.Body>
             </Drawer.Content>
-        </Drawer>
+        </AskingWindow>
     );
 }

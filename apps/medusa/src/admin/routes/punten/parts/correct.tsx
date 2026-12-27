@@ -6,8 +6,10 @@ import { type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
 import { CUSTOMER_ADDRESSES, CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 
@@ -38,6 +40,7 @@ function CorrectPointsForm({
     const [key, setKey] = useState(() => crypto.randomUUID());
     const [values, setValues] = useState(EMPTY);
     const [faults, setFaults] = useState<readonly string[]>([]);
+    useLeaveQuestion(values.reason.trim() !== '');
     const points = WHOLE_NUMBER.test(values.points.trim())
         ? Number(values.points)
         : 0;
@@ -150,7 +153,7 @@ export function CorrectPoints({ customerId, name }: CorrectPointsProps) {
     const [isOpen, setIsOpen] = useState(false);
     return (
         <OwnerOnly>
-            <Drawer onOpenChange={setIsOpen} open={isOpen}>
+            <AskingWindow onOpenChange={setIsOpen} open={isOpen}>
                 <Drawer.Trigger asChild>
                     <Button size="small" variant="secondary">
                         {t('correct.open')}
@@ -168,7 +171,7 @@ export function CorrectPoints({ customerId, name }: CorrectPointsProps) {
                         onDone={() => setIsOpen(false)}
                     />
                 </Drawer.Content>
-            </Drawer>
+            </AskingWindow>
         </OwnerOnly>
     );
 }

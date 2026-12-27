@@ -56,6 +56,7 @@ export function CorrectStep({ onClose, orderId, state }: CorrectStepProps) {
             })}
             isReady={Reason.safeParse(reason).success}
             isRunning={isRunning}
+            isTyped={reason.trim() !== ''}
             onClose={onClose}
             onSave={correct}
             saveText={t('correct.next')}

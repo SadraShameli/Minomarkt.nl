@@ -17,6 +17,13 @@ type Field = (typeof FIELDS)[number]['field'];
 
 export type ContactTexts = Readonly<Record<Field, string>>;
 
+export function isOtherContact(
+    one: ContactTexts,
+    other: ContactTexts,
+): boolean {
+    return FIELDS.some(({ field }) => one[field] !== other[field]);
+}
+
 export function readContact(texts: ContactTexts) {
     const read = ContactInput.safeParse({
         ...texts,

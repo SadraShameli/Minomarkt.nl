@@ -221,18 +221,14 @@ export function ChoiceGroupForm({ group, onSaved }: ChoiceGroupFormProps) {
     const { t } = useTranslation('catalogue');
     const { isSaving, save } = useCatalogueSave();
 
-    async function send(values: ChoiceGroupValues): Promise<SaveOutcome> {
+    function send(values: ChoiceGroupValues): Promise<SaveOutcome> {
         const wanted = toInput(values, group);
-        const outcome = await save({
+        return save({
             address: group === null ? CHOICE_GROUPS : groupAddress(group.id),
             body:
                 group === null ? wanted : { group: wanted, state: group.state },
             title: t('form.sure'),
         });
-        if (outcome.isSaved) {
-            onSaved?.(SavedGroup.parse(outcome.answer).groupId);
-        }
-        return outcome;
     }
 
     return (
@@ -240,6 +236,7 @@ export function ChoiceGroupForm({ group, onSaved }: ChoiceGroupFormProps) {
             explanation={t('groups.explanation')}
             isSaving={isSaving}
             onSave={send}
+            onSaved={(answer) => onSaved?.(SavedGroup.parse(answer).groupId)}
             title={t('groups.form')}
             values={group === null ? EMPTY_GROUP : toValues(group)}
         >

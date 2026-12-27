@@ -5,10 +5,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { AskingWindow } from '~/admin/components/access/asking-window';
 import {
     type ConfirmedAction,
     useConfirmedAction,
 } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { CALM_WHEN_WRONG } from '~/admin/components/settings/field-frame';
 import { CUSTOMERS_KEY } from '~/admin/lib/customers/api';
 
@@ -39,6 +41,11 @@ function CorrectionForm({ initial, onDone, send, title }: CorrectionFormProps) {
     const { isRunning, run } = useConfirmedAction();
     const [values, setValues] = useState(initial);
     const [faults, setFaults] = useState<readonly string[]>([]);
+    const names = Object.keys(initial);
+    useLeaveQuestion(
+        names.length > 1 &&
+            names.some((name) => values[name] !== initial[name]),
+    );
 
     async function save(event: SubmitEvent): Promise<void> {
         event.preventDefault();
@@ -133,7 +140,7 @@ export function CorrectionDrawer({
 }: CorrectionDrawerProps) {
     const [isOpen, setIsOpen] = useState(false);
     return (
-        <Drawer onOpenChange={setIsOpen} open={isOpen}>
+        <AskingWindow onOpenChange={setIsOpen} open={isOpen}>
             <Drawer.Trigger asChild>{children}</Drawer.Trigger>
             <Drawer.Content>
                 <Drawer.Header>
@@ -146,6 +153,6 @@ export function CorrectionDrawer({
                     title={title}
                 />
             </Drawer.Content>
-        </Drawer>
+        </AskingWindow>
     );
 }

@@ -159,6 +159,27 @@ describe('the page Kenmerken', () => {
         ]);
     });
 
+    it('keeps a moved order while another kind is open', async () => {
+        const asked = showWithShop(<TermsPage />, answerWith());
+        const [firstDown] = await screen.findAllByRole('button', {
+            name: 'order.down',
+        });
+        if (!firstDown) {
+            throw new Error('No term was shown');
+        }
+        fireEvent.click(firstDown);
+        for (const kind of ['ingredient', 'allergen']) {
+            fireEvent.mouseDown(
+                screen.getByRole('tab', { name: `terms.kinds.${kind}` }),
+            );
+        }
+        fireEvent.click(screen.getByRole('button', { name: 'form.save' }));
+        await waitFor(() => expect(success).toHaveBeenCalled());
+        expect(writesOf(asked)).toMatchObject([
+            { body: { ids: ['term_2', 'term_1', 'term_3'] } },
+        ]);
+    });
+
     it('deletes only after a yes', async () => {
         const asked = showWithShop(<TermsPage />, answerWith());
         const drawer = await openFirst();

@@ -5,6 +5,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
+import { typedForms } from '~/admin/components/access/typed-forms';
 import {
     CATALOGUE_KEY,
     fieldKeyOf,
@@ -85,6 +86,36 @@ describe('a form of the catalogue', () => {
         press('form.reset');
         expect(field('title').value).toBe('Soep');
         expect(screen.queryByRole('button', { name: 'form.save' })).toBeNull();
+    });
+
+    it('asks before it is left only while it is changed', () => {
+        showWithShop(<DishForm />, () => ({}));
+        expect(typedForms.isAny()).toBe(false);
+        type('title', 'Pizza');
+        expect(typedForms.isAny()).toBe(true);
+        press('form.reset');
+        expect(typedForms.isAny()).toBe(false);
+    });
+
+    it('lets go after a save, before it leads on', async () => {
+        const wasHeld = vi.fn();
+        showWithShop(
+            <FormSection
+                isSaving={false}
+                onSave={async () => ({ answer: 'prod_2', isSaved: true })}
+                onSaved={(answer) => wasHeld(answer, typedForms.isAny())}
+                title="Pakket"
+                values={{ title: '' }}
+            >
+                <TextField name="title" />
+            </FormSection>,
+            () => ({}),
+        );
+        type('title', 'Feest');
+        press('form.save');
+        await waitFor(() =>
+            expect(wasHeld).toHaveBeenCalledExactlyOnceWith('prod_2', false),
+        );
     });
 
     it('makes a whole number of a typed amount', async () => {

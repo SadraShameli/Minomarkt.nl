@@ -76,6 +76,7 @@ export function CloseDay({ day: first, onClose, onOpen }: CloseDayProps) {
             description={t('days.closeExplanation')}
             isReady={day !== ''}
             isRunning={isRunning}
+            isTyped={reason.trim() !== ''}
             onClose={onClose}
             onSave={close}
             saveText={t('days.close')}

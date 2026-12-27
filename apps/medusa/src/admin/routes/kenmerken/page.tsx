@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import {
     useCatalogueSave,
     useTerms,
@@ -63,6 +64,7 @@ function TermList({ kind, onOpen, terms }: TermListProps) {
     const [moved, setMoved] = useState<readonly string[] | null>(null);
     const [words, setWords] = useState('');
     const { isSaving, save } = useCatalogueSave();
+    const letGo = useLeaveQuestion(moved !== null);
     const { t } = useTranslation('catalogue');
     const sought = words.trim().toLocaleLowerCase('nl');
     const placeOf = ({ id }: ListedTerm): number => {
@@ -85,6 +87,7 @@ function TermList({ kind, onOpen, terms }: TermListProps) {
             title: t('terms.order', { kind: t(`terms.kinds.${kind}`) }),
         });
         if (isSaved) {
+            letGo();
             setMoved(null);
             toast.success(t('form.saved'));
         }
@@ -160,7 +163,6 @@ function Terms() {
     const { data } = query;
     const kind =
         KINDS.find((one) => one === question.get('soort')) ?? TermKind.Allergen;
-    const terms = data?.filter((term) => term.kind === kind);
 
     function close(): void {
         setIsAdding(false);
@@ -197,18 +199,24 @@ function Terms() {
                         </Tabs.Trigger>
                     ))}
                 </Tabs.List>
-                <Tabs.Content value={kind}>
-                    {terms === undefined ? (
-                        <NotRead className="px-6 py-4" query={query} />
-                    ) : (
-                        <TermList
-                            key={kind}
-                            kind={kind}
-                            onOpen={setOpenId}
-                            terms={terms}
-                        />
-                    )}
-                </Tabs.Content>
+                {data === undefined ? (
+                    <NotRead className="px-6 py-4" query={query} />
+                ) : (
+                    KINDS.map((one) => (
+                        <Tabs.Content
+                            className="data-[state=inactive]:hidden"
+                            forceMount
+                            key={one}
+                            value={one}
+                        >
+                            <TermList
+                                kind={one}
+                                onOpen={setOpenId}
+                                terms={data.filter((term) => term.kind === one)}
+                            />
+                        </Tabs.Content>
+                    ))
+                )}
             </Tabs>
             {(isAdding || openId !== null) && (
                 <TermDrawer
