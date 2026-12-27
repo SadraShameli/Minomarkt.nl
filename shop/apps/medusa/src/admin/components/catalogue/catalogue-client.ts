@@ -282,6 +282,12 @@ export function useCatalogueSave() {
     const { isRunning, run } = useConfirmedAction();
     const queryClient = useQueryClient();
 
+    function stockNowOf(problem: ShopProblem): string {
+        return problem.code === ProblemCode.StockChanged
+            ? (problem.values.now?.toString() ?? t('problems.notCounted'))
+            : '';
+    }
+
     function namesOf(problem: ShopProblem): string {
         switch (problem.code) {
             case ProblemCode.StillUsed:
@@ -300,6 +306,8 @@ export function useCatalogueSave() {
                         ),
                     ),
                 ].join(', ');
+            case ProblemCode.StockChanged:
+                return problem.values.name;
             case ProblemCode.DishGone:
             case ProblemCode.DishOff:
                 return problem.values.dish.name;
@@ -318,26 +326,33 @@ export function useCatalogueSave() {
                           `problems.${problem.code}`,
                           `access:problems.${problem.code}`,
                       ],
-                      { defaultValue: general, names: namesOf(problem) },
+                      {
+                          defaultValue: general,
+                          names: namesOf(problem),
+                          now: stockNowOf(problem),
+                      },
                   ),
+        );
+    }
+
+    function readAgain(): Promise<unknown> {
+        return Promise.all(
+            [CATALOGUE_KEY, ...MEDUSA_KEYS.map((key) => [key])].map(
+                (queryKey) => queryClient.invalidateQueries({ queryKey }),
+            ),
         );
     }
 
     async function save(action: ConfirmedAction): Promise<SaveOutcome> {
         const outcome = await run({ onRefused: explain, ...action });
         if (!outcome.isDone) {
-            return {
-                isSaved: false,
-                wrong: wrongFieldsOf(
-                    'problem' in outcome ? outcome.problem : null,
-                ),
-            };
+            const problem = 'problem' in outcome ? outcome.problem : null;
+            if (problem?.code === ProblemCode.StockChanged) {
+                await readAgain();
+            }
+            return { isSaved: false, wrong: wrongFieldsOf(problem) };
         }
-        await Promise.all(
-            [CATALOGUE_KEY, ...MEDUSA_KEYS.map((key) => [key])].map(
-                (queryKey) => queryClient.invalidateQueries({ queryKey }),
-            ),
-        );
+        await readAgain();
         return { answer: outcome.answer, isSaved: true };
     }
 

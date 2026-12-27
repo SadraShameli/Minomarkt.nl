@@ -72,6 +72,8 @@ interface ColumnParts<Value> {
 type Details = NonNullable<DishVersion['details']>;
 
 export const ID_TITLE = 'Id';
+export const SEEN_STOCK_TITLE = 'Voorraad in dit bestand bij het maken';
+export const STOCK_FIELD = 'stock';
 export const PHOTOS_FIELD = 'photos';
 export const TERMS_FIELD = 'terms.';
 
@@ -400,7 +402,7 @@ export const DISH_COLUMNS: readonly DishColumn[] = [
     }),
     column({
         ...whole,
-        field: 'stock',
+        field: STOCK_FIELD,
         get: ({ stock }) => stock,
         title: 'Voorraad',
     }),

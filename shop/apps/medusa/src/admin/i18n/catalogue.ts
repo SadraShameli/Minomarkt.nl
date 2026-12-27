@@ -244,7 +244,7 @@ export const catalogue = {
                 short_text: { label: 'Korte omschrijving' },
                 stock: {
                     fault: 'Vul een heel aantal in, van 0 tot 100.000.',
-                    hint: 'Laat dit leeg als er altijd genoeg is.',
+                    hint: 'Tel ook mee wat al besteld maar nog niet klaar is. Laat dit leeg als er altijd genoeg is.',
                     label: 'Voorraad',
                 },
             },
@@ -323,7 +323,7 @@ export const catalogue = {
             price_cents: { label: 'Eigen toeslag' },
             stock: {
                 fault: 'Vul een heel aantal in, van 0 tot 100.000.',
-                hint: 'Leeg is de voorraad van de groep. Bij 0 kunnen klanten dit niet kiezen.',
+                hint: 'Tel ook mee wat al besteld maar nog niet klaar is. Leeg is de voorraad van de groep. Bij 0 kunnen klanten dit niet kiezen.',
                 label: 'Eigen voorraad',
             },
         },
@@ -356,7 +356,7 @@ export const catalogue = {
         },
         other: { label: 'Kenmerk dat verdwijnt' },
         number: {
-            hint: 'Laat dit leeg als er altijd genoeg is.',
+            hint: 'Tel alles wat er nu is, ook wat al besteld maar nog niet klaar is. Laat dit leeg als er altijd genoeg is.',
             label: 'Voorraad',
         },
         offer: {
@@ -634,7 +634,10 @@ export const catalogue = {
         details_missing: 'Controleer nog: {{names}}.',
         dish_gone: '{{names}} bestaat niet meer.',
         dish_off: '{{names}} staat nog niet op de site.',
+        notCounted: 'onbeperkt',
         still_used: 'Dit wordt nog gebruikt door {{names}}.',
+        stock_changed:
+            'De voorraad van {{names}} is intussen veranderd en is nu {{now}}. Er is niets opgeslagen. Kijk of je aantal nog klopt en sla opnieuw op.',
     },
     terms: {
         add: 'Toevoegen',

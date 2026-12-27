@@ -31,6 +31,7 @@ export interface DishChoicesPlan {
     readonly stock: readonly {
         readonly choiceId: string;
         readonly name: string;
+        readonly seen: number | null;
         readonly stock: number;
     }[];
 }
@@ -127,16 +128,18 @@ export async function planDishChoices(
     const rows = wanted.choices.map((choice) =>
         toRow(choice, storedOf(choice.choice_id), person),
     );
-    const stock = wanted.choices.flatMap(({ choice_id, label, stock: number }) =>
-        number === undefined || number === null
-            ? []
-            : [
-                  {
-                      choiceId: choice_id,
-                      name: `${product.title}: ${label ?? labels.get(choice_id)}`,
-                      stock: number,
-                  },
-              ],
+    const stock = wanted.choices.flatMap(
+        ({ choice_id, label, seen_stock = null, stock: number }) =>
+            number === undefined || number === null
+                ? []
+                : [
+                      {
+                          choiceId: choice_id,
+                          name: `${product.title}: ${label ?? labels.get(choice_id)}`,
+                          seen: seen_stock,
+                          stock: number,
+                      },
+                  ],
     );
     const newVariantFor = stock
         .map(({ choiceId }) => choiceId)

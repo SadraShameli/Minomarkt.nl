@@ -213,7 +213,11 @@ describe('the stock of a dish', () => {
         await waitFor(() =>
             expect(asked).toContainEqual({
                 address: `${DISH}/stock`,
-                body: { number: 12, version: 'version_1' },
+                body: {
+                    number: 12,
+                    seen_number: 20,
+                    version: 'version_1',
+                },
                 method: 'POST',
             }),
         );

@@ -139,6 +139,12 @@ Kept from today: a new category goes to the end of the list, and a changed name 
 
 The page Beschikbaarheid shows what is off first, then a search over all dishes and choices, which finds from the start of a name first, without looking at accents, as today. Telegram reads the same through `readAvailability` (P17). It refreshes with the live connection and every 10 seconds. After every "off" a line reminds of Thuisbezorgd with the link from the settings.
 
+### A typed stock number
+
+The number counts everything that is there, also what is ordered and not ready yet: an order holds pieces, and only "ready" takes them off. Staff type "there are 12", so the shop cannot know whether that was counted before or after a sale. As WooCommerce does today, the number that the page showed goes along (`seen_number`, and `seen_stock` at a choice). The shop compares it under the lock of the stock, the same lock that a sale takes. When it differs, nothing is saved and `stock_changed` names the number of now; what was typed stays, the page reads the new number, and saving again counts. Undoing a save takes off only what that save added, so a sale in between stays.
+
+An exported file has the column "Voorraad in dit bestand bij het maken". A number equal to it was not typed, so it changes nothing, also when dishes were sold since. A typed number gets a note in the look when the stock moved on. Telegram only switches on and off and types no number.
+
 ### One way to save a dish
 
 P02 gives `readVatClasses`, `writePriceChange` and `writeVersion`; nothing here does that a second time.

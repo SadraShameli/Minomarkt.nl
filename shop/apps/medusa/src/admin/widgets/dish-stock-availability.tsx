@@ -81,6 +81,7 @@ function StockForm({ dish }: { readonly dish: DishForStaff }) {
                     address: `${dishAddress(dish.id)}/stock`,
                     body: {
                         ...changedIn(values, typed),
+                        seen_number: values.number,
                         version: dish.version,
                     },
                     title: t('form.sure'),

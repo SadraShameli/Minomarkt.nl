@@ -240,8 +240,9 @@ export const saveChoiceGroup = createWorkflow(
             writeVariantStock(
                 transform({ plan, variantIds }, (data) => ({
                     wishes: data.plan.stock.map(
-                        ({ choiceId, name, stock, variantId }) => ({
+                        ({ choiceId, name, seen, stock, variantId }) => ({
                             name,
+                            seen,
                             stock,
                             variantId:
                                 variantId ??

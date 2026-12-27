@@ -116,6 +116,7 @@ async function setStock(
     const { stock, version } = await google.readDish(id);
     await sendConfirmed(google.page, `/admin/shop/dishes/${id}/stock`, {
         number,
+        seen_number: stock.number,
         version,
     });
     return stock.number;

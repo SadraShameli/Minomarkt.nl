@@ -198,8 +198,12 @@ export class CatalogueMaker {
     }
 
     public async stock(id: string, wanted: object): Promise<void> {
-        const { version } = await this.readDish(id);
-        await this.do(`/admin/shop/dishes/${id}/stock`, { ...wanted, version });
+        const { stock, version } = await this.readDish(id);
+        await this.do(`/admin/shop/dishes/${id}/stock`, {
+            ...wanted,
+            seen_number: stock.number,
+            version,
+        });
     }
 
     public readDish(id: string): Promise<z.infer<typeof StoredDish>> {

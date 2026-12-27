@@ -34,10 +34,10 @@ describe('toBody', () => {
             }).choices;
 
         expect(withStock(0)).toEqual([
-            { ...AS_IN_GROUP, choice_id: 'pesto', stock: 0 },
+            { ...AS_IN_GROUP, choice_id: 'pesto', seen_stock: 5, stock: 0 },
         ]);
         expect(withStock(null)).toEqual([
-            { ...AS_IN_GROUP, choice_id: 'pesto', stock: null },
+            { ...AS_IN_GROUP, choice_id: 'pesto', seen_stock: 5, stock: null },
         ]);
     });
 

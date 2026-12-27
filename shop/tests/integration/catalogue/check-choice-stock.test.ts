@@ -25,6 +25,7 @@ import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { checkChoiceStock } from '@minomarkt/medusa/src/workflows/catalogue/check-choice-stock';
 import {
+    countedStock,
     readVariantStock,
     type StockWish,
     writeVariantStock,
@@ -57,8 +58,10 @@ async function stockNow(): Promise<number[]> {
 }
 
 async function setChoiceNumber(stock: number | null): Promise<void> {
+    const stored = await readVariantStock(shop.scope, [variantId]);
+    const seen = countedStock(stored.get(variantId));
     await setNumber(shop.scope).run({
-        input: { wishes: [{ name: 'Saus', stock, variantId }] },
+        input: { wishes: [{ name: 'Saus', seen, stock, variantId }] },
     });
 }
 

@@ -67,14 +67,13 @@ export function toBody(
             Object.entries(own[groupId] ?? {}).map(
                 ([choice_id, typed]): WantedChoice => {
                     const { stock = null } = typed;
+                    const seen = stored.get(choice_id) ?? null;
                     return {
                         available: typed.available ?? null,
                         choice_id,
                         label: typed.label ?? null,
                         price_cents: typed.price_cents ?? null,
-                        ...(stock !== (stored.get(choice_id) ?? null) && {
-                            stock,
-                        }),
+                        ...(stock !== seen && { seen_stock: seen, stock }),
                     };
                 },
             ),

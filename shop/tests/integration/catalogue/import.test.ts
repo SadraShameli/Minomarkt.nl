@@ -195,6 +195,25 @@ describe('importing', () => {
         expect(rows.flatMap(({ changes }) => changes)).toEqual([]);
     });
 
+    it('never puts back a number that was sold since the export', async () => {
+        const id = await makeDish();
+        await lookAndRun(`Id;Voorraad\n${id};10\n`);
+        const seen = 'Voorraad in dit bestand bij het maken';
+        const fileWith = (stock: string): string =>
+            `Id;Voorraad;${seen}\n${id};${stock};10\n`;
+        await lookAndRun(`Id;Voorraad\n${id};7\n`);
+        const { rows } = await lookAtImport(shop.scope, {
+            file: fileWith('10'),
+        });
+        expect(rows[0]?.result).toBe(ImportResult.Unchanged);
+        const typed = await lookAtImport(shop.scope, { file: fileWith('15') });
+        expect(typed.rows[0]).toMatchObject({
+            changes: [{ column: 'Voorraad', from: '7', to: '15' }],
+            notes: [expect.stringContaining('was 10')],
+            result: ImportResult.Changed,
+        });
+    });
+
     it('refuses a key of an earlier state', async () => {
         const id = await makeDish();
         const file = `Id;Prijs\n${id};12,00\n`;

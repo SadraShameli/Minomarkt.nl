@@ -135,6 +135,8 @@ export type PackageChange = z.infer<typeof PackageChange>;
 
 export const Stock = Count.max(MOST_STOCK).nullable();
 
+const SeenStock = z.int().nullable().optional();
+
 const ChoiceInput = z.strictObject({
     allergen_ids: Ids,
     available: z.boolean(),
@@ -143,6 +145,7 @@ const ChoiceInput = z.strictObject({
     label: Line,
     preselected: z.boolean(),
     price_cents: Cents,
+    seen_stock: SeenStock,
     short_text: OptionalLine,
     stock: Stock.optional(),
 });
@@ -172,6 +175,7 @@ export const DishChoicesInput = z.strictObject({
                 choice_id: Id,
                 label: OptionalLine,
                 price_cents: Cents.nullable(),
+                seen_stock: SeenStock,
                 stock: Stock.optional(),
             }),
         )

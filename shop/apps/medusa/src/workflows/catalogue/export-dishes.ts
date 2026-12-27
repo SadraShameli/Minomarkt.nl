@@ -14,6 +14,8 @@ import {
     makeNameBook,
     type NameBooks,
     NameKind,
+    SEEN_STOCK_TITLE,
+    STOCK_FIELD,
 } from './dish-columns.ts';
 import { readDishVariantId } from './dish-variant.ts';
 import { readDishList } from './read/read-dishes.ts';
@@ -93,13 +95,23 @@ export async function readSheets(scope: MedusaContainer): Promise<Sheets> {
     };
 }
 
+function stockCell(sheet: DishSheet, books: NameBooks): string {
+    const column = DISH_COLUMNS.find(({ field }) => field === STOCK_FIELD);
+    return column?.cellOf(sheet, books) ?? '';
+}
+
 export async function exportDishes(scope: MedusaContainer): Promise<string> {
     const { books, sheets } = await readSheets(scope);
     return toTable([
-        [ID_TITLE, ...DISH_COLUMNS.map(({ title }) => title)],
+        [
+            ID_TITLE,
+            ...DISH_COLUMNS.map(({ title }) => title),
+            SEEN_STOCK_TITLE,
+        ],
         ...sheets.map((sheet) => [
             sheet.id,
             ...DISH_COLUMNS.map(({ cellOf }) => cellOf(sheet, books)),
+            stockCell(sheet, books),
         ]),
     ]);
 }
