@@ -55,8 +55,18 @@ describe('the reports in Telegram', () => {
     it.each([
         ['ochtend', 'mr', '', { report: 'morning' }],
         ['avond', 'er', '', { report: 'evening' }],
-        ['analyse', 'an', 'day', { question: { kind: 'day' }, report: 'owner' }],
-        ['reviews', 'rv', '', { question: { period: null }, report: 'reviews' }],
+        [
+            'analyse',
+            'an',
+            'day',
+            { question: { kind: 'day' }, report: 'owner' },
+        ],
+        [
+            'reviews',
+            'rv',
+            '',
+            { question: { period: null }, report: 'reviews' },
+        ],
     ] as const)(
         '/%s asks and leads as always',
         async (name, code, subject, asked) => {
