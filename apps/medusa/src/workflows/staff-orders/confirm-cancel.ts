@@ -41,6 +41,7 @@ import { continueCancel, startCancel } from '../refunds/cancel-order.ts';
 import { previewRefund, readPointsChange } from '../refunds/preview-refund.ts';
 import {
     type Asker,
+    askThenDo,
     Confirmed,
     orderLine,
     readConfirmed,
@@ -334,42 +335,37 @@ export async function startCancelling(
     orderId: string,
     body: CancelBody,
 ): Promise<OrderForStaff> {
-    if ('confirmation' in body) {
-        const cancel = await readConfirmed(
-            scope,
-            asker,
-            StaffAction.OrderCancel,
-            body,
-            StoredCancel,
-        );
-        if (cancel.orderId !== orderId) {
-            throwProblem(ProblemCode.NotFound, {});
-        }
-        await carryOut(scope, asker, cancel);
-        return readOrder(scope, orderId);
-    }
-    const from = await orRefuse(
-        scope,
-        {
-            action: StaffAction.OrderCancel,
-            actor: actorOf(asker.person),
-            channel: asker.channel,
-            subject: orderId,
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.OrderCancel,
+        ask: async (wanted) => {
+            const from = await orRefuse(
+                scope,
+                {
+                    action: StaffAction.OrderCancel,
+                    actor: actorOf(asker.person),
+                    channel: asker.channel,
+                    subject: orderId,
+                },
+                () => requireCancellable(scope, orderId, wanted.seenState),
+            );
+            const facts = await readFacts(scope, orderId);
+            return askConfirmation(
+                scope,
+                asker.person,
+                StaffAction.OrderCancel,
+                { from, key: randomUUID(), orderId, reason: wanted.reason },
+                await linesOfOne(scope, facts),
+                {
+                    orders: { count: 1, refundCents: facts.backCents },
+                    subject: orderId,
+                },
+            );
         },
-        () => requireCancellable(scope, orderId, body.seenState),
-    );
-    const facts = await readFacts(scope, orderId);
-    return askConfirmation(
-        scope,
-        asker.person,
-        StaffAction.OrderCancel,
-        { from, key: randomUUID(), orderId, reason: body.reason },
-        await linesOfOne(scope, facts),
-        {
-            orders: { count: 1, refundCents: facts.backCents },
-            subject: orderId,
-        },
-    );
+        carryOut: (stored) => carryOut(scope, asker, stored),
+        isSame: (stored) => stored.orderId === orderId,
+        stored: StoredCancel,
+    });
+    return readOrder(scope, orderId);
 }
 
 async function carryOutOne(

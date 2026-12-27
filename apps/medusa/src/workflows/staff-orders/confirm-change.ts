@@ -32,8 +32,8 @@ import {
 } from './change-text.ts';
 import {
     type Asker,
+    askThenDo,
     Confirmed,
-    readConfirmed,
     requireEmail,
 } from './confirmation.ts';
 import { findRecord } from './read/find-record.ts';
@@ -176,30 +176,29 @@ export async function startChanging(
     orderId: string,
     body: ChangeBody,
 ): Promise<OrderForStaff> {
-    if ('confirmation' in body) {
-        const stored = await readConfirmed(
-            scope,
-            asker,
-            StaffAction.OrderChange,
-            body,
-            StoredChange,
-        );
-        if (stored.orderId !== orderId) {
-            throwProblem(ProblemCode.NotFound, {});
-        }
-        await carryOut(scope, asker, stored);
-        return readOrder(scope, orderId);
-    }
-    const change: StoredChange = { ...body, key: randomUUID(), orderId };
-    const lines = await orRefuse(scope, changeOf(asker, orderId), () =>
-        linesOf(scope, asker, change),
-    );
-    return askConfirmation(
-        scope,
-        asker.person,
-        StaffAction.OrderChange,
-        change,
-        lines,
-        { subject: orderId },
-    );
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.OrderChange,
+        ask: async (wanted) => {
+            const change: StoredChange = {
+                ...wanted,
+                key: randomUUID(),
+                orderId,
+            };
+            const lines = await orRefuse(scope, changeOf(asker, orderId), () =>
+                linesOf(scope, asker, change),
+            );
+            return askConfirmation(
+                scope,
+                asker.person,
+                StaffAction.OrderChange,
+                change,
+                lines,
+                { subject: orderId },
+            );
+        },
+        carryOut: (stored) => carryOut(scope, asker, stored),
+        isSame: (stored) => stored.orderId === orderId,
+        stored: StoredChange,
+    });
+    return readOrder(scope, orderId);
 }

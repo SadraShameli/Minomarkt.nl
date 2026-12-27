@@ -43,7 +43,7 @@ import {
     sendRefund,
     sendSavedRefunds,
 } from '../refunds/send-refund.ts';
-import { type Asker, Confirmed, readConfirmed } from './confirmation.ts';
+import { type Asker, askThenDo, Confirmed } from './confirmation.ts';
 import { findRecord } from './read/find-record.ts';
 import { readOrder } from './read/read-order.ts';
 import { moneyBackText } from './refund-text.ts';
@@ -341,41 +341,40 @@ export async function startRefunding(
     orderId: string,
     body: RefundBody,
 ): Promise<OrderForStaff> {
-    if ('confirmation' in body) {
-        const stored = await readConfirmed(
-            scope,
-            asker,
-            StaffAction.OrderRefund,
-            body,
-            StoredRefund,
-        );
-        if (stored.orderId !== orderId) {
-            throwProblem(ProblemCode.NotFound, {});
-        }
-        await carryOut(scope, asker, stored);
-        return readOrder(scope, orderId);
-    }
-    const work: StoredRefund = { ...body, key: randomUUID(), orderId };
-    const lines = await orRefuse(
-        scope,
-        {
-            action: StaffAction.OrderRefund,
-            actor: actorOf(asker.person),
-            channel: asker.channel,
-            subject: orderId,
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.OrderRefund,
+        ask: async (wanted) => {
+            const work: StoredRefund = {
+                ...wanted,
+                key: randomUUID(),
+                orderId,
+            };
+            const lines = await orRefuse(
+                scope,
+                {
+                    action: StaffAction.OrderRefund,
+                    actor: actorOf(asker.person),
+                    channel: asker.channel,
+                    subject: orderId,
+                },
+                async () => {
+                    await findRecord(scope, orderId);
+                    await finishStoppedChange(scope, orderId);
+                    return linesOf(scope, work);
+                },
+            );
+            return askConfirmation(
+                scope,
+                asker.person,
+                StaffAction.OrderRefund,
+                work,
+                lines,
+                { subject: orderId },
+            );
         },
-        async () => {
-            await findRecord(scope, orderId);
-            await finishStoppedChange(scope, orderId);
-            return linesOf(scope, work);
-        },
-    );
-    return askConfirmation(
-        scope,
-        asker.person,
-        StaffAction.OrderRefund,
-        work,
-        lines,
-        { subject: orderId },
-    );
+        carryOut: (stored) => carryOut(scope, asker, stored),
+        isSame: (stored) => stored.orderId === orderId,
+        stored: StoredRefund,
+    });
+    return readOrder(scope, orderId);
 }

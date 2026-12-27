@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { dayText } from '@minomarkt/emails/lib/dutch';
-import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActionKey, Day } from '@minomarkt/shared/shapes/basics';
 import { CloseDayInput, type PickupDay } from '@minomarkt/shared/shapes/pickup';
 import { Channel } from '@minomarkt/shared/values/people';
@@ -12,7 +11,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '~/lib/problem';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { openHoursOf } from '~/modules/pickup/times';
@@ -23,12 +21,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import { checkDayChange, reopenedDay } from '../orders/change-pickup-day.ts';
 import { closeDay } from '../orders/close-day.ts';
 import { reopenDay } from '../orders/reopen-day.ts';
-import {
-    type Asker,
-    Confirmed,
-    orderLine,
-    readConfirmed,
-} from './confirmation.ts';
+import { type Asker, askThenDo, Confirmed, orderLine } from './confirmation.ts';
 import { readPickupDay } from './read/pickup-days.ts';
 import {
     type OrderToTell,
@@ -75,12 +68,6 @@ export async function readDayForStaff(
         readToTell(scope, day),
     ]);
     return { day: found, toTell };
-}
-
-function requireSameDay(asked: Day, stored: Day): void {
-    if (asked !== stored) {
-        throwProblem(ProblemCode.NotFound, {});
-    }
 }
 
 export async function closingLines(
@@ -210,19 +197,14 @@ export async function startClosingDay(
     day: Day,
     body: CloseDayBody,
 ): Promise<DayForStaff> {
-    if ('confirmation' in body) {
-        const closing = await readConfirmed(
-            scope,
-            asker,
-            StaffAction.PickupClose,
-            body,
-            Closing,
-        );
-        requireSameDay(day, closing.day);
-        await carryOutClosing(scope, asker, closing);
-        return readDayForStaff(scope, day);
-    }
-    return askToClose(scope, asker, day, body.reason);
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.PickupClose,
+        ask: ({ reason }) => askToClose(scope, asker, day, reason),
+        carryOut: (stored) => carryOutClosing(scope, asker, stored),
+        isSame: (stored) => stored.day === day,
+        stored: Closing,
+    });
+    return readDayForStaff(scope, day);
 }
 
 export async function startReopeningDay(
@@ -231,18 +213,12 @@ export async function startReopeningDay(
     day: Day,
     body: ReopenDayBody,
 ): Promise<DayForStaff> {
-    const confirmed = Confirmed.safeParse(body);
-    if (confirmed.success) {
-        const reopening = await readConfirmed(
-            scope,
-            asker,
-            StaffAction.PickupReopen,
-            confirmed.data,
-            Reopening,
-        );
-        requireSameDay(day, reopening.day);
-        await carryOutReopening(scope, asker, reopening);
-        return readDayForStaff(scope, day);
-    }
-    return askToReopen(scope, asker, day);
+    await askThenDo(scope, asker, body, {
+        action: StaffAction.PickupReopen,
+        ask: () => askToReopen(scope, asker, day),
+        carryOut: (stored) => carryOutReopening(scope, asker, stored),
+        isSame: (stored) => stored.day === day,
+        stored: Reopening,
+    });
+    return readDayForStaff(scope, day);
 }
