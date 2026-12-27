@@ -38,6 +38,7 @@ const config: NextConfig = {
         ),
         devMemoryThresholdRestart: false,
         staleTimes: { static: 30 },
+        turbopackPluginRuntimeStrategy: 'childProcesses',
         turbopackRustReactCompiler: true,
     },
     images: { ...PHOTO_SETTINGS, customCacheHandler: isAotBuild },

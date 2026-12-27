@@ -95,6 +95,14 @@ describe('the settings of Next.js', () => {
         },
     );
 
+    it('build in processes of their own, whatever Sentry prefers', async () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        const whole = await loadConfig();
+        expect(whole.experimental?.turbopackPluginRuntimeStrategy).toBe(
+            'childProcesses',
+        );
+    });
+
     it.each([
         { cores: 16, gigabytes: 32, workers: 8 },
         { cores: 4, gigabytes: 64, workers: 4 },
