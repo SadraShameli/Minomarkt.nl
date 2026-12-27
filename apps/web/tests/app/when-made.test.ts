@@ -78,6 +78,18 @@ describe('when a page is made', () => {
     );
 });
 
+it('uses no date function of a library that asks the clock itself', () => {
+    const files = globSync('**/*.{ts,tsx}', { cwd: SOURCE_FOLDER });
+    expect(files.length).toBeGreaterThan(100);
+    expect(
+        files.filter((file) =>
+            /@date-fns\/tz|\bmomentOf\b|\buseNow\b|\bgetNow\b/.test(
+                readFileSync(path.join(SOURCE_FOLDER, file), 'utf8'),
+            ),
+        ),
+    ).toEqual([]);
+});
+
 it('empties a left page in every folder with pages that follow each other', () => {
     const folders = globSync('[[]locale[]]/**/[[]*', { cwd: APP })
         .filter(isDynamic)

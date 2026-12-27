@@ -172,7 +172,7 @@ Three ways to give the pages their data:
 | 4. Two old settings | Removed. The letters of the mails are read with `'use cache'` at the build |
 | 5. The admin | `instant = false` and `connection()` in the three files. To be tried by hand |
 | 6. `instant = false` | On the root layouts, which covers every page below |
-| 7. The clock | `lib/present-moment.ts`, as Next.js itself advises (`next/server/node-environment-extensions/date.js:8`) |
+| 7. The clock | `lib/present-moment.ts`, as Next.js itself advises (`next/server/node-environment-extensions/date.js:8`), and `shopTime` for every date in words ([why](../contracts/store-api.md#pages-kept-whole)). Found in the trial of 27 December: the year in the footer stopped every page |
 | 8. One page at a time | Home, dish, package, article and most pages of texts are kept, not the order page and the list of the knowledge base, because they read the query. The menu reads its filter only in the browser, or it would be made at every visit |
 | 9. `partialPrefetching` | On, with our own 80 ms of rest for every link. A public page should come whole, also a list that is made per visit, because all its data is kept: to be measured. A page of one visitor brings only its waiting look: Next.js stops at the first question to Medusa. Its answer is `no-store`. The default of Next.js would load that for every link in view, so `lib/i18n/link.tsx` says `false` until the rest. The other side: a short tap on a link of the account has nothing loaded yet, so the old page stays until the server answers |
 | 10. `when-made.test.ts` | Replaced |
