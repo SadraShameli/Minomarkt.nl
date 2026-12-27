@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import path from 'node:path';
 
 import type { Field } from 'payload';
 
@@ -19,6 +19,7 @@ interface PieceWithSlug extends Piece {
 }
 
 interface Lists {
+    readonly blocks: string;
     readonly config: string;
     readonly views: string;
 }
@@ -45,8 +46,10 @@ function checkName({ file, name }: Piece): void {
 }
 
 function readFolder(source: string, folder: string) {
-    const path = join(source, folder);
-    return existsSync(path) ? readdirSync(path, { withFileTypes: true }) : [];
+    const place = path.join(source, folder);
+    return existsSync(place)
+        ? readdirSync(place, { withFileTypes: true })
+        : [];
 }
 
 function findFiles(source: string, folder: string): Piece[] {
@@ -64,7 +67,7 @@ function findBlocks(source: string): Piece[] {
         .toSorted()
         .map((name) => {
             for (const file of ['config.ts', `${name}.tsx`]) {
-                if (!existsSync(join(source, 'blocks', name, file))) {
+                if (!existsSync(path.join(source, 'blocks', name, file))) {
                     throw new Error(`blocks/${name}/${file} is missing.`);
                 }
             }
@@ -75,7 +78,7 @@ function findBlocks(source: string): Piece[] {
 function withSlugs(source: string, pieces: readonly Piece[]): PieceWithSlug[] {
     const files = new Map<string, string>();
     return pieces.map((piece) => {
-        const text = readFileSync(join(source, piece.file), 'utf8');
+        const text = readFileSync(path.join(source, piece.file), 'utf8');
         const slug = OWN_SLUG.exec(text)?.[1];
         if (slug === undefined) {
             throw new Error(`${piece.file} needs its slug as plain text.`);
@@ -93,8 +96,8 @@ function withSlugs(source: string, pieces: readonly Piece[]): PieceWithSlug[] {
 
 function importLines(pieces: readonly Piece[], prefix: string): string[] {
     return pieces.map(({ file, name }) => {
-        const path = file.replace(TYPESCRIPT_FILE, '');
-        return `import { ${camelCase(name)} as ${prefix}${pascalCase(name)} } from '~/${path}';`;
+        const address = file.replace(TYPESCRIPT_FILE, '');
+        return `import { ${camelCase(name)} as ${prefix}${pascalCase(name)} } from '~/${address}';`;
     });
 }
 
@@ -129,14 +132,18 @@ export function makeLists(source: string): Lists {
     const globals = withSlugs(source, globalPieces);
     const designs = withSlugs(source, designPieces);
     return {
-        config: joinLines([
-            "import type { Block, GlobalConfig, Plugin } from 'payload';",
-            "import type { MenuDesign } from './make-lists';",
+        blocks: joinLines([
+            "import type { Block } from 'payload';",
             ...importLines(blocks, 'block'),
+            listLine('blocks', 'Block', blocks, 'block'),
+        ]),
+        config: joinLines([
+            "import type { GlobalConfig, Plugin } from 'payload';",
+            "import type { MenuDesign } from './make-lists';",
             ...importLines(globals, 'global'),
             ...importLines(plugins, 'plugin'),
             ...importLines(designs, 'design'),
-            listLine('blocks', 'Block', blocks, 'block'),
+            "export { blocks } from './made-blocks';",
             listLine('globals', 'GlobalConfig', globals, 'global'),
             listLine('plugins', 'Plugin', plugins, 'plugin'),
             listLine('designs', 'MenuDesign', designs, 'design'),
@@ -156,12 +163,13 @@ export function makeLists(source: string): Lists {
 }
 
 export function writeLists(source: string): void {
-    const { config, views } = makeLists(source);
-    const folder = join(source, 'content/lists');
-    writeFileSync(join(folder, 'made.ts'), config);
-    writeFileSync(join(folder, 'made-views.tsx'), views);
+    const { blocks, config, views } = makeLists(source);
+    const folder = path.join(source, 'content/lists');
+    writeFileSync(path.join(folder, 'made-blocks.ts'), blocks);
+    writeFileSync(path.join(folder, 'made.ts'), config);
+    writeFileSync(path.join(folder, 'made-views.tsx'), views);
 }
 
 if (import.meta.main) {
-    writeLists(resolve(import.meta.dirname, '../..'));
+    writeLists(path.resolve(import.meta.dirname, '../..'));
 }

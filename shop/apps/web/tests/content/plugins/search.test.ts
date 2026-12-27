@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { search } from '~/content/plugins/search';
 
-vi.mock('~/content/lists/made', () => ({ blocks: [] }));
+vi.mock('~/content/lists/made-blocks', () => ({ blocks: [] }));
 
 const store = {
     create: vi.fn(),
