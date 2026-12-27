@@ -181,6 +181,10 @@ describe('CheckoutForm', () => {
     });
 
     it('shows and saves nothing that another customer typed', async () => {
+        refuse({
+            code: ProblemCode.OrderingOff,
+            values: { reopensAt: null },
+        });
         window.sessionStorage.setItem(
             'mino-checkout-draft',
             JSON.stringify({
