@@ -52,6 +52,7 @@ export const arabicReceipt: Translated<typeof dutchReceipt> = {
     replaces: 'بدلًا من',
     toPay: 'المتبقي للدفع',
     total: 'المجموع (Totaal)',
+    totalAfterRefund: 'المجموع بعد الاسترداد',
     vat: 'الرقم الضريبي (Btw-nummer)',
     vatAmount: 'الضريبة (Btw)',
     vatInside: 'منها ضريبة (Waarvan btw)',

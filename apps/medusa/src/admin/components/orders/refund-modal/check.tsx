@@ -59,7 +59,9 @@ export function Check({ lines, preview, reason, stock }: CheckProps) {
                                           ? t('refund.deposit', {
                                                 name: nameOf(lineId),
                                             })
-                                          : `${pieces}× ${nameOf(lineId)}`
+                                          : pieces === 0
+                                            ? nameOf(lineId)
+                                            : `${pieces}× ${nameOf(lineId)}`
                                   }
                               >
                                   {amountText(netCents)}

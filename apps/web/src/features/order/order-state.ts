@@ -11,7 +11,6 @@ import {
     OrderState,
     PaymentState,
     PayState,
-    RefundPurpose,
     RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
@@ -231,26 +230,16 @@ const GONE: Readonly<Partial<Record<ProblemCode, Gone>>> = {
 };
 
 export function refundSums({ chargeback, paidCents, refunds }: OrderView) {
-    const sumOf = (
-        from: OrderView['refunds'],
-        ...states: readonly RefundState[]
-    ): Cents =>
-        from
+    const sumOf = (...states: readonly RefundState[]): Cents =>
+        refunds
             .filter(({ state }) => states.includes(state))
             .reduce((sum, { amountCents }) => sum + amountCents, 0);
-    const done = sumOf(refunds, RefundState.Done);
+    const done = sumOf(RefundState.Done);
     return {
-        difference: sumOf(
-            refunds.filter(
-                ({ purpose }) => purpose === RefundPurpose.Difference,
-            ),
-            RefundState.Done,
-        ),
         done,
         hasFailed: refunds.some(({ state }) => state === RefundState.Failed),
         left: Math.max(0, paidCents - done - (chargeback?.amountCents ?? 0)),
         onItsWay: sumOf(
-            refunds,
             RefundState.Requested,
             RefundState.Waiting,
             RefundState.AtMollie,

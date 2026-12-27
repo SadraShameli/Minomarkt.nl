@@ -6,12 +6,13 @@ import type {
 import type { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
-import { shownSums } from '@minomarkt/shared/shown-sums';
+import { paidBack, shownSums } from '@minomarkt/shared/shown-sums';
 import {
     AmountPart,
     DocumentKind,
     PayState,
     POINTS_DISCOUNT,
+    RefundPurpose,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 
@@ -32,6 +33,7 @@ export type ReceiptOrder = Pick<
     | 'payState'
     | 'pickup'
     | 'placedAt'
+    | 'refunds'
     | 'removedDishes'
     | 'way'
 > & { readonly collector: Collector };
@@ -239,6 +241,7 @@ function presentOf(
         openCents,
         paidCents,
         pickup,
+        refunds,
         way,
     } = order;
     return {
@@ -252,7 +255,7 @@ function presentOf(
         payState: shownPayState(order),
         paidCents: Math.min(paidCents, amounts.total.netCents - openCents),
         openCents,
-        refundedCents: shownSums(order).refundedCents,
+        refundedCents: paidBack(refunds, RefundPurpose.Order),
         note: note.trim(),
     };
 }

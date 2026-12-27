@@ -2,7 +2,6 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { generateEntityId } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import {
-    centsLeftOn,
     type OrderedLine,
     refundAmounts,
     type RefundPart,
@@ -135,7 +134,7 @@ export function stillOwedOf(
             ({ lineId, part }) =>
                 lineId === share.lineId && part === share.part,
         );
-        const left = line ? centsLeftOn([line]) : 0;
+        const left = line ? line.netCents - line.refunded.netCents : 0;
         return sum + Math.min(share.netCents, left);
     }, 0);
     return Math.max(

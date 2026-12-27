@@ -1,6 +1,6 @@
 import type { Cents } from './shapes/basics.ts';
 import type { OrderView } from './shapes/order.ts';
-import { AmountPart } from './values/order.ts';
+import { AmountPart, type RefundPurpose, RefundState } from './values/order.ts';
 
 export type OrderToShow = Pick<
     OrderView,
@@ -9,7 +9,6 @@ export type OrderToShow = Pick<
 
 export interface ShownSums {
     readonly looseSavingCents: Cents;
-    readonly refundedCents: Cents;
     readonly removed: readonly {
         readonly cents: Cents;
         readonly name: string;
@@ -42,13 +41,28 @@ export function shownSums({
     );
     return {
         looseSavingCents: amounts.total.packageCents - savedInPackages,
-        refundedCents: [...lines, ...removedDishes].reduce(
-            (sum, { refunded }) => sum + refunded.netCents,
-            0,
-        ),
         removed: [...removed]
             .map(([name, cents]) => ({ cents, name }))
             .filter(({ cents }) => cents > 0),
         subtotalCents: goodsOf(amounts.lines) - removedCents - savedInPackages,
     };
+}
+
+type ShownRefund = Pick<
+    OrderView['refunds'][number],
+    'amountCents' | 'purpose' | 'state'
+> & { readonly ofReturnedPayment?: boolean };
+
+export function paidBack(
+    refunds: readonly ShownRefund[],
+    wanted: RefundPurpose,
+): Cents {
+    return refunds
+        .filter(
+            ({ ofReturnedPayment, purpose, state }) =>
+                ofReturnedPayment !== true &&
+                purpose === wanted &&
+                state === RefundState.Done,
+        )
+        .reduce((sum, { amountCents }) => sum + amountCents, 0);
 }

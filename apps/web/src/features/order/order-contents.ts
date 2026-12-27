@@ -1,7 +1,11 @@
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
-import { type ShownSums, shownSums } from '@minomarkt/shared/shown-sums';
-import { AmountPart } from '@minomarkt/shared/values/order';
+import {
+    paidBack,
+    type ShownSums,
+    shownSums,
+} from '@minomarkt/shared/shown-sums';
+import { AmountPart, RefundPurpose } from '@minomarkt/shared/values/order';
 
 import { refundSums } from './order-state';
 
@@ -28,6 +32,7 @@ export interface OrderSums extends ShownSums {
     readonly deposit: { readonly cents: Cents; readonly isInside: boolean };
     readonly pointsCents: Cents;
     readonly refundOnItsWayCents: Cents;
+    readonly refundedCents: Cents;
     readonly totalCents: Cents;
     readonly vat: readonly { readonly cents: Cents; readonly rate: number }[];
 }
@@ -150,11 +155,10 @@ export function vatPerRate({ rates }: Contents['amounts']): OrderSums['vat'] {
 export function orderSums(view: OrderView): OrderSums {
     const { amounts } = view;
     const { depositCents, total } = amounts;
-    const refunds = refundSums(view);
     return {
         ...shownSums(view),
         coupons: amounts.coupons,
-        differenceBackCents: refunds.difference,
+        differenceBackCents: paidBack(view.refunds, RefundPurpose.Difference),
         deposit: {
             cents: depositCents,
             isInside: amounts.lines.every(
@@ -162,8 +166,8 @@ export function orderSums(view: OrderView): OrderSums {
             ),
         },
         pointsCents: total.pointsCents,
-        refundOnItsWayCents: refunds.onItsWay,
-        refundedCents: refunds.done - refunds.difference,
+        refundOnItsWayCents: refundSums(view).onItsWay,
+        refundedCents: paidBack(view.refunds, RefundPurpose.Order),
         totalCents: total.netCents,
         vat: vatPerRate(amounts),
     };

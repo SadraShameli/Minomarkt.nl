@@ -72,7 +72,7 @@ function paymentRows(content: Receipt, locale: Locale): ReceiptRow[] {
 }
 
 export function settledRows(
-    { kind, openCents, paidCents, payState, refundedCents }: Receipt,
+    { kind, openCents, paidCents, payState, refundedCents, total }: Receipt,
     locale: Locale = DEFAULT_LOCALE,
 ): ReceiptRow[] {
     const texts = receiptTextsIn(locale);
@@ -85,6 +85,10 @@ export function settledRows(
             label: texts.alreadyPaid,
         },
         { cents: refundedCents, label: texts.payStates.refunded },
+        {
+            cents: refundedCents > 0 ? total.netCents - refundedCents : 0,
+            label: texts.totalAfterRefund,
+        },
         { cents: 0 - openCents, label: texts.refundOnItsWay },
         { cents: openCents, label: texts.toPay },
     ]

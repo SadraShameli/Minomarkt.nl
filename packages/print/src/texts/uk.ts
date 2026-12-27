@@ -52,6 +52,7 @@ export const ukrainianReceipt: Translated<typeof dutchReceipt> = {
     replaces: 'Замінює',
     toPay: 'Залишилося сплатити',
     total: 'Усього (Totaal)',
+    totalAfterRefund: 'Разом після повернення',
     vat: 'Номер ПДВ (Btw-nummer)',
     vatAmount: 'ПДВ (Btw)',
     vatInside: 'У тому числі ПДВ (Waarvan btw)',

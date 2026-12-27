@@ -52,6 +52,7 @@ export const germanReceipt: Translated<typeof dutchReceipt> = {
     replaces: 'Ersetzt',
     toPay: 'Noch zu zahlen',
     total: 'Gesamt (Totaal)',
+    totalAfterRefund: 'Gesamt nach Erstattung',
     vat: 'USt-IdNr. (Btw-nummer)',
     vatAmount: 'MwSt. (Btw)',
     vatInside: 'Davon MwSt. (Waarvan btw)',

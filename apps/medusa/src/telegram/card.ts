@@ -18,12 +18,12 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { momentOf } from '@minomarkt/shared/dates';
 import { shortMomentText } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
+import { paidBack } from '@minomarkt/shared/shown-sums';
 import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import {
     HistoryKind,
     OrderState,
     RefundPurpose,
-    RefundState,
 } from '@minomarkt/shared/values/order';
 import {
     ORDER_STEPS,
@@ -136,22 +136,21 @@ export function isFinished({
     );
 }
 
-const REFUND_TEXTS = [
-    [RefundPurpose.Order, 'terugbetaald'],
-    [RefundPurpose.Difference, 'terugbetaald na een wijziging'],
-] as const;
-
-function refundedLines({ refunds }: OrderForStaff): Line[] {
-    const done = refunds.filter(
-        ({ ofReturnedPayment, state }) =>
-            !ofReturnedPayment && state === RefundState.Done,
-    );
-    return REFUND_TEXTS.flatMap(([wanted, text]) => {
-        const cents = done
-            .filter(({ purpose }) => purpose === wanted)
-            .reduce((total, { amountCents }) => total + amountCents, 0);
-        return cents > 0 ? [`${Sign.Money} ${amountText(cents)} ${text}`] : [];
-    });
+function refundedLines({ amounts, refunds }: OrderForStaff): Line[] {
+    const refunded = paidBack(refunds, RefundPurpose.Order);
+    const difference = paidBack(refunds, RefundPurpose.Difference);
+    const left = amounts.total.netCents - refunded;
+    return [
+        refunded > 0
+            ? [
+                  `${amountText(refunded)} terugbetaald`,
+                  `${amountText(left)} blijft over`,
+              ].join(', ')
+            : null,
+        difference > 0
+            ? `${amountText(difference)} terugbetaald na een wijziging`
+            : null,
+    ].flatMap((text) => (text === null ? [] : [`${Sign.Money} ${text}`]));
 }
 
 function finishedSections(order: OrderForStaff): Section[] {

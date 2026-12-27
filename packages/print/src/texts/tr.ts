@@ -52,6 +52,7 @@ export const turkishReceipt: Translated<typeof dutchReceipt> = {
     replaces: 'Yerine geçtiği belge',
     toPay: 'Kalan tutar',
     total: 'Toplam (Totaal)',
+    totalAfterRefund: 'İade sonrası toplam',
     vat: 'KDV numarası (Btw-nummer)',
     vatAmount: 'KDV (Btw)',
     vatInside: 'KDV tutarı (Waarvan btw)',

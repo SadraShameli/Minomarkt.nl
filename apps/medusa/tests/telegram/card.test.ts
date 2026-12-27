@@ -206,7 +206,9 @@ describe('a finished order', () => {
             { money: { refunds: [inventRefund()] } },
             at('18:00'),
         );
-        expect(toText(cardOf(order, AFTER))).toMatch(/5,45 terugbetaald/);
+        expect(toText(cardOf(order, AFTER))).toMatch(
+            /5,45 terugbetaald, .*5,45 blijft over/,
+        );
     });
 
     it('names the difference after a change by itself', () => {

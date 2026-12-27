@@ -126,6 +126,7 @@ export function inventOrder(
     return {
         number: '1234',
         lines,
+        refunds: [],
         removedDishes: [],
         amounts: {
             lines: all,

@@ -49,6 +49,7 @@ export const dutchReceipt = {
     replaces: 'Vervangt',
     toPay: 'Nog te betalen',
     total: 'Totaal',
+    totalAfterRefund: 'Totaal na terugbetaling',
     vat: 'Btw-nummer',
     vatAmount: 'Btw',
     vatInside: 'Waarvan btw',

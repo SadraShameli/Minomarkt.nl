@@ -189,6 +189,12 @@ function separateDeposit({ amounts }: MailOrder): number {
     );
 }
 
+function refundedOf({ lines, removedDishes }: MailOrder): number {
+    return sum(
+        [...lines, ...removedDishes].map(({ refunded }) => refunded.netCents),
+    );
+}
+
 function paidOn(order: MailOrder): string | null {
     return isForShop(order)
         ? (order.payments.find(({ paidAt }) => paidAt !== null)?.paidAt ?? null)
@@ -251,7 +257,7 @@ function factRows(order: MailOrder, wording: Wording): Row[] {
     const { amount, locale, t } = wording;
     const { amounts, collector, contact, state } = order;
     const paid = paidOn(order);
-    const { refundedCents: refunded } = shownSums(order);
+    const refunded = refundedOf(order);
     const included = separateDeposit(order) === 0 ? amounts.depositCents : 0;
 
     return [
@@ -346,12 +352,8 @@ function totalRows(order: MailOrder, wording: Wording): TotalRow[] {
     const { amount, locale, t } = wording;
     const { amounts, method, openCents, way } = order;
     const { couponCents, netCents, pointsCents } = amounts.total;
-    const {
-        looseSavingCents,
-        refundedCents: refunded,
-        removed,
-        subtotalCents,
-    } = shownSums(order);
+    const { looseSavingCents, removed, subtotalCents } = shownSums(order);
+    const refunded = refundedOf(order);
     const discount = couponCents + pointsCents;
     const deposit = separateDeposit(order);
     const wayName = way === WayToPay.Cash ? way : method;

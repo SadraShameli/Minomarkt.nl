@@ -10,6 +10,9 @@ import { Receipt } from '@minomarkt/shared/shapes/receipt';
 import {
     DocumentKind,
     PayState,
+    RefundPurpose,
+    RefundState,
+    RefundWay,
     WayToPay,
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
@@ -164,9 +167,21 @@ describe('a receipt', () => {
 
     it('gives a dish that was taken off a row of its own', () => {
         const refunded = inventAmounts('lamb', 200, 17, { pieces: 0 });
+        const back = (state: RefundState, amountCents: number) => ({
+            amountCents,
+            at: PAPER.madeOn,
+            id: `refund-${state}`,
+            purpose: RefundPurpose.Order,
+            state,
+            way: RefundWay.Online,
+        });
         const receipt = inventReceipt(
             inventOrder([SOUP], {
                 payState: PayState.PartRefunded,
+                refunds: [
+                    back(RefundState.Done, 500),
+                    back(RefundState.Requested, 100),
+                ],
                 removedDishes: [
                     {
                         id: 'lamb',
@@ -182,7 +197,8 @@ describe('a receipt', () => {
         expect(
             valueOf(fees, 'Lamsspies (van de bestelling gehaald)'),
         ).toBe('€2,00');
-        expect(valueOf(rows, 'Terugbetaald')).toBe('€2,00');
+        expect(valueOf(rows, 'Terugbetaald')).toBe('€5,00');
+        expect(valueOf(rows, 'Totaal na terugbetaling')).toBe('€7,90');
         expect(rowsOf(receipt)).toBe(receipt.total.netCents);
     });
 

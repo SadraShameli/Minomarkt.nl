@@ -52,6 +52,7 @@ export const persianReceipt: Translated<typeof dutchReceipt> = {
     replaces: 'جایگزین',
     toPay: 'مانده پرداخت',
     total: 'جمع کل (Totaal)',
+    totalAfterRefund: 'جمع کل پس از بازپرداخت',
     vat: 'شماره مالیاتی (Btw-nummer)',
     vatAmount: 'مالیات (Btw)',
     vatInside: 'شامل مالیات (Waarvan btw)',

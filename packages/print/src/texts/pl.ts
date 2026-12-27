@@ -52,6 +52,7 @@ export const polishReceipt: Translated<typeof dutchReceipt> = {
     replaces: 'Zastępuje',
     toPay: 'Do zapłaty',
     total: 'Razem (Totaal)',
+    totalAfterRefund: 'Razem po zwrocie',
     vat: 'Numer VAT (Btw-nummer)',
     vatAmount: 'VAT (Btw)',
     vatInside: 'W tym VAT (Waarvan btw)',
