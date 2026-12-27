@@ -1,4 +1,4 @@
-import { FlowTag } from '../../flows.ts';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { inventEmail } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';

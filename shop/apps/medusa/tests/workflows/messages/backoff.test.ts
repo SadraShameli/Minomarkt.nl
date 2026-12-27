@@ -4,7 +4,7 @@ import {
     LAST_ATTEMPT,
     mayComeTwice,
     nextAttemptAt,
-} from '../../../src/workflows/messages/backoff.ts';
+} from '~/workflows/messages/backoff';
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 

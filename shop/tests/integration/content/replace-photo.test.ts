@@ -5,14 +5,14 @@ import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index.ts';
-import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
-import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
-import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { findPhoto } from '../../../apps/medusa/src/workflows/content/photo-use.ts';
-import { replacePhoto } from '../../../apps/medusa/src/workflows/content/replace-photo.ts';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { findPhoto } from '@minomarkt/medusa/src/workflows/content/photo-use';
+import { replacePhoto } from '@minomarkt/medusa/src/workflows/content/replace-photo';
 import { type StartedShop, startShop } from '../start.ts';
 
 const OLD: Photo = {

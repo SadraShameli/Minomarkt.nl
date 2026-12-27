@@ -16,13 +16,13 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { PICKUP_MODULE } from '../../modules/pickup/index.ts';
+import { throwProblem } from '~/lib/problem';
+import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type {
     ChangedDay,
     PickupService,
     StoredDay,
-} from '../../modules/pickup/service.ts';
+} from '~/modules/pickup/service';
 import { idOfActor } from '../place/change-state.ts';
 import { readPeople } from '../settings/read/owner-settings.ts';
 import { type AskedAction, orRefuse } from './staff-step.ts';

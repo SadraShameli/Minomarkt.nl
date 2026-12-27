@@ -1,6 +1,6 @@
 import type { MeasuringPlace } from '@minomarkt/observing/measuring';
 
-import { readEnvironment } from '../../environment.ts';
+import { readEnvironment } from '~/environment';
 
 export function readMeasuringPlace(): MeasuringPlace | null {
     const { MEASUREMENTS_FOLDER, REDIS_URL } = readEnvironment();

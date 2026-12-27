@@ -12,8 +12,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     PeriodChoice,
     type PeriodQuestion,
-} from '../../../../src/workflows/reports/read/period.ts';
-import { readStaffFigures } from '../../../../src/workflows/reports/read/staff-figures.ts';
+} from '~/workflows/reports/read/period';
+import { readStaffFigures } from '~/workflows/reports/read/staff-figures';
 import { barsOf, figuresOf, rowsOf, textOf, titlesOf } from './blocks.ts';
 import {
     DAY,
@@ -23,7 +23,7 @@ import {
     tablesOf,
 } from './pretend-shop.ts';
 
-vi.mock('../../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: vi.fn(),
 }));
 

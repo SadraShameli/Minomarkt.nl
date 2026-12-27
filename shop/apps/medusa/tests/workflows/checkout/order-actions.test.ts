@@ -7,13 +7,13 @@ import {
 } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem, throwProblem } from '../../../src/lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     cancelOwnOrder,
     changeOrderWay,
     payOrder,
     settleReturned,
-} from '../../../src/workflows/checkout/order-actions.ts';
+} from '~/workflows/checkout/order-actions';
 
 const calls = vi.hoisted(() => ({
     askMollie: vi.fn(),
@@ -26,28 +26,28 @@ const calls = vi.hoisted(() => ({
     startPayment: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => ({}),
 }));
-vi.mock('../../../src/workflows/cart/set-details.ts', () => ({
+vi.mock('~/workflows/cart/set-details', () => ({
     requireWayThatIsOn: calls.requireWayThatIsOn,
 }));
-vi.mock('../../../src/workflows/orders/read/customer-order.ts', () => ({
+vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder: calls.readCustomerOrder,
 }));
-vi.mock('../../../src/workflows/payments/change-way-of-paying.ts', () => ({
+vi.mock('~/workflows/payments/change-way-of-paying', () => ({
     changeWayOfPaying: calls.changeWayOfPaying,
 }));
-vi.mock('../../../src/workflows/payments/retry-payment.ts', () => ({
+vi.mock('~/workflows/payments/retry-payment', () => ({
     retryPayment: calls.retryPayment,
 }));
-vi.mock('../../../src/workflows/payments/settle-payment.ts', () => ({
+vi.mock('~/workflows/payments/settle-payment', () => ({
     askMollie: calls.askMollie,
 }));
-vi.mock('../../../src/workflows/payments/start-payment.ts', () => ({
+vi.mock('~/workflows/payments/start-payment', () => ({
     startPayment: () => ({ run: calls.startPayment }),
 }));
-vi.mock('../../../src/workflows/payments/unpaid-order.ts', () => ({
+vi.mock('~/workflows/payments/unpaid-order', () => ({
     answerFor: async (_: unknown, orderId: string, payAddress: string) => ({
         orderId,
         payAddress,
@@ -56,7 +56,7 @@ vi.mock('../../../src/workflows/payments/unpaid-order.ts', () => ({
         ['waiting_for_payment', 'payment_expired'].includes(state),
     readOrderRecord: calls.readOrderRecord,
 }));
-vi.mock('../../../src/workflows/refunds/cancel-order.ts', () => ({
+vi.mock('~/workflows/refunds/cancel-order', () => ({
     startCancel: calls.startCancel,
 }));
 

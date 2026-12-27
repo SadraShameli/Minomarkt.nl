@@ -5,25 +5,25 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { moveOrder } from '../../../apps/medusa/src/workflows/orders/move-order.ts';
-import { addNote } from '../../../apps/medusa/src/workflows/staff-orders/add-note.ts';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
+import { addNote } from '@minomarkt/medusa/src/workflows/staff-orders/add-note';
 import {
     CancelOutcome,
     startCancelling,
     startCancellingMany,
-} from '../../../apps/medusa/src/workflows/staff-orders/confirm-cancel.ts';
+} from '@minomarkt/medusa/src/workflows/staff-orders/confirm-cancel';
 import {
     readDayForStaff,
     startClosingDay,
     startReopeningDay,
-} from '../../../apps/medusa/src/workflows/staff-orders/confirm-day.ts';
+} from '@minomarkt/medusa/src/workflows/staff-orders/confirm-day';
 import {
     RefundWork,
     startPreview,
     startRefunding,
-} from '../../../apps/medusa/src/workflows/staff-orders/confirm-refund.ts';
+} from '@minomarkt/medusa/src/workflows/staff-orders/confirm-refund';
 import {
     askedBy,
     inventDish,

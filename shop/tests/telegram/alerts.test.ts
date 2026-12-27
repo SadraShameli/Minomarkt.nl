@@ -9,14 +9,14 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { sendDueMessages } from '../../apps/medusa/src/jobs/messages.ts';
-import { watchOrders } from '../../apps/medusa/src/jobs/order-alerts.ts';
-import { SYSTEM_MODULE } from '../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../apps/medusa/src/modules/system/service.ts';
-import { TELEGRAM_MODULE } from '../../apps/medusa/src/modules/telegram/index.ts';
-import type { TelegramService } from '../../apps/medusa/src/modules/telegram/service.ts';
-import { raiseAlertAlone } from '../../apps/medusa/src/workflows/messages/raise-alert.ts';
-import { takeStep } from '../../apps/medusa/src/workflows/staff-orders/staff-steps.ts';
+import { sendDueMessages } from '@minomarkt/medusa/src/jobs/messages';
+import { watchOrders } from '@minomarkt/medusa/src/jobs/order-alerts';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { TELEGRAM_MODULE } from '@minomarkt/medusa/src/modules/telegram/index';
+import type { TelegramService } from '@minomarkt/medusa/src/modules/telegram/service';
+import { raiseAlertAlone } from '@minomarkt/medusa/src/workflows/messages/raise-alert';
+import { takeStep } from '@minomarkt/medusa/src/workflows/staff-orders/staff-steps';
 import { FORUM_CHAT } from './pretend/server.ts';
 import {
     READY_CHAT,

@@ -14,15 +14,15 @@ import type { PickupDay } from '@minomarkt/shared/shapes/pickup';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { readAvailability } from '../../workflows/catalogue/read/read-availability.ts';
+import { readAvailability } from '~/workflows/catalogue/read/read-availability';
 import {
     type Board,
     BoardFilter,
     BoardGroup,
     BoardShown,
     readBoard,
-} from '../../workflows/staff-orders/read/board.ts';
-import { readPickupDay } from '../../workflows/staff-orders/read/pickup-days.ts';
+} from '~/workflows/staff-orders/read/board';
+import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
 import type { ShopContext } from '../context.ts';
 import type { TelegramPart } from '../part.ts';
 import type { Screen, ScreenButton } from '../screen.ts';

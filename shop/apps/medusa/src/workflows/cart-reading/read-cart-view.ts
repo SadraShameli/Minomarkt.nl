@@ -10,7 +10,7 @@ import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readSettings } from '~/modules/system/settings/read';
 import { type CalculatedCart, calculateCart } from '../cart/apply-amounts.ts';
 import { readWelcomeCode, wantsPoints } from '../cart/apply-remembered.ts';
 import {

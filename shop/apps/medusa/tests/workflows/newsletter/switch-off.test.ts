@@ -5,14 +5,14 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BrevoResult } from '../../../src/lib/brevo/answers.ts';
-import { PEOPLE_MODULE } from '../../../src/modules/people/index.ts';
+import { BrevoResult } from '~/lib/brevo/answers';
+import { PEOPLE_MODULE } from '~/modules/people/index';
 import {
     alertAboutOptOut,
     keepOptOutAddress,
     sendOptOut,
-} from '../../../src/workflows/newsletter/send-opt-out.ts';
-import { setNewsletter } from '../../../src/workflows/newsletter/set-newsletter.ts';
+} from '~/workflows/newsletter/send-opt-out';
+import { setNewsletter } from '~/workflows/newsletter/set-newsletter';
 
 const { raiseAlert, removeFromList, sendOutsideCopy } = vi.hoisted(() => ({
     raiseAlert: vi.fn(),
@@ -20,29 +20,29 @@ const { raiseAlert, removeFromList, sendOutsideCopy } = vi.hoisted(() => ({
     sendOutsideCopy: vi.fn(),
 }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         PERSON_KEY: 'invented-key-with-enough-characters',
     }),
 }));
-vi.mock('../../../src/lib/brevo/client.ts', () => ({
+vi.mock('~/lib/brevo/client', () => ({
     openBrevo: async () => ({ removeFromList }),
 }));
-vi.mock('../../../src/lib/locks.ts', () => ({
+vi.mock('~/lib/locks', () => ({
     SmallLock: { newsletter: (key: string) => `newsletter:${key}` },
     underSmallLock: (_scope: unknown, _lock: string, work: () => unknown) =>
         work(),
 }));
-vi.mock('../../../src/outside-copies/brevo.ts', () => ({
+vi.mock('~/outside-copies/brevo', () => ({
     default: {},
     optOutSubject: ({ customerId }: { customerId: string }) => customerId,
 }));
-vi.mock('../../../src/lib/outside-copy.ts', () => ({ sendOutsideCopy }));
-vi.mock('../../../src/workflows/newsletter/send-signup.ts', () => ({
+vi.mock('~/lib/outside-copy', () => ({ sendOutsideCopy }));
+vi.mock('~/workflows/newsletter/send-signup', () => ({
     sendSignup: vi.fn(),
 }));
-vi.mock('../../../src/api/limits/count.ts', () => ({ isReached: vi.fn() }));
-vi.mock('../../../src/workflows/messages/raise-alert.ts', () => ({
+vi.mock('~/api/limits/count', () => ({ isReached: vi.fn() }));
+vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({ run: raiseAlert }),
 }));
 

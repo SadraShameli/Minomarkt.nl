@@ -6,11 +6,11 @@ import {
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { doEach, doTogether } from '../../lib/do-each.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { doEach, doTogether } from '~/lib/do-each';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import { subjectOf, subjectText } from '../messages/person-message.ts';
 import { AlertPlace, raiseAlertAlone } from '../messages/raise-alert.ts';
 import { readDishVariantId } from './dish-variant.ts';

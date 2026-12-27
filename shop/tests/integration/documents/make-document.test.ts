@@ -16,19 +16,19 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { DOCUMENTS_MODULE } from '../../../apps/medusa/src/modules/documents/index.ts';
-import type { DocumentsService } from '../../../apps/medusa/src/modules/documents/service.ts';
-import { LEDGER_MODULE } from '../../../apps/medusa/src/modules/ledger/index.ts';
-import type { LedgerService } from '../../../apps/medusa/src/modules/ledger/service.ts';
-import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
-import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
-import { PAYMENTS_MODULE } from '../../../apps/medusa/src/modules/payments/index.ts';
-import type { PaymentsService } from '../../../apps/medusa/src/modules/payments/service.ts';
-import { PrintRefusal } from '../../../apps/medusa/src/modules/printing/refusals.ts';
-import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts';
-import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
-import { forgetSettings } from '../../../apps/medusa/src/modules/system/settings/read.ts';
-import { documentFor } from '../../../apps/medusa/src/workflows/documents/make-document.ts';
+import { DOCUMENTS_MODULE } from '@minomarkt/medusa/src/modules/documents/index';
+import type { DocumentsService } from '@minomarkt/medusa/src/modules/documents/service';
+import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
+import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { PrintRefusal } from '@minomarkt/medusa/src/modules/printing/refusals';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { documentFor } from '@minomarkt/medusa/src/workflows/documents/make-document';
 import {
     inventDish,
     type InventedDish,

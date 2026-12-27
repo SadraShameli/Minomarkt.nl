@@ -5,12 +5,12 @@ import type { ComponentType } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import CustomerAllergens from '../../../src/admin/widgets/customer-allergens.tsx';
-import CustomerContact from '../../../src/admin/widgets/customer-contact.tsx';
-import CustomerDishes from '../../../src/admin/widgets/customer-dishes.tsx';
-import CustomerMessages from '../../../src/admin/widgets/customer-messages.tsx';
-import CustomerOrders from '../../../src/admin/widgets/customer-orders.tsx';
-import CustomerPoints from '../../../src/admin/widgets/customer-points.tsx';
+import CustomerAllergens from '~/admin/widgets/customer-allergens';
+import CustomerContact from '~/admin/widgets/customer-contact';
+import CustomerDishes from '~/admin/widgets/customer-dishes';
+import CustomerMessages from '~/admin/widgets/customer-messages';
+import CustomerOrders from '~/admin/widgets/customer-orders';
+import CustomerPoints from '~/admin/widgets/customer-points';
 
 const { askShop, run, staff } = vi.hoisted(() => ({
     askShop: vi.fn(),
@@ -18,14 +18,14 @@ const { askShop, run, staff } = vi.hoisted(() => ({
     staff: { isOwner: true, isPending: false },
 }));
 
-vi.mock('../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop,
 }));
-vi.mock('../../../src/admin/components/access/use-staff.ts', () => ({
+vi.mock('~/admin/components/access/use-staff', () => ({
     useStaff: () => staff,
 }));
 vi.mock(
-    '../../../src/admin/components/access/use-confirmed-action.tsx',
+    '~/admin/components/access/use-confirmed-action',
     () => ({ useConfirmedAction: () => ({ isRunning: false, run }) }),
 );
 

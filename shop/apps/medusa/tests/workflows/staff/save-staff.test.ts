@@ -1,9 +1,9 @@
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { removeStaff } from '../../../src/workflows/staff/remove-staff.ts';
-import { saveStaff } from '../../../src/workflows/staff/save-staff.ts';
-import type { StaffChanges } from '../../../src/workflows/staff/staff-input.ts';
+import { removeStaff } from '~/workflows/staff/remove-staff';
+import { saveStaff } from '~/workflows/staff/save-staff';
+import type { StaffChanges } from '~/workflows/staff/staff-input';
 import { flows } from './pretend-flows.ts';
 import {
     ACT,
@@ -17,7 +17,7 @@ vi.mock(
     '@medusajs/medusa/core-flows',
     async () => (await import('./pretend-flows.ts')).coreFlows,
 );
-vi.mock('../../../src/workflows/access/log-action.ts', async () => ({
+vi.mock('~/workflows/access/log-action', async () => ({
     logAction: (await import('./pretend-flows.ts')).logAction,
 }));
 

@@ -2,7 +2,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page, Route } from '@playwright/test';
 import { z } from 'zod';
 
-import { customers } from '../../../infra/start-data/data/customers.ts';
+import { customers } from '@minomarkt/infra/start-data/data/customers';
 import { AccountPage } from '../account/account-page.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { readSetting } from '../fixtures/settings.ts';

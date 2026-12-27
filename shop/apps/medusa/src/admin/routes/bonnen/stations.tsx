@@ -11,11 +11,11 @@ import { useTranslation } from 'react-i18next';
 import type {
     PrintBoard,
     PrintStationView,
-} from '../../../workflows/printing/read/board-shape.ts';
-import { OwnerOnly } from '../../components/access/owner-only.tsx';
-import { useConfirmedAction } from '../../components/access/use-confirmed-action.tsx';
-import { PRINT_ADDRESSES } from '../../lib/printing/api.ts';
-import { isOnline } from '../../lib/printing/show-jobs.ts';
+} from '~/workflows/printing/read/board-shape';
+import { OwnerOnly } from '~/admin/components/access/owner-only';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { PRINT_ADDRESSES } from '~/admin/lib/printing/api';
+import { isOnline } from '~/admin/lib/printing/show-jobs';
 import { PairDrawer } from './pair-drawer.tsx';
 
 interface StationsProps {

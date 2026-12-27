@@ -8,29 +8,29 @@ import { PickupTimeState } from '@minomarkt/shared/values/order';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import { pickupScreen } from '../../../src/telegram/commands/afhalen.ts';
-import sluiten from '../../../src/telegram/commands/sluiten.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
+import { throwProblem } from '~/lib/problem';
+import { pickupScreen } from '~/telegram/commands/afhalen';
+import sluiten from '~/telegram/commands/sluiten';
+import type { ShopContext } from '~/telegram/context';
+import { toText } from '~/telegram/screen-text';
 import closedDay, {
     closedDayScreen,
-} from '../../../src/telegram/screens/closed-day.ts';
+} from '~/telegram/screens/closed-day';
 import {
     askToClose,
     carryOutReopening,
-} from '../../../src/workflows/staff-orders/confirm-day.ts';
-import { readPickupDay } from '../../../src/workflows/staff-orders/read/pickup-days.ts';
+} from '~/workflows/staff-orders/confirm-day';
+import { readPickupDay } from '~/workflows/staff-orders/read/pickup-days';
 import { inventShort } from '../invent-short.ts';
 
-vi.mock('../../../src/telegram/access.ts', () => ({
+vi.mock('~/telegram/access', () => ({
     AskedKind: { Command: 'command' },
     openPersonal: vi.fn(),
     requireLowestRole: vi.fn(),
 }));
 
 vi.mock(
-    '../../../src/workflows/staff-orders/confirm-day.ts',
+    '~/workflows/staff-orders/confirm-day',
     async () => {
         const { CloseDayInput } = await import(
             '@minomarkt/shared/shapes/pickup'
@@ -46,7 +46,7 @@ vi.mock(
     },
 );
 
-vi.mock('../../../src/workflows/staff-orders/read/pickup-days.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/pickup-days', () => ({
     readClosings: vi.fn(),
     readPickupDay: vi.fn(),
 }));

@@ -15,9 +15,9 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { LEDGER_MODULE } from '../../modules/ledger/index.ts';
-import type { LedgerService } from '../../modules/ledger/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import type { LedgerService } from '~/modules/ledger/service';
 import { logAction } from '../access/log-action.ts';
 
 type PlannedRate = Pick<SetVatRateInput, 'rate' | 'validFrom' | 'vatClass'>;

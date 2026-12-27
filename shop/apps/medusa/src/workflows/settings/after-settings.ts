@@ -27,13 +27,13 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import {
     encryptKeys,
     type Fields,
-} from '../../modules/system/settings/change.ts';
+} from '~/modules/system/settings/change';
 import {
     KeyFault,
     keyOf,
     type SettingRow,
-} from '../../modules/system/settings/row.ts';
-import { SetupFault } from '../../telegram/setup.ts';
+} from '~/modules/system/settings/row';
+import { SetupFault } from '~/telegram/setup';
 import { raiseAlert } from '../messages/raise-alert.ts';
 import { telegramSetup } from '../telegram/telegram-setup.ts';
 import { readSettingRow } from './read/owner-settings.ts';

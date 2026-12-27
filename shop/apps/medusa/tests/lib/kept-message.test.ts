@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { keepMessage } from '../../src/lib/kept-message.ts';
+import { keepMessage } from '~/lib/kept-message';
 
 vi.mock('node:fs/promises', () => ({
     mkdir: vi.fn(async () => undefined),

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SystemActions } from '../../../../src/admin/components/settings/system-actions.tsx';
+import { SystemActions } from '~/admin/components/settings/system-actions';
 
 const { askShop, run } = vi.hoisted(() => ({
     askShop: vi.fn(),
@@ -15,10 +15,10 @@ vi.mock('react-i18next', () => ({
             values?.program ? `${key} ${values.program}` : key,
     }),
 }));
-vi.mock('../../../../src/admin/components/access/ask-shop.ts', () => ({
+vi.mock('~/admin/components/access/ask-shop', () => ({
     askShop,
 }));
-vi.mock('../../../../src/admin/components/access/use-confirmed-action.tsx', () => ({
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
     useConfirmedAction: () => ({ isRunning: false, run }),
 }));
 

@@ -16,8 +16,8 @@ import {
     swarmFields,
     wantedSettings,
     wwwRedirect,
-} from '../../../infra/release/applications.ts';
-import { makeApplications } from '../../../infra/release/make-applications.ts';
+} from '@minomarkt/infra/release/applications';
+import { makeApplications } from '@minomarkt/infra/release/make-applications';
 import { PretendDokploy } from './pretend-dokploy.ts';
 
 const COMMIT = 'a'.repeat(40);

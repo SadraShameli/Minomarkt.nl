@@ -1,7 +1,7 @@
 import { ShopEvent } from '@minomarkt/shared/events';
 
-import { FinderJob, listen } from '../../lib/listen.ts';
-import { cancelJobsOfOrder } from '../../workflows/printing/handle-print-job.ts';
+import { FinderJob, listen } from '~/lib/listen';
+import { cancelJobsOfOrder } from '~/workflows/printing/handle-print-job';
 
 const listener = listen(
     ShopEvent.OrderEnded,

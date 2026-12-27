@@ -16,7 +16,7 @@ import {
 } from '~/features/menu-designs/menu/menu-index';
 import type { MenuItem } from '~/features/menu-designs/menu/menu-item';
 
-import { sampleItem, sizes } from '../../menu/sample-item';
+import { sampleItem, sizes } from '@minomarkt/web/tests/features/menu-designs/menu/sample-item';
 
 const DISH = 40;
 const HEADING = 30;

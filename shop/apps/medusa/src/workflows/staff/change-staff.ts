@@ -11,17 +11,17 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import * as z from 'zod';
 
-import { readEnvironment } from '../../environment.ts';
-import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { readEnvironment } from '~/environment';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     askConfirmation,
     useConfirmation,
-} from '../../modules/staff/access/confirm.ts';
+} from '~/modules/staff/access/confirm';
 import {
     actorOf,
     writeLog,
     writeRefused,
-} from '../../modules/staff/access/log.ts';
+} from '~/modules/staff/access/log';
 import { resetSecondStep } from '../access/reset-second-step.ts';
 import { inviteStaffAgain } from './invite-staff-again.ts';
 import { inviteStaff } from './invite-staff.ts';

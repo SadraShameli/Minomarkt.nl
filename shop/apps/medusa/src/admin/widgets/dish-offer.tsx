@@ -18,8 +18,8 @@ import { Link } from 'react-router-dom';
 import {
     type OfferForOwner,
     OfferState,
-} from '../../workflows/catalogue/offer-shapes.ts';
-import type { DishForStaff } from '../../workflows/catalogue/read/read-dishes.ts';
+} from '~/workflows/catalogue/offer-shapes';
+import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 import {
     type SaveOutcome,
     useCatalogueSave,

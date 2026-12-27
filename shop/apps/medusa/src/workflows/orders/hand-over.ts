@@ -32,15 +32,15 @@ import {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     readLastChange,
     readRecord,
-} from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { PointsCause } from '../../modules/points/service.ts';
-import { writeLog } from '../../modules/staff/access/log.ts';
+} from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PointsCause } from '~/modules/points/service';
+import { writeLog } from '~/modules/staff/access/log';
 import { SubjectType } from '../messages/person-message.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { readStateOfNow } from '../place/change-state.ts';

@@ -2,7 +2,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { StateBadge } from '../../../../src/admin/components/orders/state-badge.tsx';
+import { StateBadge } from '~/admin/components/orders/state-badge';
 
 vi.mock('@medusajs/ui', () => ({
     StatusBadge: ({ children, color }: { children: string; color: string }) => (

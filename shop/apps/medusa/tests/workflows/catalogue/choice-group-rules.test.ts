@@ -2,18 +2,18 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { ChoiceKind } from '@minomarkt/shared/values/catalogue';
 import { describe, expect, it } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
+import { readProblem } from '~/lib/problem';
 import {
     checkAmounts,
     checkCondition,
     checkRemovedChoices,
     type KnownGroup,
     withFixedMaximum,
-} from '../../../src/workflows/catalogue/choice-group-rules.ts';
+} from '~/workflows/catalogue/choice-group-rules';
 import type {
     ChoiceGroupInput,
     ChoiceInput,
-} from '../../../src/workflows/catalogue/schemas.ts';
+} from '~/workflows/catalogue/schemas';
 
 const choice: ChoiceInput = {
     allergen_ids: [],

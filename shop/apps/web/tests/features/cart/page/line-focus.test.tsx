@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { useLineFocus } from '~/features/cart/page/line-focus';
 
-import { EXAMPLE_CART } from '../../checkout/example-cart';
+import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { sampleLine } from '../sample-cart';
 
 const { store } = vi.hoisted(() => ({ store: { listen: vi.fn() } }));

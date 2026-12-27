@@ -10,8 +10,8 @@ import type {
 } from '@medusajs/medusa/api/admin/price-lists/validators';
 import { Id } from '@minomarkt/shared/shapes/basics';
 
-import { asOfferWork } from '../../../../../../workflows/catalogue/price-list-work.ts';
-import { setOffer } from '../../../../../../workflows/catalogue/set-offer.ts';
+import { asOfferWork } from '~/workflows/catalogue/price-list-work';
+import { setOffer } from '~/workflows/catalogue/set-offer';
 
 interface PriceBatch {
     readonly create?: AdminCreatePriceListPriceType[];

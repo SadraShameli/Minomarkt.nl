@@ -15,20 +15,20 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { DISH_MODULE } from '../../../apps/medusa/src/modules/dish/index.ts';
-import { PACKAGES_MODULE } from '../../../apps/medusa/src/modules/packages/index.ts';
-import type { PackagesService } from '../../../apps/medusa/src/modules/packages/service.ts';
+import { DISH_MODULE } from '@minomarkt/medusa/src/modules/dish/index';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
 import {
     readLastVersionId,
     readVersions,
-} from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
-import { restoreVersion } from '../../../apps/medusa/src/workflows/catalogue/restore-version.ts';
-import { PACKAGE_TYPE } from '../../../apps/medusa/src/lib/hidden-products.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/read-version';
+import { restoreVersion } from '@minomarkt/medusa/src/workflows/catalogue/restore-version';
+import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import {
     keepVersions,
     readDishContent,
     readPackageContent,
-} from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
+} from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { LOCALHOST } from '../places.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import {

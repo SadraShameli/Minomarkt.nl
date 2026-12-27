@@ -15,12 +15,12 @@ import {
 } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
-import { LEDGER_MODULE } from '../../../modules/ledger/index.ts';
-import type { LedgerService } from '../../../modules/ledger/service.ts';
-import { ORDERS_MODULE } from '../../../modules/orders/index.ts';
-import type { OrdersService } from '../../../modules/orders/service.ts';
-import type { StoredRow } from '../../place/write-amount-rows.ts';
-import { choicesOf } from '../../staff-orders/read/order-lines.ts';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
+import type { LedgerService } from '~/modules/ledger/service';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import type { StoredRow } from '~/workflows/place/write-amount-rows';
+import { choicesOf } from '~/workflows/staff-orders/read/order-lines';
 import { addMoney, type OrderWithMoney, splitRows } from './money-facts.ts';
 import { readReportOrders, ReportDate } from './order-facts.ts';
 import { OwnPeriod } from './period.ts';

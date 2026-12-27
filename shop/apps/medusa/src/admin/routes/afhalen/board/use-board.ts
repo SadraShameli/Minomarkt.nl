@@ -4,12 +4,12 @@ import {
     useQueryClient,
 } from '@tanstack/react-query';
 
-import { LiveKind } from '../../../../lib/live-change.ts';
-import { useLive } from '../../../lib/live.ts';
-import { BoardAnswer } from '../../../lib/orders/answers.ts';
-import { ORDER_ADDRESSES } from '../../../lib/orders/api.ts';
-import { ORDER_KEYS } from '../../../lib/orders/query-keys.ts';
-import { readOrders } from '../../../lib/orders/read.ts';
+import { LiveKind } from '~/lib/live-change';
+import { useLive } from '~/admin/lib/live';
+import { BoardAnswer } from '~/admin/lib/orders/answers';
+import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
+import { ORDER_KEYS } from '~/admin/lib/orders/query-keys';
+import { readOrders } from '~/admin/lib/orders/read';
 
 export interface BoardQuestion {
     readonly filter?: string;

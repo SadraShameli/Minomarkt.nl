@@ -3,44 +3,44 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { throwProblem } from '../../../src/lib/problem.ts';
-import { requireRole } from '../../../src/modules/staff/access/require-staff.ts';
-import analyse from '../../../src/telegram/commands/analyse.ts';
-import cijfers from '../../../src/telegram/commands/cijfers.ts';
-import type { ShopContext } from '../../../src/telegram/context.ts';
-import { answerShort, deliverFile } from '../../../src/telegram/deliver.ts';
-import { periodForm } from '../../../src/telegram/forms/period.ts';
-import { toText } from '../../../src/telegram/screen-text.ts';
-import figures from '../../../src/telegram/screens/figures.ts';
-import { readAskedReport } from '../../../src/workflows/reports/asked-report.ts';
-import { makeReport } from '../../../src/workflows/reports/make-report.ts';
+import { throwProblem } from '~/lib/problem';
+import { requireRole } from '~/modules/staff/access/require-staff';
+import analyse from '~/telegram/commands/analyse';
+import cijfers from '~/telegram/commands/cijfers';
+import type { ShopContext } from '~/telegram/context';
+import { answerShort, deliverFile } from '~/telegram/deliver';
+import { periodForm } from '~/telegram/forms/period';
+import { toText } from '~/telegram/screen-text';
+import figures from '~/telegram/screens/figures';
+import { readAskedReport } from '~/workflows/reports/asked-report';
+import { makeReport } from '~/workflows/reports/make-report';
 
 vi.mock('@sentry/bun', () => ({ captureException: vi.fn() }));
 vi.mock(
-    '../../../src/modules/staff/access/require-staff.ts',
+    '~/modules/staff/access/require-staff',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/modules/staff/access/require-staff.ts')
+            typeof import('~/modules/staff/access/require-staff')
         >()),
         requireRole: vi.fn(),
     }),
 );
-vi.mock('../../../src/telegram/deliver.ts', () => ({
+vi.mock('~/telegram/deliver', () => ({
     answerFirst: vi.fn(),
     answerShort: vi.fn(),
     deliver: vi.fn(),
     deliverFile: vi.fn(),
 }));
 vi.mock(
-    '../../../src/workflows/reports/asked-report.ts',
+    '~/workflows/reports/asked-report',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('../../../src/workflows/reports/asked-report.ts')
+            typeof import('~/workflows/reports/asked-report')
         >()),
         readAskedReport: vi.fn(),
     }),
 );
-vi.mock('../../../src/workflows/reports/make-report.ts', () => ({
+vi.mock('~/workflows/reports/make-report', () => ({
     FileRefusal: { ChoosePdf: 'choose_pdf', RenderFailed: 'render_failed' },
     makeReport: vi.fn(),
 }));

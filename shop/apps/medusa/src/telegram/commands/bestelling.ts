@@ -7,11 +7,11 @@ import {
     BoardFilter,
     BoardShown,
     readBoard,
-} from '../../workflows/staff-orders/read/board.ts';
+} from '~/workflows/staff-orders/read/board';
 import {
     findOrders,
     OrderQuestion,
-} from '../../workflows/staff-orders/read/find-orders.ts';
+} from '~/workflows/staff-orders/read/find-orders';
 import { openPersonal } from '../access.ts';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';

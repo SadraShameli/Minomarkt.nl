@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import reviews from '../../../src/scripts/shop/reviews.ts';
+import reviews from '~/scripts/shop/reviews';
 
 const calls = vi.hoisted(() => ({
     judgeReviewRequest: vi.fn(),
@@ -13,23 +13,23 @@ const calls = vi.hoisted(() => ({
     writeLog: vi.fn(),
 }));
 
-vi.mock('../../../src/modules/staff/access/log.ts', async (load) => ({
+vi.mock('~/modules/staff/access/log', async (load) => ({
     ...(await load<
-        typeof import('../../../src/modules/staff/access/log.ts')
+        typeof import('~/modules/staff/access/log')
     >()),
     writeLog: calls.writeLog,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.settings,
 }));
-vi.mock('../../../src/workflows/staff-orders/read/find-record.ts', () => ({
+vi.mock('~/workflows/staff-orders/read/find-record', () => ({
     findRecord: async () => ({ order_id: 'order_1', visible_number: 1042 }),
 }));
 vi.mock(
-    '../../../src/workflows/review-requests/send-review-requests.ts',
+    '~/workflows/review-requests/send-review-requests',
     async (load) => ({
         ...(await load<
-            typeof import('../../../src/workflows/review-requests/send-review-requests.ts')
+            typeof import('~/workflows/review-requests/send-review-requests')
         >()),
         judgeReviewRequest: calls.judgeReviewRequest,
         judgeReviewRequests: calls.judgeReviewRequests,

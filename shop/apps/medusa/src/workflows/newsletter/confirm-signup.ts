@@ -11,13 +11,13 @@ import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
 import { LinkKind } from '@minomarkt/shared/values/people';
 import { RequestBox, SignupState } from '@minomarkt/shared/values/requests';
 
-import { BrevoResult, ContactStanding } from '../../lib/brevo/answers.ts';
-import { isNewsletterOn, openBrevo } from '../../lib/brevo/client.ts';
-import { SmallLock, underSmallLock } from '../../lib/locks.ts';
-import { PEOPLE_MODULE } from '../../modules/people/index.ts';
-import type { PeopleService } from '../../modules/people/service.ts';
-import { REQUESTS_MODULE } from '../../modules/requests/index.ts';
-import type { RequestsService } from '../../modules/requests/service.ts';
+import { BrevoResult, ContactStanding } from '~/lib/brevo/answers';
+import { isNewsletterOn, openBrevo } from '~/lib/brevo/client';
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { REQUESTS_MODULE } from '~/modules/requests/index';
+import type { RequestsService } from '~/modules/requests/service';
 import { ConsentText, switchAccountsOn } from './account-consent.ts';
 
 function peopleOf(scope: MedusaContainer): PeopleService {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { isReplaced } from '../../../infra/release/registry.ts';
+import { isReplaced } from '@minomarkt/infra/release/registry';
 
 const OURS = 'a'.repeat(40);
 const NEWEST = 'b'.repeat(40);

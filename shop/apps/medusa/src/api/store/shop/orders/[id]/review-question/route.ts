@@ -1,9 +1,9 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import type { ReviewQuestion } from '@minomarkt/shared/shapes/checkout';
 
-import { askReviewQuestion } from '../../../../../../workflows/checkout/ask-review-question.ts';
-import { findAskedOrder } from '../../../../../../workflows/checkout/read-order-view.ts';
-import { askedOrderOf, type VisitorRequest } from '../../../visitor.ts';
+import { askReviewQuestion } from '~/workflows/checkout/ask-review-question';
+import { findAskedOrder } from '~/workflows/checkout/read-order-view';
+import { askedOrderOf, type VisitorRequest } from '~/api/store/shop/visitor';
 
 export async function POST(
     request: VisitorRequest,

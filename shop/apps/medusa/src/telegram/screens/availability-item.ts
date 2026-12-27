@@ -16,14 +16,14 @@ import { Id } from '@minomarkt/shared/shapes/basics';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
-import { readProblem, throwProblem } from '../../lib/problem.ts';
+import { readProblem, throwProblem } from '~/lib/problem';
 import {
     type AvailabilityItem,
     AvailabilityKind,
     AvailabilityState,
-} from '../../workflows/catalogue/availability.ts';
-import { readAvailability } from '../../workflows/catalogue/read/read-availability.ts';
-import { startSettingAvailability } from '../../workflows/catalogue/set-availability.ts';
+} from '~/workflows/catalogue/availability';
+import { readAvailability } from '~/workflows/catalogue/read/read-availability';
+import { startSettingAvailability } from '~/workflows/catalogue/set-availability';
 import { HOME_BUTTON } from '../answer.ts';
 import type { ShopContext } from '../context.ts';
 import { answerShort, isOnScreen } from '../deliver.ts';

@@ -6,7 +6,7 @@ import {
     possibleActions,
     RequestView,
     VIEW_CONTENT,
-} from '../../../src/workflows/requests/request-views.ts';
+} from '~/workflows/requests/request-views';
 
 const position = {
     assigned_to: null,

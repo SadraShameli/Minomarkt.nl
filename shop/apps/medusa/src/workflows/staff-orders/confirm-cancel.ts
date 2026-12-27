@@ -33,14 +33,14 @@ import {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { pointsText } from '../../lib/count-text.ts';
-import { readProblem, throwProblem } from '../../lib/problem.ts';
-import { readLastChange } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { askConfirmation } from '../../modules/staff/access/confirm.ts';
-import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { pointsText } from '~/lib/count-text';
+import { readProblem, throwProblem } from '~/lib/problem';
+import { readLastChange } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { askConfirmation } from '~/modules/staff/access/confirm';
+import { actorOf, writeLog } from '~/modules/staff/access/log';
+import { readSettings } from '~/modules/system/settings/read';
 import { orRefuse } from '../orders/staff-step.ts';
 import { finishBeforeAction } from '../payments/stopped-work.ts';
 import { readStateOfNow } from '../place/change-state.ts';

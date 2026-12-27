@@ -2,22 +2,22 @@ import type { MedusaResponse } from '@medusajs/framework/http';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { POST } from '../../../../../src/api/store/shop/cart/[id]/details/route.ts';
-import type { VisitorRequest } from '../../../../../src/api/store/shop/visitor.ts';
+import { POST } from '~/api/store/shop/cart/[id]/details/route';
+import type { VisitorRequest } from '~/api/store/shop/visitor';
 
 const { run } = vi.hoisted(() => ({ run: vi.fn() }));
 
-vi.mock('../../../../../src/workflows/cart/write-notes.ts', () => ({
+vi.mock('~/workflows/cart/write-notes', () => ({
     readNotes: async () => ({ discountOrder: [] }),
 }));
-vi.mock('../../../../../src/workflows/cart/set-details.ts', () => ({
+vi.mock('~/workflows/cart/set-details', () => ({
     setDetails: () => ({ run }),
 }));
 vi.mock(
-    '../../../../../src/workflows/cart-reading/read-cart-view.ts',
+    '~/workflows/cart-reading/read-cart-view',
     () => ({ readCartView: async () => ({ mark: 'invented' }) }),
 );
-vi.mock('../../../../../src/workflows/checkout/own-cart.ts', () => ({
+vi.mock('~/workflows/checkout/own-cart', () => ({
     requireOwnCart: vi.fn(),
 }));
 

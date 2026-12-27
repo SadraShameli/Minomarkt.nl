@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { expect, it } from 'vitest';
 
-import { SHOP_FOLDER } from '../../../infra/final-round/missing.ts';
-import { describeSteps } from '../../../infra/final-round/parts.ts';
+import { SHOP_FOLDER } from '@minomarkt/infra/final-round/missing';
+import { describeSteps } from '@minomarkt/infra/final-round/parts';
 
 const SPEED_AND_LOAD = [7, 8];
 

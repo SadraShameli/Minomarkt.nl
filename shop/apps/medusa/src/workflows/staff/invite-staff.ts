@@ -14,7 +14,7 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { actorOf } from '~/modules/staff/access/log';
 import { logAction } from '../access/log-action.ts';
 import { queueMessage } from '../messages/queue-message.ts';
 import { saveNumbersStep } from './save-numbers.ts';

@@ -8,7 +8,7 @@ import {
     speedFile,
     startSpeed,
     stopSpeed,
-} from '../../../src/workflows/running/measure-speed.ts';
+} from '~/workflows/running/measure-speed';
 
 const calls = vi.hoisted(() => ({
     askConfirmation: vi.fn(),
@@ -30,14 +30,14 @@ vi.mock('@minomarkt/observing/measuring', () => ({
     startMeasuring: calls.startMeasuring,
     stopMeasuring: calls.stopMeasuring,
 }));
-vi.mock('../../../src/workflows/running/measuring-place.ts', () => ({
+vi.mock('~/workflows/running/measuring-place', () => ({
     readMeasuringPlace: calls.readMeasuringPlace,
 }));
-vi.mock('../../../src/modules/staff/access/confirm.ts', () => ({
+vi.mock('~/modules/staff/access/confirm', () => ({
     askConfirmation: calls.askConfirmation,
     useConfirmation: calls.useConfirmation,
 }));
-vi.mock('../../../src/modules/staff/access/log.ts', () => ({
+vi.mock('~/modules/staff/access/log', () => ({
     actorOf: ({ id }: { id: string }) => ({ staffId: id }),
     writeLog: calls.writeLog,
 }));

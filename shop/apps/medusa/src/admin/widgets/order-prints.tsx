@@ -20,8 +20,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { mayPrint } from '../../modules/printing/job-machine.ts';
-import type { PrintBoard } from '../../workflows/printing/read/board-shape.ts';
+import { mayPrint } from '~/modules/printing/job-machine';
+import type { PrintBoard } from '~/workflows/printing/read/board-shape';
 import { JobBadge } from '../components/printing/job-badge.tsx';
 import {
     JobButtons,

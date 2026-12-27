@@ -19,11 +19,11 @@ import { ActorKind, LinkKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { readProblem } from '../../lib/problem.ts';
-import { readRecord } from '../../modules/orders/history.ts';
-import { ORDERS_MODULE } from '../../modules/orders/index.ts';
-import type { OrdersService } from '../../modules/orders/service.ts';
-import { readSettings } from '../../modules/system/settings/read.ts';
+import { readProblem } from '~/lib/problem';
+import { readRecord } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { readSettings } from '~/modules/system/settings/read';
 import { queueMessage } from '../messages/queue-message.ts';
 import { settleOrderPoints } from '../orders/order-points.ts';
 import { withWholeOrder } from '../orders/whole-order.ts';

@@ -1,7 +1,7 @@
 import { WayToPay } from '@minomarkt/shared/values/order';
 
-import { PaymentChoice } from '../../../infra/local/mollie/store.ts';
-import { FlowTag } from '../../flows.ts';
+import { PaymentChoice } from '@minomarkt/infra/local/mollie/store';
+import { FlowTag } from '@minomarkt/tests/flows';
 import { MolliePage } from '../fixtures/mollie.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore, type Store } from '../fixtures/store.ts';

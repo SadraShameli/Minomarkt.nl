@@ -17,9 +17,9 @@ import { HistoryKind, OrderState } from '@minomarkt/shared/values/order';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { askConfirmation } from '../../modules/staff/access/confirm.ts';
-import { actorOf } from '../../modules/staff/access/log.ts';
+import { throwProblem } from '~/lib/problem';
+import { askConfirmation } from '~/modules/staff/access/confirm';
+import { actorOf } from '~/modules/staff/access/log';
 import { correctStep, readStepBack } from '../orders/correct-step.ts';
 import { orRefuse } from '../orders/staff-step.ts';
 import {

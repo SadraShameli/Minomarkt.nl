@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { faultsOf } from '../../../../../src/admin/components/settings/groups/pickup-days.tsx';
+import { faultsOf } from '~/admin/components/settings/groups/pickup-days';
 
 const TODAY = '2030-01-09';
 const HOURS = {

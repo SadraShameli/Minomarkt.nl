@@ -5,8 +5,8 @@ import {
     countAttempt,
     giveBackAttempt,
     isReached,
-} from '../../../src/api/limits/count.ts';
-import { visitorOf } from '../../../src/api/limits/visitor.ts';
+} from '~/api/limits/count';
+import { visitorOf } from '~/api/limits/visitor';
 
 const { captureException, redis, rows } = vi.hoisted(() => {
     const kept = new Map<string, { count: number; ends: number }>();
@@ -56,7 +56,7 @@ const { captureException, redis, rows } = vi.hoisted(() => {
 
 vi.mock('redis', () => ({ createClient: () => redis }));
 vi.mock('@sentry/bun', () => ({ captureException }));
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         PERSON_KEY: 'invented-person-key-with-enough-characters',
         REDIS_URL: 'redis://127.0.0.1:6379',

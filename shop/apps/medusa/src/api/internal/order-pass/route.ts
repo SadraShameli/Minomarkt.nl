@@ -2,8 +2,8 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { CodeInput } from '@minomarkt/shared/shapes/answers';
 import type { OrderPassState } from '@minomarkt/shared/shapes/checkout';
 
-import { readOrderPass } from '../../../modules/system/order-pass.ts';
-import { readBody } from '../../../workflows/settings/input.ts';
+import { readOrderPass } from '~/modules/system/order-pass';
+import { readBody } from '~/workflows/settings/input';
 
 export async function POST(
     { body, scope }: MedusaRequest<unknown>,

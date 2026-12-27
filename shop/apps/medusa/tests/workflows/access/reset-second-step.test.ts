@@ -4,11 +4,11 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { ActorKind, Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import { STAFF_MODULE } from '../../../src/modules/staff/index.ts';
-import { resetFor } from '../../../src/workflows/access/reset-second-step.ts';
+import { readProblem } from '~/lib/problem';
+import { STAFF_MODULE } from '~/modules/staff/index';
+import { resetFor } from '~/workflows/access/reset-second-step';
 
-vi.mock('../../../src/workflows/access/log-action.ts', () => ({
+vi.mock('~/workflows/access/log-action', () => ({
     logAction: vi.fn(),
 }));
 

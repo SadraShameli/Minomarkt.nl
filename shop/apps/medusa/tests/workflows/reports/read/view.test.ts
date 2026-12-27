@@ -18,7 +18,7 @@ import {
     tableBlock,
     text,
     textBlock,
-} from '../../../../src/workflows/reports/read/view.ts';
+} from '~/workflows/reports/read/view';
 
 const PARTS: ReportParts = {
     blocks: [],

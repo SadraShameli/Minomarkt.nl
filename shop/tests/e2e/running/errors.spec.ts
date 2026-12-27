@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { REPORT_SETTINGS_MARK } from '../../../apps/web/src/features/error-reports/mark.ts';
+import { REPORT_SETTINGS_MARK } from '@minomarkt/web/src/features/error-reports/mark';
 import { expect, test } from '../fixtures/shop.ts';
 
 const REPORTS = 'https://errors.example.test';

@@ -27,7 +27,6 @@ Real values stand only in `evening/evening-private.md` of the private folder. It
 | `NEW`, `NEW_IP`, `NEW_IP6` | SSH name of the new server, and its addresses. `NEW_IP6` is empty when it has none |
 | `RESOLVERS` | Three public name servers of different companies |
 | `OWNER` | The address with which the owner signs in |
-| `OWNER_PHONE` | The mobile number of the owner, for the test SMS |
 | `OPENS`, `OPENS_UTC` | The promised hour of opening, in Dutch time as `2027-01-10 11:00` and in UTC as `2027-01-10T10:00:00Z` |
 
 And these short forms:
@@ -502,7 +501,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Parts of the shop, also Mollie's live key | `unseen --header "x-check-key: $(cat "$MOVE/evening/check-key")" "https://$SITE/api/shop-check"`. The key stands in that file only, never in a command | `200`. The part `mollie` is good only when its live key gives a list of ways to pay |
 | Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
 | Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
-| SMS | `shop "shop.js mails sms to=$OWNER_PHONE person=$OWNER confirm"` (it says "je bestelling is klaar"); SMS must be on in the settings | **OWNER** has it |
+| SMS | "Status" | Says "niet ingesteld". The shop has no account for text messages (C45), so nobody gets one and nothing waits for it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
 | Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is missing or unreadable |
 
@@ -512,7 +511,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 
 Planned 02:10 | at most 10 min | ready by 08:45 | measured: – | decides: **OWNER**
 
-- **OWNER says "go on"**, or gave it in step 1 for the case that all of step 14 is good. An SMS or mail that did not arrive is not "all good".
+- **OWNER says "go on"**, or gave it in step 1 for the case that all of step 14 is good. A mail that did not arrive is not "all good".
 - **When it fails:** way back 1. The old shop is open within 15 minutes.
 
 ## D. Visitors come to the new shop
@@ -804,7 +803,7 @@ When the old deploy is used after step 24, its button builds what stands on `rel
 | 4 | "Close" |
 | 9 | Only when asked: a decision about one customer or order |
 | 11 | "Go on", after reading the comparison |
-| 14 | Look for one mail and one SMS; sign in at the staff address with the second step |
+| 14 | Look for one mail; sign in at the staff address with the second step |
 | 15 | "Go on": the last moment without loss |
 | 16 | Yes to the change of the address records |
 | 17 | Send one command to the bot; sign in at Google only when it asks |

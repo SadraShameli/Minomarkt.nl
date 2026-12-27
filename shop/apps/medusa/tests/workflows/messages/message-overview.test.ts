@@ -2,16 +2,16 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { MessageState } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { LastJobRun } from '../../../src/modules/system/service.ts';
+import type { LastJobRun } from '~/modules/system/service';
 import {
     readJobs,
     readMessages,
     readMessagesOfOrder,
-} from '../../../src/workflows/messages/message-overview.ts';
+} from '~/workflows/messages/message-overview';
 
 const { loadJobs } = vi.hoisted(() => ({ loadJobs: vi.fn() }));
 
-vi.mock('../../../src/lib/jobs/run-job.ts', () => ({ loadJobs }));
+vi.mock('~/lib/jobs/run-job', () => ({ loadJobs }));
 
 const NOW = new Date('2027-01-09T12:00:00.000Z');
 const PERIOD = { from: new Date('2027-01-02T12:00:00.000Z'), until: NOW };

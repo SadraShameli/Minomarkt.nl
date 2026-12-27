@@ -5,8 +5,8 @@ import {
     splitWord,
     wordsOfName,
     wordsOfText,
-} from '../../../src/workflows/search/dish-words.ts';
-import { SYNONYMS } from '../../../src/workflows/search/synonyms.ts';
+} from '~/workflows/search/dish-words';
+import { SYNONYMS } from '~/workflows/search/synonyms';
 
 const NAMES = [
     ['Kipshoarma', 'shoarma | kip | chicken | shawarma | sjoarma'],

@@ -15,18 +15,18 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 
-import { FinderJob } from '../../lib/listen.ts';
-import { SYSTEM_MODULE } from '../../modules/system/index.ts';
-import type { SystemService } from '../../modules/system/service.ts';
+import { FinderJob } from '~/lib/listen';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import {
     BotConnection,
     type BotStatus,
-} from '../../modules/system/status/chats.ts';
+} from '~/modules/system/status/chats';
 import {
     readStatus,
     type ShopHealth,
-} from '../../modules/system/status/collect.ts';
-import type { PrinterStatus } from '../../modules/system/status/printers.ts';
+} from '~/modules/system/status/collect';
+import type { PrinterStatus } from '~/modules/system/status/printers';
 import type { ShopContext } from '../context.ts';
 import { toScreen } from '../order-list.ts';
 import type { TelegramPart } from '../part.ts';

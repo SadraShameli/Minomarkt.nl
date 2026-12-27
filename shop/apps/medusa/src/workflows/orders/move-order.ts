@@ -19,10 +19,10 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { throwProblem } from '../../lib/problem.ts';
-import { DISH_MODULE } from '../../modules/dish/index.ts';
-import type { DishService } from '../../modules/dish/service.ts';
-import { chosenTimeOf, TimeRule } from '../../modules/pickup/times.ts';
+import { throwProblem } from '~/lib/problem';
+import { DISH_MODULE } from '~/modules/dish/index';
+import type { DishService } from '~/modules/dish/service';
+import { chosenTimeOf, TimeRule } from '~/modules/pickup/times';
 import { logAction } from '../access/log-action.ts';
 import { idOfActor } from '../place/change-state.ts';
 import {

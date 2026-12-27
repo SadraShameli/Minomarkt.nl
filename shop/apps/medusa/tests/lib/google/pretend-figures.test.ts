@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { analyticsSource } from '../../../src/workflows/reports/read/google/analytics.ts';
-import { profileSource } from '../../../src/workflows/reports/read/google/profile.ts';
-import { searchSource } from '../../../src/workflows/reports/read/google/search.ts';
+import { analyticsSource } from '~/workflows/reports/read/google/analytics';
+import { profileSource } from '~/workflows/reports/read/google/profile';
+import { searchSource } from '~/workflows/reports/read/google/search';
 import {
     CLIENT,
     keysOf,
@@ -12,10 +12,10 @@ import {
 
 const calls = vi.hoisted(() => ({ readKey: vi.fn(), readSettings: vi.fn() }));
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     forgetSettings: vi.fn(),
     readKey: calls.readKey,
     readSettings: calls.readSettings,

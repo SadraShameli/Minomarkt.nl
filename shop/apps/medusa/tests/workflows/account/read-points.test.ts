@@ -5,11 +5,11 @@ import { PointsQuestion } from '@minomarkt/shared/shapes/account';
 import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ORDERS_MODULE } from '../../../src/modules/orders/index.ts';
-import { POINTS_MODULE } from '../../../src/modules/points/index.ts';
-import { readPoints } from '../../../src/workflows/account/read-points.ts';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import { POINTS_MODULE } from '~/modules/points/index';
+import { readPoints } from '~/workflows/account/read-points';
 
-vi.mock('../../../src/modules/system/settings/read.ts', () => ({
+vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => PointsSettings.parse({}),
 }));
 

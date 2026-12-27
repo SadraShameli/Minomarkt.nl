@@ -8,22 +8,22 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '../../../src/lib/problem.ts';
-import type { StaffActor } from '../../../src/modules/staff/access/log.ts';
+import { readProblem } from '~/lib/problem';
+import type { StaffActor } from '~/modules/staff/access/log';
 import {
     actionFor,
     AskedReport,
     kindOf,
     ReportName,
-} from '../../../src/workflows/reports/asked-report.ts';
+} from '~/workflows/reports/asked-report';
 import {
     keepFile,
     markFileFailed,
     openStoredFile,
     readFileState,
-} from '../../../src/workflows/reports/stored-file.ts';
+} from '~/workflows/reports/stored-file';
 
-vi.mock('../../../src/environment.ts', () => ({
+vi.mock('~/environment', () => ({
     readEnvironment: () => ({
         SETTINGS_KEY: 'invented-key-with-enough-characters',
     }),

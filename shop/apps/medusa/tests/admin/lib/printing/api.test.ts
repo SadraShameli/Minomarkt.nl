@@ -7,9 +7,9 @@ import {
     forgetShownRequests,
     printAgain,
     readPrintBoard,
-} from '../../../../src/admin/lib/printing/api.ts';
-import { printing } from '../../../../src/admin/i18n/printing.ts';
-import { PrintRefusal } from '../../../../src/modules/printing/refusals.ts';
+} from '~/admin/lib/printing/api';
+import { printing } from '~/admin/i18n/printing';
+import { PrintRefusal } from '~/modules/printing/refusals';
 
 const ask = vi.fn<typeof fetch>();
 const Sent = z.object({ orderId: z.string(), requestId: z.string() });

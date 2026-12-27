@@ -7,13 +7,13 @@ import {
     fieldKeyOf,
     useCatalogueSave,
     wrongFieldsOf,
-} from '../../../../src/admin/components/catalogue/catalogue-client.ts';
+} from '~/admin/components/catalogue/catalogue-client';
 import {
     ChoiceField,
     NumberField,
     TextField,
-} from '../../../../src/admin/components/catalogue/form-fields.tsx';
-import { FormSection } from '../../../../src/admin/components/catalogue/form-section.tsx';
+} from '~/admin/components/catalogue/form-fields';
+import { FormSection } from '~/admin/components/catalogue/form-section';
 import { showWithShop } from '../coupons/show.tsx';
 
 const { success, warning } = vi.hoisted(() => ({

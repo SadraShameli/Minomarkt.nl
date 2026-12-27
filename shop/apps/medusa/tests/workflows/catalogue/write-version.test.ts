@@ -7,15 +7,15 @@ import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CHOICES_MODULE } from '../../../src/modules/choices/index.ts';
-import { DISH_MODULE } from '../../../src/modules/dish/index.ts';
-import { PACKAGES_MODULE } from '../../../src/modules/packages/index.ts';
+import { CHOICES_MODULE } from '~/modules/choices/index';
+import { DISH_MODULE } from '~/modules/dish/index';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
 import {
     keepVersions,
     KEPT_VERSIONS,
     takeBackVersions,
     VersionContent,
-} from '../../../src/workflows/catalogue/write-version.ts';
+} from '~/workflows/catalogue/write-version';
 
 interface Row {
     id: string;

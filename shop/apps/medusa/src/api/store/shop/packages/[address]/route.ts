@@ -3,9 +3,9 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { PackagePage } from '@minomarkt/shared/shapes/catalogue';
 
-import { throwProblem } from '../../../../../lib/problem.ts';
-import { readPackage } from '../../../../../workflows/menu/read-package.ts';
-import { readDraftId } from '../../../../read-draft.ts';
+import { throwProblem } from '~/lib/problem';
+import { readPackage } from '~/workflows/menu/read-package';
+import { readDraftId } from '~/api/read-draft';
 
 export async function GET(
     request: MedusaRequest,

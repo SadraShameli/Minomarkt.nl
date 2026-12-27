@@ -24,8 +24,8 @@ import {
     withCartLock,
     withCatalogueLock,
     withOrderLock,
-} from '../../src/lib/locks.ts';
-import { readProblem } from '../../src/lib/problem.ts';
+} from '~/lib/locks';
+import { readProblem } from '~/lib/problem';
 
 const ORDER = 'order_invented';
 const CART = 'cart_invented';

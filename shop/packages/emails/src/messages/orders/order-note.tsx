@@ -6,11 +6,11 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { defineMessage, MessageGroup } from '../../define.ts';
-import { OrderHelp, Quote } from '../../layout/blocks.tsx';
-import { CustomerOrderMail } from '../../layout/order-mail.tsx';
-import { always } from '../../lib/useful.ts';
-import { OrderValues } from '../../lib/values.ts';
+import { defineMessage, MessageGroup } from '@minomarkt/emails/define';
+import { OrderHelp, Quote } from '@minomarkt/emails/layout/blocks';
+import { CustomerOrderMail } from '@minomarkt/emails/layout/order-mail';
+import { always } from '@minomarkt/emails/lib/useful';
+import { OrderValues } from '@minomarkt/emails/lib/values';
 
 export const orderNote = defineMessage({
     kind: MessageKind.OrderNote,

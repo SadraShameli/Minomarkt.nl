@@ -1,4 +1,4 @@
-import type { OpenedCoupon } from '../../../../src/admin/components/coupons/read-coupons.ts';
+import type { OpenedCoupon } from '~/admin/components/coupons/read-coupons';
 
 export const ERASED = 'a'.repeat(64);
 

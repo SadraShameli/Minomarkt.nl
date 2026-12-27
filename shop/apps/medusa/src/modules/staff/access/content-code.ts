@@ -6,8 +6,8 @@ import { Modules } from '@medusajs/framework/utils';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import * as z from 'zod';
 
-import { isSameSecret } from '../../../lib/same-secret.ts';
-import { throwUnauthorized } from '../../../lib/session.ts';
+import { isSameSecret } from '~/lib/same-secret';
+import { throwUnauthorized } from '~/lib/session';
 import { requireStaff } from './require-staff.ts';
 
 const SECRET_BYTES = 32;

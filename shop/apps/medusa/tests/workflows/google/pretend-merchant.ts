@@ -1,7 +1,7 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 
-import { buildProduct } from '../../../src/workflows/google/build-product.ts';
-import type { DishesForGoogle } from '../../../src/workflows/google/read-products.ts';
+import { buildProduct } from '~/workflows/google/build-product';
+import type { DishesForGoogle } from '~/workflows/google/read-products';
 import { makeDish } from '../menu/examples.ts';
 
 export const MERCHANT_SETTINGS = {

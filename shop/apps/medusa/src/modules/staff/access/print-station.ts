@@ -3,12 +3,12 @@ import { createHash } from 'node:crypto';
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 
-import { throwProblem } from '../../../lib/problem.ts';
-import { isSameSecret } from '../../../lib/same-secret.ts';
-import { throwUnauthorized } from '../../../lib/session.ts';
-import { PRINTING_MODULE } from '../../printing/index.ts';
-import type { PrintStation } from '../../printing/models/print-station.ts';
-import type { PrintingService } from '../../printing/service.ts';
+import { throwProblem } from '~/lib/problem';
+import { isSameSecret } from '~/lib/same-secret';
+import { throwUnauthorized } from '~/lib/session';
+import { PRINTING_MODULE } from '~/modules/printing/index';
+import type { PrintStation } from '~/modules/printing/models/print-station';
+import type { PrintingService } from '~/modules/printing/service';
 
 export type KnownStation = Pick<
     InferTypeOf<typeof PrintStation>,

@@ -31,7 +31,7 @@ beforeEach(async () => {
     search.mockReset().mockResolvedValue(answer(LIST));
     error.mockReset();
     ({ readSearchList } = await import(
-        '../../../src/workflows/search/read-search-list.ts'
+        '~/workflows/search/read-search-list'
     ));
 });
 
