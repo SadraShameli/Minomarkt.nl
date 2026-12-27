@@ -35,6 +35,12 @@ const STEP_DRAWINGS = [
     ['third', DrawingName.Bag],
 ] as const;
 
+const QUOTE_DRAWINGS = [
+    DrawingName.Burger,
+    DrawingName.Wrap,
+    DrawingName.Butcher,
+] as const;
+
 const StepValue = z.object({ text: Words, title: Words });
 
 const HomeValues = z.object({
@@ -105,14 +111,6 @@ export interface HomeData {
     readonly title: string;
 }
 
-export function drawingOfQuote(text: string): DrawingName {
-    const words = text.toLowerCase();
-    if (words.includes('burger')) {
-        return DrawingName.Burger;
-    }
-    return words.includes('vlees') ? DrawingName.Butcher : DrawingName.Wrap;
-}
-
 export function addressSentence(
     { city, locality, street }: CompanyForSite['address'],
     t: Translator<'pages.home'>,
@@ -149,9 +147,9 @@ async function reviewsOf(
     }
     const { rating: number, ratingText } = ReviewsValues.parse(part);
     const rating = googleRating(number, ratingText, await getLocale());
-    const quotes = (await quotesOf(part)).map((quote) => ({
+    const quotes = (await quotesOf(part)).map((quote, place) => ({
         ...quote,
-        drawing: drawingOfQuote(quote.text),
+        drawing: QUOTE_DRAWINGS[place] ?? DrawingName.Wrap,
     }));
     return rating === null && quotes.length === 0 ? null : { quotes, rating };
 }
