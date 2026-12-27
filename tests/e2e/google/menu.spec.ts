@@ -7,7 +7,7 @@ import {
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { ChoiceKind, DishLabel, TermKind } from '@minomarkt/shared/values/catalogue';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { PageLink } from '@minomarkt/web/src/content/page-link-list';
+import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 

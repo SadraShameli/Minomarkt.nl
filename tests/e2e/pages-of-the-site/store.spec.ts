@@ -1,4 +1,4 @@
-import { PageLink } from '@minomarkt/web/src/content/page-link-list';
+import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 import type { Locator } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';

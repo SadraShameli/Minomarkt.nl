@@ -4,7 +4,7 @@ import type { Page, Route } from '@playwright/test';
 import { z } from 'zod';
 
 import { AccountPage } from '../account/account-page.ts';
-import { keepAllergensOfOldShop } from '../account/customer-rows.ts';
+import { keepAllergensWithoutConsent } from '../account/customer-rows.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { allergensOf } from '../fixtures/found-menu.ts';
 import { searchPage } from './catalogue-steps.ts';
@@ -298,7 +298,7 @@ test('a moved list without consent keeps warning', async ({
     const email = await new AccountPage(page, messages).makeAccount(
         MessageKind.SignInLinkNew,
     );
-    await keepAllergensOfOldShop(email, [own.milk.id]);
+    await keepAllergensWithoutConsent(email, [own.milk.id]);
     const steps = new OrderSteps(page);
     await steps.open(dishPage(own.roll));
     await expect(steps.choice('Saus', 'Muntsaus')).toBeDisabled();

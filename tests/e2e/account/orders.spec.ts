@@ -203,12 +203,12 @@ test('4.5 ordering again adds to the cart and names what is missing', async ({
     await expect(
         page
             .getByText(
-                `Sommige producten zijn niet beschikbaar en zijn overgeslagen: ${BURGER.name}`,
+                `Sommige producten zijn niet beschikbaar en zijn overgeslagen: ${gone.name}`,
             )
             .first(),
     ).toBeVisible();
     await steps.cartHolds(2);
-    for (const { name } of [CALZONE, FLATBREAD]) {
+    for (const { name } of [kept, added]) {
         await expect(
             page.getByRole('main').getByText(name).first(),
         ).toBeVisible();

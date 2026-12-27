@@ -1,4 +1,4 @@
-import { PageLink } from '@minomarkt/web/src/content/page-link-list';
+import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 
 import { siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';

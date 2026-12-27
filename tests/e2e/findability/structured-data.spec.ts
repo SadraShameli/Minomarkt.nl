@@ -1,5 +1,5 @@
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
-import { PageLink } from '@minomarkt/web/src/content/page-link-list';
+import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 import type { APIRequestContext } from '@playwright/test';
 import { z } from 'zod';
 

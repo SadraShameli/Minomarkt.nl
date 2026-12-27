@@ -1,5 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
-import { PageLink } from '@minomarkt/web/src/content/page-link-list';
+import { PageLink } from '@minomarkt/web/src/content/utilities/page-link-list';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { searchWordOf } from '../fixtures/found-menu.ts';

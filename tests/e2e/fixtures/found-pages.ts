@@ -1,7 +1,7 @@
 import {
     PAGE_LINKS,
     type PageLink,
-} from '@minomarkt/web/src/content/page-link-list';
+} from '@minomarkt/web/src/content/utilities/page-link-list';
 import { type APIRequestContext, expect } from '@playwright/test';
 import { z } from 'zod';
 

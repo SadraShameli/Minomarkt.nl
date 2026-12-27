@@ -10,7 +10,7 @@ help:
 	@echo "  make up                - Start containers + dev server"
 	@echo "  make down              - Stop containers"
 	@echo "  make restart           - Restart containers"
-	@echo "  make reset             - Delete database and restart (wipes all data)"
+	@echo "  make reset             - Delete database and restart (wipes all data, also the moved data)"
 	@echo "  make logs              - View PostgreSQL logs"
 	@echo "  make status            - Show container status"
 	@echo ""
