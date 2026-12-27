@@ -38,7 +38,6 @@ packages/
   money/        cents, euros and every division
   emails/       all mail, SMS and Telegram texts
   print/        receipt layout and the protocol of the connector
-  connector/    the print connector in the shop
   observability/ log lines, error reports and the counters of the limits
   theme/        Tailwind theme and fonts
 scripts/        the logins of the site and Medusa in the database, for the deploy

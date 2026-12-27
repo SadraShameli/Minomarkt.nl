@@ -24,12 +24,12 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy reads [d
     compose -p <app> -f docker-compose.dokploy.yml build && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --wait-timeout 300 --no-recreate database redis && docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps -T migrate && docker compose -p <app> -f docker-compose.dokploy.yml up -d --wait --wait-timeout 600 --remove-orphans
     ```
 
-    | Step                      | Does                                                                                                                                   |
-    | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-    | `build`                   | Builds the images                                                                                                                      |
-    | `up ... database redis`   | Starts both when they do not run, as at the first deploy. `--no-recreate`: it never replaces them under the running shop               |
-    | `run ... migrate`         | Changes the tables and gives the logins their rights. `--no-deps`: without it Compose would replace a changed database or Redis first  |
-    | `up ... --remove-orphans` | Replaces everything that changed, also the database and Redis, and starts it. Never `migrate`, so the shop is away for about 7 seconds |
+    | Step                      | Does                                                                                                                                    |
+    | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+    | `build`                   | Builds the images                                                                                                                       |
+    | `up ... database redis`   | Starts both when they do not run, as at the first deploy. `--no-recreate`: it never replaces them under the running shop                |
+    | `run ... migrate`         | Changes the tables and gives the logins their rights. `--no-deps`: without it Compose would replace a changed database or Redis first   |
+    | `up ... --remove-orphans` | Replaces everything that changed, also the database and Redis, and starts it. Never `migrate`, so the shop is away for about 10 seconds |
 
 4. "Environment". A missing name stops the deploy and stands in its log.
 
@@ -84,9 +84,9 @@ After each merge, look whether the deploy started: Dokploy forgets a push that c
 
 **A release that changes `database` or `redis`** in the compose file, or `POSTGRES_PASSWORD`, replaces that container in the last step, while the shop is away anyway. `migrate` has worked on the old one by then. Give such a change a release of its own, with the shop closed. When the new container does not get healthy, every next deploy stops at its second step: repair the setting, remove the container by hand with `docker rm --force <container>`, and "Deploy". The data stands on the disks and stays.
 
-**A release only adds.** For a moment, and after a failed start for longer, the old programs work on the new tables. What a program no longer uses goes one release later. The migrations that were made before the first deploy do not follow this, and need not: no server ran anything older. They are `languages`, `addresses_per_language`, `no_redirects` and `menu_design_words` of Payload, and `Migration20261227135500` of the module `dish`.
+**A release only adds.** For a moment, and after a failed start for longer, the old programs work on the new tables. What a program no longer uses goes one release later. The migrations that were made before the first deploy do not follow this, and need not: no server ran anything older. They are `languages`, `addresses_per_language`, `no_redirects` and `menu_design_words` of Payload, and of Medusa `Migration20261227135500` (`dish`) and `Migration20261227153500` (`orders`).
 
-**After the shop was away for more than an hour**, a daily job may have lost its turn: it starts up to 60 minutes after its time and otherwise waits until tomorrow. Look at "Status" and start the ones that were missed.
+**After the shop was away for more than an hour**, a daily job may have lost its turn: it starts up to 60 minutes after its time and otherwise waits until tomorrow. "Status" shows which ones were missed. Start each in the terminal of `medusa`: `bun run cli jobs run --name <job> --person <owner> --confirm`.
 
 ## Restore
 
@@ -98,7 +98,7 @@ Orders after the copy are lost, so ask first whether it is needed.
 4. **Always**, on the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps migrate`. A copy brings no rights along, so before this no program can read its database. It also changes the tables when the programs are newer than the copy.
 5. "Containers": "Start" at `medusa` only, so nobody can order yet. In its terminal: `bun run cli after-restore --restored 2027-01-09T21:10:00+01:00 --confirm`, with the moment of the copy. It empties Redis, skips 100 numbers of orders and receipts, books the known payments and **lists the payments without an order: copy that list**.
 6. "Deploy". It starts the other programs, and `worker` writes the schedule of the jobs again. Then in the dashboard, "Instellingen", "Onderhoud": "Site opnieuw laden", or the site keeps showing pages of before the restore.
-7. Look as after a release, run the jobs `refresh-search` and `google-menu` on "Status", and "Auto Deploy" on. For each listed payment: call the customer, then enter the order or pay it back at Mollie.
+7. Look as after a release, run the jobs `refresh-search` and `google-menu` with `bun run cli jobs run --name <job> --person <owner> --confirm` in the terminal of `medusa`, and "Auto Deploy" on. For each listed payment: call the customer, then enter the order or pay it back at Mollie.
 8. `content:photos count`, see "By hand", names each photo that has no file. The photos are copied less often than the databases, so ask the owner for those.
 
 On a new server: "Set up", then this list. The old server stays off, or two workers send messages.
