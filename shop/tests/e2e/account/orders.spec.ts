@@ -270,6 +270,21 @@ for (const [shop, isOld] of [
     });
 }
 
+test('4.7 going back after a link does not order again', async ({
+    orders,
+    page,
+}) => {
+    test.slow();
+    const order = await orders.place(inventEmail());
+    await orders.pickUp(order);
+    await page.goto('/menu/');
+    await page.goto(linkOf(order, false));
+    await expectInCart(page, ADDED_ONE);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/menu\/$/);
+    await new OrderSteps(page).cartHolds(1);
+});
+
 test('4.7 a link with a wrong key adds nothing', async ({ orders, page }) => {
     const { number } = await orders.place(inventEmail());
     await page.goto(

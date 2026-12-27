@@ -120,14 +120,16 @@ async function measure({ again, cart }: OrderedAgain): Promise<void> {
 
 export async function submitOrderAgain(
     sent: AskedAgain,
-): Promise<readonly PassedMessage[]> {
+): Promise<readonly PassedMessage[] | null> {
     const asked = AskedAgain.safeParse(sent);
     if (!asked.success) {
         return refusedMessages(NOT_THIS_ORDER);
     }
     const answer = await addToCart(asked.data);
     if (isProblem(answer)) {
-        return refusedMessages(answer);
+        return answer.code === ProblemCode.Busy
+            ? null
+            : refusedMessages(answer);
     }
     await measure(answer);
     return againMessages(answer.again);

@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { orderAgainWithoutScripts } from '~/features/order-again/without-scripts';
 
 const mocks = vi.hoisted(() => ({
@@ -31,4 +32,12 @@ it('goes to the cart and takes the messages with it', async () => {
         '/cart/',
         MESSAGES,
     );
+});
+
+it('says that it went wrong when the shop does not answer', async () => {
+    mocks.submitOrderAgain.mockResolvedValue(null);
+    await orderAgainWithoutScripts({ fromLink: true, order: ORDER });
+    expect(mocks.goWithMessages).toHaveBeenCalledExactlyOnceWith('/cart/', [
+        { kind: 'error', text: GENERAL_FAULT },
+    ]);
 });
