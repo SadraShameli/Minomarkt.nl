@@ -39,9 +39,11 @@ export default function SessionWatch() {
         if (current === undefined) {
             return;
         }
-        staffId.current ??= current;
-        if (current === staffId.current) {
-            return;
+        if (current !== null) {
+            staffId.current ??= current;
+            if (current === staffId.current) {
+                return;
+            }
         }
         if (changedField.current?.isConnected) {
             toast.warning(t('session.ended'), {

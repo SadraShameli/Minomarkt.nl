@@ -69,6 +69,13 @@ it.each([
     expect(reload).toHaveBeenCalledOnce();
 });
 
+it('closes at once when the session had already ended', async () => {
+    ask.mockImplementation(async () => new Response(null, { status: 401 }));
+    await open();
+    expect(document.documentElement.hidden).toBe(true);
+    expect(reload).toHaveBeenCalledOnce();
+});
+
 it.each([
     ['the shop is busy', async () => new Response(null, { status: 503 })],
     [
