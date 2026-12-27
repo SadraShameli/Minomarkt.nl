@@ -78,6 +78,12 @@ These sentences are not in the shop today.
 | The privacy page, the cookie page and the cookie list say "je" instead of "u" | The rest of the shop says "je". **Your choice** |
 | Both pages name every service of the new shop, with what it gets, why and how long | The law asks for it |
 | Every mail also has a version in plain text | Some mail programs show nothing else |
+| Mails whose text came from WordPress or WooCommerce have their own, shorter words. These are the mails about a changed password or email address, someone's personal data, the stock alert, the request to undo an order, the finished order and the receipt, and most messages to the shop itself. Colours, letters and layout stay as they are now | The old texts speak of a site administrator, a waiting list or an order that is on its way, which does not fit your shop |
+| In a mail about an order, the order number is a link to the page of that order | The customer sees at once how the order is doing, without signing in |
+| A mail about an order that is not paid yet names the amount that is still open. Paying in the shop is called "Contant bij afhalen" | Today the mail does not say what the customer still has to pay |
+| A mail about money back does not show the reason that staff typed. It has one extra sentence: the receipt of the refund is on the page of the order | Staff write the reason for themselves; the customer does get a receipt |
+| The mail about an order that was not paid says "Niet betaald" as its status, not "Geannuleerd" | It says what happened, and while the pickup time is still free the customer can pay after all |
+| Someone who chose a password when making an account no longer gets a button to set one in the welcome mail | They already have a password |
 | After 10 wrong passwords for a closed page, or 120 menu files in 10 minutes, a visitor has to wait | Today nothing stops guessing or overloading the server |
 
 ### Orders with other VAT

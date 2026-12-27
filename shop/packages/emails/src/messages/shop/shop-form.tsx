@@ -10,7 +10,12 @@ import {
     type AlertContent,
     defineAlertMail,
 } from '../../layout/alert-mail.tsx';
-import { DashboardPage, inDashboard } from '../../lib/addresses.ts';
+import {
+    DashboardPage,
+    inDashboard,
+    LinkAddress,
+    onSite,
+} from '../../lib/addresses.ts';
 import { ALERT_VALUES } from '../../lib/alerts.ts';
 import { momentText } from '../../lib/dutch.ts';
 import { always } from '../../lib/useful.ts';
@@ -21,40 +26,44 @@ function formContent(
     shop: ShopDetails,
     doubtful: boolean,
 ): AlertContent {
-    const title = RequestForms[request.form].title;
+    const { answers, form, id, page, phone, sentAt } = request;
+    const name = RequestForms[form].title;
+    const title = doubtful
+        ? `Te controleren: ${name}`
+        : `Nieuw formulier: ${name}`;
+    const isOwnPage = LinkAddress.safeParse(page).success;
+    const review = [
+        'We konden niet automatisch controleren of deze inzending echt is.',
+        ...(form === FormKind.Contact
+            ? ['De afzender kreeg geen bevestiging per e-mail.']
+            : []),
+        'Is de inzending echt? Kies dan Terug naar inbox. Anders kies je Spam.',
+    ].join(' ');
 
     return {
         button: {
-            href: inDashboard(DashboardPage.Requests, shop, request.id),
-            text: 'Aanvraag bekijken',
+            href: inDashboard(DashboardPage.Requests, shop, id),
+            text: 'Bekijk inzending in het dashboard',
         },
-        facts: [
-            ...(request.phone
-                ? [
-                      {
-                          label: 'Telefoon',
-                          value: request.phone,
-                          href: `tel:${request.phone}`,
-                      },
-                  ]
+        facts: answers.filter(({ value }) => value !== phone),
+        hasColons: false,
+        opening: [
+            ...(phone
+                ? [{ href: `tel:${phone}`, label: 'Telefoon', value: phone }]
                 : []),
-            { label: 'Formulier', value: title },
-            { label: 'Ingestuurd', value: momentText(request.sentAt) },
-            { label: 'Pagina', value: request.page },
-            ...request.answers,
+            { isStrong: true, label: 'Formulier', value: name },
+            { label: 'Ingestuurd', value: momentText(sentAt) },
+            {
+                href: isOwnPage ? onSite(page, shop) : undefined,
+                label: 'Pagina',
+                value: isOwnPage
+                    ? `${new URL(shop.siteUrl).host}${page.replace(/\/$/, '')}`
+                    : page,
+            },
         ],
-        paragraphs: doubtful
-            ? [
-                  'We konden niet automatisch controleren of deze inzending echt is.',
-                  ...(request.form === FormKind.Contact
-                      ? ['De afzender kreeg geen bevestiging per e-mail.']
-                      : []),
-                  'Is de inzending echt? Kies dan Terug naar inbox. Anders kies je Spam.',
-              ]
-            : [],
-        title: doubtful
-            ? `Te controleren: ${title}`
-            : `Nieuw formulier: ${title}`,
+        paragraphs: doubtful ? [review] : [],
+        subject: title,
+        title,
     };
 }
 

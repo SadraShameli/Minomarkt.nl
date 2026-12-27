@@ -8,7 +8,6 @@ import { defineMessage, MessageGroup } from '../../define.ts';
 import { Action, OrderHelp } from '../../layout/blocks.tsx';
 import { CustomerOrderMail } from '../../layout/order-mail.tsx';
 import { onSite, LinkAddress } from '../../lib/addresses.ts';
-import { withShopName } from '../../lib/subject.ts';
 import { whileOrderIs } from '../../lib/useful.ts';
 import { OrderValues } from '../../lib/values.ts';
 
@@ -19,8 +18,7 @@ export const paymentFailed = defineMessage({
     label: 'Betaling mislukt',
     startsOn: true,
     values: OrderValues.extend({ payAddress: LinkAddress }),
-    subject: ({ order }, shop) =>
-        withShopName(`Je bestelling #${order.number} is mislukt`, shop),
+    subject: (_, shop) => `Je bestelling op ${shop.name} is mislukt`,
     body: ({ order, payAddress }, shop) => (
         <CustomerOrderMail
             closing={<OrderHelp shop={shop} />}

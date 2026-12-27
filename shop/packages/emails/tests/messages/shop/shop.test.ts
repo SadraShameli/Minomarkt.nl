@@ -49,12 +49,41 @@ describe('mails to the shop', () => {
         '$kind, $name: has a button and a subject',
         async ({ kind, name }) => {
             const { subject, text } = await writtenMail(kind, name);
-            expect(subject).toMatch(/^\[Voorbeeldwinkel\] \S/);
+            expect(subject.trim()).not.toBe('');
             expect(text).toMatch(
                 /https:\/\/(?:dashboard\.example\.test\/|example\.test\/winkelmail\/)/,
             );
         },
     );
+
+    it.each([
+        [
+            MessageKind.ShopOrderNew,
+            '[Voorbeeldwinkel]: Je hebt een nieuwe bestelling: #1042',
+        ],
+        [
+            MessageKind.ShopOrderCancelled,
+            '[Voorbeeldwinkel]: bestelling #1042 is geannuleerd',
+        ],
+        [
+            MessageKind.ShopOrderFailed,
+            '[Voorbeeldwinkel]: bestelling #1042 is mislukt',
+        ],
+        [
+            MessageKind.ShopPointsShort,
+            'Mino Punten-saldo onvoldoende: bestelling #1042',
+        ],
+        [
+            MessageKind.ShopEmailByHand,
+            'E-mailadres van een klant handmatig terugzetten',
+        ],
+        [
+            MessageKind.ShopStockOut,
+            '[Voorbeeldwinkel] Uitverkocht: Pizza Voorbeeld',
+        ],
+    ])('%s has the subject: %s', async (kind, subject) => {
+        expect((await writtenMail(kind)).subject).toBe(subject);
+    });
 
     it.each([
         [MessageKind.ShopRefundFailed, 'betaal het bedrag zo nodig zelf terug'],
