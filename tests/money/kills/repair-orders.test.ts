@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { Modules } from '@medusajs/framework/utils';
 import { personKeys } from '@minomarkt/medusa/src/lib/person-key';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
@@ -12,6 +14,7 @@ import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import { claimOrder } from '@minomarkt/medusa/src/workflows/account/claim-orders';
 import { changeContact } from '@minomarkt/medusa/src/workflows/orders/change-contact';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
@@ -25,6 +28,7 @@ import { refundOrder } from '@minomarkt/medusa/src/workflows/refunds/refund-orde
 import { setVatRate } from '@minomarkt/medusa/src/workflows/vat/set-vat-rate';
 import { sumPerRate } from '@minomarkt/money';
 import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { RefundWhat } from '@minomarkt/shared/shapes/refund';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
@@ -36,12 +40,15 @@ import {
     VatDay,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { Role } from '@minomarkt/shared/values/people';
+import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import {
     SettingGroup,
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
-import { askedBy } from '@minomarkt/tests/integration/money/invented-order';
+import {
+    askedBy,
+    problemOf,
+} from '@minomarkt/tests/integration/money/invented-order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { PretendMollie } from '../mollie.ts';
@@ -182,6 +189,25 @@ async function orderToMove() {
             action: StoppedAction.MoveOrder,
             input: moveTo(orderId, NEW_DAY),
         },
+        orderId,
+    } as const;
+}
+
+function readContact(orderId: string) {
+    return shop.scope
+        .resolve(Modules.ORDER)
+        .retrieveOrder(orderId, { relations: ['shipping_address'] });
+}
+
+async function orderWithNewContact() {
+    const orderId = await received();
+    const { email } = await readContact(orderId);
+    return {
+        asked: {
+            action: StoppedAction.ChangeContact,
+            input: { ...askedBy(owner), contact: CONTACT, orderId },
+        },
+        oldKey: personKeys({ email }).emailKey ?? null,
         orderId,
     } as const;
 }
@@ -538,10 +564,6 @@ describe('the job repair-orders, after a stop before any write', () => {
     it(
         'lets a new contact follow everywhere, and logs it once',
         async () => {
-            const readContact = (orderId: string) =>
-                shop.scope.resolve(Modules.ORDER).retrieveOrder(orderId, {
-                    relations: ['shipping_address'],
-                });
             const faults = await stopBeforeEveryWrite(shop, {
                 check: async ({ asked, orderId }, { runJob }) => {
                     const { shipping_address: address } =
@@ -579,20 +601,7 @@ describe('the job repair-orders, after a stop before any write', () => {
                         await peopleOf(orderId, StaffAction.OrderChange),
                     ).toEqual([owner.staffId]);
                 },
-                make: async () => {
-                    const orderId = await received();
-                    return {
-                        asked: {
-                            action: StoppedAction.ChangeContact,
-                            input: {
-                                ...askedBy(owner),
-                                contact: CONTACT,
-                                orderId,
-                            },
-                        },
-                        orderId,
-                    } as const;
-                },
+                make: orderWithNewContact,
             });
             expect(faults).toEqual([]);
         },
@@ -757,6 +766,42 @@ describe('the next action, at once after a stop before any write', () => {
                     await shop.checkMoney(orderId);
                 },
                 make: orderToMove,
+            });
+            expect(faults).toEqual([]);
+        },
+        LONG_TEST,
+    );
+
+    it(
+        'gives an order with a new contact to nobody with the old one',
+        async () => {
+            const customerId = await shop.newCustomer();
+            const faults = await stopBeforeEveryWrite(shop, {
+                check: async ({ oldKey, orderId }) => {
+                    expect(oldKey).not.toBeNull();
+                    const { shipping_address: address } =
+                        await readContact(orderId);
+                    if (address?.first_name !== CONTACT.firstName) {
+                        return;
+                    }
+                    const claim = claimOrder(shop.scope).run({
+                        input: {
+                            actor: { customerId, kind: ActorKind.Customer },
+                            channel: Channel.Site,
+                            customerId,
+                            emailKey: oldKey,
+                            key: randomUUID(),
+                            orderId,
+                        },
+                    });
+                    expect(await problemOf(claim)).toMatchObject({
+                        code: ProblemCode.NotFound,
+                    });
+                    expect((await readContact(orderId)).customer_id).not.toBe(
+                        customerId,
+                    );
+                },
+                make: orderWithNewContact,
             });
             expect(faults).toEqual([]);
         },

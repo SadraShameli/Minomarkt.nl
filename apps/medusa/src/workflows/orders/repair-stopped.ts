@@ -16,11 +16,41 @@ import { finishStoppedWork } from './whole-order.ts';
 
 const DAYS_TO_LOOK_BACK = 3;
 
-async function writeMissingLines(
+type FindStopped = (
     scope: MedusaContainer,
-    changes: readonly StateChangeRow[],
     since: Date,
+    settled: Date,
+) => Promise<string[]>;
+
+function firstDay(): Date {
+    return subDays(new Date(), DAYS_TO_LOOK_BACK);
+}
+
+async function readTouched(
+    scope: MedusaContainer,
+    since: Date,
+    settled: Date,
+): Promise<StateChangeRow[]> {
+    const records = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords(
+            { updated_at: { $gte: since, $lte: settled } },
+            { select: ['id', 'order_id'], take: null },
+        );
+    return records.length === 0
+        ? []
+        : readChanges(
+              scope,
+              records.map((record) => record.order_id),
+          );
+}
+
+export async function writeMissingLines(
+    scope: MedusaContainer,
+    settled: Date,
 ): Promise<number> {
+    const since = firstDay();
+    const changes = await readTouched(scope, since, settled);
     const taken = [...Map.groupBy(changes, (change) => change.order_id)]
         .flatMap(([, ofOrder]) =>
             ofOrder.filter(
@@ -42,44 +72,32 @@ async function writeMissingLines(
     );
 }
 
-async function repairSteps(
+async function findHalfOrders(
     scope: MedusaContainer,
     since: Date,
     settled: Date,
-): Promise<{ readonly half: string[]; readonly written: number }> {
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords(
-            { updated_at: { $gte: since, $lte: settled } },
-            { select: ['id', 'order_id'], take: null },
-        );
-    if (records.length === 0) {
-        return { half: [], written: 0 };
-    }
-    const changes = await readChanges(
-        scope,
-        records.map((record) => record.order_id),
-    );
-    const written = await writeMissingLines(scope, changes, since);
-    return {
-        half: [...(await findHalfSteps(scope, changes)).keys()],
-        written,
-    };
+): Promise<string[]> {
+    const changes = await readTouched(scope, since, settled);
+    return [...(await findHalfSteps(scope, changes)).keys()];
 }
+
+const FINDERS: readonly FindStopped[] = [
+    findHalfOrders,
+    findUnfollowedMoves,
+    findUnfollowedContacts,
+];
 
 export async function repairStopped(
     scope: MedusaContainer,
     settled: Date,
 ): Promise<number> {
-    const since = subDays(new Date(), DAYS_TO_LOOK_BACK);
-    const { half, written } = await repairSteps(scope, since, settled);
-    const [moves, contacts] = await Promise.all([
-        findUnfollowedMoves(scope, since, settled),
-        findUnfollowedContacts(scope, since, settled),
-    ]);
-    const repaired = await doEach(
-        [...new Set([...half, ...moves, ...contacts])],
-        (orderId) => finishStoppedWork(scope).run({ input: { orderId } }),
-    );
-    return written + repaired;
+    let repaired = 0;
+    await doEach(FINDERS, async (find) => {
+        const done = await doEach(
+            await find(scope, firstDay(), settled),
+            (orderId) => finishStoppedWork(scope).run({ input: { orderId } }),
+        );
+        repaired += done;
+    });
+    return repaired;
 }
