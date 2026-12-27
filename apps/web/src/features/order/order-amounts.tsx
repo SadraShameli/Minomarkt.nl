@@ -5,6 +5,7 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ComponentType, ReactNode } from 'react';
 
+import { discountText } from '~/lib/extra-amount';
 import { cn } from '~/lib/utils';
 
 import { orderSums } from './order-contents';
@@ -108,7 +109,7 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
             )}
             {looseSavingCents > 0 && (
                 <AmountRow label={t('packageDiscount')}>
-                    {text(-looseSavingCents)}
+                    {discountText(looseSavingCents, locale)}
                 </AmountRow>
             )}
             {coupons.map(({ cents, code }) => (
@@ -116,12 +117,12 @@ export function OrderAmounts({ view }: { readonly view: OrderView }) {
                     key={code}
                     label={t('coupon', { code: code.toUpperCase() })}
                 >
-                    {text(-cents)}
+                    {discountText(cents, locale)}
                 </AmountRow>
             ))}
             {pointsCents > 0 && (
                 <AmountRow label={t('points')}>
-                    {text(-pointsCents)}
+                    {discountText(pointsCents, locale)}
                 </AmountRow>
             )}
             <TotalRow>{text(totalCents)}</TotalRow>

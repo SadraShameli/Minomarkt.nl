@@ -100,14 +100,6 @@ export const order: Translated<typeof source> = {
         none:
             'There are no payment methods available. Contact us or try again later.',
         privacy: 'By continuing you agree to our <link>privacy policy</link>.',
-        sentence: {
-            applepay: 'with Apple Pay',
-            bancontact: 'with Bancontact',
-            cash: 'in cash at pickup',
-            creditcard: 'by card',
-            ideal: 'with iDEAL or Wero',
-            paypal: 'with PayPal',
-        },
         title: 'Complete payment',
         total: 'Total including VAT',
         unsure:

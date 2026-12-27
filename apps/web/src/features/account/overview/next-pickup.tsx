@@ -152,7 +152,7 @@ function NextPickup({
 }) {
     const locale = useLocale();
     const t = useTranslations('account');
-    const difference = differenceText(order);
+    const difference = differenceText(order, around);
     const { steps } = orderState(order, around);
 
     return (
@@ -208,7 +208,7 @@ function NextPickup({
 function LatestOrder({ around, beat, order }: OrderCardProps) {
     const locale = useLocale();
     const t = useTranslations('account');
-    const difference = differenceText(order);
+    const difference = differenceText(order, around);
     const step = stepToTake(order);
     const { pickup, placedAt } = order;
     const total = amountText(order.amounts.total.netCents, { locale });

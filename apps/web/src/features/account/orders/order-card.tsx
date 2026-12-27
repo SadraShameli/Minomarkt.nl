@@ -193,7 +193,7 @@ export function OrderCard({ around, order }: OrderCardProps) {
     const locale = useLocale();
     const t = useTranslations('account');
     const { amounts, number, placedAt } = order;
-    const difference = differenceText(order);
+    const difference = differenceText(order, around);
     const isOpen = isInHand(order);
 
     return (

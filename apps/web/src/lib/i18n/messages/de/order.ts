@@ -103,14 +103,6 @@ export const order: Translated<typeof source> = {
             'Gerade ist keine Zahlungsart verfügbar. Melde dich bei uns oder versuch es später noch mal.',
         privacy:
             'Wenn du fortfährst, stimmst du unserer <link>Datenschutzerklärung</link> zu.',
-        sentence: {
-            applepay: 'mit Apple Pay',
-            bancontact: 'mit Bancontact',
-            cash: 'bar bei der Abholung',
-            creditcard: 'mit Karte',
-            ideal: 'mit iDEAL oder Wero',
-            paypal: 'mit PayPal',
-        },
         title: 'Zahlung abschließen',
         total: 'Gesamt inkl. MwSt.',
         unsure:

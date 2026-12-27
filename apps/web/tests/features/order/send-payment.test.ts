@@ -1,5 +1,8 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
+import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PaymentAnswer } from '~/features/order/actions';
@@ -19,7 +22,13 @@ const BUSY: PaymentAnswer = {
 const submit = vi.fn<() => Promise<PaymentAnswer>>();
 
 async function send(way: typeof CASH | typeof IDEAL = IDEAL) {
-    const sending = sendPayment(submit, SENT, way);
+    const sending = sendPayment(
+        submit,
+        SENT,
+        way,
+        translatorIn(Locale.Dutch, 'order'),
+        shopWordsIn(Locale.Dutch),
+    );
     await vi.runAllTimersAsync();
     return sending;
 }

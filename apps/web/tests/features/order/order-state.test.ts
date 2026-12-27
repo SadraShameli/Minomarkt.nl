@@ -1,5 +1,6 @@
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import { OrderView } from '@minomarkt/shared/shapes/order';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     LatePayment,
     OrderState,
@@ -18,10 +19,12 @@ import {
 } from '~/features/order/order-state';
 
 import { ORDER_EXAMPLES } from './order-examples';
+import { orderWordsIn } from './order-words-in';
 
 const PHONE = '020 000 1042';
 
 const around: OrderAround = {
+    ...orderWordsIn(Locale.Dutch),
     isSignedIn: false,
     phone: PHONE,
     pointsAreOn: false,
@@ -214,12 +217,7 @@ describe('the examples', () => {
         const kindsWith = (withdrawalAskedAt: string | null) =>
             orderState(
                 { ...example.view, withdrawalAskedAt },
-                {
-                    isSignedIn: false,
-                    phone: '',
-                    pointsAreOn: false,
-                    ways: { confirmsByMail: true, confirmsBySms: false },
-                },
+                around,
             ).extras.map(({ kind }) => kind);
         expect(kindsWith('2027-01-10T12:00:00.000Z')).toContain(
             OrderExtra.WithdrawalAsked,

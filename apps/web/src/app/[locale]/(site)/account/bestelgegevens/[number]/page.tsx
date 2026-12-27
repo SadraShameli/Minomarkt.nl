@@ -39,7 +39,7 @@ async function OwnOrder({
     if (!isProblem(order)) {
         return (
             <OrderPage
-                around={aroundCustomer(settings)}
+                around={await aroundCustomer(settings)}
                 order={order}
                 showsPoints={showsPoints}
             />

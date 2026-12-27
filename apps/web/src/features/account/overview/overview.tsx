@@ -43,7 +43,7 @@ export async function Overview({
         getTranslations('account.overview'),
     ]);
     const { emailConfirmed, lastOrders, ordersToClaim, points } = account;
-    const around = aroundCustomer(settings);
+    const around = await aroundCustomer(settings);
     const hasOrders = lastOrders.length > 0;
 
     return (

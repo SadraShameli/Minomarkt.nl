@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { Locale } from '@minomarkt/shared/values/locale';
 import { PayMethod } from '@minomarkt/shared/values/order';
 import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
 import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
@@ -246,6 +247,7 @@ describe('what is sent', () => {
             amount: { currency: 'EUR', value: '12.45' },
             cardToken: 'tkn_invented',
             description: 'Bestelling 1001',
+            locale: 'nl_NL',
             metadata: {
                 key: 'mino-pay:molpay_1',
                 orderId: 'order_1',

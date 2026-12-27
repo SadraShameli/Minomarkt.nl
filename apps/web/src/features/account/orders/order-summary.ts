@@ -6,6 +6,7 @@ import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import type { AccountTexts } from '~/features/account/account-texts';
 import { type OrderAround, orderState, OrderTone } from '~/features/order';
+import { readOrderWords } from '~/features/order/order-words';
 
 const MOST_PHOTOS = 3;
 
@@ -45,12 +46,13 @@ export function stepToTake({ possible, state }: OrderView): OrderStepToTake {
         : OrderStepToTake.Look;
 }
 
-export function aroundCustomer({
+export async function aroundCustomer({
     company,
     messages,
     points,
-}: SiteSettings): OrderAround {
+}: SiteSettings): Promise<OrderAround> {
     return {
+        ...(await readOrderWords()),
         isSignedIn: true,
         phone: company.phone,
         pointsAreOn: points.enabled,

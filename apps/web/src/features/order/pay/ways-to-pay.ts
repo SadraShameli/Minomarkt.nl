@@ -51,13 +51,6 @@ export function startWay(
     return option === undefined ? null : wayOf(option);
 }
 
-export function wayInSentence(
-    t: Translator<'order'>,
-    chosen: ChosenWay,
-): string {
-    return t(`pay.sentence.${optionOf(chosen)}`);
-}
-
 export function lastButtonText(
     t: Translator<'order'>,
     place: PayPlace,

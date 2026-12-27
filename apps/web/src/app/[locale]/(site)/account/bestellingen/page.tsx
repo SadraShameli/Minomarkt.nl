@@ -34,7 +34,7 @@ async function OwnOrders({
     return (
         <OrderList
             {...(isProblem(shown) ? { own: null, question } : shown)}
-            around={aroundCustomer(settings)}
+            around={await aroundCustomer(settings)}
             showsPoints={account.points !== null}
         />
     );

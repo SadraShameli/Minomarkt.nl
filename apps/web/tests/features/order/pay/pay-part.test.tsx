@@ -11,7 +11,6 @@ const { fail } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/features/order/pay/card-fields', () => ({
-    CARD_NOT_POSSIBLE: 'Kaart lukt niet',
     CardFields: ({ onUnavailable }: { onUnavailable: () => void }) => {
         fail.current = onUnavailable;
         return null;
@@ -79,7 +78,9 @@ describe('choosing a way to pay', () => {
     it('keeps the other ways when card is not possible', () => {
         show();
         act(() => fail.current?.());
-        expect(screen.getByText('Kaart lukt niet')).toBeDefined();
+        expect(
+            screen.getByText(/^Betalen met kaart lukt nu niet/),
+        ).toBeDefined();
         const off = screen
             .getAllByRole('radio')
             .map((radio) => radio.getAttribute('aria-disabled'));

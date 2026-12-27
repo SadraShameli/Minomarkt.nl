@@ -50,7 +50,7 @@ function RecentOrder({
 }) {
     const locale = useLocale();
     const t = useTranslations('account');
-    const difference = differenceText(order);
+    const difference = differenceText(order, around);
     const photos = photosOf(order).slice(0, MOST_PHOTOS);
 
     return (

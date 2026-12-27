@@ -1,6 +1,5 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 
-import { PartMessages } from '~/components/part-messages';
 import { redirect } from '~/lib/i18n/navigation';
 import { readSettings } from '~/server/shop';
 
@@ -48,10 +47,8 @@ export async function PayPage({
             />
         );
     }
-    const screen = payScreen({ order, pages, settings, view, words });
-    return screen === null ? (
+    return (
+        payScreen({ order, pages, settings, view, words }) ??
         redirect({ href: privateAddress(order), locale: words.locale })
-    ) : (
-        <PartMessages parts={['checkout', 'order']}>{screen}</PartMessages>
     );
 }

@@ -95,14 +95,6 @@ export const order: Translated<typeof source> = {
             'يحتاج الدفع في هذه الصفحة إلى JavaScript. فعّله أو اتصل بنا على {phone}.',
         none: 'لا توجد طريقة دفع متاحة الآن. تواصل معنا أو حاول لاحقًا.',
         privacy: 'بالمتابعة فإنك توافق على <link>سياسة الخصوصية</link>.',
-        sentence: {
-            applepay: 'عبر Apple Pay',
-            bancontact: 'عبر Bancontact',
-            cash: 'نقدًا عند الاستلام',
-            creditcard: 'بالبطاقة',
-            ideal: 'عبر iDEAL أو Wero',
-            paypal: 'عبر PayPal',
-        },
         title: 'إتمام الدفع',
         total: 'المجموع شامل الضريبة',
         unsure:

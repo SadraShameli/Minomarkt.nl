@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     AmountRowKind,
     PaymentOutcome,

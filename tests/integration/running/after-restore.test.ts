@@ -18,6 +18,7 @@ import {
     afterRestore,
     NUMBERS_SKIPPED,
 } from '@minomarkt/medusa/src/workflows/running/after-restore';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { PaymentState, PayMethod } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { startMollie } from '@minomarkt/tests/fakes/mollie/server';

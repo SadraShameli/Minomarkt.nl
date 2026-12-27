@@ -98,14 +98,6 @@ export const order: Translated<typeof source> = {
             'Şu anda kullanılabilir ödeme yöntemi yok. Bize ulaş veya daha sonra tekrar dene.',
         privacy:
             'Devam ederek <link>gizlilik politikamızı</link> kabul edersin.',
-        sentence: {
-            applepay: 'Apple Pay ile',
-            bancontact: 'Bancontact ile',
-            cash: 'teslim alırken nakit',
-            creditcard: 'kartla',
-            ideal: 'iDEAL veya Wero ile',
-            paypal: 'PayPal ile',
-        },
         title: 'Ödemeyi tamamla',
         total: 'KDV dahil toplam',
         unsure:
