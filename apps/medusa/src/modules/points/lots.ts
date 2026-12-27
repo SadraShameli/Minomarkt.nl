@@ -144,11 +144,12 @@ export class Lots {
         let open = points;
         for (const lot of lots) {
             const part = Math.min(lot.left, open);
-            if (part > 0) {
-                lot.left -= part;
-                open -= part;
-                taken.push({ lot, points: part });
+            if (part <= 0) {
+                continue;
             }
+            lot.left -= part;
+            open -= part;
+            taken.push({ lot, points: part });
         }
         this.#debt += open;
         return taken;

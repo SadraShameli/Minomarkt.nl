@@ -48,10 +48,11 @@ test('the news feed has the published articles, newest first', async ({
         );
         expect(item.title).toBe(article?.title);
         expect(item.summary).not.toBe('');
-        if (item.photo !== '') {
-            const photo = await request.get(item.photo);
-            expect(photo.headers()['content-type']).toMatch(/^image\//);
+        if (item.photo === '') {
+            continue;
         }
+        const photo = await request.get(item.photo);
+        expect(photo.headers()['content-type']).toMatch(/^image\//);
     }
     const listed = items.map(({ address }) => address);
     for (const { address, isPublished } of articles) {

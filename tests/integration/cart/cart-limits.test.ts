@@ -25,10 +25,11 @@ async function fill(visitor: Visitor, pieces: number): Promise<void> {
     let left = pieces;
     for (const { productId } of dishes) {
         const now = Math.min(left, MOST_OF_DISH);
-        if (now > 0) {
-            await visitor.order(productId, now);
-            left -= now;
+        if (now <= 0) {
+            continue;
         }
+        await visitor.order(productId, now);
+        left -= now;
     }
 }
 

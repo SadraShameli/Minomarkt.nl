@@ -149,14 +149,15 @@ realTest(
         const after = await readStored(context, page);
         expect(after.toSorted()).toEqual(before.toSorted());
         for (const frame of page.frames()) {
-            if (new URL(frame.url(), page.url()).host.endsWith('mollie.com')) {
-                const kept = await frame.evaluate(() => [
-                    document.cookie,
-                    ...Object.keys(window.localStorage),
-                    ...Object.keys(window.sessionStorage),
-                ]);
-                expect(kept.filter(Boolean), frame.url()).toEqual([]);
+            if (!new URL(frame.url(), page.url()).host.endsWith('mollie.com')) {
+                continue;
             }
+            const kept = await frame.evaluate(() => [
+                document.cookie,
+                ...Object.keys(window.localStorage),
+                ...Object.keys(window.sessionStorage),
+            ]);
+            expect(kept.filter(Boolean), frame.url()).toEqual([]);
         }
     },
 );

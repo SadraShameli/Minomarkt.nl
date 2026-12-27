@@ -87,12 +87,13 @@ export function problemsOfRow(
             sale,
         });
         if (
-            'problem' in checked &&
-            checked.problem.code !== ProblemCode.PreorderOtherDay
+            !('problem' in checked) ||
+            checked.problem.code === ProblemCode.PreorderOtherDay
         ) {
-            const { problem } = checked;
-            problems.set(problem.code, withSavedName(problem, row));
+            continue;
         }
+        const { problem } = checked;
+        problems.set(problem.code, withSavedName(problem, row));
     }
     return [...problems.values()];
 }

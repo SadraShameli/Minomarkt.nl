@@ -131,17 +131,17 @@ async function countPieces(
         for (const line of lines) {
             const order = orders.get(line.order_id);
             const dishId = dishIds.get(line.line_item_id);
-            if (order?.pickup && dishId) {
-                const key = keyOf(order.pickup.day, dishId);
-                const left = Math.max(0, line.amount - line.refunded_amount);
-                const before = pieces.get(key);
-                const isWaiting = TO_PREPARE.has(order.record.state);
-                pieces.set(key, {
-                    ordered: (before?.ordered ?? 0) + left,
-                    toPrepare:
-                        (before?.toPrepare ?? 0) + (isWaiting ? left : 0),
-                });
+            if (!order?.pickup || !dishId) {
+                continue;
             }
+            const key = keyOf(order.pickup.day, dishId);
+            const left = Math.max(0, line.amount - line.refunded_amount);
+            const before = pieces.get(key);
+            const isWaiting = TO_PREPARE.has(order.record.state);
+            pieces.set(key, {
+                ordered: (before?.ordered ?? 0) + left,
+                toPrepare: (before?.toPrepare ?? 0) + (isWaiting ? left : 0),
+            });
         }
     }
     return pieces;
