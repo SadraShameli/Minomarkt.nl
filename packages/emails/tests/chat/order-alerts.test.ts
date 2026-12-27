@@ -75,6 +75,8 @@ const OUTCOMES = [
     ],
 ] as const;
 
+const SAMPLES = new Set(OUTCOMES.map(([kind, name]) => `${kind} ${name}`));
+
 describe('alerts about money', () => {
     it.each(OUTCOMES)('%s, %s: says what to do', (kind, name, words) => {
         const { buttons, text } = writtenAlert(kind, name);
@@ -90,13 +92,13 @@ describe('alerts about money', () => {
         const texts = OUTCOMES.map(
             ([kind, name]) => writtenAlert(kind, name).text,
         );
-        expect(new Set(texts).size).toBe(OUTCOMES.length);
+        expect(new Set(texts).size).toBe(SAMPLES.size);
     });
 
     it('covers every sample of a payment', () => {
         const kinds = new Set(OUTCOMES.map(([kind]) => kind));
         const samples = [...kinds].flatMap((kind) => chatSamples[kind] ?? []);
-        expect(samples).toHaveLength(OUTCOMES.length);
+        expect(samples).toHaveLength(SAMPLES.size);
     });
 
     it('offer another time only for a payment that came too late', () => {

@@ -58,6 +58,7 @@ it('keeps one menu for each language', async () => {
 it('does not keep a menu that could not be read', async () => {
     readStoredSale.mockRejectedValueOnce(new Error('No database'));
     readStoredSale.mockResolvedValue({});
-    await expect(readMenuForExtras(scope)).rejects.toThrow('No database');
-    await expect(readMenuForExtras(scope)).resolves.toBeDefined();
+    const read = () => readMenuForExtras(scope, Locale.Polish);
+    await expect(read()).rejects.toThrow('No database');
+    await expect(read()).resolves.toBeDefined();
 });

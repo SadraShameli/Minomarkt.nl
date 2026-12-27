@@ -3,7 +3,11 @@ import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { renderMail as renderContent } from './base/render-mail.ts';
 import type { MailMessage, ShopDetails } from './define.ts';
 
-const ORDER_TABLE = { format: 'dataTable', selector: 'table[aria-label]' };
+const ORDER_TABLE = {
+    format: 'dataTable',
+    options: { uppercaseHeaderCells: false },
+    selector: 'table[aria-label]',
+};
 
 export interface RenderedMail {
     subject: string;

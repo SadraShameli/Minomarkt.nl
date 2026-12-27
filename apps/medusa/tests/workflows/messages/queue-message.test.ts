@@ -24,6 +24,9 @@ import {
     pretendSettings,
 } from './pretend-settings';
 
+const { captureError } = vi.hoisted(() => ({
+    captureError: vi.fn<(error: Error) => void>(),
+}));
 const { state } = vi.hoisted(() => {
     const state: { hasKey: boolean; settings: Record<string, unknown> } = {
         hasKey: true,
@@ -32,6 +35,7 @@ const { state } = vi.hoisted(() => {
     return { state };
 });
 
+vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/environment', () => ({
     readEnvironment: () => pretendEnvironment,
 }));
@@ -368,10 +372,9 @@ describe('queueMessage', () => {
     it('goes on when the worker cannot be woken', async () => {
         shop.emit.mockRejectedValue(new Error('anna@example.test'));
         expect(await run(CONFIRMED)).toEqual({ id: 'msg_1' });
-        expect(shop.logger.error).toHaveBeenCalledOnce();
-        expect(JSON.stringify(shop.logger.error.mock.calls)).not.toContain(
-            'anna',
-        );
+        const [[error] = []] = captureError.mock.calls;
+        expect(error?.message).toContain('The worker was not woken');
+        expect(error?.message).not.toContain('anna');
     });
 });
 

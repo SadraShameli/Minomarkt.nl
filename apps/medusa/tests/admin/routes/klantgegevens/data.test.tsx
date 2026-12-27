@@ -61,7 +61,7 @@ async function find(contact = '0612345678'): Promise<void> {
         target: { value: contact },
     });
     fireEvent.click(buttonOf('data.search'));
-    await screen.findByText('Noor Verzonnen');
+    await screen.findByRole('heading', { name: 'Noor Verzonnen' });
 }
 
 beforeEach(() => {

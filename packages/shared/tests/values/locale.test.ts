@@ -32,12 +32,12 @@ describe('the languages of the shop', () => {
         expect(localeOr('fr', Locale.English)).toBe('en');
     });
 
-    it('write only Arabic from right to left', () => {
+    it('write only Arabic and Persian from right to left', () => {
         expect(
             LOCALES.filter(
                 (locale) => directionOf(locale) === Direction.RightToLeft,
             ),
-        ).toEqual([Locale.Arabic]);
+        ).toEqual([Locale.Arabic, Locale.Persian]);
     });
 
     it.each([undefined, null, 'ru', 7])(

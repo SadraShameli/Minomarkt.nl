@@ -14,15 +14,15 @@ import {
 
 const place: { GOOGLE_API_ROOT?: string } = vi.hoisted(() => ({}));
 const calls = vi.hoisted(() => ({
+    captureError: vi.fn<(error: Error) => void>(),
     changeSetting: vi.fn<(change: SettingChange) => unknown>(),
-    logError: vi.fn(),
     raiseAlert: vi.fn<(options: { input: { subject: unknown } }) => unknown>(),
     readKey: vi.fn(),
     readSettings: vi.fn(),
 }));
 
-vi.mock('@medusajs/framework/logger', () => ({
-    logger: { error: calls.logError },
+vi.mock('@minomarkt/observability/logger', () => ({
+    captureError: calls.captureError,
 }));
 vi.mock('@medusajs/framework', () => ({
     container: { resolve: () => ({ changeSetting: calls.changeSetting }) },
@@ -210,13 +210,11 @@ describe('the way to Google', () => {
         });
     });
 
-    it('writes no token in a log', async () => {
+    it('names no token in the error it reports', async () => {
         send.mockResolvedValueOnce(answer(400, { error: 'invalid_grant' }));
         calls.raiseAlert.mockRejectedValueOnce(new Error(refreshToken));
         await faultOf(googleClient('business_profile'));
-        expect(calls.logError).toHaveBeenCalledOnce();
-        expect(JSON.stringify(calls.logError.mock.calls)).not.toContain(
-            refreshToken,
-        );
+        const [[error] = []] = calls.captureError.mock.calls;
+        expect(error?.message).toBe('The alert about Google was not queued');
     });
 });

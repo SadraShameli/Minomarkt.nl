@@ -5,6 +5,12 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { FileButton } from '~/admin/components/file-button';
 
+vi.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        t: (key: string | string[]) => [key].flat().at(-1),
+    }),
+}));
+
 const ask = vi.fn();
 const names: string[] = [];
 
