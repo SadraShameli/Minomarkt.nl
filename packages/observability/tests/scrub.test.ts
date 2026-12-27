@@ -147,6 +147,55 @@ describe('a report', () => {
         });
     });
 
+    it('calls an error by no name that the build has shortened', () => {
+        const typeOf = (type: string) =>
+            cleanReport(reportWith({ exception: { values: [{ type }] } }), {
+                hasWords: false,
+            }).exception?.values?.[0]?.type;
+
+        expect(typeOf('jn')).toBe('Error');
+        expect(typeOf('$a')).toBe('Error');
+        expect(typeOf(PRIVATE.name)).toBe('Error');
+        expect(typeOf('ZodError')).toBe('ZodError');
+    });
+
+    it('shows only places in the code', () => {
+        const place = {
+            filename: 'https://shop.example.test/_next/static/chunks/a1.js',
+            function: 'Object.draw [as open]',
+            lineno: 1,
+        };
+        const frames = [
+            place,
+            { ...place, function: PRIVATE.name },
+            { ...place, module: PRIVATE.name },
+            { ...place, abs_path: `/${PRIVATE.name}` },
+            { filename: 'acct', function: 'open' },
+            { filename: '<data:text/javascript>', function: 'open' },
+            { filename: `/${PRIVATE.persian}.js`, function: 'open' },
+            {
+                filename: 'https://shop.example.test/order/noor?q=1',
+                function: '?',
+            },
+        ];
+        const report = reportWith({
+            exception: { values: [{ stacktrace: { frames } }] },
+        });
+
+        expect(
+            cleanReport(report, { hasWords: true }).exception?.values?.[0]
+                ?.stacktrace?.frames,
+        ).toEqual([place, { ...place, function: '?' }, place, place]);
+    });
+
+    it('keeps the mark of a recording, which goes along only then', () => {
+        const report = reportWith({ tags: { replayId: 'a1b2' } });
+
+        expect(cleanReport(report, { hasWords: true }).tags).toEqual({
+            replayId: 'a1b2',
+        });
+    });
+
     it('knows a person by the account and the address, and by nothing else', () => {
         expect(cleanReport(FULL, { hasWords: true }).user).toEqual({
             id: 'k3Jx0Zq',
@@ -204,6 +253,10 @@ describe('an error of a database or a check of input', () => {
         [
             'a refused input',
             Object.assign(new Error('[]'), { issues: [{ input: 'noor' }] }),
+        ],
+        [
+            'one of several',
+            new AggregateError([new Error('one'), refused], 'Failed'),
         ],
     ])('leaves without its words: %s', (_, error) => {
         expect(holdsData(error)).toBe(true);
@@ -277,6 +330,11 @@ describe('a text', () => {
             'word',
         ],
         ['a phone number', `Call ${PRIVATE.phone} now`, '34 56'],
+        ['a bank account', 'Pay to NL91ABNA0417164300 now', '0417'],
+        ['a spaced bank account', 'Pay to NL91 ABNA 0417 1643 00.', 'ABNA'],
+        ['a small bank account', 'iban nl91abna0417164300', 'abna'],
+        ['a foreign bank account', 'Pay to BE68 5390 0754 7034', '5390'],
+        ['a citizen number', 'No person 111222333 here', '222'],
         ['an email address', `Mail to ${PRIVATE.email}`, 'voorbeeld'],
         ['an address', `Send to ${PRIVATE.address}`, 'Verzonnenstraat'],
         ['a loose key', `Token ${PRIVATE.key} is old`, PRIVATE.key],
@@ -305,6 +363,7 @@ describe('a text', () => {
         "Cannot read properties of undefined (reading 'items')",
         'The menu has no state after 12 tries',
         'connect ECONNREFUSED',
+        'ISO88 with some other words',
     ])('keeps "%s"', (text) => {
         expect(cleanText(text)).toBe(text);
     });
