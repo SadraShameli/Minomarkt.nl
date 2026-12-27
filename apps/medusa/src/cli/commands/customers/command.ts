@@ -167,6 +167,7 @@ export const command = defineCommand({
             description: 'Name, email address or phone number, instead of --id',
             required: false,
             type: 'positional',
+            valueHint: 'words...',
         },
     },
     meta: {

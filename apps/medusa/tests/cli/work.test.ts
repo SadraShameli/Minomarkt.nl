@@ -111,7 +111,7 @@ describe('a command that changes something', () => {
         [
             'a word stands loose',
             [...OWNER_CONFIRMS, '1042'],
-            'geen losse woorden',
+            'loose words',
         ],
     ])('changes nothing when %s', async (_name, flags, fault) => {
         const { exitCode, output } = await runCli(...CORRECT, ...flags);
