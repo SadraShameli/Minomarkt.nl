@@ -53,7 +53,7 @@ const WAITING_REFUNDS: readonly RefundState[] = [
     RefundState.Waiting,
     RefundState.AtMollie,
 ];
-const WAITING_PAYMENTS: readonly PaymentState[] = new Set([
+const WAITING_PAYMENTS: ReadonlySet<PaymentState> = new Set([
     PaymentState.Creating,
     PaymentState.Open,
     PaymentState.Pending,
