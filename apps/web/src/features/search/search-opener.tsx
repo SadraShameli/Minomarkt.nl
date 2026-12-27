@@ -6,7 +6,7 @@ import { buttonVariants } from '~/components/ui/button';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
-export const SEARCH_OPENER_MARK = 'data-search-open';
+import { SEARCH_OPENER_MARK } from './opener-mark';
 
 export function SearchOpener({ className }: { readonly className?: string }) {
     const t = useTranslations('search');

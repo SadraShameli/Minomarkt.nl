@@ -21,7 +21,7 @@ import {
     NavigationMenuTrigger,
     navigationMenuTriggerStyle,
 } from '~/components/ui/navigation-menu';
-import { SEARCH_OPENER_MARK } from '~/features/search/search-opener';
+import { SEARCH_OPENER_MARK } from '~/features/search/opener-mark';
 import { Link, usePathname } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
