@@ -6,7 +6,7 @@ import type { ProblemValues } from '@minomarkt/shared/shapes/problem';
 import { TotalChangeKind } from '@minomarkt/shared/values/order';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { ConfirmDialog } from '~/components/confirm-dialog';
+import { LateConfirmDialog } from '~/components/late-confirm-dialog';
 
 export type ChangedTotal = ProblemValues<typeof ProblemCode.TotalChanged>;
 
@@ -57,7 +57,7 @@ export function ChangesWindow({
     const locale = useLocale();
 
     return (
-        <ConfirmDialog
+        <LateConfirmDialog
             cancelLabel={t('leave')}
             confirmLabel={buttonText}
             description={t('description')}
@@ -97,6 +97,6 @@ export function ChangesWindow({
                     </li>
                 </ul>
             )}
-        </ConfirmDialog>
+        </LateConfirmDialog>
     );
 }

@@ -1,23 +1,20 @@
-import { cleanPhone } from '@minomarkt/shared/phone';
-
 import { CheckoutPart, type PartMarks } from './steps-done';
 
 export interface FilledIn {
     readonly firstName: string;
+    readonly hasPhone: boolean;
     readonly hasTime: boolean;
     readonly isPickupConfirmed: boolean;
-    readonly phone: string;
 }
 
 export function filledParts({
     firstName,
+    hasPhone,
     hasTime,
     isPickupConfirmed,
-    phone,
 }: FilledIn): PartMarks {
     return {
-        [CheckoutPart.Details]:
-            firstName.trim() !== '' && cleanPhone(phone) !== null,
+        [CheckoutPart.Details]: firstName.trim() !== '' && hasPhone,
         [CheckoutPart.Pickup]: hasTime,
         [CheckoutPart.Payment]: isPickupConfirmed,
     };

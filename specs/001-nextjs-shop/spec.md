@@ -81,7 +81,7 @@ On one evening the old shop closes, the last data is copied and checked, and the
 3. **Given** an address of the old shop, **When** it is opened, **Then** it shows its page when the new shop has a page at that address, such as `/menu/`, a package or an article, and the error page otherwise (C88).
 4. **Given** a payment started in the old shop, **When** it is paid, refunded or charged back after the switch, **Then** the new shop finds it at Mollie by itself and books it on the right order.
 5. **Given** a stop link in an old message, **When** it is opened after the switch, **Then** it works. An order, pay or sign-in link of the old shop opens the error page (C86): staff find the order by its number and send its mail again.
-6. **Given** a failed check before the addresses point to the new shop, **When** the owner decides to stop for the night, **Then** the old shop is open again before 12:00 with its data unchanged.
+6. **Given** a failed check on the evening, **When** it is repaired, **Then** its step is done again and the evening goes on from there. The old shop stays closed (C60), customers read the hour of opening, and orders by phone go on.
 
 ---
 
@@ -290,7 +290,7 @@ A visitor asks for catering, sends a question or signs up for the newsletter. St
 - **FR-076**: The move itself MUST NOT send a message, print a receipt or change points. Every unpaid order is checked with the payment provider before the last copy.
 - **FR-077**: Payments, refunds and chargebacks that started in the old shop MUST be processed in the new shop. It asks Mollie for them itself (`sync-payments`).
 - **FR-078**: From the start of the last copy, the old shop MUST accept no change and send no message. Only one shop may ever send messages, take payments or print. Visitors see when ordering opens again.
-- **FR-079**: The secure connection of every address, and the arrival of mail from the new sender at the large mail providers, MUST be proven before visitors are sent to the new shop. A written plan names each step, its time, who decides and the last moment to stop for the night.
+- **FR-079**: The secure connection of every address, and the arrival of mail from the new sender at the large mail providers, MUST be proven before visitors are sent to the new shop. A written plan names each step, its time, who decides, what is repaired when it fails and from which step it goes on.
 - **FR-083**: The database and photos MUST be saved outside the server. After a failure at most one hour of orders may be missing (C47), the shop is open again within 2 hours, and missing payments are recovered from the provider. A restore MUST be proven before the switch and every three months.
 - **FR-084**: Staff MUST get an alert within 5 minutes when an order or payment needs them. Nothing watches the shop from outside (C47). The owner MUST see the last successful run of every background job and the state of Telegram and the printer.
 - **FR-085**: Every release after launch MUST change tables only by adding, check the home page, menu, cart and checkout, keep the running version when the new one does not work, and leave every order in place when the version before is put back.

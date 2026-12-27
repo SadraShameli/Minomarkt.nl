@@ -1,10 +1,10 @@
-import { cleanPhone } from '@minomarkt/shared/phone';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { LONGEST_NAME } from '@minomarkt/shared/values/lengths';
 import * as z from 'zod/mini';
 
 import type { AccountTexts } from '~/features/account/account-texts';
 import type { SignInWords } from '~/features/account/sign-in/schema';
+import type { IsPhone } from '~/lib/phone-check';
 
 import {
     cleanPostcode,
@@ -63,10 +63,10 @@ function required(texts: AddressTexts, name: AddressText) {
         );
 }
 
-export function phoneOrNothing(texts: AddressTexts) {
+export function phoneOrNothing(texts: AddressTexts, isPhone: IsPhone) {
     return optional(texts).check(
         z.refine(
-            (phone) => phone === '' || cleanPhone(phone) !== null,
+            (phone) => phone === '' || isPhone(phone),
             texts.account('addresses.errors.phone'),
         ),
     );
@@ -102,7 +102,7 @@ export const AddressEntry = z.object({
 });
 export type AddressEntry = z.infer<typeof AddressEntry>;
 
-export function checkedAddress(texts: AddressTexts) {
+export function checkedAddress(texts: AddressTexts, isPhone: IsPhone) {
     return z.object({
         address_1: required(texts, 'address_1'),
         address_2: required(texts, 'address_2'),
@@ -112,7 +112,7 @@ export function checkedAddress(texts: AddressTexts) {
         first_name: optional(texts),
         is_default_shipping: z.boolean(),
         last_name: optional(texts),
-        phone: phoneOrNothing(texts),
+        phone: phoneOrNothing(texts, isPhone),
         postal_code: z.pipe(
             TypedPostcode,
             z

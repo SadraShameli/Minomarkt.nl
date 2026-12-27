@@ -14,6 +14,7 @@ import {
     FormPasswordField,
     FormTextField,
 } from '~/components/form-fields';
+import { LeaveQuestion } from '~/components/leave-question';
 import { showMessage } from '~/components/messages';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
@@ -42,6 +43,11 @@ import {
 import { submitDetails } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { useRouter } from '~/lib/i18n/navigation';
+import {
+    afterPhoneCheck,
+    isPhoneSoFar,
+    loadPhoneCheck,
+} from '~/lib/phone-check';
 
 import {
     ADDRESS_NAMES,
@@ -73,16 +79,21 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
     const t = useTranslations('account');
     const followRefusal = useRefusal();
     const schema = useMemo(
-        () => checkedDetails({ account: t, common, signIn }, account),
+        () =>
+            checkedDetails(
+                { account: t, common, signIn },
+                account,
+                isPhoneSoFar,
+            ),
         [account, common, signIn, t],
     );
     const router = useRouter();
     const stored = detailsOf(account, address);
     const form = useForm<DetailsEntry>({
         defaultValues: stored,
-        resolver: zodResolver(schema),
+        resolver: afterPhoneCheck(zodResolver(schema)),
     });
-    const { defaultValues, errors, isSubmitting } = form.formState;
+    const { defaultValues, errors, isDirty, isSubmitting } = form.formState;
     const draftOwner = {
         address: accountAddress(AccountSection.Details),
         customerId: account.customerId,
@@ -185,6 +196,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                 className={PARTS}
                 method="post"
                 noValidate
+                onFocus={() => void loadPhoneCheck()}
                 onSubmit={(event) => {
                     if (isSubmitting) {
                         event.preventDefault();
@@ -260,6 +272,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                     </Button>
                 </SaveRow>
             </form>
+            <LeaveQuestion isTyped={isDirty} />
         </FormProvider>
     );
 }

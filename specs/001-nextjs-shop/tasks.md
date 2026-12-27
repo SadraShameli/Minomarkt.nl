@@ -54,15 +54,17 @@ What must come out stands in [spec.md of P30](../030-data-move/spec.md).
 - [ ] The whole move once on the invented old shop: `final.sh` of the private folder.
 - [ ] Early run on a copy of the live data, on the owner's word. Green, with a decision about each old record that asks for one. Its result is the first prepared shop.
 - [ ] Fill in the keys, the VAT number and the connection with Google in the prepared shop.
-- [ ] First rehearsal, on the owner's word: the whole evening in the mode `test`, twice from empty, with stopping for the night once. Every step gets its measured time in [evening.md](../030-data-move/evening.md).
+- [ ] First rehearsal, on the owner's word: the whole evening in the mode `test`, twice from empty, with one fault put in on purpose, a second load and one repair of the program. Every step gets its measured time in [evening.md](../030-data-move/evening.md).
 - [ ] Second rehearsal, with a new copy, with someone who reads along. Green without a change; with a change another one follows.
-- [ ] Prove the certificates and the mail of the new sender, days before the evening.
+- [ ] Prove the certificate (the owner said yes to making it with lego) and the mail of the new sender, days before the evening.
+- [ ] Practise `live` on the place `test` of the new server, from step 12 to 23 without the address records, with invented data and test accounts.
+- [ ] Look that the old server has what closing needs, days before: [Each step was seen before](../030-data-move/evening.md#each-step-was-seen-before).
 - [ ] Staff in the prepared shop: invitation, password, second step, Telegram. The print connector on each computer gets its new start command. One more run from empty, after which the same password still works.
 - [ ] The tax report next to three past quarters (SC-012), and the lines marked "rehearsal" in [inventory-check.md](../030-data-move/inventory-check.md).
 
 ## The switch
 
-- [ ] The evening: the 24 steps of [switch-plan.md](switch-plan.md) with the commands of [evening.md](../030-data-move/evening.md). Before the addresses point to the new shop the owner says yes, or stops for that night. After it there is only forward (C60).
+- [ ] The evening: the 24 steps of [switch-plan.md](switch-plan.md) with the commands of [evening.md](../030-data-move/evening.md). From the closing on there is only forward (C60). Before the addresses point to the new shop the owner says yes.
 - [ ] Watch every day for a week: payments, also the refund of the owner's test order, messages that fail, jobs, copies, memory, errors, Search Console.
 - [ ] Look on each computer in the shop that a receipt is printed after a restart.
 - [ ] Clean up what is left of the old shop: [Cleaning up](../030-data-move/evening.md#cleaning-up). Then the papers of the move go too: `specs/030-data-move`, `contracts/data-move.md`, `switch-plan.md`.

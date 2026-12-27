@@ -23,6 +23,7 @@ import {
     type SignInTexts,
     type SignInWords,
 } from '~/features/account/sign-in/schema';
+import type { IsPhone } from '~/lib/phone-check';
 
 export const ADDRESS_NAMES = [
     'phone',
@@ -70,6 +71,7 @@ export function isSameEmail(one: string, other: string): boolean {
 export function checkedDetails(
     texts: AddressTexts & SignInTexts,
     { email: stored, hasPassword }: Pick<Account, 'email' | 'hasPassword'>,
+    isPhone: IsPhone,
 ) {
     return z
         .extend(DetailsEntry, {
@@ -81,7 +83,7 @@ export function checkedDetails(
             email: emailField(texts),
             firstName: requiredName(texts, 'firstName'),
             lastName: requiredName(texts, 'lastName'),
-            phone: phoneOrNothing(texts),
+            phone: phoneOrNothing(texts, isPhone),
             postal_code: postcodeOrNothing(texts),
         })
         .check(

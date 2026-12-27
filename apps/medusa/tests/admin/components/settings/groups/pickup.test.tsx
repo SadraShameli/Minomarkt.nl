@@ -3,6 +3,8 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { typedForms } from '~/admin/components/access/typed-forms';
+
 import { ask, expectRefused, fill, savedBody, showGroup } from './show-group';
 
 const NO_DAYS = {
@@ -43,4 +45,13 @@ describe('pickup', () => {
             content: { daysAhead: 30, slotMinutes: 240 },
         });
     });
+});
+
+it('asks before a typed closing day is left', async () => {
+    await showGroup(SettingGroup.Pickup, NO_DAYS);
+    expect(typedForms.isAny()).toBe(false);
+    fill('fields.pickup.days.reason.label', 'Vakantie');
+    expect(typedForms.isAny()).toBe(true);
+    fill('fields.pickup.days.reason.label', '');
+    expect(typedForms.isAny()).toBe(false);
 });

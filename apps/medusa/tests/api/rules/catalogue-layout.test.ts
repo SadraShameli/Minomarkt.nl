@@ -6,6 +6,7 @@ import { layoutFor } from '~/modules/staff/access/layouts';
 
 const ORDERS = [
     [
+        'widget:hidden-product',
         'widget:dish-photos',
         'widget:dish-price-vat',
         'widget:dish-offer',

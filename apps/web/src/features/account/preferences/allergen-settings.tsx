@@ -18,6 +18,7 @@ import {
     useTransition,
 } from 'react';
 
+import { LeaveQuestion } from '~/components/leave-question';
 import { MessageType, showMessage } from '~/components/messages';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
@@ -64,13 +65,17 @@ export function AllergenSettings({
     const consentBox = useRef<HTMLButtonElement>(null);
     const title = useRef<HTMLHeadingElement>(null);
     const [consent, setConsent] = useState(own.consent);
-    const [chosenIds, setChosenIds] = useState<readonly Id[]>(() =>
+    const [savedIds, setSavedIds] = useState<readonly Id[]>(() =>
         own.allergens.map((allergen) => allergen.id),
     );
+    const [chosenIds, setChosenIds] = useState(savedIds);
     const [hasAgreed, setHasAgreed] = useState(false);
     const [isConsentMissing, setIsConsentMissing] = useState(false);
     const [isAgreeing, setIsAgreeing] = useState(false);
     const [isSending, startSending] = useTransition();
+    const isChanged =
+        chosenIds.length !== savedIds.length ||
+        chosenIds.some((chosenId) => !savedIds.includes(chosenId));
     const hasConsent = consent === AllergenConsent.Given;
     const mayWithdraw = consent !== AllergenConsent.None;
 
@@ -92,7 +97,9 @@ export function AllergenSettings({
                 return;
             }
             setConsent(answer.consent);
-            setChosenIds(answer.allergens.map((allergen) => allergen.id));
+            const ids = answer.allergens.map((allergen) => allergen.id);
+            setSavedIds(ids);
+            setChosenIds(ids);
             setHasAgreed(false);
             keepAllergens(answer.allergens);
             showMessage({
@@ -215,6 +222,7 @@ export function AllergenSettings({
                     )}
                 </div>
             </form>
+            <LeaveQuestion isTyped={isChanged} />
         </AccountPart>
     );
 }
