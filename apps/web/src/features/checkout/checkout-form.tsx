@@ -7,6 +7,7 @@ import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import type { ConfirmationWays } from '@minomarkt/shared/shapes/site-settings';
 import { WayToPay } from '@minomarkt/shared/values/order';
+import { useTranslations } from 'next-intl';
 import {
     type SubmitEvent,
     useEffect,
@@ -24,7 +25,7 @@ import {
 
 import { MessageSource, replaceMessages } from '~/components/messages';
 import { CheckoutField } from '~/components/problem-text/checkout';
-import { GENERAL_FAULT } from '~/components/problem-text/general';
+import { useShopWords } from '~/components/problem-text/shop-words';
 import { lostCoupons, useCart } from '~/features/cart';
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import {
@@ -77,7 +78,7 @@ import {
     noAnswerText,
     shownRefusal,
 } from './place-order';
-import { CheckoutEntry, fieldId } from './schema';
+import { checkoutEntry, type CheckoutEntry, fieldId } from './schema';
 import {
     type Collector,
     isSameCollector,
@@ -166,6 +167,9 @@ export function CheckoutForm({
     ways: waysOfShop,
     waysToConfirm,
 }: CheckoutFormProps) {
+    const t = useTranslations('checkout');
+    const orderWords = useTranslations('order');
+    const words = useShopWords();
     const { cart: kept, isWaiting, orderAddress, store } = useCart();
     const cart = kept ?? firstCart;
     const { showFilled } = useCheckoutParts();
@@ -174,10 +178,10 @@ export function CheckoutForm({
         () =>
             new DetailsSaver({
                 onSaved: (saved) => {
-                    const lost = lostCoupons({
-                        after: saved.cart,
-                        before: store.read().cart,
-                    });
+                    const lost = lostCoupons(
+                        { after: saved.cart, before: store.read().cart },
+                        words,
+                    );
                     store.take({ kept: saved, problem: null });
                     if (lost.length > 0) {
                         replaceMessages(MessageSource.Checkout, lost);
@@ -187,6 +191,7 @@ export function CheckoutForm({
             }),
     );
     const [start] = useState(() => newestDetails(firstCart, {}));
+    const [schema] = useState(() => checkoutEntry(words));
     const form = useForm<CheckoutEntry>({
         defaultValues: {
             email: start.email,
@@ -196,7 +201,7 @@ export function CheckoutForm({
             pickupConfirmed: false,
         },
         mode: 'onTouched',
-        resolver: zodResolver(CheckoutEntry),
+        resolver: zodResolver(schema),
         shouldFocusError: false,
     });
     const { control, getValues, handleSubmit, register, setError, setValue } =
@@ -218,7 +223,7 @@ export function CheckoutForm({
 
     const totalCents = cart.amounts.total.netCents;
     const content = contentOf(cart);
-    const faults = cartFaults(cart);
+    const faults = cartFaults(cart, words);
     const hasTime = time !== null && isStillFree(pickup.days, time);
     const cannotOrder = faults.length > 0 || pickup.problem !== null;
 
@@ -303,7 +308,7 @@ export function CheckoutForm({
         if (changesTimes(problem)) {
             await readAgain();
         }
-        const { faults: all, messages } = shownRefusal(problem);
+        const { faults: all, messages } = shownRefusal(problem, words);
         const { atField = [], elsewhere = [] } = Object.groupBy(
             all,
             ({ field }) => (elementOf(field) ? 'atField' : 'elsewhere'),
@@ -329,8 +334,11 @@ export function CheckoutForm({
         const cardToken =
             totalCents === 0
                 ? null
-                : await readCardToken(chosen, cardFields.current, (text) =>
-                      showMessages([text]),
+                : await readCardToken(
+                      orderWords,
+                      chosen,
+                      cardFields.current,
+                      (text) => showMessages([text]),
                   );
         if (chosenTime === null || cardToken === undefined) {
             return false;
@@ -348,7 +356,7 @@ export function CheckoutForm({
         });
         measureAnswer(answer);
         if (answer === null) {
-            showMessages([noAnswerText(payment.way)]);
+            showMessages([noAnswerText(payment.way, t)]);
             return false;
         }
         if ('next' in answer) {
@@ -378,7 +386,7 @@ export function CheckoutForm({
             isLeaving = await order(entry, agreed);
         } catch (error) {
             reportError(error);
-            showMessages([GENERAL_FAULT]);
+            showMessages([words.faults('general')]);
         } finally {
             release();
             if (!isLeaving) {
@@ -443,7 +451,7 @@ export function CheckoutForm({
         <FormProvider {...form}>
             <form
                 aria-busy={isSending}
-                aria-label="Afrekenen"
+                aria-label={t('title')}
                 className={GRID}
                 method="post"
                 noValidate
@@ -486,7 +494,7 @@ export function CheckoutForm({
                 <CheckoutSection
                     className="min-[1001px]:col-start-1"
                     part={CheckoutPart.Payment}
-                    title="Betaling"
+                    title={t('payment')}
                 >
                     <PayPart
                         card={card}
@@ -505,6 +513,7 @@ export function CheckoutForm({
             </form>
             <ChangesWindow
                 buttonText={lastButtonText(
+                    orderWords,
                     PayPlace.Checkout,
                     changed?.newCents ?? totalCents,
                     chosen,

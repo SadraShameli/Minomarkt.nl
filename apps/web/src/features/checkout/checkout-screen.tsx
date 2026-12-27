@@ -5,7 +5,7 @@ import type { MedusaCustomer } from '@minomarkt/shared/shapes/addresses';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { ExclamationMark } from 'lucide-react';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -13,6 +13,7 @@ import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
+import { readShopWords } from '~/components/problem-text/read-shop-words';
 import { Alert, AlertContent } from '~/components/ui/alert';
 import { PageLink } from '~/content/utilities/page-link-list';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
@@ -41,8 +42,6 @@ import { CheckoutForm, type CheckoutFormProps } from './checkout-form';
 import { EmptyCheckout } from './empty-checkout';
 import { shownRefusal } from './place-order';
 import { savedAddressesOf, startCollector } from './start-contact';
-
-const CART_LINK = { title: 'Winkelmandje', url: routes.cart };
 
 type FormStart = Omit<CheckoutFormProps, 'firstCart' | 'loaded'>;
 
@@ -123,8 +122,12 @@ function formStartOf(
     };
 }
 
-function Closed({ problem }: { readonly problem: ShopProblem }) {
-    const { faults, messages } = shownRefusal(problem);
+async function Closed({ problem }: { readonly problem: ShopProblem }) {
+    const [t, words] = await Promise.all([
+        getTranslations('checkout'),
+        readShopWords(),
+    ]);
+    const { faults, messages } = shownRefusal(problem, words);
     const isOff = problem.code === ProblemCode.OrderingOff;
 
     return (
@@ -143,7 +146,7 @@ function Closed({ problem }: { readonly problem: ShopProblem }) {
                 <ArrowLink
                     className="mt-space-16-20"
                     link={{
-                        title: 'Naar je bestellingen',
+                        title: t('orders'),
                         url: accountAddress(AccountSection.Orders),
                     }}
                 />
@@ -152,13 +155,15 @@ function Closed({ problem }: { readonly problem: ShopProblem }) {
     );
 }
 
-function Heading({
+async function Heading({
     introduction,
     title,
 }: {
     readonly introduction: string;
     readonly title: string;
 }) {
+    const t = await getTranslations('frame');
+
     return (
         <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-space-26-32 gap-y-1 desktop:mb-8">
             <Enter
@@ -166,7 +171,10 @@ function Heading({
                 className="order-1"
                 effect={EntranceEffect.Rise}
             >
-                <ArrowLink isBack link={CART_LINK} />
+                <ArrowLink
+                    isBack
+                    link={{ title: t('cart'), url: routes.cart }}
+                />
             </Enter>
             <PageTitle beat={TITLE_BEAT} title={title} />
             {introduction !== '' && (

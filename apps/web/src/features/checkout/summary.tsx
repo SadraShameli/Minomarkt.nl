@@ -2,6 +2,7 @@
 
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { ChevronDown, ExclamationMark } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -33,6 +34,8 @@ export function Summary({
     readonly className?: string;
     readonly faults: readonly string[];
 }) {
+    const t = useTranslations('checkout.summary');
+    const frame = useTranslations('frame');
     const summary = useRef<HTMLElement>(null);
     const [isOpen, setIsOpen] = useState(false);
 
@@ -53,10 +56,10 @@ export function Summary({
                     className="text-[24px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px] min-[1001px]:text-[clamp(27px,2.4vw,34px)] min-[1001px]:whitespace-nowrap"
                     id={TITLE_ID}
                 >
-                    Jouw bestelling
+                    {t('title')}
                 </h2>
                 <span className="shrink-0 font-bold">
-                    {cart.count} {cart.count === 1 ? 'product' : 'producten'}
+                    {frame('cartCount', { count: cart.count })}
                 </span>
             </div>
             {faults.length > 0 && (
@@ -67,7 +70,7 @@ export function Summary({
                             <p key={fault}>{fault}</p>
                         ))}
                         <Link href={routes.cart} prefetch={false}>
-                            Pas je winkelmandje aan
+                            {t('change')}
                         </Link>
                     </AlertContent>
                 </Alert>
@@ -89,7 +92,7 @@ export function Summary({
                     }}
                 >
                     <ChevronDown className="size-size-18-20 transition-[rotate] duration-300 ease-soft group-aria-expanded/contents:rotate-180" />
-                    {isOpen ? 'Producten verbergen' : 'Producten bekijken'}
+                    {t(isOpen ? 'hide' : 'show')}
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                     <SummaryDishes cart={cart} />

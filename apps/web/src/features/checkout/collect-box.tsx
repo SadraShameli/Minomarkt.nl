@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Controller, useFormContext } from 'react-hook-form';
 
 import { PlainLink } from '~/components/page/plain-link';
@@ -17,6 +18,7 @@ import { type CheckoutEntry, fieldId } from './schema';
 const ID = fieldId(CheckoutField.PickupConfirmed);
 
 export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
+    const t = useTranslations('checkout');
     const { control } = useFormContext<CheckoutEntry>();
 
     return (
@@ -41,18 +43,18 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                         <FieldContent>
                             <FieldLabel>
                                 <span>
-                                    Ik begrijp dat ik mijn bestelling zelf moet
-                                    ophalen. Wij bezorgen niet. Door je
-                                    bestelling te plaatsen ga je akkoord met ons{' '}
-                                    <PlainLink
-                                        className="link-line-always font-bold"
-                                        href={privacyUrl}
-                                        rel="noopener"
-                                        target="_blank"
-                                    >
-                                        privacybeleid
-                                    </PlainLink>
-                                    .
+                                    {t.rich('collect', {
+                                        link: (words) => (
+                                            <PlainLink
+                                                className="link-line-always font-bold"
+                                                href={privacyUrl}
+                                                rel="noopener"
+                                                target="_blank"
+                                            >
+                                                {words}
+                                            </PlainLink>
+                                        ),
+                                    })}
                                 </span>
                             </FieldLabel>
                             <FieldError>{fault}</FieldError>
