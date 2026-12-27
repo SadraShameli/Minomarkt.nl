@@ -18,7 +18,6 @@ import {
 
 import { Icon, IconName } from '~/components/icons';
 import { MessageType, showMessage } from '~/components/messages';
-import { NativeForm } from '~/components/page/native-form';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
 import {
@@ -35,7 +34,6 @@ import {
     PART_TEXT,
     PartTitle,
 } from '~/features/account/account-part';
-import { NativeCheckbox } from '~/features/account/frame/native-checkbox';
 import { useVisitor } from '~/features/menu';
 import { answerInTime } from '~/lib/answer-in-time';
 import { cn } from '~/lib/utils';
@@ -49,14 +47,10 @@ import {
     SAVED,
     WITHDRAWN,
 } from './allergen-texts';
-import {
-    saveAllergensWithoutScripts,
-    withdrawAllergensWithoutScripts,
-} from './allergens-without-scripts';
 
 const ALLERGEN = cn(
     toggleVariants(),
-    'relative mb-0 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-ring) has-data-checked:bg-primary-950 has-data-checked:text-white noscript:hidden has-data-checked:[&>svg]:block',
+    'relative mb-0 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-ring) has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:[&>svg]:block',
 );
 
 interface AllergenSettingsProps {
@@ -149,20 +143,14 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                 </p>
             </div>
             <form
-                action={saveAllergensWithoutScripts}
                 aria-busy={isSending}
                 className="grid gap-space-20"
+                method="post"
                 noValidate
                 onSubmit={save}
             >
                 {!hasConsent && (
-                    <NativeCheckbox isChecked={false} name="consent">
-                        {CONSENT_QUESTION} {CONSENT_NOTE}
-                    </NativeCheckbox>
-                )}
-                {!hasConsent && (
                     <Field
-                        className="noscript:hidden"
                         invalid={isConsentMissing}
                         orientation="horizontal"
                     >
@@ -191,19 +179,9 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                 <div
                     aria-describedby={`${id}-text`}
                     aria-labelledby={`${id}-title`}
-                    className="flex flex-wrap gap-2 desktop:gap-2.5 noscript:gap-x-6"
+                    className="flex flex-wrap gap-2 desktop:gap-2.5"
                     role="group"
                 >
-                    {allergens.map(({ id: allergenId, name }) => (
-                        <NativeCheckbox
-                            isChecked={chosenIds.includes(allergenId)}
-                            key={allergenId}
-                            name="allergen"
-                            value={allergenId}
-                        >
-                            {name}
-                        </NativeCheckbox>
-                    ))}
                     {allergens.map((allergen) => (
                         <Label className={ALLERGEN} key={allergen.id}>
                             <Icon name={IconName.Check} />
@@ -229,8 +207,11 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                     {mayWithdraw && (
                         <Button
                             aria-disabled={isSending}
-                            form={`${id}-withdraw`}
-                            type="submit"
+                            onClick={() => {
+                                if (!isSending) {
+                                    send({ consent: false });
+                                }
+                            }}
                             variant="secondary"
                         >
                             Toestemming intrekken
@@ -238,15 +219,6 @@ export function AllergenSettings({ allergens, own }: AllergenSettingsProps) {
                     )}
                 </div>
             </form>
-            <NativeForm
-                action={withdrawAllergensWithoutScripts}
-                id={`${id}-withdraw`}
-                onSend={() => {
-                    if (!isSending) {
-                        send({ consent: false });
-                    }
-                }}
-            />
         </AccountPart>
     );
 }

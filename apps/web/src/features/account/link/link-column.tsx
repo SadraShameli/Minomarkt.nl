@@ -10,7 +10,6 @@ import {
     useTransition,
 } from 'react';
 
-import { NativeForm } from '~/components/page/native-form';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { accountProblemText } from '~/components/problem-text/account';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
@@ -33,7 +32,6 @@ import { unbroken } from '~/lib/unbroken';
 import { submitLink } from './actions';
 import { DEAD_LINKS, momentOfKind } from './link-address';
 import type { LinkTexts } from './link-texts';
-import { linkWithoutScripts } from './without-scripts';
 
 interface LinkColumnProps {
     readonly email: string | null;
@@ -130,23 +128,18 @@ export function LinkColumn({
                         {showsPrivacy && (
                             <p className={AUTH_INTRODUCTION}>{privacyLink}</p>
                         )}
-                        <NativeForm
-                            action={linkWithoutScripts.bind(null, kind)}
-                            onSend={() => {
+                        <Button
+                            aria-disabled={isBusy}
+                            className="w-full"
+                            onClick={() => {
                                 if (!isBusy) {
                                     use();
                                 }
                             }}
+                            variant="dark"
                         >
-                            <Button
-                                aria-disabled={isBusy}
-                                className="w-full"
-                                type="submit"
-                                variant="dark"
-                            >
-                                {wholeEmailWord(button)}
-                            </Button>
-                        </NativeForm>
+                            {wholeEmailWord(button)}
+                        </Button>
                     </>
                 ) : (
                     <LinkDone text={done} />

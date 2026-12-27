@@ -4,12 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import OldSignOutPage from '~/app/(site)/account/customer-logout/page';
 
-const { endSession, signOut } = vi.hoisted(() => ({
-    endSession: vi.fn(),
-    signOut: vi.fn(),
-}));
+const { endSession } = vi.hoisted(() => ({ endSession: vi.fn() }));
 
-vi.mock('~/features/account/frame/actions', () => ({ endSession, signOut }));
+vi.mock('~/features/account/frame/actions', () => ({ endSession }));
 vi.mock('~/features/account/frame/account-frame', () => ({
     AccountFrame: ({ children }: { children: ReactNode }) => children,
 }));
@@ -26,6 +23,5 @@ describe('the old address for signing out', () => {
         expect(screen.getByRole('button', { name: 'Uitloggen' })).toBeTruthy();
         expect(screen.getByText(/noor@example\.test/)).toBeTruthy();
         expect(endSession).not.toHaveBeenCalled();
-        expect(signOut).not.toHaveBeenCalled();
     });
 });

@@ -28,7 +28,6 @@ vi.mock('~/components/motion/enter', () => ({
 vi.mock('~/features/account/addresses/actions', () => ({
     searchAddress: mocks.searchAddress,
     submitAddress: mocks.submitAddress,
-    submitAddressWithoutScripts: vi.fn(),
 }));
 
 vi.mock('~/features/account/form-draft', () => ({

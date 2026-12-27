@@ -18,12 +18,7 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 
-import {
-    makeDefaultWithoutScripts,
-    removeWithoutScripts,
-    submitDefault,
-    submitRemoval,
-} from './actions';
+import { submitDefault, submitRemoval } from './actions';
 import { ADDRESS_REMOVED, DEFAULT_CHANGED } from './answers';
 import { expectFocus, OpeningLink } from './opened-title';
 import { shownPostcode } from './schema';
@@ -56,15 +51,6 @@ function linesOf(address: MedusaAddress): string[] {
         joined(shownPostcode(address.postal_code ?? ''), address.city),
         address.phone ?? '',
     ].filter((line) => line !== '');
-}
-
-function HiddenAddress({ id, owner }: Record<'id' | 'owner', Id>) {
-    return (
-        <>
-            <input name="id" type="hidden" value={id} />
-            <input name="owner" type="hidden" value={owner} />
-        </>
-    );
 }
 
 export function AddressCard({
@@ -186,24 +172,15 @@ export function AddressCard({
                     >
                         Annuleren
                     </ButtonLink>
-                    <form
-                        action={removeWithoutScripts}
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            remove();
-                        }}
+                    <Button
+                        aria-disabled={isBusy}
+                        className={SMALL}
+                        onClick={remove}
+                        size="sm"
+                        variant="dark"
                     >
-                        <HiddenAddress id={id} owner={owner} />
-                        <Button
-                            aria-disabled={isBusy}
-                            className={SMALL}
-                            size="sm"
-                            type="submit"
-                            variant="dark"
-                        >
-                            Verwijderen
-                        </Button>
-                    </form>
+                        Verwijderen
+                    </Button>
                 </div>
             ) : (
                 <div className={ACTIONS}>
@@ -218,25 +195,16 @@ export function AddressCard({
                         Bewerken
                     </ButtonLink>
                     {!isDefault && (
-                        <form
-                            action={makeDefaultWithoutScripts}
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                makeDefault();
-                            }}
+                        <Button
+                            aria-disabled={isBusy}
+                            aria-label={`Maak ${name} het standaardadres`}
+                            className={SMALL}
+                            onClick={makeDefault}
+                            size="sm"
+                            variant="secondary"
                         >
-                            <HiddenAddress id={id} owner={owner} />
-                            <Button
-                                aria-disabled={isBusy}
-                                aria-label={`Maak ${name} het standaardadres`}
-                                className={SMALL}
-                                size="sm"
-                                type="submit"
-                                variant="secondary"
-                            >
-                                Maak standaard
-                            </Button>
-                        </form>
+                            Maak standaard
+                        </Button>
                     )}
                 </div>
             )}

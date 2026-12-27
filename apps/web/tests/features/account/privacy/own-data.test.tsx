@@ -23,11 +23,7 @@ vi.mock('~/components/messages', () => ({
 vi.mock('~/features/account/privacy/actions', () => ({ submitPrivacy }));
 
 function press(name: string): void {
-    const button = screen.getAllByRole('button', { name }).at(-1);
-    if (!button) {
-        throw new Error(`There is no button ${name}.`);
-    }
-    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name }));
 }
 
 async function openQuestion(): Promise<HTMLElement> {
@@ -124,11 +120,5 @@ describe('OwnData', () => {
         press('Vraag een kopie van je gegevens aan');
         await waitFor(() => expect(showMessage).toHaveBeenCalledOnce());
         expect(screen.queryByText(/Je ontvangt een/)).toBeNull();
-    });
-
-    it('has a question and a form that need no scripts', () => {
-        const form = document.querySelector('details form');
-        expect(form?.textContent).toContain('7 jaar voor de belasting');
-        expect(form?.querySelector('button')?.type).toBe('submit');
     });
 });

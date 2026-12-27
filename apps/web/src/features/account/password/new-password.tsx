@@ -23,7 +23,6 @@ import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitNewPassword } from './actions';
 import { LEAST_LETTERS, NewPasswordEntry } from './schema';
-import { newPasswordWithoutScripts } from './without-scripts';
 
 interface NewPasswordProps {
     readonly email: string;
@@ -69,9 +68,9 @@ export function NewPasswordForm({
         <CardPart>
             <p className={AUTH_INTRODUCTION}>{wholeEmailWord(introduction)}</p>
             <form
-                action={newPasswordWithoutScripts}
                 aria-busy={isSubmitting}
                 className={AUTH_FORM}
+                method="post"
                 noValidate
                 onSubmit={(event) => {
                     if (isSubmitting) {

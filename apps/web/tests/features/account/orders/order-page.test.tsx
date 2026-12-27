@@ -14,10 +14,7 @@ vi.mock('~/features/order/order-buttons', () => ({
         )),
 }));
 vi.mock('~/features/receipt', () => ({ ReceiptLinks: () => 'Bon' }));
-vi.mock('~/features/account/frame/actions', () => ({
-    endSession: vi.fn(),
-    signOut: vi.fn(),
-}));
+vi.mock('~/features/account/frame/actions', () => ({ endSession: vi.fn() }));
 
 const around = {
     isSignedIn: true,

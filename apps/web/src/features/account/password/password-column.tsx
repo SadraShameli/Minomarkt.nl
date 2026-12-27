@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { ButtonLink } from '~/components/page/button-link';
 import {
@@ -15,9 +15,6 @@ import { OrderAgainMessages } from '~/features/order-again/order-again-messages'
 import { AskPassword, BackToSignIn } from './ask-password';
 import { PASSWORD_CHANGED } from './link-texts';
 import { NewPasswordForm } from './new-password';
-import { askPasswordWithoutScripts, type AskState } from './without-scripts';
-
-const NOTHING_ASKED: AskState = { email: '', fault: null, isSent: false };
 
 const LINK_SENT =
     'Als er een account bestaat voor dit e-mailadres, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen.';
@@ -73,15 +70,9 @@ interface PasswordColumnProps {
 
 export function PasswordColumn({ email, reason, undone }: PasswordColumnProps) {
     const [deadLink, setDeadLink] = useState(reason);
-    const [asked, askAction] = useActionState(
-        askPasswordWithoutScripts,
-        NOTHING_ASKED,
-    );
-    const [ownStep, setStep] = useState<PasswordStep>(
+    const [step, setStep] = useState<PasswordStep>(
         email === null ? PasswordStep.Ask : PasswordStep.New,
     );
-    const isAskedBefore = ownStep === PasswordStep.Ask && asked.isSent;
-    const step = isAskedBefore ? PasswordStep.Sent : ownStep;
 
     return (
         <>
@@ -89,8 +80,6 @@ export function PasswordColumn({ email, reason, undone }: PasswordColumnProps) {
             <AuthCard>
                 {step === PasswordStep.Ask && (
                     <AskPassword
-                        action={askAction}
-                        earlier={asked}
                         onSent={() => setStep(PasswordStep.Sent)}
                         reason={deadLink}
                     />

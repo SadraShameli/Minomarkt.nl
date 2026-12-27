@@ -24,7 +24,6 @@ import { answerInTime } from '~/lib/answer-in-time';
 
 import { submitPasswordLink } from './actions';
 import { askFault, AskPasswordEntry } from './schema';
-import type { AskState } from './without-scripts';
 
 const INTRODUCTION =
     'Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord aan te maken.';
@@ -41,26 +40,18 @@ export function BackToSignIn() {
 }
 
 interface AskPasswordProps {
-    readonly action: (data: FormData) => void;
-    readonly earlier: AskState;
     readonly onSent: () => void;
     readonly reason: string | null;
 }
 
-export function AskPassword({
-    action,
-    earlier,
-    onSent,
-    reason,
-}: AskPasswordProps) {
+export function AskPassword({ onSent, reason }: AskPasswordProps) {
     const id = useId();
     const { formState, handleSubmit, register, setError } =
         useForm<AskPasswordEntry>({
-            defaultValues: { email: earlier.email },
+            defaultValues: { email: '' },
             resolver: zodResolver(AskPasswordEntry),
         });
-    const { errors, isSubmitted, isSubmitting } = formState;
-    const earlierFault = isSubmitted ? undefined : earlier.fault;
+    const { errors, isSubmitting } = formState;
 
     const ask = async (entry: AskPasswordEntry): Promise<void> => {
         const answer = await answerInTime(() => submitPasswordLink(entry));
@@ -86,9 +77,9 @@ export function AskPassword({
             )}
             <p className={AUTH_INTRODUCTION}>{wholeEmailWord(INTRODUCTION)}</p>
             <form
-                action={action}
                 aria-busy={isSubmitting}
                 className={AUTH_FORM}
+                method="post"
                 noValidate
                 onSubmit={(event) => {
                     if (isSubmitting) {
@@ -100,8 +91,7 @@ export function AskPassword({
             >
                 <EmailInput
                     {...register('email')}
-                    defaultValue={earlier.email}
-                    error={errors.email?.message ?? earlierFault ?? undefined}
+                    error={errors.email?.message}
                     id={`${id}-email`}
                 />
                 <Button

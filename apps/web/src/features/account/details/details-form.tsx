@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { useRouter } from 'next/navigation';
-import { useActionState, useEffect, useEffectEvent, useId } from 'react';
+import { useEffect, useEffectEvent, useId } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { showMessage } from '~/components/messages';
@@ -48,7 +48,6 @@ import {
     detailsOf,
     NAME_LABELS,
 } from './schema';
-import { detailsWithoutScripts } from './without-scripts';
 
 const NAMES = [
     { autoComplete: 'given-name', name: 'firstName', width: 'half' },
@@ -74,17 +73,13 @@ interface DetailsFormProps {
 export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
     const id = useId();
     const router = useRouter();
-    const [earlier, action] = useActionState(detailsWithoutScripts, null);
     const stored = detailsOf(account, address);
     const form = useForm<DetailsEntry>({
-        defaultValues: earlier?.entry ?? stored,
+        defaultValues: stored,
         resolver: zodResolver(checkedDetails(account)),
     });
-    const { defaultValues, errors, isSubmitted, isSubmitting } = form.formState;
-    const earlierFaults: DetailsFaults = isSubmitted
-        ? {}
-        : (earlier?.texts ?? {});
-    const emailError = errors.email?.message ?? earlierFaults.email;
+    const { defaultValues, errors, isSubmitting } = form.formState;
+    const emailError = errors.email?.message;
     const draftOwner = {
         address: accountAddress(AccountSection.Details),
         customerId: account.customerId,
@@ -163,9 +158,9 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
     return (
         <FormProvider {...form}>
             <form
-                action={action}
                 aria-busy={isSubmitting}
                 className={PARTS}
+                method="post"
                 noValidate
                 onSubmit={(event) => {
                     if (isSubmitting) {
@@ -175,7 +170,6 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                     void form.handleSubmit(save)(event);
                 }}
             >
-                <input name="owner" type="hidden" value={account.customerId} />
                 <AccountPart>
                     <div>
                         <PartTitle>Account</PartTitle>
@@ -185,8 +179,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                     </div>
                     <FieldGroup>
                         {NAMES.map(({ autoComplete, name, width }) => {
-                            const error =
-                                errors[name]?.message ?? earlierFaults[name];
+                            const error = errors[name]?.message;
                             return (
                                 <Field
                                     data-invalid={error !== undefined}
@@ -245,10 +238,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                             <PasswordField
                                 {...form.register('currentPassword')}
                                 autoComplete="current-password"
-                                error={
-                                    errors.currentPassword?.message ??
-                                    earlierFaults.currentPassword
-                                }
+                                error={errors.currentPassword?.message}
                                 hint={wholeEmailWord(
                                     'Alleen nodig als je je e-mailadres wijzigt.',
                                 )}
@@ -269,7 +259,6 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                     </div>
                     <FieldGroup>
                         <AddressFields
-                            faults={earlierFaults}
                             hasSearch={hasSearch}
                             names={ADDRESS_NAMES}
                         />

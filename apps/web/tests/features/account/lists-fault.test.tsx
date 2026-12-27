@@ -23,10 +23,7 @@ vi.mock('~/components/messages', async (load) => ({
     ...(await load<typeof import('~/components/messages')>()),
     replaceMessages,
 }));
-vi.mock('~/features/account/frame/actions', () => ({
-    endSession: vi.fn(),
-    signOut: vi.fn(),
-}));
+vi.mock('~/features/account/frame/actions', () => ({ endSession: vi.fn() }));
 vi.mock('~/features/account/orders/order-card', () => ({
     OrderCard: ({ order }: { readonly order: { readonly number: number } }) => (
         <li>Bestelling {order.number}</li>

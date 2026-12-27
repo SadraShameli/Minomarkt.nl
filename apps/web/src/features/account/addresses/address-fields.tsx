@@ -20,7 +20,6 @@ import {
     type AddressEntry,
     type AddressText,
     cleanPostcode,
-    type FaultTexts,
     isPostcode,
 } from './schema';
 import { isTyped, splitNumber, splitStreet } from './street-number';
@@ -130,14 +129,12 @@ function useAddressSearch(isOn: boolean) {
 }
 
 interface AddressFieldsProps {
-    readonly faults?: FaultTexts;
     readonly hasSearch: boolean;
     readonly names: readonly AddressText[];
     readonly requiredNames?: readonly AddressText[];
 }
 
 export function AddressFields({
-    faults = {},
     hasSearch,
     names,
     requiredNames = [],
@@ -163,7 +160,7 @@ export function AddressFields({
     }
 
     return names.map((name) => {
-        const error = formState.errors[name]?.message ?? faults[name];
+        const error = formState.errors[name]?.message;
         const isRequired = requiredNames.includes(name);
         const note = name === 'postal_code' ? searchText : null;
         const field = register(name);

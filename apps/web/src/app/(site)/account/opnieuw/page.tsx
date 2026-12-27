@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
+import { NeedsScripts } from '~/features/account/frame/needs-scripts';
 import { OrderAgainFromLink } from '~/features/order-again';
 
 const Parameter = { Key: 'key', Order: 'order' } as const;
@@ -30,6 +31,7 @@ export default async function OrderAgainPage({
     return (
         <Panels>
             <Panel isTall tone={PanelTone.Sand}>
+                <NeedsScripts />
                 <PageTitle title="Opnieuw bestellen" />
                 <p className="mt-3 mb-space-24 max-w-[34em] desktop:mt-6 desktop:text-[20px]">
                     We zetten je gerechten in je winkelmandje.
