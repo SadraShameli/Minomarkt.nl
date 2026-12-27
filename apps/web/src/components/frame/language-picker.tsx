@@ -1,14 +1,9 @@
 'use client';
 
-import {
-    Direction,
-    directionOf,
-    LANGUAGES,
-    LOCALES,
-} from '@minomarkt/shared/values/locale';
+import { LANGUAGES, LOCALES } from '@minomarkt/shared/values/locale';
 import { CheckIcon, ChevronDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type ToggleEvent, useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
@@ -16,7 +11,7 @@ import { cn } from '~/lib/utils';
 import { LanguageLink } from './language-links';
 
 const LIST_PLACE =
-    'fixed inset-auto mt-3 max-h-[calc(100%-20px)] [position-anchor:--language-picker] [position-area:block-end_span-inline-start] not-supports-[position-area:end]:end-(--list-end) not-supports-[position-area:end]:top-(--list-top) not-supports-[position-area:end]:max-h-[calc(100%-var(--list-top)-20px)]';
+    'supports-[position-area:end]:inset-auto supports-[position-area:end]:my-3 supports-[position-area:end]:max-h-[calc(100%-32px)] supports-[position-area:end]:[position-area:block-end_span-inline-start] supports-[position-area:end]:[position-try-fallbacks:flip-inline,flip-block,flip-block_flip-inline] supports-[position-area:end]:[position-try-order:most-height] not-supports-[position-area:end]:m-auto';
 
 const LIST_LOOK =
     'hidden overflow-y-auto overscroll-contain rounded-corner-24-28 bg-white p-space-9-10 text-16-17 font-medium whitespace-nowrap text-primary-950 opacity-0 shadow-popover transition-[opacity,display,overlay] transition-discrete open:block open:opacity-100 starting:open:opacity-0';
@@ -25,35 +20,14 @@ export function LanguagePicker() {
     const t = useTranslations('frame.language');
     const locale = useLocale();
     const listId = useId();
-    const button = useRef<HTMLButtonElement>(null);
     const list = useRef<HTMLUListElement>(null);
-    const [isOpen, setIsOpen] = useState(false);
-
-    const follow = ({
-        currentTarget: { style },
-        newState,
-    }: ToggleEvent<HTMLUListElement>): void => {
-        setIsOpen(newState === 'open');
-        if (button.current) {
-            const { bottom, left, right } =
-                button.current.getBoundingClientRect();
-            const end =
-                directionOf(locale) === Direction.RightToLeft
-                    ? left
-                    : document.documentElement.clientWidth - right;
-            style.setProperty('--list-top', `${bottom}px`);
-            style.setProperty('--list-end', `${end}px`);
-        }
-    };
 
     return (
         <>
             <Button
-                aria-expanded={isOpen}
                 aria-label={t('current', { language: LANGUAGES[locale].name })}
-                className="h-size-44-52 min-w-touch gap-1 px-space-11-12 text-16-17 [anchor-name:--language-picker] max-[379px]:px-1 noscript:hidden"
+                className="h-size-44-52 min-w-touch gap-1 px-space-11-12 text-16-17 max-[379px]:px-1"
                 popoverTarget={listId}
-                ref={button}
                 size="none"
                 variant="ghost"
             >
@@ -64,7 +38,6 @@ export function LanguagePicker() {
                 aria-label={t('title')}
                 className={cn(LIST_PLACE, LIST_LOOK)}
                 id={listId}
-                onBeforeToggle={follow}
                 popover="auto"
                 ref={list}
             >

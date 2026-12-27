@@ -1,12 +1,8 @@
 'use client';
 
 import { explicitLocalePath } from '@minomarkt/shared/locale-path';
-import {
-    LANGUAGES,
-    type Locale,
-    LOCALES,
-} from '@minomarkt/shared/values/locale';
-import { useLocale, useTranslations } from 'next-intl';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { useLocale } from 'next-intl';
 import type { MouseEvent, ReactNode } from 'react';
 
 import { addressWithKey } from '~/features/order/kept-key';
@@ -52,28 +48,5 @@ export function LanguageLink({
         >
             {children}
         </a>
-    );
-}
-
-export function LanguageLinks({ className }: { readonly className?: string }) {
-    const t = useTranslations('frame.language');
-
-    return (
-        <nav aria-label={t('title')} className={className}>
-            <ul className="flex flex-wrap gap-x-space-14-16">
-                {LOCALES.map((option) => (
-                    <li key={option}>
-                        <LanguageLink
-                            className="flex min-h-touch items-center text-15-16"
-                            option={option}
-                        >
-                            <span className="link-line">
-                                {LANGUAGES[option].name}
-                            </span>
-                        </LanguageLink>
-                    </li>
-                ))}
-            </ul>
-        </nav>
     );
 }

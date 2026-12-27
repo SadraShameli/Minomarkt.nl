@@ -25,7 +25,7 @@ import {
     FooterLogo,
     KeyboardRoom,
 } from './footer-parts';
-import { LanguageLinks } from './language-links';
+import { LanguagePicker } from './language-picker';
 import { isFilledLogo } from './partner-logo';
 
 export interface FooterNewsletter {
@@ -333,7 +333,9 @@ function Legal({
                     © {year} {shopName}
                 </span>
             </p>
-            <LanguageLinks className="col-span-full whitespace-normal" />
+            <div className="-ms-space-11-12">
+                <LanguagePicker />
+            </div>
         </FooterGroup>
     );
 }

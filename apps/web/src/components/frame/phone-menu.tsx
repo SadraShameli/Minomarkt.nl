@@ -27,7 +27,6 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { PANEL_BOX } from './header-panel';
-import { LanguageLinks } from './language-links';
 import {
     isCurrent,
     type NavigationItem,
@@ -172,7 +171,14 @@ export function PhoneMenu({
                     'ms-[clamp(4px,calc(20vw-49px),11px)] text-16-17 max-[349px]:px-[13px] desktop:ms-3.5 desktop:px-6 desktop:text-[19px] navigation:hidden noscript:hidden large-text:ms-0 large-text:px-1.5 large-text:text-[15px]',
                 )}
             >
-                {t(isOpen ? 'close' : 'menu')}
+                <span className="grid justify-items-center *:[grid-area:1/1]">
+                    <span className={cn(isOpen && 'invisible')}>
+                        {t('menu')}
+                    </span>
+                    <span className={cn(!isOpen && 'invisible')}>
+                        {t('close')}
+                    </span>
+                </span>
             </SheetTrigger>
             <SheetContent
                 className={PANEL_BOX}
@@ -223,7 +229,6 @@ export function PhoneMenu({
                             {t('contact')}
                         </ButtonLink>
                     </div>
-                    <LanguageLinks className="mt-space-16-18" />
                 </nav>
             </SheetContent>
         </Sheet>
