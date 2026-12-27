@@ -28,7 +28,6 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { readLastChange, readRecord } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -37,6 +36,7 @@ import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { writeRefused } from '../../modules/staff/access/log.ts';
 import { logAction } from '../access/log-action.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund } from './book-refund.ts';
@@ -104,7 +104,7 @@ const bookRefunds = createStep(
 const recordRefund = createWorkflow(
     'refund-by-hand',
     (input: WorkflowData<RefundByHandInput>) => {
-        const refundIds = withOrderLock(input.orderId, () => {
+        const refundIds = withWholeOrder(input.orderId, () => {
             checkDay(input);
             const saved = saveRefundRecords(
                 transform({ input }, ({ input: given }): RefundToSave => ({
@@ -145,7 +145,7 @@ const recordRefund = createWorkflow(
     },
 );
 
-async function tellMedusa(
+export async function tellMedusa(
     scope: MedusaContainer,
     refundId: string,
 ): Promise<void> {
@@ -154,29 +154,35 @@ async function tellMedusa(
     const [cash] = refund?.cash_payment_id
         ? await payments.listCashPayments({ id: refund.cash_payment_id })
         : [];
-    const atMedusa = await readAtMedusa(scope, cash?.payment_id ?? null);
-    if (
-        !refund ||
-        !cash ||
-        !atMedusa ||
-        leftAtMedusa(atMedusa, new Set()) < refund.amount_cents
-    ) {
+    if (!refund || !cash || refund.refund_id !== null) {
         return;
     }
-    await refundPaymentWorkflow(scope).run({
-        input: {
-            payment_id: cash.payment_id,
-            amount: toEuros(refund.amount_cents),
-            idempotency_key: refund.key,
-        },
-    });
-    const after = await readAtMedusa(scope, cash.payment_id);
-    await payments.updateRefundRecords({
-        id: refund.id,
-        refund_id:
-            after?.refunds.find((row) => row.idempotency_key === refund.key)
-                ?.id ?? null,
-    });
+    const findAtMedusa = async () => {
+        const payment = await readAtMedusa(scope, cash.payment_id);
+        return {
+            known: payment?.refunds.find(
+                (row) => row.idempotency_key === refund.key,
+            ),
+            leftCents: payment ? leftAtMedusa(payment, new Set()) : 0,
+        };
+    };
+    let atMedusa = await findAtMedusa();
+    if (!atMedusa.known && atMedusa.leftCents >= refund.amount_cents) {
+        await refundPaymentWorkflow(scope).run({
+            input: {
+                payment_id: cash.payment_id,
+                amount: toEuros(refund.amount_cents),
+                idempotency_key: refund.key,
+            },
+        });
+        atMedusa = await findAtMedusa();
+    }
+    if (atMedusa.known) {
+        await payments.updateRefundRecords({
+            id: refund.id,
+            refund_id: atMedusa.known.id,
+        });
+    }
 }
 
 async function finishWaitingCancel(

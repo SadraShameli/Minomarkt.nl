@@ -143,6 +143,7 @@ const giveBackAndFail = createWorkflow(
 const ORDER_INPUT: DishStockOfOrder = { orderId: ORDER };
 const HOLD: HoldDishStock = { allowBackorder: false, orderId: ORDER };
 const MOVE: MoveDishStock = {
+    allowBackorder: false,
     before: [{ lineId: LINE, pieces: 2, variantId: DISH_VARIANT }],
     orderId: ORDER,
 };
@@ -303,6 +304,25 @@ describe('stock of a changed order', () => {
         expect(await codeAfter(3)).toBe(ProblemCode.NotEnoughStock);
         expect(await codeAfter(1)).toBeUndefined();
         expect(numbers()).toEqual({ free: -4, stocked: -3 });
+    });
+
+    it('moves once, and asks for nothing extra the second time', async () => {
+        shop.stock(DISH_VARIANT, 3);
+        shop.reserveDish();
+        expect(await codeAfter(3)).toBeUndefined();
+        expect(await codeAfter(3)).toBeUndefined();
+        expect(numbers()).toEqual({ free: 0, stocked: 3 });
+        expect(shop.reservations).toHaveLength(1);
+    });
+
+    it('takes what was agreed, also when it is gone meanwhile', async () => {
+        shop.stock(DISH_VARIANT, 2);
+        shop.reserveDish();
+        shop.pieces = 3;
+        await move(shop.scope).run({
+            input: { ...MOVE, allowBackorder: true },
+        });
+        expect(numbers()).toEqual({ free: -1, stocked: 2 });
     });
 
     it('moves to a line with other choices, also below zero', async () => {

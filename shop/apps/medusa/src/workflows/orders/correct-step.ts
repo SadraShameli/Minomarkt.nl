@@ -24,7 +24,6 @@ import {
     StaffAction,
 } from '@minomarkt/shared/values/staff-actions';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { readLastChange, StepKind } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -50,6 +49,7 @@ import { freeChoiceStock, holdChoiceStock } from '../stock/choice-stock.ts';
 import { settleOrderPoints } from './order-points.ts';
 import { readOrderPoints } from './read-order-points.ts';
 import { checkedOrderId, orRefuse } from './staff-step.ts';
+import { withWholeOrder } from './whole-order.ts';
 
 interface CorrectionPlan {
     readonly fulfillmentToCancel: string | null;
@@ -233,7 +233,7 @@ export const correctStep = createWorkflow(
     'correct-step',
     (input: WorkflowData<CorrectStepInput>) => {
         const orderId = checkedOrderId(input);
-        const changed = withOrderLock(orderId, () => {
+        const changed = withWholeOrder(orderId, () => {
             const plan = planCorrection(input);
             when(
                 'pickup-was-a-mistake',

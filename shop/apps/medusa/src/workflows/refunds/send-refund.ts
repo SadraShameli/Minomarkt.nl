@@ -23,13 +23,11 @@ import { roundToCents, toEuros } from '@minomarkt/money';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { SendRefundInput } from '@minomarkt/shared/shapes/refund';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState, RefundState } from '@minomarkt/shared/values/order';
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
-import { withOrderLock } from '../../lib/locks.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { MollieResult, refundPayment } from '../../modules/mollie/client.ts';
 import { SessionData } from '../../modules/mollie/schemas.ts';
@@ -40,11 +38,13 @@ import { PAYMENTS_MODULE } from '../../modules/payments/index.ts';
 import type { PaymentsService } from '../../modules/payments/service.ts';
 import { SubjectType } from '../messages/person-message.ts';
 import { type OrderAlert, raiseOrderAlerts } from '../orders/alerts.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { bookRefund } from './book-refund.ts';
 import type { RefundRow } from './refund-shares.ts';
 import {
     type PaymentToReturn,
+    type RefundToSave,
     saveRefundRecords,
     saveReturnRecord,
 } from './save-refund-records.ts';
@@ -296,7 +296,7 @@ const refundStraight = createStep(
 const sendOne = createWorkflow(
     'send-one-refund',
     (input: WorkflowData<RefundToSend>) => {
-        const mollieRefundId = withOrderLock(input.orderId, () => {
+        const mollieRefundId = withWholeOrder(input.orderId, () => {
             const refund = prepareRefund(input);
             when(
                 'refund-through-medusa',
@@ -463,7 +463,7 @@ const saveAnswer = createStep(
 const keepAnswer = createWorkflow(
     'keep-refund-answer',
     (input: WorkflowData<AnswerToSave & { mollieRefundId: string | null }>) => {
-        withOrderLock(input.orderId, () => {
+        withWholeOrder(input.orderId, () => {
             raiseOrderAlerts(planRefusalAlert(input));
             saveAnswer(input);
             when(
@@ -486,9 +486,9 @@ const keepAnswer = createWorkflow(
 
 const saveRefunds = createWorkflow(
     'save-refunds',
-    (input: WorkflowData<SendRefundInput>) =>
+    (input: WorkflowData<RefundToSave>) =>
         new WorkflowResponse(
-            withOrderLock(input.orderId, () => saveRefundRecords(input)),
+            withWholeOrder(input.orderId, () => saveRefundRecords(input)),
         ),
 );
 
@@ -496,7 +496,7 @@ const saveReturn = createWorkflow(
     'save-return',
     (input: WorkflowData<PaymentToReturn>) =>
         new WorkflowResponse(
-            withOrderLock(input.orderId, () => saveReturnRecord(input)),
+            withWholeOrder(input.orderId, () => saveReturnRecord(input)),
         ),
 );
 
@@ -602,7 +602,7 @@ export async function sendSavedRefunds(
 
 export async function sendRefund(
     scope: MedusaContainer,
-    input: SendRefundInput,
+    input: RefundToSave,
 ): Promise<SentRefund[]> {
     const { result } = await saveRefunds(scope).run({ input });
     return sendSavedRefunds(scope, result);
