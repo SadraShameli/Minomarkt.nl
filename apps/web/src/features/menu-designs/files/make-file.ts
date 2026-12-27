@@ -1,7 +1,7 @@
 import 'server-only';
 
-import { logger } from '@minomarkt/observability/logger';
-import * as z from 'zod';
+import { captureError } from '@minomarkt/observability/logger';
+import { readRenderRefusal } from '@minomarkt/shared/shapes/render-refusal';
 
 import { environment } from '~/environment';
 import { DESIGNS } from '~/features/menu-designs/designs/registry';
@@ -13,8 +13,6 @@ import { type FileFault, NOT_MADE } from './file-fault';
 import type { MenuFile } from './file-names';
 
 const RENDER_WAITS_MS = 25_000;
-
-const RenderRefusal = z.object({ text: z.string() });
 
 type FileAnswer =
     | { readonly content: Uint8Array<ArrayBuffer>; readonly fault: null }
@@ -32,12 +30,11 @@ class UnmadeFile extends Error {
 }
 
 async function readRefusal(response: Response): Promise<UnmadeFile> {
-    const body: unknown = await response.json().catch(() => null);
-    const text = RenderRefusal.safeParse(body).data?.text ?? '';
+    const { message, text } = await readRenderRefusal(response);
     const fault = readFault(text);
     return new UnmadeFile(
         fault?.kind === PageFaultKind.Photo ? { photo: fault.name } : NOT_MADE,
-        `The render service answered ${response.status}: ${text}`,
+        message,
     );
 }
 
@@ -100,7 +97,7 @@ export async function makeMenuFile(
         if (!(error instanceof UnmadeFile)) {
             throw error;
         }
-        logger.error('A menu file could not be made.', error);
+        captureError(error, { tag: 'menu-files' });
         return { content: null, fault: error.fault };
     }
 }

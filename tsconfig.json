@@ -42,6 +42,6 @@
         "types": ["bun"],
         "verbatimModuleSyntax": true
     },
-    "include": ["*.ts"],
+    "include": ["*.ts", "scripts"],
     "exclude": ["node_modules"]
 }

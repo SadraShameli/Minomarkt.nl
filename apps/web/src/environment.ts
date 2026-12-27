@@ -1,3 +1,4 @@
+import { ShopMode } from '@minomarkt/shared/mode';
 import { createEnv } from '@t3-oss/env-nextjs';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 import { z } from 'zod';
@@ -18,6 +19,7 @@ export const environment = createEnv({
         REDIS_URL: z.url({ protocol: /^rediss?$/ }),
         RENDER_URL: webAddress,
         SHOP_COMMIT: z.string().optional(),
+        SHOP_MODE: z.enum(ShopMode).optional(),
         SITE_ADDRESS: webAddress,
         SITE_KEY: z.string().min(32),
         SITE_URL: webAddress,

@@ -110,7 +110,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@minomarkt/observability": "workspace:*",
-        "@sentry/bun": "catalog:",
         "puppeteer-core": "catalog:",
         "zod": "catalog:",
       },

@@ -7,7 +7,8 @@ COPY --parents package.json bun.lock bunfig.toml apps/*/package.json packages/*/
 
 FROM manifests AS packages
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --production
+    bun install --frozen-lockfile --production \
+        --filter @minomarkt/medusa --filter @minomarkt/web
 
 FROM manifests AS build
 ARG NEXT_PUBLIC_SENTRY_DSN
@@ -18,7 +19,9 @@ ENV MEDUSA_DISABLE_TELEMETRY=true \
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile
 COPY . .
-RUN version=$(date --utc +%Y%m%d-%H%M%S) \
+RUN head=$(cat .git/HEAD 2>/dev/null || true) \
+    && commit=$(cat ".git/${head#ref: }" .git/HEAD 2>/dev/null | grep --max-count=1 --extended-regexp '^[0-9a-f]{40}$' | cut -c1-12) \
+    && version=$(date --utc +%Y%m%d-%H%M%S)${commit:+-$commit} \
     && printf 'NEXT_DEPLOYMENT_ID=%s\nSHOP_COMMIT=%s\n' "$version" "$version" > apps/web/.env
 RUN bun run make-files
 RUN key=only-while-the-image-is-being-built \
@@ -39,7 +42,7 @@ RUN key=only-while-the-image-is-being-built \
     SITE_URL=$address \
     WORKER_MODE=server \
     bun run --cwd=apps/medusa build
-RUN --mount=type=cache,target=/app/apps/web/.next/cache \
+RUN --mount=type=cache,id=minomarkt-next,sharing=locked,target=/app/apps/web/.next/cache \
     --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN \
     bun run --cwd=apps/web build
 RUN test -z "$(find apps/web/.next/static -name '*.map')"
@@ -52,6 +55,7 @@ ENV MEDUSA_DISABLE_TELEMETRY=true \
     PORT=9000
 COPY --link --from=packages /app ./
 COPY --link --from=build /app/tsconfig.json ./
+COPY --link --from=build /app/scripts ./scripts
 COPY --link --from=build --exclude=**/node_modules /app/packages ./packages
 COPY --link --from=build /app/apps/medusa/.medusa/server ./apps/medusa/.medusa/server
 COPY --link --from=build /app/apps/web/.env /app/apps/medusa/bunfig.toml ./apps/medusa/.medusa/server/
