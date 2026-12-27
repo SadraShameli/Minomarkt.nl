@@ -53,6 +53,7 @@ Traefik asks Let's Encrypt for a certificate by itself, but only for an address 
 
     ```sh
     brew install lego
+    export HOSTINGER_API_TOKEN=<key>
     lego run --dns hostinger --domains <SITE_HOST> --domains www.<SITE_HOST> --domains <SECOND_HOST>
     ```
 
@@ -60,7 +61,7 @@ Traefik asks Let's Encrypt for a certificate by itself, but only for an address 
 
 2. In Dokploy: "Certificates", "Add Certificate". The whole `.crt` goes under the certificate, the whole `.key` under the private key.
 3. Look, for each name: `curl --silent --output /dev/null --write-out '%{ssl_verify_result} %{http_code}\n' --resolve <name>:443:<address of the server> https://<name>/`. The first number must be `0`. It is the same before and after the change of the records.
-4. **Afterwards**, once the records lead here, in an hour in which the shop is closed and within 60 days: delete the certificate in Dokploy. Traefik asks for its own at once. Until it is there, some seconds, visitors get a warning. Look again with step 3, and delete the files on the own computer.
+4. **Afterwards**, once the records lead here, in an hour in which the shop is closed and within 60 days: delete the certificate in Dokploy. Traefik asks for its own at once. Until it is there, some seconds, visitors get a warning that they cannot click away. Look again with step 3. When a name still has no certificate after a few minutes, add the same one in Dokploy again and look in Traefik's log for the reason. Once all are good, delete the files on the own computer.
 
 **To undo it** at any moment: delete the certificate in Dokploy. Nothing else was changed.
 
@@ -171,7 +172,7 @@ It must say `200 br`. Next.js itself only knows gzip, so `gzip` means that Traef
 
 A page in parts still arrives in parts: another project of the owner sent three parts 0.7 seconds apart through Traefik 3.8.3, and they came 0.7 seconds apart. Here it shows in a browser: signed in, `/account/bestellingen/` draws its waiting look before the orders are there.
 
-**Only https.** Traefik adds `Strict-Transport-Security` to every answer of the four addresses, also to photos, files and redirects: two years, for all subdomains, and with leave to put the domain on the list in browsers. So every subdomain of these domains must have https, also one of another service. A browser that has seen it does not go back for two years.
+**Only https.** Traefik adds `Strict-Transport-Security` to every answer of the four addresses, also to photos, files and redirects: two years, for all subdomains, and with leave to put the domain on the list in browsers. So every subdomain of these domains must have https, also one of another service: look at the list of address records before the shop goes live. A browser that has seen it does not go back for two years.
 
 **Which version runs.** The build makes one name from its moment and the commit in the folder of Dokploy, such as `20270109-201500-0a1b2c3d4e5f`. Next.js, the error reports and the note of the worker in Redis (`redis-cli get state:worker`, under `commit`) carry it. The image has no label with the commit: Dokploy gives a build no commit, and its "Command" refuses the signs that could fetch it.
 
