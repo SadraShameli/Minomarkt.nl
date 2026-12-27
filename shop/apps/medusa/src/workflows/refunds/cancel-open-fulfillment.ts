@@ -39,6 +39,18 @@ const OrderWithFulfillments = z.object({
     ),
 });
 
+const OrdersToCheck = z.array(
+    z.object({
+        fulfillments: z
+            .array(
+                z
+                    .object({ canceled_at: z.unknown(), id: z.string() })
+                    .nullish(),
+            )
+            .nullish(),
+    }),
+);
+
 interface UndoneFulfillment {
     readonly lines: { id: string; quantity: number }[];
     readonly pieces: readonly FulfilledPieces[];
@@ -56,7 +68,8 @@ export async function findOpenFulfillment(
         },
         { throwIfKeyNotFound: true },
     );
-    const open = (data[0]?.fulfillments ?? []).find(
+    const [order] = OrdersToCheck.parse(data);
+    const open = (order?.fulfillments ?? []).find(
         (fulfillment) => fulfillment && !fulfillment.canceled_at,
     );
     return open?.id ?? null;
