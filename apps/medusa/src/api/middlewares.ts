@@ -17,8 +17,9 @@ import {
 } from '@medusajs/framework/utils';
 import { captureError } from '@minomarkt/observability/logger';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { Channel, Role } from '@minomarkt/shared/values/people';
 import { z } from 'zod';
 
@@ -457,6 +458,28 @@ function inDutch(error: unknown): unknown {
         : error;
 }
 
+async function answerInLanguage(
+    { scope }: MedusaRequest,
+    response: MedusaResponse,
+    {
+        language,
+        problem,
+        status,
+    }: {
+        readonly language: Locale;
+        readonly problem: ShopProblem;
+        readonly status: number;
+    },
+): Promise<void> {
+    let shown = problem;
+    try {
+        shown = await problemInLanguage(scope, language, problem);
+    } catch (error) {
+        captureError(error);
+    }
+    response.status(status).json(shown);
+}
+
 const answerOtherErrors = errorHandler();
 
 export function answerError(
@@ -480,14 +503,7 @@ export function answerError(
         response.status(status).json(problem);
         return;
     }
-    void problemInLanguage(request.scope, language, problem)
-        .catch((fault: unknown) => {
-            captureError(fault);
-            return problem;
-        })
-        .then((shown) => {
-            response.status(status).json(shown);
-        });
+    void answerInLanguage(request, response, { language, problem, status });
 }
 
 export default defineMiddlewares({
