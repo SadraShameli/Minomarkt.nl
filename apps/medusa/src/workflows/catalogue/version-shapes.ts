@@ -111,6 +111,14 @@ export const PackageVersion = ProductContent.extend({
 });
 export type PackageVersion = z.infer<typeof PackageVersion>;
 
+export const DishContent = DishVersion.extend({ details: DetailsOfDish });
+export type DishContent = z.infer<typeof DishContent>;
+
+export const PackageContent = PackageVersion.extend({
+    details: DetailsOfPackage,
+});
+export type PackageContent = z.infer<typeof PackageContent>;
+
 export const VersionContent = z.discriminatedUnion('subject', [
     DishVersion,
     PackageVersion,

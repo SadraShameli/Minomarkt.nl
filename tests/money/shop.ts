@@ -227,10 +227,12 @@ export class MoneyShop<Mollie extends TestMollie = TestMollie> {
             reference_id: dish.id,
             tax_rate_id: rate.id,
         });
-        await this.scope.resolve<DishService>(DISH_MODULE).createDishDetails({
-            allergens_checked_at: new Date(),
-            deposit_cents: depositCents,
-            product_id: dish.id,
+        await this.scope.resolve<DishService>(DISH_MODULE).updateDishDetails({
+            data: {
+                allergens_checked_at: new Date(),
+                deposit_cents: depositCents,
+            },
+            selector: { product_id: dish.id },
         });
         return dish;
     }

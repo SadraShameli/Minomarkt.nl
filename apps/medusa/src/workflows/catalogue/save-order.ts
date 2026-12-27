@@ -51,16 +51,7 @@ interface PlacedRow {
     readonly position: number;
 }
 
-interface NewRow {
-    readonly position: number;
-    readonly product_id: string;
-}
-
 interface Places {
-    readonly added: {
-        readonly create: (rows: NewRow[]) => Promise<readonly PlacedRow[]>;
-        readonly remove: (ids: string[]) => Promise<unknown>;
-    } | null;
     readonly list: () => Promise<ReadonlyMap<string, PlacedRow>>;
     readonly update: (rows: PlacedRow[]) => Promise<unknown>;
 }
@@ -79,7 +70,6 @@ function placesOf(scope: MedusaContainer, subject: OrderSubject): Places {
     const dishes = scope.resolve<DishService>(DISH_MODULE);
     if (isTermKind(subject)) {
         return {
-            added: null,
             list: async () => {
                 const terms = await dishes.listDishTerms({ kind: subject });
                 return new Map(terms.map((term) => [term.id, term]));
@@ -90,19 +80,11 @@ function placesOf(scope: MedusaContainer, subject: OrderSubject): Places {
     if (subject === VersionSubject.Package) {
         const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
         return {
-            added: {
-                create: (rows) => packages.createPackageDetails(rows),
-                remove: (ids) => packages.deletePackageDetails(ids),
-            },
             list: async () => perProduct(await packages.listPackageDetails({})),
             update: (rows) => packages.updatePackageDetails(rows),
         };
     }
     return {
-        added: {
-            create: (rows) => dishes.createDishDetails(rows),
-            remove: (ids) => dishes.deleteDishDetails(ids),
-        },
         list: async () => perProduct(await dishes.listDishDetails({})),
         update: (rows) => dishes.updateDishDetails(rows),
     };
@@ -130,42 +112,29 @@ const writeOrder = createStep(
         const stored = await places.list();
         const known = await readIds(container, subject, stored);
         refuseOtherState(known.toSorted().join(' '), ids.toSorted().join(' '));
-        const wanted = ids.map((id, position) => ({
-            id,
-            position,
-            row: stored.get(id),
-        }));
-        const moved = wanted.flatMap(({ position, row }) =>
-            row && row.position !== position
-                ? [{ id: row.id, was: row.position, position }]
-                : [],
-        );
-        const previous = moved.map(({ id, was }) => ({ id, position: was }));
-        const missing = wanted.flatMap(({ id, position, row }) =>
-            row ? [] : [{ position, product_id: id }],
-        );
+        const moved = ids.flatMap((listedId, position) => {
+            const row = stored.get(listedId);
+            if (!row) {
+                throw new Error(`${listedId} has no place in the list.`);
+            }
+            return row.position === position
+                ? []
+                : [{ id: row.id, listedId, position, was: row.position }];
+        });
         await places.update(
             moved.map(({ id, position }) => ({ id, position })),
         );
-        let made: readonly PlacedRow[];
-        try {
-            made = (await places.added?.create(missing)) ?? [];
-        } catch (error) {
-            await places.update(previous);
-            throw error;
-        }
         return new StepResponse(
-            wanted
-                .filter(({ position, row }) => row?.position !== position)
-                .map(({ id }) => id),
-            { madeIds: made.map(({ id }) => id), previous, subject },
+            moved.map(({ listedId }) => listedId),
+            {
+                previous: moved.map(({ id, was }) => ({ id, position: was })),
+                subject,
+            },
         );
     },
     async (written, { container }) => {
         if (written) {
-            const places = placesOf(container, written.subject);
-            await places.update(written.previous);
-            await places.added?.remove(written.madeIds);
+            await placesOf(container, written.subject).update(written.previous);
         }
     },
 );

@@ -88,10 +88,9 @@ beforeAll(async () => {
     draftId = draft.id;
     const sauce = await makeProduct('proef-saus', 0.75, ProductStatus.DRAFT);
     pizzaId = pizza.id;
-    await dishes.createDishDetails({
-        allergens_checked_at: new Date(),
-        hidden: true,
-        product_id: pizzaId,
+    await dishes.updateDishDetails({
+        data: { allergens_checked_at: new Date(), hidden: true },
+        selector: { product_id: pizzaId },
     });
     const [gluten, milk] = await dishes.createDishTerms([
         { address: 'gluten', kind: TermKind.Allergen, name: 'gluten' },

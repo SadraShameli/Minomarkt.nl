@@ -31,14 +31,9 @@ import {
     readDishChoiceRows,
     writeDishChoices,
 } from './write-dish-choices.ts';
+import { type DishPlan, planDish, writeDish } from './write-dish.ts';
 import {
-    type DishPlan,
-    ensureDishDetails,
-    planDish,
-    writeDish,
-} from './write-dish.ts';
-import {
-    type DishVersion,
+    type DishContent,
     readDishContent,
     writeVersion,
 } from './write-version.ts';
@@ -85,11 +80,9 @@ const planCopy = createStep(
                 variant_id: null,
             })),
         );
-        const wanted: DishVersion = {
+        const wanted: DishContent = {
             ...original,
-            details: original.details
-                ? { ...original.details, publish_at: null }
-                : before.details,
+            details: { ...original.details, publish_at: null },
             handle: before.handle,
             product_number: null,
             status: ProductStatus.DRAFT,
@@ -111,7 +104,6 @@ export const copyDish = createWorkflow('copy-dish', (input: CopyDishInput) =>
         const copyId = makeProduct(
             readOriginal({ productId: input.productId }),
         );
-        ensureDishDetails({ productId: copyId });
         const { plan, rows } = planCopy({
             copyId,
             productId: input.productId,

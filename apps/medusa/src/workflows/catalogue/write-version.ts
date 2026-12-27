@@ -20,8 +20,8 @@ import { readVatClasses } from './read-vat-classes.ts';
 import { readSubjects, sendDishChanged } from './subjects.ts';
 import type { Subject } from './subjects.ts';
 import {
-    DishVersion,
-    PackageVersion,
+    DishContent,
+    PackageContent,
     PhotoDetails,
     type ProductContent,
     SHAPE,
@@ -30,7 +30,9 @@ import {
 import { readMedusaPrices } from './write-price-change.ts';
 
 export {
+    DishContent,
     DishVersion,
+    PackageContent,
     PackageVersion,
     VersionContent,
 } from './version-shapes.ts';
@@ -130,7 +132,7 @@ function toProductContent(
 export async function readDishContent(
     scope: MedusaContainer,
     productId: string,
-): Promise<DishVersion> {
+): Promise<DishContent> {
     const choices = scope.resolve<ChoicesService>(CHOICES_MODULE);
     const [product, [details], groups, ownChoices, vatClasses] =
         await Promise.all([
@@ -159,7 +161,7 @@ export async function readDishContent(
         variant ? [variant.id] : [],
         new Date(),
     );
-    return DishVersion.parse({
+    return DishContent.parse({
         ...toProductContent(product),
         shape: SHAPE,
         subject: VersionSubject.Dish,
@@ -173,7 +175,7 @@ export async function readDishContent(
         category_ids: product.categories,
         tag_ids: product.tags,
         term_ids: product.dish_terms,
-        details: details ?? null,
+        details,
         choice_groups: groups,
         choices: ownChoices,
     });
@@ -182,7 +184,7 @@ export async function readDishContent(
 export async function readPackageContent(
     scope: MedusaContainer,
     productId: string,
-): Promise<PackageVersion> {
+): Promise<PackageContent> {
     const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
     const [product, [details], items] = await Promise.all([
         readProduct(scope, productId),
@@ -192,11 +194,11 @@ export async function readPackageContent(
             { order: { position: 'ASC', id: 'ASC' } },
         ),
     ]);
-    return PackageVersion.parse({
+    return PackageContent.parse({
         ...toProductContent(product),
         shape: SHAPE,
         subject: VersionSubject.Package,
-        details: details ?? null,
+        details,
         items,
     });
 }

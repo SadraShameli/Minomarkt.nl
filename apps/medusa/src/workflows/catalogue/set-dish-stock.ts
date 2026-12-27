@@ -28,12 +28,7 @@ import {
     readVariantStock,
     writeVariantStock,
 } from './variant-stock.ts';
-import {
-    type DishPlan,
-    ensureDishDetails,
-    planDish,
-    writeDish,
-} from './write-dish.ts';
+import { type DishPlan, planDish, writeDish } from './write-dish.ts';
 import { readDishContent, writeVersion } from './write-version.ts';
 
 const HIGHEST_NUMBER = 1_000_000;
@@ -153,7 +148,6 @@ export const setDishStock = createWorkflow(
     'set-dish-stock',
     (input: SetDishStockInput) =>
         withCatalogueLock(() => {
-            ensureDishDetails({ productId: input.productId });
             const planned = planDishStock(input);
             writeDish(planned.plan);
             writeVariantStock({ wishes: planned.wishes });

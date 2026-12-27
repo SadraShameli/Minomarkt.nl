@@ -52,14 +52,9 @@ import {
     staffIdOf,
 } from './staff-work.ts';
 import { readSubjects } from './subjects.ts';
+import { type DishPlan, planDish, writeDish } from './write-dish.ts';
 import {
-    type DishPlan,
-    ensureDishDetails,
-    planDish,
-    writeDish,
-} from './write-dish.ts';
-import {
-    type DishVersion,
+    type DishContent,
     readDishContent,
     writeVersion,
 } from './write-version.ts';
@@ -91,13 +86,10 @@ const SaveQuestion = z.object({
 type SaveQuestion = z.infer<typeof SaveQuestion>;
 
 export function withChange(
-    dish: DishVersion,
+    dish: DishContent,
     { allergens_checked, details, ...change }: DishChange,
     person: string | null,
-): DishVersion {
-    if (!dish.details) {
-        throw new Error('A dish is changed without its details.');
-    }
+): DishContent {
     return {
         ...dish,
         ...change,
@@ -202,7 +194,6 @@ export const saveDish = createWorkflow('save-dish', (input: SaveDishInput) =>
             { input, madeId },
             (data): string => data.input.productId ?? data.madeId ?? '',
         );
-        ensureDishDetails({ productId });
         const { isPreorderWithoutStock, plan } = planDishChange({
             input,
             productId,
@@ -284,7 +275,7 @@ async function allergenLines(
     const dish = await readDishContent(scope, productId);
     const isChecked =
         change.allergens_checked ??
-        (dish.details?.allergens_checked_at ?? null) !== null;
+        dish.details.allergens_checked_at !== null;
     const status = change.details?.publish_at
         ? ProductStatus.PUBLISHED
         : (change.status ?? dish.status);

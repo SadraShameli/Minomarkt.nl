@@ -30,11 +30,11 @@ import {
     writeProduct,
 } from './product-fields.ts';
 import { changedFields } from './read-version.ts';
-import type { DishVersion } from './write-version.ts';
+import type { DishContent } from './write-version.ts';
 
 const CURRENCY = 'eur';
 
-type DishDetailsContent = NonNullable<DishVersion['details']>;
+type DishDetailsContent = DishContent['details'];
 
 interface VariantUpdate {
     readonly allow_backorder: boolean;
@@ -61,35 +61,6 @@ export interface DishPlan {
         reference_id: string;
         tax_rate_id: string;
     }[];
-}
-
-export const ensureDishDetails = createStep(
-    'ensure-dish-details',
-    async ({ productId }: { productId: string }, { container }) => {
-        const dishes = container.resolve<DishService>(DISH_MODULE);
-        const [known] = await dishes.listDishDetails({
-            product_id: productId,
-        });
-        if (known) {
-            return new StepResponse(null, null);
-        }
-        const made = await dishes.createDishDetails({ product_id: productId });
-        return new StepResponse(null, made.id);
-    },
-    async (madeId, { container }) => {
-        if (madeId) {
-            await container
-                .resolve<DishService>(DISH_MODULE)
-                .deleteDishDetails(madeId);
-        }
-    },
-);
-
-function detailsOf({ details }: DishVersion): DishDetailsContent {
-    if (!details) {
-        throw new Error('A dish is saved without its details.');
-    }
-    return details;
 }
 
 export function checkPreorder(
@@ -129,8 +100,8 @@ export async function requireFreeNumber(
 async function planVariant(
     scope: MedusaContainer,
     productId: string,
-    before: DishVersion,
-    after: DishVersion,
+    before: DishContent,
+    after: DishContent,
 ): Promise<VariantUpdate | null> {
     const hasNewNumber = after.product_number !== before.product_number;
     const hasNewPrice = after.price_cents !== before.price_cents;
@@ -210,13 +181,12 @@ function termLink(productId: string, termId: string): TermLink {
 export async function planDish(
     scope: MedusaContainer,
     productId: string,
-    before: DishVersion,
-    wanted: DishVersion,
+    before: DishContent,
+    wanted: DishContent,
 ): Promise<DishPlan> {
-    const wantedDetails = detailsOf(wanted);
     const details = {
-        ...wantedDetails,
-        publish_at: publishMoment(wanted.status, wantedDetails.publish_at),
+        ...wanted.details,
+        publish_at: publishMoment(wanted.status, wanted.details.publish_at),
     };
     const after = {
         ...wanted,

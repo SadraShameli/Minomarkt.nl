@@ -21,7 +21,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type StartedShop, startShop } from '../start.ts';
 import {
     actOf,
-    dishesOf,
     makeOwner,
     makeProduct,
     problemOf,
@@ -69,11 +68,6 @@ beforeAll(async () => {
     asOwner = await signIn(shop, Role.Owner);
     pizza = (await makeProduct(shop.scope, 11.65, PUBLISHED)).productId;
     drink = (await makeProduct(shop.scope, 3, PUBLISHED)).productId;
-    for (const productId of [pizza, drink]) {
-        await dishesOf(shop.scope).createDishDetails({
-            product_id: productId,
-        });
-    }
 });
 
 afterAll(async () => {

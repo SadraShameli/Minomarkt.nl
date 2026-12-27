@@ -33,13 +33,12 @@ import {
 } from './staff-work.ts';
 import { readSubjects } from './subjects.ts';
 import {
-    ensurePackageDetails,
     type PackagePlan,
     planPackage,
     writePackage,
 } from './write-package.ts';
 import {
-    type PackageVersion,
+    type PackageContent,
     readPackageContent,
     writeVersion,
 } from './write-version.ts';
@@ -85,7 +84,7 @@ function storedValueOf(price: PackagePrice): number {
 }
 
 export function withPackageChange(
-    before: PackageVersion,
+    before: PackageContent,
     {
         description,
         handle,
@@ -96,10 +95,7 @@ export function withPackageChange(
         title,
         ...details
     }: PackageChange,
-): PackageVersion {
-    if (!before.details) {
-        throw new Error('A package is changed without its details.');
-    }
+): PackageContent {
     return {
         ...before,
         ...(description !== undefined && { description }),
@@ -184,7 +180,6 @@ export const savePackage = createWorkflow(
                 { input, madeId },
                 (data): string => data.input.productId ?? data.madeId ?? '',
             );
-            ensurePackageDetails({ productId });
             const plan = planPackageChange({ input, productId });
             writePackage(plan);
             const madeIds = writeVersion(

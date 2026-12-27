@@ -1,4 +1,4 @@
-import { ProductStatus } from '@medusajs/framework/utils';
+import { Modules, ProductStatus } from '@medusajs/framework/utils';
 import { readDishList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dishes';
 import { readTermList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-terms';
 import {
@@ -12,13 +12,7 @@ import { TermKind, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
-import {
-    actOf,
-    dishesOf,
-    makeOwner,
-    makeProduct,
-    problemOf,
-} from './catalogue.ts';
+import { actOf, makeOwner, makeProduct, problemOf } from './catalogue.ts';
 
 let shop: StartedShop;
 let owner: StaffPerson;
@@ -57,9 +51,8 @@ afterAll(async () => {
     await shop.stop();
 });
 
-it('keeps the order, also of a dish without details', async () => {
+it('keeps the order, and changes nothing the second time', async () => {
     const [first = '', second = '', third = ''] = dishIds;
-    await dishesOf(shop.scope).createDishDetails({ product_id: first });
     const wanted = [third, first, second];
     await save(wanted);
     expect(await listedIds()).toEqual(wanted);
@@ -78,10 +71,10 @@ it('refuses a list that misses a dish made in between', async () => {
     expect(problem?.code).toBe(ProblemCode.ChangedMeanwhile);
 });
 
-it('leaves the order as it was when it fails halfway', async () => {
+it('leaves the order as it was when a later step fails', async () => {
     const before = await listedIds();
     const fault = vi
-        .spyOn(dishesOf(shop.scope), 'createDishDetails')
+        .spyOn(shop.scope.resolve(Modules.EVENT_BUS), 'emit')
         .mockRejectedValueOnce(new Error('Invented fault'));
     await expect(save(before.toReversed())).rejects.toMatchObject({
         message: 'Invented fault',

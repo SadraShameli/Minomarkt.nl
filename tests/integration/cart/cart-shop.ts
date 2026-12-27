@@ -113,9 +113,9 @@ export async function makeDish(
         title,
         ...(weight !== undefined && { weight }),
     });
-    await dishesOf(scope).createDishDetails({
-        product_id: made.productId,
-        ...details,
+    await dishesOf(scope).updateDishDetails({
+        data: { ...details },
+        selector: { product_id: made.productId },
     });
     const taxes = scope.resolve(Modules.TAX);
     const [low] = await taxes.listTaxRates({ code: VatClass.Low });

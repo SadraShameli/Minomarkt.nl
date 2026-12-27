@@ -21,12 +21,7 @@ import {
     readDishChoiceRows,
     writeDishChoices,
 } from './write-dish-choices.ts';
-import {
-    type DishPlan,
-    ensureDishDetails,
-    planDish,
-    writeDish,
-} from './write-dish.ts';
+import { type DishPlan, planDish, writeDish } from './write-dish.ts';
 import { type DishVersion, readDishContent } from './write-version.ts';
 
 function byChoice(
@@ -69,7 +64,7 @@ const planDishRestore = createStep(
                     variant_id,
                 }))
                 .toSorted(byChoice),
-            details: details && {
+            details: {
                 ...details,
                 publish_at: onlyLater(details.publish_at),
             },
@@ -89,7 +84,6 @@ const planDishRestore = createStep(
 export const restoreDish = createWorkflow(
     'restore-dish-version',
     (input: RestorePart) => {
-        ensureDishDetails({ productId: input.productId });
         const planned = planDishRestore(input);
         writeDish(planned.plan);
         writeDishChoices({ productId: input.productId, rows: planned.rows });
