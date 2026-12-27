@@ -76,7 +76,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 
 ## The compiled site
 
-As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `apps/web/scripts/compile-site.ts` turns that into one program with Bun's experimental AOT compiler: `apps/web/.next/site`. It only runs on the system and processor it was built on. Its own files stand inside it and cannot change.
+As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `apps/web/scripts/compile-site.ts` turns that into one program, with the code in `scripts/program/` that all projects of the owner share letter for letter, with Bun's experimental AOT compiler: `apps/web/.next/site`. It only runs on the system and processor it was built on. Its own files stand inside it and cannot change.
 
 | What                                     | Where it is now                                                                                                                                                                                                                   |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -88,7 +88,7 @@ As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `ap
 | `content:upgrade` and `content:photos`   | Not in the program. They run from the image of Medusa, which has the source and all packages: see "By hand"                                                                                                                       |
 | Fonts, texts, admin screens              | Inside the program                                                                                                                                                                                                                |
 
-The program starts with three files, in this order: the start code of Sentry, `scripts/prepare-runtime.ts` and Next.js's own `server.js`. The middle one is `prepareRuntime.ts` of sadra.nl, without the options for a command line, because this site is only set through its environment. It gives Next.js a clock it may replace, and tells zod to write no code while it runs: a compiled program can only interpret such code, which is slower than zod's normal way.
+The program starts with three files, in this order: the start code of Sentry, `scripts/program/prepare-runtime.ts` and Next.js's own `server.js`. The middle one gives Next.js a clock it may replace, and tells zod to write no code while it runs: a compiled program can only interpret such code, which is slower than zod's normal way.
 
 **What goes in.** The packages in the list that Next.js makes, not a second library for photos that this site does not use (`@next/safe-image-optimization`), and of `.next` only what the server reads: no source maps, no lists, and no code that is already compiled. One thing is missing in that list. `@sentry/nextjs` has other files for Bun than for Node, and Next.js lists those for Node. So `compile-site.ts` adds all packages of `@sentry`. `pg`, `pino`, `redis`, `dataloader` and `sharp` are in the list, also where Payload asks for them. A new package that has a `bun` entry in the `exports` of its `package.json` and is not built into the pages needs the same line.
 
