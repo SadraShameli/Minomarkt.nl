@@ -7,6 +7,7 @@ import {
     MAIL_MONTHS,
     MailMonth,
     type MailPart,
+    MAILS_PER_MONTH,
     PART_OF_MAIL,
 } from '@minomarkt/shared/mail-month';
 import {
@@ -70,6 +71,11 @@ export async function isMonthNearlyUsed(
 ): Promise<boolean> {
     const kinds = await readKindsOfMonth(scope);
     return kinds.length >= MAIL_MONTHS[MailMonth.All];
+}
+
+export async function isMonthFull(scope: MedusaContainer): Promise<boolean> {
+    const kinds = await readKindsOfMonth(scope);
+    return kinds.length >= MAILS_PER_MONTH;
 }
 
 export function mailLimitAlert(limit: MailLimit): AlertInput {

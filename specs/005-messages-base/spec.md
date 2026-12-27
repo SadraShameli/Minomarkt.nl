@@ -61,7 +61,7 @@ This part is the road that every mail, SMS and Telegram alert takes, plus the ev
 - The content of a message is fixed when it is saved. An order that changes afterwards does not change a message that is still waiting.
 - A message about a state that the order has left is closed as "not needed", never sent late.
 - Mail services keep a key for a limited time: Lettermint 24 hours, Bird 3 hours. The last try of a mail is after about 14.6 hours. An SMS that got no answer is not tried again after 3 hours, because it could then arrive twice.
-- Lettermint takes no mail because the mails of the month are used up: every mail waits and is tried each hour, for at most 31 days. The owner hears it by Telegram and on the page "Status". A mail that is too late to be useful is then closed as "not needed".
+- Lettermint takes no mail because the mails of the month are used up: every mail waits and is tried each hour, for at most 31 days. The owner hears it by Telegram and on the page "Status". A mail that is too late to be useful is then closed as "not needed". Meanwhile no page promises a mail: the page of an order says that it is the proof itself, and staff read that the customer must be called.
 - A refusal that can never succeed, such as a phone number that does not exist, is not tried five more times.
 - Redis is empty after a fault: open messages are in PostgreSQL, so the job sends them.
 - A test system never reaches a real person. The mode of the shop decides, as [P01](../002-base/spec.md#what-may-leave-the-shop) fixes it: `local` keeps every message on the computer, `test` sends only to the receivers on its own list, and only `live` sends to everyone.

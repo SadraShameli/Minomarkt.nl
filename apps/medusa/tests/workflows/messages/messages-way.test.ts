@@ -1,3 +1,4 @@
+import { MAILS_PER_MONTH } from '@minomarkt/shared/mail-month';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -69,6 +70,17 @@ describe('the way a person gets messages', () => {
         const contact = { email: EMAIL, phone: PHONE };
         expect(await readMessagesWay(shop.scope, contact)).toBe('sms');
         state.hasKey = false;
+        expect(await readMessagesWay(shop.scope, contact)).toBeNull();
+    });
+
+    it('is no mail while the month has no mails left', async () => {
+        const contact = { email: EMAIL, phone: null };
+        const kind = MessageKind.OrderConfirmed;
+        shop.mailsOfMonth.push(
+            ...Array.from({ length: MAILS_PER_MONTH - 1 }, () => ({ kind })),
+        );
+        expect(await readMessagesWay(shop.scope, contact)).toBe('email');
+        shop.mailsOfMonth.push({ kind });
         expect(await readMessagesWay(shop.scope, contact)).toBeNull();
     });
 
