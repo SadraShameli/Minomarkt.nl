@@ -361,6 +361,34 @@ describe('money check 3: cancelling', () => {
         await expectNothingLeft(orderId);
     });
 
+    it('goes on when Medusa gave everything, but we never heard', async () => {
+        const orderId = await paidOrder();
+        await sendRefund(shop.scope, {
+            amountCents: TOTAL_CENTS,
+            orderId,
+            person: null,
+            reason: '',
+            source: RefundSource.System,
+        });
+        const [sent] = await readRefunds(shop, orderId);
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .updateRefundRecords({
+                accepted_at: null,
+                id: sent?.id ?? '',
+                mollie_refund_id: null,
+                state: RefundState.Requested,
+            });
+        await onlyRequestCancel(shop.scope).run({ input: { orderId } });
+        await letTimePass(shop, orderId, 16);
+        await syncPayments(shop.scope);
+        const refunds = await readRefunds(shop, orderId);
+        expect(refunds).toHaveLength(1);
+        expect(refunds[0]?.mollie_refund_id).toBe(sent?.mollie_refund_id);
+        expect(await shop.readState(orderId)).toBe(OrderState.Cancelled);
+        await expectNothingLeft(orderId);
+    });
+
     it('frees a place while an older refund still waits', async () => {
         const orderId = await paidOrder();
         await refundPart(orderId);
