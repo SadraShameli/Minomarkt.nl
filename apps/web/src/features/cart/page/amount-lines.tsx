@@ -4,10 +4,13 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { AmountPart } from '@minomarkt/shared/values/order';
+import { AnimatePresence } from 'motion/react';
 
 import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
 import { useCart } from '~/features/cart/cart-provider';
 import { AmountRow, TotalRow, vatLabel, vatPerRate } from '~/features/order';
+
+import { FoldingRow } from './folding-item';
 
 function couponLabel({ code, pieces }: CartView['coupons'][number]): string {
     const label = `Kortingscode ${code.toUpperCase()}`;
@@ -71,16 +74,26 @@ export function AmountLines({
                         <DishAmount cents={depositCents} />
                     </AmountRow>
                 )}
-                {coupons.map((coupon) => (
-                    <AmountRow key={coupon.code} label={couponLabel(coupon)}>
-                        <Amount cents={coupon.savingCents} isDiscount />
-                    </AmountRow>
-                ))}
-                {total.pointsCents > 0 && (
-                    <AmountRow label="Mino Punten">
-                        <Amount cents={total.pointsCents} isDiscount />
-                    </AmountRow>
-                )}
+                <AnimatePresence initial={false}>
+                    {coupons.map((coupon) => (
+                        <AmountRow
+                            as={FoldingRow}
+                            key={coupon.code}
+                            label={couponLabel(coupon)}
+                        >
+                            <Amount cents={coupon.savingCents} isDiscount />
+                        </AmountRow>
+                    ))}
+                    {total.pointsCents > 0 && (
+                        <AmountRow
+                            as={FoldingRow}
+                            key="points"
+                            label="Mino Punten"
+                        >
+                            <Amount cents={total.pointsCents} isDiscount />
+                        </AmountRow>
+                    )}
+                </AnimatePresence>
                 <TotalRow>
                     <Amount cents={total.netCents} />
                 </TotalRow>

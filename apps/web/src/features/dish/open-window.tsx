@@ -38,6 +38,7 @@ export interface PackageRequest {
     readonly change?: CartPackage;
     readonly kind: typeof WindowKind.Package;
     readonly opener: HTMLElement | null;
+    readonly picture?: ReactNode;
 }
 
 export type WindowRequest = DishRequest | PackageRequest;
@@ -141,7 +142,7 @@ async function loadPackage(
     request: PackageRequest,
     startAt: StartAt,
 ): Promise<Loaded> {
-    const { address, again, change: line } = request;
+    const { address, again, change: line, picture } = request;
     const reopen = reopenerHere();
     const [{ PackageWindow }, { packageWindows }] = await Promise.all([
         import('./package-window'),
@@ -160,6 +161,7 @@ async function loadPackage(
                       onRefused={(refused) => {
                           reopen({ ...request, again: refused });
                       }}
+                      picture={picture}
                       startAt={startAt}
                   />
               ),

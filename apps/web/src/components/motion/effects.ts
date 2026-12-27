@@ -14,6 +14,7 @@ export const EntranceEffect = {
     Row: 'row',
     Slide: 'slide',
     Table: 'table',
+    Tile: 'tile',
     Title: 'title',
 } as const;
 
@@ -171,6 +172,27 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         ],
         step: 80,
         time: 600,
+    },
+    [EntranceEffect.Tile]: {
+        classes: 'entering:animate-enter-card [--enter-y:70px]',
+        moves: [
+            {
+                from: 'translateY(-36px) scale(0.5)',
+                parts: '[data-packed] > li',
+                step: 80,
+                time: 700,
+                wait: 250,
+            },
+            {
+                from: 'translateX(-30px)',
+                parts: '[data-saving]',
+                step: 0,
+                time: 600,
+                wait: 350,
+            },
+        ],
+        step: 80,
+        time: 900,
     },
     [EntranceEffect.Title]: { step: 80, time: 900 },
 };

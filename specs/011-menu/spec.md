@@ -6,7 +6,7 @@ This file says what the part does and which states it has. It points to the over
 
 **For customers:** find a dish or package, see its price, photo, ingredients, allergens and availability, make choices, and order it from a card, a window or its own page. Save dishes and allergens, and write a review.
 
-**For staff:** the four texts and the photo of the packages page, and three page blocks that show dishes or packages. Staff can read the allergens of an ordered dish at pickup.
+**For staff:** the texts of the packages page and its picture for social media, and three page blocks that show dishes or packages. Staff can read the allergens of an ordered dish at pickup.
 
 ## Pages and windows
 
@@ -146,6 +146,8 @@ Texts of the consent, all new:
 | Own code                                                                     | Reason                                                                                               |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Choice window logic (order of groups, folded choices, lost choices)          | Medusa's Product Builder guide has only required text fields; the rules come from the shared package |
+| Plan of the package tiles (`tile-plan.ts`)                                   | CSS grid fills holes only by changing the order, and the order of the packages must stay             |
+| Package tiles that move to their new place (`moving-tiles.tsx`)              | Motion does the moving; own is only the list around it                                               |
 | Steps of a package                                                           | shadcn has no stepper; searched its component list on 26 December 2026                               |
 | Guide that follows the scroll                                                | shadcn has none; the browser's IntersectionObserver through Motion's `useInView` does the watching   |
 | `send-review`, `save-dish-for-customer`, `save-allergens`, `ask-stock-alert` | Medusa's own guides are examples to copy, not packages                                               |

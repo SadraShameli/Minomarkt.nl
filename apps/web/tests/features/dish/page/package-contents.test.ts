@@ -92,7 +92,7 @@ describe('the drawings of a package', () => {
                 [{ dish, id: 'item', isAvailable: true, pieces: 1 }],
                 CATEGORIES,
             ),
-        ).toEqual([{ drawing: 'dish-pizza', label: '1 pizza' }]);
+        ).toEqual([{ drawing: 'dish-pizza', label: '1 pizza', pieces: 1 }]);
     });
 
     it('adds up dishes of one kind', () => {
@@ -103,7 +103,7 @@ describe('the drawings of a package', () => {
             pieces: 1,
         });
         expect(drawnDishes([pizza('one'), pizza('two')], CATEGORIES)).toEqual([
-            { drawing: 'dish-pizza', label: '2 pizza’s' },
+            { drawing: 'dish-pizza', label: '2 pizza’s', pieces: 2 },
         ]);
     });
 });

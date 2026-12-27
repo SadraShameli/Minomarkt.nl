@@ -22,7 +22,7 @@ For the owner: Google Analytics keeps getting the same events as now, with the s
 ### 1. The notice
 
 1. **Given** a visitor without a choice, **When** a page is ready, **Then** the first card says "Wij gebruiken cookies" and has "Weiger" and "Accepteren" next to each other, equal in size, colour and number of clicks, with "Kies per soort" and a link to the cookie page below.
-2. **Given** "Kies per soort", **When** the visitor goes on, **Then** the cards Functioneel, Statistieken and Marketing follow, "1 van 3" to "3 van 3". Nothing is chosen beforehand.
+2. **Given** "Kies per soort", **When** the visitor goes on, **Then** the cards Functioneel, Statistieken and Marketing follow, "1 van 3" to "3 van 3". "Aan" is chosen beforehand, and nothing is kept or started before the last card is saved ([C78](../001-nextjs-shop/owner-constraints.md)).
 3. **Given** a card without a choice, **When** the visitor presses "Verder" or "Keuze bewaren", **Then** it asks to choose "Aan" or "Uit" first, and nothing is saved.
 4. **Given** a choice, **When** it is saved, **Then** the notice goes away, a screen reader hears what was saved, and it does not come back for a year.
 5. **Given** the notice would cover a main button or a field of the checkout, **When** a page opens, **Then** it waits or steps aside until that place is free.

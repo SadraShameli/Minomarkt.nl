@@ -174,7 +174,9 @@
 
 @keyframes enter-photo {
     from {
-        clip-path: inset(100% 0 0 round var(--photo-corner, 0px));
+        clip-path: inset(
+            var(--photo-closed, 100% 0 0) round var(--photo-corner, 0px)
+        );
     }
 
     to {

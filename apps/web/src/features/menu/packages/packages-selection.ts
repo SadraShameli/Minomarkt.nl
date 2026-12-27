@@ -13,10 +13,15 @@ import {
     type SearchParams,
 } from 'nuqs/server';
 
-import type { ListChoices } from '~/components/page/list-bar';
+import { DrawingName } from '~/components/drawings/names';
+import type { ListChoice } from '~/components/page/list-bar';
+import { drawnDishes, packedDishes } from '~/features/dish';
 import { cleanWord, severalValues } from '~/features/menu/catalogue/selection';
+import { DISH_KINDS } from '~/features/menu/dish-kinds';
 import { plainText, plainWords } from '~/lib/plain-words';
 import { routes } from '~/lib/routes';
+
+import { MOST_TILES } from './tile-plan';
 
 export const PackagesParameter = {
     Categories: '_bundle_category',
@@ -24,8 +29,15 @@ export const PackagesParameter = {
     Word: '_bundle_search',
 } as const;
 
-const PACKAGES_PER_PAGE = 6;
 const WITHOUT_BURGER = 'Patat en snacks';
+const MOST_IN_BAG = 5;
+
+const EVERYTHING_DRAWN: readonly DrawingName[] = [
+    DrawingName.DishPizza,
+    DrawingName.Kapsalon,
+    DrawingName.Fries,
+    DrawingName.TurkishPizza,
+];
 
 const KEYS = {
     word: PackagesParameter.Word,
@@ -42,11 +54,16 @@ const PARSERS = {
 const load = createLoader(PARSERS, { urlKeys: KEYS });
 const serialize = createSerializer(PARSERS, { urlKeys: KEYS });
 
+export interface PackageChoice extends ListChoice {
+    readonly drawing: DrawingName;
+    readonly packed: readonly DrawingName[];
+}
+
 export interface PackagesView {
     readonly active: readonly string[];
     readonly addresses: readonly string[];
     readonly advice: string;
-    readonly choices: ListChoices;
+    readonly choices: readonly PackageChoice[];
     readonly clearLabel: string;
     readonly count: string;
     readonly isFiltered: boolean;
@@ -102,11 +119,19 @@ function isBurger(dish: Dish, categories: readonly Category[]): boolean {
     );
 }
 
+function drawingOf(kind: Category['kind'], hasBurger: boolean): DrawingName {
+    if (kind === CategoryKind.Burgers && hasBurger) {
+        return DrawingName.Burger;
+    }
+    const [first] = kind === null ? [] : DISH_KINDS[kind];
+    return first?.drawing ?? DrawingName.DishPlatter;
+}
+
 function narrowingCategories(
     { categories, packages }: Menu,
     dishes: ReadonlyMap<string, Dish>,
     categoriesOf: CategoriesOf,
-): Pick<Category, 'address' | 'name'>[] {
+): Pick<PackageChoice, 'drawing' | 'label' | 'value'>[] {
     const hasBurger = packages.some((offered) =>
         dishesOf(offered, dishes).some((dish) => isBurger(dish, categories)),
     );
@@ -118,14 +143,15 @@ function narrowingCategories(
             return holders.length > 0 && holders.length < packages.length;
         })
         .map(({ address, kind, name }) => ({
-            address,
-            name:
+            drawing: drawingOf(kind, hasBurger),
+            label:
                 kind === CategoryKind.Burgers && !hasBurger
                     ? WITHOUT_BURGER
                     : name,
+            value: address,
         }))
         .toSorted((one, other) =>
-            one.name.localeCompare(other.name, 'nl', {
+            one.label.localeCompare(other.label, 'nl', {
                 numeric: true,
                 sensitivity: 'base',
             }),
@@ -161,9 +187,10 @@ export function packagesView(menu: Menu, asked: SearchParams): PackagesView {
     const categoriesOf: CategoriesOf = ({ id }) => known.get(id) ?? [];
     const labels = narrowingCategories(menu, dishes, categoriesOf);
     const active = values.categories.filter((address) =>
-        labels.some((label) => label.address === address),
+        labels.some(({ value }) => value === address),
     );
-    const found = matching(menu.packages, word, dishes).filter((offered) =>
+    const matched = matching(menu.packages, word, dishes);
+    const found = matched.filter((offered) =>
         active.every((address) =>
             categoriesOf(offered).some(
                 (category) => category.address === address,
@@ -171,13 +198,23 @@ export function packagesView(menu: Menu, asked: SearchParams): PackagesView {
         ),
     );
     const possible = new Set(
-        found.flatMap((offered) =>
+        matched.flatMap((offered) =>
             categoriesOf(offered).map(({ address }) => address),
         ),
     );
-    const pages = Math.max(1, Math.ceil(found.length / PACKAGES_PER_PAGE));
+    const pages = Math.max(1, Math.ceil(found.length / MOST_TILES));
     const page = Math.min(pages, Math.max(1, values.page));
-    const start = (page - 1) * PACKAGES_PER_PAGE;
+    const start = (page - 1) * MOST_TILES;
+    const drawnIn = (packages: readonly Package[]): DrawingName[] =>
+        packages.flatMap((offered) =>
+            drawnDishes(
+                packedDishes(offered, menu.dishes),
+                menu.categories,
+            ).map(({ drawing }) => drawing),
+        );
+    const inBag = (names: readonly DrawingName[]): DrawingName[] =>
+        [...new Set(names)].slice(0, MOST_IN_BAG);
+    const everything = drawnIn(menu.packages);
     const addressFor = (categories: string[], toPage = 1): string =>
         serialize(routes.packages, { categories, page: toPage, word });
 
@@ -187,41 +224,46 @@ export function packagesView(menu: Menu, asked: SearchParams): PackagesView {
             addressFor(active, index + 1),
         ),
         advice: adviceFor(word, active),
-        choices: {
-            isSeveral: true,
-            items: [
-                {
-                    isActive: active.length === 0,
-                    isAvailable: true,
-                    label: 'Alles',
-                    url: addressFor([]),
-                    value: '',
-                },
-                ...labels.map(({ address, name }) => {
-                    const isActive = active.includes(address);
-                    return {
-                        isActive,
-                        isAvailable: isActive || possible.has(address),
-                        label: name,
-                        url: addressFor(
-                            isActive
-                                ? active.filter((one) => one !== address)
-                                : [...active, address],
-                        ),
-                        value: address,
-                    };
-                }),
-            ],
-            label: 'Bevat',
-            parameter: PackagesParameter.Categories,
-        },
+        choices: [
+            {
+                drawing: DrawingName.Takeaway,
+                isActive: active.length === 0,
+                isAvailable: true,
+                label: 'Alles',
+                packed: inBag([
+                    ...EVERYTHING_DRAWN.filter((name) =>
+                        everything.includes(name),
+                    ),
+                    ...everything,
+                ]),
+                url: addressFor([]),
+                value: '',
+            },
+            ...labels.map(({ drawing, label, value }) => {
+                const isActive = active.includes(value);
+                const holders = menu.packages.filter((offered) =>
+                    categoriesOf(offered).some(
+                        ({ address }) => address === value,
+                    ),
+                );
+                return {
+                    drawing,
+                    isActive,
+                    isAvailable: isActive || possible.has(value),
+                    label,
+                    packed: inBag([drawing, ...drawnIn(holders)]),
+                    url: addressFor([value]),
+                    value,
+                };
+            }),
+        ],
         clearLabel:
             word !== '' && active.length === 0
                 ? 'Wis zoekwoord'
                 : 'Wis filters',
         count: `${found.length} ${found.length === 1 ? 'pakket' : 'pakketten'}`,
         isFiltered: word !== '' || active.length > 0,
-        packages: found.slice(start, start + PACKAGES_PER_PAGE),
+        packages: found.slice(start, start + MOST_TILES),
         page,
         word,
     };
