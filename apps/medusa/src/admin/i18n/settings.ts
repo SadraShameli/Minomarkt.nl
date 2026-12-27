@@ -400,6 +400,8 @@ const photos = {
 const staff = {
     add: 'Medewerker uitnodigen',
     askedEmail: 'Nieuw adres wacht op bevestiging: {{email}}',
+    blocked:
+        '{{email}} is geblokkeerd, dus er gaat geen mail naartoe. Geef het adres vrij of vul een ander adres in.',
     change: 'Aanpassen',
     columns: {
         lastSignIn: 'Laatst ingelogd',
@@ -436,8 +438,12 @@ const staff = {
         },
     },
     invitation: {
+        blocked:
+            '{{email}} is geblokkeerd, dus er gaat geen mail naartoe. Geef het adres vrij, of verwijder deze persoon en nodig een ander adres uit.',
         ended: 'Uitnodiging verlopen',
         link: 'Komt de mail niet aan? Kopieer deze link. Je ziet hem maar één keer.',
+        linkOnly:
+            'Er is geen mail gestuurd. Kopieer deze link en geef hem zelf door. Je ziet hem maar één keer.',
         mailFailed: 'De mail is niet aangekomen',
         mailNotSent: 'Er is geen mail gestuurd',
         mailWaits: 'De mail wacht nog',
@@ -447,6 +453,11 @@ const staff = {
         'De laatste eigenaar blijft altijd eigenaar. Jezelf kun je niet uitzetten of verwijderen.',
     never: 'Nog nooit',
     no: 'Nee',
+    notMailed: {
+        blocked:
+            'Er is geen mail gestuurd: het nieuwe adres is geblokkeerd. Geef het vrij en sla het opnieuw op, of vul een ander adres in.',
+        off: 'Er is geen mail gestuurd: die staat uit bij de instellingen. Zet hem aan en sla het adres opnieuw op.',
+    },
     off: 'Uit',
     on: 'Aan',
     roles: { owner: 'Eigenaar', staff: 'Medewerker' },
@@ -457,6 +468,7 @@ const staff = {
     work: {
         invite_again: 'Nieuwe uitnodiging sturen',
         password_link: 'Link voor nieuw wachtwoord sturen',
+        release_address: 'E-mailadres vrijgeven',
         remove: 'Verwijderen',
         second_step: 'Tweede stap opnieuw instellen',
     },

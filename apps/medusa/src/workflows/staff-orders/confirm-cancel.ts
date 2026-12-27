@@ -57,6 +57,7 @@ import {
 } from './confirmation';
 import { findRecord } from './read/find-record';
 import { readOrder } from './read/read-order';
+import type { CustomerToCall } from './shapes';
 
 const MOST_ORDERS = 50;
 
@@ -107,12 +108,16 @@ export const CancelOutcome = {
 } as const;
 export type CancelOutcome = (typeof CancelOutcome)[keyof typeof CancelOutcome];
 
-export interface CancelAnswer {
+interface CancelledOrder {
     readonly leftCents: Cents;
     readonly number: string;
     readonly orderId: string;
     readonly outcome: CancelOutcome;
     readonly problem: ShopProblem | null;
+}
+
+export interface CancelAnswer extends CancelledOrder {
+    readonly toCall: CustomerToCall | null;
 }
 
 interface CancelFacts {
@@ -196,13 +201,14 @@ function lastUnpaidMessage({ history }: Pick<OrderForStaff, 'history'>) {
         );
 }
 
-export function messageText(
-    order: Pick<
-        OrderForStaff,
-        'history' | 'messagesBy' | 'receivedAt' | 'state'
-    >,
-    kinds: Readonly<Partial<Record<MessageKind, boolean>>>,
-): string {
+type OrderToTell = Pick<
+    OrderForStaff,
+    'history' | 'messagesBy' | 'receivedAt' | 'state'
+>;
+
+type KindsOn = Readonly<Partial<Record<MessageKind, boolean>>>;
+
+export function messageText(order: OrderToTell, kinds: KindsOn): string {
     const { messagesBy, receivedAt, state } = order;
     if (messagesBy === null) {
         return NO_MESSAGE;
@@ -229,6 +235,35 @@ export function messageText(
     return mails.some((kind) => kinds[kind])
         ? 'De klant krijgt hierover een e-mail.'
         : NO_MESSAGE;
+}
+
+export function customerToCall(
+    order: OrderToTell & Pick<OrderForStaff, 'contact'>,
+    kinds: KindsOn,
+): CustomerToCall | null {
+    const { contact } = order;
+    return messageText(order, kinds) === NO_MESSAGE
+        ? { name: fullName(contact), phone: contact.phone }
+        : null;
+}
+
+export function callLines(
+    orders: readonly (CustomerToCall & { readonly number: string })[],
+): string[] {
+    return orders.length === 0
+        ? []
+        : [
+              orders.length === 1
+                  ? 'Deze klant krijgt geen bericht. Bel de klant zelf:'
+                  : 'Deze klanten krijgen geen bericht. Bel ze zelf:',
+              ...orders.map(({ name, number, phone }) =>
+                  [
+                      `#${number}`,
+                      fromPerson(name) || 'zonder naam',
+                      phone || 'geen telefoonnummer',
+                  ].join(' · '),
+              ),
+          ];
 }
 
 function backText({ back, order }: CancelFacts): string {
@@ -398,11 +433,32 @@ export async function startCancelling(
     return readOrder(scope, orderId);
 }
 
+function isCancelling(outcome: CancelOutcome): boolean {
+    return (
+        outcome === CancelOutcome.Cancelled || outcome === CancelOutcome.Running
+    );
+}
+
+async function readToCall(
+    scope: MedusaContainer,
+    { orderId, outcome }: CancelledOrder,
+    from: OrderState | undefined,
+): Promise<CustomerToCall | null> {
+    if (from === undefined || !isCancelling(outcome)) {
+        return null;
+    }
+    const [order, { kinds }] = await Promise.all([
+        readOrder(scope, orderId),
+        readSettings(SettingGroup.Messages),
+    ]);
+    return customerToCall({ ...order, state: from }, kinds);
+}
+
 async function carryOutOne(
     scope: MedusaContainer,
     asker: Asker,
     { number, ...cancel }: StoredCancel & { readonly number: string },
-): Promise<CancelAnswer> {
+): Promise<CancelledOrder> {
     const { orderId } = cancel;
     let problem: ShopProblem | null = null;
     let isFault = false;
@@ -445,8 +501,8 @@ async function carryOutMany(
     scope: MedusaContainer,
     asker: Asker,
     { key, orders, reason: text }: z.infer<typeof StoredCancels>,
-): Promise<CancelAnswer[]> {
-    const answers: CancelAnswer[] = [];
+): Promise<CancelledOrder[]> {
+    const answers: CancelledOrder[] = [];
     for (const order of orders) {
         answers.push(
             await carryOutOne(scope, asker, {
@@ -457,12 +513,6 @@ async function carryOutMany(
         );
     }
     return answers;
-}
-
-function isDone({ outcome }: CancelAnswer): boolean {
-    return (
-        outcome === CancelOutcome.Cancelled || outcome === CancelOutcome.Running
-    );
 }
 
 async function askMany(
@@ -506,6 +556,13 @@ async function askMany(
         0,
     );
     const back = facts.flatMap((one) => one.back);
+    const { kinds } = await readSettings(SettingGroup.Messages);
+    const toCall = facts.flatMap(({ order }) => {
+        const customer = customerToCall(order, kinds);
+        return customer === null
+            ? []
+            : [{ ...customer, number: order.number }];
+    });
     return askConfirmation(
         scope,
         person,
@@ -532,6 +589,7 @@ async function askMany(
                     own.length === 0 ? 'geen geld terug' : moneyBackText(own),
                 ].join(' · '),
             ),
+            ...callLines(toCall),
             ...(skipped.length === 0
                 ? []
                 : [
@@ -566,16 +624,18 @@ export async function startCancellingMany(
         action: StaffAction.OrderCancelMany,
         channel: asker.channel,
         details: {
-            orders: answers.filter(isDone).map(({ orderId }) => orderId),
+            orders: answers
+                .filter(({ outcome }) => isCancelling(outcome))
+                .map(({ orderId }) => orderId),
             refundCents: answers.reduce(
                 (sum, answer, place) =>
-                    isDone(answer)
+                    isCancelling(answer.outcome)
                         ? sum + (before[place]?.leftToRefundCents ?? 0)
                         : sum,
                 0,
             ),
             skipped: answers
-                .filter((answer) => !isDone(answer))
+                .filter(({ outcome }) => !isCancelling(outcome))
                 .map(({ orderId }) => orderId),
         },
         key: stored.key,
@@ -583,5 +643,10 @@ export async function startCancellingMany(
         result: ActionResult.Done,
         subject: null,
     });
-    return answers;
+    return Promise.all(
+        answers.map(async (answer, place) => ({
+            ...answer,
+            toCall: await readToCall(scope, answer, stored.orders[place]?.from),
+        })),
+    );
 }

@@ -156,6 +156,7 @@ export const ShopProblem = z.discriminatedUnion('code', [
     problem(ProblemCode.WrongPassword, {}),
     problem(ProblemCode.PasswordTooShort, { minimum: count }),
     problem(ProblemCode.AddressInUse, {}),
+    problem(ProblemCode.AddressBlocked, {}),
     problem(ProblemCode.GoogleInUse, {}),
     problem(ProblemCode.GoogleUnconfirmed, {}),
     problem(ProblemCode.SecondStepNeeded, {}),

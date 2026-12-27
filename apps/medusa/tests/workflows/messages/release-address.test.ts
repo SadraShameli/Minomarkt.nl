@@ -2,6 +2,7 @@ import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer } from '@medusajs/framework/utils';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -39,6 +40,7 @@ vi.mock('~/workflows/access/log-action', async () => {
 });
 
 const input: ReleaseAddressInput = {
+    action: StaffAction.CustomerCorrect,
     actor: {
         kind: ActorKind.Staff,
         name: 'Invented Person',
@@ -46,9 +48,9 @@ const input: ReleaseAddressInput = {
         staffId: 'staff_1',
     },
     channel: Channel.Dashboard,
-    customerId: 'cus_1',
     email: 'anna@example.test',
     key: 'invented-key',
+    subject: 'cus_1',
 };
 
 let block: { id: string; released_by: string | null };
@@ -86,6 +88,16 @@ describe('releasing an address', () => {
         expect(block.released_by).toBe('staff_1');
         expect(log).toHaveBeenCalledOnce();
         expect(JSON.stringify(log.mock.calls)).not.toContain('anna');
+    });
+
+    it('writes a release for staff at that person', async () => {
+        await release({ action: StaffAction.StaffChange, subject: 'staff_2' });
+        expect(log).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                action: StaffAction.StaffChange,
+                subject: 'staff_2',
+            }),
+        );
     });
 
     it('waits here as long as Lettermint looks at it', async () => {

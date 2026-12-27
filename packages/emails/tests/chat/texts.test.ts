@@ -98,6 +98,7 @@ const problems: {
     [ProblemCode.WrongPassword]: {},
     [ProblemCode.PasswordTooShort]: { minimum: 12 },
     [ProblemCode.AddressInUse]: {},
+    [ProblemCode.AddressBlocked]: {},
     [ProblemCode.GoogleInUse]: {},
     [ProblemCode.GoogleUnconfirmed]: {},
     [ProblemCode.SecondStepNeeded]: {},

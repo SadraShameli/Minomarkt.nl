@@ -100,6 +100,8 @@ export const PROBLEM_TEXTS: ProblemTexts = {
     [ProblemCode.PasswordTooShort]: ({ minimum }) =>
         `Het wachtwoord heeft minstens ${minimum} tekens nodig.`,
     [ProblemCode.AddressInUse]: () => 'Dit e-mailadres is al in gebruik.',
+    [ProblemCode.AddressBlocked]: () =>
+        'Er gaat geen mail uit, want dit e-mailadres is geblokkeerd. Geef het adres vrij of vul een ander adres in.',
     [ProblemCode.GoogleInUse]: () =>
         'Dit Google-account hoort al bij een ander account.',
     [ProblemCode.GoogleUnconfirmed]: () =>

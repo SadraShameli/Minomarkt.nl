@@ -26,6 +26,8 @@ export const access = {
         wait: 'Even geduld.',
     },
     problems: {
+        address_blocked:
+            'Er gaat geen mail uit, want dit e-mailadres is geblokkeerd. Geef het adres vrij of vul een ander adres in.',
         address_in_use: 'Dit e-mailadres is al in gebruik.',
         already_done: 'Dit is al gedaan.',
         busy: 'Iemand anders is hier net mee bezig. Probeer het zo nog eens.',

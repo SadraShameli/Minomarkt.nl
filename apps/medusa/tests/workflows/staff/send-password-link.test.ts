@@ -8,6 +8,7 @@ const calls = vi.hoisted(() => ({
     isReached: vi.fn(),
     requireMember: vi.fn(),
     requireMonthRoom: vi.fn(),
+    requireStaffMail: vi.fn(),
     run: vi.fn(),
     writeLog: vi.fn(),
 }));
@@ -25,6 +26,9 @@ vi.mock('~/workflows/account/password-identity', () => ({
 }));
 vi.mock('~/workflows/messages/tell-mail-limit', () => ({
     requireMonthRoom: calls.requireMonthRoom,
+}));
+vi.mock('~/workflows/staff/staff-mail', () => ({
+    requireStaffMail: calls.requireStaffMail,
 }));
 vi.mock('~/workflows/staff/staff-rules', () => ({
     requireMember: calls.requireMember,
@@ -71,6 +75,19 @@ it('asks no link when the mails of the month are used', async () => {
     const refused = new Error('The month has no room');
     calls.requireMonthRoom.mockRejectedValue(refused);
     await expect(send()).rejects.toBe(refused);
+    expect(calls.run).not.toHaveBeenCalled();
+    expect(calls.writeLog).not.toHaveBeenCalled();
+});
+
+it('asks no link when no mail can reach the address', async () => {
+    const refused = new Error('The address is blocked');
+    calls.requireStaffMail.mockRejectedValue(refused);
+    await expect(send()).rejects.toBe(refused);
+    expect(calls.requireStaffMail).toHaveBeenCalledWith(
+        scope,
+        'noor@example.test',
+        'staff_password_reset',
+    );
     expect(calls.run).not.toHaveBeenCalled();
     expect(calls.writeLog).not.toHaveBeenCalled();
 });

@@ -6,12 +6,20 @@ import * as z from 'zod';
 export const StaffWork = {
     InviteAgain: 'invite_again',
     PasswordLink: 'password_link',
+    ReleaseAddress: 'release_address',
     Remove: 'remove',
     Save: 'save',
     SecondStep: 'second_step',
 } as const;
 
 export type StaffWork = (typeof StaffWork)[keyof typeof StaffWork];
+
+export const NoMail = {
+    Blocked: 'blocked',
+    Off: 'off',
+} as const;
+
+export type NoMail = (typeof NoMail)[keyof typeof NoMail];
 
 export const NewStaff = z.strictObject({
     email: z.string().trim().toLowerCase().pipe(z.email().max(LONGEST_EMAIL)),
@@ -42,6 +50,7 @@ export const StaffRequest = z.discriminatedUnion('work', [
     }),
     z.strictObject({ work: z.literal(StaffWork.InviteAgain) }),
     z.strictObject({ work: z.literal(StaffWork.PasswordLink) }),
+    z.strictObject({ work: z.literal(StaffWork.ReleaseAddress) }),
     z.strictObject({ work: z.literal(StaffWork.Remove) }),
     z.strictObject({ work: z.literal(StaffWork.SecondStep) }),
 ]);

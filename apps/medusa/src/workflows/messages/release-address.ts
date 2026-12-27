@@ -26,11 +26,14 @@ import { endBlocks, putBlocksBack } from './blocked-addresses';
 const WORK = 'release-address';
 
 export interface ReleaseAddressInput {
+    readonly action:
+        | typeof StaffAction.CustomerCorrect
+        | typeof StaffAction.StaffChange;
     readonly actor: Actor;
     readonly channel: Channel;
-    readonly customerId: string;
     readonly email: string;
     readonly key: string;
+    readonly subject: string;
 }
 
 const releaseStep = createStep(
@@ -63,13 +66,13 @@ export const releaseAddress = createWorkflow(
         const result = releaseStep(input);
         logAction(
             transform({ input, result }, ({ input: asked }) => ({
-                action: StaffAction.CustomerCorrect,
+                action: asked.action,
                 channel: asked.channel,
                 details: { work: WORK },
                 key: asked.key,
                 person: asked.actor,
                 result: ActionResult.Done,
-                subject: asked.customerId,
+                subject: asked.subject,
             })),
         );
         return new WorkflowResponse(result);

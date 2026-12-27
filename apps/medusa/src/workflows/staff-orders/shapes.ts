@@ -40,6 +40,12 @@ export const SkippedOrder = z.object({
 });
 export type SkippedOrder = z.infer<typeof SkippedOrder>;
 
+export const CustomerToCall = z.object({
+    name: z.string(),
+    phone: z.string(),
+});
+export type CustomerToCall = z.infer<typeof CustomerToCall>;
+
 export const SeveralAnswer = z.object({
     done: z.array(z.string()),
     skipped: z.array(SkippedOrder),

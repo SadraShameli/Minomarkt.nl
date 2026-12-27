@@ -1,14 +1,18 @@
 import { Button, CommandBar, InlineTip, toast } from '@medusajs/ui';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as z from 'zod';
 
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
 import { ORDER_ADDRESSES, refusalOf } from '~/admin/lib/orders/api';
 import { useOrderAnswer } from '~/admin/lib/orders/use-order-answer';
-import { SeveralAnswer, SkippedOrder } from '~/workflows/staff-orders/shapes';
+import {
+    CustomerToCall,
+    SeveralAnswer,
+    SkippedOrder,
+} from '~/workflows/staff-orders/shapes';
 
 type Chosen = Pick<OrderInShort, 'id' | 'number' | 'state'>;
 
@@ -20,6 +24,7 @@ interface SeveralOrdersProps {
 const CancelAnswers = z.array(
     SkippedOrder.extend({
         outcome: z.enum(['cancelled', 'running', 'skipped', 'failed']),
+        toCall: CustomerToCall.nullable(),
     }),
 );
 
@@ -29,8 +34,13 @@ interface Told {
     readonly problem: SkippedOrder['problem'];
 }
 
+interface ToCall extends CustomerToCall {
+    readonly number: string;
+}
+
 interface Result {
     readonly done: number;
+    readonly toCall: readonly ToCall[];
     readonly told: readonly Told[];
 }
 
@@ -74,6 +84,9 @@ function resultOf(answer: unknown): Result {
             done: cancelled.data.filter(
                 ({ outcome }) => outcome === 'cancelled',
             ).length,
+            toCall: cancelled.data.flatMap(({ number, toCall }) =>
+                toCall === null ? [] : [{ ...toCall, number }],
+            ),
             told: cancelled.data
                 .filter(({ outcome }) => outcome !== 'cancelled')
                 .map(({ number, outcome, problem }) => ({
@@ -86,6 +99,7 @@ function resultOf(answer: unknown): Result {
     const { done, skipped } = SeveralAnswer.parse(answer);
     return {
         done: done.length,
+        toCall: [],
         told: skipped.map(({ number, problem }) => ({
             isRunning: false,
             number,
@@ -122,7 +136,48 @@ function ToldOrders({
     );
 }
 
+function CustomersToCall({
+    onClose,
+    toCall,
+}: {
+    readonly onClose: () => void;
+    readonly toCall: readonly ToCall[];
+}) {
+    const list = useRef<HTMLDivElement>(null);
+    const { t } = useTranslation('orders');
+    useEffect(() => {
+        list.current?.scrollIntoView({ block: 'center' });
+    }, []);
+    return (
+        <InlineTip
+            label={t('several.toCall')}
+            ref={list}
+            role="status"
+            variant="warning"
+        >
+            <ul>
+                {toCall.map(({ name, number, phone }) => (
+                    <li key={number}>
+                        #{number} · <bdi>{name || t('several.noName')}</bdi> ·{' '}
+                        {phone === '' ? (
+                            t('several.noPhone')
+                        ) : (
+                            <a className="underline" href={`tel:${phone}`}>
+                                {phone}
+                            </a>
+                        )}
+                    </li>
+                ))}
+            </ul>
+            <Button onClick={onClose} size="small" variant="transparent">
+                {t('several.close')}
+            </Button>
+        </InlineTip>
+    );
+}
+
 export function SeveralOrders({ chosen, onDone }: SeveralOrdersProps) {
+    const [toCall, setToCall] = useState<readonly ToCall[]>([]);
     const [told, setTold] = useState<readonly Told[]>([]);
     const { isRunning, run } = useConfirmedAction();
     const { refresh, refuse } = useOrderAnswer();
@@ -136,6 +191,7 @@ export function SeveralOrders({ chosen, onDone }: SeveralOrdersProps) {
         if (isRunning) {
             return;
         }
+        setToCall([]);
         setTold([]);
         const answered = await run({
             address,
@@ -158,6 +214,7 @@ export function SeveralOrders({ chosen, onDone }: SeveralOrdersProps) {
         if (result.done > 0) {
             toast.success(t('several.done', { count: result.done }));
         }
+        setToCall(result.toCall);
         setTold(result.told);
         refresh();
         onDone();
@@ -165,6 +222,12 @@ export function SeveralOrders({ chosen, onDone }: SeveralOrdersProps) {
 
     return (
         <>
+            {toCall.length > 0 && (
+                <CustomersToCall
+                    onClose={() => setToCall([])}
+                    toCall={toCall}
+                />
+            )}
             {told.length > 0 && (
                 <ToldOrders onClose={() => setTold([])} told={told} />
             )}
