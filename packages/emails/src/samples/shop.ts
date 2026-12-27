@@ -155,6 +155,7 @@ export const alertSamples: AlertSamples = {
             alert: AlertKind.Chargeback,
             amountCents: 2830,
             day: '2027-01-20',
+            isCancelled: false,
             mustGoBack: false,
         }),
         named('Terug van de bank na een annulering', {
@@ -162,6 +163,7 @@ export const alertSamples: AlertSamples = {
             alert: AlertKind.Chargeback,
             amountCents: 2830,
             day: '2027-01-27',
+            isCancelled: true,
             mustGoBack: true,
         }),
         named('Terug van de bank voor een gerecht dat weg is', {

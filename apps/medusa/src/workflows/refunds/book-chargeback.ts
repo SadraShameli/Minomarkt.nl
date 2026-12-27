@@ -300,10 +300,7 @@ async function planBooking(
 const saveReturnedLines = createStep(
     'save-lines-of-returned-money',
     async (
-        {
-            lines,
-            orderId,
-        }: { lines: readonly LineAmounts[]; orderId: string },
+        { lines, orderId }: { lines: readonly LineAmounts[]; orderId: string },
         { container },
     ) => {
         const orders = container.resolve<OrdersService>(ORDERS_MODULE);

@@ -20,10 +20,7 @@ import { shortMomentText } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { shownRefunds } from '@minomarkt/shared/shown-sums';
 import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
-import {
-    HistoryKind,
-    OrderState,
-} from '@minomarkt/shared/values/order';
+import { HistoryKind, OrderState } from '@minomarkt/shared/values/order';
 import {
     ORDER_STEPS,
     UNPAID_STATES,
