@@ -44,10 +44,7 @@ const planPackageRestore = createStep(
                 earlier.items.map(({ product_id }) => product_id),
             ),
             photosOfNow(earlier.photos, before.photos),
-            squarePhotoOfNow(
-                details.square_photo,
-                before.details.square_photo,
-            ),
+            squarePhotoOfNow(details.square_photo, before.details.square_photo),
         ]);
         const goneIds = new Set(gone.map(({ id }) => id));
         const plan: PackagePlan = await planPackage(

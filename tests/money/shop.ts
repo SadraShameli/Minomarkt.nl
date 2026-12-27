@@ -14,7 +14,6 @@ import {
     createInventoryLevelsWorkflow,
     createProductsWorkflow,
 } from '@medusajs/medusa/core-flows';
-import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { PACKAGE_TYPE } from '@minomarkt/medusa/src/lib/hidden-products';
 import { CHOICES_MODULE } from '@minomarkt/medusa/src/modules/choices/index';
 import type { ChoicesService } from '@minomarkt/medusa/src/modules/choices/service';
@@ -72,6 +71,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel, Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { z } from 'zod';
 
 import { inventStaff } from '../integration/money/invented-order.ts';

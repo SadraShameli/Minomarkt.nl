@@ -261,8 +261,7 @@ async function allergenLines(
 ): Promise<string[]> {
     const dish = await readDishContent(scope, productId);
     const isChecked =
-        change.allergens_checked ??
-        dish.details.allergens_checked_at !== null;
+        change.allergens_checked ?? dish.details.allergens_checked_at !== null;
     const status = change.details?.publish_at
         ? ProductStatus.PUBLISHED
         : (change.status ?? dish.status);

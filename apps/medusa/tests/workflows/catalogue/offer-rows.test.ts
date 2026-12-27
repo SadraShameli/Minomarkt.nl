@@ -94,8 +94,7 @@ beforeEach(() => {
                               ({ price_set_id, variant_id }) =>
                                   filters.price_set_id?.includes(
                                       price_set_id,
-                                  ) ??
-                                  filters.variant_id?.includes(variant_id),
+                                  ) ?? filters.variant_id?.includes(variant_id),
                           ),
             }),
         },

@@ -153,7 +153,11 @@ describe('the dishes on the page of a category', () => {
 
     async function set(id: string, body: object) {
         const asOwner = await signIn(shop, Role.Owner);
-        return asOwner('POST', `/admin/product-categories/${id}/products`, body);
+        return asOwner(
+            'POST',
+            `/admin/product-categories/${id}/products`,
+            body,
+        );
     }
 
     async function versionsOf(productId: string): Promise<number> {

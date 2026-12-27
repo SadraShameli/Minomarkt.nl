@@ -7,7 +7,7 @@ import { packageSaving } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import type { PackagePrice } from '@minomarkt/shared/shapes/catalogue';
-import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
+import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
@@ -108,8 +108,8 @@ export async function readPackageForStaff(
         id,
         package: content,
         price: toPackagePrice(
-            content.details?.price_rule ?? PriceRule.Sum,
-            content.details?.value ?? 0,
+            content.details.price_rule,
+            content.details.value,
         ),
         version,
     };
