@@ -6,10 +6,12 @@ import {
     useContext,
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 
 import type { BarEdge } from './use-bar-room';
+import { useShownMark } from './use-shown-mark';
 
 interface EdgeHolder {
     readonly edge: BarEdge | null;
@@ -34,6 +36,8 @@ export function useFooterEdge(): BarEdge | null {
 
 export function FooterEdge({ footerTop, heldHeight }: BarEdge) {
     const { setEdge } = useContext(Holder);
+    const mark = useRef<HTMLSpanElement>(null);
+    useShownMark(mark, 'data-footer-layer');
 
     useEffect(() => {
         setEdge({ footerTop, heldHeight });
@@ -41,5 +45,5 @@ export function FooterEdge({ footerTop, heldHeight }: BarEdge) {
         return () => setEdge(null);
     }, [footerTop, heldHeight, setEdge]);
 
-    return <span data-footer-layer hidden />;
+    return <span data-footer-layer="" hidden ref={mark} />;
 }

@@ -14,16 +14,25 @@ import { barLinks, placeOfBar } from './bar-rules';
 import { useChosenPages } from './chosen-pages';
 import { useFooterEdge } from './footer-edge';
 import { useBarRoom } from './use-bar-room';
+import { useShownMark } from './use-shown-mark';
 
 interface BarProps extends Omit<ComponentProps<'div'>, 'ref'> {
     readonly holds?: boolean;
+    readonly isOfPage?: boolean;
 }
 
 const WAITING = '[@media(scripting:enabled)]:animate-late';
 
-export function Bar({ className, holds = false, ...props }: BarProps) {
+export function Bar({
+    className,
+    holds = false,
+    isOfPage = false,
+    ...props
+}: BarProps) {
     const bar = useRef<HTMLDivElement>(null);
     const isShown = useBarRoom(bar, { edge: useFooterEdge(), holds });
+    useShownMark(bar, 'data-messages-above', 'bar');
+    useShownMark(bar, 'data-page-bar', isOfPage ? '' : null);
 
     return (
         <div
@@ -35,6 +44,7 @@ export function Bar({ className, holds = false, ...props }: BarProps) {
                 className,
             )}
             data-messages-above="bar"
+            data-page-bar={isOfPage ? '' : undefined}
             inert={isShown === false}
             ref={bar}
             role="group"
