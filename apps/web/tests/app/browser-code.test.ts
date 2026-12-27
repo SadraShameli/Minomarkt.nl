@@ -12,6 +12,11 @@ import { describe, expect, it } from 'vitest';
 const LATE_OR_ON_THE_SERVER =
     /^(?:@payloadcms\/(?!live-preview-react$)|algoliasearch|altcha|libphonenumber-js|payload$|react-day-picker|react-instantsearch|sharp|svgo|vanilla-cookieconsent|zod$)/;
 
+const EVERY_PAGE_STARTS = [
+    'app/global-error.tsx',
+    'instrumentation-client.ts',
+].map((file) => path.join(SOURCE_FOLDER, file));
+
 const PAGES_WITH_PHONE = new Set(['[locale]/(site)/account/bewerken']);
 
 const SHOWN_AT_ONCE = [
@@ -41,6 +46,20 @@ const OF_SOME_DESIGNS = [
 const pages = sitePages();
 
 describe('the code that a page loads at once', () => {
+    it('has no Sentry and no zod before the page itself', () => {
+        const { files, packages } = browserCode(EVERY_PAGE_STARTS, {
+            withLate: false,
+        });
+        expect([...files].map(shortName)).toContain(
+            'src/features/error-reports/browser-reports.ts',
+        );
+        expect(
+            [...packages.keys()].filter((address) =>
+                /^(?:@sentry\/|zod)/.test(address),
+            ),
+        ).toEqual([]);
+    });
+
     it.each(pages)('has no heavy package on $name', ({ name, starts }) => {
         const { files, packages } = browserCode(browserStarts(starts), {
             withLate: false,

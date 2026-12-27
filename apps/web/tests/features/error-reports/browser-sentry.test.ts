@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { startSentry } from '~/features/error-reports/browser-sentry';
+
 const DSN = 'https://invented@errors.example.test/1';
 
 const sentry = vi.hoisted(() => ({
+    captureException: vi.fn(),
     captureRouterTransitionStart: vi.fn(),
     init: vi.fn(),
 }));
@@ -14,29 +17,27 @@ const recording = vi.hoisted(() => ({
 vi.mock('@sentry/nextjs', () => sentry);
 vi.mock('~/features/error-reports/recording', () => recording);
 
-const load = () => import('~/instrumentation-client');
-
 beforeEach(() => {
-    vi.resetModules();
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', DSN);
+    sentry.init.mockReturnValue({});
 });
 
 afterEach(() => {
     vi.unstubAllEnvs();
 });
 
-it('starts nothing without an address', async () => {
+it('starts nothing without an address', () => {
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', '');
-    await load();
+    startSentry(null);
     expect(sentry.init).not.toHaveBeenCalled();
     expect(recording.recordWhenAllowed).not.toHaveBeenCalled();
 });
 
-it('sends through the site itself, and starts without a recording', async () => {
+it('sends through the site itself, and starts without a recording', () => {
     const client = {};
     sentry.init.mockReturnValue(client);
-    await load();
+    startSentry(null);
     expect(sentry.init).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
             dsn: DSN,
@@ -48,16 +49,15 @@ it('sends through the site itself, and starts without a recording', async () => 
         }),
     );
     expect(recording.recordWhenAllowed).toHaveBeenCalledWith(client);
+    expect(recording.stopBeforePrivatePage).not.toHaveBeenCalled();
 });
 
-it('stops a recording first, and then tells Sentry about a move', async () => {
-    const { onRouterTransitionStart } = await load();
-    onRouterTransitionStart('/winkelmandje/', 'push');
-    expect(recording.stopBeforePrivatePage).toHaveBeenCalledWith(
-        '/winkelmandje/',
+it('stops a recording for the page the visitor is already going to', () => {
+    startSentry('/account/link/');
+    expect(recording.stopBeforePrivatePage).toHaveBeenCalledExactlyOnceWith(
+        '/account/link/',
     );
-    expect(sentry.captureRouterTransitionStart).toHaveBeenCalledWith(
-        '/winkelmandje/',
-        'push',
+    expect(recording.stopBeforePrivatePage).toHaveBeenCalledAfter(
+        recording.recordWhenAllowed,
     );
 });
