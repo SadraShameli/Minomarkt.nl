@@ -62,6 +62,7 @@ Everything the owner decided or demanded, for every reviewer and builder. "Hard"
 | C54 | The round runs on the owner's Windows VPS for now (27 December 2026). This goes before the PC and the Mac of C50. Still never on the Debian server. k6 and Bun 1.5.0 may be installed on the machine of the round | Yes |
 | C55 | No git hooks, of any kind, and nothing at GitHub that starts by itself on a commit or a push. Checks are commands that somebody runs by hand (a rule for all projects, repeated on 27 December 2026) | Yes |
 | C56 | gitleaks is never used, not as a hook, not at GitHub and not by hand (27 December 2026) | Yes |
+| C57 | No page texts as HTML files in the code. The privacy and cookie texts stand in Payload, where the owner edits them. They move once, with the other data (27 December 2026) | Yes |
 
 ## Independent reviews
 
