@@ -6,6 +6,7 @@ import {
     PaymentOutcome,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
 
 import { readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -19,7 +20,14 @@ import { depositOf, readLineRows } from '../place/save-line-amounts.ts';
 import { readRows, standingRows } from '../place/write-amount-rows.ts';
 import type { OrderPointsInput } from './order-points.ts';
 
-const REFUND_KINDS: readonly AmountRowKind[] = new Set([
+const OrdersWithCustomer = z.array(
+    z.object({
+        customer: z.object({ has_account: z.boolean().nullish() }).nullish(),
+        customer_id: z.string().nullish(),
+    }),
+);
+
+const REFUND_KINDS: ReadonlySet<AmountRowKind> = new Set([
     AmountRowKind.Refund,
     AmountRowKind.RefundFailed,
 ]);
@@ -36,7 +44,7 @@ export async function readCustomerOf(
         },
         { throwIfKeyNotFound: true },
     );
-    const order = data[0];
+    const [order] = OrdersWithCustomer.parse(data);
     return order?.customer?.has_account ? (order.customer_id ?? null) : null;
 }
 
