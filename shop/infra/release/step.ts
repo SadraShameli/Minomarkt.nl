@@ -9,7 +9,7 @@ import { readMode, ShopMode } from '../../packages/shared/src/mode.ts';
 import {
     PUBLISHABLE_KEY_QUESTION,
     PUBLISHABLE_KEY_SETTING,
-} from '../publishable-key.ts';
+} from './publishable-key.ts';
 import { Program, StepCommand } from './applications.ts';
 
 const SHOP = resolve(import.meta.dirname, '../..');
