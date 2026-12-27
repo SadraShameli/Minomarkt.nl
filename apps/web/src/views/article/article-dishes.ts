@@ -12,7 +12,7 @@ import type { RedirectView } from '~/server/content/redirects';
 const MOST_DISHES = 4;
 const ANY_SITE = 'https://shop.example.test';
 const DISH_LINK = new RegExp(`${folders.dish}/([^/]+)/?$`);
-const CATEGORY_LINK = new RegExp(`${folders.category}/(?:[^/]+/)*?([^/]+)/?$`);
+const CATEGORY_LINK = new RegExp(`${folders.category}/([^/]+)/?$`);
 const NOT_THERE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.NoPrice,
     DishAvailability.SoldOut,

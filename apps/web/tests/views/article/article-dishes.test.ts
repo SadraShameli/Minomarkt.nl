@@ -86,11 +86,7 @@ describe('the dishes below an article', () => {
 
     it('are linked dishes first, each once, and at most four', () => {
         expect(
-            shown([
-                '/categorie/eten/pizza/',
-                '/gerecht/p1/',
-                '/gerecht/p1/',
-            ]),
+            shown(['/categorie/pizza/', '/gerecht/p1/', '/gerecht/p1/']),
         ).toEqual(['p1', 'p2', 'p3', 'p4']);
         expect(
             shown(

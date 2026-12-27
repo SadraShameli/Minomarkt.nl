@@ -752,7 +752,7 @@ describe('the other doors', () => {
                 from: '/d/',
                 to: { dish: 'prod_1', shopKind: 'dish', type: 'shop' },
             },
-            { from: '/e/', madeBy: 'move', on: false, to: {} },
+            { from: '/e/', madeBy: 'owner', on: false, to: {} },
             { ...row, from: '/f/', to: { type: 'gone' }, type: null },
             {
                 ...row,
