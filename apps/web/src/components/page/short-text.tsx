@@ -8,9 +8,20 @@ interface ShownText {
 }
 
 const WORD = /[^ \n\t]+/g;
-const INGREDIENT_END = ',';
-const LOOSE_END =
-    /(?:[\s,;:.]|\s(?:de|een|en|het|in|met|naar|of|op|uit|van|voor))+$/i;
+const INGREDIENT_ENDS: ReadonlySet<string> = new Set([',', '،']);
+const LOOSE_WORDS = [
+    'de|een|en|het|in|met|naar|of|op|uit|van|voor',
+    'a|an|and|the|on|or|from|with|for|to',
+    'aus|auf|das|der|die|ein|eine|für|im|mit|oder|und|vom|von|zu',
+    've|veya|ile|bir',
+    'أو|على|عن|في|مع|من|إلى',
+    'albo|dla|do|i|lub|na|od|oraz|w|z|ze',
+    'або|в|для|до|з|зі|із|і|й|на|та|у',
+].join('|');
+const LOOSE_END = new RegExp(
+    String.raw`(?:[\s,،;:.]|\s(?:${LOOSE_WORDS}))+$`,
+    'iu',
+);
 const LEAST_KEPT = 0.6;
 const DOTS = '…';
 
@@ -39,7 +50,8 @@ export function shownLength(
     const ingredients =
         ends
             .slice(0, most)
-            .findLastIndex((end) => text[end - 1] === INGREDIENT_END) + 1;
+            .findLastIndex((end) => INGREDIENT_ENDS.has(text.charAt(end - 1))) +
+        1;
     return kept(ingredients >= most * LEAST_KEPT ? ingredients : most).length;
 }
 
