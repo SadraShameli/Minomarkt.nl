@@ -20,6 +20,7 @@ import { z } from 'zod';
 
 import { readFromShop } from '~/admin/components/access/read-shop';
 import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
 import { Choice } from '~/admin/components/filters';
 import { NotRead } from '~/admin/components/not-read';
 import { REPORTS_KEY } from '~/admin/components/reports/read-report';
@@ -91,6 +92,7 @@ function ChangeRate({ onDone }: { readonly onDone: () => Promise<unknown> }) {
     const [percent, setPercent] = useState('');
     const [validFrom, setValidFrom] = useState('');
     const ids = { day: useId(), percent: useId() };
+    useLeaveQuestion(percent.trim() !== '' || validFrom !== '');
     const tomorrow = addDays(dayOf(new Date()), 1);
     const rate = rateOf(percent);
     const isComplete =

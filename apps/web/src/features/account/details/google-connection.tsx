@@ -15,6 +15,7 @@ import { useGoogle } from '~/features/account/google/use-google';
 import { submitGoogleEnd } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { useRouter } from '~/lib/i18n/navigation';
+import { askBeforeAction } from '~/lib/leaving';
 
 import { showFault, useRefusal } from './use-refusal';
 
@@ -70,8 +71,13 @@ export function GoogleConnection({
                     }
                     className="ms-auto max-desktop:px-4 max-desktop:text-[15px]"
                     onClick={() => {
-                        if (!isBusy) {
-                            startWork(isConnected ? disconnect : connect);
+                        if (isBusy) {
+                            return;
+                        }
+                        if (isConnected) {
+                            startWork(disconnect);
+                        } else {
+                            askBeforeAction(() => startWork(connect));
                         }
                     }}
                     size="sm"

@@ -150,3 +150,21 @@ it('says that somebody else is signed in', async () => {
     });
     expect(keepAllergens).not.toHaveBeenCalled();
 });
+
+it('is not left with changed allergens without a question', async () => {
+    const closesAtOnce = (): boolean =>
+        window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    show({ allergens: [MILK], consent: AllergenConsent.Given });
+    fireEvent.click(screen.getByText('Gluten'));
+    await act(() => vi.dynamicImportSettled());
+    expect(closesAtOnce()).toBe(false);
+    fireEvent.click(screen.getByText('Gluten'));
+    expect(closesAtOnce()).toBe(true);
+    fireEvent.click(screen.getByText('Gluten'));
+    submitAllergens.mockResolvedValue({
+        allergens: [MILK, GLUTEN],
+        consent: AllergenConsent.Given,
+    });
+    await press('Allergenen opslaan');
+    expect(closesAtOnce()).toBe(true);
+});
