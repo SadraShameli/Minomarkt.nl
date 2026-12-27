@@ -1,6 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-import { captureError } from '@minomarkt/observability/logger';
+import { cleanText } from '@minomarkt/observability/clean';
+import { logger } from '@minomarkt/observability/logger';
+import { cleanLogs } from '@minomarkt/observability/logs';
 
 import { PageBrowser } from './browser.ts';
 import { readEnvironment } from './environment.ts';
@@ -14,6 +16,8 @@ import {
     RenderProblem,
     requireAnswerSize,
 } from './schemas.ts';
+
+cleanLogs();
 
 const environment = readEnvironment();
 const browser = new PageBrowser(environment.chromiumPath, environment.siteKey);
@@ -117,13 +121,23 @@ function toProblem(error: unknown, signal: AbortSignal): RenderProblem {
     if (error instanceof RenderProblem) {
         return error;
     }
-    captureError(error, { tag: 'render' });
-    return new RenderProblem(RenderError.Failed, 'The file could not be made');
+    logger.error('A file could not be made.', error);
+    return new RenderProblem(
+        RenderError.Failed,
+        'The file could not be made',
+        { cause: error },
+    );
 }
 
 function answerProblem(problem: RenderProblem): Response {
     return Response.json(
-        { code: problem.code, text: problem.message },
+        {
+            ...(problem.code === RenderError.Failed && {
+                cause: cleanText(String(problem.cause)),
+            }),
+            code: problem.code,
+            text: problem.message,
+        },
         { status: ERROR_STATUS[problem.code] },
     );
 }

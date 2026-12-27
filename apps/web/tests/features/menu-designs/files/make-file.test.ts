@@ -1,4 +1,5 @@
-import { logger } from '@minomarkt/observability/logger';
+import { captureError } from '@minomarkt/observability/logger';
+import type * as Logger from '@minomarkt/observability/logger';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -17,6 +18,10 @@ import type { LoadedDesigns } from '~/features/menu-designs/menu/load-designs';
 import { sampleItem } from '../menu/sample-item';
 import { sampleMenu } from '../menu/sample-menu';
 
+vi.mock('@minomarkt/observability/logger', async (load) => ({
+    ...(await load<typeof Logger>()),
+    captureError: vi.fn(),
+}));
 vi.mock('~/environment', () => ({
     environment: {
         RENDER_URL: 'http://render.example.test:4000',
@@ -89,7 +94,7 @@ function refusal(status: number, text: string): Response {
 
 beforeEach(() => {
     vi.stubGlobal('fetch', render);
-    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    vi.mocked(captureError).mockClear();
 });
 
 afterEach(() => {
@@ -172,5 +177,6 @@ describe('a menu file', () => {
     ])('fails when the render service is %s', async (state, answer) => {
         render.mockImplementation(answer);
         expect((await makeMenuFile(FILE, loadedWith(state))).fault).toEqual({});
+        expect(captureError).toHaveBeenCalledOnce();
     });
 });
