@@ -14,7 +14,7 @@ export const orderDetails = defineMessage({
     channel: MessageChannel.Email,
     group: MessageGroup.Orders,
     label: 'Bestelgegevens',
-    startsOn: true,
+    startsOn: false,
     values: OrderValues,
     subject: ({ order }, shop) =>
         `Details voor bestelling #${order.number} op ${shop.name}`,

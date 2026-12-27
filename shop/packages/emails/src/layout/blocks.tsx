@@ -168,7 +168,7 @@ export function Facts({
             border={0}
             cellPadding={0}
             cellSpacing={0}
-            className={hasGap ? 'mb-6' : ''}
+            className={hasGap ? 'mb-6' : undefined}
             role="presentation"
             width="100%"
         >

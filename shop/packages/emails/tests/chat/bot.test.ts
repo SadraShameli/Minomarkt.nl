@@ -21,7 +21,7 @@ describe('alerts about the bot, the keys and messages', () => {
 
     it('names the service of a key, never a key', () => {
         const { buttons, text } = writtenAlert(AlertKind.KeysUnreadable);
-        expect(text).toContain('Mollie werkt niet');
+        expect(text).toContain('Mollie (betalen) werkt niet');
         expect(buttons[0]?.content).toBe(`${SETTINGS}/keys`);
     });
 
