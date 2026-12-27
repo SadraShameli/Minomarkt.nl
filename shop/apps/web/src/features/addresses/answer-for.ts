@@ -68,7 +68,7 @@ async function findAnswer(
     if (!READING_METHODS.includes(request.method) || isForOthers(address)) {
         return null;
     }
-    const known = keeper.read();
+    const known = await keeper.open();
     if (known === null) {
         return null;
     }
