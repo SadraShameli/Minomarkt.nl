@@ -16,6 +16,7 @@ import type { AccountTexts } from '~/features/account/account-texts';
 import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { submitPrivacy } from '~/features/account/server/actions';
 import { answerInTime } from '~/lib/answer-in-time';
+import { isFocusElsewhere } from '~/lib/focus-elsewhere';
 
 function askedText(
     t: AccountTexts,
@@ -106,9 +107,10 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
                 confirmVariant="dark"
                 description={t('ownData.erased')}
                 finalFocus={() =>
-                    asked?.kind === PrivacyKind.Erase
+                    !isFocusElsewhere() &&
+                    (asked?.kind === PrivacyKind.Erase
                         ? answerPlace.current
-                        : true
+                        : true)
                 }
                 isBusy={isBusy}
                 onClose={() => setIsQuestionOpen(false)}

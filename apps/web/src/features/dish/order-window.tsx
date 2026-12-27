@@ -14,6 +14,7 @@ import {
 import type { MotionStyle } from '~/components/motion/timing';
 import { Dialog, DialogContent } from '~/components/ui/dialog';
 import { Drawer, DrawerContent } from '~/components/ui/drawer';
+import { isFocusElsewhere } from '~/lib/focus-elsewhere';
 import { followKeyboard, keyboardHeight, ZOOMED_IN } from '~/lib/follow-page';
 
 import { OPENER_MARK } from './open-window';
@@ -157,7 +158,9 @@ export function OrderWindow({
         open: isOpen,
     };
     const focus = {
-        finalFocus: () => focusAfterClosing(opener, openedFrom.current),
+        finalFocus: () =>
+            !isFocusElsewhere() &&
+            focusAfterClosing(opener, openedFrom.current),
         initialFocus: () => {
             hasStarted.current = true;
             return startOf();
