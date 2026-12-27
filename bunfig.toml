@@ -824,6 +824,24 @@ files = ["apps/web/src/components/ui/input-group.tsx"]
 "jsx-a11y/click-events-have-key-events" = "off"
 
 [[lint.overrides]]
+files = ["apps/web/src/views/parts/site-text.tsx"]
+
+[lint.overrides.rules]
+"jsx-a11y-js/no-noninteractive-tabindex" = ["error", { allowExpressionValues = true, roles = ["region", "tabpanel"], tags = [] }]
+
+[[lint.overrides]]
+files = ["apps/web/src/features/findability/structured-data/restaurant.ts"]
+
+[lint.overrides.rules]
+"unicorn-js/prefer-https" = ["error", { ignore = ["http://purl.org/goodrelations/v1#DeliveryModePickUp"] }]
+
+[[lint.overrides]]
+files = ["apps/web/tests/features/order/pay/pay-address.test.ts"]
+
+[lint.overrides.rules]
+"unicorn-js/prefer-https" = ["error", { ignore = ["http://www.mollie.com/checkout"] }]
+
+[[lint.overrides]]
 files = ["apps/web/src/components/icons/brands.tsx"]
 
 [lint.overrides.rules]
