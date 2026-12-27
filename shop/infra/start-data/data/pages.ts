@@ -42,8 +42,6 @@ export type PageBlock = { anchor?: string } & (
     | { block: 'cart'; title: string; text: string; showsExtras: boolean }
     | { block: 'checkout'; title: string; text: string }
     | { block: 'company-details'; title: string; text: string; button: ContentButton | null }
-    | { block: 'consent-switches' }
-    | { block: 'cookie-list' }
     | {
           block: 'counter';
           figures: readonly { before: string; figure: number; after: string; text: string }[];
@@ -296,8 +294,8 @@ export const pages: readonly Page[] = [
     { ...plainPage, key: 'winkelmandje', title: 'Winkelmandje', address: '/cart/', blocks: [{ block: 'cart', title: 'Je winkelmandje', text: 'Klopt alles?', showsExtras: true }] },
     { ...plainPage, key: 'afrekenen', title: 'Afrekenen', address: '/afrekenen/', blocks: [{ block: 'checkout', title: 'Afrekenen', text: 'Nog even en je bent klaar.' }] },
     { ...plainPage, key: 'account', title: 'Account', address: '/account/', blocks: [{ block: 'account-dashboard', title: 'Je account', text: 'Je bestellingen en je gegevens bij elkaar.' }] },
-    { ...plainPage, key: 'privacybeleid', title: 'Privacybeleid', address: '/privacybeleid/', blocks: [{ block: 'accordion', title: 'Wat we bewaren', text: 'Dit is een voorbeeldtekst, niet de echte.', from: 'own', groups: [], questions: [], own: [{ question: 'Bewaren jullie iets?', answer: 'In deze proefwinkel alleen verzonnen gegevens.' }], photo: null, button: null }] },
-    { ...plainPage, key: 'cookiebeleid', title: 'Cookiebeleid', address: '/cookiebeleid/', blocks: [{ block: 'consent-switches' }, { block: 'cookie-list' }] },
+    { ...plainPage, key: 'privacybeleid', title: 'Privacybeleid', address: '/privacybeleid/', blocks: [] },
+    { ...plainPage, key: 'cookiebeleid', title: 'Cookiebeleid', address: '/cookiebeleid/', blocks: [] },
     {
         ...plainPage,
         key: 'vragen',
