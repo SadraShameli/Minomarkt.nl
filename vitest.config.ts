@@ -24,9 +24,7 @@ const config = defineConfig({
                 extends: true,
                 test: {
                     environment: 'node',
-                    include: [
-                        '{apps,packages}/*/tests/**/*.test.ts',
-                    ],
+                    include: ['{apps,packages}/*/tests/**/*.test.ts'],
                     name: 'unit',
                 },
             },

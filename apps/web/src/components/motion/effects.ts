@@ -61,8 +61,7 @@ export const ENTRANCES: Readonly<Record<EntranceEffect, Entrance>> = {
         time: 850,
     },
     [EntranceEffect.Contents]: {
-        classes:
-            'entering:animate-enter-move [--enter-x:20px] [--enter-y:0px]',
+        classes: 'entering:animate-enter-move [--enter-x:20px] [--enter-y:0px]',
         moves: [
             {
                 from: 'translateX(20px)',

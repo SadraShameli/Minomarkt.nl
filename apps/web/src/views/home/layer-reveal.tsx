@@ -12,8 +12,8 @@ import {
 
 import {
     Enter,
-    EntranceGate,
     type EnterProps,
+    EntranceGate,
 } from '~/components/motion/enter';
 
 export interface WatchedPart {

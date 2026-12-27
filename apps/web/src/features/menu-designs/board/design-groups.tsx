@@ -89,9 +89,7 @@ export function DesignGroups() {
                         data-purpose={purpose}
                         key={purpose}
                     >
-                        <SplitTitle
-                            className="mb-[11px] text-[24px] leading-none font-extrabold tracking-[-0.03em] desktop:mb-4 desktop:text-[30px]"
-                        >
+                        <SplitTitle className="mb-[11px] text-[24px] leading-none font-extrabold tracking-[-0.03em] desktop:mb-4 desktop:text-[30px]">
                             {groupName(purpose)}
                         </SplitTitle>
                         <div className="grid gap-[9px] desktop:gap-4">

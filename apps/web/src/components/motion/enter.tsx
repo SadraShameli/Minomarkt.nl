@@ -115,8 +115,7 @@ export function Enter({
     const isOnScreen = useInView(part);
     const isDeepEnough = useInView(part, { margin: DEEP_ENOUGH });
     const isHalfInView = useInView(part, { amount: HALF });
-    const mayStart =
-        isOpen && (isRevealed ?? (isDeepEnough || isHalfInView));
+    const mayStart = isOpen && (isRevealed ?? (isDeepEnough || isHalfInView));
     const isAboutToStart = mayStart || (isOpen && isOnScreen);
 
     const follow = (

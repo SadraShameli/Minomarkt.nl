@@ -25,7 +25,7 @@ export function HalfPagePhoto({
     return (
         <LayerReveal
             className={cn(
-                'relative -mx-gutter h-[46svh] entering:animate-[enter-photo_1300ms_var(--ease-soft)_backwards] w-screen overflow-clip rounded-b-[28px] desktop:absolute desktop:top-0 desktop:mx-0 desktop:w-[50vw]',
+                'relative -mx-gutter h-[46svh] w-screen overflow-clip rounded-b-[28px] desktop:absolute desktop:top-0 desktop:mx-0 desktop:w-[50vw] entering:animate-[enter-photo_1300ms_var(--ease-soft)_backwards]',
                 className,
             )}
         >

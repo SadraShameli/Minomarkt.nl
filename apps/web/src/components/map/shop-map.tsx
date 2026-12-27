@@ -75,7 +75,7 @@ export async function ShopMap({
                 zoom={zoom}
             />
             <ArrowLink
-                className="absolute bottom-6 left-4 h-size-44-48 min-h-0 rounded-pill bg-white pr-space-16-18 pl-space-16-20 text-16-18 shadow-float transition-colors hover:bg-primary-100 [&_.link-line]:bg-none in-entering:animate-enter-mark"
+                className="absolute bottom-6 left-4 h-size-44-48 min-h-0 rounded-pill bg-white pr-space-16-18 pl-space-16-20 text-16-18 shadow-float transition-colors hover:bg-primary-100 in-entering:animate-enter-mark [&_.link-line]:bg-none"
                 data-map-route=""
                 link={{
                     opensNewTab: true,

@@ -19,9 +19,7 @@ test('stays readable after a walk to the top and back', async ({ page }) => {
     const heading = footerOf(page).getByRole('heading', { name: 'Contact' });
     await heading.scrollIntoViewIfNeeded();
     await expect(heading).toHaveCSS('opacity', '1');
-    await page.evaluate(() =>
-        window.scrollTo({ behavior: 'instant', top: 0 }),
-    );
+    await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 0 }));
     await expect(heading).not.toBeInViewport();
     await heading.scrollIntoViewIfNeeded();
     await expect(heading).toHaveCSS('opacity', '1');
