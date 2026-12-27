@@ -190,7 +190,11 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     [
         'POST',
         `${ACCOUNT}/password`,
-        [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+        [
+            LimitName.LostPasswordIp,
+            LimitName.LostPasswordIdentifier,
+            LimitName.MagicLinkIpDay,
+        ],
     ],
     [
         'POST',
@@ -265,6 +269,8 @@ const COUNTED_IN_THE_WORK: readonly LimitName[] = [
     LimitName.DoubtfulNewsletterEntry,
     LimitName.FormMailTotal,
     LimitName.FormReceipt,
+    LimitName.NewAddressMailIp,
+    LimitName.NewAddressMailTotal,
     LimitName.NewsletterInvite,
     LimitName.NewsletterInviteTotal,
     LimitName.PagePassword,

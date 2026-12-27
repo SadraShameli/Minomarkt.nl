@@ -104,8 +104,11 @@ function readProof(request: MedusaRequest, proof: Proof): string | null {
     }
 }
 
-function visitorSubject({ request, rule }: LimitedCall): string | null {
-    const visitor = readVisitor(request, rule.address);
+function visitorSubject(
+    name: LimitName,
+    { request, rule }: LimitedCall,
+): string | null {
+    const visitor = readVisitor(request, rule.address, name);
     if (visitor !== null || rule.role !== Access.Machine) {
         return visitor;
     }
@@ -145,10 +148,10 @@ async function subjectOf(
     const isCustomer = rule.role === Access.Customer;
     switch (subject) {
         case LimitSubject.Visitor: {
-            return visitorSubject(call);
+            return visitorSubject(name, call);
         }
         case LimitSubject.VisitorAndForm: {
-            return join(visitorSubject(call), formOf(call));
+            return join(visitorSubject(name, call), formOf(call));
         }
         case LimitSubject.AccountName: {
             return isCustomer ? ownAddress(call) : typedAddress(call);

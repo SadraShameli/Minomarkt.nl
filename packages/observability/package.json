@@ -10,7 +10,8 @@
         "./logger": "./src/logger.ts",
         "./redis": "./src/redis.ts",
         "./report-options": "./src/report-options.ts",
-        "./sentry": "./src/sentry.ts"
+        "./sentry": "./src/sentry.ts",
+        "./visitor": "./src/visitor.ts"
     },
     "scripts": {
         "typecheck": "bun check --no-script --no-pretty"

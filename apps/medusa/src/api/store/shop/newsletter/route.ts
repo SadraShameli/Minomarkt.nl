@@ -1,4 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { LimitName } from '@minomarkt/shared/limits';
 import type { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
 import { FormKind, SignupState } from '@minomarkt/shared/values/requests';
 
@@ -18,7 +19,11 @@ export async function POST(
         input: {
             input: checkRequest(request.body, [FormKind.Newsletter]),
             language: languageOf(request),
-            visitor: readVisitor(request, request.path),
+            visitor: readVisitor(
+                request,
+                request.path,
+                LimitName.FormStart,
+            ),
         },
     });
     const state =

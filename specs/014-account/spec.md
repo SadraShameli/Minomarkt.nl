@@ -16,7 +16,7 @@ This file says what the part does, every state and every text. It points to the 
 
 1. **Given** an address with an account, **When** the customer asks for a link, and opens it within 15 minutes, **Then** they are signed in at once, without a press (C75), and the same link says it was used.
 2. **Given** an address without an account, **When** the same is done, **Then** the page says "Account aanmaken", and one press makes the account and signs in.
-3. **Given** any address, known or not, **When** a link or a new password is asked, **Then** page and answer are the same.
+3. **Given** any address, known or not, **When** a link or a new password is asked, **Then** page and answer are the same. Also when the day's mails to new addresses are used up: then an address without an account gets no mail, the page says the same as always, and customers still get theirs.
 4. **Given** a customer whose account has no password, **When** they type one, **Then** they read "Dit e-mailadres of wachtwoord klopt niet. Je kunt ook inloggen met een link per e-mail of met Google." The answer is the same for a wrong password and for an address without an account.
 5. **Given** five wrong passwords for one address in 15 minutes, **When** the right one follows, **Then** it is refused with the text about too many tries, and a link by mail still works.
 6. **Given** a Google account that is connected, **When** the customer chooses "Doorgaan met Google", **Then** they are signed in without a password.

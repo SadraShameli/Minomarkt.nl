@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
+import {
+    countAttempt,
+    isReached,
+} from '@minomarkt/medusa/src/api/limits/count';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import {
@@ -8,6 +12,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/account/ask-sign-in-link';
 import { SIGN_IN_LINK_PROVIDER } from '@minomarkt/medusa/src/workflows/account/move-identities';
 import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
+import { LimitName, LIMITS } from '@minomarkt/shared/limits';
 import { SignedInByLink } from '@minomarkt/shared/shapes/sign-in';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { AccountPlace, LinkKind } from '@minomarkt/shared/values/people';
@@ -151,6 +156,25 @@ describe('asking a sign-in link', () => {
             code: 'too_many_attempts',
             values: { limit: 'magic_link_email' },
         });
+    });
+
+    it('mails one visitor only so many new addresses in a day', async () => {
+        const { number } = LIMITS[LimitName.NewAddressMailIp];
+        const askNew = (address: string) =>
+            askSignInLink(shop.scope, {
+                email: address,
+                language: Locale.Dutch,
+                returnTo: AccountPlace.Dashboard,
+                visitor,
+            });
+        for (let asked = 0; asked < number; asked += 1) {
+            await askNew(newAddress());
+        }
+        await askNew(email);
+        expect(await mailsTo(email)).toEqual([]);
+        await accounts.makeAccount(email);
+        await askNew(email);
+        expect(await mailsTo(email)).toEqual(['sign_in_link']);
     });
 
     it('refuses a place to return to that is not on the list', async () => {
@@ -342,5 +366,22 @@ describe('the link', () => {
                 });
             }
         }
+    });
+});
+
+describe('the mails to new addresses of one day', () => {
+    it('leave the room of customers alone', async () => {
+        const total = LimitName.NewAddressMailTotal;
+        while ((await isReached(total)).allowed) {
+            await countAttempt(total);
+        }
+        const known = newAddress();
+        await accounts.makeAccount(known);
+        const answers = [await ask(known), await ask(email)];
+        expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+        await vi.waitFor(async () => {
+            expect(await mailsTo(known)).toEqual(['sign_in_link']);
+        });
+        expect(await mailsTo(email)).toEqual([]);
     });
 });

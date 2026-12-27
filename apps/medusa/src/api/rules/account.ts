@@ -98,7 +98,11 @@ export const account: PartRules = {
         },
         {
             address: '/store/shop/account/password',
-            limit: [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+            limit: [
+                LimitName.LostPasswordIp,
+                LimitName.MagicLinkIpDay,
+                LimitName.LostPasswordIdentifier,
+            ],
             method: Method.Post,
             role: Access.Site,
         },

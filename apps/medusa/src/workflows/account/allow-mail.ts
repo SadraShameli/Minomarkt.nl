@@ -34,6 +34,14 @@ export async function requireRoomForMail(kind: MessageKind): Promise<void> {
     requireRoom(await isReached(LimitName.AccountMailTotal));
 }
 
+export async function mayMailNewAddress(visitor: string): Promise<boolean> {
+    return (
+        (await isReached(LimitName.RegisterIp, visitor)).allowed &&
+        (await countAttempt(LimitName.NewAddressMailIp, visitor)).allowed &&
+        (await countAttempt(LimitName.NewAddressMailTotal)).allowed
+    );
+}
+
 async function giveBackMail(isCounted: boolean | undefined): Promise<void> {
     if (isCounted) {
         await giveBackAttempt(LimitName.AccountMailTotal, EVERYBODY);

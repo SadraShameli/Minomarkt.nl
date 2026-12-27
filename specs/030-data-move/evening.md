@@ -707,7 +707,7 @@ Planned 09:55 | at most 45 min | measured: – | decides: **OWNER**
 
 **Customers and their password.** Nobody has one after the switch. Whoever signs in reads how: a link by mail, or Google. The shop sends no mail about it by itself. A mail to every customer with an account is possible, for example through Brevo to who wants the newsletter; **only on the OWNER's word**, and not on this evening.
 
-**The limit for account mails.** All customers together get at most 300 links by mail in one day (`LimitName.AccountMailTotal`), enough for the first days, when many choose a new password.
+**The limit for account mails.** All customers together get at most 300 links by mail in one day (`LimitName.AccountMailTotal`), enough for the first days, when many choose a new password. Who has no account yet counts apart (`LimitName.NewAddressMailTotal`), so strangers cannot use up these 300.
 
 ### 24. The code goes to `release`
 

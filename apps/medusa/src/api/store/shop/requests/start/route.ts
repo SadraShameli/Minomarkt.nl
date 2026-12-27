@@ -1,4 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { LimitName } from '@minomarkt/shared/limits';
 
 import { readVisitor } from '~/api/limits/visitor';
 import { noteStart } from '~/workflows/requests/judge';
@@ -9,7 +10,7 @@ export async function POST(
     request: MedusaRequest,
     response: MedusaResponse,
 ): Promise<void> {
-    const visitor = readVisitor(request, request.path);
+    const visitor = readVisitor(request, request.path, LimitName.FormStart);
     if (visitor !== null) {
         await noteStart(visitor);
     }

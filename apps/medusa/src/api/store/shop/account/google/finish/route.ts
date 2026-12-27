@@ -1,4 +1,5 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
+import { LimitName } from '@minomarkt/shared/limits';
 import {
     type GoogleFinished,
     GoogleFinishInput,
@@ -21,7 +22,7 @@ export async function POST(
         await finishGoogle(scope, {
             ...input,
             customerId: customer?.customerId ?? null,
-            visitor: readVisitor(request, path),
+            visitor: readVisitor(request, path, LimitName.RegisterIp),
         }),
     );
 }

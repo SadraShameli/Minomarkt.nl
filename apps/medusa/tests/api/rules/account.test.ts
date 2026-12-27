@@ -78,7 +78,11 @@ describe('the addresses of an account', () => {
         ],
         [
             'account/password',
-            [LimitName.LostPasswordIp, LimitName.LostPasswordIdentifier],
+            [
+                LimitName.LostPasswordIp,
+                LimitName.MagicLinkIpDay,
+                LimitName.LostPasswordIdentifier,
+            ],
         ],
         ['account/password/change', [LimitName.LoginUser]],
         [
