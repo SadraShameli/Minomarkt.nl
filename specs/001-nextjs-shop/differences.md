@@ -77,7 +77,9 @@ These sentences are not in the shop today.
 | The cookie cards start empty, and "refuse" and "accept" are equally large on the first card | Today everything is on beforehand, which is not allowed. Fewer people may say yes, so Clarity and Algolia will show fewer visits |
 | Changing only "marketing" no longer counts as a yes for statistics | They are two different questions |
 | The privacy page, the cookie page and the cookie list say "je" instead of "u" | The rest of the shop says "je". **Your choice** |
-| Both pages name every service of the new shop, with what it gets, why and how long | The law asks for it |
+| The privacy page names every service that gets something about a customer, with what it gets, why and how long. The cookie page names the services that work in the visitor's browser, with their cookies and how long those stay | The law asks for it |
+| Customers can switch off the pickup reminder and the request for a review in their account | Today only the newsletter can be switched off there |
+| Which site a customer came from goes from the order after 90 days. The kind stays, such as "search engine", so the figures still count it | It says something about a person, and the figures do not need it. Today it stays with the order |
 | Every mail also has a version in plain text | Some mail programs show nothing else |
 | Mails whose text came from WordPress or WooCommerce have their own, shorter words. These are the mails about a changed password or email address, someone's personal data, the stock alert, the request to undo an order, the finished order and the receipt, and most messages to the shop itself. Colours, letters and layout stay as they are now | The old texts speak of a site administrator, a waiting list or an order that is on its way, which does not fit your shop |
 | In a mail about an order, the order number is a link to the page of that order | The customer sees at once how the order is doing, without signing in |
@@ -126,6 +128,7 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | A printed receipt shows VAT per rate and the shop's VAT number | The law asks for it. We need the number from you |
 | A receipt that was waiting while the order changed is not printed. Staff make a new one | The kitchen would cook the wrong thing |
 | A receipt that may have come out already asks staff to look first. That stays, and now also counts for receipts waiting from the old shop | No double receipts |
+| Staff can make an invoice of an order, with the company, the address and the VAT number of the customer | Today the shop makes no invoice, only a mail with the order |
 | Report files also come as a table | Handy for the bookkeeper |
 
 ## You, the owner
@@ -138,8 +141,10 @@ These two are among the 112 example orders. In the other 110 every amount must s
 | Erasing a customer also removes the account | Today you must do that by hand afterwards |
 | Old data goes by itself: orders after 7 years, form requests 1 year after they are closed. A request that nobody touched for a year closes by itself | You asked for these periods, and the law does not allow keeping it longer without a reason. Today orders and requests stay until somebody removes them |
 | What visitors search for, and what they do not find, stands on the page "Cijfers", for you only | Today it is a page of a plugin in WordPress |
-| Measuring slow pages stands on the page "Status", as the block "Snelheidsmeting" | Today it is a page of its own in WordPress. It can do the same |
+| Measuring slow pages stands on the page "Status", as the block "Snelheidsmeting" | Today it is a page of its own in WordPress. It measures the same pages, but the figures for Prometheus and Pyroscope stop: Sentry takes their place. Today both only work when a setting on the server is on |
 | The export of orders is on the page "Cijfers", for you only. The file can be downloaded for 24 hours | A file with names and addresses must not stay around |
+| While ordering is off, you can make a link that allows one test order. It works for 60 minutes; for everybody else ordering stays off | Today off means off for everybody, so you cannot try whether ordering works before you open it |
+| You can restart the shop from the settings, on the block "Onderhoud" | Needed after a new address of Sentry or new keys for signing in with Google. Today this does not exist |
 | Every message can be switched on or off apart | You asked for it. At the start they stand as today |
 | Google is connected once more | The new shop has another address to return to, and needs one more permission for the products, which a plugin sends today |
 | Google also reads closed days and days with other hours | Today it only sees the normal week |
@@ -158,13 +163,21 @@ These two are among the 112 example orders. In the other 110 every amount must s
 
 ## Needs your answer
 
-These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". You get them once, together.
+These are the same points as in [plan.md](plan.md#what-only-the-owner-can-give), "What only the owner can give". What you already answered on 26 and 27 December 2026 is not asked again: the amounts, this list as it stood on 26 December, the packages, Uptime Kuma, and no accounts at Bird and Postcode.eu.
 
-**At the go, in writing:**
+**What we need from you:**
 
-1. Answered with yes on 26 and 27 December 2026: the three lines about amounts: a package that is sometimes 1 cent cheaper, the other division of the VAT in rare orders, and the rare orders in which the amount to pay differs by some cents. Yes or no.
-2. Anything above with **Your choice** that you want differently. No answer means: as written.
-3. One yes for the list of young or little used packages in [research.md](research.md#every-young-or-little-used-package-c3).
-4. May the program that watches the shop, Uptime Kuma, run on Node.js in its own container on your second server?
+1. The shop's VAT number. Every receipt shows it.
+2. The bookkeeper's three answers: which day counts for the VAT, the VAT on deposits, and receipt or invoice.
+3. The date of the switch.
+4. Your approval of the privacy page, the cookie page and the lines that came into this list after 26 December.
 
-**Later, each before its moment:** the bookkeeper's three answers, the VAT number, the keys of Bird and Postcode.eu, Google connected once more, and your word for the server, the live data, the date, the one real order on the evening and every deploy.
+**What waits for your word, each at its moment:**
+
+1. GitHub: putting the code of the new shop there.
+2. The test round at the end.
+3. A copy of the live data for the rehearsals.
+4. Connecting Google once more, before the first rehearsal.
+5. Working on the server and with DNS.
+6. Every deploy.
+7. The one real order on the evening of the switch.
