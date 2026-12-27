@@ -8,9 +8,10 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
+import { SwitchField, TextField } from '~/admin/components/fields';
+
 import { BotButtons, BotConnection, BOTS_KEY } from '../bot-connection.tsx';
 import { ChatsForm } from '../chats-form.tsx';
-import { SwitchField, TextField } from '../fields.tsx';
 import { KeyField, KeyStateBadge } from '../key-field.tsx';
 import { ListField } from '../list-field.tsx';
 import { useSettingValue } from '../notice.tsx';

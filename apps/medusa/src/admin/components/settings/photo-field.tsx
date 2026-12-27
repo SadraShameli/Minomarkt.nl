@@ -3,8 +3,8 @@ import { Photo } from '@minomarkt/shared/shapes/catalogue';
 import { useTranslation } from 'react-i18next';
 
 import { PhotoButton } from '../catalogue/photo-choice.tsx';
+import { useField } from '../field-place.ts';
 import { FieldFrame } from './field-frame.tsx';
-import { useSetting } from './fields.tsx';
 import { useSettingsPlace } from './settings-context.ts';
 
 function useSiteAddress(): (address: string) => string {
@@ -14,7 +14,7 @@ function useSiteAddress(): (address: string) => string {
 
 export function PhotoField({ name }: { readonly name: string }) {
     const onSite = useSiteAddress();
-    const { frame, onChange, value } = useSetting(name);
+    const { frame, onChange, value } = useField(name);
     const { t } = useTranslation('settings');
     const photo = Photo.safeParse(value).data ?? null;
     return (

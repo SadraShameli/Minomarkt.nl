@@ -13,6 +13,13 @@ import { useTranslation } from 'react-i18next';
 
 import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice-groups';
 
+import {
+    ChoiceField,
+    CustomField,
+    NumberField,
+    SwitchField,
+    TextField,
+} from '../fields.tsx';
 import type { ControlProps } from '../settings/field-frame.tsx';
 import { type SaveOutcome, useCatalogueSave } from './catalogue-client.ts';
 import { ChoiceForm, ChoiceLine } from './choice-form.tsx';
@@ -31,13 +38,6 @@ import {
     toInput,
     toValues,
 } from './choice-group-values.ts';
-import {
-    ChoiceField,
-    CustomField,
-    NumberField,
-    SwitchField,
-    TextField,
-} from './form-fields.tsx';
 import { FormSection } from './form-section.tsx';
 import { OrderList } from './order-list.tsx';
 

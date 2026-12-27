@@ -1,6 +1,7 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { NumberField, TextField } from '../fields.tsx';
+import { NumberField, TextField } from '~/admin/components/fields';
+
 import { Block, SettingsForm } from '../settings-form.tsx';
 
 export function ReviewsGroup() {

@@ -2,7 +2,8 @@ import { ShopMode } from '@minomarkt/shared/mode';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useTranslation } from 'react-i18next';
 
-import { SwitchField, TextField } from '../fields.tsx';
+import { SwitchField, TextField } from '~/admin/components/fields';
+
 import { KeyField } from '../key-field.tsx';
 import { Notice, useHasKey } from '../notice.tsx';
 import type { Facts } from '../read-settings.ts';

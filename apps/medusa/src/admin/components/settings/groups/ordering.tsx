@@ -9,10 +9,11 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import {
     ChoiceField,
     ChoicesField,
+    MomentField,
     NumberField,
     SwitchField,
-} from '../fields.tsx';
-import { MomentField } from '../moment-field.tsx';
+} from '~/admin/components/fields';
+
 import { useSettingValue } from '../notice.tsx';
 import { OrderPass } from '../order-pass.tsx';
 import { OrderingSwitch } from '../ordering-switch.tsx';

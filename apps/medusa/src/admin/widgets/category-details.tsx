@@ -21,15 +21,15 @@ import {
     useCatalogueSave,
     useSiteAddress,
 } from '../components/catalogue/catalogue-client.ts';
+import { FormSection } from '../components/catalogue/form-section.tsx';
+import { PhotoButton } from '../components/catalogue/photo-choice.tsx';
 import {
     ChoiceField,
     CountedTextField,
     CustomField,
     NumberField,
     TextField,
-} from '../components/catalogue/form-fields.tsx';
-import { FormSection } from '../components/catalogue/form-section.tsx';
-import { PhotoButton } from '../components/catalogue/photo-choice.tsx';
+} from '../components/fields.tsx';
 import { NotRead } from '../components/not-read.tsx';
 
 const LONGEST_LINE = 255;

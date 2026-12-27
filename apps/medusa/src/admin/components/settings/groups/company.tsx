@@ -1,7 +1,8 @@
 import { SocialIcon } from '@minomarkt/shared/shapes/site-settings';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { ChoiceField, NumberField, TextField } from '../fields.tsx';
+import { ChoiceField, NumberField, TextField } from '~/admin/components/fields';
+
 import { ListField } from '../list-field.tsx';
 import { Notice, useSettingValue } from '../notice.tsx';
 import { PhotoField } from '../photo-field.tsx';

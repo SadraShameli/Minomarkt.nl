@@ -5,7 +5,12 @@ import {
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { ChoiceField, NumberField, SwitchField } from '../fields.tsx';
+import {
+    ChoiceField,
+    NumberField,
+    SwitchField,
+} from '~/admin/components/fields';
+
 import { Notice, useSettingValue } from '../notice.tsx';
 import { Block, SettingsForm } from '../settings-form.tsx';
 

@@ -9,6 +9,7 @@ import type { ChoiceGroupForOwner } from '~/workflows/catalogue/read/read-choice
 import type { DishGroupForOwner } from '~/workflows/catalogue/read/read-dish-choices';
 import type { DishForStaff } from '~/workflows/catalogue/read/read-dishes';
 
+import { useField } from '../field-place.ts';
 import { NotRead } from '../not-read.tsx';
 
 import {
@@ -18,7 +19,6 @@ import {
 } from './catalogue-client.ts';
 import { ChoiceAnswers } from './choice-answers.tsx';
 import { readChoiceGroup, useChoiceGroups } from './choice-group-client.ts';
-import { useCatalogueField } from './form-fields.tsx';
 import { FormSection } from './form-section.tsx';
 import { OrderList } from './order-list.tsx';
 import {
@@ -68,7 +68,7 @@ function ChoiceGroups({
 }) {
     const { t } = useTranslation('catalogue');
     const { setValue } = useFormContext();
-    const { onChange, value } = useCatalogueField('group_ids');
+    const { onChange, value } = useField('group_ids');
     const [added, setAdded] = useState<readonly DishGroupForOwner[]>([]);
     const [openId, setOpenId] = useState<string | null>(null);
     const [isAdding, setIsAdding] = useState(false);

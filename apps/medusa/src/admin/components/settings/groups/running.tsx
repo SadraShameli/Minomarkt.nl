@@ -4,9 +4,9 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import { SwitchField } from '~/admin/components/fields';
 import { momentText } from '~/admin/lib/moment-text';
 
-import { SwitchField } from '../fields.tsx';
 import { lastChangeOf } from '../last-change.ts';
 import { Notice, useSettingValue } from '../notice.tsx';
 import { readVersions, type SettingVersion } from '../read-settings.ts';

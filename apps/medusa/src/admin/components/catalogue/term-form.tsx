@@ -20,13 +20,13 @@ import { z } from 'zod';
 import type { TermForOwner } from '~/workflows/catalogue/read/read-terms';
 
 import { readFromShop } from '../access/read-shop.ts';
+import { LongTextField, TextField } from '../fields.tsx';
 import { NotRead } from '../not-read.tsx';
 import {
     CATALOGUE_KEY,
     useCatalogueSave,
     useTerms,
 } from './catalogue-client.ts';
-import { LongTextField, TextField } from './form-fields.tsx';
 import { FormSection } from './form-section.tsx';
 
 const TERMS_ADDRESS = '/admin/shop/terms';

@@ -1,6 +1,7 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { NumberField } from '../fields.tsx';
+import { NumberField } from '~/admin/components/fields';
+
 import { Block, SettingsForm } from '../settings-form.tsx';
 import { PickupDays } from './pickup-days.tsx';
 

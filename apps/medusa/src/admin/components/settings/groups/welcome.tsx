@@ -1,7 +1,8 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { ChoiceField, SwitchField } from '~/admin/components/fields';
+
 import { ContentRow } from '../content-row.tsx';
-import { ChoiceField, SwitchField } from '../fields.tsx';
 import { Notice, useSettingValue } from '../notice.tsx';
 import { useSettingsPlace } from '../settings-context.ts';
 import { Block, SettingsForm } from '../settings-form.tsx';
@@ -18,11 +19,11 @@ function OfferBlock() {
             <Notice isWarning name="gone" when={isGone} />
             <SwitchField name="enabled" />
             <ChoiceField
-                choices={welcomeCoupons.map(({ id }) => id)}
+                choices={welcomeCoupons.map(({ code, id }) => ({
+                    label: code,
+                    value: id,
+                }))}
                 isNullable
-                labels={Object.fromEntries(
-                    welcomeCoupons.map(({ code, id }) => [id, code]),
-                )}
                 name="promotionId"
             />
             <ContentRow name="welcome" />

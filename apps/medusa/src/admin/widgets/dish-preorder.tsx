@@ -13,7 +13,7 @@ import {
     DishForm,
     DishWidget,
 } from '../components/catalogue/dish-widget.tsx';
-import { DayField, MomentField } from '../components/catalogue/form-fields.tsx';
+import { MomentField, TextField } from '../components/fields.tsx';
 
 function PreorderForm({ dish }: { readonly dish: DishForStaff }) {
     const { t } = useTranslation('catalogue');
@@ -34,7 +34,7 @@ function PreorderForm({ dish }: { readonly dish: DishForStaff }) {
                     {t('dish.preorder.noNumber')}
                 </InlineTip>
             )}
-            <DayField name="details.preorder_day" />
+            <TextField name="details.preorder_day" type="date" />
             <MomentField name="details.order_until" />
         </DishForm>
     );

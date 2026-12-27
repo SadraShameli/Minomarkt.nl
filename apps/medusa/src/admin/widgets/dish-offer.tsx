@@ -29,16 +29,13 @@ import {
     useCatalogueSave,
 } from '../components/catalogue/catalogue-client.ts';
 import { DishWidget } from '../components/catalogue/dish-widget.tsx';
-import {
-    MomentField,
-    NumberField,
-} from '../components/catalogue/form-fields.tsx';
 import { FormSection } from '../components/catalogue/form-section.tsx';
 import {
     refusalOfOffer,
     useOffers,
     wrongOfferFields,
 } from '../components/catalogue/offers.ts';
+import { MomentField, NumberField } from '../components/fields.tsx';
 import { NotRead } from '../components/not-read.tsx';
 import { momentText } from '../lib/moment-text.ts';
 

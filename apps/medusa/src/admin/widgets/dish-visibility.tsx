@@ -14,13 +14,13 @@ import {
     DishForm,
     DishWidget,
 } from '../components/catalogue/dish-widget.tsx';
+import { PreviewButton } from '../components/catalogue/preview-button.tsx';
 import {
     ChoiceField,
     MomentField,
     NumberField,
     SwitchField,
-} from '../components/catalogue/form-fields.tsx';
-import { PreviewButton } from '../components/catalogue/preview-button.tsx';
+} from '../components/fields.tsx';
 
 function PlannedMoment() {
     const status: unknown = useWatch({ name: 'status' });

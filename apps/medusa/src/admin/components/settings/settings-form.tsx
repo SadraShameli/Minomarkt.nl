@@ -13,6 +13,7 @@ import { momentText } from '~/admin/lib/moment-text';
 
 import { useConfirmedAction } from '../access/use-confirmed-action.tsx';
 import { changedValues } from '../catalogue/changed-values.ts';
+import { type FieldPlace, FieldPlaceContext } from '../field-place.ts';
 import { NotRead } from '../not-read.tsx';
 import {
     addressOf,
@@ -23,6 +24,7 @@ import {
 import {
     SettingsContext,
     type SettingsFormValues,
+    textKeyOf,
 } from './settings-context.ts';
 
 type Clash = ProblemValues<typeof ProblemCode.ChangedMeanwhile>;
@@ -55,6 +57,14 @@ function schemaOf(
             keys instanceof z.ZodObject ? keys.partial() : keys,
         ),
     });
+}
+
+function fieldsOf(group: SettingGroup): FieldPlace {
+    return {
+        emptyText: '',
+        nameOf: (name) => `content.${name}`,
+        textKeyOf: (name) => textKeyOf(group, name),
+    };
 }
 
 export function Block({
@@ -93,6 +103,7 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
         () => ({ facts: loaded.facts, group, keyStates: loaded.keys }),
         [group, loaded.facts, loaded.keys],
     );
+    const fields = useMemo(() => fieldsOf(group), [group]);
 
     async function save(
         { content, keys }: SettingsFormValues,
@@ -191,7 +202,9 @@ function LoadedForm({ children, group, loaded, onSaved }: LoadedFormProps) {
                             </Button>
                         </Alert>
                     )}
-                    {children}
+                    <FieldPlaceContext value={fields}>
+                        {children}
+                    </FieldPlaceContext>
                     <div className="flex justify-end">
                         <Button isLoading={isRunning} type="submit">
                             {t(

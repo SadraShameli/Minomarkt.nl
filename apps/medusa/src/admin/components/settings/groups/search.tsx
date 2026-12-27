@@ -1,6 +1,7 @@
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { SwitchField, TextField } from '../fields.tsx';
+import { SwitchField, TextField } from '~/admin/components/fields';
+
 import { KeyField } from '../key-field.tsx';
 import { Notice } from '../notice.tsx';
 import { Block, SettingsForm } from '../settings-form.tsx';

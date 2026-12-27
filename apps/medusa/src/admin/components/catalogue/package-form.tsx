@@ -9,20 +9,21 @@ import type { PackageForStaff } from '~/workflows/catalogue/read/read-packages';
 import { type ChosenPhoto, PackageInput } from '~/workflows/catalogue/schemas';
 
 import {
-    useCatalogueSave,
-    useDishes,
-    useSiteAddress,
-} from './catalogue-client.ts';
-import type { ChangedValues } from './changed-values.ts';
-import { DishChoice } from './dish-choice.tsx';
-import {
     ChoiceField,
     CountedTextField,
     CustomField,
     LongTextField,
     MomentField,
     TextField,
-} from './form-fields.tsx';
+} from '../fields.tsx';
+
+import {
+    useCatalogueSave,
+    useDishes,
+    useSiteAddress,
+} from './catalogue-client.ts';
+import type { ChangedValues } from './changed-values.ts';
+import { DishChoice } from './dish-choice.tsx';
 import { FormSection } from './form-section.tsx';
 import {
     packageAddress,

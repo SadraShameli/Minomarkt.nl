@@ -9,9 +9,16 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { SaveOutcome } from './catalogue-client.ts';
+import { type FieldPlace, FieldPlaceContext } from '../field-place.ts';
+import { fieldKeyOf, type SaveOutcome } from './catalogue-client.ts';
 import { type ChangedValues, changedValues } from './changed-values.ts';
 import { SaveBar } from './save-bar.tsx';
+
+const CATALOGUE_FIELDS: FieldPlace = {
+    emptyText: null,
+    nameOf: (name) => name,
+    textKeyOf: (name) => `catalogue:${fieldKeyOf(name)}`,
+};
 
 const FROM_THE_START = { keepDirty: false, keepDirtyValues: false } as const;
 
@@ -89,7 +96,9 @@ export function FormSection<Values extends FieldValues>({
                     }}
                 >
                     <div className="flex flex-col gap-y-6 px-6 py-4">
-                        {children}
+                        <FieldPlaceContext value={CATALOGUE_FIELDS}>
+                            {children}
+                        </FieldPlaceContext>
                     </div>
                     <SaveBar
                         isDirty={isDirty}

@@ -9,15 +9,15 @@ import { z } from 'zod';
 import { ChosenPhoto } from '~/workflows/catalogue/schemas';
 
 import { DishForm, DishWidget } from '../components/catalogue/dish-widget.tsx';
-import { useCatalogueField } from '../components/catalogue/form-fields.tsx';
 import { PhotoChoice } from '../components/catalogue/photo-choice.tsx';
+import { useField } from '../components/field-place.ts';
 
 const FIELD = 'photos';
 
 const Photos = z.array(ChosenPhoto);
 
 function PhotosField() {
-    const { onChange, value } = useCatalogueField(FIELD);
+    const { onChange, value } = useField(FIELD);
     return <PhotoChoice onChange={onChange} photos={Photos.parse(value)} />;
 }
 

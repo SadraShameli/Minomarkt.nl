@@ -18,11 +18,8 @@ import {
     useCatalogueSave,
 } from '../components/catalogue/catalogue-client.ts';
 import { detailsOf, DishWidget } from '../components/catalogue/dish-widget.tsx';
-import {
-    NumberField,
-    SwitchField,
-} from '../components/catalogue/form-fields.tsx';
 import { FormSection } from '../components/catalogue/form-section.tsx';
+import { NumberField, SwitchField } from '../components/fields.tsx';
 import { NotRead } from '../components/not-read.tsx';
 
 function OnOrOff({ dishId }: { readonly dishId: string }) {

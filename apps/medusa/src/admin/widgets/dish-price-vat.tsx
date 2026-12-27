@@ -16,11 +16,7 @@ import {
     DishForm,
     DishWidget,
 } from '../components/catalogue/dish-widget.tsx';
-import {
-    ChoiceField,
-    NumberField,
-    TextField,
-} from '../components/catalogue/form-fields.tsx';
+import { ChoiceField, NumberField, TextField } from '../components/fields.tsx';
 
 function PriceForm({ dish }: { readonly dish: DishForStaff }) {
     const { t } = useTranslation('catalogue');
