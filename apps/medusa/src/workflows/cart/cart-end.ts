@@ -26,7 +26,7 @@ export function laterEndOfCart(
     now: Date,
 ): Moment {
     return max([
-        keptUntil ?? now,
+        new Date(keptUntil ?? now),
         addDays(now, daysOfCart(days, hasAccount)),
     ]).toISOString();
 }
