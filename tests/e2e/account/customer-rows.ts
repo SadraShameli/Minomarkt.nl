@@ -34,7 +34,7 @@ export function keepAllergensOfOldShop(email: string, ids: readonly string[]) {
 export function readAllergens(email: string) {
     return inDatabase(async (sql) => {
         const [row] =
-            await sql`select "allergens", "allergens_consent_at", "allergens_consent_text" from "customer_profile" where "customer_id" in (select "id" from "customer" where "email" = ${email} and "has_account")`;
+            await sql<unknown[]>`select "allergens", "allergens_consent_at", "allergens_consent_text" from "customer_profile" where "customer_id" in (select "id" from "customer" where "email" = ${email} and "has_account")`;
         return KeptAllergens.parse(row);
     });
 }
@@ -49,7 +49,7 @@ export function askForAccount(orderId: string) {
 export function stillAsksForAccount(orderId: string): Promise<boolean> {
     return inDatabase(async (sql) => {
         const [row] =
-            await sql`select "wants_account" from "order_record" where "order_id" = ${orderId}`;
+            await sql<unknown[]>`select "wants_account" from "order_record" where "order_id" = ${orderId}`;
         return Mark.parse(row).wants_account;
     });
 }
@@ -57,7 +57,7 @@ export function stillAsksForAccount(orderId: string): Promise<boolean> {
 export function countAccounts(email: string): Promise<number> {
     return inDatabase(async (sql) => {
         const [row] =
-            await sql`select count(*) as "count" from "customer" where "email" = ${email} and "has_account" and "deleted_at" is null`;
+            await sql<unknown[]>`select count(*) as "count" from "customer" where "email" = ${email} and "has_account" and "deleted_at" is null`;
         return Count.parse(row).count;
     });
 }
@@ -65,7 +65,7 @@ export function countAccounts(email: string): Promise<number> {
 export function readAccount(email: string) {
     return inDatabase(async (sql) => {
         const [row] =
-            await sql`select "first_name", "phone" from "customer" where "email" = ${email} and "has_account" and "deleted_at" is null`;
+            await sql<unknown[]>`select "first_name", "phone" from "customer" where "email" = ${email} and "has_account" and "deleted_at" is null`;
         return Account.parse(row);
     });
 }

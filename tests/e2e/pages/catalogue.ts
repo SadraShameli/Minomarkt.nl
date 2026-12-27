@@ -606,4 +606,4 @@ export function changeWholeShop(): void {
     });
 }
 
-export { expect };
+export { expect } from '../fixtures/shop.ts';

@@ -224,7 +224,6 @@
       "dependencies": {
         "@minomarkt/shared": "workspace:*",
         "@sentry/bun": "catalog:",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",

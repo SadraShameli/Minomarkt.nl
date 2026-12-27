@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -25,7 +25,7 @@ import { expect, test as base } from '../fixtures/shop.ts';
 
 const SHOP = fileURLToPath(new URL('../../../', import.meta.url));
 const CONNECTOR = 'packages/connector/src/print-connector/main.ts';
-const LOCK = join(OUTPUT_FOLDER, 'default-printer');
+const LOCK = path.join(OUTPUT_FOLDER, 'default-printer');
 const PRINTING = '/admin/shop/printing';
 const LOCK_WAITS_MS = 500;
 const TEST_TIME = 240_000;
@@ -173,7 +173,7 @@ class TestPrinter {
     ) {}
 
     static async start(): Promise<TestPrinter> {
-        const folder = await mkdtemp(join(tmpdir(), 'pretend-printer-'));
+        const folder = await mkdtemp(path.join(tmpdir(), 'pretend-printer-'));
         return new TestPrinter(folder, await startPrinter());
     }
 
@@ -195,10 +195,14 @@ class TestPrinter {
             [
                 CONNECTOR,
                 '--once',
-                ...['--site', readSetting('SITE_ADDRESS')],
-                ...['--station', id],
-                ...['--printer', this.printer[by]],
-                ...['--journal', join(this.folder, `${journal}.sqlite`)],
+                '--site',
+                readSetting('SITE_ADDRESS'),
+                '--station',
+                id,
+                '--printer',
+                this.printer[by],
+                '--journal',
+                path.join(this.folder, `${journal}.sqlite`),
             ],
             {
                 cwd: SHOP,
@@ -285,4 +289,4 @@ export const test = base.extend<PrintFixtures>({
     ],
 });
 
-export { expect };
+export { expect } from '../fixtures/shop.ts';

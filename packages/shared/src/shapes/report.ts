@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { Day, Id, Moment } from './basics.ts';
+import { Day, Moment } from './basics.ts';
 
 export const ReportValueKind = {
     Cents: 'cents',
@@ -76,23 +76,3 @@ export const ReportView = z.object({
     blocks: z.array(ReportBlock),
 });
 export type ReportView = z.infer<typeof ReportView>;
-
-export const MeasuredWork = {
-    Page: 'page',
-    Dashboard: 'dashboard',
-    Machines: 'machines',
-    Job: 'job',
-} as const;
-export type MeasuredWork = (typeof MeasuredWork)[keyof typeof MeasuredWork];
-
-export const SpeedMeasurement = z.object({
-    name: Id,
-    startedAt: Moment,
-    endsAt: Moment,
-    sharePercent: z.number().positive().max(100),
-    kind: z.enum(MeasuredWork).nullable(),
-    slowerThanMilliseconds: z.int().nonnegative().nullable(),
-    files: z.int().nonnegative(),
-    bytes: z.int().nonnegative(),
-});
-export type SpeedMeasurement = z.infer<typeof SpeedMeasurement>;

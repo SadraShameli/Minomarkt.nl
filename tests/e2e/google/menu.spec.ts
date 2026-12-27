@@ -10,6 +10,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/google/menu-run';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { dashboard } from '../access/own-staff.ts';
 import { dishOf } from '../menu/shop-data.ts';
@@ -81,6 +82,8 @@ async function makeReady(google: GoogleShop): Promise<void> {
     await google.connect();
 }
 
+const StoredLinks = z.object({ menu: z.unknown().optional() });
+
 async function takeMenuPageAway(ownerPage: Page): Promise<() => Promise<void>> {
     const content = new ContentAdmin(ownerPage);
     await content.signIn();
@@ -89,7 +92,7 @@ async function takeMenuPageAway(ownerPage: Page): Promise<() => Promise<void>> {
         expect(saved.ok(), await saved.text()).toBe(true);
     };
     const present = await content.ask('GET', `${PAGE_LINKS}?depth=0`);
-    const { menu: before } = await present.json();
+    const { menu: before } = StoredLinks.parse(await present.json());
     const { id } = await content.find('pages', 'address', 'over-ons');
     await save(id);
     return () => save(before ?? null);

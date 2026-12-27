@@ -249,7 +249,7 @@ test(
         await inbox.oneMail(MessageKind.OrderCancelled);
         const places = await inDatabase(
             (sql) =>
-                sql`select 1 from "pickup_booking" where "order_id" = ${order.orderId} and "state" = 'active'`,
+                sql<unknown[]>`select 1 from "pickup_booking" where "order_id" = ${order.orderId} and "state" = 'active'`,
         );
         expect(places).toHaveLength(0);
     },

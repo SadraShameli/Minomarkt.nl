@@ -16,7 +16,6 @@ import {
     type ShopStatus,
     useShopStatus,
 } from './read-status.ts';
-import { Speed } from './speed.tsx';
 import { Telegram } from './telegram.tsx';
 
 function Failed({
@@ -79,7 +78,6 @@ export function StatusPage() {
             <Block name="connections" part={status.connections}>
                 {(connections) => <Connections {...connections} />}
             </Block>
-            <Speed />
             <SystemActions />
         </div>
     );

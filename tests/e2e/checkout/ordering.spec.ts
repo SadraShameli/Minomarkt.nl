@@ -1,5 +1,6 @@
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
@@ -17,19 +18,21 @@ const ORDER_MARK = '"expectedTotalCents"';
 const STILL = 2;
 const FOLDING_MS = 900;
 
+const Counted = z.object({ orders: z.int() });
+
 function inventPhone(): string {
     return `06${String(Math.floor(10_000_000 + Math.random() * 89_999_999))}`;
 }
 
 async function ordersOf(phone: string): Promise<number> {
     const [row] = await inDatabase(
-        (sql) => sql`
+        (sql) => sql<unknown[]>`
             select count(*)::int as "orders" from "order" o
             join "order_address" a on a."id" = o."shipping_address_id"
             where a."phone" like ${`%${phone.slice(1)}`}
         `,
     );
-    return Number(row.orders);
+    return Counted.parse(row).orders;
 }
 
 async function sendChanged(

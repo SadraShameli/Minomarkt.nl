@@ -198,11 +198,6 @@ export const LOG_DETAILS = {
         versionId: LogId,
     }),
     [LoggedAction.OrderingPass]: details({ endsAt: Moment }),
-    [LoggedAction.SpeedMeasure]: details({
-        work: FieldName,
-        measurementId: LogId,
-        minutes: count,
-    }),
     [LoggedAction.OrderMail]: details({
         kind: z.enum(MessageKind),
         messageId: LogId,

@@ -128,9 +128,10 @@ const StoredDish = z.object({
 
 type StoredDish = z.infer<typeof StoredDish>;
 
-const DishChange = z.looseObject({ details: Fields.optional() });
-
-type DishChange = z.infer<typeof DishChange>;
+interface DishChange {
+    readonly [field: string]: unknown;
+    readonly details?: z.infer<typeof Fields> | undefined;
+}
 
 async function withLocalRedis<Result>(
     work: (redis: Bun.RedisClient) => Promise<Result>,
@@ -323,7 +324,7 @@ export class GoogleShop {
     public countAlerts(kind: AlertKind): Promise<number> {
         return inDatabase(async (sql) => {
             const rows =
-                await sql`select "id" from "message" where "kind" = ${kind} and "key" like ${`alert:${kind}:%`} and "place" = 'dashboard'`;
+                await sql<unknown[]>`select "id" from "message" where "kind" = ${kind} and "key" like ${`alert:${kind}:%`} and "place" = 'dashboard'`;
             return rows.length;
         });
     }
@@ -401,4 +402,4 @@ export const test = base.extend<{ google: GoogleShop }>({
     },
 });
 
-export { expect };
+export { expect } from '../fixtures/shop.ts';

@@ -1,5 +1,6 @@
 import { addDays, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { RefundPreview } from '@minomarkt/shared/shapes/refund';
 import { OrderState } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
@@ -15,6 +16,12 @@ const NET = 6;
 const SMALL_REFUND_CENTS = 100;
 
 const Numbered = z.object({ visible_number: z.coerce.number() });
+const Changed = Numbered.extend({ id: z.string() });
+const Lost = z.object({ id: z.string(), mollie_id: z.string() });
+const Question = z.object({
+    code: z.literal(ProblemCode.NeedsConfirmation),
+    values: z.object({ code: z.string() }),
+});
 
 function taxOf(from: string, to: string): string {
     return `/admin/shop/tax?from=${from}&to=${to}`;
@@ -28,7 +35,7 @@ async function refundSmall(page: Page, orderId: string): Promise<void> {
     const preview = await page.request.post(`${address}/preview`, {
         data: { target },
     });
-    const { key } = await preview.json();
+    const { key } = RefundPreview.parse(await preview.json());
     const asked = await page.request.post(address, {
         data: {
             previewKey: key,
@@ -38,10 +45,9 @@ async function refundSmall(page: Page, orderId: string): Promise<void> {
             work: 'refund',
         },
     });
-    const question = await asked.json();
-    expect(question.code).toBe(ProblemCode.NeedsConfirmation);
+    const { values } = Question.parse(await asked.json());
     const done = await page.request.post(address, {
-        data: { confirmation: question.values.code },
+        data: { confirmation: values.code },
     });
     expect(done.ok()).toBe(true);
 }
@@ -112,10 +118,13 @@ test('scenario 11: a payment that is missing here stands at Mollie', async ({
     ownerPage,
 }) => {
     const lost = await inDatabase(async (sql) => {
-        const [row] = await sql`select "id", "mollie_id" from "mollie_payment"
+        const [row] = await sql<
+            unknown[]
+        >`select "id", "mollie_id" from "mollie_payment"
             where "outcome" = 'booked' and "mollie_id" is not null
             order by "paid_at" desc limit 1`;
-        return { id: String(row?.id), number: String(row?.mollie_id) };
+        const { id, mollie_id: number } = Lost.parse(row);
+        return { id, number };
     });
     const rename = (number: string): Promise<unknown> =>
         inDatabase(
@@ -165,7 +174,9 @@ test('a difference is shown with its order and in every file', async ({
     ownerPage,
 }) => {
     const changed = await inDatabase(async (sql) => {
-        const [row] = await sql`select "amount"."id", "record"."visible_number"
+        const [row] = await sql<
+            unknown[]
+        >`select "amount"."id", "record"."visible_number"
             from "order_line_amount" as "amount"
             join "order_record" as "record"
                 on "record"."order_id" = "amount"."order_id"
@@ -174,7 +185,8 @@ test('a difference is shown with its order and in every file', async ({
             where "record"."state" = 'picked_up'
                 and "row"."tax_day" >= ${addDays(TODAY, -30)}
             limit 1`;
-        return { id: String(row?.id), number: String(row?.visible_number) };
+        const { id, visible_number: number } = Changed.parse(row);
+        return { id, number: String(number) };
     });
     const add = (cents: number): Promise<unknown> =>
         inDatabase(

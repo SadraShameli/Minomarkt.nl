@@ -42,7 +42,6 @@ export const ACTION_NAMES = {
     [StaffAction.PersonErase]: 'Klantgegevens gewist',
     [StaffAction.OrderingSwitch]: 'Online bestellen aan- of uitgezet',
     [StaffAction.OrderingPass]: 'Testbestelling toegestaan',
-    [StaffAction.SpeedMeasure]: 'Snelheidsmeting',
     [StaffAction.OrderMail]: 'Bericht over een bestelling verstuurd',
     [StaffAction.MessageRetry]: 'Bericht opnieuw geprobeerd',
     [StaffAction.ReviewHandle]: 'Beoordeling behandeld',

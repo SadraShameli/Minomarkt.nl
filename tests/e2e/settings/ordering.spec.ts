@@ -4,6 +4,7 @@ import { PayState, WayToPay } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { Locator, Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { dashboard, readLog } from '../access/own-staff.ts';
 import { readSetting } from '../fixtures/settings.ts';
@@ -17,6 +18,8 @@ import {
     type SignedIn,
     signInAs,
 } from './settings-page.ts';
+
+const Paying = z.object({ payState: z.enum(PayState).optional() });
 
 const MENU = '/producten/';
 const CHECKOUT = '/afrekenen/';
@@ -184,7 +187,7 @@ test.describe('stopping and starting ordering', () => {
                     const order = await owner.page.request.get(
                         dashboard(`/admin/shop/orders/${orderId}`),
                     );
-                    return (await order.json()).payState;
+                    return Paying.parse(await order.json()).payState;
                 },
                 { timeout: ON_SITE_WITHIN_MS },
             )

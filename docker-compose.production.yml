@@ -35,7 +35,6 @@ x-medusa: &medusa
 x-app-environment: &app-environment
     ALTCHA_SECRET: ${ALTCHA_SECRET:?set a random secret of at least 32 characters}
     DASHBOARD_ADDRESS: https://${DASHBOARD_HOST:?set the host name for staff, such as staff.example.org}
-    MEASUREMENTS_FOLDER: /measurements
     REDIS_URL: redis://redis:6379
     RENDER_URL: http://render:4000
     SHOP_MODE: ${SHOP_MODE:?set test or live}
@@ -58,8 +57,6 @@ x-medusa-environment: &medusa-environment
     MEDUSA_DATABASE_URL: postgresql://minomarkt:${POSTGRES_PASSWORD}@minomarkt-database:5432/medusa
     MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?set a random secret of at least 32 characters}
     PERSON_KEY: ${PERSON_KEY:?set the key of the old shop}
-    SENTRY_ORGANIZATION: ${SENTRY_ORG:-}
-    SENTRY_READ_KEY: ${SENTRY_READ_KEY:-}
     SETTINGS_KEY: ${SETTINGS_KEY:?set a random secret of at least 32 characters}
 
 services:
@@ -100,7 +97,6 @@ services:
         environment:
             <<: [*app-environment, *web-environment]
         volumes:
-            - measurements:/measurements
             - photos:/photos
         expose:
             - '3000'
@@ -152,8 +148,6 @@ services:
         environment:
             <<: [*app-environment, *medusa-environment]
             WORKER_MODE: server
-        volumes:
-            - measurements:/measurements
         expose:
             - '9000'
         depends_on:
@@ -184,8 +178,6 @@ services:
         environment:
             <<: [*app-environment, *medusa-environment]
             WORKER_MODE: worker
-        volumes:
-            - measurements:/measurements
         depends_on:
             migrate:
                 condition: service_completed_successfully
@@ -331,7 +323,6 @@ networks:
         name: ${APP_NAME}
 
 volumes:
-    measurements:
     photos:
     postgres_data:
     redis_data:

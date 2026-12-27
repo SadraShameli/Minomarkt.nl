@@ -55,6 +55,12 @@ async function scrollDown(page: Page): Promise<void> {
     });
 }
 
+declare global {
+    interface Window {
+        topsOfPressables?: Map<Element, number[]>;
+    }
+}
+
 const PRESSABLE =
     'main :is(:any-link, button, input, label, select, summary, textarea):not(:is(h1, h2) *)';
 const WATCHED_MS = 2000;
@@ -80,22 +86,22 @@ for (const { address, name } of PUBLIC_PAGES) {
                     }
                 };
                 requestAnimationFrame(look);
-                Object.assign(window, { topsOfPressables: tops });
+                window.topsOfPressables = tops;
             },
             { pressable: PRESSABLE, watched: WATCHED_MS },
         );
         await page.goto(address, { waitUntil: 'commit' });
         await page.waitForTimeout(WATCHED_MS);
         const sliding = await page.evaluate((most) => {
-            const tops: unknown = Reflect.get(window, 'topsOfPressables');
-            return tops instanceof Map
-                ? [...tops].flatMap(([part, places]) =>
+            const tops = window.topsOfPressables;
+            return tops === undefined
+                ? ['nothing was watched']
+                : [...tops].flatMap(([part, places]) =>
                       part.isConnected &&
                       Math.max(...places) - Math.min(...places) > most
                           ? [part.outerHTML.slice(0, 200)]
                           : [],
-                  )
-                : ['nothing was watched'];
+                  );
         }, MOST_MOVEMENT);
         expect(sliding).toEqual([]);
     });
@@ -186,8 +192,8 @@ test('every link inside the shop works', async ({ page, request }) => {
                     .filter(
                         (href) =>
                             href.length > 1 &&
-                            document.getElementById(
-                                decodeURIComponent(href.slice(1)),
+                            document.querySelector(
+                                `#${CSS.escape(decodeURIComponent(href.slice(1)))}`,
                             ) === null,
                     ),
             );

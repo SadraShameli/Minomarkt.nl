@@ -86,7 +86,7 @@ function cardOf(page: Page, { number }: OwnOrder): Locator {
 function linkOf({ address }: OwnOrder, isOld: boolean): string {
     const { pathname, searchParams } = new URL(address, 'http://localhost');
     const key = searchParams.get('key') ?? '';
-    const number = pathname.split('/').filter(Boolean).at(-1) ?? '';
+    const number = pathname.split('/').findLast(Boolean) ?? '';
     return isOld
         ? `/wp-admin/admin-post.php?${new URLSearchParams({ action: 'mino_reorder', key, order_id: number })}`
         : `/account/opnieuw/?${new URLSearchParams({ key, order: number })}`;

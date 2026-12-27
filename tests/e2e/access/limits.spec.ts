@@ -1,12 +1,16 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
+import { TelegramSettings } from '@minomarkt/shared/settings/telegram';
 import { Role } from '@minomarkt/shared/values/people';
 import type { APIRequestContext } from '@playwright/test';
+import { z } from 'zod';
 
 import { AccountPage } from '../account/account-page.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { dashboard, fillPassword, makePerson } from './own-staff.ts';
+
+const StoredTelegram = z.object({ content: TelegramSettings });
 
 const SIGN_IN = dashboard('/auth/user/emailpass');
 const PASSWORD_LINK = dashboard('/auth/user/emailpass/reset-password');
@@ -92,9 +96,11 @@ test('wrong secrets of one caller leave Telegram alone', async ({
     const settings = await ownerPage.request.get(
         '/admin/shop/settings/telegram',
     );
-    const { content } = await settings.json();
+    const { content } = StoredTelegram.parse(await settings.json());
     const [bot] = content.bots;
-    expect(bot, 'the invented shop has a bot').toBeDefined();
+    if (bot === undefined) {
+        throw new Error('The invented shop has no bot.');
+    }
     const address = new URL(
         `/wp-json/mino/v1/telegram/webhook/${bot.id}`,
         readSetting('SITE_ADDRESS'),

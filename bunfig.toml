@@ -897,3 +897,15 @@ files = [
 
 [lint.overrides.rules]
 "shop/ask-before-leaving" = "off"
+
+[[lint.overrides]]
+files = ["tests/e2e/**"]
+
+[lint.overrides.rules]
+"unicorn/prefer-dom-node-text-content" = "off"
+
+[[lint.overrides]]
+files = ["tests/e2e/measuring/pretend-scripts.ts"]
+
+[lint.overrides.rules]
+"unicorn/no-document-cookie" = "off"

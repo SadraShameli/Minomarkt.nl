@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { expect, test } from '../fixtures/shop.ts';
 import {
@@ -17,6 +18,8 @@ import {
 const STAFF = '/admin/shop/staff';
 const ACTION = 'staff.change';
 
+const Answer = z.object({ code: z.string().optional() });
+
 function newPerson() {
     const email = `${randomUUID()}@example.test`;
     return { email, name: 'Verzonnen Nieuweling', role: Role.Staff };
@@ -26,14 +29,14 @@ async function confirm(page: Page, code: string) {
     const response = await page.request.post(dashboard(STAFF), {
         data: { confirmation: code },
     });
-    const answer = await response.json();
-    return { code: answer.code, isDone: response.ok() };
+    const { code: refusal } = Answer.parse(await response.json());
+    return { code: refusal, isDone: response.ok() };
 }
 
 function countOf(email: string): Promise<number> {
     return inDatabase(async (sql) => {
         const rows =
-            await sql`select "id" from "staff_member" where "email" = ${email}`;
+            await sql<unknown[]>`select "id" from "staff_member" where "email" = ${email}`;
         return rows.length;
     });
 }

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { packages } from '@minomarkt/infra/start-data/data/packages';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 
 import { expect, test } from '../content/content-test.ts';
 import type { ContentAdmin } from '../pages/content.ts';
@@ -12,6 +13,13 @@ import {
     packagePage,
     shopIdOf,
 } from './shop-data.ts';
+
+const StoredPage = z.object({
+    googleText: z.unknown().optional(),
+    photoOfPackage: z.unknown().optional(),
+    text: z.unknown().optional(),
+    title: z.unknown().optional(),
+});
 
 const PACKAGES_PAGE = '/globals/packages-page';
 const USUAL_TITLE = 'Pakketten en maaltijddeals';
@@ -147,7 +155,9 @@ test('the packages page shows the four fields of the owner', async ({
 }) => {
     test.slow();
     const answer = await content.ask('GET', `${PACKAGES_PAGE}?depth=0`);
-    const { googleText, photoOfPackage, text, title } = await answer.json();
+    const { googleText, photoOfPackage, text, title } = StoredPage.parse(
+        await answer.json(),
+    );
     const mark = randomUUID().slice(0, 8);
     const save = async (fields: Record<string, unknown>): Promise<void> => {
         const saved = await content.ask('POST', PACKAGES_PAGE, {

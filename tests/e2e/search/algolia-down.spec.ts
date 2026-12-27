@@ -52,11 +52,9 @@ test('when both fail it is said, and the page goes on', async ({ page }) => {
     const field = new SearchField(page);
     await field.openInHeader();
     await page.route('**/*', async (route) => {
-        if ('next-action' in route.request().headers()) {
-            await route.abort('failed');
-        } else {
-            await route.fallback();
-        }
+        await ('next-action' in route.request().headers()
+            ? route.abort('failed')
+            : route.fallback());
     });
     await field.input.fill('kompas');
     await expect(field.spoken).toHaveText(FAILED);

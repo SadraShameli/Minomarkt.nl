@@ -1,6 +1,7 @@
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 import { generateSync } from 'otplib';
+import { z } from 'zod';
 
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -23,6 +24,10 @@ const MENU = 'aside nav a';
 const NO_MENU_ON_PHONE = 'A phone keeps the menu behind a button.';
 
 test.describe.configure({ timeout: 180_000 });
+
+const Factors = z.object({
+    mfa_factors: z.array(z.object({ id: z.string() })),
+});
 
 async function setUpSecondStep(page: Page) {
     await page.getByRole('button', { name: 'Inschakelen' }).click();
@@ -74,7 +79,7 @@ test('a second step that is on stays on', async ({ newVisitor, request }) => {
     const page = await newVisitor();
     await signInByCall(page, await makePerson(request, Role.Staff));
     const answer = await page.request.get(dashboard('/auth/mfa/factors'));
-    const { mfa_factors: factors } = await answer.json();
+    const { mfa_factors: factors } = Factors.parse(await answer.json());
     for (const { id } of factors) {
         const refused = await page.request.delete(
             dashboard(`/auth/mfa/factors/${id}`),

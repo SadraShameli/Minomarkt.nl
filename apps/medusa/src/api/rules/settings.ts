@@ -163,33 +163,5 @@ export const settings: PartRules = {
             method: Method.Post,
             role: Access.Owner,
         },
-        {
-            address: '/admin/shop/speed',
-            method: Method.Get,
-            role: Access.Owner,
-        },
-        {
-            action: StaffAction.SpeedMeasure,
-            address: '/admin/shop/speed/start',
-            method: Method.Post,
-            role: Access.Owner,
-        },
-        {
-            action: StaffAction.SpeedMeasure,
-            address: '/admin/shop/speed/stop',
-            method: Method.Post,
-            role: Access.Owner,
-        },
-        {
-            action: StaffAction.SpeedMeasure,
-            address: '/admin/shop/speed/:id',
-            method: Method.Delete,
-            role: Access.Owner,
-        },
-        {
-            address: '/admin/shop/speed/:id/file',
-            method: Method.Get,
-            role: Access.Owner,
-        },
     ],
 };

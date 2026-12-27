@@ -1,3 +1,5 @@
+import { buffer } from 'node:stream/consumers';
+
 import { ReportBlockKind, ReportView } from '@minomarkt/shared/shapes/report';
 import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import type { Page } from '@playwright/test';
@@ -77,12 +79,9 @@ export async function downloadText(
     const waiting = page.waitForEvent('download');
     await page.getByRole('button', { exact: true, name: button }).click();
     const file = await waiting;
-    const chunks: Buffer[] = [];
-    for await (const chunk of await file.createReadStream()) {
-        chunks.push(Buffer.from(chunk));
-    }
+    const content = await buffer(await file.createReadStream());
     return {
         name: file.suggestedFilename(),
-        text: Buffer.concat(chunks).toString('latin1'),
+        text: content.toString('latin1'),
     };
 }

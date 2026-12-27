@@ -69,13 +69,13 @@ function readStoredNewsletter() {
     return inDatabase(async (sql) => {
         const { Newsletter } = SettingGroup;
         const [setting] =
-            await sql`select "content", "encrypted_keys" from "setting" where "group" = ${Newsletter}`;
+            await sql<unknown[]>`select "content", "encrypted_keys" from "setting" where "group" = ${Newsletter}`;
         const versions =
-            await sql`select "id" from "setting_version" where "group" = ${Newsletter}`;
+            await sql<unknown[]>`select "id" from "setting_version" where "group" = ${Newsletter}`;
         return {
             setting:
                 setting === undefined ? null : StoredSetting.parse(setting),
-            versions: z.array(Version).parse([...versions]),
+            versions: z.array(Version).parse(versions),
         };
     });
 }
