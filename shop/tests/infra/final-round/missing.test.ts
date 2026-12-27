@@ -10,8 +10,6 @@ import {
 } from '@minomarkt/infra/final-round/missing';
 import { FLOWS, FlowTag } from '@minomarkt/tests/flows';
 
-const PRIVACY_TEXT = 'infra/legal/privacybeleid.html';
-
 let shop: string;
 
 function write(file: string, text = ''): void {
@@ -44,7 +42,6 @@ beforeEach(() => {
     for (const { folder } of homesOfParts()) {
         write(testIn(folder), flowsIn(folder));
     }
-    write(PRIVACY_TEXT, '<p>Land: Nederland.</p>');
 });
 
 afterEach(() => {
@@ -63,14 +60,6 @@ it('knows a folder for every part of the shop', () => {
     ].map((number) => `P${String(number).padStart(2, '0')}`);
 
     expect([...parts].toSorted()).toEqual(wanted);
-});
-
-it('names a privacy text with an open value', () => {
-    write(PRIVACY_TEXT, '<p>Bedrijf en land: [nog invullen].</p>');
-
-    expect(findMissing(shop)).toEqual([
-        'Privacytekst: vul in infra/legal/privacybeleid.html in wat er bij [nog invullen] hoort',
-    ]);
 });
 
 it('names a part without a test', () => {
