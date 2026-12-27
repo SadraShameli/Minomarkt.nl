@@ -522,15 +522,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_form_request_event_deleted_at\" ON \"form_request_event\" (\"deleted_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_form_request_event_request_id_time",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_form_request_event_request_id_time\" ON \"form_request_event\" (\"request_id\", \"time\") WHERE deleted_at IS NULL"
-        },
-        {
           "keyName": "form_request_event_pkey",
           "columnNames": [
             "id"

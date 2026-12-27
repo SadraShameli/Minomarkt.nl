@@ -27,9 +27,6 @@ export const Message = model
     .indexes([
         { on: ['state', 'due_at'] },
         { on: ['subject'] },
-        { on: ['person'] },
-        { on: ['receiver'] },
-        { on: ['service_number'] },
         {
             name: 'IDX_message_stock_below',
             on: ['key'],
@@ -41,9 +38,18 @@ export const Message = model
             on: ['sent_at'],
             where: "state = 'sent' AND values IS NOT NULL",
         },
+        { on: ['person'], where: 'person IS NOT NULL' },
+        { on: ['receiver'], where: 'receiver IS NOT NULL' },
+        { on: ['service_number'], where: 'service_number IS NOT NULL' },
+        { on: ['created_at'] },
         {
-            name: 'IDX_message_sms_to_follow',
-            on: ['sent_at'],
-            where: "channel = 'sms' AND state = 'sent' AND result IS NULL",
+            name: 'IDX_message_last_sent',
+            on: ['channel', 'sent_at'],
+            where: "state = 'sent'",
+        },
+        {
+            name: 'IDX_message_last_error',
+            on: ['channel', 'updated_at'],
+            where: 'last_error IS NOT NULL',
         },
     ]);

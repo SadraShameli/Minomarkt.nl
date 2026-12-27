@@ -12,8 +12,4 @@ export const DishTerm = model
         reported_address: model.text().nullable(),
         old_id: model.text().nullable(),
     })
-    .indexes([
-        { on: ['kind', 'address'], unique: true },
-        { on: ['kind', 'position'] },
-        { on: ['old_id'], where: 'old_id IS NOT NULL' },
-    ]);
+    .indexes([{ on: ['kind', 'address'], unique: true }]);

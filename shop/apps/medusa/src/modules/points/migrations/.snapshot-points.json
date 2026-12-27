@@ -358,15 +358,6 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_points_entry_expires_at\" ON \"points_entry\" (\"expires_at\") WHERE expires_at IS NOT NULL AND deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_points_entry_kind_created_at",
-          "columnNames": [],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_points_entry_kind_created_at\" ON \"points_entry\" (\"kind\", \"created_at\") WHERE deleted_at IS NULL"
-        },
-        {
           "keyName": "points_entry_pkey",
           "columnNames": [
             "id"

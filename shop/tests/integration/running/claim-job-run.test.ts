@@ -46,3 +46,33 @@ describe('the turn of a daily job', () => {
         expect(ids.filter((id) => id !== null)).toHaveLength(1);
     });
 });
+
+describe('the last turns of every job', () => {
+    it('are the newest good and the newest failed one', async () => {
+        const turns = [
+            ['first', 'old good', 30, true],
+            ['first', 'new good', 20, true],
+            ['first', 'failed', 10, false],
+            ['second', 'only good', 5, true],
+        ] as const;
+        await system.createJobRuns(
+            turns.map(([job, turn, minutes, complete]) => ({
+                complete,
+                job: `last-${job}`,
+                started_at: subMinutes(new Date(), minutes),
+                turn,
+            })),
+        );
+        const runs = await system.lastJobRuns();
+        expect(
+            runs
+                .filter(({ job }) => job.startsWith('last-'))
+                .map(({ job, turn }) => [job, turn])
+                .toSorted(),
+        ).toEqual([
+            ['last-first', 'failed'],
+            ['last-first', 'new good'],
+            ['last-second', 'only good'],
+        ]);
+    });
+});
