@@ -257,12 +257,13 @@ describe('/printer', () => {
                             paper: PaperLayout.Thermal,
                         },
                     ],
+                    waiting: 140,
                 },
                 1,
             ),
         );
         expect(text).toContain('Keuken · laatst gezien 9 jan 2027 17:00');
-        expect(text).toContain('Bonnen · 1 open');
+        expect(text).toContain('Bonnen · 140 open');
         expect(text).toContain('Bestelling niet te lezen');
         expect(text.match(/\[🖨️ #1042\]/g)).toHaveLength(1);
     });

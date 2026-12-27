@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { ORDERS_MODULE } from '../../../apps/medusa/src/modules/orders/index.ts';
 import type { OrdersService } from '../../../apps/medusa/src/modules/orders/service.ts';
+import { isActive } from '../../../apps/medusa/src/modules/printing/job-machine.ts';
+import { ACTIVE_ON_BOARD } from '../../../apps/medusa/src/modules/printing/service.ts';
 import { catchUpPrinting } from '../../../apps/medusa/src/workflows/printing/print-receipt.ts';
 import { PrintBoard } from '../../../apps/medusa/src/workflows/printing/read/board-shape.ts';
 import { readPrinting } from '../../../apps/medusa/src/workflows/printing/read/printing.ts';
@@ -90,6 +92,21 @@ describe('the board', () => {
         expect(board.stations).toMatchObject([
             { id: stationId, lastSeenAt: null },
         ]);
+    });
+
+    it('reads the newest hundred that wait, and counts them all', async () => {
+        const printing = printingOf(shop);
+        const { id: stationId } = await addStation(printing);
+        const before = await printing.listJobsForBoard();
+        const made = 105;
+        await Promise.all(
+            Array.from({ length: made }, () =>
+                printing.makeJob(inventJob(stationId)),
+            ),
+        );
+        const board = await printing.listJobsForBoard();
+        expect(board.waiting).toBe(before.waiting + made);
+        expect(board.jobs.filter(isActive)).toHaveLength(ACTIVE_ON_BOARD);
     });
 
     it('gives only the jobs of one order when that is asked', async () => {

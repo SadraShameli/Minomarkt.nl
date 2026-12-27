@@ -72,5 +72,7 @@ export const PrintBoard = z.object({
     settings: PrintingSettings,
     stations: z.array(PrintStationView),
     jobs: z.array(PrintJobView),
+    waiting: z.int().nonnegative(),
+    attention: z.int().nonnegative(),
 });
 export type PrintBoard = z.infer<typeof PrintBoard>;

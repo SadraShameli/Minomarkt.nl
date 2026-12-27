@@ -54,11 +54,14 @@ function jobLine(job: PrintJobView): Line {
 }
 
 export function printerScreen(
-    { jobs, stations }: Pick<PrintBoard, 'jobs' | 'stations'>,
+    {
+        jobs,
+        stations,
+        waiting,
+    }: Pick<PrintBoard, 'jobs' | 'stations' | 'waiting'>,
     wanted: number,
 ): Screen {
     const { items, page, total } = pageOf(jobs, wanted);
-    const waiting = jobs.filter(isActive).length;
     const numbers = new Set(items.flatMap(({ order }) => order?.number ?? []));
     return {
         back: [

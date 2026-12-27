@@ -29,6 +29,7 @@ import {
     JOB_MESSAGES,
     type JobEvent,
     type JobStep,
+    NEEDS_ATTENTION,
 } from './job-machine.ts';
 import { PrintJob } from './models/print-job';
 import { PrintJobEvent } from './models/print-job-event';
@@ -75,7 +76,14 @@ export type ChangedJob =
     | { readonly job: Job; readonly refusal: null }
     | { readonly refusal: PrintRefusal };
 
+export const ACTIVE_ON_BOARD = 100;
 export const FINISHED_ON_BOARD = 100;
+
+export interface JobsForBoard {
+    readonly attention: number;
+    readonly jobs: readonly JobRow[];
+    readonly waiting: number;
+}
 
 const FOR_CHANGE = {
     options: { lockMode: LockMode.PESSIMISTIC_WRITE },
@@ -222,11 +230,20 @@ export class PrintingService extends MedusaService({
         }
     }
 
-    async listJobsForBoard(): Promise<JobRow[]> {
-        const [active, finished] = await Promise.all([
-            this.listPrintJobs(
+    async listJobsForBoard(): Promise<JobsForBoard> {
+        const newestFirst = { created_at: 'DESC', id: 'DESC' } as const;
+        const [[active, waiting], [, attention], finished] = await Promise.all([
+            this.listAndCountPrintJobs(
                 { state: { $nin: [...DONE_STATES] } },
-                { order: OLDEST_FIRST, relations: ['events'] },
+                {
+                    order: newestFirst,
+                    relations: ['events'],
+                    take: ACTIVE_ON_BOARD,
+                },
+            ),
+            this.listAndCountPrintJobs(
+                { state: [...NEEDS_ATTENTION] },
+                { select: ['id'], take: 1 },
             ),
             this.listPrintJobs(
                 { state: [...DONE_STATES] },
@@ -237,7 +254,7 @@ export class PrintingService extends MedusaService({
                 },
             ),
         ]);
-        return [...active, ...finished];
+        return { attention, jobs: [...active, ...finished], waiting };
     }
 
     async addStation({

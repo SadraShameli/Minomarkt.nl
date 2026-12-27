@@ -66,6 +66,8 @@ export function inventBoard(changes: Partial<PrintBoard> = {}): PrintBoard {
             },
         ],
         jobs: [inventJob()],
+        waiting: 1,
+        attention: 0,
         ...changes,
     };
 }

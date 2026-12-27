@@ -18,7 +18,14 @@ import type {
     Booking,
     PickupService,
 } from '../../../modules/pickup/service.ts';
-import type { JobRow } from '../../../modules/printing/service.ts';
+import {
+    isActive,
+    NEEDS_ATTENTION,
+} from '../../../modules/printing/job-machine.ts';
+import type {
+    JobRow,
+    JobsForBoard,
+} from '../../../modules/printing/service.ts';
 import { STAFF_MODULE } from '../../../modules/staff/index.ts';
 import type { StaffService } from '../../../modules/staff/service.ts';
 import { readSettings } from '../../../modules/system/settings/read.ts';
@@ -168,27 +175,40 @@ async function readPeople(
     return new Map(members.map(({ id, name }) => [id, { id, name }]));
 }
 
+async function readJobsOfOrder(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<JobsForBoard> {
+    const jobs = await printingOf(scope).listPrintJobs(
+        { order_id: orderId },
+        {
+            order: { created_at: 'DESC', id: 'DESC' },
+            relations: ['events'],
+        },
+    );
+    return {
+        attention: jobs.filter(({ state }) => NEEDS_ATTENTION.includes(state))
+            .length,
+        jobs,
+        waiting: jobs.filter(isActive).length,
+    };
+}
+
 export async function readPrinting(
     scope: MedusaContainer,
     orderId: string | null = null,
     state: JobState | null = null,
 ): Promise<PrintBoard> {
     const printing = printingOf(scope);
-    const [stations, settings, { vat }, all] = await Promise.all([
+    const [stations, settings, { vat }, found] = await Promise.all([
         printing.listPrintStations({ on: true }, { order: { name: 'ASC' } }),
         readSettings(SettingGroup.Printing),
         readSettings(SettingGroup.Company),
         orderId === null
             ? printing.listJobsForBoard()
-            : printing.listPrintJobs(
-                  { order_id: orderId },
-                  {
-                      order: { created_at: 'DESC', id: 'DESC' },
-                      relations: ['events'],
-                  },
-              ),
+            : readJobsOfOrder(scope, orderId),
     ]);
-    const jobs = all.filter((job) => state === null || job.state === state);
+    const jobs = found.jobs.filter((job) => state === null || job.state === state);
     const [orders, people, papers] = await Promise.all([
         readOrders(scope, [...new Set(jobs.map(({ order_id }) => order_id))]),
         readPeople(scope, jobs),
@@ -232,5 +252,7 @@ export async function readPrinting(
             message: station.message ?? '',
         })),
         jobs: jobs.map(toView),
+        waiting: found.waiting,
+        attention: found.attention,
     };
 }
