@@ -1,7 +1,6 @@
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { addMinutes } from '@minomarkt/shared/dates';
 import {
-    AmountRowKind,
     OrderState,
     PaymentOutcome,
     type PayMethod,
@@ -29,6 +28,7 @@ import {
 } from '~/workflows/place/read-order-money';
 import type { LineRow } from '~/workflows/place/save-line-amounts';
 import {
+    openReversals,
     standingRows,
     type StoredRow,
 } from '~/workflows/place/write-amount-rows';
@@ -124,14 +124,7 @@ export function moneyForStaff(
         chargebacks: rows.chargebacks,
     };
     const money = addUpMoney(facts);
-    const lastSale = standing.findLastIndex(
-        ({ kind }) => kind === AmountRowKind.Sale,
-    );
-    const reversedCents = -netOf(
-        standing
-            .slice(lastSale + 1)
-            .filter(({ kind }) => kind === AmountRowKind.Reversed),
-    );
+    const reversedCents = -netOf(openReversals(standing));
     const owedAfterAll =
         state === OrderState.NotPickedUp && reversedCents > 0
             ? money.openCents + reversedCents

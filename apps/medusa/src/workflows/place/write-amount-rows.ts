@@ -281,17 +281,34 @@ export const writeAmountRows = createStep(
     },
 );
 
+type BookedRow =
+    | Pick<LedgerRow, 'kind' | 'sourceId'>
+    | Pick<StoredRow, 'kind' | 'source_id'>;
+
+export function openReversals<Row extends BookedRow>(
+    standingOldestFirst: readonly Row[],
+): Row[] {
+    const sourceOf = (row: BookedRow): string =>
+        'sourceId' in row ? row.sourceId : row.source_id;
+    const isCorrection = (row: Row): boolean =>
+        standingOldestFirst.some(
+            (other) =>
+                (other.kind === AmountRowKind.Sale) !==
+                    (row.kind === AmountRowKind.Sale) &&
+                sourceOf(other) === sourceOf(row),
+        );
+    const lastSale = standingOldestFirst.findLastIndex(
+        (row) => row.kind === AmountRowKind.Sale && !isCorrection(row),
+    );
+    return standingOldestFirst
+        .slice(lastSale + 1)
+        .filter(
+            (row) => row.kind === AmountRowKind.Reversed && !isCorrection(row),
+        );
+}
+
 export function rowsToSellAgain(
     ledgerOldestFirst: readonly LedgerRow[],
 ): RateAmounts[] {
-    let reversed: LedgerRow[] = [];
-    for (const row of ledgerOldestFirst) {
-        if (row.kind === AmountRowKind.Reversed) {
-            reversed.push(row);
-        }
-        if (row.kind === AmountRowKind.Sale) {
-            reversed = [];
-        }
-    }
-    return oppositeRows(reversed);
+    return oppositeRows(openReversals(ledgerOldestFirst));
 }
