@@ -109,7 +109,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | Limits | `too_many_items`, `too_many_of_dish`, `too_heavy`, `too_many_attempts` |
 | Coupons and points | `coupon_unknown`, `coupon_expired`, `coupon_minimum`, `coupon_maximum`, `coupon_used`, `coupon_stands_alone`, `coupon_not_for_these`, `coupon_not_for_all`, `coupon_not_on_offer`, `coupon_email`, `coupon_already_added`, `points_too_few`, `points_minimum`, `points_maximum` |
 | Payment | `payment_not_possible`, `payment_unanswered`, `refund_too_much`, `refund_waiting`, `refund_refused` |
-| Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `confirmation_expired`, `already_done`, `not_possible_now`, `changed_meanwhile`, `still_used`, `condition_circle` |
+| Staff | `not_allowed`, `needs_confirmation`, `confirmation_used`, `confirmation_expired`, `already_done`, `not_possible_now`, `changed_meanwhile`, `stock_changed`, `still_used`, `condition_circle` |
 | Account | `link_used`, `link_expired`, `link_unknown`, `sign_in_failed`, `wrong_password`, `password_too_short`, `address_in_use`, `google_in_use`, `google_unconfirmed`, `second_step_needed`, `mail_limit`, `message_off` |
 | Address | `postcode_invalid`, `postcode_unknown`, `postcode_unavailable` |
 | General | `not_found`, `busy` |
@@ -124,6 +124,7 @@ A problem is `{ code, values }`. In a workflow it is thrown as a `MedusaError` w
 | `confirmation_expired` | Nothing more. The question is older than 5 minutes, or a newer one replaced it |
 | `ordering_off` | When ordering opens again, when that is known |
 | `already_done`, `not_possible_now`, `changed_meanwhile` | The state of now, person and time of the change. `changed_meanwhile` also has `start`: the new pickup time when an order was moved meanwhile, otherwise empty |
+| `stock_changed` | Name of the dish or choice, and its number of now; empty when it is not counted any more. Nothing was saved |
 | `still_used` | Id and name of everything that still uses it, such as the packages with a dish, or the dishes with a choice group |
 | `condition_circle` | Id and name of the choice groups that wait for each other |
 | `coupon_expired` | `before` the start or `after` the end |

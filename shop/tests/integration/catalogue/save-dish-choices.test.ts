@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { readDishChoices } from '../../../apps/medusa/src/workflows/catalogue/read/read-dish-choices.ts';
 import { saveDishChoices } from '../../../apps/medusa/src/workflows/catalogue/save-dish-choices.ts';
 import type { DishChoicesInput } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
+import { readVariantStock } from '../../../apps/medusa/src/workflows/catalogue/variant-stock.ts';
 import { readDishContent } from '../../../apps/medusa/src/workflows/catalogue/write-version.ts';
 import { readCatalogue } from '../../../apps/medusa/src/workflows/menu/read-catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';
@@ -157,6 +158,31 @@ describe('the choices of one dish', () => {
             priceCents: 95,
             stock: 0,
         });
+    });
+
+    it('refuse a stock number after a sale that nobody saw', async () => {
+        await save(dishId, [own(firstId, { stock: 10 })]);
+        const [choice] = await choicesOf(shop.scope).listDishChoices({
+            choice_id: firstId,
+            product_id: dishId,
+        });
+        const variantId = choice?.variant_id ?? '';
+        const place = (
+            await readVariantStock(shop.scope, [variantId])
+        ).get(variantId);
+        await shop.scope
+            .resolve(Modules.INVENTORY)
+            .adjustInventory(place?.itemId ?? '', place?.locationId ?? '', -2);
+        const problem = await problemOf(
+            save(dishId, [own(firstId, { seen_stock: 10, stock: 15 })]),
+        );
+        expect(problem).toMatchObject({
+            code: ProblemCode.StockChanged,
+            values: { now: 8 },
+        });
+        expect((await ownOf(dishId, firstId))?.stock).toBe(8);
+        await save(dishId, [own(firstId, { seen_stock: 8, stock: 15 })]);
+        expect((await ownOf(dishId, firstId))?.stock).toBe(15);
     });
 
     it('follow the order of the groups', async () => {

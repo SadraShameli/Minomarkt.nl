@@ -32,6 +32,7 @@ describe('what the form of a choice group sends', () => {
             group,
         );
         expect(choices[0]).toHaveProperty('stock', 7);
+        expect(choices[0]).toHaveProperty('seen_stock', null);
         expect(choices[1]).not.toHaveProperty('stock');
     });
 

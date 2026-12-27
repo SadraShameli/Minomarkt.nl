@@ -95,9 +95,10 @@ export function toInput(
         ...values,
         choices: choices.map(({ held, key, stock, ...choice }) => {
             const old = seen?.choices.find(({ id }) => id === choice.id);
-            return stock === (old?.stock ?? null)
+            const seenStock = old?.stock ?? null;
+            return stock === seenStock
                 ? choice
-                : { ...choice, stock };
+                : { ...choice, seen_stock: seenStock, stock };
         }),
         maximum: values.kind === ChoiceKind.Single ? 1 : maximum,
     };

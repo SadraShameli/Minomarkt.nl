@@ -21,7 +21,11 @@ import { readLastVersionId } from '../../../apps/medusa/src/workflows/catalogue/
 import { saveDish } from '../../../apps/medusa/src/workflows/catalogue/save-dish.ts';
 import { savePackage } from '../../../apps/medusa/src/workflows/catalogue/save-package.ts';
 import type { DishChange } from '../../../apps/medusa/src/workflows/catalogue/schemas.ts';
-import { setDishStock } from '../../../apps/medusa/src/workflows/catalogue/set-dish-stock.ts';
+import { readDishVariantId } from '../../../apps/medusa/src/workflows/catalogue/dish-variant.ts';
+import {
+    readDishStock,
+    setDishStock,
+} from '../../../apps/medusa/src/workflows/catalogue/set-dish-stock.ts';
 import { type StartedShop, startShop } from '../start.ts';
 import { actOf, dishesOf, makeCategory, makeOwner } from './catalogue.ts';
 
@@ -76,6 +80,12 @@ async function setStock(
             productId,
             stock: {
                 number,
+                seen_number: (
+                    await readDishStock(
+                        shop.scope,
+                        await readDishVariantId(shop.scope, productId),
+                    )
+                ).number,
                 version: await readLastVersionId(shop.scope, productId),
             },
         },

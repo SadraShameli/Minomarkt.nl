@@ -98,6 +98,7 @@ const problems: {
     [ProblemCode.AlreadyDone]: nothing,
     [ProblemCode.NotPossibleNow]: nothing,
     [ProblemCode.ChangedMeanwhile]: { ...nothing, start: AT },
+    [ProblemCode.StockChanged]: { name: 'Soep', now: 7 },
     [ProblemCode.StillUsed]: { by: [named] },
     [ProblemCode.ConditionCircle]: { groups: [named] },
     [ProblemCode.LinkUsed]: {},

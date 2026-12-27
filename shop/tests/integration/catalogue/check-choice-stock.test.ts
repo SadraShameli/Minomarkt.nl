@@ -25,6 +25,7 @@ import { SYSTEM_MODULE } from '../../../apps/medusa/src/modules/system/index.ts'
 import type { SystemService } from '../../../apps/medusa/src/modules/system/service.ts';
 import { checkChoiceStock } from '../../../apps/medusa/src/workflows/catalogue/check-choice-stock.ts';
 import {
+    countedStock,
     readVariantStock,
     type StockWish,
     writeVariantStock,
@@ -57,8 +58,10 @@ async function stockNow(): Promise<number[]> {
 }
 
 async function setChoiceNumber(stock: number | null): Promise<void> {
+    const stored = await readVariantStock(shop.scope, [variantId]);
+    const seen = countedStock(stored.get(variantId));
     await setNumber(shop.scope).run({
-        input: { wishes: [{ name: 'Saus', stock, variantId }] },
+        input: { wishes: [{ name: 'Saus', seen, stock, variantId }] },
     });
 }
 

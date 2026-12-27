@@ -78,6 +78,10 @@ export const PROBLEM_TEXTS: ProblemTexts = {
         start === null
             ? `Dit is intussen veranderd.${whoAndWhen(now)}`
             : `De afhaaltijd is al veranderd naar ${timeOf(parseISO(start))}.`,
+    [ProblemCode.StockChanged]: ({ name, now }) =>
+        now === null
+            ? `De voorraad van ${name} wordt intussen niet meer geteld.`
+            : `Intussen is de voorraad van ${name} ${now}.`,
     [ProblemCode.StillUsed]: ({ by }) =>
         `Dit wordt nog gebruikt door ${namesOf(by)}.`,
     [ProblemCode.ConditionCircle]: ({ groups }) =>

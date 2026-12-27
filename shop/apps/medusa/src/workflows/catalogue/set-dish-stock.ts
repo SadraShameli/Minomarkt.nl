@@ -52,6 +52,7 @@ export const DishStockBody = z.strictObject({
         .nullable()
         .optional(),
     one_per_order: z.boolean().optional(),
+    seen_number: z.int().nullable().optional(),
     version: ReadVersion,
 });
 export type DishStockBody = z.infer<typeof DishStockBody>;
@@ -88,7 +89,13 @@ const planDishStock = createStep(
         { actor, productId, stock }: SetDishStockInput,
         { container },
     ) => {
-        const { allow_backorder, low_stock_at, number, one_per_order } = stock;
+        const {
+            allow_backorder,
+            low_stock_at,
+            number,
+            one_per_order,
+            seen_number = null,
+        } = stock;
         await requireSubject(container, productId, VersionSubject.Dish);
         await requireSameVersion(container, productId, stock.version);
         const before = await readDishContent(container, productId);
@@ -111,11 +118,21 @@ const planDishStock = createStep(
             ),
         );
         return new StepResponse({
-            name: before.title,
             newNumber: number === undefined ? known.number : number,
             oldNumber: known.number,
             plan,
             variantId,
+            wishes:
+                number === undefined
+                    ? []
+                    : [
+                          {
+                              name: before.title,
+                              seen: seen_number,
+                              stock: number,
+                              variantId,
+                          },
+                      ],
         });
     },
 );
@@ -144,17 +161,7 @@ export const setDishStock = createWorkflow(
             ensureDishDetails({ productId: input.productId });
             const planned = planDishStock(input);
             writeDish(planned.plan);
-            writeVariantStock(
-                transform({ planned }, ({ planned: { name, ...data } }) => ({
-                    wishes: [
-                        {
-                            name,
-                            stock: data.newNumber,
-                            variantId: data.variantId,
-                        },
-                    ],
-                })),
-            );
+            writeVariantStock({ wishes: planned.wishes });
             const saved = readSavedStock({
                 plan: planned.plan,
                 variantId: planned.variantId,

@@ -12,8 +12,11 @@ import { STAFF_MODULE } from '../../../apps/medusa/src/modules/staff/index.ts';
 import type { StaffService } from '../../../apps/medusa/src/modules/staff/service.ts';
 import { readLastVersionId } from '../../../apps/medusa/src/workflows/catalogue/read-version.ts';
 import { saveDish } from '../../../apps/medusa/src/workflows/catalogue/save-dish.ts';
+import { readDishVariantId } from '../../../apps/medusa/src/workflows/catalogue/dish-variant.ts';
 import {
+    type DishStock,
     type DishStockBody,
+    readDishStock,
     type SavedDishStock,
     setDishStock,
 } from '../../../apps/medusa/src/workflows/catalogue/set-dish-stock.ts';
@@ -38,13 +41,25 @@ let owner: StaffPerson;
 let staff: Actor;
 let categoryId: string;
 
+async function numberOf(productId: string): Promise<DishStock> {
+    return readDishStock(
+        shop.scope,
+        await readDishVariantId(shop.scope, productId),
+    );
+}
+
 async function setStock(
     productId: string,
     stock: Omit<DishStockBody, 'version'>,
 ): Promise<SavedDishStock> {
     const version = await readLastVersionId(shop.scope, productId);
+    const { number: seen_number } = await numberOf(productId);
     const { result } = await setDishStock(shop.scope).run({
-        input: { ...actOf(owner), productId, stock: { ...stock, version } },
+        input: {
+            ...actOf(owner),
+            productId,
+            stock: { seen_number, ...stock, version },
+        },
     });
     return result;
 }
@@ -199,6 +214,76 @@ describe('a preorder', () => {
         expect(await setStock(id, { number: 9 })).toMatchObject({
             isPreorderWithoutStock: false,
         });
+    });
+});
+
+describe('a number that was typed while dishes were sold', () => {
+    it('is refused with the number of now, and counts after a look', async () => {
+        const id = await newDish();
+        await setStock(id, { number: 10 });
+        await bringToReady(await order(id));
+        const now = 10 - PIECES;
+        const problem = await problemOf(
+            setStock(id, { number: 15, seen_number: 10 }),
+        );
+        expect(problem).toEqual({
+            code: ProblemCode.StockChanged,
+            values: { name: 'Soep', now },
+        });
+        expect(await numberOf(id)).toMatchObject({ number: now });
+        expect(
+            await setStock(id, { number: 15, seen_number: now }),
+        ).toMatchObject({ number: 15 });
+    });
+
+    it('counts at once while the order is only held', async () => {
+        const id = await newDish();
+        await setStock(id, { number: 10 });
+        await order(id);
+        expect(
+            await setStock(id, { number: 15, seen_number: 10 }),
+        ).toMatchObject({ free: 15 - PIECES, held: PIECES, number: 15 });
+    });
+
+    it('is refused when someone else typed one first', async () => {
+        const id = await newDish();
+        await setStock(id, { number: 10 });
+        await setStock(id, { number: 4 });
+        expect(
+            await problemOf(setStock(id, { number: 12, seen_number: 10 })),
+        ).toMatchObject({ values: { now: 4 } });
+        await setStock(id, { number: null });
+        expect(
+            await problemOf(setStock(id, { number: 12, seen_number: 4 })),
+        ).toMatchObject({ values: { now: null } });
+    });
+
+    it('is left alone when only a limit changes', async () => {
+        const id = await newDish();
+        await setStock(id, { number: 10 });
+        await bringToReady(await order(id));
+        await setStock(id, { low_stock_at: 3, seen_number: 10 });
+        expect(await numberOf(id)).toMatchObject({ number: 10 - PIECES });
+    });
+
+    it('keeps what was sold when the save is undone', async () => {
+        const id = await newDish();
+        await setStock(id, { number: 10 });
+        const orderId = await order(id);
+        const { transaction } = await setDishStock(shop.scope).run({
+            input: {
+                ...actOf(owner),
+                productId: id,
+                stock: {
+                    number: 15,
+                    seen_number: 10,
+                    version: await readLastVersionId(shop.scope, id),
+                },
+            },
+        });
+        await bringToReady(orderId);
+        await setDishStock(shop.scope).cancel({ transaction });
+        expect(await numberOf(id)).toMatchObject({ number: 10 - PIECES });
     });
 });
 

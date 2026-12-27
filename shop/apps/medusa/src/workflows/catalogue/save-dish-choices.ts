@@ -95,8 +95,9 @@ export const saveDishChoices = createWorkflow(
             writeVariantStock(
                 transform({ plan, rows }, (data) => ({
                     wishes: data.plan.stock.map(
-                        ({ choiceId, name, stock }) => ({
+                        ({ choiceId, name, seen, stock }) => ({
                             name,
+                            seen,
                             stock,
                             variantId:
                                 data.rows.choices.find(

@@ -62,6 +62,7 @@ export const ProblemCode = {
     AlreadyDone: 'already_done',
     NotPossibleNow: 'not_possible_now',
     ChangedMeanwhile: 'changed_meanwhile',
+    StockChanged: 'stock_changed',
     StillUsed: 'still_used',
     ConditionCircle: 'condition_circle',
     LinkUsed: 'link_used',
@@ -246,6 +247,10 @@ export const ShopProblem = z.discriminatedUnion('code', [
     problem(ProblemCode.ChangedMeanwhile, {
         ...stateOfNow,
         start: Moment.nullable(),
+    }),
+    problem(ProblemCode.StockChanged, {
+        name: z.string(),
+        now: z.int().nullable(),
     }),
     problem(ProblemCode.StillUsed, { by: z.array(Named).min(1) }),
     problem(ProblemCode.ConditionCircle, { groups: z.array(Named).min(1) }),

@@ -15,6 +15,8 @@ import {
     ImportFault,
     type NameBooks,
     PHOTOS_FIELD,
+    SEEN_STOCK_TITLE,
+    STOCK_FIELD,
     TERMS_FIELD,
     titleOfField,
 } from './dish-columns.ts';
@@ -39,6 +41,11 @@ import {
 const LARGEST_FILE = 2 * 1024 * 1024;
 const MOST_ROWS = 1000;
 const ROWS_BEFORE_FIRST = 2;
+
+function stockMovedOn(inFile: string, now: string): string {
+    const nameOf = (stock: string): string => stock || 'onbeperkt';
+    return `De voorraad was ${nameOf(inFile)} toen dit bestand werd gemaakt en is nu ${nameOf(now)}. Kijk of het nieuwe aantal nog klopt.`;
+}
 
 const STARTS_AS_DRAFT =
     'Een nieuw gerecht begint als concept. Zet het zelf online als het klaar is.';
@@ -87,7 +94,10 @@ export interface ImportRow {
     readonly groupIds: string[] | null;
     readonly number: number;
     readonly productId: string | null;
-    readonly stock: { readonly number: number | null } | null;
+    readonly stock: {
+        readonly number: number | null;
+        readonly seen: number | null;
+    } | null;
     readonly version: string | null;
 }
 
@@ -154,6 +164,7 @@ export function readRows(file: string): FileRow[] {
     );
     const known = new Set([
         ID_TITLE,
+        SEEN_STOCK_TITLE,
         ...DISH_COLUMNS.map(({ title }) => title),
     ]);
     const unknown = Object.keys(rows[0] ?? {}).filter(
@@ -183,6 +194,21 @@ export function readRows(file: string): FileRow[] {
 
 function cellIn({ cells }: FileRow, title: string | null): string {
     return cleanCell(cells[title ?? ''] ?? '');
+}
+
+function seenStockIn(cells: FileRow['cells']): string | null {
+    const seen = cells[SEEN_STOCK_TITLE];
+    return seen === undefined ? null : cleanCell(seen);
+}
+
+function stockNotes({ cells }: FileRow, { changes }: ReadRow): string[] {
+    const seen = seenStockIn(cells);
+    const stock = changes.find(
+        ({ column }) => column === titleOfField(STOCK_FIELD),
+    );
+    return seen === null || stock === undefined || stock.from === seen
+        ? []
+        : [stockMovedOn(seen, stock.from)];
 }
 
 export function matchRows(
@@ -234,7 +260,11 @@ export function readRow(
             });
             continue;
         }
-        if (cleanCell(cell) === from) {
+        if (
+            cleanCell(cell) === from ||
+            (field === STOCK_FIELD &&
+                cleanCell(cell) === seenStockIn(cells))
+        ) {
             continue;
         }
         const wanted = read(cell, books);
@@ -452,6 +482,7 @@ async function planRow(
             ...looked,
             notes: [
                 ...(isNewOnline(sheet, read.values) ? [STARTS_AS_DRAFT] : []),
+                ...(sheet === null ? [] : stockNotes(matched, read)),
                 ...(sheet === null
                     ? []
                     : await linesBeforeSaving(scope, {
@@ -468,7 +499,10 @@ async function planRow(
             groupIds: choice_groups ?? null,
             number,
             productId: sheet?.id ?? null,
-            stock: stock === undefined ? null : { number: stock },
+            stock:
+                stock === undefined
+                    ? null
+                    : { number: stock, seen: sheet?.stock ?? null },
             version,
         },
     };

@@ -205,7 +205,11 @@ const writeRows = createStep(
                 input: {
                     ...part.act,
                     productId,
-                    stock: { number: row.stock.number, version },
+                    stock: {
+                        number: row.stock.number,
+                        seen_number: row.stock.seen,
+                        version,
+                    },
                 },
             });
             done.push({ transaction, work: RowWork.Stock });

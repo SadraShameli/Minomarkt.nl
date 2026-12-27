@@ -94,6 +94,7 @@ export interface ChoiceGroupPlan {
     readonly stock: readonly {
         readonly choiceId: string;
         readonly name: string;
+        readonly seen: number | null;
         readonly stock: number | null;
         readonly variantId: string | null;
     }[];
@@ -355,6 +356,7 @@ export async function planChoiceGroup(
                       {
                           choiceId,
                           name: choice.label,
+                          seen: choice.seen_stock ?? null,
                           stock: choice.stock,
                           variantId: old?.variant_id ?? null,
                       },
