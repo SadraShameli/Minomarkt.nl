@@ -1,6 +1,7 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 
-import { amountText, dayText } from '../lib/dutch.ts';
+import { dayText } from '../lib/dutch.ts';
 import { defineAlert, toOrder } from './alert.ts';
 
 export const outsideRefund = defineAlert(AlertKind.OutsideRefund, {

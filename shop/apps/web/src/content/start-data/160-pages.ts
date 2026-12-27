@@ -5,7 +5,7 @@ import { findRefusal } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
 import { NO_REFRESH } from '~/content/hooks/refresh';
 import { blocks, globals } from '~/content/lists/made';
-import { MadeBy, RedirectTarget } from '~/content/redirect-values';
+import { MadeBy, RedirectPeriod, RedirectTarget } from '~/content/redirect-values';
 import { STAFF_STRATEGY } from '~/content/sign-in/strategy';
 import { placeLegalTexts } from '~/content/tools/legal-texts';
 
@@ -168,37 +168,54 @@ async function fillGlobal(
     }
     await payload.updateGlobal({
         context: NO_REFRESH,
-        data: filled.values,
+        data: { ...filled.values, _status: 'published' },
         depth: 0,
         slug,
         user: OWNER,
     });
 }
 
+async function goalOf(
+    to: (typeof redirects)[number]['to'],
+    finder: Finder,
+): Promise<object> {
+    if (to.kind === 'gone') {
+        return { type: RedirectTarget.Gone };
+    }
+    const { kind, ...target } = await targetValues(to, finder);
+    if (kind === LinkKind.Page || kind === LinkKind.Article) {
+        return {
+            reference: {
+                relationTo: kind === LinkKind.Page ? 'pages' : 'articles',
+                value: target.page ?? target.article,
+            },
+            type: RedirectTarget.Content,
+        };
+    }
+    return kind === LinkKind.OwnAddress
+        ? { ...target, type: RedirectTarget.OwnAddress }
+        : { ...target, shopKind: kind, type: RedirectTarget.Shop };
+}
+
 async function ensureRedirect(
     payload: Payload,
-    { from, isOn, to }: (typeof redirects)[number],
+    { from, isOn, kind, to }: (typeof redirects)[number],
     finder: Finder,
 ): Promise<void> {
-    const { kind, ...target } = await targetValues(to, finder);
-    const goal =
-        kind === LinkKind.Page || kind === LinkKind.Article
-            ? {
-                  reference: {
-                      relationTo:
-                          kind === LinkKind.Page ? 'pages' : 'articles',
-                      value: target.page ?? target.article,
-                  },
-                  type: RedirectTarget.Content,
-              }
-            : kind === LinkKind.OwnAddress
-              ? { ...target, type: RedirectTarget.OwnAddress }
-              : { ...target, shopKind: kind, type: RedirectTarget.Shop };
     await ensure(
         payload,
         'redirects',
         { from: { equals: from } },
-        { from, madeBy: MadeBy.Owner, on: isOn, to: goal },
+        {
+            from,
+            madeBy: MadeBy.Owner,
+            on: isOn,
+            to: await goalOf(to, finder),
+            type:
+                kind === 'temporary'
+                    ? RedirectPeriod.Temporary
+                    : RedirectPeriod.Lasting,
+        },
     );
 }
 

@@ -1,4 +1,5 @@
 import { priceOfPiece } from '@minomarkt/money';
+import { mustChoose } from '@minomarkt/shared/choices/must-choose';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import { AmountPart, DepositMode } from '@minomarkt/shared/values/order';
@@ -150,6 +151,12 @@ export function toCartPackages(facts: LineFacts): CartPackage[] {
                               facts.rows.filter(({ id }) => !ownIds.has(id)),
                               facts,
                           ),
+                hasChoices:
+                    offered !== undefined &&
+                    first.lines.some(({ dishId }) => {
+                        const dish = facts.sale.dishes.get(dishId)?.dish;
+                        return dish !== undefined && mustChoose(dish);
+                    }),
                 lines,
                 dishesCents,
                 savingCents,

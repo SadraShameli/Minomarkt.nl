@@ -33,6 +33,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | Without an email address a customer gets a text message with a link to the order | You asked for it; today texts are switched on but never go out, because the key is missing |
 | The checkout says that a request for a review follows, with a box "Liever niet" | You asked for a way to refuse |
 | A changed price or sold out dish opens a window with old and new, and the customer must agree | Nobody pays an amount they did not see |
+| When you change which dishes are in a package, its discount ends in a cart that already holds it. The cart names the package, and the customer sees the new total before ordering | Today the discount stays when you take a dish out, although the customer no longer orders the package you offer. When you add a dish, it ends today too |
 | The page of an order says more: being prepared, moved, not picked up, money on its way | Today some of these moments have no text |
 | Names have at most 100 signs and a note 1,000 | Today there is no limit |
 | A customer can cancel an order that is not paid yet, on the page of the order | Less phoning. An order to pay in the shop is still cancelled by phone. **Your choice** |
@@ -44,7 +45,7 @@ Everything else is meant to stay as it is today. If you notice something that is
 | When discounts take off nearly the whole price, the amount to pay can differ, mostly by 1 cent. See "Orders with other VAT" below | The old shop then ends some cents too high or too low. **Needs your written yes** |
 | With a coupon of, for example, 29%, 35%, 57% or 58%, one cent of the discount can go to another dish in the order | The old shop makes a small mistake in counting there. The customer pays the same; the VAT can differ by 1 cent |
 | Discounts never take anything off the deposit, when you charge deposit as a separate amount. Example: the discounts cover all dishes and there is €0.90 deposit. The new shop asks €0.90, the old shop can ask nothing | You pay the deposit back when the bottle returns, so it is not a price to give a discount on. Deposit is off in the shop today, so nobody notices this now |
-| A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits | Today the code is refused until the address is known |
+| A guest may type a code that is only for certain email addresses before giving their own. The discount comes once the address fits. A code that does not go with other codes is still refused until then, so nothing goes out of the cart for it | Today every such code is refused until the address is known |
 
 ### New sentences on the pages of an order
 
@@ -67,7 +68,10 @@ These sentences are not in the shop today.
 | --- | --- |
 | Everyone may have to sign in once more after the switch. Passwords stay the same | The new shop cannot take over open sessions |
 | A cart that is open on the evening of the switch may be lost | Accounts, orders and saved dishes do move; open carts cannot |
+| In a browser without scripts, buttons that need a script are left out, such as "Menu" on a phone and "Bestellen" on a card. The magnifier and the main menu lead to their page | Today those buttons stand there and do nothing. The page of a dish, the order bar and the links at the bottom still work |
 | Signing in and a new password go by email address only, no longer by user name | New accounts have no user name |
+| Staff who ask for a new password on the site get no mail there, unless they are also a customer | The dashboard has its own link for a new password |
+| The mail that welcomes a new customer always goes out | Today it is left out once the 30 account mails of the day are used |
 | A customer can ask for a copy of all data, or remove the account, in the account itself | The law gives that right; today staff have to start it |
 | The cookie cards start empty, and "refuse" and "accept" are equally large on the first card | Today everything is on beforehand, which is not allowed. Fewer people may say yes, so Clarity and Algolia will show fewer visits |
 | Changing only "marketing" no longer counts as a yes for statistics | They are two different questions |

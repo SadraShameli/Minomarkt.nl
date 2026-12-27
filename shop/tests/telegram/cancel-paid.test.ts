@@ -1,6 +1,6 @@
 import { Notice } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
+import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import {
@@ -132,6 +132,15 @@ describe(`cancelling a paid order in Telegram ${FlowTag.OrderSteps}`, () => {
             expect(await money.readState(order.id)).toBe(
                 OrderState.Cancelled,
             ),
+        );
+        await soon(() =>
+            expect(telegram.notices).toContainEqual({
+                text: expect.stringContaining('al gebruikt'),
+                userId: STAFF.id,
+            }),
+        );
+        expect(messageNow(question).text).toContain(
+            `Bestelling #${order.number} is geannuleerd.`,
         );
         expect(await refundsAtMollie(order)).toBe(1);
         expect(await readRefunds(money, order.id)).toMatchObject([

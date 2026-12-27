@@ -31,6 +31,7 @@ const TEXTS = {
     [AttentionKind.CallCustomer]: /Bel de klant/,
     [AttentionKind.Chargeback]: /teruggehaald door de bank/,
     [AttentionKind.LatePayment]: /Te laat betaald/,
+    [AttentionKind.MoneyBack]: /kwam terug van de bank/,
     [AttentionKind.OverTheLimit]: /volle afhaaltijd/,
     [AttentionKind.PaidOnlineAfterAll]: /Online betaald/,
     [AttentionKind.PaymentNotBooked]: /past niet vanzelf/,
@@ -47,6 +48,23 @@ describe('the status of an order', () => {
             attention: [{ amountCents: 545, kind, points: 12 }],
         });
         expect(await screen.findByText(TEXTS[kind])).toBeTruthy();
+    });
+
+    it('says what to collect at the pickup, and only then', async () => {
+        showOrder([OrderStatus], {
+            state: OrderState.Ready,
+            toCollectCents: 1370,
+        });
+        expect(await screen.findByText(/order\.toCollect .*13,70/)).toBeTruthy();
+    });
+
+    it('names no amount when nothing is open', async () => {
+        showOrder([OrderStatus], {
+            state: OrderState.Ready,
+            toCollectCents: 0,
+        });
+        await screen.findByText(/order\.orderedOn/);
+        expect(screen.queryByText(/order\.toCollect/)).toBeNull();
     });
 
     it('says until when a time is held', async () => {

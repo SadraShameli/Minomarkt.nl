@@ -20,7 +20,7 @@ import { CHOICES_MODULE } from '../../modules/choices/index.ts';
 import type { ChoicesService } from '../../modules/choices/service.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
 import type { OrdersService } from '../../modules/orders/service.ts';
-import { readLostPackageKeys } from './package-on-menu.ts';
+import { type PackagesNow, readPackagesNow } from './package-on-menu.ts';
 
 const HUNDREDTHS = 100;
 const ORDER_PAGE = '/afrekenen/order-received/';
@@ -138,6 +138,7 @@ export interface SavedPrice {
     readonly choices: LineChoices;
     readonly isCustomPrice: boolean;
     readonly isTaxInclusive: boolean;
+    readonly package: PackageLine | null;
     readonly unitPrice: number;
 }
 
@@ -321,6 +322,15 @@ function vatRateOf({ tax_lines }: Item): number | null {
     return taxLine ? Math.round(taxLine.rate * HUNDREDTHS) : null;
 }
 
+function withPriceNow(
+    copy: PackageLine | null,
+    { lostKeys, prices }: PackagesNow,
+): PackageLine | null {
+    return copy === null || lostKeys.includes(copy.key)
+        ? copy
+        : { ...copy, price: prices.get(copy.packageId) ?? copy.price };
+}
+
 export async function readCart(
     scope: MedusaContainer,
     cartId: string,
@@ -367,7 +377,7 @@ export async function readCart(
         .filter((item) => item !== deposit)
         .map((item) => ({ item, notes: LineNotes.parse(item.metadata) }));
 
-    const [dishes, prices, choicePrices, lostPackageKeys] = await Promise.all([
+    const [dishes, prices, choicePrices, packages] = await Promise.all([
         readDishRows(
             scope,
             dishItems.map(({ item }) => item.product_id),
@@ -387,7 +397,7 @@ export async function readCart(
                 })),
             ),
         ),
-        readLostPackageKeys(
+        readPackagesNow(
             scope,
             dishItems.flatMap(({ notes }) => notes.package ?? []),
         ),
@@ -414,7 +424,7 @@ export async function readCart(
             id: item.id,
             isOffer: price?.isOffer ?? false,
             name: item.title,
-            package: notes.package,
+            package: withPriceNow(notes.package, packages),
             pieces: item.quantity,
             position: notes.position,
             requiresShipping: item.requires_shipping,
@@ -422,6 +432,7 @@ export async function readCart(
                 choices: notes.choices,
                 isCustomPrice: item.is_custom_price,
                 isTaxInclusive: item.is_tax_inclusive,
+                package: notes.package,
                 unitPrice: item.unit_price,
             },
             variantId: item.variant_id,
@@ -448,7 +459,7 @@ export async function readCart(
                 first.position - second.position ||
                 first.id.localeCompare(second.id),
         ),
-        lostPackageKeys,
+        lostPackageKeys: packages.lostKeys,
         notes: cart.metadata?.shop ?? NEW_NOTES,
         phone: cart.shipping_address?.phone ?? null,
         promotions: (cart.promotions ?? []).filter(

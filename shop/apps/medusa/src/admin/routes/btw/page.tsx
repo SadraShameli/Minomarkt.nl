@@ -1,4 +1,5 @@
 import { defineRouteConfig } from '@medusajs/admin-sdk';
+import { ReceiptPercent } from '@medusajs/icons';
 import { Container, Heading, Text } from '@medusajs/ui';
 import { dayOf } from '@minomarkt/shared/dates';
 import { Day } from '@minomarkt/shared/shapes/basics';
@@ -76,6 +77,7 @@ export default function TaxPage() {
 }
 
 export const config = defineRouteConfig({
+    icon: ReceiptPercent,
     label: 'tax.title',
     translationNs: 'reports',
 });

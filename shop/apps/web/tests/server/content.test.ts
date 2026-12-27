@@ -21,19 +21,31 @@ import {
     readRedirects,
     readSearchPages,
     readSite,
+    readTopics,
     searchContent,
 } from '~/server/content';
 
 type Row = Readonly<Record<string, unknown>>;
 
-const { find, findByID, findGlobal, getPayload, isOwner, readMenu, tagsOf } =
-    vi.hoisted(() => ({
+const shownAsDraft = vi.hoisted(() => new Set<string>());
+
+const {
+    find,
+    findByID,
+    findGlobal,
+    getPayload,
+    isOwner,
+    readMenu,
+    readSettings,
+    tagsOf,
+} = vi.hoisted(() => ({
     find: vi.fn(),
     findByID: vi.fn(),
     findGlobal: vi.fn(),
     getPayload: vi.fn(),
     isOwner: vi.fn(),
     readMenu: vi.fn(),
+    readSettings: vi.fn(),
     tagsOf: new Map<string, readonly string[]>(),
 }));
 
@@ -51,7 +63,10 @@ vi.mock('payload', async (load) => ({
     ...(await load<typeof import('payload')>()),
     getPayload,
 }));
-vi.mock('~/content/sign-in/is-owner', () => ({ isOwner }));
+vi.mock('~/server/drafts', () => ({
+    openDrafts: isOwner,
+    showsDrafts: (collection: string) => shownAsDraft.has(collection),
+}));
 vi.mock('~/environment', () => ({ environment: {} }));
 vi.mock('~/payload.config', () => ({
     default: Promise.resolve({
@@ -69,6 +84,7 @@ vi.mock('~/payload.config', () => ({
 vi.mock('~/server/shop', () => ({
     isProblem: (answer: object) => 'code' in answer,
     readMenu,
+    readSettings,
 }));
 vi.mock('~/content/lists/made', () => {
     const button: Field = {
@@ -169,6 +185,7 @@ function fits(row: Row, where: Row): boolean {
 
 beforeEach(() => {
     findByID.mockReset();
+    shownAsDraft.clear();
     tagsOf.clear();
     stored = { pages: [ABOUT, PLANNED, CLOSED] };
     globals = {};
@@ -216,6 +233,7 @@ describe('a page', () => {
         expect(page).toEqual({
             address: '/geheim/',
             id: '3',
+            isOutOfGoogle: false,
             needsPassword: true,
             title: 'Geheim',
             updatedAt: DAY,
@@ -308,6 +326,48 @@ describe('a draft', () => {
         });
     });
 
+    it('of a question shows it in a page of its own', async () => {
+        const question = {
+            ...DRAFT,
+            answer: textOf(words('Ja.')),
+            id: 5,
+            question: 'Nog niet?',
+        };
+        stored.questions = [question];
+        findByID.mockResolvedValue(question);
+        shownAsDraft.add('questions');
+        await expect(readDraft('questions', '5')).resolves.toMatchObject({
+            page: {
+                blocks: [{ questions: [{ id: '5', name: 'Nog niet?' }] }],
+            },
+        });
+        await expect(readQuestions()).resolves.toMatchObject([
+            { question: 'Nog niet?' },
+        ]);
+        expect(tagsOf.has('all questions')).toBe(false);
+    });
+
+    it('of a menu shows the home page around it', async () => {
+        stored.pages = [{ ...ABOUT, address: '/' }];
+        stored.menus = [
+            {
+                ...DRAFT,
+                id: 1,
+                items: [{ kind: 'own_address', text: 'Nieuw', url: '/x/' }],
+                place: 'footer',
+            },
+        ];
+        findByID.mockResolvedValue({ id: 1 });
+        await expect(readMenus()).resolves.toMatchObject({ footer: [] });
+        shownAsDraft.add('menus');
+        await expect(readDraft('menus', '1')).resolves.toMatchObject({
+            page: { address: '/' },
+        });
+        await expect(readMenus()).resolves.toMatchObject({
+            footer: [{ link: { text: 'Nieuw' } }],
+        });
+    });
+
     it.each([
         ['users', '1'],
         ['media', '1'],
@@ -372,6 +432,21 @@ describe('a text', () => {
         ).resolves.toMatchObject([{ fields: { rows: [{ word: 'Vers' }] } }]);
     });
 
+    it('writes the days of the cart as the settings say', async () => {
+        readSettings.mockResolvedValue({
+            ordering: { cartDays: 3, cartDaysAccount: 10 },
+        });
+        const words = (blockType: string) => ({
+            fields: { blockType, id: 'a' },
+            type: 'inlineBlock',
+        });
+        await expect(
+            answerWith(words('cart-period'), words('unknown')),
+        ).resolves.toMatchObject([
+            { text: '3 dagen, met een account 10 dagen', type: 'text' },
+        ]);
+    });
+
     it('leaves out a photo that is gone', async () => {
         await expect(
             answerWith(
@@ -400,6 +475,7 @@ describe('articles', () => {
                 address: '/kennisbank/kebab/',
                 date: DAY,
                 id: '1',
+                isOutOfGoogle: false,
                 photo: null,
                 summary: 'Eerste zin. Tweede zin.',
                 title: 'Kebab',
@@ -417,11 +493,16 @@ describe('articles', () => {
     });
 
     it('give text and search texts one by one', async () => {
-        const meta = { description: null, title: 'Zoektitel' };
+        const meta = {
+            description: null,
+            outOfGoogle: true,
+            title: 'Zoektitel',
+        };
         stored.articles = [{ ...ARTICLE, meta, summary: 'Kort' }];
         await expect(
             readArticle('/kennisbank/kebab/'),
         ).resolves.toMatchObject({
+            isOutOfGoogle: true,
             searchDescription: '',
             searchTitle: 'Zoektitel',
             summary: 'Kort',
@@ -434,6 +515,7 @@ describe('menus', () => {
     it('leave out what leads nowhere', async () => {
         stored.menus = [
             {
+                ...LIVE,
                 id: 1,
                 items: [
                     {
@@ -475,7 +557,7 @@ describe('menus', () => {
             { dish: 'prod_1', kind: 'dish', text: 'Kebab' },
             { kind: 'own_address', text: 'Bel', url: 'tel:+31600000000' },
         ];
-        stored.menus = [{ id: 1, items, place: 'footer' }];
+        stored.menus = [{ ...LIVE, id: 1, items, place: 'footer' }];
         const { footer } = await readMenus();
         expect(footer.map(({ link }) => link.text)).toEqual(['Bel']);
     });
@@ -552,12 +634,62 @@ describe('the other doors', () => {
                 to: { dish: 'prod_1', shopKind: 'dish', type: 'shop' },
             },
             { from: '/e/', madeBy: 'move', on: false, to: {} },
+            { ...row, from: '/f/', to: { type: 'gone' }, type: null },
+            {
+                ...row,
+                from: '/g/',
+                to: { type: 'custom', url: '/h/' },
+                type: '307',
+            },
         ];
         const redirects = await readRedirects();
+        expect(redirects.map(({ isTemporary }) => isTemporary)).toEqual([
+            false,
+            false,
+            false,
+            false,
+            true,
+        ]);
         expect(redirects.map(({ goal }) => goal)).toEqual([
             { address: '/b/', type: 'address' },
             { collection: 'pages', record: null, type: 'content' },
             { id: 'prod_1', kind: 'dish', type: 'shop' },
+            { type: 'gone' },
+            { address: '/h/', type: 'address' },
+        ]);
+    });
+
+    it('give the topics with their own search texts', async () => {
+        stored.topics = [
+            {
+                address: 'halal',
+                id: 1,
+                meta: {
+                    description: 'Alles over halal',
+                    outOfGoogle: false,
+                    title: 'Halal eten',
+                },
+                name: 'Halal',
+            },
+            { address: 'deeg', id: 2, name: 'Deeg' },
+        ];
+        await expect(readTopics()).resolves.toEqual([
+            {
+                address: 'halal',
+                id: '1',
+                isOutOfGoogle: false,
+                name: 'Halal',
+                searchDescription: 'Alles over halal',
+                searchTitle: 'Halal eten',
+            },
+            {
+                address: 'deeg',
+                id: '2',
+                isOutOfGoogle: false,
+                name: 'Deeg',
+                searchDescription: '',
+                searchTitle: '',
+            },
         ]);
     });
 
@@ -704,6 +836,7 @@ describe('a redirect to something in the shop', () => {
         madeBy: 'itself',
         on: true,
         to: { category: 'pcat_1', shopKind: 'category', type: 'shop' },
+        type: '308',
     };
     const rows = new Map<string, { id: number; madeBy: string; on: boolean }>();
     const payload = { create: vi.fn(), find: vi.fn(), update: vi.fn() };

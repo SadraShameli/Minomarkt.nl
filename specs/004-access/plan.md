@@ -99,9 +99,9 @@ Read from the 60 folders of `api/admin` in 2.25.5. "Closed" needs no rule.
 
 | Addresses | Staff | Owner | Opened by |
 | --- | --- | --- | --- |
-| Setting up: `GET /admin/users/me`, `/admin/shop/me`, `/admin/feature-flags`, `/admin/plugins`, `/admin/modules`, `/admin/layouts/:zone/configuration` | Read, also without a second step | Same | P03 |
+| Setting up: `GET /admin/users/me`, `/admin/shop/me`, `/admin/feature-flags`, `/admin/plugins`, `/admin/modules`, `/admin/layouts/:zone/configuration`, `/admin/layouts/configurations` | Read, also without a second step | Same | P03 |
 | `POST /admin/users/me` (own name) | Write | Write | P03 |
-| `POST /admin/invites/accept` | Open to an invited person who is not staff yet | | P03 |
+| `POST /admin/invites/accept` | Open to an invited person who is not staff yet. Our own handler: it runs Medusa's workflow and joins the user to the staff member before it answers, because Medusa's page signs in at once. `staff/invited-user` and the job `invitations` stay as the safety net | | P03 |
 | `/admin/stores`, `/admin/stores/:id` | Read: the sidebar stops with an error without it (read in `main-layout.tsx`) | Read | P03 |
 | `/admin/orders` list, one, `changes`, `line-items`, `preview` | Read | Read | P03 |
 | `POST /admin/orders/export`, `/admin/products/export`, `/admin/products/import`, `/admin/products/imports` and what is below it | Closed | Closed. Without a File Module of our own Medusa writes the file to `static/`, serves that folder before our middleware and gives a `localhost` link (read in `local-file.js`, `express-loader.js` and `export-orders.js`). The order export is P19's, dishes P10's | |
@@ -119,7 +119,7 @@ Read from the 60 folders of `api/admin` in 2.25.5. "Closed" needs no rule.
 | `/admin/reservations` | Read | Read | P03 |
 | `/admin/customers`, `/customer-groups` with addresses | Read | Read; writing through P21's rules | P03, P21 |
 | `POST /admin/customers/export` | Closed | Closed: a copy of a person goes through `person.export` | |
-| `/admin/users`, `/admin/users/:id` | Closed | Read; writing, removing and inviting are replaced | P03, P28 |
+| `/admin/users`, `/admin/users/:id`, `/admin/users/:id/auth-providers` | Closed | Read; writing, removing and inviting are replaced | P03, P28 |
 | `/admin/notifications`, `/admin/workflows-executions`, `/admin/search-indexes` | Closed | Read | P03 |
 | `/admin/uploads`, `/collections`, `/translations`, `/locales`, `/views`, `/property-labels`, `/audit-logs`, `/events`, `/index`, `/search`, `/fulfillment-sets`, and `/rbac` | Closed | Closed | |
 
@@ -142,7 +142,7 @@ Read from the 60 folders of `api/admin` in 2.25.5. "Closed" needs no rule.
 
 ## What staff see
 
-`GET /admin/layouts/:zone/configuration` gives one default per role, and `POST` and `DELETE` are closed, so nobody can show a hidden part again. For staff these are hidden: price lists, promotions, campaigns, customer groups, and Medusa's own settings except the profile. For both: on the order page the ten sections that the [plan of P16](../016-staff-orders/plan.md#hiding-medusas-sections) names; gift cards, collections, translations, draft orders, Medusa's own user list in the menu (the page "Medewerkers" links to a person), return reasons, the "customize" control, and the buttons for Medusa's own exports and imports. Also hidden: `OrderListTable` in `order.list` (P16); `PromotionListTable` in `promotion.list`, and `PromotionGeneralSection`, the three `PromotionConditionsSection` and `CampaignSection` in `promotion.details` (P21); the menu item for campaigns. Each part can add the id of its own page for one role in its rules file. Hiding is never the protection.
+`GET /admin/layouts/:zone/configuration` gives one default per role, and `POST` and `DELETE` are closed, so nobody can show a hidden part again. For staff these are hidden: price lists, promotions, campaigns, the owner's own pages (Btw, Inhoud, Kenmerken, Keuzes, Pakketten), the bell with Medusa's notifications, and Medusa's own settings except the profile. For both: on the order page the ten sections that the [plan of P16](../016-staff-orders/plan.md#hiding-medusas-sections) names; gift cards, collections, translations, draft orders, Medusa's own user list in the menu (the page "Medewerkers" links to a person), return reasons, refund reasons (a refund has our own typed reason), every button to a page that makes something at a closed address, the button that switches off the compulsory second step, the "customize" control, and the buttons for Medusa's own exports and imports. Also hidden: `OrderListTable` in `order.list` (P16); customer groups in the menu, the menu per row in `customer.list`, and all of Medusa's own blocks in `customer.details`, because P03 closes what they change and their order states do not fit a pickup shop (P21); `PromotionListTable` in `promotion.list`, and `PromotionGeneralSection`, the three `PromotionConditionsSection` and `CampaignSection` in `promotion.details` (P21); the menu item for campaigns. Each part can add the id of its own page for one role in its rules file. Hiding is never the protection.
 
 A new address by hand still shows Medusa's own page "Toegang geweigerd" (seen).
 
@@ -212,8 +212,8 @@ The visitor is the address in `x-visitor-ip`, trusted only with `x-site-key`; on
 | Newsletter invite | 3 in 1 day | Refuse | Email address | In the work: P22, before a confirmation mail |
 | Newsletter invite total | 100 in 1 day | Refuse | Everybody together | Same |
 | Pickup slots | 120 in 1 hour | Let through | Visitor | By address: `pickup` |
-| Admin interaction | 10 in 1 minute | Refuse | Person, channel and action | By address: every change under `/admin/shop` whose rule names no `limit` and no `view`; P17 for Telegram |
-| Admin personal data | 20 in 1 minute | Refuse | Person, channel and screen | By address: every rule with `view`, and a search sent as `POST` whose rule names this limit. An address counts once, as what its rule says; P17 for Telegram |
+| Admin interaction | 10 in 1 minute | Refuse | Person, channel and action | By address: every change under `/admin/shop` whose rule names no `limit` and no `view`; P17 for Telegram. An address that only calculates or shows a preview has `limit: []` and counts nothing, like other reading: `/packages/price`, `/dishes/:id/preview`, `/orders/preview`, `/orders/:id/change/preview`, `/orders/:id/refund/preview` |
+| Admin personal data | 20 in 1 minute | Refuse | Person, channel and screen | By address: every rule with `view`, and a search sent as `POST` whose rule names this limit, and `POST /requests/:id/read`, which belongs to opening a request. An address counts once, as what its rule says; P17 for Telegram |
 | Measuring refusal | 30 in 1 hour | Let through | Visitor | By address: `refusals` |
 | Own search | 300 in 1 hour | Let through | Visitor | By address: `GET /store/shop/search`, `search/words` |
 | Menu files | 120 in 10 minutes | Refuse | Visitor | In the work: P24, on the site, for `/menu-bestanden/` |

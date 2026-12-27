@@ -6,6 +6,7 @@ import type {
 import { InlineTip, Text } from '@medusajs/ui';
 import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { attentionText } from '@minomarkt/emails/lib/order-texts';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { useState } from 'react';
@@ -26,7 +27,15 @@ import { ORDER_KEYS } from '../lib/orders/query-keys.ts';
 function Status({ order }: { readonly order: OrderForStaff }) {
     const [opened, setOpened] = useState<OpenWindow | null>(null);
     const { t } = useTranslation('orders');
-    const { attention, heldUntil, id, pickup, placedAt, state } = order;
+    const {
+        attention,
+        heldUntil,
+        id,
+        pickup,
+        placedAt,
+        state,
+        toCollectCents,
+    } = order;
     return (
         <>
             {attention.length > 0 && (
@@ -57,6 +66,13 @@ function Status({ order }: { readonly order: OrderForStaff }) {
             {state === OrderState.WaitingForPayment && heldUntil !== null && (
                 <Text size="small">
                     {t('order.heldUntil', { time: momentText(heldUntil) })}
+                </Text>
+            )}
+            {toCollectCents > 0 && (
+                <Text size="small" weight="plus">
+                    {t('order.toCollect', {
+                        amount: amountText(toCollectCents),
+                    })}
                 </Text>
             )}
             <OrderActions

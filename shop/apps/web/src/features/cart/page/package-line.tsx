@@ -1,5 +1,6 @@
 'use client';
 
+import { amountText } from '@minomarkt/shared/amounts';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import Link from 'next/link';
@@ -9,12 +10,11 @@ import { Badge } from '~/components/ui/badge';
 import { openWindow, WindowKind } from '~/features/dish';
 import { cartPackageItem } from '~/features/measuring';
 import { DishPhoto } from '~/features/menu';
-import { amountText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 
 import { useCart } from '../cart-provider';
 import { LineTotal } from './dish-line';
-import { ChangeButton, LineChoices, mayChange, Warnings } from './line-choices';
+import { ChangeButton, isOffered, LineChoices, Warnings } from './line-choices';
 import { LineControls } from './line-controls';
 
 const PHOTO_SIZES = '(max-width: 50em) 56px, 76px';
@@ -99,11 +99,20 @@ export function PackageLine({
     readonly ordered: CartPackage;
 }) {
     const { busyIds, store, wishedPieces } = useCart();
-    const { address, key, lines, name, problems, savingCents, totalCents } =
-        ordered;
+    const {
+        address,
+        hasChoices,
+        key,
+        lines,
+        name,
+        problems,
+        savingCents,
+        totalCents,
+    } = ordered;
     const isWaiting = busyIds.includes(key);
     const pieces = wishedPieces.get(key) ?? ordered.pieces;
-    const canChange = problems.length === 0 && lines.some(mayChange);
+    const canChange =
+        hasChoices && problems.length === 0 && lines.every(isOffered);
 
     return (
         <>

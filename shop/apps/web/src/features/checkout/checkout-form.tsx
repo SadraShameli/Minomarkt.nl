@@ -24,7 +24,7 @@ import {
 import { MessageSource, replaceMessages } from '~/components/messages';
 import { CheckoutField } from '~/components/problem-text/checkout';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
-import { useCart } from '~/features/cart';
+import { lostCoupons, useCart } from '~/features/cart';
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import {
     measureBeginCheckout,
@@ -177,7 +177,16 @@ export function CheckoutForm({
     const [saver] = useState(
         () =>
             new DetailsSaver({
-                onSaved: (saved) => store.take({ kept: saved, problem: null }),
+                onSaved: (saved) => {
+                    const lost = lostCoupons({
+                        after: saved.cart,
+                        before: store.read().cart,
+                    });
+                    store.take({ kept: saved, problem: null });
+                    if (lost.length > 0) {
+                        replaceMessages(MessageSource.Checkout, lost);
+                    }
+                },
                 save: saveDetails,
             }),
     );

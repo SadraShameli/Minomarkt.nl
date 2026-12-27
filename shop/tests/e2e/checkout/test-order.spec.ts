@@ -139,7 +139,7 @@ test.describe('while ordering is off', () => {
         );
         await expect(page.locator('meta[name=referrer]')).toHaveAttribute(
             'content',
-            'no-referrer',
+            'strict-origin',
         );
     });
 });

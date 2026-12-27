@@ -221,7 +221,7 @@ export async function StoreView({ page, searchParams }: ViewProps) {
                     )
                 }
                 photoCover={
-                    <span className="shutter-slats pointer-events-none absolute inset-x-0 -top-0.5 bottom-0 -translate-y-[102%] border-b-[22px] border-primary-950 motion-safe:animate-shutter" />
+                    <span className="shutter-slats pointer-events-none absolute inset-x-0 -top-0.5 bottom-0 -translate-y-[102%] border-b-[22px] border-primary-950 [@media(scripting:enabled)]:motion-safe:animate-shutter" />
                 }
                 text={opening.text}
                 title={opening.title}

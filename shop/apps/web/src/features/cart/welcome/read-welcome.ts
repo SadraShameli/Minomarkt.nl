@@ -66,6 +66,7 @@ export interface WelcomeData {
         readonly text: string;
         readonly title: string;
     };
+    readonly daysKept: number;
     readonly depositMode: DepositMode;
     readonly deliveryUrl: string;
     readonly facts: {
@@ -138,6 +139,7 @@ export async function readWelcome(
     const { welcome } = settings;
     return {
         benefits: { items: benefits, text, title: title || USUAL_TITLE },
+        daysKept: settings.ordering.cartDays,
         deliveryUrl: settings.restaurant.deliveryUrl,
         depositMode: settings.ordering.depositMode,
         facts: factsOf(facts, settings),

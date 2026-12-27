@@ -13,7 +13,7 @@ import type { OrderActions } from '~/features/menu/order-actions';
 import { useOrderActions } from '~/features/menu/order-actions';
 
 import { EXAMPLE_CART } from '../checkout/example-cart';
-import { sampleLine } from './sample-cart';
+import { sampleLine, samplePackage } from './sample-cart';
 
 const { actions, address, openPrivatePage } = vi.hoisted(() => ({
     actions: {
@@ -132,6 +132,29 @@ describe('CartProvider', () => {
         expect(cart.isWaiting).toBe(false);
     });
 
+    it('counts the dishes in packages for the limits', async () => {
+        setCookie('4.4');
+        actions.askCart.mockResolvedValueOnce({
+            kept: {
+                cart: {
+                    ...cartWith(2, '4'),
+                    count: 4,
+                    packages: [samplePackage('box', ['line_2', 'line_3'])],
+                },
+                keptUntil: Date.now() / 1000 + 86_400,
+            },
+            problem: null,
+        });
+        render(
+            <CartProvider>
+                <Page />
+            </CartProvider>,
+        );
+        await pass(0);
+        expect(order.piecesPerDish()).toEqual(new Map([['kapsalon', 4]]));
+        expect(order.amountOf('kapsalon')).toBe(2);
+    });
+
     it('keeps the number when the shop does not answer', async () => {
         setCookie('3.abc');
         actions.askCart.mockResolvedValue({ kept: undefined, problem: BUSY });
@@ -142,6 +165,19 @@ describe('CartProvider', () => {
         await pass(0);
         expect(cart.count).toBe(3);
         expect(cart.cart).toBeNull();
+    });
+
+    it('asks once when page and provider both want to read', async () => {
+        setCookie('3.abc');
+        actions.askCart.mockResolvedValue({ kept: undefined, problem: BUSY });
+        await open(0);
+        act(() => {
+            cart.store.startWith({ kept: undefined, problem: BUSY });
+            cart.store.readAgain();
+        });
+        await pass(0);
+        expect(actions.askCart).toHaveBeenCalledTimes(2);
+        expect(cart.isWaiting).toBe(false);
     });
 
     it('starts with the cart of the page without another question', async () => {

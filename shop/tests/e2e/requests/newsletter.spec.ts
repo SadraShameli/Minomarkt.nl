@@ -139,3 +139,21 @@ test('a wrong address is named under the field', async ({ page }) => {
         page.getByText('Vul een geldig e-mailadres in.'),
     ).toBeVisible();
 });
+
+test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('1.8 the newsletter form is there and names a mistake', async ({
+        page,
+    }) => {
+        await page.goto('/contact/');
+        await signUp(page, 'gast');
+        const email = page
+            .getByRole('contentinfo')
+            .getByLabel('E-mailadres');
+        await expect(email).toHaveValue('gast');
+        await expect(
+            page.getByText('Vul een geldig e-mailadres in.'),
+        ).toBeVisible();
+    });
+});

@@ -60,7 +60,7 @@ export function ClearButton({
     return (
         <InputGroupAddon
             align="inline-end"
-            className="p-0 has-[>button]:pr-0"
+            className="p-0 has-[>button]:pr-0 noscript:hidden"
         >
             <InputGroupButton
                 aria-label="Zoekterm wissen"

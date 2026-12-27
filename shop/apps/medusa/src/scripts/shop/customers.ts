@@ -1,10 +1,10 @@
 import { shortDayText, shortMomentText } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import {
     ORDER_STATE_NAMES,
     POINTS_BOOKING_NAMES,
 } from '@minomarkt/emails/lib/names';
 import { fullName } from '@minomarkt/emails/lib/values';
+import { amountText } from '@minomarkt/shared/amounts';
 import { dayOf } from '@minomarkt/shared/dates';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';

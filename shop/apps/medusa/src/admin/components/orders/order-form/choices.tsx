@@ -1,5 +1,5 @@
 import { Checkbox, Label, RadioGroup, Text } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { checkChoices } from '@minomarkt/shared/choices/check-choices';
 import {
     answersOf,
@@ -33,7 +33,7 @@ interface GroupProps {
 }
 
 function choiceLabel({ label, priceCents }: Choice): string {
-    return priceCents === 0 ? label : `${label} (+ ${amountText(priceCents)})`;
+    return priceCents === 0 ? label : `${label} (+${amountText(priceCents)})`;
 }
 
 function OneOf({ chosen, group, onChoose }: GroupProps) {

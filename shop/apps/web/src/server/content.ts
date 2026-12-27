@@ -20,8 +20,10 @@ import {
 import { cache } from 'react';
 import * as z from 'zod';
 
+import { EARLIER_PHOTOS } from '~/content/collections/earlier-photos';
 import { MenuDesignKind } from '~/content/collections/menu-designs';
 import { MenuPlace } from '~/content/collections/menus';
+import { HOME_ADDRESS } from '~/content/fields/address';
 import { LinkKind } from '~/content/fields/link';
 import { ShopItemKind } from '~/content/fields/shop-items';
 import { passOnPhoto } from '~/content/hooks/photo-changed';
@@ -30,9 +32,9 @@ import { PAGE_LINKS, PageLink } from '~/content/page-link-list';
 import {
     cleanOldAddress,
     MadeBy,
+    RedirectPeriod,
     RedirectTarget,
 } from '~/content/redirect-values';
-import { isOwner } from '~/content/sign-in/is-owner';
 import {
     mayBeFound,
     pageRecord,
@@ -59,6 +61,7 @@ import {
     viewOf,
     viewOfBlock,
 } from './content-view';
+import { openDrafts, showsDrafts } from './drafts';
 import type { PhotoView } from './photo';
 
 export type {
@@ -75,6 +78,7 @@ const FOLDERS = 'payload-folders';
 const PHOTOS_PER_PAGE = 40;
 const WORDS_OF_SUMMARY = 30;
 const MOST_UNKNOWN_ADDRESSES = 2000;
+const DAYS_OF_EARLIER_PHOTOS = 90;
 const DAYS_OF_JOBS = 7;
 const DAYS_OF_UNKNOWN_ADDRESSES = 90;
 
@@ -109,13 +113,17 @@ const Password = z
     .transform((password) => password || null);
 
 const SearchTexts = z
-    .object({ description: Words, title: Words })
+    .object({ description: Words, outOfGoogle: Tick, title: Words })
     .nullish()
-    .transform((texts) => texts ?? { description: '', title: '' });
+    .transform(
+        (texts) =>
+            texts ?? { description: '', outOfGoogle: false, title: '' },
+    );
 
 const PageRow = z.object({
     address: z.string(),
     id: Key,
+    meta: SearchTexts,
     needsPassword: z.boolean(),
     title: z.string(),
     updatedAt: z.string(),
@@ -133,6 +141,7 @@ const ArticleRow = z.object({
     address: z.string(),
     date: z.string(),
     id: Key,
+    meta: SearchTexts,
     photo: z.unknown().optional(),
     summary: z.string(),
     title: z.string(),
@@ -141,7 +150,6 @@ const ArticleRow = z.object({
 });
 
 const ArticleDocument = ArticleRow.extend({
-    meta: SearchTexts,
     summary: Words,
     text: z.unknown().optional(),
 });
@@ -149,6 +157,7 @@ const ArticleDocument = ArticleRow.extend({
 const TopicRow = z.object({
     address: z.string(),
     id: Key,
+    meta: SearchTexts,
     name: z.string(),
 });
 
@@ -216,10 +225,11 @@ const RedirectRow = z.object({
         type: z.enum(RedirectTarget),
         url: z.string().nullish(),
     }),
+    type: z.enum(RedirectPeriod).nullish(),
 });
 
 const DraftQuestion = z.object({
-    collection: z.enum(['articles', 'pages']),
+    collection: z.enum(['articles', 'menus', 'pages', 'questions']),
     id: z.coerce.number().int().positive(),
 });
 
@@ -228,6 +238,7 @@ const ArticleDraft = ArticleDocument.extend({ address: Words, title: Words });
 const DraftRow = z.object({
     address: Words,
     id: Key,
+    meta: SearchTexts,
     title: Words,
     updatedAt: z.string(),
 });
@@ -252,6 +263,7 @@ const OldPhotoRow = z.object({
 export interface PageSummary {
     readonly address: string;
     readonly id: Id;
+    readonly isOutOfGoogle: boolean;
     readonly needsPassword: boolean;
     readonly title: string;
     readonly updatedAt: string;
@@ -277,6 +289,7 @@ export interface ArticleSummary {
     readonly address: string;
     readonly date: string;
     readonly id: Id;
+    readonly isOutOfGoogle: boolean;
     readonly photo: PhotoView | null;
     readonly summary: string;
     readonly title: string;
@@ -288,6 +301,15 @@ export interface ArticleView extends ArticleSummary {
     readonly searchDescription: string;
     readonly searchTitle: string;
     readonly text: TextView | null;
+}
+
+export interface TopicView {
+    readonly address: string;
+    readonly id: Id;
+    readonly isOutOfGoogle: boolean;
+    readonly name: string;
+    readonly searchDescription: string;
+    readonly searchTitle: string;
 }
 
 export interface QuestionView {
@@ -349,6 +371,7 @@ export type RedirectGoal =
           readonly record: RecordView | null;
           readonly type: 'content';
       }
+    | { readonly type: 'gone' }
     | {
           readonly id: Id;
           readonly kind: ShopItemKind;
@@ -358,6 +381,7 @@ export type RedirectGoal =
 export interface RedirectView {
     readonly from: string;
     readonly goal: RedirectGoal;
+    readonly isTemporary: boolean;
     readonly madeBy: MadeBy;
 }
 
@@ -372,6 +396,7 @@ export type Draft =
 
 interface ListQuestion {
     readonly collection: string;
+    readonly draft?: boolean;
     readonly select?: SelectType;
     readonly showHiddenFields?: boolean;
     readonly sort?: string;
@@ -395,9 +420,9 @@ function keep<Kept>(
 
 async function findAll(payload: Payload, question: ListQuestion) {
     const { docs } = await payload.find({
+        draft: false,
         ...question,
         depth: 1,
-        draft: false,
         pagination: false,
         populate: RECORD_FIELDS,
     });
@@ -413,6 +438,20 @@ async function readRows<Row extends z.ZodType>(
         findAll(payload, question),
     );
     return z.array(shape).parse(rows);
+}
+
+async function readLiveRows<Row extends z.ZodType>(
+    question: Pick<ListQuestion, 'collection' | 'sort'>,
+    shape: Row,
+    tags: string[] = [],
+): Promise<z.output<Row>[]> {
+    if (!showsDrafts(question.collection)) {
+        return readRows({ ...question, where: PUBLISHED }, shape, tags);
+    }
+    const payload = await getPayload({ config, cron: true });
+    return z
+        .array(shape)
+        .parse(await findAll(payload, { ...question, draft: true }));
 }
 
 function readGlobalDocument(slug: string, tags: string[]) {
@@ -450,6 +489,7 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
             collection: 'pages',
             select: {
                 address: true,
+                meta: { outOfGoogle: true },
                 password: true,
                 title: true,
                 updatedAt: true,
@@ -465,7 +505,11 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
     return z
         .array(PageRow)
         .parse(rows)
-        .map((row) => ({ ...row, address: addressOf('page', row.address) }));
+        .map(({ meta, ...row }) => ({
+            ...row,
+            address: addressOf('page', row.address),
+            isOutOfGoogle: meta.outOfGoogle,
+        }));
 });
 
 async function openPageOf(
@@ -574,9 +618,10 @@ export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
     return z
         .array(ArticleRow)
         .parse(rows)
-        .map((row) => ({
+        .map(({ meta, ...row }) => ({
             ...row,
             address: addressOf('article', row.address),
+            isOutOfGoogle: meta.outOfGoogle,
             photo: photoOf(row.photo),
             topic: recordFrom('topics', row.topic),
         }));
@@ -615,17 +660,26 @@ export const readArticleById = cache((id: Id) =>
     readOneArticle((article) => article.id === id),
 );
 
-export const readTopics = cache(() =>
-    readRows({ collection: 'topics', sort: BY_HAND }, TopicRow),
-);
+export const readTopics = cache(async (): Promise<TopicView[]> => {
+    const rows = await readRows(
+        { collection: 'topics', sort: BY_HAND },
+        TopicRow,
+    );
+    return rows.map(({ meta, ...topic }) => ({
+        ...topic,
+        isOutOfGoogle: meta.outOfGoogle,
+        searchDescription: meta.description,
+        searchTitle: meta.title,
+    }));
+});
 
 export const readQuestionGroups = cache(() =>
     readRows({ collection: 'question-groups', sort: BY_HAND }, GroupRow),
 );
 
 export const readQuestions = cache(async (): Promise<QuestionView[]> => {
-    const rows = await readRows(
-        { collection: 'questions', sort: BY_HAND, where: PUBLISHED },
+    const rows = await readLiveRows(
+        { collection: 'questions', sort: BY_HAND },
         QuestionRow,
     );
     return Promise.all(
@@ -639,16 +693,16 @@ export const readQuestions = cache(async (): Promise<QuestionView[]> => {
 });
 
 export const readQuotes = cache(async (): Promise<QuoteView[]> => {
-    const rows = await readRows(
-        { collection: 'quotes', sort: BY_HAND, where: PUBLISHED },
+    const rows = await readLiveRows(
+        { collection: 'quotes', sort: BY_HAND },
         QuoteRow,
     );
     return rows.map((row) => ({ ...row, photo: photoOf(row.photo) }));
 });
 
 export const readLogos = cache(async (): Promise<LogoView[]> => {
-    const rows = await readRows(
-        { collection: 'logos', sort: BY_HAND, where: PUBLISHED },
+    const rows = await readLiveRows(
+        { collection: 'logos', sort: BY_HAND },
         LogoRow,
     );
     return Promise.all(
@@ -690,7 +744,7 @@ async function menuItemOf(row: unknown): Promise<MenuItemView | null> {
 }
 
 export const readMenus = cache(async (): Promise<MenusView> => {
-    const menus = await readRows({ collection: 'menus' }, MenuRow, [
+    const menus = await readLiveRows({ collection: 'menus' }, MenuRow, [
         CacheName.Menus,
     ]);
     const itemsOf = async (place: MenuPlace) => {
@@ -793,6 +847,9 @@ function goalOf({
     from,
     to,
 }: z.output<typeof RedirectRow>): RedirectGoal {
+    if (to.type === RedirectTarget.Gone) {
+        return { type: 'gone' };
+    }
     if (to.type === RedirectTarget.OwnAddress && to.url) {
         return { address: to.url, type: 'address' };
     }
@@ -822,6 +879,7 @@ export const readRedirects = cache(async (): Promise<RedirectView[]> => {
     return rows.map((row) => ({
         from: row.from,
         goal: goalOf(row),
+        isTemporary: row.type === RedirectPeriod.Temporary,
         madeBy: row.madeBy,
     }));
 });
@@ -859,12 +917,43 @@ export const readAddressesOfOldRecords = cache(
     },
 );
 
+function pageAround(question: unknown): OpenPage {
+    const record = recordFrom('questions', question);
+    return {
+        address: '',
+        blocks: [
+            {
+                blockType: 'accordion',
+                button: null,
+                chooseQuestions: true,
+                groups: [],
+                id: 'vraag',
+                items: [],
+                photo: null,
+                questions: record === null ? [] : [record],
+                text: '',
+                title: '',
+                useQuestions: true,
+            },
+        ],
+        id: 'vraag',
+        isOutOfGoogle: false,
+        needsPassword: false,
+        photo: null,
+        searchDescription: '',
+        searchTitle: '',
+        text: null,
+        title: 'Vraag',
+        updatedAt: '',
+    };
+}
+
 export async function readDraft(
     collection: string,
     id: string,
 ): Promise<Draft | null> {
     const wanted = DraftQuestion.safeParse({ collection, id });
-    if (!wanted.success || !(await isOwner())) {
+    if (!wanted.success || !(await openDrafts())) {
         return null;
     }
     const payload = await getPayload({ config, cron: true });
@@ -879,6 +968,13 @@ export async function readDraft(
     if (!found) {
         return null;
     }
+    if (wanted.data.collection === 'menus') {
+        const home = await readPage(HOME_ADDRESS);
+        return home?.needsPassword === false ? { page: home } : null;
+    }
+    if (wanted.data.collection === 'questions') {
+        return { page: pageAround(found) };
+    }
     if (wanted.data.collection === 'pages') {
         const { address, title, updatedAt, ...row } = DraftRow.parse(found);
         return {
@@ -886,6 +982,7 @@ export async function readDraft(
                 {
                     address: address && addressOf(LinkKind.Page, address),
                     id: row.id,
+                    isOutOfGoogle: row.meta.outOfGoogle,
                     needsPassword: false,
                     title,
                     updatedAt,
@@ -900,6 +997,7 @@ export async function readDraft(
         article: {
             ...article,
             address: address && addressOf(LinkKind.Article, address),
+            isOutOfGoogle: meta.outOfGoogle,
             photo: photoOf(photo),
             searchDescription: meta.description,
             searchTitle: meta.title,
@@ -1028,6 +1126,9 @@ export async function cleanUpContent(now: Date): Promise<SiteCleanUp> {
     const before = (days: number) => subDays(now, days).toISOString();
     return {
         ...(await passOnWaitingPhotos(payload)),
+        earlierPhotos: await deleteOld(payload, EARLIER_PHOTOS, {
+            createdAt: { less_than: before(DAYS_OF_EARLIER_PHOTOS) },
+        }),
         finishedJobs: await deleteOld(payload, 'payload-jobs', {
             and: [
                 {
@@ -1195,6 +1296,7 @@ export async function redirectToShopItem({
         madeBy: MadeBy.Itself,
         on: true,
         to: { [kind]: id, shopKind: kind, type: RedirectTarget.Shop },
+        type: RedirectPeriod.Lasting,
     };
     const change = async (): Promise<boolean> => {
         const known = await findRedirectFrom(payload, from);

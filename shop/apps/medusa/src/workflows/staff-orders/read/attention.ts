@@ -3,12 +3,14 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     AttentionKind,
     LatePayment,
+    OrderState,
     PaymentOutcome,
     PaymentPurpose,
     RefundState,
 } from '@minomarkt/shared/values/order';
 
 import type { AlertRow, OrderFacts } from './order-facts.ts';
+import { moneyForStaff } from './order-money.ts';
 
 type Attention = OrderForStaff['attention'][number];
 
@@ -56,6 +58,16 @@ export function lateOf({
         : null;
 }
 
+function moneyBackCents({
+    money,
+    record: { state },
+}: Pick<OrderFacts, 'money' | 'record'>): number {
+    return state === OrderState.Cancelled &&
+        money.chargebacks.some(({ reversed_on }) => reversed_on !== null)
+        ? moneyForStaff(state, money).leftToRefundCents
+        : 0;
+}
+
 function shortageOf({ key }: AlertRow): number | null {
     const shortage = Number(key.split(':').at(-2));
     return Number.isInteger(shortage) ? shortage : null;
@@ -69,6 +81,12 @@ export function attentionOf(facts: OrderFacts): Attention[] {
     const alertOf = (kind: AlertKind): AlertRow | undefined =>
         alerts.findLast((alert) => alert.kind === kind);
     const triedAgain = new Set(refunds.map((refund) => refund.retry_of));
+    const failedRefunds = refunds.filter(
+        ({ id, state }) =>
+            state === RefundState.Failed && !triedAgain.has(id),
+    );
+    const backCents =
+        failedRefunds.length === 0 ? moneyBackCents(facts) : 0;
     const pointsShort = alertOf(AlertKind.PointsShort);
     const notReached = alertOf(AlertKind.SmsFailed);
     const isTold = notes.some(
@@ -96,6 +114,9 @@ export function attentionOf(facts: OrderFacts): Attention[] {
                     amountCents: chargeback.amount_cents,
                 }),
             ),
+        ...(backCents > 0
+            ? [pointOf(AttentionKind.MoneyBack, { amountCents: backCents })]
+            : []),
         ...(!isFinished &&
         booking?.over_limit === true &&
         late !== LatePayment.Full
@@ -108,16 +129,11 @@ export function attentionOf(facts: OrderFacts): Attention[] {
                     amountCents: refund.amount_cents,
                 }),
             ),
-        ...refunds
-            .filter(
-                ({ id, state }) =>
-                    state === RefundState.Failed && !triedAgain.has(id),
-            )
-            .map((refund) =>
-                pointOf(AttentionKind.RefundFailed, {
-                    amountCents: refund.amount_cents,
-                }),
-            ),
+        ...failedRefunds.map((refund) =>
+            pointOf(AttentionKind.RefundFailed, {
+                amountCents: refund.amount_cents,
+            }),
+        ),
         ...(pointsShort
             ? [
                   pointOf(AttentionKind.PointsShort, {

@@ -55,6 +55,76 @@ async function scrollDown(page: Page): Promise<void> {
     });
 }
 
+const PRESSABLE =
+    'main :is(:any-link, button, input, label, select, summary, textarea):not(:is(h1, h2) *)';
+const WATCHED_MS = 2000;
+const MOST_MOVEMENT = 3;
+
+for (const { address, name } of PUBLIC_PAGES) {
+    test(`${name} lets nothing that can be pressed slide in at the start`, async ({
+        page,
+    }) => {
+        await page.addInitScript(
+            ({ pressable, watched }) => {
+                const tops = new Map<Element, number[]>();
+                const start = performance.now();
+                const look = (): void => {
+                    for (const part of document.querySelectorAll(pressable)) {
+                        const { height, top } = part.getBoundingClientRect();
+                        if (height > 0 && top < innerHeight) {
+                            tops.set(part, [...(tops.get(part) ?? []), top]);
+                        }
+                    }
+                    if (performance.now() - start < watched) {
+                        requestAnimationFrame(look);
+                    }
+                };
+                requestAnimationFrame(look);
+                Object.assign(window, { topsOfPressables: tops });
+            },
+            { pressable: PRESSABLE, watched: WATCHED_MS },
+        );
+        await page.goto(address, { waitUntil: 'commit' });
+        await page.waitForTimeout(WATCHED_MS);
+        const sliding = await page.evaluate((most) => {
+            const tops: unknown = Reflect.get(window, 'topsOfPressables');
+            return tops instanceof Map
+                ? [...tops].flatMap(([part, places]) =>
+                      part.isConnected &&
+                      Math.max(...places) - Math.min(...places) > most
+                          ? [part.outerHTML.slice(0, 200)]
+                          : [],
+                  )
+                : ['nothing was watched'];
+        }, MOST_MOVEMENT);
+        expect(sliding).toEqual([]);
+    });
+}
+
+test.describe('without scripts and without style', () => {
+    test.use({
+        javaScriptEnabled: false,
+        viewport: { height: 844, width: 390 },
+    });
+
+    for (const { address, name } of PUBLIC_PAGES) {
+        test(`${name} has no drawing wider than the screen`, async ({
+            page,
+        }) => {
+            await page.route(/\.css(?:\?|$)/, (route) => route.abort());
+            await page.goto(address);
+            const widths = await page
+                .locator('svg')
+                .evaluateAll((drawings) =>
+                    drawings.map(
+                        (drawing) => drawing.getBoundingClientRect().right,
+                    ),
+                );
+            expect(Math.max(0, ...widths)).toBeLessThanOrEqual(390);
+        });
+    }
+});
+
 for (const { address, name, status } of ALL) {
     test(`${name} opens whole and without faults`, async ({ page }) => {
         const faults = collectFaults(page);

@@ -60,8 +60,8 @@ export function FieldFrame({
                 </>
             )}
             {hintId !== null && (
-                <Text className="text-ui-fg-subtle" id={hintId} size="small">
-                    {explanation}
+                <Text asChild className="text-ui-fg-subtle" size="small">
+                    <div id={hintId}>{explanation}</div>
                 </Text>
             )}
             {faultId !== null && (

@@ -169,8 +169,8 @@ export class AccountPage {
         await forgetMailTotal();
         await this.open('/account/bewerken/');
         const main = this.page.getByRole('main');
-        await main.getByLabel('Voornaam').fill('Noor');
-        await main.getByLabel('Achternaam').fill('Voorbeeld');
+        await main.getByLabel('Voornaam').first().fill('Noor');
+        await main.getByLabel('Achternaam').first().fill('Voorbeeld');
         await this.email.fill(email);
         await this.page
             .getByLabel('Huidig wachtwoord', { exact: false })

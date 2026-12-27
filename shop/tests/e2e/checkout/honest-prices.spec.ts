@@ -74,7 +74,7 @@ test('an offer without 30 days of history shows no old price', async ({
         await expect(async () => {
             await page.goto(`/product/${OFFERED_DISH}/`);
             await expect(
-                page.getByRole('main').getByText('€ 1,23').first(),
+                page.getByRole('main').getByText('€1,23').first(),
             ).toBeVisible({ timeout: LOOK_AGAIN_MS });
         }).toPass({ timeout: LONGEST_CACHE_MS });
         await expect(

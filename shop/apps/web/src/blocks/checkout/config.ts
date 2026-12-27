@@ -20,7 +20,7 @@ export const checkout: Block = {
                 description: 'Staat onder de kop. Leeg: er staat geen tekst.',
                 rows: 2,
             },
-            label: 'Intro tekst',
+            label: 'Introtekst',
             name: 'text',
             type: 'textarea',
         },

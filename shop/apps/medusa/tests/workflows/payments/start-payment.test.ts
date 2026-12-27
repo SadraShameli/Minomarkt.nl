@@ -33,6 +33,9 @@ const { place, readKey } = vi.hoisted(() => ({
     readKey: vi.fn(),
 }));
 
+vi.mock('../../../src/workflows/orders/whole-order.ts', () => ({
+    withWholeOrder: (_orderId: string, steps: () => unknown) => steps(),
+}));
 vi.mock('../../../src/environment.ts', () => ({
     readEnvironment: () => ({ SITE_ADDRESS: SHOP, ...place }),
 }));

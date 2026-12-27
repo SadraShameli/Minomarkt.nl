@@ -23,11 +23,11 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { FieldDescription as FieldDescription_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MenuItemLabel as MenuItemLabel_13874c80b6d91329acb89938374c7574 } from '../../../content/admin/menu-item-label'
+import { EarlierPhoto as EarlierPhoto_45aff18e075ddfb2ad5b8e6570129088 } from '../../../content/admin/earlier-photo'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { MakeRedirectInList as MakeRedirectInList_43c691a3597004ff1db9631101808924 } from '../../../content/admin/make-redirect'
 import { MakeRedirect as MakeRedirect_43c691a3597004ff1db9631101808924 } from '../../../content/admin/make-redirect'
-import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { Leave as Leave_fa585bf85aa414bd488afeaa7de48f6c } from '../../../content/admin/leave'
 import { MissingShopItems as MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1 } from '../../../content/admin/missing-shop-items'
@@ -61,11 +61,11 @@ export const importMap = {
   "@payloadcms/ui#FieldDescription": FieldDescription_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "/content/admin/menu-item-label#MenuItemLabel": MenuItemLabel_13874c80b6d91329acb89938374c7574,
+  "/content/admin/earlier-photo#EarlierPhoto": EarlierPhoto_45aff18e075ddfb2ad5b8e6570129088,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/content/admin/make-redirect#MakeRedirectInList": MakeRedirectInList_43c691a3597004ff1db9631101808924,
   "/content/admin/make-redirect#MakeRedirect": MakeRedirect_43c691a3597004ff1db9631101808924,
-  "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,
   "/content/admin/leave#Leave": Leave_fa585bf85aa414bd488afeaa7de48f6c,
   "/content/admin/missing-shop-items#MissingShopItems": MissingShopItems_48069c252fbcdfba9aa9cc2c5747aee1,

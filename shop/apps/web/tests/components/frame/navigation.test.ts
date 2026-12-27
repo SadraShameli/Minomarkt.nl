@@ -146,6 +146,17 @@ describe('navigationOf', () => {
         ]);
     });
 
+    it('shows a package once that a link names too', () => {
+        const packages = ['a', 'b'].map((id) => packageOf(id));
+        const children = [link('/pakketten/a/')];
+        expect(
+            urlsOf(item('/pakketten/', { children, showPackages: true }), {
+                ...NO_MENU,
+                packages,
+            }),
+        ).toEqual(['/pakketten/a/', '/pakketten/b/']);
+    });
+
     it('shows the menu sections when the switch is on', () => {
         expect(urlsOf(item('/menu/'))).toEqual([]);
         expect(urlsOf(item('/menu/', { showMenuSections: true }))).toEqual([

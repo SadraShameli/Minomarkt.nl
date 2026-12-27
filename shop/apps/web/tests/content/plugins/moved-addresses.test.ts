@@ -253,6 +253,14 @@ describe('a redirect of the owner', () => {
         ).rejects.toThrow();
     });
 
+    it('may say that an address is gone, but not that of a live page', async () => {
+        await publish('een');
+        const gone = (from: string) =>
+            saveRedirect({ from, on: true, to: { type: 'gone' } });
+        await expect(gone('/weg/')).resolves.toBeUndefined();
+        await expect(gone('/een/')).rejects.toThrow();
+    });
+
     it('is refused past too many others', async () => {
         live.redirects = [1, 2, 3, 4, 5, 6].map((step) => ({
             ...byOwner(`/${step}/`, `/${step + 1}/`),

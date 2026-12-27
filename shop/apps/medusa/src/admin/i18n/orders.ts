@@ -299,6 +299,7 @@ export const orders = {
         refunded: '{{count}} terugbetaald, {{amount}}',
         refundedAmount: '{{amount}} terugbetaald',
         system: 'systeem',
+        toCollect: 'Bij het ophalen nog {{amount}} contant ontvangen',
         total: 'Totaal',
         vat: 'Btw {{rate}}%',
         wait: 'We laden de bestelling.',

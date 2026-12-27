@@ -131,7 +131,7 @@
 }
 
 @utility collage-drift {
-    @media (prefers-reduced-motion: no-preference) {
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         @supports (animation-timeline: view()) {
             animation: collage-drift linear both;
             animation-timeline: view();
@@ -344,7 +344,7 @@
 }
 
 @custom-variant waiting {
-    @media screen and (prefers-reduced-motion: no-preference) {
+    @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         &[data-entered='waiting']:not(:focus-within) {
             @slot;
         }
@@ -352,7 +352,7 @@
 }
 
 @custom-variant entering {
-    @media screen and (prefers-reduced-motion: no-preference) {
+    @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         &:is([data-entered='opening'], [data-entered='entering']):not(
                 :focus-within
             ) {
@@ -362,7 +362,7 @@
 }
 
 @custom-variant in-entering {
-    @media screen and (prefers-reduced-motion: no-preference) {
+    @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         &:is(
                 :is([data-entered='opening'], [data-entered='entering']):not(
                         :focus-within
@@ -382,7 +382,7 @@
 }
 
 @custom-variant unrevealed {
-    @media screen and (prefers-reduced-motion: no-preference) {
+    @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         &[data-reveal='waiting']:not(:focus-within) {
             @slot;
         }
@@ -390,7 +390,7 @@
 }
 
 @custom-variant in-unrevealed {
-    @media screen and (prefers-reduced-motion: no-preference) {
+    @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         &:is([data-reveal='waiting']:not(:focus-within) *) {
             @slot;
         }
@@ -398,7 +398,7 @@
 }
 
 @custom-variant revealing {
-    @media screen and (prefers-reduced-motion: no-preference) {
+    @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         &[data-reveal='shown'] {
             @slot;
         }
@@ -406,9 +406,26 @@
 }
 
 @custom-variant in-revealing {
-    @media screen and (prefers-reduced-motion: no-preference) {
+    @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         &:is([data-reveal='shown'] *) {
             @slot;
         }
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    [data-entered='opening']:is(
+            [data-enter='card'],
+            [data-enter='form'],
+            [data-enter='lead'],
+            [data-enter='pop'],
+            [data-enter='rise']
+        ):not(:focus-within):is(
+            :any-link,
+            button,
+            :has(:any-link, button, input, label, select, summary, textarea)
+        ) {
+        animation: enter-appear var(--enter-time) var(--ease-soft)
+            var(--enter-wait) backwards;
     }
 }

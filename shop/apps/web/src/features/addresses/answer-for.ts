@@ -1,12 +1,14 @@
+import { OrderingSettings } from '@minomarkt/shared/settings/ordering';
 import { after, type NextRequest, NextResponse } from 'next/server';
 
+import { PAGE_LINKS } from '~/content/page-link-list';
 import { environment } from '~/environment';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 
 import { keepAddressBook } from './address-book';
 import { isForOthers, resolveAddress } from './resolve';
-import { AddressAnswerKind } from './types';
+import { AddressAnswerKind, type WelcomePage } from './types';
 import { rememberUnknown } from './unknown';
 
 const LONGEST_WAIT_MS = 3000;
@@ -15,6 +17,9 @@ const READING_METHODS: readonly string[] = ['GET', 'HEAD'];
 const MAY_CHANGE_BACK = { 'cache-control': 'no-cache' } as const;
 
 const NOT_FOUND = 404;
+const GONE_FOR_GOOD = 410;
+const LASTING = 308;
+const TEMPORARY = 307;
 
 async function askSite(init: RequestInit): Promise<Response> {
     const answer = await fetch(
@@ -44,6 +49,16 @@ const remember = rememberUnknown((address) =>
     askSite({ body: JSON.stringify({ address }), method: 'POST' }),
 );
 
+export function readWelcomePage(): WelcomePage | null {
+    const known = keeper.read();
+    return known === null
+        ? {
+              address: `/${PAGE_LINKS.welcome.usualAddress}/`,
+              daysKept: OrderingSettings.parse({}).cartDays,
+          }
+        : known.welcome;
+}
+
 async function findAnswer(
     request: NextRequest,
     headers: Headers,
@@ -65,17 +80,20 @@ async function findAnswer(
     if (answer.kind === AddressAnswerKind.Moved) {
         return NextResponse.redirect(new URL(answer.address, request.url), {
             headers: MAY_CHANGE_BACK,
-            status: 308,
+            status: answer.isTemporary ? TEMPORARY : LASTING,
         });
     }
+    const isRemoved = answer.kind === AddressAnswerKind.Removed;
     if (
-        answer.kind === AddressAnswerKind.Gone &&
+        (isRemoved || answer.kind === AddressAnswerKind.Gone) &&
         !request.cookies.has(PREVIEW_COOKIE)
     ) {
-        after(() => remember(pathname));
+        if (!isRemoved) {
+            after(() => remember(pathname));
+        }
         return NextResponse.rewrite(new URL(MISSING_PAGE, request.url), {
             request: { headers },
-            status: NOT_FOUND,
+            status: isRemoved ? GONE_FOR_GOOD : NOT_FOUND,
         });
     }
     return null;

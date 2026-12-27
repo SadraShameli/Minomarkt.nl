@@ -26,7 +26,6 @@ import {
 } from './settings.ts';
 
 const FOLDER = resolve(import.meta.dirname, '../..');
-const LONGEST_ANSWER = 60_000;
 const WANTED_BUN = packageManager.replace('bun@', '');
 
 const ShopKind = {
@@ -46,7 +45,7 @@ const HEADLINES = {
 } as const satisfies Record<ShopKind, string>;
 
 const THROWN_AWAY = {
-    [ShopKind.Filled]: [],
+    [ShopKind.Filled]: ['photos'],
     [ShopKind.Empty]: ['mollie', 'photos-empty'],
     [ShopKind.Image]: ['mollie', 'messages', 'photos-image'],
 } as const satisfies Record<ShopKind, readonly string[]>;
@@ -126,19 +125,24 @@ async function makeTables(
 }
 
 async function makeContentTables(
-    { SITE_URL }: LocalSettings,
+    project: string,
+    settings: Settings,
     stop: AbortSignal,
 ): Promise<void> {
-    const status = await fetch(`${SITE_URL}/api/users`, {
-        signal: AbortSignal.any([stop, AbortSignal.timeout(LONGEST_ANSWER)]),
-    }).then(
-        (answer) => answer.status,
-        () => null,
-    );
-    stop.throwIfAborted();
-    if (status === null || status >= 500) {
-        console.error(
-            'De tabellen van Payload zijn niet gemaakt. Kijk in .local/logs/site.log.',
+    try {
+        await runToEnd(
+            {
+                command: ['bun', 'run', 'content:upgrade'],
+                folder: resolve(FOLDER, 'apps/web'),
+                name: 'tabellen-payload',
+                settings,
+            },
+            stop,
+        );
+    } catch (error) {
+        tellCommandProblem(error);
+        throw new StartProblem(
+            `Zonder de tabellen van Payload start de winkel niet. Zijn ze nog op de oude manier gemaakt? Begin dan met een nieuwe winkel, dan ben je de oude gegevens kwijt: docker compose --project-name ${project} down --volumes`,
         );
     }
 }
@@ -267,7 +271,7 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
             await image.pull(stop);
         }
         console.log('Databases starten...');
-        if (!isKept) {
+        if (!isKept || !(await Databases.haveData(projects[kind]))) {
             await throwAway(databases, kind);
             for (const name of THROWN_AWAY[kind]) {
                 keptFolder(name);
@@ -293,6 +297,13 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
         const MEDUSA_PUBLISHABLE_KEY =
             (await databases.publishableKey(stop)) ?? '';
         await keepSettings({ MEDUSA_PUBLISHABLE_KEY });
+        await (image
+            ? image.makeContentTables(MEDUSA_PUBLISHABLE_KEY, stop)
+            : makeContentTables(
+                  projects[kind],
+                  { ...loading, MEDUSA_PUBLISHABLE_KEY },
+                  stop,
+              ));
         console.log("Programma's starten...");
         for (const program of describePrograms(
             { ...settings, MEDUSA_PUBLISHABLE_KEY },
@@ -305,7 +316,6 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
         await Promise.all(
             programs.map((program) => program.waitUntilUp(stop)),
         );
-        await makeContentTables(settings, stop);
         let isFilled = false;
         if (programs.some(({ isMedusa, isUp }) => isMedusa && isUp)) {
             isFilled = await fillShop(
@@ -325,7 +335,11 @@ async function runShop({ commit, kind, stop }: Choices): Promise<void> {
     } finally {
         console.log('\nStoppen...');
         await Promise.all(programs.map((program) => program.stop()));
-        await (isKept ? databases.stop() : throwAway(databases, kind));
+        try {
+            await (isKept ? databases.stop() : throwAway(databases, kind));
+        } catch (error) {
+            tellCommandProblem(error);
+        }
     }
 }
 

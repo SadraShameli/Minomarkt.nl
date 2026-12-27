@@ -9,6 +9,7 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import { format, parseISO } from 'date-fns';
 import { type ComponentProps, useRef, useState } from 'react';
 
+import { Icon, IconName } from '~/components/icons';
 import { Calendar } from '~/components/ui/calendar';
 import { Input } from '~/components/ui/input';
 import { popoverStyle } from '~/components/ui/popover';
@@ -112,49 +113,56 @@ export function DateField({
             }}
             open={isOpen}
         >
-            <Input
-                {...input}
-                aria-haspopup="dialog"
-                autoComplete="off"
-                onBlur={(event) => {
-                    input.onBlur?.(event);
-                    if (
-                        event.relatedTarget !== null &&
-                        !holds(event.relatedTarget)
-                    ) {
-                        setIsOpen(false);
-                    }
-                }}
-                onChange={(event) => {
-                    type(event.target.value);
-                }}
-                onClick={open}
-                onFocus={(event) => {
-                    if (
-                        !isReturning.current &&
-                        !isQuietFocus(event.currentTarget)
-                    ) {
-                        open();
-                    }
-                }}
-                onKeyDown={(event) => {
-                    if (event.key === 'ArrowDown') {
-                        event.preventDefault();
-                        enterCalendar();
-                    }
-                }}
-                ref={(element: HTMLInputElement | null) => {
-                    field.current = element;
-                    if (element) {
-                        element.inputMode = 'none';
-                    }
-                    if (typeof input.ref === 'function') {
-                        input.ref(element);
-                    }
-                }}
-                type="text"
-                value={value}
-            />
+            <div className="relative">
+                <Input
+                    {...input}
+                    aria-haspopup="dialog"
+                    autoComplete="off"
+                    className="cursor-pointer pr-space-52 max-desktop:pr-10!"
+                    onBlur={(event) => {
+                        input.onBlur?.(event);
+                        if (
+                            event.relatedTarget !== null &&
+                            !holds(event.relatedTarget)
+                        ) {
+                            setIsOpen(false);
+                        }
+                    }}
+                    onChange={(event) => {
+                        type(event.target.value);
+                    }}
+                    onClick={open}
+                    onFocus={(event) => {
+                        if (
+                            !isReturning.current &&
+                            !isQuietFocus(event.currentTarget)
+                        ) {
+                            open();
+                        }
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key === 'ArrowDown') {
+                            event.preventDefault();
+                            enterCalendar();
+                        }
+                    }}
+                    ref={(element: HTMLInputElement | null) => {
+                        field.current = element;
+                        if (element) {
+                            element.inputMode = 'none';
+                        }
+                        if (typeof input.ref === 'function') {
+                            input.ref(element);
+                        }
+                    }}
+                    type="text"
+                    value={value}
+                />
+                <Icon
+                    className="pointer-events-none absolute top-[calc((var(--field-height,var(--spacing-size-60))-var(--spacing-size-22))/2)] right-3 size-size-22 desktop:right-space-18"
+                    name={IconName.Calendar}
+                />
+            </div>
             <Popover.Portal>
                 <Popover.Positioner
                     align="start"

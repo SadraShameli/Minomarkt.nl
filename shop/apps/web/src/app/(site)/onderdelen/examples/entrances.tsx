@@ -25,9 +25,9 @@ const [
 ]);
 
 const DISHES = [
-    { name: 'Broodje kip', prices: ['€ 7,50', '€ 9,50'] },
-    { name: 'Pizza margherita', prices: ['€ 9,00', '€ 12,00'] },
-    { name: 'Lahmacun', prices: ['€ 6,00'] },
+    { name: 'Broodje kip', prices: ['€7,50', '€9,50'] },
+    { name: 'Pizza margherita', prices: ['€9,00', '€12,00'] },
+    { name: 'Lahmacun', prices: ['€6,00'] },
 ] as const;
 
 const HOURS = [

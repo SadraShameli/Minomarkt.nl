@@ -8,8 +8,10 @@ const { noteUnknownAddress, readers } = vi.hoisted(() => ({
         readAddressesOfOldRecords: vi.fn(),
         readArticles: vi.fn(),
         readMenu: vi.fn(),
+        readPageLinks: vi.fn(),
         readPages: vi.fn(),
         readRedirects: vi.fn(),
+        readSettings: vi.fn(),
     },
 }));
 
@@ -17,11 +19,15 @@ vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
 }));
-vi.mock('~/server/shop', () => ({ readMenu: readers.readMenu }));
+vi.mock('~/server/shop', () => ({
+    readMenu: readers.readMenu,
+    readSettings: readers.readSettings,
+}));
 vi.mock('~/server/content', () => ({
     noteUnknownAddress,
     readAddressesOfOldRecords: readers.readAddressesOfOldRecords,
     readArticles: readers.readArticles,
+    readPageLinks: readers.readPageLinks,
     readPages: readers.readPages,
     readRedirects: readers.readRedirects,
 }));
@@ -53,6 +59,13 @@ beforeEach(() => {
         { address: '/kennisbank/lahmacun/' },
     ]);
     readers.readMenu.mockResolvedValue(MENU);
+    readers.readPageLinks.mockResolvedValue({
+        welcome: record('/hallo/'),
+    });
+    readers.readSettings.mockResolvedValue({
+        ordering: { cartDays: 3 },
+        welcome: { enabled: true },
+    });
     readers.readPages.mockResolvedValue([
         { address: '/' },
         { address: '/contact/' },
@@ -85,7 +98,18 @@ describe('all addresses of the site', () => {
                 [12, '/contact/'],
             ],
             redirects: [],
+            removed: [],
+            temporary: [],
+            welcome: { address: '/hallo/', daysKept: 3 },
         });
+    });
+
+    it('name no welcome page while the offer is off', async () => {
+        readers.readSettings.mockResolvedValue({
+            ordering: { cartDays: 3 },
+            welcome: { enabled: false },
+        });
+        expect(await read()).toMatchObject({ welcome: null });
     });
 
     it.each([
@@ -121,6 +145,24 @@ describe('all addresses of the site', () => {
         ]);
         expect(await read()).toMatchObject({
             redirects: [['/oud/', address]],
+        });
+    });
+
+    it('name what is temporary, and what is gone for good', async () => {
+        const row = { goal: { address: '/', type: 'address' }, madeBy: 'owner' };
+        readers.readRedirects.mockResolvedValue([
+            { ...row, from: '/actie/', isTemporary: true },
+            {
+                from: '/voorbij/',
+                goal: { type: 'gone' },
+                isTemporary: false,
+                madeBy: 'owner',
+            },
+        ]);
+        expect(await read()).toMatchObject({
+            redirects: [['/actie/', '/']],
+            removed: ['/voorbij/'],
+            temporary: ['/actie/'],
         });
     });
 

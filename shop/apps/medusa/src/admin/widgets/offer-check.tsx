@@ -4,6 +4,7 @@ import type {
     DetailWidgetProps,
 } from '@medusajs/framework/types';
 import { Container, Heading, Table, Text } from '@medusajs/ui';
+import { amountText } from '@minomarkt/shared/amounts';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
@@ -12,7 +13,6 @@ import {
     OfferState,
 } from '../../workflows/catalogue/offer-shapes.ts';
 import { useOffersOfList } from '../components/catalogue/offer-client.ts';
-import { euroText } from '../components/customers/texts.ts';
 
 const COLUMNS = ['dish', 'price', 'offer', 'saving', 'was'] as const;
 
@@ -23,7 +23,7 @@ function WasPrice({ state, wasCents, whyNoWasPrice }: OfferForOwner) {
     }
     return wasCents === null
         ? t(`offerList.noWas.${whyNoWasPrice}`)
-        : euroText(wasCents);
+        : amountText(wasCents);
 }
 
 function OfferRow({ offer }: { readonly offer: OfferForOwner }) {
@@ -37,13 +37,13 @@ function OfferRow({ offer }: { readonly offer: OfferForOwner }) {
             <Table.Cell>
                 {priceCents === null
                     ? t('offerList.noPrice')
-                    : euroText(priceCents)}
+                    : amountText(priceCents)}
             </Table.Cell>
-            <Table.Cell>{euroText(offerCents)}</Table.Cell>
+            <Table.Cell>{amountText(offerCents)}</Table.Cell>
             <Table.Cell>
                 {priceCents === null || priceCents <= offerCents
                     ? t('offerList.noSaving')
-                    : euroText(priceCents - offerCents)}
+                    : amountText(priceCents - offerCents)}
             </Table.Cell>
             <Table.Cell className="min-w-48 py-2">
                 <WasPrice {...offer} />

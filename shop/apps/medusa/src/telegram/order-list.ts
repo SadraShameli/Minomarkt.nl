@@ -9,8 +9,8 @@ import {
     Sign,
     STATE_SIGNS,
 } from '@minomarkt/emails/chat/texts';
-import { amountText } from '@minomarkt/emails/lib/dutch';
 import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 
 import { OPEN_STATES } from '../workflows/staff-orders/read/board.ts';
@@ -68,6 +68,7 @@ export function orderListLine({
     pickup,
     placedAt,
     state,
+    toCollectCents,
     totalCents,
 }: OrderInShort): string {
     const isOpen = OPEN_STATES.includes(state);
@@ -82,6 +83,9 @@ export function orderListLine({
         ORDER_STATE_NAMES[state],
         isOpen ? shortName(name) : '',
         amountText(totalCents),
+        toCollectCents > 0
+            ? `nog te ontvangen ${amountText(toCollectCents)}`
+            : '',
     ]
         .filter(Boolean)
         .join(BETWEEN);

@@ -29,12 +29,14 @@ vi.mock('../../../src/workflows/payments/sync-outside.ts', () => ({
 }));
 vi.mock('../../../src/workflows/payments/sync-refunds.ts', () => ({
     planDifferences: async () => [],
+    planFailedRefunds: async () => [],
     planRefunds: async () => [],
+    planRefundsByHand: async () => [],
     planReturns: async () => [],
-    wasRefused: () => false,
+    planUntoldRefunds: async () => [],
 }));
-vi.mock('../../../src/workflows/refunds/cancel-order.ts', () => ({
-    continueCancel: vi.fn(),
+vi.mock('../../../src/workflows/payments/stopped-work.ts', () => ({
+    planStoppedWork: async () => [],
 }));
 
 let payments: object[];

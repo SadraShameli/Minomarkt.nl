@@ -17,6 +17,10 @@ if [ -e "$HOME/backups/$domain/.unfinished-restore" ] && [ -e "$site/wp-content/
     printf 'The database is half restored. Finish restore-database.sh first. Nothing was changed.\n' >&2
     exit 1
 fi
+if [ -e "$HOME/backups/$domain/.closed-for-move" ] || grep -qs 'closed for the move' "$site/wp-content/mu-plugins/0-pause.php"; then
+    printf 'The shop is closed for the move to the new shop, and this would open it: new orders would be lost. Open it with open-old.sh first. Nothing was changed.\n' >&2
+    exit 1
+fi
 exec 9> "$HOME/backups/$domain/.busy"
 if ! flock -n 9; then
     printf 'An earlier run still works on the server, also when its connection was cut. This run changed nothing. Wait a minute, look at the shop, and run this again.\n' >&2

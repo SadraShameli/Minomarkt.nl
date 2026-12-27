@@ -50,9 +50,22 @@ describe('alerts about customers', () => {
         expect(JSON.stringify(buttons)).toContain('cus_voorbeeld');
     });
 
+    it('asks nobody to do an opt-out by hand that is still tried', () => {
+        const { text } = CHAT_MESSAGES.find(AlertKind.OptOutFailed).write(
+            {
+                customerId: 'cus_voorbeeld',
+                email: 'noor@example.test',
+                isGivenUp: false,
+            },
+            shop,
+        );
+        expect(text).toContain('blijft het proberen');
+        expect(text).not.toContain('van de lijst');
+    });
+
     it('leads to the dashboard for an address without an account', () => {
         const { buttons } = CHAT_MESSAGES.find(AlertKind.OptOutFailed).write(
-            { customerId: null, email: 'noor@example.test' },
+            { customerId: null, email: 'noor@example.test', isGivenUp: true },
             shop,
         );
         expect(buttons.flat()).toEqual([

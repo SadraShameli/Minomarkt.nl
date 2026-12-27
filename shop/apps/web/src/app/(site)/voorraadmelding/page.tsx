@@ -7,7 +7,7 @@ import { AlertLink } from './alert-link';
 import { AlertNotice, WrongAlertLink } from './alert-notice';
 
 export const metadata: Metadata = {
-    referrer: 'no-referrer',
+    referrer: 'strict-origin',
     robots: { follow: false, index: false },
     title: 'Voorraadmelding',
 };
@@ -29,9 +29,13 @@ export default async function StockAlertPage({
         notFound();
     }
     const link = AlertLink.safeParse(given);
-    return link.success ? (
-        <AlertNotice link={link.data} />
-    ) : (
-        <WrongAlertLink />
+    return (
+        <main>
+            {link.success ? (
+                <AlertNotice link={link.data} />
+            ) : (
+                <WrongAlertLink />
+            )}
+        </main>
     );
 }

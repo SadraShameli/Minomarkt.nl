@@ -141,6 +141,7 @@ export const alertSamples: AlertSamples = {
                 minutes: 60,
                 pickup: PICKUP,
                 state: OrderState.Received,
+                toCollectCents: 0,
             },
         },
     ],
@@ -153,6 +154,7 @@ export const alertSamples: AlertSamples = {
                 minutes: 10,
                 pickup: PICKUP,
                 state: OrderState.Preparing,
+                toCollectCents: 0,
             },
         },
         {
@@ -163,6 +165,7 @@ export const alertSamples: AlertSamples = {
                 minutes: 10,
                 pickup: PICKUP,
                 state: OrderState.Ready,
+                toCollectCents: 1370,
             },
         },
     ],
@@ -185,6 +188,17 @@ export const alertSamples: AlertSamples = {
                 alert: AlertKind.Chargeback,
                 amountCents: 2830,
                 day: '2027-01-20',
+                mustGoBack: false,
+            },
+        },
+        {
+            name: 'Terug van de bank na een annulering',
+            values: {
+                ...order,
+                alert: AlertKind.Chargeback,
+                amountCents: 2830,
+                day: '2027-01-27',
+                mustGoBack: true,
             },
         },
     ],
@@ -406,7 +420,19 @@ export const alertSamples: AlertSamples = {
     [AlertKind.OptOutFailed]: [
         {
             name: usual,
-            values: { customerId: 'cus_voorbeeld', email: 'noor@example.test' },
+            values: {
+                customerId: 'cus_voorbeeld',
+                email: 'noor@example.test',
+                isGivenUp: true,
+            },
+        },
+        {
+            name: 'na 1 dag',
+            values: {
+                customerId: 'cus_voorbeeld',
+                email: 'noor@example.test',
+                isGivenUp: false,
+            },
         },
     ],
     [AlertKind.SmsFailed]: [

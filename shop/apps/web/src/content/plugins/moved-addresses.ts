@@ -14,6 +14,7 @@ import { LinkKind } from '~/content/fields/link';
 import {
     cleanOldAddress,
     MadeBy,
+    RedirectPeriod,
     RedirectTarget,
 } from '~/content/redirect-values';
 import { environment } from '~/environment';
@@ -172,6 +173,7 @@ async function redirectTo(
             reference: { relationTo: collection, value: id },
             type: RedirectTarget.Content,
         },
+        type: RedirectPeriod.Lasting,
     };
     const known = await findRedirect(req, from);
     await (known === null
@@ -260,7 +262,7 @@ async function goalOf(
     if (type === RedirectTarget.OwnAddress) {
         return url ? ownPath(url) : null;
     }
-    if (type === RedirectTarget.Shop || !reference) {
+    if (type !== RedirectTarget.Content || !reference) {
         return null;
     }
     const { relationTo, value } = reference;

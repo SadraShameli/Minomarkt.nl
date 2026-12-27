@@ -1,7 +1,7 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import { describe, expect, it } from 'vitest';
 
 import {
-    amountText,
     dayText,
     momentText,
     pickupText,
@@ -9,15 +9,13 @@ import {
     startText,
 } from '~/lib/dutch';
 
-const FIXED_SPACE = '\u00A0';
-
 describe('Dutch amounts and moments', () => {
     it.each([
         [0, '0,00'],
         [5, '0,05'],
         [123_456, '1.234,56'],
     ])('writes %i cents', (cents, text) => {
-        expect(amountText(cents)).toBe(`€${FIXED_SPACE}${text}`);
+        expect(amountText(cents)).toBe(`€${text}`);
     });
 
     it.each([

@@ -1,6 +1,6 @@
 import { EllipsisHorizontal } from '@medusajs/icons';
 import { Button, DropdownMenu, IconButton, Text, toast } from '@medusajs/ui';
-import { amountText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import { momentOf } from '@minomarkt/shared/dates';
 import { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { AttentionKind, OrderState } from '@minomarkt/shared/values/order';
@@ -64,6 +64,12 @@ export function hasFailedRefund({
     attention = [],
 }: Pick<OrderToAct, 'attention'>): boolean {
     return attention.some(({ kind }) => kind === AttentionKind.RefundFailed);
+}
+
+export function hasMoneyBack({
+    attention = [],
+}: Pick<OrderToAct, 'attention'>): boolean {
+    return attention.some(({ kind }) => kind === AttentionKind.MoneyBack);
 }
 
 export function OrderActions({ onOpen, order }: OrderActionsProps) {
@@ -179,6 +185,7 @@ export function OrderActions({ onOpen, order }: OrderActionsProps) {
         state,
         person.role === Role.Owner ? Role.Owner : Role.Staff,
         hasFailedRefund(order),
+        hasMoneyBack(order),
     ).map((action) => ({ action, reason: whyNotNow(action, order, now) }));
     const inMenu = actions.filter(({ action }) => !isOnCard(action));
 

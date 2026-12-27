@@ -38,7 +38,7 @@ export function inventCoupon(
     changes: Partial<OpenedCoupon> = {},
 ): OpenedCoupon {
     return {
-        conditions: ['Minimaal bestelbedrag: € 15,00.'],
+        conditions: ['Minimaal bestelbedrag: €15,00.'],
         coupon: inventStored(),
         discount: '10%',
         id: 'promo_1',

@@ -82,6 +82,7 @@ export function FooterExample() {
             <SiteFooter
                 company={COMPANY}
                 hours={{ days: HOURS, now: new Date().toISOString() }}
+                largeLogo={COMPANY.logo}
                 legalLinks={LEGAL}
                 links={LINKS}
                 newsletter={{
@@ -103,7 +104,6 @@ export function FooterExample() {
                 ]}
                 routeAddress="https://e.example.test/"
                 shopName="Voorbeeldwinkel"
-                showsLogo
                 showsSocials
                 year="2027"
             />

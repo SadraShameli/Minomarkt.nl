@@ -143,7 +143,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="item-description"
       className={cn(
-        "text-16 leading-[1.35] [&_a]:font-bold [&_a]:link-line-always",
+        "text-16 leading-[1.35] [&_a:not([data-slot=button])]:font-bold [&_a:not([data-slot=button])]:link-line-always",
         className
       )}
       {...props}

@@ -70,7 +70,7 @@ async function loseTime(checkout: CheckoutPage): Promise<void> {
 function totalsOn(page: Page): Promise<string[]> {
     return page
         .getByRole('main')
-        .getByText(/€ \d+,\d{2}/)
+        .getByText(/€\d+,\d{2}/)
         .allInnerTexts();
 }
 

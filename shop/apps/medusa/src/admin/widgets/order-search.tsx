@@ -12,7 +12,8 @@ import {
     Text,
     useDataTable,
 } from '@medusajs/ui';
-import { amountText, shortPickupText } from '@minomarkt/emails/lib/dutch';
+import { shortPickupText } from '@minomarkt/emails/lib/dutch';
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
 import { OrderState, PayState } from '@minomarkt/shared/values/order';
 import {
@@ -223,7 +224,11 @@ function useColumns(selection: Selection) {
         ),
         show('name', ({ name }) => name || t('order.erased')),
         show('state', ({ state }) => <StateBadge state={state} />),
-        show('payState', ({ payState }) => t(`payStates.${payState}`)),
+        show('payState', ({ payState, toCollectCents }) =>
+            toCollectCents > 0 && payState !== PayState.ToPay
+                ? t('board.toCollect', { amount: amountText(toCollectCents) })
+                : t(`payStates.${payState}`),
+        ),
         show('total', ({ totalCents }) => amountText(totalCents)),
         show('note', ({ customerNote, hasStaffNote }) =>
             hasStaffNote || customerNote !== '' ? (

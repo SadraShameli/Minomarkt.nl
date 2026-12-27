@@ -33,12 +33,16 @@ interface Loading {
     readonly settings: Settings;
     readonly shop?: string;
     readonly stop?: AbortSignal;
+    readonly tellSite?: (settings: Settings) => Promise<boolean>;
 }
 
 const SHOP_FOLDER = resolve(import.meta.dirname, '../..');
 const LOADER_FILE = /^\d{3}-[a-z0-9-]+\.ts$/;
 const SKIPPED = /Overgeslagen: (.+)$/gm;
 const STAFF_LOADER = '040-staff';
+const LONGEST_ANSWER = 30_000;
+const SITE_NOT_TOLD =
+    'de site weet nog niet dat er nieuwe gegevens zijn. Een pagina kan nog even ontbreken';
 
 const APP_FOLDERS = {
     [App.Medusa]: 'apps/medusa',
@@ -67,6 +71,7 @@ const EXPECTED = {
         '140-dish-details',
         '145-coupons',
         '150-orders',
+        '155-requests',
     ],
     [App.Web]: [
         '010-photos',
@@ -111,12 +116,33 @@ export function findLoaders(shop = SHOP_FOLDER): FoundLoaders {
     };
 }
 
+export async function tellSite({
+    SITE_KEY = '',
+    SITE_URL,
+}: Settings): Promise<boolean> {
+    try {
+        const answer = await fetch(new URL('/internal/refresh', SITE_URL), {
+            body: JSON.stringify({ all: true }),
+            headers: {
+                'content-type': 'application/json',
+                'x-site-key': SITE_KEY,
+            },
+            method: 'POST',
+            signal: AbortSignal.timeout(LONGEST_ANSWER),
+        });
+        return answer.ok;
+    } catch {
+        return false;
+    }
+}
+
 export async function loadStartData({
     isEmptyShop,
     run = runToEnd,
     settings,
     shop = SHOP_FOLDER,
     stop,
+    tellSite: tell = tellSite,
 }: Loading): Promise<LoadResult> {
     if (settings.SHOP_MODE === ShopMode.Live) {
         throw new Error('In de echte winkel komen geen verzonnen gegevens.');
@@ -125,22 +151,30 @@ export async function loadStartData({
         !isEmptyShop || name === STAFF_LOADER;
     const { missing, ready } = findLoaders(shop);
     const skipped: string[] = [];
-    for (const { app, name } of ready.filter(isWanted)) {
-        const output = await run(
-            {
-                command: [
-                    ...COMMANDS[app],
-                    `./${LOADER_FOLDERS[app]}/${name}.ts`,
-                ],
-                folder: join(shop, APP_FOLDERS[app]),
-                name: `${app}-${name}`,
-                settings,
-            },
-            stop,
-        );
-        skipped.push(
-            ...[...output.matchAll(SKIPPED)].flatMap(([, what]) => what ?? []),
-        );
+    try {
+        for (const { app, name } of ready.filter(isWanted)) {
+            const output = await run(
+                {
+                    command: [
+                        ...COMMANDS[app],
+                        `./${LOADER_FOLDERS[app]}/${name}.ts`,
+                    ],
+                    folder: join(shop, APP_FOLDERS[app]),
+                    name: `${app}-${name}`,
+                    settings,
+                },
+                stop,
+            );
+            skipped.push(
+                ...[...output.matchAll(SKIPPED)].flatMap(
+                    ([, what]) => what ?? [],
+                ),
+            );
+        }
+    } finally {
+        if (!(await tell(settings))) {
+            skipped.push(SITE_NOT_TOLD);
+        }
     }
     return { missing: missing.filter(isWanted), skipped };
 }

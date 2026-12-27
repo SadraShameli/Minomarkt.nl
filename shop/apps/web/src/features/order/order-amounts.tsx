@@ -1,7 +1,7 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import type { ReactNode } from 'react';
 
-import { amountText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { orderSums } from './order-contents';

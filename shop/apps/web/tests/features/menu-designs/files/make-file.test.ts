@@ -103,6 +103,7 @@ function refusal(status: number, text: string): Response {
 beforeEach(() => {
     vi.stubGlobal('fetch', render);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
@@ -176,13 +177,45 @@ describe('a menu file', () => {
         expect(render).toHaveBeenCalledOnce();
     });
 
+    it('is tried once more when the first try fails', async () => {
+        render.mockResolvedValueOnce(refusal(500, 'Failed'));
+        render.mockResolvedValueOnce(new Response('%PDF'));
+        const { fault } = await makeMenuFile(FILE, loadedWith('second try'));
+        expect(fault).toBeNull();
+        expect(render).toHaveBeenCalledTimes(2);
+    });
+
+    it('waits for the others of its bundle, also after a fault', async () => {
+        const first = Promise.withResolvers<Response>();
+        render.mockReturnValueOnce(first.promise);
+        render.mockResolvedValueOnce(new Response('png'));
+        const loaded = loadedWith('bundle');
+        const both = [
+            makeMenuFile(FILE, loaded),
+            makeMenuFile(
+                { ...FILE, address: 'tv-creme', type: FileType.Png },
+                loaded,
+            ),
+        ];
+        await vi.waitFor(() => expect(render).toHaveBeenCalledOnce());
+        first.resolve(refusal(422, 'photo:Kip'));
+        const [failed, made] = await Promise.all(both);
+        expect(failed?.fault?.photo).toBe('Kip');
+        expect(made?.fault).toBeNull();
+        expect(render).toHaveBeenCalledTimes(2);
+    });
+
     it('names the photo that did not load, and is tried again', async () => {
         const loaded = loadedWith('photo');
         render.mockResolvedValueOnce(refusal(422, 'photo:Kip'));
         expect((await makeMenuFile(FILE, loaded)).fault).toEqual({
             photo: 'Kip',
-            reason: 'photo',
             text: 'de foto van Kip laadt niet.',
+        });
+        render.mockResolvedValueOnce(refusal(422, 'photo:'));
+        expect((await makeMenuFile(FILE, loaded)).fault).toEqual({
+            photo: '',
+            text: 'een foto laadt niet.',
         });
         render.mockResolvedValueOnce(new Response('%PDF'));
         expect((await makeMenuFile(FILE, loaded)).fault).toBeNull();
@@ -195,7 +228,6 @@ describe('a menu file', () => {
     ])('fails when the render service is %s', async (state, answer) => {
         render.mockImplementation(answer);
         expect((await makeMenuFile(FILE, loadedWith(state))).fault).toEqual({
-            reason: 'other',
             text: 'het bestand kon niet worden gemaakt.',
         });
     });

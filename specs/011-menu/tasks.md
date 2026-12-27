@@ -44,7 +44,7 @@ P12, P13, P14, P15 and P23 use these pieces. This group is merged as one early b
   - **Files**: `shop/apps/web/src/features/menu/dish-price.tsx`, `shop/apps/web/src/features/menu/dish-price.test.tsx`, `shop/apps/web/src/features/menu/amount-field.tsx`
   - **Lines**: FR-001, FR-004
   - **Waits for**: P02-T015, P02-T021, P05-T004 to P05-T009
-  - **Does**: Shows cents as `€ 9,50`, "vanaf" when needed, the offer with the "was" price struck through and "Oorspronkelijke prijs" for screen readers, "per stuk" or "per kilo", and the deposit line. `AmountField` is the one amount of the shop, with minus, number and plus from 1 to 99, for the dish and package window, the dish page and the cart (P12).
+  - **Does**: Shows cents as `€9,50`, "vanaf" when needed, the offer with the "was" price struck through and "Oorspronkelijke prijs" for screen readers, "per stuk" or "per kilo", and the deposit line. `AmountField` is the one amount of the shop, with minus, number and plus from 1 to 99, for the dish and package window, the dish page and the cart (P12).
   - **Done when**: Every price in the shop's pages can use this one component.
 
 - [x] **P11-T006** [P] Labels, availability and notices

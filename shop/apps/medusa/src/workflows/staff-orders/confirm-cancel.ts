@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { amountText, pickupText } from '@minomarkt/emails/lib/dutch';
+import { pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES } from '@minomarkt/emails/lib/names';
 import { fullName } from '@minomarkt/emails/lib/values';
+import { amountText } from '@minomarkt/shared/amounts';
 import { ProblemCode, type ShopProblem } from '@minomarkt/shared/problems';
 import {
     ActionKey,
@@ -32,6 +33,7 @@ import {
 import { captureException } from '@sentry/bun';
 import { z } from 'zod';
 
+import { pointsText } from '../../lib/count-text.ts';
 import { readProblem, throwProblem } from '../../lib/problem.ts';
 import { readLastChange } from '../../modules/orders/history.ts';
 import { ORDERS_MODULE } from '../../modules/orders/index.ts';
@@ -40,6 +42,7 @@ import { askConfirmation } from '../../modules/staff/access/confirm.ts';
 import { actorOf, writeLog } from '../../modules/staff/access/log.ts';
 import { readSettings } from '../../modules/system/settings/read.ts';
 import { orRefuse } from '../orders/staff-step.ts';
+import { finishBeforeAction } from '../payments/stopped-work.ts';
 import { readStateOfNow } from '../place/change-state.ts';
 import { readOrderMoney } from '../place/read-order-money.ts';
 import { continueCancel, startCancel } from '../refunds/cancel-order.ts';
@@ -132,6 +135,7 @@ async function requireCancellable(
     seen: OrderState | undefined,
 ): Promise<OrderState> {
     const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+    await finishBeforeAction(scope, orderId);
     const { state } = await findRecord(scope, orderId);
     const isPossible =
         state === OrderState.CancelRequested ||
@@ -254,7 +258,7 @@ async function linesOfOne(
         backText(facts),
         ...(pointsGivenBack === 0
             ? []
-            : [`De klant krijgt ${pointsGivenBack} punten terug.`]),
+            : [`De klant krijgt ${pointsText(pointsGivenBack)} terug.`]),
         ...(isWaiting || amounts.coupons.length === 0
             ? []
             : ['De kortingscode kan opnieuw worden gebruikt.']),

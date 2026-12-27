@@ -45,12 +45,12 @@ export async function makeGuest(page: Page, store: Store): Promise<Guest> {
     return { ...contact, order };
 }
 
-export async function handOver(page: Page, orderId: string): Promise<void> {
-    for (const to of [
-        OrderState.Preparing,
-        OrderState.Ready,
-        OrderState.PickedUp,
-    ]) {
+export async function takeSteps(
+    page: Page,
+    orderId: string,
+    steps: readonly OrderState[],
+): Promise<void> {
+    for (const to of steps) {
         const { state } = await readOrder(page, orderId);
         const answer = await page.request.post(
             dashboard(`/admin/shop/orders/${orderId}/step`),
@@ -58,6 +58,14 @@ export async function handOver(page: Page, orderId: string): Promise<void> {
         );
         expect(answer.ok(), `to ${to}: ${answer.status()}`).toBe(true);
     }
+}
+
+export function handOver(page: Page, orderId: string): Promise<void> {
+    return takeSteps(page, orderId, [
+        OrderState.Preparing,
+        OrderState.Ready,
+        OrderState.PickedUp,
+    ]);
 }
 
 export async function makeAccount(points = 0): Promise<InventedAccount> {

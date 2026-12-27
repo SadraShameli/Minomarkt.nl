@@ -1,3 +1,4 @@
+import { amountText } from '@minomarkt/shared/amounts';
 import type { OwnPoints } from '@minomarkt/shared/shapes/account';
 import type { Cents } from '@minomarkt/shared/shapes/basics';
 import { PointsKind } from '@minomarkt/shared/values/order';
@@ -15,7 +16,7 @@ import {
     TableHeader,
     TableRow,
 } from '~/components/ui/table';
-import { amountText, dateText } from '~/lib/dutch';
+import { dateText } from '~/lib/dutch';
 import { cn } from '~/lib/utils';
 
 import { orderAddress } from '../frame/sections';
@@ -52,7 +53,7 @@ const Width = {
 } as const;
 
 const NUMBER =
-    'text-[20px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[26px]';
+    'text-[20px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[26px] desktop:leading-[1.2]';
 
 function signedPoints(points: number): string {
     if (points === 0) {

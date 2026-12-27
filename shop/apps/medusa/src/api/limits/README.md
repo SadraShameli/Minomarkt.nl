@@ -20,6 +20,10 @@ Most limits count by address: they stand in the row of `api/rules/<part>.ts`, an
 | `AdminInteraction` | P17, `telegram/access.ts` | `<staff id>\|telegram\|<command or button>` | After `requireTelegramPerson`, before a command or button runs. In the dashboard it counts by address |
 | `AdminPersonalData` | P17, `telegram/access.ts` | `<staff id>\|telegram\|<screen>` | Before a screen with personal data is read. In the dashboard it counts by address |
 
+## Addresses that count nothing
+
+Every change under `/admin/shop` counts under `AdminInteraction` by itself. An address that is asked with `POST` but only calculates or shows a preview gets `limit: []` in its rule. Without that, looking uses up the 10 changes per minute of the same action.
+
 ## On the site
 
 The site counts these two itself, on the same Redis and with the same table `LIMITS` of `@minomarkt/shared/limits`. It cannot call the functions of this folder.

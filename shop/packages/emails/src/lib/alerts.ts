@@ -82,6 +82,7 @@ const dueOrder = {
     state: z.enum(OrderState),
     pickup: ChosenTime,
     minutes: z.int().nonnegative(),
+    toCollectCents: Cents,
 };
 const outside = { ...aboutOrder, amountCents: Cents, day: Day };
 const stock = { dish: MailDish, left: z.int().nonnegative() };
@@ -112,6 +113,7 @@ export const ALERT_VALUES = {
     [AlertKind.Chargeback]: z.object({
         alert: z.literal(AlertKind.Chargeback),
         ...outside,
+        mustGoBack: z.boolean(),
     }),
     [AlertKind.OutsideRefund]: z.object({
         alert: z.literal(AlertKind.OutsideRefund),
@@ -211,6 +213,7 @@ export const ALERT_VALUES = {
     [AlertKind.OptOutFailed]: z.object({
         customerId: Id.nullable(),
         email: Email,
+        isGivenUp: z.boolean(),
     }),
     [AlertKind.SmsFailed]: z.object({
         ...aboutOrder,

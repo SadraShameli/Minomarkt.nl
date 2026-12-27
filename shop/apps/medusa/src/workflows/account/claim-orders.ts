@@ -30,7 +30,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { captureException } from '@sentry/bun';
 
-import { SmallLock, underSmallLock, withOrderLock } from '../../lib/locks.ts';
+import { SmallLock, underSmallLock } from '../../lib/locks.ts';
 import { personKeys } from '../../lib/person-key.ts';
 import { throwProblem } from '../../lib/problem.ts';
 import { readRecord } from '../../modules/orders/history.ts';
@@ -48,6 +48,7 @@ import {
     settleOrderPoints,
 } from '../orders/order-points.ts';
 import { readOrderPoints } from '../orders/read-order-points.ts';
+import { withWholeOrder } from '../orders/whole-order.ts';
 import { allowAccountMail } from './allow-mail.ts';
 import { isConfirmed } from './email-address.ts';
 import { makeOneTimeLink } from './one-time-links.ts';
@@ -169,7 +170,7 @@ const countPointsStep = createStep(
 export const claimOrder = createWorkflow(
     'claim-orders',
     (claim: WorkflowData<ClaimOrderInput>) => {
-        const added = withOrderLock(claim.orderId, () => {
+        const added = withWholeOrder(claim.orderId, () => {
             const isGuestOrder = checkClaimStep(claim);
             return when({ isGuestOrder }, (given) => given.isGuestOrder).then(
                 () => {

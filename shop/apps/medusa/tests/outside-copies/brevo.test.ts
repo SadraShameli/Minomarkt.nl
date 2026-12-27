@@ -44,13 +44,9 @@ describe('the copies for Brevo', () => {
         ]);
     });
 
-    it('are given up after 1 day for an opt-out and 7 for a pickup', () => {
-        const ageOf = (subject: string) =>
-            typeof brevo.maximumAge === 'function'
-                ? brevo.maximumAge(subject)
-                : brevo.maximumAge;
-        expect(ageOf(optOutSubject(optOut))).toEqual({ days: 1 });
-        expect(ageOf(pickupSubject('order_1'))).toEqual({ days: 7 });
+    it('are late after 1 day and given up after 7', () => {
+        expect(brevo.late?.after).toEqual({ days: 1 });
+        expect(brevo.maximumAge).toEqual({ days: 7 });
     });
 
     it('look 7 days back for a lost pickup', async () => {
@@ -71,10 +67,15 @@ describe('the copies for Brevo', () => {
     });
 
     it('raise the alert only for an opt-out', async () => {
+        await brevo.late?.tell(scope, pickupSubject('order_1'));
         await brevo.whenClosed?.(scope, pickupSubject('order_1'));
         expect(alertAboutOptOut).not.toHaveBeenCalled();
+        await brevo.late?.tell(scope, optOutSubject(optOut));
         await brevo.whenClosed?.(scope, optOutSubject(optOut));
-        expect(alertAboutOptOut).toHaveBeenCalledWith(scope, optOut);
+        expect(alertAboutOptOut.mock.calls).toEqual([
+            [scope, optOut, false],
+            [scope, optOut, true],
+        ]);
     });
 
     it('refuse work with another name', () => {

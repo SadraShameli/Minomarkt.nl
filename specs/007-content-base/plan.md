@@ -24,7 +24,7 @@
 | Dangerous SVG | Payload refuses scripts, foreign content and `javascript:` in an SVG (read: `uploads/validateSvg.js`) | Cleaning before that check, with svgo |
 | All sizes, AVIF and WebP | `next/image` | The widths and one component |
 | Redirects | `@payloadcms/plugin-redirects`, which has Dutch texts | A target inside Medusa, see P25 |
-| Search title and description | `@payloadcms/plugin-seo`, which has Dutch texts | Nothing |
+| Search title and description of pages, articles and topics | `@payloadcms/plugin-seo`, which has Dutch texts | The checkbox "Niet in Google" (`meta.outOfGoogle`): `noindex`, and out of the sitemap and llms.txt |
 | Rich text | `@payloadcms/richtext-lexical` | The list of allowed parts |
 | Reading in the same process | Payload's Local API | One door, `server/content.ts` |
 | Caching | Next.js' cache with tags | The names of content.md |
@@ -149,7 +149,7 @@ Payload moves the child up when a folder is moved into a folder below it, and le
 | `menus` | place (main, footer, legal), items | One per place |
 | `menu-designs` | name, design, on, the settings of that design | Order by hand is the order on the menu board |
 | `media` | alternative text, only decoration, folder, focus point, old address | |
-| `redirects` | from, target (content, shop, own address), kind, made by, on | See P25 |
+| `redirects` | from, target (content, shop, own address, gone for good), lasting or temporary (308 or 307, empty when gone), made by, on | See P25 |
 | `unknown-addresses` | address, times, first seen, last seen | Read and delete only; a button makes a redirect of it |
 | `users` | Medusa id, name | Hidden |
 
@@ -157,7 +157,9 @@ A menu item has: text, target (page, article, category, package, own address), t
 
 Fields of today that nothing reads any more ("Featured" on every kind) are not made: a search in the code found no use. Pages, articles, topics, questions, quotes, logos, menus, designs and photos have a hidden `oldId`, because FR-074 asks for the old number of each record.
 
-Versions: the last 50 per page, article, question, quote, logo, menu, design and global. Drafts: all of these except menus and globals, which have versions and go live at once.
+Versions: the last 50 per page, article, question, quote, logo, menu, design and global. Drafts: all of these except globals, which have versions and go live at once. A menu has drafts, so its preview can show it before it goes live (FR-055). Who writes a menu outside the admin gives `_status: 'published'`.
+
+A replaced photo: the old file goes to the collection `earlier-photos` (folder `earlier` inside the photo folder, only for the owner), with its description and focus point. Putting it back is an ordinary change of the photo, so it goes everywhere, and the photo it replaces becomes the earlier one. The clean-up removes it after 90 days.
 
 | Global | Fields | Made by |
 | --- | --- | --- |
@@ -179,7 +181,7 @@ A block stores Medusa ids only. The field `shopItems` (kind: dish, category or p
 
 ### Refreshing
 
-One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name, { expire: 0 })`, so the next visitor gets the new page at once (read: Next.js docs, `revalidateTag`). Two senders use it: the one subscriber in Medusa for `shop.dish.changed` and `shop.settings.changed` (no other part refreshes the site for these), and one hook for all Payload collections and globals. Payload also uses the address and not the function, because its planned job runs outside a request, where Next.js cannot clear a cache. Every cached read also ends after 60 seconds. While two versions of the site run during a release, the one that missed the message is at most those 60 seconds behind.
+One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name, { expire: 0 })`, so the next visitor gets the new page at once (read: Next.js docs, `revalidateTag`). Two senders use it: the one subscriber in Medusa for `shop.dish.changed` and `shop.settings.changed` (no other part refreshes the site for these), and one hook for all Payload collections and globals. Payload also uses the address and not the function, because its planned job runs outside a request, where Next.js cannot clear a cache. After 60 seconds a cached read counts as old. Next.js still gives that old answer once, to the next visitor, and renews it behind it (read: `unstable-cache.js`). So 60 seconds alone never bring a page that was missing: whoever fills the databases outside the programs tells the site. The start data does that itself at its end (`infra/start-data/run.ts`), and on the server `web` always starts after the data is in.
 
 ### Planning
 
@@ -187,7 +189,7 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 
 ### Preview
 
-- Pages and articles: `/voorbeeld/<collection>/<id>/`, only with the owner's session, never cached, `noindex`, shown inside Payload next to the form.
+- Pages, articles, questions and menus: `/voorbeeld/<collection>/<id>/`. A question stands in a page of its own, a menu around the home page. There, and nowhere else, the site shows drafts of questions, quotes, logos and menus too (`server/drafts.ts`). It opens only with the owner's session, never cached, `noindex`, shown inside Payload next to the form.
 - Dishes and packages: `/voorbeeld/?code=&kind=dish&address=kebab` (or `kind=package`), because only Medusa can read the code, with a signed code from the dashboard (P10) that names one dish and ends after one hour. It turns on Next.js' draft mode and keeps the code in the cookie `__Host-mino_preview` for one hour. `shop.ts` sends the code along for that dish only, and Medusa checks it. Draft mode without a valid code shows nothing extra.
 
 ### Page behind a password
@@ -200,7 +202,7 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 
 ### Changing tables
 
-`push` is on only in the mode `local`. For the server Payload's migrations are made once by the lead when all fields are merged, because two parts that each make one would write the same file. After that every change gets its own.
+`push` is off everywhere. The local start, the release image, the release and the data move all make the tables with `bun run content:upgrade` in `apps/web`. It runs Payload's own `migrate`. Before that it refuses a database that was once made by push, because `payload migrate` asks a question there that nobody answers. Afterwards it fails when a migration did not run. Every change of a field gets its own migration: `payload migrate:create <name>`, committed with the change.
 
 ## Limits and faults
 
@@ -245,4 +247,4 @@ One address, `POST /internal/refresh`, takes names and calls `revalidateTag(name
 | svgo, sharp and Payload's own packages | research.md, section 5; the lead installs them (L008) |
 | `make-lists.ts` in the local start, the image and the type check, and the photo settings in `next.config.ts` | content.md, "Page blocks"; the lead places both (L010), and leaves `/api/media` out of the proxy's `matcher` |
 | `question-groups`, summary, `oldId`, the limit "Page password" | data-model.md, "What Payload keeps"; store-api.md, table of new limits |
-| Payload's migrations | Once, by the lead (L015) |
+| Payload's migrations | The first ones are there (L015). Every change of a field brings its own |
