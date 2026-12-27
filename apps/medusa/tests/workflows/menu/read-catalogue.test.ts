@@ -217,7 +217,6 @@ describe('a dish', () => {
                     address: 'vegetarisch',
                     description: null,
                     position: 0,
-                    reported_address: null,
                 },
             ],
         });
@@ -641,7 +640,6 @@ describe('the text of a dish', () => {
             address: 'ui',
             description: null,
             position: 0,
-            reported_address: null,
         },
     ];
 

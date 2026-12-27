@@ -180,7 +180,7 @@ export const catalogue = {
     },
     fields: {
         address: {
-            hint: 'Alleen kleine letters, cijfers en streepjes.',
+            hint: 'Alleen kleine letters, cijfers en streepjes. Na een wijziging werken links naar het oude adres niet meer.',
             label: 'Webadres',
         },
         addresses: {
@@ -349,6 +349,7 @@ export const catalogue = {
         group_ids: { label: 'Keuzegroepen' },
         handle: {
             fault: 'Dit webadres is al in gebruik of klopt niet. Gebruik alleen kleine letters, cijfers en streepjes.',
+            hint: 'Na een wijziging werken links naar het oude adres niet meer.',
             label: 'Webadres',
         },
         help_text: { label: 'Hulptekst' },
@@ -441,7 +442,7 @@ export const catalogue = {
     },
     localAddresses: {
         explanation:
-            'Het laatste deel van het adres in elke taal, in gewone letters zonder accenten. Leeg: het Nederlandse adres. Een oud adres blijft werken.',
+            'Het laatste deel van het adres in elke taal, in gewone letters zonder accenten. Leeg: het Nederlandse adres. Verander je een adres, ook het Nederlandse, dan werken links naar het oude adres niet meer.',
         title: 'Webadres in andere talen',
     },
     form: {
@@ -681,7 +682,7 @@ export const catalogue = {
             done: 'De kenmerken zijn samengevoegd.',
             explanation:
                 'Betekenen twee kenmerken hetzelfde? Alles met het gekozen kenmerk krijgt dan {{name}}.',
-            sure: '{{gone}} verdwijnt en wordt overal {{name}}. Dit kun je niet ongedaan maken.',
+            sure: '{{gone}} verdwijnt en wordt overal {{name}}. Links naar de pagina van {{gone}} werken dan niet meer. Dit kun je niet ongedaan maken.',
             title: 'Samenvoegen',
         },
         kinds: {
