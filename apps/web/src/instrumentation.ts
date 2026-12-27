@@ -17,7 +17,6 @@ export async function register(): Promise<void> {
     ) {
         return;
     }
-    await import('zod/compile');
     await import('~/environment').catch(() => process.exit(1));
     const { startReports } = await import('@minomarkt/observability/sentry');
     startReports({

@@ -52,7 +52,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 ## By hand
 
 - **Commands**: in the terminal of `medusa`, `bun run cli --help` lists them all. A command that changes something needs `--confirm`; `--dry-run` only shows what would happen.
-- **Photos**: `content:photos` runs from the image of Medusa, on the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps --workdir /app/apps/web migrate bun run content:photos count`. `content:photos make` makes all copies after a deploy, so no visitor waits; the site must run. `content:upgrade test` goes the same way and shows which changes of the tables are done.
+- **Photos**: `content:photos` runs from the image of Medusa, on the server in `/etc/dokploy/compose/<app>/code`: `docker compose -p <app> -f docker-compose.dokploy.yml run --rm --no-deps --workdir /app/apps/web migrate bun run content:photos count`. `content:photos make` makes all copies that are not on the disk yet, so no visitor waits; the site must run. Copies of photos that are gone stay there: remove the disk `photo_cache` when it gets large, it fills itself again. `content:upgrade test` goes the same way and shows which changes of the tables are done.
 - **A new key**: change it in "Environment" and in the owner's store, and press "Deploy". Not `MEDUSA_PUBLISHABLE_KEY`: that one stands in the database too, and must be equal. `POSTGRES_PASSWORD` first in the database, with `\password`. A new `SETTINGS_KEY` makes every key in the dashboard unreadable. New keys for signing in with Google count after a restart of the programs.
 - **A new version of PostgreSQL** (19 to 20): a new, empty disk in the same change, and then "Restore".
 - **Dokploy tells it in Telegram** when a deploy or copy fails, once the owner switches that on under "Notifications". It says nothing about a full disk: look once a month.
@@ -67,10 +67,11 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 | Redis                                                                                | Medusa keeps its events, locks and workflows in it                                               |
 | Four programs (`web`, `medusa`, `worker`, `render`) from three images instead of one | Medusa runs apart from its worker, the site is Next.js with Payload, and `render` needs Chromium |
 | `migrate` runs Medusa's and Payload's own commands, with the packages in the image   | Both make their own tables, there is no `migrate.js` of Drizzle                                  |
-| The compiled site keeps copies of photos on disk, in `cache` beside the program      | A photo is made in 14 sizes and kinds. Without a disk every visitor waits for that again         |
+| The compiled site keeps copies of photos on the disk `photo_cache`                   | A photo is made in 14 sizes and kinds. Without a disk every visitor waits for that again         |
 | `migrate`, `medusa` and `worker` are not compiled                                    | Medusa cannot be, see below, and Payload reads its migrations from a folder                      |
 | `medusa` and `worker` get 120 seconds to stop                                        | A lock on an order or cart lasts 120 seconds, so work that has started can finish                |
 | A disk `media`                                                                       | Payload keeps the photos and files of the owner there                                            |
+| `web` waits until `medusa` answers                                                   | Otherwise a dish page can open before the shop knows its price                                   |
 | Higher limits for memory                                                             | Medusa, Payload and Chromium need more than one site                                             |
 
 ## The compiled site
@@ -80,15 +81,24 @@ As in sadra.nl, `bun run build` lets Next.js make its standalone server, and `ap
 | What                                     | Where it is now                                                                                                                                                                                                                   |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pages and data that are kept for a while | In memory, at most 50 MB, and empty after a restart                                                                                                                                                                               |
-| Copies of photos (`/_next/image`)        | `cache/photos` beside the program, through `src/server/image-cache.ts`: Next.js's own way to keep them elsewhere: its folder itself is fixed. They need no backup, stay after a restart and start empty after a deploy, as before |
+| Copies of photos (`/_next/image`)        | The disk `photo_cache`, on `cache` beside the program, through `src/server/image-cache.ts`: Next.js's own way to keep them elsewhere, its folder itself is fixed. They need no backup and stay after a deploy                       |
+| What makes the copies of photos          | The files of `sharp`, in `/app/node_modules/.bun/@img+sharp-*`: see "Nothing can be written"                                                                                                                                      |
 | The photos of the owner                  | The disk `media`, as before                                                                                                                                                                                                       |
 | The settings                             | Read when the site starts, in `src/instrumentation.ts`. A missing one stops the site. The version stands in `.env` beside the program                                                                                             |
 | `content:upgrade` and `content:photos`   | Not in the program. They run from the image of Medusa, which has the source and all packages: see "By hand"                                                                                                                       |
 | Fonts, texts, admin screens              | Inside the program                                                                                                                                                                                                                |
 
-The program has no `prepareRuntime.ts` of sadra.nl. That repairs the clock for `cacheComponents`, which this site does not use. Next.js therefore writes one harmless line at the start, "Failed to install `Date` class extension".
+The program starts with three files, in this order: the start code of Sentry, `scripts/prepare-runtime.ts` and Next.js's own `server.js`. The middle one is `prepareRuntime.ts` of sadra.nl, without the options for a command line, because this site is only set through its environment. It gives Next.js a clock it may replace, and tells zod to write no code while it runs: a compiled program can only interpret such code, which is slower than zod's normal way.
 
-`compile-site.ts` does not name `node_modules/@img` as sadra.nl does: here that folder holds only links, which the compiler skips. `sharp` names its own library, and the compiler takes it along.
+**What goes in.** Only the packages in the list that Next.js makes, and of `.next` only what the server reads: no source maps, no lists, and no code that is already compiled. One thing is missing in that list. `@sentry/nextjs` has other files for Bun than for Node, and Next.js lists those for Node. So `compile-site.ts` adds all packages of `@sentry`. `pg`, `pino`, `redis`, `dataloader` and `sharp` are in the list, also where Payload asks for them. A new package that has a `bun` entry in the `exports` of its `package.json` and is not built into the pages needs the same line.
+
+**Nothing can be written.** The container of `web` is read-only, except `/media` and `/app/cache`. Bun would unpack the library of `sharp` in `/tmp` when the site loads it. Where that is not allowed, Next.js sends the original photo with status 200 and reports nothing. So that library stays outside the program, as in shiftpilot: `compile-site.ts` leaves out every `.node` file, and the `Dockerfile` puts them where they were at the build. The folder of the build, `/app`, is therefore also the folder of the container. This one command proves it, with the address of a photo that is on the site:
+
+```bash
+curl --silent --output /dev/null --header 'Accept: image/avif' --write-out '%{http_code} %{content_type} %{size_download}\n' 'https://<SITE_HOST>/_next/image?url=%2Fapi%2Fmedia%2Ffile%2F<photo>.jpg&w=640&q=75'
+```
+
+It must say `200 image/avif`. `image/jpeg` or `image/png` means that `sharp` did not load. Use a photo and size that nobody opened yet, or the answer comes from the disk.
 
 **Why Medusa is not compiled** (2.25.5). Medusa finds its routes, jobs, subscribers, links, modules and migrations by listing folders and loading each file by its path (`@medusajs/framework/dist/utils/resource-loader.js:59`, `@medusajs/utils/dist/common/dynamic-import.js:30`). A compiled program only has the files that were named to it, so all files of Medusa's own packages would have to be listed by hand and kept right at every update. Medusa's own `medusa build --bundle` makes one file, but replaces Node's loader while it runs (`@medusajs/bundler/dist/runtime/entry.js:73` and `:122`), and Bun's compiler does not support that. That file also has no `medusa exec`, which `bun run cli` needs.
 

@@ -47,7 +47,8 @@
                 "src/migrations/*.ts",
                 "src/content/admin/*.tsx",
                 "src/content/tools/command.ts",
-                "src/server/image-cache.ts"
+                "src/server/image-cache.ts",
+                "scripts/prepare-runtime.ts"
             ],
             "project": ["{scripts,src,tests}/**/*.{ts,tsx}", "*.ts"]
         },
