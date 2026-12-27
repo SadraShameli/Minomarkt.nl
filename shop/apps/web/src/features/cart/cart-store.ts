@@ -22,8 +22,22 @@ import { ChangeQueue } from './change-queue';
 import { COUNT_COOKIE, countIn, countMark } from './count-cookie';
 import { askCart } from './server/cart-actions';
 
+export const OrderChoice = {
+    Cancel: 'cancel',
+    Pay: 'pay',
+    Stay: 'stay',
+} as const;
+
+export type OrderChoice = (typeof OrderChoice)[keyof typeof OrderChoice];
+
+export interface AskedOrder {
+    readonly address: string;
+    readonly choose: (choice: OrderChoice) => void;
+}
+
 export interface CartSnapshot {
     readonly amounts: ReadonlyMap<Id, number>;
+    readonly askedOrder: AskedOrder | null;
     readonly busyIds: readonly Id[];
     readonly cart: CartView | null;
     readonly changesDishes: boolean;
@@ -36,6 +50,7 @@ export interface CartSnapshot {
 
 interface Outcome extends CartAnswer {
     readonly before: CartView | null;
+    readonly isLeftAlone: boolean;
     readonly wish: CartWish | null;
 }
 
@@ -68,6 +83,7 @@ const DISCOUNT_WISHES: readonly WishKind[] = [
 
 const NOTHING_KNOWN: CartSnapshot = {
     amounts: new Map(),
+    askedOrder: null,
     busyIds: [],
     cart: null,
     changesDishes: false,
@@ -131,12 +147,20 @@ function nameOf(wish: CartWish): string {
     }
 }
 
+function unpaidOrderIn({ kept, problem }: CartAnswer): string | null {
+    return problem?.code === ProblemCode.CartAlreadyOrdered && kept
+        ? problem.values.address
+        : null;
+}
+
 async function inTime(ask: () => Promise<CartAnswer>): Promise<CartAnswer> {
     const answer = await answerInTime(ask);
     return typeof answer === 'string' ? NO_ANSWER : answer;
 }
 
 export class CartStore {
+    private askedOrder: AskedOrder | null = null;
+
     private hasToRead = false;
 
     private kept: KeptCart | null = null;
@@ -393,17 +417,62 @@ export class CartStore {
             const loaded = await inTime(askCart);
             if (loaded.kept === undefined) {
                 const before = this.kept?.cart ?? null;
-                return { ...loaded, before, wish: plan(before) };
+                return {
+                    ...loaded,
+                    before,
+                    isLeftAlone: false,
+                    wish: plan(before),
+                };
             }
             this.receive(loaded);
         }
         const before = this.kept?.cart ?? null;
         const wish = plan(before);
-        const answer =
-            wish === null
-                ? { kept: undefined, problem: null }
-                : await inTime(() => submitWish(wish, crypto.randomUUID()));
-        return { ...answer, before, wish };
+        if (wish === null) {
+            return {
+                before,
+                isLeftAlone: false,
+                kept: undefined,
+                problem: null,
+                wish,
+            };
+        }
+        const key = crypto.randomUUID();
+        const answer = await inTime(() =>
+            submitWish(wish, { cancelsOrder: false, key }),
+        );
+        const address = unpaidOrderIn(answer);
+        if (address === null) {
+            return { ...answer, before, isLeftAlone: false, wish };
+        }
+        const choice = await this.askAbout(address);
+        if (choice === OrderChoice.Pay) {
+            openPrivatePage(address);
+        }
+        return choice === OrderChoice.Cancel
+            ? {
+                  ...(await inTime(() =>
+                      submitWish(wish, { cancelsOrder: true, key }),
+                  )),
+                  before,
+                  isLeftAlone: false,
+                  wish,
+              }
+            : { ...answer, before, isLeftAlone: true, wish };
+    }
+
+    private askAbout(address: string): Promise<OrderChoice> {
+        return new Promise((resolve) => {
+            this.askedOrder = {
+                address,
+                choose: (choice) => {
+                    this.askedOrder = null;
+                    this.publish();
+                    resolve(choice);
+                },
+            };
+            this.publish();
+        });
     }
 
     private receive({ kept, problem }: CartAnswer): void {
@@ -413,6 +482,7 @@ export class CartStore {
             this.kept = kept;
             this.hasToRead = false;
             this.orderAddress =
+                kept === null &&
                 problem?.code === ProblemCode.CartAlreadyOrdered
                     ? problem.values.address
                     : null;
@@ -436,10 +506,14 @@ export class CartStore {
     }
 
     private tell(
-        { before, problem, wish }: Outcome,
+        { before, isLeftAlone, problem, wish }: Outcome,
         isReplaced: boolean,
     ): void {
-        if (wish === null || (problem !== null && isReplaced)) {
+        if (
+            wish === null ||
+            isLeftAlone ||
+            (problem !== null && isReplaced)
+        ) {
             return;
         }
         if (problem?.code === ProblemCode.CartAlreadyOrdered) {
@@ -474,6 +548,7 @@ export class CartStore {
         }
         this.snapshot = {
             amounts,
+            askedOrder: this.askedOrder,
             busyIds: this.running.flatMap(({ ids }) => ids),
             cart,
             changesDishes: this.running.some(

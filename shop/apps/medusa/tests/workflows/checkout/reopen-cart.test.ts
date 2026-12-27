@@ -1,5 +1,10 @@
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
-import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
+import {
+    OrderState,
+    PaymentState,
+    PayMethod,
+    WayToPay,
+} from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -7,6 +12,7 @@ import {
     NEW_NOTES,
 } from '../../../src/workflows/cart/read-cart.ts';
 import {
+    isBeingPaid,
     movedLines,
     refilling,
     withLostNames,
@@ -156,4 +162,42 @@ it('names the new line of each old line', () => {
         { newLineId: 'new_grill', oldLineId: 'old_grill' },
     ]);
     expect(movedLines({ lines: [] }, OLD)).toEqual([]);
+});
+
+describe('an order that is being paid', () => {
+    const attempt = (state: PaymentState) => ({
+        method: PayMethod.Ideal,
+        payAddress: null,
+        startedAt: '2027-01-09T16:00:00.000Z',
+        state,
+    });
+
+    it.each([
+        [PaymentState.Creating, true],
+        [PaymentState.Open, true],
+        [PaymentState.Failed, false],
+        [PaymentState.Canceled, false],
+        [PaymentState.Expired, false],
+    ])('with an attempt that is %s: %s', (state, isPaid) => {
+        expect(
+            isBeingPaid({
+                lastAttempt: attempt(state),
+                state: OrderState.WaitingForPayment,
+            }),
+        ).toBe(isPaid);
+    });
+
+    it('is so before the first attempt was made', () => {
+        const state = OrderState.WaitingForPayment;
+        expect(isBeingPaid({ lastAttempt: null, state })).toBe(true);
+    });
+
+    it('is not so when its time is over', () => {
+        expect(
+            isBeingPaid({
+                lastAttempt: attempt(PaymentState.Open),
+                state: OrderState.PaymentExpired,
+            }),
+        ).toBe(false);
+    });
 });

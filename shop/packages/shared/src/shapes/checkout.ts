@@ -22,6 +22,7 @@ export const PickupForCart = z.object({
 export type PickupForCart = z.infer<typeof PickupForCart>;
 
 export const ReopenCartInput = ActionInput.extend({
+    cancelsOrder: z.boolean(),
     cartId: Id.nullable(),
 });
 export type ReopenCartInput = z.infer<typeof ReopenCartInput>;

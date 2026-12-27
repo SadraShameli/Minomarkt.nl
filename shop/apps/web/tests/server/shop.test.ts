@@ -411,7 +411,12 @@ describe('no good answer', () => {
         ],
         [
             'change',
-            () => reopenCart(OWN_ORDER, { ...ACTION, cartId: null }),
+            () =>
+                reopenCart(OWN_ORDER, {
+                    ...ACTION,
+                    cancelsOrder: false,
+                    cartId: null,
+                }),
         ],
         ['cancel', () => cancelOrder(OWN_ORDER, ACTION)],
         ['returned', () => settlePayment(OWN_ORDER)],

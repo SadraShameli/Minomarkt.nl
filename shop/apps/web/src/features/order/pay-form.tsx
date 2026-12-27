@@ -3,18 +3,23 @@
 import type { CoolingOffAnswer } from '@minomarkt/shared/shapes/cart';
 import type { ChosenTime } from '@minomarkt/shared/shapes/pickup';
 import { PayMethod } from '@minomarkt/shared/values/order';
-import { type SubmitEvent, useEffect, useRef, useState } from 'react';
+import { type SubmitEvent, useRef, useState } from 'react';
 
 import { MessageSource, replaceMessages } from '~/components/messages';
 import { GENERAL_FAULT } from '~/components/problem-text/general';
 import { holdPress } from '~/lib/press-guard';
+import { useFreshPage } from '~/lib/use-fresh-page';
 
 import { submitPayment } from './actions';
 import type { AskedOrder } from './order-address';
-import type { CardFieldsHandle } from './pay/card-fields';
+import {
+    CARD_NOT_POSSIBLE,
+    type CardFieldsHandle,
+} from './pay/card-fields';
 import type { CardSettings } from './pay/mollie-script';
 import { PayPart } from './pay/pay-part';
 import type { Seller } from './pay/seller-details';
+import { useWaysHere } from './pay/use-ways-here';
 import {
     type ChosenWay,
     optionOf,
@@ -48,20 +53,6 @@ function showFault(text: string | null): void {
     );
 }
 
-function useFreshPage(): void {
-    useEffect(() => {
-        const readAgain = ({ persisted }: PageTransitionEvent): void => {
-            if (persisted) {
-                window.location.reload();
-            }
-        };
-        window.addEventListener('pageshow', readAgain);
-        return () => {
-            window.removeEventListener('pageshow', readAgain);
-        };
-    }, []);
-}
-
 export function PayForm({
     card,
     coolingOff,
@@ -71,9 +62,10 @@ export function PayForm({
     seller,
     start,
     totalCents,
-    ways,
+    ways: waysOfShop,
 }: PayFormProps) {
-    const [chosen, setChosen] = useState(start);
+    const [wished, setWished] = useState(start);
+    const { chosen, ways } = useWaysHere(waysOfShop, wished);
     const [isSending, setIsSending] = useState(false);
     const cardFields = useRef<CardFieldsHandle>(null);
     const attempt = useRef<Attempt | null>(null);
@@ -97,7 +89,7 @@ export function PayForm({
         if (answer?.token) {
             return answer.token;
         }
-        showFault(answer?.fault ?? GENERAL_FAULT);
+        showFault(answer?.fault ?? CARD_NOT_POSSIBLE);
         return undefined;
     }
 
@@ -167,7 +159,7 @@ export function PayForm({
                 coolingOff={coolingOff}
                 isBlocked={chosen === null}
                 isSending={isSending}
-                onChoose={setChosen}
+                onChoose={setWished}
                 pickup={pickup}
                 place={PayPlace.Order}
                 seller={seller}

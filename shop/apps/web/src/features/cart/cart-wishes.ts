@@ -74,34 +74,45 @@ export interface CartEvent {
     readonly wish: CartWish;
 }
 
+export interface SentWish {
+    readonly cancelsOrder: boolean;
+    readonly key: ActionKey;
+}
+
 export function submitWish(
     wish: CartWish,
-    key: ActionKey,
+    sent: SentWish,
 ): Promise<CartAnswer> {
     switch (wish.kind) {
         case WishKind.AddCoupon:
-            return submitCoupon({ code: wish.code, key });
+            return submitCoupon({ code: wish.code, ...sent });
         case WishKind.AddDish:
-            return submitDish({ ...wish.order, key });
+            return submitDish({ ...wish.order, ...sent });
         case WishKind.AddPackage:
-            return submitPackage({ ...wish.order, key });
+            return submitPackage({ ...wish.order, ...sent });
         case WishKind.ChangeLine:
-            return submitChangedLine({ ...wish.change, key });
+            return submitChangedLine({ ...wish.change, ...sent });
         case WishKind.ChangePackage:
-            return submitChangedPackage({ ...wish.change, key });
+            return submitChangedPackage({ ...wish.change, ...sent });
         case WishKind.OpenOrder:
-            return submitOpenedOrder({ key });
+            return submitOpenedOrder(sent);
         case WishKind.RememberWelcome:
-            return submitWelcome({ key });
+            return submitWelcome({ key: sent.key });
         case WishKind.RemoveCoupon:
-            return submitRemovedCoupon({ code: wish.code, key });
+            return submitRemovedCoupon({ code: wish.code, ...sent });
         case WishKind.RemoveLine:
-            return submitRemovedLine({ key, lineId: wish.lineId });
+            return submitRemovedLine({ ...sent, lineId: wish.lineId });
         case WishKind.RemovePackage:
-            return submitRemovedPackage({ key, packageKey: wish.packageKey });
+            return submitRemovedPackage({
+                ...sent,
+                packageKey: wish.packageKey,
+            });
         case WishKind.Restore:
-            return submitRestoredLine({ key, removedKey: wish.removedKey });
+            return submitRestoredLine({
+                ...sent,
+                removedKey: wish.removedKey,
+            });
         case WishKind.SetPoints:
-            return submitPoints({ key, points: wish.points });
+            return submitPoints({ ...sent, points: wish.points });
     }
 }

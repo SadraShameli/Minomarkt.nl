@@ -96,6 +96,7 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
     const { key, order } = press.data;
     const visitor = await readCartOfVisitor();
     const answer = await reopenCart(order, {
+        cancelsOrder: true,
         cartId: visitor?.id ?? null,
         key,
     });

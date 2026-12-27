@@ -41,17 +41,19 @@ import {
 } from './cart-calls';
 
 const FROM_SERVER = { actor: true, cartId: true, channel: true } as const;
+const CONSENT = { cancelsOrder: z.boolean().default(false) } as const;
 
-const NewDish = AddDishInput.omit(FROM_SERVER);
-const NewPackage = AddPackageInput.omit(FROM_SERVER);
-const ChangedLine = ChangeLineInput.omit(FROM_SERVER);
-const ChangedPackage = ChangePackageInput.omit(FROM_SERVER);
-const RemovedLine = RemoveLineInput.omit(FROM_SERVER);
-const RemovedPackage = RemovePackageInput.omit(FROM_SERVER);
-const RestoredLine = RestoreLineInput.omit(FROM_SERVER);
-const NewCoupon = AddCouponInput.omit(FROM_SERVER);
-const RemovedCoupon = RemoveCouponInput.omit(FROM_SERVER);
-const ChosenPoints = SetPointsInput.omit(FROM_SERVER);
+const NewDish = AddDishInput.omit(FROM_SERVER).extend(CONSENT);
+const NewPackage = AddPackageInput.omit(FROM_SERVER).extend(CONSENT);
+const ChangedLine = ChangeLineInput.omit(FROM_SERVER).extend(CONSENT);
+const ChangedPackage = ChangePackageInput.omit(FROM_SERVER).extend(CONSENT);
+const RemovedLine = RemoveLineInput.omit(FROM_SERVER).extend(CONSENT);
+const RemovedPackage = RemovePackageInput.omit(FROM_SERVER).extend(CONSENT);
+const RestoredLine = RestoreLineInput.omit(FROM_SERVER).extend(CONSENT);
+const NewCoupon = AddCouponInput.omit(FROM_SERVER).extend(CONSENT);
+const RemovedCoupon = RemoveCouponInput.omit(FROM_SERVER).extend(CONSENT);
+const ChosenPoints = SetPointsInput.omit(FROM_SERVER).extend(CONSENT);
+const OpenedOrder = ActionInput.extend(CONSENT);
 
 async function withInput<Shape extends z.ZodType>(
     shape: Shape,
@@ -65,8 +67,9 @@ async function withInput<Shape extends z.ZodType>(
 export async function submitDish(
     sent: z.input<typeof NewDish>,
 ): Promise<CartAnswer> {
-    return withInput(NewDish, sent, (input) =>
+    return withInput(NewDish, sent, ({ cancelsOrder, ...input }) =>
         changeCart({
+            cancelsOrder,
             key: input.key,
             makesCart: true,
             send: (cartId) => addDish(cartId, input),
@@ -86,8 +89,9 @@ export async function submitDishForm(form: FormData): Promise<void> {
 export async function submitPackage(
     sent: z.input<typeof NewPackage>,
 ): Promise<CartAnswer> {
-    return withInput(NewPackage, sent, (input) =>
+    return withInput(NewPackage, sent, ({ cancelsOrder, ...input }) =>
         changeCart({
+            cancelsOrder,
             key: input.key,
             makesCart: true,
             send: (cartId) => addPackage(cartId, input),
@@ -98,8 +102,9 @@ export async function submitPackage(
 export async function submitChangedLine(
     sent: z.input<typeof ChangedLine>,
 ): Promise<CartAnswer> {
-    return withInput(ChangedLine, sent, ({ lineId, ...input }) =>
+    return withInput(ChangedLine, sent, ({ cancelsOrder, lineId, ...input }) =>
         changeCart({
+            cancelsOrder,
             key: input.key,
             send: (cartId, moved) =>
                 changeLine(cartId, moved.lineId(lineId), input),
@@ -110,20 +115,29 @@ export async function submitChangedLine(
 export async function submitChangedPackage(
     sent: z.input<typeof ChangedPackage>,
 ): Promise<CartAnswer> {
-    return withInput(ChangedPackage, sent, ({ packageKey, ...input }) =>
-        changeCart({
-            key: input.key,
-            send: (cartId, moved) =>
-                changePackage(cartId, moved.packageKey(packageKey), input),
-        }),
+    return withInput(
+        ChangedPackage,
+        sent,
+        ({ cancelsOrder, packageKey, ...input }) =>
+            changeCart({
+                cancelsOrder,
+                key: input.key,
+                send: (cartId, moved) =>
+                    changePackage(
+                        cartId,
+                        moved.packageKey(packageKey),
+                        input,
+                    ),
+            }),
     );
 }
 
 export async function submitRemovedLine(
     sent: z.input<typeof RemovedLine>,
 ): Promise<CartAnswer> {
-    return withInput(RemovedLine, sent, ({ key, lineId }) =>
+    return withInput(RemovedLine, sent, ({ cancelsOrder, key, lineId }) =>
         changeCart({
+            cancelsOrder,
             key,
             send: (cartId, moved) =>
                 removeLine(cartId, moved.lineId(lineId), { key }),
@@ -134,20 +148,27 @@ export async function submitRemovedLine(
 export async function submitRemovedPackage(
     sent: z.input<typeof RemovedPackage>,
 ): Promise<CartAnswer> {
-    return withInput(RemovedPackage, sent, ({ key, packageKey }) =>
-        changeCart({
-            key,
-            send: (cartId, moved) =>
-                removePackage(cartId, moved.packageKey(packageKey), { key }),
-        }),
+    return withInput(
+        RemovedPackage,
+        sent,
+        ({ cancelsOrder, key, packageKey }) =>
+            changeCart({
+                cancelsOrder,
+                key,
+                send: (cartId, moved) =>
+                    removePackage(cartId, moved.packageKey(packageKey), {
+                        key,
+                    }),
+            }),
     );
 }
 
 export async function submitRestoredLine(
     sent: z.input<typeof RestoredLine>,
 ): Promise<CartAnswer> {
-    return withInput(RestoredLine, sent, ({ key, removedKey }) =>
+    return withInput(RestoredLine, sent, ({ cancelsOrder, key, removedKey }) =>
         changeCart({
+            cancelsOrder,
             key,
             send: (cartId) => restoreLine(cartId, removedKey, { key }),
         }),
@@ -157,8 +178,9 @@ export async function submitRestoredLine(
 export async function submitCoupon(
     sent: z.input<typeof NewCoupon>,
 ): Promise<CartAnswer> {
-    return withInput(NewCoupon, sent, (input) =>
+    return withInput(NewCoupon, sent, ({ cancelsOrder, ...input }) =>
         changeCart({
+            cancelsOrder,
             key: input.key,
             send: (cartId) => addCoupon(cartId, input),
         }),
@@ -168,8 +190,9 @@ export async function submitCoupon(
 export async function submitRemovedCoupon(
     sent: z.input<typeof RemovedCoupon>,
 ): Promise<CartAnswer> {
-    return withInput(RemovedCoupon, sent, (input) =>
+    return withInput(RemovedCoupon, sent, ({ cancelsOrder, ...input }) =>
         changeCart({
+            cancelsOrder,
             key: input.key,
             send: (cartId) => removeCoupon(cartId, input),
         }),
@@ -179,8 +202,9 @@ export async function submitRemovedCoupon(
 export async function submitPoints(
     sent: z.input<typeof ChosenPoints>,
 ): Promise<CartAnswer> {
-    return withInput(ChosenPoints, sent, (input) =>
+    return withInput(ChosenPoints, sent, ({ cancelsOrder, ...input }) =>
         changeCart({
+            cancelsOrder,
             key: input.key,
             send: (cartId) => setPoints(cartId, input),
         }),
@@ -200,9 +224,9 @@ export async function submitWelcome(
 }
 
 export async function submitOpenedOrder(
-    sent: ActionInput,
+    sent: z.input<typeof OpenedOrder>,
 ): Promise<CartAnswer> {
-    return withInput(ActionInput, sent, ({ key }) => openOrderAgain(key));
+    return withInput(OpenedOrder, sent, openOrderAgain);
 }
 
 export async function askCart(): Promise<CartAnswer> {

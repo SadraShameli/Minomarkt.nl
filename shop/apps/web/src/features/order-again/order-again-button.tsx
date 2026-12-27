@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 
 import { NativeForm } from '~/components/page/native-form';
 import { Button } from '~/components/ui/button';
+import { useFreshPage } from '~/lib/use-fresh-page';
 import type { OrderAccess } from '~/server/shop';
 
 import { useOrderAgain } from './use-order-again';
@@ -22,6 +23,7 @@ export function OrderAgainButton({
 }: OrderAgainButtonProps) {
     const ordered = { fromLink: false, order };
     const { isBusy, orderAgain } = useOrderAgain(ordered);
+    useFreshPage();
 
     return (
         <NativeForm

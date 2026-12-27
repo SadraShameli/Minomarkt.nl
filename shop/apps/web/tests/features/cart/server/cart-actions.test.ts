@@ -167,7 +167,11 @@ describe('a cart that was ordered', () => {
 
         expect(shop.reopenCart).toHaveBeenCalledWith(
             { key: 'secret', number: '1042' },
-            { cartId: null, key: `${KEY}-reopen` },
+            {
+                cancelsOrder: false,
+                cartId: null,
+                key: `${KEY}-reopen`,
+            },
         );
         expect(shop.changeLine).toHaveBeenLastCalledWith(
             'cart_2',
@@ -195,6 +199,30 @@ describe('a cart that was ordered', () => {
             newKey,
             { key: KEY },
         );
+    });
+
+    it('is not opened while it is being paid', async () => {
+        shop.addDish.mockResolvedValue({ ...ORDERED, cart: UNPAID });
+        shop.reopenCart.mockResolvedValue(ORDERED);
+        expect(await submitDish(DISH)).toEqual({
+            kept: { cart: UNPAID, keptUntil: 100 },
+            problem: ORDERED,
+        });
+        expect(shop.addDish).toHaveBeenCalledOnce();
+        expect(cookie.keepCart).not.toHaveBeenCalled();
+        expect(cookie.forgetCart).not.toHaveBeenCalled();
+    });
+
+    it('is opened with the consent of the customer', async () => {
+        shop.addDish.mockResolvedValueOnce({ ...ORDERED, cart: UNPAID });
+        shop.addDish.mockResolvedValueOnce(CHANGED);
+        shop.reopenCart.mockResolvedValue(REOPENED);
+        const answer = await submitDish({ ...DISH, cancelsOrder: true });
+        expect(shop.reopenCart.mock.lastCall?.[1]).toMatchObject({
+            cancelsOrder: true,
+        });
+        expect(shop.addDish).toHaveBeenLastCalledWith('cart_2', DISH);
+        expect(answer.kept).toEqual({ cart: CHANGED, keptUntil: 200 });
     });
 
     it('goes to the order when it was paid meanwhile', async () => {

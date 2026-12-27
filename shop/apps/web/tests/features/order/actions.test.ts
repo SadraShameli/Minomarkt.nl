@@ -167,6 +167,7 @@ describe('changing an order', () => {
             after: AfterPress.ToCart,
         });
         expect(doors.reopenCart).toHaveBeenCalledExactlyOnceWith(ORDER, {
+            cancelsOrder: true,
             cartId: 'cart_other',
             key: PRESS,
         });

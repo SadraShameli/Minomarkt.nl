@@ -133,9 +133,23 @@ export class DetailsSaver {
 
     private timer: ReturnType<typeof setTimeout> | undefined;
 
+    private isClosed = false;
+
     public constructor(private readonly options: SaverOptions) {}
 
+    public close(): void {
+        clearTimeout(this.timer);
+        this.isClosed = true;
+    }
+
+    public reopen(): void {
+        this.isClosed = false;
+    }
+
     public type(changes: Draft): void {
+        if (this.isClosed) {
+            return;
+        }
         this.waiting = { ...this.waiting, ...changes };
         writeDraft(this.waiting);
     }
@@ -143,6 +157,9 @@ export class DetailsSaver {
     public choose(changes: Draft): void {
         this.type(changes);
         clearTimeout(this.timer);
+        if (this.isClosed) {
+            return;
+        }
         this.timer = setTimeout(() => {
             void this.saveNow();
         }, REST_AFTER_CHOICE_MS);
@@ -150,6 +167,9 @@ export class DetailsSaver {
 
     public saveNow(): Promise<ShopProblem | null> {
         clearTimeout(this.timer);
+        if (this.isClosed) {
+            return Promise.resolve(null);
+        }
         this.running ??= this.saveAll().finally(() => {
             this.running = null;
         });
