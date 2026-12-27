@@ -1,7 +1,4 @@
-interface Copy {
-    readonly service: string;
-    readonly subject: string;
-}
+type Copy = Readonly<Record<'service' | 'subject', string>>;
 
 interface StoredCopy {
     error?: unknown;
