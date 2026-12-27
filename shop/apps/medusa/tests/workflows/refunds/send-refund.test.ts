@@ -356,7 +356,7 @@ describe('stillOwedOf', () => {
         amount_cents: 550,
         state: RefundState.Failed,
         failed_at: FAILED_AT,
-        lines: [soup] as unknown as Record<string, unknown>,
+        lines: soup ? [soup] : null,
     });
     const difference = refund({
         id: 'refrec_difference',
