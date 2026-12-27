@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { drawingOfBenefit } from '~/features/cart/welcome/welcome-benefits';
+import { drawingOfBenefit } from '~/features/cart/welcome/benefit-drawings';
 
 it.each([
     ['Geen servicekosten', 'coins'],

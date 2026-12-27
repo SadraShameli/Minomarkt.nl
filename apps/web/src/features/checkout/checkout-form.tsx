@@ -35,6 +35,7 @@ import {
 import {
     type CardFieldsHandle,
     type CardSettings,
+    type ChosenWay,
     lastButtonText,
     PayPart,
     PayPlace,

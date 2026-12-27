@@ -8,14 +8,9 @@ import {
     type SavedDishes,
     SaveDishInput,
 } from '@minomarkt/shared/shapes/own-dishes';
-import { ListGroup } from '@minomarkt/shared/shapes/search';
-import * as z from 'zod';
 
-import { searchSite } from '~/features/search/server';
 import { readSession } from '~/server/session';
 import { readOwnAllergens, readSavedDishes, saveDish } from '~/server/shop';
-
-import { cleanWord } from './catalogue/selection';
 
 export interface VisitorLists {
     readonly allergens: readonly Term[] | null;
@@ -51,15 +46,4 @@ export async function submitSavedDish(
     return (await readSession()) === null
         ? { code: ProblemCode.NotAllowed, values: {} }
         : saveDish(input.data);
-}
-
-const Word = z.string().transform(cleanWord).pipe(z.string().min(1));
-
-export async function searchCard(asked: string): Promise<Id[] | null> {
-    const word = Word.safeParse(asked);
-    if (!word.success) {
-        return [];
-    }
-    const found = await searchSite(word.data, [ListGroup.Dishes]);
-    return found && [...found.dishIds];
 }

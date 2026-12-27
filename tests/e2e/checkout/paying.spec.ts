@@ -272,7 +272,7 @@ test(
                 type: 'scenario in another test',
             },
             {
-                description: '3.8: cooling-off-text.test.ts',
+                description: '3.8: order-conditions.test.ts',
                 type: 'scenario in a unit test',
             },
             {

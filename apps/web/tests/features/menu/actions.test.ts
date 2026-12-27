@@ -11,7 +11,6 @@ const { readOwnAllergens, readSavedDishes, readSession } = vi.hoisted(() => ({
     readSession: vi.fn(),
 }));
 
-vi.mock('~/features/search/server', () => ({ searchSite: vi.fn() }));
 vi.mock('~/server/session', () => ({ readSession }));
 vi.mock('~/server/shop', () => ({ readOwnAllergens, readSavedDishes }));
 

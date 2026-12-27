@@ -537,7 +537,7 @@ files = ["apps/web/src/features/{dish,menu}/**"]
 "import/no-cycle" = ["error", { allowUnsafeDynamicCyclicDependency = true }]
 
 [[lint.overrides]]
-files = ["apps/web/src/features/consent/write-cookie.ts"]
+files = ["apps/web/src/features/consent/choice.ts"]
 
 [lint.overrides.rules]
 "unicorn/no-document-cookie" = "off"
