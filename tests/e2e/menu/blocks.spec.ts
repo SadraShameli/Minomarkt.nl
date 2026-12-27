@@ -1,18 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
-import { packages } from '@minomarkt/scripts/seed/catalogue';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { expect, test } from '../content/content-test.ts';
 import type { ContentAdmin } from '../pages/content.ts';
-import {
-    dishOf,
-    ONE_PROJECT,
-    packageOf,
-    packagePage,
-    shopIdOf,
-} from './shop-data.ts';
+import { ONE_PROJECT, packagePage } from './shop-data.ts';
 
 const StoredPage = z.object({
     googleText: z.unknown().optional(),
@@ -52,19 +45,17 @@ test.beforeEach(({}, { project }) => {
 
 test('chosen dishes stand in their order, without the ones that are off', async ({
     content,
-    ownerPage,
+    make,
+    menu,
     page,
 }) => {
-    const [cake, roll, soldOut, hidden] = await Promise.all(
-        (
-            [
-                'taart-honingraat',
-                'rol-noorderwind',
-                'kumpir-duinpad',
-                'verborgen-proefje',
-            ] as const
-        ).map((key) => shopIdOf(ownerPage, dishOf(key))),
-    );
+    test.slow();
+    const first = await menu.dish({ place: 1 });
+    const second = await menu.dish();
+    const hidden = await make.dish();
+    const soldOut = await make.dish();
+    await make.stock(soldOut.id, { number: 0 });
+    await menu.shown(soldOut);
     const address = await publishBlock(content, {
         anchor: 'lekker',
         blockType: 'product-selection',
@@ -74,7 +65,9 @@ test('chosen dishes stand in their order, without the ones that are off', async 
             text: 'Kijk verder',
             url: '/menu/',
         },
-        dishes: [cake, soldOut, 'verdwenen', hidden, roll],
+        dishes: [first, soldOut, { id: 'verdwenen' }, hidden, second].map(
+            ({ id }) => id,
+        ),
         text: 'Verzonnen tekst onder de kop.',
         title: 'Vandaag gekozen',
     });
@@ -84,8 +77,8 @@ test('chosen dishes stand in their order, without the ones that are off', async 
     );
     await expect(block(page)).toContainText('Verzonnen tekst onder de kop.');
     await expect(block(page).getByRole('heading', { level: 3 })).toHaveText([
-        dishOf('taart-honingraat').name,
-        dishOf('rol-noorderwind').name,
+        first.name,
+        second.name,
     ]);
     await expect(
         block(page).getByRole('link', { name: 'Kijk verder' }),
@@ -95,24 +88,27 @@ test('chosen dishes stand in their order, without the ones that are off', async 
 
 test('chosen packages stand in their order, and all without a choice', async ({
     content,
-    ownerPage,
+    menu,
     page,
 }) => {
-    const [family, duo] = await Promise.all(
-        (['gezin', 'duo'] as const).map((key) =>
-            shopIdOf(ownerPage, packageOf(key)),
-        ),
+    const { packages } = await menu.read();
+    const first = await menu.package();
+    const second = packages.find(
+        ({ available, id }) => available && id !== first.id,
     );
+    if (second === undefined) {
+        throw new Error('The menu needs two packages.');
+    }
     await page.goto(
         await publishBlock(content, {
             blockType: 'bundle',
-            packages: [family, duo],
+            packages: [second.id, first.id],
             title: 'Samen eten',
         }),
     );
     await expect(block(page).getByRole('heading', { level: 3 })).toHaveText([
-        packageOf('gezin').name,
-        packageOf('duo').name,
+        second.name,
+        first.name,
     ]);
     await expect(
         block(page).getByRole('link', { name: 'Bekijk alle pakketten' }),
@@ -124,9 +120,11 @@ test('chosen packages stand in their order, and all without a choice', async ({
             title: 'Alles samen',
         }),
     );
-    await expect(block(page).getByRole('heading', { level: 3 })).toHaveCount(
-        packages.length,
-    );
+    for (const { name } of [first, second]) {
+        await expect(
+            block(page).getByRole('heading', { exact: true, level: 3, name }),
+        ).toHaveCount(1);
+    }
 });
 
 test('staff read that a chosen dish no longer exists', async ({
@@ -148,7 +146,7 @@ test('staff read that a chosen dish no longer exists', async ({
 
 test('the packages page shows the four fields of the owner', async ({
     content,
-    ownerPage,
+    menu,
     page,
 }) => {
     test.slow();
@@ -156,6 +154,12 @@ test('the packages page shows the four fields of the owner', async ({
     const { googleText, photoOfPackage, text, title } = StoredPage.parse(
         await answer.json(),
     );
+    const pack = (await menu.read()).packages.find(
+        ({ photo }) => photo !== null,
+    );
+    if (pack === undefined) {
+        throw new Error('No package has a photo.');
+    }
     const mark = randomUUID().slice(0, 8);
     const save = async (fields: Record<string, unknown>): Promise<void> => {
         const saved = await content.ask('POST', PACKAGES_PAGE, {
@@ -175,7 +179,7 @@ test('the packages page shows the four fields of the owner', async ({
     try {
         await save({
             googleText: `Verzonnen omschrijving ${mark}`,
-            photoOfPackage: await shopIdOf(ownerPage, packageOf('duo')),
+            photoOfPackage: pack.id,
             text: `Verzonnen tekst ${mark}`,
             title: `Pakketten ${mark}`,
         });
@@ -186,11 +190,11 @@ test('the packages page shows the four fields of the owner', async ({
             `Verzonnen omschrijving ${mark}`,
         );
         const opening = page.locator('[data-slot=panels] > section').first();
-        const duoPhoto = await opening
+        const shownPhoto = await opening
             .getByRole('img')
             .first()
             .getAttribute('src');
-        await page.goto(packagePage('duo'));
+        await page.goto(packagePage(pack));
         await expect(opening.getByRole('img').first()).toHaveAttribute(
             'src',
             /./,
@@ -201,7 +205,7 @@ test('the packages page shows the four fields of the owner', async ({
                 address ?? '',
                 'https://site.example.test',
             ).searchParams.get('url');
-        expect(fileIn(duoPhoto)).toBe(fileIn(own));
+        expect(fileIn(shownPhoto)).toBe(fileIn(own));
 
         await save({
             googleText: '',

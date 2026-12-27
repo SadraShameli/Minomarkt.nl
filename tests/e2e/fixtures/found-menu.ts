@@ -29,6 +29,7 @@ const MOST_CENTS = 1_000_000;
 const SHOWN_WITHIN_MS = 75_000;
 const CHOICES = 3;
 const LONGEST_WORD = 7;
+const MOST_DISHES = 1000;
 
 export interface DishWish {
     readonly from?: number;
@@ -46,7 +47,7 @@ function isOwn({ address }: { readonly address: string }): boolean {
     return address.startsWith(OWN_ADDRESS);
 }
 
-export function searchWordOf({ name }: Pick<Dish, 'name'>): string {
+export function searchWordOf({ name }: { readonly name: string }): string {
     const words = name.toLowerCase().match(/[a-z]+/g) ?? [name];
     const longest = words.reduce((one, other) =>
         other.length > one.length ? other : one,
@@ -203,40 +204,24 @@ export class FoundMenu {
         return making;
     }
 
-    public async category(fewest = 1): Promise<Category> {
+    public async categories(
+        fewest = 1,
+        most = MOST_DISHES,
+    ): Promise<readonly Category[]> {
         const listed = await this.listed();
-        const found = (await this.read()).categories.find(
-            ({ id }) =>
-                listed.filter(({ categoryIds }) => categoryIds.includes(id))
-                    .length >= fewest,
-        );
-        if (found === undefined) {
-            throw new Error(`No category has ${fewest} dishes.`);
-        }
-        return found;
-    }
-
-    public async dishesIn({
-        id,
-    }: Pick<Category, 'id'>): Promise<readonly Dish[]> {
-        return (await this.listed()).filter(({ categoryIds }) =>
-            categoryIds.includes(id),
-        );
-    }
-
-    public async term(kind: TermKind): Promise<Term> {
-        const listed = await this.listed();
-        const found = (await this.read()).terms.find(
-            (term) =>
-                term.kind === kind &&
-                listed.some(({ terms }) =>
-                    terms.some(({ id }) => id === term.id),
-                ),
-        );
-        if (found === undefined) {
-            throw new Error(`No dish has a term of the kind ${kind}.`);
-        }
-        return found;
+        const { categories } = await this.read();
+        return categories.filter(({ hiddenPlaces, id, parentId }) => {
+            const { length } = listed.filter(({ categoryIds }) =>
+                categoryIds.includes(id),
+            );
+            return (
+                parentId === null &&
+                hiddenPlaces.length === 0 &&
+                !categories.some((other) => other.parentId === id) &&
+                length >= fewest &&
+                length <= most
+            );
+        });
     }
 
     public async shown({ address, id }: OwnDish): Promise<Dish> {
@@ -260,6 +245,11 @@ export class FoundMenu {
         return dish;
     }
 
+    public open(): Promise<CatalogueMaker> {
+        this.maker ??= signInMaker(this.request);
+        return this.maker;
+    }
+
     public async removeMade(): Promise<void> {
         await (await this.maker)?.removeMade();
     }
@@ -279,11 +269,6 @@ export class FoundMenu {
             throw new Error('What was made left the menu again.');
         }
         return item;
-    }
-
-    private open(): Promise<CatalogueMaker> {
-        this.maker ??= signInMaker(this.request);
-        return this.maker;
     }
 
     private async makeDish(priceCents: number, name?: string): Promise<Dish> {

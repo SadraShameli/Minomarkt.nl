@@ -1,40 +1,97 @@
-import { categories, dishes } from '@minomarkt/scripts/seed/catalogue';
+import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { Term } from '@minomarkt/shared/shapes/choices';
+import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
+import { type FoundMenu, searchWordOf } from '../fixtures/found-menu.ts';
 import { expect } from '../fixtures/shop.ts';
-
-type Dish = (typeof dishes)[number];
 
 export const ORDER_PAGE = '/producten/';
 const STACKED_BELOW = 1001;
+const DISHES_ON_PAGE = 12;
 
-export const listedDishes = dishes.filter(
-    ({ isHidden, state }) => state === 'published' && !isHidden,
-);
+export interface ChosenDishes {
+    readonly category: Category;
+    readonly fitting: readonly string[];
+    readonly names: readonly string[];
+    readonly term: Term;
+}
 
-export function namesWhere(fits: (dish: Dish) => boolean): string[] {
-    return listedDishes
+export function searchPage(dish: Dish): string {
+    return `${ORDER_PAGE}?_product_search=${searchWordOf(dish)}`;
+}
+
+export async function namesWhere(
+    menu: FoundMenu,
+    fits: (dish: Dish) => boolean,
+): Promise<string[]> {
+    return (await menu.listed())
         .filter(fits)
-        .map(({ name }) => name)
+        .map(({ name }) => name.replaceAll(/\s+/g, ' ').trim())
         .toSorted();
 }
 
-export function namesIn(...keys: readonly string[]): string[] {
-    return namesWhere((dish) =>
-        dish.categories.some((key) => keys.includes(key)),
+export function namesIn(
+    menu: FoundMenu,
+    ...categories: readonly Pick<Category, 'id'>[]
+): Promise<string[]> {
+    return namesWhere(menu, ({ categoryIds }) =>
+        categories.some(({ id }) => categoryIds.includes(id)),
     );
 }
 
-export function namesWith(term: Dish['terms'][number]): string[] {
-    return namesWhere(({ terms }) => terms.includes(term));
+export function namesWith(
+    menu: FoundMenu,
+    term: Pick<Term, 'id'>,
+): Promise<string[]> {
+    return namesWhere(menu, ({ terms }) =>
+        terms.some(({ id }) => id === term.id),
+    );
 }
 
-export function categoryOf(key: (typeof categories)[number]['key']) {
-    const category = categories.find((one) => one.key === key);
-    if (category === undefined) {
-        throw new Error(`The invented data has no category ${key}.`);
+export async function twoCategories(
+    menu: FoundMenu,
+): Promise<readonly [Category, Category]> {
+    const [first, second] = await menu.categories(2, DISHES_ON_PAGE / 2);
+    if (first === undefined || second === undefined) {
+        throw new Error('The menu needs two small categories.');
     }
-    return category;
+    return [first, second];
+}
+
+export async function termOnOnePage(
+    menu: FoundMenu,
+    kind: TermKind,
+): Promise<Term> {
+    for (const term of (await menu.read()).terms) {
+        const { length } = await namesWith(menu, term);
+        if (term.kind === kind && length > 0 && length <= DISHES_ON_PAGE) {
+            return term;
+        }
+    }
+    throw new Error(`No ${kind} fits on one page.`);
+}
+
+export async function narrowed(menu: FoundMenu): Promise<ChosenDishes> {
+    const { terms } = await menu.read();
+    const ingredients = terms.filter(
+        ({ kind }) => kind === TermKind.Ingredient,
+    );
+    for (const category of await menu.categories(2, DISHES_ON_PAGE)) {
+        const names = await namesIn(menu, category);
+        for (const term of ingredients) {
+            const fitting = await namesWhere(
+                menu,
+                (dish) =>
+                    dish.categoryIds.includes(category.id) &&
+                    dish.terms.some(({ id }) => id === term.id),
+            );
+            if (fitting.length > 0 && fitting.length < names.length) {
+                return { category, fitting, names, term };
+            }
+        }
+    }
+    throw new Error('No ingredient divides a category.');
 }
 
 export class CatalogueSteps {

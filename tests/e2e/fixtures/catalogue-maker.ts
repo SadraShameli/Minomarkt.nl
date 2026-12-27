@@ -89,11 +89,17 @@ interface WantedDish {
 
 interface WantedGroup {
     readonly choices: readonly {
+        readonly allergenIds?: readonly string[];
         readonly ingredientId?: string;
+        readonly isPreselected?: boolean;
         readonly label: string;
         readonly priceCents?: number;
         readonly stock?: number;
     }[];
+    readonly isRequired?: boolean;
+    readonly kind?: ChoiceKind;
+    readonly maximum?: number;
+    readonly minimum?: number;
     readonly shownWhen?: {
         readonly choice_ids: readonly string[];
         readonly group_id: string;
@@ -203,14 +209,13 @@ export class CatalogueMaker {
     }
 
     public async group({
-        choices,
-        shownWhen,
         title = 'Verzonnen saus',
+        ...wanted
     }: WantedGroup): Promise<OwnGroup> {
         const staffName = ownName('Verzonnen groep');
         const { groupId } = await this.make(
             '/admin/shop/choice-groups',
-            groupBody({ choices, shownWhen, staffName, title }),
+            groupBody({ ...wanted, staffName, title }),
             MadeGroup,
         );
         this.keep(`/admin/shop/choice-groups/${groupId}`);
@@ -402,29 +407,40 @@ export async function signInMaker(
 
 function groupBody({
     choices,
+    isRequired = true,
+    kind = ChoiceKind.Single,
+    maximum = 1,
+    minimum = 1,
     shownWhen,
     staffName,
     title,
 }: WantedGroup & { readonly staffName: string }): object {
     return {
         choices: choices.map(
-            ({ ingredientId = null, label, priceCents = 0, stock = null }) => ({
-                allergen_ids: [],
+            ({
+                allergenIds = [],
+                ingredientId = null,
+                isPreselected = false,
+                label,
+                priceCents = 0,
+                stock = null,
+            }) => ({
+                allergen_ids: allergenIds,
                 available: true,
                 id: null,
                 ingredient_id: ingredientId,
                 label,
-                preselected: false,
+                preselected: isPreselected,
                 price_cents: priceCents,
                 short_text: null,
                 stock,
             }),
         ),
         help_text: null,
-        kind: ChoiceKind.Single,
-        maximum: 1,
-        minimum: 1,
-        required: true,
+        kind,
+        maximum,
+        minimum,
+        required: isRequired,
         shown_when: shownWhen ?? null,
         staff_name: staffName,
         title,

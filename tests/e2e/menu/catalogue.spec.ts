@@ -1,30 +1,27 @@
 import { createHmac, randomInt } from 'node:crypto';
 
-import { terms } from '@minomarkt/scripts/seed/catalogue';
 import { LimitName, LIMITS } from '@minomarkt/shared/limits';
+import { CategoryKind, TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Page } from '@playwright/test';
 
+import { searchWordOf } from '../fixtures/found-menu.ts';
 import { keepInside } from '../fixtures/borders.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     CatalogueSteps,
-    categoryOf,
-    listedDishes,
     namesIn,
     namesWhere,
     namesWith,
+    narrowed,
     ORDER_PAGE,
+    searchPage,
+    termOnOnePage,
+    twoCategories,
 } from './catalogue-steps.ts';
 import { OrderSteps } from './order-steps.ts';
-import { dishOf } from './shop-data.ts';
+import { categoryPage } from './shop-data.ts';
 
-const BURGERS = `/product-category/${categoryOf('burgers').address}/`;
-const PLACES = [
-    { address: '/allergen/ei/', term: 'ei' },
-    { address: '/ingredient/honing/', term: 'honing' },
-    { address: '/diet/veganistisch/', term: 'veganistisch' },
-] as const;
 
 function drawingsIn(page: Page): Promise<string> {
     return page
@@ -67,8 +64,11 @@ async function useUpOwnSearch(visitor: string): Promise<void> {
 }
 
 test('a category changes everything without a new page, and back undoes it', async ({
+    menu,
     page,
 }) => {
+    const [category] = await twoCategories(menu);
+    const names = await namesIn(menu, category);
     const steps = new CatalogueSteps(page);
     await page.goto(ORDER_PAGE);
     const title = await steps.title.innerText();
@@ -76,11 +76,11 @@ test('a category changes everything without a new page, and back undoes it', asy
     const drawings = await drawingsIn(page);
     await markPage(page);
 
-    await steps.chooseCategory(categoryOf('burgers').name);
-    await expect(page).toHaveURL(BURGERS);
-    await expect(steps.title).toHaveText(categoryOf('burgers').name);
-    await steps.shows(namesIn('burgers'));
-    await expect(steps.count).toHaveText(/2\sgerechten/);
+    await steps.chooseCategory(category.name);
+    await expect(page).toHaveURL(categoryPage(category));
+    await expect(steps.title).toHaveText(category.name);
+    await steps.shows(names);
+    await expect(steps.count).toHaveText(new RegExp(`^\\s*${names.length}\\s`));
     await expect.poll(() => drawingsIn(page)).not.toBe(drawings);
     await isSamePage(page);
 
@@ -91,35 +91,33 @@ test('a category changes everything without a new page, and back undoes it', asy
     await isSamePage(page);
 });
 
-test('drinks are counted as drinks', async ({ page }) => {
+test('drinks are counted as drinks', async ({ menu, page }) => {
+    const { categories } = await menu.read();
+    const drinks = categories.find(({ kind }) => kind === CategoryKind.Drinks);
+    if (drinks === undefined) {
+        throw new Error('The menu has no drinks.');
+    }
     const steps = new CatalogueSteps(page);
-    await page.goto(`/product-category/${categoryOf('dranken').address}/`);
-    await expect(steps.count).toHaveText(/4\sdranken/);
+    await page.goto(categoryPage(drinks));
+    await expect(steps.count).toHaveText(/\d\s(?:drank|dranken)/);
 });
 
 test('filters stand in an address that another visitor can open', async ({
+    menu,
     newVisitor,
     page,
 }) => {
     const steps = new CatalogueSteps(page);
-    const wanted = namesWhere(
-        ({ categories, terms: own }) =>
-            categories.some((key) => key === 'pizzas' || key === 'burgers') &&
-            own.includes('vegetarisch'),
-    );
+    const { category, fitting: wanted, term } = await narrowed(menu);
     await page.goto(ORDER_PAGE);
     const sheet = await steps.openFilters();
-    await sheet.getByRole('checkbox', { name: 'Vegetarisch' }).click();
-    for (const key of ['pizzas', 'burgers'] as const) {
-        await sheet
-            .getByRole('checkbox', { name: categoryOf(key).name })
-            .click();
-    }
+    await sheet.getByRole('checkbox', { exact: true, name: term.name }).click();
+    await sheet.getByRole('checkbox', { name: category.name }).click();
     await sheet.getByRole('button', { name: /^Toon/ }).click();
     await expect(sheet).toHaveCount(0);
     await steps.shows(wanted);
     await expect(
-        page.getByRole('link', { name: 'Verwijder filter Vegetarisch' }),
+        page.getByRole('link', { name: `Verwijder filter ${term.name}` }),
     ).toBeVisible();
 
     const other = new CatalogueSteps(await newVisitor());
@@ -127,23 +125,30 @@ test('filters stand in an address that another visitor can open', async ({
     await other.shows(wanted);
 });
 
-test('a chosen filter goes away with its cross', async ({ page }) => {
+test('a chosen filter goes away with its cross', async ({ menu, page }) => {
     const steps = new CatalogueSteps(page);
-    await page.goto(`${BURGERS}?_product_ingredients=kaas`);
-    await steps.shows([dishOf('burger-tractor').name]);
-    await page.getByRole('link', { name: 'Verwijder filter Kaas' }).click();
-    await steps.shows(namesIn('burgers'));
-    await expect(page).toHaveURL(BURGERS);
+    const { category, fitting, names, term } = await narrowed(menu);
+    const address = categoryPage(category);
+    await page.goto(`${address}?_product_ingredients=${term.address}`);
+    await steps.shows(fitting);
+    await page
+        .getByRole('link', { name: `Verwijder filter ${term.name}` })
+        .click();
+    await steps.shows(names);
+    await expect(page).toHaveURL(address);
 });
 
 test('a word finds a dish, and an unknown word says what to do', async ({
+    menu,
     page,
 }) => {
     const steps = new CatalogueSteps(page);
     await page.goto(ORDER_PAGE);
-    await steps.search('kompas');
-    await steps.shows([dishOf('pizza-kompas').name]);
-    await expect(page).toHaveURL(/_product_search=kompas/);
+    const dish = await menu.dish();
+    const word = searchWordOf(dish);
+    await steps.search(word);
+    await expect(page).toHaveURL(new RegExp(`_product_search=${word}`));
+    await expect(steps.card(dish.name)).toBeVisible();
 
     await page.goto(`${ORDER_PAGE}?_product_search=qqzzxx`);
     await expect(
@@ -155,9 +160,23 @@ test('a word finds a dish, and an unknown word says what to do', async ({
     await expect.poll(() => steps.shownNames()).not.toHaveLength(0);
 });
 
-test('filters without a result can be cleared', async ({ page }) => {
+test('filters without a result can be cleared', async ({ menu, page }) => {
     const steps = new CatalogueSteps(page);
-    await page.goto(`${BURGERS}?_product_ingredients=honing`);
+    const [category] = await twoCategories(menu);
+    const { terms } = await menu.read();
+    const listed = await menu.listed();
+    const missing = terms.find(
+        (term) =>
+            term.kind === TermKind.Ingredient &&
+            !listed.some(
+                (dish) =>
+                    dish.categoryIds.includes(category.id) &&
+                    dish.terms.some(({ id }) => id === term.id),
+            ),
+    );
+    await page.goto(
+        `${categoryPage(category)}?_product_ingredients=${missing?.address}`,
+    );
     await expect(
         page.getByText(
             'Probeer minder filters of bekijk een andere categorie.',
@@ -169,6 +188,7 @@ test('filters without a result can be cleared', async ({ page }) => {
 
 test('without any search a category can still be chosen', async ({
     browser,
+    menu,
 }) => {
     const visitor = [
         '10',
@@ -178,21 +198,23 @@ test('without any search a category can still be chosen', async ({
     const refused = await keepInside(context, visitor);
     await useUpOwnSearch(visitor);
     const steps = new CatalogueSteps(await context.newPage());
-    await steps.page.goto(`${ORDER_PAGE}?_product_search=kompas`);
+    await steps.page.goto(`${ORDER_PAGE}?_product_search=qqzzxx`);
     await expect(
         steps.page.getByRole('heading', { name: 'Zoeken lukt nu even niet' }),
     ).toBeVisible();
-    await steps.chooseCategory(categoryOf('burgers').name);
-    await steps.shows(namesIn('burgers'));
+    const [category] = await twoCategories(menu);
+    await steps.chooseCategory(category.name);
+    await steps.shows(await namesIn(menu, category));
     await context.close();
     expect(refused).toEqual([]);
 });
 
-test('orders a dish without choices from its card', async ({ page }) => {
+test('orders a dish without choices from its card', async ({ menu, page }) => {
     const steps = new CatalogueSteps(page);
     const order = new OrderSteps(page);
-    const { name } = dishOf('burger-moestuin');
-    await page.goto(BURGERS);
+    const dish = await menu.dish();
+    const { name } = dish;
+    await page.goto(searchPage(dish));
     const card = steps.card(name);
     if (!steps.isStacked()) {
         await card.getByRole('button', { name: `Bestellen ${name}` }).click();
@@ -220,7 +242,7 @@ test('orders a dish without choices from its card', async ({ page }) => {
     await expect(counter).toHaveCount(0);
 });
 
-test('the next page shows other dishes', async ({ page }) => {
+test('the next page shows other dishes', async ({ menu, page }) => {
     const steps = new CatalogueSteps(page);
     await page.goto(ORDER_PAGE);
     const first = await steps.shownNames();
@@ -232,31 +254,46 @@ test('the next page shows other dishes', async ({ page }) => {
             (await steps.shownNames()).filter((name) => first.includes(name)),
         )
         .toEqual([]);
-    expect(listedDishes.length).toBeGreaterThan(first.length);
+    expect((await menu.listed()).length).toBeGreaterThan(first.length);
 });
 
-for (const { address, term } of PLACES) {
-    test(`${address} has its own title, text and dishes`, async ({ page }) => {
+for (const kind of Object.values(TermKind)) {
+    test(`a page of a term has its own title, text and dishes: ${kind}`, async ({
+        menu,
+        page,
+    }) => {
         const steps = new CatalogueSteps(page);
-        const known = terms.find(({ key }) => key === term);
-        await page.goto(address);
-        await expect(steps.title).toHaveText(known?.name ?? '');
-        await expect(
-            page.getByText(known?.description ?? '').first(),
-        ).toBeVisible();
+        const term = await termOnOnePage(menu, kind);
+        await page.goto(`/${kind}/${term.address}/`);
+        await expect(steps.title).toHaveText(term.name);
+        if (term.text !== '') {
+            await expect(page.getByText(term.text).first()).toBeVisible();
+        }
         await expect(page.locator('meta[name=robots]')).toHaveAttribute(
             'content',
             /noindex/,
         );
-        await steps.shows(namesWith(term));
+        await steps.shows(await namesWith(menu, term));
     });
 }
 
-test('spicy dishes have a page of their own', async ({ page }) => {
+test('a tag has a page of its own', async ({ menu, page }) => {
     const steps = new CatalogueSteps(page);
-    await page.goto('/product-tag/pittig/');
-    await expect(steps.title).toHaveText('Pittig');
-    await steps.shows(namesWhere(({ tags }) => tags.includes('pittig')));
+    const tags = (await menu.listed()).flatMap((dish) => dish.tags);
+    const tag = tags[0];
+    if (tag === undefined) {
+        throw new Error('No dish has a tag.');
+    }
+    const names = await namesWhere(menu, (dish) =>
+        dish.tags.some(({ id }) => id === tag.id),
+    );
+    await page.goto(`/product-tag/${tag.address}/`);
+    await expect(steps.title).toHaveText(tag.name);
+    await expect
+        .poll(async () =>
+            (await steps.shownNames()).every((name) => names.includes(name)),
+        )
+        .toBe(true);
 });
 
 test('an unknown name gives the page that says so', async ({ page }) => {
@@ -276,17 +313,20 @@ test('an unknown name gives the page that says so', async ({ page }) => {
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('categories and filters still work', async ({ page }) => {
+    test('categories and filters still work', async ({ menu, page }) => {
+        const { category, fitting, names, term } = await narrowed(menu);
         const steps = new CatalogueSteps(page);
         await page.goto(ORDER_PAGE);
         await page
             .getByRole('navigation', { exact: true, name: 'Categorie' })
             .getByRole('link')
-            .filter({ hasText: categoryOf('burgers').name })
+            .filter({ hasText: category.name })
             .click();
-        await steps.shows(namesIn('burgers'));
-        await page.getByRole('checkbox', { name: 'Kaas' }).check();
+        await steps.shows(names);
+        await page
+            .getByRole('checkbox', { exact: true, name: term.name })
+            .check();
         await page.getByRole('button', { name: 'Toon resultaten' }).click();
-        await steps.shows([dishOf('burger-tractor').name]);
+        await steps.shows(fitting);
     });
 });

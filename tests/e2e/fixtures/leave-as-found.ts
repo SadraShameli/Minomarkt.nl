@@ -17,6 +17,7 @@ async function removeFromShop(): Promise<void> {
             await work`delete from "invite" where "email" ~ ${OWN_EMAIL}`;
             await work`delete from "pickup_booking" where "order_id" ~ ${OWN_ORDER}`;
             await work`delete from "coupon_use" where "order_id" ~ ${OWN_ORDER}`;
+            await work`delete from "review" where "text" like 'Verzonnen mening %'`;
             await work`update "promotion" set "status" = 'inactive', "deleted_at" = now() where "code" like ${coupons} and "deleted_at" is null`;
         }),
     );

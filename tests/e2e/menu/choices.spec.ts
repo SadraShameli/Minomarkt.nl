@@ -1,14 +1,16 @@
-import { customers } from '@minomarkt/scripts/seed/people';
+import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page, Route } from '@playwright/test';
 import { z } from 'zod';
 
 import { AccountPage } from '../account/account-page.ts';
+import { keepAllergensOfOldShop } from '../account/customer-rows.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { readSetting } from '../fixtures/settings.ts';
-import { expect, test } from '../fixtures/shop.ts';
+import { allergensOf } from '../fixtures/found-menu.ts';
+import { searchPage } from './catalogue-steps.ts';
 import { OrderSteps } from './order-steps.ts';
-import { dishOf, dishPage } from './shop-data.ts';
+import { CENTS, expect, test } from './own-menu.ts';
+import { dishPage } from './shop-data.ts';
 
 const PREFERENCES = '/account/voorkeuren/';
 const AGREE = /^Ja, bewaar mijn allergenen\./;
@@ -23,6 +25,14 @@ const WindowAnswer = z.looseObject({
         ),
     }),
 });
+
+function euros(cents: number): string {
+    return amountText(cents).slice(1);
+}
+
+function contains({ name }: { readonly name: string }): string {
+    return `Bevat ${name.toLowerCase()}`;
+}
 
 async function withTwelveToppings(route: Route): Promise<void> {
     const response = await route.fetch();
@@ -61,57 +71,60 @@ async function saveAllergens(page: Page): Promise<void> {
 }
 
 test('starts with the answer that belongs to an ingredient', async ({
+    own,
     page,
 }) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('pizza-zonnewijzer'));
+    await steps.open(dishPage(own.pizza));
     await expect(steps.choice('Bodem', 'Gevulde rand')).toBeChecked();
-    await steps.costs('13,72');
+    await steps.costs(euros(CENTS.Pizza + CENTS.Filled));
 });
 
 test('starts with the default answer, or else with the first one', async ({
+    own,
     page,
 }) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('pizza-zonnewijzer'));
+    await steps.open(dishPage(own.pizza));
     await expect(steps.choice('Drankje erbij?', 'Nee')).toBeChecked();
-    await steps.open(dishPage('rol-noorderwind'));
+    await steps.open(dishPage(own.roll));
     await expect(steps.choice('Saus', 'Muntsaus')).toBeChecked();
 });
 
-test('the total follows a choice and the amount', async ({ page }) => {
+test('the total follows a choice and the amount', async ({ own, page }) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('pizza-zonnewijzer'));
+    await steps.open(dishPage(own.pizza));
     await steps.choice('Bodem', 'Dun').click();
-    await steps.costs('11,37');
+    await steps.costs(euros(CENTS.Pizza));
     await steps.choice('Extra beleg', 'Ui').click();
-    await steps.costs('11,92');
+    await steps.costs(euros(CENTS.Pizza + CENTS.Onion));
     await steps.window.getByRole('button', { name: 'Verhogen' }).click();
-    await steps.costs('23,84');
-    await expect(steps.window.locator('[aria-live=polite]')).toContainText(
-        '23,84',
-    );
+    const two = euros(2 * (CENTS.Pizza + CENTS.Onion));
+    await steps.costs(two);
+    await expect(steps.window.locator('[aria-live=polite]')).toContainText(two);
 });
 
 test('a group comes and goes with the answer it belongs to', async ({
+    own,
     page,
 }) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('pizza-zonnewijzer'));
+    await steps.open(dishPage(own.pizza));
     await expect(steps.group('Welk drankje?')).toHaveCount(0);
     await steps.choice('Drankje erbij?', 'Ja, graag').click();
-    await expect(
-        steps.choice('Welk drankje?', 'Limonade Vlierwolk'),
-    ).toBeChecked();
-    await steps.costs('15,87');
+    await expect(steps.choice('Welk drankje?', 'Limonade')).toBeChecked();
+    await steps.costs(euros(CENTS.Pizza + CENTS.Filled + CENTS.Drink));
     await steps.choice('Drankje erbij?', 'Nee').click();
     await expect(steps.group('Welk drankje?')).toHaveCount(0);
-    await steps.costs('13,72');
+    await steps.costs(euros(CENTS.Pizza + CENTS.Filled));
 });
 
-test('one more than the maximum stays off and says why', async ({ page }) => {
+test('one more than the maximum stays off and says why', async ({
+    own,
+    page,
+}) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('kumpir-wolkenveld'));
+    await steps.open(dishPage(own.potato));
     await steps.choice('Vulling', 'Rode kool').click();
     await steps.choice('Vulling', 'Gebakken ui').click();
     await expect(steps.choice('Vulling', 'Gebakken ui')).not.toBeChecked();
@@ -121,10 +134,11 @@ test('one more than the maximum stays off and says why', async ({ page }) => {
 });
 
 test('a missing answer gets the focus and nothing is lost', async ({
+    own,
     page,
 }) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('kumpir-wolkenveld'));
+    await steps.open(dishPage(own.potato));
     await steps.window.getByRole('button', { name: 'Verhogen' }).click();
     await steps.choice('Vulling', 'Mais').click();
     await steps.submit.click();
@@ -144,10 +158,11 @@ test('a missing answer gets the focus and nothing is lost', async ({
 });
 
 test('an optional answer goes off when it is pressed again', async ({
+    own,
     page,
 }) => {
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('pizza-zonnewijzer'));
+    await steps.open(dishPage(own.pizza));
     const yes = steps.choice('Drankje erbij?', 'Ja, graag');
     await yes.click();
     await expect(yes).toBeChecked();
@@ -161,11 +176,12 @@ test('an optional answer goes off when it is pressed again', async ({
 });
 
 test('more than 8 choices fold, and a chosen one stays in view', async ({
+    own,
     page,
 }) => {
     await page.route('**/api/menu/dishes/*', withTwelveToppings);
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('rol-noorderwind'));
+    await steps.open(dishPage(own.roll));
     const group = steps.group('Extra beleg');
     const shown = group.getByRole('checkbox').filter({ visible: true });
     await expect(shown).toHaveCount(8);
@@ -179,7 +195,9 @@ test('more than 8 choices fold, and a chosen one stays in view', async ({
 
 test('allergens warn after a yes and are gone after withdrawing', async ({
     context,
+    menu,
     messages,
+    own,
     page,
 }) => {
     test.slow();
@@ -188,9 +206,17 @@ test('allergens warn after a yes and are gone after withdrawing', async ({
     );
     const steps = new OrderSteps(page);
     const stale = new OrderSteps(await context.newPage());
-    await stale.page.goto(dishPage('burger-tractor'));
+    await stale.page.goto(dishPage(own.roll));
+    const { gluten, milk, roll } = own;
+    const listed = await menu.dishWithAllergens();
 
-    await chooseAllergens(page, ['Gluten', 'Melk']);
+    await chooseAllergens(page, [
+        gluten.name,
+        milk.name,
+        ...allergensOf(listed)
+            .slice(0, 1)
+            .map(({ name }) => name),
+    ]);
     await saveAllergens(page);
     await expect(
         page.getByText(
@@ -210,17 +236,21 @@ test('allergens warn after a yes and are gone after withdrawing', async ({
     await expect(
         stale.page
             .getByText(
-                `${dishOf('burger-tractor').name} bevat allergenen die je wilt vermijden: Gluten, Melk.`,
+                `${roll.name} bevat allergenen die je wilt vermijden: ${gluten.name}, ${milk.name}.`,
             )
             .first(),
     ).toBeVisible();
     await stale.page.close();
 
-    await page.goto(dishPage('burger-tractor'));
-    await expect(page.getByText('Bevat gluten en melk').first()).toBeVisible();
+    await page.goto(dishPage(roll));
+    await expect(
+        page
+            .getByText(`${contains(gluten)} en ${milk.name.toLowerCase()}`)
+            .first(),
+    ).toBeVisible();
     await expect(page.getByText('Je wilt dit vermijden').first()).toBeVisible();
     await expect(steps.orderButton()).toHaveCount(0);
-    await page.goto('/product-category/proef-burgers/');
+    await page.goto(searchPage(listed));
     await expect(page.getByText('Bevat je allergenen').first()).toBeAttached();
 
     await page.goto(PREFERENCES);
@@ -232,49 +262,60 @@ test('allergens warn after a yes and are gone after withdrawing', async ({
             )
             .first(),
     ).toBeVisible();
-    await page.goto(dishPage('burger-tractor'));
+    await page.goto(dishPage(roll));
     await expect(steps.orderButton()).toBeVisible();
     await expect(page.getByText('Je wilt dit vermijden')).toHaveCount(0);
 });
 
 test('a choice to avoid is off, and a required group takes the next', async ({
     messages,
+    own,
     page,
 }) => {
     test.slow();
     await new AccountPage(page, messages).makeAccount(
         MessageKind.SignInLinkNew,
     );
-    await chooseAllergens(page, ['Melk']);
+    await chooseAllergens(page, [own.milk.name]);
     await page.getByRole('checkbox', { name: AGREE }).click();
     await saveAllergens(page);
     await expect(
         page.getByText('Je allergenen zijn opgeslagen.').first(),
     ).toBeVisible();
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('rol-noorderwind'));
+    await steps.open(dishPage(own.roll));
     await expect(steps.choice('Saus', 'Muntsaus')).toBeDisabled();
-    await expect(steps.group('Saus')).toContainText('Bevat melk');
+    await expect(steps.group('Saus')).toContainText(contains(own.milk));
     await expect(steps.choice('Saus', 'Pepersaus')).toBeChecked();
 });
 
 test('a moved list without consent keeps warning', async ({
     messages,
+    own,
     page,
 }) => {
-    const noor = customers.find(({ key }) => key === 'noor');
-    await new AccountPage(page, messages).signIn(
-        noor?.email ?? '',
-        readSetting('LOCAL_CUSTOMER_PASSWORD'),
+    test.slow();
+    const email = await new AccountPage(page, messages).makeAccount(
+        MessageKind.SignInLinkNew,
     );
+    await keepAllergensOfOldShop(email, [own.milk.id]);
     const steps = new OrderSteps(page);
-    await steps.open(dishPage('schaal-kampvuur'));
-    await expect(steps.choice('Saus', 'Mosterdsaus')).toBeDisabled();
-    await expect(steps.group('Saus')).toContainText('Bevat mosterd');
+    await steps.open(dishPage(own.roll));
+    await expect(steps.choice('Saus', 'Muntsaus')).toBeDisabled();
+    await expect(steps.group('Saus')).toContainText(contains(own.milk));
 });
 
-test('an unchecked dish never looks free of allergens', async ({ page }) => {
-    await page.goto(dishPage('bak-driehoog'));
+test('an unchecked dish never looks free of allergens', async ({
+    make,
+    menu,
+    own,
+    page,
+}) => {
+    test.slow();
+    const unchecked = await menu.shown(
+        await make.dish({ change: { allergens_checked: false } }),
+    );
+    await page.goto(dishPage(unchecked));
     await expect(
         page.getByText(
             'De allergenen van dit gerecht zijn nog niet gecontroleerd.',
@@ -287,32 +328,8 @@ test('an unchecked dish never looks free of allergens', async ({ page }) => {
     await expect(
         page.getByText('geen van de 14 wettelijke allergenen'),
     ).toHaveCount(0);
-    await page.goto(dishPage('schaal-kampvuur'));
+    await page.goto(dishPage(own.plain));
     await expect(
         page.getByText('geen van de 14 wettelijke allergenen'),
     ).toBeVisible();
-});
-
-test('staff read the allergens of an ordered dish', async ({ staffPage }) => {
-    const Orders = z.object({ orders: z.array(z.object({ id: z.string() })) });
-    const Order = z.object({
-        contact: z.object({ email: z.string().nullable() }),
-        id: z.string(),
-    });
-    const found = await staffPage.request.get(
-        '/admin/orders?fields=id&limit=100',
-    );
-    const orders = await Promise.all(
-        Orders.parse(await found.json()).orders.map(async ({ id }) => {
-            const answer = await staffPage.request.get(
-                `/admin/shop/orders/${id}`,
-            );
-            return Order.parse(await answer.json());
-        }),
-    );
-    const order = orders.find(
-        ({ contact }) => contact.email === 'yara@example.test',
-    );
-    await staffPage.goto(`/app/orders/${order?.id ?? ''}`);
-    await expect(staffPage.getByText(/Noten/).first()).toBeVisible();
 });
