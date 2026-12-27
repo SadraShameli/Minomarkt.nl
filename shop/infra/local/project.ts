@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 
 import { z } from 'zod';
 
-const worktree = resolve(import.meta.dir, '../../..');
+const worktree = resolve(import.meta.dirname, '../../..');
 
 const RANGE_START = '10.213';
 const RANGE_BITS = 28;
