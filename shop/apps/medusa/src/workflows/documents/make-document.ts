@@ -111,7 +111,7 @@ async function findPresent(
     scope: MedusaContainer,
     input: MakeDocumentInput,
 ): Promise<StoredDocument | null> {
-    const last = await documentsOf(scope).findLast(subjectOf(input));
+    const last = await documentsOf(scope).findNewest(subjectOf(input));
     if (last === null || input.kind === DocumentKind.RefundReceipt) {
         return last;
     }

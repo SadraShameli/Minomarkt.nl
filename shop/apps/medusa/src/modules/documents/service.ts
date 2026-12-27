@@ -74,7 +74,7 @@ export class DocumentsService extends MedusaService({
             SmallLock.document(kind),
             this.baseRepository_,
             async (context) => {
-                const last = await this.findLast(subject, context);
+                const last = await this.findNewest(subject, context);
                 if (
                     last !== null &&
                     (refundId !== null || last.fingerprint === fingerprint)
@@ -134,7 +134,7 @@ export class DocumentsService extends MedusaService({
         }
     }
 
-    async findLast(
+    async findNewest(
         { kind, orderId, refundId }: DocumentSubject,
         context: Context = {},
     ): Promise<StoredDocument | null> {
