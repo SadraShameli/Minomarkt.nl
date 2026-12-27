@@ -16,7 +16,7 @@ const AGAIN = translatorIn(Locale.Dutch, 'cart.again');
 const DUTCH = shopWordsIn(Locale.Dutch);
 
 function againMessages(again: OrderAgain) {
-    return messagesIn(again, AGAIN, DUTCH);
+    return messagesIn(again, AGAIN, DUTCH, new Map());
 }
 
 const KAPSALON = {
@@ -104,6 +104,16 @@ describe('what came of ordering again', () => {
         });
     });
 
+    it('links the dish by its word in the language', () => {
+        const [message] = messagesIn(
+            { ...NOTHING, skipped: [CHOICE_GONE] },
+            AGAIN,
+            DUTCH,
+            new Map([['/gerecht/kapsalon/', '/gerecht/doner-frytki/']]),
+        );
+        expect(message?.link?.address).toBe('/gerecht/doner-frytki/');
+    });
+
     it('says that nothing is left', () => {
         expect(againMessages({ ...NOTHING, skipped: [GONE] }).at(-1)).toEqual({
             kind: 'error',
@@ -121,6 +131,7 @@ it.each(LOCALES)('fits in the cookie that brings it, in %s', (locale) => {
         },
         translatorIn(locale, 'cart.again'),
         shopWordsIn(locale),
+        new Map(),
     );
     expect(readPassed(writePassed(messages))).toEqual(messages);
 });

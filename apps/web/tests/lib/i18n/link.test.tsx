@@ -145,7 +145,6 @@ it.each([
     ['/gerecht/kapsalon/#reviews', true],
     ['/cartoons/', true],
     ['/winkelmandje/', false],
-    ['/tr/cart/', false],
     ['/tr/sepet/', false],
     ['/afrekenen/', false],
     ['/account/bestellingen/', false],

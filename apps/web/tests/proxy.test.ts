@@ -558,9 +558,8 @@ describe('the language in an address', () => {
         ['/en/', '/en'],
         ['/en/menu', '/en/menu/'],
         ['/EN/menu/', '/en/menu/'],
-        ['/tr/gerecht/kapsalon?a=1', '/tr/yemek/kapsalon/?a=1'],
-        ['/pl/cart/', '/pl/koszyk/'],
-        ['/pl/warenkorb', '/pl/koszyk/'],
+        ['/tr/yemek/kapsalon?a=1', '/tr/yemek/kapsalon/?a=1'],
+        ['/PL/koszyk', '/pl/koszyk/'],
     ])('is written in one way: %s', async (path, target) => {
         const response = await ask(path);
         expect(response.status).toBe(308);
@@ -568,27 +567,29 @@ describe('the language in an address', () => {
     });
 
     it.each([
-        [
-            '/pl/afrekenen/betalen/1042/?key=a&bon=1',
-            '/pl/kasa/zaplac/1042/?key=a&bon=1',
-        ],
-        [
-            '/fa/afrekenen/bestelling-ontvangen/3342/?key=a',
-            '/fa/checkout/order-received/3342/?key=a',
-        ],
-    ])(
-        'is one language, and keeps its number and key: %s',
-        async (path, target) => {
-            const response = await askPage(path, { accepted: 'nl' });
-            expect(response.status).toBe(308);
-            expect(response.headers.get('location')).toBe(`${SITE}${target}`);
-        },
-    );
+        ['/pl/cart/', 'pl'],
+        ['/pl/warenkorb', 'pl'],
+        ['/pl/gerecht/kapsalon/', 'pl'],
+        ['/de/dish/kapsalon/', 'de'],
+        ['/fa/producten/', 'fa'],
+        ['/nl/koszyk/', 'nl'],
+        ['/pl/afrekenen/betalen/1042/?key=a', 'pl'],
+    ])('is the only one, so %s is not there', async (path, locale) => {
+        for (const method of ['GET', 'POST']) {
+            const response = await ask(path, { method });
+            expect(response.status).toBe(404);
+            expect(response.headers.has('location')).toBe(false);
+            expect(passedOn(response, 'x-next-intl-locale')).toBe(locale);
+            expect(
+                new URL(getRewrittenUrl(response) ?? SITE).pathname,
+            ).toBe(`/${locale}/~/`);
+        }
+        expect(answerFor).not.toHaveBeenCalled();
+    });
 
     it.each([
         ['/afrekenen/betalen/1042/?key=a', '/nl'],
         ['/pl/kasa/zaplac/1042/?key=a', '/pl'],
-        ['/pl/afrekenen/betalen/1042/?key=a', '/pl'],
     ])('loses no POST to %s', async (path, prefix) => {
         const response = await ask(path, { method: 'POST' });
         expect(response.headers.has('location')).toBe(false);
@@ -653,7 +654,7 @@ describe('the language in an address', () => {
     });
 
     it('is taken off before the address book is asked', async () => {
-        await ask('/pl/contact/');
+        await ask('/pl/kontakt/');
         const [request, , locale] = answerFor.mock.calls[0] ?? [];
         expect(request?.url).toBe(`${SITE}/contact/`);
         expect(locale).toBe('pl');
@@ -722,9 +723,32 @@ describe('the language a visitor gets', () => {
         );
     });
 
-    it('goes back to Dutch from a word of another language', async () => {
-        const response = await askPage('/nl/koszyk/', { accepted: 'pl' });
-        expect(response.headers.get('location')).toBe(`${SITE}/winkelmandje/`);
+    it('is never chosen for a word of another language', async () => {
+        const response = await askPage('/koszyk/', { accepted: 'pl' });
+        expect(response.headers.has('location')).toBe(false);
+        expect(answerFor).toHaveBeenCalledOnce();
+    });
+
+    it('is the one of the language menu, with the word of the page', async () => {
+        localPathOf.mockReturnValue('/gerecht/pommes/');
+        const response = await askPage('/de/gericht/frytki/?a=1,2&taal=1', {
+            accepted: 'pl',
+        });
+        expect(response.status).toBe(307);
+        expect(localPathOf).toHaveBeenCalledWith('/gerecht/frytki/', 'de');
+        expect(response.headers.get('location')).toBe(
+            `${SITE}/de/gericht/pommes/?a=1,2`,
+        );
+        expect(response.cookies.get('mino_language')?.value).toBe('de');
+    });
+
+    it('keeps the key of an order when it is chosen', async () => {
+        const response = await askPage(
+            '/nl/afrekenen/bestelling-ontvangen/1042/?key=a&taal=1',
+        );
+        expect(response.headers.get('location')).toBe(
+            `${SITE}/afrekenen/bestelling-ontvangen/1042/?key=a`,
+        );
     });
 
     it('never moves an action', async () => {

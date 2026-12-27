@@ -46,18 +46,28 @@ export function placesOf({
     ];
 }
 
-export function localPathsOf(
-    menu: Menu,
+export function wordsPerPath(
+    pages: readonly PagePaths[],
     locale: Locale,
 ): ReadonlyMap<string, string> {
     if (locale === DEFAULT_LOCALE) {
         return new Map();
     }
     return new Map(
-        placesOf(menu).flatMap(({ paths }) => {
+        pages.flatMap((paths) => {
             const local = paths[locale];
             return local === undefined ? [] : [[paths.nl, local] as const];
         }),
+    );
+}
+
+export function localPathsOf(
+    menu: Menu,
+    locale: Locale,
+): ReadonlyMap<string, string> {
+    return wordsPerPath(
+        placesOf(menu).map(({ paths }) => paths),
+        locale,
     );
 }
 
