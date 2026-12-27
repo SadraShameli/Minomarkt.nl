@@ -1,3 +1,4 @@
+import { Locale } from '@minomarkt/shared/values/locale';
 import type { ResolvedSearchIndexDefinition } from '@medusajs/framework/types';
 import { MedusaError } from '@medusajs/framework/utils';
 import type {
@@ -7,8 +8,9 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AlgoliaService } from '~/modules/algolia/service';
-import { ALGOLIA_OPTIONS } from '~/workflows/search/index-settings';
+import { algoliaOptionsFor } from '~/workflows/search/index-settings';
 
+const ALGOLIA_OPTIONS = algoliaOptionsFor(Locale.Dutch);
 const LIST = 'test_site_v1';
 const LIVE_LIST = 'live_site_v1';
 const TASK = { taskID: 7 };
