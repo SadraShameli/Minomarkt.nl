@@ -37,7 +37,7 @@ And these short forms:
 ```bash
 old() { ssh -n "$OLD" "cd '$OLD_SITE' && MINO_MOVE=1 wp $*"; }
 inside() { local program=$1; shift; ssh "$NEW" "docker exec -i \$(docker ps --quiet --filter label=com.docker.compose.project=$APP --filter label=com.docker.compose.service=$program) $*"; }
-shop() { inside medusa "bash -c 'cd /shop/apps/medusa/.medusa/server && bun --bun /shop/apps/medusa/node_modules/.bin/medusa exec ./src/scripts/$*'"; }
+cli() { inside medusa "bash -c 'cd /shop/apps/medusa/.medusa/server && bun run cli $*'"; }
 unseen() { curl --silent --show-error --max-time 30 --resolve "$SITE:443:$NEW_IP" "$@"; }
 ask() { inside database "psql --username=shop --set=ON_ERROR_STOP=1 --tuples-only --no-align --dbname=$1"; }
 photos() { ssh "$NEW" "docker run --rm --interactive --volume ${APP}_photos:/photos --workdir /photos --entrypoint bash postgres:18.7-trixie -c '$*'"; }
@@ -49,7 +49,7 @@ move_settings() {
 here() { docker exec -i "$(docker ps --quiet --filter name=minomarkt-data-move-evening-postgres)" "$@"; }
 ```
 
-`shop` starts a command of the shop. `unseen` asks the new server for the shop before the address records point to it. `ask` reads its SQL from what is put into it. `photos` does something on the photo disk of the new server. `here` does something in the PostgreSQL of the move on this computer.
+`cli` starts a command of the shop. `unseen` asks the new server for the shop before the address records point to it. `ask` reads its SQL from what is put into it. `photos` does something on the photo disk of the new server. `here` does something in the PostgreSQL of the move on this computer.
 
 `move_settings` sets what the scripts of the move ask for. Start it in every new window. **The moment of the copy is never set by hand:** `load` writes it beside the copy, every script takes it from there, and one of an older copy in the window is refused.
 
@@ -530,8 +530,8 @@ open -na 'Google Chrome' --args --user-data-dir="$MOVE/evening/out/browser" --ho
 What was made in `test` goes first:
 
 ```bash
-shop "shop.js refresh person=$OWNER confirm"
-shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
+cli "refresh --person $OWNER --confirm"
+cli "jobs run --name refresh-search --person $OWNER --confirm"
 ```
 
 | Look | Command or act | Good when |
@@ -542,7 +542,7 @@ shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
 | Mollie's live key, and every other service | "Status", block "Verbindingen" | Mollie answers. No key of Bird or Postcode.eu is no fault (C45) |
 | Ordering | Home page, menu and checkout in that browser | Each says that ordering is off, with the hour of `OPENS` |
 | Search | `/zoeken/` in that browser; and the number of records at Algolia | A known dish is found. The number of records is that of the dishes, packages, pages and articles that may be found |
-| Mail | `shop "shop.js mails send to=$OWNER only=password_reset person=$OWNER confirm"` (its names: `shop "shop.js mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
+| Mail | `cli "mails send --to $OWNER --only password_reset --confirm"` (its names: `cli "mails list"`) | **OWNER** has it, not in spam. It is a test text with an invented link |
 | SMS | "Status" | "Bird (sms)" says "Uit". The shop has no account for text messages (C45), so nobody gets one and nothing waits for it |
 | Staff | **OWNER** opens the staff address and signs in with the password and second step of before | The page "Bestellingen" opens |
 | Quiet | "Status" and Instellingen, "Automatische taken" and "Online bestellen" | "Alle taken stoppen" is on. Ordering is off, with the hour of `OPENS`. No key is unreadable, and none is missing except those of text messages and addresses (C45) |
@@ -603,9 +603,9 @@ One connection that fails stops nothing. Telegram or the printer must work befor
 
 | Connection | Do | Good when |
 | --- | --- | --- |
-| **Telegram** | `shop "shop.js telegram connect person=$OWNER test"` shows the plan, then the same with `confirm`. It gives every bot the new secret and the commands; the address stays the same, and the old shop's secret ends with it | `shop 'shop.js telegram status'` shows every bot connected. **OWNER** sends a command, such as `/vandaag`, and gets an answer |
+| **Telegram** | `cli "telegram connect --person $OWNER --dry-run"` shows the plan, then the same with `--confirm`. It gives every bot the new secret and the commands; the address stays the same, and the old shop's secret ends with it | `cli 'telegram status'` shows every bot connected. **OWNER** sends a command, such as `/vandaag`, and gets an answer |
 | **Merchant Center, off** | In Merchant Center, end the source and the connection of the old plugin. The lead does it in the browser where the owner is signed in. **OWNER** only when Google asks to sign in | The old source is gone |
-| **Merchant Center, on** | `shop "shop.js jobs run name=google-menu person=$OWNER confirm"`: it also sends the dishes that Google does not have yet | One source, and a known dish stands there **once**, with the same id |
+| **Merchant Center, on** | `cli "jobs run --name google-menu --person $OWNER --confirm"`: it also sends the dishes that Google does not have yet | One source, and a known dish stands there **once**, with the same id |
 | **Brevo** | Nothing: address and key stay the same | "Status" shows it connected |
 | **Print connectors** | Nothing: address and key stay the same | "Status" shows each paired station online. A computer that is off at night comes in step 18 |
 
@@ -639,7 +639,7 @@ On a phone without Wi-Fi and on a computer, each time in a new private window. T
 Planned 08:30 | at most 15 min | ready by 10:05 | measured: – | decides: lead
 
 ```bash
-shop "shop.js jobs run name=sync-payments person=$OWNER confirm"
+cli "jobs run --name sync-payments --person $OWNER --confirm"
 ask medusa <<<"SELECT r.visible_number, r.state FROM order_record r WHERE r.state = 'waiting_for_payment' AND r.deleted_at IS NULL ORDER BY 1"
 ```
 
@@ -658,7 +658,7 @@ Planned 08:45 | at most 30 min | ready by 10:35 | measured: – | decides and do
 4. Look at the order before the refund: paid; on the board "Afhalen"; in Telegram; on paper; the confirmation reached the owner.
 5. **OWNER** opens the order in the dashboard and refunds everything.
 
-Messages go out while the jobs are stopped, because each one is sent at the moment it is made. Only trying again waits for step 22. A message that stays behind: `shop "shop.js jobs run name=messages person=$OWNER confirm"`.
+Messages go out while the jobs are stopped, because each one is sent at the moment it is made. Only trying again waits for step 22. A message that stays behind: `cli "jobs run --name messages --person $OWNER --confirm"`.
 
 - **Good:** all of 4, and after the refund: the order is cancelled, its time is free again, and **Mollie accepted the refund**. The money is on the account some days later.
 - **When it fails:** paying: read the state at Mollie, repair, and make a new link. The refund is refused: record it by hand in the dashboard, and pay it back in Mollie's screens. Not solved at 10:35: ordering stays closed, and the owner fills in a later hour at "Online bestellen".
@@ -670,12 +670,12 @@ Planned 09:15 | at most 30 min | ready by 11:05 | measured: – | decides: lead
 One by one, in this order:
 
 ```bash
-shop "shop.js jobs run name=expire-points person=$OWNER confirm"
-shop "shop.js jobs run name=best-sellers person=$OWNER confirm"
-shop "shop.js jobs run name=clean-up person=$OWNER confirm"
-shop "shop.js jobs run name=refresh-search person=$OWNER confirm"
-shop "shop.js jobs run name=morning-report person=$OWNER confirm"
-shop "shop.js jobs run name=google-figures person=$OWNER confirm"
+cli "jobs run --name expire-points --person $OWNER --confirm"
+cli "jobs run --name best-sellers --person $OWNER --confirm"
+cli "jobs run --name clean-up --person $OWNER --confirm"
+cli "jobs run --name refresh-search --person $OWNER --confirm"
+cli "jobs run --name morning-report --person $OWNER --confirm"
+cli "jobs run --name google-figures --person $OWNER --confirm"
 ```
 
 - **Good:** each one ran. That it ran already is good for `refresh-search`, which ran at step 14. The morning report stands in the chats.

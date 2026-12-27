@@ -266,14 +266,14 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 
 ## Tools for maintenance
 
-**To look at in the round:** Run the command with `test`: it says what it would do and changes nothing.
+**To look at in the round:** Run the command with `--dry-run`: it says what it would do and changes nothing.
 
 | # | Line | Built in | See it |
 | --- | --- | --- | --- |
 | 840 | Commands for: content upgrade | `W/content/tools/command.ts` | look |
-| 842 | Commands for: customer lookup | `M/scripts/shop/customers.ts` | look |
-| 845 | Commands for: forms | `M/scripts/shop/requests.ts` | look |
-| 848 | Commands for: points correction | `M/scripts/shop/points.ts` | look |
-| 849 | Commands for: expiry and figures | `M/scripts/shop/points.ts` | look |
-| 851 | Commands for: newsletter signups and template | `M/scripts/shop/newsletter.ts` | look |
+| 842 | Commands for: customer lookup | `M/cli/commands/customers/` | look |
+| 845 | Commands for: forms | `M/cli/commands/requests/` | look |
+| 848 | Commands for: points correction | `M/cli/commands/points/correct/` | look |
+| 849 | Commands for: expiry and figures | `M/cli/commands/points/` | look |
+| 851 | Commands for: newsletter signups and template | `M/cli/commands/newsletter/` | look |
 | 854 | Commands for: photos | `W/content/tools/command.ts` | look |

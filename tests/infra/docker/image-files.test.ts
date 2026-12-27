@@ -1,6 +1,5 @@
 import {
     cpSync,
-    existsSync,
     mkdirSync,
     mkdtempSync,
     readFileSync,
@@ -25,7 +24,6 @@ const WHOLE_SHOP_TIMEOUT = 30_000;
 const OUTSIDE_MEDUSA = /\/src\/(?:admin|start-data)\//;
 const PROGRAM_FILE = /(?:^|[\s"'`/[])((?:[\w-]+\/)*[\w-]+\.(?:mjs|ts))\b/g;
 const SCRIPT = /[\w-]+\.sh\b/g;
-const MEDUSA_SCRIPT = /^\| `([\w-]+)` \|/gm;
 
 const SHOP_STARTS = [
     'infra/docker/restart-watch.ts',
@@ -142,19 +140,6 @@ describe('every start is one of those above', () => {
         const found = foundIn(commands.join('\n'), PROGRAM_FILE);
         expect(found).toHaveLength(commands.length);
         expect(found.filter((path) => !isKnown(path))).toEqual([]);
-    });
-
-    it('in the guide for Medusa', () => {
-        const table =
-            /^\| `<name>` \|[^]*?\n\n/m.exec(read('infra/running.md'))?.[0] ??
-            '';
-        const names = foundIn(table, MEDUSA_SCRIPT);
-        expect(names).toContain('after-restore');
-        for (const name of names) {
-            expect(
-                existsSync(join(SHOP, `apps/medusa/src/scripts/${name}.ts`)),
-            ).toBe(true);
-        }
     });
 });
 
