@@ -69,7 +69,7 @@ Read in the code on 26 December 2026. "Open" names what is not there yet and who
 | Edit, preview, publish and restore **pages, articles** | Payload, with the preview next to the form | P06 | Built |
 | ... **questions** | Payload, with drafts and versions | P06 | Built. A draft question shows in its own preview and in that of a page |
 | ... **menus** | Payload, with drafts, versions and a preview around the home page | P06 | Built |
-| ... **photos** | Payload shows the photo itself; "Vorige foto terugzetten" for 90 days | P06 | Built |
+| ... **photos** | Payload's own media library shows the photo itself; an earlier photo is not kept (C63) | P06 | Built |
 | ... **dishes** | Medusa's page of a dish; addresses for saving, versions and preview are there | P10 | Built |
 | ... **packages** | Page "Pakketten" | P10 | Built |
 | ... **opening hours** | Dashboard, Instellingen, Winkel | P28 | Built |

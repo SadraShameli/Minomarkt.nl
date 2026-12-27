@@ -144,13 +144,13 @@ Payload moves the child up when a folder is moved into a folder below it, and le
 | `unknown-addresses` | address, times, first seen, last seen | Read and delete only; a button makes a redirect of it |
 | `users` | Medusa id, name | Hidden |
 
-A menu item has: text, target (page, article, category, package, own address), text below it (`Beschrijving`), picture (`Menuafbeelding`), `Tekst overzichtslink`, `Link onderaan submenu`, `Pakketten in submenu`, `Menusecties in submenu`, and items below it, one level deep as today.
+A menu item has: text, target (page, article, category, package, own address), picture (`Menuafbeelding`), `Tekst overzichtslink`, `Link onderaan submenu`, `Pakketten in submenu`, `Menusecties in submenu`, and items below it, one level deep as today.
 
 Fields of today that nothing reads any more ("Featured" on every kind) are not made: a search in the code found no use. Pages, articles, topics, questions, quotes, logos, menus, designs and photos have a hidden `oldId`, because FR-074 asks for the old number of each record.
 
 Versions: the last 50 per page, article, question, quote, logo, menu, design and global. Drafts: all of these except globals, which have versions and go live at once. A menu has drafts, so its preview can show it before it goes live (FR-055). Who writes a menu outside the admin gives `_status: 'published'`.
 
-A replaced photo: the old file goes to the collection `earlier-photos` (folder `earlier` inside the photo folder, only for the owner), with its description and focus point. Putting it back is an ordinary change of the photo, so it goes everywhere, and the photo it replaces becomes the earlier one. The clean-up removes it after 90 days.
+A replaced photo is not kept: Payload's media library is the only place for photos (C63).
 
 | Global | Fields | Made by |
 | --- | --- | --- |
@@ -220,7 +220,7 @@ At the build Next.js tries each page without a part in brackets once, to see whe
 
 ### Changing tables
 
-`push` is off everywhere. The local start, the release image, the release and the data move all make the tables with `bun run content:upgrade` in `apps/web`. It runs Payload's own `migrate`. Before that it refuses a database that was once made by push, because `payload migrate` asks a question there that nobody answers. Afterwards it fails when a migration did not run. Every change of a field gets its own migration: `payload migrate:create <name>`, committed with the change.
+`push` is off everywhere. The local start, the release image, the release and the data move all make the tables with `bun run content:upgrade` in `apps/web`. It runs Payload's own `migrate`, which stops with an error when a migration fails. Every change of a field gets its own migration: `payload migrate:create <name>`, committed with the change.
 
 ## Limits and faults
 

@@ -599,7 +599,7 @@ files = [
 "unicorn/prefer-top-level-await" = "off"
 
 [[lint.overrides]]
-files = ["apps/web/src/content/hooks/{earlier-photo,focus-point}.ts"]
+files = ["apps/web/src/content/hooks/focus-point.ts"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-deprecated" = "off"
@@ -609,12 +609,6 @@ files = ["apps/web/src/content/tools/command.ts"]
 
 [lint.overrides.rules]
 "unicorn/no-process-exit" = "off"
-
-[[lint.overrides]]
-files = ["apps/web/src/content/admin/earlier-photo.tsx"]
-
-[lint.overrides.rules]
-"nextjs/no-img-element" = "off"
 
 [[lint.overrides]]
 files = ["apps/web/src/components/frame/page-base.tsx"]

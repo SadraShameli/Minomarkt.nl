@@ -88,7 +88,7 @@ describe('files', () => {
         },
     );
 
-    it.each(['earlier/pizza.webp', '../pizza.webp', '', undefined])(
+    it.each(['folder/pizza.webp', '../pizza.webp', '', undefined])(
         'are closed for a file in another folder: %s',
         (filename) => {
             const question: AccessArgs = {

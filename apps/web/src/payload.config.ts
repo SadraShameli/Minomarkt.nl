@@ -9,7 +9,6 @@ import sharp from 'sharp';
 
 import { ADMIN_TEXTS } from '~/content/admin/texts';
 import { articles } from '~/content/collections/articles';
-import { earlierPhotos } from '~/content/collections/earlier-photos';
 import { logos } from '~/content/collections/logos';
 import { media } from '~/content/collections/media';
 import { menuDesigns } from '~/content/collections/menu-designs';
@@ -106,7 +105,6 @@ const built = buildConfig({
         menus,
         menuDesigns,
         media,
-        earlierPhotos,
         unknownAddresses,
         users,
     ],

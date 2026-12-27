@@ -12,7 +12,7 @@ All need the header `x-site-key` and answer 404 without it. None is reachable fr
 | `GET /internal/state` | Site, Medusa, render | Commit of the image; the mode (`ShopMode`); whether database and Redis answer: `{ commit, mode, database, redis }`. Render gives only commit and mode. It can take 5 seconds | P01 | P29 (release, watching) |
 | `POST /internal/refresh` | Site | `{ all: true }`, `{ names }`, or `{ event, content }` of `shop.dish.changed` and `shop.settings.changed`, so only the site knows the cache names. Answers 204 | P06 | P06's subscriber in Medusa, P28 (`refresh-site`) |
 | `GET /internal/photos` | Site | Photos by name, folder or number, with address and alternative text | P06 | Medusa, for `GET /admin/shop/photos` (P10, P28) |
-| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload, earlier photos after 90 days, and passes on photos that Medusa missed. Answers `SiteCleanUp` of `shapes/site-clean-up.ts` | P06 | P29 |
+| `POST /internal/clean-up` | Site | Removes old unknown addresses and used up jobs of Payload, and passes on photos that Medusa missed. Answers `SiteCleanUp` of `shapes/site-clean-up.ts` | P06 | P29 |
 | `GET /internal/addresses` | Site | All addresses of pages, dishes, packages, categories, tags, terms and redirects, and the welcome page while its offer is on | P25 | `proxy.ts`, through `answerFor` and `keepWelcomeVisit` (P12) |
 | `POST /internal/addresses` | Site | One unknown address, to count it: `{ address }`, without what stands after `?` | P25 | `proxy.ts`, through `answerFor` |
 | `POST /internal/moved` | Site | Old and new address of a dish, package, category, tag or term | P25 | P25's subscriber in Medusa |
@@ -177,7 +177,6 @@ Import by path and name, and go on. Nothing is type checked before the final rou
 | `searchSite` | P15 | `apps/web/src/features/search/server/index.ts` (P15-T008) | P11, P23 |
 | `PickupStatus`, `orderState`, `OrderLines`, `OrderAmounts`, `OrderSteps`, `PayPart` | P13 | `features/pickup-status/index.ts`, `features/order/index.ts` | P11, P14, P23 |
 | `readOrderingForVisitor` | P13 | `features/pickup-status` (P13-T029): may this visitor order; the lead gives it to `VisitorProvider` as `readOrdering` (L011) | P11 |
-| `forPages` | P23 | `apps/web/src/content/page-fields.ts` (P23-T038): `(block, fields) => fields` with the help text per page, and without the fields that a page does not show | P11, P12, P22, P26 |
 | `SignInCard`, `AccountFrame`, `accountAddress` | P14 | `features/account/index.ts` | P13 |
 | `OrderAgainButton` | P14 | `features/order-again/index.ts` | P13, P14 |
 | `endSessions` | P14 | `workflows/account/customer-token.ts`: `(customerId)` | P21 |

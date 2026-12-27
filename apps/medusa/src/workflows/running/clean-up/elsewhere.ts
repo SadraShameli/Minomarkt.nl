@@ -70,7 +70,6 @@ export async function cleanUpSite(): Promise<number> {
         throw new Error(`The site did not clean up: ${answer.status}.`);
     }
     const {
-        earlierPhotos,
         finishedJobs,
         photosPassedOn,
         photosWaiting,
@@ -79,5 +78,5 @@ export async function cleanUpSite(): Promise<number> {
     if (photosWaiting > 0) {
         throw new Error(`${photosWaiting} photos still have to be passed on.`);
     }
-    return earlierPhotos + finishedJobs + photosPassedOn + unknownAddresses;
+    return finishedJobs + photosPassedOn + unknownAddresses;
 }
